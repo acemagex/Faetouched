@@ -76,7 +76,7 @@ Time takes nothing: not a logout, a crash, an unloaded chunk or a full pack. A f
 - Whatever burns in the game's furnace burns here, for `fuel` times as long.
 - Hoppers and pipes reach the fuel slot from every side, at any time (`FuelSlot`). They get out only what a fuel left behind, such as an empty bucket, and reach neither ore nor pieces.
 - Out of fuel the charge waits, and goes on by itself with the next.
-- **A machine that clicks as a player does**, such as Create's deployer, works the furnace as a hand would. A steady beat brings about 73% Purity, and one that is too fast burns layers with nobody to read the word.
+- **A machine that clicks as a player does**, such as Create's deployer, feeds the fire too, one fuel a click, and does nothing else (`BloomeryBlock.feeds`): only a player reads the word that a layer can go.
 
 ## Never by Colour Alone
 

@@ -7,6 +7,9 @@ import static dev.acemagex.effluvia.engine.CellAccess.PERMEABLE;
 import it.unimi.dsi.fastutil.ints.Int2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -31,30 +34,38 @@ public final class GasLevel {
     private static final Logger LOG = LoggerFactory.getLogger(GasLevel.class);
     private static final long NEVER = Long.MIN_VALUE;
 
+    final Rules rules;
     final List<Gas> gases;
+    final Surroundings around;
+    /** Nothing settles here, and some reactions never fire. */
+    final boolean ultraWarm;
     final DueQueue queue = new DueQueue();
     private final CellAccess cells;
     private final int bottom;
-    private final boolean settling;
     private final int[] ceilings;
     /** Full cells of a settling gas, and since when each has lain still. */
     private final Long2LongOpenHashMap stillSince = new Long2LongOpenHashMap();
     private final Long2LongOpenHashMap heldUntil = new Long2LongOpenHashMap();
+    /** Cells a blast has set alight: each goes off at its next update. */
+    private final LongOpenHashSet primed = new LongOpenHashSet();
     /** Gas poured in that has not made a whole layer yet, or found no room: position, then gas, then mB. */
     private final Map<Long, Int2IntLinkedOpenHashMap> poured = new LinkedHashMap<>();
 
     /**
-     * @param gases     every gas, in the order of the indexes {@code cells} uses
+     * @param rules     every gas, in the order of the indexes {@code cells} uses, and the reactions
      * @param dimension the dimension's id, for {@link Gas#ceilings()}
      * @param bottom    the lowest cell of the world
      * @param top       its highest cell
-     * @param ultraWarm whether water dries up here, so nothing settles
+     * @param ultraWarm whether water dries up here
      */
-    public GasLevel(final CellAccess cells, final List<Gas> gases, final String dimension, final int bottom, final int top, final boolean ultraWarm) {
+    public GasLevel(final CellAccess cells, final Surroundings around, final Rules rules, final String dimension, final int bottom, final int top,
+                    final boolean ultraWarm) {
         this.cells = cells;
-        this.gases = List.copyOf(gases);
+        this.around = around;
+        this.rules = rules;
+        this.gases = rules.gases;
         this.bottom = bottom;
-        this.settling = !ultraWarm;
+        this.ultraWarm = ultraWarm;
         this.ceilings = this.gases.stream().mapToInt(g -> g.ceilingIn(dimension, top)).toArray();
         stillSince.defaultReturnValue(NEVER);
         heldUntil.defaultReturnValue(NEVER);
@@ -68,13 +79,27 @@ public final class GasLevel {
      * @return the layers that found no room
      */
     public int add(final int x, final int y, final int z, final int gas, final int layers, final long now) {
-        final long pos = Pos.of(x, y, z);
-        int left = put(pos, gas, layers, now);
-        left = put(Pos.offset(pos, 0, gases.get(gas).direction(), 0), gas, left, now);
-        for (int s = 0; s < 4; s++) {
-            left = put(Pos.side(pos, s), gas, left, now);
+        return add(Pos.of(x, y, z), gas, layers, now);
+    }
+
+    int add(final long pos, final int gas, final int layers, final long now) {
+        final LongArrayList cells = cellsToFill(pos, gas);
+        int left = layers;
+        for (int i = 0; i < cells.size(); i++) {
+            left = put(cells.getLong(i), gas, left, now);
         }
         return left;
+    }
+
+    /** Where gas put in at a cell goes, in order. */
+    LongArrayList cellsToFill(final long pos, final int gas) {
+        final LongArrayList cells = new LongArrayList(6);
+        cells.add(pos);
+        cells.add(Pos.offset(pos, 0, gases.get(gas).direction(), 0));
+        for (int s = 0; s < 4; s++) {
+            cells.add(Pos.side(pos, s));
+        }
+        return cells;
     }
 
     private int put(final long pos, final int gas, final int layers, final long now) {
@@ -311,10 +336,59 @@ public final class GasLevel {
         return cells.write(Pos.x(pos), Pos.y(pos), Pos.z(pos), cell, had);
     }
 
+    void vibrate(final long pos, final String event) {
+        around.vibrate(Pos.x(pos), Pos.y(pos), Pos.z(pos), event);
+    }
+
+    // --- Explosions ---
+
+    /**
+     * An explosion is about to clear these cells. The gas around them is woken. A cell of a gas that explodes goes off by
+     * itself instead, at its next update.
+     *
+     * @param reached cells as {@link Pos} numbers them
+     * @return the cells to take out of the explosion
+     */
+    public LongArrayList exploded(final LongList reached, final long now) {
+        final LongArrayList spared = new LongArrayList();
+        final LongOpenHashSet seen = new LongOpenHashSet();
+        for (int i = 0; i < reached.size(); i++) {
+            final long pos = reached.getLong(i);
+            final int cell = read(pos);
+            if (cell >= 0 && rules.ignition(CellAccess.gasOf(cell)) != null) {
+                spared.add(pos);
+                prime(pos, now);
+            }
+            for (int a = 0; a < 6; a++) {
+                wakeOnce(Pos.offset(pos, Pos.DX[a], Pos.DY[a], Pos.DZ[a]), seen, now);
+            }
+            for (int s = 0; s < 4; s++) {
+                wakeOnce(Pos.offset(Pos.side(pos, s), 0, -1, 0), seen, now);
+            }
+        }
+        return spared;
+    }
+
+    private void wakeOnce(final long pos, final LongOpenHashSet seen, final long now) {
+        if (seen.add(pos)) {
+            wakeIfGas(pos, now);
+        }
+    }
+
+    void prime(final long pos, final long due) {
+        primed.add(pos);
+        queue.add(pos, due);
+    }
+
+    /** Whether a blast has set the cell alight, which this ends. */
+    boolean takePrimed(final long pos) {
+        return primed.remove(pos);
+    }
+
     // --- Settling ---
 
     boolean settles(final int gas) {
-        return settling && gases.get(gas).settles();
+        return !ultraWarm && gases.get(gas).settles();
     }
 
     void forgetStill(final long pos) {
@@ -338,6 +412,7 @@ public final class GasLevel {
             return false;
         }
         wakeWide(pos, now + 1);
+        vibrate(pos, Rule.FLUID_PLACED);
         return true;
     }
 }

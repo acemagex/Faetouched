@@ -86,9 +86,16 @@ public final class BloomeryBlock extends FacingBlock {
             furnace.keys.goesOn(player.getUUID(), lifts || !furnace.pieces().isEmpty() ? Key.LIFT : Key.PULL, level.getGameTime());
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
-        if (lifts) lift(server, furnace);
+        if (StationBlock.machine(server)) feeds(server, furnace, server.getMainHandItem());
+        else if (lifts) lift(server, furnace);
         else used(server, furnace, server.getMainHandItem());
         return ItemInteractionResult.SUCCESS;
+    }
+
+    /** A machine that clicks as a player does feeds the fire, as a hopper may, one fuel a click, and does nothing else. No key is noted for it: it may carry its owner's ID, and theirs may be down. */
+    private static void feeds(final ServerPlayer machine, final BloomeryEntity furnace, final ItemStack stack) {
+        furnace.advance();
+        if (BloomeryEntity.ofOre(AnnealData.server(), stack).isEmpty() && furnace.fuelByHand(stack) && may(machine, furnace, TouchKind.INSERT)) laid(machine, furnace, furnace.layFuel(stack, machine));
     }
 
     private static void used(final ServerPlayer player, final BloomeryEntity furnace, final ItemStack stack) {

@@ -18,6 +18,8 @@ record FuelSlot(BloomeryEntity furnace) implements IItemHandler {
 
     @Override
     public ItemStack insertItem(final int slot, final ItemStack stack, final boolean simulate) {
+        // the time until now went by without this fuel
+        if (!simulate) furnace.advance();
         final ItemStack has = furnace.fuel();
         if (!isItemValid(slot, stack) || !has.isEmpty() && !ItemStack.isSameItemSameComponents(has, stack)) return stack;
         final int goes = Math.min(stack.getCount(), stack.getMaxStackSize() - has.getCount());

@@ -111,6 +111,21 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java"
     },
     {
+      "name": "no-machine-at-a-station",
+      "says": "a machine that clicks as a player does, such as Create's deployer, works no station and takes nothing from one",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
+    },
+    {
+      "name": "the-fluid-before-its-tag",
+      "says": "a bath that names the fluid itself counts before one that names a tag it is in",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java"
+    },
+    {
+      "name": "no-bath-no-line",
+      "says": "a smith who takes the water out from under a piece ends their visit, and the piece is as it was",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java"
+    },
+    {
       "name": "the-colour-as-the-stroke-begins",
       "says": "a plunge is judged by the colour the piece had as the smith began to draw it, not by the one at the end of the stroke",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java"
@@ -191,8 +206,18 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java"
     },
     {
+      "name": "fuel-burns-from-when-it-came",
+      "says": "fuel that a hopper brings to a furnace nobody has reckoned for a while does not burn for the time before",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java"
+    },
+    {
+      "name": "machines-only-feed-the-fire",
+      "says": "a machine that clicks at the bloomery as a player does lays in fuel and does nothing else",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java"
+    },
+    {
       "name": "fuel-from-a-click-is-kept",
-      "says": "fuel that a click puts into the fire is saved and sent, also when the click does nothing else",
+      "says": "fuel that a click puts into the fire is saved, also when the click does nothing else",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
     },
     {

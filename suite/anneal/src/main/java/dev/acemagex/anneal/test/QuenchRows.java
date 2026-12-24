@@ -1,11 +1,13 @@
 package dev.acemagex.anneal.test;
 
 import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.BathFile;
 import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.rules.Bath;
 import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.rules.Shaping;
@@ -28,6 +30,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalLong;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -53,14 +56,17 @@ final class QuenchRows {
     static void register(final Map<String, Consumer<Scene>> rows) {
         rows.put("pours", QuenchRows::pours);
         rows.put("plunges", QuenchRows::plunges);
+        rows.put("baths", QuenchRows::baths);
         rows.put("trough-visit", QuenchRows::troughVisit);
         rows.put("trough-broken", QuenchRows::troughBroken);
+        rows.put("trough-emptied", QuenchRows::troughEmptied);
         rows.put("plunge-drawn", QuenchRows::plungeDrawn);
         rows.put("plunge-turned", QuenchRows::plungeTurned);
         rows.put("tempers", QuenchRows::tempers);
         rows.put("best", QuenchRows::best);
         rows.put("temper-gone", QuenchRows::temperGone);
         rows.put("walled", QuenchRows::walled);
+        rows.put("machine", QuenchRows::machine);
     }
 
     /** A forged blade, soft and at a heat. */
@@ -131,6 +137,27 @@ final class QuenchRows {
         });
     }
 
+    /** Of two baths for one fluid, the one that names it counts before one that names a tag it is in, and of two tags the first by its file's name; and a bath that forgives does. */
+    private static void baths(final Scene s) {
+        AnnealData.tried(d -> withBath(d, "zz_named", false, new Bath(0.85, 60, 40)), () -> {
+            final TroughEntity.Quench q = plunged(s, 900, 1, 1);
+            s.check(q.plunge() == Piece.Plunge.HARDENED && q.after().cracks() == 1, "fifty degrees over cherry, in a bath that forgives sixty: " + q);
+            s.near(0.85, q.after().quenched().hardness(), 1e-6, "the hardness of the bath that names water itself");
+            s.near(40, q.after().degrees(), 1e-6, "out of the bath that names water itself");
+        });
+        AnnealData.tried(d -> withBath(d, "aa_tagged", true, new Bath(0.5, 0, 60)),
+                () -> s.near(0.5, plunged(s, 815, 0, 1).after().quenched().hardness(), 1e-6, "the hardness of the first of two baths that name a tag"));
+        s.ok("");
+    }
+
+    /** The loaded definitions and one more bath, of water by its own ID or by the tag that the shipped file names. */
+    private static Definitions<Item> withBath(final Definitions<Item> d, final String file, final boolean tag, final Bath rules) {
+        final Map<ResourceLocation, BathFile> baths = new TreeMap<>(d.baths());
+        final BathFile.Fluid water = new BathFile.Fluid(ResourceLocation.withDefaultNamespace("water"), tag);
+        baths.put(ResourceLocation.fromNamespaceAndPath("anneal", file), new BathFile(water, ResourceLocation.fromNamespaceAndPath("anneal", "quench_water"), rules));
+        return new Definitions<>(d.metals(), d.works(), d.fires(), baths, d.bloomeries(), d.charges());
+    }
+
     /** A visit begins as a forged piece lies over a bath, and only then; whatever ends it before the line is drawn leaves the piece as it was. */
     private static void troughVisit(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
@@ -176,6 +203,29 @@ final class QuenchRows {
         s.check(p.gameMode.destroyBlock(s.troughPos()), "the smith at the trough could not break it with their line not begun");
         s.check(s.dropped(AnnealItems.PIECE.get()) == 1, "the piece did not fall from the broken trough");
         s.ok("");
+    }
+
+    /** The water taken out from under a piece, by its own smith alone, ends the visit and changes nothing; poured back in, a new line is drawn. */
+    private static void troughEmptied(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        filled(s).lay(forged(s, 1000, 2));
+        s.use(p, s.troughPos(), Direction.SOUTH);
+        s.check(s.visited(s.troughPos()), "no visit began: " + Scene.at(s.trough()));
+        final FakePlayer other = s.smith("anneal_b");
+        other.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+        s.use(other, s.troughPos(), Direction.SOUTH);
+        s.check(!s.trough().fluid().isEmpty() && other.getMainHandItem().is(Items.BUCKET), "another smith took the water from under the line");
+        s.later(8, () -> {
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            s.use(p, s.troughPos(), Direction.SOUTH);
+            s.check(s.trough().fluid().isEmpty() && p.getMainHandItem().is(Items.WATER_BUCKET), "the water did not come out: " + s.trough().fluid() + ", " + p.getMainHandItem());
+            s.check(!s.visited(s.troughPos()) && untouched(s.trough().held()), "without a bath the visit went on or the piece changed: " + Scene.at(s.trough()));
+            s.later(8, () -> {
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(!s.trough().fluid().isEmpty() && s.visited(s.troughPos()) && untouched(s.trough().held()), "no visit began with the water back: " + Scene.at(s.trough()));
+                s.ok("");
+            });
+        });
     }
 
     /** With a block against every side there is nowhere to draw the line: no visit begins, and one does once a side is free. With that side blocked and another free, the next click draws a new line. */
@@ -266,6 +316,40 @@ final class QuenchRows {
         s.check(after.hard(), "turning to another station undid the stroke: " + Scene.at(s.trough()));
         s.near(0.6, after.warp(), 1e-6, "the warp of a stroke left at four tenths");
         s.ok("");
+    }
+
+    /** A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one, whatever it holds. */
+    private static void machine(final Scene s) {
+        final FakePlayer m = s.smith("a_machine"); // no smith of the rows, by its name
+        final HearthEntity hearth = s.hearth();
+        s.anvil();
+        s.trough();
+        m.setItemInHand(InteractionHand.OFF_HAND, forged(s, 1000, 2));
+        s.use(m, s.hearthPos(), Direction.SOUTH);
+        s.use(m, s.anvilPos(), Direction.UP);
+        s.use(m, s.troughPos(), Direction.UP);
+        s.check(hearth.held().isEmpty() && s.anvil().held().isEmpty() && s.trough().held().isEmpty() && !m.getOffhandItem().isEmpty(), "it laid its piece on a station");
+        m.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        hearth.lay(forged(s, 1000, 2));
+        s.anvil().lay(AnnealItems.piece(new PieceState(Rows.BLADE, new Piece(1000, s.level.getGameTime(), 0, 1, false, 2, 0, Piece.UNTOLD, Quenched.NEVER))));
+        filled(s).lay(forged(s, 1000, 2));
+        s.later(8, () -> {
+            s.use(m, s.hearthPos(), Direction.SOUTH);
+            s.attack(m, s.anvilPos());
+            s.use(m, s.troughPos(), Direction.SOUTH);
+            s.check(hearth.extra() == 0, "it pulled the bellows");
+            s.check(Rows.stored(s.anvil()).blows() == 2, "it struck a blow: " + Scene.at(s.anvil()));
+            s.check(!s.visited(s.anvilPos()) && !s.visited(s.troughPos()), "a visit of a machine's began");
+            m.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            s.use(m, s.troughPos(), Direction.SOUTH);
+            s.check(!s.trough().fluid().isEmpty(), "it took the water");
+            s.later(8, () -> {
+                m.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (final BlockPos pos : List.of(s.hearthPos(), s.anvilPos(), s.troughPos())) s.use(m, pos, Direction.UP);
+                s.check(!hearth.held().isEmpty() && !s.anvil().held().isEmpty() && !s.trough().held().isEmpty(), "it lifted a piece off");
+                s.ok("");
+            });
+        });
     }
 
     /** The first half of the restart: a visit to the trough, its line not begun. */

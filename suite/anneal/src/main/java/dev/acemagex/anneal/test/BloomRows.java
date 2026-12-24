@@ -43,8 +43,10 @@ import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /** The rows of the bloomery, beside {@link Rows}. The numbers they expect are those the shipped files give, not read from them. */
 final class BloomRows {
@@ -71,6 +73,7 @@ final class BloomRows {
         rows.put("bloom-lifted", BloomRows::lifted);
         rows.put("bloom-broken", BloomRows::broken);
         rows.put("bloom-fed", BloomRows::fed);
+        rows.put("bloom-machine", BloomRows::machine);
         rows.put("bloom-goes-out", BloomRows::goesOut);
         rows.put("bloom-unloads", BloomRows::unloads);
         rows.put("bloom-copied", BloomRows::copied);
@@ -471,7 +474,7 @@ final class BloomRows {
             press(s, a, done);
             press(s, b, done);
             s.check(a.getOffhandItem().is(AnnealItems.PIECE.get()) && b.getOffhandItem().isEmpty() && done.pieces().isEmpty(), "one piece came out for " + a.getOffhandItem() + " and " + b.getOffhandItem());
-            s.later(44, () -> {
+            s.later(8, () -> {
                 press(s, b, white);
                 s.check(is(s, white).charge().ore() == 2 && is(s, white).told() == 0, "the word to one smith counted for the other: " + Describe.bloomery(white));
                 s.later(44, () -> {
@@ -564,6 +567,13 @@ final class BloomRows {
 
     /** A hopper above and one below: fuel goes in at any time, and out comes only what a fuel left behind. */
     private static void fed(final Scene s) {
+        // out of fuel for ten seconds that nobody has reckoned yet, as in a chunk that comes back: what is fed now burns from now on
+        final BlockPos far = s.at.east(2);
+        final BloomeryEntity waited = bloomery(s, far);
+        waited.set(BOG, new Burn(new Charge(1, 1, 1, 340, 740, 0, 0, SEED), 0, 0, 0, 0, Burn.UNTOLD, 0), s.level.getGameTime() - 200);
+        final IItemHandler slot = s.level.getCapability(Capabilities.ItemHandler.BLOCK, far, Direction.UP);
+        s.check(slot != null && slot.insertItem(0, new ItemStack(Items.CHARCOAL), false).isEmpty(), "no machine reaches its fuel");
+        s.later(2, () -> s.check(is(s, waited).fuel() > 0 && is(s, waited).charge().dull() < 20, "the fuel burnt for the time before it came: " + Describe.bloomery(waited)));
         final BloomeryEntity furnace = bloomery(s, s.at);
         for (final BlockPos pos : new BlockPos[] {s.at.above(), s.at.below()}) s.level.setBlock(pos, Blocks.HOPPER.defaultBlockState(), 3);
         final Container above = (Container) s.level.getBlockEntity(s.at.above());
@@ -587,6 +597,37 @@ final class BloomRows {
                     });
                 });
             });
+        });
+    }
+
+    /** A machine that clicks as a player does feeds the fire, one fuel a click, and nothing else: it lays no ore, lights nothing, pulls no bellows and gets no piece. */
+    private static void machine(final Scene s) {
+        final FakePlayer m = s.smith("a_machine"); // no smith of the rows, by its name
+        final FakePlayer p = s.smith("anneal_a");
+        final BloomeryEntity furnace = lit(s, s.at, burn(Charge.of(2, SEED), 300));
+        final BloomeryEntity cold = bloomery(s, s.at.west(2));
+        final BloomeryEntity done = lit(s, s.at.east(2), burn(new Charge(1, 0, 0, 399, 399, 0, 0, SEED), 1080 - alone(Charge.of(1, SEED))));
+        press(s, m, furnace);
+        s.check(is(s, furnace).extra() == 300, "it pulled the bellows: " + Describe.bloomery(furnace));
+        hold(m, new ItemStack(Items.CHARCOAL, 4));
+        press(s, m, furnace);
+        press(s, m, furnace);
+        press(s, m, cold);
+        s.check(furnace.fuel().getCount() == 2 && cold.fuel().getCount() == 1 && m.getMainHandItem().getCount() == 1, "three clicks did not lay in three fuels: " + m.getMainHandItem() + ", " + Describe.bloomery(furnace));
+        hold(m, new ItemStack(Items.RAW_IRON, 2));
+        press(s, m, cold);
+        s.check(cold.ore().isEmpty() && m.getMainHandItem().getCount() == 2, "it laid in ore: " + Describe.bloomery(cold));
+        hold(p, new ItemStack(Items.RAW_IRON));
+        press(s, p, cold);
+        s.check(!cold.ore().isEmpty(), "a smith could not lay in ore: " + Describe.bloomery(cold));
+        hold(m, new ItemStack(Items.FLINT_AND_STEEL));
+        press(s, m, cold);
+        s.check(cold.burn().isEmpty(), "it lit the furnace: " + Describe.bloomery(cold));
+        s.later(8, () -> {
+            hold(m, ItemStack.EMPTY);
+            press(s, m, done);
+            s.check(done.pieces().size() == 1 && m.getMainHandItem().isEmpty() && m.getOffhandItem().isEmpty(), "it took a piece out: " + Describe.bloomery(done));
+            s.ok("");
         });
     }
 
