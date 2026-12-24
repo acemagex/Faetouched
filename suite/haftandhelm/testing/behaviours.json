@@ -231,6 +231,11 @@
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
     },
     {
+      "name": "components-off",
+      "says": "A component of a build that was taken off the tool stays off, so no build gives its enchantments to the same pieces twice.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
       "name": "wear-waits",
       "says": "Where a piece brings a part that the tool has too, the tool's own waits with its wear till that piece is off.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"

@@ -3,7 +3,7 @@ title: "Heddle JSON Schemas & Validation"
 summary: "Using Heddle JSON Schemas for editor validation, embedded jar schemas under META-INF/heddle/schemas/, and doc markers."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/schemas/**
 depends_on:
@@ -16,6 +16,7 @@ Heddle's source holds JSON Schemas (Draft 2020-12) in its `schemas/` folder: one
 | Schema | Covers |
 |---|---|
 | [`schemas/rule.schema.json`](../schemas/rule.schema.json) | Any Heddle rule: conditions (`#/$defs/condition`), quantities (`#/$defs/quantity`) and outcomes (`#/$defs/outcome`) |
+| [`schemas/effect.schema.json`](../schemas/effect.schema.json) | An effect file of either format; format 2 is [`layered_effect.schema.json`](../schemas/layered_effect.schema.json), and a layer file [`layer.schema.json`](../schemas/layer.schema.json) ([effect-files.md](effect-files.md)) |
 | [`schemas/player_clock.schema.json`](../schemas/player_clock.schema.json) | The saved form of `heddle:player_clock`, the player's own clock (0.7.0): NBT on the player, described as JSON, for anyone reading a player's data file |
 | [`schemas/activities.schema.json`](../schemas/activities.schema.json) | The saved form of `heddle:activities`, the running activities and the timed input each holds (0.7.0), in `PlayerData`'s wrapper (`format`, `value`) |
 

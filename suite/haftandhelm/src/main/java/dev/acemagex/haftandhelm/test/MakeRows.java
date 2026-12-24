@@ -65,6 +65,7 @@ final class MakeRows {
                 Map.entry("make-nested", joined(MakeRows::nested)),
                 Map.entry("make-components", joined(MakeRows::components)),
                 Map.entry("components-changed", joined(MakeRows::componentsChanged)),
+                Map.entry("components-off", joined(MakeRows::componentsOff)),
                 Map.entry("make-kept", joined(MakeRows::kept)),
                 Map.entry("made-digs", joined(MakeRows::madeDigs)),
                 Map.entry("made-hard", joined(MakeRows::madeHard)),
@@ -173,14 +174,24 @@ final class MakeRows {
 
     /** What was put in the stead of a build's component since is not baked over, nor lost with the wedge that comes out. */
     private static void componentsChanged(final Rows.Row r, final StandIn who) {
+        remade(r, who, Rarity.RARE);
+    }
+
+    /** What was taken off, as a grindstone takes a build's enchantment, is not there again with the next wedge. */
+    private static void componentsOff(final Rows.Row r, final StandIn who) {
+        remade(r, who, Rarity.COMMON);
+    }
+
+    private static void remade(final Rows.Row r, final StandIn who, final Rarity since) {
         puts(r, who, Items.IRON_INGOT, Items.BONE, Items.CLAY_BALL);
         takes(r, who);
-        r.stack.set(DataComponents.RARITY, Rarity.RARE);
+        r.want("made", Rarity.EPIC, r.stack.get(DataComponents.RARITY));
+        r.stack.set(DataComponents.RARITY, since);
         click(r, who);
         use(r, who, new ItemStack(Items.BRICK));
         use(r, who, new ItemStack(Items.CLAY_BALL));
         takes(r, who);
-        r.want("made anew", Rarity.RARE, r.stack.get(DataComponents.RARITY));
+        r.want("made anew", since, r.stack.get(DataComponents.RARITY));
     }
 
     /** A bone that is made of something, as a command may give one: tools within tools would have no end. */
