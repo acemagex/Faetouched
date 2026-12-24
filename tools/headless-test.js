@@ -38,7 +38,7 @@
 // Slots (B-143, tools/headless-slots.js): every run, bare run and hold takes a slot for its whole life (preparing the
 // folder, the server, reading the results) and works in that slot's own server folder, <scratch>/slots/<slot>/server,
 // so two runs never share one. Pack slots pack-1 to pack-3 (runs and hold; the author's cap in <scratch>/settings.json,
-// written by `slots --pack-slots N`), and two bare slots (bare runs, a 1 GB heap unless --memory). A run that finds no
+// written by `slots --pack-slots N`), and three bare slots (bare runs, a 1 GB heap unless --memory). A run that finds no
 // free slot, or not enough memory for a new server (the rule and its numbers are at the top of headless-slots.js),
 // waits its turn, oldest first, and says who holds the slots; --wait <min> (default 240) bounds the wait, --no-wait
 // fails at once (exit 2). The game check below is unchanged: no server starts while the game runs, and it is made

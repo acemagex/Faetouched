@@ -92,7 +92,7 @@ async function test(name, fn) {
     assert.strictEqual(await c.done, 1, c.text);
     assert.match(c.text, /WHOLE COMPUTER HELD[^]*control: 41 mutants on 4 workers[^]*CONTROL: 41 mutant\(s\) not caught/);
     assert.ok(e.runs().length > 0);
-    assert.deepStrictEqual([...new Set(e.runs().map((r) => r[2]))], [8], 'all eight slots were held at each start');
+    assert.deepStrictEqual([...new Set(e.runs().map((r) => r[2]))], [9], 'all nine slots were held at each start');
     assert.deepStrictEqual([e.taken(), e.waiting()], [0, 0]);
   });
 
@@ -119,7 +119,7 @@ async function test(name, fn) {
       const c = control(e, { LAST: '41', HANG: '1' });
       await until('mutants run', () => e.runs().length === 4);
       try {
-        assert.strictEqual(e.taken(), 8);
+        assert.strictEqual(e.taken(), 9);
         if (how === 'crashes') process.kill(e.runs()[0][1], 'SIGKILL');
         else if (how === 'is stopped') fs.writeFileSync(/create (.*\.stop)\)/.exec(c.text)[1], '');
         else c.kill('SIGKILL');

@@ -1,11 +1,11 @@
 // Slots for tools/headless-test.js (B-143): a lock around each run's whole life, a queue for runs that find their
-// slot taken, two small slots for bare runs, up to three pack slots and three build slots behind one memory rule.
+// slot taken, three small slots for bare runs, up to three pack slots and three build slots behind one memory rule.
 //
 // Layout in the scratch folder (default ~/faetouched-headless):
 //   server/                    the NeoForge install `setup` makes. Before B-143 every run used this folder; this tool
 //                              no longer starts a server in it (copies of the tool from before B-143 still do), only
 //                              takes the installed libraries and the EULA line from it.
-//   slots/<slot>/server/       a slot's own server folder: pack-1, pack-2, pack-3 (runs and hold), bare and bare-2 (--bare runs).
+//   slots/<slot>/server/       a slot's own server folder: pack-1, pack-2, pack-3 (runs and hold), bare, bare-2 and bare-3 (--bare).
 //                              Its libraries/ are hard links to server/libraries (copies where links fail).
 //   slots/<slot>.lock.json     who holds the slot: made with an exclusive create, removed when the run ends.
 //   slots/build-<n>.build.json a Gradle build (INF-4): withBuildSlot takes it round each Gradle call of suite.js, fixes.js
@@ -51,7 +51,7 @@ const BARE_NONHEAP_GB = 0.75; // the same for a bare server, which loads a few s
 const KEEP_TOTAL_GB = 8; // the machine's memory kept out of every headless budget (Windows, the author's programs)
 const KEEP_FREE_GB = 4; // free memory left over after a new server takes its reserve
 const MAX_PACK_SLOTS = 3;
-const BARE_SLOTS = ['bare', 'bare-2'];
+const BARE_SLOTS = ['bare', 'bare-2', 'bare-3'];
 const BUILD_SLOTS = ['build-1', 'build-2', 'build-3'];
 const ALL_SLOTS = [...Array.from({ length: MAX_PACK_SLOTS }, (_, i) => `pack-${i + 1}`), ...BARE_SLOTS, ...BUILD_SLOTS];
 const BUILD_RESERVE_GB = 2.5;
@@ -66,7 +66,7 @@ const POLL_MS = 5000;
 const RECHECK_MS = 5 * 60000; // a waiter that can tell from the files alone that it still waits lists the processes this often
 const SETTINGS = 'settings.json';
 // Each slot's own server port (B-144), on 127.0.0.1 as every run is; a hold keeps 25565 (headless-test.js).
-const SLOT_PORTS = { 'pack-1': 25571, 'pack-2': 25572, 'pack-3': 25573, bare: 25574, 'bare-2': 25576 }; // not 25575, the game's own rcon port
+const SLOT_PORTS = { 'pack-1': 25571, 'pack-2': 25572, 'pack-3': 25573, bare: 25574, 'bare-2': 25576, 'bare-3': 25577 }; // not 25575, the game's own rcon port
 const SLOT_MARKER = 'faetouched.slot'; // -Dfaetouched.slot=<slot> on every server this tool starts
 const SERVER_ARGS = /libraries[\\/]net[\\/]neoforged[\\/]neoforge[\\/][^\\/\s]+[\\/](win|unix)_args\.txt/i;
 const LOCK_FILE = /\.(lock|build)\.json$/;
@@ -430,9 +430,13 @@ function queueEntries(scratch, kind, processes, listedAt) {
 // When a ticket was written (its file name's own figure, whatever its kind).
 const ticketTime = (file) => Number((/-(\d{15})-/.exec(file) || [])[1] || 0);
 
-// A ticket from before INF-4 (it names no need) knows only the first bare slot: while that is taken, the free one
-// beside it is no use to it, so nobody waits behind it.
-const cannotUse = (ticket, kind, locks) => kind === 'bare' && !ticket.needGb && locks.some((l) => l.slot === BARE_SLOTS[0]);
+// A ticket of an older copy knows fewer bare slots: the first two if it does not say how many (`slots`), only the first
+// if it names no need either (before INF-4). While those are taken, a free one is no use to it, so nobody waits behind it.
+function cannotUse(ticket, kind, locks) {
+  if (kind !== 'bare') return false;
+  const known = ticket.slots || (ticket.needGb ? 2 : 1);
+  return known < BARE_SLOTS.length && BARE_SLOTS.slice(0, known).every((n) => locks.some((l) => l.slot === n));
+}
 
 // The server run a build gives way to: one that has waited longer, has a slot free, and would fit once the running
 // builds have ended. One that lacks memory for another reason holds no build back.
@@ -596,7 +600,7 @@ function* slotSteps(opts, want, deps) {
   // One exclusive create with its content: an empty ticket is left only by a run killed inside this call, and the
   // queue drops it after BROKEN_MS.
   const started = now();
-  const queueUp = () => fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, since: new Date(started).toISOString() })}\n`, { flag: 'wx' });
+  const queueUp = () => fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, since: new Date(started).toISOString() })}\n`, { flag: 'wx' });
   if (!want.place) queueUp(); // a place does so in its first look, unless it has to stand aside
   let lastWhy = '';
   let lastSaid = 0;
