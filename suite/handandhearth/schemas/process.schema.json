@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hand and Hearth process file",
+  "description": "What happens to one kind of work, and at which stations: data/<namespace>/handandhearth/process/<path>.json (suite/handandhearth/docs/data-formats.md). Also checked at load: every number has at most three decimals; its stations have loaded and have every reading, level and pool it names; stage names, and the doses of a stage, differ; goes leads to a later stage; no key stands for a way its stage can never be; and no other process takes the same at one of its stations.",
+  "type": "object",
+  "required": ["format", "at", "stages"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The format this file is written in."
+    },
+    "neoforge:conditions": {
+      "type": "array",
+      "items": { "type": "object", "required": ["type"] },
+      "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+    },
+    "at": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" },
+      "description": "The stations it runs on."
+    },
+    "takes": {
+      "type": "string",
+      "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "not": { "const": "minecraft:air" },
+      "description": "What a hand lays down to start it: an item, or # and a tag. Without it, it starts by itself in every empty slot."
+    },
+    "away": {
+      "oneOf": [
+        { "enum": ["goes_on", "waits"] },
+        { "type": "integer", "minimum": 1, "maximum": 6307200000 }
+      ],
+      "default": "goes_on",
+      "description": "With nobody there it goes on, or stands still, or goes on for so many ticks."
+    },
+    "spoils_away": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether a dose may go over its window with nobody there. Otherwise it stops halfway through it."
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/stage" },
+      "description": "What the work goes through. It starts in the first."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,32}$"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": -1000000000,
+      "maximum": 1000000000
+    },
+    "span": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "min": { "$ref": "#/$defs/amount" },
+        "max": { "$ref": "#/$defs/amount" }
+      },
+      "description": "From the one to the other, both included; either may be left out. min is not above max (checked at load)."
+    },
+    "when": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "maxProperties": 16,
+      "additionalProperties": {
+        "oneOf": [
+          { "enum": ["any", "none"] },
+          { "$ref": "#/$defs/span" }
+        ]
+      },
+      "description": "What must hold, all of it: each reading, level or pool by name, and where it must stand. any is more than 0, none is 0."
+    },
+    "stage": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "doses": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/dose" },
+          "default": [],
+          "description": "What gathers in the slot during this stage. Those that eat do so in this order."
+        },
+        "goes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "right": { "$ref": "#/$defs/name" },
+            "too_much": { "$ref": "#/$defs/name" }
+          },
+          "description": "The later stage it enters by itself, once its doses are right or one is too much."
+        },
+        "lift": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "too_little": { "$ref": "#/$defs/lift" },
+            "right": { "$ref": "#/$defs/lift" },
+            "too_much": { "$ref": "#/$defs/lift" }
+          },
+          "description": "What a hand gets, by how the stage stands. Where nothing is said it is the half-worked piece, or nothing for a process that starts by itself."
+        }
+      }
+    },
+    "dose": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "gains": {
+          "oneOf": [
+            { "$ref": "#/$defs/amount" },
+            { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/gain" } }
+          ],
+          "description": "What it gains a tick: always the same, or the sum of the lines that hold."
+        },
+        "eats": {
+          "$ref": "#/$defs/name",
+          "description": "The pool it takes what it gains from: all of it, or nothing."
+        },
+        "right": {
+          "$ref": "#/$defs/span",
+          "description": "Its window. Under it is too little, over it too much."
+        },
+        "most": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000000000,
+          "default": 1000000000,
+          "description": "Where it stops."
+        },
+        "carries": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether it goes on from what the slot had under this name in the stage before."
+        }
+      }
+    },
+    "gain": {
+      "type": "object",
+      "required": ["add"],
+      "additionalProperties": false,
+      "properties": {
+        "add": {
+          "$ref": "#/$defs/amount",
+          "description": "What the line adds; below 0 it takes away, which a dose that eats cannot (checked at load)."
+        },
+        "when": { "$ref": "#/$defs/when" },
+        "short_of": {
+          "$ref": "#/$defs/name",
+          "description": "It holds only in a tick in which this slot found too little in this pool, which another dose of the stage eats (checked at load)."
+        }
+      }
+    },
+    "lift": {
+      "oneOf": [
+        { "enum": ["piece", "refused"] },
+        {
+          "type": "object",
+          "required": ["item"],
+          "additionalProperties": false,
+          "properties": {
+            "item": {
+              "$ref": "#/$defs/id",
+              "not": { "const": "minecraft:air" }
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64,
+              "default": 1,
+              "description": "How many of it."
+            },
+            "then": {
+              "$ref": "#/$defs/name",
+              "description": "The stage the slot starts over from. Without it the slot is empty after."
+            },
+            "run": {
+              "type": ["object", "array"],
+              "description": "What Heddle does with the item: any outcome."
+            }
+          }
+        }
+      ]
+    }
+  }
+}
