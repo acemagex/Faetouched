@@ -1,0 +1,5 @@
+{
+  "format": 1,
+  "element": "cantrip:fire",
+  "show": { "type": "cantrip:test_note", "value": { "type": "cantrip:resistance" } }
+}
