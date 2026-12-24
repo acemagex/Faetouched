@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 336,
-  "total_kb": 2154.7,
+  "doc_count": 337,
+  "total_kb": 2164.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2855,8 +2855,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11423,
-      "kb": 11.2,
+      "bytes": 11609,
+      "kb": 11.3,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2876,8 +2876,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 16269,
-      "kb": 15.9,
+      "bytes": 16381,
+      "kb": 16,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -3453,8 +3453,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1735,
-      "kb": 1.7,
+      "bytes": 2041,
+      "kb": 2,
       "depth": 3,
       "covers": [
         "minecraft/config/photon-client.toml"
@@ -4648,10 +4648,10 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.25.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.26.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "bytes": 4771,
       "kb": 4.7,
       "depth": 2,
@@ -5830,7 +5830,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.25.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.26.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
@@ -5980,8 +5980,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8340,
-      "kb": 8.1,
+      "bytes": 8439,
+      "kb": 8.2,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -6034,15 +6034,38 @@
       "used_by": [],
       "related_by": []
     },
+    "suite/heddle/docs/effect-files.md": {
+      "id": "suite/heddle/docs/effect-files.md",
+      "title": "Heddle Effect Files: Layers, Moments & Live Editing",
+      "summary": "Making a spell's visuals: layered effect files (format 2), reusable layers, gem and wood colours, the live preview and what an effect costs.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 8946,
+      "kb": 8.7,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/schemas/layered_effect.schema.json",
+        "suite/heddle/schemas/layer.schema.json",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/effect/**",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/effect/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scenes-picking-and-effects.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.25.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.26.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 4820,
-      "kb": 4.7,
+      "updated": "2026-12-24",
+      "bytes": 4953,
+      "kb": 4.8,
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -6226,9 +6249,9 @@
       "summary": "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 12024,
-      "kb": 11.7,
+      "updated": "2026-12-24",
+      "bytes": 12263,
+      "kb": 12,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/effect.schema.json",
@@ -6239,7 +6262,8 @@
       ],
       "relates_to": [],
       "used_by": [
-        "knowledge/gameplay/diegetic-ui/library.md"
+        "knowledge/gameplay/diegetic-ui/library.md",
+        "suite/heddle/docs/effect-files.md"
       ],
       "related_by": []
     },
@@ -6273,9 +6297,9 @@
       "summary": "Using Heddle JSON Schemas for editor validation, embedded jar schemas under META-INF/heddle/schemas/, and doc markers.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5772,
-      "kb": 5.6,
+      "updated": "2026-12-24",
+      "bytes": 6062,
+      "kb": 5.9,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/**"
