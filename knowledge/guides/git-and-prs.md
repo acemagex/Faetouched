@@ -36,6 +36,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
    Fetches `origin/main`, creates `.tasks/gh-<N>` on branch `task/gh-<N>-<slug>`, makes `status:in-progress` the issue's only `status:` label (it warns if it can't), and syncs Project #1. For standalone maintenance without an issue, create a worktree on `feat/`, `fix/`, `docs/`, `chore/`, or `refactor/<slug>` branched from `main`.
 2. **Work inside the worktree without `cd`:**
    Use absolute paths or `git -C "<worktree>"` so your shell never holds an open directory handle on `.tasks/gh-<N>` (which blocks later cleanup) and never leaks edits into the live Prism instance (`main`).
+   In a fresh clone (a cloud session's too), run `git config core.hooksPath .githooks` first, or `node tools/dev-setup.js`, which does it: until then no hook scans commits for secrets or guards `main`.
 3. **Run verification before pushing:**
    ```bash
    node tools/verify.js --changed
@@ -52,6 +53,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
    Checks for a clean working tree, runs `tools/verify.js --changed`, pushes the branch, and opens a PR containing `Closes #<issue#>`. (For non-issue branches, push with `git -C "<worktree>" push -u origin <branch>` and open a PR with `gh pr create`.)
 5. **CI & merge:**
    - GitHub Actions runs both required status checks on every PR: **Verify docs, IDs, lint, schemas & hygiene** (`verify.js --ci --public`) and **Build & test suite + fixes (JDK 21)**, which also checks the built suite jars against the jar rules (`suite.js check --no-build`). A job that hangs fails by itself, after 10 and 30 minutes. A build far slower than its usual 3 to 4 minutes is most likely a slow GitHub runner: cancel it and run it again.
+   - GitHub's cache holds only Gradle and the libraries (key: the build files), saved by `main` alone. Minecraft's own files may not be given out and pull requests can read the cache, so each run fetches the game from Mojang, and a step fails if a game file is among the cached ones.
    - `main` uses `required_approving_review_count: 0` so the solo maintainer can merge verified agent PRs without self-approval deadlock; external fork PRs still require maintainer merge.
    - Always check CI results after pushing (`gh pr checks <pr#>` or `gh run list --limit 3`, `gh run view <id> --log-failed`).
    - Two PRs that both edit docs conflict in the generated files (`llms.txt`, `knowledge/timeline.json`, `knowledge/world/map.json`, `knowledge/world/llms-pilot.txt`), and CI doesn't start on a conflicting PR. Merge `origin/main` into the branch, then rebuild them instead of resolving by hand: `node tools/gen-docs-index.js --write` and `node tools/gen-knowledge-v2-map.js --write`.

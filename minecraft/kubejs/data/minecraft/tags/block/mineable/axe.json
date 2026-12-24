@@ -3,6 +3,10 @@
     {
       "id": "faetouched:cantrip_workstation",
       "required": false
+    },
+    {
+      "id": "faetouched:haft_mending_bench",
+      "required": false
     }
   ]
 }

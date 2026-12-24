@@ -6,7 +6,8 @@
 // from minecraft/mods/.index/*.pw.toml (via packwiz-installer-bootstrap in
 // mods-only mode, so local kubejs/ and config/ edits are NEVER overwritten),
 // building and installing Faetouched Fixes and all active suite/ mods via
-// Gradle (JDK 21), and creating a starter instance.cfg if missing.
+// Gradle (JDK 21), and creating a starter instance.cfg if missing. It also turns on the commit checks (.githooks),
+// which a fresh clone has but does not use.
 //
 // Usage:
 //   node tools/dev-setup.js [options]
@@ -550,6 +551,22 @@ function looksInsidePrismInstances(root = ROOT) {
 
 // ---------- main ----------
 
+// Points git at .githooks unless this clone uses some hooks folder already (its own, or a personal one set for every
+// repository, which is left alone and named). Returns the line to print. write false: only says what it would do.
+function turnOnHooks(root = ROOT, write = true, env = process.env) {
+  const git = (...a) => spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', env });
+  const by = 'git config core.hooksPath .githooks';
+  const now = git('config', '--get', 'core.hooksPath');
+  const at = (now.stdout || '').trim();
+  if (now.error || now.status > 1) return `could not be read (${(now.error ? now.error.message : now.stderr || '').trim()}); turn them on with: ${by}`;
+  if (at) {
+    return path.resolve(root, at) === path.join(path.resolve(root), '.githooks') ? 'on' : `OFF: git uses the hooks in ${at}; to use this project's instead: ${by}`;
+  }
+  if (!write) return 'will turn on (.githooks)';
+  const set = git('config', 'core.hooksPath', '.githooks');
+  return set.status === 0 ? 'turned on (.githooks)' : `could not be turned on (${(set.stderr || '').trim()}); by hand: ${by}`;
+}
+
 async function run(opts, root = ROOT) {
   if (opts.help) {
     usage();
@@ -581,6 +598,7 @@ async function run(opts, root = ROOT) {
   const cfgPath = path.join(root, 'instance.cfg');
   const willCreateCfg = !fs.existsSync(cfgPath);
   console.log(`  instance.cfg:     ${willCreateCfg ? `will create ("${opts.name}", ${memoryMb} MB RAM, no auto-updater)` : 'already exists (kept unchanged)'}`);
+  console.log(`  Commit checks:    ${turnOnHooks(root, !opts.dryRun)}`);
 
   if (opts.dryRun) {
     if (!opts.skipMods) {
@@ -651,6 +669,7 @@ async function main() {
 if (require.main === module) main();
 
 module.exports = {
+  turnOnHooks,
   BOOTSTRAP_VERSION,
   BOOTSTRAP_URL,
   BOOTSTRAP_SHA256,
