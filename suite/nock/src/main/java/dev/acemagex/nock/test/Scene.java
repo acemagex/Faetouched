@@ -26,10 +26,8 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -234,11 +232,15 @@ final class Scene {
 
     /** From now on what they are told and what they tell takes so long to come and go, in milliseconds. Nothing is sent to them. */
     void late(final FakePlayer p, final int latency) {
-        // it makes itself the player's connection
-        new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+        // it takes the place of the stand-in's own, over the same connection to nobody
+        new ServerGamePacketListenerImpl(level.getServer(), p.connection.getConnection(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
             @Override
             public int latency() {
                 return latency;
+            }
+
+            @Override
+            public void send(final Packet<?> packet) {
             }
 
             @Override
