@@ -1,7 +1,7 @@
 {
   "format": 1,
   "creature": "faetouched:hound",
-  "says": "Hunts any player it senses: runs at them, bites as it runs past, and circles before it comes again. Every number is a placeholder.",
+  "says": "Hunts any player it senses. In a group it goes where its part sends it, and springs from there when it has the turn; alone it runs at them, bites as it runs past, and circles before it comes again. Every number is a placeholder.",
   "body": "hound.body.json",
   "area": { "radius": "area_radius", "under": "area_under" },
   "start": "calm",
@@ -17,11 +17,21 @@
     "bite_notice": { "value": 12, "says": "ticks its bite shows itself before its teeth shut" },
     "bite_range": { "value": 1.4, "says": "blocks off at the most as they shut" },
     "bite_room": { "value": -0.5, "says": "and at the least: below 0 it is just past them" },
+    "bite_rest": { "value": 40, "says": "ticks from one bite of its own to the next" },
+    "spring": { "value": 0.32, "says": "blocks a tick its bite carries it when it begins from standing: as hound.body.json says" },
+    "spring_range": { "value": 1.9, "says": "blocks off at the most as its teeth shut, from standing" },
     "bite_reach": { "value": 2, "says": "blocks from its middle that its teeth reach" },
     "bite_wide": { "value": 1, "says": "blocks to either side that they reach" },
     "bite_damage": { "value": 4, "says": "half hearts a bite takes before armour" },
     "too_near": { "value": 3, "says": "blocks off below which it has no room for another run at them" },
-    "loose_for": { "value": 40, "says": "ticks it circles before it comes again: no fewer than its bite rests" }
+    "loose_for": { "value": 40, "says": "ticks it circles before it comes again: no fewer than its bite rests" },
+    "heel_beyond": { "value": 14, "says": "blocks from its leader at which it goes after it, with nobody to hunt" },
+    "leash": { "value": 24, "says": "blocks from its leader at which it leaves the hunt and goes back to it" },
+    "chase_after": { "value": 60, "says": "ticks it tries to get to its place before it runs straight at whoever runs from it" },
+    "chase_within": { "value": 9, "says": "blocks off at the most for that" },
+    "feint_rest": { "value": 40, "says": "ticks from one feint of its own to the next" },
+    "rush_rest": { "value": 50, "says": "ticks from one rush to the next, while it drives them" },
+    "howl_beyond": { "value": 8, "says": "blocks off at the least for it to stop and howl" }
   },
 
   "facts": {
@@ -34,6 +44,18 @@
     "home": { "type": "home" },
     "home_gap": { "type": "distance", "to": "home" },
     "going": { "type": "going" },
+    "turn": { "type": "my_turn", "attack": "bite" },
+    "part": { "type": "my_part" },
+    "place": { "type": "my_place" },
+    "place_gap": { "type": "distance", "to": "place" },
+    "leader": { "type": "leader" },
+    "leader_gap": { "type": "distance", "to": "leader" },
+    "size": { "type": "group_size" },
+    "called_hunt": { "type": "since_call", "call": "hunt" },
+    "called_answer": { "type": "since_call", "call": "answer" },
+    "since_bite": { "type": "since_state", "state": "bite" },
+    "since_feint": { "type": "since_state", "state": "hunt.feint" },
+    "since_rush": { "type": "since_state", "state": "hunt.rush" },
     "ahead": { "type": "ahead" }
   },
 
@@ -52,7 +74,9 @@
       "start": "calm.stand",
       "stays": true,
       "go": [
-        { "to": "hunt", "when": "has(prey) and not told_calm" },
+        { "to": "scatter", "when": "part == 'scatter' and not told_calm" },
+        { "to": "hunt", "when": "has(prey) and not told_calm and not (has(leader) and leader_gap > leash)" },
+        { "to": "heel", "when": "has(leader) and leader_gap > heel_beyond and not told_calm" },
         { "to": "calm.home", "when": "has(home) and home_gap > area_radius" }
       ]
     },
@@ -78,17 +102,23 @@
 
     "hunt": {
       "says": "Goes for the player it senses.",
-      "while": { "pace": "run", "ways": ["walk"] },
-      "start": "hunt.run",
-      "go": [{ "to": "calm", "when": "not has(prey)" }],
+      "while": { "pace": "run", "ways": ["walk"], "hunts": "prey" },
+      "start": [{ "to": "hunt.place", "when": "has(place) and size > 1" }, { "to": "hunt.run" }],
+      "go": [
+        { "to": "calm", "when": "not has(prey)" },
+        { "to": "scatter", "when": "part == 'scatter'" },
+        { "to": "heel", "when": "has(leader) and leader_gap > leash" },
+        { "to": "bite", "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and turn" }
+      ],
       "otherwise": "calm"
     },
     "hunt.run": {
-      "says": "Runs at them.",
+      "says": "Runs at them: alone, or until its group has a part for it.",
       "stays": true,
       "do": [{ "type": "go_to", "to": "prey", "within": 1 }],
       "go": [
-        { "to": "bite", "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open'" },
+        { "to": "hunt.howl", "when": "(called_hunt < 5 or called_answer < 5) and gap > howl_beyond" },
+        { "to": "hunt.place", "when": "has(place) and size > 1" },
         { "to": "hunt.loose", "when": "gap - closing * bite_notice < bite_room or going == 'no_way' or going == 'arrived'" }
       ]
     },
@@ -96,15 +126,101 @@
       "says": "Runs about near them without biting, until it has room to come again.",
       "do": [{ "type": "wander", "round": "prey", "within": 8 }],
       "stays": true,
-      "go": [{ "to": "hunt.run", "when": "time_here >= loose_for and gap > too_near + 2 or time_here >= 4 * loose_for" }]
+      "go": [
+        { "to": "hunt.place", "when": "has(place) and size > 1 and time_here >= 10" },
+        { "to": "hunt.run", "when": "time_here >= loose_for and gap > too_near + 2 or time_here >= 4 * loose_for" }
+      ]
+    },
+    "hunt.howl": {
+      "says": "Stops, lifts its head and howls: the hunt begins.",
+      "while": { "pace": "still" },
+      "do": [{ "type": "play", "clip": "howl" }],
+      "go": [{ "to": "hunt.run", "when": "gap <= howl_beyond" }],
+      "then": "hunt.run"
+    },
+    "hunt.place": {
+      "says": "Runs to the place its part gives it.",
+      "stays": true,
+      "do": [{ "type": "go_to", "to": "place", "within": 0.7 }],
+      "go": [
+        { "to": "hunt.run", "when": "not (has(place) and size > 1)" },
+        { "to": "hunt.howl", "when": "(called_hunt < 5 or called_answer < 5) and gap > howl_beyond" },
+        { "to": "hunt.there", "when": "going == 'arrived' or going == 'no_way'" },
+        { "to": "hunt.chase", "when": "time_here > chase_after and gap < chase_within and part != 'cut_off' and part != 'aside'" }
+      ]
+    },
+    "hunt.chase": {
+      "says": "They run, and its place with them: runs straight at them.",
+      "stays": true,
+      "do": [{ "type": "go_to", "to": "prey", "within": 1 }],
+      "go": [
+        { "to": "hunt.place", "when": "part == 'aside' or part == 'cut_off'" },
+        { "to": "hunt.loose", "when": "gap - closing * bite_notice < bite_room or going == 'no_way' or going == 'arrived' or not (has(place) and size > 1)" }
+      ]
+    },
+    "hunt.there": {
+      "says": "Is in its place, faces them, and waits for its moment.",
+      "stays": true,
+      "while": { "pace": "still" },
+      "do": [{ "type": "face", "to": "prey" }],
+      "go": [
+        { "to": "hunt.run", "when": "not (has(place) and size > 1)" },
+        { "to": "hunt.feint", "when": "part == 'feint' and since_feint >= feint_rest and off < 30 and gap < 5" },
+        { "to": "bite", "when": "part != 'aside' and gap - (closing + spring) * bite_notice <= spring_range and gap - (closing + spring) * bite_notice >= bite_room and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and turn" },
+        { "to": "hunt.rush", "when": "part == 'drive' and since_rush >= rush_rest and off < 15 and gap > 4 and ahead == 'open'" },
+        { "to": "hunt.place", "when": "place_gap > 1.5 and time_here >= 5" }
+      ]
+    },
+    "hunt.feint": {
+      "says": "Snaps at the air with its head high, and barks: no bite.",
+      "while": { "pace": "still" },
+      "do": [{ "type": "play", "clip": "feint" }, { "type": "face", "to": "prey" }],
+      "then": "hunt.loose"
+    },
+    "hunt.rush": {
+      "says": "Comes at them for a moment, to drive them on.",
+      "do": [{ "type": "go_to", "to": "prey", "within": 2 }],
+      "most": 8,
+      "go": [{ "to": "hunt.place", "when": "going == 'arrived' or going == 'no_way' or gap < 3" }],
+      "otherwise": "hunt.place"
+    },
+    "heel": {
+      "says": "Is too far from its leader: runs back to it.",
+      "rest": 100,
+      "stays": true,
+      "while": { "pace": "run", "ways": ["walk"] },
+      "do": [{ "type": "go_to", "to": "leader", "within": 5 }],
+      "go": [
+        { "to": "scatter", "when": "part == 'scatter'" },
+        { "to": "calm", "when": "not has(leader) or leader_gap < 8 or going == 'arrived' or going == 'no_way' and time_here >= 100" }
+      ]
+    },
+    "scatter": {
+      "says": "Its leader is dead: runs from them.",
+      "stays": true,
+      "while": { "pace": "run", "ways": ["walk"] },
+      "start": "scatter.run",
+      "go": [{ "to": "calm", "when": "part != 'scatter'" }]
+    },
+    "scatter.run": {
+      "says": "Runs.",
+      "stays": true,
+      "do": [{ "type": "go_to", "to": "place", "within": 1 }],
+      "go": [{ "to": "scatter.stand", "when": "going == 'arrived' or going == 'no_way'" }]
+    },
+    "scatter.stand": {
+      "says": "Can get no further.",
+      "stays": true,
+      "while": { "pace": "still" },
+      "go": [{ "to": "scatter.run", "when": "time_here >= 10" }]
     },
     "bite": {
       "says": "Lowers its head and opens its jaws, and snaps as it runs through them.",
-      "rest": 40,
       "commits": true,
       "ignores": ["calm"],
-      "while": { "pace": "run" },
+      "while": { "pace": "run", "hunts": "prey" },
       "do": [
+        { "type": "hold_turn", "attack": "bite" },
         { "type": "play", "clip": "bite" },
         { "type": "hit", "who": "prey", "at": "snap", "until": "snap_end", "within": "bite_reach", "wide": "bite_wide", "damage": "bite_damage", "knockback": 0.3 }
       ],

@@ -15,7 +15,7 @@ relates_to:
 
 # Hunting Together
 
-The rules without a game are built and tested in [Instinct](../../../suite/instinct/docs/engine.md) ("Groups"); nothing in the game uses them yet. The hound is in the game, and hunts for itself. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
+[Instinct](../../../suite/instinct/docs/in-the-game.md#hunting-together) plays the rules in the game; `minecraft/kubejs/data/faetouched/instinct/leshy.group.json` holds the numbers for the Leshy and its hounds. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
 
 ## The Five Rules
 
@@ -38,6 +38,7 @@ The rules without a game are built and tested in [Instinct](../../../suite/insti
 | Openings | turned away 3, healing 3, in mid-swing 2, shield towards another 2 | added up; the nearer of two equals goes first |
 
 - **Blows are timed, not starts.** The body file says when each attack strikes, so the group works out when the second must begin. A bite shows itself for 12 ticks: the second hound begins about 10 ticks after the first.
+- **The Leshy asks early:** from 16 blocks off, as it sprints at them, so its lane is clear by the time its head goes down.
 - **A turn is given, then begun.** Until it begins, a better opening takes it. Once begun, it is kept to its end. One not begun within 20 ticks goes back. A better opening that is only too early makes the worse ones wait.
 - **The Leshy's hold is safe.** Whoever is gored is held for 30 ticks, and the shortest pause is 40, so no hound bites a player who can't move.
 - **A blow from behind is always heard.** Openings favour a player who looks away, so each bite begins with a growl.
@@ -91,8 +92,9 @@ The tree still decides what each creature does; the group only answers its quest
 
 - **Put down only on purpose:** `/leshy hounds [count]` beside a Leshy, `/summon`, or the test world. It never spawns naturally. Ordinary wolves don't change.
 - **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops.
+- **In a group** it runs to its place, faces the player and springs from there. Whoever outruns it for 3 seconds, it runs straight at.
 - **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. It guards 48 blocks round where it was put down.
-- **Tied to its leader,** once the group is in the game: it keeps to the Leshy's area and stays within 24 blocks of it.
+- **Tied to its leader:** 24 blocks off it leaves the hunt and goes back to it; with nobody to hunt, 14 blocks off.
 
 Placeholders to replace; none is copied from the game or another mod. The model, clips and texture are plain grey boxes; the Blockbench file and the sounds don't exist yet:
 
@@ -116,8 +118,8 @@ Speed comes first. The group thinks once for all its members, every 10 ticks, an
 
 1. The group with no game: turns, parts and the file's checks, tested on made-up fights. **Built.**
 2. The hound: placeholder body, its own simple hunt and bite, the command. **Built.**
-3. The group in the game: openings, places round the player, turns.
-4. The Leshy as leader: driving, howls and answers, disorder, the measurement.
+3. The group in the game: openings, places round the player, turns. **Built.**
+4. The Leshy as leader: driving, howls and answers, disorder. **Built;** test M9 makes the measurement.
 
 ## Open Questions
 

@@ -27,6 +27,8 @@
     "gore_reach": { "value": 4.5, "says": "blocks from its middle that its antlers reach (placeholder)" },
     "gore_wide": { "value": 2.8, "says": "blocks to either side that they reach (placeholder)" },
     "gore_damage": { "value": 8, "says": "what a gore does before armour (placeholder)" },
+    "gore_rest": { "value": 60, "says": "ticks from one gore to the next" },
+    "gore_wish": { "value": 16, "says": "blocks off at which it asks its hounds for the room to gore, so that they clear its way (placeholder)" },
     "gore_push": { "value": 1.1, "says": "how hard it throws them along its way (placeholder)" },
     "hold_pace": { "value": 16, "says": "ticks it keeps a pace on its way to a caller" }
   },
@@ -55,6 +57,8 @@
     "crossing": { "type": "crossing" },
     "landed": { "type": "landed" },
     "stage": { "type": "stage" },
+    "since_gore": { "type": "since_state", "state": "gore" },
+    "turn": { "type": "my_turn", "attack": "gore" },
     "broken": { "type": "rule", "condition": { "type": "cantrip:broken" } }
   },
 
@@ -161,7 +165,7 @@
 
     "hunt": {
       "says": "Goes for the player it senses.",
-      "while": { "box": "upright", "ways": ["walk", "leap"] },
+      "while": { "box": "upright", "ways": ["walk", "leap"], "hunts": "prey" },
       "do": [{ "type": "go_to", "to": "prey", "within": 2 }],
       "start": [{ "to": "hunt.notice", "when": "off >= 45" }, { "to": "hunt.walk" }],
       "go": [
@@ -203,7 +207,7 @@
       "while": { "pace": "sprint", "box": "all_fours" },
       "stays": true,
       "go": [
-        { "to": "gore", "when": "gap - closing * gore_notice <= gore_range and gap - closing * gore_notice >= gore_room and rise < 1.5 and rise > -1.5 and off < 10 and ahead == 'open'" },
+        { "to": "gore", "when": "gap < gore_wish and since_gore >= gore_rest and rise < 1.5 and rise > -1.5 and off < 10 and ahead == 'open' and turn and gap - closing * gore_notice <= gore_range and gap - closing * gore_notice >= gore_room" },
         { "to": "hunt.caught", "when": "gap <= reach and rise < 2" },
         { "to": "hunt.walk", "when": "off > 45" },
         { "to": "hunt.jog", "when": "ahead != 'open'" }
@@ -239,11 +243,11 @@
     },
     "gore": {
       "says": "Lowers its head as it charges, straight on, then hooks its antlers into them without slowing, and runs on past. It breaks off for a stagger or a fall.",
-      "rest": 60,
       "commits": true,
       "ignores": ["shown", "calm"],
-      "while": { "pace": "sprint", "box": "all_fours" },
+      "while": { "pace": "sprint", "box": "all_fours", "hunts": "prey" },
       "do": [
+        { "type": "hold_turn", "attack": "gore" },
         { "type": "play", "clip": "gore" },
         {
           "type": "hit", "who": "prey", "at": "hook", "until": "hook_end", "within": "gore_reach", "wide": "gore_wide", "damage": "gore_damage", "knockback": "gore_push",
@@ -255,7 +259,7 @@
     },
     "turn": {
       "says": "Has run past them: stands and turns back.",
-      "while": { "pace": "still", "box": "upright" },
+      "while": { "pace": "still", "box": "upright", "hunts": "prey" },
       "do": [{ "type": "face", "to": "prey" }],
       "most": 45,
       "go": [{ "to": "calm", "when": "not has(prey)" }, { "to": "hunt", "when": "off < 30" }],
@@ -264,7 +268,7 @@
     "staggered": {
       "says": "Its guard is broken: it stands and can do nothing until that is over.",
       "ignores": ["shown", "fall", "calm"],
-      "while": { "pace": "still", "box": "upright" },
+      "while": { "pace": "still", "box": "upright", "hunts": "prey" },
       "most": 200,
       "go": [{ "to": "calm", "when": "not broken" }],
       "otherwise": "calm"
@@ -292,7 +296,7 @@
     "fall": {
       "says": "Has lost its footing and falls.",
       "ignores": ["calm"],
-      "while": { "pace": "still", "box": "all_fours" },
+      "while": { "pace": "still", "box": "all_fours", "hunts": "prey" },
       "most": 200,
       "go": [
         { "to": "land", "when": "airborne == 0 and fell >= 1.5" },
@@ -302,7 +306,7 @@
     },
     "land": {
       "says": "Comes down hard on its feet and gets up.",
-      "while": { "pace": "still", "box": "upright" },
+      "while": { "pace": "still", "box": "upright", "hunts": "prey" },
       "do": [{ "type": "play", "clip": "land_feet" }],
       "then": [{ "to": "hunt", "when": "has(prey)" }, { "to": "calm" }]
     },
