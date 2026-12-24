@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 341 canonical v2 docs (2194.5 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 342 canonical v2 docs (2206.8 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.5 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -40,7 +40,7 @@
 - `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js] [used_by: 3]
 - `knowledge/gameplay/story/index.md` (router, 1.6 KB): The Merchant and story delivery stack, eight-character fae cast, Stages 1-4 plotline beats, and C1-C10 exclusive choice pairs.
 - `knowledge/gameplay/progression/index.md` (router, 1.5 KB): Stage gating models, exclusive contract choices (M1-M7), exploit mitigations, open multiplayer/EMI decisions, and jar-verified FTB Quests/AStages internals.
-- `knowledge/gameplay/professions/index.md` (router, 5.3 KB): Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives. [used_by: 1]
+- `knowledge/gameplay/professions/index.md` (router, 5.5 KB): Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives. [used_by: 1]
 - `knowledge/gameplay/processing/index.md` (router, 4.6 KB): Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques. [used_by: 2]
 - `knowledge/gameplay/materials/index.md` (router, 2.4 KB): Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.
 - `knowledge/gameplay/index.md` (router, 3.4 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
