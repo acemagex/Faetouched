@@ -185,7 +185,7 @@
       }
     },
     "sounding": {
-      "description": "Stint 0.15.0: the ideal places are hidden, and a left-click on the rock answers with how near the nearest one is (docs/data-formats-veins-ear.md). Needs score accuracy and take_back false.",
+      "description": "Stint 0.15.0: the ideal places are hidden, and a left-click on the rock answers with how near the nearest one is (docs/data-formats-veins-ear.md). On stint:set_props it needs score accuracy and take_back false.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

@@ -68,8 +68,8 @@ Each spike is a wedge between two feathers. Rock grips each one differently, so 
 
 A stone vein takes no spikes, so it has **one flaw and one blow**: tap to find it, then right-click to strike there. The distance gives the score, which sets Cut (the live stone vein sets none). Built, test only: `/vein ear tin`.
 
-- **The flaw always lies on an open face,** so nothing has to be dug free. A vein with little of it showing is quick to sound.
-- **The first right-click does nothing until one tap has been heard,** or a double click on marking would spend the only blow.
+- **The flaw lies on an open face,** so as a rule nothing has to be dug free (a face onto a hollow behind the vein, or onto lava, counts as open too). A vein with little of it showing is quick to sound.
+- **The right-click does nothing until one tap has been heard,** or a double click on marking would spend the only blow. The same holds for whoever takes a left vein up again.
 - One blow takes the whole vein, wherever it falls, with any hand and at full count.
 
 ## What It Uses and What Is Missing

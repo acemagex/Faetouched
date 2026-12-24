@@ -342,12 +342,17 @@
     },
     {
       "name": "sound-blow-after-a-tap",
-      "says": "a sounding step takes no blow until a tap has been answered, so the click that marked the target cannot run on into it",
+      "says": "a sounding step takes no blow until a tap has been answered since the target was taken up, so the click that took it up cannot run on into it",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-blow-on-an-open-face",
+      "says": "a sounding step takes no blow on a covered face",
       "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
     },
     {
       "name": "sound-flaws-differ",
-      "says": "targets of one shape hide their flaw in different places, and a target keeps its own, and what was heard, through a player leaving and another taking over",
+      "says": "targets of one shape hide their flaw in different places, and a target keeps its own through a player leaving and another taking over",
       "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
     }
   ]

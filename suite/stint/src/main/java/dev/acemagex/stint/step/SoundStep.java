@@ -28,7 +28,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * {@code stint:sound} (0.17.0, docs/data-formats-veins-ear.md): the target hides one flaw on an open face. Taps answer with
  * how near it is ({@link Sounding}, the rule the spikes share), and one blow ends the step, scored by how near the flaw it
- * fell. A blow is taken only once a tap has been answered, so the click that marked the target cannot run on into it.
+ * fell. A blow is taken only once a tap has been answered since the target was taken up, so the click that took it up cannot
+ * run on into it.
  */
 public final class SoundStep implements StepType<SoundStep.Settings, SoundStep.State, SetProps.Place> {
 
@@ -38,7 +39,7 @@ public final class SoundStep implements StepType<SoundStep.Settings, SoundStep.S
     /** {@code radius}: how far from the flaw a blow scores 0. */
     public record Settings(int grid, double radius, Optional<ResourceLocation> sound, Sounding.Settings sounding) { }
 
-    /** The hidden flaw (none before the step begins), and whether a tap has been answered. */
+    /** The hidden flaw (none before the step begins), and whether a tap has been answered since the target was taken up. */
     public record State(Optional<Anchor.Face> flaw, boolean heard) {
         static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
                 SetProps.State.FACE.optionalFieldOf("flaw").forGetter(State::flaw),
@@ -78,6 +79,12 @@ public final class SoundStep implements StepType<SoundStep.Settings, SoundStep.S
     @Override
     public void begin(final StepContext<Settings, State> ctx) {
         ctx.state(new State(hidden(VeinFaces.members(ctx), VeinFaces.full(ctx.level()), ctx.settings().grid(), ctx.level().random::nextDouble), false));
+    }
+
+    /** Taken up again, by anyone: the flaw stays where it is, and that click cannot run on into the blow either. */
+    @Override
+    public void resumed(final StepContext<Settings, State> ctx) {
+        ctx.state(new State(ctx.state().flaw(), false));
     }
 
     /** One cell of the open faces, each as likely as the next; of the whole shell where every face is covered. */

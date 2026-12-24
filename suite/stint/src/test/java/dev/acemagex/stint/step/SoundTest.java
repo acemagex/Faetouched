@@ -47,6 +47,31 @@ class SoundTest {
         assertTrue(read("{ \"sounding\": 3 }").error().isPresent());
     }
 
+    private static dev.acemagex.stint.data.StintData load(final String kind, final String more) {
+        final ResourceLocation t = ResourceLocation.parse("mypack:target");
+        return dev.acemagex.stint.data.StintData.readAll(
+                java.util.Map.of(t, TestEnv.json("{ \"format\": 1, \"kind\": \"" + kind + "\", \"floor\": \"none\", \"sequence\": \"mypack:seq\" }")),
+                java.util.Map.of(S, TestEnv.json("{ \"format\": 1, \"steps\": [ { \"id\": \"sound\", \"type\": \"stint:sound\"" + more + " }, { \"id\": \"end\", \"type\": \"test:plain\" } ] }")), TestEnv.ENV, m -> { });
+    }
+
+    @Test
+    void itIsNeverOptional() {
+        assertTrue(load("block_blob", "").sequence(S).isPresent());
+        final var d = load("block_blob", ", \"optional\": true");
+        assertTrue(d.sequence(S).isEmpty());
+        assertTrue(d.refused().get(0).contains("never optional"), d.refused().toString());
+    }
+
+    @Test
+    void onlyATargetOfBlocksHidesAFlaw() {
+        assertEquals(1, load("block_blob", "").targets().size());
+        for (final String kind : List.of("zone", "entity")) {
+            final var d = load(kind, "");
+            assertTrue(d.targets().isEmpty(), kind);
+            assertTrue(d.refused().get(0).contains("made of blocks"), d.refused().toString());
+        }
+    }
+
     @Test
     void theFlawLiesOnAnOpenFaceAndAnyOfThem() {
         final List<BlockPos> vein = box(3, 2, 3);

@@ -78,8 +78,10 @@ final class SoundRows {
         click(p, r, flaw, false);
         click(p, r, flaw, false);
         final List<String> heard = EarRows.heard(key);
-        if (!heard.equals(List.of("stint:vein.hollow 0.6")) || !VeinRows.open(level, at, "sound")) return "two taps at once on the flaw gave " + heard + ", the step open " + VeinRows.open(level, at, "sound");
-        // one cell along the face: a third of a block off, and two thirds of the score
+        if (!heard.equals(List.of("stint:vein.hollow 0.8")) || !VeinRows.open(level, at, "sound")) return "two taps at once on the flaw gave " + heard + ", the step open " + VeinRows.open(level, at, "sound");
+        click(p, r, new Anchor.Face(flaw.pos(), OPEN.getOpposite(), 0.5F, 0.5F), true);
+        if (!VeinRows.open(level, at, "sound")) return "a blow on a covered face was taken";
+        // one cell along the face: a third of a block off, and with the file's radius of a half, a third of the score
         final Anchor.Face beside = new Anchor.Face(flaw.pos(), flaw.face(), flaw.u() < 0.4F ? flaw.u() + 1 / 3F : flaw.u() - 1 / 3F, flaw.v());
         TestScore.SCORES.remove(key);
         click(p, r, beside, true);
@@ -87,12 +89,12 @@ final class SoundRows {
             if (VeinRows.record(level, at).isPresent()) return "the blow did not end the stint: " + VeinRows.record(level, at).get().steps();
             for (final BlockPos m : VeinRows.members(at)) if (!level.getBlockState(m).isAir()) return "the vein was not taken whole";
             final OptionalDouble s = TestScore.SCORES.get(key);
-            return s != null && s.isPresent() && Math.abs(s.getAsDouble() - 2 / 3.0) < 1e-3 ? null : "a blow one cell from the flaw scored " + s;
+            return s != null && s.isPresent() && Math.abs(s.getAsDouble() - 1 / 3.0) < 1e-3 ? null : "a blow one cell from the flaw scored " + s;
         });
         return CarveRows.GOING_ON;
     }
 
-    // ---- sound-leave: no two veins alike, and the flaw and what was heard outlast the player who heard it --------------
+    // ---- sound-leave: no two veins alike, and the flaw outlasts its player, and each who takes it up taps first ------------
 
     private static String leave(final ServerLevel level) {
         final BlockPos at = CarveRows.place(level, 49);
@@ -115,10 +117,13 @@ final class SoundRows {
         final FakePlayer q = CraftRows.second(level, at);
         q.moveTo(at.getX() + 1.5, at.getY(), at.getZ() - 2.0, 180F, 0F);
         CarveRows.mark(Stint.engine(), q, at, OPEN);
-        if (!left || !before.heard() || !EarRows.holds(q, at) || !state(key).equals(before)) {
+        if (!left || !before.heard() || !EarRows.holds(q, at) || !state(key).equals(new SoundStep.State(before.flaw(), false))) {
             return "the first left " + left + ", the second holds it " + EarRows.holds(q, at) + " (" + CarveRows.lastStart + "): " + before + " became " + state(key);
         }
         click(q, r, before.flaw().orElseThrow(), true);
-        return VeinRows.open(level, at, "sound") ? "the second player's blow, after the first one's tap, was refused" : null;
+        if (!VeinRows.open(level, at, "sound")) return "the second player's blow was taken before a tap of their own";
+        click(q, r, before.flaw().orElseThrow(), false);
+        click(q, r, before.flaw().orElseThrow(), true);
+        return VeinRows.open(level, at, "sound") ? "the second player's blow, after their own tap, was refused" : null;
     }
 }

@@ -66,7 +66,7 @@ Each prop is a wedge the rock grips differently, so its ring tells how tight it 
 
 ## `stint:sound`
 
-One flaw and one blow (0.17.0), for a target that takes no props. The flaw is one cell of the open faces, each as likely as the next, drawn when the step begins and saved with the record. A left-click is a tap, answered as `sounding` says. A right-click is the blow: it ends the step, scored 1 at the flaw and falling to 0 at `radius`.
+One flaw and one blow (0.17.0), for a target of blocks that takes no props (a target file for a zone or an entity is refused with it). The flaw is one cell of the open faces, each as likely as the next (of all outer faces when every one is covered), drawn when the step begins and saved with the record. A left-click is a tap, answered as `sounding` says. A right-click is the blow: it ends the step, scored 1 at the flaw and falling to 0 at `radius`.
 
 <!-- schema: stint_sequence -->
 ```json
@@ -84,7 +84,7 @@ One flaw and one blow (0.17.0), for a target that takes no props. The flaw is on
 | `sound` | none | Heard at the blow |
 | `sounding` | the defaults above | The answers |
 
-- **No blow before a tap.** Until one tap has been answered the blow is refused with a hint, since a double click on marking would otherwise spend it.
+- **No blow before a tap.** Until one tap has been answered the blow is refused with a hint, since a double click on marking would otherwise spend it. Whoever takes the target up again taps once first too; the flaw stays where it was.
 - **Any hand may do it,** and the step is never optional. Rock laid over the flaw afterwards makes it dull, as above.
 - A blow in the wrong place costs score only.
 

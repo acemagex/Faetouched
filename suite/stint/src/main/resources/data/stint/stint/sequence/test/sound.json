@@ -1,5 +1,6 @@
 { "format": 1,
   "steps": [
     { "id": "mark", "type": "stint:mark" },
-    { "id": "sound", "type": "stint:sound", "settings": { "grid": 3, "radius": 1 } } ],
+    { "id": "sound", "type": "stint:sound", "settings": { "grid": 3, "radius": 0.5,
+        "sounding": { "bands": [ { "within": 0.2, "sound": "stint:vein.hollow", "pitch": 0.8, "open": true } ] } } } ],
   "yield": [ { "score": { "sound": 1 }, "run": { "type": "stint:test_score" } } ] }

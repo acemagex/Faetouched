@@ -48,9 +48,12 @@ public final class SoundClient implements StepClient<SetProps.Place>, SceneListe
 
     @Override
     public void shown(final ClientStepQuery q) {
+        if (q.step().state() != StepState.PENDING || q.step().shown().isEmpty()) {
+            forgotten(q);
+            return;
+        }
         final Minecraft mc = Minecraft.getInstance();
-        final boolean mine = mc.player != null && q.record().holders().contains(mc.player.getUUID());
-        if (!mine || q.step().state() != StepState.PENDING || q.step().shown().isEmpty()) {
+        if (mc.player == null || !q.record().holders().contains(mc.player.getUUID())) {
             forgotten(q);
             return;
         }
@@ -62,7 +65,11 @@ public final class SoundClient implements StepClient<SetProps.Place>, SceneListe
 
     @Override
     public void forgotten(final ClientStepQuery q) {
-        if (open.remove(q.record().identity().asKey()) != null) HeddleClientApi.scenes().remove(SoundPicks.SCENE, q.record().identity());
+        // told of every step of the record: one that is not the step drawn here ends nothing
+        final Open o = open.get(q.record().identity().asKey());
+        if (o == null || !o.step.id().equals(q.step().id())) return;
+        open.remove(q.record().identity().asKey());
+        HeddleClientApi.scenes().remove(SoundPicks.SCENE, q.record().identity());
     }
 
     /** Each client tick: the volumes chosen again once the player has moved a block. */
