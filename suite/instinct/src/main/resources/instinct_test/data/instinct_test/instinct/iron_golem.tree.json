@@ -206,7 +206,7 @@
         },
         {
           "to": "come.over",
-          "when": "crossing != 'none'"
+          "when": "crossing == 'leap' or crossing == 'climb'"
         }
       ]
     },
