@@ -117,10 +117,10 @@ class SceneFrontTest {
 
     @Test
     void entitiesAndGeckoLibModelsStayAmongTheBlocks() {
-        assertTrue(SceneDraw.goesInFront(SceneLook.FRONT, false, false));
-        assertFalse(SceneDraw.goesInFront(SceneLook.FRONT, true, false));
-        assertFalse(SceneDraw.goesInFront(SceneLook.FRONT, false, true));
-        assertFalse(SceneDraw.goesInFront(new SceneLook(false, true), false, false));
+        assertTrue(FrontPass.takes(SceneLook.FRONT, false, false));
+        assertFalse(FrontPass.takes(SceneLook.FRONT, true, false));
+        assertFalse(FrontPass.takes(SceneLook.FRONT, false, true));
+        assertFalse(FrontPass.takes(new SceneLook(false, true), false, false));
     }
 
     // ---------- when a frame breaks ----------

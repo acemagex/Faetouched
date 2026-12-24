@@ -15,7 +15,6 @@ import dev.acemagex.heddle.api.PropModel;
 import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.heddle.api.RibbonPoint;
 import dev.acemagex.heddle.api.TargetIdentity;
-import dev.acemagex.heddle.api.client.SceneLook;
 import dev.acemagex.heddle.scene.Darkening;
 import dev.acemagex.heddle.scene.Grain;
 import dev.acemagex.heddle.scene.RibbonGeometry;
@@ -360,11 +359,6 @@ final class SceneDraw {
 
     // ---------------------------------------------------------------- props
 
-    /** Whether a prop is drawn in front of the world: not a real entity, nor a GeckoLib model, which draw by their own ways. */
-    static boolean goesInFront(final SceneLook look, final boolean entity, final boolean geo) {
-        return look.front() && !entity && !geo;
-    }
-
     /** How a scene's props are drawn: those in {@code front} of the world, or those among the blocks. */
     SceneService.PropDraw props(final Minecraft mc, final PoseStack pose, final ClientFrames frames, final SceneService.Shown s, final Vec3 cam,
                                         final double now, final double reach, final boolean front) {
@@ -381,7 +375,7 @@ final class SceneDraw {
 
             @Override
             public boolean takes(final PropLine p) {
-                return front == goesInFront(s.look, p.entity().isPresent(), geo(p));
+                return front == FrontPass.takes(s.look, p.entity().isPresent(), geo(p));
             }
         };
     }
