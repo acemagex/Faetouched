@@ -34,7 +34,8 @@
         "most",
         "fade",
         "stroke",
-        "beside"
+        "beside",
+        "fuel"
       ]
     },
     "anneal_bath": {
