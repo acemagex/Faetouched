@@ -142,6 +142,18 @@ class RigPlanTest {
         }
     }
 
+    /** By day under the open sky: gas that fades there does so only where the chamber is there to show it. */
+    @Test
+    void theOpenSkySpoilsNoOtherChamber() {
+        final Reaction fading = pack.reactions().stream().filter(r -> r.with().isEmpty() && r.when().contains(Condition.SKY)).findFirst().orElseThrow();
+        for (final Chamber c : plan(new Focus(fading.gas(), "")).chambers()) {
+            final Room room = new Room(c, fading);
+            room.open();
+            room.run(200);
+            assertEquals(c.ofPlace, room.said.contains(Room.FIRED), c.sign.what());
+        }
+    }
+
     @Test
     void breakingItSetsOffTheRule() {
         final List<String> missed = new ArrayList<>();
