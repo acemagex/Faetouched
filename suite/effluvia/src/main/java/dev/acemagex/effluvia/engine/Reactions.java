@@ -206,10 +206,9 @@ final class Reactions {
                 return Outcome.NOTHING;
             }
             if (!hasRoomAtPartner(level, r, s)) {
-                if (!((Reaction.MakeGas) def.result()).flip() || !level.write(s.cell, r.product(), s.layers, had)) {
+                if (!((Reaction.MakeGas) def.result()).flip() || !level.write(s.cell, r.product(), s.layers, had, own)) {
                     return Outcome.NOTHING;
                 }
-                level.grade(s.cell, own);
                 level.wakeWide(s.cell, due);
                 vibrate(level, r, s.cell);
                 return Outcome.FIRED;
@@ -223,10 +222,9 @@ final class Reactions {
             }
         } else if (!atPartner && left == 0 && made > 0) {
             final int inCell = Math.min(MAX_LAYERS, made);
-            if (!level.write(s.cell, r.product(), inCell, had)) {
+            if (!level.write(s.cell, r.product(), inCell, had, grade)) {
                 return Outcome.NOTHING;
             }
-            level.grade(s.cell, grade);
             made -= inCell;
         } else if (!level.write(s.cell, r.gas(), left, had)) {
             return Outcome.NOTHING;
@@ -306,8 +304,8 @@ final class Reactions {
         if (level.around.put(x, y, z, result)) {
             return true;
         }
-        if (left < s.layers && level.write(s.cell, r.gas(), s.layers, left == 0 ? AIR : CellAccess.gas(r.gas(), left))) {
-            level.grade(s.cell, grade);
+        if (left < s.layers) {
+            level.write(s.cell, r.gas(), s.layers, left == 0 ? AIR : CellAccess.gas(r.gas(), left), grade);
         }
         return false;
     }
