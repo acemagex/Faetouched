@@ -210,6 +210,8 @@ const MUTANTS = [
     from: 'Codec.intRange(0, Integer.MAX_VALUE)', to: 'Codec.INT', expect: 'ChargeStateTest' },
   { name: 'what burns for a moment burns for nothing', file: JAVA + 'rules/Bloomery.java',
     from: 'Math.max(1, Math.floor(furnaceTicks * fuel))', to: 'Math.floor(furnaceTicks * fuel)', expect: 'BurnTest' },
+  { name: 'a layer may be more than a hand can hold', file: JAVA + 'data/Definitions.java',
+    from: 'charge.count() > stack ?', to: 'false ?', expect: 'DefinitionsTest' },
   { name: 'two charge files may name one ore', file: JAVA + 'data/Definitions.java',
     from: ': ores.containsKey(charge.ore()) ?', to: ': false ?', expect: 'DefinitionsTest' },
   { name: 'a metal with no colour to hold is smelted', file: JAVA + 'data/Definitions.java',

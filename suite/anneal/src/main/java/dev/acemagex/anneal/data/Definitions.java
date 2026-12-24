@@ -142,8 +142,10 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
         final Map<ChargeFile.Ore<I>, ResourceLocation> ores = new HashMap<>();
         each(wanted(files.charges(), "charge", holds, refuse), CHARGE, "charge", ChargeFile.codec(items), refuse).forEach((id, charge) -> {
             final Metal metal = metals.get(charge.metal());
+            final int stack = charge.ore().is().map(tag -> charge.count(), stacks::applyAsInt);
             final String why = metal == null ? "metal: no metal file " + charge.metal() + " has loaded"
                     : !Smelt.smeltable(metal) ? "metal: " + charge.metal() + " has no colour between its coldest and one that \"burns\": there would be none to hold the flame at"
+                    : charge.count() > stack ? "count: " + charge.count() + " of " + charge.ore() + ", but a stack of it holds " + stack + ": no hand could lay a layer"
                     : ores.containsKey(charge.ore()) ? "ore: " + charge.ore() + " is the ore of " + ores.get(charge.ore()) + " already" : null;
             if (why != null) {
                 refuse.accept("Anneal: charge file " + id + " refused: " + why);

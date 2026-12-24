@@ -207,6 +207,19 @@ class DefinitionsTest {
         refused(with(band(5, "burns", "false"), same(), same()), "charge file anneal:bog_iron", "metal: anneal:iron has no colour between its coldest and one that \"burns\"");
     }
 
+    /** A layer goes in with one click, out of one stack. */
+    @Test
+    void aLayerIsNoMoreThanAStackOfItsOre() {
+        final Files f = Shipped.files();
+        final JsonObject charge = f.charges().get(BOG).getAsJsonObject();
+        put("ore", "\"anneal:plain_blade\"").andThen(put("count", "1")).accept(charge);
+        assertEquals(1, read(f).definitions().charges().size(), log.toString());
+        put("count", "2").accept(charge);
+        refused(f, "charge file anneal:bog_iron", "count: 2 of anneal:plain_blade, but a stack of it holds 1");
+        put("ore", "\"#anneal:blades\"").accept(charge);
+        assertEquals(1, read(f).definitions().charges().size(), "what a tag holds is not known yet: " + log);
+    }
+
     @Test
     void oneOreIsOneCharge() {
         final Files f = Shipped.files();

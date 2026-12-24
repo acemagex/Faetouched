@@ -195,10 +195,10 @@ The file's ID is the block's ID, as with a fire: `data/anneal/anneal/bloomery/bl
 | Key | Meaning | Allowed |
 |---|---|---|
 | `ore` | The item a layer is laid of, or with a `#` a tag of items. A file that names the item counts before one that names a tag | One charge for each; not air; required |
-| `count` | How many of them make a layer | 1 to 64; default 1 |
+| `count` | How many of them make a layer | 1 to 64, and no more than the item stacks to; default 1 |
 | `metal` | The metal file whose colours the flame shows. Metal forms in its last colour before one that `burns` | Must have loaded, and have such a colour above its coldest; required |
 | `forms` | The ticks in that colour a layer needs | 1 to 72000; required |
 | `burn` | As in a work: `limit`, `warn` and `leaves`. It recovers as fast as it burns | As in a work; required |
-| `result` | What a layer gives: `item` and `count`. The blank of a work comes out as that many hot pieces, each as hot as the flame was, so name a work of the same metal. Anything else comes out as itself | Not air; required |
+| `result` | What a layer gives: `item` and `count`. The blank of a work comes out as that many hot pieces, each as hot as the flame was, so name a work of the same metal. Anything else comes out as itself, no more to a stack than the item allows | Not air; required |
 
 **To add an ore,** write the file and `/reload`.
