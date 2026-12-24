@@ -419,6 +419,8 @@ const MUTANTS = [
     from: 'in.values().removeIf(runs.negate());', to: '', expect: 'HoldersTest' },
   { name: '0.9.0 live: a client half not told of a reset', file: JAVA + 'net/LiveKnown.java',
     from: 'gone.removeAll(now);', to: 'gone.clear();', expect: 'LiveKnownTest' },
+  { name: '0.14.0 data: a file that is not JSON is dropped unnamed', file: JAVA + 'data/StintData.java',
+    from: 'new ArrayList<>(unread)', to: 'new ArrayList<>()', expect: 'StintLoaderTest' },
   { name: '0.14.0 crafts: a tag chooses before an item', file: JAVA + 'run/Inputs.java',
     from: "if (exact.test(k) != named) continue;", to: "if (!named) continue;", expect: 'InputsTest' },
   { name: '0.14.0 crafts: one stack counts for two inputs', file: JAVA + 'run/Inputs.java',

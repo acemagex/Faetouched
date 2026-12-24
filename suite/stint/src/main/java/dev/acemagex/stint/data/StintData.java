@@ -83,7 +83,13 @@ public final class StintData {
 
     public static StintData readAll(final Map<ResourceLocation, JsonElement> targetFiles, final Map<ResourceLocation, JsonElement> sequenceFiles,
                                     final Readers.Env env, final Consumer<String> log) {
-        final List<String> refused = new ArrayList<>();
+        return readAll(targetFiles, sequenceFiles, List.of(), env, log);
+    }
+
+    /** As above; {@code unread} holds a message for each file that could not be read at all, refused before the others. */
+    public static StintData readAll(final Map<ResourceLocation, JsonElement> targetFiles, final Map<ResourceLocation, JsonElement> sequenceFiles,
+                                    final List<String> unread, final Readers.Env env, final Consumer<String> log) {
+        final List<String> refused = new ArrayList<>(unread);
         final Map<ResourceLocation, SequenceFile> sequences = new TreeMap<>();
         for (final Map.Entry<ResourceLocation, JsonElement> e : new TreeMap<>(sequenceFiles).entrySet()) {
             final DataResult<SequenceFile> r = Readers.sequence(e.getKey(), e.getValue(), env);
