@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.IntPredicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -60,9 +59,10 @@ public final class Looks {
     /** What the station's rules say here and now; nothing where the place is not loaded, so that what was seen last stands. */
     public static Map<String, Long> readings(final ServerLevel level, final BlockPos from, final ResourceLocation station) {
         final Map<String, Long> out = new HashMap<>();
-        // not isLoaded: the place above a block at the top of the world is outside it
-        if (!level.hasChunk(SectionPos.blockToSectionCoord(from.getX()), SectionPos.blockToSectionCoord(from.getZ()))) return out;
-        final RuleContext here = RuleContext.of(level).position(from).build();
+        // the place above a block at the top of the world is outside it, where Heddle sees nothing: the highest there is stands for it
+        final BlockPos there = from.getY() < level.getMaxBuildHeight() ? from : from.atY(level.getMaxBuildHeight() - 1);
+        if (!level.isLoaded(there)) return out;
+        final RuleContext here = RuleContext.of(level).position(there).build();
         for (final Map.Entry<String, Quantity> e : HearthData.server().readings().getOrDefault(station, Map.of()).entrySet()) {
             out.put(e.getKey(), Amount.of(e.getValue().value(here)));
         }
