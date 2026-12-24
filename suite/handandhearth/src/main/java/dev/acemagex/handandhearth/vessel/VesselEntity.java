@@ -209,7 +209,6 @@ public final class VesselEntity extends HostEntity {
         settle();
         level.setBlock(worldPosition, getBlockState().cycle(VesselBlock.LID), Block.UPDATE_ALL);
         reread();
-        parts.turned();
         write();
         show();
     }
@@ -236,8 +235,9 @@ public final class VesselEntity extends HostEntity {
         if (begun.isEmpty()) return true;
         final Work first = begun.getFirst();
         final Stage<Yield<Item>> stage = engine().stage(first).orElse(null);
-        return stage != null && begun.stream().allMatch(w -> w.process().equals(first.process()) && w.stage().equals(first.stage()) && stage.fit(w) == stage.fit(first))
-                && (begun.size() == all.size() || begun.stream().allMatch(this::young));
+        if (stage == null || !begun.stream().allMatch(w -> w.process().equals(first.process()) && w.stage().equals(first.stage()))) return false;
+        // of two that are spoilt each in its own way the mean might be right
+        return begun.stream().allMatch(this::young) || begun.size() == all.size() && begun.stream().allMatch(w -> stage.doses().stream().allMatch(d -> d.right().fit(w.dose(d.name())) == d.right().fit(first.dose(d.name()))));
     }
 
     /** What was done to each stack that is here. */
@@ -293,7 +293,8 @@ public final class VesselEntity extends HostEntity {
     public int fits(final ItemStack stack, final boolean hand) {
         if (!open() || !wants(stack)) return 0;
         settle();
-        if (state == null) return 0;
+        // a fluid with nothing in it has work of its own, and that ends where a thing goes in
+        if (state == null || bare() && !loose()) return 0;
         final List<Optional<Work>> all = new ArrayList<>(begun());
         all.add(Optional.ofNullable(stack.get(Pieces.WORK.get())));
         if (!one(all)) return 0;
@@ -372,27 +373,35 @@ public final class VesselEntity extends HostEntity {
         return Hands.lift(engine(), state, 0);
     }
 
-    /** What the batch makes: now, or the same as when it was first asked for. Null if whoever heard of it changed what is here meanwhile. */
+    /** What the batch makes: now, or the same as when it was first asked for. Null if whoever heard of it changed what is here meanwhile, or left nothing of it: the vessel is empty then. */
     @Nullable
     private Made made(final Lifted.Thing<Yield<Item>> t, @Nullable final ServerPlayer by) {
         if (made != null && made.end().equals(end(t))) return made;
-        final Made now = make(t, by);
+        final Made now = make(t, times, things.stream().filter(s -> !s.isEmpty()).toList(), poured, by);
         if (work(0).filter(w -> w == t.ended()).isEmpty()) return null;
+        if (now.things().isEmpty() && now.poured().isEmpty()) {
+            empty();
+            state = Hands.off(state, 0);
+            acted();
+            return null;
+        }
         made = now;
         write();
         return now;
     }
 
-    private Made make(final Lifted.Thing<Yield<Item>> t, @Nullable final ServerPlayer by) {
-        final Outputs out = Outputs.of(plain(t), t.thing().pour().isPresent() ? List.of(water(t)) : List.of());
-        make(end(t), things.stream().filter(s -> !s.isEmpty()).toList(), poured.isEmpty() ? List.of() : List.of(poured), out, by);
+    /** @param of what it is made of, so many times over */
+    private Made make(final Lifted.Thing<Yield<Item>> t, final int times, final List<ItemStack> of, final FluidStack in, @Nullable final ServerPlayer by) {
+        final Outputs out = Outputs.of(plain(t, times), t.thing().pour().isPresent() ? List.of(water(t, times)) : List.of());
+        make(end(t), of, in.isEmpty() ? List.of() : List.of(in), out, by);
         final List<ItemStack> all = new ArrayList<>();
         for (final ItemStack s : out.items()) for (int left = s.getCount(); !s.isEmpty() && left > 0; left -= s.getMaxStackSize()) all.add(s.copyWithCount(Math.min(left, s.getMaxStackSize())));
-        return new Made(end(t), List.copyOf(all), out.fluids().isEmpty() ? FluidStack.EMPTY : out.fluids().getFirst());
+        final FluidStack wet = out.fluids().isEmpty() ? FluidStack.EMPTY : out.fluids().getFirst();
+        return new Made(end(t), List.copyOf(all), wet.isEmpty() ? FluidStack.EMPTY : wet.copyWithAmount(Math.min(wet.getAmount(), block().holds())));
     }
 
     /** What the file gives for the whole batch, in stacks. */
-    private List<ItemStack> plain(final Lifted.Thing<Yield<Item>> t) {
+    private static List<ItemStack> plain(final Lifted.Thing<Yield<Item>> t, final int times) {
         final List<ItemStack> out = new ArrayList<>();
         for (final ProcessFile.Thing<Item> one : t.thing().things()) {
             final int stack = one.item().getDefaultMaxStackSize();
@@ -401,11 +410,11 @@ public final class VesselEntity extends HostEntity {
         return out;
     }
 
-    private FluidStack water(final Lifted.Thing<Yield<Item>> t) {
+    private static FluidStack water(final Lifted.Thing<Yield<Item>> t, final int times) {
         return t.thing().pour().map(p -> new FluidStack(BuiltInRegistries.FLUID.get(p.fluid()), p.amount() * times)).orElse(FluidStack.EMPTY);
     }
 
-    /** What was made takes the place of what it was made of. Whoever hears of a making may make more of it than there is room for: that goes to the taker. */
+    /** What was made takes the place of what it was made of. Whoever hears of a making may make more things than there is room for: those go to the taker. */
     private void become(final Made what, @Nullable final ServerPlayer by) {
         Collections.fill(things, ItemStack.EMPTY);
         Collections.fill(done, Optional.empty());
@@ -413,7 +422,7 @@ public final class VesselEntity extends HostEntity {
         times = 0;
         made = null;
         rests = true;
-        poured = what.poured().isEmpty() ? FluidStack.EMPTY : what.poured().copyWithAmount(Math.min(what.poured().getAmount(), block().holds()));
+        poured = what.poured().copy();
         for (int k = 0; k < what.things().size(); k++) {
             final ItemStack one = what.things().get(k).copy();
             if (k < STACKS) things.set(k, one);
@@ -519,19 +528,19 @@ public final class VesselEntity extends HostEntity {
     public List<ItemStack> fall() {
         settle();
         final Lifted.Thing<Yield<Item>> t = state != null && work(0).isPresent() && lifted() instanceof final Lifted.Thing<Yield<Item>> thing ? thing : null;
-        final List<ItemStack> out = new ArrayList<>();
-        if (t != null) {
-            out.addAll(made != null && made.end().equals(end(t)) ? made.things() : make(t, null).things());
-        } else {
-            apart();
-            for (int k = 0; k < STACKS; k++) {
-                final ItemStack one = things.get(k);
-                if (!one.isEmpty()) out.add(done.get(k).map(w -> Pieces.half(data(), one, w)).orElse(one));
-            }
+        if (t == null) apart();
+        final List<ItemStack> lay = new ArrayList<>();
+        for (int k = 0; k < STACKS; k++) {
+            final ItemStack one = things.get(k);
+            if (!one.isEmpty()) lay.add(done.get(k).map(w -> Pieces.half(data(), one, w)).orElse(one));
         }
+        final Made before = t != null && made != null && made.end().equals(end(t)) ? made : null;
+        final int over = times;
+        final FluidStack in = poured;
+        // nothing is in it from now on, whatever the listeners do
         empty();
         state = null;
-        return out;
+        return t == null ? lay : before != null ? before.things() : make(t, over, lay, in, null).things();
     }
 
     private void empty() {
@@ -556,13 +565,13 @@ public final class VesselEntity extends HostEntity {
     /** The things in it, or those they became if they are finished; by their file alone while nobody has asked for them. */
     private List<ItemStack> seen() {
         if (state == null || work(0).isEmpty() || !(lifted() instanceof final Lifted.Thing<Yield<Item>> t)) return things.stream().filter(s -> !s.isEmpty()).toList();
-        return made != null && made.end().equals(end(t)) ? made.things() : plain(t);
+        return made != null && made.end().equals(end(t)) ? made.things() : plain(t, times);
     }
 
     /** The fluid in it, or the one it became. */
     FluidStack surface() {
         if (state == null || work(0).isEmpty() || !(lifted() instanceof final Lifted.Thing<Yield<Item>> t)) return poured;
-        return made != null && made.end().equals(end(t)) ? made.poured() : water(t);
+        return made != null && made.end().equals(end(t)) ? made.poured() : water(t, times);
     }
 
     /** What a machine sees in a place. */
@@ -664,13 +673,15 @@ public final class VesselEntity extends HostEntity {
         parts.remove();
     }
 
-    /** A block that is turned has its parts elsewhere. */
+    /** A block that is turned has its parts elsewhere, and its lid may be turned by a command. */
     @Override
     @SuppressWarnings("deprecation")
     public void setBlockState(final BlockState state) {
-        final Direction before = front();
+        final BlockState before = getBlockState();
         super.setBlockState(state);
-        if (before != front() && parts.there()) parts.put();
+        if (!parts.there()) return;
+        if (before.getValue(VesselBlock.FACING) != front()) parts.put();
+        else if (before.getValue(VesselBlock.LID) == open()) parts.turned();
     }
 
     // ---- saved ---------------------------------------------------------------------------------------------------------

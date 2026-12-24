@@ -90,6 +90,10 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `passes` | What a vessel offers, what it is sent, and the words of a full and of a shut one |
 | `keeps` | A vessel saved and loaded, at work and between; what a client is told of its colour; a vessel turned round |
 | `bars` | Behind a touch guard nothing goes in, comes out, is poured, drawn off or sent, and the lid stays |
+| `steeps` | A fluid with nothing in it: more of it, a brick before and after it is well on, a save, and more made of it than there is room for |
+| `spoils` | Beside a piece that is spoilt in one way goes another like it, and neither one spoilt in another way nor a good one nor a new one |
+| `empties` | An outcome that leaves nothing, asked by a machine and by a hand; a listener that takes from the vessel as it breaks |
+| `cans` | Two buckets in one stack, with room for one and for half a one; a part-full can and an empty one; the key held on after a lift |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. No planted fault runs these two |
 

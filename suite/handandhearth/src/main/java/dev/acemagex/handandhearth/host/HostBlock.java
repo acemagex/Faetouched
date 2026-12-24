@@ -79,6 +79,11 @@ public abstract class HostBlock extends BaseEntityBlock {
         return presses(player.level()).may(player.getId(), act, player.level().getGameTime(), Util.getMillis());
     }
 
+    /** Whether the key that lifted something is still down. */
+    protected static boolean lifting(final Player player) {
+        return presses(player.level()).goesOn(player.getId(), Presses.Act.LIFT, player.level().getGameTime(), Util.getMillis());
+    }
+
     /** Whether the answer was yes; if not, they are told why. */
     public static boolean told(final ServerPlayer player, final Verdict answer) {
         answer.reason().ifPresent(why -> say(player, why));

@@ -745,8 +745,8 @@
       "key": "handandhearth/vessel-thins",
       "row": "handandhearth-thins",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
-      "from": "(begun.size() == all.size() || begun.stream().allMatch(this::young))",
-      "to": "true"
+      "from": "begun.size() == all.size() && begun",
+      "to": "begun"
     },
     {
       "name": "cold water goes to what is done",
@@ -817,8 +817,8 @@
       "key": "handandhearth/vessel-lid",
       "row": "handandhearth-covers",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
-      "from": "reread();\n        parts.turned();",
-      "to": "parts.turned();"
+      "from": "Block.UPDATE_ALL);\n        reread();",
+      "to": "Block.UPDATE_ALL);"
     },
     {
       "name": "nothing reads the lid",
@@ -921,16 +921,16 @@
       "key": "handandhearth/vessel-falls",
       "row": "handandhearth-spills",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
-      "from": "out.add(done.get(k).map(w -> Pieces.half(data(), one, w)).orElse(one));",
-      "to": "out.add(one);"
+      "from": "lay.add(done.get(k).map(w -> Pieces.half(data(), one, w)).orElse(one));",
+      "to": "lay.add(one);"
     },
     {
       "name": "what is done falls raw",
       "key": "handandhearth/vessel-falls",
       "row": "handandhearth-spills",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
-      "from": "if (t != null) {",
-      "to": "if (false) {"
+      "from": "return t == null ? lay :",
+      "to": "return true ? lay :"
     },
     {
       "name": "the parts of a vessel outlive it",
@@ -985,8 +985,8 @@
       "key": "handandhearth/vessel-saved",
       "row": "handandhearth-keeps",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
-      "from": "if (before != front() && parts.there()) parts.put();",
-      "to": ""
+      "from": "if (before.getValue(VesselBlock.FACING) != front()) parts.put();",
+      "to": "if (false) parts.put();"
     },
     {
       "name": "a hand puts things in behind a guard",
@@ -1051,6 +1051,70 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java",
       "from": "return here.answer(use.player(), TouchKind.INTERACT);",
       "to": "return Answer.YES;"
+    },
+    {
+      "name": "a thing wipes the work of a fluid",
+      "key": "handandhearth/vessel-steeps",
+      "row": "handandhearth-steeps",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (state == null || bare() && !loose()) return 0;",
+      "to": "if (state == null) return 0;"
+    },
+    {
+      "name": "more of a fluid is made than there is room for",
+      "key": "handandhearth/vessel-steeps",
+      "row": "handandhearth-steeps",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "wet.copyWithAmount(Math.min(wet.getAmount(), block().holds()))",
+      "to": "wet"
+    },
+    {
+      "name": "two spoilt pieces are one good one",
+      "key": "handandhearth/vessel-spoilt",
+      "row": "handandhearth-spoils",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "stage.doses().stream().allMatch(d -> d.right().fit(w.dose(d.name())) == d.right().fit(first.dose(d.name())))",
+      "to": "stage.fit(w) == stage.fit(first)"
+    },
+    {
+      "name": "a batch that came to nothing stays",
+      "key": "handandhearth/vessel-made-any",
+      "row": "handandhearth-empties",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (now.things().isEmpty() && now.poured().isEmpty()) {",
+      "to": "if (false) {"
+    },
+    {
+      "name": "a vessel that breaks can be emptied twice",
+      "key": "handandhearth/vessel-made-any",
+      "row": "handandhearth-empties",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "        empty();\n        state = null;\n        return t == null",
+      "to": "        return t == null"
+    },
+    {
+      "name": "one of a stack of buckets is lost",
+      "key": "handandhearth/vessel-hand",
+      "row": "handandhearth-cans",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
+      "from": ": pours(held, fluids) ?",
+      "to": ": true ?"
+    },
+    {
+      "name": "a can that is part full draws",
+      "key": "handandhearth/vessel-hand",
+      "row": "handandhearth-cans",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
+      "from": "= !in ? FluidUtil",
+      "to": "= !in || !FluidUtil.tryFillContainer(held, fluids, Integer.MAX_VALUE, player, false).getResult().isEmpty() ? FluidUtil"
+    },
+    {
+      "name": "the key that took something out goes on with it",
+      "key": "handandhearth/vessel-hand",
+      "row": "handandhearth-cans",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
+      "from": "if (lifting(player)) return ItemInteractionResult.CONSUME;",
+      "to": ""
     }
   ]
 }
