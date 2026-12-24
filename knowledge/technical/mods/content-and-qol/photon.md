@@ -3,7 +3,7 @@ title: Photon
 summary: "LowDragMC's visual effects library and editor, which Multiblocked2 machines can use for particles and effects."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/photon-client.toml
 ---
@@ -33,6 +33,7 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 ## Integration points
 
 - [Iris](../performance/iris.md): a shader compatibility bridge (`client/compat/iris`).
+- [Heddle's effect files](../../../../suite/heddle/docs/effect-files.md): a layer of a spell's effect may be a Photon effect. What Photon's editor, files and licence allow, beside the other ways of making effects: [effect authoring research](../../../../reference/research/2026-12-24-effect-authoring.md).
 
 ## Test pack
 

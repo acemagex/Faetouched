@@ -3,13 +3,15 @@ title: "Heddle Commands"
 summary: "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, chunk holds, timing/calibration, and test switches."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/command/**
 depends_on:
   - suite/heddle/docs/architecture.md
 ---
 # Debug and test commands
+
+The tools of whoever makes effects, `/heddle effects`, are in [effect-files.md](effect-files.md).
 
 All under `/heddle`, operator permission (level 2). Each answers in chat, writes the same line to the log as `[heddle] <command> -> <answer>`, and **returns a number** a script can read, so a test needs no chat parsing. KubeJS 7's `server.runCommandSilent` gives nothing back (it is `void`), so a script calls Brigadier itself:
 
