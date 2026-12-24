@@ -1,6 +1,7 @@
 package dev.acemagex.heddle.client;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.acemagex.heddle.api.client.SceneLook;
 import java.util.function.Supplier;
 
 /**
@@ -18,6 +19,11 @@ final class FrontPass {
         static Kind of(final boolean glint, final boolean sorted) {
             return glint ? GLINT : sorted ? SEE_THROUGH : SOLID;
         }
+    }
+
+    /** Whether a prop is drawn in front of the world: not a real entity, nor a GeckoLib model, which draw by their own ways. */
+    static boolean takes(final SceneLook look, final boolean entity, final boolean geo) {
+        return look.front() && !entity && !geo;
     }
 
     private final float[] from = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
