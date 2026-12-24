@@ -238,7 +238,9 @@ class DefinitionsTest {
     void aBadFireIsRefused() {
         fire(put("beside", "{ \"steady\": 900 }"), "soak");
         fire(put("beside", "{ \"steady\": 900, \"soak\": 0 }"), "0.0 is not from 1 to 72000");
-        fire(put("fuel", "\"coal\""), "unknown key \"fuel\"");
+        fire(put("burns", "\"coal\""), "unknown key \"burns\"");
+        fire(put("fuel", "\"coal\""), "Not a number");
+        fire(put("fuel", "0"), "0.0 is not from 0.001 to 100");
         fire(o -> o.remove("steady"), "steady");
         fire(put("soak", "0"), "0.0 is not from 1 to 72000");
         fire(put("stroke", "-1"));

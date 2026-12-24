@@ -10,8 +10,9 @@ package dev.acemagex.anneal.rules;
  * @param fade   how slowly what the pulls added sinks again, in ticks
  * @param stroke the ticks one pull takes: another before it is over does nothing
  * @param beside where a hardened piece lies to be tempered
+ * @param fuel   the ticks a fuel burns here for each tick it burns in the game's furnace
  */
-public record Fire(double steady, double soak, double pull, double most, double fade, int stroke, Beside beside) {
+public record Fire(double steady, double soak, double pull, double most, double fade, int stroke, Beside beside, double fuel) {
 
     /**
      * Beside the fire, with the back to it: gentler than in it, and out of the bellows' reach.
@@ -57,6 +58,11 @@ public record Fire(double steady, double soak, double pull, double most, double 
      */
     public Course tempering(final Metal metal, final Piece piece) {
         return new Course.Heating(piece.degrees(), safe(beside.steady(), metal), beside.soak(), 0, fade);
+    }
+
+    /** How long a fuel burns here that burns this long in the game's furnace; 0 for what does not burn. */
+    public int worth(final int furnaceTicks) {
+        return furnaceTicks <= 0 ? 0 : (int) Math.max(1, Math.floor(furnaceTicks * fuel));
     }
 
     private static double safe(final double stands, final Metal metal) {

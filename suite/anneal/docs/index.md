@@ -22,6 +22,7 @@ Requires Heddle `>= 0.21` and Stint `>= 0.16`. Qualia is optional: with it, a fi
 | Doc | Kind | Scope |
 |---|---|---|
 | [architecture.md](architecture.md) | spec | The heat rule, the piece, the hearth, the anvil and the trough, a visit to the anvil, the plunge, how metal is lost, commands, art and sound files |
+| [hearth.md](hearth.md) | spec | The forge hearth: its fire, how it uses fuel, what hands, hoppers and machines do there |
 | [bloomery.md](bloomery.md) | spec | The bloomery: its flame, what each click does, fuel and machines, how a layer is lost, its art and sound files |
 | [data-formats.md](data-formats.md) | reference | Metal, fire, bath, work, bloomery and charge files, and how to add one of each |
 | [testing.md](testing.md) | guide | JUnit tests, mutants, schemas, server rows and their faults |

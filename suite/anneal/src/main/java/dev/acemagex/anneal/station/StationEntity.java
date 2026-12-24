@@ -38,9 +38,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 
 /**
- * What a station keeps: one stack, a piece or what a piece became. It never ticks on the server: the piece's heat is worked
+ * What a station keeps: one stack, a piece or what a piece became. The piece never ticks on the server: its heat is worked
  * out from its last reading, so an unloaded chunk, a stopped server and a long absence all come to the same. No pipe or hopper
- * reaches it: it offers no item handler.
+ * reaches it.
  */
 public abstract class StationEntity extends BlockEntity implements Clearable, Liftable {
 

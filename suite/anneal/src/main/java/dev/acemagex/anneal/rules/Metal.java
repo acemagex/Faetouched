@@ -86,8 +86,9 @@ public record Metal(double air, double slow, double blend, List<Band> bands, Tem
         /** A metal that holds no smith back. */
         public static final Best ANY = new Best(1, 1);
 
+        /** The purest gives {@link #pure} itself. The sum can miss it by a little, and a score over 1 is refused, and with it the finished work. */
         public double at(final int purity) {
-            return poor + (pure - poor) * purity / 100;
+            return purity == 100 ? pure : poor + (pure - poor) * purity / 100;
         }
     }
 

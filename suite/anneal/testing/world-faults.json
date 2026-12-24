@@ -146,7 +146,7 @@
       "row": "anneal-heats",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
       "from": ").apply(i, Fire::new)), \"steady\"",
-      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside) -> new Fire(steady, soak * 2, pull, most, fade, stroke, beside))), \"steady\""
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside, fuel) -> new Fire(steady, soak * 2, pull, most, fade, stroke, beside, fuel))), \"steady\""
     },
     {
       "name": "a pull lasts twice as long as the file gives",
@@ -154,7 +154,7 @@
       "row": "anneal-heats",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
       "from": ").apply(i, Fire::new)), \"steady\"",
-      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside) -> new Fire(steady, soak, pull, most, fade * 2, stroke, beside))), \"steady\""
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside, fuel) -> new Fire(steady, soak, pull, most, fade * 2, stroke, beside, fuel))), \"steady\""
     },
     {
       "name": "the bellows drive the fire past what the file allows",
@@ -162,7 +162,7 @@
       "row": "anneal-bellows",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
       "from": ").apply(i, Fire::new)), \"steady\"",
-      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside) -> new Fire(steady, soak, pull, most * 2, fade, stroke, beside))), \"steady\""
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside, fuel) -> new Fire(steady, soak, pull, most * 2, fade, stroke, beside, fuel))), \"steady\""
     },
     {
       "name": "the metal burns far later than its bands say",
@@ -265,8 +265,8 @@
       "key": "anneal/sneaking-lifts-it",
       "row": "anneal-sneaks",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
-      "from": "        if (lifting(server) && !station.held().isEmpty()) {",
-      "to": "        if (lifting(server) && hit.getDirection() == Direction.UP) {"
+      "from": "if (lifting(server) && station.liftable()) {",
+      "to": "if (lifting(server) && hit.getDirection() == Direction.UP) {"
     },
     {
       "name": "a pull drives the fire under a piece nobody can read",
@@ -341,11 +341,19 @@
       "to": "if (!may"
     },
     {
+      "name": "a machine's attack ends its owner's visit",
+      "key": "anneal/no-machine-at-a-station",
+      "row": "anneal-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "!machine(server) && !Visit.drawing(server, pos)",
+      "to": "!Visit.drawing(server, pos)"
+    },
+    {
       "name": "a machine works a station as a player does",
       "key": "anneal/no-machine-at-a-station",
       "row": "anneal-machine",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
-      "from": "if (machine(server)) return ItemInteractionResult.CONSUME;",
+      "from": "        if (machine(server)) {\n            worked(server, station);\n            return ItemInteractionResult.CONSUME;\n        }\n",
       "to": ""
     },
     {
@@ -465,8 +473,8 @@
       "key": "anneal/sneaking-lifts-it",
       "row": "anneal-sneaks",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
-      "from": "if (lifting(server) && !station.held().isEmpty()) {",
-      "to": "if (lifting(server) && !station.held().isEmpty() && !Visit.holds(server, pos)) {"
+      "from": "if (lifting(server) && station.liftable()) {",
+      "to": "if (lifting(server) && station.liftable() && !Visit.holds(server, pos)) {"
     },
     {
       "name": "a stroke that a restart cut off plunges the piece",
@@ -616,7 +624,7 @@
       "name": "a click with a bow burns it",
       "key": "anneal/a-bow-is-no-fuel",
       "row": "anneal-bloom-hands",
-      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Fuelled.java",
       "from": "(stack.getMaxStackSize() > 1 || stack.hasCraftingRemainingItem()) && worth(stack) > 0",
       "to": "worth(stack) > 0"
     },
@@ -624,9 +632,9 @@
       "name": "a bucket of lava burns with its bucket",
       "key": "anneal/a-bucket-comes-back",
       "row": "anneal-bloom-hands",
-      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
-      "from": "if (fuel.isEmpty()) fuel = left;",
-      "to": "if (fuel.isEmpty()) fuel = ItemStack.EMPTY;"
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Fuelled.java",
+      "from": "if (rest.isEmpty()) rest = left;",
+      "to": "if (rest.isEmpty()) rest = ItemStack.EMPTY;"
     },
     {
       "name": "an ore named by a tag is none",
@@ -729,7 +737,7 @@
       "key": "anneal/machines-reach-only-fuel",
       "row": "anneal-bloom-fed",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java",
-      "from": "if (amount <= 0 || has.isEmpty() || furnace.worth(has) > 0) return",
+      "from": "if (amount <= 0 || has.isEmpty() || fire.worth(has) > 0) return",
       "to": "if (amount <= 0 || has.isEmpty()) return"
     },
     {
@@ -801,7 +809,7 @@
       "key": "anneal/fuel-burns-from-when-it-came",
       "row": "anneal-bloom-fed",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java",
-      "from": "if (!simulate) furnace.advance();",
+      "from": "if (!simulate) fire.advance();",
       "to": ""
     },
     {
@@ -875,6 +883,78 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
       "from": "        if (burn == null && ore.isEmpty() && pieces.isEmpty() && (charge == null || charge.over())) empty();\n",
       "to": ""
+    },
+    {
+      "name": "fuel lasts in the hearth as in a furnace",
+      "key": "anneal_fire.fuel",
+      "row": "anneal-hearth-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
+      "from": ").apply(i, Fire::new)), \"steady\"",
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside, fuel) -> new Fire(steady, soak, pull, most, fade, stroke, beside, 1))), \"steady\""
+    },
+    {
+      "name": "a hearth heats without fuel",
+      "key": "anneal/out-of-fuel-it-cools",
+      "row": "anneal-hearth-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "return time <= out ? super.readingAt(time) : super.readingAt(out).map(r -> r.cooled(time));",
+      "to": "return super.readingAt(time);"
+    },
+    {
+      "name": "a hearth with nothing in it uses fuel",
+      "key": "anneal/an-idle-fire-keeps-its-fuel",
+      "row": "anneal-hearth-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "held().isEmpty() ? was.idle(now()) : was.burnt(now())",
+      "to": "was.burnt(now())"
+    },
+    {
+      "name": "a held key empties the hand into the hearth",
+      "key": "anneal/a-hand-feeds-the-hearth",
+      "row": "anneal-hearth-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "if (hearth.justPressed(player) || !may(player, hearth.getBlockPos(), TouchKind.INSERT)) return true;",
+      "to": "if (!may(player, hearth.getBlockPos(), TouchKind.INSERT)) return true;"
+    },
+    {
+      "name": "the fuel is gone with the hearth",
+      "key": "anneal/fuel-falls-with-the-hearth",
+      "row": "anneal-hearth-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "StationEntity.fall(level, pos, hearth.takeFuel());",
+      "to": "hearth.takeFuel();"
+    },
+    {
+      "name": "no hopper reaches the hearth",
+      "key": "anneal/machines-feed-the-hearth",
+      "row": "anneal-hearth-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnnealBlocks.java",
+      "from": "(hearth, side) -> hearth.machines()",
+      "to": "(hearth, side) -> null"
+    },
+    {
+      "name": "a machine that clicks feeds no hearth",
+      "key": "anneal/machines-feed-the-hearth",
+      "row": "anneal-hearth-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "if (station instanceof HearthEntity hearth && hearth.fuelByHand(stack) && may(machine, hearth.getBlockPos(), TouchKind.INSERT)) fuelled(machine, hearth, stack);",
+      "to": ""
+    },
+    {
+      "name": "nobody asks before the hearth is fed",
+      "key": "anneal/a-guard-has-the-last-word",
+      "row": "anneal-guarded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "hearth.justPressed(player) || !may(player, hearth.getBlockPos(), TouchKind.INSERT)",
+      "to": "hearth.justPressed(player)"
+    },
+    {
+      "name": "nobody asks before the fuel is lifted out",
+      "key": "anneal/a-guard-has-the-last-word",
+      "row": "anneal-guarded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "if (hearth.stillHeld(player) || !may(player, hearth.getBlockPos(), TouchKind.EXTRACT)) return;",
+      "to": "if (hearth.stillHeld(player)) return;"
     }
   ]
 }
