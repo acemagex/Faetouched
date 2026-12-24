@@ -490,9 +490,13 @@ class DefinitionsTest {
 
     @Test
     void aStageSaysAsWhatItIsSeen() {
-        final Read read = Read.of(FULL, stage("\"shows\": \"too_much\""));
-        assertEquals(List.of(), read.errors);
-        assertEquals(Optional.of(Fit.TOO_MUCH), read.loaded.definitions().processes().values().iterator().next().process().stages().getFirst().shows());
+        final String laid = stage("\"shows\": \"too_much\"");
+        // the stages of what begins by itself are made anew as they are read
+        for (final String process : List.of(laid, laid.replace("\"takes\": \"egg\", ", ""))) {
+            final Read read = Read.of(FULL, process);
+            assertEquals(List.of(), read.errors);
+            assertEquals(Optional.of(Fit.TOO_MUCH), read.data().processes().get(P0).process().stages().getFirst().shows());
+        }
     }
 
     @Test
