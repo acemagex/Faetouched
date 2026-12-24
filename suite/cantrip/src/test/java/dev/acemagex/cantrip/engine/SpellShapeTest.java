@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.acemagex.cantrip.TestEnv;
 import dev.acemagex.cantrip.cast.SpellShape;
 import dev.acemagex.cantrip.data.DataReader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalInt;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -86,6 +89,41 @@ class SpellShapeTest {
         assertEquals(Battle.CastResult.CAST, b.h.battle.cast(b.caster, 0));
         assertEquals(cap, b.h.pens.stands.values().stream().filter(s -> s.summon.isPresent()).count(), "a control: with a place, as many as may stand");
         assertEquals(1, b.h.battle.instruments().drops(Instruments.Drop.SUMMON_CAP), "and the next is refused, and told");
+    }
+
+    @Test
+    void aStatReachesNoFurtherThanASettingMayBeWritten() {
+        final String high = "\"damage\":1,\"max_charges\":3,\"range\":1e9,\"radius\":1e9,\"speed\":1e9,\"knockback\":1e9";
+        final String hit = "[{\"piece\":\"cantrip:damage\",\"element\":\"cantrip:fire\"}]";
+        final Bearer zone = new Bearer(high, "{\"piece\":\"cantrip:zone\",\"who\":\"all\",\"each_pulse\":" + hit + "}");
+        final Harness.Stand near = zone.h.enemy("near", 100, 0, null, new Vec3(30, 0, 0));
+        final Harness.Stand far = zone.h.enemy("far", 100, 0, null, new Vec3(80, 0, 0));
+        final List<Double> made = new ArrayList<>();
+        zone.h.battle.onZone(z -> made.add(z.radius()));
+        assertEquals(Battle.CastResult.CAST, zone.h.battle.cast(zone.caster, 0));
+        zone.h.run(25);
+        assertEquals(List.of(32.0), made);
+        assertTrue(near.taken > 0, "a control: it does reach");
+        assertEquals(0, far.taken);
+        assertEquals(32, zone.shape().radius());
+        assertEquals(256, zone.shape().range(), "and the hand is told of no more");
+        final Bearer line = new Bearer(high, "{\"piece\":\"cantrip:line\",\"on_hit\":" + hit + "}");
+        final Harness.Stand first = line.h.enemy("first", 100, 0, null, new Vec3(10, 0, 0));
+        final Harness.Stand past = line.h.enemy("past", 100, 0, null, new Vec3(300, 0, 0));
+        assertEquals(Battle.CastResult.CAST, line.h.battle.cast(line.caster, 0));
+        assertEquals(0, past.taken);
+        assertTrue(first.pushes.get(0).startsWith("16.0 from "), first.pushes.toString());
+        assertEquals(10, new Bearer(high, BOLTS).shape().speed());
+    }
+
+    @Test
+    void wardsUponWardsNeverTurnIntoNone() {
+        final Statuses s = new Harness(new Bearer("\"max_charges\":3", BOLTS).h.defs).battle.statuses();
+        final java.util.UUID who = new java.util.UUID(0, 9);
+        assertEquals(2_000_000_000, s.addWards(who, 2_000_000_000, OptionalInt.empty()));
+        assertEquals(Integer.MAX_VALUE - 2_000_000_000, s.addWards(who, 2_000_000_000, OptionalInt.empty()));
+        assertEquals(Integer.MAX_VALUE, s.wards(who));
+        assertTrue(s.spendWard(who));
     }
 
     @Test
