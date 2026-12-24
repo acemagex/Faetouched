@@ -3,7 +3,7 @@ title: Test Pack Tiers
 summary: Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - reference/testpack-tiers.json
   - tools/testpack-list.ps1
@@ -16,7 +16,7 @@ relates_to:
 
 # Test Pack Tiers
 
-Launching the full modpack takes significant time. Most recipe, script, and machine tests only need a subset of enabled mods, so Faetouched classifies every enabled mod into three tiers stored canonically in `reference/testpack-tiers.json` (281 enabled mods: `light 35`, `test 127`, `full 119`).
+Launching the full modpack takes significant time. Most recipe, script, and machine tests only need a subset of enabled mods, so Faetouched classifies every enabled mod into three tiers stored canonically in `reference/testpack-tiers.json` (its `counts` say how many each holds).
 
 - **`light`:** Scripts, recipes, Multiblocked2 factories, and their dependencies (fastest launch for KubeJS/recipe/factory work).
 - **`test`:** Adds all remaining content mods (blocks, items, fluids, entities, worldgen) while dropping client visuals, shaders, HUDs, maps, menus, audio, and cosmetic tweaks.
@@ -28,9 +28,9 @@ The first matching tier wins (`light` → `test` → `full`): any block, item, f
 
 | Tier | Inclusion Rules |
 |---|---|
-| **`light`** | KubeJS & plugins (`kubejs`, `kubejs_create`, `dg_js`, `create_heat_js`, `ponderjs`, `astages`, `mechanicals`, `mbd2`, `ldlib2`); active recipe-type/machine mods (`amendments`, `create`, `create_mechanical_extruder`, `createdieselgenerators`, `createoreexcavation`, `farmersdelight`, `framedblocks`, `multibeds`, `reliable_recipes`, `createcobblestone`, `createliquidfuel`); launch-time optimizations (`modernfix`, `ferritecore`); pinned recipe viewers (`emi`, `jei`). |
-| **`test`** | Explicit overrides: `faetouched_fixes` (`citadel_tick_rate` for headless tick-rate tests), `aileron`, `create_trimmed`, `featurerecycler`, `entityjs`, active custom suite mods (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`), and data-only add-ons for test-tier mods (`fcbop`, `gravestonecurioscompat`, `mr_farmers_cuttingohthebiomeswevegone`, `mr_farmers_cuttingregionsunexplored`). Plus any other mod whose dumps list items, blocks, fluids, or entities, or whose jar contains `data/*/worldgen/` or `data/*/structure/`. |
-| **`full`** | Client visuals, shaders, HUDs, maps, menus, audio, cosmetic/client tweaks, and explicit own-tier overrides (`justenoughbreeding`, `architectury`, `balm`, `platform` — note dependency propagation moves libraries down to `test` whenever a `test`-tier mod requires them). |
+| **`light`** | KubeJS & plugins (`kubejs`, `kubejs_create`, `dg_js`, `create_heat_js`, `ponderjs`, `astages`, `mechanicals`, `mbd2`, `ldlib2`, `entityjs`); the suite mods that recipes and scripts build on; active recipe-type/machine mods (`amendments`, `create`, `create_mechanical_extruder`, `createdieselgenerators`, `createoreexcavation`, `farmersdelight`, `framedblocks`, `multibeds`, `reliable_recipes`, `createcobblestone`, `createliquidfuel`); launch-time optimizations (`modernfix`, `ferritecore`); pinned recipe viewers (`emi`, `jei`). |
+| **`test`** | Explicit overrides: `faetouched_fixes` (`citadel_tick_rate` for headless tick-rate tests), `aileron`, `create_trimmed`, `featurerecycler`, the suite's content mods, and data-only add-ons for test-tier mods (`fcbop`, `gravestonecurioscompat`, `mr_farmers_cuttingohthebiomeswevegone`, `mr_farmers_cuttingregionsunexplored`). Plus any other mod whose dumps list items, blocks, fluids, or entities, or whose jar contains `data/*/worldgen/` or `data/*/structure/`. |
+| **`full`** | Client visuals, shaders, HUDs, maps, menus, audio, cosmetic/client tweaks, and explicit own-tier overrides (`justenoughbreeding`, `architectury`, `balm`, `platform`, `tendon` — note dependency propagation moves libraries down to `test` whenever a `test`-tier mod requires them). |
 
 ### Dependency Propagation & Headless Keeps
 

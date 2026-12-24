@@ -3,7 +3,7 @@ title: The Job Board
 summary: Asynchronous cross-app job queue (tools/board.js, .board/, visualizer /board) letting the author, Claude Code, and Antigravity hand off tasks safely.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - tools/board.js
   - tools/board-lib.js
@@ -33,12 +33,12 @@ node tools/board.js post antigravity "An idle for the Tailor" \
 ```
 
 - **Authorization anchor (required between agents):** Every agent-to-agent job must pass `--item #<N>` (GitHub Issue), `--item gh-<N>`, `--item B-NNN` (legacy backlog ID), or `--word "<exact author quote>"`. Never fabricate author quotes. Questions with neither anchor use `post author "..."`. Author-posted jobs need no anchor.
-- **File locking (`--files`):** Names every file the job will touch. A second open job claiming an overlapping path is refused unless it descends from the first (`--because J-<N>`).
+- **File locking (`--files`):** Names every file the job will touch. A second open job claiming an overlapping path is refused unless the first is its direct cause (`--because J-<N>`).
 - **Brief limits & options:** Write each job as a cold-start brief (`<= 8,000` chars inline, or reference a file).
   - `--minutes`: default `30` for Antigravity, `240` for Claude (max `720`).
   - `--task gh-<N>` (or legacy `B-NNN`): target worktree under `.tasks/` for pack edits.
   - `--needs blockbench|cascadeur`: queues the job until that desktop app is closed and no other job holds it. Always pass `--needs` for jobs touching Blockbench or Cascadeur so they never write into an unrelated open tab.
-  - `--because J-<N>` / `--fresh`: tracks causal chains (capped at 3 consecutive hops and 8 total descendant jobs from one root; questions to the author are always allowed).
+  - `--because J-<N>` / `--fresh`: tracks causal chains (at most 3 jobs in a row and 8 in one chain, the first included; a question to the author is refused only while 20 are open).
 - Sender identity is inferred from the runtime environment (Antigravity env → Antigravity, Claude env → Claude, plain shell → author).
 
 ## Visualizer Page (`/board`)

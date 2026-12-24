@@ -28,6 +28,7 @@ Operational practices for delegating work across nested sessions, subagents, hea
   - Desktop subagents always run in the background (ignore `run_in_background=false` in skill templates) and die if the host app process restarts. Long-running research/writing agents must write a full first draft early and flush after every section.
   - To pause a subagent cleanly, message it to flush findings to disk first, verify the file exists, and only then stop it (`TaskStop` immediately discards unflushed in-context findings). Subagents stopped by usage limits can be resumed via `SendMessage` after reset from the same host session.
   - Never wait across a multi-hour usage reset inside a session's background shell — use a scheduled task instead.
+  - A limit in a brief is a number, not "small". Told to keep `-Xmx` small for flag checks, a subagent ran `java -version` with a pre-touched 12 GB heap while other sessions were measuring (2026-12-24). While others time runs, say in the brief that no load test runs at all: a second subagent's 25-thread Java test ran the same night.
 
 ## Scheduled Tasks
 

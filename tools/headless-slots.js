@@ -1227,10 +1227,11 @@ function status(scratch, deps = {}) {
     const q = queueEntries(scratch, k, procs, listedAt);
     if (q.length) L.push(`  waiting for ${k === 'whole' ? 'the whole computer' : `a ${k} slot`}: ${q.map((e) => `pid ${e.toolPid}${e.what ? ` (${e.what})` : ''}`).join('; ')}`);
   }
+  const soon = open ? 'would have the memory, once things go on' : 'may start now';
   const next = memoryVerdict({ reserveGb: 6 + NONHEAP_GB, locks: withHeld(locks, procs), unmanaged, freeGb, totalGb });
-  L.push(`memory: ${gb(freeGb)} free of ${gb(totalGb)}; a new 6 GB pack run ${next.ok ? 'may start now' : `would wait: ${next.why}`}`);
+  L.push(`memory: ${gb(freeGb)} free of ${gb(totalGb)}; a new 6 GB pack run ${next.ok ? soon : `would wait: ${next.why}`}`);
   const build = memoryVerdict({ reserveGb: BUILD_RESERVE_GB, locks: withHeld(locks, procs), unmanaged, freeGb, totalGb, keepFreeGb: BUILD_KEEP_FREE_GB, what: 'build' });
-  L.push(`a new build ${build.ok ? 'may start now' : `would wait: ${build.why}`}`);
+  L.push(`a new build ${build.ok ? soon : `would wait: ${build.why}`}`);
   return L.join('\n');
 }
 

@@ -4,7 +4,7 @@ summary: "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, a
 kind: reference
 status: active
 load: always
-updated: 2026-12-20
+updated: 2026-12-24
 relates_to:
   - knowledge/lessons/index.md
   - knowledge/maintainer/model-routing.md
@@ -18,6 +18,7 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 ## Tools
 
 - Web sources, causes unknown: `nexusmods.com` 403, `vorpx.com` 429 (don't retry or route around: use `gh` or a search, or say it's unread). For Reddit ask Gemini: `node tools/agy.js reddit <question>` ([model routing](../maintainer/model-routing.md)). Modrinth's `/v2/search` gave 0 hits on real projects, so empty proves nothing: query `/v2/project/<slug>` and CurseForge. (2026-11-07, -18, -24)
+- WebFetch hands back a small model's summary, and that can be wrong or empty: two wiki pages came back as the question's own topics with no detail, and a GitHub issue was cited for something it doesn't say. A summary that only repeats what was asked is no evidence; read GitHub issues and code with `gh api`. (2026-12-24)
 - Check a fetched source file is the file, not an error page, before citing it: a researcher saved Prism's `PreLaunchCommand.cpp` from the develop branch as a "404: Not Found" body (the file had moved), and a reviewer found it (B-050). Look at its first lines or size. (2026-11-23)
 - A shallow sparse clone of a big GitHub repo (`git clone --depth 1 --filter=blob:none --sparse`, GTNH's modpack repo) hung after about 2 MB, cause unknown (a researcher, 2026-11-23): run a clone in the background, and fetch only the files needed with `gh api repos/<owner>/<repo>/contents/<path>` or `git/blobs` instead. (2026-11-23)
 - Grep and Glob false empties: a folder-prefixed `glob` under a folder `path` found nothing, twice; Grep skips git-ignored folders (`minecraft/logs`), `path` at `minecraft` missed 27 injectors, and Glob missed 9 tracked PNGs in a worktree. A false empty passes as a clean scan: keep globs to file names, confirm with `grep -r` or `git ls-files`. (2026-11-05, -18, -25, 2026-12-01)

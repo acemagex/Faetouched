@@ -3,7 +3,7 @@ title: Keeper Wisps
 summary: "On death, wisps hold your inventory rows and some experience where you died until you take them back."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/keeper_wisps.json5
 ---
@@ -35,7 +35,7 @@ By ZipeStudio and NaffyZacky (the jar's authors field); "All Rights Reserved" in
 
 ## Role in the pack
 
-One of the author's picks from the November mod-scout dry run, as a possible replacement for [Gravestone Mod](../../../archive/mods-legacy/gravestone.md) with its config to be tested ([Now](../../../now.md), "Daily mod scout"). The author installed it on 2026-11-27 and disabled Gravestone and [Gravestone Curios Compatibility](../../../archive/mods-legacy/gravestonecurioscompat.md) the same day. Whether the swap is final has not been said.
+One of the author's picks from the November [mod-scout](../../../maintainer/mod-scout.md) dry run, as a possible replacement for [Gravestone Mod](../../../archive/mods-legacy/gravestone.md) with its config to be tested. The author installed it on 2026-11-27 and disabled Gravestone and [Gravestone Curios Compatibility](../../../archive/mods-legacy/gravestonecurioscompat.md) the same day. Whether the swap is final has not been said.
 
 ## Dependencies
 
