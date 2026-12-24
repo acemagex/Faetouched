@@ -59,7 +59,7 @@ A portal's view (Immersive Portals) is a world drawn within the player's own. A 
 
 ## When something fails
 
-As for [any scene](scenes-props-and-drawings.md#when-something-fails-0241): a prop that throws is left out by itself. If it drew well before and throws halfway, the scenes in front miss that one frame. Only if five frames in a row break with nobody to blame do all scenes then in front stop until they are removed.
+As for [any scene](scenes-props-and-drawings.md#when-something-fails-0241): a prop that throws is left out by itself. If it drew well before and throws halfway, the scenes in front miss that one frame, or part of it. A text that throws stops its own scene. Only if five frames in a row break with nobody to blame do all scenes then in front stop until they are removed; the log says so.
 
 ## How it is drawn, and what it costs
 
