@@ -85,8 +85,8 @@ Above all five stands the performance session's work on Flywheel's helpers (and 
 `"backgroundProfiler": false` in `config/spark/config.json`.
 
 - **Gain:** about 100 whole-game stops a second go away, under 1 ms each in the stand-in. A small, steady gain in every scene, not an end to long hitches.
-- **Risk:** no automatic history to look back at after a lag spike. `/spark profiler start` still records on demand (not tried).
-- **Test:** in one flight, alternate between the profiler running and `/spark profiler stop`, with `-Xlog:safepoint` on: count `ThreadDump` stops, and compare mean and 99th-percentile frame time.
+- **Risk:** no automatic history to look back at after a lag spike. `/spark profiler start` still records on demand (not tried). End it with `/spark profiler stop --save-to-file`: a plain `stop` **uploads the recording, mod list and stacks included, to spark's website** (read in spark 1.10.124).
+- **Test:** in one flight, take turns: `/spark profiler cancel` (ends it, uploads nothing) and `/spark profiler start --interval 10` to bring a like one back, then `cancel` again. With `-Xlog:safepoint` on, count `ThreadDump` stops, and compare mean and 99th-percentile frame time. The performance session has this pair queued for the night of 2026-12-24.
 
 ### 2. Try Heimlich as a detector
 
