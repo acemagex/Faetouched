@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 337,
-  "total_kb": 2164.1,
+  "doc_count": 339,
+  "total_kb": 2174.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1093,6 +1093,7 @@
         "knowledge/gameplay/diegetic-ui/staff-station.md",
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/enchantment-ledger.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ]
@@ -1273,7 +1274,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/gameplay/professions/felling-by-the-lean.md"
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ]
     },
     "knowledge/gameplay/professions/craft-designs.md": {
@@ -1328,7 +1330,9 @@
         "knowledge/gameplay/professions/vein-by-ear.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ]
     },
     "knowledge/gameplay/professions/golem-assessment.md": {
       "id": "knowledge/gameplay/professions/golem-assessment.md",
@@ -1353,6 +1357,33 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/grades-by-craft.md": {
+      "id": "knowledge/gameplay/professions/grades-by-craft.md",
+      "title": "Grades by Craft",
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 7049,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/grades-in-use.md",
+        "knowledge/gameplay/professions/reusable-patterns.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ]
+    },
     "knowledge/gameplay/professions/grades-in-use.md": {
       "id": "knowledge/gameplay/professions/grades-in-use.md",
       "title": "Grades in Use",
@@ -1360,8 +1391,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 4146,
-      "kb": 4,
+      "bytes": 4267,
+      "kb": 4.2,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/server_scripts/faetouched_ore_cut.js"
@@ -1372,9 +1403,12 @@
       ],
       "relates_to": [
         "knowledge/gameplay/professions/vein-by-ear.md",
-        "knowledge/gameplay/professions/reusable-patterns.md"
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ],
       "related_by": []
     },
     "knowledge/gameplay/professions/index.md": {
@@ -1384,8 +1418,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5328,
-      "kb": 5.2,
+      "bytes": 5478,
+      "kb": 5.3,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1424,7 +1458,9 @@
         "knowledge/gameplay/factories.md",
         "knowledge/gameplay/progression/contracts-and-choices.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ],
       "related_by": [
         "knowledge/gameplay/professions/grades-in-use.md"
       ]
@@ -1453,7 +1489,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/gameplay/professions/bows-by-the-bend.md"
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ]
     },
     "knowledge/gameplay/professions/vein-by-ear.md": {
@@ -1769,6 +1806,7 @@
         "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
         "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -2507,7 +2545,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 16361,
+      "bytes": 16379,
       "kb": 16,
       "depth": 2,
       "covers": [
@@ -2528,6 +2566,7 @@
       "related_by": [
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
         "knowledge/guides/testing/test-packs.md",
+        "knowledge/guides/testing/waiting-in-line.md",
         "knowledge/guides/testing/where-jobs-run.md",
         "knowledge/guides/testing/while-the-author-plays.md",
         "knowledge/lessons/suite-and-testing.md"
@@ -2540,8 +2579,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1457,
-      "kb": 1.4,
+      "bytes": 1582,
+      "kb": 1.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2578,6 +2617,28 @@
         "knowledge/guides/testing/headless-server.md"
       ]
     },
+    "knowledge/guides/testing/waiting-in-line.md": {
+      "id": "knowledge/guides/testing/waiting-in-line.md",
+      "title": "Waiting in Line",
+      "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 2763,
+      "kb": 2.7,
+      "depth": 2,
+      "covers": [
+        "tools/line.js",
+        "tools/line-wait.sh"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/where-jobs-run.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/guides/testing/where-jobs-run.md": {
       "id": "knowledge/guides/testing/where-jobs-run.md",
       "title": "Where Jobs Run",
@@ -2601,7 +2662,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/waiting-in-line.md"
       ]
     },
     "knowledge/guides/testing/while-the-author-plays.md": {
