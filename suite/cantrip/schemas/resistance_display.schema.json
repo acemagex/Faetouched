@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip resistance display file",
-  "description": "A resistance display: data/<namespace>/cantrip/resistance_display/<path>.json. How a creature's resistance to an element is shown (suite/cantrip/docs/data-formats.md).",
+  "description": "A resistance display: data/<namespace>/cantrip/resistance_display/<path>.json. How a creature's or a player's own resistance to an element is shown, one file for each element (suite/cantrip/docs/data-formats-enemies.md).",
   "type": "object",
   "required": ["format", "element", "show"],
   "additionalProperties": false,
   "properties": {
     "format": { "const": 1, "description": "The file format: 1." },
     "element": { "$ref": "common.schema.json#/$defs/elementId", "description": "The element file." },
-    "show": { "$ref": "rules.schema.json#/$defs/outcome", "description": "A Heddle outcome run to show the resistance." }
+    "show": { "$ref": "rules.schema.json#/$defs/outcome", "description": "A Heddle outcome run to show the resistance, which is cantrip:resistance inside it." }
   }
 }
