@@ -121,6 +121,7 @@
         "refused": [
           "species trellis_test:dewcap: unknown key \"waters\"",
           "species trellis_test:hushmoss: format must be 1",
+          "species trellis_test:moonbell: format must be 1",
           "species trellis_test:saltreed: missing model",
           "species trellis_test:list: not an object",
           "species trellis_test:number: not an object",
@@ -128,9 +129,14 @@
           "species trellis_test:empty: format must be 1",
           "pairs trellis_test:starting[0]: a parent or the child is no species (trellis_test:dewcap, trellis_test:glimmerbean -> trellis_test:moonbell)",
           "pairs trellis_test:starting[1]: a parent or the child is no species (trellis_test:thimbleroot, trellis_test:hushmoss -> trellis_test:fernwhistle)",
-          "pairs trellis_test:starting[3]: a parent or the child is no species (trellis_test:hushmoss, trellis_test:emberpod -> trellis_test:ashblossom)"
+          "pairs trellis_test:starting[3]: a parent or the child is no species (trellis_test:hushmoss, trellis_test:emberpod -> trellis_test:ashblossom)",
+          "pairs trellis_test:starting[4]: a parent or the child is no species (trellis_test:moonbell, trellis_test:fernwhistle -> trellis_test:starglass)"
         ],
-        "warnings": ["tier 1: fewer than four species of its tier or lower","tier 5: no species of its own: no four seeds begin a plot of this tier"]
+        "warnings": [
+          "tier 1: fewer than four species of its tier or lower",
+          "tier 2: fewer than four species of its tier or lower",
+          "tier 5: no species of its own: no four seeds begin a plot of this tier"
+        ]
       }
     },
     {
@@ -479,7 +485,23 @@
         "tier/tier7": {"pest_interval":"soon"},
         "species/dewcap": {"format":true}
       },
-      "expect": {"refused":[],"warnings":[]}
+      "expect": {
+        "refused": [
+          "species trellis_test:dewcap: format must be 1",
+          "pairs trellis_test:starting[0]: a parent or the child is no species (trellis_test:dewcap, trellis_test:glimmerbean -> trellis_test:moonbell)",
+          "tier trellis_test:tier3: introduces must list words",
+          "tier trellis_test:tier5: weed_interval must be above 0",
+          "tier trellis_test:tier6: pest_cap must be 1 to 64",
+          "tier trellis_test:tier7: missing number pest_interval"
+        ],
+        "warnings": [
+          "tier 3 has no file: a plot of that tier cannot begin",
+          "tier 5 has no file: a plot of that tier cannot begin",
+          "tier 6 has no file: a plot of that tier cannot begin",
+          "tier 7 has no file: a plot of that tier cannot begin",
+          "tier 1: fewer than four species of its tier or lower"
+        ]
+      }
     }
   ]
 }
