@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "quale": "qualia_test:toughness",
+  "on": { "entities": ["minecraft:zombie"] },
+  "attributes": [
+    { "attribute": "minecraft:generic.armor_toughness", "operation": "add_value", "number": { "type": "heddle:if", "condition": { "type": "heddle:predicate", "predicate": { "condition": "minecraft:entity_properties", "entity": "this", "predicate": { "type": "#minecraft:undead" } } }, "then": 3 } },
+    { "attribute": "minecraft:generic.knockback_resistance", "operation": "add_value", "number": { "type": "heddle:if", "condition": { "type": "heddle:predicate", "predicate": { "condition": "minecraft:entity_properties", "entity": "this", "predicate": { "type": "#minecraft:skeletons" } } }, "then": 1 } }
+  ]
+}
