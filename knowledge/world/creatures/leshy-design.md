@@ -62,6 +62,7 @@ relates_to:
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh.
 - **Moves shown by command** (`walk` to `miss`) stand before the hunt: the tree waits in its state `shown`, and the scripts' goals move it.
 - **Leaps by itself** where walking leads nowhere or half as far again, hunting or called: out of its sprint with the edge in reach, else it stops within 5 blocks of the edge and leaps from standing. For 5 seconds it does not land where it last leapt from.
+- **Climbs by itself** a ledge two or three blocks up, with its hands, where walking leads nowhere or half as far again, hunting or called: it comes up to the ledge, turns square to it, and is up in two to three seconds. A ledge four to six blocks up it leaps, and one of two or three out of a full sprint too.
 - **Not built:** deep water. It keeps out by way-finding, but does not swim out of water it is pushed into.
 
 ## Leap System (Built)
@@ -70,17 +71,22 @@ relates_to:
 - **Deterministic dual-side playback:** Server computes one arc plan and sends it once; server and client execute the same function (cutting brake skate from 0.4 → 0.05 blocks and landing hover from 7 → 2 ticks). Requires 20 ticks of steady sprint before a sprint-leap, routes through a sprint phase copy over 10 ticks to lift feet cleanly, and cancels into a fall if pushed > 0.3 blocks off-plan or reloaded mid-air.
 - **Always rendered when loaded:** Bypasses frustum box culling because antlers, head, and arms extend up to 2.4 blocks past the crouched 1.9-wide box.
 
+## Climb (Built)
+
+- **`leshyClimb` planner (the leap's file):** the ledge is 2 or 3 blocks up (0.1 either way), within 4 blocks, square to one of the four sides, and as wide and deep as its box, with ground under both hands. It steps up to a block aside for that. Overhead it wants its own height clear before the ledge and on it.
+- **Played like the leap:** one plan, told once, followed on both sides: up to the foot at its walk, then the clip's own way. While its hands carry it its place is set, not pushed, since its body passes through the ledge's corner; a climb broken off there puts it back at the foot, or up there once it is over the edge. [Tendon](../../../suite/tendon/docs/index.md) leaves its limbs alone meanwhile.
+
 ## Fight Moves & Upcoming Pathfinding (Designed)
 
-Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clips/timings in `prototypes/leshy-moves/states.md`), plus 2- and 3-block climb clips; the grab and throw, drops, sounds, and natural Guardian placement are not built. The gore is (The Hunt, above):
+Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clips/timings in `prototypes/leshy-moves/states.md`); the grab and throw, drops, sounds, and natural Guardian placement are not built. The gore is (The Hunt, above):
 
 - **Grab & wall-throw:** At close range (non-sprinting or after a gore), grabs the player one-handed, lifts, paths to the nearest 3+ block wall or tree, and hurls them into it. (Dedicated head/shoulder hit parts planned alongside gore.)
-- **Slopes & 3-block ledge climbs (author call, 2026-12-17):** Future pathing should switch movement states by terrain — physically climbing 2–3 block ledges with hands (B-226) and ascending 1-block slopes straight via IK without block-by-block right-angle turns (acceptable CPU budget since players rarely meet more than one Leshy at once).
+- **Slopes (author call, 2026-12-17):** Future pathing should switch movement states by terrain: it climbs ledges with its hands (above), and is still to go up 1-block slopes straight via IK without block-by-block right-angle turns (acceptable CPU budget since players rarely meet more than one Leshy at once).
 
 ## Open Questions
 
 - Drops, sound design (author-owned), remaining fight moves, and final world/biome placement rules.
-- Climb and combat decisions by itself, and way-finding that looks for a take-off beside its line (27 author terrain test cases saved in `prototypes/way-finding/real-land/README.md`).
+- Way-finding that looks for a take-off beside its line (27 author terrain test cases saved in `prototypes/way-finding/real-land/README.md`).
 
 ## Sources
 
