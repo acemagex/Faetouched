@@ -801,6 +801,36 @@ function stepsFixture() {
   return { ...f, setMarks, bedMarks: () => w.modMarks(f.suite, 'garden', []).map((m) => m.key).filter((k) => k.startsWith('garden_bed.')) };
 }
 
+test('world-faults: a server that got no slot in time ends the run with its code, never as a fault that did not bite (with a control)', () => {
+  const f = worldFixture();
+  const quiet = console.log;
+  try {
+    const server = path.join(f.root, 'fake-server.js');
+    const run = (code) => {
+      fs.writeFileSync(server, `process.exit(${code});`);
+      const deps = {
+        ROOT: f.root, SUITE_MODS: [{ id: 'garden', requires: [] }, { id: 'plain', requires: [] }], copySuite: (src, dst) => fs.cpSync(src, dst, { recursive: true }),
+        build: () => ({ jars: [{ mod: { id: 'garden' }, file: 'x' }] }), serverArgs: () => [server], mainFolder: () => f.root, withRequirements: (mod) => [mod],
+      };
+      console.log = () => {};
+      try {
+        w.worldFaults({}, deps);
+      } catch (e) {
+        return e;
+      } finally {
+        console.log = quiet;
+      }
+      return null;
+    };
+    const e = run(75);
+    assert.strictEqual(e.exit, 75);
+    assert.match(e.message.split('\n').pop(), /^GAVE UP: not finished/);
+    assert.strictEqual(run(1).exit, 1, 'control: a failed server is a failed run');
+  } finally {
+    fs.rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
 test('rule 8, B-179: a path reaches a setting nested in a step, through $ref, arrays and a step type\'s branch (with controls)', () => {
   const f = stepsFixture();
   try {

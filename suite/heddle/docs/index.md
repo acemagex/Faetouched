@@ -1,6 +1,6 @@
 ---
 title: "Heddle Documentation"
-summary: "Canonical standalone technical documentation for Heddle (0.24.1), the shared library beneath the systems suite."
+summary: "Canonical standalone technical documentation for Heddle (0.25.0), the shared library beneath the systems suite."
 kind: router
 status: active
 updated: 2026-12-22
@@ -9,9 +9,9 @@ covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 
-# Heddle (`0.24.1`)
+# Heddle (`0.25.0`)
 
-Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"9"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
+Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"10"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
 
 ## Architecture & Core Hooks
 

@@ -39,7 +39,7 @@ Every turn asks Heddle's `mayTouch` (`INTERACT`). A machine that clicks as a pla
 
 A process without `takes` begins by itself in every empty place of a surface or a site: a pearl, a crust of salt. Nothing lies there, so nothing is drawn unless its stage has a `look`, and what is read there is the stage alone. It cannot be lifted before it is done, unless the file says otherwise. Once it is taken the next begins, at the first stage or where `then` says.
 
-If a `/reload` leaves no file for what grows, its place is free again, and another process begins there. When the block is taken away, what is done falls and what was still growing is gone. A comparator counts what is done, not what grows. A stack and a vessel grow nothing; a file that asks for it is refused.
+If a `/reload` leaves no file for what grows, or its process now takes a thing, its place is free again, and another process begins there. When the block is taken away, what is done falls and what was still growing is gone. A comparator counts what is done, not what grows. A stack and a vessel grow nothing; a file that asks for it is refused.
 
 ## Water
 

@@ -90,6 +90,20 @@
         }
       ]
     },
+    "resistance": {
+      "description": "A whole percentage, or a Heddle quantity read for the creature.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        {
+          "type": "object",
+          "$ref": "rules.schema.json#/$defs/quantity"
+        }
+      ]
+    },
     "pieceCall": {
       "type": "object",
       "required": [

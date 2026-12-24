@@ -645,6 +645,14 @@
       "to": ""
     },
     {
+      "name": "work whose thing is gone keeps its place",
+      "key": "handandhearth/slots-gone",
+      "row": "handandhearth-shrinks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": ".filter(p -> !p.byItself()).isPresent()) is =",
+      "to": ".filter(p -> false).isPresent()) is ="
+    },
+    {
       "name": "what is not finished is sent",
       "key": "handandhearth/sends-on",
       "row": "handandhearth-sends",
