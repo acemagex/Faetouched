@@ -23,6 +23,11 @@ const ALIKE = {
   freeGb: 2,      // mean free memory
 };
 
+function hadSound(run) {
+  const dir = fs.existsSync(path.join(run, 'run.json')) ? run : path.join(env.work(), 'runs', run);
+  return !JSON.parse(fs.readFileSync(path.join(dir, 'run.json'), 'utf8')).changed.includes('muted');
+}
+
 /** Before a start: the game takes about 8.5 GB, and a start of its own must leave the limits above within reach. */
 const START = { busy: 40, freeGb: 12.5 }; // percent of the processor, GB (a run that began with 11.6 GB fell to 2.2)
 const PATIENCE = 6; // minutes
@@ -87,6 +92,9 @@ else if (pair) {
   const why = [...a.why.map((w) => `${a.run}: ${w}`), ...b.why.map((w) => `${b.run}: ${w}`)];
   if (Math.abs(a.others - b.others) > ALIKE.others) why.push(`other programs differ by ${Math.abs(a.others - b.others).toFixed(1)} processors`);
   if (Math.abs(a.freeGb - b.freeGb) > ALIKE.freeGb) why.push(`free memory differs by ${Math.abs(a.freeGb - b.freeGb).toFixed(1)} GB`);
+  // the game skips its sounds while the volume is nothing, so a silent run does a little less work (runs before 2026-12-23, 21:00 had sound)
+  const [soundA, soundB] = argv.map(hadSound);
+  if (soundA !== soundB) why.push(`one had sound and one was silent`);
   console.log(`${a.run} and ${b.run}, ${only}: ${why.length ? 'UNDECIDED, not alike: ' + why.join('; ') : 'alike'}`);
   for (const c of [a, b]) {
     const known = (x, digits) => (Number.isFinite(x) ? x.toFixed(digits) : 'not logged');

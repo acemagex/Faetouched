@@ -17,6 +17,7 @@
 //   --quiet <s>          wait at most so long for a quiet processor (default 180; 0: do not wait)
 //   --jars <folder>      takes perfrecord.jar and perfdrive.jar from there instead of the work folder
 //   --set <NAME>=<text>  replaces $NAME in the scene file (may repeat)
+//   --sound on           leaves the author's volume. Without it every client is silent: a hidden one was heard on 2026-12-23
 //
 // Every timed run belongs in a turn of the whole computer:
 //   node tools/headless-test.js whole --what "..." --minutes 28 --wait 240 -- node prototypes/performance/run.js ...
@@ -61,8 +62,17 @@ function copy() {
     const from = path.join(game, d);
     if (fs.existsSync(from)) fs.cpSync(from, path.join(pristine, d), { recursive: true, filter: (s) => !NEVER.test(s) });
   }
+  mute(path.join(pristine, 'options.txt'));
   fs.writeFileSync(path.join(work, 'mods.txt'), want.join('\n') + '\n');
   console.log(`copied: ${want.length} mods, configs and scripts as they are on disk (${new Date().toISOString()})`);
+}
+
+/** The master volume at nothing, in a copy's options only. The game then does not start its sounds at all. */
+function mute(file) {
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/), key = 'soundCategory_master:';
+  if (path.resolve(file).startsWith(path.resolve(env.main))) env.fail('that is the author\'s own options.txt');
+  if (lines.filter((l) => l.startsWith(key)).length !== 1) env.fail('no single line ' + key + ' in ' + file);
+  fs.writeFileSync(file, lines.map((l) => (l.startsWith(key) ? key + '0.0' : l)).join('\n'));
 }
 
 function readOptions(argv) {
@@ -72,7 +82,7 @@ function readOptions(argv) {
     const k = argv[i].slice(2), v = argv[i + 1];
     if (!argv[i].startsWith('--') || v === undefined) env.fail(`unknown argument ${argv[i]}`);
     if (Array.isArray(o[k])) o[k].push(v);
-    else if (['world', 'keep', 'minutes', 'quiet', 'xms', 'xmx', 'jars'].includes(k)) o[k] = v;
+    else if (['world', 'keep', 'minutes', 'quiet', 'xms', 'xmx', 'jars', 'sound'].includes(k)) o[k] = v;
     else if (k !== 'work') env.fail(`unknown option --${k}`);
   }
   return o;
@@ -116,6 +126,7 @@ function prepare(o) {
     }
     fs.writeFileSync(f, t);
   }
+  if (o.sound !== 'on') { mute(path.join(client, 'options.txt')); out.push('muted'); }
   if (o.world) fs.cpSync(path.join(work, 'worlds', o.world), path.join(client, 'saves', o.world), { recursive: true });
   let scene = fs.readFileSync(o.scene, 'utf8');
   for (const kv of o.set) scene = scene.split('$' + kv.slice(0, kv.indexOf('='))).join(kv.slice(kv.indexOf('=') + 1));
