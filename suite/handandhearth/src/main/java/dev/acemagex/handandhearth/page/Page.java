@@ -28,6 +28,7 @@ import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -71,6 +72,9 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
 
         /** So long at most without finding enough in a pool. */
         record Lacks(String pool, Lasting time) implements Want { }
+
+        /** The same, with what the dose of this name had before this stage counted in. */
+        record Carried(Want all) implements Want { }
     }
 
     /** Every page there is, those of one station together. */
@@ -85,7 +89,8 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
 
     private static <I> List<Page<I>> of(final ResourceLocation station, final StationFile<I> file, final ResourceLocation id, final ProcessFile<I> process) {
         final boolean days = file.clock() == TimeClock.DAY;
-        final List<Step<I>> steps = process.process().stages().stream().map(s -> Page.<I>step(s, days)).toList();
+        final List<Stage<Yield<I>>> stages = process.process().stages();
+        final List<Step<I>> steps = stages.stream().map(s -> Page.<I>step(s, stages, days)).toList();
         final List<Stock<I>> stocks = stocks(file, process);
         final int parts = (steps.size() + STEPS - 1) / STEPS;
         final List<Page<I>> out = new ArrayList<>();
@@ -95,15 +100,20 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         return out;
     }
 
-    private static <I> Step<I> step(final Stage<Yield<I>> stage, final boolean days) {
+    private static <I> Step<I> step(final Stage<Yield<I>> stage, final List<Stage<Yield<I>>> all, final boolean days) {
         final Map<Fit, Lift.Gives<Yield<I>>> gives = new EnumMap<>(Fit.class);
         stage.lift().forEach((fit, lift) -> {
             if (lift instanceof final Lift.Gives<Yield<I>> thing) gives.put(fit, thing);
         });
-        return new Step<>(stage.name(), stage.doses().stream().flatMap(d -> want(d, days).stream()).toList(), gives, stage.goes());
+        return new Step<>(stage.name(), stage.doses().stream().flatMap(d -> want(d, days).map(w -> carried(d, stage, all) ? new Want.Carried(w) : w).stream()).toList(), gives, stage.goes());
     }
 
-    /** Nothing for a dose that is right whatever happens. */
+    /** Whether a stage before this has a dose of the name, which this one goes on from. */
+    private static <I> boolean carried(final Dose dose, final Stage<Yield<I>> stage, final List<Stage<Yield<I>>> all) {
+        return dose.carries() && all.subList(0, all.indexOf(stage)).stream().anyMatch(s -> s.doses().stream().anyMatch(d -> d.name().equals(dose.name())));
+    }
+
+    /** Nothing for a dose that is right whatever happens, or that never gains. */
     private static Optional<Want> want(final Dose dose, final boolean days) {
         final Span right = dose.right();
         final boolean least = right.min() > 0;
@@ -115,22 +125,45 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         if (dose.eats().isPresent()) {
             return Optional.of(new Want.Eats(dose.eats().get(), least ? OptionalLong.of(right.min()) : OptionalLong.empty(), most ? OptionalLong.of(right.max()) : OptionalLong.empty(), when));
         }
-        final long rate = up.stream().mapToLong(Gain::add).sum();
+        final long rate = fastest(dose.gains(), 0, List.of());
+        if (rate <= 0) return Optional.empty();
         final Lasting time = Lasting.of(days, least ? OptionalLong.of((right.min() - 1) / rate + 1) : OptionalLong.empty(), most ? OptionalLong.of(right.max() / rate) : OptionalLong.empty());
         final Optional<String> lacks = up.getFirst().shortOf().filter(p -> up.stream().allMatch(g -> g.shortOf().equals(Optional.of(p))));
         return Optional.of(lacks.isPresent() ? new Want.Lacks(lacks.get(), time) : new Want.Takes(time, when, dose.gains().size() > 1));
     }
 
-    /** The pools that any of its doses goes by, straight or by way of a level. */
+    /**
+     * The most a dose gains in one tick, with these lines and any from {@code next} on: lines that never hold together do not
+     * add up, and what is lost whenever they hold goes off.
+     */
+    private static long fastest(final List<Gain> gains, final int next, final List<Gain> held) {
+        if (next == gains.size()) {
+            return held.stream().mapToLong(Gain::add).sum() + gains.stream().filter(g -> g.add() < 0 && follows(g, held)).mapToLong(Gain::add).sum();
+        }
+        final Gain g = gains.get(next);
+        final long without = fastest(gains, next + 1, held);
+        if (g.add() <= 0 || !held.stream().allMatch(h -> together(h, g))) return without;
+        return Math.max(without, fastest(gains, next + 1, Stream.concat(held.stream(), Stream.of(g)).toList()));
+    }
+
+    /** Whether two lines can hold in one tick. */
+    private static boolean together(final Gain a, final Gain b) {
+        return a.when().stream().allMatch(x -> b.when().stream().allMatch(y -> !x.of().equals(y.of()) || x.in().max() >= y.in().min() && y.in().max() >= x.in().min()));
+    }
+
+    /** Whether a line holds whenever all of these do. */
+    private static boolean follows(final Gain g, final List<Gain> held) {
+        return g.when().stream().allMatch(w -> held.stream().flatMap(h -> h.when().stream()).anyMatch(v -> v.of().equals(w.of()) && v.in().min() >= w.in().min() && v.in().max() <= w.in().max()))
+                && (g.shortOf().isEmpty() || held.stream().anyMatch(h -> h.shortOf().equals(g.shortOf())));
+    }
+
+    /** The pools that any of its doses goes by, straight or by way of a level. A stage that goes short of a pool eats from it. */
     private static <I> List<Stock<I>> stocks(final StationFile<I> station, final ProcessFile<I> process) {
         final Set<String> names = new TreeSet<>();
         for (final Stage<Yield<I>> stage : process.process().stages()) {
             for (final Dose dose : stage.doses()) {
                 dose.eats().ifPresent(names::add);
-                for (final Gain g : dose.gains()) {
-                    g.shortOf().ifPresent(names::add);
-                    g.when().forEach(w -> names.add(w.of()));
-                }
+                dose.gains().forEach(g -> g.when().forEach(w -> names.add(w.of())));
             }
         }
         for (final String name : List.copyOf(names)) {

@@ -48,4 +48,9 @@ public final class VesselBuilder extends HostBuilder {
     protected Block station(final Block.Properties properties) {
         return new VesselBlock(properties, new Body(height, inset, holds, lid));
     }
+
+    @Override
+    protected Block usual(final Block.Properties properties) {
+        return new VesselBlock(properties, new Body(1, 0, 1000, lid));
+    }
 }

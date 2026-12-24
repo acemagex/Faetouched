@@ -272,7 +272,7 @@
     },
     {
       "name": "stores-told",
-      "says": "whoever asks a station for its pools and its levels has them as they are at that moment, with nobody having looked at it",
+      "says": "whoever asks a station for its pools and its levels has them as they were a second ago at the most, with nobody having looked at it",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
     }
   ]

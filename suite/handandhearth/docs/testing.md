@@ -33,12 +33,16 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 | `ClientsTest` | Each client of [the core](core.md) as a small file, with answers worked out by hand |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; what a client is sent; conditions |
 | `SavedTest` | A station and a half-worked piece survive being saved |
+| `PageTest` | What a recipe page says of a process: how long and how much, on what conditions, which pools, how many pages |
+| `LastingTest` | In which unit a page tells a time, and how far off it may be |
+| `WordsTest` | How a page and Jade's lines read in English |
+| `EmiPluginFirstLoadTest` | The EMI plugin loads without a game, and a fault in it stays its own |
 | `PureTest` | No game class is named in `rules` |
 | `LangTest` | Every text the code asks for stands in `en_us.json`, those it puts together from a fit or a time included |
 
 `SlowTwin` is the definition of a tick written out plainly, from the page and not from the code. A change to the order of a tick changes the page first, then the twin, then the engine.
 
-`node tools/handandhearth-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `--only <word>` runs those whose name starts so, and `--wait <minutes>` waits longer for a place in the queue. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
+`node tools/handandhearth-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `--only <word>` runs those whose name starts so, and `--wait <minutes>` waits longer for a place in the queue. It is run by hand after a change to `rules`, `data`, `page` or the places in `surface`, `vessel` and `site`; a full run takes many minutes.
 
 ## Schemas
 

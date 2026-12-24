@@ -94,6 +94,7 @@ class WordsTest {
         assertEquals("2.5 to 3 of Salt", Words.want(new Want.Eats("salt", OptionalLong.of(2_500), OptionalLong.of(3_000), List.of())).getString());
         assertEquals("3 of Salt", Words.want(new Want.Eats("salt", OptionalLong.of(3_000), OptionalLong.of(3_000), List.of())).getString());
         assertEquals("at most 4 min without Mulberry leaves", Words.want(new Want.Lacks("mulberry_leaves", new Lasting("minutes", OPEN, OptionalLong.of(4)))).getString());
+        assertEquals("3 of Salt, stages before included", Words.want(new Want.Carried(new Want.Eats("salt", OptionalLong.of(3_000), OPEN, List.of()))).getString());
     }
 
     @Test

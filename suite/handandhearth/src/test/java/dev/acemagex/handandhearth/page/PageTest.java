@@ -22,6 +22,8 @@ import org.junit.jupiter.api.Test;
 class PageTest {
 
     private static final OptionalLong OPEN = OptionalLong.empty();
+    /** What goes short of leaves has to eat them, and this wants nothing by itself. */
+    private static final String EATS = "{ \"name\": \"food\", \"gains\": 1, \"eats\": \"leaves\" }, ";
 
     private static OptionalLong at(final long number) {
         return OptionalLong.of(number);
@@ -124,11 +126,48 @@ class PageTest {
 
     @Test
     void doingWithoutHasItsOwnWords() {
-        assertEquals(List.of(new Want.Lacks("leaves", new Lasting("minutes", OPEN, at(4)))),
-                wants("{ \"name\": \"hunger\", \"gains\": [{ \"add\": 1, \"short_of\": \"leaves\" }, { \"add\": -0.5 }], \"right\": { \"max\": 4800 } }"));
+        // half of what it gains is lost all the while: 4800 at half a one a tick
+        assertEquals(List.of(new Want.Lacks("leaves", new Lasting("minutes", OPEN, at(8)))),
+                wants(EATS + "{ \"name\": \"hunger\", \"gains\": [{ \"add\": 1, \"short_of\": \"leaves\" }, { \"add\": -0.5 }], \"right\": { \"max\": 4800 } }"));
         // one line that gains though nothing is short: that is no want of leaves
         assertEquals(List.of(new Want.Takes(new Lasting("minutes", OPEN, at(2)), List.of(), true)),
-                wants("{ \"name\": \"hunger\", \"gains\": [{ \"add\": 1, \"short_of\": \"leaves\" }, { \"add\": 1 }], \"right\": { \"max\": 4800 } }"));
+                wants(EATS + "{ \"name\": \"hunger\", \"gains\": [{ \"add\": 1, \"short_of\": \"leaves\" }, { \"add\": 1 }], \"right\": { \"max\": 4800 } }"));
+    }
+
+    @Test
+    void onlyWhatEveryLineAsksForIsACondition() {
+        // the sun hurries it, and it gains without
+        assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(2), OPEN), List.of(new When("heat", Span.ANY)), true)),
+                wants("{ \"name\": \"time\", \"gains\": [{ \"add\": 1, \"when\": { \"heat\": \"any\", \"sun\": \"any\" } }, { \"add\": 1, \"when\": { \"heat\": \"any\" } }], \"right\": { \"min\": 4800 } }"));
+    }
+
+    @Test
+    void linesThatNeverHoldTogetherDoNotAddUp() {
+        // one a tick in the sun and one out of it: never two
+        assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(4), OPEN), List.of(), true)),
+                wants("{ \"name\": \"time\", \"gains\": [{ \"add\": 1, \"when\": { \"sun\": \"any\" } }, { \"add\": 1, \"when\": { \"sun\": \"none\" } }], \"right\": { \"min\": 4800 } }"));
+        // the faster of two ways, with what comes on top of it alone
+        assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(1), OPEN), List.of(), true)),
+                wants("{ \"name\": \"time\", \"gains\": [{ \"add\": 2, \"when\": { \"heat\": { \"max\": 49 } } }, { \"add\": 3, \"when\": { \"heat\": { \"min\": 50 } } }, { \"add\": 1, \"when\": { \"heat\": { \"min\": 50 }, \"sun\": \"any\" } }], \"right\": { \"min\": 4800 } }"));
+    }
+
+    @Test
+    void whatIsAlwaysLostGoesOff() {
+        // the rain takes nothing off as long as it is dry
+        assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(4), OPEN), List.of(new When("sun", Span.ANY)), true)),
+                wants("{ \"name\": \"time\", \"gains\": [{ \"add\": 2, \"when\": { \"sun\": \"any\" } }, { \"add\": -1, \"when\": { \"sun\": \"any\" } }, { \"add\": -5, \"when\": { \"rain\": \"any\" } }], \"right\": { \"min\": 4800 } }"));
+        assertEquals(List.of(), wants("{ \"name\": \"time\", \"gains\": [{ \"add\": 1 }, { \"add\": -1 }], \"right\": { \"min\": 4800 } }"), "it never gains");
+    }
+
+    @Test
+    void whatCameAlongIsCountedIn() {
+        final String soot = "{ \"name\": \"soot\", \"gains\": 1, \"right\": { \"max\": 4800 }, \"carries\": true }";
+        final Want alone = takes("minutes", OPEN, at(4));
+        final List<Step<String>> two = only("{ \"name\": \"one\", \"doses\": [" + soot + "] }, { \"name\": \"two\", \"doses\": [" + soot + "] }").steps();
+        assertEquals(List.of(alone), two.getFirst().wants());
+        assertEquals(List.of(new Want.Carried(alone)), two.get(1).wants());
+        // no stage before it has a dose of this name
+        assertEquals(List.of(alone), only("{ \"name\": \"one\" }, { \"name\": \"two\", \"doses\": [" + soot + "] }").steps().get(1).wants());
     }
 
     @Test
@@ -145,7 +184,6 @@ class PageTest {
         final Page<String> page = only("{ \"name\": \"one\", \"doses\": [{ \"name\": \"time\", \"gains\": [{ \"add\": 1, \"when\": { \"heat\": { \"min\": 5 }, \"bare\": \"none\", \"sun\": \"any\" } }] }] }");
         assertEquals(List.of("wood"), page.stocks().stream().map(Stock::pool).toList());
         assertEquals(List.of("leaves"), only("{ \"name\": \"one\", \"doses\": [{ \"name\": \"food\", \"gains\": 1, \"eats\": \"leaves\" }] }").stocks().stream().map(Stock::pool).toList());
-        assertEquals(List.of("leaves"), only("{ \"name\": \"one\", \"doses\": [{ \"name\": \"hunger\", \"gains\": [{ \"add\": 1, \"short_of\": \"leaves\" }] }] }").stocks().stream().map(Stock::pool).toList());
         assertEquals(List.of(), only("{ \"name\": \"one\" }").stocks());
     }
 

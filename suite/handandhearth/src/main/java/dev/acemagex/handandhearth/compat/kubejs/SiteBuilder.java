@@ -23,7 +23,9 @@ public final class SiteBuilder extends SlotsBuilder {
 
     private static final double ARROW = 0.0625;
 
-    private transient Spot body = new Spot(0, 0, 0, 1, 1, 1);
+    private static final Spot WHOLE = new Spot(0, 0, 0, 1, 1, 1);
+
+    private transient Spot body = WHOLE;
     private final transient List<Spot> places = new ArrayList<>();
     private final transient Map<String, Spot> handles = new LinkedHashMap<>();
     @Nullable
@@ -59,7 +61,16 @@ public final class SiteBuilder extends SlotsBuilder {
 
     @Override
     protected Block station(final Block.Properties properties) {
-        final Spot sends = arrow != null ? arrow : new Spot(body.right(), body.up() + body.high(), body.ahead() + body.deep() / 2 - ARROW, 4 * ARROW, ARROW, 2 * ARROW);
-        return new SiteBlock(properties, with, new Layout(body, places, handles, sends));
+        return new SiteBlock(properties, with, new Layout(body, places, handles, arrow != null ? arrow : edge(body)));
+    }
+
+    @Override
+    protected Block usual(final Block.Properties properties) {
+        return new SiteBlock(properties, with, new Layout(WHOLE, List.of(new Spot(0, 1, 0, 0.5, 0.25, 0.5)), Map.of(), edge(WHOLE)));
+    }
+
+    /** On the front edge of a body's top. */
+    private static Spot edge(final Spot body) {
+        return new Spot(body.right(), body.up() + body.high(), body.ahead() + body.deep() / 2 - ARROW, 4 * ARROW, ARROW, 2 * ARROW);
     }
 }

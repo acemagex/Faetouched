@@ -34,7 +34,11 @@ public abstract class HostBuilder extends BlockBuilder {
         redstoneConductor(false);
     }
 
+    /** The block as the script has it; an {@link IllegalArgumentException} says what of it cannot be. */
     protected abstract Block station(Block.Properties properties);
+
+    /** The block with nothing said of its sizes. */
+    protected abstract Block usual(Block.Properties properties);
 
     /** What a script may say of KubeJS's own blocks and what a station's block never asks for. */
     private List<String> idle() {
@@ -60,7 +64,19 @@ public abstract class HostBuilder extends BlockBuilder {
     @Override
     public final Block createObject() {
         if (!idle().isEmpty()) ConsoleJS.STARTUP.warn(id + ": a station of Hand and Hearth makes no use of " + String.join(", ", idle()));
-        return station(createProperties());
+        try {
+            return station(createProperties());
+        } catch (final IllegalArgumentException e) {
+            // thrown on, it would end the start of the game while blocks are registered, without a word of the script
+            ConsoleJS.STARTUP.error(id + ": " + e.getMessage() + "; it is made in the usual size instead");
+            return usual(createProperties());
+        }
+    }
+
+    /** Without an item there is none to tag, and KubeJS would stop on it. */
+    @Override
+    public BlockBuilder tagItem(final ResourceLocation[] tags) {
+        return itemBuilder == null ? this : super.tagItem(tags);
     }
 
     @Override
@@ -97,7 +113,15 @@ public abstract class HostBuilder extends BlockBuilder {
             m.texture("all", baseTexture);
         } else {
             m.parent(KubeAssetGenerator.CUBE_BLOCK_MODEL);
-            m.textures(textures);
+            final Map<String, String> all = new LinkedHashMap<>(textures);
+            for (final Direction side : Direction.values()) all.putIfAbsent(side.getSerializedName(), face(side));
+            all.putIfAbsent("particle", all.get(Direction.NORTH.getSerializedName()));
+            m.textures(all);
         }
+    }
+
+    /** The texture of a side that the script has not named. */
+    protected String face(final Direction side) {
+        return baseTexture;
     }
 }

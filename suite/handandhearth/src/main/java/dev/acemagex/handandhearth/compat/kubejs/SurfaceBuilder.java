@@ -43,4 +43,9 @@ public final class SurfaceBuilder extends SlotsBuilder {
     protected Block station(final Block.Properties properties) {
         return new SurfaceBlock(properties, with, new Grid(across, deep, height, margin));
     }
+
+    @Override
+    protected Block usual(final Block.Properties properties) {
+        return new SurfaceBlock(properties, with, new Grid(1, 1, 1, 0));
+    }
 }

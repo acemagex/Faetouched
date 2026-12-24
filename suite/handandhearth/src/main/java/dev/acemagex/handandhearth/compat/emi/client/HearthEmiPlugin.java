@@ -56,14 +56,16 @@ public final class HearthEmiPlugin implements EmiPlugin {
         try {
             final List<Page<Item>> pages = Page.all(files.get());
             final Map<ResourceLocation, Tab> tabs = new HashMap<>();
-            for (final Page<Item> page : pages) registry.addRecipe(new PageRecipe(tabs.computeIfAbsent(page.station(), id -> tab(registry, id)), page));
+            for (final Page<Item> page : pages) {
+                // a station's file may name a block that is not there: its mod is gone, or its script failed
+                BuiltInRegistries.BLOCK.getOptional(page.station()).ifPresent(block -> registry.addRecipe(new PageRecipe(tabs.computeIfAbsent(page.station(), id -> tab(registry, id, block)), page)));
+            }
         } catch (final RuntimeException | LinkageError e) {
             LOG.error("Hand and Hearth: the EMI plugin could not add its pages; EMI shows the rest as it does without them", e);
         }
     }
 
-    private static Tab tab(final EmiRegistry registry, final ResourceLocation station) {
-        final Block block = BuiltInRegistries.BLOCK.get(station);
+    private static Tab tab(final EmiRegistry registry, final ResourceLocation station, final Block block) {
         // a heap or an anchor has no item of its own
         final EmiStack item = EmiStack.of(block);
         final Tab tab = new Tab(station, block, item.isEmpty() ? EmiStack.of(Items.CLOCK) : item);

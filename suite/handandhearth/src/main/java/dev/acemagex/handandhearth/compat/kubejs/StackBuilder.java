@@ -7,6 +7,7 @@ import dev.latvian.mods.kubejs.generator.KubeAssetGenerator;
 import dev.latvian.mods.kubejs.typings.Info;
 import dev.latvian.mods.kubejs.util.ID;
 import dev.latvian.mods.rhino.util.ReturnsSelf;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
@@ -33,6 +34,11 @@ public final class StackBuilder extends SlotsBuilder {
     }
 
     @Override
+    protected Block usual(final Block.Properties properties) {
+        return station(properties);
+    }
+
+    @Override
     protected void generateBlockState(final VariantBlockStateGenerator bs) {
         bs.simpleVariant("layers=0", id.withPath(ID.BLOCK));
         for (int n = 1; n <= StackBlock.MOST; n++) bs.simpleVariant("layers=" + n, layers(n).withPath(ID.BLOCK));
@@ -46,10 +52,15 @@ public final class StackBuilder extends SlotsBuilder {
             final ResourceLocation template = ResourceLocation.fromNamespaceAndPath(HandAndHearth.MOD_ID, "block/template_stack_" + n);
             generator.blockModel(layers(n), m -> {
                 m.parent(template);
-                m.texture("top", textures.getOrDefault("top", baseTexture));
-                m.texture("side", textures.getOrDefault("side", baseTexture));
+                m.texture("top", textures.getOrDefault("top", textures.getOrDefault("up", baseTexture)));
+                m.texture("side", textures.getOrDefault("side", textures.getOrDefault("north", baseTexture)));
             });
         }
+    }
+
+    @Override
+    protected String face(final Direction side) {
+        return textures.getOrDefault(side.getAxis().isVertical() ? "top" : "side", baseTexture);
     }
 
     private ResourceLocation layers(final int n) {

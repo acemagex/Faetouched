@@ -29,6 +29,7 @@ public final class Words {
             case Want.Eats(String pool, OptionalLong least, OptionalLong most, List<When> given) ->
                     with(Component.translatable("handandhearth.page.eats", range(least, most, Telling::number, n -> Component.literal(Telling.number(n))), Telling.measure(pool)), given);
             case Want.Lacks(String pool, Lasting time) -> Component.translatable("handandhearth.page.lacks", time(time), Telling.measure(pool));
+            case Want.Carried(Want all) -> Component.translatable("handandhearth.page.carried", want(all));
         };
     }
 

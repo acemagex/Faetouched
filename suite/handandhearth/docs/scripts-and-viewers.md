@@ -38,27 +38,28 @@ StartupEvents.registry('block', event => {
 - A stack, a surface and a site also take `tool('#a:tag')`: what lifts a finished thing off, instead of an empty hand. Hoppers then take nothing.
 - Each spot of a site is six numbers in blocks: to the right, up, and towards whoever stands before the block, all from the middle of its floor; then how wide, high and deep it is.
 - KubeJS's own calls for strength, sound, tool, item, tags, textures, models and drops work as on any block. Those a station has no use for (`rightClick`, `randomTick`, `blockEntity`, `box`, `property` and their like) do nothing, and the startup log names them.
-- A size nobody could work, such as a height of 0, 41 places, or 48 places and handles together, stops the block with a line in the startup log.
-- Where the pack has no model, the block is a plain box of its size, in the script's textures or in one of the block's own name. A stack has a model for each number of layers: `<name>` for none, then `<name>_1` to `<name>_8`.
+- A size nobody could work, such as a height of 0, 41 places, or 48 places and handles together, is an error of the startup script: KubeJS shows it as the game starts, and a server does not start with it. The block is there, in the usual size.
+- Where the pack has no model, the block is a plain box of its size, in the script's textures or in one of the block's own name; a side that `textures` leaves out has the one that `texture` names. A stack has a model for each number of layers: `<name>` for none, then `<name>_1` to `<name>_8`. Its textures may be called `top` and `side`.
 
 There are no events and nothing to call from a server script: outcomes run what a process file names.
 
 ## Jade
 
-Whoever looks at a station reads a line for each pool and each level of its [station file](data-formats.md): "Fuel: 12 of 8000", "Heat: 52.3". Pools come first, each group by name, four at most; sneaking shows them all. The numbers are the server's at that moment. What lies in the station, its stage and how far along it is are read in the world, on the part itself, and Jade does not repeat them. Jade's settings switch the lines off (`handandhearth:stores`).
+Whoever looks at a station reads a line for each pool and each level of its [station file](data-formats.md): "Fuel: 12 of 8000", "Heat: 52.3". Pools come first, each group by name, four at most; sneaking shows them all. The numbers are the server's, a second old at the most. What lies in the station Jade lists by itself, as in any container; its stage and how far along it is are read in the world, on the part itself. Jade's settings switch the lines off (`handandhearth:stores`).
 
 ## EMI
 
-Each station that a process names is a category, with its block as the icon and the workstation. A heap and an anchor have no item, so their category has a clock and no workstation. A process has a page for each station, and one for each part of four stages when it has more.
+Each station that a process names is a category, with its block as the icon and the workstation. A heap and an anchor have no item, so their category has a clock and no workstation. A station whose block is not in the game has none. A process has a page for each station, and one for each part of four stages when it has more.
 
 A page shows what goes in, or that it begins by itself; then a row for each pool the process goes by, with what fills it and the tools of its handles; then each stage in order:
 
 - its name, and how long each dose wants when it is right: "10 to 30 min with Heat at least 80";
 - what is used up: "3 of Salt"; what must not be missing for long: "at most 4 min without Mulberry leaves";
+- "stages before included" where the dose `carries` on what it had before: the time is the one it takes in all, as fast as it gains now;
 - what too little and too much become;
 - the things that come off, as items that EMI can look up, each with how the work must stand for it.
 
-A time is told in the largest unit that keeps it within a tenth, by the process's clock: by the `day` clock, days and hours of the day. "At best" marks a dose that does not gain the same in every tick, or that loses: the page tells the shortest time there is, since it cannot know how things will stand.
+A time is told in the largest unit that keeps it within a tenth, by the process's clock: by the `day` clock, days and hours of the day. "At best" marks a dose that does not gain the same in every tick, or that loses: the page tells the shortest time there is, since it cannot know how things will stand. Lines that never hold together are not added up, and what is lost all the while is taken off. A dose that never gains has no line.
 
 A process is found by what goes in and by everything that may come off. EMI's recipe tree leaves these pages out: what comes off goes by when it is taken, which the tree cannot know.
 

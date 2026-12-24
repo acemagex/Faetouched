@@ -10,6 +10,7 @@ import dev.acemagex.handandhearth.data.HearthData;
 import dev.acemagex.handandhearth.host.HostEntity;
 import dev.acemagex.handandhearth.site.SiteBlock;
 import dev.acemagex.handandhearth.site.SiteEntity;
+import dev.acemagex.handandhearth.stack.Heaps;
 import dev.acemagex.handandhearth.stack.StackBlock;
 import dev.acemagex.handandhearth.stack.StackEntity;
 import dev.acemagex.handandhearth.surface.SurfaceEntity;
@@ -25,6 +26,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -63,7 +65,9 @@ public final class ScriptRows {
         final Block block = BuiltInRegistries.BLOCK.getOptional(id).orElse(Blocks.AIR);
         s.check(block != Blocks.AIR, "no script made " + id);
         s.check(HearthData.server().definitions().stations().containsKey(id), "the file of " + id + " has not loaded");
-        s.level.setBlock(s.at, block.defaultBlockState(), 3);
+        // a heap begins with what is laid there: one without a layer is gone at its first look
+        if (block instanceof final StackBlock heap && !heap.stays()) s.check(Heaps.pile(s.level, s.at, heap, of(Items.BRICK), false).isEmpty(), "no brick began " + id);
+        else s.level.setBlock(s.at, block.defaultBlockState(), 3);
         s.later(3, () -> {
             s.check(s.level.getBlockEntity(s.at) instanceof HostEntity, "nothing keeps what lies in " + id);
             m.seen().accept((HostEntity) s.level.getBlockEntity(s.at));
@@ -80,7 +84,9 @@ public final class ScriptRows {
     private static void works(final Scene s, final HostEntity here) {
         s.check(here.work(0).isPresent(), "nothing began in " + here.getBlockState());
         pass(here, 100);
-        s.check(here.telling(0).size() >= 2 && here.work(0).orElseThrow().dose("time") == 100_000, "after 100 ticks " + here.getBlockState() + " has " + here.work(0));
+        // a heap's has lain there for a few ticks more
+        final long time = here.work(0).orElseThrow().dose("time");
+        s.check(here.telling(0).size() >= 2 && time >= 100_000 && time <= 105_000, "after 100 ticks " + here.getBlockState() + " has " + here.work(0));
     }
 
     /** Only a pickaxe takes a layer off, and the item is there to place it with. */
@@ -97,6 +103,8 @@ public final class ScriptRows {
     private static void heap(final Scene s, final HostEntity here) {
         is(s, here, StackEntity.class, StackBlock.MOST);
         s.check(here.getBlockState().getBlock().asItem() == Items.AIR && !((StackBlock) here.getBlockState().getBlock()).stays(), "the heap has an item, or stays when it is empty");
+        s.check(here.getBlockState().is(BlockTags.MINEABLE_WITH_SHOVEL), "the tag its script gave the heap is not there");
+        works(s, here);
     }
 
     /** Three by two places, half a block high, and as hard as the script has it. */
