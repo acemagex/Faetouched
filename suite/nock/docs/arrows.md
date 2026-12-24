@@ -34,7 +34,7 @@ An arrow is a head, a wood and feathers. A sheaf of four is made in one act on t
 | Clicks into place | Within 0.6 of a pixel: three ticks early or late still settle the last pixel |
 | Taps the glue gives | 12. A tap on a part that is true costs nothing |
 
-- **The turning is the world's clock**, so nothing ticks and nothing is sent while nobody taps. The server takes off a player's delay, 10 ticks at most. On a server too slow for 20 ticks a second a client's picture runs ahead between two of the game's time messages, so a tap can count a little late there.
+- **The turning is the world's clock**, so nothing ticks and nothing is sent while nobody taps. The server takes off a player's delay, 10 ticks at most. This holds at 20 ticks a second. A client turns the arrow at that pace and hears the server's time once in 20 of its ticks, so on a slow server the picture runs ahead: by up to 7 ticks at 15 a second, by up to 20 at 10, where a tap can count as one at the other end of the swing. With `/tick rate` above 20 the picture falls behind in the same way.
 - **A part that is off is never drawn nearer than a pixel** (`Truing.drawn`). Less would be hard to see.
 - **It is over** when all three are true or the glue is set. What is still off then is the score, and the score the grade: true, a little crooked, crooked. Three grades, so that sheaves stack.
 

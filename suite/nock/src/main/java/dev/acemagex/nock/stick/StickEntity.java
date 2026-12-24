@@ -212,7 +212,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
         else if (pull != null) letGo();
     }
 
-    /** Their hand is off it without their meaning to, as when a screen opens: a string slips off then, however far the bow was bent. */
+    /** Their hand is off it without their meaning to, as when their client loses sight of the stick: a string slips off then, however far the bow was bent. */
     public void loses(final ServerPlayer player) {
         if (busy() && puller == player) lost();
     }
@@ -428,8 +428,13 @@ public final class StickEntity extends BlockEntity implements Clearable {
         final double draw = seen ? shownDraw(now()) : 0;
         final Limbs limbs = seen ? bow().get().limbs() : null;
         held = ItemStack.parseOptional(registries, tag.getCompound("held"));
-        // since when somebody draws is for clients alone: a server that took it from a changed save would be busy with nobody's hand
-        if (level == null || !level.isClientSide()) return;
+        if (level == null || !level.isClientSide()) {
+            // what somebody began was on the bow that lay here before (/data changes it under their hand), and a save knows of no hand
+            pull = null;
+            stringing = null;
+            puller = null;
+            return;
+        }
         pull = tag.contains("pulled", Tag.TAG_LONG) && bow().isPresent() ? Pull.begin(bow().get(), figures(), tag.getLong("pulled")) : null;
         stringing = tag.contains("bent", Tag.TAG_LONG) && bow().isPresent() ? new Stringing(tag.getLong("bent")) : null;
         if (!seen) return;

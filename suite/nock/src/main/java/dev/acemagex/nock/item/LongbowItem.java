@@ -14,7 +14,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 /**
- * A finished bow. It is the game's bow in every way but three, which its {@code nock:shot} sets: how fast the arrow flies, how
+ * A finished bow. In a player's hands it is the game's bow but for three things, which its {@code nock:shot} sets: how fast the arrow flies, how
  * long the draw takes and how far the arrow strays. One without a shot of its own (from a loot table, say) shoots as the game's.
  */
 public final class LongbowItem extends BowItem {

@@ -25,6 +25,7 @@
 //                                                with what it requires and nothing else (B-124, B-144).
 //                                                --wait: how long each server waits for a slot and for the
 //                                                game to be closed (headless-test.js)
+//   node tools/suite.js world-rows [--mod <id>]
 //   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>]
 //                                                prove each world fault (rule 8, tools/suite-world.js) is caught
 //                                                by its own row, each in a copy: a console row on a bare server, a
@@ -1629,7 +1630,7 @@ function parseArgs(argv) {
     else if (argv[i] === '--bare' && opts.command === 'server') opts.bare = true;
     else if (argv[i] === '--wait' && opts.command === 'server' && i + 1 < argv.length) opts.wait = number(argv[++i], 'wait');
     // B-169: world-faults --mod <id> (one mod's faults) and --only <name prefix>
-    else if (argv[i] === '--mod' && opts.command === 'world-faults' && i + 1 < argv.length) opts.mod = argv[++i];
+    else if (argv[i] === '--mod' && ['world-faults', 'world-rows'].includes(opts.command) && i + 1 < argv.length) opts.mod = argv[++i];
     else if (argv[i] === '--only' && opts.command === 'world-faults' && i + 1 < argv.length) opts.only = argv[++i];
     else if (argv[i] === '--data' && opts.command === 'staves' && i + 1 < argv.length) opts.data = argv[++i];
     else if (opts.command === 'staves' && argv[i].startsWith('--') && Object.hasOwn(STAVES, argv[i].slice(2)) && i + 1 < argv.length) {
@@ -1638,8 +1639,8 @@ function parseArgs(argv) {
     } else throw new Error(`unknown option ${argv[i]}`);
   }
   if (opts.noBuild && opts.java) throw new Error('--no-build builds nothing, so it takes no --java');
-  if (!['build', 'check', 'mutants', 'server', 'world-faults', 'staves', 'install', 'remove', 'status', 'stamp'].includes(opts.command)) {
-    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
+  if (!['build', 'check', 'mutants', 'server', 'world-rows', 'world-faults', 'staves', 'install', 'remove', 'status', 'stamp'].includes(opts.command)) {
+    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-rows [--mod <id>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
   }
   return opts;
 }
@@ -1658,7 +1659,7 @@ function main() {
       if (code !== null) process.exit(code);
     }
     if (opts.command === 'stamp') console.log(sourceTree());
-    else ({ build: (o) => build(o), gradle: gradleCommand, check, mutants, server, 'world-faults': worldFaults, staves, install, remove, status })[opts.command](opts);
+    else ({ build: (o) => build(o), gradle: gradleCommand, check, mutants, server, 'world-rows': (o) => worldFaults({ ...o, rows: true }), 'world-faults': worldFaults, staves, install, remove, status })[opts.command](opts);
   } catch (e) {
     console.error(`suite: ${e.message}`);
     process.exit(e.exit || 2);

@@ -26,7 +26,7 @@ depends_on:
 | `compat/emi/client` | The pages in EMI ([staves.md](staves.md)) |
 | `command`, `test` | `/nock`, `/nockc` and the server rows |
 
-Every number is in `rules/Figures`, but for what a longbow's shot does, which is in `rules/Shot`, and the words for it, in `rules/Grade`.
+Every number of the bend, the pull and the stringing is in `rules/Figures`, what a longbow's shot does is in `rules/Shot`, and the words for it are in `rules/Grade`. How long a silent hand is kept, how far a puller may step back and how often a bow creaks are in `stick/StickEntity`; how long the things last is in `item/NockItems`.
 
 ## The Bend Rule
 
@@ -55,11 +55,11 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 | Let go | Then |
 |---|---|
 | Before the tip is at the loop | It slips off. Nothing is used up |
-| While it is there, a quarter of a second either way | Strung: the longbow is in the hand with all that was put on the bow, one bowstring is gone |
+| While it is there, a quarter of a second either way | Strung: one bowstring is used up (none in creative mode). The longbow has all that was put on the bow, and goes into the hand, or with strings left in it into the pack, or to the feet if that is full |
 | Well past it | Strung, less true by 1% a tick, 15% at most. The weight stays |
 
 - **A hand that is lost strings nothing**: a key release that never comes, a string swapped for another item, a player who dies or leaves. The loop slips off.
-- **A screen that opens counts as letting go.** The game lifts every key then, and Heddle's picker tells of the key before it looks at the screen, so its cancel never comes.
+- **A screen that opens counts as letting go**, so the bow is strung if the tip is there. The game lifts every key then, and Heddle's picker tells of the key before it looks at the screen, so its cancel never comes.
 - **The player's delay is taken off** (at most the quarter second), since what they saw was that old.
 - A bow that bears no full draw takes no string, and says so.
 
@@ -73,7 +73,7 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 | Weight | Ticks to a full draw (the game's: 20) | 16 | 26 |
 | Trueness | How far the arrow strays beside the game's bow | double | a quarter |
 
-`LongbowItem` tells the game how long its own bow would have been drawn, so an arrow's power and what other mods hear of the shot are as for that bow. One without the component shoots as the game's. It takes the game's bow enchantments. Two worn ones cannot be put together in a crafting grid, which would forget what they were.
+`LongbowItem` tells the game how long its own bow would have been drawn, so an arrow's power and what other mods hear of the shot are as for that bow. One without the component shoots as the game's. It takes the game's bow enchantments. Two worn ones cannot be put together in a crafting grid, which would forget what they were. A grindstone refuses them too, for it asks the same of an item. An anvil joins them, and keeps the first one's shot.
 
 **Not as the game's bow yet:** the hand in first person is drawn back over the game's 20 ticks whatever the weight; the other hand stays in view during a draw; a skeleton shoots with it at its own speed and spread.
 

@@ -26,9 +26,13 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -194,9 +198,13 @@ final class Scene {
 
     // ---- the players ----------------------------------------------------------------------------------------------
 
-    /** A stand-in in survival, two blocks before the stick, with a knife in the main hand and nothing else. */
+    /**
+     * A stand-in in survival, two blocks before the stick, with a knife in the main hand and nothing else. The game sends no player's name of more than
+     * 16 letters: a bare server never asks for it, a pack's other mods do. So a longer one is cut, and the whole of it tells two players apart.
+     */
     FakePlayer bowyer(final String name) {
-        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
+        final String shown = name.substring(0, Math.min(16, name.length()));
+        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), shown));
         p.setGameMode(GameType.SURVIVAL);
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0);
         p.getInventory().clearContent();
@@ -222,6 +230,25 @@ final class Scene {
         pick(p, StickPicks.STRING, PickButton.USE, PickPhase.PRESS);
     }
 
+    /** From now on what they are told and what they tell takes so long to come and go, in milliseconds. Nothing is sent to them. */
+    void late(final FakePlayer p, final int latency) {
+        // it takes the place of the stand-in's own, over the same connection to nobody
+        new ServerGamePacketListenerImpl(level.getServer(), p.connection.getConnection(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+            @Override
+            public int latency() {
+                return latency;
+            }
+
+            @Override
+            public void send(final Packet<?> packet) {
+            }
+
+            @Override
+            public void send(final Packet<?> packet, final PacketSendListener then) {
+            }
+        };
+    }
+
     /** The hand is heard from no more, and its letting go is lost on the way. */
     void goesSilent(final FakePlayer p) {
         hands.remove(p);
@@ -232,7 +259,7 @@ final class Scene {
         pick(p, StickPicks.STRING, PickButton.USE, PickPhase.RELEASE);
     }
 
-    /** A screen opens, or the window is left: the client takes the hand off. */
+    /** The client takes the hand off without a letting go, as when it loses sight of the stick. */
     void loses(final FakePlayer p) {
         hands.remove(p);
         pick(p, StickPicks.STRING, PickButton.USE, PickPhase.CANCEL);

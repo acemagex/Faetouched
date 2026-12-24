@@ -63,6 +63,7 @@ final class ArrowRows {
 
     static void addTo(final Map<String, Consumer<Scene>> rows) {
         rows.put("fletches", ArrowRows::fletches);
+        rows.put("fletch-late", ArrowRows::late);
         rows.put("fletch-goes-on", ArrowRows::goesOn);
         rows.put("fletch-guards", ArrowRows::guards);
         rows.put("arrow-flies", ArrowRows::flies);
@@ -135,11 +136,11 @@ final class ArrowRows {
     }
 
     /**
-     * Taps a part once it stands highest ({@code high}) or lowest, then goes on. The row keeps its own copy of the arrow by the rule, as an eye would
-     * read it off the picture.
+     * Taps a part once this player sees it stand highest ({@code high}) or lowest, then goes on. The row keeps its own copy of the arrow by the rule,
+     * as an eye would read it off the picture.
      */
     private static void tapWhen(final Scene s, final FakePlayer p, final Truing arrow, final Part part, final boolean high, final Consumer<Truing> then) {
-        final double angle = Truing.angle(s.level.getGameTime(), 0);
+        final double angle = Truing.angle(s.level.getGameTime() - p.connection.latency() / 50, 0);
         final double height = arrow.off(part).height(angle) * (high ? 1 : -1);
         if (height < arrow.off(part).size() * 0.98) {
             s.later(1, () -> tapWhen(s, p, arrow, part, high, then));
@@ -193,6 +194,21 @@ final class ArrowRows {
         toTheEnd(s, p, glued, false, () -> {
             s.check(record(s).isEmpty(), "the glue is set after twelve taps");
             s.check(made(Items.FLINT, Items.STICK, Items.FEATHER, Flight.CROOKED).equals(carried(p)), "crooked: " + carried(p));
+            s.ok("");
+        });
+    }
+
+    /** Whoever sees the arrow late, and is heard late, makes it as true: a tap counts at the turn they saw. */
+    private static void late(final Scene s) {
+        table(s);
+        final FakePlayer p = fletcher(s, "nock-fletch-late");
+        s.late(p, 400);
+        touch(s, p);
+        final Truing glued = new Truing(List.of(new Off(3, 0), Off.NONE, Off.NONE), 0);
+        stand(s, p, glued);
+        toTheEnd(s, p, glued, true, () -> {
+            s.check(record(s).isEmpty(), "the sheaf is done after three taps, each a quarter turn late by the server's clock");
+            s.check(made(Items.FLINT, Items.STICK, Items.FEATHER, Flight.TRUE).equals(carried(p)), "and true: " + carried(p));
             s.ok("");
         });
     }
@@ -328,32 +344,38 @@ final class ArrowRows {
         doomed.pickup = AbstractArrow.Pickup.ALLOWED;
         doomed.shoot(0, 0, -1, 1.5F, 0);
         s.level.addFreshEntity(doomed);
-        s.later(10, () -> s.check(doomed.isRemoved() && s.level.getBlockState(button).getValue(ButtonBlock.POWERED), "one that breaks presses the button it hit first: " + s.level.getBlockState(button) + ", " + doomed));
         final List<FlyingArrow> creative = new ArrayList<>();
         for (int k = 0; k < 40; k++) creative.add(shot(s, made, k, AbstractArrow.Pickup.CREATIVE_ONLY));
-        s.later(40, () -> {
-            final Flight flight = Fittings.flight(arrows(made, 1));
-            int whole = 0;
-            for (final FlyingArrow a : all) {
-                s.check(a.isRemoved() == flight.breaks(a.getUUID().getLeastSignificantBits()), "each breaks if its own ID says so: " + a);
-                if (!a.isRemoved()) whole++;
-            }
-            s.check(whole > 5 && whole < 35, "of forty with a wood that lasts " + flight.lasts() + ", " + whole + " are whole");
-            s.check(creative.stream().noneMatch(FlyingArrow::isRemoved), "those shot in creative mode are left as they are");
-            final FakePlayer p = s.bowyer("nock-arrow-lasts");
-            p.getInventory().clearContent();
-            final FlyingArrow one = all.stream().filter(a -> !a.isRemoved()).findFirst().orElseThrow();
-            final FlyingArrow again = Arrows.FLYING.get().create(s.level);
-            again.load(one.saveWithoutId(new CompoundTag()));
-            s.check(made.equals(again.getPickupItemStackOrigin().get(Arrows.MADE.get())) && again.getBaseDamage() == one.getBaseDamage() && again.pickup == one.pickup,
-                    "saved and read back it is the same: " + again.getPickupItemStackOrigin());
-            one.playerTouch(p);
-            s.check(made.equals(carried(p)) && count(p, Arrows.ARROW.get()) == 1, "it comes back as it was: " + p.getInventory().items.getFirst());
-            final int stay = whole;
-            all.forEach(FlyingArrow::discard);
-            creative.forEach(FlyingArrow::discard);
-            s.ok(stay + " of 40 whole");
+        // the button stays in for 30 ticks: time enough for the rest, once this one is there
+        s.until(100, doomed::isRemoved, "the arrow that is sure to break", () -> {
+            s.check(s.level.getBlockState(button).getValue(ButtonBlock.POWERED), "one that breaks presses the button it hit first: " + s.level.getBlockState(button));
+            s.later(40, () -> landed(s, made, all, creative));
         });
+    }
+
+    /** What is left of forty arrows of each kind, well after they hit. */
+    private static void landed(final Scene s, final Made made, final List<FlyingArrow> all, final List<FlyingArrow> creative) {
+        final Flight flight = Fittings.flight(arrows(made, 1));
+        int whole = 0;
+        for (final FlyingArrow a : all) {
+            s.check(a.isRemoved() == flight.breaks(a.getUUID().getLeastSignificantBits()), "each breaks if its own ID says so: " + a);
+            if (!a.isRemoved()) whole++;
+        }
+        s.check(whole > 5 && whole < 35, "of forty with a wood that lasts " + flight.lasts() + ", " + whole + " are whole");
+        s.check(creative.stream().noneMatch(FlyingArrow::isRemoved), "those shot in creative mode are left as they are");
+        final FakePlayer p = s.bowyer("nock-arrow-lasts");
+        p.getInventory().clearContent();
+        final FlyingArrow one = all.stream().filter(a -> !a.isRemoved()).findFirst().orElseThrow();
+        final FlyingArrow again = Arrows.FLYING.get().create(s.level);
+        again.load(one.saveWithoutId(new CompoundTag()));
+        s.check(made.equals(again.getPickupItemStackOrigin().get(Arrows.MADE.get())) && again.getBaseDamage() == one.getBaseDamage() && again.pickup == one.pickup,
+                "saved and read back it is the same: " + again.getPickupItemStackOrigin());
+        one.playerTouch(p);
+        s.check(made.equals(carried(p)) && count(p, Arrows.ARROW.get()) == 1, "it comes back as it was: " + p.getInventory().items.getFirst());
+        final int stay = whole;
+        all.forEach(FlyingArrow::discard);
+        creative.forEach(FlyingArrow::discard);
+        s.ok(stay + " of 40 whole");
     }
 
     private static FlyingArrow shot(final Scene s, final Made made, final int k, final AbstractArrow.Pickup pickup) {

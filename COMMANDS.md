@@ -61,6 +61,11 @@ The `/heddle` probes answer in chat, log the same line, and return a number a sc
 | `/heddle medium emit <fluid> <amount> [simulate]` | Offers a fluid to the medium at the command's position. | op 2 |
 | `/heddle medium read\|simulating\|engine` | The stacks at the position, whether it simulates, and which engine answers. | op 2 |
 | `/heddle describe` | Prints the described lines of the item in your main hand. | client, anyone |
+| `/heddle effects preview <effect> [<gem> [<wood>]]` | Shows a layered effect over and over, six blocks ahead, in two colours of six hex digits; a saved file plays at once, with what it costs above the hotbar. Example: `/heddle effects preview heddle:example_bolt` | client, anyone |
+| `/heddle effects stop` | Ends the effect preview. | client, anyone |
+| `/heddle effects list` | The layered effects there are, with their moments. | client, anyone |
+| `/heddle effects cost <effect>` | What each moment of a layered effect costs at its most. Example: `/heddle effects cost heddle:example_bolt` | client, anyone |
+| `/heddle effects live on\|off` | Reads saved effect files at once, or only at a resource reload. | client, anyone |
 | `/heddle cue test [all] [<AARRGGBB>]` | Shows a test beat cue on the face you look at (`all`: every face). | client, anyone |
 | `/heddle cue miss\|clear` | `miss` flashes the cue red; `clear` removes it. | client, anyone |
 
@@ -86,7 +91,7 @@ The author's in-game checks of Heddle's drawing, carving and timed input. They e
 | `/heddle test draw faces off` | Takes the face outline away. | client, test switch: heddle, anyone |
 | `/heddle test draw clear` | Clears every test scene. | client, test switch: heddle, anyone |
 | `/heddle test chip [<1-3>\|plane]` | Shows or sets the carving test chip size. | client, test switch: heddle, anyone |
-| `/heddle test scene here\|trace\|entity\|effect\|clear` | The same test scenes sent to every player watching, so two players can compare. | test switch: heddle, op 2 |
+| `/heddle test scene here\|trace\|entity\|effect [<effect> [<ticks>]]\|clear` | The same test scenes sent to every player watching, so two players can compare; `effect <effect>` plays any effect on the face you look at, by the way a spell's goes. | test switch: heddle, op 2 |
 | `/heddle test carve here\|ride [block\|log [rough]]` | Places the carving test workpiece here (or one you can ride) as a block or a log, rough or smooth. | test switch: heddle, op 2 |
 | `/heddle test carve block\|reset\|clear\|status` | Places the walkable carved test block; resets, clears, or reports the carving round. | test switch: heddle, op 2 |
 | `/heddle test timed start [<beats>]` | Starts the test timed input. | test switch: heddle, op 2 |
@@ -253,7 +258,7 @@ The tillering stick with ready-made bows, a longbow to shoot, and arrows put tog
 | `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |
 | `/nock longbow <weight> <trueness>` | A longbow with that shot: weight 0.1 to 2, trueness 0 to 1. Example: `/nock longbow 1.15 0.9` | op 2 |
-| `/nock look` | What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness. | op 2 |
+| `/nock look` | What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness; of a longbow, what its shot does. | op 2 |
 | `/nock arrows` | What the server holds of the nearest arrow being made: how far each part is off, and the taps so far. | op 2 |
 | `/nockc look` | The same line as `/nock look`, worked out by your own game: the two should agree. | client, anyone |
 | `/nockc arrows` | Every arrow being made that your own game knows: how far each part is off, and how far it is drawn. | client, anyone |
@@ -358,6 +363,9 @@ Typed in PowerShell in the project folder, not in the game. Test servers and bui
 | `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
 | `node tools/headless-test.js slots --other-games <off\|gentle\|still>` | Your choice of what a heavy game other than Minecraft does: nothing (off, until you choose), only small builds and servers at the lowest priority (gentle), or everything waits as beside Minecraft (still). |
 | `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
+| `node tools/line.js add [--what "<text>"] -- <command>` | Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes. |
+| `node tools/line.js list\|show <job>\|cancel <job>` | Shows the jobs of the lean line, how one ended with its last lines and exit code, or takes one back. |
+| `sh tools/line-wait.sh <job> [<job>...]` | Sleeps until the first of these jobs has ended, then says so and ends with its exit code: run it in the background to be woken. |
 | `node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>` | Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once. |
 | `node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>` | Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears. |
 | `node tools/jobs.js run <job>` | Runs a test job (suite-tests, fixes-tests, anneal-mutants and others) on this PC in the usual line, and beside it on GitHub where that is possible, to compare the two. |
