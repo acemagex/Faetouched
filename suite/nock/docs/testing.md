@@ -70,6 +70,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `stave-stands` | A stave stands two blocks high where there is room; an empty hand leaves it a stave, a knife alone begins it; taken along half carved it holds its stave and goes on; another mod's workpiece is no stave |
 | `staves-apart` | Two staves side by side are begun each on its own |
 | `roughs-out` | A stave whose sequence is done is one rough bow with its name and components, and nothing of it is left. One click stands for the carving |
+| `clear-stave` | A yield that asks about the stave makes the limbs at once, as even as it says |
 | `recipes`, `bow-words`, `arrow-words` | Each recipe gives its one thing; what a bow's tooltip says, and that it says nothing of how true it is too early; what an arrow's says of its parts |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
