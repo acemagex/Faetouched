@@ -489,7 +489,8 @@ final class Rows {
             cow[0] = plot.put(EntityType.COW, 9);
             minds.tell(cow[0], "stand", true);
         }).when("it to stand", 25, () -> state(cow[0]).equals("stood"), () -> {
-            check(minds.trees.take(with(were, file, were.get(file).replace("\"Stands.\"", "\"Stands, edited.\""))).isEmpty(), () -> "the edited file is refused");
+            final List<String> told = minds.trees.take(with(were, file, were.get(file).replace("\"Stands.\"", "\"Stands, edited.\"")));
+            check(told.isEmpty(), () -> "refused, though nothing is wrong: " + told);
         }).after(2, () -> {
             check(life(cow[0]).mind().tree().states.get("stood").says.equals("Stands, edited."), () -> "it goes on by the old file");
             check(state(cow[0]).equals("stood") && life(cow[0]).mind().memory().get("stood").equals(2.0), () -> "it lost its state or memory: " + life(cow[0]).info());
