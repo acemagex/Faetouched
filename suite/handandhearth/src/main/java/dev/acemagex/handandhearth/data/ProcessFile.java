@@ -124,7 +124,8 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<Takes<I>> takes
     }
 
     private static <I> Codec<Takes<I>> takes(final Codec<I> items) {
-        final Codec<ResourceLocation> tag = Codec.STRING.comapFlatMap(s -> ResourceLocation.read(s.substring(1)), id -> "#" + id);
+        final Codec<ResourceLocation> tag = Codec.STRING.<ResourceLocation>comapFlatMap(s -> ResourceLocation.read(s.substring(1)), id -> "#" + id)
+                .validate(id -> id.getPath().isEmpty() ? DataResult.error(() -> "it names no tag") : DataResult.success(id));
         final Predicate<Dynamic<?>> hash = d -> d.asString().result().filter(s -> s.startsWith("#")).isPresent();
         return Strict.either(hash, tag, items).xmap(e -> new Takes<>(e.swap()), t -> t.what().swap());
     }
