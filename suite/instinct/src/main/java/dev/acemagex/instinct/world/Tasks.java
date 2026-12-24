@@ -151,6 +151,8 @@ final class Tasks {
         private int walksUntil;
         private Vec3 gaveUpAt = Vec3.ZERO;
         private Vec3 refused = Vec3.ZERO;
+        /** Where the way of the game's that it is on leads. */
+        @Nullable private BlockPos led;
 
         GoTo(final Life life, final Tree.TaskSpec spec) {
             super(life, spec);
@@ -298,7 +300,13 @@ final class Tasks {
             // the game gives back the way it is on for one to where that led, and does not know that this one was a straight line
             if (was) way.stop();
             // where nothing leads there, the game gives a way to the nearest place instead
-            final Path path = way.createPath(BlockPos.containing(to), Math.max(0, (int) within - 1));
+            final BlockPos goal = BlockPos.containing(to);
+            Path path = way.createPath(goal, Math.max(0, (int) within - 1));
+            // whoever else asked for a way there meanwhile makes the game give back the one it is on for it
+            if (path != null && path == way.getPath() && !goal.equals(led)) {
+                way.stop();
+                path = way.createPath(goal, Math.max(0, (int) within - 1));
+            }
             partly = path != null && !path.canReach();
             if (off > 0.5 && Crossings.may(life) && mayTry(to, path != null && !partly) && (path == null || partly || length(path) > off * 1.5 + 2)) {
                 crosses = true;
@@ -313,6 +321,7 @@ final class Tasks {
                 going = "no_way";
                 return null;
             }
+            led = goal;
             going = way.moveTo(path, 1.0) ? "under_way" : partly ? "no_way" : "arrived";
             return null;
         }

@@ -108,7 +108,10 @@ public final class Minds {
             packs.tick(e.getServer().getTickCount());
         });
         bus.addListener(ServerTickEvent.Post.class, e -> Cost.turn());
-        bus.addListener(ServerAboutToStartEvent.class, e -> Cost.reset());
+        bus.addListener(ServerAboutToStartEvent.class, e -> {
+            Cost.reset();
+            packs.files(trees.groups()); // the first files are read before there is a server to bind
+        });
         bus.addListener(ServerStoppedEvent.class, e -> {
             again = false;
             arrived.clear();

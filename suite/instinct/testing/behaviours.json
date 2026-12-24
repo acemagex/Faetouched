@@ -311,6 +311,21 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
     },
     {
+      "name": "pack-first",
+      "says": "the groups a server reads as it starts are at work with nothing loaded again",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "pack-still",
+      "says": "one that acts no more keeps no turn",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "way-asked",
+      "says": "a way asked for by anyone else changes nothing of where it goes",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
       "name": "pack-strays",
       "says": "one that is far from its leader follows it no more",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"

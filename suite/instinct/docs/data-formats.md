@@ -89,7 +89,7 @@ Who hunts together, and how: `<name>.group.json`, beside the trees of its member
 - **`room`:** `calm`, or `angry` while the leader has less than `angry_below` of its health.
 - **`openings`:** what each is worth: the prey is `turned_away`, `healing`, `swinging` a weapon, or holds its `shield_elsewhere`.
 - **`parts`:** the most at once of `cut_off` (one at most), `drive`, `behind` and `feint`. Whoever is left goes round.
-- **`calls`:** a sound for each; one left out is silent. All of them, and the attacks' sounds, are heard `heard` blocks off, 16 when left out.
+- **`calls`:** a sound for each; one left out is silent. All of them, and the attacks' sounds, are heard `heard` blocks off, 16 when left out. Below 16 they are only quieter.
 
 The checker refuses a blow whose clip or mark the body has not got, an attack heavier than the calm room, an angry room smaller than the calm one, a pause shorter than `between`, a cut-off as far off as the places, and a leader that is not a member.
 
