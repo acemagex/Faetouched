@@ -30,7 +30,7 @@ class EmiPluginFirstLoadTest {
 
     /** As the server sends it. */
     private static final String WORK = """
-            { "at": ["minecraft:anvil", "minecraft:fire", "test:gone"], "takes": "minecraft:clay_ball", "stages": [{ "name": "setting",
+            { "at": [%s], "takes": "minecraft:clay_ball", "stages": [{ "name": "setting",
               "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "lift": { "right": { "item": "minecraft:brick", "count": 2 } } }] }""";
 
     private static final Supplier<Definitions<Item>> FILES = HearthEmiPlugin.files;
@@ -70,13 +70,14 @@ class EmiPluginFirstLoadTest {
     @Test
     void eachStationThatIsThereHasATabWithItsPages() {
         final String none = "{ }";
-        final JsonElement files = JsonParser.parseString("{ \"stations\": { \"minecraft:anvil\": " + none + ", \"minecraft:fire\": " + none + ", \"test:gone\": " + none + " }, \"processes\": { \"test:sets\": " + WORK + " } }");
+        final JsonElement files = JsonParser.parseString("{ \"stations\": { \"minecraft:anvil\": " + none + ", \"minecraft:fire\": " + none + ", \"test:gone\": " + none + " }, \"processes\": { \"test:sets\": " + WORK.formatted("\"minecraft:anvil\", \"minecraft:fire\", \"test:gone\"")
+                + ", \"test:wets\": " + WORK.formatted("\"minecraft:anvil\"") + " } }");
         final Definitions<Item> read = Definitions.codec(HearthData.ITEM).parse(JsonOps.INSTANCE, files).getOrThrow();
         HearthEmiPlugin.files = () -> read;
         new HearthEmiPlugin().register(registry());
-        // a fire has no item, so nothing stands for it; the third block is not in the game
-        assertEquals(List.of("addCategory", "addWorkstation", "addRecipe", "addCategory", "addRecipe"), calls);
-        assertEquals(List.of("handandhearth:/minecraft/anvil/test/sets/1", "handandhearth:/minecraft/fire/test/sets/1"), recipes.stream().map(r -> r.getId().toString()).toList());
+        // two pages in one tab; a fire has no item, so nothing stands for it; the third block is not in the game
+        assertEquals(List.of("addCategory", "addWorkstation", "addRecipe", "addRecipe", "addCategory", "addRecipe"), calls);
+        assertEquals(List.of("handandhearth:/minecraft/anvil/test/sets/1", "handandhearth:/minecraft/anvil/test/wets/1", "handandhearth:/minecraft/fire/test/sets/1"), recipes.stream().map(r -> r.getId().toString()).toList());
         final EmiRecipe anvil = recipes.getFirst();
         assertEquals("handandhearth:minecraft/anvil", anvil.getCategory().getId().toString());
         assertEquals(List.of(Items.CLAY_BALL), anvil.getInputs().stream().flatMap(i -> i.getEmiStacks().stream()).map(EmiStack::getKey).toList());

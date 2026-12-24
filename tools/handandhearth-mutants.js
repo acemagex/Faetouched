@@ -333,7 +333,7 @@ const MUTANTS = [
   { name: 'a page calls a stage right that has no measure', file: JAVA + 'page/Words.java',
     from: 'step.measured() ? Telling.stands(process.toString(), step.name(), fit) : Telling.stage(process.toString(), step.name())', to: 'Telling.stands(process.toString(), step.name(), fit)', expect: 'WordsTest' },
   { name: 'a large amount is told as a computer writes it', file: JAVA + 'host/Telling.java',
-    from: 'BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(Amount.ONE)).stripTrailingZeros().toPlainString()', to: 'String.valueOf(Amount.number(amount)).replaceAll("\\.0$", "")', expect: 'WordsTest' },
+    from: 'BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(Amount.ONE)).stripTrailingZeros().toPlainString()', to: 'String.valueOf(Amount.number(amount)).replaceAll("\\\\.0$", "")', expect: 'WordsTest' },
   { name: 'a page says that all is well when it is too much', file: JAVA + 'page/Words.java',
     from: 'fit == Fit.TOO_MUCH ? "handandhearth.page.past" : ', to: '', expect: 'WordsTest' },
 ];

@@ -166,18 +166,18 @@ class PageTest {
     void byDayAndByNightAreNeverAtOnce() {
         final Lasting apart = new Lasting("sun_hours", at(16), OPEN);
         final Lasting both = new Lasting("sun_hours", at(8), OPEN);
-        assertEquals(List.of(new Want.Takes(apart, List.of(), true)), inTheSunAnd("\"moon\": \"any\""));
-        assertEquals(List.of(new Want.Takes(both, List.of(), true)), inTheSunAnd("\"moon\": \"none\""), "by day there is no moon");
-        assertEquals(List.of(new Want.Takes(both, List.of(), true)), inTheSunAnd("\"rain\": \"any\""), "it may rain in the sun");
-        // the second line never holds at all
-        assertEquals(List.of(new Want.Takes(apart, List.of(new When("sun", Span.ANY)), true)), inTheSunAnd("\"moon\": \"any\", \"sun\": \"any\""));
+        assertEquals(List.of(new Want.Takes(apart, List.of(), true)), inTheSunAnd(1, "\"moon\": \"any\""));
+        assertEquals(List.of(new Want.Takes(both, List.of(), true)), inTheSunAnd(1, "\"moon\": \"none\""), "by day there is no moon");
+        assertEquals(List.of(new Want.Takes(both, List.of(), true)), inTheSunAnd(1, "\"rain\": \"any\""), "it may rain in the sun");
+        // the second line never holds at all, however much it would add
+        assertEquals(List.of(new Want.Takes(apart, List.of(new When("sun", Span.ANY)), true)), inTheSunAnd(5, "\"moon\": \"any\", \"sun\": \"any\""));
     }
 
-    /** What a dose of 16 hours wants that gains one in the sun, and one while this holds. */
-    private static List<Want> inTheSunAnd(final String when) {
+    /** What a dose of 16 hours wants that gains one in the sun, and so much while this holds. */
+    private static List<Want> inTheSunAnd(final int add, final String when) {
         final Read read = Read.of("{ \"format\": 1, \"clock\": \"day\", \"readings\": { \"sun\": { \"is\": 0, \"only\": \"day\" }, \"moon\": { \"is\": 0, \"only\": \"night\" }, \"rain\": { \"is\": 0 } } }",
                 "{ \"format\": 1, \"at\": [\"test:station\"], \"takes\": \"egg\", \"stages\": [{ \"name\": \"one\", \"doses\": [{ \"name\": \"time\", \"gains\": [{ \"add\": 1, \"when\": { \"sun\": \"any\" } }, "
-                        + "{ \"add\": 1, \"when\": { " + when + " } }], \"right\": { \"min\": 16000 } }] }] }");
+                        + "{ \"add\": " + add + ", \"when\": { " + when + " } }], \"right\": { \"min\": 16000 } }] }] }");
         assertEquals(List.of(), read.errors);
         return Page.all(read.data()).getFirst().steps().getFirst().wants();
     }
