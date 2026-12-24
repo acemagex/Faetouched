@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.instinct.core.group.Group;
+import dev.acemagex.instinct.core.group.Looks;
 import dev.acemagex.instinct.core.group.Pack;
 import dev.acemagex.instinct.core.group.Turns;
 import dev.acemagex.instinct.core.json.Json;
@@ -17,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -44,6 +46,11 @@ class GroupTest {
         return new Pack.Land() {
             @Override
             public boolean stands(final Pack.Spot at) {
+                return open.test(at);
+            }
+
+            @Override
+            public boolean stands(final UUID who, final Pack.Spot at) {
                 return open.test(at);
             }
 
@@ -636,6 +643,11 @@ class GroupTest {
             }
 
             @Override
+            public boolean stands(final UUID who, final Pack.Spot at) {
+                return stands(at);
+            }
+
+            @Override
             public boolean reaches(final UUID who, final Pack.Spot at) {
                 asked[1]++;
                 return true;
@@ -649,6 +661,112 @@ class GroupTest {
             p.look(prey(now % 200 < 100 ? 0 : -0.28, 0), counted);
             assertTrue(asked[0] <= 16 && asked[1] <= 14, asked[0] + " and " + asked[1]);
         }
+    }
+
+    /** One of the pack that is calm, too far off, or after somebody else keeps no place from those who hunt. */
+    @Test
+    void onlyThoseWhoHuntItsPreyHaveAPart() {
+        final Pack p = pack(6, new Turns(() -> 0));
+        for (final int i : new int[] {1, 2, 3, 4}) p.hunts(id(i), false);
+        p.look(prey(0, 0), OPEN);
+        assertEquals(Map.of("drive", 1, "behind", 1), count(p, 6));
+        assertNotNull(p.part(id(5)));
+        assertNotNull(p.part(id(6)));
+        p.hunts(id(5), false);
+        p.hunts(id(1), true);
+        p.tick(10);
+        p.look(prey(0, 0), OPEN);
+        assertNull(p.part(id(5)), "it hunts no more");
+        assertNotNull(p.part(id(1)));
+        for (int i = 1; i <= 6; i++) p.hunts(id(i), false);
+        p.leave(id(100), true);
+        p.look(prey(0, 0), OPEN);
+        assertEquals(Map.of("scatter", 6), count(p, 6), "whoever hunts, its leader's death is for all of them");
+    }
+
+    @Test
+    void oneAloneHasNoPart() {
+        final Pack p = pack(1, new Turns(() -> 0));
+        final int[] asked = new int[1];
+        final Pack.Land counted = land(at -> ++asked[0] > 0);
+        p.look(prey(0, 0), counted);
+        assertNotNull(p.part(id(1)));
+        assertFalse(p.idle());
+        p.leave(id(100), false);
+        assertEquals(id(1), p.leader());
+        assertNull(p.part(id(1)), "what it did beside its leader is over");
+        assertTrue(p.idle());
+        asked[0] = 0;
+        p.tick(10);
+        p.look(prey(0, 0), counted);
+        assertNull(p.part(id(1)));
+        assertEquals(0, asked[0], "nothing is asked of the land for it");
+        assertTrue(p.join(id(2), HOUND, new Pack.Spot(4, 0)));
+        p.look(prey(0, 0), counted);
+        assertEquals(Map.of("behind", 2), count(p, 2));
+        p.leave(id(2), false);
+        assertNull(p.part(id(1)), "and beside another that only left");
+    }
+
+    /** Whoever runs off or steps aside does so from where it stands, however high the prey is. */
+    @Test
+    void offAndAsideAreAboutAsHighAsItselfIs() {
+        final Pack.Land hill = new Pack.Land() {
+            @Override
+            public boolean stands(final Pack.Spot at) {
+                return false; // nothing about as high as the prey
+            }
+
+            @Override
+            public boolean stands(final UUID who, final Pack.Spot at) {
+                return true;
+            }
+
+            @Override
+            public boolean reaches(final UUID who, final Pack.Spot at) {
+                return true;
+            }
+        };
+        final Turns t = new Turns(() -> 0);
+        final Pack p = goring(t, new Pack.Spot(0, 5));
+        p.look(prey(0, 0), hill);
+        assertEquals("aside", p.part(id(1)).name());
+        p.leave(id(100), true);
+        p.look(prey(0, 0), hill);
+        assertEquals("scatter", p.part(id(1)).name());
+    }
+
+    @Test
+    void oncePastItsScatteringADeadLeadersPackAsksForNoLook() {
+        final Pack p = pack(2, new Turns(() -> 0));
+        p.leave(id(100), true);
+        p.look(prey(0, 0), OPEN);
+        p.tick(99);
+        assertFalse(p.idle());
+        p.tick(100);
+        assertFalse(p.idle(), "their parts are still to be taken");
+        p.look(prey(0, 0), OPEN);
+        assertTrue(p.idle());
+    }
+
+    /** Forty groups that begin to hunt in one tick, and look again every ten: one looks in a tick, none is passed over, and a hurried one waits for no other. */
+    @Test
+    void howeverManyHuntOnlySoManyLook() {
+        final int[] last = new int[40];
+        Arrays.fill(last, -10);
+        int worst = 0;
+        for (int now = 0; now < 400; now++) {
+            final List<Looks.Due<Integer>> due = new ArrayList<>();
+            final int rushed = now % 50 == 49 ? (now + 20) % 40 : -1; // one that is not next
+            for (int i = 0; i < 40; i++) if (i == rushed || now - last[i] >= 10) due.add(new Looks.Due<>(i, i == rushed, last[i]));
+            final List<Integer> next = Looks.next(due, 1);
+            assertEquals(1, next.size());
+            if (rushed >= 0) assertEquals(List.of(rushed), next);
+            worst = Math.max(worst, now - last[next.get(0)]);
+            last[next.get(0)] = now;
+        }
+        assertTrue(worst <= 51, "one waited " + worst + " ticks");
+        assertEquals(List.of(), Looks.next(List.<Looks.Due<Integer>>of(), 1));
     }
 
     @Test

@@ -49,7 +49,7 @@ relates_to:
 
 ## What the Others Do
 
-The group gives each member one part, and looks again every 10 ticks. A part is kept for at least 30, so that nobody dithers.
+The group gives each member on its hunt one part, and looks again every 10 ticks. One alone has no part and does as its own tree says. A part is kept for at least 30, so that nobody dithers.
 
 | Part | How many | What it does |
 |---|---|---|
@@ -59,6 +59,7 @@ The group gives each member one part, and looks again every 10 ticks. A part is 
 | Feint | 1, whoever has not for longest | runs in to 3 blocks, snaps and runs off again; no damage |
 | Circle | the rest | goes round, a place at a time; 8 blocks off when the inner places are full |
 
+- **Many groups at once:** one looks in a tick, whichever has waited longest, so a crowd of packs costs no more than one.
 - **Places:** eight round the player, 5 blocks off. Two members never share one.
 - **The gap is on purpose.** The places on the leader's side stay empty, so the open way leads to the Leshy.
 - **The gore's lane is kept clear:** as soon as the Leshy has its turn, hounds in its way step aside, and none is sent into it until the gore is over.

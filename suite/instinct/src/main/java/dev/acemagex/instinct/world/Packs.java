@@ -2,9 +2,11 @@ package dev.acemagex.instinct.world;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.core.group.Group;
+import dev.acemagex.instinct.core.group.Looks;
 import dev.acemagex.instinct.core.group.Pack;
 import dev.acemagex.instinct.core.group.Turns;
 import dev.acemagex.instinct.way.Line;
+import dev.acemagex.instinct.way.Share;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,6 +42,10 @@ final class Packs {
     private static final int SEEKS = 20;
     /** Ticks between two looks at who does what. */
     private static final int LOOKS = 10;
+    /** And no fewer than these, when one more of them hunts. */
+    private static final int GATHERS = 3;
+    /** Groups that look in one tick, however many hunt: the others wait. */
+    private static final int AT_ONCE = 1;
     /** Ticks with nobody hunted after which a hunt is over: one lost sight of for a moment is not howled at anew. */
     private static final int QUIET = 40;
     /** Ticks for which a prey's turns are kept once nobody hunts it: longer than any pause. */
@@ -48,7 +54,7 @@ final class Packs {
     private static final int WATCHED = 5;
     /** Ticks for which a creature may stand out of time (its chunk no longer ticks, the game is frozen) before it hunts nobody. */
     private static final int STILL = 5;
-    /** Ways looked for at most in one look: past that a place with ground is taken to have one. */
+    /** Ways looked for at most in one look, of those all creatures share: past that a place with ground is taken to have one. */
     private static final int SEARCHES = 4;
 
     private static final class Held {
@@ -65,11 +71,18 @@ final class Packs {
     private final List<Band> bands = new ArrayList<>();
     private final Map<UUID, Held> prey = new HashMap<>();
     private final RandomSource random = RandomSource.create();
+    private final Share ways;
     private int now;
     /** Something went wrong: everyone hunts for itself until the files are loaded again. */
     private boolean off;
     /** A command has everyone hunt for itself, until it says otherwise or the server stops. */
     private boolean stopped;
+    /** How many groups looked in this tick, for a test. */
+    int looks;
+
+    Packs(final Share ways) {
+        this.ways = ways;
+    }
 
     // ---- who there is ----
 
@@ -139,7 +152,15 @@ final class Packs {
             for (final Band b : bands) b.whom();
             prey.values().removeIf(h -> now - h.used > FORGOTTEN);
             for (final Held h : prey.values()) h.turns.tick(now);
-            for (final Band b : bands) b.tick();
+            final List<Looks.Due<Band>> due = new ArrayList<>();
+            for (final Band b : bands) {
+                b.tick();
+                if (b.due()) due.add(new Looks.Due<>(b, b.hurried(), b.looked));
+            }
+            final List<Band> next = Looks.next(due, AT_ONCE);
+            looks = next.size();
+            next.forEach(Band::look);
+            for (final Band b : bands) b.pack.calls().forEach(b::call);
         } catch (final RuntimeException | LinkageError ex) {
             LOG.error("Instinct: the groups went wrong: everyone hunts for itself until the files are loaded again", ex);
             dissolve();
@@ -173,15 +194,27 @@ final class Packs {
         best.join(m);
     }
 
-    /** Whoever strayed from its leader is with it no more, and one with no leader of the kind that leads goes to one that has come. */
+    /**
+     * Whoever strayed from its leader is with it no more. One with no leader of the kind that leads goes to one that has come,
+     * and for want of one to the larger group that it meets, or the older of two as large.
+     */
     private void follow(final Member m) {
         final Band in = m.band;
         if (in.pack.lost() >= 0 || in.pack.turns(m.id).striking(m.id) || in.led() && m == in.leader()) return;
-        final boolean strays = in.off(m) > 2 * in.of.group().together();
-        final boolean finds = !in.led() && bands.stream().anyMatch(b -> b != in && b.of == in.of && b.led() && b.pack.lost() < 0 && b.off(m) <= b.of.group().together());
-        if (!strays && !finds) return;
+        if (in.off(m) > 2 * in.of.group().together()) {
+            in.leave(m, false);
+            join(m);
+            return;
+        }
+        if (in.led()) return;
+        Band to = null;
+        for (final Band b : bands) {
+            if (b == in || b.of != in.of || b.pack.lost() >= 0 || b.off(m) > b.of.group().together()) continue;
+            if ((b.led() || b.before(in)) && (to == null || b.led() && !to.led())) to = b;
+        }
+        if (to == null) return;
         in.leave(m, false);
-        join(m);
+        to.join(m);
     }
 
     // ---- one creature in a group ----
@@ -198,6 +231,8 @@ final class Packs {
         private final Map<String, Integer> called = new HashMap<>();
         private int age = -1;
         private int still;
+        /** Whether it hunts whom its group does. */
+        private boolean with;
         /** The last place it searched a way to, and whether one led there. */
         @Nullable private BlockPos asked;
         private boolean led;
@@ -309,6 +344,8 @@ final class Packs {
         @Nullable UUID hunted;
         private int seen;
         private int looked = -LOOKS;
+        /** One more of it hunts, with no part yet. */
+        private boolean more;
         /** Where the leader fell. */
         private Vec3 fell = Vec3.ZERO;
         private final Deque<Vec3> trail = new ArrayDeque<>();
@@ -321,6 +358,7 @@ final class Packs {
         void join(final Member m) {
             in.put(m.id, m);
             m.band = this;
+            m.with = false;
             pack.join(m.id, m.kind, spot(m.life.mob.position()));
         }
 
@@ -345,6 +383,11 @@ final class Packs {
         boolean led() {
             final Member l = leader();
             return l != null && l.kind.equals(of.group().leads());
+        }
+
+        /** Whether another one comes to it as they meet: the larger, or the older of two. */
+        boolean before(final Band o) {
+            return in.size() == o.in.size() ? bands.indexOf(this) < bands.indexOf(o) : in.size() > o.in.size();
         }
 
         /** How far off its leader is from somebody. */
@@ -385,7 +428,13 @@ final class Packs {
                 }
             }
             if (hunted != null) turns(hunted); // still in use
-            for (final Member m : in.values()) pack.on(m.id, m.hunts == null || m.hunts.getUUID().equals(hunted) ? null : turns(m.hunts.getUUID()));
+            for (final Member m : in.values()) {
+                final boolean with = m.hunts != null && m.hunts.getUUID().equals(hunted);
+                more |= with && !m.with;
+                m.with = with;
+                pack.hunts(m.id, with);
+                pack.on(m.id, m.hunts == null || with ? null : turns(m.hunts.getUUID()));
+            }
         }
 
         private boolean better(final Member m, final Member than) {
@@ -403,12 +452,23 @@ final class Packs {
                 trail.addLast(on.position());
                 while (trail.size() > WATCHED + 1) trail.removeFirst();
             }
-            if ((on != null || pack.lost() >= 0) && (now - looked >= LOOKS || pack.urgent())) look(on);
-            for (final Pack.Call c : pack.calls()) call(c);
         }
 
-        private void look(@Nullable final LivingEntity on) {
+        /** Whether it would look at who does what in this tick. */
+        boolean due() {
+            if (pack.idle() || pack.lost() < 0 && hunted() == null) return false;
+            return now - looked >= (more ? GATHERS : LOOKS) || pack.urgent();
+        }
+
+        /** Whether that cannot wait: a way is to be cleared, or its leader has just died. */
+        boolean hurried() {
+            return pack.urgent() || pack.lost() >= 0 && pack.lost() < LOOKS;
+        }
+
+        void look() {
             looked = now;
+            more = false;
+            final LivingEntity on = hunted();
             final Vec3 at = on == null ? fell : on.position();
             final double turn = on == null ? 0 : Math.toRadians(on.getYHeadRot());
             final int over = Math.max(1, trail.size() - 1);
@@ -432,6 +492,7 @@ final class Packs {
 
         /** What one look asks of the land: each spot once, by the body of one that has to stand there. */
         private final class Floors implements Pack.Land {
+            /** How high the prey stands. */
             private final double y;
             private final Ground body;
             private final Map<Pack.Spot, Double> floors = new HashMap<>();
@@ -443,38 +504,44 @@ final class Packs {
                 body = new Ground(in.values().stream().filter(m -> !led() || m != leader()).max(Comparator.comparingDouble(m -> m.life.mob.getBbWidth())).orElseGet(() -> in.values().iterator().next()).life.mob);
             }
 
-            /** The floor there, near the prey's own height first; not a number where nobody can stand. */
-            private double floor(final Pack.Spot s) {
+            /** The floor there, near a height first; not a number where nobody can stand. */
+            private double floor(final Pack.Spot s, final double from) {
                 return floors.computeIfAbsent(s, k -> {
-                    final double near = body.ground(k.x(), y, k.z(), 1.2, 1.5);
+                    final double near = body.ground(k.x(), from, k.z(), 1.2, 1.5);
                     if (!Double.isNaN(near) && body.room(k.x(), near, k.z())) return near;
-                    final double far = body.ground(k.x(), y, k.z(), 3.5, 4.5);
+                    final double far = body.ground(k.x(), from, k.z(), 3.5, 4.5);
                     return !Double.isNaN(far) && body.room(k.x(), far, k.z()) ? far : Double.NaN;
                 });
             }
 
             double high(final Pack.Spot s) {
-                final double f = floor(s);
+                final double f = floor(s, y);
                 return Double.isNaN(f) ? y : f;
             }
 
             @Override
             public boolean stands(final Pack.Spot at) {
-                return !Double.isNaN(floor(at));
+                return !Double.isNaN(floor(at, y));
+            }
+
+            /** Asked for first by whoever would stand there, so the floor found is kept for the questions after it. */
+            @Override
+            public boolean stands(final UUID who, final Pack.Spot at) {
+                return !Double.isNaN(floor(at, in.get(who).life.mob.getY()));
             }
 
             @Override
             public boolean reaches(final UUID who, final Pack.Spot at) {
                 final Member m = in.get(who);
                 final Mob mob = m.life.mob;
-                final double high = floor(at);
+                final double high = floor(at, y);
                 final double x = at.x() - mob.getX();
                 final double z = at.z() - mob.getZ();
                 final double gap = Math.hypot(x, z);
                 if (gap < 1) return true;
                 final Line.Seen seen = new Ground(mob).look(x / gap, z / gap, gap, Line.Steep.NEVER);
                 if (seen.far() >= gap - 0.01 && Math.abs(seen.y() - high) < 1.5) return true;
-                if (!mob.onGround() || ++searches > SEARCHES) return true; // its tree learns it as it goes
+                if (!mob.onGround() || ++searches > SEARCHES || !ways.spare()) return true; // its tree learns it as it goes
                 final BlockPos to = BlockPos.containing(at.x(), high + 0.01, at.z());
                 final Path way = mob.getNavigation().createPath(to, 1);
                 // asked for the same place twice, the game gives back the way it is on, wherever that leads

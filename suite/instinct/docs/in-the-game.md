@@ -70,11 +70,12 @@ A pack's script or another mod says how a type leaps, by `InstinctApi.crosses(ty
 
 [A group file](data-formats.md#a-group) makes its members one group; what turns and parts are is on [the engine's page](engine.md#groups). With no group file nothing here costs anything, `my_turn` is always yes and `my_part` is `none`, so one tree serves both.
 
-- **Who belongs:** whoever is within `together` blocks of a leader of its kind of group, looked at as it arrives and every 20 ticks. It leaves at twice that. Those with no leader near are led by one of their own until one comes.
+- **Who belongs:** whoever is within `together` blocks of a leader of its kind of group, looked at as it arrives and every 20 ticks. It leaves at twice that. Those with no leader near are led by one of their own until one comes; where two such groups meet, the smaller goes over to the larger.
 - **Whom they hunt:** a state says so with `"hunts": "prey"`. The group hunts whom its leader does, else whomever one of it has found. For those who follow, `player_near` gives the group's prey first, within the larger of `stands` and `keeps_within` and inside their area. A hunt is over once nobody has hunted for 40 ticks.
 - **To strike:** the door into an attack asks `my_turn` **last**, since asking is wishing: `gap < 5 and since_bite > 40 and turn`. A `rest` is no substitute for that `since_state`, as a door is asked before its state's rest is looked at. The state runs `hold_turn` beside `play` and `hit`. A tree that asks for a turn and holds `hunts` nowhere is refused.
 - **When a blow falls:** the turns count it at its clip's mark. A `hit` that lasts until a later mark may land up to that much later, so two blows can come closer together by it.
-- **While it waits:** `my_part` and `my_place`. A place is where the widest of the followers can stand, looked for up to 4 blocks above or below the prey. At most 4 ways are searched for in one look; past that a place counts as reachable.
+- **While it waits:** `my_part` and `my_place`. A place is where the widest of the followers can stand, looked for up to 4 blocks above or below the prey; one to run off or step aside to, above or below the creature. Only those have a part that hunt the group's prey, and nobody has one alone.
+- **What it may take:** one group looks who does what in a tick, however many hunt: first one whose way is to be cleared, then whichever has waited longest, each every 10 ticks at the most. At most 4 ways are searched for in one look, out of the five that all creatures share; past that a place counts as reachable.
 - **Openings:** the prey looks away from it, eats or drinks, swings, or blocks towards another.
 - **The leader dies:** `leader_lost` counts from then. They scatter, then each hunts for itself, and no other leader takes them. That is forgotten when they are unloaded or the files change.
 
@@ -113,7 +114,7 @@ For operators (level 2):
 
 ## Cost
 
-Meant to stay under 0.03 ms of a tick for a common creature and 0.3 ms for a boss. On a bare server, 40 husks that all hunt one player take about 1.2 ms of a tick together: 0.03 ms each, way-finding within it, 18 ms in the worst tick, when all look for a way at once.
+Meant to stay under 0.03 ms of a tick for a common creature and 0.3 ms for a boss. On a bare server, 40 husks that all hunt one player take about 1.2 ms of a tick together: 0.03 ms each, way-finding within it. In the worst tick, when all set out at once, they took 18 ms before looks for a way were shared: now five creatures look in one tick at the most, straight lines and strolls included, and the others wait a tick or more in the order they asked.
 
 ## Tests
 
