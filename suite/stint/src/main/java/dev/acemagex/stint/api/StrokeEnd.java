@@ -14,7 +14,7 @@ public enum StrokeEnd {
     OUT_OF_TIME,
     /** The player looked away from what is traced. */
     LOOKED_AWAY,
-    /** A screen opened in front of the player, or the sequence moved on. */
+    /** A screen opened in front of the player, their other button began another held stroke, or the sequence moved on. */
     INTERRUPTED,
     /** The player left: logged out, died, walked off or changed dimension. */
     LEFT;
