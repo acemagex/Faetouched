@@ -51,9 +51,11 @@ class MakingTest {
     private static DataComponentType<Wear> wear;
     private static DataComponentType<MadeOf> madeOf;
     private static DataComponentType<DataComponentPatch> bore;
+    private static DataComponentType<DataComponentPatch> given;
+    private static DataComponentType<List<ResourceLocation>> off;
     private static HolderLookup.Provider registries;
 
-    /** The game's own items, and our three components: a plain test starts with neither. */
+    /** The game's own items, and our five components: a plain test starts with neither. */
     @BeforeAll
     @SuppressWarnings("deprecation")   // unfreeze: NeoForge keeps it for its own registering, which no mod does here
     static void theGamesItems() {
@@ -66,6 +68,8 @@ class MakingTest {
         wear = Registry.register(components, "haftandhelm:wear", DataComponentType.<Wear>builder().persistent(Wear.CODEC).build());
         madeOf = Registry.register(components, "haftandhelm:made_of", DataComponentType.<MadeOf>builder().persistent(MadeOf.CODEC).build());
         bore = Registry.register(components, "haftandhelm:bore", DataComponentType.<DataComponentPatch>builder().persistent(DataComponentPatch.CODEC).build());
+        given = Registry.register(components, "haftandhelm:given", DataComponentType.<DataComponentPatch>builder().persistent(DataComponentPatch.CODEC).build());
+        off = Registry.register(components, "haftandhelm:off", DataComponentType.<List<ResourceLocation>>builder().persistent(ResourceLocation.CODEC.listOf()).build());
         components.freeze();
         registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
     }
@@ -82,7 +86,7 @@ class MakingTest {
     private static final String MADE = "{'format':1,'of':{'head':'pick','haft':'short','joint':'wedge'},'may_have':{'wrap':'cloth'},'makes':'minecraft:iron_pickaxe'}";
 
     private final Wearing wearing = new Wearing(new Catalogs(v -> Catalog.EMPTY), () -> wear, () -> madeOf, () -> null);
-    private final Making making = new Making(wearing, () -> bore);
+    private final Making making = new Making(wearing, () -> bore, () -> given, () -> off);
 
     /** The edge, the haft and the pick of {@link TestEnv}, an iron pickaxe that is a tool of a finish alone, these pieces, and this build. */
     private static Catalog catalog(final String build, final String... more) {
@@ -159,6 +163,62 @@ class MakingTest {
         final ItemStack again = laid(c, making.apart(c, tool)).getFirst();
         assertEquals(Rarity.RARE, again.get(DataComponents.RARITY));
         assertEquals("Mine", again.getHoverName().getString());
+    }
+
+    /** What a file says of a tool that was put together by another is no doing of the player's: it holds from the next assembly on. */
+    @Test
+    void aBuildFileThatChangesIsNotThePlayersDoing() {
+        final Catalog plain = catalog(MADE);
+        final Catalog gilt = catalog(GILT);
+        final Catalog rare = catalog(GILT.replace("epic", "rare"));
+        final ItemStack old = saved(made(plain, Items.IRON_INGOT, Items.BONE, Items.CLAY_BALL));
+        final ItemStack now = saved(laid(gilt, making.apart(gilt, old)).getFirst());
+        assertEquals(Rarity.EPIC, now.get(DataComponents.RARITY), "added since");
+        assertEquals("Old Gilt", now.getHoverName().getString());
+        final ItemStack other = saved(laid(rare, making.apart(rare, now)).getFirst());
+        assertEquals(Rarity.RARE, other.get(DataComponents.RARITY), "changed since");
+        final List<ItemStack> apart = making.apart(plain, other);
+        for (final ItemStack piece : apart) assertTrue(piece.getComponentsPatch().isEmpty(), () -> "left out since: " + piece.getComponentsPatch());
+    }
+
+    /** Not even by way of a build that gives nothing of the kind, and then for as long as the player puts nothing there. */
+    @Test
+    void whatWasTakenOffStaysOffByWayOfAnotherBuild() {
+        final Catalog plain = catalog(MADE);
+        final Catalog gilt = catalog(GILT);
+        ItemStack tool = made(gilt, Items.IRON_INGOT, Items.BONE, Items.CLAY_BALL);
+        tool.set(DataComponents.RARITY, tool.getPrototype().get(DataComponents.RARITY));
+        for (final Catalog c : List.of(plain, plain, gilt)) tool = saved(laid(c, making.apart(c, tool)).getFirst());
+        assertEquals(Rarity.COMMON, tool.get(DataComponents.RARITY));
+        assertEquals("Old Gilt", tool.getHoverName().getString(), "the rest of what it gives is there");
+        tool.set(DataComponents.RARITY, Rarity.RARE);
+        for (final Catalog c : List.of(plain, gilt)) tool = saved(laid(c, making.apart(c, tool)).getFirst());
+        assertEquals(Rarity.RARE, tool.get(DataComponents.RARITY));
+    }
+
+    /** What a player put on a tool of a build that gave nothing is theirs, though the file gives the very same by now. */
+    @Test
+    void whatThePlayerPutThereIsNotTakenForTheBuilds() {
+        final Catalog plain = catalog(MADE);
+        final Catalog gilt = catalog(GILT);
+        ItemStack tool = saved(made(plain, Items.IRON_INGOT, Items.BONE, Items.CLAY_BALL));
+        tool.set(DataComponents.RARITY, Rarity.EPIC);
+        final List<ItemStack> apart = making.apart(gilt, tool);
+        tool = laid(plain, apart).getFirst();
+        assertEquals(Rarity.EPIC, tool.get(DataComponents.RARITY));
+    }
+
+    /** As a loot table or a command may give one, which does not say what its build gave. */
+    @Test
+    void aToolThatDoesNotSayLacksWhatItsBuildGivesTillTheNextAssembly() {
+        final Catalog c = catalog(GILT);
+        final ItemStack tool = made(c, Items.IRON_INGOT, Items.BONE, Items.CLAY_BALL);
+        final ItemStack loot = new ItemStack(Items.IRON_PICKAXE);
+        loot.set(madeOf, tool.get(madeOf));
+        loot.set(DataComponents.RARITY, Rarity.EPIC);
+        final List<ItemStack> apart = making.apart(c, loot);
+        assertTrue(apart.getFirst().getComponentsPatch().isEmpty(), () -> "as its build has it: " + apart.getFirst().getComponentsPatch());
+        assertEquals("Old Gilt", laid(c, apart).getFirst().getHoverName().getString());
     }
 
     // ---- a made tool is no piece ----
