@@ -50,7 +50,7 @@ A touch on a trunk, at most 4 blocks above its foot, finds the tree. A touch on 
 | `sneaking` | `false` | Whether a player must sneak |
 
 - **Too thin or too short:** refused, with a word to the player.
-- **A tree the player may not take down** (Heddle's touch guards for breaking it): refused, with the guard's reason. Work that has begun is not asked again until the fall.
+- **A tree the player may not take down** (Heddle's touch guards for breaking it): refused, with the guard's reason. Work that has begun asks again [where its steps do](by-hand.md), and at the fall.
 - **Another species, a limb, roots, a touch too high, the wrong hand or no sneaking:** not this kind. Nor is a plant whose log is not in `#minecraft:logs`, such as the cactus and the giant mushrooms of Dynamic Trees Plus.
 - **Numbers:** `radius`, `height`, `lean` (degrees).
 - **Gone** once the trunk is gone, is of another family, is lower than when it was found, or is more than a pixel thinner (losing its bark takes one). **Unknown** while its chunk is not loaded; the kind never loads one.

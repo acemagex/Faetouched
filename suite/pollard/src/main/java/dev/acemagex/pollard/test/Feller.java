@@ -8,6 +8,7 @@ import dev.acemagex.pollard.fell.WedgesStep;
 import dev.acemagex.pollard.item.PollardItems;
 import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.Saw;
+import dev.acemagex.pollard.rules.Worked;
 import dev.acemagex.pollard.tree.TreeKind;
 import dev.acemagex.pollard.tree.Trunk;
 import dev.acemagex.stint.api.ActResult;
@@ -131,9 +132,9 @@ final class Feller {
         taken(act(BACK_CUT, SawStep.Hold.PRESSED), "a hold of the saw");
     }
 
-    /** Whether a hold of the saw is let begin. */
-    boolean maySaw() {
-        return act(BACK_CUT, SawStep.Hold.PRESSED) instanceof ActResult.Taken;
+    /** How much of the hinge the back cut has left, as every client and outcome is told it. */
+    double hinge() {
+        return step(BACK_CUT).numbers().getOrDefault(Worked.HINGE, 1.0);
     }
 
     void letGo() {
