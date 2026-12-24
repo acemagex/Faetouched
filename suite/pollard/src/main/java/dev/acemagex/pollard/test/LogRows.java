@@ -7,19 +7,26 @@ import dev.acemagex.heddle.api.PickPhase;
 import dev.acemagex.heddle.api.PickReport;
 import dev.acemagex.heddle.api.PickSample;
 import dev.acemagex.heddle.api.TargetIdentity;
+import dev.acemagex.pollard.item.PollardItems;
 import dev.acemagex.pollard.log.CutPicks;
 import dev.acemagex.pollard.log.CutStep;
 import dev.acemagex.pollard.log.FelledLog;
 import dev.acemagex.pollard.log.Landing;
 import dev.acemagex.pollard.log.LogKind;
 import dev.acemagex.pollard.log.Logs;
+import dev.acemagex.pollard.rules.Cuts;
+import dev.acemagex.pollard.rules.Limbs;
+import dev.acemagex.pollard.rules.Saw;
+import dev.acemagex.pollard.rules.Soundness;
 import dev.acemagex.pollard.rules.Timber;
 import dev.acemagex.pollard.tree.Felling;
+import dev.acemagex.pollard.tree.Graded;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StintApi;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,6 +35,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
@@ -46,6 +54,8 @@ final class LogRows {
 
     private static final int LONG = 8;
     private static final int LIMBS = 3;
+    /** The radius of a stem with not one piece in it. */
+    private static final int THIN = 3;
     /** The sticks of the limb that breaks, dropped where the tree came down. */
     private static final int BROKEN = 9;
     /** The ticks to cut through a limb of the oak, 10 pixels thick, and through its stem, 16. */
@@ -68,6 +78,8 @@ final class LogRows {
         rows.put("bucked", LogRows::bucked);
         rows.put("shared", LogRows::shared);
         rows.put("forbidden", LogRows::forbidden);
+        rows.put("graded", LogRows::graded);
+        rows.put("split", LogRows::split);
     }
 
     // ---- a log and a hand on it ------------------------------------------------------------------------------------------
@@ -148,6 +160,15 @@ final class LogRows {
         void walkOff() {
             player.moveTo(s.base.getX() + 70, s.base.getY(), s.base.getZ() + 70, 0, 0);
             NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
+        }
+
+        void wedge(final boolean held) {
+            player.setItemInHand(InteractionHand.OFF_HAND, held ? new ItemStack(PollardItems.FELLING_WEDGE.get()) : ItemStack.EMPTY);
+        }
+
+        /** The place it is being cut at, 0 for none. */
+        int at() {
+            return stint(s, log).orElseThrow(() -> new IllegalStateException("no stint is on the log")).steps().stream().mapToInt(step -> step.numbers().getOrDefault(CutStep.AT, 0.0).intValue()).max().orElseThrow();
         }
 
         int wear() {
@@ -455,5 +476,82 @@ final class LogRows {
                 });
             });
         });
+    }
+
+    // ---- how well it was felled --------------------------------------------------------------------------------------------
+
+    /** Let down on its hinge a tree leaves sound wood, clear where its notch was true, plain where it was sawn right through. Whoever grades wood is told of all that comes off it but the plain, and there is as much of each. */
+    private static void graded(final Scene s) {
+        graded(s, false, false, Soundness.SOUND, () -> graded(s, true, false, Soundness.CLEAR, () -> graded(s, true, true, Soundness.PLAIN, s::ok)));
+    }
+
+    private static void graded(final Scene s, final boolean true_, final boolean through, final Soundness want, final Runnable then) {
+        FellRows.oak(s, FellRows::upright, () -> {
+            final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
+            a.begin();
+            a.notch(Direction.NORTH, true_);
+            a.goTo(Direction.SOUTH);
+            final Runnable down = () -> s.until(Saw.whole(8) + NOTICED, () -> !s.falling().isEmpty(), "the tree to go over", () -> s.fallen(() -> {
+                final FelledLog log = s.log();
+                s.check(wood(log).soundness() == want, "its wood is " + wood(log).soundness() + ", not " + want);
+                Rows.told().clear();
+                final Hand b = new Hand(s, "pollard_b", log);
+                for (int n = 0; n < 2 * LONG && !log.isRemoved(); n++) b.strike();
+                s.gave(Items.OAK_LOG, LONG, 0);
+                final Map<ResourceLocation, Integer> told = want == Soundness.PLAIN ? Map.of() : Map.of(want == Soundness.CLEAR ? Graded.CLEAR : Graded.SOUND, LONG);
+                s.check(Rows.told().equals(told), "of " + want + " wood was told " + Rows.told() + ", not " + told);
+                then.run();
+            }));
+            if (through) {
+                a.press();
+                down.run();
+            } else {
+                a.sawToTheCreak(0, down);
+            }
+        });
+    }
+
+    // ---- split -----------------------------------------------------------------------------------------------------------
+
+    /** With a wedge in the other hand a hold splits the stem along its grain: into so many pieces, with the wood that is left over, all told of as clear wood where the log was. A log too thin for one piece is not split, and nor is one whose wedge is put away. */
+    private static void split(final Scene s) {
+        final List<Timber.Block> twig = List.of(Timber.Block.grown(BlockPos.ZERO, THIN, new int[] {0, THIN, 0, 0, 0, 0}, 0), Timber.Block.grown(BlockPos.ZERO.above(), THIN, new int[] {THIN, 0, 0, 0, 0, 0}, 0));
+        s.check(Landing.lay(s.level, Timber.felled(Scene.species("oak").getRegistryName(), Direction.NORTH, Soundness.PLAIN, twig, Limbs.of(twig), new BitSet()), Vec3.atBottomCenterOf(s.base)), "a thin log finds no room");
+        final Hand thin = new Hand(s, "pollard_a", s.log());
+        thin.wedge(true);
+        thin.click();
+        thin.hold(PickPhase.PRESS, thin.stem(1));
+        s.check(thin.at() == 0, "a log too thin for one piece is being split");
+        s.log().discard();
+        s.lay(() -> down(s, whole -> {
+            final CompoundTag clear = wood(trimmed(s, whole)).write();
+            clear.putByte("soundness", (byte) Soundness.CLEAR.ordinal());
+            final Vec3 at = s.log().position();
+            s.log().discard();
+            s.check(Landing.lay(s.level, Timber.read(clear).orElseThrow(), at), "the log finds no room where it lay");
+            final FelledLog log = s.log();
+            final Hand a = new Hand(s, "pollard_a", log);
+            a.wedge(true);
+            a.click();
+            a.hold(PickPhase.PRESS, a.stem(3.2));
+            s.check(a.at() == Cuts.ALONG, "with a wedge in the other hand it is being cut at " + a.at());
+            s.later(THE_STEM / 2, () -> a.wedge(false));
+            s.later(THE_STEM + NOTICED, () -> {
+                s.check(s.logs().equals(List.of(log)) && a.at() == 0, "it was split with no wedge");
+                a.hold(PickPhase.RELEASE, a.stem(3.2));
+                a.wedge(true);
+                Rows.told().clear();
+                a.hold(PickPhase.PRESS, a.stem(6));
+                s.later(NOTICED, () -> {
+                    s.check(s.logs().isEmpty(), "a split that was all but through is not gone on with");
+                    s.check(stint(s, log).isEmpty(), "the log is split and the work on it is not over");
+                    // of 8 blocks 8 pixels thick, 2 pieces of 4 sticks in each 2 blocks, which is half the wood
+                    s.gave(Items.OAK_LOG, LONG / 2, BROKEN + 8 * LONG / 2);
+                    s.check(Rows.told().equals(Map.of(Graded.CLEAR, LONG / 2 + 8 * LONG / 2)), "of the pieces was told " + Rows.told());
+                    s.check(a.wear() == 4, "the split wears the axe by " + a.wear());
+                    s.ok();
+                });
+            });
+        }));
     }
 }

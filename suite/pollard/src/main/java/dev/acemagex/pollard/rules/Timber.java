@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -85,6 +87,7 @@ public final class Timber {
     private static final String TOWARD = "toward";
     private static final String WOOD = "wood";
     private static final String BEFORE = "before";
+    private static final String SOUNDNESS = "soundness";
     private static final int[] NONE = {};
     private static final int INTS = 3;
     private static final int MIDDLE = 128;
@@ -96,14 +99,12 @@ public final class Timber {
     private final double rests;
     /** The wood that had come off the tree before this piece, by kind, in voxels. */
     private final int[] before;
+    private final Soundness soundness;
 
-    private Timber(final ResourceLocation species, final Direction toward, final List<Block> blocks) {
-        this(species, toward, blocks, NONE);
-    }
-
-    private Timber(final ResourceLocation species, final Direction toward, final List<Block> blocks, final int[] before) {
+    private Timber(final ResourceLocation species, final Direction toward, final Soundness soundness, final List<Block> blocks, final int[] before) {
         this.species = species;
         this.toward = toward;
+        this.soundness = soundness;
         this.blocks = List.copyOf(blocks);
         this.before = before.clone();
         this.stem = this.blocks.stream().filter(b -> b.limb() == 0).toList();
@@ -119,7 +120,7 @@ public final class Timber {
      * @param limbs  the same blocks taken apart
      * @param broken which of them broke, whole limbs only
      */
-    public static Timber felled(final ResourceLocation species, final Direction toward, final List<Block> wood, final Limbs limbs, final BitSet broken) {
+    public static Timber felled(final ResourceLocation species, final Direction toward, final Soundness soundness, final List<Block> wood, final Limbs limbs, final BitSet broken) {
         final List<Block> all = new ArrayList<>(wood.size());
         for (final int at : limbs.stem()) all.add(wood.get(at));
         final Set<BlockPos> gone = new HashSet<>();
@@ -133,7 +134,7 @@ public final class Timber {
                 else all.add(new Block(b.at(), b.radius(), b.joins(), b.kind(), n));
             }
         }
-        return new Timber(species, toward, parted(all, gone));
+        return new Timber(species, toward, soundness, parted(all, gone), NONE);
     }
 
     /** The blocks, none of them growing on into what is gone. */
@@ -150,6 +151,11 @@ public final class Timber {
 
     public ResourceLocation species() {
         return species;
+    }
+
+    /** How well its tree was felled: the same for every piece of it. */
+    public Soundness soundness() {
+        return soundness;
     }
 
     /** The way it lies, from the butt to the top. */
@@ -262,6 +268,51 @@ public final class Timber {
         return stem.stream().filter(b -> b.at().getY() == up && up > 0).findFirst().map(b -> new Cut(Vec3.atLowerCornerOf(b.at()), Direction.UP, Math.max(b.radius(), radius(up - 1))));
     }
 
+    /** Where the stem is split along its grain, all of it at once. */
+    public Cut along() {
+        return new Cut(new Vec3(0, length() / 2.0, 0), Direction.UP, radius(0));
+    }
+
+    /** What a stem comes to that is split. */
+    public record Riven(int pieces, WoodShare.Piece rest) {
+    }
+
+    /** Split into pieces of so many blocks, one for each so many pixels of the radius the stem has all along that length. */
+    public Riven riven(final int length, final int radius) {
+        final int[] left = voxels(b -> true);
+        int pieces = 0;
+        for (int from = 0; from + length <= length(); from += length) {
+            final int foot = from;
+            final int side = IntStream.range(foot, foot + length).map(this::radius).min().orElseThrow() / radius;
+            pieces += side;
+            for (int up = foot; up < foot + length; up++) {
+                final int at = up;
+                left[stem.stream().filter(b -> b.at().getY() == at).max(Comparator.comparingInt(Block::radius)).orElseThrow().kind()] -= side * WoodShare.voxels(radius);
+            }
+        }
+        return new Riven(pieces, new WoodShare.Piece(before, left));
+    }
+
+    /** The line a split follows where it is this far through, 0 to 1: up the end of the butt, then along the top of the stem. */
+    public List<Girth.Point> grain(final double share) {
+        final Vec3 butt = lying(Vec3.ZERO);
+        final Vec3 thick = new Vec3(0, radius(0) / PIXELS, 0);
+        final List<Girth.Point> out = new ArrayList<>(List.of(new Girth.Point(butt.subtract(thick), toward.getOpposite()), new Girth.Point(butt.add(thick), toward.getOpposite())));
+        final double far = Math.clamp(share, 0, 1) * length();
+        Vec3 end = null;
+        for (final Block b : stem) {
+            final double on = Math.min(1, far - b.at().getY());
+            if (on <= 0) continue;
+            final Vec3 from = lying(Vec3.atLowerCornerOf(b.at())).add(0, b.radius() / PIXELS, 0);
+            // it goes on straight where the wood is as thick as before
+            if (from.equals(end)) out.removeLast();
+            else out.add(new Girth.Point(from, Direction.UP));
+            end = from.relative(toward, on);
+            out.add(new Girth.Point(end, Direction.UP));
+        }
+        return out;
+    }
+
     /** The line round a cut, where it lies. */
     public Girth girth(final Cut cut) {
         return new Girth(lying(cut.at()), lying(cut.grows()), cut.radius() / PIXELS);
@@ -272,7 +323,7 @@ public final class Timber {
         if (limb < 1) throw new IllegalArgumentException("a limb's number is 1 or more, not " + limb);
         final Set<BlockPos> gone = new HashSet<>();
         blocks.stream().filter(b -> b.limb() == limb).forEach(b -> gone.add(b.at()));
-        return new Timber(species, toward, parted(blocks.stream().filter(b -> b.limb() != limb).toList(), gone), off(limb).after());
+        return new Timber(species, toward, soundness, parted(blocks.stream().filter(b -> b.limb() != limb).toList(), gone), off(limb).after());
     }
 
     /** The butt of a trimmed log cut in two this many blocks up. */
@@ -280,7 +331,7 @@ public final class Timber {
         final List<Block> kept = share(up, true);
         final Set<BlockPos> gone = new HashSet<>();
         share(up, false).forEach(b -> gone.add(b.at()));
-        return new Timber(species, toward, parted(kept, gone), before);
+        return new Timber(species, toward, soundness, parted(kept, gone), before);
     }
 
     /** The other piece: its lowest block is 0 0 0 again, and its butt shows the cut. */
@@ -292,7 +343,7 @@ public final class Timber {
         final List<Block> moved = new ArrayList<>(kept.size());
         for (final Block b : parted(kept, gone)) moved.add(new Block(b.at().subtract(foot), b.radius(), b.joins(), b.kind(), 0));
         moved.set(0, moved.get(0).joined(Direction.DOWN, Math.min(THICK, moved.get(0).radius())));
-        return new Timber(species, toward, moved, below(up).wood().after());
+        return new Timber(species, toward, soundness, moved, below(up).wood().after());
     }
 
     /** Where the other piece lies, from where this log does. */
@@ -322,6 +373,7 @@ public final class Timber {
         out.putString(TOWARD, toward.getSerializedName());
         out.putIntArray(WOOD, wood);
         if (Arrays.stream(before).anyMatch(v -> v != 0)) out.putIntArray(BEFORE, before);
+        if (soundness != Soundness.PLAIN) out.putByte(SOUNDNESS, (byte) soundness.ordinal());
         return out;
     }
 
@@ -337,6 +389,8 @@ public final class Timber {
             blocks.add(new Block(at, wood[i] >>> 24, wood[i + 1], wood[i + 2] & 0xFF, wood[i + 2] >>> 8));
         }
         final Block foot = blocks.get(0);
-        return foot.limb() == 0 && foot.at().equals(BlockPos.ZERO) ? Optional.of(new Timber(species, toward, blocks, tag.getIntArray(BEFORE))) : Optional.empty();
+        if (foot.limb() != 0 || !foot.at().equals(BlockPos.ZERO)) return Optional.empty();
+        final Soundness soundness = Soundness.values()[Math.clamp(tag.getByte(SOUNDNESS), 0, Soundness.values().length - 1)];
+        return Optional.of(new Timber(species, toward, soundness, blocks, tag.getIntArray(BEFORE)));
     }
 }

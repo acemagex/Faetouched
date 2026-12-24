@@ -46,7 +46,7 @@ public enum Cuts {
         }
     },
 
-    /** A place is a number of blocks from the butt. */
+    /** A place is a number of blocks from the butt, or {@link #ALONG}. */
     LENGTHS {
         @Override
         public List<Integer> places(final Timber log) {
@@ -55,7 +55,8 @@ public enum Cuts {
 
         @Override
         public Optional<Timber.Cut> cut(final Timber log, final int place) {
-            return log.limbs().isEmpty() ? log.across(place) : Optional.empty();
+            if (!log.limbs().isEmpty()) return Optional.empty();
+            return place == ALONG ? Optional.of(log.along()) : log.across(place);
         }
 
         @Override
@@ -70,6 +71,8 @@ public enum Cuts {
         }
     };
 
+    /** The place of a split along the grain, all along the stem: no log is this long. It is meant by what a hand holds, never by where it points. */
+    public static final int ALONG = 1024;
     /** How far off the bark a crosshair is still on the wood. */
     public static final double CLEAR = 0.05;
     private static final double STAYS = 0.25;

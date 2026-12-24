@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.pollard.rules.Cuts;
 import dev.acemagex.pollard.rules.Cutting;
 import dev.acemagex.pollard.rules.Keys;
+import dev.acemagex.pollard.rules.Split;
 import dev.acemagex.pollard.rules.Timber;
 import dev.acemagex.pollard.rules.Tool;
 import dev.acemagex.stint.api.StepAct;
@@ -16,7 +17,9 @@ import dev.acemagex.stint.api.StepType;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -28,20 +31,26 @@ import net.minecraft.world.item.ItemStack;
  * {@code pollard:limb} and {@code pollard:buck}: a lying log's limbs are cut off, its stem is cut into lengths. A cut is made
  * while a button is held on its place, and may be let be and gone on with; once it is through, the wood comes apart there and
  * then. The step is done when there is nowhere left to cut. The server does nothing between the press and the end of a cut.
+ * Where a file says into what, a hold with a wedge in the other hand splits the whole stem along its grain.
  */
 public final class CutStep implements StepType<CutStep.Settings, Cutting, CutStep.Hold> {
 
     public static final ResourceLocation LIMB = ResourceLocation.fromNamespaceAndPath("pollard", "limb");
     public static final ResourceLocation BUCK = ResourceLocation.fromNamespaceAndPath("pollard", "buck");
     /** The one figure it tells of itself: the place that is being cut, 0 for none. */
-    static final String AT = "at";
+    public static final String AT = "at";
 
     private static final ResourceLocation THROUGH = ResourceLocation.fromNamespaceAndPath("pollard", "cut/through");
-    private static final Set<String> KEYS = Set.of("tool");
+    /** Told to a client besides how far the cuts are: what the other hand holds to split the stem. */
+    private static final String WEDGE = "wedge";
 
-    /** What the cutting hand must hold; any hand when nothing is named. */
-    public record Settings(Optional<Tool> tool) {
-        private static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(Tool.CODEC.optionalFieldOf("tool").forGetter(Settings::tool)).apply(i, Settings::new));
+    /**
+     * @param tool  what the cutting hand must hold; any hand when nothing is named
+     * @param split what a stem is split into, for lengths only; without it a stem is only cut in two
+     */
+    public record Settings(Optional<Tool> tool, Optional<Split> split) {
+        private static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(Tool.CODEC.optionalFieldOf("tool").forGetter(Settings::tool),
+                Split.CODEC.optionalFieldOf("split").forGetter(Settings::split)).apply(i, Settings::new));
     }
 
     /** The button is held on this place, or on none when that is 0. The server's own, from {@link CutPicks}. */
@@ -66,7 +75,9 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
 
     @Override
     public DataResult<Settings> settings(final StepSettings in) {
-        return Keys.read(in.json(), KEYS, Settings.CODEC);
+        final DataResult<Settings> read = Keys.read(in.json(), cuts == Cuts.LIMBS ? Set.of("tool") : Set.of("tool", "split"), Settings.CODEC);
+        return read.flatMap(s -> s.split().filter(split -> !BuiltInRegistries.ITEM.containsKey(split.into())).isEmpty() ? read
+                : DataResult.error(() -> "\"split\" makes " + s.split().get().into() + ", which is no item"));
     }
 
     @Override
@@ -87,7 +98,8 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
     @Override
     public void begin(final StepContext<Settings, Cutting> ctx) {
         if (done(ctx)) return;
-        ctx.player().ifPresent(p -> p.displayClientMessage(Component.translatable(cuts == Cuts.LIMBS ? "pollard.limb.begin" : "pollard.buck.begin"), true));
+        final Component now = Component.translatable(cuts == Cuts.LIMBS ? "pollard.limb.begin" : ctx.settings().split().isEmpty() ? "pollard.buck.begin" : "pollard.split.begin");
+        ctx.player().ifPresent(p -> p.displayClientMessage(now, true));
     }
 
     private static Optional<FelledLog> log(final StepContext<Settings, Cutting> ctx) {
@@ -104,12 +116,12 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
     @Override
     public void act(final StepAct<Settings, Cutting, Hold> act) {
         final StepContext<Settings, Cutting> ctx = act.ctx();
-        final int place = act.act().place();
+        final int place = act.act().place() > 0 && wedge(ctx) ? Cuts.ALONG : act.act().place();
         final Optional<Timber> log = log(ctx).flatMap(FelledLog::timber);
         if (log.isEmpty() || done(ctx) || place == ctx.state().at()) return;
         left(ctx);
         cuts.cut(log.get(), place).ifPresent(cut -> {
-            final Optional<Component> no = armed(ctx) ? refusal(ctx) : Optional.of(Component.translatable("pollard.log.tool"));
+            final Optional<Component> no = armed(ctx) ? refusal(ctx).or(() -> thin(ctx, log.get(), place)) : Optional.of(Component.translatable("pollard.log.tool"));
             if (no.isPresent()) {
                 ctx.refuse(no.get());
                 return;
@@ -124,6 +136,15 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
     /** Whoever takes the work up from another was never asked whether they may take this log: asked before each cut. */
     private static Optional<Component> refusal(final StepContext<Settings, Cutting> ctx) {
         return ctx.player().flatMap(p -> log(ctx).flatMap(log -> Handling.refusal(log, p)));
+    }
+
+    /** Whether the other hand holds what a stem is split with. */
+    private static boolean wedge(final StepContext<Settings, Cutting> ctx) {
+        return ctx.settings().split().flatMap(split -> ctx.player().filter(p -> split.wedge().is(p.getOffhandItem()))).isPresent();
+    }
+
+    private static Optional<Component> thin(final StepContext<Settings, Cutting> ctx, final Timber timber, final int place) {
+        return ctx.settings().split().filter(split -> place == Cuts.ALONG && timber.riven(split.length(), split.radius()).pieces() == 0).map(split -> Component.translatable("pollard.split.thin"));
     }
 
     /** Whether the cutting hand holds what it must: at the press, and still when the cut is through. */
@@ -142,7 +163,7 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
         if (ctx.player().isEmpty() || cut.isEmpty()) {
             // whoever goes is heard to go, so this hold outlived its server, and nobody knows how long it lasted
             ctx.state(state.unheld());
-        } else if (!armed(ctx)) {
+        } else if (!armed(ctx) || state.at() == Cuts.ALONG && !wedge(ctx)) {
             left(ctx);
         } else if (state.done(state.at(), ctx.now()) >= cut.get().ticks()) {
             through(ctx, log.get(), cut.get(), state.at());
@@ -154,9 +175,12 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
         ctx.player().ifPresent(p -> {
             final ItemStack tool = p.getMainHandItem();
             if (cuts == Cuts.LIMBS) log.limb(cut, place, tool);
+            else if (place == Cuts.ALONG) ctx.settings().split().ifPresent(into -> log.split(cut, into, tool));
             else log.buck(cut, place);
             tool.hurtAndBreak(Math.max(1, cut.radius() / 2), p, EquipmentSlot.MAINHAND);
         });
+        // with the log the work on it is over
+        if (log.isRemoved()) return;
         ctx.state(ctx.state().without(cuts == Cuts.LIMBS ? p -> p == place : p -> p >= place));
         ctx.touch();
         done(ctx);
@@ -185,6 +209,15 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
 
     @Override
     public Optional<CompoundTag> shown(final StepContext<Settings, Cutting> ctx) {
-        return ctx.state().equals(Cutting.NONE) ? Optional.empty() : Optional.of(ctx.state().write());
+        final Optional<Split> split = ctx.settings().split();
+        if (split.isEmpty() && ctx.state().equals(Cutting.NONE)) return Optional.empty();
+        final CompoundTag out = ctx.state().write();
+        split.ifPresent(s -> out.putString(WEDGE, s.wedge().toString()));
+        return Optional.of(out);
+    }
+
+    /** What a client's other hand holds to split the stem, as this step told it; none when a stem is not split. */
+    public static Optional<Tool> wedge(final CompoundTag shown) {
+        return Optional.ofNullable(shown.get(WEDGE)).flatMap(wedge -> Tool.CODEC.parse(NbtOps.INSTANCE, wedge).result());
     }
 }

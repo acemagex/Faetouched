@@ -11,14 +11,15 @@ import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.RuleReader;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.pollard.rules.Keys;
+import dev.acemagex.pollard.rules.Soundness;
 import dev.acemagex.pollard.rules.Toward;
 import dev.acemagex.pollard.rules.Worked;
 import dev.acemagex.stint.api.StintApi;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,10 +56,18 @@ public record FellOutcome(Toward toward, boolean lies, JsonElement source) imple
             final Optional<Worked> worked = ctx.target().flatMap(t -> StintApi.records(level.getServer()).get(t.identity())).map(Worked::of);
             final Direction way = worked.filter(w -> toward == Toward.AIMED).map(w -> w.falls(tree.lean()))
                     .orElseGet(() -> toward.from(tree.lean(), actor == null ? null : actor.getDirection()));
-            Felling.fell(tree, way, lies, actor, ID, worked.map(Worked::fortune).orElse(OptionalInt.empty())).ifPresent(why -> {
-                if (actor != null) actor.displayClientMessage(why, true);
-                ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));
-            });
+            final Optional<Component> refused = Felling.fell(tree, way, lies, actor, ID, worked.orElse(Worked.NOTHING));
+            if (refused.isPresent()) ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));
+            if (actor != null) refused.or(() -> worked.map(FellOutcome::told)).ifPresent(says -> actor.displayClientMessage(says, true));
+        });
+    }
+
+    /** What the one who felled it hears of its wood, and why it is no better. */
+    private static Component told(final Worked worked) {
+        return Component.translatable(switch (Soundness.of(worked)) {
+            case PLAIN -> "pollard.fell.plain";
+            case SOUND -> "pollard.fell.sound";
+            case CLEAR -> "pollard.fell.clear";
         });
     }
 }

@@ -55,9 +55,13 @@ class TimberTest {
     }
 
     private static Timber felled(final Direction toward) {
+        return felled(toward, Soundness.PLAIN);
+    }
+
+    private static Timber felled(final Direction toward, final Soundness soundness) {
         final List<Timber.Block> wood = tree(TimberTest::thick);
         final Limbs limbs = Limbs.of(wood);
-        return Timber.felled(OAK, toward, wood, limbs, limbs.broken(toward, p -> false));
+        return Timber.felled(OAK, toward, soundness, wood, limbs, limbs.broken(toward, p -> false));
     }
 
     private static Timber trimmed(final Direction toward) {
@@ -135,6 +139,27 @@ class TimberTest {
         assertEquals("[" + stem + "]", Arrays.toString(trimmed(Direction.NORTH).voxels(b -> true)));
     }
 
+    /** How well its tree was felled goes with every piece of it, saved and sent; wood like any other says nothing of it. */
+    @Test
+    void everyPieceIsAsSoundAsTheTree() {
+        for (final Soundness soundness : Soundness.values()) {
+            Timber log = felled(Direction.EAST, soundness);
+            assertEquals(soundness, log.soundness());
+            for (final int limb : log.limbs()) log = log.without(limb);
+            for (final Timber piece : List.of(log, log.below(3), log.above(3), log.above(3).below(2))) {
+                assertEquals(soundness, piece.soundness());
+                assertEquals(soundness, Timber.read(piece.write()).orElseThrow().soundness());
+                assertEquals(soundness != Soundness.PLAIN, piece.write().contains("soundness"));
+            }
+        }
+        // of a later version that knows a better one, or of nobody's making
+        final CompoundTag odd = felled(Direction.EAST).write();
+        odd.putByte("soundness", (byte) 9);
+        assertEquals(Soundness.CLEAR, Timber.read(odd).orElseThrow().soundness());
+        odd.putByte("soundness", (byte) -9);
+        assertEquals(Soundness.PLAIN, Timber.read(odd).orElseThrow().soundness());
+    }
+
     // ---- cutting ---------------------------------------------------------------------------------------------------------
 
     @Test
@@ -180,7 +205,7 @@ class TimberTest {
             final int thick = random.nextInt(1, 9);
             final IntUnaryOperator worked = WoodShareTest.worked(random.nextInt(4), 1);
             final int least = random.nextInt(4) == 0 ? WoodShare.LOG : WoodShare.STICK;
-            Timber log = Timber.felled(OAK, Direction.NORTH, tree(up -> thick), Limbs.of(tree(up -> thick)), new BitSet());
+            Timber log = Timber.felled(OAK, Direction.NORTH, Soundness.PLAIN, tree(up -> thick), Limbs.of(tree(up -> thick)), new BitSet());
             final int whole = gives(log.wood(), worked, least);
             int given = 0;
             final List<Integer> limbs = new ArrayList<>(log.limbs());
@@ -234,7 +259,7 @@ class TimberTest {
         assertThrows(IllegalArgumentException.class, () -> felled(Direction.NORTH).below(2), "it still has its limbs");
         assertThrows(IllegalArgumentException.class, () -> log.without(0));
         final List<Timber.Block> wood = tree(TimberTest::thick);
-        assertThrows(IllegalArgumentException.class, () -> Timber.felled(OAK, Direction.UP, wood, Limbs.of(wood), new BitSet()));
+        assertThrows(IllegalArgumentException.class, () -> Timber.felled(OAK, Direction.UP, Soundness.PLAIN, wood, Limbs.of(wood), new BitSet()));
     }
 
     // ---- kept and sent ---------------------------------------------------------------------------------------------------
@@ -313,5 +338,50 @@ class TimberTest {
         assertEquals(Optional.of(Cuts.LENGTHS), Cuts.next(trimmed(Direction.NORTH)));
         assertEquals(List.of(1, 2, 3, 4, 5, 6, 7), Cuts.LENGTHS.places(trimmed(Direction.NORTH)));
         assertEquals(Optional.empty(), Cuts.next(trimmed(Direction.NORTH).below(1)));
+    }
+
+    // ---- splitting -------------------------------------------------------------------------------------------------------
+
+    /** A trimmed stem whose blocks are this thick from the butt up. */
+    private static Timber stem(final Direction toward, final int... radii) {
+        final List<Timber.Block> wood = new ArrayList<>();
+        for (int up = 0; up < radii.length; up++) {
+            final int[] joins = new int[6];
+            if (up > 0) joins[Direction.DOWN.get3DDataValue()] = Math.min(radii[up], radii[up - 1]);
+            if (up + 1 < radii.length) joins[Direction.UP.get3DDataValue()] = Math.min(radii[up], radii[up + 1]);
+            wood.add(Timber.Block.grown(new BlockPos(0, up, 0), radii[up], joins, 0));
+        }
+        return Timber.felled(OAK, toward, Soundness.PLAIN, wood, Limbs.of(wood), new BitSet());
+    }
+
+    /** One piece for each 4 pixels of radius in every whole 2 blocks, by the thinnest of them; the wood that is not in a piece is left, of each kind what there was. */
+    @Test
+    void aStemIsSplitByItsThickness() {
+        for (final int[] radii : new int[][] {{8, 8}, {3, 3}, {4, 4}, {11, 9, 9}, {24, 23, 16, 7, 5}, {8, 8, 3, 3}, {8}}) {
+            final Timber stem = stem(Direction.NORTH, radii);
+            int pieces = 0;
+            int left = Arrays.stream(radii).map(r -> r * r * 64).sum();
+            for (int up = 0; up + 2 <= radii.length; up += 2) {
+                final int here = Math.min(radii[up], radii[up + 1]) / 4;
+                pieces += here;
+                left -= here * 2 * WoodShare.voxels(4);
+            }
+            final Timber.Riven riven = stem.riven(2, 4);
+            assertEquals(pieces, riven.pieces(), Arrays.toString(radii));
+            assertEquals(left, Arrays.stream(riven.rest().own()).sum(), Arrays.toString(radii));
+            assertTrue(Arrays.stream(riven.rest().own()).allMatch(v -> v >= 0));
+        }
+    }
+
+    /** The grain runs up the end of the butt and along the top of the stem, one line for wood of one thickness and a step where it grows thinner. */
+    @Test
+    void theGrainRunsAlongTheTop() {
+        for (final Direction toward : Direction.Plane.HORIZONTAL) {
+            final Timber stem = stem(toward, 8, 8, 8, 4);
+            final Vec3 out = Vec3.atLowerCornerOf(toward.getNormal());
+            assertEquals(List.of(Vec3.ZERO, new Vec3(0, 1, 0), new Vec3(0, 1, 0), out.scale(3).add(0, 1, 0), out.scale(3).add(0, 0.75, 0), out.scale(4).add(0, 0.75, 0)), stem.grain(1).stream().map(p -> p.at().add(0, 0, 0)).toList());
+            assertEquals(out.scale(2).add(0, 1, 0), stem.grain(0.5).getLast().at());
+            assertEquals(2, stem.grain(0).size());
+        }
     }
 }

@@ -1,5 +1,7 @@
 package dev.acemagex.pollard.log;
 
+import dev.acemagex.pollard.rules.Soundness;
+import dev.acemagex.pollard.rules.Split;
 import dev.acemagex.pollard.rules.Timber;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,6 +10,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -152,6 +155,16 @@ public final class FelledLog extends Entity {
         Handling.splinters(level, was, at.add(was.lying(cut.at())));
     }
 
+    /** It is split along its grain: what it is split into drops, and the wood that is left over, and nothing of it lies on. */
+    void split(final Timber.Cut cut, final Split into, final ItemStack tool) {
+        if (timber == null || !(level() instanceof ServerLevel level)) return;
+        final Vec3 at = position().add(timber.lying(cut.at()));
+        final Timber.Riven riven = timber.riven(into.length(), into.radius());
+        Logs.drop(level, timber, riven.rest(), into.stacks(riven.pieces()), at, tool);
+        Handling.splinters(level, timber, at);
+        discard();
+    }
+
     // ---- where it lies ---------------------------------------------------------------------------------------------------
 
     @Override
@@ -249,6 +262,16 @@ public final class FelledLog extends Entity {
     @Override
     public boolean ignoreExplosion(final Explosion explosion) {
         return true;
+    }
+
+    /** What it is called says how well its tree was felled, wherever something tells what one looks at. */
+    @Override
+    protected Component getTypeName() {
+        return switch (timber == null ? Soundness.PLAIN : timber.soundness()) {
+            case PLAIN -> super.getTypeName();
+            case SOUND -> Component.translatable("pollard.log.sound");
+            case CLEAR -> Component.translatable("pollard.log.clear");
+        };
     }
 
     // ---- hands on it -----------------------------------------------------------------------------------------------------

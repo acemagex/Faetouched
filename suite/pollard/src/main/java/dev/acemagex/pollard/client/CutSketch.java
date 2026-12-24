@@ -48,6 +48,8 @@ final class CutSketch {
     /** What is being done to it now, and how far that has got; none when there is nothing to do. */
     private Cuts cuts;
     private Cutting cutting = Cutting.NONE;
+    /** Whether a hold would split the stem along its grain, and not cut it in two. */
+    private boolean splits;
     /** The point of the lying log the crosshair is on: one that stays there is not told of again. */
     private Optional<Vec3> on = Optional.empty();
     private int meant;
@@ -60,8 +62,9 @@ final class CutSketch {
     }
 
     /** Drawn anew, its wood or the work on it being another; only whoever holds the work can take hold of the log. */
-    void draw(final Timber wood, final Cuts next, final Cutting now, final boolean mine, final double tick) {
+    void draw(final Timber wood, final Cuts next, final Cutting now, final boolean wedge, final boolean mine, final double tick) {
         timber = wood;
+        splits = wedge && next == Cuts.LENGTHS;
         cuts = next;
         cutting = now;
         meant = meant();
@@ -69,7 +72,8 @@ final class CutSketch {
         kerf(cutting.at(), tick).ifPresent(lines::add);
         final List<Integer> places = cuts.places(timber);
         for (final int place : places) if (place != cutting.at()) kerf(place, tick).ifPresent(lines::add);
-        if (mine) places.stream().limit(RINGS).forEach(place -> ring(place).ifPresent(lines::add));
+        if (cutting.at() != Cuts.ALONG) kerf(Cuts.ALONG, tick).ifPresent(lines::add);
+        if (mine) (splits ? List.of(Cuts.ALONG) : places).stream().limit(RINGS).forEach(place -> ring(place).ifPresent(lines::add));
         sketch.put(at, mine ? holds() : List.of(), lines);
     }
 
@@ -97,7 +101,7 @@ final class CutSketch {
 
     /** The place that would be cut, by the rule the server goes by. */
     private int meant() {
-        return on.map(point -> cuts.meant(timber, point, cutting.at())).orElse(0);
+        return on.map(point -> splits ? Cuts.ALONG : cuts.meant(timber, point, cutting.at())).orElse(0);
     }
 
     /** While somebody cuts: the cut as deep as it is by now. Answers with where that is on the lying log. */
@@ -110,13 +114,16 @@ final class CutSketch {
     // ---- lines -----------------------------------------------------------------------------------------------------------
 
     private Optional<Drawing> ring(final int place) {
-        return cuts.cut(timber, place).map(cut -> ribbon(RING + place, timber.girth(cut).round(), LINE, place == meant ? MEANT : GUIDE, Layer.DECAL, Blend.TINT));
+        return cuts.cut(timber, place).map(cut -> ribbon(RING + place, place == Cuts.ALONG ? timber.grain(1) : timber.girth(cut).round(), LINE, place == meant ? MEANT : GUIDE, Layer.DECAL, Blend.TINT));
     }
 
     private Optional<Drawing> kerf(final int place, final double tick) {
         final double done = cutting.done(place, tick);
         if (done <= 0) return Optional.empty();
-        return cuts.cut(timber, place).map(cut -> ribbon(KERF + place, timber.girth(cut).through(done / cut.ticks()), OPEN, Blend.dark(DARK), Layer.RIBBON, Blend.DARKEN));
+        return cuts.cut(timber, place).map(cut -> {
+            final double share = done / cut.ticks();
+            return ribbon(KERF + place, place == Cuts.ALONG ? timber.grain(share) : timber.girth(cut).through(share), OPEN, Blend.dark(DARK), Layer.RIBBON, Blend.DARKEN);
+        });
     }
 
     private Drawing ribbon(final String key, final List<Girth.Point> points, final float width, final int argb, final Layer layer, final Blend blend) {

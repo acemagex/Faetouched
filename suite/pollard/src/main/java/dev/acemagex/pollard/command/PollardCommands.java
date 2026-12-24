@@ -9,13 +9,13 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.acemagex.heddle.api.TestSwitch;
 import dev.acemagex.pollard.rules.Lean;
 import dev.acemagex.pollard.rules.Toward;
+import dev.acemagex.pollard.rules.Worked;
 import dev.acemagex.pollard.test.Rows;
 import dev.acemagex.pollard.tree.FellOutcome;
 import dev.acemagex.pollard.tree.Felling;
 import dev.acemagex.pollard.tree.Trunk;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.OptionalInt;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -76,7 +76,7 @@ public final class PollardCommands {
         final Trunk tree = tree(c, at);
         final ServerPlayer player = c.getSource().getPlayer();
         final Direction way = toward.from(tree.lean(), player == null ? null : player.getDirection());
-        final Optional<Component> why = Felling.fell(tree, way, false, player, FellOutcome.ID, OptionalInt.empty());
+        final Optional<Component> why = Felling.fell(tree, way, false, player, FellOutcome.ID, Worked.NOTHING);
         if (why.isPresent()) {
             c.getSource().sendFailure(why.get());
             return 0;

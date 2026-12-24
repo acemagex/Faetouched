@@ -79,4 +79,16 @@ class WorkedTest {
         assertEquals(0, worked(mark()).wedges(south));
         assertEquals(0, worked(mark(), notch(1), saw(0.1)).wedges(new Lean(6, 0, -1)));
     }
+
+    /** A hinge that let the tree down over a notch makes sound wood, a notch true to its lines clear wood; and nothing else does. */
+    @Test
+    void theHingeAndTheNotchMakeTheWood() {
+        assertEquals(Soundness.CLEAR, Soundness.of(worked(mark(), notch(1), saw(0.1))));
+        assertEquals(Soundness.CLEAR, Soundness.of(worked(mark(), notch(Soundness.TRUE), saw(0.01))));
+        assertEquals(Soundness.SOUND, Soundness.of(worked(mark(), notch(Soundness.TRUE - 0.01), saw(0.1))));
+        assertEquals(Soundness.SOUND, Soundness.of(worked(mark(), notch(0), saw(0.1))));
+        assertEquals(Soundness.PLAIN, Soundness.of(worked(mark(), notch(1), saw(0))), "sawn right through");
+        assertEquals(Soundness.PLAIN, Soundness.of(worked(mark(), saw(0.1))), "no notch");
+        assertEquals(Soundness.PLAIN, Soundness.of(Worked.NOTHING), "felled by a command");
+    }
 }

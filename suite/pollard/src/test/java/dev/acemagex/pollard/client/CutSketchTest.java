@@ -13,6 +13,7 @@ import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.pollard.rules.Cuts;
 import dev.acemagex.pollard.rules.Cutting;
 import dev.acemagex.pollard.rules.Limbs;
+import dev.acemagex.pollard.rules.Soundness;
 import dev.acemagex.pollard.rules.Timber;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -60,7 +61,7 @@ class CutSketchTest {
             for (final Direction d : Direction.values()) if (p.getX() + p.getZ() == 0 || p.relative(d).getX() == 0 && p.relative(d).getZ() == 0) joins[d.get3DDataValue()] = Math.min(radii.get(p), radii.getOrDefault(p.relative(d), 0));
             wood.add(Timber.Block.grown(p, radii.get(p), joins, 0));
         }
-        return Timber.felled(ResourceLocation.fromNamespaceAndPath("dynamictrees", "oak"), Direction.NORTH, wood, Limbs.of(wood), new BitSet());
+        return Timber.felled(ResourceLocation.fromNamespaceAndPath("dynamictrees", "oak"), Direction.NORTH, Soundness.PLAIN, wood, Limbs.of(wood), new BitSet());
     }
 
     private static Optional<Vec3> foot(final Timber log, final int limb) {
@@ -82,7 +83,7 @@ class CutSketchTest {
         Timber log = log(4, 2);
         assertEquals(List.of(1, 2, 3, 4), log.limbs());
         final int whole = log.limb(1).orElseThrow().ticks();
-        sketch.draw(log, Cuts.LIMBS, Cutting.NONE, true, 100);
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE, false, true, 100);
         final Set<String> held = holds();
         assertTrue(heddle.shows(LOG, "ring.1") && heddle.shows(LOG, "ring.4") && !heddle.shows(LOG, "kerf.1"));
 
@@ -91,7 +92,7 @@ class CutSketchTest {
         for (int limb = 1; limb <= 2; limb++) {
             sketch.point(foot(log, limb));
             cutting = cutting.on(limb, now);
-            sketch.draw(log, Cuts.LIMBS, cutting, true, now);
+            sketch.draw(log, Cuts.LIMBS, cutting, false, true, now);
             double was = 0;
             for (int tick = 1; tick < whole; tick++) {
                 assertTrue(sketch.deeper(now + tick).isPresent());
@@ -107,28 +108,28 @@ class CutSketchTest {
             // it drops: the wood is heard of first, what Stint tells a tick later
             now += whole;
             log = log.without(limb);
-            sketch.draw(log, Cuts.LIMBS, cutting, true, now);
+            sketch.draw(log, Cuts.LIMBS, cutting, false, true, now);
             assertEquals(held, holds(), "what the hold began on is gone with limb " + limb);
             final int off = limb;
             cutting = cutting.without(p -> p == off);
-            sketch.draw(log, Cuts.LIMBS, cutting, true, now + 1);
+            sketch.draw(log, Cuts.LIMBS, cutting, false, true, now + 1);
             assertFalse(heddle.shows(LOG, "ring." + limb) || heddle.shows(LOG, "kerf." + limb), "limb " + limb + " is off and still drawn");
             assertEquals(held, holds());
         }
 
         // let go half way through the third, and taken up once more
         cutting = cutting.on(3, now).still(now + whole / 2, whole);
-        sketch.draw(log, Cuts.LIMBS, cutting, true, now + whole / 2);
+        sketch.draw(log, Cuts.LIMBS, cutting, false, true, now + whole / 2);
         final double let = deep(3);
         assertTrue(let > 0 && sketch.deeper(now + whole).isEmpty());
         cutting = cutting.on(3, now + whole);
-        sketch.draw(log, Cuts.LIMBS, cutting, true, now + whole);
+        sketch.draw(log, Cuts.LIMBS, cutting, false, true, now + whole);
         sketch.deeper(now + whole + 3);
         assertTrue(deep(3) > let, "a cut gone on with is drawn no deeper");
 
         // the last limb is off, and the stem is next: the hold may still be on
         for (final int limb : log.limbs()) log = log.without(limb);
-        sketch.draw(log, Cuts.LENGTHS, Cutting.NONE, true, now);
+        sketch.draw(log, Cuts.LENGTHS, Cutting.NONE, false, true, now);
         assertEquals(held, holds());
         assertTrue(heddle.shows(LOG, "ring.1") && heddle.shows(LOG, "ring.3") && !heddle.shows(LOG, "ring.4"), "a stem of 4 blocks is cut in 3 places");
         sketch.clear();
@@ -146,7 +147,7 @@ class CutSketchTest {
     @Test
     void theBrightRingIsWhatWouldBeCut() {
         final Timber log = log(4, 2);
-        sketch.draw(log, Cuts.LIMBS, Cutting.NONE, true, 0);
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE, false, true, 0);
         assertEquals(0, bright());
         final Vec3 one = foot(log, 1).orElseThrow();
         final Vec3 two = foot(log, 2).orElseThrow();
@@ -157,12 +158,12 @@ class CutSketchTest {
         sketch.point(Optional.of(between));
         assertEquals(2, bright(), "a press would cut the second");
         sketch.point(Optional.of(one));
-        sketch.draw(log, Cuts.LIMBS, Cutting.NONE.on(1, 0), true, 0);
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE.on(1, 0), false, true, 0);
         sketch.point(Optional.of(between));
         assertEquals(1, bright(), "the hold is still on the first");
-        sketch.draw(log.without(1), Cuts.LIMBS, Cutting.NONE.on(1, 0), true, 50);
+        sketch.draw(log.without(1), Cuts.LIMBS, Cutting.NONE.on(1, 0), false, true, 50);
         assertEquals(2, bright(), "the first is off, and the crosshair has not moved");
-        sketch.draw(log.without(1), Cuts.LIMBS, Cutting.NONE, true, 51);
+        sketch.draw(log.without(1), Cuts.LIMBS, Cutting.NONE, false, true, 51);
         assertEquals(2, bright());
         sketch.point(Optional.empty());
         assertEquals(0, bright());
@@ -175,14 +176,14 @@ class CutSketchTest {
         final List<Integer> limbs = log.limbs();
         assertEquals(68, limbs.size());
         final int last = limbs.getLast();
-        sketch.draw(log, Cuts.LIMBS, Cutting.NONE.on(last, 0), true, 0);
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE.on(last, 0), false, true, 0);
         final Set<String> held = holds();
         assertEquals(Math.ceilDiv(limbs.size(), PickShape.Boxes.MAX - 8), held.size());
         for (int tick = 1; tick < 10; tick++) sketch.deeper(tick);
         assertTrue(deep(last) > 0);
         for (final int limb : limbs) {
             log = log.without(limb);
-            if (!log.limbs().isEmpty()) sketch.draw(log, Cuts.LIMBS, Cutting.NONE, true, 10);
+            if (!log.limbs().isEmpty()) sketch.draw(log, Cuts.LIMBS, Cutting.NONE, false, true, 10);
             assertEquals(held, holds());
         }
     }
@@ -192,7 +193,7 @@ class CutSketchTest {
     void aHoldMeansWhatIsSeen() {
         final Timber log = log(8, 2);
         assertEquals(20, log.limbs().size());
-        sketch.draw(log, Cuts.LIMBS, Cutting.NONE, true, 0);
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE, false, true, 0);
         final List<PickVolume> volumes = heddle.get(FakeScenes.ID, LOG).orElseThrow().scene().picks();
         final Random random = new Random(334);
         int apart = 0;
@@ -219,10 +220,41 @@ class CutSketchTest {
     @Test
     void whoWatchesSeesTheCuts() {
         final Timber log = log(4, 2);
-        sketch.draw(log, Cuts.LIMBS, Cutting.NONE.on(2, 0), false, 0);
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE.on(2, 0), false, false, 0);
         assertFalse(heddle.shows(LOG, "ring.2"));
         sketch.deeper(5);
         sketch.deeper(10);
         assertTrue(deep(2) > 0 && holds().isEmpty());
+    }
+
+    /** With a wedge in the other hand the grain is shown and no ring, and the split runs from the butt to the top as the hold lasts; whoever sees no wedge of their own sees what is split. */
+    @Test
+    void aWedgeShowsTheGrain() {
+        Timber log = log(4, 2);
+        sketch.draw(log, Cuts.LIMBS, Cutting.NONE, true, true, 0);
+        assertTrue(heddle.shows(LOG, "ring.1") && !heddle.shows(LOG, "ring." + Cuts.ALONG), "a stem with limbs is not split");
+        for (final int limb : log.limbs()) log = log.without(limb);
+        final int whole = log.along().ticks();
+        sketch.draw(log, Cuts.LENGTHS, Cutting.NONE, true, true, 0);
+        assertTrue(heddle.shows(LOG, "ring." + Cuts.ALONG) && !heddle.shows(LOG, "ring.1"));
+        assertEquals(0x70F2E2B0, heddle.colour(LOG, "ring." + Cuts.ALONG));
+        sketch.point(Optional.of(new Vec3(0, 1, -1)));
+        assertEquals(0xE0FFF2C0, heddle.colour(LOG, "ring." + Cuts.ALONG));
+        final Cutting cutting = Cutting.NONE.on(Cuts.ALONG, 0);
+        for (final boolean mine : new boolean[] {true, false}) {
+            sketch.draw(log, Cuts.LENGTHS, cutting, mine, mine, 1);
+            double was = 0;
+            for (int tick = 1; tick <= whole; tick++) {
+                assertTrue(sketch.deeper(tick).isPresent());
+                final List<RibbonPoint> line = heddle.drawn(LOG, "kerf." + Cuts.ALONG);
+                final double far = -((Anchor.EntityPoint) line.getLast().at()).local().z;
+                assertEquals(4.0 * tick / whole, far, 1e-9);
+                assertTrue(far > was);
+                was = far;
+            }
+        }
+        // the wedge put away: rings again, and the split that was begun is still seen
+        sketch.draw(log, Cuts.LENGTHS, cutting.still(3, whole), false, true, 4);
+        assertTrue(heddle.shows(LOG, "ring.1") && !heddle.shows(LOG, "ring." + Cuts.ALONG) && heddle.shows(LOG, "kerf." + Cuts.ALONG));
     }
 }

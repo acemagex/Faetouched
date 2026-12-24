@@ -52,7 +52,7 @@ final class FellRows {
 
     // ---- the spots -----------------------------------------------------------------------------------------------------
 
-    private static boolean upright(final Lean lean) {
+    static boolean upright(final Lean lean) {
         return lean.degrees() < Aim.TIPS;
     }
 
@@ -65,7 +65,7 @@ final class FellRows {
     }
 
     /** A fresh trunk on a spot that leans so. */
-    private static void oak(final Scene s, final Predicate<Lean> leans, final Runnable then) {
+    static void oak(final Scene s, final Predicate<Lean> leans, final Runnable then) {
         s.move(leans);
         planted(s, then);
     }

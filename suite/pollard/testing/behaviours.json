@@ -144,6 +144,16 @@
       "name": "log-is-one-persons",
       "says": "while one works on a log nobody else may, and once they are gone another goes on with it, where they may take it",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java"
+    },
+    {
+      "name": "wood-is-graded",
+      "says": "wood of a tree let down on its hinge is told of as sound, or clear where the notch was true, whenever some comes off; other wood is not, and there is as much of each",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Graded.java"
+    },
+    {
+      "name": "stem-is-split",
+      "says": "a hold with a wedge in the other hand splits a stem into what the file names, by its thickness and length, and what is left over is wood",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java"
     }
   ]
 }

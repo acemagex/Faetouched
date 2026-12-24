@@ -32,5 +32,7 @@
   { "id": "pollard-limbed", "watches": ["pollard/limbs-come-off"], "cmd": "pollard test row limbed", "waitFor": "\\[pollard-test\\] limbed ok", "failOn": "\\[pollard-test\\] limbed FAIL", "timeoutMin": 3 },
   { "id": "pollard-bucked", "watches": ["pollard/cut-into-lengths"], "cmd": "pollard test row bucked", "waitFor": "\\[pollard-test\\] bucked ok", "failOn": "\\[pollard-test\\] bucked FAIL", "timeoutMin": 3 },
   { "id": "pollard-shared", "watches": ["pollard/log-is-one-persons"], "cmd": "pollard test row shared", "waitFor": "\\[pollard-test\\] shared ok", "failOn": "\\[pollard-test\\] shared FAIL", "timeoutMin": 3 },
-  { "id": "pollard-forbidden", "watches": ["pollard/log-is-one-persons"], "cmd": "pollard test row forbidden", "waitFor": "\\[pollard-test\\] forbidden ok", "failOn": "\\[pollard-test\\] forbidden FAIL", "timeoutMin": 2 }
+  { "id": "pollard-forbidden", "watches": ["pollard/log-is-one-persons"], "cmd": "pollard test row forbidden", "waitFor": "\\[pollard-test\\] forbidden ok", "failOn": "\\[pollard-test\\] forbidden FAIL", "timeoutMin": 2 },
+  { "id": "pollard-graded", "watches": ["pollard/wood-is-graded"], "cmd": "pollard test row graded", "waitFor": "\\[pollard-test\\] graded ok", "failOn": "\\[pollard-test\\] graded FAIL", "timeoutMin": 3 },
+  { "id": "pollard-split", "watches": ["pollard/stem-is-split"], "cmd": "pollard test row split", "waitFor": "\\[pollard-test\\] split ok", "failOn": "\\[pollard-test\\] split FAIL", "timeoutMin": 3 }
 ]

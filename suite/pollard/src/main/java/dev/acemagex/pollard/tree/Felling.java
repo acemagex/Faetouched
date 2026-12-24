@@ -11,13 +11,14 @@ import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.pollard.log.Landing;
 import dev.acemagex.pollard.rules.Limbs;
+import dev.acemagex.pollard.rules.Soundness;
 import dev.acemagex.pollard.rules.Timber;
 import dev.acemagex.pollard.rules.WoodShare;
+import dev.acemagex.pollard.rules.Worked;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -50,9 +51,9 @@ public final class Felling {
      * @param lies   whether its stem is left lying as a log, with the limbs that do not break; else all its wood drops
      * @param actor  who fells it, null when nobody does
      * @param asker  the cause named to the guards
-     * @param cutWith the level of Fortune on the tool it was cut with, when that is not the one in the actor's hand
+     * @param worked what was done to it by hand: its wood goes by that, and by the Fortune of the tool that cut it, when that is not the one in the actor's hand
      */
-    public static Optional<Component> fell(final Trunk tree, final Direction toward, final boolean lies, @Nullable final ServerPlayer actor, final ResourceLocation asker, final OptionalInt cutWith) {
+    public static Optional<Component> fell(final Trunk tree, final Direction toward, final boolean lies, @Nullable final ServerPlayer actor, final ResourceLocation asker, final Worked worked) {
         if (toward.getAxis().isVertical()) throw new IllegalArgumentException("a tree falls to a side, not " + toward);
         final ServerLevel level = tree.level();
         final Verdict may = HeddleApi.actions().mayTouch(actor == null ? new TouchActor.None() : new TouchActor.Player(actor), level, tree.base(), TouchKind.BREAK, asker);
@@ -73,9 +74,10 @@ public final class Felling {
         // asked once the tree is out of the world, so it cannot be in its own way; what gives no sticks does not break
         final BitSet broken = cut.species.getFamily().getStick(1).isEmpty() ? new BitSet() : limbs.broken(toward, at -> solid(level, cut.cutPos.offset(at)));
         final ItemStack tool = actor == null ? ItemStack.EMPTY : actor.getMainHandItem();
-        final FallingTreeEntity falling = FallingTreeEntity.dropTree(level, cut, gives(level, cut, broken, lies, tool, cutWith.orElseGet(() -> fortune(level, tool))),
-                FallingTreeEntity.DestroyType.HARVEST);
-        if (lies && falling != null) Landing.leaves(falling, Timber.felled(cut.species.getRegistryName(), toward, wood, limbs, broken));
+        final Soundness soundness = Soundness.of(worked);
+        final List<ItemStack> gives = gives(level, cut, broken, lies, tool, worked.fortune().orElseGet(() -> fortune(level, tool)));
+        final FallingTreeEntity falling = FallingTreeEntity.dropTree(level, cut, Graded.wood(level, tree.base(), soundness, gives), FallingTreeEntity.DestroyType.HARVEST);
+        if (lies && falling != null) Landing.leaves(falling, Timber.felled(cut.species.getRegistryName(), toward, soundness, wood, limbs, broken));
         return Optional.empty();
     }
 

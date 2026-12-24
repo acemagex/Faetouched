@@ -14,6 +14,7 @@ import dev.acemagex.pollard.log.FelledLog;
 import dev.acemagex.pollard.rules.Cuts;
 import dev.acemagex.pollard.rules.Cutting;
 import dev.acemagex.pollard.rules.Timber;
+import dev.acemagex.pollard.rules.Tool;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
@@ -44,10 +45,14 @@ final class CutView implements StepClient<CutStep.Hold>, SceneListener {
         private final UUID id;
         private final CutSketch sketch;
         private ClientRecord stint;
+        /** What the other hand holds to split its stem. */
+        private Optional<Tool> splitter = Optional.empty();
         private boolean stale = true;
         private FelledLog log;
         /** The wood it was last drawn from. */
         private Timber drawn;
+        /** Whether this player's other hand held what splits a stem when it was last drawn. */
+        private boolean wedge;
         private long sounded;
 
         private Work(final UUID id, final CutSketch sketch) {
@@ -70,6 +75,7 @@ final class CutView implements StepClient<CutStep.Hold>, SceneListener {
         if (!(at.id() instanceof TargetId.OfEntity log)) return;
         final Work work = works.computeIfAbsent(at, k -> new Work(log.uuid(), new CutSketch(sketch, at, log.uuid())));
         work.stint = q.record();
+        work.splitter = q.record().steps().stream().filter(s -> s.type().equals(CutStep.BUCK) && s.state() == StepState.PENDING).flatMap(s -> s.shown().stream()).flatMap(shown -> CutStep.wedge(shown).stream()).findFirst();
         work.stale = true;
     }
 
@@ -94,9 +100,11 @@ final class CutView implements StepClient<CutStep.Hold>, SceneListener {
         for (final Work work : works.values()) {
             if (work.log == null || work.log.isRemoved() || work.log.level() != level) work.log = log(level, work.id);
             final Timber timber = work.log == null ? null : work.log.timber().orElse(null);
-            if (work.stale || timber != work.drawn) {
+            final boolean wedge = work.splitter.filter(tool -> tool.is(player.getOffhandItem())).isPresent();
+            if (work.stale || timber != work.drawn || wedge != work.wedge) {
                 work.stale = false;
                 work.drawn = timber;
+                work.wedge = wedge;
                 draw(work, player);
             } else {
                 deeper(level, work);
@@ -117,7 +125,7 @@ final class CutView implements StepClient<CutStep.Hold>, SceneListener {
             work.sketch.clear();
             return;
         }
-        work.sketch.draw(work.drawn, cuts.get(), step.get().shown().map(Cutting::read).orElse(Cutting.NONE), work.stint.holders().contains(player.getUUID()), player.level().getGameTime());
+        work.sketch.draw(work.drawn, cuts.get(), step.get().shown().map(Cutting::read).orElse(Cutting.NONE), work.wedge, work.stint.holders().contains(player.getUUID()), player.level().getGameTime());
     }
 
     /** While somebody cuts: the cut a little deeper, and its sound. */

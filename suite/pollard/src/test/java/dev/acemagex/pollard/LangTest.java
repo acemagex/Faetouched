@@ -44,6 +44,10 @@ class LangTest {
         }
 
         asked.add("entity.pollard.felled_log");
+        // Qualia names a quale, and each of its levels, by its ID
+        final Path quale = Path.of(System.getProperty("pollard.data"), "qualia/quale/soundness.json");
+        asked.add("quale.pollard.soundness");
+        JsonParser.parseString(Files.readString(quale)).getAsJsonObject().getAsJsonObject("shape").getAsJsonArray("steps").forEach(step -> asked.add("quale.pollard.soundness." + step.getAsString()));
 
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         assertEquals(asked, new TreeSet<>(words.keySet()));

@@ -3,6 +3,7 @@ package dev.acemagex.pollard;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
@@ -16,9 +17,11 @@ import dev.acemagex.pollard.fell.WedgesStep;
 import dev.acemagex.pollard.log.CutStep;
 import dev.acemagex.pollard.rules.Cuts;
 import dev.acemagex.pollard.rules.LogRules;
+import dev.acemagex.pollard.rules.Soundness;
 import dev.acemagex.pollard.rules.Tool;
 import dev.acemagex.pollard.rules.TreeRules;
 import dev.acemagex.pollard.tree.FellOutcome;
+import dev.acemagex.pollard.tree.Graded;
 import dev.acemagex.stint.api.StepType;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.data.Readers;
@@ -30,10 +33,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
@@ -99,5 +106,25 @@ class ShippedTest {
         for (final String stints : new String[] {"format", "kind", "floor", "sequence", "session"}) assertTrue(target.remove(stints) != null, stints);
         final TreeRules rules = TreeRules.read(target).getOrThrow();
         assertEquals(new TreeRules(5, 3, Set.of(), Optional.of(new Tool(ResourceLocation.withDefaultNamespace("axes"), true)), true), rules);
+    }
+
+    /** What Qualia writes on the wood of a well-felled tree: a level the quale has for each grade there is but plain, which is its default. */
+    @Test
+    void theWoodIsGradedByItsFiles() throws IOException {
+        final Path qualia = Path.of(System.getProperty("pollard.data"), "qualia");
+        final JsonObject shape = JsonParser.parseString(Files.readString(qualia.resolve("quale/soundness.json"))).getAsJsonObject().getAsJsonObject("shape");
+        final List<String> steps = shape.getAsJsonArray("steps").asList().stream().map(JsonElement::getAsString).toList();
+        assertEquals(Arrays.stream(Soundness.values()).map(s -> s.name().toLowerCase(Locale.ROOT)).toList(), steps);
+        final Map<ResourceLocation, String> written = new HashMap<>();
+        try (Stream<Path> files = Files.list(qualia.resolve("carry"))) {
+            for (final Path file : files.toList()) {
+                final JsonObject carry = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                final JsonObject entry = carry.getAsJsonArray("carry").get(0).getAsJsonObject();
+                assertEquals("pollard:soundness", entry.get("quale").getAsString());
+                assertEquals("[\"#pollard:keeps_soundness\"]", entry.get("to").toString());
+                written.put(ResourceLocation.parse(carry.get("target").getAsString()), entry.get("value").getAsString());
+            }
+        }
+        assertEquals(Map.of(Graded.SOUND, "sound", Graded.CLEAR, "clear"), written);
     }
 }

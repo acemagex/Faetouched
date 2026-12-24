@@ -83,7 +83,7 @@ It fells the target's tree, or the one at the question's position when there is 
 
 ## The Wood
 
-A falling tree gives what chopping it gives, with the same tool. Dynamic Trees counts a log for every 4,096 voxels and a stick for every eighth of one left over. The kept wood is counted that way; the broken wood gives the sticks still missing from the whole tree's count. So no wood is won or lost, whichever way it falls. A log that is left holds the kept wood, and gives it as it is cut up.
+A falling tree gives what chopping it gives, with the same tool. Dynamic Trees counts a log for every 4,096 voxels and a stick for every eighth of one left over. The kept wood is counted that way; the broken wood gives the sticks still missing from the whole tree's count. So no wood is won or lost, whichever way it falls. A log that is left holds the kept wood, and gives it as it is cut up. How the tree was felled decides [how good the wood is](felled-log.md#how-good-the-wood-is), never how much there is.
 
 A family that has no stick, as a nether fungus may, gives its whole wood as logs. The leaves' drops are Dynamic Trees' own.
 

@@ -49,7 +49,7 @@ public final class CutPicks implements PickHandler {
                 if (meant == now || meant != 0 && Integer.valueOf(report.stroke()).equals(refused.get(player.getUUID()))) return;
                 Acts.act(player, report.target(), step.type(), new CutStep.Hold(meant));
                 // a limb takes at least a tick, so what was taken up is still being cut
-                if (meant != 0 && StintApi.records(player.server).get(report.target()).stream().flatMap(r -> r.steps().stream()).noneMatch(s -> s.id().equals(step.id()) && at(s) == meant)) {
+                if (meant != 0 && StintApi.records(player.server).get(report.target()).stream().flatMap(r -> r.steps().stream()).noneMatch(s -> s.id().equals(step.id()) && at(s) > 0)) {
                     refused.put(player.getUUID(), report.stroke());
                 }
                 return;

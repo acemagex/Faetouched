@@ -561,8 +561,8 @@
       "key": "pollard/log-is-one-persons",
       "row": "pollard-forbidden",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
-      "from": "armed(ctx) ? refusal(ctx) :",
-      "to": "armed(ctx) ? Optional.empty() :"
+      "from": "armed(ctx) ? refusal(ctx)",
+      "to": "armed(ctx) ? Optional.<Component>empty()"
     },
     {
       "name": "log: a hold that was refused begins once it may",
@@ -579,6 +579,86 @@
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
       "from": "if (ctx.state().goes()) ctx.state(ctx.state().unheld());",
       "to": "ctx.state(Cutting.NONE);"
+    },
+    {
+      "name": "wood: nobody is told of well-felled wood",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Graded.java",
+      "from": "soundness == Soundness.PLAIN || stacks.isEmpty()",
+      "to": "true"
+    },
+    {
+      "name": "wood: chopped wood is told of too",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Graded.java",
+      "from": "soundness == Soundness.PLAIN || stacks.isEmpty()",
+      "to": "stacks.isEmpty()"
+    },
+    {
+      "name": "wood: a tree sawn right through is as sound as any",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Soundness.java",
+      "from": " || worked.hinge() <= 0",
+      "to": ""
+    },
+    {
+      "name": "wood: a rough notch makes clear wood",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Soundness.java",
+      "from": "worked.trueness() >= TRUE ? CLEAR : SOUND",
+      "to": "CLEAR"
+    },
+    {
+      "name": "wood: a log forgets how it was felled",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Timber.java",
+      "from": "if (soundness != Soundness.PLAIN) out.putByte",
+      "to": "if (false) out.putByte"
+    },
+    {
+      "name": "split: a wedge in the other hand changes nothing",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
+      "from": "act.act().place() > 0 && wedge(ctx) ? Cuts.ALONG : act.act().place()",
+      "to": "act.act().place()"
+    },
+    {
+      "name": "split: a log too thin for one piece is split into none",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
+      "from": "refusal(ctx).or(() -> thin(ctx, log.get(), place))",
+      "to": "refusal(ctx)"
+    },
+    {
+      "name": "split: it goes on once the wedge is put away",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
+      "from": "!armed(ctx) || state.at() == Cuts.ALONG && !wedge(ctx)",
+      "to": "!armed(ctx)"
+    },
+    {
+      "name": "split: what it is split into is left in the wood too",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Timber.java",
+      "from": ".kind()] -= side * WoodShare.voxels(radius)",
+      "to": ".kind()] -= 0 * WoodShare.voxels(radius)"
+    },
+    {
+      "name": "split: the pieces are not told of as clear wood",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Logs.java",
+      "from": "final List<ItemStack> all = new ArrayList<>(made);",
+      "to": "for (final ItemStack stack : made) FallingTreeEntity.spawnItemAsEntity(level, here, stack);\n        final List<ItemStack> all = new ArrayList<>();"
     }
   ]
 }

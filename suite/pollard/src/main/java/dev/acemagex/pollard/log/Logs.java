@@ -7,6 +7,9 @@ import dev.acemagex.pollard.Pollard;
 import dev.acemagex.pollard.rules.Timber;
 import dev.acemagex.pollard.rules.WoodShare;
 import dev.acemagex.pollard.tree.Felling;
+import dev.acemagex.pollard.tree.Graded;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -44,6 +47,14 @@ public final class Logs {
 
     /** So much of its wood comes off, for this tool as much as chopping the tree would have given, and drops here. */
     static void drop(final ServerLevel level, final Timber timber, final WoodShare.Piece off, final Vec3 at, final ItemStack tool) {
-        for (final ItemStack stack : Felling.wood(level, Species.findSpecies(timber.species()), off, tool)) FallingTreeEntity.spawnItemAsEntity(level, BlockPos.containing(at), stack);
+        drop(level, timber, off, List.of(), at, tool);
+    }
+
+    /** The same, with something else that was made of it. */
+    static void drop(final ServerLevel level, final Timber timber, final WoodShare.Piece off, final List<ItemStack> made, final Vec3 at, final ItemStack tool) {
+        final BlockPos here = BlockPos.containing(at);
+        final List<ItemStack> all = new ArrayList<>(made);
+        all.addAll(Felling.wood(level, Species.findSpecies(timber.species()), off, tool));
+        for (final ItemStack stack : Graded.wood(level, here, timber.soundness(), all)) FallingTreeEntity.spawnItemAsEntity(level, here, stack);
     }
 }

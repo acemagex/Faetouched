@@ -18,6 +18,9 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record Worked(Optional<Direction> notch, double trueness, double hinge, OptionalInt fortune) {
 
+    /** A tree nobody has worked on. */
+    public static final Worked NOTHING = new Worked(Optional.empty(), 0, 1, OptionalInt.empty());
+
     /** The step type of the back cut. */
     public static final ResourceLocation SAW = ResourceLocation.fromNamespaceAndPath("pollard", "saw");
     /** What that step tells of the hinge. */

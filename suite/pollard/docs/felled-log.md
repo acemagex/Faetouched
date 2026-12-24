@@ -1,6 +1,6 @@
 ---
 title: "Pollard: The Felled Log"
-summary: "The log a tree felled by hand leaves: where it lies, how it is limbed, cut into lengths or chopped to pieces, what players see, what it costs, the files to replace."
+summary: "The log a tree felled by hand leaves: how good its wood is, limbing, cutting into lengths, splitting into staves, chopping to pieces, what it costs."
 kind: spec
 status: active
 updated: 2026-12-24
@@ -9,6 +9,10 @@ covers:
   - suite/pollard/src/main/java/dev/acemagex/pollard/rules/Timber.java
   - suite/pollard/src/main/java/dev/acemagex/pollard/rules/Cuts.java
   - suite/pollard/src/main/java/dev/acemagex/pollard/rules/Cutting.java
+  - suite/pollard/src/main/java/dev/acemagex/pollard/rules/Soundness.java
+  - suite/pollard/src/main/java/dev/acemagex/pollard/rules/Split.java
+  - suite/pollard/src/main/java/dev/acemagex/pollard/tree/Graded.java
+  - suite/pollard/src/main/resources/data/pollard/qualia/**
   - suite/pollard/src/main/java/dev/acemagex/pollard/client/CutView.java
   - suite/pollard/src/main/java/dev/acemagex/pollard/client/CutSketch.java
   - suite/pollard/src/main/java/dev/acemagex/pollard/client/LogRenderer.java
@@ -19,6 +23,8 @@ depends_on:
   - suite/stint/docs/data-formats-targets-and-sequences.md
 relates_to:
   - knowledge/gameplay/professions/felling-by-the-lean.md
+  - knowledge/gameplay/professions/grades-by-craft.md
+  - suite/qualia/docs/index.md
 ---
 
 # The Felled Log
@@ -42,7 +48,7 @@ Sneak and right-click it with an axe: the same touch that begins a felling. It i
 | Step | Type | Does |
 |---|---|---|
 | `limb` | `pollard:limb` | Its limbs come off: hold the use button on one until it drops, and go on along the log in the same hold |
-| `buck` | `pollard:buck` | Its stem is cut in two, at whole blocks, where the hold begins. One hold makes one cut |
+| `buck` | `pollard:buck` | Its stem is cut in two, at whole blocks, where the hold begins. One hold makes one cut. With a wedge in the other hand the hold [splits it](#split-into-staves) |
 
 - **A step with nothing to cut is done.** Once the butt is one block long the work is over. A length that was cut off is a log of its own, to be cut further.
 - **Time:** 5 ticks for each pixel of the cut's thickness, 10 at least. A limb 10 pixels thick takes 50, a stem one block thick 80.
@@ -52,7 +58,45 @@ Sneak and right-click it with an axe: the same touch that begins a felling. It i
 - **The wood** of a limb drops where it was cut, by the tool that cut it. What is too little for a stick counts with the next piece, so with one tool throughout a log gives as much cut up as in one piece, Fortune or not.
 - **A guard** that refuses breaking there (Heddle's touch guards) refuses the work before it begins, and is asked again at each cut, since whoever took the work up from another was not asked yet. A hold that is refused begins nothing more: press again. A claim that hears only the game's break event is not asked: no block breaks.
 
-Both steps take one setting, `tool`: an item, or a tag with `#`, that the cutting hand must hold. The kind takes `with` and `sneaking`, as [the tree's](tree-and-fall.md#the-target-kind-pollardtree) does, and tells the numbers `length` (blocks), `radius` (pixels, at the butt) and `limbs`. While it is not loaded the target is unknown. When it is gone the work on it is over.
+Both steps take the setting `tool`: an item, or a tag with `#`, that the cutting hand must hold. `pollard:buck` also takes `split`. The kind takes `with` and `sneaking`, as [the tree's](tree-and-fall.md#the-target-kind-pollardtree) does, and tells the numbers `length` (blocks), `radius` (pixels, at the butt) and `limbs`. While it is not loaded the target is unknown. When it is gone the work on it is over.
+
+## Split into Staves
+
+With a felling wedge in the other hand, a hold anywhere on the trimmed stem splits all of it along its grain. The log is gone; the pieces and the wood that is left over drop. It takes as long as a cut through the butt, wears the axe as much, and keeps its depth when it is let be. The wedge stays whole. Put away in the middle of a hold, nothing is split.
+
+What a piece is stands in the sequence `pollard:log`, in the step `buck`:
+
+```json
+"split": { "wedge": "pollard:felling_wedge", "into": "minecraft:stick", "count": 4, "length": 2, "radius": 4 }
+```
+
+| Key | Default | Means |
+|---|---|---|
+| `wedge` | required | What the other hand holds: an item, or a tag with `#` |
+| `into`, `count` | required, 1 | The item one piece is, and how many of it. An item the game does not know refuses the whole sequence |
+| `length` | 2 | A piece is so many blocks long, 2 at least |
+| `radius` | 4 | The stem gives one piece for each so many pixels of its radius, by the thinnest place along that length |
+
+- **A piece takes** as much wood as a stem of that radius holds in that length; with 2 and 4 that is half a log. A length 2 blocks long and 8 pixels in radius gives 2 pieces and one log. What is too short or too thin for a piece stays wood; a log without one piece in it is not split.
+- **The tool's Fortune** counts for the wood that is left over, not for the pieces.
+- **Without `split`** the step only cuts. The four sticks are a placeholder worth the same wood. The pack's own file names the bow stave; it can land only with the mod that has that item.
+
+## How Good the Wood Is
+
+A tree let down as it should be leaves better wood, never more of it. `rules/Soundness` reads it from the work on the tree, once, when it falls:
+
+| Grade | When |
+|---|---|
+| plain | Chopped, felled by a command, or the hinge sawn right through |
+| `sound` | A notch, and a hinge that let the tree down |
+| `clear` | The same, with a notch at least 0.9 true to its lines (a placeholder) |
+
+- **The feller is told** in the action bar, and the log's name says it.
+- **The log keeps it** through every cut: `Timber` saves and sends it, and each length has that of its tree.
+- **What comes off carries it.** For a sound or clear log Pollard posts Heddle's `MadeEvent` with the process `pollard:sound_wood` or `pollard:clear_wood`, and all that drops as its outputs. The same goes for the wood a tree drops at its foot where no log is left. Plain wood is never told of, so it stacks with any other.
+- **Qualia writes it,** where it is installed: the quale `pollard:soundness` (levels `plain`, `sound`, `clear`) on the outputs in the item tag `#pollard:keeps_soundness`, by the two files in `data/pollard/qualia/carry/`. The tag holds `#minecraft:logs`. Without Qualia the log's name and the feller's message are all there is.
+
+**For what is made of it,** a bow above all: put the stave into `#pollard:keeps_soundness` and read `pollard:soundness` from it. A stave with no such value is plain. A stave made in a recipe has none unless that mod carries it on. The finished bow should not keep the value, which has done its work by then.
 
 ## Chopped to Pieces
 
@@ -61,8 +105,8 @@ Struck with an axe, blow by blow, it comes apart and gives its wood: as much as 
 ## What Players See
 
 - **The log** is drawn with the model Dynamic Trees makes for the falling tree, laid flat. It is made when the log is first seen and again when wood comes off, never each frame.
-- **To whoever works on it:** a pale line round each place it may be cut, brighter where they point. Past 48 places the rest show none and are cut all the same.
-- **To everybody near by:** each cut that is begun, as deep as it has got, and its sound.
+- **To whoever works on it:** a pale line round each place it may be cut, brighter where they point. Past 48 places the rest show none and are cut all the same. With the wedge in the other hand, one line along the grain instead, up the end of the butt and along the top.
+- **To everybody near by:** each cut that is begun, as deep as it has got, and its sound. A split runs from the butt to the top.
 
 ## What It Costs
 
@@ -75,6 +119,6 @@ While nobody fells a tree: nothing each tick, and nothing for each tree. **For e
 
 ## Placeholders
 
-Every figure on this page, the sounds, and that an axe is what limbs and cuts. The sound is `pollard:chop` in `src/main/resources/assets/pollard/sounds.json`. Nothing here needs a model or a texture of its own.
+Every figure on this page, the sounds, what a stem is split into, and that an axe is what limbs, cuts and splits. The sound is `pollard:chop` in `src/main/resources/assets/pollard/sounds.json`. Nothing here needs a model or a texture of its own.
 
-**Not built:** moving a log or a length, floating in water, splitting a length, and reading the wood for what is in it.
+**Not built:** moving a log or a length, floating in water, driving the wedges of a split one by one, and reading the wood for what is in it.
