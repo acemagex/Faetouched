@@ -13,6 +13,7 @@
   "finish": { "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "qualia" } ],
     "type": "sequence", "outcomes": [
       { "type": "qualia:set_quale_from_score", "quale": "anneal:forging", "carrier": "item" },
-      { "type": "qualia:set_quale_from_number", "quale": "anneal:temper", "carrier": "item", "number": { "type": "sum", "terms": [ { "type": "anneal:temper" }, 1 ] } }
+      { "type": "qualia:set_quale_from_number", "quale": "anneal:temper", "carrier": "item", "number": { "type": "sum", "terms": [ { "type": "anneal:temper" }, 1 ] } },
+      { "type": "qualia:set_quale_from_number", "quale": "anneal:purity", "carrier": "item", "number": { "type": "anneal:purity" } }
     ] }
 }

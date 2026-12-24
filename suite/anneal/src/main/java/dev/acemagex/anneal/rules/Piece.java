@@ -24,6 +24,11 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         return new Piece(degrees, now, 0, 0, true, 0, 0, UNTOLD, Quenched.NEVER);
     }
 
+    /** A piece that comes hot from the furnace its metal was made in. That heat is a gift: only the first one from a hearth counts. */
+    public static Piece smelted(final double degrees, final long now) {
+        return new Piece(degrees, now, 0, 0, false, 0, 0, UNTOLD, Quenched.NEVER);
+    }
+
     /** Whether nothing has been done to it yet but warming. */
     public boolean untouched() {
         return blows == 0 && cracks == 0 && burnt == 0;

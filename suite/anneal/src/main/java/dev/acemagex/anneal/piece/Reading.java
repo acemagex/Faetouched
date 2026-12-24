@@ -107,7 +107,8 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         return metal.bands().stream().filter(Metal.Band::hardens).findFirst().map(Reading::name).orElseGet(Component::empty);
     }
 
-    private static MutableComponent name(final Metal.Band b) {
+    /** A colour's name, in the colour. */
+    public static MutableComponent name(final Metal.Band b) {
         return Component.translatableWithFallback("anneal.band." + b.name(), b.name().replace('_', ' ')).withColor(b.colour());
     }
 

@@ -43,6 +43,14 @@ class PieceTest {
     }
 
     @Test
+    void theHeatOfTheFurnaceIsNotCounted() {
+        final Piece out = Piece.smelted(1050, 0);
+        assertEquals(0, struck(out).piece().heats(), "struck straight from the bloomery");
+        assertEquals(1, struck(struck(out).piece().fromFire()).piece().heats(), "the first one from the hearth");
+        assertTrue(out.untouched(), "gone cold unworked, it is a blank again");
+    }
+
+    @Test
     void aColdBlowCracksAndTheLastCrackBreaksIt() {
         Piece p = at(500, 0, 0);
         for (int i = 1; i < CRACK; i++) {

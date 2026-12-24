@@ -26,7 +26,8 @@ public final class Shipped {
     }
 
     public static Files files() {
-        return new Files(folder("anneal/metal"), folder("anneal/work"), folder("anneal/fire"), folder("anneal/bath"), List.of());
+        return new Files(folder("anneal/metal"), folder("anneal/work"), folder("anneal/fire"), folder("anneal/bath"),
+                folder("anneal/bloomery"), folder("anneal/charge"), List.of());
     }
 
     public static Definitions<String> definitions() {

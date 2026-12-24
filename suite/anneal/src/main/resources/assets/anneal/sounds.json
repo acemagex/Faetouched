@@ -95,5 +95,45 @@
         "pitch": 0.7
       }
     ]
+  },
+  "bloomery_forms": {
+    "subtitle": "anneal.subtitle.bloomery_forms",
+    "sounds": [
+      {
+        "name": "minecraft:block.blastfurnace.fire_crackle",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "bloomery_sinks": {
+    "subtitle": "anneal.subtitle.bloomery_sinks",
+    "sounds": [
+      {
+        "name": "minecraft:block.gravel.break",
+        "type": "event",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "bloomery_ready": {
+    "subtitle": "anneal.subtitle.bloomery_ready",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "bloomery_lit": {
+    "subtitle": "anneal.subtitle.bloomery_lit",
+    "sounds": [
+      {
+        "name": "minecraft:item.flintandsteel.use",
+        "type": "event",
+        "pitch": 1
+      }
+    ]
   }
 }

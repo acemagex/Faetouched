@@ -42,7 +42,7 @@ import org.slf4j.Logger;
  * out from its last reading, so an unloaded chunk, a stopped server and a long absence all come to the same. No pipe or hopper
  * reaches it: it offers no item handler.
  */
-public abstract class StationEntity extends BlockEntity implements Clearable {
+public abstract class StationEntity extends BlockEntity implements Clearable, Liftable {
 
     private static final Logger LOG = LogUtils.getLogger();
 
@@ -97,8 +97,14 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         return at != null && now() - at < HELD && now() >= at;
     }
 
+    @Override
+    public boolean liftable() {
+        return !held.isEmpty();
+    }
+
     /** The same for a press that would undo that: a key held down goes on being that one press, however long. */
-    boolean stillHeld(final Player player) {
+    @Override
+    public boolean stillHeld(final Player player) {
         if (!justPressed(player)) return false;
         pressed(player);
         return true;

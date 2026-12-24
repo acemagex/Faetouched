@@ -36,6 +36,12 @@ public final class AnnealSounds {
     public static final Supplier<SoundEvent> QUENCH_WATER = sound("quench_water");
     public static final Supplier<SoundEvent> QUENCH_OIL = sound("quench_oil");
 
+    /** The bloomery: a roar while metal forms, a rumble as a layer sinks, a ring when all are done, and the light put to it. */
+    public static final Supplier<SoundEvent> BLOOMERY_FORMS = sound("bloomery_forms");
+    public static final Supplier<SoundEvent> BLOOMERY_SINKS = sound("bloomery_sinks");
+    public static final Supplier<SoundEvent> BLOOMERY_READY = sound("bloomery_ready");
+    public static final Supplier<SoundEvent> BLOOMERY_LIT = sound("bloomery_lit");
+
     private AnnealSounds() {
     }
 

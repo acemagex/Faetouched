@@ -102,7 +102,7 @@ public abstract class StationBlock extends BaseEntityBlock {
     }
 
     /** The gesture that lifts a piece off any station, from any side of it, whatever the off hand holds: sneaking, with an empty main hand. */
-    private static boolean lifting(final Player player) {
+    static boolean lifting(final Player player) {
         return player.isSecondaryUseActive() && player.getMainHandItem().isEmpty();
     }
 
@@ -113,11 +113,11 @@ public abstract class StationBlock extends BaseEntityBlock {
      */
     public static void usedSneaking(final PlayerInteractEvent.RightClickBlock e) {
         final Player player = e.getEntity();
-        if (!player.isSecondaryUseActive() || !(e.getLevel().getBlockEntity(e.getPos()) instanceof StationEntity station)) return;
+        if (!player.isSecondaryUseActive() || !(e.getLevel().getBlockEntity(e.getPos()) instanceof Liftable station)) return;
         if (station.stillHeld(player)) {
             e.setCanceled(true);
             e.setCancellationResult(InteractionResult.CONSUME);
-        } else if (e.getHand() == InteractionHand.MAIN_HAND && e.getUseBlock().isDefault() && lifting(player) && !station.held().isEmpty()) {
+        } else if (e.getHand() == InteractionHand.MAIN_HAND && e.getUseBlock().isDefault() && lifting(player) && station.liftable()) {
             e.setUseBlock(TriState.TRUE);
         }
     }
