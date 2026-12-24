@@ -211,6 +211,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
                 left -= m.distance();
                 setDeltaMovement(aside.get().normalize().scale(getDeltaMovement().length()));
                 hasImpulse = true;                                                        // else its new way is told only now and then
+                hurtMarked = true;                                                        // and in its first tick not even so
                 return;
             }
             metAny = true;

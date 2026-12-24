@@ -69,8 +69,8 @@ final class Behaves {
 
     /** Someone was hurt by somebody: by a spell, a weapon or a bite. */
     void heard(final Event e) {
-        if (e.kind() != Model.EventKind.HURT || e.fields().dealt() <= 0 || e.target().isEmpty() || e.caster().isEmpty() || e.caster().equals(e.target())) return;
-        struck.merge(e.target().get(), new Answers.Blow(Set.of(e.fields().element().orElse(PHYSICAL)), e.caster().get(), e.fields().dealt(), e.record().marks().periodic()), Answers.Blow::and);
+        if (e.kind() != Model.EventKind.HURT || e.fields().dealt() <= 0 || e.target().isEmpty() || e.striker().isEmpty() || e.striker().equals(e.target())) return;
+        struck.merge(e.target().get(), new Answers.Blow(Set.of(e.fields().element().orElse(PHYSICAL)), e.striker().get(), e.fields().dealt(), e.record().marks().periodic()), Answers.Blow::and);
     }
 
     /** After everything else of the tick. What an answer brings about in turn is answered in the next. */
