@@ -322,12 +322,12 @@
     },
     {
       "name": "placed-named",
-      "says": "rules read what a workpiece was placed from from its stint's start to the end, in yield and remains too, and nobody is given it back",
+      "says": "rules read what a workpiece was placed from from its target's numbers to the end, in yield and remains too, and nobody is given it back",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     },
     {
       "name": "placed-told",
-      "says": "the made notice counts what a workpiece was placed from as used up once the piece is gone, and not while it stands",
+      "says": "the made notice counts what a workpiece was placed from as used up once the piece is gone, once for a tall one, and not while it stands",
       "file": "stint/src/main/java/dev/acemagex/stint/work/Placed.java"
     },
     {

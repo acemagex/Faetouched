@@ -723,7 +723,7 @@ public final class Engine implements Stints, StintRecords {
     private void draw(final Rec r, final TargetFile tf, final ServerPlayer player) {
         final Map<String, Double> live = tf.spec().numbers(new TargetQuery(server, r.target));
         for (final Map.Entry<String, dev.acemagex.heddle.api.Quantity> e : tf.numbers().entrySet()) {
-            final RuleContext ctx = RuleContext.of(player.serverLevel()).actor(player).target(TargetView.of(r.identity(), live)).build();
+            final RuleContext ctx = named(RuleContext.of(player.serverLevel()).actor(player).target(TargetView.of(r.identity(), live)), placed(r, player.serverLevel())).build();
             double v;
             try {
                 v = e.getValue().value(ctx);
@@ -2050,13 +2050,17 @@ public final class Engine implements Stints, StintRecords {
         return r.identity().id() instanceof TargetId.AtBlock ? Placed.of(level, r.liveMembers()) : Placed.NONE;
     }
 
+    private static RuleContext.Builder named(final RuleContext.Builder b, final Placed placed) {
+        placed.first().ifPresent(s -> b.itemSubject(Workpieces.PLACED, s));
+        return b;
+    }
+
     /** The same, with what the workpieces were placed from as it was read before they went. */
     RuleContext.Builder context(final Rec r, final ServerLevel level, final Optional<ServerPlayer> player, final Placed placed) {
         final Map<String, Double> numbers = new HashMap<>(spec(r).map(s -> s.numbers(new TargetQuery(server, r.target))).orElse(Map.of()));
         numbers.putAll(r.numbers);
-        final RuleContext.Builder b = RuleContext.of(level).target(TargetView.of(r.identity(), numbers));
+        final RuleContext.Builder b = named(RuleContext.of(level).target(TargetView.of(r.identity(), numbers)), placed);
         player.ifPresent(p -> b.actor(p).item(p.getMainHandItem()));
-        placed.first().ifPresent(s -> b.itemSubject(Workpieces.PLACED, s));
         // 0.14.0: what was drawn, by its input's name; of several stacks the first
         final Set<String> named = new java.util.HashSet<>();
         for (final Rec.Input in : r.inputs) if (in.name().isPresent() && named.add(in.name().get())) b.itemSubject(in.name().get(), in.stack());
@@ -2180,7 +2184,7 @@ public final class Engine implements Stints, StintRecords {
             final Map<String, Double> live = tf.get().spec().numbers(new TargetQuery(server, target));
             for (final Map.Entry<String, dev.acemagex.heddle.api.Quantity> e : tf.get().numbers().entrySet()) {
                 try {
-                    r.numbers.put(e.getKey(), e.getValue().value(RuleContext.of(level).target(TargetView.of(target.identity(), live)).build()));
+                    r.numbers.put(e.getKey(), e.getValue().value(named(RuleContext.of(level).target(TargetView.of(target.identity(), live)), placed(r, level)).build()));
                 } catch (final RuntimeException ex) {
                     r.numbers.put(e.getKey(), 0.0);
                 }

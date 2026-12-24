@@ -1,1 +1,2 @@
-{ "format": 1, "kind": "heddle:block_blob", "blocks": "stint:workpiece", "max_size": 1, "floor": "none", "sequence": "stint:test/worked_kept" }
+{ "format": 1, "kind": "heddle:block_blob", "blocks": "stint:workpiece", "max_size": 1, "floor": "none",
+  "numbers": { "hard": { "type": "if", "condition": { "type": "heddle:item_is", "item": "minecraft:birch_log", "subject": "placed" }, "then": 7 } }, "sequence": "stint:test/worked_kept" }

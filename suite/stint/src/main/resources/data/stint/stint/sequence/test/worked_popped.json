@@ -1,0 +1,7 @@
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "trace", "type": "stint:trace",
+      "settings": { "path": { "type": "stint:points", "paths": [ { "points": [[0.25, 0.5, 1.0], [0.75, 0.5, 1.0]], "face": "south" } ] } } } ],
+  "yield": [ { "run": { "type": "stint:test_name", "of": "placed" } } ],
+  "finish": { "along": "trace", "light_ticks": 0, "pop_ticks": 4 } }

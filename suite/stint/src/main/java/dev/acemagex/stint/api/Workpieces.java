@@ -22,9 +22,9 @@ public interface Workpieces {
 
     /**
      * The name every rule of a stint on a workpiece reads the item it was placed from by ({@code "subject": "placed"}), so no
-     * input and no result may have it (since 0.19.0). It is there from the stint's start to its end, in {@code yield} and
+     * input and no result may have it (since 0.19.0). It is there from the target file's {@code numbers} to the stint's end, in {@code yield} and
      * {@code remains.run} too, though the piece may be gone by then; not where the piece was placed by code. Of several pieces
-     * in one target, the first one's. A copy: a rule can change nothing by it.
+     * in one target, the first one's; in a {@code finish}, whose yields run block by block, each piece's own. A copy: a rule can change nothing by it.
      *
      * <p>What a stint with {@code results} makes of a piece it takes also counts that item among the stacks used up, in
      * Heddle's {@code MadeEvent}. The item is never given back then: whoever reads it here must not hand it out again.

@@ -50,6 +50,7 @@ final class CraftRows {
     private static final Logger LOG = LogUtils.getLogger();
     private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station", "craft-placed");
     private static final ResourceLocation CRAFT = ResourceLocation.fromNamespaceAndPath("stint", "test/craft");
+    private static final ResourceLocation TAKEN = ResourceLocation.fromNamespaceAndPath("stint", "test/craft_taken");
     private static final ResourceLocation WORKED_FROM = ResourceLocation.fromNamespaceAndPath("stint", "test/worked_from");
     private static final ResourceLocation WORKED_KEPT = ResourceLocation.fromNamespaceAndPath("stint", "test/worked_kept");
     /** {@code craft-placed}'s place: the next ones after the older rows' are the ear's. */
@@ -109,9 +110,10 @@ final class CraftRows {
         if (listening) return;
         listening = true;
         NeoForge.EVENT_BUS.addListener(MadeEvent.class, e -> {
-            if (!e.process().equals(CRAFT) && !e.process().equals(WORKED_FROM) && !e.process().equals(WORKED_KEPT)) return;
-            made++;
+            if (!e.process().equals(CRAFT) && !e.process().equals(TAKEN) && !e.process().equals(WORKED_FROM) && !e.process().equals(WORKED_KEPT)) return;
             spent = e.consumedItems().stream().map(ItemStack::toString).sorted().toList().toString();
+            if (e.process().equals(TAKEN)) return;
+            made++;
             final Runnable now = inside;
             inside = null;
             if (now != null) now.run();
@@ -126,7 +128,7 @@ final class CraftRows {
 
     // ---- the stand-in, its things and the count ----------------------------------------------------------------------
 
-    private static FakePlayer player(final ServerLevel level, final BlockPos pos) {
+    static FakePlayer player(final ServerLevel level, final BlockPos pos) {
         final FakePlayer p = CarveRows.standIn(level, Vec3.atBottomCenterOf(pos).add(0, 0, 2.6));
         p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         return p;
@@ -324,6 +326,8 @@ final class CraftRows {
         if (r.isEmpty() || r.get().target.members().size() != 2 || drawn(r.get()) != 1) return "no stint began on both its blocks";
         act(p, r.get(), "work");
         if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) return "the piece still stands, so this shows nothing";
+        // its two blocks are one piece, placed from one log (0.19.0)
+        if (!spent.equals("[1 minecraft:oak_log, 1 minecraft:stick]")) return "of a tall piece taken listeners were told of " + spent;
         return held(p, Items.BOWL) == 1 && held(p, Items.STICK) == 0 ? null : "a tall piece taken gave " + held(p, Items.BOWL) + " bowl(s) of 1, and " + held(p, Items.STICK) + " stick(s) came back";
     }
 
@@ -472,6 +476,7 @@ final class CraftRows {
         final Optional<Rec> r = rec(level, at);
         if (r.isEmpty()) return "no stint began on it";
         if (r.get().steps.get(1).data == null) return "its step, which needs a birch log placed, did not begin";
+        if (r.get().numbers.getOrDefault("hard", 7.0) != 7) return "its number was drawn without what it was placed from: " + r.get().numbers;
         act(p, r.get(), "work", score);
         if (rec(level, at).isPresent()) return "its stint did not end";
         final int logsLeft = held(p, Items.BIRCH_LOG) + lying(level, at, Items.BIRCH_LOG);

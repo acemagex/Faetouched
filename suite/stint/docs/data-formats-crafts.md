@@ -42,10 +42,11 @@ What was drawn stays in the target's record. It waits there when the player leav
 
 On a [workpiece](carving-and-tracing.md) a player placed from an item, every rule of the stint can also read **that item, by the name `placed`** (0.19.0): `"subject": "placed"` asks about the log or the stave being carved, components and all. No input and no result may have that name, and the load refuses a file that gives it to one.
 
-- It is there from the start, in `needs`, `length` and counts, and to the end, in `yield` and `remains.run`, though the harvest takes the piece before the outcomes run.
-- A stint that gives `results` also counts it among what was used up, once its piece is gone (see 3 below), so a Qualia carry rule can bring the log's values onto the bow. A piece that stays (`"harvest": false`) is not used up yet: it is counted by the stint that takes it.
+- It is there from the start, in the target file's `numbers`, in `needs`, `length` and counts, and to the end, in `yield` and `remains.run`, though the harvest takes the piece before the outcomes run.
+- A stint that gives `results` also counts it among what was used up, once its piece is gone (see 3 below), so a Qualia carry rule can bring the log's values onto the bow. A piece that stays (`"harvest": false`) is not counted yet: the stint that takes it counts it. Broken by hand, a finished piece gives nothing back either way.
 - It is a copy to read. The item itself is spent with the piece and never given back, so an outcome that hands it out would pay it twice.
-- Of several pieces in one target it is the first one's, and a piece placed by code has none.
+- Of several pieces in one target it is the first one's (in a `finish`, whose yields run block by block, each piece's own), and a piece placed by code has none.
+- Give a craft one piece at a time (`max_size` 1, or 2 for a tall one). Of several, protection can refuse some: those taken are spent, and as nothing is made, no notice tells of them.
 
 <!-- schema: stint_sequence -->
 ```json
