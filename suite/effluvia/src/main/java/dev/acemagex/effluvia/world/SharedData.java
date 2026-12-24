@@ -28,13 +28,18 @@ public final class SharedData {
 
     public static void register(final RegisterHeddleEvent e) {
         final SyncChannel<String> channel = e.syncChannel(ResourceLocation.fromNamespaceAndPath("effluvia", "data"), CODEC, server -> GasData.text());
-        channel.onClientUpdate(text -> client = read(text));
+        channel.onClientUpdate(text -> client = shown(text));
         channel.onClientCleared(() -> client = Definitions.EMPTY);
     }
 
-    /** What the server this client is on has loaded; nothing on a dedicated server or outside a world. */
+    /** What the server this client is on runs; nothing on a dedicated server or outside a world. */
     public static Definitions client() {
         return client;
+    }
+
+    /** What a client shows of what the server sent: the gases that server runs, and the reactions that name no other. */
+    public static Definitions shown(final String text) {
+        return read(text).only(GasService::runs);
     }
 
     /** Reads what the server sent. It has checked every name, those of its damage types too, which are not looked up here. */

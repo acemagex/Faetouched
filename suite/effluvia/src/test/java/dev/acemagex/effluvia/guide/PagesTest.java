@@ -134,6 +134,45 @@ class PagesTest {
     }
 
     @Test
+    void whatIsUsedUpToIsTold() {
+        assertEquals(List.of("beside t:b", "chance 12.5", "uses_up_to 3 1", "neighbour_becomes"), said(page(1, 3, 1, new Reaction.PutBlock("t:stone", true)).notes()));
+        assertEquals("uses_up_to 3 2", said(page(2, 3, 1, new Reaction.PutBlock("t:stone", true)).notes()).get(2));
+        assertEquals(List.of("beside t:b", "chance 12.5", "neighbour_becomes"), said(page(3, 3, 1, new Reaction.PutBlock("t:stone", true)).notes()), "always the same amount");
+    }
+
+    @Test
+    void gasThatAppearsAtTheNeighbourIsTold() {
+        assertEquals(List.of("beside t:b", "chance 12.5"), said(page(1, 1, 1, new Reaction.MakeGas("t:b", 0, 0, false, false)).notes()));
+        assertEquals(List.of("beside t:b", "chance 12.5", "gas_at_partner"), said(page(1, 1, 1, new Reaction.MakeGas("t:b", 0, 0, true, false)).notes()));
+        assertEquals(List.of("beside t:b", "chance 12.5", "gas_at_partner", "gas_flips"), said(page(1, 1, 1, new Reaction.MakeGas("t:b", 0, 0, true, true)).notes()));
+    }
+
+    @Test
+    void aGasAmongBlocksSaysItsAmount() {
+        final Reaction.Partner gas = new Reaction.OfGas("t:b");
+        final Reaction.Partner rock = new Reaction.OfBlock("t:rock", Map.of(), false);
+        assertEquals("beside of_gas t:b 250, t:rock", said(ReactionPage.of(beside(2, gas, rock), two(), IDS).notes()).getFirst());
+        assertEquals("beside t:rock, of_gas t:b 125", said(ReactionPage.of(beside(0, rock, gas), two(), IDS).notes()).getFirst(), "a layer, where none is used up");
+        assertEquals("beside t:b, t:b", said(ReactionPage.of(beside(2, gas, gas), two(), IDS).notes()).getFirst(), "the slot shows it");
+    }
+
+    private static Reaction beside(final int consumeOther, final Reaction.Partner... with) {
+        return new Reaction("t:r", 0, "t:a", List.of(with), List.of(), 1, 1, 1, consumeOther, null, null, false, null, 0);
+    }
+
+    @Test
+    void onlyTheRuleABlastSetsOffSaysSo() {
+        final Reaction.Explosion bang = new Reaction.Explosion(1, 1, true, false);
+        final List<Reaction> rules = List.of(burst(1, "t:a", null), burst(2, "t:a", bang), burst(3, "t:a", bang), burst(4, "t:b", bang));
+        final Definitions d = new Definitions(two().gases(), rules, List.of(), List.of(), List.of(), List.of(), List.of());
+        assertEquals(List.of(false, true, false, true), rules.stream().map(r -> said(ReactionPage.of(r, d, IDS).notes()).contains("any_blast")).toList());
+    }
+
+    private static Reaction burst(final int order, final String gas, final Reaction.Burst burst) {
+        return new Reaction("t:r" + order, order, gas, List.of(), List.of(Condition.ALWAYS), 1, 1, 1, 0, null, burst, false, null, 0);
+    }
+
+    @Test
     void aBlockThatChangesIsToldInWords() {
         final ReactionPage put = page(2, 0, 1, new Reaction.PutBlock("t:stone", true));
         assertEquals(250, put.gasMb(), "what it needs, since it uses none");

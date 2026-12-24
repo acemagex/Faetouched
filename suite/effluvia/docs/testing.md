@@ -52,7 +52,7 @@ depends_on:
 | `bursts` | One explosion breaks glass, the other does not |
 | `conditions` | Sky, stained glass and the Nether are told apart, and water dries up there |
 | `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
-| `data` | A reload reads the test files again, and each wrong one is left out for the right reasons; read as a client reads them, they say the same |
+| `data` | A reload reads the test files again, and each wrong one is left out for the right reasons; read as a client reads them, they say the same, and a gas with another mod's cloud is not shown |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
 | `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart. Both clouds keep their value |
 

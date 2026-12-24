@@ -39,8 +39,12 @@ public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Resul
             case final Reaction.Tick t -> null;
             default -> r.result();
         };
-        return new ReactionPage(r, GasLevel.LAYER_MB * (used == 0 ? r.minLayers() : used), GasLevel.LAYER_MB * Math.max(1, r.consumeOther()),
-                made, made instanceof final Reaction.MakeGas g ? GasLevel.LAYER_MB * layers(g, used) : 0, notes(r, all, names));
+        return new ReactionPage(r, GasLevel.LAYER_MB * (used == 0 ? r.minLayers() : used), otherMb(r), made,
+                made instanceof final Reaction.MakeGas g ? GasLevel.LAYER_MB * layers(g, used) : 0, notes(r, all, names));
+    }
+
+    private static int otherMb(final Reaction r) {
+        return GasLevel.LAYER_MB * Math.max(1, r.consumeOther());
     }
 
     private static int layers(final Reaction.MakeGas g, final int used) {
@@ -53,7 +57,7 @@ public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Resul
     private static List<Component> notes(final Reaction r, final Definitions all, final Names names) {
         final List<Component> out = new ArrayList<>();
         if (!r.with().isEmpty()) {
-            out.add(line("beside", Notes.list(r.with().stream().map(p -> partner(p, all, names)).toList())));
+            out.add(line("beside", Notes.list(r.with().stream().map(p -> partner(r, p, all, names)).toList())));
         }
         if (r.minLayers() > 1 && r.minLayers() > r.consume()) {
             out.add(line("needs", r.minLayers()));
@@ -72,6 +76,8 @@ public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Resul
             out.add(line("uses_all"));
         } else if (r.consume() == 0) {
             out.add(line("uses_none"));
+        } else if (r.consume() > r.minLayers()) {
+            out.add(line("uses_up_to", r.consume(), r.minLayers()));
         }
         if (r.consumeOther() == 0 && r.with().stream().anyMatch(Reaction.OfGas.class::isInstance)) {
             out.add(line("other_stays"));
@@ -80,6 +86,12 @@ public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Resul
             case null -> {
                 if (!(r.burst() instanceof Reaction.Explosion)) {
                     out.add(line("vanishes"));
+                }
+            }
+            case final Reaction.MakeGas g when g.atPartner() -> {
+                out.add(line("gas_at_partner"));
+                if (g.flip()) {
+                    out.add(line("gas_flips"));
                 }
             }
             case final Reaction.MakeGas g -> {
@@ -94,6 +106,9 @@ public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Resul
             if (e.fire()) {
                 out.add(line("fire"));
             }
+            if (r.equals(all.ignition(r.gas()))) {
+                out.add(line("any_blast"));
+            }
         }
         if (r.bleachRadius() > 0) {
             out.add(line("bleaches", r.bleachRadius()));
@@ -101,9 +116,13 @@ public record ReactionPage(Reaction rule, int gasMb, int otherMb, Reaction.Resul
         return out;
     }
 
-    private static Component partner(final Reaction.Partner p, final Definitions all, final Names names) {
-        return switch (p) {
-            case final Reaction.OfGas g -> names.fluid(all.gases().get(all.gasIndex(g.gas())).fluid());
+    private static Component partner(final Reaction r, final Reaction.Partner of, final Definitions all, final Names names) {
+        return switch (of) {
+            case final Reaction.OfGas g -> {
+                final Component gas = names.fluid(all.gases().get(all.gasIndex(g.gas())).fluid());
+                // A slot that turns through gases and blocks can show no amount, so it is told here.
+                yield r.with().stream().allMatch(Reaction.OfGas.class::isInstance) ? gas : line("of_gas", gas, otherMb(r));
+            }
             case final Reaction.OfFluid f -> f.source() ? line("source", names.fluid(f.ref())) : names.fluid(f.ref());
             case final Reaction.OfBlock b when b.growing() -> line("growing", names.block(b.ref()));
             case final Reaction.OfBlock b -> b.state().isEmpty() ? names.block(b.ref()) : line("in_state", names.block(b.ref()), state(b.state()));

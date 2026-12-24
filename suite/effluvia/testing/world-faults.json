@@ -236,6 +236,9 @@
       "from": "    \"#minecraft:leaves\",\n", "to": "" },
     { "name": "data files a client is not sent", "key": "effluvia/data-shared", "row": "effluvia-data",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java",
-      "from": "        text = FileText.write(files.byKind, now.refused().keySet());\n", "to": "" }
+      "from": "        text = FileText.write(files.byKind, now.refused().keySet());\n", "to": "" },
+    { "name": "a page for gas nobody runs", "key": "effluvia/data-shared", "row": "effluvia-data",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/SharedData.java",
+      "from": ".only(GasService::runs)", "to": "" }
   ]
 }

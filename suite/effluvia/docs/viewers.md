@@ -33,13 +33,13 @@ Jade shows the collector's tank by itself. A cloud has no shape, so it is never 
 
 Every page is made from the [data files](data-formats.md), so a changed file changes its page and a new one needs no work.
 
-- **A reaction** has a page in its own category: the gas, the neighbours it may meet, and what it makes, in the amounts of one firing (a layer is 125 mB). The lines below say the rest: chance, place, weather, blasts, and what happens to the neighbour. A neighbour with no item, such as fire, is only in the lines.
+- **A reaction** has a page in its own category: the gas, the neighbours it may meet, and what it makes, in the amounts of one firing (a layer is 125 mB). The lines below say the rest: chance, place, weather, blasts, how little gas is enough, and what happens to the neighbour. A neighbour with no item, such as fire, is only in the lines. A slot that turns through gases and blocks shows no amount, so the line has it.
 - **A gas** has an information page: how it moves, what it settles into, what it does to who stands in it, and the masks, detectors, sensors and collector blocks that know it.
 
 `guide/` decides what a page says, on ids alone, so a plain test makes every page for the pack's files. `compat/emi/client/` puts it in slots. A reaction is no step of EMI's recipe tree.
 
-Only files that Effluvia took have pages. Beside a script that registers its own clouds it takes no gas, and EMI shows nothing of it.
+Only gases that Effluvia runs have pages, and reactions that name no other. Beside a script that registers its own clouds it runs none, and EMI shows nothing of it.
 
 ## The Data on a Client
 
-Data files are the server's alone. `SharedData` sends those the server took, as one text, through [Heddle's sync](../../heddle/docs/sync.md) (`effluvia:data`), and the client reads them with the same `DefinitionReader`. So there is no second form to keep in step with the files. They arrive before the recipes and tags, which EMI waits for before it makes its pages, on joining and after a reload.
+Data files are the server's alone. `SharedData` sends those the server took, as one text, through [Heddle's sync](../../heddle/docs/sync.md) (`effluvia:data`), and the client reads them with the same `DefinitionReader`. So there is no second form to keep in step with the files. The client then keeps the gases that Effluvia runs, by the same test as the server (`GasService.runs`). They arrive before the recipes and tags, which EMI waits for before it makes its pages, on joining and after a reload.
