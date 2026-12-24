@@ -46,6 +46,8 @@ final class Packs {
     private static final int FORGOTTEN = 1200;
     /** Ticks over which it sees how a prey moves: the server knows no speed of a player's own walking. */
     private static final int WATCHED = 5;
+    /** Ticks for which a creature may stand out of time (its chunk no longer ticks, the game is frozen) before it hunts nobody. */
+    private static final int STILL = 5;
     /** Ways looked for at most in one look: past that a place with ground is taken to have one. */
     private static final int SEARCHES = 4;
 
@@ -141,6 +143,7 @@ final class Packs {
         } catch (final RuntimeException | LinkageError ex) {
             LOG.error("Instinct: the groups went wrong: everyone hunts for itself until the files are loaded again", ex);
             dissolve();
+            prey.clear();
             off = true;
         }
         Cost.packs(System.nanoTime() - from);
@@ -173,7 +176,7 @@ final class Packs {
     /** Whoever strayed from its leader is with it no more, and one with no leader of the kind that leads goes to one that has come. */
     private void follow(final Member m) {
         final Band in = m.band;
-        if (in.pack.lost() >= 0 || in.pack.turns(m.id).striking(m.id) || m == in.leader()) return;
+        if (in.pack.lost() >= 0 || in.pack.turns(m.id).striking(m.id) || in.led() && m == in.leader()) return;
         final boolean strays = in.off(m) > 2 * in.of.group().together();
         final boolean finds = !in.led() && bands.stream().anyMatch(b -> b != in && b.of == in.of && b.led() && b.pack.lost() < 0 && b.off(m) <= b.of.group().together());
         if (!strays && !finds) return;
@@ -193,11 +196,24 @@ final class Packs {
         @Nullable private LivingEntity hunts;
         @Nullable private Vec3 place;
         private final Map<String, Integer> called = new HashMap<>();
+        private int age = -1;
+        private int still;
+        /** The last place it searched a way to, and whether one led there. */
+        @Nullable private BlockPos asked;
+        private boolean led;
 
         private Member(final Life life, final String kind) {
             this.life = life;
             this.kind = kind;
             this.id = life.mob.getUUID();
+        }
+
+        /** Whether it acts at all; one that stopped in the middle of a blow lets its turn go. */
+        private boolean lives() {
+            still = life.age == age ? still + 1 : 0;
+            age = life.age;
+            if (still == STILL) band.pack.turns(id).end(id);
+            return still < STILL;
         }
 
         private boolean free(final String attack) {
@@ -304,7 +320,10 @@ final class Packs {
         }
 
         void leave(final Member m, final boolean died) {
-            if (died && m == leader()) fell = m.life.mob.position();
+            if (died && m == leader()) {
+                fell = m.life.mob.position();
+                looked = now - LOOKS; // they scatter at once
+            }
             in.remove(m.id);
             m.band = null;
             m.place = null;
@@ -340,7 +359,7 @@ final class Packs {
         void whom() {
             Member first = null;
             for (final Member m : in.values()) {
-                m.hunts = m.life.whom(m.life.held("hunts"));
+                m.hunts = m.lives() ? m.life.whom(m.life.held("hunts")) : null;
                 if (m.hunts == null) continue;
                 if (first == null || better(m, first)) first = m;
             }
@@ -441,7 +460,8 @@ final class Packs {
 
             @Override
             public boolean reaches(final UUID who, final Pack.Spot at) {
-                final Mob mob = in.get(who).life.mob;
+                final Member m = in.get(who);
+                final Mob mob = m.life.mob;
                 final double high = floor(at);
                 final double x = at.x() - mob.getX();
                 final double z = at.z() - mob.getZ();
@@ -450,8 +470,14 @@ final class Packs {
                 final Line.Seen seen = new Ground(mob).look(x / gap, z / gap, gap, Line.Steep.NEVER);
                 if (seen.far() >= gap - 0.01 && Math.abs(seen.y() - high) < 1.5) return true;
                 if (!mob.onGround() || ++searches > SEARCHES) return true; // its tree learns it as it goes
-                final Path way = mob.getNavigation().createPath(BlockPos.containing(at.x(), high + 0.01, at.z()), 1);
-                return way != null && way.canReach();
+                final BlockPos to = BlockPos.containing(at.x(), high + 0.01, at.z());
+                final Path way = mob.getNavigation().createPath(to, 1);
+                // asked for the same place twice, the game gives back the way it is on, wherever that leads
+                final boolean old = way != null && way == mob.getNavigation().getPath() && (way.getEndNode() == null || way.getEndNode().asBlockPos().distManhattan(to) > 2);
+                if (!old) m.led = way != null && way.canReach();
+                else if (!to.equals(m.asked)) return true;
+                m.asked = to;
+                return m.led;
             }
         }
     }

@@ -15,7 +15,7 @@ relates_to:
 
 # Hunting Together
 
-The rules without a game are built and tested in [Instinct](../../../suite/instinct/docs/engine.md) ("Groups"); nothing in the game uses them yet. The hound is in the game, and hunts for itself. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
+The rules without a game are built and tested in [Instinct](../../../suite/instinct/docs/engine.md) ("Groups"), and Instinct plays them [in the game](../../../suite/instinct/docs/in-the-game.md#hunting-together); no creature of the pack uses them yet. The hound is in the game, and hunts for itself. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
 
 ## The Five Rules
 
@@ -108,7 +108,7 @@ Until the sound files exist, the group file names the game's own wolf sounds.
 
 ## Cost
 
-Speed comes first. The group thinks once for all its members, every 10 ticks, and only while it hunts. Openings are read from the player once, not once per hound. Each hound finds its own way; one shared map of arrows for the pack is the cure if the measurement asks for it.
+Speed comes first. The group thinks once for all its members, every 10 ticks, and only while it hunts. Openings are read only for a creature that could strike now. Each hound finds its own way; one shared map of arrows for the pack is the cure if the measurement asks for it.
 
 **The measurement:** server time per tick of a Leshy and six hounds, beside the same seven creatures hunting with no group, in the same place, in one run.
 
@@ -116,7 +116,7 @@ Speed comes first. The group thinks once for all its members, every 10 ticks, an
 
 1. The group with no game: turns, parts and the file's checks, tested on made-up fights. **Built.**
 2. The hound: placeholder body, its own simple hunt and bite, the command. **Built.**
-3. The group in the game: openings, places round the player, turns.
+3. The group in the game: openings, places round the player, turns. **Built.**
 4. The Leshy as leader: driving, howls and answers, disorder, the measurement.
 
 ## Open Questions

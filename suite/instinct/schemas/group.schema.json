@@ -370,7 +370,7 @@
           "type": "number",
           "minimum": 1,
           "maximum": 256,
-          "description": "Blocks at which its calls can still be heard; 16 when left out."
+          "description": "Blocks at which its calls can still be heard; 16 when left out. Below 16 they are only quieter."
         }
       }
     }
