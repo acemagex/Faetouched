@@ -1,0 +1,4 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "limb", "type": "pollard:limb", "settings": { "tool": "#minecraft:axes" } },
+    { "id": "buck", "type": "pollard:buck", "settings": { "tool": "#minecraft:axes" } } ] }

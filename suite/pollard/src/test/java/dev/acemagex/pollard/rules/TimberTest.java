@@ -1,0 +1,251 @@
+package dev.acemagex.pollard.rules;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.BitSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.IntUnaryOperator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
+
+/** A felled log: 8 blocks of trunk, thinner towards the top, and four limbs of 3 blocks off its fifth, of which the one it falls on is broken. */
+class TimberTest {
+
+    private static final ResourceLocation OAK = ResourceLocation.fromNamespaceAndPath("dynamictrees", "oak");
+    private static final int TALL = 8;
+    private static final int LIMB_UP = 4;
+    private static final int LIMB = 3;
+    private static final double NEAR = 1e-9;
+
+    private static int thick(final int up) {
+        return up < 4 ? 8 : 6;
+    }
+
+    /** The tree's blocks, each joined to its neighbours as Dynamic Trees joins them: by the thickness of the thinner. */
+    private static List<Timber.Block> tree(final IntUnaryOperator thick) {
+        final Map<BlockPos, Integer> radii = new HashMap<>();
+        final List<BlockPos> places = new ArrayList<>();
+        for (int up = 0; up < TALL; up++) places.add(new BlockPos(0, up, 0));
+        places.forEach(p -> radii.put(p, thick.applyAsInt(p.getY())));
+        for (final Direction out : Direction.Plane.HORIZONTAL) for (int i = 1; i <= LIMB; i++) {
+            final BlockPos p = new BlockPos(0, LIMB_UP, 0).relative(out, i);
+            places.add(p);
+            radii.put(p, 3);
+        }
+        final List<Timber.Block> out = new ArrayList<>();
+        for (final BlockPos p : places) {
+            final int[] joins = new int[6];
+            for (final Direction d : Direction.values()) joins[d.get3DDataValue()] = Math.min(radii.get(p), radii.getOrDefault(p.relative(d), 0));
+            out.add(Timber.Block.grown(p, radii.get(p), joins, p.getY() == LIMB_UP && p.getX() + p.getZ() != 0 ? 1 : 0));
+        }
+        return out;
+    }
+
+    private static Timber felled(final Direction toward) {
+        final List<Timber.Block> wood = tree(TimberTest::thick);
+        final Limbs limbs = Limbs.of(wood);
+        return Timber.felled(OAK, toward, wood, limbs, limbs.broken(toward, p -> false));
+    }
+
+    private static Timber trimmed(final Direction toward) {
+        Timber log = felled(toward);
+        for (final int limb : log.limbs()) log = log.without(limb);
+        return log;
+    }
+
+    private static void near(final Vec3 want, final Vec3 is, final String why) {
+        assertTrue(want.distanceTo(is) < NEAR, why + ": " + is + ", not " + want);
+    }
+
+    private static void near(final AABB want, final AABB is, final String why) {
+        near(want.getMinPosition(), is.getMinPosition(), why);
+        near(want.getMaxPosition(), is.getMaxPosition(), why);
+    }
+
+    // ---- where it lies ---------------------------------------------------------------------------------------------------
+
+    @Test
+    void itLiesAlongTheWayItFellWithItsButtHere() {
+        for (final Direction toward : Direction.Plane.HORIZONTAL) {
+            final Timber log = felled(toward);
+            assertEquals(TALL, log.length());
+            assertEquals(toward, log.toward());
+            final List<AABB> stem = log.boxes(4);
+            assertEquals(4, stem.size());
+            near(new Vec3(0, 0.5, 0).relative(toward, 1), stem.get(0).getCenter(), "the first box, toward " + toward);
+            // the upper half is thinner, and its middle lies as high as the butt's
+            near(new Vec3(0, 0.5, 0).relative(toward, 7), stem.get(3).getCenter(), "the last box, toward " + toward);
+            assertEquals(1, stem.get(0).getYsize(), NEAR);
+            assertEquals(12 / 16.0, stem.get(3).getYsize(), NEAR);
+            assertEquals(0, stem.get(0).minY, NEAR, "it lies on its underside");
+        }
+    }
+
+    @Test
+    void theLimbItFellOnIsGoneAndTheOneOppositeStandsUp() {
+        for (final Direction toward : Direction.Plane.HORIZONTAL) {
+            final Timber log = felled(toward);
+            assertEquals(List.of(1, 2, 3), log.limbs());
+            final List<Direction> grow = log.limbs().stream().map(n -> log.lying(log.limb(n).orElseThrow().grows())).toList();
+            assertTrue(grow.contains(Direction.UP) && grow.contains(toward.getClockWise()) && grow.contains(toward.getCounterClockWise()), "felled " + toward + " its limbs grow " + grow);
+            final AABB whole = log.whole();
+            assertEquals(0, whole.minY, NEAR);
+            assertEquals(0.5 + LIMB, whole.maxY, 0.51);
+            final Timber.Block joint = log.blocks().get(LIMB_UP);
+            assertEquals(0, joint.joined(toward), "it still grows on into the limb that broke");
+            assertEquals(3, joint.joined(toward.getOpposite()));
+        }
+    }
+
+    @Test
+    void aPointOfTheTreeLiesWhereItCameDown() {
+        final Timber log = felled(Direction.EAST);
+        near(new Vec3(5, 0.5, 0), log.lying(new Vec3(0, 5, 0)), "a point in the middle of the trunk");
+        near(new Vec3(5, 2.5, 0), log.lying(new Vec3(-2, 5, 0)), "a point on the side away from the fall");
+        near(new Vec3(5, 0.5, 2), log.lying(new Vec3(0, 5, 2)), "a point beside it");
+        assertEquals(Direction.EAST, log.lying(Direction.UP));
+        assertEquals(Direction.DOWN, log.lying(Direction.EAST));
+        assertEquals(Direction.SOUTH, log.lying(Direction.SOUTH));
+    }
+
+    // ---- its wood --------------------------------------------------------------------------------------------------------
+
+    @Test
+    void itsWoodIsReckonedByKind() {
+        final int stem = 4 * WoodShare.voxels(8) + 4 * WoodShare.voxels(6);
+        final int limb = LIMB * WoodShare.voxels(3);
+        final Timber log = felled(Direction.NORTH);
+        assertEquals("[" + stem + ", " + 3 * limb + "]", Arrays.toString(log.voxels(b -> true)));
+        assertEquals("[0, " + limb + "]", Arrays.toString(log.voxels(b -> b.limb() == 2)));
+        assertEquals("[" + stem + ", " + 2 * limb + "]", Arrays.toString(log.without(2).voxels(b -> true)));
+        assertEquals(List.of(1, 3), log.without(2).limbs(), "the other limbs keep their numbers");
+        assertEquals("[" + stem + "]", Arrays.toString(trimmed(Direction.NORTH).voxels(b -> true)));
+    }
+
+    // ---- cutting ---------------------------------------------------------------------------------------------------------
+
+    @Test
+    void aLimbIsCutOffJustOutOfTheBark() {
+        final Timber log = felled(Direction.NORTH);
+        for (final int n : log.limbs()) {
+            final Timber.Cut cut = log.limb(n).orElseThrow();
+            assertEquals(3, cut.radius());
+            final double out = cut.at().subtract(0, LIMB_UP + 0.5, 0).length();
+            assertTrue(out > 6 / 16.0 && out < 8 / 16.0, "limb " + n + " is cut " + out + " from the middle");
+        }
+        assertEquals(Optional.empty(), log.limb(0));
+        assertEquals(Optional.empty(), log.limb(4));
+    }
+
+    /** Cut in two, both pieces lie where the whole lay, and hold all its wood. */
+    @Test
+    void theTwoPiecesLieWhereTheLogLay() {
+        for (final Direction toward : Direction.Plane.HORIZONTAL) for (int up = 1; up < TALL; up++) {
+            final Timber log = trimmed(toward);
+            final Timber butt = log.below(up);
+            final Timber top = log.above(up);
+            assertEquals(up, butt.length());
+            assertEquals(TALL - up, top.length());
+            assertEquals(log.voxels(b -> true)[0], butt.voxels(b -> true)[0] + top.voxels(b -> true)[0]);
+            final List<AABB> lay = log.boxes(TALL);
+            final List<AABB> lie = new ArrayList<>(butt.boxes(TALL));
+            // the butt's own underside may be higher than the whole log's was
+            lie.replaceAll(box -> box.move(0, log.rests() - butt.rests(), 0));
+            final Vec3 off = log.offset(up);
+            top.boxes(TALL).forEach(box -> lie.add(box.move(off)));
+            for (int i = 0; i < TALL; i++) near(lay.get(i), lie.get(i), "cut at " + up + " toward " + toward + ", block " + i);
+            assertEquals(0, butt.blocks().get(up - 1).joined(Direction.UP), "the butt still grows on");
+            assertTrue(top.blocks().get(0).joined(Direction.DOWN) > 0, "the other piece shows no cut");
+        }
+    }
+
+    @Test
+    void theStemIsCutAcrossByItsThickerSide() {
+        final Timber log = trimmed(Direction.NORTH);
+        assertEquals(8, log.across(4).orElseThrow().radius());
+        assertEquals(6, log.across(5).orElseThrow().radius());
+        assertEquals(Optional.empty(), log.across(0));
+        assertEquals(Optional.empty(), log.across(TALL));
+        assertEquals(80, log.across(4).orElseThrow().ticks());
+        assertEquals(10, new Timber.Cut(Vec3.ZERO, Direction.UP, 1).ticks());
+    }
+
+    @Test
+    void whatCannotBeCutIsRefused() {
+        final Timber log = trimmed(Direction.NORTH);
+        assertThrows(IllegalArgumentException.class, () -> log.below(0));
+        assertThrows(IllegalArgumentException.class, () -> log.above(TALL));
+        assertThrows(IllegalArgumentException.class, () -> felled(Direction.NORTH).below(2), "it still has its limbs");
+        assertThrows(IllegalArgumentException.class, () -> log.without(0));
+        final List<Timber.Block> wood = tree(TimberTest::thick);
+        assertThrows(IllegalArgumentException.class, () -> Timber.felled(OAK, Direction.UP, wood, Limbs.of(wood), new BitSet()));
+    }
+
+    // ---- kept and sent ---------------------------------------------------------------------------------------------------
+
+    @Test
+    void itIsReadBackAsItWasWritten() {
+        final Timber log = felled(Direction.WEST);
+        final Timber back = Timber.read(log.write()).orElseThrow();
+        assertEquals(log.blocks(), back.blocks());
+        assertEquals(log.species(), back.species());
+        assertEquals(log.toward(), back.toward());
+        near(log.whole(), back.whole(), "all of it");
+    }
+
+    @Test
+    void whatIsNoLogIsNotRead() {
+        assertEquals(Optional.empty(), Timber.read(new CompoundTag()));
+        final CompoundTag up = felled(Direction.WEST).write();
+        up.putString("toward", "up");
+        assertEquals(Optional.empty(), Timber.read(up));
+        final CompoundTag torn = felled(Direction.WEST).write();
+        torn.putIntArray("wood", Arrays.copyOf(torn.getIntArray("wood"), 4));
+        assertEquals(Optional.empty(), Timber.read(torn));
+    }
+
+    // ---- what a hand means -----------------------------------------------------------------------------------------------
+
+    @Test
+    void theLimbNearestToThePointIsMeant() {
+        final Timber log = felled(Direction.NORTH);
+        final List<Vec3> feet = log.limbs().stream().map(n -> log.lying(log.limb(n).orElseThrow().at())).toList();
+        for (int n = 1; n <= 3; n++) assertEquals(n, Cuts.LIMBS.meant(log, feet.get(n - 1), 0));
+        // half way between two, a little nearer to the second: the one being cut stays it
+        final Vec3 between = feet.get(0).lerp(feet.get(1), 0.52);
+        assertEquals(2, Cuts.LIMBS.meant(log, between, 0));
+        assertEquals(1, Cuts.LIMBS.meant(log, between, 1));
+        assertEquals(2, Cuts.LIMBS.meant(log, feet.get(1), 1), "clearly at another it is that one");
+        assertEquals(0, Cuts.LIMBS.meant(trimmed(Direction.NORTH), feet.get(0), 0));
+    }
+
+    @Test
+    void aLengthIsWholeBlocks() {
+        final Timber log = trimmed(Direction.WEST);
+        assertEquals(3, Cuts.LENGTHS.meant(log, new Vec3(-2.6, 1, 0.4), 0));
+        assertEquals(1, Cuts.LENGTHS.meant(log, new Vec3(0.2, 1, 0), 0), "never nothing off the butt");
+        assertEquals(TALL - 1, Cuts.LENGTHS.meant(log, new Vec3(-20, 1, 0), 0), "nor off the top");
+        assertEquals(0, Cuts.LENGTHS.meant(log.below(1), new Vec3(-0.5, 1, 0), 0), "one block is a length already");
+    }
+
+    @Test
+    void limbsComeOffBeforeItIsCutIntoLengths() {
+        assertEquals(Optional.of(Cuts.LIMBS), Cuts.next(felled(Direction.NORTH)));
+        assertEquals(Optional.empty(), Cuts.LENGTHS.cut(felled(Direction.NORTH), 3));
+        assertEquals(Optional.of(Cuts.LENGTHS), Cuts.next(trimmed(Direction.NORTH)));
+        assertEquals(List.of(1, 2, 3, 4, 5, 6, 7), Cuts.LENGTHS.places(trimmed(Direction.NORTH)));
+        assertEquals(Optional.empty(), Cuts.next(trimmed(Direction.NORTH).below(1)));
+    }
+}

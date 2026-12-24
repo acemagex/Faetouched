@@ -44,6 +44,13 @@ public final class Timber {
             return joins >> A_FACE * face.get3DDataValue() & THICK;
         }
 
+        /** A block of a grown tree, not yet sorted to its stem or to a limb; the joins one thickness a face. */
+        public static Block grown(final BlockPos at, final int radius, final int[] joins, final int kind) {
+            int all = 0;
+            for (int face = 0; face < joins.length; face++) all |= joins[face] << A_FACE * face;
+            return new Block(at, radius, all, kind, 0);
+        }
+
         private Block joined(final Direction face, final int thick) {
             final int shift = A_FACE * face.get3DDataValue();
             return new Block(at, radius, joins & ~(THICK << shift) | thick << shift, kind, limb);
@@ -58,8 +65,15 @@ public final class Timber {
      * @param radius half the thickness to cut through, in pixels
      */
     public record Cut(Vec3 at, Direction grows, int radius) {
+
+        /** The ticks it takes to cut through. A placeholder until the author has played it. */
+        public int ticks() {
+            return Math.max(LEAST, 2 * radius * A_PIXEL);
+        }
     }
 
+    private static final int LEAST = 10;
+    private static final int A_PIXEL = 5;
     private static final int A_FACE = 5;
     private static final int THICK = 0x1F;
     private static final double PIXELS = 16;
@@ -225,7 +239,12 @@ public final class Timber {
 
     /** Where the stem is cut in two this many blocks from the butt. */
     public Optional<Cut> across(final int up) {
-        return stem.stream().filter(b -> b.at().getY() == up && up > 0).findFirst().map(b -> new Cut(Vec3.atLowerCornerOf(b.at()), Direction.UP, b.radius()));
+        return stem.stream().filter(b -> b.at().getY() == up && up > 0).findFirst().map(b -> new Cut(Vec3.atLowerCornerOf(b.at()), Direction.UP, Math.max(b.radius(), radius(up - 1))));
+    }
+
+    /** The line round a cut, where it lies. */
+    public Girth girth(final Cut cut) {
+        return new Girth(lying(cut.at()), lying(cut.grows()), cut.radius() / PIXELS);
     }
 
     /** This log with a limb off. */

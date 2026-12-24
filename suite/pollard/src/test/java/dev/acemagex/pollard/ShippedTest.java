@@ -13,6 +13,9 @@ import dev.acemagex.heddle.rule.TypeSource;
 import dev.acemagex.pollard.fell.NotchPath;
 import dev.acemagex.pollard.fell.SawStep;
 import dev.acemagex.pollard.fell.WedgesStep;
+import dev.acemagex.pollard.log.CutStep;
+import dev.acemagex.pollard.rules.Cuts;
+import dev.acemagex.pollard.rules.LogRules;
 import dev.acemagex.pollard.rules.Tool;
 import dev.acemagex.pollard.rules.TreeRules;
 import dev.acemagex.pollard.tree.FellOutcome;
@@ -38,12 +41,13 @@ import net.neoforged.fml.loading.LoadingModList;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** The files that make a felling, read as the game reads them. A test may name Heddle's and Stint's internals; the jar may not. */
+/** The files that make a felling and the work on a log, read as the game reads them. A test may name Heddle's and Stint's internals; the jar may not. */
 class ShippedTest {
 
     private static final Map<ResourceLocation, StepType<?, ?, ?>> TYPES = Map.of(SawStep.ID, new SawStep(), WedgesStep.ID, new WedgesStep(), Mark.ID, Mark.INSTANCE, HammerStep.ID, new HammerStep(),
-            TraceStep.ID, new TraceStep(id -> id.equals(NotchPath.ID) ? Optional.of(new NotchPath()) : Optional.empty()));
+            CutStep.LIMB, new CutStep(Cuts.LIMBS), CutStep.BUCK, new CutStep(Cuts.LENGTHS), TraceStep.ID, new TraceStep(id -> id.equals(NotchPath.ID) ? Optional.of(new NotchPath()) : Optional.empty()));
     private static final ResourceLocation FELL = ResourceLocation.fromNamespaceAndPath("pollard", "fell");
+    private static final ResourceLocation LOG = ResourceLocation.fromNamespaceAndPath("pollard", "log");
 
     /** Stint's hammer looks its tool's block up in the game's own registries, so those are filled first. */
     @BeforeAll
@@ -58,17 +62,33 @@ class ShippedTest {
         return JsonParser.parseString(Files.readString(Path.of(System.getProperty("pollard.data"), "stint", path))).getAsJsonObject();
     }
 
-    @Test
-    void stintTakesTheSequence() throws IOException {
+    /** What Stint makes of a sequence of ours. */
+    private static SequenceFile sequence(final ResourceLocation id) throws IOException {
         final TypeLookup lookup = new TypeLookup();
         Builtins.register(lookup);
         lookup.fixJava();
         lookup.putSource(new TypeSource("pollard", Map.of(), Map.of(), Map.of(FellOutcome.ID, FellOutcome::parse)));
         final Readers.Env env = new Readers.Env(new Reader(lookup, null), id -> Optional.ofNullable(TYPES.get(id)), (json, keys, rules) -> DataResult.error(() -> "targets are Heddle's to read"));
         final List<String> log = new ArrayList<>();
-        final StintData read = StintData.readAll(Map.of(), Map.of(FELL, file("sequence/fell.json")), env, log::add);
-        final SequenceFile sequence = read.sequence(FELL).orElseThrow(() -> new AssertionError(log.toString()));
-        assertEquals(List.of("mark", "notch", "back_cut", "set_wedges", "drive"), sequence.steps().stream().map(step -> step.id()).toList());
+        final StintData read = StintData.readAll(Map.of(), Map.of(id, file("sequence/" + id.getPath() + ".json")), env, log::add);
+        return read.sequence(id).orElseThrow(() -> new AssertionError(log.toString()));
+    }
+
+    @Test
+    void stintTakesTheSequences() throws IOException {
+        assertEquals(List.of("mark", "notch", "back_cut", "set_wedges", "drive"), sequence(FELL).steps().stream().map(step -> step.id()).toList());
+        assertEquals(List.of(CutStep.LIMB, CutStep.BUCK), sequence(LOG).steps().stream().map(step -> step.typeId()).toList());
+    }
+
+    /** A tree felled by hand leaves its log, whose own file takes it as the tree's does. */
+    @Test
+    void aLogIsLeftAndTaken() throws IOException {
+        final JsonObject falls = file("sequence/fell.json").getAsJsonArray("yield").get(0).getAsJsonObject().getAsJsonObject("run");
+        assertTrue(((FellOutcome) FellOutcome.parse(falls, null).getOrThrow()).lies());
+        final JsonObject target = file("target/log.json");
+        assertEquals(LOG.toString(), target.get("sequence").getAsString());
+        for (final String stints : new String[] {"format", "kind", "floor", "sequence", "session"}) assertTrue(target.remove(stints) != null, stints);
+        assertEquals(new LogRules(Optional.of(new Tool(ResourceLocation.withDefaultNamespace("axes"), true)), true), LogRules.read(target).getOrThrow());
     }
 
     /** An axe in the hand of one who sneaks: without both, a click on a trunk does what it always did. */
