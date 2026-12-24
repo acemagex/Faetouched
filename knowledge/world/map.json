@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 332,
-  "total_kb": 2118.9,
+  "doc_count": 333,
+  "total_kb": 2129,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -792,8 +792,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 6343,
-      "kb": 6.2,
+      "bytes": 6497,
+      "kb": 6.3,
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -846,9 +846,9 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 7350,
-      "kb": 7.2,
+      "updated": "2026-12-24",
+      "bytes": 7553,
+      "kb": 7.4,
       "depth": 1,
       "covers": [
         "mbd2/README.md",
@@ -1081,8 +1081,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5930,
-      "kb": 5.8,
+      "bytes": 6034,
+      "kb": 5.9,
       "depth": 2,
       "covers": [
         "reference/research/2026-10-24-materials-draft.md"
@@ -1310,9 +1310,9 @@
       "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 8149,
-      "kb": 8,
+      "updated": "2026-12-24",
+      "bytes": 8384,
+      "kb": 8.2,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1334,7 +1334,7 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5202,
+      "bytes": 5211,
       "kb": 5.1,
       "depth": 2,
       "covers": [],
@@ -1355,12 +1355,12 @@
     "knowledge/gameplay/professions/reusable-patterns.md": {
       "id": "knowledge/gameplay/professions/reusable-patterns.md",
       "title": "Reusable Profession Structural Patterns",
-      "summary": "Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and graph checks.",
+      "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards, checks.",
       "kind": "reference",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 7113,
-      "kb": 6.9,
+      "updated": "2026-12-24",
+      "bytes": 8538,
+      "kb": 8.3,
       "depth": 2,
       "covers": [
         "prototypes/professions/palette.js",
@@ -2454,8 +2454,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 16249,
-      "kb": 15.9,
+      "bytes": 16361,
+      "kb": 16,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -3596,9 +3596,9 @@
       "summary": "Gives control over mob spawns.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1778,
-      "kb": 1.7,
+      "updated": "2026-12-24",
+      "bytes": 2026,
+      "kb": 2,
       "depth": 3,
       "covers": [
         "minecraft/config/incontrol-server.toml",
@@ -3834,9 +3834,9 @@
       "summary": "An enchanted forest mod; its dimension is closed, and the pack uses its fae-fitting mobs and 12 of its biomes in the overworld.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 10349,
-      "kb": 10.1,
+      "updated": "2026-12-24",
+      "bytes": 10865,
+      "kb": 10.6,
       "depth": 3,
       "covers": [
         "minecraft/config/twilightforest-client.toml",
@@ -3956,8 +3956,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 2087,
-      "kb": 2,
+      "bytes": 3723,
+      "kb": 3.6,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -4547,12 +4547,12 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.7.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4066,
-      "kb": 4,
+      "updated": "2026-12-23",
+      "bytes": 4321,
+      "kb": 4.2,
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -4743,7 +4743,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -5453,9 +5453,9 @@
       "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v2 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7880,
-      "kb": 7.7,
+      "updated": "2026-12-23",
+      "bytes": 8005,
+      "kb": 7.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -5463,6 +5463,7 @@
       "depends_on": [],
       "relates_to": [],
       "used_by": [
+        "suite/cantrip/docs/data-formats-making.md",
         "suite/cantrip/docs/data-formats-spells.md",
         "suite/cantrip/docs/playable-core.md",
         "suite/cantrip/docs/rules-engine.md",
@@ -5490,6 +5491,28 @@
       ],
       "depends_on": [
         "suite/cantrip/docs/enemies-and-break.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
+    "suite/cantrip/docs/data-formats-making.md": {
+      "id": "suite/cantrip/docs/data-formats-making.md",
+      "title": "Cantrip Data Formats: Making Staves & Gems",
+      "summary": "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; what each refuses; the broken staff item.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 5165,
+      "kb": 5,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java",
+        "suite/cantrip/schemas/rules.schema.json"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/architecture.md"
       ],
       "relates_to": [],
       "used_by": [],
@@ -5569,12 +5592,12 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.6.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.7.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2286,
-      "kb": 2.2,
+      "updated": "2026-12-23",
+      "bytes": 2451,
+      "kb": 2.4,
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5638,12 +5661,12 @@
     "suite/cantrip/docs/slice-and-roadmap.md": {
       "id": "suite/cantrip/docs/slice-and-roadmap.md",
       "title": "Cantrip Test Slice, Stint Handoffs & Roadmap",
-      "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint carving/tracing Heddle outcomes, and segments 5-7.",
+      "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8202,
-      "kb": 8,
+      "updated": "2026-12-23",
+      "bytes": 7654,
+      "kb": 7.5,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**"
@@ -5662,8 +5685,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3646,
-      "kb": 3.6,
+      "bytes": 3817,
+      "kb": 3.7,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -7500,8 +7523,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 9015,
-      "kb": 8.8,
+      "bytes": 9134,
+      "kb": 8.9,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -7544,8 +7567,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 5995,
-      "kb": 5.9,
+      "bytes": 6202,
+      "kb": 6.1,
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -7588,7 +7611,7 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.5.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
