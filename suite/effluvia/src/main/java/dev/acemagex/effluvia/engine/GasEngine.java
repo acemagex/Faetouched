@@ -63,7 +63,6 @@ public final class GasEngine {
             level.drainPoured(now);
             while (updates < UPDATES_PER_TICK && level.queue.hasDue(now)) {
                 final long p = level.queue.take();
-                level.claim(p);
                 update(level, p, now);
                 level.letGo();
                 updates++;
@@ -116,6 +115,9 @@ public final class GasEngine {
                 rest(move, settles, out, now);
                 return;
             }
+            // Nothing is written before this but by reactions, which claim for themselves.
+            level.letGo();
+            level.claim(p);
             final Seen ahead = level.beyond(p, 0, g.direction(), 0);
             if (ahead != null && ahead.cell() >= 0 && CellAccess.gasOf(ahead.cell()) != gas && g.passes(level.gases.get(CellAccess.gasOf(ahead.cell())))) {
                 swap(level, p, cell, ahead, now + pace(g));

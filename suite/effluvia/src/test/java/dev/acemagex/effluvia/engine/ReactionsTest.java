@@ -182,6 +182,57 @@ class ReactionsTest {
         assertEquals(CellAccess.AIR, place.at(6));
     }
 
+    /** Whichever of the two cells is updated: the product counts on the cell that the rule empties, and on those around the partner. */
+    @Test
+    void whatIsToldOfAReactionCannotFillTheRoomItsProductNeeds() {
+        for (final int updated : new int[] {5, 6}) {
+            for (final int filled : new int[] {5, 7}) {
+                place.east = 7;
+                place.steam(1);
+                place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(SMOKE, 8));
+                place.cells.put(Pos.of(7, 5, 5), filled == 7 ? CellAccess.AIR : CellAccess.gas(SMOKE, 8));
+                final GasLevel level = level(rule(new Reaction.OfGas("a:smoke"), 1, new Reaction.MakeGas("a:smoke", 0, 0, true, false)));
+                final List<Integer> left = new ArrayList<>();
+                place.told = () -> {
+                    if (left.isEmpty()) {
+                        left.add(level.add(filled, 5, 5, 1, 8, 1));
+                    }
+                };
+                run(level, updated);
+                place.told = null;
+                assertEquals(List.of(8), left, "cell " + filled + " took gas while " + updated + " was updated");
+                assertEquals(filled == 7 ? 9 : 17, CellAccess.layersOf(place.at(5)) + CellAccess.layersOf(place.at(6)) + CellAccess.layersOf(place.at(7)));
+            }
+        }
+    }
+
+    /** A block that puts gas into the cell just emptied, before the rule's block is refused, would keep the gas from coming back. */
+    @Test
+    void theCellAReactionMayHaveToFillAgainIsClosed() {
+        place.steam(4);
+        place.stone(6);
+        place.refuses = true;
+        final GasLevel level = level(rule(STONE, Reaction.ALL, new Reaction.PutBlock("a:ice", true)));
+        place.told = () -> level.add(5, 5, 5, 1, 8, 1);
+        run(level, 5);
+        assertEquals(CellAccess.gas(STEAM, 4), place.at(5));
+    }
+
+    /** Its last write leaves the reacting cell as it is, so what is told of it may take what was made there. */
+    @Test
+    void whatAReactionMakesInItsPlaceIsOpenAtOnce() {
+        for (final boolean flips : new boolean[] {false, true}) {
+            place.steam(4);
+            place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(1, 8));
+            final GasLevel level = level(rule(FUME, flips ? 3 : Reaction.ALL, new Reaction.MakeGas("a:smoke", 0, 0, flips, flips)));
+            final List<Integer> taken = new ArrayList<>();
+            place.told = () -> taken.add(level.take(5, 5, 5, 4, 1));
+            run(level, 5);
+            assertEquals(4, taken.getFirst(), flips ? "turned in its place" : "made in its place");
+            assertEquals(CellAccess.AIR, place.at(5));
+        }
+    }
+
     @Test
     void aBlastMarksOnlyTheGasThatIsThere() {
         place.steam(2);
