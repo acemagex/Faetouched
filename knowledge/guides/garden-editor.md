@@ -50,7 +50,7 @@ The slider moves through the garden's time; the small lines under it are the thi
 
 ## Why the Plot Can Be Trusted
 
-The garden's rules stand in the browser a second time (`visualizer/src/garden-editor/rules.ts`, `readers.ts`, `looks.ts`). Trellis's own code recorded what it does in 79 cases (`suite/trellis/src/test/resources/preview/`). Two checks hold them together:
+The garden's rules stand in the browser a second time (`visualizer/src/garden-editor/rules.ts`, `readers.ts`, `looks.ts`). Trellis's own code recorded what it does in a set of cases (`suite/trellis/src/test/resources/preview/`). Two checks hold them together:
 
 - Trellis's tests fail when the mod plays a case otherwise than recorded.
 - `node tools/test-editors.js`, a part of `node tools/verify.js`, fails when the browser does.
