@@ -28,7 +28,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `StringingTest` | The tip meets the loop at the right tick and at an even pace; too early slips, well past it strains, and only a little |
 | `ShotTest`, `ShotFormTest` | Heavier is faster and slower to draw, truer strays less; a shot survives being saved and sent |
 | `StickFrameTest` | The bow lies before the post whichever way it faces, and what is picked is where it is drawn |
-| `BowFormTest` | The bow survives being saved and sent; a wrong one is refused |
+| `BowFormTest`, `ArrowFormTest` | The bow, an arrow's parts and an arrow half done survive being saved and sent; a wrong one is refused |
 | `TruingTest` | A tap at the top of a swing brings a part nearer, at the bottom further out; a watchful maker ends true, a careless one does not |
 | `ArrowShapeTest` | Of a part one pixel off only its own stretch swings |
 | `FlightTest` | What the making does to the flight, and how often an arrow breaks |
@@ -48,18 +48,19 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `walks-off`, `falls-silent`, `two-bowyers` | A bowyer who leaves, or whose client is not heard from, lets go; one draws at a time, and anyone goes on |
 | `broken`, `saved` | The bow falls once, both halves go together; a pull is not saved |
 | `shown` | The packets a client gets tell of a pull, its end and an empty stick |
-| `guarded` | In adventure mode nothing is laid, drawn, scraped or lifted |
+| `guarded` | In adventure mode nothing is laid, drawn, strung, scraped or lifted |
 | `far-hands` | A client that names a stick out of reach or in another dimension gets nothing done |
 | `held-key`, `sneaks` | A key held down lifts or lays, never both; the off hand may hold anything |
 | `missed` | A knife beside the bow leaves the stick standing; in creative it drops nothing |
-| `shoots` | Forty arrows each from a heavy, a light and a plain longbow: their speed, their spread, and when a draw is full |
+| `shoots` | Forty arrows each from the game's bow and a plain, a heavy and a light longbow: their speed, their spread, and when a draw is full. Two worn ones make no plain one |
 | `strings` | Let go in time, the bow is a longbow with its shot and its name, and one string is used up; a rough one takes none |
 | `string-slips` | Too early, lost or swapped, the loop slips off and nothing is used up; nobody else has a hand on it |
+| `string-full` | With no room for it the finished bow lies at their feet, in creative mode too |
 | `string-strains` | Far past the loop it is strung and less true; a silent hand strings nothing |
 | `fletches` | Tapped at the top of each swing a sheaf comes out true and of what was put in, at the bottom crooked |
-| `fletch-goes-on` | A sheaf left behind is finished by the first who taps it; a broken table drops the parts |
+| `fletch-goes-on` | A sheaf left behind is finished by the first who taps it; a broken table drops the parts, and one taken away makes no arrow |
 | `fletch-guards` | Creative mode, no room over the table, a far hand, adventure mode |
-| `arrow-flies`, `arrow-lasts`, `arrow-dispensed` | What each part does to a shot, how many break in a wall, and a dispenser's arrow |
+| `arrow-flies`, `arrow-lasts`, `arrow-dispensed` | What each part does to a shot, how many break in a wall (and press a button first), and a dispenser's arrow |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
 - `node tools/headless-test.js run --bare` with an `--extra-mod` for each of the Heddle, Stint and Nock jars, `--jvm-prop heddle.test=true` and `--commands suite/nock/testing/world.json` runs every row.
@@ -70,3 +71,6 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 - How the bow, the arrow and the words are drawn, the sounds, and whether the flat place or the swinging part can be seen.
 - That a real mouse button reaches the picks. The rows hand Nock what Heddle hands over after its own checks.
 - What the client works out: compare `/nockc look` with `/nock look`, and `/nockc arrows` with `/nock arrows`.
+- A player's real delay. A stand-in has none: `StringingTest` and `TruingTest` show how it is taken off, and only two computers how it feels.
+- That dying or logging out in the middle of it lets go. Only walking off has a row.
+- A crossbow with these arrows, and spawn protection: both are the game's own code, asked in one place.

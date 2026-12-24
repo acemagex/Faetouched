@@ -34,8 +34,8 @@ public final class NockItems {
     public static final DeferredItem<Item> DRAWKNIFE = ITEMS.registerSimpleItem("drawknife", new Item.Properties().durability(250));
     public static final DeferredItem<Item> BOWSTRING = ITEMS.registerSimpleItem("bowstring");
 
-    /** It lasts as long as the game's own bow. */
-    public static final DeferredItem<LongbowItem> LONGBOW = ITEMS.registerItem("longbow", LongbowItem::new, new Item.Properties().durability(384));
+    /** It lasts as long as the game's own bow. Two worn ones make no third in a crafting grid: that would be a plain bow, whatever theirs were. */
+    public static final DeferredItem<LongbowItem> LONGBOW = ITEMS.registerItem("longbow", LongbowItem::new, new Item.Properties().durability(384).setNoRepair());
 
     /** What takes a shaving off a limb. */
     public static final TagKey<Item> SCRAPERS = TagKey.create(Registries.ITEM, Nock.id("scrapers"));

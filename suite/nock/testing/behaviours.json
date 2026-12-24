@@ -172,7 +172,7 @@
     },
     {
       "name": "a-watchful-hand-makes-them-true",
-      "says": "whoever taps each part at the top of its swing gets eight arrows that fly true, made of what was put in",
+      "says": "whoever taps each part at the top of its swing gets four arrows that fly true, made of what was put in",
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/Fletch.java"
     },
     {
@@ -182,7 +182,7 @@
     },
     {
       "name": "takes-the-parts-once",
-      "says": "a sheaf takes two of each part from the pack, and the table stays",
+      "says": "a sheaf takes one of each part from the pack, and the table stays",
       "file": "nock/src/main/resources/data/nock/stint/sequence/arrow.json"
     },
     {
@@ -209,6 +209,26 @@
       "name": "a-dispenser-sends-it",
       "says": "a dispenser sends the arrow with all it is made of",
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/MadeArrowItem.java"
+    },
+    {
+      "name": "a-full-pack-drops-it",
+      "says": "a finished bow that finds no room lies at the bowyer's feet, a creative player's too",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "two-worn-make-none",
+      "says": "two worn longbows cannot be put together in a crafting grid, which would forget their shot",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/NockItems.java"
+    },
+    {
+      "name": "no-table-no-arrow",
+      "says": "where the table was taken away under a sheaf a tap makes no arrow, and the parts drop",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
+    },
+    {
+      "name": "a-button-is-pressed-first",
+      "says": "an arrow that breaks at a wooden button has pressed it",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java"
     }
   ]
 }

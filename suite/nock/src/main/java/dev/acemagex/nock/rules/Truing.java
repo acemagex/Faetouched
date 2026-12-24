@@ -18,6 +18,8 @@ public record Truing(List<Off> parts, int taps) {
     public static final int TURN = 32;
     /** How far a tap pushes, in pixels. */
     static final double PUSH = 1;
+    /** The most ticks a tap is taken to be late: half a second. */
+    static final int MOST_LATE = 10;
     /** Nearer than this to the line a part clicks into place. Above half a push, so that a tap a few ticks off still settles it. */
     static final double SETTLES = 0.6;
     /** The farthest off a part starts, and the farthest it can be pushed. */
@@ -87,6 +89,17 @@ public record Truing(List<Off> parts, int taps) {
     /** How far the arrow is turned at a time of the world's clock. */
     public static double angle(final long ticks, final double partial) {
         return (Math.floorMod(ticks, TURN) + partial) / TURN * 2 * Math.PI;
+    }
+
+    /**
+     * The world's clock as somebody saw it who taps: as much behind the server's as their messages take to come and go, and no more than
+     * {@link #MOST_LATE} ticks, whatever a client says. A world that stands still is seen as it is.
+     *
+     * @param latency in thousandths of a second
+     * @param rate how many ticks the world makes in a second
+     */
+    public static long seen(final long now, final int latency, final float rate, final boolean runs) {
+        return runs ? now - Math.clamp((long) (latency * rate / 1000), 0, MOST_LATE) : now;
     }
 
     public Off off(final Part part) {

@@ -1,7 +1,8 @@
 package dev.acemagex.nock.rules;
 
 /**
- * Every number of bow making in one place. All are placeholders until the author has played it. No game class.
+ * Every number of bow making in one place; what a finished bow does with its shot is in {@link Shot}. All are placeholders until the author has
+ * played it. No game class.
  *
  * @param stiffPlaces how many of the eight parts a rough bow has too stiff
  * @param stiffLeast the least stiffness of such a part

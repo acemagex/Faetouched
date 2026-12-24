@@ -28,11 +28,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -41,8 +43,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -74,11 +78,11 @@ final class ArrowRows {
         s.level.setBlock(s.at, Blocks.FLETCHING_TABLE.defaultBlockState(), 3);
     }
 
-    /** A stand-in with three of each part. */
+    /** A stand-in with two of each part. */
     private static FakePlayer fletcher(final Scene s, final String name) {
         final FakePlayer p = s.bowyer(name);
         p.getInventory().clearContent();
-        for (final Item part : List.of(Items.FLINT, Items.STICK, Items.FEATHER)) p.getInventory().add(new ItemStack(part, 3));
+        for (final Item part : List.of(Items.FLINT, Items.STICK, Items.FEATHER)) p.getInventory().add(new ItemStack(part, 2));
         return p;
     }
 
@@ -163,22 +167,23 @@ final class ArrowRows {
         final FakePlayer p = fletcher(s, "nock-fletches");
         final StintStart start = touch(s, p);
         s.check(start instanceof StintStart.Begun, "a touch begins a sheaf: " + start);
-        s.check(count(p, Items.FLINT) == 1 && count(p, Items.STICK) == 1 && count(p, Items.FEATHER) == 1, "two of each part are taken: " + p.getInventory().items.subList(0, 4));
+        s.check(count(p, Items.FLINT) == 1 && count(p, Items.STICK) == 1 && count(p, Items.FEATHER) == 1, "one of each part is taken: " + p.getInventory().items.subList(0, 4));
         final Truing glued = new Truing(List.of(new Off(3, 0), new Off(0, -2), new Off(-1, 0)), 0);
         stand(s, p, glued);
         toTheEnd(s, p, glued, true, () -> {
             s.check(record(s).isEmpty(), "the sheaf is done after six taps");
-            s.check(count(p, Arrows.ARROW.get()) == 8, "eight arrows: " + count(p, Arrows.ARROW.get()));
+            s.check(count(p, Arrows.ARROW.get()) == 4, "four arrows: " + count(p, Arrows.ARROW.get()));
             s.check(made(Items.FLINT, Items.STICK, Items.FEATHER, Flight.TRUE).equals(carried(p)), "true, and of what was put in: " + carried(p));
             s.check(s.level.getBlockState(s.at).is(Blocks.FLETCHING_TABLE), "the table stays");
             s.check(count(p, Items.FLINT) == 1, "and takes no more");
+            p.getInventory().items.stream().filter(i -> i.is(Items.FEATHER)).forEach(i -> i.setCount(0));
             touch(s, p);
-            s.check(count(p, Items.FLINT) == 1 && record(s).map(r -> r.inputs().isEmpty()).orElse(true), "with one of each no sheaf begins");
+            s.check(count(p, Items.FLINT) == 1 && record(s).map(r -> r.inputs().isEmpty()).orElse(true), "with no feather no sheaf begins");
             careless(s, p);
         });
     }
 
-    /** With more parts the next touch begins it. */
+    /** With all three the next touch begins it. */
     private static void careless(final Scene s, final FakePlayer p) {
         p.getInventory().clearContent();
         for (final Item part : List.of(Items.FLINT, Items.STICK, Items.FEATHER)) p.getInventory().add(new ItemStack(part, 2));
@@ -208,7 +213,7 @@ final class ArrowRows {
             s.until(20, () -> left(s, p), "the one who left to be gone from it", () ->
                     tapWhen(s, other, once, Part.HEAD, true, done -> s.later(1, () -> {
                         s.check(done.isTrue() && record(s).isEmpty(), "one more tap makes it true, as it was left: " + done);
-                        s.check(count(other, Arrows.ARROW.get()) == 8 && carried(other).crooked() == Flight.TRUE, "whoever finishes it has the arrows: " + carried(other));
+                        s.check(count(other, Arrows.ARROW.get()) == 4 && carried(other).crooked() == Flight.TRUE, "whoever finishes it has the arrows: " + carried(other));
                         s.check(count(p, Arrows.ARROW.get()) == 0, "and nobody else");
                         broken(s);
                     })));
@@ -223,7 +228,22 @@ final class ArrowRows {
         s.check(p.gameMode.destroyBlock(s.at), "a player may break their table");
         s.until(20, () -> record(s).isEmpty(), "the sheaf to end with its table", () -> s.later(2, () -> {
             final String lie = s.dropped(Items.FLINT) + ", " + s.dropped(Items.STICK) + ", " + s.dropped(Items.FEATHER);
-            s.check(lie.equals("2, 2, 2"), "two of each part lie there: " + lie);
+            s.check(lie.equals("1, 1, 1"), "one of each part lies there: " + lie);
+            swapped(s);
+        }));
+    }
+
+    /** Where a piston or a command took the table away, a tap makes no arrow of what is there now. */
+    private static void swapped(final Scene s) {
+        table(s);
+        final FakePlayer p = fletcher(s, "nock-table-gone");
+        touch(s, p);
+        final Truing glued = new Truing(List.of(new Off(1, 0), Off.NONE, Off.NONE), 0);
+        stand(s, p, glued);
+        s.level.setBlock(s.at, Blocks.STONE.defaultBlockState(), 3);
+        tapWhen(s, p, glued, Part.HEAD, true, done -> s.later(2, () -> {
+            s.check(record(s).isEmpty() && count(p, Arrows.ARROW.get()) == 0, "no arrow is made where the table no longer is: " + count(p, Arrows.ARROW.get()));
+            s.check(s.dropped(Items.FLINT) == 2, "and the parts lie there with the others: " + s.dropped(Items.FLINT));
             s.ok("");
         }));
     }
@@ -234,11 +254,11 @@ final class ArrowRows {
         final FakePlayer p = fletcher(s, "nock-fletch-guards");
         p.setGameMode(GameType.CREATIVE);
         touch(s, p);
-        s.check(count(p, Items.FLINT) == 3, "nothing is taken in creative mode");
+        s.check(count(p, Items.FLINT) == 2, "nothing is taken in creative mode");
         p.setGameMode(GameType.SURVIVAL);
         s.level.setBlock(s.at.above(), Blocks.STONE.defaultBlockState(), 3);
         touch(s, p);
-        s.check(count(p, Items.FLINT) == 3, "nor with a block over the table");
+        s.check(count(p, Items.FLINT) == 2, "nor with a block over the table");
         s.level.setBlock(s.at.above(), Blocks.AIR.defaultBlockState(), 3);
         touch(s, p);
         s.check(count(p, Items.FLINT) == 1, "then a touch begins it: " + record(s).map(RecordView::steps));
@@ -254,7 +274,7 @@ final class ArrowRows {
                 s.check(record(s).isPresent(), "nor from seven blocks off");
                 p.moveTo(s.at.getX() + 0.5, s.at.getY(), s.at.getZ() + 2.5);
                 tapWhen(s, p, glued, Part.HEAD, true, c -> {
-                    s.check(record(s).isEmpty() && count(p, Arrows.ARROW.get()) == 8, "but from before it, and allowed to");
+                    s.check(record(s).isEmpty() && count(p, Arrows.ARROW.get()) == 4, "but from before it, and allowed to");
                     s.ok("");
                 });
             });
@@ -284,6 +304,8 @@ final class ArrowRows {
         s.check(iron == Fittings.head(fine.head()).damage() && flint == Fittings.head(poor.head()).damage() && iron > flint, "the head sets what it hits with: " + iron + ", " + flint);
         final Made gone = new Made(ResourceLocation.fromNamespaceAndPath("nock", "no_such_item"), fine.wood(), fine.feathers(), Flight.TRUE);
         s.check(damage(s, p, bow, gone) == 2, "a head that is no longer in the game hits as a plain one");
+        final Flight unknown = Fittings.flight(arrows(made(Items.DIRT, Items.DIRT, Items.DIRT, Flight.TRUE), 1));
+        s.check(unknown.equals(new Flight(2, 1, 1, 0.9)), "parts that no map names do as the game's own: " + unknown);
         s.ok(good + ", " + bad);
     }
 
@@ -298,6 +320,15 @@ final class ArrowRows {
         final Made made = made(Items.FLINT, Items.STICK, Items.FEATHER, Flight.TRUE);
         final List<FlyingArrow> all = new ArrayList<>();
         for (int k = 0; k < 40; k++) all.add(shot(s, made, k, AbstractArrow.Pickup.ALLOWED));
+        // one that is sure to break, at a button beside the others
+        final BlockPos button = s.at.offset(5, 2, -4);
+        s.level.setBlock(button, Blocks.OAK_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.SOUTH), 3);
+        final FlyingArrow doomed = (FlyingArrow) Arrows.ARROW.get().asProjectile(s.level, Vec3.atCenterOf(button).add(0, 0, 2), arrows(made, 1), Direction.NORTH);
+        doomed.setUUID(new UUID(UUID.randomUUID().getMostSignificantBits(), 0xFFFF));
+        doomed.pickup = AbstractArrow.Pickup.ALLOWED;
+        doomed.shoot(0, 0, -1, 1.5F, 0);
+        s.level.addFreshEntity(doomed);
+        s.later(10, () -> s.check(doomed.isRemoved() && s.level.getBlockState(button).getValue(ButtonBlock.POWERED), "one that breaks presses the button it hit first: " + s.level.getBlockState(button) + ", " + doomed));
         final List<FlyingArrow> creative = new ArrayList<>();
         for (int k = 0; k < 40; k++) creative.add(shot(s, made, k, AbstractArrow.Pickup.CREATIVE_ONLY));
         s.later(40, () -> {
@@ -312,6 +343,10 @@ final class ArrowRows {
             final FakePlayer p = s.bowyer("nock-arrow-lasts");
             p.getInventory().clearContent();
             final FlyingArrow one = all.stream().filter(a -> !a.isRemoved()).findFirst().orElseThrow();
+            final FlyingArrow again = Arrows.FLYING.get().create(s.level);
+            again.load(one.saveWithoutId(new CompoundTag()));
+            s.check(made.equals(again.getPickupItemStackOrigin().get(Arrows.MADE.get())) && again.getBaseDamage() == one.getBaseDamage() && again.pickup == one.pickup,
+                    "saved and read back it is the same: " + again.getPickupItemStackOrigin());
             one.playerTouch(p);
             s.check(made.equals(carried(p)) && count(p, Arrows.ARROW.get()) == 1, "it comes back as it was: " + p.getInventory().items.getFirst());
             final int stay = whole;

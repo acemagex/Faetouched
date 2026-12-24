@@ -393,8 +393,8 @@
       "key": "nock/a-watchful-hand-makes-them-true",
       "row": "nock-fletches",
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java",
-      "from": "MOST_LATE), 0);",
-      "to": "MOST_LATE) + 12, 0);"
+      "from": "Truing.angle(seen, 0)",
+      "to": "Truing.angle(seen + 12, 0)"
     },
     {
       "name": "every sheaf counts as true",
@@ -485,12 +485,52 @@
       "to": "from.z(), new ItemStack(this))"
     },
     {
-      "name": "a sheaf takes one head only",
+      "name": "a sheaf takes two heads",
       "key": "nock/takes-the-parts-once",
       "row": "nock-fletches",
       "file": "nock/src/main/resources/data/nock/stint/sequence/arrow.json",
-      "from": "\"item\": \"#nock:arrowheads\", \"count\": 2",
-      "to": "\"item\": \"#nock:arrowheads\", \"count\": 1"
+      "from": "\"item\": \"#nock:arrowheads\", \"count\": 1",
+      "to": "\"item\": \"#nock:arrowheads\", \"count\": 2"
+    },
+    {
+      "name": "a finished bow goes into a full pack",
+      "key": "nock/a-full-pack-drops-it",
+      "row": "nock-string-full",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "else ItemHandlerHelper.giveItemToPlayer(player, bow);",
+      "to": "else if (!player.getInventory().add(bow)) player.drop(bow, false);"
+    },
+    {
+      "name": "two worn longbows make a plain one",
+      "key": "nock/two-worn-make-none",
+      "row": "nock-shoots",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/NockItems.java",
+      "from": ".durability(384).setNoRepair()",
+      "to": ".durability(384)"
+    },
+    {
+      "name": "a changed save makes a stick busy",
+      "key": "nock/no-pull-is-kept",
+      "row": "nock-saved",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "        if (level == null || !level.isClientSide()) return;\n",
+      "to": ""
+    },
+    {
+      "name": "an arrow is finished where its table no longer is",
+      "key": "nock/no-table-no-arrow",
+      "row": "nock-fletch-goes-on",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java",
+      "from": " || !player.level().getBlockState(table).is(TABLES)",
+      "to": ""
+    },
+    {
+      "name": "an arrow that breaks presses no button",
+      "key": "nock/a-button-is-pressed-first",
+      "row": "nock-arrow-lasts",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java",
+      "from": "        breaking = true;\n",
+      "to": "        discard();\n"
     }
   ]
 }

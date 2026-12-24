@@ -32,6 +32,9 @@ public final class FlyingArrow extends AbstractArrow {
         setBaseDamage(flight().damage());
     }
 
+    /** It hit a wall in this very tick and does not outlast it. */
+    private boolean breaking;
+
     private Flight flight() {
         return Fittings.flight(getPickupItemStackOrigin());
     }
@@ -42,11 +45,18 @@ public final class FlyingArrow extends AbstractArrow {
         super.shoot(x, y, z, (float) (velocity * flight.speed()), (float) (inaccuracy * flight.spread()));
     }
 
-    /** One that nobody in survival could pick up (shot in creative mode, or by a skeleton) is left as it is. */
+    /** One that nobody in survival could pick up (shot in creative mode, or by a skeleton) is left as it is. It breaks at the end of the tick, once it has pressed a button it hit. */
     @Override
     protected void onHitBlock(final BlockHitResult hit) {
         super.onHitBlock(hit);
-        if (!(level() instanceof ServerLevel level) || pickup != Pickup.ALLOWED || isRemoved() || !flight().breaks(getUUID().getLeastSignificantBits())) return;
+        if (level().isClientSide() || pickup != Pickup.ALLOWED || isRemoved() || !flight().breaks(getUUID().getLeastSignificantBits())) return;
+        breaking = true;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!breaking || isRemoved() || !(level() instanceof ServerLevel level)) return;
         NockSounds.play(level, blockPosition(), NockSounds.ARROW_BREAKS, 0.6F, 1.2F);
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, getPickupItemStackOrigin()), getX(), getY(), getZ(), 6, 0.05, 0.05, 0.05, 0.05);
         discard();

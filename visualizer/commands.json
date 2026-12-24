@@ -295,7 +295,7 @@
       "commands": [
         { "cmd": "/nock setup", "does": "A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock setup tillered", "does": "A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/nock setup arrows", "does": "A fletching table two blocks ahead, and the parts of four sheaves of arrows and a longbow in your pack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/nock setup arrows", "does": "A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock bow", "does": "A rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock longbow <weight> <trueness>", "does": "A longbow with that shot: weight 0.1 to 2, trueness 0 to 1.", "side": "server", "op": 2, "use": "check", "example": "/nock longbow 1.15 0.9" },
         { "cmd": "/nock look", "does": "What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness.", "side": "server", "op": 2, "use": "check" },

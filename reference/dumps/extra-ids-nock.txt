@@ -34,6 +34,8 @@ nock:fletching_table
 nock:arrowheads
 nock:arrow_woods
 nock:fletchings
+# the block tag (data/nock/tags/block/arrow_tables.json)
+nock:arrow_tables
 nock:arrow_tap
 nock:arrow_settles
 nock:arrow_breaks
