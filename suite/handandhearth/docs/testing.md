@@ -28,6 +28,7 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 | `GridTest` | Where a surface's places are, from every side; none meet, and all lie on the block |
 | `BatchTest` | When things in many lots are a batch, how many times over, and when they may still become one, held against trying every way to share them out; what adding does to the doses |
 | `BodyTest` | Where a vessel's mouth, lid and arrow are, from every side |
+| `LayoutTest` | Where a site's places, handles and arrow are, from every side; which layouts nobody could work |
 | `PressesTest` | What a use key held down goes on with |
 | `ClientsTest` | Each client of [the core](core.md) as a small file, with answers worked out by hand |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; what a client is sent; conditions |
@@ -94,6 +95,12 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `empties` | An outcome that leaves nothing, asked by a machine and by a hand; a listener that takes from the vessel as it breaks |
 | `cans` | Two buckets in one stack, with room for one and for half a one; a part-full can and an empty one; the key held on after a lift |
 | `alters` | An outcome that leaves nothing frees the layer; one that leaves 200 loses none of them, saved whole and in part, to a machine and to a hand |
+| `cranks` | A wheel held for some turns, tapped, and filled to the brim; wool spun for as long as it runs, half spun and done; its words and its state; the block turned round |
+| `strokes` | A handle that wants shears: refused without, worn with, as far as there is room; a machine's click |
+| `wards` | A guard who is there before a handle is turned, and one who comes meanwhile |
+| `floods` | A wheel placed in the dry and in water, and the water flowing on from it |
+| `grows` | A clam half grown, in the dry, and done: what is read, drawn, counted and taken, by hand, by machine and as it breaks |
+| `anchors` | A clam the world set, with no word to the block that it was placed |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. No planted fault runs these two |
 

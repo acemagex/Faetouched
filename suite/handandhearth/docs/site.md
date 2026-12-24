@@ -45,6 +45,7 @@ When the block is taken away, what is done falls and what was still growing is g
 
 A site may stand in water, and its readings are taken in its own place, not above it. Whether it is wet is a reading like any other:
 
+<!-- schema: none: one reading of a station file, not a whole file -->
 ```json
 "wet": { "is": { "type": "if", "then": 1,
   "condition": { "type": "predicate", "predicate": {
