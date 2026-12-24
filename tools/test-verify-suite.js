@@ -15,7 +15,7 @@ const { scanText } = require('./id-check');
 const { checkHygiene } = require('./check-repo-hygiene');
 const { checkMods } = require('./check-mods');
 const { exportRef } = require('./prepare-public');
-const { covered, changedFiles } = require('./test-editors');
+const { covered, changedFiles, findTests } = require('./test-editors');
 
 function mkTmp() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'ft-verify-test-'));
@@ -237,6 +237,21 @@ async function runTests() {
     } finally {
       fs.rmSync(d, { recursive: true, force: true });
     }
+  });
+
+  await test('test-editors runs every *.test.ts, wherever it is, and names a test by another ending', () => {
+    const d = mkTmp();
+    try {
+      for (const f of ['a.test.ts', 'shared/deep/b.test.ts', 'c.test.tsx', 'shared/d.spec.ts', 'e.test.mjs', 'latest.ts', 'contest.ts', 'test.ts']) write(d, f, '');
+      const names = (list) => list.map((f) => path.relative(d, f).replace(/\\/g, '/'));
+      const { tests, unrun } = findTests(d);
+      assert.deepStrictEqual(names(tests), ['a.test.ts', 'shared/deep/b.test.ts']);
+      assert.deepStrictEqual(names(unrun), ['c.test.tsx', 'e.test.mjs', 'shared/d.spec.ts']);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+    const magic = findTests(path.join(__dirname, '..', 'visualizer', 'src')).tests.filter((f) => /[\\/]shared[\\/]magic\.test\.ts$/.test(f));
+    assert.strictEqual(magic.length, 1, 'visualizer/src/shared/magic.test.ts was run by no check until 2026-12-24');
   });
 
   console.log(`\nAll ${passed} tests passed.`);
