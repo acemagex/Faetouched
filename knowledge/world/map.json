@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 341,
-  "total_kb": 2202.8,
+  "total_kb": 2203.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1838,17 +1838,18 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 5726,
-      "kb": 5.6,
+      "updated": "2026-12-23",
+      "bytes": 5878,
+      "kb": 5.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
-        "knowledge/gameplay/suite-roadmap/index.md"
+        "knowledge/gameplay/suite-roadmap/index.md",
+        "suite/handandhearth/docs/core.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -2547,8 +2548,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 5392,
-      "kb": 5.3,
+      "bytes": 6131,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -2722,8 +2723,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8013,
-      "kb": 7.8,
+      "bytes": 8096,
+      "kb": 7.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
