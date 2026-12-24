@@ -3,6 +3,7 @@ package dev.acemagex.cotter.test;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.acemagex.cotter.Cotter;
 import dev.acemagex.cotter.pipe.PipeRows;
+import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -12,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
@@ -31,6 +33,7 @@ public final class Rows {
 
     public static void register(final IEventBus modBus) {
         PipeRows.put(ROWS);
+        modBus.addListener(EventPriority.LOWEST, RegisterHeddleEvent.class, PipeRows::registerHeddle);
         modBus.addListener(AddPackFindersEvent.class, e -> {
             if (e.getPackType() != PackType.SERVER_DATA) return;
             e.addPackFinders(Cotter.id("cotter_test"), PackType.SERVER_DATA, Component.literal("Cotter's test data"), PackSource.BUILT_IN, true, Pack.Position.TOP);

@@ -19,12 +19,28 @@
       "to": ""
     },
     {
+      "name": "gas comes out in the middle of Create's area",
+      "key": "cotter/create-asks-cotter",
+      "row": "cotter-asked",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java",
+      "from": "area.maxY - 0.5",
+      "to": "(area.minY + area.maxY) / 2"
+    },
+    {
       "name": "a fluid with a block counts as gas",
       "key": "cotter/blocks-stay-creates",
       "row": "cotter-solid",
       "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java",
       "from": " && fluid.defaultFluidState().createLegacyBlock().isAir()",
       "to": ""
+    },
+    {
+      "name": "no settings file is ever read",
+      "key": "cotter/a-packs-file-counts",
+      "row": "cotter-layer",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/Cotter.java",
+      "from": "e.addListener(new PipeRules.Loader())",
+      "to": "{ }"
     },
     {
       "name": "the layer of the file is not looked at",
@@ -81,6 +97,14 @@
       "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
       "from": "IFluidHandler.FluidAction.EXECUTE).accepted()",
       "to": "IFluidHandler.FluidAction.EXECUTE).accepted() * 0"
+    },
+    {
+      "name": "the gas engine is only asked what it would take",
+      "key": "cotter/given-to-heddle",
+      "row": "cotter-heddle",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "IFluidHandler.FluidAction.EXECUTE)",
+      "to": "IFluidHandler.FluidAction.SIMULATE)"
     }
   ]
 }

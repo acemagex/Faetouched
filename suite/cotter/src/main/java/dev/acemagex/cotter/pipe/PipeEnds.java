@@ -66,6 +66,8 @@ public final class PipeEnds extends SavedData {
     }
 
     public static void tick(final ServerLevel level) {
+        // the level goes on calling while /tick freeze holds the game time, and one turn would then never end
+        if (!level.tickRateManager().runsNormally()) return;
         final PipeEnds here = level.getDataStorage().get(FACTORY, NAME);
         if (here != null) here.offer(level);
     }

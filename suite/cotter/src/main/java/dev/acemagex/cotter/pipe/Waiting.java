@@ -17,19 +17,31 @@ final class Waiting<G> {
     /**
      * Adds gas, as far as {@code most} for all grades together allows, and gives back what was lost. Where room is short,
      * what other grades have left of less than a layer goes first, the oldest first: such scraps never leave by
-     * themselves, and enough of them would shut the end for good.
+     * themselves, and enough of them would shut the end for good. They go only where that lets some of the new gas in.
      */
     int add(final G grade, final int amount, final int layer, final int most) {
         long room = most - total();
+        if (room + scraps(grade, layer) <= 0) return amount;
         for (final Iterator<Map.Entry<G, Integer>> it = amounts.entrySet().iterator(); room < amount && it.hasNext();) {
             final Map.Entry<G, Integer> e = it.next();
-            if (e.getValue() >= layer || e.getKey().equals(grade)) continue;
+            if (!scrap(e, grade, layer)) continue;
             room += e.getValue();
             it.remove();
         }
         final int kept = (int) Math.clamp(room, 0L, amount);
         if (kept > 0) amounts.merge(grade, kept, Integer::sum);
         return amount - kept;
+    }
+
+    /** What other grades have left of less than a layer. */
+    private long scraps(final G grade, final int layer) {
+        long sum = 0;
+        for (final Map.Entry<G, Integer> e : amounts.entrySet()) if (scrap(e, grade, layer)) sum += e.getValue();
+        return sum;
+    }
+
+    private static <G> boolean scrap(final Map.Entry<G, Integer> waits, final G grade, final int layer) {
+        return waits.getValue() < layer && !waits.getKey().equals(grade);
     }
 
     /** Offers the whole layers of every grade. {@code medium} answers how much of an offer it took. */

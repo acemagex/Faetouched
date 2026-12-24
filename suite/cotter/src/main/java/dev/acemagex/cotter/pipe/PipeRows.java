@@ -1,9 +1,15 @@
 package dev.acemagex.cotter.pipe;
 
+import com.mojang.logging.LogUtils;
 import com.simibubi.create.api.effect.OpenPipeEffectHandler;
 import com.simibubi.create.content.fluids.OpenEndedPipe;
+import dev.acemagex.cotter.Cotter;
 import dev.acemagex.cotter.test.Scene;
+import dev.acemagex.heddle.api.Emission;
 import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.MediumEngine;
+import dev.acemagex.heddle.api.MediumReading;
+import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +22,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -30,7 +37,41 @@ public final class PipeRows {
     /** Longer than a second, in which each end has its turn. */
     private static final int A_TURN = 25;
 
+    /** What {@code cotter_test}'s file says, which is not what the mod's own says. */
+    private static final PipeRules OF_THE_PACK = new PipeRules(100, 900);
+
+    /** One gas that Heddle's medium handed to the gas engine. */
+    private record Handed(BlockPos cell, FluidStack gas, IFluidHandler.FluidAction action) { }
+
+    private static final ResourceLocation ENGINE = Cotter.id("test_engine");
+    private static final List<Handed> HANDED = new ArrayList<>();
+
     private PipeRows() {
+    }
+
+    /** A gas engine that writes down what it is handed, takes it all and keeps none: to every other row it is as good as no engine. */
+    public static void registerHeddle(final RegisterHeddleEvent e) {
+        try {
+            e.mediumEngine(ENGINE, new MediumEngine() {
+                @Override
+                public Emission emit(final ServerLevel level, final BlockPos cell, final FluidStack stack, final IFluidHandler.FluidAction action) {
+                    HANDED.add(new Handed(cell.immutable(), stack, action));
+                    return Emission.ventedAll(stack.getAmount());
+                }
+
+                @Override
+                public MediumReading read(final ServerLevel level, final BlockPos cell) {
+                    return MediumReading.EMPTY;
+                }
+
+                @Override
+                public boolean simulating(final ServerLevel level, final BlockPos cell) {
+                    return false;
+                }
+            });
+        } catch (final IllegalStateException ex) {
+            LogUtils.getLogger().warn("Cotter: another gas engine answers, so the row \"heddle\" can't run: {}", ex.getMessage());
+        }
     }
 
     public static void put(final Map<String, Consumer<Scene>> rows) {
@@ -52,9 +93,13 @@ public final class PipeRows {
         boolean room = true;
 
         End(final Scene s) {
+            this(s, Direction.EAST);
+        }
+
+        End(final Scene s, final Direction out) {
             this.s = s;
-            this.outlet = s.base.east();
-            final OpenEndedPipe pipe = new OpenEndedPipe(new BlockFace(s.base, Direction.EAST));
+            this.outlet = s.base.relative(out);
+            final OpenEndedPipe pipe = new OpenEndedPipe(new BlockFace(s.base, out));
             pipe.manageSource(s.level, null);
             this.tank = pipe.provideHandler().getCapability();
             PipeEnds.of(s.level).forget(outlet);
@@ -98,6 +143,10 @@ public final class PipeRows {
         s.check(OpenPipeEffectHandler.REGISTRY.get(NeoForgeMod.MILK.value()) instanceof GasOutlet, "Create does not ask Cotter about a gas");
         end.run(gas(), 7);
         s.check(end.waiting() == 7, end.waiting() + " mB wait after 7 ran out");
+        // Create's area reaches farther down than the cell in front: where the pipe points down, its middle is another cell
+        final End down = new End(s, Direction.DOWN);
+        down.run(gas(), 3);
+        s.check(down.waiting() == 3, down.waiting() + " mB wait below a pipe that points down, after 3 ran out");
         s.ok();
     }
 
@@ -111,8 +160,9 @@ public final class PipeRows {
         s.ok();
     }
 
-    /** Less than a layer stays; the last drop sends the layer out, once. */
+    /** The numbers are the data pack's. Less than a layer stays; the last drop sends the layer out, once. */
     private static void layer(final Scene s) {
+        s.check(PipeRules.now().equals(OF_THE_PACK), PipeRules.now() + " is in force, not the data pack's " + OF_THE_PACK);
         final End end = new End(s);
         final int layer = PipeRules.now().layer();
         end.run(gas(), layer - 1);
@@ -177,13 +227,18 @@ public final class PipeRows {
         s.ok();
     }
 
-    /** With no gas engine Heddle's medium lets all of it go, so nothing is left: the way to the medium is whole. */
+    /** The gas engine is handed the layer: in the cell in front of the pipe, with its data, and not only to say what it would take. */
     private static void heddle(final Scene s) {
         final End end = new End(s);
-        s.check(HeddleApi.medium().engine().isEmpty(), "this row is for a server without a gas engine");
+        s.check(HeddleApi.medium().engine().filter(ENGINE::equals).isPresent(), "this row is for a server without a gas engine of its own");
         PipeEnds.taker = PipeEnds.HEDDLE;
-        end.run(gas(), PipeRules.now().layer());
+        HANDED.clear();
+        end.run(grade("good"), PipeRules.now().layer());
         s.later(A_TURN, () -> {
+            s.check(HANDED.size() == 1, "the engine was handed " + HANDED);
+            final Handed one = HANDED.getFirst();
+            s.check(one.cell().equals(end.outlet) && one.action() == IFluidHandler.FluidAction.EXECUTE, "handed " + one + ", not to do in " + end.outlet);
+            s.check(FluidStack.matches(one.gas(), grade("good").copyWithAmount(PipeRules.now().layer())), "handed " + one + ", not one layer of what ran out");
             s.check(end.waiting() == 0, end.waiting() + " mB still wait");
             s.ok();
         });

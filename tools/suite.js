@@ -186,11 +186,14 @@ const SUITE_MODS = [
   // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Cotter (CC-1, 0.1.0: gas from open pipe ends): requires Heddle, and Create, which it stands beside. catnip is the library
-  // nested in Create's jar that Create's own signatures name. The client prefixes are Create's packages that hold nothing but
-  // client code. Held out of the game until the pack's gases are Effluvia's: its own script answers for them until then.
+  // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but
+  // client code (read in 6.0.10's jar); the client classes that sit among common ones they can't name. Held out of the game until the pack's gases are Effluvia's: its own script answers for them until then.
   { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: ['create'],
     requiresOutside: { create: { prefixes: ['com/simibubi/create/', 'net/createmod/catnip/'],
-      clientPrefixes: ['com/simibubi/create/foundation/render/', 'com/simibubi/create/foundation/ponder/', 'com/simibubi/create/infrastructure/ponder/', 'com/simibubi/create/compat/jei/', 'net/createmod/catnip/render/', 'net/createmod/catnip/gui/'] } },
+      clientPrefixes: [
+        ...['foundation/render', 'foundation/item/render', 'foundation/model', 'foundation/blockEntity/renderer', 'foundation/gui/widget', 'foundation/ponder', 'infrastructure/ponder',
+          'infrastructure/gui', 'content/schematics/client', 'content/contraptions/render', 'compat/jei'].map(p => `com/simibubi/create/${p}/`),
+        ...['render', 'gui', 'client', 'impl/client', 'outliner', 'ghostblock', 'config/ui'].map(p => `net/createmod/catnip/${p}/`)] } },
     notInstalled: 'being built: no gas of the pack is in c:gaseous yet' },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api

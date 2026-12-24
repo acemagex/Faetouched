@@ -106,12 +106,23 @@ class WaitingTest {
         assertEquals(Map.of("a", 900, "b", 100), what());
     }
 
+    /** Room for a part of it is reason enough. */
+    @Test
+    void scrapsMakeWayForAPartToo() {
+        add("a", 950);
+        add("b", 50);
+        assertEquals(20, add("c", 70));
+        assertEquals(Map.of("a", 950, "c", 50), what());
+    }
+
     /** A pack may set the most lower than what waits already: nothing is thrown away, and nothing more comes in. */
     @Test
     void aLowerMostThrowsNothingAway() {
         end.restore("a", 5000);
+        end.restore("b", 100);
         assertEquals(10, add("a", 10));
-        assertEquals(Map.of("a", 5000), what());
+        assertEquals(1, add("c", 1));
+        assertEquals(Map.of("a", 5000, "b", 100), what());
     }
 
     @Test

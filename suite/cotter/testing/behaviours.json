@@ -16,6 +16,11 @@
       "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java"
     },
     {
+      "name": "a-packs-file-counts",
+      "says": "the numbers come from the file that the data packs give, not from the code",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeRules.java"
+    },
+    {
       "name": "saved-with-the-world",
       "says": "what waits is written with the world and read back the same",
       "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java"
