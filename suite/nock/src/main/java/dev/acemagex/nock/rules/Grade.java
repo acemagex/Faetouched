@@ -17,6 +17,11 @@ public enum Grade {
         return trueness >= NEARLY_FROM ? NEARLY : CROOKED;
     }
 
+    /** A share as a player reads it, never rounded up: 89.6% is no 90%, from which a bow bends evenly. */
+    public static String percent(final double share) {
+        return (long) Math.floor(share * 100 + 1e-9) + "%";
+    }
+
     /** Of a bow, in the language file. */
     public String key() {
         return switch (this) {

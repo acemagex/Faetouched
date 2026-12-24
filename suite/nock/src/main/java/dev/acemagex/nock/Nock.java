@@ -2,6 +2,7 @@ package dev.acemagex.nock;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
+import dev.acemagex.heddle.api.UnusedUseEvent;
 import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.command.NockCommands;
 import dev.acemagex.nock.item.NockItems;
@@ -11,6 +12,7 @@ import dev.acemagex.nock.stick.NockSounds;
 import dev.acemagex.nock.stick.StickBlock;
 import dev.acemagex.nock.stick.StickPicks;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -39,6 +41,8 @@ public final class Nock {
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> NockCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, StickBlock::usedSneaking);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.LeftClickBlock.class, StickBlock::scrapedPast);
+        // before Stint, which listens at HIGH
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, UnusedUseEvent.class, Staves::used);
         LOG.info("Nock {} loaded", container.getModInfo().getVersion());
     }
 

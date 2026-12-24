@@ -43,8 +43,16 @@ public final class NockEmiPlugin implements EmiPlugin {
     static final int SHEAF = 4;
     static final int OF_EACH = 1;
 
-    /** One step of the making, before EMI has a page of it: what it uses up, what it is done with, and what comes of it, one or several ways. */
-    record Step(boolean arrows, String name, List<EmiIngredient> takes, List<EmiIngredient> with, List<EmiStack> gives, String says) { }
+    /**
+     * One step of the making, before EMI has a page of it: what it uses up, what its page shows of that, what it is done with, and what comes of it, one
+     * or several ways.
+     */
+    record Step(boolean arrows, String name, List<EmiIngredient> takes, List<EmiIngredient> shows, List<EmiIngredient> with, List<EmiStack> gives, String says) {
+        /** The page shows what the step takes. */
+        Step(final boolean arrows, final String name, final List<EmiIngredient> takes, final List<EmiIngredient> with, final List<EmiStack> gives, final String says) {
+            this(arrows, name, takes, takes, with, gives, says);
+        }
+    }
 
     /** A test, which has no game, gives its own. */
     static Supplier<List<Step>> steps = NockEmiPlugin::steps;
@@ -97,10 +105,18 @@ public final class NockEmiPlugin implements EmiPlugin {
         return List.of(
                 new Step(false, "rough_out", List.of(EmiStack.of(NockItems.BOW_STAVE.get())), List.of(knife), List.of(rough), "nock.emi.rough_out"),
                 new Step(false, "tiller", List.of(rough), List.of(knife), tillered, "nock.emi.tiller"),
-                new Step(false, "string", List.of(EmiIngredient.of(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(),
+                new Step(false, "string", List.of(EmiIngredient.of(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(each(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(),
                         Stream.of(0.95, 0.75, 0.45).map(trueness -> EmiStack.of(NockItems.longbow(new Shot(1, trueness)))).toList(), "nock.emi.string"),
                 new Step(true, "arrow", Stream.of(Fittings.ARE_HEADS, Fittings.ARE_WOODS, Fittings.ARE_FEATHERS).map(tag -> EmiIngredient.of(tag, OF_EACH)).toList(), List.of(),
                         IntStream.rangeClosed(Flight.TRUE, Flight.CROOKED).mapToObj(NockEmiPlugin::sheaf).toList(), "nock.emi.fletch"));
+    }
+
+    /**
+     * All of these in one slot, one after the other. EMI keeps stacks of one item apart only where they are told to be compared by all they hold. A page's
+     * own lists have them plain: EMI looks a player's bow up in those, and it is like none of the examples.
+     */
+    static EmiIngredient each(final List<EmiStack> stacks) {
+        return EmiIngredient.of(stacks.stream().map(s -> s.copy().comparison(Comparison.compareComponents())).toList());
     }
 
     /** Three bows that hold a full draw, each less true than the one before. */

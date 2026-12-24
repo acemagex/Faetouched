@@ -71,6 +71,7 @@ public final class Rows {
         ROWS.put("string-strains", Rows::stringStrains);
         ArrowRows.addTo(ROWS);
         StaveRows.addTo(ROWS);
+        MakingRows.addTo(ROWS);
         ROWS.put("string-full", Rows::stringFull);
     }
 

@@ -25,8 +25,9 @@ public final class StaveItem extends Item {
         if (use.getLevel().isClientSide()) return InteractionResult.SUCCESS;
         if (!(use.getPlayer() instanceof ServerPlayer player)) return InteractionResult.FAIL;
         final BlockPos at = new BlockPlaceContext(use).getClickedPos();
-        if (StintApi.workpieces().placeFrom(player, at, use.getClickedFace(), use.getItemInHand(), true, Optional.empty()) != WorkpieceResult.DONE) {
-            player.displayClientMessage(Component.translatable("nock.stave.no_place"), true);
+        final WorkpieceResult placed = StintApi.workpieces().placeFrom(player, at, use.getClickedFace(), use.getItemInHand(), true, Optional.empty());
+        if (placed != WorkpieceResult.DONE) {
+            player.displayClientMessage(Component.translatable(Staves.whyNot(placed)), true);
             return InteractionResult.FAIL;
         }
         use.getLevel().playSound(null, at, SoundType.WOOD.getPlaceSound(), SoundSource.BLOCKS, 1, 0.8F);

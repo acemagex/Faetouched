@@ -23,7 +23,7 @@ Every material here is a placeholder: the recipes are files, and the author sets
 |---|---|
 | Bow stave | Two logs, one over the other |
 | Drawknife | An iron ingot between two sticks |
-| Tillering stick | Four planks and a stick |
+| Tillering stick | Three planks, one over the other, and a stick beside the top one |
 | Bowstring | Three string |
 | Rough bow | A stave, carved in the world |
 | Tillered bow, longbow | The [tillering stick](architecture.md) |
@@ -31,14 +31,13 @@ Every material here is a placeholder: the recipes are files, and the author sets
 
 ## Roughing Out
 
-The use key on a block sets a stave up there as Stint's tall workpiece. With a knife (`#nock:scrapers`) in the hand the first click begins the carving, which is Stint's own: a guide shows the bow in the wood, and all outside it is carved off.
+The use key on a block sets a stave up there as Stint's tall workpiece. With a knife (`#nock:scrapers`) in the hand the first click begins the carving, which is Stint's own: a guide shows the bow in the wood, and all outside it is carved off. Without one nothing is begun, and the stave can be taken back as the stave it was.
 
 - **`StaveItem`** places the piece through Stint's service, so the game's rules for placing hold, the piece keeps the stave with all that was put on it, and a stave half carved can be taken along.
-- **`nock:stave`** is a target kind with no settings: a workpiece placed from a stave, and no other mod's. Its harvest hands on the stave.
+- **`Staves.used`** answers the first click, before Stint does, and begins `nock:bow_stave` by name. Stint would ask every target file for `stint:workpiece` in turn (by path, then by namespace), and would note a stint before it asks for the knife. From then on every click is Stint's.
+- **`nock:stave`** is a target kind with no settings: the two blocks of one workpiece placed from a stave, and no other mod's. Staves that stand side by side are carved each on its own. Its harvest hands on the stave.
 - **`nock:rough_out`** is a yield outcome with no settings: every stave about to be given becomes a rough bow with the same name and other components.
-- **`stint/sequence/rough_bow.json`** holds the guide's boxes, the knife it needs, and what a spoiled stave leaves: two sticks.
-
-**Known limits.** Two staves side by side are one target too large, so neither can be begun. Stint asks target files in the order of their IDs: another mod's file for `stint:workpiece` whose ID comes before `nock:` would take a stave for its own.
+- **`stint/sequence/rough_bow.json`** holds the knife it needs and what a spoiled stave leaves: two sticks. The bow in the wood is **`stint/pattern/rough_bow.json`**, 16 by 32 by 16 cells: a guide of boxes ends at one block's height.
 
 A rough bow gets its limbs, with their stiff places, when it is first laid on a tillering stick. How well it was carved does not tell in them.
 
@@ -50,10 +49,10 @@ How true a thing is stands in one of three words. The figure behind the word is 
 |---|---|---|
 | Roughing out | Nothing: a rough bow is a rough bow | The stave's name and components |
 | Tillering | The word, on the item, once the bow holds a full draw. Before that it would tell what the eye is to find | The limbs, in `nock:bow` |
-| Stringing | The word, beside the bow and on the longbow | All components; the limbs become `nock:shot` |
+| Stringing | The word, on the longbow, and beside the bow as it is strung. Of one that was bent too far the stick says only that | All components; the limbs become `nock:shot` |
 | Fletching | The word, over the table and on the arrow | `crooked` in `nock:made`, a whole number so that sheaves stack |
 
-A bow **bends evenly** from a trueness of 90%, **a little unevenly** from 65%, and unevenly below that (`rules/Grade`). An arrow flies true, is a little crooked, or is crooked (`rules/Flight`).
+A bow **bends evenly** from a trueness of 90%, **a little unevenly** from 65%, and unevenly below that (`rules/Grade`). The percentage on a longbow is never rounded up, so it agrees with the word. An arrow flies true, is a little crooked, or is crooked (`rules/Flight`).
 
 ## Art File
 

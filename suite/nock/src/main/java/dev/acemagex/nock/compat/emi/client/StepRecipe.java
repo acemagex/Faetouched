@@ -86,8 +86,8 @@ final class StepRecipe implements EmiRecipe {
 
     @Override
     public void addWidgets(final WidgetHolder widgets) {
-        int x = (WIDE - (step.takes().size() + step.with().size() + 1) * SLOT - 28) / 2;
-        for (final EmiIngredient in : step.takes()) {
+        int x = (WIDE - (step.shows().size() + step.with().size() + 1) * SLOT - 28) / 2;
+        for (final EmiIngredient in : step.shows()) {
             widgets.addSlot(in, x, 0);
             x += SLOT;
         }
@@ -97,7 +97,7 @@ final class StepRecipe implements EmiRecipe {
         }
         widgets.addTexture(EmiTexture.EMPTY_ARROW, x + 2, 0);
         // made well, less well and badly, one after the other in one slot
-        widgets.addSlot(EmiIngredient.of(step.gives()), x + 28, 0).recipeContext(this);
+        widgets.addSlot(NockEmiPlugin.each(step.gives()), x + 28, 0).recipeContext(this);
         final List<FormattedCharSequence> words = words();
         for (int k = 0; k < words.size(); k++) widgets.addText(words.get(k), 0, TOP + k * font().lineHeight, INK, false);
     }

@@ -8,7 +8,10 @@ import dev.acemagex.heddle.api.Harvest;
 import dev.acemagex.heddle.api.HarvestContext;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.StillThere;
+import dev.acemagex.heddle.api.Target;
 import dev.acemagex.heddle.api.TargetFound;
+import dev.acemagex.heddle.api.TargetId;
+import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.TargetQuery;
 import dev.acemagex.heddle.api.TargetSettings;
 import dev.acemagex.heddle.api.TargetSpec;
@@ -27,8 +30,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 /**
- * The target kind {@code nock:stave}: a workpiece that was placed from a stave, and no other mod's. In all else it is Heddle's own blob of
- * blocks, but that its harvest hands on the stave it was placed from, so that the bow made of it keeps what was put on that. It has no settings.
+ * The target kind {@code nock:stave}: one workpiece two blocks high that was placed from a stave, and no other mod's. In all else it is Heddle's own
+ * blob of blocks, but that its harvest hands on the stave it was placed from, so that the bow made of it keeps what was put on that. It has no settings.
  */
 record StaveTarget(TargetSpec piece) implements TargetSpec {
 
@@ -49,7 +52,8 @@ record StaveTarget(TargetSpec piece) implements TargetSpec {
         return stack.getItem() instanceof StaveItem;
     }
 
-    private static Optional<ItemStack> stave(final ServerLevel level, final BlockPos pos) {
+    /** The stave the workpiece here was placed from, asked at either of its blocks. */
+    static Optional<ItemStack> stave(final ServerLevel level, final BlockPos pos) {
         return StintApi.workpieces().placedFrom(level, pos).filter(StaveTarget::is);
     }
 
@@ -58,9 +62,19 @@ record StaveTarget(TargetSpec piece) implements TargetSpec {
         return piece.kind();
     }
 
+    /** The touched stave alone: a blob of blocks would take two that stand side by side for one, and one too large. */
     @Override
     public TargetFound find(final FindContext ctx) {
-        return ctx.touched() instanceof Touched.Block b && stave(ctx.level(), b.pos()).isPresent() ? piece.find(ctx) : new TargetFound.NotThis();
+        if (!(ctx.touched() instanceof Touched.Block b) || stave(ctx.level(), b.pos()).isEmpty()) return new TargetFound.NotThis();
+        final BlockPos foot = isFoot(ctx.level(), b.pos()) ? b.pos() : b.pos().below();
+        final BlockPos top = foot.above();
+        if (!StintApi.workpieces().is(ctx.level().getBlockState(top)) || isFoot(ctx.level(), top)) return new TargetFound.NotThis();
+        return new TargetFound.Found(new Target(TargetIdentity.of(kind(), ctx.level().dimension(), new TargetId.AtBlock(foot)), List.of(foot, top)));
+    }
+
+    /** Of a workpiece's two blocks the lower one has the block entity, which holds what both are. */
+    private static boolean isFoot(final ServerLevel level, final BlockPos pos) {
+        return level.getBlockEntity(pos) != null;
     }
 
     @Override
