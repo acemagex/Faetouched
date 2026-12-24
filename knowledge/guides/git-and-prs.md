@@ -3,7 +3,7 @@ title: Git, Branches & Pull Requests
 summary: Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - tools/task.js
   - tools/merge-train.js
@@ -25,7 +25,7 @@ Faetouched is a public repository at [github.com/acemagex/Faetouched](https://gi
 
 ## What Is Tracked
 
-Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minecraft/kubejs/`, `minecraft/config/`, `minecraft/defaultconfigs/`, `minecraft/mods/.index/*.pw.toml`, `reference/modlist.csv`, `reference/dumps/`, `reference/sources.json`, `reference/testpack-tiers.json`, `structures/`, `art/`, `tools/`, and `visualizer/` source. Saves, logs, caches, third-party mod jars, `reference/source/`, and `node_modules/` are ignored (`.gitignore`).
+Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/`, `prototypes/`, `minecraft/kubejs/`, `minecraft/config/`, `minecraft/ldlib2/assets/mbd2/`, `minecraft/trees/`, `minecraft/mods/.index/*.pw.toml`, `reference/research/`, `reference/modlist.csv`, `reference/dumps/`, `reference/sources.json`, `reference/testpack-tiers.json`, `structures/`, `art/`, `tools/`, and `visualizer/` source. Saves, logs, caches, third-party mod jars, `reference/source/`, and `node_modules/` are ignored (`.gitignore`).
 
 ## Task & Pull Request Workflow
 
@@ -41,18 +41,20 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
    ```bash
    node tools/verify.js --changed
    ```
+   Its checks run side by side, so a new one may only read files.
    When modifying `suite/` or `fixes/`, also build and test with JDK 21:
    ```bash
    sh ./suite/gradlew -p suite build
    sh ./fixes/gradlew -p fixes build
    ```
+   On the author's PC use `node tools/suite.js check` and `node tools/fixes.js check` instead: they wait for a build slot and for the author's game, and a `gradlew` started by hand does neither ([While the Author Plays](testing/while-the-author-plays.md)).
 4. **Push and open a Pull Request:**
    ```bash
    node tools/task.js gh-pr <issue#>
    ```
    Checks for a clean working tree, runs `tools/verify.js --changed`, pushes the branch, and opens a PR containing `Closes #<issue#>`. (For non-issue branches, push with `git -C "<worktree>" push -u origin <branch>` and open a PR with `gh pr create`.)
 5. **CI & merge:**
-   - GitHub Actions runs both required status checks on every PR: **Verify docs, IDs, lint, schemas & hygiene** (`verify.js --ci --public`) and **Build & test suite + fixes (JDK 21)**, which also checks the built suite jars against the jar rules (`suite.js check --no-build`). A job that hangs fails by itself, after 10 and 30 minutes. A build far slower than its usual 3 to 4 minutes is most likely a slow GitHub runner: cancel it and run it again.
+   - GitHub Actions runs both required status checks on every PR: **Verify docs, IDs, lint, schemas & hygiene** (`verify.js --ci`) and **Build & test suite + fixes (JDK 21)**, which also checks the built suite jars against the jar rules (`suite.js check --no-build`). A job that hangs fails by itself, after 10 and 30 minutes. A build far slower than its usual 3 to 4 minutes is most likely a slow GitHub runner: cancel it and run it again.
    - GitHub's cache holds only Gradle and the libraries (key: the build files), saved by `main` alone. Minecraft's own files may not be given out and pull requests can read the cache, so each run fetches the game from Mojang, and a step fails if a game file is among the cached ones.
    - `main` uses `required_approving_review_count: 0` so the solo maintainer can merge verified agent PRs without self-approval deadlock; external fork PRs still require maintainer merge.
    - Always check CI results after pushing (`gh pr checks <pr#>` or `gh run list --limit 3`, `gh run view <id> --log-failed`).
@@ -90,6 +92,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - **Refuses to start:** no list, an unknown option (there is no force or admin), a second copy running, a main folder not on `main` or ahead of GitHub.
 - It never touches a session's worktree or local branch. The report names each session that must run `git pull --ff-only` before more work on its branch. It knows a session's branch by its name or its upstream; a worktree at the same commit under another name is only pointed out.
 - **Start a branch on top of an open pull request's branch with `--no-track`** (`git worktree add --no-track -b <new> <folder> origin/<its branch>`). Without it git gives the new branch that upstream, its work counts as unpushed work on the pull request below, and that one is set aside. `git branch --unset-upstream <new>` mends it.
+- **Reasons are whole:** a refused commit shows everything the hook said, and each line starts with `Set aside: <number>`, so a filter on that keeps them all.
 - Exit code: 0 all merged, 1 some were not, 2 refused to start. Fix the cause of a set-aside pull request and give its number again. Test: `node tools/test-merge-train.js`.
 
 ## KubeJS Linter
@@ -99,9 +102,15 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - Runs automatically in `.githooks/pre-commit` on staged scripts and inside `node tools/verify.js`.
 - Silence a verified false positive inline with `// kubejs-lint-ignore <name>: <reason>`.
 
+## Editor Tests
+
+`tools/test-editors.js`, a check of `node tools/verify.js`, runs every `*.test.ts` under `visualizer/src/`, mostly those of the data editors ([shared pieces](../../visualizer/src/components/editor/README.md)) against the suite's schemas and samples. A changed schema that an editor can't follow fails it, on GitHub too.
+
+`verify.js --changed` runs them only if the branch changed something in that file's `COVERS`. A run fails if the tests open or import a file that isn't listed there: add it.
+
 ## Safety, Hygiene & Worktree Gotchas
 
-- **Never commit secrets or machine paths:** Credential files (`minecraft/kubejs/config/web_server.json`, `minecraft/config/resourceful-config-web.json`, `.claude/settings.local.json`, `.env*`) must never be read into prompts or committed. `.githooks/pre-commit` runs `tools/secret-scan.ps1` automatically; never bypass hooks (`--no-verify`, `commit -n`). Inspect any new file over `10 MB` manually before committing.
+- **Never commit secrets or machine paths:** Credential files (`minecraft/kubejs/config/web_server.json`, `minecraft/config/resourceful-config-web.json`, `.claude/settings.local.json`, `.env*`) must never be read into prompts or committed. `.githooks/pre-commit` runs `tools/secret-scan.ps1` automatically, and GitHub applies the same rules in `tools/check-repo-hygiene.js`: change both together (`node tools/test-secret-scan-parity.js` compares them). Never bypass hooks (`--no-verify`, `commit -n`). Inspect any new file over `10 MB` manually before committing.
 - **Never link to git-ignored files in markdown:** Reference git-ignored files (logs, local visualizer data, `reference/source/`) in inline backticks, never markdown links, or CI link checks fail.
 - **Files the game rewrites on launch:** Do not stage runtime-dirtied configs unless intentionally modified (`iris.properties`, `jade/*.json`, `fabric/indigo-renderer.properties`, `zfastnoise.mixin.properties`, `sound_physics_remastered/`, `spark/activity.json`, `world_preview/`, `biomeswevegone/world_generation.json`, `.claude/routing-log.md`).
 - **Stage explicit paths:** Never run `git add -A` or `git add .` in a shared working copy. Always inspect `git diff --cached --stat` before committing.

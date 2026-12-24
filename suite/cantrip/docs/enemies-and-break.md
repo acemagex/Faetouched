@@ -3,7 +3,7 @@ title: "Cantrip Enemies, Break Meter & Reactions"
 summary: "Kind/Type/Species taxonomy, 5-step resistance order with 99% Physical ceiling, break meters, enchantment break effects, and weapon hits."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**
 depends_on:
@@ -33,7 +33,7 @@ Computed on every hit in five strict steps:
 4. **Broken modifier:** While broken, resistances **`> 0` halve toward zero** (`99 -> 49`, `100 -> 50`, `150 -> 75`, `200 -> 100`) and weaknesses **`< 0` double** (`-50 -> -100`, `-100 -> -200`) with no default floor.
 5. **Clamp:** Optional `resistance_floor` / `resistance_ceiling` (open by default for enemies). **Players and player summons** cap at `player_resistance_ceiling` (`100`) on the **total only** (so `125` from gear minus `25` from a debuff remains `100`; players never heal from elements).
 
-At load time, the engine computes and logs each enemy's deepest reachable unbroken and broken weakness across all distinct statuses so packs catch runaway vulnerability stacks before play.
+At load time, the engine works out and logs the one deepest weakness any creature can reach across all distinct statuses, so packs catch runaway vulnerability stacks before play.
 
 ## The Break Meter & Broken Window
 
@@ -77,4 +77,4 @@ Auto-targeting effects (`cantrip:chain`, `nearest_enemy`) select `enemy` only, s
 
 - **Creature bearers:** Kind, Type, and Species triggers execute on an isolated `creature_tick_budget` (`8`) and separate root (carrying incoming depth `+1` so chains still terminate at `max_depth`), never draining a player's budgets or queue. `as: near` queries active chunk sections within the maximum loaded trigger range per event.
 - **State Alchemy via triggers:** Cantrip adds no universal enemy state layer. Elemental reactions (such as quenching a protective coat status with Ice into a timed weakness status, then restoring the coat on `status_ended`, or undead Kinds gaining a debuff on Holy hits) are authored directly as Kind/Type/Species `triggers` using `target_status`, `cantrip:remove_status`, `cantrip:status`, and starting `statuses` (applied once on first spawn).
-- **Qualia display decoupling:** `resistance_display` (run at join and player loadout change only; not rewritten on break) and `break_display` (`steps: 4`, firing `on_fill` with `cantrip:break_step`, `on_break`, and `on_end`) invoke pack-configured Heddle outcomes (at most `steps + 2` writes per break cycle) without Cantrip referencing Qualia.
+- **Qualia display decoupling:** `resistance_display` (files are read and checked, but nothing runs them yet; planned at join and on a loadout change) and `break_display` (`steps: 4`, firing `on_fill` with `cantrip:break_step`, `on_break`, and `on_end`) invoke pack-configured Heddle outcomes (at most `steps + 2` writes per break cycle) without Cantrip referencing Qualia.

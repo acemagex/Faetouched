@@ -103,6 +103,7 @@ const { findJdk, parseManifest } = require('./fixes.js');
 const { mainFolder, refuseIfGameRunning } = require('./game-guard.js');
 const { withBuildSlot } = require('./headless-slots.js');
 const world = require('./suite-world.js');
+const { GAVE_UP } = require('./headless-slots.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const STAMP_KEY = 'Suite-Source-Tree';
@@ -172,8 +173,12 @@ const SUITE_MODS = [
   { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
-  // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Pollard (CR-8, #52): requires Heddle, and Dynamic Trees, whose trees it fells. Held out of the game until a player
+  // can fell a tree with it by hand.
+  { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: ['dynamictrees'],
+    requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
+      clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
+    notInstalled: 'being built: only a command fells a tree yet' },
   // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Cotter: an empty shell (tools/suite-new.js), held out of the game until it has content.
@@ -1402,6 +1407,7 @@ function runServer(opts, main, jars) {
   console.log(`suite: node ${args.slice(0).map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}`);
   const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
   process.stdout.write(r.stdout || '');
+  if (r.status === GAVE_UP) throw Object.assign(new Error('the server got no slot in time\nGAVE UP: this server never ran (its own line is above)'), { exit: GAVE_UP });
   const m = /console output: (.+)$/m.exec(r.stdout || '');
   if (!m) throw new Error(`headless-test.js wrote no console log (exit ${r.status})`);
   const log = fs.readFileSync(m[1].trim(), 'utf8');

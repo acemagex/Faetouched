@@ -47,14 +47,14 @@ One carry rule per target: a second file with the same target is refused (the on
 | `aggregate` | no | How several inputs become one reading (below). Left out: the quale's own `combine` |
 | `through` | no | A change to the reading: `{ "offset": n }` or `{ "points": [[x, y], ...] }` (below) |
 | `value` | one of the three | A fixed value to set instead of carrying one, written as the shape writes values (`"rough"`, `70`) |
-| `number` | one of the three | A Heddle quantity over the named inputs, landed on the quale's shape ([a formula](#a-formula-number)), since 0.4.0 |
+| `number` | one of the three | A Heddle quantity over the named inputs, landed on the quale's shape ([a formula](carry-formulas-and-hooks.md#a-formula-number)), since 0.4.0 |
 | `to` | yes | Which outputs receive the value: a list of selectors |
 
 An entry has exactly one of `from`, `value` and `number`. `aggregate` goes with `from` only; `through` goes with `from` and `number`, not with `value`.
 
 **A selector** names inputs or outputs by what they are: `{ "item": "minecraft:raw_iron" }`, `{ "item": "#c:raw_materials/iron" }` (a tag), `{ "fluid": "minecraft:water" }`, `{ "fluid": "#c:water" }`, or `{ "item": "*" }` / `{ "fluid": "*" }` for any. A plain string is short for an item: `"minecraft:raw_iron"`, `"#c:raw_materials/iron"`. Naming by what a stack is works the same for a shapeless grid, a shaped one and a machine's own slots.
 
-**`{ "slot": "product" }`** (since 0.4.0) names an output by the slot name its caller gave it (Heddle's [named output slots](../../heddle/docs/rules-writing.md#outcomes-on-a-named-subject-named-slots)). It goes only in `to`; it is refused in `from` and in `inputs`. **A named slot is reached only by a slot selector:** item and fluid selectors reach the caller's positional outputs only, so a rule written for 0.3.0 writes exactly the outputs it wrote then.
+**`{ "slot": "product" }`** (since 0.4.0) names an output by the slot name its caller gave it (Heddle's [named output slots](../../heddle/docs/rules-context.md#outcomes-on-a-named-subject-named-slots)). It goes only in `to`; it is refused in `from` and in `inputs`. **A named slot is reached only by a slot selector:** item and fluid selectors reach the caller's positional outputs only, so a rule written for 0.3.0 writes exactly the outputs it wrote then.
 
 ## What a rule does
 
@@ -115,6 +115,6 @@ Since 0.4.0 a rule can give its inputs names, so a formula can read them one by 
 
 - **A name** is 1 to 64 of `a-z`, `0-9` and `_`. Its selector is an item or fluid selector; a slot selector is refused, since it names an output.
 - **Binding:** each name is bound to the **first input matching its selector that no earlier name took**: names in file order, inputs in the order the caller hands them. Two names on one selector take two inputs, in order. An input left unbound is still read by `from`.
-- **A name matching no input** is left unbound: a missing subject ([below](#a-named-input-that-matched-nothing-reads-0)).
-- **A caller can name its inputs itself:** a script handing `{ ore: stack, ... }` ([below](#running-a-rule-from-a-script-with-named-inputs)), or a Java caller putting subjects in the context. It needs no `inputs`. **A subject of the same name in the caller's context wins** over the rule's binding, since the caller knows its slots better than a selector can.
+- **A name matching no input** is left unbound: a missing subject ([below](carry-formulas-and-hooks.md#a-named-input-that-matched-nothing-reads-0)).
+- **A caller can name its inputs itself:** a script handing `{ ore: stack, ... }` ([below](carry-formulas-and-hooks.md#running-a-rule-from-a-script-with-named-inputs)), or a Java caller putting subjects in the context. It needs no `inputs`. **A subject of the same name in the caller's context wins** over the rule's binding, since the caller knows its slots better than a selector can.
 - So both routes work: the rule's own selectors for every route that hands an unnamed list (the crafting grid, a Multiblocked2 machine's script, the made notice), and the caller's names for the rest. A rule with no `inputs` and an unnamed list works as in 0.3.0.

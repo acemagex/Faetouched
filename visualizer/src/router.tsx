@@ -21,6 +21,9 @@ import { ProfessionsTab } from '@/tabs/professions'
 import { MobsTab } from '@/tabs/mobs'
 import { CastTab } from '@/tabs/cast'
 import { MagicTab } from '@/tabs/magic'
+import { MagicEditorTab } from '@/magic-editor/tab'
+import { GardenTab } from '@/garden-editor/garden-tab'
+import { gardenSearch } from '@/garden-editor/search'
 import { CommandsTab } from '@/tabs/commands'
 import { BoardTab } from '@/tabs/board'
 import { EntryKind } from '@/shared/cast'
@@ -40,6 +43,8 @@ const TABS = [
   { to: '/mobs', label: 'Mobs' },
   { to: '/cast', label: 'Cast & places' },
   { to: '/magic', label: 'Magic' },
+  { to: '/magic-editor', label: 'Magic editor' },
+  { to: '/garden', label: 'Garden' },
   { to: '/commands', label: 'Commands' },
   { to: '/board', label: 'Board' },
 ] as const
@@ -352,6 +357,17 @@ export const magicRoute = createRoute({
   component: MagicTab,
 })
 
+/** Cantrip's own files, with forms (src/magic-editor/). */
+export const magicEditorRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/magic-editor',
+  /** `<kind> <id>` of the open file, a new draft's `new-<n>`, or `staff`, `notes`, `help`. */
+  validateSearch: z.object({ open: z.string().optional() }),
+  component: MagicEditorTab,
+})
+/** The garden's plants and a plot to try them on (src/garden-editor/). */
+export const gardenRoute = createRoute({ getParentRoute: () => rootRoute, path: '/garden', validateSearch: gardenSearch, component: GardenTab })
+
 export const commandsSearch = z.object({
   /** Filter text across the command, what it does and its group. */
   q: z.string().optional(),
@@ -373,7 +389,7 @@ export const commandsRoute = createRoute({
 /** The job board between the author, Claude and Antigravity (B-215). */
 export const boardRoute = createRoute({ getParentRoute: () => rootRoute, path: '/board', component: BoardTab })
 
-const routeTree = rootRoute.addChildren([indexRoute, treeRoute, biomesRoute, biomeShotsRoute, machinesRoute, ratiosRoute, modsRoute, questsRoute, mobsRoute, castRoute, magicRoute, commandsRoute, boardRoute])
+const routeTree = rootRoute.addChildren([indexRoute, treeRoute, biomesRoute, biomeShotsRoute, machinesRoute, ratiosRoute, modsRoute, questsRoute, mobsRoute, castRoute, magicRoute, magicEditorRoute, gardenRoute, commandsRoute, boardRoute])
 
 export const router = createRouter({ routeTree })
 

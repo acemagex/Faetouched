@@ -1,5 +1,7 @@
 # Stave patterns
 
+Staves are shaped in the game with Stint's [pattern editor](../../../suite/stint/docs/pattern-editor.md). A pattern reaches the game as a Stint pattern file, which a carving step or a Cantrip frame names. This page is the earlier way, in Blockbench, kept for its template.
+
 A stave pattern is the staff hidden inside the wood: the cells a carver must leave standing. Each pattern is one Blockbench project here, started from `stave-template.bbmodel`.
 
 ## Starting one
@@ -38,4 +40,3 @@ Cubes may overlap; the pattern is everything they cover together.
 
 - **The log's height.** The carving test in the game today uses a one-block workpiece (16 tall); the contract plans a two-block log (32 tall), which is what the frame shows. For a one-block pattern, stay under the ring and check with `--size 16,16,16`.
 - **The staff as an item.** Whether the staff in the hand is drawn from this same model is not decided, so the display settings (the Display tab) are left at Blockbench's defaults.
-- **How a pattern reaches the game.** Cantrip's frames will name a pattern (Stint's segment 16, not built). Until then the checker's printed boxes can be pasted into a test sequence's `guide`.

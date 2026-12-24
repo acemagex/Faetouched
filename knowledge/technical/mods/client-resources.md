@@ -3,13 +3,15 @@ title: Client Resource Warnings & Overrides
 summary: Missing models and textures in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - minecraft/kubejs/assets/create_power_loader/**
   - minecraft/kubejs/assets/oilcanister/**
   - minecraft/kubejs/assets/regions_unexplored/**
   - minecraft/kubejs/assets/bits_n_bobs/**
   - minecraft/kubejs/assets/struts/**
+  - tools/missing-assets.js
+  - tools/missing-assets.json
 relates_to:
   - knowledge/technical/mods/worldgen/dtru.md
 ---
@@ -28,6 +30,12 @@ A launch writes a warning to `minecraft/logs/latest.log` for each model, blockst
 | Create Bits 'n' Bobs 2.3.5 | Its chain pulley names the model `chain_rope_half_magnet`, which isn't in the jar. The renderer stores it and draws `chain_pulley_magnet_chain_half` instead, so nothing looks wrong. | `models/block/chain_pulley/chain_rope_half_magnet.json`: that same model |
 | Struts 1.3.1 | The helper block `girder_strut_structure` has no blockstate (two warnings). It is invisible, so nothing looks wrong. | `blockstates/girder_strut_structure.json`, and an empty model with only a particle texture |
 
+## What the log doesn't say
+
+The log is silent about a face without a texture, a missing name, an effect's icon and an entity's skin. `node tools/missing-assets.js` finds those too: it reads every installed pack in the game's order and compares with the log (about 20 seconds, needs the installed mods). A gap that was looked at has its reason in `tools/missing-assets.json`, so only new ones are printed. Its first full run, with what a player really sees and what our own mods still owe in art and sound: [Missing textures, models, sounds and names](../../../reference/research/2026-12-24-missing-assets.md).
+
+A finding is a suspicion until the mod's code is read: two that looked like the worst were pictures and icons the code supplies or never draws.
+
 ## Harmless, left alone
 
 | Warning | Why |
@@ -38,5 +46,7 @@ A launch writes a warning to `minecraft/logs/latest.log` for each model, blockst
 | `Invalid path in pack: longwings:.../hummingbird _clearwing.png` | A stray copy with a space in its name. The right file, `hummingbird_clearwing.png`, is beside it. |
 
 ## When one of these mods is updated
+
+After any mod is added or updated and the game has started once, run `node tools/missing-assets.js`. It names new gaps, and explanations that fit nothing any more.
 
 Look in the new jar for the file the pack supplies (`node tools/jar.js list <mod> <name>`; for Power Loader, read its `block/<loader>/item.json` for `"axis"`). If the mod ships it, recycle the pack's file and take its row out. For dtru, the same once its `rooty_mycotoxic_moss` blockstate names `mycotoxic_nylium`. After a launch, search `latest.log` for `Unable to load model`, `Missing textures in model`, `Exception loading blockstate` and `Missing sound`.
