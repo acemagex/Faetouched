@@ -58,7 +58,7 @@ import net.neoforged.neoforge.items.IItemHandler;
  * pieces it gave. A lit charge is the one thing of Anneal's that ticks on the server ({@link Burn#step}). It is saved and sent only
  * when something happens to it, and whoever has it, a client or a chunk that comes back, steps on from there to the same flame.
  */
-public final class BloomeryEntity extends BlockEntity implements Clearable, Liftable {
+public final class BloomeryEntity extends BlockEntity implements Clearable, Liftable, Fuelled {
 
     /** What the use key can do here. */
     enum Key { FUEL, ORE, CHARGE, LIGHT, PULL, LIFT }
@@ -161,6 +161,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         return Optional.ofNullable(file);
     }
 
+    @Override
     public ItemStack fuel() {
         return fuel;
     }
@@ -191,30 +192,12 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
 
     // ---- laying in and lighting (server) ---------------------------------------------------------------------------
 
-    /** How long one of these burns here, in ticks; 0 for what does not burn. */
-    int worth(final ItemStack stack) {
+    @Override
+    public int worth(final ItemStack stack) {
         return furnace().map(f -> f.worth(stack.getBurnTime(RecipeType.SMELTING))).orElse(0);
     }
 
-    /** Whether it goes in from the hand: a bow or a boat burns as well, and is not to be lost to a click that meant the bellows. */
-    boolean fuelByHand(final ItemStack stack) {
-        return (stack.getMaxStackSize() > 1 || stack.hasCraftingRemainingItem()) && worth(stack) > 0;
-    }
-
-    /** Lays one of these in as fuel. What an older fuel left behind is handed out for it. */
-    Laid layFuel(final ItemStack stack, final Player player) {
-        if (!fuel.isEmpty() && worth(fuel) == 0) {
-            if (!Hands.room(player)) return Laid.FUEL_FULL;
-            Hands.give(player, fuel);
-            fuel = ItemStack.EMPTY;
-        }
-        if (!fuel.isEmpty() && !ItemStack.isSameItemSameComponents(fuel, stack)) return Laid.OTHER_FUEL;
-        if (fuel.getCount() >= stack.getMaxStackSize()) return Laid.FUEL_FULL;
-        setFuel(stack.copyWithCount(fuel.getCount() + 1));
-        stack.shrink(1);
-        return Laid.LAID;
-    }
-
+    @Override
     public void setFuel(final ItemStack stack) {
         fuel = stack;
         changed();
@@ -287,7 +270,8 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     // ---- the fire --------------------------------------------------------------------------------------------------
 
     /** Steps the fire up to now. On a client it burns what fuel it was sent with, and waits for the server to say more. */
-    void advance() {
+    @Override
+    public void advance() {
         if (burn == null || level == null) return;
         final long now = level.getGameTime();
         final Rules rules = rules().orElse(null);
@@ -335,14 +319,11 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         return Optional.of(p.pull());
     }
 
-    /** Puts the next fuel into the fire; false when there is none. What it leaves behind stays in its place, or falls when more lies there. */
+    /** Puts the next fuel into the fire; false when there is none. */
     private boolean feed() {
         final int ticks = worth(fuel);
         if (ticks <= 0) return false;
-        final ItemStack left = fuel.getCraftingRemainingItem();
-        fuel.shrink(1);
-        if (fuel.isEmpty()) fuel = left;
-        else if (!left.isEmpty()) StationEntity.fall(level, worldPosition.above(), left);
+        fuel = Fuelled.caught(level, worldPosition, fuel, 1);
         burn = burn.fuelled(ticks);
         return true;
     }

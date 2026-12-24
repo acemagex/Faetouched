@@ -208,6 +208,17 @@ const MUTANTS = [
     from: 'over() ? gone : gone + 1', to: 'gone + 1', expect: 'BurnTest' },
   { name: 'a charge with less than no time in a colour is read', file: JAVA + 'piece/ChargeState.java',
     from: 'Codec.intRange(0, Integer.MAX_VALUE)', to: 'Codec.INT', expect: 'ChargeStateTest' },
+  // the hearth's fuel
+  { name: 'a hearth burns more fuel than lies there', file: JAVA + 'rules/Embers.java',
+    from: 'Math.min(Math.max(0, now - at), lasts())', to: 'Math.max(0, now - at)', expect: 'EmbersTest' },
+  { name: 'the next fuel catches a tick late', file: JAVA + 'rules/Embers.java',
+    from: 'Math.ceilDiv(gone - left, (long) worth)', to: 'Math.floorDiv(gone - left, (long) worth)', expect: 'EmbersTest' },
+  { name: 'a hearth with nothing in it uses fuel', file: JAVA + 'rules/Embers.java',
+    from: 'return new Embers(left, more, worth, now);', to: 'return burnt(now);', expect: 'EmbersTest' },
+  { name: 'fuel lasts in a hearth as in a furnace', file: JAVA + 'rules/Fire.java',
+    from: 'Math.floor(furnaceTicks * fuel)', to: 'furnaceTicks', expect: 'FireTest' },
+  { name: 'out of the fire a piece keeps its heat', file: JAVA + 'piece/Reading.java',
+    from: 'now.settled(metal.cooling(now.degrees()), metal, work.shaping(), time)', to: 'now', expect: 'ReadingTest' },
   { name: 'what burns for a moment burns for nothing', file: JAVA + 'rules/Bloomery.java',
     from: 'Math.max(1, Math.floor(furnaceTicks * fuel))', to: 'Math.floor(furnaceTicks * fuel)', expect: 'BurnTest' },
   // the best Forging a metal gives

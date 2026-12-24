@@ -30,6 +30,15 @@ class FireTest {
     }
 
     @Test
+    void aFuelBurnsForItsShareOfTheFurnacesTime() {
+        assertEquals(533, FIRE.worth(1600), "charcoal");
+        assertEquals(33, FIRE.worth(100), "a stick");
+        assertEquals(1, FIRE.worth(1), "whatever burns at all burns for a tick");
+        assertEquals(0, FIRE.worth(0), "a stone does not burn");
+        assertEquals(0, FIRE.worth(-1));
+    }
+
+    @Test
     void aStrokeTakesItsTime() {
         final Blaze b = FIRE.pulled(Blaze.NONE, 100);
         assertTrue(FIRE.ready(Blaze.NONE, 0), "a new world's first tick too");

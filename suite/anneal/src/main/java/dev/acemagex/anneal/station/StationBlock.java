@@ -51,6 +51,20 @@ public abstract class StationBlock extends FacingBlock {
     /** What the use key does when no piece is laid down (server). */
     protected abstract void used(ServerPlayer player, StationEntity station, Direction face);
 
+    /** What the use key does here when the main hand holds something of the station's own that goes before any piece; false when it holds nothing such (server). */
+    protected boolean feeds(final ServerPlayer player, final StationEntity station) {
+        return false;
+    }
+
+    /** What a machine that clicks as a player does can do here: nothing (server). */
+    protected void worked(final ServerPlayer machine, final StationEntity station) {
+    }
+
+    /** What the lifting gesture takes, when there is something to take (server). */
+    protected void lift(final ServerPlayer player, final StationEntity station) {
+        take(player, station);
+    }
+
     /** A piece was laid down by this player (server). */
     protected void laid(final ServerPlayer player, final StationEntity station) {
     }
@@ -66,15 +80,19 @@ public abstract class StationBlock extends FacingBlock {
         if (!(level.getBlockEntity(pos) instanceof StationEntity station)) return ItemInteractionResult.sidedSuccess(level.isClientSide());
         if (level.isClientSide() || !(player instanceof ServerPlayer server)) {
             // the client knows a press that lifts or lays for as long as the server does, or the key held on would go over to a block in either hand
-            final boolean moves = station.held().isEmpty() ? Hands.carrying(AnnealData.client(), player).isPresent() : lifting(player);
+            final boolean moves = lifting(player) ? station.liftable() : station.held().isEmpty() && Hands.carrying(AnnealData.client(), player).isPresent();
             if (!station.stillHeld(player) && moves) station.pressed(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
-        if (machine(server)) return ItemInteractionResult.CONSUME;
-        if (lifting(server) && !station.held().isEmpty()) {
-            take(server, station);
+        if (machine(server)) {
+            worked(server, station);
+            return ItemInteractionResult.CONSUME;
+        }
+        if (lifting(server) && station.liftable()) {
+            lift(server, station);
             return ItemInteractionResult.SUCCESS;
         }
+        if (feeds(server, station)) return ItemInteractionResult.SUCCESS;
         final Definitions<Item> defs = AnnealData.server();
         final Optional<InteractionHand> carrying = Hands.carrying(defs, server);
         if (station.held().isEmpty() && carrying.isPresent()) {
@@ -97,8 +115,8 @@ public abstract class StationBlock extends FacingBlock {
     }
 
     /**
-     * Whether a machine clicks here as a player does, such as Create's deployer. It works no station: metal can be lost by a hand on
-     * it, and only a player reads the word that comes first. It may also carry its owner's ID, so their visit would count as its own.
+     * Whether a machine clicks here as a player does, such as Create's deployer. It feeds a fire and works no station: metal can be
+     * lost by a hand on it, and only a player reads the word that comes first. It may also carry its owner's ID, so their visit would count as its own.
      */
     public static boolean machine(final Player player) {
         return player instanceof FakePlayer && !(TestSwitch.on() && player.getGameProfile().getName().startsWith(ROW_SMITH));

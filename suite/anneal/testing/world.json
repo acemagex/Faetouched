@@ -1,6 +1,7 @@
 [
   { "id": "anneal-cools", "watches": ["anneal_metal.air"], "cmd": "anneal test row cools", "waitFor": "\\[anneal-test\\] cools ok", "failOn": "\\[anneal-test\\] cools FAIL", "timeoutMin": 2 },
   { "id": "anneal-heats", "watches": ["anneal_fire.steady", "anneal_fire.soak", "anneal_fire.pull", "anneal_fire.fade", "anneal_fire.stroke"], "cmd": "anneal test row heats", "waitFor": "\\[anneal-test\\] heats ok", "failOn": "\\[anneal-test\\] heats FAIL", "timeoutMin": 2 },
+  { "id": "anneal-hearth-out", "watches": ["anneal_fire.fuel", "anneal/out-of-fuel-it-cools", "anneal/an-idle-fire-keeps-its-fuel"], "cmd": "anneal test row hearth-out", "waitFor": "\\[anneal-test\\] hearth-out ok", "failOn": "\\[anneal-test\\] hearth-out FAIL", "timeoutMin": 2 },
   { "id": "anneal-leaves", "watches": ["anneal/leaving-ends-the-visit", "anneal_work.chill"], "cmd": "anneal test row leaves", "waitFor": "\\[anneal-test\\] leaves ok", "failOn": "\\[anneal-test\\] leaves FAIL", "timeoutMin": 2 },
   { "id": "anneal-pours", "watches": ["anneal_bath.fluid", "anneal/one-press-one-bucket"], "cmd": "anneal test row pours", "waitFor": "\\[anneal-test\\] pours ok", "failOn": "\\[anneal-test\\] pours FAIL", "timeoutMin": 2 },
   { "id": "anneal-tempers", "watches": ["anneal_fire.beside", "anneal_metal.temper", "anneal_metal.best", "anneal/tempered-is-done", "anneal_work.result", "anneal_work.forging", "anneal_work.quench"], "cmd": "anneal test row tempers", "waitFor": "\\[anneal-test\\] tempers ok", "failOn": "\\[anneal-test\\] tempers FAIL", "timeoutMin": 2 },
@@ -49,5 +50,7 @@
   { "id": "anneal-bloom-purity", "watches": ["anneal/purity-goes-with-the-piece"], "cmd": "anneal test row bloom-purity", "waitFor": "\\[anneal-test\\] bloom-purity ok", "failOn": "\\[anneal-test\\] bloom-purity FAIL", "timeoutMin": 3 },
   { "id": "anneal-bloom-gone", "watches": ["anneal/a-charge-nobody-can-read"], "cmd": "anneal test row bloom-gone", "waitFor": "\\[anneal-test\\] bloom-gone ok", "failOn": "\\[anneal-test\\] bloom-gone FAIL", "timeoutMin": 3 },
   { "id": "anneal-bloom-guarded", "watches": ["anneal/a-guard-at-the-furnace"], "cmd": "anneal test row bloom-guarded", "waitFor": "\\[anneal-test\\] bloom-guarded ok", "failOn": "\\[anneal-test\\] bloom-guarded FAIL", "timeoutMin": 3 },
+  { "id": "anneal-hearth-hands", "watches": ["anneal/a-hand-feeds-the-hearth", "anneal/fuel-falls-with-the-hearth"], "cmd": "anneal test row hearth-hands", "waitFor": "\\[anneal-test\\] hearth-hands ok", "failOn": "\\[anneal-test\\] hearth-hands FAIL", "timeoutMin": 2 },
+  { "id": "anneal-hearth-fed", "watches": ["anneal/machines-feed-the-hearth"], "cmd": "anneal test row hearth-fed", "waitFor": "\\[anneal-test\\] hearth-fed ok", "failOn": "\\[anneal-test\\] hearth-fed FAIL", "timeoutMin": 2 },
   { "id": "anneal-restart-before", "cmd": "anneal test row restart-before", "waitFor": "\\[anneal-test\\] restart-before ok", "failOn": "\\[anneal-test\\] restart-before FAIL", "timeoutMin": 2 }
 ]

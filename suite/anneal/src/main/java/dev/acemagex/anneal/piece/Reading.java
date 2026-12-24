@@ -52,6 +52,11 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int pu
         return new Reading(state, work, metal, purity, after);
     }
 
+    /** The same piece at a later moment, in still air since this one. */
+    public Reading cooled(final long time) {
+        return with(now.settled(metal.cooling(now.degrees()), metal, work.shaping(), time));
+    }
+
     /** How well it is forged, 0 to 1: of the best its metal gives, the share that the smith's faults left. So each fault shows, on poor metal too. */
     public double forging() {
         return work.shaping().score(now) * metal.best().at(purity);

@@ -72,6 +72,17 @@ class ReadingTest {
     }
 
     @Test
+    void outOfTheFireItCoolsFromThatMomentOn() {
+        final Reading hot = blade(50, 1).with(new Piece(1200, 100, 5, 2, false, 18, 1, Piece.UNTOLD, Quenched.NEVER));
+        final Piece later = hot.cooled(400).now();
+        assertEquals(20 + 1180 * Math.exp(-0.5), later.degrees(), 1e-9);
+        assertEquals(400, later.at());
+        assertTrue(later.burnt() > 5, "it burns on while it is over white");
+        assertEquals(later.degrees(), hot.cooled(250).cooled(400).now().degrees(), 1e-9, "in one gap as in two");
+        assertEquals(hot.now(), hot.cooled(100).now());
+    }
+
+    @Test
     void theSmithReadsWhatTheBladeCarriesAndWhatItsMetalGives() {
         assertEquals(List.of("anneal.forging.best", 72, 72), word(blade(50, 0)), "0.725 is stored as 72");
         assertEquals(List.of("anneal.forging.best", 33, 60), word(blade(0, 3)));
