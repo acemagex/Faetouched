@@ -26,6 +26,14 @@ public interface Scenes {
      */
     SceneHandle put(ResourceLocation id, Scene scene);
 
+    /**
+     * Shows a scene as {@link #put(ResourceLocation, Scene)} does, drawn as {@code look} says: a scene in front of the world,
+     * or one in full light. The look holds until the next put, which asks anew. Since 0.27.0.
+     *
+     * @throws IllegalArgumentException as {@link #put(ResourceLocation, Scene)}
+     */
+    SceneHandle put(ResourceLocation id, Scene scene, SceneLook look);
+
     void remove(ResourceLocation id, TargetIdentity target);
 
     /** Every scene under the ID. */

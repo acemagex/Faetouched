@@ -31,6 +31,8 @@ HeddleClientApi.scenes().put(MY_SCENES, scene);
 
 `put` refuses an ID nobody registered and a zone point in a scene whose target is not a zone. Putting a scene again replaces the last one for that target; a drawing whose key and form did not change keeps what this client did to it (points appended to a ribbon, marks, a meter's override). `SceneHandle.putDrawing` stamps a drawing on this client alone (a crack under the player's own hit, shown before the server's word) until the next `put`.
 
+A scene that nothing in the world covers: [scenes-in-front.md](scenes-in-front.md).
+
 ## Frames
 
 Everything sits in its anchor's frame. On a block face the frame's x runs along the face's u, y out of the face, z along v (`AnchorFrames.faceTurn`); a zone point's normal takes the same frame; an entity point's frame is the entity's own (its `AnchorFrame`, or its body yaw and pitch, interpolated each frame) turned so +y lies along the point's normal. So drawings and props on an entity ride it as it moves.
