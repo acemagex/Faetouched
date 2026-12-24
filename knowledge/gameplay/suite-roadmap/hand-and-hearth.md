@@ -12,6 +12,7 @@ depends_on:
   - suite/handandhearth/docs/surface.md
   - suite/handandhearth/docs/vessel.md
   - suite/handandhearth/docs/site.md
+  - suite/handandhearth/docs/scripts-and-viewers.md
 relates_to:
   - knowledge/gameplay/factories.md
   - knowledge/gameplay/textiles.md
@@ -21,7 +22,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files and the four kinds of block ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page.
+**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page.
 
 ## Capability Boundaries
 
@@ -56,9 +57,9 @@ Services designed on paper in the gameplan and scheduled for Heddle only when `H
 - **Station hold & station-stint contract:** Reserves a station against hoppers and other players while a Stint runs on it, reading/writing station slots through Heddle quantities and outcomes.
 - **Rooms & spatial fields (Phase 4):** Capped flood-fill room detection (*roofed & airy*) and spatial fields (`Iron Shadow`, hearth warmth, ward reach).
 
-## Open Questions
+## In EMI and Jade
 
-1. How `Hand and Hearth` processes surface timing windows, fouling conditions, and multi-slot states cleanly in EMI and Jade (Pillar 5).
+EMI has a page for each process at each station, with every stage's time window, conditions and what it becomes. Jade tells pools and levels; how a piece stands is read on the piece itself ([scripts and viewers](../../../suite/handandhearth/docs/scripts-and-viewers.md)).
 
 ## Sources
 

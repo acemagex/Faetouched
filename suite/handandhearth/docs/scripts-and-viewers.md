@@ -1,0 +1,73 @@
+---
+title: "Hand and Hearth in Scripts, Jade and EMI"
+summary: "Making stations in a KubeJS startup script, what Jade says of a station's pools and levels, and the pages EMI has for its processes."
+kind: guide
+status: active
+updated: 2026-12-23
+covers:
+  - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/compat/**
+  - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/page/**
+  - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/rules/Lasting.java
+depends_on:
+  - suite/handandhearth/docs/data-formats.md
+  - suite/handandhearth/docs/surface.md
+---
+
+# Hand and Hearth in Scripts, Jade and EMI
+
+KubeJS, Jade and EMI are optional, each by itself. Without one of them the mod is whole, and only what this page says of that one is missing.
+
+## Stations from a Script
+
+A startup script makes the block. What happens in it is for a [station file and process files](data-formats.md) of the pack's data, which `/reload` reads anew; the block itself changes only with a restart.
+
+```js
+// kubejs/startup_scripts/stations.js
+StartupEvents.registry('block', event => {
+  event.create('mypack:salting_table', 'handandhearth:surface').grid(4, 2).height(0.5).margin(0.125)
+})
+```
+
+| Type | Makes | Its own calls |
+|---|---|---|
+| `handandhearth:stack` | A [layered stack](stack.md) | `heap()`: begins where its thing is laid, is gone with its last layer, and has no item |
+| `handandhearth:surface` | A [slotted surface](surface.md) | `grid(across, rows)`, `height(blocks)`, `margin(blocks)` |
+| `handandhearth:vessel` | A [vessel](vessel.md) | `height(blocks)`, `inset(blocks)`, `holds(thousandths of a bucket)`, `lid()` |
+| `handandhearth:site` | A [process site](site.md) | `body(...)`, `place(...)`, `handle(name, ...)`, `arrow(...)` |
+
+- A stack, a surface and a site also take `tool('#a:tag')`: what lifts a finished thing off, instead of an empty hand. Hoppers then take nothing.
+- Each spot of a site is six numbers in blocks: to the right, up, and towards whoever stands before the block, all from the middle of its floor; then how wide, high and deep it is.
+- KubeJS's own calls for strength, sound, tool, item, tags, textures, models and drops work as on any block. Those a station has no use for (`rightClick`, `randomTick`, `blockEntity`, `box`, `property` and their like) do nothing, and the startup log names them.
+- A size nobody could work, such as a height of 0, 41 places, or 48 places and handles together, stops the block with a line in the startup log.
+- Where the pack has no model, the block is a plain box of its size, in the script's textures or in one of the block's own name. A stack has a model for each number of layers: `<name>` for none, then `<name>_1` to `<name>_8`.
+
+There are no events and nothing to call from a server script: outcomes run what a process file names.
+
+## Jade
+
+Whoever looks at a station reads a line for each pool and each level of its [station file](data-formats.md): "Fuel: 12 of 8000", "Heat: 52.3". Pools come first, each group by name, four at most; sneaking shows them all. The numbers are the server's at that moment. What lies in the station, its stage and how far along it is are read in the world, on the part itself, and Jade does not repeat them. Jade's settings switch the lines off (`handandhearth:stores`).
+
+## EMI
+
+Each station that a process names is a category, with its block as the icon and the workstation. A heap and an anchor have no item, so their category has a clock and no workstation. A process has a page for each station, and one for each part of four stages when it has more.
+
+A page shows what goes in, or that it begins by itself; then a row for each pool the process goes by, with what fills it and the tools of its handles; then each stage in order:
+
+- its name, and how long each dose wants when it is right: "10 to 30 min with Heat at least 80";
+- what is used up: "3 of Salt"; what must not be missing for long: "at most 4 min without Mulberry leaves";
+- what too little and too much become;
+- the things that come off, as items that EMI can look up, each with how the work must stand for it.
+
+A time is told in the largest unit that keeps it within a tenth, by the process's clock: by the `day` clock, days and hours of the day. "At best" marks a dose that does not gain the same in every tick, or that loses: the page tells the shortest time there is, since it cannot know how things will stand.
+
+A process is found by what goes in and by everything that may come off. EMI's recipe tree leaves these pages out: what comes off goes by when it is taken, which the tree cannot know.
+
+## Words
+
+A pack names what its files name in its own language file. Jade, EMI and the station itself read the same keys. A name without a text is shown as it is in the file, with spaces for its underscores.
+
+| Key | Names |
+|---|---|
+| `handandhearth.stage.<namespace>.<path>.<name>` | A stage of a process, with a dot for each slash |
+| `handandhearth.measure.<name>` | A pool, a level or a reading |
+| `handandhearth.handle.<name>` | A handle of a site |
