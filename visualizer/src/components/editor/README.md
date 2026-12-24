@@ -1,0 +1,42 @@
+# Shared pieces for data editors
+
+What an editor of the suite's data files needs, whatever the mod: a form drawn from the mod's own JSON Schemas, errors in plain words at the field, undo, and a comparison before saving. Nothing here knows a mod. An editor keeps its own code in `visualizer/src/<name>-editor/`.
+
+| File | What |
+|---|---|
+| `schema.ts` | Reads the schemas: `validate` (problems with their places), `shapeAt` (what a place may hold), `startValue`, `unsupported` |
+| `pointer.ts` | Places in a value; `setAt` changes one and keeps the rest and the order of the keys |
+| `json-text.ts` | The text to write: a file's own indent and line endings are kept |
+| `diff.ts` | A comparison by lines and by places |
+| `history.ts`, `history-hook.tsx` | Undo and redo: `useHistory`, `UndoButtons`, `undoKeys` |
+| `controls.tsx` | `Field` (label, help, errors) and the inputs: text, number, choice, yes or no, text with suggestions, JSON |
+| `form.tsx` | `SchemaForm`: every field a schema names; `Place` and `Fields` for an editor that lays out its own |
+| `problem-list.tsx` | Everything wrong in one list; a click leads to the field |
+| `compare.tsx` | `Compare` and `SaveDialog`: the files a save changes, line by line, before it writes |
+
+## A form
+
+```tsx
+const files = { 'trellis/schemas/plant.schema.json': …, 'heddle/schemas/rule.schema.json': … } // paths from suite/, so $refs resolve
+const at = locate(files, 'trellis/schemas/plant.schema.json')
+const file = useHistory<Json>(startValue(files, [at]))
+const problems = [...validate(files, at, file.value), ...whatOnlyThisEditorKnows(file.value)]
+
+<div onKeyDown={undoKeys(file)}>
+  <UndoButtons {...file} />
+  <ProblemList problems={problems} />
+  <SchemaForm files={files} at={at} value={file.value} problems={problems}
+    onChange={(path, next, what) => file.set((v) => setAt(v, path, next), what, toPointer(path))}
+    suggest={(path) => (path.at(-1) === 'item' ? itemIds : undefined)}
+    draw={(place, shape) => (shape.defs.includes('growth') ? <GrowthRows {...place} /> : undefined)} />
+</div>
+```
+
+- Read the schema files as they are (over the dev server); never copy a rule out of one.
+- A check that no schema holds is a `Problem` too: `{ path, rule: 'my-check', message }`. It then shows at its field and in the list.
+- `words` gives a definition or a pattern better words than its code: `{ defs: { quantity: 'a Heddle quantity' } }`.
+- A value that no form can draw stays visible as JSON, and an unknown key stays with its error: nothing in a file is ever hidden or dropped.
+
+## Tests
+
+`node tools/test-editors.js` runs every `*.test.ts` here and in each `<name>-editor/` folder; it is a check of `node tools/verify.js`, so GitHub runs it on every pull request. `schema.test.ts` takes every data file and every broken sample of the suite through `validate`, beside `tools/suite-schemas.js`. The tests need no `node_modules`: they import only Node's own modules and relative `.ts` files.

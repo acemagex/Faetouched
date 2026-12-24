@@ -41,6 +41,7 @@ The sun and moon button in the header switches light, dark and the system's choi
 | `scripts/lib/adapters.ts` | One adapter per recipe format, and the generic fallback |
 | `scripts/lib/biomes.ts` | `biomes.json`: biomes with base spawns, natural materials (ore and disk features with heights) and Ore Excavation veins; mobs with their drops |
 | `scripts/lib/links.ts` | The cross-link index (`links.json`): for each key, where it appears, as counts; one contributor per family of links |
+| `src/components/editor/` | The shared pieces of the data editors: forms drawn from the suite's own schemas, errors at the field, undo, the comparison before saving ([its README](src/components/editor/README.md)) |
 | `src/shared/data.ts` | Zod schemas for the data files, shared by the build and the app |
 | `src/shared/keys.ts` | The global keys (`item:`, `tag:`, `recipe:`, `type:`, `mod:`, …), one per entry in every tab |
 | `src/shared/biome-index.ts` | Which biomes contain a key (a biome, mob, item or block), and how: the one rule for the index and the biomes tab |

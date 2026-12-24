@@ -99,6 +99,10 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - Runs automatically in `.githooks/pre-commit` on staged scripts and inside `node tools/verify.js`.
 - Silence a verified false positive inline with `// kubejs-lint-ignore <name>: <reason>`.
 
+## Editor Tests
+
+`tools/test-editors.js`, a check of `node tools/verify.js`, runs the tests of the visualizer's data editors ([shared pieces](../../visualizer/src/components/editor/README.md)) against the suite's schemas and samples. A changed schema that an editor can't follow fails it, on GitHub too.
+
 ## Safety, Hygiene & Worktree Gotchas
 
 - **Never commit secrets or machine paths:** Credential files (`minecraft/kubejs/config/web_server.json`, `minecraft/config/resourceful-config-web.json`, `.claude/settings.local.json`, `.env*`) must never be read into prompts or committed. `.githooks/pre-commit` runs `tools/secret-scan.ps1` automatically; never bypass hooks (`--no-verify`, `commit -n`). Inspect any new file over `10 MB` manually before committing.
