@@ -67,7 +67,7 @@ public final class Fixes {
             Map.of("createdieselgenerators", List.of("1.21.1-1.3.16"), "create", List.of("6.0.10")),
             List.of("dieselgenerators.FermenterPackagesMixin"),
             "A Bulk Fermenter takes every stack of a package, whichever of its blocks the packager faces (all but the "
-                    + "first stack of an item were deleted)");
+                    + "first stack of an item were deleted), and none if a contraption took part of it away");
 
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",
