@@ -51,20 +51,44 @@ public final class StrokeRows implements PickHandler {
     private static final Logger LOG = LogUtils.getLogger();
     /** How long a player has to cross. */
     private static final int WAIT_TICKS = 1200;
-    /** How long after a crossing the cancel may still come. */
-    private static final int GRACE_TICKS = 5;
 
     private final PickService picks;
-    /** What the handler heard of the row's stroke, in order. */
-    private final List<PickPhase> heard = new ArrayList<>();
+    private Watch watch = new Watch();
     /** The player the row runs for, or null when none runs. */
     private ServerPlayer player;
     private ResourceKey<Level> from;
     private int age;
-    private int since;
 
     public StrokeRows(final PickService picks) {
         this.picks = picks;
+    }
+
+    /** What the handler heard of one run's stroke, and what it says of the crossing. Plain, tested without a game. */
+    static final class Watch {
+        private final List<PickPhase> heard = new ArrayList<>();
+        /** Whether the player had crossed when the stroke ended; null while it is held. */
+        private Boolean endedAcross;
+
+        void heard(final PickPhase phase, final boolean across) {
+            heard.add(phase);
+            if (endedAcross == null && (phase == PickPhase.CANCEL || phase == PickPhase.RELEASE)) endedAcross = across;
+        }
+
+        boolean held() {
+            return endedAcross == null && heard.contains(PickPhase.PRESS);
+        }
+
+        /** Whether there is something to judge: the stroke ended, or the player is across. At once, so that no later end passes for the crossing's. */
+        boolean decided(final boolean across) {
+            return endedAcross != null || across;
+        }
+
+        /** What is wrong, or null. */
+        String wrong() {
+            if (endedAcross == null) return "the stroke is still held after the crossing";
+            if (!endedAcross) return "the stroke ended before the crossing: the handler heard " + heard;
+            return heard.equals(List.of(PickPhase.PRESS, PickPhase.CANCEL)) ? null : "the handler heard " + heard;
+        }
     }
 
     /** Joins {@code /heddle}, whose own commands are registered before it. */
@@ -75,19 +99,24 @@ public final class StrokeRows implements PickHandler {
 
     @Override
     public void picked(final PickEvent event) {
-        if (player != null && event.player().getUUID().equals(player.getUUID())) heard.add(event.report().phase());
+        if (player != null && event.player().getUUID().equals(player.getUUID())) watch.heard(event.report().phase(), across());
+    }
+
+    private boolean across() {
+        return !player.level().dimension().equals(from);
     }
 
     private int run(final CommandSourceStack source) {
         if (player != null) {
-            LOG.info("[heddle-test] {} FAIL it is still running", ROW);
+            // no verdict: it would read as the waiting run's
+            source.sendFailure(Component.literal("[heddle-test] " + ROW + " already waits for " + player.getScoreboardName() + " to cross"));
             return 0;
         }
         final ServerPlayer real = source.getPlayer();
         try {
             if (real == null) return standIn(source.getServer()) ? 1 : 0;
             open(real);
-            if (!heard.equals(List.of(PickPhase.PRESS))) return finish("the press was refused; the handler heard " + heard) ? 1 : 0;
+            if (!watch.held()) return finish("the press was refused; the handler heard " + watch.heard) ? 1 : 0;
             LOG.info("[heddle-test] {} waits for {} to cross", ROW, real.getScoreboardName());
             source.sendSuccess(() -> Component.literal("[heddle-test] Cross into another dimension within " + WAIT_TICKS / 20 + " seconds."), false);
             return 1;
@@ -103,8 +132,7 @@ public final class StrokeRows implements PickHandler {
         player = p;
         from = p.level().dimension();
         age = 0;
-        since = 0;
-        heard.clear();
+        watch = new Watch();
         final BlockPos floor = p.blockPosition().below();
         picks.receive(p, new PickReport(SCENE, TestScenes.atBlock(from, floor), "held", PickButton.USE, PickPhase.PRESS, 1,
                 List.of(PickSample.hit(new Anchor.Face(floor, Direction.UP, 0.5F, 0.5F), Direction.UP, 0, 0))));
@@ -120,10 +148,10 @@ public final class StrokeRows implements PickHandler {
         p.moveTo(0.5, 100, 0.5, 0, 0);
         open(p);
         if (there == null) return finish("this server has one dimension");
-        if (!heard.equals(List.of(PickPhase.PRESS))) return finish("the press was refused; the handler heard " + heard);
+        if (!watch.held()) return finish("the press was refused; the handler heard " + watch.heard);
         try {
             p.changeDimension(new DimensionTransition(there, new Vec3(0.5, 100, 0.5), Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
-            return finish(p.level() == there ? wrong() : "the stand-in did not cross");
+            return finish(p.level() == there ? watch.wrong() : "the stand-in did not cross");
         } finally {
             if (p.level() == there) there.removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
         }
@@ -132,24 +160,22 @@ public final class StrokeRows implements PickHandler {
     /** Each server tick, while a player has yet to cross. */
     public void tick() {
         if (player == null) return;
-        if (player.hasDisconnected() || player.isRemoved()) finish("the player left or died first");
-        else if (!player.level().dimension().equals(from)) {
-            if (++since > GRACE_TICKS) finish(wrong());
-        } else if (heard.size() > 1) finish("the stroke ended before the crossing: the handler heard " + heard);
+        if (watch.decided(across())) finish(watch.wrong());
+        else if (player.hasDisconnected() || player.isRemoved()) finish("the player left the world first");
         else if (++age > WAIT_TICKS) finish("nobody crossed");
     }
 
-    /** What is wrong after a crossing, or null. */
-    private String wrong() {
-        if (heard.equals(List.of(PickPhase.PRESS, PickPhase.CANCEL))) return null;
-        return heard.size() == 1 ? "the stroke is still held after crossing to " + player.level().dimension().location() : "the handler heard " + heard;
+    /** ServerStoppedEvent: a run that still waits is forgotten, not carried into the next world. */
+    public void forget() {
+        player = null;
     }
 
-    /** Ends the row, and a stroke it left open. */
+    /** Ends the row, and its stroke if that is still held (one the player holds by now for something else is theirs). */
     private boolean finish(final String why) {
         final ServerPlayer p = player;
+        final boolean held = watch.held();
         player = null;
-        if (p != null) picks.endStroke(p, p instanceof FakePlayer);
+        if (p != null && (held || p instanceof FakePlayer)) picks.endStroke(p, p instanceof FakePlayer);
         LOG.info("[heddle-test] {} {}", ROW, why == null ? "ok" : "FAIL " + why);
         return why == null;
     }

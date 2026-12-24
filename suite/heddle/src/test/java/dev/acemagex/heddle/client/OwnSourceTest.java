@@ -1,10 +1,12 @@
 package dev.acemagex.heddle.client;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -21,6 +23,14 @@ class OwnSourceTest {
             final String entry = "" + (char) 1 + (char) 0 + (char) word.length() + word;
             return new String(in.readAllBytes(), StandardCharsets.ISO_8859_1).contains(entry);
         }
+    }
+
+    /** An enchanted item asks for its glint's buffer first, and a glint drawn before its item finds no depth to lie on. */
+    @Test
+    void glintsAreDrawnAfterTheirItems() throws Exception {
+        assertEquals(List.of("sword", "stone", "glint", "shield glint"), DrawOrder.last(List.of("glint", "sword", "shield glint", "stone"), List.of("shield glint", "glint")));
+        assertEquals(List.of("stone"), DrawOrder.last(List.of("stone"), List.of("glint")));
+        assertTrue(names(SceneDraw.class, "dev/acemagex/heddle/client/DrawOrder"), "the scenes' draw does not ask for that order");
     }
 
     @Test

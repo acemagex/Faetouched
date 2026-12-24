@@ -202,12 +202,16 @@ final class SceneDraw {
         hooks.geo().ifPresent(GeoHook::endFrame);
     }
 
-    /** Draws what is waiting: all of Heddle's own source, or the types used of the game's (under Iris they go on waiting for its flush). */
+    /**
+     * Draws what is waiting: all of Heddle's own source, or the types used of the game's (under Iris they go on waiting for
+     * its flush). The glints last, as the game's own flush has them: a glint is drawn only on its item's depth, but an item
+     * asks for its glint's buffer before its own (0.25.0).
+     */
     private void end(final MultiBufferSource.BufferSource source, final java.util.Set<RenderType> used) {
         if (source == own) {
             source.endBatch();
         } else {
-            for (final RenderType type : used) source.endBatch(type);
+            for (final RenderType type : DrawOrder.last(used, glints())) source.endBatch(type);
         }
         used.clear();
     }
@@ -268,12 +272,15 @@ final class SceneDraw {
     private MultiBufferSource.BufferSource own() {
         if (own == null) {
             final SequencedMap<RenderType, ByteBufferBuilder> glints = new LinkedHashMap<>();
-            for (final RenderType type : List.of(RenderType.armorEntityGlint(), RenderType.glint(), RenderType.glintTranslucent(), RenderType.entityGlint(), RenderType.entityGlintDirect())) {
-                glints.put(type, new ByteBufferBuilder(type.bufferSize()));
-            }
+            for (final RenderType type : glints()) glints.put(type, new ByteBufferBuilder(type.bufferSize()));
             own = MultiBufferSource.immediateWithBuffers(glints, new ByteBufferBuilder(1 << 16));
         }
         return own;
+    }
+
+    /** The game's glints, which it gives buffers of their own in {@code RenderBuffers}. */
+    private static List<RenderType> glints() {
+        return List.of(RenderType.armorEntityGlint(), RenderType.glint(), RenderType.glintTranslucent(), RenderType.entityGlint(), RenderType.entityGlintDirect());
     }
 
     /** Runs a part of a scene's drawing, unless the scene has failed; a failure stops the scene at its target. */

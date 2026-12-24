@@ -413,6 +413,7 @@ public final class Heddle {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> clockRows.tick());
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> strokeRows.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> strokeRows.tick());
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> strokeRows.forget());
     }
 
     /**

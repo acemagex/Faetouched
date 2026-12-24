@@ -3,7 +3,7 @@ title: "Heddle Scenes: Picking & Effect Slot"
 summary: "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla)."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/heddle/schemas/effect.schema.json
   - suite/heddle/src/main/java/dev/acemagex/heddle/scene/**
