@@ -14,6 +14,7 @@ import dev.acemagex.trellis.TestData;
 import dev.acemagex.trellis.core.data.TrellisReaders;
 import dev.acemagex.trellis.core.rules.GardenAct.Brush;
 import dev.acemagex.trellis.core.rules.GardenAct.Plant;
+import dev.acemagex.trellis.core.rules.GardenAct.Trowel;
 import dev.acemagex.trellis.core.rules.GardenAct.Use;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.TileState.Top;
@@ -348,6 +349,32 @@ class TickTest {
             });
             assertTrue(sent[1] > 20, "a garden that was played: " + sent[1] + " views");
         }
+    }
+
+    /** Each thing a view says, changed with nothing else beside it: the scripted gardens change most of them only in company. */
+    @Test
+    void aChangeOfAnyOneThingIsTold() {
+        final Boards b = Boards.tier5().tilled(6, 6);
+        b.plant(5, 5, "dewcap", false);
+        b.s.trowelUses = 2;
+        toldSoon(b, "two uses of the trowel");
+        assertTrue(b.act(new Trowel(t(5, 5), t(6, 6))).applied());
+        toldSoon(b, "one use of it");
+        b.s.charges[0].cap++;
+        toldSoon(b, "a raised cap");
+        b.s.bestRound++;
+        toldSoon(b, "a better round");
+        for (final GardenSession.Seed only : List.of(new GardenSession.Seed(TestData.id("dewcap"), false, 0), new GardenSession.Seed(TestData.id("moonbell"), false, 0),
+                new GardenSession.Seed(TestData.id("moonbell"), true, 0), new GardenSession.Seed(TestData.id("moonbell"), true, 1))) {
+            b.s.hand.clear();
+            b.s.hand.put(only, 1);
+            toldSoon(b, "one seed, " + only);
+        }
+    }
+
+    private static void toldSoon(final Boards b, final String what) {
+        b.ticks(GardenSession.VIEW_EVERY);
+        assertEquals(bare(b.s.view()), bare(b.host.views.getLast()), what);
     }
 
     /** What a view says, without how long each charge still takes. */
