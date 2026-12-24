@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 337,
-  "total_kb": 2160.5,
+  "total_kb": 2160.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1379,7 +1379,9 @@
         "knowledge/gameplay/magic.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ]
     },
     "knowledge/gameplay/professions/grades-in-use.md": {
       "id": "knowledge/gameplay/professions/grades-in-use.md",
@@ -1388,8 +1390,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 3997,
-      "kb": 3.9,
+      "bytes": 4055,
+      "kb": 4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1398,7 +1400,8 @@
       ],
       "relates_to": [
         "knowledge/gameplay/professions/vein-by-ear.md",
-        "knowledge/gameplay/professions/reusable-patterns.md"
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ],
       "used_by": [
         "knowledge/gameplay/professions/grades-by-craft.md"

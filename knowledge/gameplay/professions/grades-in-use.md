@@ -11,11 +11,12 @@ depends_on:
 relates_to:
   - knowledge/gameplay/professions/vein-by-ear.md
   - knowledge/gameplay/professions/reusable-patterns.md
+  - knowledge/gameplay/professions/grades-by-craft.md
 ---
 
 # Grades in Use
 
-Crafts and veins give items grades, and no recipe or tool reads one yet. The other crafts are in [Grades by Craft](grades-by-craft.md). The author picked the first to count: a vein's **Cut** (2026-12-24). **Every number here is a placeholder;** content and amounts are the author's.
+Crafts and veins give items grades, and no recipe or tool reads one yet. The author picked the first to count: a vein's **Cut** (2026-12-24). **Every number here is a placeholder;** content and amounts are the author's.
 
 ## What a Cut of Ore Does
 
@@ -30,6 +31,7 @@ Raw tin from a deepslate vein is cut `rough`, `fair` or `clean`, by how well the
 - **Rough is exactly what tin gives today.** No cut ever gives less, so the [Builder's Floor](../enchanting-and-mining.md#ore-veins-builders-floor--b-236-redesign) holds: a player who only wants tin loses nothing by working a vein badly.
 - **It counts from the first furnace.** The furnace makes only one kind of result, in one slot, so there the cut saves time and fuel. Extra metal waits for the crushing wheels, which can give a second result.
 - **The grade is spent there.** Crushed tin and ingots carry no Cut, so they all stack together.
+- **Other crafts** have [a page of their own](grades-by-craft.md).
 - **Richness does nothing yet.** It is rolled, not earned, so it is a separate question.
 
 ## Where Each Cut Comes From
