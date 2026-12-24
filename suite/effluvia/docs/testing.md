@@ -8,6 +8,7 @@ covers:
   - suite/effluvia/src/test/java/**
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/test/**
   - suite/effluvia/testing/**
+  - tools/suite-rows.js
 depends_on:
   - suite/effluvia/docs/architecture.md
   - suite/effluvia/docs/engine.md
@@ -21,7 +22,15 @@ depends_on:
 
 ## Server Rows
 
-`-Deffluvia.test=true` registers three test clouds, a collector with its filters, a block that throws, and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. `testing/world.json` runs these rows, and `testing/world-again.json` runs `reload` after a restart. `node tools/suite.js world-faults --mod effluvia` breaks each marked behaviour and expects its row to fail.
+`-Deffluvia.test=true` registers three test clouds, a collector with its filters, a block that throws, and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. One command runs each part, on bare servers, and builds what it needs first:
+
+| Command | Runs |
+|---|---|
+| `node tools/suite-rows.js effluvia` | Every row below (`testing/world.json`), then `reload` after a restart (`testing/world-again.json`) |
+| the same `--with qualia` | The rows with Qualia in its stand-in's place (`values`, `save`) |
+| the same `--with c2me` | The rows with C2ME beside them, which saves chunks on its own threads |
+| the same `--list times.json` | `tablecost`, `ticktime` and `cost`: times for a person to read. Tell whoever plans the computer's runs first, since nothing else may run beside them |
+| `node tools/suite.js world-faults --mod effluvia` | Every planted fault, one server each, and expects its own row to fail; `--only <name prefix>` runs some |
 
 | Row | Shows |
 |---|---|
@@ -54,11 +63,10 @@ depends_on:
 | `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
 | `data` | A reload reads the test files again, and each wrong one is left out for the right reasons; read as a client reads them, they say the same, and a gas with another mod's cloud is not shown |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
+| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, without gas and with what the command puts at 36 spots of a glass box. On the pack's server `testing/pack-times.json` times the live script's steam and a test gas in turn, three times each: `node tools/headless-test.js run --extra-mod <effluvia jar> --jvm-prop effluvia.test=true --commands suite/effluvia/testing/pack-times.json`. The two gases differ in pace and rules, so it compares sizes, not percent |
 | `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart. Both clouds keep their value |
 
-`values` and `save` work with a stand-in for Qualia, whose place Qualia takes where it is installed: run both once with Qualia as another `--extra-mod`.
-
-Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run always fails two of the tool's own checks: C2ME's client mixins ask for client classes on a server, and it lists its nested mods.
+A run with C2ME always fails two of the server's own checks: its client mixins ask for client classes on a server, and it lists its nested mods. `suite-rows.js` says so and judges the run by its rows.
 
 `save` does not write a table while C2ME's worker is saving that chunk, so it is no proof of thread safety. The rules in [Architecture](architecture.md) are what keeps that safe.
 

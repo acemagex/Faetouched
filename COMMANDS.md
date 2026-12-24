@@ -239,6 +239,7 @@ The Java gas engine being built beside the live one. Its test commands need its 
 | `/effluvia put <gas> <layers>` | Puts 1 to 48 layers of a gas 3 blocks above you. Example: `/effluvia put faetouched:steam 8` | op 2 |
 | `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|blocks\|ticks\|bleach\|bursts\|conditions\|making\|throwing\|runs\|hands\|inside\|collector\|filter\|mask\|lamp\|sensor\|values\|chain\|keep\|between\|medium\|api\|rig\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
 | `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
+| `/effluvia test ticktime <ticks> <command>` | Times all listeners of a server tick together, without gas and with what a gas command puts at 36 spots of a glass box. | test switch: effluvia, op 2 |
 
 ## Anneal: smithing by colour
 
