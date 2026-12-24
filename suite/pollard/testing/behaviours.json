@@ -94,6 +94,21 @@
       "name": "given-up-is-over",
       "says": "the work on a tree is over once it is chopped, cut off higher up or another tree stands there, and only who works on it may chop it",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
+    },
+    {
+      "name": "asked-before-the-saw",
+      "says": "whoever takes up another's half-done tree may saw it only where they may break it",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java"
+    },
+    {
+      "name": "forbidden-late-it-waits",
+      "says": "a felling forbidden only when the tree is to fall keeps all the work on it, and the next click fells it once it may",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java"
+    },
+    {
+      "name": "wood-by-the-axe-that-cut",
+      "says": "the tree gives wood by the Fortune of the axe that made the back cut, though the cut broke it",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java"
     }
   ]
 }

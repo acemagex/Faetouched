@@ -81,8 +81,8 @@
       "key": "pollard/under-limb-to-sticks",
       "row": "pollard-limbs",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
-      "from": "broken(level, cut, toward), actor",
-      "to": "new BitSet(), actor"
+      "from": "broken(level, cut, toward), tool",
+      "to": "new BitSet(), tool"
     },
     {
       "name": "the broken wood is lost",
@@ -177,7 +177,7 @@
       "key": "pollard/falls-to-its-notch",
       "row": "pollard-notched",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java",
-      "from": "Worked.of(stint).falls(tree.lean())",
+      "from": "w.falls(tree.lean())",
       "to": "tree.lean().toward()"
     },
     {
@@ -291,6 +291,30 @@
       "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
       "from": "} else if (!armed(ctx)) {",
       "to": "} else if (false) {"
+    },
+    {
+      "name": "by hand: whoever takes it up is not asked",
+      "key": "pollard/asked-before-the-saw",
+      "row": "pollard-barred",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "final Optional<Component> no = refusal(ctx);",
+      "to": "final Optional<Component> no = Optional.empty();"
+    },
+    {
+      "name": "by hand: forbidden late the work is lost",
+      "key": "pollard/forbidden-late-it-waits",
+      "row": "pollard-unpaid",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java",
+      "from": "ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));",
+      "to": ""
+    },
+    {
+      "name": "by hand: the axe is looked at once it is worn",
+      "key": "pollard/wood-by-the-axe-that-cut",
+      "row": "pollard-worn",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "ctx.state(ctx.state().cut(Felling.fortune(ctx.level(), tool)));",
+      "to": ""
     },
     {
       "name": "by hand: the bark of a thick trunk is inside it",

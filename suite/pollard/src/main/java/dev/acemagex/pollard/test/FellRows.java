@@ -14,9 +14,11 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The rows that fell a tree by hand, each on a spot whose tree leans as the row needs. Test only. */
 final class FellRows {
@@ -38,6 +40,9 @@ final class FellRows {
         rows.put("wedged", FellRows::wedged);
         rows.put("switched", FellRows::switched);
         rows.put("later", FellRows::later);
+        rows.put("barred", FellRows::barred);
+        rows.put("unpaid", FellRows::unpaid);
+        rows.put("worn", FellRows::worn);
         rows.put("stout", FellRows::stout);
         rows.put("given", FellRows::given);
     }
@@ -272,6 +277,73 @@ final class FellRows {
         a.goTo(Direction.SOUTH);
         s.check(a.touch() instanceof StintStart.Resumed, "the one who began it cannot go on with it");
         a.sawToTheCreak(Saw.whole(RADIUS) - Saw.CREAKS, () -> falls(s, Direction.NORTH, "one notched it and two sawed", s::ok));
+    }
+
+    /** One who takes up another's half-done tree may not saw it where a guard forbids them to break it: the no comes before the cut. */
+    private static void barred(final Scene s) {
+        oak(s, FellRows::notNorth, () -> {
+            final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
+            a.begin();
+            a.notch(Direction.NORTH, true);
+            a.walkOff();
+            s.later(1, () -> {
+                final Feller b = new Feller(s, "pollard_b", Direction.SOUTH);
+                final StintStart taken = b.touch();
+                s.check(taken instanceof StintStart.Resumed, "nobody else can go on with it: " + taken);
+                Rows.guarded(true);
+                final boolean sawn = b.maySaw();
+                Rows.guarded(false);
+                s.check(!sawn, "it is sawn by one who may not break it");
+                b.sawToTheCreak(0, () -> falls(s, Direction.NORTH, "sawn once they may", s::ok));
+            });
+        });
+    }
+
+    /** Forbidden only when it is to fall, by a claim that hears nothing but the game's own event, it stands with all the work on it, and falls at the next click once it may. */
+    private static void unpaid(final Scene s) {
+        oak(s, FellRows::notNorth, () -> {
+            final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
+            a.begin();
+            a.notch(Direction.NORTH, true);
+            a.goTo(Direction.SOUTH);
+            Rows.calledOff(true);
+            a.sawToTheCreak(0, () -> s.later(5, () -> {
+                Rows.calledOff(false);
+                s.check(s.falling().isEmpty() && s.stands(), "it fell though the break was called off");
+                s.check(Feller.stint(s).isPresent(), "the break was called off and the work is lost");
+                a.passed(Feller.DRIVE);
+                final int wear = a.wear();
+                a.touch();
+                falls(s, Direction.NORTH, "felled once it may be", () -> {
+                    s.check(a.wear() == wear, "the axe is worn a second time");
+                    s.fallen(() -> {
+                        s.gave(Items.OAK_LOG, LOGS, 0);
+                        s.ok();
+                    });
+                });
+            }));
+        });
+    }
+
+    /** The back cut is the last an axe with Fortune can do: the tree gives what chopping it with that axe gives. */
+    private static void worn(final Scene s) {
+        oak(s, FellRows::upright, () -> {
+            final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
+            final ItemStack axe = a.player.getMainHandItem();
+            axe.enchant(s.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 3);
+            axe.setDamageValue(axe.getMaxDamage() - 1);
+            a.begin();
+            a.notch(Direction.NORTH, true);
+            a.goTo(Direction.SOUTH);
+            a.sawToTheCreak(0, () -> falls(s, Direction.NORTH, "cut with an axe that broke", () -> {
+                s.check(a.player.getMainHandItem().isEmpty(), "the axe did not break, so this shows nothing");
+                s.fallen(() -> {
+                    // each level is a quarter more: 8 logs become 14
+                    s.gave(Items.OAK_LOG, LOGS * 7 / 4, 0);
+                    s.ok();
+                });
+            }));
+        });
     }
 
     /** The thickest trunk there is, three blocks across, is notched and sawn on its bark, a block and a half from the middle of the one it is known by. */

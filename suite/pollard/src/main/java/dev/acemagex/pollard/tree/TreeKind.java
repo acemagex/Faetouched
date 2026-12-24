@@ -18,11 +18,11 @@ import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.pollard.rules.TreeRules;
 import dev.acemagex.stint.api.StintApi;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -56,6 +56,11 @@ public final class TreeKind implements TargetKind {
     /** The tree of this kind whose lowest trunk block is here. */
     static TargetIdentity identity(final Level level, final BlockPos base) {
         return TargetIdentity.of(ID, level.dimension(), new TargetId.AtBlock(base.immutable()));
+    }
+
+    /** Every block a trunk is made of, looked up once, when first asked for: Stint asks at every click it refuses. */
+    private static final class TrunkBlocks {
+        private static final Set<Block> ALL = BuiltInRegistries.BLOCK.stream().filter(b -> Trunk.isWood(b) || b instanceof TrunkShellBlock).collect(Collectors.toUnmodifiableSet());
     }
 
     record Standing(ResourceLocation kind, TreeRules rules) implements TargetSpec {
@@ -111,9 +116,7 @@ public final class TreeKind implements TargetKind {
 
         @Override
         public Set<Block> claimBlocks() {
-            final Set<Block> out = new HashSet<>();
-            for (final Block b : BuiltInRegistries.BLOCK) if (Trunk.isWood(b) || b instanceof TrunkShellBlock) out.add(b);
-            return Set.copyOf(out);
+            return TrunkBlocks.ALL;
         }
 
         private static BlockPos base(final TargetQuery query) {

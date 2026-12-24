@@ -112,6 +112,10 @@ public final class Rows {
         guarded = on;
     }
 
+    static void calledOff(final boolean on) {
+        calledOff = on;
+    }
+
     // ---- what the rows ask -----------------------------------------------------------------------------------------
 
     private static TargetSpec kind(final String settings) {

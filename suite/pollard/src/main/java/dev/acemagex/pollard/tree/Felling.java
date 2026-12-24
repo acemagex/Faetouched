@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -45,8 +46,9 @@ public final class Felling {
      * @param toward one of the four ways
      * @param actor  who fells it, null when nobody does
      * @param asker  the cause named to the guards
+     * @param cutWith the level of Fortune on the tool it was cut with, when that is not the one in the actor's hand
      */
-    public static Optional<Component> fell(final Trunk tree, final Direction toward, @Nullable final ServerPlayer actor, final ResourceLocation asker) {
+    public static Optional<Component> fell(final Trunk tree, final Direction toward, @Nullable final ServerPlayer actor, final ResourceLocation asker, final OptionalInt cutWith) {
         if (toward.getAxis().isVertical()) throw new IllegalArgumentException("a tree falls to a side, not " + toward);
         final ServerLevel level = tree.level();
         final Verdict may = HeddleApi.actions().mayTouch(actor == null ? new TouchActor.None() : new TouchActor.Player(actor), level, tree.base(), TouchKind.BREAK, asker);
@@ -57,9 +59,15 @@ public final class Felling {
         level.levelEvent(null, 2001, tree.base(), Block.getId(tree.state()));
         // Dynamic Trees lets a tree fall away from the side it was struck on
         final BranchDestructionData cut = tree.wood().destroyBranchFromNode(level, tree.base(), toward.getOpposite(), false, actor);
-        FallingTreeEntity.dropTree(level, cut, wood(level, cut, broken(level, cut, toward), actor == null ? ItemStack.EMPTY : actor.getMainHandItem()),
+        final ItemStack tool = actor == null ? ItemStack.EMPTY : actor.getMainHandItem();
+        FallingTreeEntity.dropTree(level, cut, wood(level, cut, broken(level, cut, toward), tool, cutWith.orElseGet(() -> fortune(level, tool))),
                 FallingTreeEntity.DestroyType.HARVEST);
         return Optional.empty();
+    }
+
+    /** The level of Fortune a tool cuts wood with. */
+    public static int fortune(final ServerLevel level, final ItemStack tool) {
+        return ItemUtils.getEnchantmentLevel(Enchantments.FORTUNE, tool, level.registryAccess());
     }
 
     /** The branches that break, as places in the cut tree's own list. Asked once the tree is out of the world, so it cannot be in its own way. */
@@ -83,8 +91,8 @@ public final class Felling {
     }
 
     /** What the tree gives: the kept wood as Dynamic Trees gives it for this tool, the broken wood as sticks. */
-    private static List<ItemStack> wood(final ServerLevel level, final BranchDestructionData cut, final BitSet broken, final ItemStack tool) {
-        final double luck = 1 + 0.25 * ItemUtils.getEnchantmentLevel(Enchantments.FORTUNE, tool, level.registryAccess());
+    private static List<ItemStack> wood(final ServerLevel level, final BranchDestructionData cut, final BitSet broken, final ItemStack tool, final int fortune) {
+        final double luck = 1 + 0.25 * fortune;
         final NetVolumeNode.Volume whole = cut.woodVolume;
         final NetVolumeNode.Volume kept = copy(whole);
         // on the cut tree's own volume, as Dynamic Trees does it: the hurt and the sound of the fall go by it

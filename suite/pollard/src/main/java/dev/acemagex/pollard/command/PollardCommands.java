@@ -15,6 +15,7 @@ import dev.acemagex.pollard.tree.Felling;
 import dev.acemagex.pollard.tree.Trunk;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalInt;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -75,7 +76,7 @@ public final class PollardCommands {
         final Trunk tree = tree(c, at);
         final ServerPlayer player = c.getSource().getPlayer();
         final Direction way = toward.from(tree.lean(), player == null ? null : player.getDirection());
-        final Optional<Component> why = Felling.fell(tree, way, player, FellOutcome.ID);
+        final Optional<Component> why = Felling.fell(tree, way, player, FellOutcome.ID, OptionalInt.empty());
         if (why.isPresent()) {
             c.getSource().sendFailure(why.get());
             return 0;
