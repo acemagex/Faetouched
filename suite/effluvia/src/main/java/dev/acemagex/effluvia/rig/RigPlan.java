@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -229,9 +230,13 @@ final class RigPlan {
         final Chamber c = new Chamber(3, 2 * PART + 1, 3);
         fill(c, g.motion().rising() ? 0 : PART + 1, PART, g);
         c.divideLayer(PART);
-        final String settles = g.settlesInto() == null ? "" : "; full cells may then settle into " + names.fluid(g.settlesInto());
-        c.sign = new Sign(names.gas(g) + " alone", "it " + (g.motion().rising() ? "rises" : "sinks") + " through the hole and spreads" + settles, START, List.of());
+        c.sign = new Sign(names.gas(g) + " alone", "it " + (g.motion().rising() ? "rises" : "sinks") + " through the hole and spreads" + maySettle(g), START, List.of());
         return c;
+    }
+
+    private String maySettle(final GasFile... gases) {
+        final String into = Stream.of(gases).map(GasFile::settlesInto).filter(Objects::nonNull).map(names::fluid).collect(Collectors.joining(" and "));
+        return into.isEmpty() ? "" : "; full cells may then settle into " + into;
     }
 
     /** One cell wide: in a wider column two gases that meet through one hole trade places only under it, and never sort themselves out. */
@@ -243,7 +248,7 @@ final class RigPlan {
         fill(c, 0, PART, light);
         fill(c, PART + 1, PART, heavy);
         c.divideLayer(PART);
-        c.sign = new Sign(names.gas(a) + " and " + names.gas(b) + ", one over the other", "the lighter " + names.gas(light) + " ends on top" + mayReact(a, b), START, List.of());
+        c.sign = new Sign(names.gas(a) + " and " + names.gas(b) + ", one over the other", "the lighter " + names.gas(light) + " ends on top" + mayReact(a, b) + maySettle(a, b), START, List.of());
         return c;
     }
 
@@ -267,7 +272,7 @@ final class RigPlan {
         }
         c.divide(PART, hole, Chamber.DIVIDER);
         c.sign = new Sign(names.gas(light) + " and " + names.gas(heavy) + ", side by side",
-                "the denser " + names.gas(heavy) + " gets under the " + names.gas(light) + " and stays over none of it" + mayReact(light, heavy), START, List.of());
+                "the denser " + names.gas(heavy) + " gets under the " + names.gas(light) + " and stays over none of it" + mayReact(light, heavy) + maySettle(light, heavy), START, List.of());
         return c;
     }
 

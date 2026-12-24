@@ -133,7 +133,7 @@ class RigPlanTest {
     @Test
     void nothingHappensUntilTheRedBlockGoes() {
         for (final Chamber c : plan(Focus.ALL).chambers()) {
-            final Room room = new Room(c, false);
+            final Room room = new Room(c, null);
             final Map<List<Integer>, Object> before = new HashMap<>(room.cells);
             room.run(200);
             if (!room.selfStarting) {
@@ -147,13 +147,13 @@ class RigPlanTest {
         final List<String> missed = new ArrayList<>();
         for (final Reaction r : pack.reactions()) {
             for (final Chamber c : plan(new Focus("", r.id())).chambers()) {
-                Room room = new Room(c, true, r);
+                Room room = new Room(c, r);
                 final int gas = pack.gasIndex(r.gas());
                 final int had = room.layers(gas);
                 // A gas that may change by itself first, as its sign warns, gets another draw.
                 final int tries = room.selfStarting ? 5 : 1;
                 for (int t = 0; t < tries && !room.shows(r, gas, had); t++) {
-                    room = new Room(c, true, r);
+                    room = new Room(c, r);
                     room.draws = t;
                     room.open();
                     for (int i = 0; i < 40 && !room.shows(r, gas, had); i++) {
@@ -172,7 +172,7 @@ class RigPlanTest {
     @Test
     void breakingItLetsGasPassAndSort() {
         for (final Chamber c : plan(Focus.ALL, Section.SOLO, Section.PERMEABLE).chambers()) {
-            final Room room = new Room(c, false);
+            final Room room = new Room(c, null);
             final int gas = c.gases.getFirst().gas();
             final boolean up = pack.gases().get(gas).motion().rising();
             final int far = up ? c.height - 1 : 0;
@@ -195,14 +195,14 @@ class RigPlanTest {
                 final int b = c.gases.getLast().gas();
                 final int light = pack.gases().get(a).motion().density() < pack.gases().get(b).motion().density() ? a : b;
                 final int heavy = light == a ? b : a;
-                final Room room = new Room(c, false);
+                final Room room = new Room(c, null);
                 assertFalse(room.liesUnder(heavy, light), c.sign.what() + ": sorted before it is opened");
                 room.open();
                 room.run(4000);
                 if (room.liesUnder(light, heavy)) {
                     wrong.add(row.section() + " " + c.sign.what() + ": the denser stays over the lighter: " + room.gases());
                 }
-                if (room.selfStarting || c.sign.expect().contains("may also react") || room.layers(light) == 0 || room.layers(heavy) == 0) {
+                if (room.selfStarting || room.settled || c.sign.expect().contains("may also react") || room.layers(light) == 0 || room.layers(heavy) == 0) {
                     continue;
                 }
                 judged.merge(row.section(), 1, Integer::sum);
@@ -212,7 +212,7 @@ class RigPlanTest {
             }
         }
         assertEquals(List.of(), wrong);
-        assertTrue(judged.get(Section.DENSITY) > 80 && judged.get(Section.SIDE) > 8, "too few outlast it: " + judged);
+        assertTrue(judged.get(Section.DENSITY) >= 40 && judged.get(Section.SIDE) >= 6, "too few outlast it: " + judged);
     }
 
     /** A partner gas whose file says nothing of its layers lies still in the rig, as every gas there does. */
@@ -234,21 +234,18 @@ class RigPlanTest {
         final Set<String> said = new HashSet<>();
         final GasLevel level;
         final boolean selfStarting;
+        /** Whether gas has turned into its fluid, under which none can go. */
+        boolean settled;
         private final Chamber c;
-        private final boolean there;
+        private final Reaction asked;
         private final GasEngine engine;
         private int draws;
         private long now;
 
-        /** @param there whether the place or time each rule asks for is this one */
-        Room(final Chamber c, final boolean there) {
-            this(c, there, null);
-        }
-
-        /** @param asked the rule that is to tell when it fires, or null */
-        Room(final Chamber c, final boolean there, final Reaction asked) {
+        /** @param asked the rule that is to tell when it fires, in the place and at the time it asks for; null for none of either */
+        Room(final Chamber c, final Reaction asked) {
             this.c = c;
-            this.there = there;
+            this.asked = asked;
             for (int x = -1; x <= c.width; x++) {
                 for (int y = -1; y <= c.height; y++) {
                     for (int z = -1; z <= c.depth; z++) {
@@ -352,6 +349,7 @@ class RigPlanTest {
         @Override
         public boolean settle(final int x, final int y, final int z, final int gas) {
             cells.put(List.of(x, y, z), new Piece(pack.gases().get(gas).settlesInto(), Map.of(), true));
+            settled = true;
             return true;
         }
 
@@ -370,7 +368,7 @@ class RigPlanTest {
 
         @Override
         public boolean holds(final int x, final int y, final int z, final Condition condition) {
-            return condition == Condition.ALWAYS || there && condition != Condition.ULTRAWARM
+            return condition == Condition.ALWAYS || asked != null && asked.when().contains(condition) && condition != Condition.ULTRAWARM
                     && (condition != Condition.SKY || c.roof != Chamber.SHADE);
         }
 
