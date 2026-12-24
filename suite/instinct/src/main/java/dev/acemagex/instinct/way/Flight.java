@@ -17,6 +17,8 @@ public final class Flight {
     private static final double LEFT = 0.3;
     /** The same against the tick before the last: a wall may cut a step short, and leave nothing only of the next. */
     private static final double LEFT_OF_TWO = 0.2;
+    /** Up to so many blocks a tick may be their own step, until they have flown. */
+    private static final double OWN = 0.15;
     /** Blocks that nobody flies in one tick: they were put elsewhere. The game itself believes no longer step of a player. */
     private static final double TORN = 10;
 
@@ -32,11 +34,13 @@ public final class Flight {
 
     /** What they went along one axis in the last two ticks that brought word of them; at first, what they were thrown with. */
     private static final class Along {
+        private final double most;
         private double went;
         private double before;
 
         Along(final double thrown) {
-            went = Math.abs(thrown);
+            most = Math.abs(thrown);
+            went = most;
         }
 
         boolean stops(final double gone) {
@@ -45,7 +49,7 @@ public final class Flight {
 
         void goes(final double gone) {
             before = went;
-            went = gone;
+            went = Math.min(gone, most); // the first word of them may bring several ticks at once
         }
     }
 
@@ -74,7 +78,7 @@ public final class Flight {
         final double all = Math.hypot(goneX, goneZ);
         if (all > TORN) return Now.RESTS;
         if (age <= SET_DOWN) return Now.FLIES;
-        final boolean word = all > 0.01;
+        final boolean word = all > (flew ? 0.01 : OWN);
         if (!word && (!flew || ++silent < 2)) return Now.FLIES;
         final int ticks = word ? silent + 1 : 1; // that this step took
         final double gone = all / ticks;
