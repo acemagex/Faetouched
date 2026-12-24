@@ -3,7 +3,7 @@ title: Multiblocked2
 summary: "Custom machines and multiblocks with state-driven models, GeckoLib animation and a node-graph logic editor."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/mbd2-common.toml
 ---
@@ -15,7 +15,7 @@ covers:
 ## What it adds
 
 - Custom single-block machines, multiblocks and Create kinetic machines, each with traits (item, fluid, energy, entity slots), recipe logic and a GUI.
-- Machine states (built-in `unformed` and `formed`, plus custom children), each with its own renderer, light level, hitbox, render box and sound. A renderer can be a block model or a GeckoLib model with an animation file.
+- Machine states (root `base` with `working`, `waiting` and `suspend`; a multiblock adds `formed`; plus custom children), each with its own renderer, light level, hitbox, render box and sound. A renderer can be a block model or a GeckoLib model with an animation file.
 - A unity-like in-game editor and a logic node graph, built on [LDLib2](ldlib2.md) and its bundled KilaGraph, so machines can be made without code.
 - Machines can also be defined from KubeJS startup scripts, with recipes from a KubeJS recipe schema and about 25 machine events.
 - Built-in recipe content for items, fluids, Forge energy and entities, plus Create stress and RPM.
@@ -27,7 +27,7 @@ The engine for [Factories](../../../gameplay/factories.md) ([ADR 0013](../../../
 
 ## Dependencies
 
-- **Requires:** [LDLib2](ldlib2.md). KilaGraph is bundled inside the jar (21.1.0.16), so the separate [KilaGraph](../../../archive/mods-legacy/kilagraph.md) jar is disabled.
+- **Requires:** [LDLib2](ldlib2.md). KilaGraph is bundled inside the jar (21.1.0.16), so the pack has no separate [KilaGraph](../../../archive/mods-legacy/kilagraph.md) jar.
 - **Optional / integrates with:** [Photon](../content-and-qol/photon.md) for visual effects (mod ID `photon`; Modrinth names the `photon` project as the optional dependency, while the pack has the Photon Editor project, which provides that mod ID).
 - Modrinth's dependency list for 21.1.3 names KilaGraph and Photon but not LDLib2, which the jar requires (2.2.46 or later), so Prism installed it without LDLib2 and the game refused to load until it was added (2026-11-20).
 
@@ -54,7 +54,7 @@ The engine for [Factories](../../../gameplay/factories.md) ([ADR 0013](../../../
 
 - Loads beside the full pack; generated `faetouched:gas_vent` (`minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm`) was placed, used, and wrenched in game on 2026-11-22 ([Gases](../../../gameplay/gases/index.md)).
 - Whether its GeckoLib renderer works cleanly with installed GeckoLib `4.9.6` (compiled against `4.8.4`).
-- Remaining MBD2 open questions (formed-structure recheck cost, entity inputs, `.mb` predicate storage, KubeJS recipe syntax) live in [MBD2 Machine Design](../../mbd2/mbd2-machine-design.md); item-output data components are verified working (`Qualia 0.9.1`).
+- Remaining MBD2 open questions (formed-structure recheck cost, entity inputs) live in [MBD2 Machine Design](../../mbd2/mbd2-machine-design.md); item-output data components are verified working (`Qualia 0.9.1`).
 
 ## Sources
 

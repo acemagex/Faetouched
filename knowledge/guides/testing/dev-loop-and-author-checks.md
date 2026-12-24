@@ -28,7 +28,7 @@ After committing or applying a change to a branch or test instance:
 
 - `minecraft/logs/kubejs/server.log` resets on every `/reload`; only `minecraft/logs/latest.log` preserves every reload in a session (and rotated `minecraft/logs/*.log.gz`, readable with `zcat` or Node `zlib.gunzipSync`).
 - `minecraft/logs/` and `minecraft/crash-reports/` are git-ignored (so git-aware search tools skip them). Search them directly by path; use `grep -a` if plain `grep` flags a crash report containing stray non-ASCII bytes as binary.
-- **Author's instance:** Java 25 (Temurin 25.0.5.1) with `12,000 MB` and `-XX:+UseCompactObjectHeaders -XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges` (`instance.cfg`, untracked). The last two, in that order, avoid a Java compiler bug ([create_item_rescue](../../../fixes/docs/runtime-and-ui.md)). A `dev-setup.js` instance leaves the choice to Prism: Java 21, which lacks the bug.
+- **Author's instance:** Java 25 (Temurin 25.0.5.1) with `12,000 MB` and `-XX:+UseCompactObjectHeaders -XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges` (`instance.cfg`, untracked). The last two, in that order, avoid a Java compiler bug ([create_item_rescue](../../../fixes/docs/runtime-and-ui.md)). A `dev-setup.js` instance leaves the choice to Prism: Java 21, which lacks the bug. Collectors, heap size and a bug in compact object headers: [Java memory research](../../../reference/research/2026-12-24-java-memory.md).
 
 ## Proving a Mod's Unit Tests
 
@@ -61,6 +61,8 @@ Whenever handing in-game checks to the author (`prototypes/suite-plan/author-tes
 9. **Batch multiplayer checks.** Hold two-player checks on one deferred line until the author calls a multiplayer sitting.
 
 ### Builder Handoff Standard
+
+- **Any world will do:** a pass names a world only when it can't work in the one the author has open, and says why. The **Faetouched Test** world type is an empty void for the automatic tests, so it is never a pass's setting; what a pass needs, its setup command places.
 
 - **One setup line + max six checks:** Every feature requiring manual verification hands over one setup command (build the setup command if setup takes multiple steps), at most six checks, and any choices separated cleanly.
 - **No silent client misses:** Anything only visible on the client must expose a diagnostic command printing internal state so a visual miss comes back with data instead of guesswork.

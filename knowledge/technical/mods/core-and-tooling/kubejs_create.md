@@ -3,7 +3,7 @@ title: KubeJS Create
 summary: The KubeJS integration for Create.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 ---
 
 # KubeJS Create
@@ -38,7 +38,7 @@ No config files.
 
 ## Open questions
 
-- The schema files are named after Create's recipe types; each schema's full field list has not been read. [KubeJS hooks](../../scripting/kubejs-events-and-recipes.md) records the schema functions (2026-11-18: `heated`, `superheated`, `keepHeldItem`; sequenced assembly loops, default 5), and the pack's scripts use the compacting, pressing, cutting and crushing schemas.
+- The schema files are named after Create's recipe types; each schema's full field list has not been read. [Create and mod hooks](../../scripting/create-and-mod-hooks.md) records the schema functions (2026-11-18: `heated`, `superheated`, `keepHeldItem`; sequenced assembly loops, default 5), and the pack's scripts use the compacting, mixing, pressing, cutting and crushing schemas.
 
 ## Sources
 
