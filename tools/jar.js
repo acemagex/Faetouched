@@ -85,7 +85,10 @@ function findJar(mod, folder = MODS()) {
     return name.startsWith(want) && !/[a-z]/.test(name[want.length] || '');
   });
   if (hits.length === 1) return path.join(folder, hits[0]);
-  if (hits.length === 0) throw new Error(`no jar in ${folder} starts with "${mod}"`);
+  if (hits.length === 0) {
+    const cut = jars.filter((f) => f.toLowerCase().startsWith(want));
+    throw new Error(`no jar in ${folder} starts with "${mod}"${cut.length ? ` as a whole word; it begins the name of ${cut.slice(0, 4).join(', ')}` : ''}`);
+  }
   throw new Error(`"${mod}" matches ${hits.length} jars: ${hits.join(', ')}`);
 }
 
