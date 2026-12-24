@@ -32,7 +32,7 @@ When a tree falls along horizontal direction `d` (one of four cardinal fall dire
 
 ### The Mod
 
-One mod does it, [Pollard](../../pollard/docs/index.md), which requires Dynamic Trees. Its tree target, the fall and the branch rule are built; its felling steps on Stint and the felled log are not.
+One mod does it, [Pollard](../../pollard/docs/index.md), which requires Dynamic Trees. Its tree target, the fall, the branch rule and felling by hand on Stint are built; the felled log is being built.
 
 ## Companion System Mods
 

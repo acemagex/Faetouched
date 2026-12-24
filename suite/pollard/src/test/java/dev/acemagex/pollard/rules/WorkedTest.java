@@ -40,7 +40,8 @@ class WorkedTest {
     }
 
     private static StepView notch(final double trueness) {
-        return step(TRACE, OptionalDouble.of(trueness), Map.of("face", NORTH));
+        // the score also counts what was left uncut, which says nothing of how well the notch holds
+        return step(TRACE, OptionalDouble.of(0.9 * trueness), Map.of("face", NORTH, "accuracy", trueness));
     }
 
     private static StepView saw(final double hinge) {

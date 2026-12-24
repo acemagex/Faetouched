@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 340,
-  "total_kb": 2191.2,
+  "doc_count": 341,
+  "total_kb": 2194.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1727,7 +1727,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6862,
+      "bytes": 6869,
       "kb": 6.7,
       "depth": 2,
       "covers": [],
@@ -2542,7 +2542,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 16361,
+      "bytes": 16379,
       "kb": 16,
       "depth": 2,
       "covers": [
@@ -2563,6 +2563,7 @@
       "related_by": [
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
         "knowledge/guides/testing/test-packs.md",
+        "knowledge/guides/testing/waiting-in-line.md",
         "knowledge/guides/testing/where-jobs-run.md",
         "knowledge/guides/testing/while-the-author-plays.md",
         "knowledge/lessons/suite-and-testing.md"
@@ -2575,8 +2576,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1457,
-      "kb": 1.4,
+      "bytes": 1582,
+      "kb": 1.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2613,6 +2614,28 @@
         "knowledge/guides/testing/headless-server.md"
       ]
     },
+    "knowledge/guides/testing/waiting-in-line.md": {
+      "id": "knowledge/guides/testing/waiting-in-line.md",
+      "title": "Waiting in Line",
+      "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 2763,
+      "kb": 2.7,
+      "depth": 2,
+      "covers": [
+        "tools/line.js",
+        "tools/line-wait.sh"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/where-jobs-run.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/guides/testing/where-jobs-run.md": {
       "id": "knowledge/guides/testing/where-jobs-run.md",
       "title": "Where Jobs Run",
@@ -2636,7 +2659,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/waiting-in-line.md"
       ]
     },
     "knowledge/guides/testing/while-the-author-plays.md": {
@@ -7333,8 +7357,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 12668,
-      "kb": 12.4,
+      "bytes": 12938,
+      "kb": 12.6,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -7387,8 +7411,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 14444,
-      "kb": 14.1,
+      "bytes": 14726,
+      "kb": 14.4,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/pattern.schema.json",
@@ -7429,8 +7453,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15679,
-      "kb": 15.3,
+      "bytes": 15781,
+      "kb": 15.4,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -7498,7 +7522,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9594,
+      "bytes": 9618,
       "kb": 9.4,
       "depth": 3,
       "covers": [
@@ -7562,7 +7586,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3556,
+      "bytes": 3599,
       "kb": 3.5,
       "depth": 3,
       "covers": [
@@ -7628,7 +7652,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5543,
+      "bytes": 5545,
       "kb": 5.4,
       "depth": 3,
       "covers": [

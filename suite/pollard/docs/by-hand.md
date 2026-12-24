@@ -20,7 +20,9 @@ relates_to:
 
 A tree is felled through a [Stint](../../stint/docs/index.md) record. Stint keeps the work, says who holds it, and lets anybody go on with it once the last one has left. Pollard adds what is a tree's own: a path to trace and two steps.
 
-**To begin:** sneak and right-click the foot of a trunk with an axe. A click without both is passed on, so the axe, the saw and every other tool do what they always did. A guard or a claim that refuses the felling refuses it here, before the work, and is asked again at the end.
+**To begin:** sneak and right-click the foot of a trunk with an axe. A click without both begins nothing, so the axe, the saw and every other tool do what they always did; on a tree that is being worked on, any click nothing else takes joins in. A guard or a claim that refuses the felling refuses it here, before the work, and is asked again at the end.
+
+**Chopping it after all:** whoever works on the tree may chop it the ordinary way, at any height and through its bark, and so may anybody once nobody is at it. Nobody else may until then (`tree/Chopped`). However it goes, by fire and by command too, the work on it is over.
 
 ## The Files
 
@@ -45,7 +47,7 @@ Then `pollard:fell` with `"toward": "aimed"` fells the tree.
 
 No settings. The two lines lie on the side of the trunk the player stands before, right across the bark, 0.375 blocks above the foot and from 0.75 down to there. Until the first stroke, whoever takes the work up from another side moves the notch to that side.
 
-The step's score is how **true** the notch is: the share of the strokes that kept to the lines. A notch holds a lean to the side of 2 degrees when it is rough and of 6 when it is true, evenly between.
+How **true** the notch is, is the share of the strokes that kept to the lines (the `accuracy` the step tells, not its score). A notch holds a lean to the side of 2 degrees when it is rough and of 6 when it is true, evenly between.
 
 ## The Back Cut: `pollard:saw`
 
@@ -62,13 +64,13 @@ Hold the use button on the back of the trunk. **Everything follows from the time
 | Not at all | The step passes with a score of 0 and no hinge: the tree falls as it leans |
 
 - **Time:** 7 ticks for each pixel of the trunk's radius, 48 at least. A trunk one block thick takes 56.
-- **Looking away or walking off** ends the hold. A cut left that way never goes right through.
+- **Looking away** lets go. **Anything else that ends the hold**, as walking off, a menu, leaving the game or another tool in the hand, leaves the cut where it is, and no further than where the creak begins: whoever goes on has all of the creak to let go in.
 - **Wear:** the cut costs the tool half the trunk's radius, as chopping costs an axe.
 - **Number:** `hinge`, the share that is left.
 
 ## The Wedges: `pollard:wedges`
 
-No settings. Its `input` is the wedge, drawn one to a click, so a step after it can drive what it set (`"props": "set_wedges"`).
+No settings. Its `input` is the wedge, drawn one to a click (with none the wedges cost nothing), so a step after it can drive what it set (`"props": "set_wedges"`).
 
 | The tree leans away from its notch by | Wedges |
 |---|---|
@@ -85,14 +87,14 @@ With no hinge left it takes none. The wedges come back when the tree falls (`"re
 
 Everybody near by sees the work; only its holder has things to click.
 
-- **A strip on the ground** on the notch's side, as long as the trunk is tall. A fainter one lies where the lean would pull the tree round to, and fades as the notch gets better.
+- **A strip on the ground** on the notch's side, as long as the tree is tall, crown and all. A fainter one lies where the lean would pull the tree round to, and fades as the notch gets better.
 - **The notch** dark on the bark once it is cut, and the back cut growing round the trunk while somebody saws.
 - **Ghosts** of the wedges still to be set.
 - **A plumb line** (`pollard:plumb_line`), hung on a trunk with a right-click: a string beside the trunk on the side it leans to, as far out as it leans. Only the player who hung it sees it. It is taken in when the item is put away, after a minute, or 10 blocks away.
 
 The notch, the cut and the string are drawn on square trunks as wide as the tree's radius.
 
-**Cost:** the server listens to no tick. A client looks at two empty holders each tick while nobody fells a tree near by, and draws nothing.
+**Cost:** the server listens to no tick; at each break of tree wood it looks down the trunk for a tree that is worked on. A client looks at two empty holders each tick while nobody fells a tree near by, and draws nothing.
 
 ## Placeholders
 

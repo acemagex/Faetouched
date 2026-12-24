@@ -14,7 +14,7 @@
       "items": { "$ref": "#/$defs/step" },
       "description": "The steps in order; the last must be required (not checked here: the load refuses it)."
     },
-    "harvest": { "type": "boolean", "description": "Default true: the kind's harvest takes the target at completion." },
+    "harvest": { "type": "boolean", "description": "Default true: the kind's harvest takes the target at completion. False: the target stays, unless an outcome of the yield takes it for the player paid (0.17.0)." },
     "yield": {
       "type": "array",
       "items": {

@@ -82,7 +82,7 @@
     },
     {
       "name": "half-done-stands",
-      "says": "let go too early or left alone a tree stands, and what is sawn stays sawn for whoever goes on",
+      "says": "let go too early, left alone or sawn at with no axe a tree stands, and what is sawn stays sawn for whoever goes on",
       "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java"
     },
     {
@@ -92,7 +92,7 @@
     },
     {
       "name": "given-up-is-over",
-      "says": "the work on a tree is over once it is chopped, cut off higher up or another tree stands there",
+      "says": "the work on a tree is over once it is chopped, cut off higher up or another tree stands there, and only who works on it may chop it",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
     }
   ]

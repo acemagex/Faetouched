@@ -1,6 +1,7 @@
 {
   "pollard.tree.too_thin": "This tree is too thin to fell with a notch: chop it",
   "pollard.tree.too_short": "This tree is too short to fell with a notch: chop it",
+  "pollard.fell.no_tree": "No tree stands here to work on",
   "pollard.fell.not_here": "You may not fell this tree",
   "pollard.saw.begin": "Now the back cut: hold to saw from the other side, and let go when the trunk creaks",
   "pollard.saw.tool": "That is nothing to cut a tree with",

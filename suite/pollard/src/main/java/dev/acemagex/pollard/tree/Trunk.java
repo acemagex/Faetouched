@@ -12,6 +12,7 @@ import dev.acemagex.stint.api.RecordView;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -47,6 +48,11 @@ public record Trunk(ServerLevel level, BlockPos base, BlockState state, BranchBl
         return at(level, stint.target().members().get(0));
     }
 
+    /** Why a step about a tree cannot begin where none stands. */
+    public static Optional<Component> missing(final ServerLevel level, final RecordView stint) {
+        return stint.target().members().isEmpty() || of(level, stint).isEmpty() ? Optional.of(Component.translatable("pollard.fell.no_tree")) : Optional.empty();
+    }
+
     /** The tree whose trunk was touched: straight down from the touched block, or from the middle of the thick trunk it is the bark of. */
     public static Optional<Trunk> touched(final ServerLevel level, final BlockPos touched) {
         return foot(level, touched).flatMap(base -> at(level, base));
@@ -54,9 +60,14 @@ public record Trunk(ServerLevel level, BlockPos base, BlockState state, BranchBl
 
     /** The lowest trunk block of the tree whose trunk was touched, on either side of the game. */
     public static Optional<BlockPos> foot(final Level level, final BlockPos touched) {
+        return foot(level, touched, REACH);
+    }
+
+    /** The same, no more than so many blocks further down. */
+    static Optional<BlockPos> foot(final Level level, final BlockPos touched, final int reach) {
         if (!level.isLoaded(touched)) return Optional.empty();
         BlockPos at = TreeHelper.dereferenceTrunkShell(level, touched);
-        for (int up = 0; up <= REACH; up++) {
+        for (int up = 0; up <= reach; up++) {
             if (!level.isLoaded(at) || wood(level.getBlockState(at)) == null) return Optional.empty();
             if (isFoot(level, at)) return Optional.of(at.immutable());
             at = at.below();

@@ -86,8 +86,8 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
         }
     }
 
-    /** The button went down on the cut, or up again. The server's own, from {@link SawPicks}. */
-    public enum Hold { PRESSED, LET_GO }
+    /** The button went down on the cut, or up again; or the hold was broken off, by a menu or by leaving. The server's own, from {@link SawPicks}. */
+    public enum Hold { PRESSED, LET_GO, BROKEN_OFF }
 
     private static final StepFormat<State> STATE = StepFormat.of(State.CODEC, () -> State.NONE);
     private static final StreamCodec<RegistryFriendlyByteBuf, Hold> NO_WIRE = StreamCodec.of(
@@ -114,6 +114,12 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
         return Hold.class;
     }
 
+    /** Only a tree can be sawn. */
+    @Override
+    public Optional<Component> ready(final StepContext<Settings, State> ctx) {
+        return Trunk.missing(ctx.level(), ctx.record());
+    }
+
     @Override
     public void begin(final StepContext<Settings, State> ctx) {
         final Optional<Trunk> tree = Trunk.of(ctx.level(), ctx.record());
@@ -133,13 +139,19 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
         final State state = ctx.state();
         if (state.whole() == 0) return;
         if (act.act() == Hold.PRESSED) press(ctx, state);
+        else if (act.act() == Hold.BROKEN_OFF || !armed(ctx)) left(ctx);
         else if (state.sawing()) letGo(ctx, state);
+    }
+
+    /** Whether the sawing hand holds what it must: at the press, and still when the cut is made. */
+    private static boolean armed(final StepContext<Settings, State> ctx) {
+        final Optional<Tool> tool = ctx.settings().tool();
+        return tool.isEmpty() || ctx.player().filter(p -> tool.get().is(p.getMainHandItem())).isPresent();
     }
 
     private static void press(final StepContext<Settings, State> ctx, final State state) {
         if (state.sawing()) return;
-        final Optional<Tool> tool = ctx.settings().tool();
-        if (tool.isPresent() && ctx.player().filter(p -> tool.get().is(p.getMainHandItem())).isEmpty()) {
+        if (!armed(ctx)) {
             ctx.refuse(Component.translatable("pollard.saw.tool"));
             return;
         }
@@ -171,6 +183,9 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
         final State state = ctx.state();
         if (!state.sawing()) return;
         if (ctx.player().isEmpty()) {
+            // whoever goes is heard to go, so this hold outlived its server, and nobody knows how long it lasted
+            ctx.state(state.still(state.done()));
+        } else if (!armed(ctx)) {
             left(ctx);
         } else if (moment.equals(CREAKS)) {
             creak(ctx, state);
@@ -189,11 +204,11 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
         });
     }
 
-    /** Whoever saws goes: what they sawed stays, and the hinge with it, so a tree never falls with nobody at it. */
+    /** Whoever saws goes: what they sawed stays, up to where the trunk creaks. So a tree never falls with nobody at it, and whoever goes on has all of the creak to let go in. */
     @Override
     public void left(final StepContext<Settings, State> ctx) {
         final State state = ctx.state();
-        if (state.sawing()) ctx.state(state.still(Math.min(state.whole() - 1, state.saw().done(ctx.now()))));
+        if (state.sawing()) ctx.state(state.still(Math.min(state.whole() - Saw.CREAKS, state.saw().done(ctx.now()))));
     }
 
     /** A hold nobody ended, as when the server stopped in the middle of it, counts for nothing. */

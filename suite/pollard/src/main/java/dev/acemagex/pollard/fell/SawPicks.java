@@ -15,7 +15,8 @@ public final class SawPicks implements PickHandler {
         final PickReport report = event.report();
         switch (report.phase()) {
             case PRESS -> Acts.act(event.player(), report.target(), SawStep.ID, SawStep.Hold.PRESSED);
-            case RELEASE, CANCEL -> Acts.act(event.player(), report.target(), SawStep.ID, SawStep.Hold.LET_GO);
+            case RELEASE -> Acts.act(event.player(), report.target(), SawStep.ID, SawStep.Hold.LET_GO);
+            case CANCEL -> Acts.act(event.player(), report.target(), SawStep.ID, SawStep.Hold.BROKEN_OFF);
             case SAMPLES -> {
                 if (!report.samples().get(report.samples().size() - 1).on()) Acts.act(event.player(), report.target(), SawStep.ID, SawStep.Hold.LET_GO);
             }

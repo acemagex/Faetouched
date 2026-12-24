@@ -12,6 +12,7 @@ import dev.acemagex.pollard.fell.WedgesStep;
 import dev.acemagex.pollard.item.PollardItems;
 import dev.acemagex.pollard.item.PollardSounds;
 import dev.acemagex.pollard.test.Rows;
+import dev.acemagex.pollard.tree.Chopped;
 import dev.acemagex.pollard.tree.FellOutcome;
 import dev.acemagex.pollard.tree.TreeKind;
 import dev.acemagex.stint.api.RegisterStintEvent;
@@ -21,6 +22,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import org.slf4j.Logger;
 
 /**
@@ -41,6 +43,7 @@ public final class Pollard {
             e.outcome(FellOutcome.ID, FellOutcome::parse);
             e.pickHandler(SawPicks.SCENE, new SawPicks());
             e.pickHandler(WedgesPicks.SCENE, new WedgesPicks());
+            e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "trunk"), Chopped::guard);
             if (TestSwitch.on()) e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "test"), Rows::guard);
         });
         modBus.addListener(RegisterStintEvent.class, e -> {
@@ -48,6 +51,7 @@ public final class Pollard {
             e.stepType(SawStep.ID, new SawStep());
             e.stepType(WedgesStep.ID, new WedgesStep());
         });
+        NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, Chopped::falls);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> PollardCommands.register(e.getDispatcher()));
         LOG.info("Pollard {} loaded", container.getModInfo().getVersion());
     }

@@ -80,10 +80,11 @@ final class FellingView implements StepClient<SawStep.Hold>, SceneListener {
         /** The back cut while somebody saws, else null. */
         private SawStep.Shown sawn;
 
-        private Work(final TargetIdentity tree, final Bark bark, final int tall) {
+        private Work(final TargetIdentity tree, final Bark bark, final int tall, final int strokes) {
             this.tree = tree;
             this.bark = bark;
             this.tall = tall;
+            this.strokes = strokes;
         }
 
         private List<Vec3> ground(final Level level, final Direction way) {
@@ -108,8 +109,10 @@ final class FellingView implements StepClient<SawStep.Hold>, SceneListener {
             forgotten(q);
             return;
         }
-        final Work work = works.compute(stint.identity(), (tree, w) -> w != null && w.bark.equals(bark.get()) ? w : new Work(tree, bark.get(), Lines.tall(mc.level, base)));
         final Optional<Notch> notch = Notch.of(stint);
+        // strokes made before this client saw the tree are not heard now
+        final Work work = works.compute(stint.identity(), (tree, w) -> w != null && w.bark.equals(bark.get()) ? w
+                : new Work(tree, bark.get(), Lines.tall(mc.level, base), notch.map(Notch::strokes).orElse(0)));
         notch.ifPresent(n -> {
             if (n.strokes() > work.strokes) heard(mc.level, work, PollardSounds.CHOP.get(), bark.get().at(n.side(), 0, (Bark.FLOOR + Bark.TOP) / 2, 0), 1F);
             work.strokes = n.strokes();
