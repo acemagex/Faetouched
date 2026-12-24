@@ -21,7 +21,7 @@ relates_to:
 
 | Command | What it does |
 |---|---|
-| `jobs.js run <job> [--only <name prefix>] [--where pc]` | This PC runs the job. If GitHub can take it, it runs there too, for the comparison. |
+| `jobs.js run <job> [--only <name prefix>] [--where pc]` | The job runs on GitHub if its result counts there (below). Else this PC runs it, and GitHub beside it, for the comparison. |
 | `jobs.js where <job>` | Where it could run now, where not, and why. Starts nothing. |
 | `jobs.js status` | The line here, GitHub's runs, the evidence per job, the switch. It also compares pairs that have ended. |
 | `jobs.js here <job> [--part 2/4]` | The job alone, or one part of it, on whatever machine this is. GitHub and a cloud session call this. |
@@ -48,19 +48,27 @@ Jobs: `suite-tests`, `fixes-tests`, `suite-server` (every suite mod on bare serv
 
 ## Whose Result Counts
 
-This PC's, always, while `githubDecides` in `tools/jobs.json` is `false`. **That one switch is the author's**, and turning it on is a pull request they decide.
+`tools/jobs.json` says it per kind of job. **Only the author's word turns a kind on.** On 2026-12-24 they said: each kind once its comparison matches.
 
-When it is on, a job counts as proven after 10 pairs (`pairsNeeded`) that all match, some on code that must fail. GitHub then runs it in place of this PC, while the author plays too, and nothing changes for the caller: the same `jobs.js run <job>`, started in the background from a clean checkout whose commit is pushed. It prints a `FAILS <name>: <why>` line per failure and the run's link, and its exit code is GitHub's result. `--where pc` keeps a run here. Jobs that aren't proven go on as before. The checks a pull request needs never change with it.
+| Kind | Jobs | Counts |
+|---|---|---|
+| `gradle` | `-tests` and `-mutants` | GitHub's result, for a job of which one whole run matched here and there |
+| `servers` | `suite-server`, `faults-` | This PC's. GitHub runs it beside, for the comparison |
+| | Full-pack servers, clients, anything that draws or is timed | This PC only, never a job here |
 
-| GitHub | What `jobs.js run` does with the switch on |
+For the caller nothing changes: `jobs.js run <job>`, started in the background from a clean checkout whose commit is pushed. GitHub runs it also while the author plays. It prints a `FAILS <name>: <why>` line per failure and the run's link, and its exit code is the result's. `--where pc` keeps a run here. `jobs.js status` says per job where it stands. The checks a pull request needs never change with it.
+
+**Still compared:** a commit whose ID starts with 0, one in sixteen, runs in both places. If they differ once, every job of that kind runs in both places again, with this PC's result counting. Tell the delegating session. Once the cause is known and mended, a pull request puts the GitHub run's number under `settled`.
+
+| GitHub | What `jobs.js run` does when its result counts |
 |---|---|
 | Has run this commit already | Reads that result, at once |
-| Is full, or a pull request's checks wait | Asks again every 2 minutes for 20 minutes, then runs the job here |
+| Is full, or a pull request's checks wait | Asks again every 2 minutes for an hour, then runs the job here |
 | Ends without a result (network, disk, a machine lost) | Starts it there once more, then runs it here |
 | Is slow | Waits 90 minutes, then runs the job here |
 | Can't be reached, or the commit isn't pushed | Runs it here at once, or after 10 minutes if the run had begun |
 
-A failing test is a result, never a reason to run again. With the switch off, a full or failing GitHub is only left out of the comparison, or asked once more at the end.
+A failing test is a result, never a reason to run again. Where this PC's result counts, a full or failing GitHub is only left out of the comparison, or asked once more at the end.
 
 ## One Form for Every Result
 

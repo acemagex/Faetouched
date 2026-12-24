@@ -9,12 +9,15 @@
 //                                                                      result lines (GitHub and a cloud session call this)
 //   node tools/jobs.js brief <job> [--only <name prefix>]              the text to start a cloud session with
 //
-// Whose result counts is one switch, "githubDecides" in tools/jobs.json. It is the author's, and false until they turn it on:
+// Whose result counts is switched per kind of job, "githubDecides" in tools/jobs.json, and only the author's word turns a
+// kind on:
 //   false  this PC's result counts, always. A job that GitHub can run too runs there beside it, for the comparison
 //          (tools/github-twin.js), and never instead of it.
-//   true   for a kind of job with "pairsNeeded" compared pairs, all matching and some on code that must fail, GitHub's
-//          runs the job in place of this PC, whether or not the author plays. A full GitHub is waited for FULL_MINUTES, a
-//          run without a result is started once more, and after that this PC runs the job as before.
+//   true   GitHub runs the job in place of this PC, whether or not the author plays, once "pairsNeeded" whole runs of that
+//          very job matched here and there. A full GitHub is waited for FULL_MINUTES, a run without a result is started
+//          once more, and after that this PC runs the job as before. One commit in sixteen still runs in both places. One
+//          difference in any job of the kind, and the whole kind runs in both places again, this PC's result counting,
+//          until the GitHub run's number stands under "settled".
 // A cloud session's result never counts by itself: nothing has compared one with this PC yet.
 // Test: node tools/test-jobs.js
 
@@ -29,34 +32,43 @@ const { parsePart } = require('./parts.js');
 const ROOT = path.resolve(__dirname, '..');
 const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
 const NO_RESULT = 3; // the job began, or tried to, and gave no verdict
-const FULL_MINUTES = 20; // the longest wait for GitHub's machines before this PC takes the job
+const FULL_MINUTES = 60; // the longest wait for GitHub's machines before this PC takes the job
 const SOON = /try again/; // what tools/github-twin.js says when GitHub is only busy
 const THERE = /has its twin already/;
 const { JOBS } = twin;
 
 const readSwitch = (file = path.join(__dirname, 'jobs.json')) => {
   const j = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (typeof j.githubDecides !== 'boolean' || !Number.isInteger(j.pairsNeeded) || j.pairsNeeded < 1) throw new Error(`${file}: githubDecides is true or false, pairsNeeded a whole number from 1`);
+  const kinds = [...new Set(Object.values(JOBS).map((x) => x.kind))].sort();
+  const given = j.githubDecides && typeof j.githubDecides === 'object' ? Object.keys(j.githubDecides).sort() : [];
+  if (given.join() !== kinds.join() || Object.values(j.githubDecides).some((v) => typeof v !== 'boolean')) throw new Error(`${file}: githubDecides says true or false for each of ${kinds.join(', ')}`);
+  if (!Number.isInteger(j.pairsNeeded) || j.pairsNeeded < 1) throw new Error(`${file}: pairsNeeded is a whole number from 1`);
+  if (!Array.isArray(j.settled) || j.settled.some((n) => !Number.isInteger(n))) throw new Error(`${file}: settled is a list of GitHub run numbers`);
   return j;
 };
 
 // ---------- where ----------
 
-// Whether a kind of job has shown that both sides agree: { ok, why }.
-function proven(job, pairs, needed) {
-  const last = [...new Map(pairs.filter((p) => p.job === job).map((p) => [p.run, p])).values()];
-  const differ = last.filter((p) => p.differ.length).length;
-  const failing = last.filter((p) => p.failing).length;
-  const why = `${last.length} of ${needed} pairs, ${last.length - differ} matching, ${failing} on code that must fail`;
-  return { ok: last.length >= needed && !differ && failing > 0, why };
+// Whether a job has shown that both sides agree: { ok, why }. Its own whole runs prove it; a difference anywhere in its
+// kind, or a kind that never agreed on failing code, holds it back.
+function proven(job, pairs, { pairsNeeded, settled = [] }) {
+  const last = [...new Map(pairs.map((p) => [p.run, p])).values()].filter((p) => JOBS[p.job] && JOBS[p.job].kind === JOBS[job].kind && !settled.includes(p.run));
+  const differ = last.filter((p) => p.differ.length);
+  const own = last.filter((p) => p.job === job && !p.only && !p.differ.length).length;
+  const failing = last.filter((p) => p.failing && !p.differ.length).length;
+  const why = differ.length ? `the two places differed: ${differ.map((p) => `${p.job}, run ${p.run}`).join('; ')}`
+    : `${own} matching pair(s) of its own, ${pairsNeeded} needed; its kind matched ${last.length} times, ${failing} on failing code`;
+  return { ok: own >= pairsNeeded && !differ.length && failing > 0, why };
 }
 
 /**
- * Where a job runs. line: how many builds and turns wait here. github: why GitHub can't take it now, or null.
+ * Where a job runs. github: why GitHub can't take it now, or null. evidence: from proven.
  * Returns { counts: 'pc' | 'github', beside: whether GitHub runs it as well, why: [lines] }.
  */
-function route({ job, where, line, github, evidence, githubDecides }) {
-  const mayDecide = githubDecides && evidence.ok;
+function route({ job, where, github, evidence, githubDecides, commit }) {
+  const decides = githubDecides[JOBS[job].kind];
+  const spot = decides && evidence.ok && /^0/.test(commit || '');
+  const mayDecide = decides && evidence.ok && !spot;
   const why = [];
   const has = Boolean(github) && THERE.test(github);
   const there = !JOBS[job].notOnGithub && !github;
@@ -66,7 +78,7 @@ function route({ job, where, line, github, evidence, githubDecides }) {
   if (!JOBS[job].notOnGithub && mayDecide && where !== 'pc' && (there || has || SOON.test(github))) {
     return { counts: 'github', beside: false, why: [`GitHub's results count for this job (${evidence.why})`, ...why] };
   }
-  why.unshift(where === 'pc' ? 'this PC was asked for' : mayDecide ? 'GitHub can\'t run it: this PC does' : `this PC's result counts (${githubDecides ? evidence.why : 'the switch in tools/jobs.json is off'})`);
+  why.unshift(where === 'pc' ? 'this PC was asked for' : mayDecide ? 'GitHub can\'t run it: this PC does' : `this PC's result counts (${spot ? 'one commit in sixteen runs in both places, to see that they still agree' : decides ? evidence.why : 'the switch in tools/jobs.json is off for this kind'})`);
   const beside = there && where !== 'pc'; // a pair for the comparison
   if (beside) why.push(`GitHub runs it beside, for the comparison (${evidence.why})`);
   return { counts: 'pc', beside, why };
@@ -97,8 +109,9 @@ function waitingHere(scratch = SCRATCH) {
 
 // Everything `route` asks for. GitHub that can't be reached is only a reason, never an error: this PC can always run it.
 function look(opts, deps = twin) {
-  const { githubDecides, pairsNeeded } = readSwitch();
-  const evidence = proven(opts.job, deps.readPairs(), pairsNeeded);
+  const given = readSwitch();
+  const { githubDecides } = given;
+  const evidence = proven(opts.job, deps.readPairs(), given);
   let github = null;
   if (!JOBS[opts.job].notOnGithub) {
     try {
@@ -107,7 +120,7 @@ function look(opts, deps = twin) {
       github = e.message.split('\n')[0].replace(/:$/, '');
     }
   }
-  return { job: opts.job, where: opts.where, line: waitingHere(), github, evidence, githubDecides };
+  return { job: opts.job, where: opts.where, line: waitingHere(), github, evidence, githubDecides, commit: headCommit() };
 }
 
 // ---------- running ----------
@@ -256,14 +269,15 @@ function whereText(opts, state) {
   ].join('\n');
 }
 
-function statusText({ githubDecides, pairsNeeded }, pairs, line, active) {
+function statusText(given, pairs, line, active) {
+  const { githubDecides } = given;
   return [
-    `whose result counts: ${githubDecides ? 'this PC\'s, and GitHub\'s for the jobs marked "proven"' : 'this PC\'s alone (githubDecides is off in tools/jobs.json)'}`,
+    `GitHub's result counts for: ${Object.keys(githubDecides).filter((k) => githubDecides[k]).map((k) => `${k} jobs marked "on GitHub"`).join(', ') || 'nothing'}; this PC's for all the rest (tools/jobs.json)`,
     `this PC: ${line} build(s) and whole turn(s) wait (node tools/headless-test.js slots)`,
     `GitHub: ${active}`,
     ...Object.entries(JOBS).map(([name, job]) => {
-      const p = proven(name, pairs, pairsNeeded);
-      return `  ${name.padEnd(16)} ${job.notOnGithub ? 'this PC only' : `${p.ok ? 'proven: ' : ''}${p.why}`}`;
+      const p = proven(name, pairs, given);
+      return `  ${name.padEnd(18)} ${job.kind.padEnd(8)} ${job.notOnGithub ? 'this PC only' : `${p.ok && githubDecides[job.kind] ? 'on GitHub' : 'this PC'}: ${p.why}`}`;
     }),
   ].join('\n');
 }

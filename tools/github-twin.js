@@ -34,18 +34,19 @@ const ACTIVE = ['queued', 'in_progress', 'waiting', 'requested', 'pending'];
 
 // What a job runs, and how its verdicts are read: read(text, { exit, root, from }). parts: over how many of GitHub's
 // machines it is split there (tools/parts.js), so that none runs long; this PC runs it whole, and the comparison puts the
-// parts together. notOnGithub: why it can never run on a machine that isn't this PC.
-const MUTANTS = (mod, what, parts) => ({ what, command: [`tools/${mod}-mutants.js`], only: true, read: mutantVerdicts, parts });
+// parts together. kind: gradle (it compiles and runs plain tests) or servers (it starts bare servers); whose result
+// counts is switched per kind (tools/jobs.json). notOnGithub: why it can never run on a machine that isn't this PC.
+const MUTANTS = (mod, what, parts) => ({ what, kind: 'gradle', command: [`tools/${mod}-mutants.js`], only: true, read: mutantVerdicts, parts });
 const JOBS = {
   'anneal-mutants': MUTANTS('anneal', "Anneal's planted faults"),
-  'effluvia-mutants': { what: "Effluvia's planted faults", command: ['tools/effluvia-mutants.js'], only: true, read: effluviaVerdicts },
-  'suite-tests': { what: "every suite mod's unit tests", command: ['tools/suite.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('suite') },
-  'fixes-tests': { what: "the Fixes' unit tests", command: ['tools/fixes.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('fixes') },
+  'effluvia-mutants': { what: "Effluvia's planted faults", kind: 'gradle', command: ['tools/effluvia-mutants.js'], only: true, read: effluviaVerdicts },
+  'suite-tests': { what: "every suite mod's unit tests", kind: 'gradle', command: ['tools/suite.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('suite') },
+  'fixes-tests': { what: "the Fixes' unit tests", kind: 'gradle', command: ['tools/fixes.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('fixes') },
   'cantrip-mutants': MUTANTS('cantrip', "Cantrip's planted faults", 4),
   'knack-mutants': MUTANTS('knack', "Knack's planted faults", 2),
   'stint-mutants': MUTANTS('stint', "Stint's planted faults", 4),
   'trellis-mutants': MUTANTS('trellis', "Trellis's planted faults", 2),
-  'suite-server': { what: 'the suite on bare servers: all its mods, then each with only what it requires', command: ['tools/suite-server.js'], read: serverVerdicts },
+  'suite-server': { what: 'the suite on bare servers: all its mods, then each with only what it requires', kind: 'servers', command: ['tools/suite-server.js'], read: serverVerdicts },
   ...faultJobs(),
 };
 
@@ -58,7 +59,7 @@ function faultJobs(suite = path.join(ROOT, 'suite')) {
     if (!fs.existsSync(file)) continue;
     const { faults } = JSON.parse(fs.readFileSync(file, 'utf8'));
     const bare = faults.filter((f) => f.test === undefined).length;
-    if (bare) jobs[`faults-${mod}`] = { what: `${mod}'s ${bare} planted faults on bare servers`, command: ['tools/suite-server.js', '--faults', mod], only: true, read: faultVerdicts, parts: Math.min(MAX_PARTS, Math.ceil(bare / FAULTS_A_MACHINE)) };
+    if (bare) jobs[`faults-${mod}`] = { what: `${mod}'s ${bare} planted faults on bare servers`, kind: 'servers', command: ['tools/suite-server.js', '--faults', mod], only: true, read: faultVerdicts, parts: Math.min(MAX_PARTS, Math.ceil(bare / FAULTS_A_MACHINE)) };
   }
   return jobs;
 }
