@@ -57,6 +57,7 @@ relates_to:
 - **Stuns whom it gores** with the status `faetouched:gored`: they cannot walk, jump or cast for **1.5 seconds** (30 ticks; author call, 2026-12-23).
 - **Broken** (its guard, by [Cantrip](../../../suite/cantrip/docs/index.md)) it staggers: it stands and does nothing until its guard is back, in the middle of a gore too, but never in the air. Without Cantrip 0.6.0 it gores with neither stun nor stagger.
 - **Until its grab is built** it stands over whom it has caught (`hunt.caught`), its face to theirs. It gores only out of a sprint, so a player who stays close is not struck again.
+- **Leads its hounds** ([Hunting Together](hunting-together.md)): with a pack about it, it asks for the room to gore from 13 blocks off, they clear its way, and none bites meanwhile. Alone it gores as ever.
 - **Out of reach** (author call, 176 A): it stares, looks for a way once, then leaves them be for 20 seconds, unless they hurt it or come near.
 - **Led out of its area** (by `/leshy come`), it jogs home once it is calm.
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh.

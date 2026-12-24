@@ -38,9 +38,10 @@ relates_to:
 | Openings | turned away 3, healing 3, in mid-swing 2, shield towards another 2 | added up; the nearer of two equals goes first |
 
 - **Blows are timed, not starts.** The body file says when each attack strikes, so the group works out when the second must begin. A bite shows itself for 12 ticks: the second hound begins about 10 ticks after the first.
-- **The Leshy asks early:** from 16 blocks off, as it sprints at them, so its lane is clear by the time its head goes down.
+- **The Leshy asks early:** from 13 blocks off, as it sprints at them, so its lane is clear by the time its head goes down.
 - **A turn is given, then begun.** Until it begins, a better opening takes it. Once begun, it is kept to its end. One not begun within 20 ticks goes back. A better opening that is only too early makes the worse ones wait.
 - **The Leshy's hold is safe.** Whoever is gored is held for 30 ticks, and the shortest pause is 40, so no hound bites a player who can't move.
+- **A bite pushes nobody,** not even as much as the game lets every blow do. Else the first would throw the player clear of the second.
 - **A blow from behind is always heard.** Openings favour a player who looks away, so each bite begins with a growl.
 - **With no group, it is always its turn.** The same Leshy tree works with and without hounds.
 - **Nobody hogs the player.** After a gore the hounds go first, and whoever lets a turn lapse goes last.
@@ -55,7 +56,7 @@ The group gives each member one part, and looks again every 10 ticks. A part is 
 | Drive | 1 | stands on the player's far side from the leader and comes closer in short rushes |
 | Cut off | 1, while the player runs | goes to a place 6 blocks ahead of where they run; not when they run to the Leshy |
 | Behind | up to 2 | goes to the player's back, 5 blocks off |
-| Feint | 1, whoever has not for longest | dashes in to 3 blocks, snaps and springs back; no damage |
+| Feint | 1, whoever has not for longest | runs in to 3 blocks, snaps and runs off again; no damage |
 | Circle | the rest | goes round, a place at a time; 8 blocks off when the inner places are full |
 
 - **Places:** eight round the player, 5 blocks off. Two members never share one.
@@ -71,7 +72,7 @@ The group gives each member one part, and looks again every 10 ticks. A part is 
 | Long howl | leader, or the first hound to sense the player | the hunt begins; each hound answers once, 5 to 20 ticks apart |
 | Short howl | the hound that cuts off | the way out is closed |
 | Growl | whoever bites | a bite, 12 ticks later |
-| Bark | whoever feints | no bite |
+| Bark | whoever feints, as it snaps | no bite |
 | Whine | all | the leader is dead |
 
 **Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
@@ -92,7 +93,7 @@ The tree still decides what each creature does; the group only answers its quest
 
 - **Put down only on purpose:** `/leshy hounds [count]` beside a Leshy, `/summon`, or the test world. It never spawns naturally. Ordinary wolves don't change.
 - **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops.
-- **In a group** it runs to its place, faces the player and springs from there. Whoever outruns it for 3 seconds, it runs straight at.
+- **In a group** it runs to its place, faces the player and springs from there. Whoever outruns it for 3 seconds, it runs straight at, and goes on with that once the Leshy's gore is over.
 - **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. It guards 48 blocks round where it was put down.
 - **Tied to its leader:** 24 blocks off it leaves the hunt and goes back to it; with nobody to hunt, 14 blocks off.
 

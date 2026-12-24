@@ -130,7 +130,11 @@ TEST_WORLD_TESTS['M7'] = {
     var notices = []
     function moving(what, then) {
       var flee = what == 'flees', far0 = what == 'near' ? 16.5 : 24.5
-      begin(far0, 63)
+      if (mob != null) mob.discard()
+      // the last blow's pause is the player's, and outlives whoever struck it
+      watch(65, function () {}, function () { return false }, function () { begin(far0, 63); moves(what, flee, far0, then) })
+    }
+    function moves(what, flee, far0, then) {
       var told = -1, was = -1, seen = null, px = X + far0, pz = 16.5, goes = false, gap = -1
       watch(500, function () {
         var h = hearts(), far = Number(mob.distanceToEntity(me.player))
