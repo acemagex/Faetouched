@@ -41,7 +41,7 @@ A data pack may replace either. A step of the sequence:
 | `set_wedges` | `pollard:wedges` | As many wedges as the lean asks for, often none |
 | `drive` | `stint:hammer` | Drives them home; passes by itself when there are none |
 
-Then `pollard:fell` with `"toward": "aimed"` fells the tree.
+Then `pollard:fell` with `"toward": "aimed"` and `"log": true` fells the tree and leaves [its log](felled-log.md).
 
 ## The Notch: Path `pollard:notch`
 

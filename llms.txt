@@ -159,7 +159,7 @@
 - [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.
 - [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.
 - [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.0.1): an empty shell that loads and registers nothing yet.
-- [Pollard Documentation](suite/pollard/docs/index.md): Standalone technical documentation for Pollard (0.2.0): felling a Dynamic Trees tree by hand with a notch, a back cut and wedges, and the way it falls.
+- [Pollard Documentation](suite/pollard/docs/index.md): Standalone technical documentation for Pollard (0.3.0): felling a Dynamic Trees tree by hand, the way it falls, and the log it leaves to be worked up.
 - [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.0), data-driven properties on items, fluids, gases, and entities.
 - [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.17.0), the library for in-world physical crafting and gathering stints.
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.

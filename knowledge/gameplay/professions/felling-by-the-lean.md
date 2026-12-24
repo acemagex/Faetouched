@@ -76,11 +76,20 @@ On paper, over every lean: aiming anywhere with a rough notch and no wedges land
 
 - **Underneath** (within 45 degrees of the fall): every branch breaks into sticks and leaves. Settled.
 - **On top and at the sides:** branches stay on the log. A side branch whose tip lands inside a solid block breaks as well.
-- **The wood** drops at the base as it does now, until the felled log is built. It is as much as chopping gives, with the broken branches' share as sticks, eight to a log.
+- **The log** lies flat where the tree came down, solid, until somebody deals with it: chopped to pieces with an axe, or worked up. Broken branches drop as sticks, eight to a log. All of it together is as much as chopping gives.
 - **A bad fall** costs only the place: it may land on a fence, a pond or a friend. No block breaks.
 - **The ground:** no stump is left, and the soil becomes ordinary dirt again, as now.
 - **Half done:** a notched or half-sawn tree stands until somebody goes on with it. It never falls by itself. Chopped the ordinary way it falls as today, and the work on it is over.
 - **Ordinary chopping** stays as it is.
+
+## The Log on the Ground
+
+Sneak and right-click it with an axe, as with the tree. It is held and cut in the world, and a cut let be waits for whoever goes on.
+
+1. **Limbing.** Hold on a branch until it drops, then go on along the log in the same hold. All branches come off before the stem is cut.
+2. **Cutting to length.** Hold on the stem where it should come in two, at whole blocks. Each length is a log of its own.
+
+[How it is built](../../../suite/pollard/docs/felled-log.md).
 
 ## What It Uses and What Is Missing
 
@@ -93,11 +102,11 @@ On paper, over every lean: aiming anywhere with a rough notch and no wedges land
 1. Stint's carving on a standing tree. It works only on its own workpiece, so the notch is two traced strokes with the cut drawn dark, not chips taken out.
 2. One held step for all crafts. Pollard's back cut is its own, as [tillering a bow](bows-by-the-bend.md) is. If the two come out alike, Stint may take them over.
 
-Not now: the felled log as something to haul, trim and carve.
+3. Moving a length by hand (question 7), and what a length is made into. Staves for bows are the first use in sight.
 
 ## Smallest Version First
 
-**The rules and a command,** then **the three acts with the plumb line and the strip**: both [built](../../../suite/pollard/docs/index.md). The tilted drawing is tried on its own, in a throwaway client, and is built only if the author likes the pictures and it costs no frames.
+**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**: all [built](../../../suite/pollard/docs/index.md). The tilted drawing is tried on its own, in a throwaway client, and is built only if the author likes the pictures and it costs no frames.
 
 ## Tests Without the Author
 
@@ -121,3 +130,6 @@ Not now: the felled log as something to haul, trim and carve.
 3. **What do badly driven wedges cost?** Default: nothing but the ring that says so. They could split and be lost, or let the tree slip round to its lean.
 4. **Do the wedges come back?** Default: yes, all of them, when the tree falls.
 5. **Does ordinary chopping stay for big trees?** Default: yes. If big trees may only be felled by hand, their trunks need a guard against axes, saws and machines.
+6. **How long does a log lie?** Default: until somebody works on it. It could rot away after some days, so a forest does not fill up with them.
+7. **How is a length moved?** Not built. Suggestion: a length of 1 or 2 blocks goes on the shoulder and slows whoever carries it, and a longer one is dragged.
+8. **Do cut branches give all their wood?** Default: yes, while the ones that broke in the fall give sticks. So a fall that spares the branches pays.
