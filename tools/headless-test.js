@@ -975,6 +975,7 @@ function createCommandRunner(commands, send, onFinish, timers = { setTimeout, cl
   let timer = null;
   let sentAt = 0;
   let finished = false;
+  let failed = 0;
   const finish = (ok, reason) => {
     if (finished) return;
     finished = true;
@@ -983,13 +984,14 @@ function createCommandRunner(commands, send, onFinish, timers = { setTimeout, cl
   };
   const next = () => {
     index++;
-    if (index >= commands.length) return finish(true, 'all commands finished');
+    if (index >= commands.length) return finish(failed === 0, failed ? `${failed} row(s) failed` : 'all commands finished');
     const c = commands[index];
     sentAt = now();
     console.log(`command ${index + 1} of ${commands.length}: ${c.cmd}`);
     send(c.cmd);
     timer = timers.setTimeout(() => {
       results.push({ cmd: c.cmd, status: 'timeout', seconds: (now() - sentAt) / 1000, line: '' });
+      if (process.env.ROWS_GO_ON === '1') { console.log(`TRIAL ROW TIMEOUT ${index + 1} ${c.cmd}`); failed++; return next(); }
       finish(false, `"${c.cmd}" printed nothing matching ${c.waitFor} within ${c.timeoutMin} minutes`);
     }, c.timeoutMin * 60000);
   };
@@ -998,15 +1000,18 @@ function createCommandRunner(commands, send, onFinish, timers = { setTimeout, cl
     feed(line) {
       if (finished || index < 0) return;
       const c = commands[index];
+      if (process.env.ROWS_GO_ON === '1' && /Instinct: .*(refused|loaded|goes on|fault|threw)/.test(line)) console.log(`TRIAL SAYS ${line.slice(0, 900)}`);
       const seconds = (now() - sentAt) / 1000;
       if ((c.failOn && c.failOn.test(line)) || ROW_FAILED.test(line)) {
         timers.clearTimeout(timer);
         results.push({ cmd: c.cmd, status: 'failed', seconds, line: line.slice(0, 300) });
+        if (process.env.ROWS_GO_ON === '1') { console.log(`TRIAL ROW FAILED ${index + 1} ${c.cmd}: ${line.slice(0, 900)}`); failed++; return next(); } // trial branch only
         return finish(false, `"${c.cmd}" failed: ${line.slice(0, 200)}`);
       }
       if (c.waitFor.test(line)) {
         timers.clearTimeout(timer);
         results.push({ cmd: c.cmd, status: 'done', seconds, line: line.slice(0, 300) });
+        if (process.env.ROWS_GO_ON === '1') console.log(`TRIAL ROW ok ${c.cmd} ${seconds.toFixed(1)} s: ${line.slice(0, 500)}`);
         next();
       }
     },

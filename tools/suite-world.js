@@ -644,7 +644,7 @@ function runFaults(opts, deps, folders) {
           args.push('--commands', path.join(dir, id, 'testing', target.commands));
         }
         for (const p of set.jvmProps) args.push('--jvm-prop', p);
-        const r = spawnSync(process.execPath, args, { cwd: deps.ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
+        const r = spawnSync(process.execPath, args, { env: { ...process.env, ROWS_GO_ON: change ? '' : '1' }, cwd: deps.ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
         // No slot in time says nothing about the row.
         if (r.status === GAVE_UP) throw Object.assign(new Error(`${label}: its server got no slot in time\nGAVE UP: not finished, the rest never ran (the server's own line is above)`), { exit: GAVE_UP });
         const out = r.stdout || '';
