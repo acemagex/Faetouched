@@ -112,6 +112,8 @@ public final class Engine<R> {
     /**
      * The same for a client, which has only what it was sent. It is there itself, however long ago that was: a look that
      * changed nothing was not sent.
+     *
+     * @param state as it was sent, never what this gave back: a client's clock is put back now and then, and time would count twice
      */
     public Ran ahead(final State state, final Clock clock) {
         return upTo(state, clock, state.looked(), false);

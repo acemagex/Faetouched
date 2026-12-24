@@ -40,7 +40,7 @@ This order is the definition. The jumping below is only a faster way to the same
 
 1. **Look.** Every condition is judged by the readings, levels and pools as they stand at the start of the tick.
 2. **Drain.** A pool that drains by itself loses its share, or what is left of it.
-3. **Eat.** The doses that draw on a pool take what they gain from it, in slot order, then in the file's order, and never more than still fits in the dose. **All or nothing:** one that finds too little there takes nothing, gains nothing, and its slot is *short of* that pool for this tick. A full dose wants nothing and is never short.
+3. **Eat.** The doses that draw on a pool take what they gain from it, in slot order, then in the file's order, and never more than still fits in the dose. **All or nothing:** one that finds too little there takes nothing, gains nothing, and its slot is *short of* that pool for this tick. What is less than a bite stays in the pool. A full dose wants nothing and is never short.
 4. **Gain.** Every other dose gains the sum of its lines that hold, those for being short of a pool included. It stays between 0 and its most.
 5. **Move.** Each level goes towards its aim by its pace and stops there. The aim is that of the first line that holds; with none, the level stays.
 6. **Turn.** A slot whose stage has a way on for how its doses now stand enters that stage, whether they came to stand so in this tick or before it. The new stage's doses start at 0, except those marked `carries`, which keep what the slot had under that name, as far as it fits. It may turn again at once.
@@ -68,7 +68,7 @@ Between two events every number moves in a straight line. The core works out how
 
 The cost follows the number of events, not the time. A thousand days of sun and night are 2,000 jumps.
 
-`Engine.run` gives back the new state and the **turns**: which slot went from which stage to which, and when. `firstTurn` stops at the first, so a block knows when to wake. `ahead` is for a client: it runs the state it was sent on by itself, as one who is there, and nothing is sent while nothing changes. Where a player sees a chunk the server does not tick, it shows more than has happened until the next look.
+`Engine.run` gives back the new state and the **turns**: which slot went from which stage to which, and when. `firstTurn` stops at the first, so a block knows when to wake. `ahead` is for a client: it runs the state it was sent on by itself, as one who is there, and nothing is sent while nothing changes. It always starts from the state that was sent and never from its own result: a client's clock is put back now and then, and each time would be counted again. Where a player sees a chunk the server does not tick, it shows more than has happened until the next look.
 
 ## Acts of a Hand
 
@@ -91,12 +91,12 @@ A stock that goes by the day is gone in seconds when somebody sleeps, before any
 
 **A look** (`Looks`) runs the station up to now and then takes its readings anew. Until the next look they count as they were. A block looks when it is touched, when a neighbour changes, and at least every 100 ticks of the game while it ticks.
 
-**Nobody there.** If more than 200 ticks of the game passed since the last look, nobody was there: the chunk was not loaded, or lay at the edge where nothing ticks, or the server was down. For that whole stretch:
+**Nobody there.** If more than 200 ticks of the game passed since the last look, nobody was there: the chunk was not loaded, or lay at the edge where nothing ticks. A stopped server takes no time at all, because both clocks stand still. For that whole stretch:
 
 - a **reading** counts as the file's `away`, where it has one. Rain left at its last value would rain for a week;
 - a reading that holds only by day (ticks 0 to 13,000) or only by night is known ahead on the `day` clock: three days away are three days of sun, not one long noon;
 - a **process** goes on, or waits, or goes on for so many ticks and then waits. What it used up is remembered until a look finds somebody there or a hand does anything at it;
-- a **dose stops halfway through its window**, unless it was past that already or the process says `spoils_away`. Whoever comes back has half the window left to act in;
+- a **dose that could go over its window stops halfway through it**, unless it was past that already or the process says `spoils_away`. Whoever comes back has half the window left to act in;
 - fuel burns down and levels move in any case.
 
 Saving a station changes nothing about it.

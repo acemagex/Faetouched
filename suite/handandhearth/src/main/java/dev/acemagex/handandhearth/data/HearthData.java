@@ -47,7 +47,8 @@ public final class HearthData {
     /** An item by its ID. Air has one too, and would make work vanish without a word. */
     public static final Codec<Item> ITEM = BuiltInRegistries.ITEM.byNameCodec()
             .validate(item -> item == Items.AIR ? DataResult.error(() -> "minecraft:air is no item to work with") : DataResult.success(item));
-    public static final StreamCodec<RegistryFriendlyByteBuf, Definitions<Item>> STREAM = ByteBufCodecs.fromCodecWithRegistries(Definitions.codec(ITEM));
+    /** Trusted, for it comes from the server alone: the other kind refuses to read some 500 processes, and Heddle limits what is sent. */
+    public static final StreamCodec<RegistryFriendlyByteBuf, Definitions<Item>> STREAM = ByteBufCodecs.fromCodecWithRegistriesTrusted(Definitions.codec(ITEM));
 
     private static volatile Loaded<Item, Quantity, Outcome> server = new Loaded<>(Definitions.empty(), Map.of(), Map.of(), 0);
     private static volatile SyncChannel<Definitions<Item>> channel;
