@@ -3190,7 +3190,7 @@
 ["status cantrip_test:burning","/pulse/do/0/element",{"is":3},true,1,0],
 ["enchantment cantrip_test:n3","/break_effect/0/radius",{"is":1.5},false,0,0],
 ["recharge cantrip_test:workhorse","/items",{"is":false},false,0,0],
-["enchantment cantrip_test:n2","/break_effect/0/do/0/amount",{"is":1.5},false,0,0],
+["enchantment cantrip_test:n2","/break_effect/0/do/0/amount",{"is":1.5},true,0,0],
 ["spell cantrip_test:s7","/cast/on_hit/0/piece",{"is":"cantrip:self"},false,0,0],
 ["spell cantrip_test:s7","/cast/needs_surface",{"is":false},false,0,0],
 ["spell cantrip_test:s7","/cast/piece",{"is":"summon"},true,0,0],
