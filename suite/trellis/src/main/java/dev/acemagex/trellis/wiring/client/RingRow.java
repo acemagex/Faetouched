@@ -3,6 +3,7 @@ package dev.acemagex.trellis.wiring.client;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.Tile;
+import dev.acemagex.trellis.core.world.GardeningTool;
 import dev.acemagex.trellis.wiring.RingStage;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -161,6 +162,7 @@ public final class RingRow {
             if (!why.isEmpty()) throw new IllegalStateException("no garden began: " + why);
         });
         then(10, () -> hold(InteractionHand.MAIN_HAND, Mode.MATTOCK));
+        nothing();
         pictures();
         for (int k = 0; k < 4; k++) pick(k);
         for (final double away : new double[] {0.9, 1.5, 2.5, 3.4}) {
@@ -171,6 +173,7 @@ public final class RingRow {
                 for (final int apart : new int[] {3, 5, 7}) past(g, follows, apart);
             }
         }
+        modes();
         otherHand();
         then(10, () -> { });
     }
@@ -242,6 +245,15 @@ public final class RingRow {
         twice(name, apart, 1);
     }
 
+    /** The first seed of all: nothing lies in the middle yet, and the second click is made before the ring can be seen. */
+    private void nothing() {
+        ready(50);
+        click();
+        then(1, () -> mouse(true));
+        then(CLICK, () -> mouse(false));
+        then(10, () -> judge("two quick clicks with nothing in the middle leave the ring open", ring().equals("seeds") && grew().isEmpty(), this::found));
+    }
+
     private void past(final Gait g, final boolean follows, final int apart) {
         ready(50);
         then(1, () -> {
@@ -282,6 +294,22 @@ public final class RingRow {
         then(10, () -> {
             still();
             judge(name, grew().equals(List.of(MID + " " + last[0])) && ring().isEmpty(), () -> "wanted " + last[0] + "; " + found());
+        });
+    }
+
+    /** As above: heard each time, the mode would move on by four. */
+    private void modes() {
+        ready(50);
+        then(1, () -> each = () -> {
+            keys.keyShift.setDown(true);
+            turn(0, -80);
+        });
+        then(5, () -> mouse(true));
+        then(14, () -> mouse(false));
+        then(8, () -> {
+            still();
+            final Mode now = GardeningTool.mode(mc.player.getMainHandItem());
+            judge("sneaking in the air, held down, changes the mode once", now == Mode.values()[Mode.MATTOCK.ordinal() + 1], () -> "the mode is " + now);
         });
     }
 

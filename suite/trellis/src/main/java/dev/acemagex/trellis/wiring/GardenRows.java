@@ -1144,6 +1144,7 @@ final class GardenRows {
         final FakePlayer a = standIn(plot, "garden_ring");
         final FakePlayer b = standIn(plot, "garden_ring_b");
         final Shown shown = shown(s);
+        s.cleanup.add(() -> List.of(a, b).forEach(p -> LastPlanted.forget(p.getUUID())));
         final List<Tile> t = new ArrayList<>();
         s.run(() -> {
             begun(plot, a, QUICK);
@@ -1186,6 +1187,7 @@ final class GardenRows {
             check(shown.opened == before, () -> "the tool in the other hand opened a ring, which goes at once");
         }).after(3, () -> {
             check(grows(plot, t.get(2)), () -> "the tool in the other hand planted nothing");
+            check(plot.session().tile(t.get(2)).top() instanceof Top.Plant p && p.species().equals(LastPlanted.of(b)), () -> "what the tool in the other hand planted is not the kind planted last: " + LastPlanted.of(b));
             check(!shown.live, () -> "the ring stays open over a tile that is taken");
             final int before = shown.opened;
             hold(a, Mode.MATTOCK);
@@ -1224,6 +1226,11 @@ final class GardenRows {
             give(a, QUICK, 1);
             click(plot, a, Mode.MATTOCK, new Tile(0, 0));
             check(SeedSockets.of(a).isEmpty(), () -> "one corner hung the sockets");
+            final BlockPos stone = plot.origin.offset(2, 0, 2);
+            final BlockState was = plot.level.getBlockState(stone);
+            plot.level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+            click(plot, a, Mode.MATTOCK, new Tile(2, 2));
+            plot.level.setBlockAndUpdate(stone, was);
             click(plot, a, Mode.MATTOCK, new Tile(plot.width - 1, plot.depth - 1));
             works(plot, a, "seed_0", "trellis.refuse.socket.hand");
             works(plot, a, "begin", "trellis.refuse.begin.four");
@@ -1264,6 +1271,8 @@ final class GardenRows {
             press(plot, a, Mode.MATTOCK, t, true);
             check(shown.shows(GardenRings.PURCHASES) && shown.fan.choices().size() == plot.session().offers().size(), () -> "the button held opened no ring of what mana buys");
             check(shown.fan.choices().stream().noneMatch(c -> c.key().equals("summon") && c.grey()), () -> "a seed is grey with " + plot.session().mana() + " mana");
+            press(plot, a, Mode.MATTOCK, t, true);
+            check(shown.opened == 1, () -> "a hold that began before the ring was seen put another in its place");
             StintApi.stints().act(a, plot.board().identity(), TrellisWiring.STEP, new GardenAct.Buy(Purchase.RAISE, Mode.SCYTHE));
             accepted(plot, "the raise");
         }).after(2, () -> {

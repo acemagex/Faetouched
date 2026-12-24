@@ -15,7 +15,7 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`) runs a real
 
 ## Staking, Board Layers & Edge Rules
 
-- **Staking:** Right-clicking two opposite ground corners at the same Y height with `trellis:gardening_tool` stakes a rectangular `heddle:zone` (`trellis:plot`, `max_size: [26, 3, 26]`, survival mode only).
+- **Staking:** Right-clicking two opposite ground corners at the same Y height with `trellis:gardening_tool` stakes a rectangular `heddle:zone` (`trellis:plot`, `max_size: [26, 3, 26]`, survival mode only). A click on anything but `#trellis:plot_ground` is no corner, and leaves the one marked.
   - **Interior size:** `4×4` to `24×24` tiles, surrounded by a 1-tile **outermost edge** ring (max board `26×26`).
   - **Ground requirement:** Every layer-0 block must match `#trellis:plot_ground` (`#minecraft:dirt` or `trellis:soil` left by a prior garden) with air or `#minecraft:replaceable` above (layers 1–2).
   - **No hard plot-size rule yet:** The tool that begins a garden says how many tiles the seeds want and how many there are; the generator reduces rocks/obstacles as needed (or omits them entirely on interiors smaller than the sum).
@@ -58,7 +58,7 @@ One item (`trellis:gardening_tool`) performs every action, in modes switched by 
 - **Held for `6` ticks,** it opens the **ring of what mana buys**, and the tile isn't worked; over an open ring of seeds it does nothing. Nobody pays more than they were shown: a price another gardener has just raised is said instead. What the tier doesn't sell isn't shown; what can't be bought now is grey and says why.
 - A ring closes when the garden ends, its player is no gardener there any more, the tool leaves their hand, or the tile is taken.
 - **Rings are for the main hand.** A tool in the other hand plants the first seed there is, bred ones first.
-- **One press is one click** of the tool, in either hand and wherever it works: held down it doesn't stake a second corner, answer the ring that a joining click opened, or work the plant it has just set.
+- **One press is one click** of the tool, in either hand and wherever it works: held down it doesn't stake a second corner, change the mode twice, or work the plant it has just set. A joining click may still be down as its ring comes: let go soon it leaves the ring open, and later it picks the choice looked at.
 
 | Mode | Target | Effect | Cost |
 |---|---|---|---|

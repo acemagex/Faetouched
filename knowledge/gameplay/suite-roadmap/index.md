@@ -3,7 +3,7 @@ title: Systems Suite Roadmap
 summary: Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/README.md
   - tools/suite.js
@@ -26,7 +26,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 | **Stint** (`stint`, `0.13.2`) | Shared library: resumable scored sequences, veins, carving, tracing, live sessions | [suite/stint/docs](../../../suite/stint/docs/index.md) | [suite-stint.md](../../technical/suite-bridges/suite-stint.md) |
 | **Cantrip** (`cantrip`, `0.8.0`) | Real-time four-face carved-staff magic, 8 elements, enemy resistances & Break Meter | [suite/cantrip/docs](../../../suite/cantrip/docs/index.md) | [suite-cantrip.md](../../technical/suite-bridges/suite-cantrip.md) |
 | **Lode** (`lode`, `0.2.3`) | Sealed face-connected ore vein worldgen & attuned dowsing rods | [suite/lode/docs](../../../suite/lode/docs/index.md) | [suite-lode.md](../../technical/suite-bridges/suite-lode.md) |
-| **Trellis** (`trellis`, `0.5.0`) | Stint-based fae gardening & crossbreeding (first mod requiring `stint`) | [suite/trellis/docs](../../../suite/trellis/docs/index.md) | [suite-trellis.md](../../technical/suite-bridges/suite-trellis.md) |
+| **Trellis** (`trellis`, `0.6.0`) | Stint-based fae gardening & crossbreeding (first mod requiring `stint`) | [suite/trellis/docs](../../../suite/trellis/docs/index.md) | [suite-trellis.md](../../technical/suite-bridges/suite-trellis.md) |
 | **Tendon** (`tendon`, `0.3.1`) | Standalone client-only procedural IK for GeckoLib creatures | [suite/tendon/docs](../../../suite/tendon/docs/index.md) | [suite-tendon.md](../../technical/suite-bridges/suite-tendon.md) |
 
 ## Begun & Planned Mods, Roadmap Docs

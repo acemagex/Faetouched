@@ -159,7 +159,9 @@ public final class GardeningTool extends Item {
         final Tile t = h.world().tile(pos);
         if (inHand(player) && takesSeed(s.get().tile(t), mode) && h.offerSeeds(player, t)) return;
         final GardenAct act = act(h.world(), s.get(), player, mode, t);
-        if (act != null) h.act(player, act);
+        if (act == null) return;
+        h.act(player, act);
+        if (act instanceof GardenAct.Plant p) LastPlanted.planted(player, s.get(), p);
     }
 
     /** The garden to be worked; empty, and its player told so, when the data loaded now can't carry it. */
@@ -196,6 +198,11 @@ public final class GardeningTool extends Item {
 
     /** Staking: two corners of the ground, then the rule (the contract's "Where a plot may be staked"). */
     static void stake(final ServerLevel level, final ServerPlayer player, final BlockPos pos) {
+        // no plot has such a corner: it neither takes the place of the one marked nor uses it up
+        if (!level.getBlockState(pos).is(PLOT_GROUND)) {
+            player.displayClientMessage(Component.translatable("trellis.stake.corner"), true);
+            return;
+        }
         final Pending first = take(player, true);
         if (first == null) {
             keep(player, pos, true);

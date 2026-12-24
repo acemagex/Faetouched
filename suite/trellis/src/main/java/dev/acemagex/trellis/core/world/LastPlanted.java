@@ -1,6 +1,9 @@
 package dev.acemagex.trellis.core.world;
 
 import dev.acemagex.trellis.Trellis;
+import dev.acemagex.trellis.core.rules.GardenAct;
+import dev.acemagex.trellis.core.rules.GardenSession;
+import dev.acemagex.trellis.core.rules.TileState.Top;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Map;
@@ -35,11 +38,13 @@ public record LastPlanted(String species) implements CustomPacketPayload {
         return OF.get(player.getUUID());
     }
 
-    public static void set(final ServerPlayer player, final String species) {
-        if (!species.equals(OF.put(player.getUUID(), species))) PacketDistributor.sendToPlayer(player, new LastPlanted(species));
+    /** After the act, which may have been refused. A bred seed is no kind to plant again by a second click. */
+    public static void planted(final ServerPlayer player, final GardenSession garden, final GardenAct.Plant act) {
+        final boolean stands = garden.tile(act.tile()).top() instanceof Top.Plant p && p.species().equals(act.species());
+        if (stands && !act.bred() && !act.species().equals(OF.put(player.getUUID(), act.species()))) PacketDistributor.sendToPlayer(player, new LastPlanted(act.species()));
     }
 
-    static void forget(final UUID player) {
+    public static void forget(final UUID player) {
         OF.remove(player);
     }
 

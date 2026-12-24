@@ -40,12 +40,12 @@ A ring of small things in the air, each with a short label and a price, around a
 | The fan opened | Picked by | Closed by |
 |---|---|---|
 | while the button is down | letting go on a choice | letting go on nothing |
-| with the button up | a right click on a choice | a click on nothing |
+| with the button up | a right click on a choice | a click on nothing, 0.4 seconds or more after it came |
 
 - **One rule for both:** the choice under the crosshair counts, at the moment the button says so.
 - **A tap only opens it.** If the button comes up within a quarter of a second, where the fan opened, the fan stays and waits for a click. So a tap does the same on a fast and a slow connection.
 - **The middle** is where the fan opened. The owner may put one choice there, such as the seed planted last, so a repeat needs no aiming: a second click, or letting go after a longer press, picks it. Otherwise the middle is empty and picks nothing.
-- **For the first 0.4 seconds the middle is also the way back** to the thing the fan is about: a player who walks past a tile and keeps it in sight still picks the middle with a quick second click.
+- **For the first 0.4 seconds the middle is also the way back** to the thing the fan is about: a player who walks past a tile and keeps it in sight still picks the middle with a quick second click. With an empty middle that click leaves the fan open.
 - **A choice can ask for a hold.** The bar fills while the button is down on it. A full bar only makes it ready: letting go picks it, and looking away empties the bar. So reading a price with the button down never buys. Letting go early picks nothing. This is for what can't be taken back: raising a cap, or planting a bred seed.
 - **A left click closes it** and still reaches the world, because pests are hit with the left button.
 - **It also closes** after half a second of looking well away, two blocks of walking, a screen, another fan, or when its owner says so.

@@ -41,4 +41,13 @@ class RepeatsTest {
         for (int k = 0; k < Repeats.EVERY; k++) r.tick(true);
         assertFalse(r.anew(), "the game's own repeat");
     }
+
+    @Test
+    void theToolTakesAClickOnABlockItWorksAndASneakingOneInTheAir() {
+        for (final boolean sneaking : new boolean[] {false, true}) {
+            assertTrue(Repeats.works(true, true, sneaking));
+            assertFalse(Repeats.works(true, false, sneaking), "a chest keeps its own");
+            assertEquals(sneaking, Repeats.works(false, false, sneaking), "the mode changes once for a press");
+        }
+    }
 }

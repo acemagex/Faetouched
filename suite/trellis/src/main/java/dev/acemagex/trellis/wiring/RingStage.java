@@ -52,6 +52,7 @@ public final class RingStage {
             final int up = b.getY() - corner.getY();
             level.setBlock(b, (up < 0 ? Blocks.STONE : up == 0 ? Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState(), 2);
         }
+        LastPlanted.forget(p.getUUID());
         p.setGameMode(GameType.SURVIVAL);
         p.getInventory().clearContent();
         for (final String s : KINDS) p.getInventory().add(SeedItem.of(s, 1));
@@ -81,8 +82,9 @@ public final class RingStage {
         for (final InteractionHand h : InteractionHand.values()) p.setItemInHand(h, h == hand ? tool : ItemStack.EMPTY);
     }
 
-    /** In the garden's next tick: these tiles tilled and empty, seeds in plenty, and so much mana. */
+    /** In the garden's next tick: these tiles tilled and empty, seeds in plenty, and so much mana. A ring still open goes at once. */
     public static void ready(final ServerPlayer p, final BlockPos corner, final List<Tile> empty, final double mana) {
+        HelveApi.fans().of(p).ifPresent(FanHandle::close);
         run(p, corner).testNext = s -> {
             for (final Tile t : empty) s.testEmpty(t);
             for (final String k : KINDS) s.testSeeds(k, 5);

@@ -33,7 +33,7 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`, requiring H
 - **Anti-cheese & pacing rules:** Watering speeds ordinary plants (`5 s`), **never** accelerates session-bred `magical` crossbreeds, and **never** speeds pollination. Each tool charge refills independently (`15 s`); cap raises add `+1` cap only; spare charges are single-use.
 - **Edge & disturbance rules:** The outer edge cannot be tilled, planted, or trowelled, though weeds and pests on it are cleared normally. Mobs walking on a plot or gas/fire drifting through plot air stay on Stint's default zone-watch rules; block changes fail the plot with no griefing arbitration.
 - **Data boundary with Qualia:** Seed properties and pair tables are plain Trellis data; Trellis writes its own seed tooltip through a Heddle describer, and Qualia never alters garden performance.
-- **Upcoming pack work:** Segment 10 (the begin screen, radial menu and seed picker), what each species leaves besides seeds (`produce`, empty for all of them), the tool's recipe (with progression), and Segment 12 (4-plot author play stop).
+- **Upcoming pack work:** switching modes by sneaking and scrolling (Segment 10), what each species leaves besides seeds (`produce`, empty for all of them), the tool's recipe (with progression), and Segment 12 (4-plot author play stop).
 
 ## The Pack's Garden Data
 

@@ -17,6 +17,11 @@ final class Repeats {
         return out;
     }
 
+    /** Whether the tool takes a click, so that its repeats are to do nothing. On no block, sneaking, it changes its mode. */
+    static boolean works(final boolean block, final boolean onBlock, final boolean sneaking) {
+        return block ? onBlock : sneaking;
+    }
+
     /** At the end of each tick. */
     void tick(final boolean stillDown) {
         sinceClick++;

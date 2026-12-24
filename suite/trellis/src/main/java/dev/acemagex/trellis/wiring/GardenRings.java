@@ -130,9 +130,9 @@ final class GardenRings {
         }
 
         void plant(final SeedChoice c) {
-            board.act(player, new GardenAct.Plant(tile, c.species(), c.bred()));
-            final boolean stands = board.play().map(s -> s.tile(tile).top() instanceof Top.Plant p && p.species().equals(c.species())).orElse(false);
-            if (stands && !c.bred()) LastPlanted.set(player, c.species());
+            final GardenAct.Plant act = new GardenAct.Plant(tile, c.species(), c.bred());
+            board.act(player, act);
+            board.play().ifPresent(s -> LastPlanted.planted(player, s, act));
         }
 
         @Override
@@ -242,9 +242,10 @@ final class GardenRings {
         }
     }
 
-    /** The button held anywhere on the garden. Not over an open ring of seeds: that press began before its player saw it. */
+    /** The button held anywhere on the garden. Not over an open ring: that press began before its player saw it, and a pick from it may be on its way. */
     static void purchases(final ServerPlayer player, final StintBoard board, final Tile tile) {
-        if (OPEN.get(player.getUUID()) instanceof SeedRing open && open.fan.live()) return;
+        final Ring open = OPEN.get(player.getUUID());
+        if (open != null && open.fan.live()) return;
         board.play().ifPresent(s -> {
             final PurchaseRing r = new PurchaseRing(player, board, s);
             r.open(PURCHASES, tile, r.shown.stream().map(o -> PurchaseRing.drawn(o, r.mana)).toList());

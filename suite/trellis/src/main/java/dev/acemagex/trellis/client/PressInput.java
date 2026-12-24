@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * A gardener's right button on their own garden, the gardening tool in hand: the game's click is taken away, and the
  * server is told what the press was once that is known ({@link Press}). Anywhere else the click goes its usual way, one
  * that joins a garden included, but once for each press: the game's repeats would answer the ring that click opened, work
- * the plant it set, or stake a plot of one block. While a ring of choices is open Helve takes the button first, and
+ * the plant it set, stake a plot of one block, or pass over the mode it chose. While a ring of choices is open Helve takes the button first, and
  * nothing comes here.
  */
 final class PressInput {
@@ -63,10 +63,11 @@ final class PressInput {
         e.setSwingHand(false);
     }
 
-    /** The tool in this hand would do something to the block in sight. */
+    /** The tool in this hand would do something with the click. */
     private static boolean works(final Minecraft mc, final InteractionHand hand) {
-        return mc.player != null && mc.level != null && mc.player.getItemInHand(hand).getItem() instanceof GardeningTool
-                && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && GardeningTool.works(mc.level.getBlockState(hit.getBlockPos()));
+        if (mc.player == null || mc.level == null || !(mc.player.getItemInHand(hand).getItem() instanceof GardeningTool)) return false;
+        final BlockPos at = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
+        return Repeats.works(at != null, at != null && GardeningTool.works(mc.level.getBlockState(at)), mc.player.isShiftKeyDown());
     }
 
     /** The tile of the player's own garden in sight, the tool in hand; null for anything else. */

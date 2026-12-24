@@ -92,7 +92,7 @@
   "trellis.socket.seeds": "Difficulty %s together; they want %s tiles, and there are %s",
   "trellis.socket.tier": "Tier %s: %s, rounds to grow: %s",
   "trellis.stake.above": "The two blocks above the ground must be clear",
-  "trellis.stake.corner": "The corners must be on the ground itself",
+  "trellis.stake.corner": "The corners must be on the dirt itself",
   "trellis.stake.level": "The two corners must be at one height",
   "trellis.stake.first": "First corner at %s %s %s; now the opposite corner",
   "trellis.stake.ground": "Every block of the ground must be dirt",
