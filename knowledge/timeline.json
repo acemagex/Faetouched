@@ -4,6 +4,246 @@
   "count": 105,
   "entries": [
     {
+      "id": "enchanting-and-mining",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Enchanting Removal & Skill Mining",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/enchanting-and-mining.md",
+      "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
+    },
+    {
+      "id": "catalog-and-simulation",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Gases — Catalog & Simulation",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
+      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
+    },
+    {
+      "id": "testing-and-open-items",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Gases — Testing & Open Items",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/gases/testing-and-open-items.md",
+      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
+    },
+    {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,..."
+    },
+    {
+      "id": "chains-and-catalogue",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Backbone Chains & Material Catalogue",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/materials/chains-and-catalogue.md",
+      "summary": "Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions."
+    },
+    {
+      "id": "metals-and-ores",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Metals, Ores & Live Veins",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/materials/metals-and-ores.md",
+      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
+    },
+    {
+      "id": "techniques-shaping-growth-and-attunement",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Processing — Shaping, Surfaces, Growth & Attunement (19)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
+      "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions."
+    },
+    {
+      "id": "craft-designs",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Pack Craft Designs (Suite-Backed)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/craft-designs.md",
+      "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
+    },
+    {
+      "id": "stage-gating",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Stage Gating & Progression Scope",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/progression/stage-gating.md",
+      "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,..."
+    },
+    {
+      "id": "cast-and-plotline",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Cast & Branching Plotline",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/story/cast-and-plotline.md",
+      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
+    },
+    {
+      "id": "choice-matrix",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Choice Matrix (C1-C10)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/story/choice-matrix.md",
+      "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
+    },
+    {
+      "id": "haft-and-helm",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Haft and Helm (Phase 5 Equipment Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+      "summary": "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings."
+    },
+    {
+      "id": "textiles",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Textiles (Fibre to Magical Cloth)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles.md",
+      "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite."
+    },
+    {
+      "id": "pack-vision",
+      "category": "vision",
+      "date": "2026-12-24",
+      "title": "Faetouched Vision",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/vision/pack-vision.md",
+      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
+    },
+    {
+      "id": "candidates",
+      "category": "world",
+      "date": "2026-12-24",
+      "title": "Custom Creature Candidates",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/candidates.md",
+      "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
+    },
+    {
+      "id": "custom-mob-engineering",
+      "category": "world",
+      "date": "2026-12-24",
+      "title": "Custom Mob Engineering",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/custom-mob-engineering.md",
+      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "leshy-design",
+      "category": "world",
+      "date": "2026-12-24",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-design.md",
+      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
+    },
+    {
+      "id": "leshy-rig-and-ik",
+      "category": "world",
+      "date": "2026-12-24",
+      "title": "The Leshy: Skeleton, Tendon IK & Tests",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
+      "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
+    },
+    {
+      "id": "biomes-and-injectors",
+      "category": "world",
+      "date": "2026-12-24",
+      "title": "Biomes & Lithostitched Injectors",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
+      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
+    },
+    {
+      "id": "fae-glades",
+      "category": "world",
+      "date": "2026-12-24",
+      "title": "Fae Glades & Wandering Side Quests",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/fae-glades.md",
+      "summary": "Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs."
+    },
+    {
       "id": "0011-fae-and-fantasy-mobs",
       "category": "decision",
       "date": "2026-12-23",
@@ -40,30 +280,6 @@
       "summary": "What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold."
     },
     {
-      "id": "catalog-and-simulation",
-      "category": "gameplay",
-      "date": "2026-12-23",
-      "title": "Gases — Catalog & Simulation",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
-      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
-    },
-    {
-      "id": "craft-designs",
-      "category": "gameplay",
-      "date": "2026-12-23",
-      "title": "Pack Craft Designs (Suite-Backed)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/professions/craft-designs.md",
-      "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
-    },
-    {
       "id": "felling-by-the-lean",
       "category": "gameplay",
       "date": "2026-12-23",
@@ -76,18 +292,6 @@
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over."
     },
     {
-      "id": "cast-and-plotline",
-      "category": "gameplay",
-      "date": "2026-12-23",
-      "title": "Cast & Branching Plotline",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/story/cast-and-plotline.md",
-      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
-    },
-    {
       "id": "deferred-and-compat",
       "category": "gameplay",
       "date": "2026-12-23",
@@ -97,19 +301,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the 8 built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
-    },
-    {
-      "id": "haft-and-helm",
-      "category": "gameplay",
-      "date": "2026-12-23",
-      "title": "Haft and Helm (Planned Phase 5 Equipment Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-      "summary": "Planned equipment assembly, wear, repair, and cloth lining mod (haftandhelm): nested part stacks, named wear symptoms, mending bench, wear-slice rollout."
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
       "id": "builder-guidelines",
@@ -124,30 +316,6 @@
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
     },
     {
-      "id": "pack-vision",
-      "category": "vision",
-      "date": "2026-12-23",
-      "title": "Faetouched Vision",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/vision/pack-vision.md",
-      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
-    },
-    {
-      "id": "custom-mob-engineering",
-      "category": "world",
-      "date": "2026-12-23",
-      "title": "Custom Mob Engineering",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/custom-mob-engineering.md",
-      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
-    },
-    {
       "id": "roster-and-spawns",
       "category": "world",
       "date": "2026-12-23",
@@ -158,18 +326,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/roster-and-spawns.md",
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
-    },
-    {
-      "id": "biomes-and-injectors",
-      "category": "world",
-      "date": "2026-12-23",
-      "title": "Biomes & Lithostitched Injectors",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
-      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
       "id": "dimensions",
@@ -292,18 +448,6 @@
       "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
     },
     {
-      "id": "enchanting-and-mining",
-      "category": "gameplay",
-      "date": "2026-12-22",
-      "title": "Enchanting Removal & Skill Mining",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/enchanting-and-mining.md",
-      "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
-    },
-    {
       "id": "enchantment-ledger",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -316,18 +460,6 @@
       "summary": "All 112 enchantments in the pack: where each comes from, its fate when enchanting is removed, and which cannot be replaced yet."
     },
     {
-      "id": "testing-and-open-items",
-      "category": "gameplay",
-      "date": "2026-12-22",
-      "title": "Gases — Testing & Open Items",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/gases/testing-and-open-items.md",
-      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
-    },
-    {
       "id": "lobby-world",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -338,18 +470,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-world.md",
       "summary": "A walkable fae castle in place of the title menu, running beside the world that loads."
-    },
-    {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-22",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,..."
     },
     {
       "id": "bows-by-the-bend",
@@ -446,18 +566,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/guardians.md",
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
-    },
-    {
-      "id": "leshy-design",
-      "category": "world",
-      "date": "2026-12-22",
-      "title": "The Leshy: Design, Locomotion & Fight",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-design.md",
-      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
     },
     {
       "id": "0002-okf-knowledge-base",
@@ -676,30 +784,6 @@
       "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
     },
     {
-      "id": "chains-and-catalogue",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Backbone Chains & Material Catalogue",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/materials/chains-and-catalogue.md",
-      "summary": "Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions."
-    },
-    {
-      "id": "metals-and-ores",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Metals, Ores & Live Veins",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/materials/metals-and-ores.md",
-      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
-    },
-    {
       "id": "techniques-extraction-and-thermal",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -710,18 +794,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
       "summary": "First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques."
-    },
-    {
-      "id": "techniques-shaping-growth-and-attunement",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Processing — Shaping, Surfaces, Growth & Attunement (19)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
-      "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions."
     },
     {
       "id": "reusable-patterns",
@@ -748,18 +820,6 @@
       "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
     },
     {
-      "id": "stage-gating",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Stage Gating & Progression Scope",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/progression/stage-gating.md",
-      "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,..."
-    },
-    {
       "id": "stage-mechanics-reference",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -772,18 +832,6 @@
       "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
     },
     {
-      "id": "choice-matrix",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Choice Matrix (C1-C10)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/story/choice-matrix.md",
-      "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
-    },
-    {
       "id": "merchant-and-delivery",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -794,42 +842,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/merchant-and-delivery.md",
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
-    },
-    {
-      "id": "textiles",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Textiles (Fibre to Magical Cloth)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/textiles.md",
-      "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite."
-    },
-    {
-      "id": "candidates",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Custom Creature Candidates",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/candidates.md",
-      "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
-    },
-    {
-      "id": "leshy-rig-and-ik",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "The Leshy: Skeleton, Tendon IK & Tests",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
-      "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
     },
     {
       "id": "creatures-celtic-british",
@@ -938,18 +950,6 @@
       "superseded_by": null,
       "path": "knowledge/world/structures/tools-and-rules.md",
       "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack..."
-    },
-    {
-      "id": "fae-glades",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Fae Glades & Wandering Side Quests",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/fae-glades.md",
-      "summary": "Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs."
     },
     {
       "id": "tuning-ladder",

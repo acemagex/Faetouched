@@ -330,6 +330,24 @@ test('set aside: a conflict outside the generated files; nothing is pushed, no t
   assert.strictEqual(temps(), n);
   assert.strictEqual(git(w.folder, 'worktree', 'list').split('\n').length, 4);
 });
+test('set aside: a commit that a hook refuses; its whole message is shown, each line with the number', async () => {
+  const w = pair();
+  const hook = path.join(w.folder, '.git', 'hooks', 'pre-commit');
+  fs.mkdirSync(path.dirname(hook), { recursive: true });
+  fs.writeFileSync(hook, '#!/bin/sh\necho "Possible secrets found:"\necho "  tools/x.js:216: labelled"\necho\necho "Remove them." >&2\nexit 1\n', { mode: 0o755 });
+  assert.strictEqual(await w.go(1, 2), 1);
+  assert.deepStrictEqual(w.merges(), [1]);
+  const end = w.text.slice(w.text.indexOf('\nMerged: 1')).split('\n').filter((l) => /^Set aside: 2/.test(l));
+  assert.match(end[0], /^Set aside: 2 PR 2: git commit .* failed: /);
+  for (const part of ['Possible secrets found:', 'tools/x.js:216: labelled', 'Remove them.']) assert.ok(end.some((l) => l.includes(part)), w.text);
+  assert.strictEqual(w.logs.filter((l) => l.startsWith('   set aside')).join('\n').split('\n').filter((l) => !l.startsWith('   set aside: ')).length, 0, w.text);
+});
+test('a refusal without a word still gives a reason', async () => {
+  const w = pair();
+  w.fail = (cmd, args) => (cmd === 'gh' && args[1] === 'merge' && args[2] === '1' ? { code: 7, out: '', err: ' \n' } : null);
+  assert.strictEqual(await w.go(1, 2), 1);
+  assert.match(w.text, /Set aside: 1 PR 1: GitHub refused the merge: no message, exit code 7/);
+});
 test('set aside: a generator that fails, or that changes a file outside its four', async () => {
   for (const [text, why] of [['process.exit(3)', /gen-docs-index\.js failed/], ['require("fs").writeFileSync(require("path").join(__dirname,"..","code.txt"),"zz")', /also changed code\.txt/], ['require("fs").writeFileSync(require("path").join(__dirname,"..","new.txt"),"zz")', /also changed new\.txt/]]) {
     const w = world();

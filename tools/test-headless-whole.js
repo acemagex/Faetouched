@@ -243,7 +243,7 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
   await test('a process that holds a slot cannot wait for another, nor take the whole computer', async () => {
     const e = setUp();
     e.deps.manyRuns = false;
-    s.writeSettings(e.scratch, 1);
+    s.writeSettings(e.scratch, { packSlots: 1 });
     const h = await run(e);
     await assert.rejects(run(e), /holds a slot already and would wait for another .*headless-test\.js whole/);
     await assert.rejects(whole(e, 'x'), /already holds a slot/);

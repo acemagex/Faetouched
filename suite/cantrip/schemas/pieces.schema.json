@@ -1,0 +1,1233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantrip: its pieces and stats",
+  "description": "Cantrip's own effect pieces with every setting and its limits, what a pair may change of each (<piece>_open) and add to (<piece>_adds), and the stats a spell can have (suite/cantrip/docs/data-formats-spells.md). Not a kind of file: common.schema.json checks each piece call against it, and the visualizer's magic editor draws its fields from it. SchemasMatchTheCodeTest holds it to the code.",
+  "$defs": {
+    "delivery": {
+      "enum": [
+        "cantrip:bolt",
+        "cantrip:line",
+        "cantrip:burst",
+        "cantrip:zone",
+        "cantrip:summon",
+        "cantrip:chain",
+        "cantrip:blink",
+        "cantrip:self"
+      ],
+      "description": "Cantrip's deliveries: pieces that reach things and run their lists on them."
+    },
+    "effect": {
+      "enum": [
+        "cantrip:damage",
+        "cantrip:status",
+        "cantrip:remove_status",
+        "cantrip:ward",
+        "cantrip:heal",
+        "cantrip:cast",
+        "cantrip:restore_charges",
+        "cantrip:outcome",
+        "cantrip:modify_hit"
+      ],
+      "description": "Cantrip's effects: pieces that act on what a delivery reached."
+    },
+    "own": {
+      "description": "One of Cantrip's own pieces, with its settings. A piece of another mod passes: that mod checks it.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "type": "string",
+                "pattern": "^(cantrip:)?[a-z0-9_./-]+$"
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "bolt",
+                  "cantrip:bolt",
+                  "line",
+                  "cantrip:line",
+                  "burst",
+                  "cantrip:burst",
+                  "zone",
+                  "cantrip:zone",
+                  "summon",
+                  "cantrip:summon",
+                  "chain",
+                  "cantrip:chain",
+                  "blink",
+                  "cantrip:blink",
+                  "self",
+                  "cantrip:self",
+                  "damage",
+                  "cantrip:damage",
+                  "status",
+                  "cantrip:status",
+                  "remove_status",
+                  "cantrip:remove_status",
+                  "ward",
+                  "cantrip:ward",
+                  "heal",
+                  "cantrip:heal",
+                  "cast",
+                  "cantrip:cast",
+                  "restore_charges",
+                  "cantrip:restore_charges",
+                  "outcome",
+                  "cantrip:outcome",
+                  "modify_hit",
+                  "cantrip:modify_hit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "bolt",
+                  "cantrip:bolt"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/bolt"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "line",
+                  "cantrip:line"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "burst",
+                  "cantrip:burst"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/burst"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "zone",
+                  "cantrip:zone"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/zone"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "summon",
+                  "cantrip:summon"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/summon"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "chain",
+                  "cantrip:chain"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/chain"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "blink",
+                  "cantrip:blink"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/blink"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "self",
+                  "cantrip:self"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/self"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "damage",
+                  "cantrip:damage"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/damage"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "status",
+                  "cantrip:status"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/status"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "remove_status",
+                  "cantrip:remove_status"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/remove_status"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "ward",
+                  "cantrip:ward"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/ward"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "heal",
+                  "cantrip:heal"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/heal"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "cast",
+                  "cantrip:cast"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cast"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "restore_charges",
+                  "cantrip:restore_charges"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/restore_charges"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "outcome",
+                  "cantrip:outcome"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/outcome"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "modify_hit",
+                  "cantrip:modify_hit"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/modify_hit"
+          }
+        }
+      ]
+    },
+    "pulseCall": {
+      "description": "A piece inside a pulse: a pulse spends no budget, so nothing in it, at any depth, may cast or leave something behind.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/pieceCall"
+        }
+      ],
+      "properties": {
+        "piece": {
+          "not": {
+            "enum": [
+              "cast",
+              "cantrip:cast",
+              "zone",
+              "cantrip:zone",
+              "summon",
+              "cantrip:summon",
+              "blink",
+              "cantrip:blink"
+            ],
+            "description": "A pulse may hold no free cast, zone, summon or blink: they cast or leave something behind."
+          }
+        },
+        "on_hit": {
+          "$ref": "#/$defs/pulseList"
+        },
+        "each_pulse": {
+          "$ref": "#/$defs/pulseList"
+        },
+        "on_end": {
+          "$ref": "#/$defs/pulseList"
+        },
+        "do": {
+          "$ref": "#/$defs/pulseList"
+        }
+      }
+    },
+    "pulseList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pulseCall"
+      },
+      "description": "Pieces run at each pulse, in order."
+    },
+    "loneCall": {
+      "description": "A piece with no spell to read a number or an element from: its damage and its heal name their own.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/pieceCall"
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "damage",
+                  "cantrip:damage"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "required": [
+              "element",
+              "amount"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "piece": {
+                "enum": [
+                  "heal",
+                  "cantrip:heal"
+                ]
+              }
+            },
+            "required": [
+              "piece"
+            ]
+          },
+          "then": {
+            "required": [
+              "amount"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "on_hit": {
+          "$ref": "#/$defs/loneList"
+        },
+        "each_pulse": {
+          "$ref": "#/$defs/loneList"
+        },
+        "on_end": {
+          "$ref": "#/$defs/loneList"
+        },
+        "do": {
+          "$ref": "#/$defs/loneList"
+        }
+      }
+    },
+    "loneList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/loneCall"
+      },
+      "description": "Pieces with no spell to read from, run in order."
+    },
+    "who": {
+      "description": "Whom it reaches (default \"all\"). Allies never mean the caster: for both, list self and ally.",
+      "anyOf": [
+        {
+          "enum": [
+            "all",
+            "allies",
+            "enemies"
+          ]
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "self",
+              "ally",
+              "enemy"
+            ]
+          }
+        }
+      ]
+    },
+    "entityName": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "An entity type's ID; one with no namespace is Cantrip's own."
+    },
+    "elementName": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "An element's ID; one with no namespace is Cantrip's own."
+    },
+    "statusName": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "A status's ID; one with no namespace is Cantrip's own."
+    },
+    "spellName": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "A spell's ID; one with no namespace is Cantrip's own."
+    },
+    "tagName": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
+      "description": "A tag's ID; one with no namespace is Cantrip's own."
+    },
+    "bolt": {
+      "type": "object",
+      "description": "A flying bolt, or a volley of num_projectiles of them; \"on_hit\" runs on what each one meets.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "speed": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10,
+          "description": "Blocks a tick. Left out: the stat speed, else 1.5."
+        },
+        "range": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "How far it flies, in blocks. Left out: the stat range, else 32."
+        },
+        "gravity": {
+          "type": "boolean",
+          "description": "Whether it falls as it flies (default false)."
+        },
+        "pierce": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16,
+          "description": "Creatures it passes through before it stops (default 0)."
+        },
+        "spread": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90,
+          "description": "Degrees between the bolts of a volley (default 8)."
+        },
+        "on_hit": {
+          "$ref": "common.schema.json#/$defs/pieceList"
+        }
+      }
+    },
+    "bolt_open": {
+      "type": "object",
+      "description": "What a pair, or for a named effect a curio source, may change of a bolt.",
+      "additionalProperties": false,
+      "properties": {
+        "spread": {
+          "$ref": "#/$defs/bolt/properties/spread"
+        },
+        "pierce": {
+          "$ref": "#/$defs/bolt/properties/pierce"
+        },
+        "gravity": {
+          "$ref": "#/$defs/bolt/properties/gravity"
+        },
+        "speed": {
+          "$ref": "#/$defs/bolt/properties/speed"
+        }
+      }
+    },
+    "bolt_adds": {
+      "type": "object",
+      "description": "The lists of a bolt that a pair may add pieces to.",
+      "additionalProperties": false,
+      "properties": {
+        "on_hit": {
+          "$ref": "#/$defs/bolt/properties/on_hit"
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "description": "A straight line at once from the caster; \"on_hit\" runs on each creature in it.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "range": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "Its length in blocks. Left out: the stat range, else 24."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Its width in blocks (default 0.5)."
+        },
+        "max_targets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "The most creatures it reaches; the stat num_targets wins over it (default 256)."
+        },
+        "who": {
+          "$ref": "#/$defs/who"
+        },
+        "on_hit": {
+          "$ref": "common.schema.json#/$defs/pieceList"
+        }
+      }
+    },
+    "line_open": {
+      "type": "object",
+      "description": "What a pair, or for a named effect a curio source, may change of a line.",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/line/properties/width"
+        }
+      }
+    },
+    "line_adds": {
+      "type": "object",
+      "description": "The lists of a line that a pair may add pieces to.",
+      "additionalProperties": false,
+      "properties": {
+        "on_hit": {
+          "$ref": "#/$defs/line/properties/on_hit"
+        }
+      }
+    },
+    "burst": {
+      "type": "object",
+      "description": "A burst around a point; \"on_hit\" runs on each creature in it.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "range": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "How far away it can be placed; 0 is around the caster. Left out: the stat range, else 0."
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 32,
+          "description": "Blocks from its middle. Left out: the stat radius, else 2. Written here, no wood or curio finds it."
+        },
+        "needs_surface": {
+          "type": "boolean",
+          "description": "Whether the point must be on a block or a creature (default false)."
+        },
+        "who": {
+          "$ref": "#/$defs/who"
+        },
+        "on_hit": {
+          "$ref": "common.schema.json#/$defs/pieceList"
+        }
+      }
+    },
+    "burst_adds": {
+      "type": "object",
+      "description": "The lists of a burst that a pair may add pieces to.",
+      "additionalProperties": false,
+      "properties": {
+        "on_hit": {
+          "$ref": "#/$defs/burst/properties/on_hit"
+        }
+      }
+    },
+    "zone": {
+      "type": "object",
+      "description": "An area that stays; \"each_pulse\" runs on each creature in it at every pulse, \"on_end\" where it ends.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "range": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "How far away it can be placed. Left out: the stat range, else 16."
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 32,
+          "description": "Blocks from its middle. Left out: the stat radius, else 2."
+        },
+        "duration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 72000,
+          "description": "Ticks it stays. Left out: the stat duration, else 100."
+        },
+        "pulse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1200,
+          "description": "Ticks from one pulse to the next. Left out: the stat pulse, else 20."
+        },
+        "who": {
+          "$ref": "#/$defs/who"
+        },
+        "each_pulse": {
+          "$ref": "#/$defs/pulseList"
+        },
+        "on_end": {
+          "$ref": "common.schema.json#/$defs/pieceList"
+        }
+      }
+    },
+    "zone_open": {
+      "type": "object",
+      "description": "What a pair, or for a named effect a curio source, may change of a zone.",
+      "additionalProperties": false,
+      "properties": {
+        "radius": {
+          "$ref": "#/$defs/zone/properties/radius"
+        },
+        "duration": {
+          "$ref": "#/$defs/zone/properties/duration"
+        },
+        "pulse": {
+          "$ref": "#/$defs/zone/properties/pulse"
+        }
+      }
+    },
+    "zone_adds": {
+      "type": "object",
+      "description": "The lists of a zone that a pair may add pieces to.",
+      "additionalProperties": false,
+      "properties": {
+        "each_pulse": {
+          "$ref": "#/$defs/zone/properties/each_pulse"
+        }
+      }
+    },
+    "summon": {
+      "type": "object",
+      "description": "Calls num_summons creatures that fight for the caster, with the minion stats.",
+      "required": [
+        "entity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "entity": {
+          "$ref": "#/$defs/entityName",
+          "description": "The entity type."
+        },
+        "element": {
+          "$ref": "#/$defs/elementName",
+          "description": "The element its blows deal (default cantrip:physical)."
+        },
+        "max_active": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "The most of this creature that stand for one player; one more takes the oldest's place."
+        }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "description": "From the event's target on to the nearest enemy not yet reached; \"on_hit\" runs on each. It needs a target to start from: for named effects and triggers, not for a spell's own cast.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "targets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Creatures it reaches. Left out: the stat num_targets, else 3."
+        },
+        "range": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 64,
+          "description": "The longest jump in blocks (default 5)."
+        },
+        "on_hit": {
+          "$ref": "common.schema.json#/$defs/pieceList"
+        }
+      }
+    },
+    "chain_open": {
+      "type": "object",
+      "description": "What a pair, or for a named effect a curio source, may change of a chain.",
+      "additionalProperties": false,
+      "properties": {
+        "targets": {
+          "$ref": "#/$defs/chain/properties/targets"
+        },
+        "range": {
+          "$ref": "#/$defs/chain/properties/range"
+        }
+      }
+    },
+    "chain_adds": {
+      "type": "object",
+      "description": "The lists of a chain that a pair may add pieces to.",
+      "additionalProperties": false,
+      "properties": {
+        "on_hit": {
+          "$ref": "#/$defs/chain/properties/on_hit"
+        }
+      }
+    },
+    "blink": {
+      "type": "object",
+      "description": "Moves the caster where they look.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "range": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 128,
+          "description": "How far, in blocks. Left out: the stat range, else 12."
+        }
+      }
+    },
+    "self": {
+      "type": "object",
+      "description": "Runs \"do\" on the caster.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "do": {
+          "$ref": "common.schema.json#/$defs/pieceList"
+        }
+      }
+    },
+    "self_adds": {
+      "type": "object",
+      "description": "The lists of a self that a pair may add pieces to.",
+      "additionalProperties": false,
+      "properties": {
+        "do": {
+          "$ref": "#/$defs/self/properties/do"
+        }
+      }
+    },
+    "damage": {
+      "type": "object",
+      "description": "Harms the target: in the named element, or once for each damage type of the spell.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "element": {
+          "$ref": "#/$defs/elementName",
+          "description": "The element. Left out: each damage type of the spell."
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "description": "Half hearts. Left out: the stat damage."
+        },
+        "hits_caster": {
+          "type": "boolean",
+          "description": "Whether it may hurt the caster too (default false)."
+        },
+        "to": {
+          "enum": [
+            "target",
+            "source"
+          ],
+          "description": "Whom it hits: the piece's target, or in a trigger whoever caused the event (default target)."
+        },
+        "knockback": {
+          "type": "number",
+          "minimum": -16,
+          "maximum": 16,
+          "description": "How hard it pushes; below 0 it pulls. Left out: the stat knockback, and nothing for a pulse or a triggered hit."
+        },
+        "from": {
+          "enum": [
+            "impact",
+            "caster"
+          ],
+          "description": "Where the push comes from (default impact)."
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "description": "Gives the target a status.",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "status": {
+          "$ref": "#/$defs/statusName",
+          "description": "The status file."
+        },
+        "extra_duration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 72000,
+          "description": "Ticks on top of the status's own (default 0)."
+        }
+      }
+    },
+    "status_open": {
+      "type": "object",
+      "description": "What a pair, or for a named effect a curio source, may change of a status.",
+      "additionalProperties": false,
+      "properties": {
+        "extra_duration": {
+          "$ref": "#/$defs/status/properties/extra_duration"
+        }
+      }
+    },
+    "remove_status": {
+      "type": "object",
+      "description": "Ends a status on the target; never one that blocks a control group.",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "status": {
+          "$ref": "#/$defs/statusName",
+          "description": "The status file."
+        }
+      }
+    },
+    "ward": {
+      "type": "object",
+      "description": "Gives the target wards, each of which stops one hit.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "How many. Left out: the stat ward, else 1."
+        },
+        "up_to": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Gives only as many as bring the target to this number."
+        }
+      }
+    },
+    "heal": {
+      "type": "object",
+      "description": "Heals the target.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000,
+          "description": "Half hearts. Left out: the stat heal."
+        }
+      }
+    },
+    "cast": {
+      "type": "object",
+      "description": "Casts another spell for free.",
+      "required": [
+        "spell"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "spell": {
+          "$ref": "#/$defs/spellName",
+          "description": "The spell file."
+        },
+        "aim": {
+          "enum": [
+            "nearest_enemy",
+            "away",
+            "random",
+            "at_target"
+          ],
+          "description": "How it picks its target (default nearest_enemy). The first three look for somebody else than the one this piece acts on; at_target takes just that one, however far, but never the caster."
+        },
+        "range": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 128,
+          "description": "How far it looks for one, in blocks (default 12)."
+        },
+        "from": {
+          "enum": [
+            "target",
+            "point",
+            "caster"
+          ],
+          "description": "Where the spell starts: at the target, at the point where this piece runs, or at the caster (default target; with \"aim\": \"at_target\", caster)."
+        }
+      }
+    },
+    "restore_charges": {
+      "type": "object",
+      "description": "Gives charges back to the caster's staff: to every spell, or to those named. Only a spell whose recharge profile has \"triggers\": true takes any.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "spell": {
+          "$ref": "#/$defs/spellName",
+          "description": "Only this spell."
+        },
+        "tag": {
+          "$ref": "#/$defs/tagName",
+          "description": "Only spells that carry this tag."
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "const": "all"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          ],
+          "description": "How many charges, or \"all\" (default 1)."
+        }
+      },
+      "not": {
+        "required": [
+          "spell",
+          "tag"
+        ],
+        "description": "Name a spell or a tag, not both."
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "description": "Runs a Heddle outcome: a sound, particles, a command, an item.",
+      "required": [
+        "outcome"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "outcome": {
+          "$ref": "rules.schema.json#/$defs/outcome",
+          "description": "The outcome."
+        },
+        "subject": {
+          "enum": [
+            "target",
+            "caster"
+          ],
+          "description": "On whom it runs (default target)."
+        }
+      }
+    },
+    "modify_hit": {
+      "type": "object",
+      "description": "Changes the hit that is about to land; the only piece a hit_pre trigger may run.",
+      "additionalProperties": false,
+      "properties": {
+        "piece": true,
+        "percent": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 1000,
+          "description": "Added to its damage, in percent (default 0)."
+        },
+        "cancel": {
+          "type": "boolean",
+          "description": "Whether the hit is stopped (default false)."
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "description": "Cantrip's stats as a spell has them once every bonus is added: a whole number is rounded up, the others to 0.01, and none goes below its minimum.",
+      "additionalProperties": false,
+      "properties": {
+        "cantrip:damage": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Half hearts a damage piece deals."
+        },
+        "cantrip:range": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How far the delivery reaches, in blocks."
+        },
+        "cantrip:radius": {
+          "type": "number",
+          "minimum": 0,
+          "description": "An area's radius in blocks."
+        },
+        "cantrip:duration": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Ticks a zone stays."
+        },
+        "cantrip:max_charges": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Charges the spell holds when full."
+        },
+        "cantrip:cooldown": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ticks before this spell can be cast again."
+        },
+        "cantrip:recovery": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ticks before any spell can be cast again; 10 for a spell that does not list it."
+        },
+        "cantrip:num_targets": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The most creatures a line or a chain reaches."
+        },
+        "cantrip:num_projectiles": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bolts in one volley."
+        },
+        "cantrip:num_summons": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Creatures one cast calls."
+        },
+        "cantrip:minion_health": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "A summoned creature's health, in half hearts."
+        },
+        "cantrip:minion_damage": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Half hearts a summoned creature's blow deals."
+        },
+        "cantrip:minion_duration": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ticks a summoned creature stays."
+        },
+        "cantrip:pulse": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Ticks from one pulse to the next."
+        },
+        "cantrip:speed": {
+          "type": "number",
+          "minimum": 0,
+          "description": "A bolt's speed in blocks a tick."
+        },
+        "cantrip:knockback": {
+          "type": "number",
+          "description": "How hard a paid hit pushes; below 0 it pulls."
+        },
+        "cantrip:cast_time": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Ticks the spell is held: a wind-up, or how long a stream may last."
+        },
+        "cantrip:heal": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Half hearts a heal gives."
+        },
+        "cantrip:ward": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Wards a ward piece gives."
+        }
+      }
+    }
+  }
+}

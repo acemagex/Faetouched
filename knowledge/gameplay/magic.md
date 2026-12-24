@@ -3,7 +3,7 @@ title: Magic (Faetouched Pack Design)
 summary: Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.
 kind: proposal
 status: draft
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - prototypes/magic/pack-slice.js
 depends_on:
@@ -70,7 +70,7 @@ Staff models (by wood & carved faces), raw & cut gem textures, workstation block
 ## Open Pack Questions
 
 1. Final immunity profiles for the four pack enemy Kinds (`construct`, `living`, `undead`, `elemental`) and `bypasses_enchantments` policy.
-2. Overlap with `Artifacts` (`13.2.5`, still enabled) — `Modest Magic` was already disabled on 2026-12-17; decide whether `Artifacts` stays as distinct loot rewards or yields trinket roles to Cantrip curios ([Enchanting & Mining](enchanting-and-mining.md)).
+2. `Artifacts` and `Modest Magic` are switched off; whether `Artifacts` comes back as distinct loot rewards beside Cantrip's curios is open ([Enchanting & Mining](enchanting-and-mining.md)).
 3. Solo-tower rules: how "solo only" is enforced on multiplayer servers, floor cadence, and tower rewards.
 
 ## Sources

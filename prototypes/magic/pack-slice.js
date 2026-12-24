@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The pack's copy of Cantrip's vertical slice (B-212, the first playable staff), written from the mod's own test slice
-// (suite/cantrip/src/main/resources/cantrip_slice/), so the numbers he plays with are the ones the mod is tested on.
+// (suite/cantrip/src/main/resources/cantrip_slice/), so the numbers the author plays with are the ones the mod is tested on.
 //
 //   node prototypes/magic/pack-slice.js           write the files
 //   node prototypes/magic/pack-slice.js --check   compare; exit 1 if the slice has changed since they were written

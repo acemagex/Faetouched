@@ -370,6 +370,8 @@ class DataReaderTest {
         assertTrue(line.contains("cast/on_hit/1: cantrip:damage"), line);
         assertTrue(refusal(slicePlus("spell", "cantrip_test:sx", head + "{\"piece\":\"cantrip:bolt\",\"speed\":99}}"), "refused spell cantrip_test:sx: ")
                 .contains("speed"));
+        assertTrue(refusal(slicePlus("spell", "cantrip_test:sx", head + "{\"piece\":\"cantrip:self\",\"do\":[{\"piece\":\"cantrip:ward\",\"amount\":1.9}]}}"),
+                "refused spell cantrip_test:sx: ").contains("\"amount\" must be a whole number"), "a part of a ward stops nothing");
     }
 
     @Test

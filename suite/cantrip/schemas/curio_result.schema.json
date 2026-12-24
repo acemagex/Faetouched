@@ -16,18 +16,18 @@
       "description": "The file format: 1."
     },
     "items": {
-      "$ref": "common.schema.json#/$defs/things",
+      "$ref": "common.schema.json#/$defs/items",
       "description": "The items: IDs, or one item tag."
     },
     "effect": {
-      "$ref": "common.schema.json#/$defs/id",
+      "$ref": "common.schema.json#/$defs/namedEffectId",
       "description": "The named effect it adds to."
     },
     "do": {
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "common.schema.json#/$defs/pieceCall"
+        "$ref": "pieces.schema.json#/$defs/loneCall"
       },
       "description": "The pieces run on each creature the effect reaches. A damage piece names its element and amount; in a pulsing effect nothing may stand that may not stand in a pulse."
     }

@@ -27,7 +27,7 @@ const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
 /** Returns at once, or when the author's game has been closed for a few minutes. To be awaited before each piece of a long run. */
 async function whileGame(scratch = SCRATCH, { look = gameLook, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log } = {}) {
   for (let said = false; ; said = true) {
-    const s = look(scratch);
+    const s = look(scratch, { small: true }); // beside another heavy game the pieces go on, at the lowest priority
     if (!s) return;
     if (!said) log(`paused: ${s.why}`);
     await sleep(Math.min(5000, LOOK_MS));

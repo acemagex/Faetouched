@@ -491,9 +491,10 @@ public final class Battle {
 
     /** A free cast (a trigger's): resolved through the bearer's loadout when the spell is in it (sketch 6.3); no checks
      *  but that the caster is there. It is a cast of its own: a new ID, one deeper than what cast it, so a spell whose
-     *  tree casts itself (or A casting B casting A) meets the depth cap like any chain. */
+     *  tree casts itself (or A casting B casting A) meets the depth cap like any chain. {@code at}: whom the piece that
+     *  casts it acts on, for a cast aimed at just that one. */
     private void freeCast(final CastRecord record, final UUID caster, final ResourceLocation spellId, final Vec3 from, final Set<UUID> exclude,
-            final AimRule aim, final double range) {
+            final AimRule aim, final double range, final Optional<UUID> at) {
         if (arena.get(caster).filter(Combatant::alive).isEmpty()) return;
         if (record.depth() + 1 > s().maxDepth()) {
             refuse(caster, Instruments.Drop.DEPTH);                                       // its action was let through and now does nothing: the player is told
@@ -501,7 +502,8 @@ public final class Battle {
         }
         final Optional<ResolvedSpell> r = pipeline.resolveFree(defs, caster, loadouts.of(caster), spellId, statusBoons(caster), statuses.version(caster), ctxOf(caster));
         if (r.isEmpty()) return;
-        final Optional<Combatant> aimed = arena.aim(from, exclude, aim, range, random, aimableBy(caster));
+        final Optional<Combatant> aimed = aim == AimRule.AT_TARGET ? at.filter(t -> !t.equals(caster)).flatMap(arena::get).filter(Combatant::alive)
+                : arena.aim(from, exclude, aim, range, random, aimableBy(caster));
         final CastRecord free = record.freeCast(id(), caster, CastRecord.About.of(r.get()));
         fire(new Event(Model.EventKind.CAST, free, Optional.of(caster), aimed.map(Combatant::id), Optional.of(from), Optional.empty(), Event.Fields.NONE));
         new Run(r.get(), free, r.get().cast(), aimed.map(Combatant::id), Optional.of(from), aimed.map(Combatant::id), 1, null).runNode();
@@ -1784,6 +1786,7 @@ public final class Battle {
         @Override public UUID caster() { return record.caster(); }
         @Override public Optional<UUID> target() { return target; }
         @Override public Optional<Vec3> point() { return point.or(() -> target.flatMap(arena::get).map(Combatant::position)); }
+        @Override public Optional<Vec3> place(final UUID who) { return arena.get(who).map(Combatant::position); }
         @Override public int stacks() { return stacks; }
 
         @Override
@@ -1884,7 +1887,7 @@ public final class Battle {
                 refuse(record.caster(), Instruments.Drop.DEPTH);
                 return;
             }
-            Battle.this.freeCast(record, record.caster(), spellId, from, exclude, aim, range);
+            Battle.this.freeCast(record, record.caster(), spellId, from, exclude, aim, range, target);
         }
 
         @Override
