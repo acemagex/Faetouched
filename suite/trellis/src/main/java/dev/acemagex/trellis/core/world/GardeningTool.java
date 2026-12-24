@@ -135,11 +135,12 @@ public final class GardeningTool extends Item {
         final Optional<Board> board = Boards.at(level, p.pos());
         if (board.isEmpty()) return;
         final Board h = board.get();
+        if (!h.holds(player)) return; // anybody else's click is the game's own, which a claim may refuse
         if (!p.held()) work(h, player, mode(player.getMainHandItem()), p.pos());
-        else if (h.holds(player)) h.offerPurchases(player, h.world().tile(p.pos()));
+        else h.offerPurchases(player, h.world().tile(p.pos()));
     }
 
-    /** A click on a garden: joins it, chooses a seed, or does what the mode does there. */
+    /** A click on a garden: joins it, chooses a seed, or does what the mode does there. A tool in the other hand plants the first seed there is: a ring is closed as soon as the main hand holds no tool. */
     private static void work(final Board h, final ServerPlayer player, final Mode mode, final BlockPos pos) {
         final Optional<Component> why = h.join(player);
         if (why.isPresent()) {
@@ -153,7 +154,7 @@ public final class GardeningTool extends Item {
             return;
         }
         final Tile t = h.world().tile(pos);
-        if (takesSeed(s.get().tile(t), mode) && h.offerSeeds(player, t)) return;
+        if (inHand(player) && takesSeed(s.get().tile(t), mode) && h.offerSeeds(player, t)) return;
         final GardenAct act = act(h.world(), s.get(), player, mode, t);
         if (act != null) h.act(player, act);
     }

@@ -5,6 +5,7 @@ import dev.acemagex.trellis.core.world.Pressed;
 import dev.acemagex.trellis.core.world.TileBlocks;
 import dev.acemagex.trellis.core.world.TrellisRegistry;
 import dev.acemagex.trellis.wiring.client.GardenViews;
+import dev.acemagex.trellis.wiring.client.RingPress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -31,7 +33,8 @@ final class PressInput {
     static void register() {
         final PressInput i = new PressInput();
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, i::clicked);
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> i.tick());
+        // after Helve, which may have used the press in this very tick
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ClientTickEvent.Post.class, e -> i.tick());
     }
 
     private void clicked(final InputEvent.InteractionKeyMappingTriggered e) {
@@ -62,7 +65,7 @@ final class PressInput {
         final boolean down = mc.options.keyUse.isDown();
         if (!down) elsewhere = false;
         if (!press.down()) return;
-        if (mc.player == null || mc.screen != null || !GardeningTool.inHand(mc.player)) {
+        if (mc.player == null || mc.screen != null || !GardeningTool.inHand(mc.player) || RingPress.taken()) {
             press.forget();
             elsewhere = down;
             return;

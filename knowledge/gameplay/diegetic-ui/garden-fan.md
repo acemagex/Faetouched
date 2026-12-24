@@ -28,7 +28,9 @@ With the gardening tool in hand, in a garden the player works:
 
 - **The trowel is left out** because an empty tilled tile is where it puts a plant.
 - **The act waits for the release.** The game sends a click as the button goes down and repeats it while it stays down. Trellis takes that press away and sends its own message when it knows which of the two it was.
-- **While a fan is open the right button belongs to it.** The garden opens nothing and works nothing until it is closed.
+- **While a fan is open the right button belongs to it.** The garden opens nothing and works nothing until it is closed. A press that began before the fan was seen is the fan's too: once it has picked or closed there, the garden forgets it, and held on it opens no purchase fan.
+- **Only a gardener's presses are sent.** Anybody else's click is the game's own, so a claim can refuse it.
+- **The fans are for the main hand.** A tool in the other hand plants the first seed there is.
 
 ## The Seed Fan
 
@@ -74,6 +76,7 @@ So: **a click on a tile, from a player whose seed fan for that same tile is open
 - **What a tier doesn't offer isn't shown.** A garden's tier never changes, so the ring has 4, 5 or 8 choices for the whole garden.
 - **Each kind has its own side of the ring,** and the three tools come in the same order in both groups.
 - **The middle is empty.** Letting go there buys nothing.
+- **Nobody pays more than they were shown.** If another gardener raised the price in the moment of the pick, the garden says what it costs now and buys nothing.
 - **A price stands on each,** and the shared mana by the crosshair, where it is already.
 
 | Why grey | Words |

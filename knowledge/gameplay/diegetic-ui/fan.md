@@ -15,7 +15,7 @@ relates_to:
 
 # Helve's Fan and One-Player Surfaces
 
-Two additions to [Helve](library.md). The garden needs both, and is their first user. Helve has both ([how they work](../../../suite/helve/docs/fans.md)); no mod uses them yet. Every number is a placeholder.
+Two additions to [Helve](library.md). The garden needs both, and is their first user. Helve has both ([how they work](../../../suite/helve/docs/fans.md)); Trellis is the first to use them. Every number is a placeholder.
 
 ## What the Garden Asks
 

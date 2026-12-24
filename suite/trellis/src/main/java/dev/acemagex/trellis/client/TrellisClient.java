@@ -33,6 +33,8 @@ public final class TrellisClient {
         PickOutline.register();
         PressInput.register();
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> LastPlanted.left());
+        // another server behind the same connection: no logging out is said
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> LastPlanted.left());
         modBus.addListener(RegisterHeddleClientEvent.class, e -> e.hudPiece(GardenHud.ID, new GardenHud()));
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(TrellisRegistry.WALKING_PEST.get(),

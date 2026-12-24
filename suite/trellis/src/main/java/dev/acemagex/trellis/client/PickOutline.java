@@ -116,7 +116,7 @@ final class PickOutline {
         final String say = w + " " + d + " " + why;
         if (say.equals(said)) return;
         said = say;
-        player.displayClientMessage(why == null ? Component.translatable("trellis.stake.ok", w, d) : Component.translatable("trellis.stake.not", w, d, Component.translatable(why)), true);
+        player.displayClientMessage(why == null ? Component.translatable("trellis.stake.fits", w, d) : Component.translatable("trellis.stake.not", w, d, Component.translatable(why)), true);
     }
 
     private void hide() {

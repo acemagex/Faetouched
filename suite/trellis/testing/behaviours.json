@@ -77,12 +77,12 @@
     },
     {
       "name": "garden-seed-ring",
-      "says": "a press on an empty tilled tile opens the ring of seeds, a second one plants the kind planted last, and only near presses count",
+      "says": "a press on an empty tilled tile opens the ring of seeds, a second one plants the kind planted last, a hold leaves it open, and only a near gardener's presses with the tool in the main hand count",
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRings.java"
     },
     {
       "name": "garden-mana-ring",
-      "says": "the button held opens the ring of what mana buys, true to the garden while it is open",
+      "says": "the button held opens the ring of what mana buys, true to the garden while it is open, and nobody pays more than it showed",
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRings.java"
     },
     {

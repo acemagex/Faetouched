@@ -147,7 +147,7 @@ final class GardenRows {
         NeoForge.EVENT_BUS.addListener(StintEndedEvent.class, e -> ENDS.put(e.record().identity().asKey(), e.reason() + e.detail().map(d -> " " + key(d)).orElse("")));
     }
 
-    /** A garden of Stint's begun by the player who types it, until the begin screen (segment 10). */
+    /** A garden of Stint's begun by the player who types it, with no plot staked and no sockets. */
     private static int garden(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         final Optional<Component> why = GardenBegins.begin(c.getSource().getPlayerOrException(), BlockPosArgument.getLoadedBlockPos(c, "from"),
                 BlockPosArgument.getLoadedBlockPos(c, "to"), List.of(StringArgumentType.getString(c, "species").trim().split(" +")));
@@ -1139,7 +1139,7 @@ final class GardenRows {
         return plot.session().tile(t).top() instanceof Top.Plant;
     }
 
-    /** A press on an empty tilled tile opens the ring of seeds, a second one plants the kind planted last, and a tile that is taken closes it. */
+    /** A press on an empty tilled tile opens the ring of seeds, a second one plants the kind planted last, a hold leaves it, and a tile that is taken closes it. */
     private static boolean ring(final Script s, final Plot plot) {
         final FakePlayer a = standIn(plot, "garden_ring");
         final FakePlayer b = standIn(plot, "garden_ring_b");
@@ -1172,16 +1172,26 @@ final class GardenRows {
         }).after(2, () -> {
             press(plot, a, Mode.MATTOCK, t.get(2), false);
             check(shown.shows(GardenRings.SEEDS), () -> "no ring over the third tile");
-            plot.next(g -> g.testPutPlant(t.get(2), QUICK.get(0)));
+            final int before = shown.opened;
+            press(plot, a, Mode.MATTOCK, t.get(2), true);
+            check(shown.shows(GardenRings.SEEDS) && shown.opened == before, () -> "a hold that began before the ring was seen put another in its place");
+            press(plot, b, Mode.MATTOCK, t.get(0), true);
+            check(shown.opened == before, () -> "one who is no gardener here was offered the garden's mana");
+            // b joins with a click of the tool in the other hand, which opens no ring: it plants the first seed there is
+            final ItemStack tool = b.getMainHandItem().copy();
+            b.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            b.setItemInHand(InteractionHand.OFF_HAND, tool);
+            final BlockPos at = plot.at(t.get(2));
+            tool.useOn(new UseOnContext(b, InteractionHand.OFF_HAND, new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false)));
+            check(shown.opened == before, () -> "the tool in the other hand opened a ring, which goes at once");
         }).after(3, () -> {
+            check(grows(plot, t.get(2)), () -> "the tool in the other hand planted nothing");
             check(!shown.live, () -> "the ring stays open over a tile that is taken");
             final int before = shown.opened;
             hold(a, Mode.MATTOCK);
             a.moveTo(plot.origin.getX() - 20, Y + 1, plot.origin.getZ() - 20, 0F, 0F);
             GardeningTool.pressed(a, new Pressed(plot.at(t.get(0)), true));
             check(shown.opened == before, () -> "a press from twenty blocks away was taken");
-            press(plot, b, Mode.MATTOCK, t.get(0), true);
-            check(shown.opened == before, () -> "one who is no gardener here was offered the garden's mana");
         });
         return true;
     }
@@ -1273,6 +1283,16 @@ final class GardenRows {
             shown.pick("summon");
             check(plot.session().view().hand().stream().mapToInt(GardenView.Seeds::count).sum() == had[0] + 1, () -> "no seed came");
             check(plot.session().shownMana() < had[1], () -> "it cost nothing");
+            plot.next(g -> g.testMana(50));
+        }).after(2, () -> {
+            press(plot, a, Mode.FIST, t, true);
+            // another gardener's raise, in the tick of the pick: the ring still shows the old price
+            StintApi.stints().act(a, plot.board().identity(), TrellisWiring.STEP, new GardenAct.Buy(Purchase.RAISE, Mode.MATTOCK));
+            accepted(plot, "the raise before the pick");
+            had[1] = plot.session().shownMana();
+            check(had[1] >= 20, () -> "too little mana is left to tell: " + had[1]);
+            shown.pick("raise_mattock");
+            check(plot.session().shownMana() == had[1], () -> "a purchase cost more than its player was shown");
         });
         return true;
     }

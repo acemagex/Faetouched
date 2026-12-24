@@ -76,9 +76,9 @@ final class GardenRings {
             this.board = board;
         }
 
-        /** False for somebody Helve shows no ring to. Both rings stand in the world; {@code flattened()} here would lay one on the screen. */
+        /** About the soil that was clicked: a second click there meets the middle. False for somebody Helve shows no ring to. Both rings stand in the world; {@code flattened()} here would lay one on the screen. */
         final boolean open(final ResourceLocation kind, final Tile about, final List<FanChoice> choices) {
-            final Optional<FanHandle> made = fans.get().open(player, Fan.of(kind, Vec3.atCenterOf(board.world().ground(about).above()), choices), this);
+            final Optional<FanHandle> made = fans.get().open(player, Fan.of(kind, Vec3.atBottomCenterOf(board.world().ground(about).above()), choices), this);
             if (made.isEmpty()) return false;
             fan = made.get();
             OPEN.put(player.getUUID(), this);
@@ -203,9 +203,14 @@ final class GardenRings {
             this.mana = s.shownMana();
         }
 
+        /** Nobody pays more than they were shown: another gardener may have raised the price in this very tick, before the ring heard of it. */
         @Override
         void pick(final String choice) {
-            shown.stream().filter(o -> o.key().equals(choice)).findFirst().ifPresent(o -> board.act(player, new GardenAct.Buy(o.what(), o.mode())));
+            shown.stream().filter(o -> o.key().equals(choice)).findFirst().ifPresent(o -> {
+                final int now = board.play().flatMap(s -> s.offers().stream().filter(n -> n.key().equals(choice)).findFirst()).map(Offer::price).orElse(o.price());
+                if (now > o.price()) player.displayClientMessage(Component.translatable("trellis.refuse.price", now), true);
+                else board.act(player, new GardenAct.Buy(o.what(), o.mode()));
+            });
         }
 
         /** Dearer or cheaper it is another offer; what can be paid now, the same one. */
@@ -237,8 +242,9 @@ final class GardenRings {
         }
     }
 
-    /** The button held anywhere on the garden. */
+    /** The button held anywhere on the garden. Not over an open ring of seeds: that press began before its player saw it. */
     static void purchases(final ServerPlayer player, final StintBoard board, final Tile tile) {
+        if (OPEN.get(player.getUUID()) instanceof SeedRing open && open.fan.live()) return;
         board.play().ifPresent(s -> {
             final PurchaseRing r = new PurchaseRing(player, board, s);
             r.open(PURCHASES, tile, r.shown.stream().map(o -> PurchaseRing.drawn(o, r.mana)).toList());
