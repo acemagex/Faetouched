@@ -141,7 +141,16 @@ public final class DataReader {
      *                    {@code FileToIdConverter} gives it)
      */
     public static Result read(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> filesByKind, final ReadEnv env) {
-        return new Run(filesByKind, env).run();
+        return read(filesByKind, new TreeMap<>(), env);
+    }
+
+    /**
+     * @param unread by kind and ID, why a file that is there could not be read: it is refused with that, and so is whoever
+     *               names it
+     */
+    public static Result read(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> filesByKind, final SortedMap<String, SortedMap<ResourceLocation, String>> unread,
+            final ReadEnv env) {
+        return new Run(filesByKind, unread, env).run();
     }
 
     // ---- bookkeeping ---------------------------------------------------------------------------------------------------
@@ -191,6 +200,7 @@ public final class DataReader {
 
     private static final class Run {
         final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files;
+        final SortedMap<String, SortedMap<ResourceLocation, String>> unread;
         final ReadEnv env;
         final Map<String, SortedMap<ResourceLocation, Entry>> byKind = new LinkedHashMap<>();
         final List<String> log = new ArrayList<>();
@@ -224,18 +234,24 @@ public final class DataReader {
             }
         };
 
-        Run(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files, final ReadEnv env) {
+        Run(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files, final SortedMap<String, SortedMap<ResourceLocation, String>> unread, final ReadEnv env) {
             this.files = files;
+            this.unread = unread;
             this.env = env;
         }
 
         // ---- the three passes ----
 
         Result run() {
-            // pass 1: every file's ID by kind; a non-object is refused
+            // pass 1: every file's ID by kind; one that could not be read is refused, and a non-object
             for (final String kind : KINDS) {
                 final SortedMap<ResourceLocation, Entry> m = new TreeMap<>();
                 byKind.put(kind, m);
+                unread.getOrDefault(kind, new TreeMap<>()).forEach((id, why) -> {
+                    final Entry entry = new Entry(kind, id, null);
+                    m.put(id, entry);
+                    refuse(entry, why);
+                });
                 final SortedMap<ResourceLocation, JsonElement> in = files.get(kind);
                 if (in == null) {
                     continue;
