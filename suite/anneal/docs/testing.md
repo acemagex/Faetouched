@@ -3,7 +3,7 @@ title: "Anneal Testing & Verification"
 summary: "Anneal's JUnit tests and their mutants, the schema checks, and the server rows with the faults that prove they bite."
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/anneal/src/test/java/**
   - suite/anneal/testing/**
@@ -31,7 +31,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `PureTest` | No game class is named in `rules` |
 | `LangTest` | Every text the code, the sounds and the IDs ask for stands in `en_us.json` |
 
-`node tools/anneal-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `--only <word>` runs some of them. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
+`node tools/anneal-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `--only <name prefix>` runs those whose name begins with it. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
 
 ## Schemas
 

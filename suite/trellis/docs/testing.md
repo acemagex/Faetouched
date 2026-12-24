@@ -3,7 +3,7 @@ title: "Trellis Testing & Verification"
 summary: "Plain JUnit tests, rule mutants, architecture boundary check, Rule 8 world faults, schema validation, and -Dtrellis.test=true."
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/trellis/src/test/java/**
   - suite/trellis/testing/**
@@ -25,6 +25,7 @@ Run with `./suite/gradlew -p suite :trellis:test` or `node tools/suite.js check`
 - **Data & world rules:** `ReadersTest` (all 6 data kinds), `WorldRulesTest` (staking verdicts and fist-only pest damage filter).
 - **What a player is told (`core.world`):** `SeedTest` (the seed book over the wire, a seed's lines, a species' name).
 - **What a player sees (`client`):** `LooksTest` (which model each plant and weed is drawn with; every block state has a model file whose textures exist; every placeholder is a model the game reads, its parents and textures with it; no two of 32 fully grown species, nor two of eight weeds, look alike). How `TileModels` bakes, colours and redraws them has no automatic test. `HudRowTest` says what the row shows for a given view, and `TileEffectTest` in `core.world` which change of a tile makes which burst.
+- **Recorded cases (`PreviewGardensTest`, `PreviewReadersTest`, `PreviewLooksTest`):** whole gardens, loads and looks with what the mod makes of them, in `src/test/resources/preview/`. The pack's plant editor plays the same cases in a browser, so a changed rule shows on both sides. After a change that is meant, `-PtrellisRecord` writes the new answers; a case with `since` waits for that version. `PreviewReadersTest` also loads files which that editor saved (`editor.json`).
 - **Stint wiring & boundary:** `WiringTest` (Stint `0.9.0` `LiveMechanic` integration, checkpoint serialization, party acts) and `ArchitectureTest` (bytecode check enforcing that only `dev.acemagex.trellis.wiring` references `dev.acemagex.stint.api`).
 
 ## 2. Rule Mutants, Schemas & Rule 8 World Faults

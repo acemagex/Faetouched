@@ -3,7 +3,7 @@ title: Antigravity Delegation & Guard
 summary: Shared AGENTS.md and .agents/rules/ twins, tools/agy.js headless delegation (overflow, reddit, creative), agy-guard.js fail-closed rules, and ask-claude.
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - AGENTS.md
   - .agents/rules/antigravity.md
@@ -29,7 +29,7 @@ Antigravity (desktop app + `agy` CLI) operates as a first-class peer alongside C
 ## Shared Rulebook & Rule Twins (`tools/agents-rules.js`)
 
 - **`AGENTS.md`** is the single cross-agent contract (`CLAUDE.md` imports `@AGENTS.md` and adds only Claude-specific mechanics; Antigravity reads `AGENTS.md` directly).
-- **`node tools/agents-rules.js --write`** generates Antigravity twins under `.agents/rules/`:
+- **`node tools/agents-rules.js`** generates Antigravity twins under `.agents/rules/`:
   - Always-loaded lessons and full `command-checks.md` (mirroring `.claude/knowledge.json`, since Claude command hooks do not run inside Antigravity).
   - Path-scoped topic twins using `trigger: model_decision` (Windows `agy` ignored `trigger: glob`, whereas `model_decision` descriptions trigger reliably).
   - Warns if any expanded rule file exceeds `22,000` bytes (Antigravity truncates past `24,000` bytes). Verified automatically by `node tools/verify.js`.

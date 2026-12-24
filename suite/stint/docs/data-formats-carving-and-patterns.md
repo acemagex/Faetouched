@@ -73,7 +73,7 @@ The client draws the guide path and the growing stroke. Each sample of the held 
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `path` | required | A path source: `type` names a registered source (Stint's own is `stint:points`), and its other keys are that source's settings. An unknown or missing `type` is refused |
+| `path` | required | A path source: `type` names a registered source (Stint's own are `stint:points` and `stint:web`, both below), and its other keys are that source's settings. An unknown or missing `type` is refused |
 | `tolerance` | 0.06 | Blocks: a sample farther than this from every path is off it (about one cell at 16 a block). 0.01 to 1 |
 | `complete` | 0.95 | The share of the paths' length that must be covered. 0.1 to 1 |
 | `look` | pale guide, gold stroke | `{ "guide_colour", "stroke_colour", "width", "area" }`: ARGB numbers as above, the ribbons' width in blocks, 0.01 to 0.5, and (0.8.0) whether the holder sees an outline round the faces to trace (default true) |

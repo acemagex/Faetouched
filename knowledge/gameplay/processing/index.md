@@ -3,7 +3,7 @@ title: Processing Techniques
 summary: Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques.
 kind: router
 status: draft
-updated: 2026-12-20
+updated: 2026-12-24
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
 relates_to:
@@ -34,7 +34,7 @@ Menu of **43 active processing techniques** (author selection, 2026-11-18; updat
 
 ## Capability Palette & Excluded Types
 
-- **Engine split (`ADR 0013` + Systems Suite):** Create handles mechanical recipes (`Create Heat JS` provides conditional basin heats checking blocks/sky/time/weather/biome, overriding blaze burners when matched); [Multiblocked2](../factories.md) + KubeJS recipe scripts handle recipe-shaped loaded multiblocks & world effects (replacing retired MMR); planned [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) handles multi-part interactive or unloaded-progression stations; live [Qualia](../../technical/suite-bridges/suite-qualia.md) (`0.9.1`) handles data inheritance and graded outputs (with future Create compat hooks for Create machines); live [Gases](../gases/index.md) handles gas clouds and vents.
+- **Engine split (`ADR 0013` + Systems Suite):** Create handles mechanical recipes (`Create Heat JS` provides conditional basin heats checking blocks/sky/time/weather/biome, overriding blaze burners when matched); [Multiblocked2](../factories.md) + KubeJS recipe scripts handle recipe-shaped loaded multiblocks & world effects (replacing retired MMR); planned [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) handles multi-part interactive or unloaded-progression stations; live [Qualia](../../technical/suite-bridges/suite-qualia.md) handles data inheritance and graded outputs (with future Create compat hooks for Create machines); live [Gases](../gases/index.md) handles gas clouds and vents.
 - **Unhomed interactions (reserved for future chains):** Explosions converting blocks (blasting charges), redstone detector blocks, and boiler heat as a byproduct.
 - **Excluded / non-process recipe types:** BetterEnd/BCLib stations (disabled), Modest Magic enchanting/summoning (mod disabled), Diesel Generators casting (kept only as reusable-mold contrast to Ice Mold Casting), `create:conversion` (hardcoded viewer list only — reads zero datapack recipes), `create:basin` (no machine), Just Enough Breeding (viewer only), `shetiphiancore:rgb16_colorize`, decorative FramedBlocks/MultiBeds, and disabled `twilightforest:uncrafting_table`.
 
