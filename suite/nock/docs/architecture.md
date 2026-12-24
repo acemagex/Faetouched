@@ -23,7 +23,7 @@ depends_on:
 | `client` | Drawing the bow and the words, and handing Heddle what can be picked |
 | `command`, `test` | `/nock`, `/nockc` and the server rows |
 
-Every number is in `rules/Figures`.
+Every number of the bend and the pull is in `rules/Figures`. How long a silent hand is kept, how far a puller may step back and how often a bow creaks are in `stick/StickEntity`; how long the things last is in `item/NockItems`.
 
 ## The Bend Rule
 
