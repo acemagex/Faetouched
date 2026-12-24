@@ -28,6 +28,9 @@ public final class ClientConfig {
     private static final ModConfigSpec.BooleanValue PHOTON_TINT;
     private static final ModConfigSpec.BooleanValue PHOTON_BEAM;
     private static final ModConfigSpec.BooleanValue OUTLINE_THROUGH;
+    private static final ModConfigSpec.IntValue EFFECT_SPRITES;
+    private static final ModConfigSpec.BooleanValue LIVE_EFFECTS;
+    private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> LIVE_EFFECT_FOLDERS;
     /** The words of each 0.13.0 setting, its default first (declared before the static block, which reads them). */
     static final String[] BODY_DRAW_WORDS = {"buffer", "immediate"};
     static final String[] GUIDE_MODE_WORDS = {"xray", "tint"};
@@ -95,12 +98,22 @@ public final class ClientConfig {
         // photon_beam lines and writes these at their defaults (api-sketch-0.13.md, section 9)
         b.push("effects");
         PHOTON_TINT = b.comment("With Photon installed, colour a Photon effect a mod asks for in a colour (each emitter's start colour, set as it",
-                "starts), and play a Photon effect for a run kept for a while (started once, stopped at its end).",
+                "starts), and play a Photon effect for a run kept for a while (started once, stopped at its end). The Photon layers of a layered",
+                "effect need it too, and are not drawn without it.",
                 "Off: such an effect plays its vanilla particles instead, in the colour, replayed while the run lasts.")
                 .define("photon_colour", true);
         PHOTON_BEAM = b.comment("With Photon installed, draw an effect between two points as a Photon beam built in code.",
                 "Off: it is drawn as a line of vanilla particles.")
                 .define("photon_beams", true);
+        // 0.26.0: the layered effect files (suite/heddle/docs/effect-files.md)
+        EFFECT_SPRITES = b.comment("How many sprites the layered effects of spells may show together. Past three quarters of it new ones thin out;",
+                "at it none are added. 0 shows none.")
+                .defineInRange("effect_sprites", 4000, 0, 20_000);
+        LIVE_EFFECTS = b.comment("For whoever makes effects: read a saved effect file at once, with no resource reload. Off, it is on from the first",
+                "/heddle effects preview or live on until the game is closed.")
+                .define("live_effects", false);
+        LIVE_EFFECT_FOLDERS = b.comment("The assets folders looked at for it, from the game folder.")
+                .defineListAllowEmpty("live_effect_folders", java.util.List.of("kubejs/assets"), () -> "kubejs/assets", v -> v instanceof String);
         b.pop();
         // 0.13.0 (B-178): bodies of cells and the inner guide (api-sketch-0.13.md, sections 3 to 5); each read at every frame
         b.push("carving");
@@ -252,6 +265,9 @@ public final class ClientConfig {
     private static volatile boolean photonTint = true;
     private static volatile boolean photonBeam = true;
     private static volatile boolean outlineThrough = true;
+    private static volatile int effectSprites = 4000;
+    private static volatile boolean liveEffects;
+    private static volatile java.util.List<String> liveEffectFolders = java.util.List.of("kubejs/assets");
 
     private ClientConfig() {
     }
@@ -269,6 +285,21 @@ public final class ClientConfig {
     /** 0.11.0: Photon's beam built in code; on by default since 0.13.0 ({@code photon_beams}). */
     static boolean photonBeam() {
         return photonBeam;
+    }
+
+    /** 0.26.0: how many sprites the layered effects may show together. */
+    static int effectSprites() {
+        return effectSprites;
+    }
+
+    /** 0.26.0: whether effect files are read live from the start. */
+    static boolean liveEffects() {
+        return liveEffects;
+    }
+
+    /** 0.26.0: the assets folders read live, from the game folder. */
+    static java.util.List<String> liveEffectFolders() {
+        return liveEffectFolders;
     }
 
     /** B-138's calibration: sets sound_lead_ms and saves the client settings file. */
@@ -328,6 +359,9 @@ public final class ClientConfig {
         photonTint = PHOTON_TINT.get();
         photonBeam = PHOTON_BEAM.get();
         outlineThrough = OUTLINE_THROUGH.get();
+        effectSprites = EFFECT_SPRITES.get();
+        liveEffects = LIVE_EFFECTS.get();
+        liveEffectFolders = java.util.List.copyOf(LIVE_EFFECT_FOLDERS.get());
         bodyDraw = BODY_DRAW.get();
         guideMode = GUIDE_MODE.get();
         xrayLayer = XRAY_LAYER.get();

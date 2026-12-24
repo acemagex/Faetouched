@@ -31,7 +31,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
+import net.neoforged.fml.loading.LoadingModList;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** The files that make a felling, read as the game reads them. A test may name Heddle's and Stint's internals; the jar may not. */
@@ -40,6 +44,15 @@ class ShippedTest {
     private static final Map<ResourceLocation, StepType<?, ?, ?>> TYPES = Map.of(SawStep.ID, new SawStep(), WedgesStep.ID, new WedgesStep(), Mark.ID, Mark.INSTANCE, HammerStep.ID, new HammerStep(),
             TraceStep.ID, new TraceStep(id -> id.equals(NotchPath.ID) ? Optional.of(new NotchPath()) : Optional.empty()));
     private static final ResourceLocation FELL = ResourceLocation.fromNamespaceAndPath("pollard", "fell");
+
+    /** Stint's hammer looks its tool's block up in the game's own registries, so those are filled first. */
+    @BeforeAll
+    static void theGamesRegistries() {
+        // the game's own classes ask NeoForge for the mods found at launch; here there are none
+        if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
 
     private static JsonObject file(final String path) throws IOException {
         return JsonParser.parseString(Files.readString(Path.of(System.getProperty("pollard.data"), "stint", path))).getAsJsonObject();
