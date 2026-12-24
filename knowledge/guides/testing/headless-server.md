@@ -46,7 +46,8 @@ For a set of short bare runs, such as planted faults: each run alone would wait 
 - Every `run --bare` that the command starts uses the series' one bare slot, one after another, without queueing. Two at the same moment take turns.
 - **Limits:** 30 minutes, and two series at once over all sessions, so single runs always have a bare slot. When the time is up the command goes on: the run in progress finishes, later ones queue one by one. So give one series as many runs as fit.
 - **Build the jars first.** A Gradle call inside a series queues for a build slot while the series' minutes run.
-- A `whole` turn waits for a running series and lets no new one start. `--memory <GB>` books a larger heap for its runs (default 1).
+- **It gives way to a `whole` turn:** when only series keep a turn waiting, each lets its slot go before its next run and goes on after the turn. A run in it can so wait through a whole turn (its `--wait` doesn't count that), so give your own script no short time limit per run. A waiting series goes before a turn only if it queued first.
+- `--memory <GB>` books a larger heap for its runs (default 1).
 - When the author's game opens, the run in progress starts again after it has closed, and the minutes stand still.
 - Runs of a checkout without this command, started inside a series, queue as before. Test: `node tools/test-headless-series.js`.
 
@@ -56,7 +57,7 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 
 `node tools/headless-test.js whole --what "<why>" --minutes <n> [--wait <min>|--no-wait] [-- <command>]`
 
-- **Order:** one taker collects at a time, oldest first. Runs and builds that queued before it, or were waiting when the last whole turn ended, go first, so two turns never pass the same waiting run. The exception is a run that has lacked memory for 3 minutes even counting all that servers and builds hold. Running ones finish; later ones wait.
+- **Order:** one taker collects at a time, oldest first. Runs and builds that queued before it, or were waiting when the last whole turn ended, go first, so two turns never pass the same waiting run. The exceptions are a waiting series, and a run that has lacked memory for 3 minutes even counting all that servers and builds hold. Running ones finish; later ones wait.
 - **Output:** one line, `WHOLE COMPUTER HELD since ...`, once it holds everything, and one, `WHOLE COMPUTER LET GO ...`, at the end. All nine locks carry that same time.
 - **It ends** with its command, after `--minutes` (at most 120), on Ctrl+C, or when the file `<scratch>/slots/whole-<pid>.stop` appears. All but the first also end the command and what it started, except a program cut loose with `start`. If the holder is killed, its slots are free at once, but its command may run on. Everything else waits meanwhile, so keep turns short.
 - **From a script:** `tools/whole-run.js` starts a script again inside a turn and tells "nothing ran" (exit 3) and "no verdict" (exit 4) from a result. The gas control uses it for more than 40 mutants. Heavy runs need no approval (the author, 2026-12-23). Tests: `node tools/test-whole-run.js`.
