@@ -4,9 +4,13 @@ import static dev.acemagex.effluvia.test.TestCommand.require;
 
 import dev.acemagex.effluvia.cloud.CloudBlock;
 import dev.acemagex.effluvia.engine.GasLevel;
+import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasService;
+import dev.acemagex.effluvia.world.GasTable;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -36,6 +40,8 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** The rows in which the real engine runs the test gases, over several ticks. */
 final class LiveRows {
@@ -61,7 +67,7 @@ final class LiveRows {
         private final String name;
         private final String says;
         private final Deque<Later> steps = new ArrayDeque<>();
-        private Consumer<? extends Event> ear;
+        private final List<Consumer<? extends Event>> ears = new ArrayList<>();
         private int waited;
         private boolean started;
 
@@ -76,7 +82,7 @@ final class LiveRows {
         }
 
         <E extends Event> void listen(final Class<E> type, final Consumer<E> to) {
-            ear = to;
+            ears.add(to);
             NeoForge.EVENT_BUS.addListener(type, to);
         }
 
@@ -107,9 +113,7 @@ final class LiveRows {
         }
 
         private boolean end(final ServerLevel level, final TestCommand.Check result) {
-            if (ear != null) {
-                NeoForge.EVENT_BUS.unregister(ear);
-            }
+            ears.forEach(NeoForge.EVENT_BUS::unregister);
             clear(level);
             TestCommand.say(name, result, level.getServer());
             return true;
@@ -248,6 +252,43 @@ final class LiveRows {
                         require(level.getBlockState(AT.east(i)).isAir(), "a cloud set alight is still there: cell " + i);
                     }
                     require(blasts.get() == 3, blasts + " explosions followed, not 3");
+                });
+    }
+
+    /** What a player wakes between two ticks is in the table before the next one starts, and a look at resting gas saves nothing. */
+    static Scene between() {
+        final BlockPos woken = AT.above(6);
+        final long[] listed = new long[1];
+        final boolean[] look = new boolean[1];
+        final Scene scene = new Scene("between", "a cell woken between two ticks is saved before the next, and looking at resting gas saves nothing");
+        return scene
+                .then(1, level -> {
+                    box(level, AT);
+                    level.setBlock(AT, TestClouds.RISING.get().defaultBlockState().setValue(CloudBlock.LAYERS, 8), Block.UPDATE_ALL);
+                    // This row's steps run after the service's tick, and its ears after the service's.
+                    scene.listen(ServerTickEvent.Pre.class, e -> {
+                        if (listed[0] == 0) {
+                            listed[0] = ChunkTables.read(level.getChunkAt(woken)).due(GasTable.cell(woken.getX(), woken.getY(), woken.getZ()), NOT_WAITING);
+                        }
+                    });
+                    scene.listen(LevelTickEvent.Post.class, e -> {
+                        if (look[0] && e.getLevel() == level) {
+                            look[0] = false;
+                            gas(level).wake(AT.getX(), AT.getY(), AT.getZ(), level.getGameTime());
+                        }
+                    });
+                    gas(level).wake(woken.getX(), woken.getY(), woken.getZ(), level.getGameTime() + 5000);
+                })
+                .then(40, level -> {
+                    require(listed[0] > level.getGameTime(), "the cell was not in the table before the next tick: " + listed[0]);
+                    require(due(level, AT) == NOT_WAITING, "gas at rest still waits for an update");
+                    level.getChunkAt(AT).setUnsaved(false);
+                    look[0] = true;
+                })
+                .then(0, level -> {
+                    require(!look[0], "nobody looked at the gas");
+                    require(due(level, AT) == NOT_WAITING, "the gas looked at still waits");
+                    require(!level.getChunkAt(AT).isUnsaved(), "the chunk is to be saved again, and nothing in it changed");
                 });
     }
 

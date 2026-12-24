@@ -30,15 +30,16 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 | Event | What it does |
 |---|---|
-| End of the server tick | Takes up a new data load, sorts the chunks, ticks the engine, saves the queue of each chunk whose waiting cells changed |
+| End of the server tick | Takes up a new data load, sorts the chunks, ticks the engine, writes the table of each chunk whose waiting cells changed |
+| Start of the server tick, server stopping | Writes those tables again: players' packets come in between two ticks |
 | Chunk loaded, unloaded | Puts the cells of its table back to wait, reading no block; lets go of all that waits there |
-| Block broken or placed by an entity | Wakes all gas whose next move could differ, also gas that does not touch the block |
+| Block broken by a player, or placed by an entity | Wakes all gas whose next move could differ, also gas that does not touch the block |
 | Explosion | `GasLevel.exploded`; the cells it gives back are taken out of the blast |
 
 - **Which engine runs a gas follows from who made its cloud block.** Only gases whose block came from `EffluviaApi.cloud` are run, and only reactions that name no other. There is no switch to forget.
 - **A data load** makes a new `GasLevel` out of the old one at the next tick, when the new tags are in place too. All that waits, lies still, is held or was poured in goes on. Gases may be numbered anew, so ask `GasService.of` each time and keep no `GasLevel` or gas number.
-- **Another mod's code cannot stop the tick:** a block that throws when it is told of a change beside it, or anything that throws in an explosion, is logged once (`Writes`).
-- **Not saved:** how long a cell has lain still, which cells a blast has set alight, holds, and gas poured in that has not appeared. After a restart a settling cell starts its wait again, a chain of explosions ends, and a pipe end loses up to 124 mB.
+- **Another mod's code cannot stop the tick:** a block that throws when it is told of a change beside it, or anything that throws in an explosion or at a vibration, is logged once for each cause (`Writes`).
+- **Not saved:** how long a cell has lain still, which cells a blast has set alight, holds, and gas poured in that has not appeared. After a restart a settling cell starts its wait again, a chain of explosions ends, and a pipe end loses up to 124 mB. A cloud first woken by the very tick that unloads its chunk sleeps until a random tick finds it.
 
 ## The Cloud Block
 
@@ -56,7 +57,7 @@ Writes use block update flags 3 when a cloud appears or goes, and 18 (clients on
 
 ## Wakes
 
-A cloud reports a change to `Wakes`, and so to the engine, when it is placed, when a neighbour changes, and on a random tick (which finds clouds the engine lost track of). `Wakes.quietly` mutes this during the engine's own writes: the engine already knows about them. A change by a command wakes the clouds beside it and no others: only an entity's changes come with an event.
+A cloud reports a change to `Wakes`, and so to the engine, when it is placed, when a neighbour changes, and on a random tick (which finds clouds the engine lost track of). `Wakes.quietly` mutes this during the engine's own writes: the engine already knows about them. A change by a command, or a block a mob breaks, wakes the clouds beside it and no others: no event tells of it. Of a door or a bed, the event names the first block.
 
 ## The Gas Table
 

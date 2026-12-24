@@ -8,8 +8,10 @@ import dev.acemagex.effluvia.cloud.Wakes;
 import dev.acemagex.effluvia.engine.CellAccess;
 import dev.acemagex.effluvia.world.GasService;
 import dev.acemagex.effluvia.world.WorldCells;
+import dev.acemagex.effluvia.world.WorldSurroundings;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -18,6 +20,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.VanillaGameEvent;
 
 /** The rows on a cloud block and on the cells read and written through it. */
 final class CloudRows {
@@ -137,16 +141,22 @@ final class CloudRows {
         level.setBlock(SPOT.east(), TestClouds.THROWING.get().defaultBlockState(), 2);
         final boolean took;
         final BlockState there;
+        final Consumer<VanillaGameEvent> ear = e -> {
+            throw new IllegalStateException("thrown on purpose at a vibration");
+        };
+        NeoForge.EVENT_BUS.addListener(VanillaGameEvent.class, ear);
         try {
+            new WorldSurroundings(level, List.of(), s -> false).vibrate(SPOT.getX(), SPOT.getY(), SPOT.getZ(), "minecraft:block_change");
             took = cellsOf(level).write(SPOT.getX(), SPOT.getY(), SPOT.getZ(), CellAccess.gas(1, 3), CellAccess.AIR);
             there = level.getBlockState(SPOT);
         } finally {
+            NeoForge.EVENT_BUS.unregister(ear);
             level.setBlock(SPOT.east(), Blocks.AIR.defaultBlockState(), 2);
             clear(level);
         }
         require(there.is(TestClouds.SINKING.get()), "the cloud is not there: " + there);
         require(took, "the write says it failed, and the cloud is there");
-        return "gas is written beside a block that throws, and the server goes on";
+        return "gas is written beside a block that throws, and a listener that throws at a vibration stops nothing";
     }
 
     static String cells(final MinecraftServer server) {

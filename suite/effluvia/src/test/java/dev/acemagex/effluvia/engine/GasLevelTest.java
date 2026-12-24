@@ -140,14 +140,34 @@ class GasLevelTest {
     void anUnloadedChunkLeavesNothingBehind() {
         level.wake(0, 1, 0, 5);
         level.layStill(Pos.of(1, 1, 0), 0, 1);
+        level.hold(3, 1, 0, 1000);
+        level.hold(100, 1, 0, 1000);
         level.prime(Pos.of(2, 1, 0), 5);
         level.wake(100, 1, 0, 5);
         level.forgetChunk(Pos.chunk(Pos.of(0, 1, 0)));
         assertEquals(1, level.queued());
         assertEquals(-1, level.dueAt(0, 1, 0, -1));
         assertFalse(level.takePrimed(Pos.of(2, 1, 0)));
+        assertFalse(level.isHeld(Pos.of(3, 1, 0), 5));
+        assertTrue(level.isHeld(Pos.of(100, 1, 0), 5));
         level.layStill(Pos.of(1, 1, 0), 0, 40);
         assertEquals(40, level.dueAt(1, 1, 0, -1), "it was remembered as lying still since before the chunk went");
+    }
+
+    /** A block told of the new gas may be a pipe end that pours at once, here or elsewhere. */
+    @Test
+    void gasPouredInWhileGasAppearsIsKept() {
+        level.pour(5, 1, 0, 0, 130);
+        room.told = () -> {
+            room.told = null;
+            level.pour(9, 1, 0, 0, 200);
+            level.pour(5, 1, 0, 0, 30);
+        };
+        level.drainPoured(1);
+        assertEquals(35, level.pouredAt(5, 1, 0, 0));
+        assertEquals(200, level.pouredAt(9, 1, 0, 0));
+        level.drainPoured(2);
+        assertEquals(75, level.pouredAt(9, 1, 0, 0));
     }
 
     /** Open air, over a floor if asked for. */
@@ -155,6 +175,7 @@ class GasLevelTest {
         private final Map<Long, Integer> cells = new HashMap<>();
         private final List<Long> settled = new ArrayList<>();
         private boolean floor;
+        private Runnable told;
 
         @Override
         public int read(final int x, final int y, final int z) {
@@ -165,6 +186,9 @@ class GasLevelTest {
         @Override
         public boolean write(final int x, final int y, final int z, final int cell, final int had) {
             cells.put(Pos.of(x, y, z), cell);
+            if (told != null) {
+                told.run();
+            }
             return true;
         }
 

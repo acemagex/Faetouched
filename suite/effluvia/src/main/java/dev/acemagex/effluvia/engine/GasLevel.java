@@ -5,7 +5,6 @@ import static dev.acemagex.effluvia.engine.CellAccess.MAX_LAYERS;
 import static dev.acemagex.effluvia.engine.CellAccess.PERMEABLE;
 
 import it.unimi.dsi.fastutil.ints.Int2IntLinkedOpenHashMap;
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -13,8 +12,6 @@ import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongPredicate;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -191,25 +188,22 @@ public final class GasLevel {
     }
 
     void drainPoured(final long now) {
-        for (final Iterator<Map.Entry<Long, Int2IntLinkedOpenHashMap>> i = poured.entrySet().iterator(); i.hasNext(); ) {
-            final Map.Entry<Long, Int2IntLinkedOpenHashMap> at = i.next();
-            final long pos = at.getKey();
-            for (final ObjectIterator<Int2IntMap.Entry> j = at.getValue().int2IntEntrySet().iterator(); j.hasNext(); ) {
-                final Int2IntMap.Entry one = j.next();
-                final int layers = one.getIntValue() / LAYER_MB;
+        // Over copies: a block told of the gas may pour in more at once.
+        for (final long pos : List.copyOf(poured.keySet())) {
+            final Int2IntLinkedOpenHashMap at = poured.get(pos);
+            for (final int gas : at.keySet().toIntArray()) {
+                final int layers = at.get(gas) / LAYER_MB;
                 if (layers == 0) {
                     continue;
                 }
-                final int placed = layers - add(Pos.x(pos), Pos.y(pos), Pos.z(pos), one.getIntKey(), layers, now);
-                final int mb = one.getIntValue() - placed * LAYER_MB;
-                if (mb == 0) {
-                    j.remove();
-                } else {
-                    one.setValue(mb);
+                final int placed = layers - add(Pos.x(pos), Pos.y(pos), Pos.z(pos), gas, layers, now);
+                at.addTo(gas, -placed * LAYER_MB);
+                if (at.get(gas) == 0) {
+                    at.remove(gas);
                 }
             }
-            if (at.getValue().isEmpty()) {
-                i.remove();
+            if (at.isEmpty()) {
+                poured.remove(pos);
             }
         }
     }
@@ -283,12 +277,13 @@ public final class GasLevel {
         return queue.changed();
     }
 
-    /** A chunk was unloaded: nothing of it waits here any more. */
+    /** A chunk was unloaded: nothing of it waits or is held here any more. What was poured in there stays, or it would be lost. */
     public void forgetChunk(final long chunk) {
         for (final long pos : queue.cells(chunk).keySet()) {
             stillSince.remove(pos);
             primed.remove(pos);
         }
+        heldUntil.keySet().removeIf((final long pos) -> Pos.chunk(pos) == chunk);
         queue.forget(chunk);
     }
 

@@ -12,6 +12,7 @@
   { "id": "effluvia-conditions", "watches": ["effluvia/conditions"], "cmd": "effluvia test conditions", "waitFor": "\\[effluvia-test\\] conditions ok", "failOn": "\\[effluvia-test\\] conditions FAIL", "timeoutMin": 2 },
   { "id": "effluvia-making", "watches": ["effluvia/never-waits"], "cmd": "effluvia test making", "waitFor": "\\[effluvia-test\\] making ok", "failOn": "\\[effluvia-test\\] making FAIL", "timeoutMin": 2 },
   { "id": "effluvia-throwing", "watches": ["effluvia/throwing-neighbour"], "cmd": "effluvia test throwing", "waitFor": "\\[effluvia-test\\] throwing ok", "failOn": "\\[effluvia-test\\] throwing FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-between", "watches": ["effluvia/saved-in-time"], "cmd": "effluvia test between", "waitFor": "\\[effluvia-test\\] between ok", "failOn": "\\[effluvia-test\\] between FAIL", "timeoutMin": 2 },
   { "id": "effluvia-runs", "watches": ["effluvia/engine-runs"], "cmd": "effluvia test runs", "waitFor": "\\[effluvia-test\\] runs ok", "failOn": "\\[effluvia-test\\] runs FAIL", "timeoutMin": 2 },
   { "id": "effluvia-hands", "watches": ["effluvia/hands-wake"], "cmd": "effluvia test hands", "waitFor": "\\[effluvia-test\\] hands ok", "failOn": "\\[effluvia-test\\] hands FAIL", "timeoutMin": 2 },
   { "id": "effluvia-inside", "watches": ["effluvia/cloud-effects"], "cmd": "effluvia test inside", "waitFor": "\\[effluvia-test\\] inside ok", "failOn": "\\[effluvia-test\\] inside FAIL", "timeoutMin": 2 },

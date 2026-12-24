@@ -26,7 +26,7 @@ final class Writes {
         return Wakes.quietly(() -> {
             try {
                 return level.setBlock(pos, state, flags);
-            } catch (final RuntimeException e) {
+            } catch (final RuntimeException | LinkageError e) {
                 warnOnce("a block beside changed gas", pos, e);
                 // The write itself comes before anything beside it is told.
                 return level.getBlockState(pos) == state;
@@ -34,11 +34,28 @@ final class Writes {
         });
     }
 
-    /** Said once for each place in the code that throws. */
-    static void warnOnce(final String what, final BlockPos pos, final RuntimeException e) {
-        final StackTraceElement[] from = e.getStackTrace();
-        if (WARNED.add(e.getClass().getName() + (from.length == 0 ? "" : from[0]))) {
+    /** Does something in which another mod's code may run, and goes on if that throws. */
+    static void guarded(final String what, final BlockPos pos, final Runnable work) {
+        try {
+            work.run();
+        } catch (final RuntimeException | LinkageError thrown) {
+            warnOnce(what, pos, thrown);
+        }
+    }
+
+    private static void warnOnce(final String what, final BlockPos pos, final Throwable e) {
+        if (WARNED.add(cause(e))) {
             LOG.warn("{} failed at {}; this is said once", what, pos.toShortString(), e);
         }
+    }
+
+    /** Where it was first thrown. The game wraps what a neighbour throws, always in the same place, so the wrapper tells nothing. */
+    static String cause(final Throwable e) {
+        Throwable first = e;
+        while (first.getCause() != null) {
+            first = first.getCause();
+        }
+        final StackTraceElement[] from = first.getStackTrace();
+        return first.getClass().getName() + (from.length == 0 ? "" : from[0]);
     }
 }

@@ -1,6 +1,7 @@
 package dev.acemagex.effluvia;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -55,6 +56,16 @@ class GasTableTest {
         final CompoundTag later = (CompoundTag) GasTable.CODEC.encodeStart(NbtOps.INSTANCE, GasTable.of(CELLS, DUE)).getOrThrow();
         later.putInt("format", 2);
         assertTrue(GasTable.CODEC.parse(NbtOps.INSTANCE, later).isError());
+    }
+
+    /** Or a chunk is saved again for nothing, or not saved when it must be. */
+    @Test
+    void isEqualOnlyWithTheSameCellsAndTimes() {
+        final GasTable table = GasTable.of(new int[] {1, 2}, new long[] {5, 6});
+        assertEquals(GasTable.of(new int[] {1, 2}, new long[] {5, 6}), table);
+        assertEquals(GasTable.of(new int[] {1, 2}, new long[] {5, 6}).hashCode(), table.hashCode());
+        assertNotEquals(GasTable.of(new int[] {1, 3}, new long[] {5, 6}), table);
+        assertNotEquals(GasTable.of(new int[] {1, 2}, new long[] {5, 7}), table);
     }
 
     /** What the engine's queue holds for a chunk must come back the same, west and north of the origin too. */

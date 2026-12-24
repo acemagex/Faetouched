@@ -123,6 +123,15 @@ final class SaveRow implements Predicate<MinecraftServer> {
         }
     }
 
+    /** The last a server does before it saves: what waits by then must come through as well. Told before the service is. */
+    static void stopping(final MinecraftServer server) {
+        final ServerLevel level = server.overworld();
+        final BlockPos last = spot(LASTING).above();
+        if (ticks(level, LASTING)) {
+            gas(level).wake(last.getX(), last.getY(), last.getZ(), level.getGameTime() + AHEAD);
+        }
+    }
+
     static String afterRestart(final MinecraftServer server) {
         final ServerLevel level = server.overworld();
         final int first = check(level, UNLOADED);
@@ -130,6 +139,8 @@ final class SaveRow implements Predicate<MinecraftServer> {
         final int last = check(level, LASTING);
         require(last > TICKS, "the lasting chunk's table is from tick " + last);
         layers(level, LASTING);
+        final BlockPos late = spot(LASTING).above();
+        require(gas(level).dueAt(late.getX(), late.getY(), late.getZ(), -1) != -1, "the cell woken as the server stopped is lost");
         level.setChunkForced(LASTING, LASTING, false);
         return "both tables came through the restart and their cells wait again, the second's from tick " + last + " with its cloud";
     }

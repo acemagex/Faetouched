@@ -244,12 +244,8 @@ public final class WorldSurroundings implements Surroundings {
 
     @Override
     public void explode(final int x, final int y, final int z, final double power, final boolean fire, final boolean breaksBlocks) {
-        try {
-            level.explode(null, null, null, x + 0.5, y + 0.5, z + 0.5, (float) power, fire,
-                    breaksBlocks ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
-        } catch (final RuntimeException e) {
-            Writes.warnOnce("an explosion", new BlockPos(x, y, z), e);
-        }
+        Writes.guarded("an explosion", new BlockPos(x, y, z), () -> level.explode(null, null, null, x + 0.5, y + 0.5, z + 0.5, (float) power, fire,
+                breaksBlocks ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE));
     }
 
     @Override
@@ -263,8 +259,8 @@ public final class WorldSurroundings implements Surroundings {
 
     @Override
     public void vibrate(final int x, final int y, final int z, final String event) {
-        BuiltInRegistries.GAME_EVENT.getHolder(ResourceLocation.parse(event))
-                .ifPresent(e -> level.gameEvent(null, e, new Vec3(x + 0.5, y + 0.5, z + 0.5)));
+        BuiltInRegistries.GAME_EVENT.getHolder(ResourceLocation.parse(event)).ifPresent(e ->
+                Writes.guarded("a vibration", new BlockPos(x, y, z), () -> level.gameEvent(null, e, new Vec3(x + 0.5, y + 0.5, z + 0.5))));
     }
 
     @Override

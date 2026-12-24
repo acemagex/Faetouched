@@ -38,6 +38,7 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
@@ -74,7 +75,9 @@ public final class GasService {
 
     public void register() {
         final IEventBus bus = NeoForge.EVENT_BUS;
+        bus.addListener(ServerTickEvent.Pre.class, e -> saveAll());
         bus.addListener(ServerTickEvent.Post.class, e -> tick(e.getServer()));
+        bus.addListener(ServerStoppingEvent.class, e -> saveAll());
         bus.addListener(ServerStoppedEvent.class, e -> levels.clear());
         bus.addListener(LevelEvent.Unload.class, e -> levels.remove(e.getLevel()));
         bus.addListener(ChunkEvent.Load.class, this::chunkLoaded);
@@ -152,17 +155,27 @@ public final class GasService {
             all.add(gas);
         }
         engine.tick(all, now);
-        for (final ServerLevel level : server.getAllLevels()) {
-            save(level, of(level));
+        // Another mod's stand-in for a level never ticks, and must not be kept for having been seen once.
+        if (levels.size() > all.size()) {
+            levels.values().retainAll(all);
         }
+        saveAll();
     }
 
     // --- Saving ---
 
+    /**
+     * After the engine's tick, and before the next: players' packets come in between, and what they wake must be in its table
+     * before the level's tick can unload the chunk. Writing it as the chunk unloads is too late: C2ME has it saved by then.
+     */
+    private void saveAll() {
+        levels.forEach(GasService::save);
+    }
+
     private static void save(final ServerLevel level, final GasLevel gas) {
         for (final LongIterator i = gas.unsaved().iterator(); i.hasNext(); ) {
             final long at = i.nextLong();
-            // Fetched anew each time, as ChunkTables asks. A chunk that is not there is told of when it unloads.
+            // Fetched anew each time, as ChunkTables asks. One on its way out is not there: it is saved with its last table.
             final LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(at), ChunkPos.getZ(at));
             if (chunk != null) {
                 ChunkTables.write(chunk, GasTable.of(gas.waitingIn(at)));
