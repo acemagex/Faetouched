@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 333,
-  "total_kb": 2126.5,
+  "total_kb": 2126.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4743,7 +4743,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -7523,8 +7523,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 9015,
-      "kb": 8.8,
+      "bytes": 9134,
+      "kb": 8.9,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -7567,8 +7567,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 5995,
-      "kb": 5.9,
+      "bytes": 6202,
+      "kb": 6.1,
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -7611,7 +7611,7 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.5.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",

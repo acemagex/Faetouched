@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 333 canonical v2 docs (2126.5 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 333 canonical v2 docs (2126.8 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.4 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -10,7 +10,7 @@
 - `knowledge/guides/blockbench/index.md` (router, 1.1 KB): Setup, editor-sharing rules, parallel MCP copies, and Java block, GeckoLib, creature, and NPC model pipelines in Blockbench.
 
 ## Custom Suite Mod Routers (read index.md for leaves)
-- `suite/trellis/docs/index.md` (router, 1.6 KB): Canonical standalone technical documentation for Trellis (0.5.0), the Stint-based live-session gardening mod. [covers: suite/trellis/gradle.properties, suite/trellis/src/main/java/dev/acemagex/trellis/**] [used_by: 1]
+- `suite/trellis/docs/index.md` (router, 1.6 KB): Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod. [covers: suite/trellis/gradle.properties, suite/trellis/src/main/java/dev/acemagex/trellis/**] [used_by: 1]
 - `suite/tendon/docs/index.md` (router, 1.6 KB): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance. [covers: suite/tendon/src/**, suite/tendon/schemas/**] [used_by: 3]
 - `suite/stint/docs/index.md` (router, 2.4 KB): Canonical standalone technical documentation for Stint (0.13.2), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**] [used_by: 1]
 - `suite/qualia/docs/index.md` (router, 3.6 KB): Canonical standalone technical documentation for Qualia (0.11.0), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**] [used_by: 1]
@@ -34,7 +34,7 @@
 - `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 4.1 KB): Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-stint.md` (reference, 4.4 KB): Faetouched pack integration notes for Stint (0.13.2): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**] [used_by: 2]
 - `knowledge/technical/suite-bridges/suite-tendon.md` (reference, 2.7 KB): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes. [covers: suite/tendon/gradle.properties, minecraft/kubejs/assets/faetouched/tendon/**]
-- `knowledge/technical/suite-bridges/suite-trellis.md` (reference, 5.2 KB): Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/. [covers: suite/trellis/gradle.properties, suite/trellis/docs/index.md]
+- `knowledge/technical/suite-bridges/suite-trellis.md` (reference, 5.2 KB): Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/. [covers: suite/trellis/gradle.properties, suite/trellis/docs/index.md]
 
 ## Gameplay & Systems Routers (read index.md for leaves)
 - `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js] [used_by: 3]
