@@ -240,7 +240,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
 
     /**
      * 0.17.0: {@code face}, the side every path lies on (the game's 3D data value), when it is one side; {@code wide} and {@code high}, the size in blocks of a surface its source gave;
-     * {@code accuracy}, the share of the samples that kept to the paths, once there is one.
+     * {@code accuracy}, the share of the samples that kept to the paths, once there is one: those past what one pass along them brings do not count, or going over a line again would hide what went astray.
      */
     @Override
     public Map<String, Double> numbers(final Settings settings, final State state) {
@@ -252,7 +252,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
             out.put(WIDE, s.width());
             out.put(HIGH, s.height());
         });
-        if (state.samples() > 0) out.put("accuracy", state.on() / (double) state.samples());
+        if (state.samples() > 0) out.put("accuracy", Tracing.accuracy(state.on(), state.samples(), state.counts().isEmpty() ? state.on() : Tracing.once(state.paths(), settings.tolerance())));
         return Map.copyOf(out);
     }
 
