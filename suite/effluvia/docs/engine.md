@@ -89,4 +89,4 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 - Another mod can hear and cancel a vibration through NeoForge's `VanillaGameEvent`. The script goes past that event.
 - A cell that a reaction turns into a fluid forgets how long it lay still. The script remembers it for the next gas there. No rule of the pack does this.
 
-`node tools/effluvia-mutants.js` breaks the code one line at a time and expects the tests to notice.
+`node tools/effluvia-mutants.js` breaks the code one line at a time and expects the tests to notice; `node tools/jobs.js run effluvia-mutants` has GitHub do it, in four parts.

@@ -6,9 +6,10 @@
 // The work is done in one copy of suite/, the traces and the pack's gas files in the system's temp folder. The clean copy runs first and must
 // pass; each replacement must occur exactly once.
 //
-//   node tools/effluvia-mutants.js [--only <part of a name>[,<another>]] [--from <part of a name>] [--java <JDK folder>]
+//   node tools/effluvia-mutants.js [--only <part of a name>[,<another>]] [--from <part of a name>] [--part <n>/<of>] [--java <JDK folder>]
 //
-// --from starts at the first mutant with that in its name, to go on after a run that stopped.
+// --from starts at the first mutant with that in its name, to go on after a run that stopped. --part runs every n-th one
+// of those chosen (tools/parts.js), so that several machines or runs share the list.
 //
 // About 6 s a mutant, one after another, on two Gradle workers. A build slot is kept for a batch of them, about as long as
 // one ordinary build, and then given up: queueing for each one took minutes apiece while other sessions were building.
@@ -19,6 +20,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
 const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'effluvia/src/main/java/dev/acemagex/effluvia/';
@@ -383,14 +385,15 @@ function run(suite, java) {
 
 function main() {
   const args = process.argv.slice(2);
-  const unknown = args.find((a, i) => i % 2 === 0 && !['--from', '--only', '--java'].includes(a));
-  if (unknown || args.length % 2) throw new Error(`usage: node tools/effluvia-mutants.js [--from <name>] [--only <name,name>] [--java <home>]${unknown ? `; not known: ${unknown}` : ''}`);
+  const unknown = args.find((a, i) => i % 2 === 0 && !['--from', '--only', '--part', '--java'].includes(a));
+  if (unknown || args.length % 2) throw new Error(`usage: node tools/effluvia-mutants.js [--from <name>] [--only <name,name>] [--part <n>/<of>] [--java <home>]${unknown ? `; not known: ${unknown}` : ''}`);
   const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
   const first = opt('--from') ? MUTANTS.findIndex((m) => m.name.includes(opt('--from'))) : 0;
   if (first < 0) throw new Error('no mutant has the --from text in its name');
   const only = opt('--only') && opt('--only').split(',');
-  const chosen = MUTANTS.slice(first).filter((m) => !only || only.some((o) => m.name.includes(o)));
-  if (!chosen.length) throw new Error('no mutant has that in its name');
+  const named = MUTANTS.slice(first).filter((m) => !only || only.some((o) => m.name.includes(o)));
+  if (!named.length) throw new Error('no mutant has that in its name');
+  const chosen = ofPart(named, opt('--part') || undefined);
   const twice = MUTANTS.find((m, i) => MUTANTS.findIndex((o) => o.name === m.name) !== i);
   if (twice) throw new Error(`two mutants are called "${twice.name}"`);
   const java = findJdk(opt('--java') || undefined).home;
