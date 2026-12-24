@@ -44,6 +44,7 @@
 - [Pack Craft Designs (Suite-Backed)](knowledge/gameplay/professions/craft-designs.md): Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.
 - [Felling by the Lean (Notch, Back Cut, Wedges)](knowledge/gameplay/professions/felling-by-the-lean.md): Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.
 - [Golems That Repeat a Stint (Assessment)](knowledge/gameplay/professions/golem-assessment.md): Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what "exactly" can mean, costs, and a proof plan.
+- [Grades by Craft](knowledge/gameplay/professions/grades-by-craft.md): Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff.
 - [Grades in Use](knowledge/gameplay/professions/grades-in-use.md): Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed.
 - [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,...
 - [Smithing by Colour (Bloomery, Anvil, Quench, Tempering)](knowledge/gameplay/professions/smithing-by-colour.md): Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.
@@ -187,6 +188,7 @@
 - [Dev Loop & Author Playtest Rules](knowledge/guides/testing/dev-loop-and-author-checks.md): Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
 - [Headless Server & Slots](knowledge/guides/testing/headless-server.md): Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and...
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
+- [Waiting in Line](knowledge/guides/testing/waiting-in-line.md): A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.
 - [Where Jobs Run](knowledge/guides/testing/where-jobs-run.md): One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.
 - [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 

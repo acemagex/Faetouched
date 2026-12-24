@@ -136,6 +136,18 @@
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
     },
     {
+      "id": "grades-by-craft",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Grades by Craft",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/grades-by-craft.md",
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff."
+    },
+    {
       "id": "grades-in-use",
       "category": "gameplay",
       "date": "2026-12-24",
