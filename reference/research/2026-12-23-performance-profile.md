@@ -21,6 +21,27 @@ Measured with the scripts in [prototypes/performance](../../prototypes/performan
 | A new Nether portal looking for its place | One server tick of 2.1 s | The server thread's stack in one run: Minecraft's own search for a portal's place | Seen once |
 | KubeJS's web server | One of 16 processors, all the time | 0.92 to 0.99 processors in all nine runs with it, 0 without | High for the load. No effect on late frames shown yet |
 
+### Every late frame and tick over new land
+
+Five flights over new land, three of them on a busy computer. The judge of the hitch recorder Snag (a mod of its own, not in the game yet) read the recorded stacks of each late frame and each server tick that began more than 100 ms after the one before. It names a cause only when 60% of the time shows the same one.
+
+| The picture | Late frames | Together |
+|---|---|---|
+| Flywheel waiting for its helpers | 1,269 | 174 s |
+| Unknown: too short to look often enough, or several at once | 204 | 16 s |
+| The drawing thread got no processor | 17 | 7 s |
+| Everything else (Sodium, JourneyMap, Java's memory, the graphics card, Unium) | 22 | 3 s |
+
+| The server | Late ticks | Together |
+|---|---|---|
+| Its thread got no processor | 193 | 59 s |
+| Unknown | 174 | 52 s |
+| A script waiting for land (the gas script, pull request 161) | 24 | 30 s |
+| Minecraft's own work | 37 | 8 s |
+| Everything else, none above 4 s | 105 | 26 s |
+
+**"Got no processor" is not a guess:** all runs together, those beside a made load included, have 727 server ticks over 100 ms in which the thread had less than a tenth of a processor. For those Windows counted the whole computer as 100% busy (the middle value; 99% of them over 85%) with 26 threads waiting for a processor. In 42% of the looks the thread stood where it had stood the look before, against 3% in ticks that had a processor to themselves.
+
 ## Flywheel's helpers
 
 Late frames a minute over new land, by the load made beside the game:
@@ -82,7 +103,8 @@ The drawing thread itself used 0.2 to 0.3 of a processor. The graphics card need
 Java's collector (G1) over new land:
 
 - **How often:** 68 to 103 pauses a minute, 0.9 to 1.5 seconds a minute together.
-- **How long:** 16 to 19 ms in the middle, the longest while flying 47 ms. While a world loads up to 148 ms.
+- **How long:** 16 to 19 ms in the middle. In 54 minutes of flight over 15 runs, 33 of 3,371 pauses took more than 34 ms, 4 more than 50 ms, and the longest 104 ms.
+- **While a world opens** they are longer: 398 over 50 ms, and one thorough clearing of 0.7 to 0.8 seconds that a program asks Java for (`System.gc()`; who asks isn't known yet). A loading screen hides most of these.
 - **Why so often:** the game makes 1.5 to 1.9 GB of short-lived data a second there, against 0.9 to 1.2 over made land.
 - **What stays:** 3.5 GB after a thorough clearing. The heap grows to 6.1 to 7.4 GB.
 
@@ -107,7 +129,7 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 
 ## What is not the cause
 
-- **Java clearing its memory:** no pause while flying was longer than 47 ms. It is no cause of the long hitches, but it takes its share of the small ones (see "Memory").
+- **Java clearing its memory:** in 54 minutes of flight 4 pauses were longer than 50 ms, one in 14 minutes. It is no cause of the long hitches, but it takes its share of the small ones (see "Memory").
 - **Immersive Portals on entering the Nether**, on a quiet computer: the run with it was the smoother one. One pair.
 - **The server thread's priority:** six rounds within one flight showed no difference.
 - **The recorder:** it adds about 3.4% to the mean frame over new land.
@@ -122,7 +144,7 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 ## Kinds of solution worth looking into
 
 - **Flywheel's helpers:** another priority, no wake-up through a lock, or fewer helpers. A trial switch for Faetouched Fixes is written and not tested yet.
-- **The computer's load:** what runs beside the game, when, and at what priority.
+- **The computer's load:** what runs beside the game, when, and at what priority. The game fills the processors by itself over new land, so world generation (C2ME's workers) belongs here too.
 - **JourneyMap:** writing map regions on its own thread, or fewer map layers.
 - **KubeJS's web server:** switched off, or waiting properly for its next visitor.
 - **Chunk waits on the server thread:** scripts and searches that ask only for chunks already there.

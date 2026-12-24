@@ -44,9 +44,10 @@ function gcPauses(dir, clock) {
   const f = path.join(dir, 'perf-gc.log');
   if (!clock) return [];
   if (!fs.existsSync(f)) {
-    // the recording jar cannot set Java's own log, so it writes the collections itself; the concurrent ones stop nobody
+    // The recording jar cannot set Java's own log, so it writes the collections itself. "G1 Concurrent GC" is among the stops: Java reports
+    // G1's two short stops under that name. These times are 20 to 55 ms early, since Java counts them from a moment it does not tell.
     const own = path.join(dir, 'gc.csv');
-    return !fs.existsSync(own) ? [] : fs.readFileSync(own, 'utf8').split('\n').slice(1).filter((l) => l && !l.includes('Concurrent')).map((l) => { const c = l.split(','); return { end: clock + (Number(c[0]) + Number(c[1])) * 1e6, ms: Number(c[1]), kind: c[3] }; });
+    return !fs.existsSync(own) ? [] : fs.readFileSync(own, 'utf8').split('\n').slice(1).filter((l) => l && !l.includes('Cycles')).map((l) => { const c = l.split(','); return { end: clock + (Number(c[0]) + Number(c[1])) * 1e6, ms: Number(c[1]), kind: c[3] }; });
   }
   const out = [];
   for (const l of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {

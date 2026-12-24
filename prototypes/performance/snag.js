@@ -23,7 +23,7 @@ const median = (a) => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : N
 for (const run of runs) {
   const dir = fs.existsSync(path.join(run, 'columns.txt')) ? run : path.join(env.work(), 'runs', run);
   const log = fs.readFileSync(path.join(dir, 'debug.log'), 'utf8').split(/\r?\n/);
-  const found = log.map((l) => /HITCH (\w+) at (\d+) for (\d+) ms: (\w+) (\S+) \((\d+) of (\d+) looks\)( loading)?/.exec(l)).filter(Boolean)
+  const found = log.map((l) => /HITCH (\w+) at (\d+) for (\d+) ms: (\w+) (\S+) \((\d+)% of (\d+) looks\)( loading)?/.exec(l)).filter(Boolean)
     .map((m) => ({ kind: m[1], at: Number(m[2]), ms: Number(m[3]), why: m[4], mod: m[5], shows: Number(m[6]), looks: Number(m[7]), loading: !!m[8] }));
   const planted = log.map((l) => /PLANTED (\w+) (\d+) (\d+)/.exec(l)).filter(Boolean).map((m) => ({ what: m[1], at: Number(m[2]), ms: Number(m[3]) }));
   console.log(`\n${run}: ${found.length} hitches found by Snag, ${planted.length} planted`);
@@ -35,7 +35,7 @@ for (const run of runs) {
     const [why, named] = WANTED[p.what];
     const ok = hit && hit.why === why && (named ? hit.mod === 'perfdrive' : true);
     if (ok) right++;
-    console.log(`  ${ok ? 'right' : 'WRONG'} ${p.what.padEnd(8)} ${String(p.ms).padStart(4)} ms -> ${hit ? `${hit.ms} ms ${hit.why} ${hit.mod} (${hit.shows} of ${hit.looks} looks)` : 'not found'}`);
+    console.log(`  ${ok ? 'right' : 'WRONG'} ${p.what.padEnd(8)} ${String(p.ms).padStart(4)} ms -> ${hit ? `${hit.ms} ms ${hit.why} ${hit.mod} (${hit.shows}% of ${hit.looks} looks)` : 'not found'}`);
   }
   if (planted.length) console.log(`  ${right} of ${planted.length} planted hitches found and named right`);
 
