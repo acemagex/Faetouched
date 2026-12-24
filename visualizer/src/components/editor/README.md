@@ -4,7 +4,7 @@ What an editor of the suite's data files needs, whatever the mod: a form drawn f
 
 | File | What |
 |---|---|
-| `schema.ts` | Reads the schemas: `validate` (problems with their places), `shapeAt` (what a place may hold), `startValue`, `startForm` (one of several forms), `unsupported` |
+| `schema.ts` | Reads the schemas: `validate` (problems with their places; `tools/suite-schemas.js` checks the suite's files on GitHub with it too), `shapeAt` (what a place may hold), `startValue`, `startForm` (one of several forms), `unsupported` |
 | `pointer.ts` | Places in a value; `setAt` changes one and keeps the rest and the order of the keys |
 | `json-text.ts` | The text to write: a file's own indent and line endings are kept; `BrokenText`, what stands in a JSON box that does not parse |
 | `diff.ts` | A comparison by lines and by places |
@@ -59,4 +59,4 @@ export const gardenEditor = () => editorPlugin({ at: '/__garden', desk, load: ()
 
 ## Tests
 
-`node tools/test-editors.js` runs every `*.test.ts` here and in each `<name>-editor/` folder; it is a check of `node tools/verify.js`, so GitHub runs it on every pull request. `schema.test.ts` takes every data file and every broken sample of the suite through `validate`, beside `tools/suite-schemas.js`. The tests need no `node_modules`: they import only Node's own modules and relative `.ts` files.
+`node tools/test-editors.js` runs every `*.test.ts` here and in each `<name>-editor/` folder; it is a check of `node tools/verify.js`, so GitHub runs it on every pull request. `schema.test.ts` takes every data file and every broken sample of the suite through `validate` as a form asks it; `tools/suite-schemas.js` does the same with `places: 'schema'`. The tests need no `node_modules`: they import only Node's own modules and relative `.ts` files.

@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 332 canonical v2 docs (2108.7 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 332 canonical v2 docs (2109.8 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.4 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.

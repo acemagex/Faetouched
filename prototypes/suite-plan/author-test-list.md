@@ -2,11 +2,26 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.24.0, Qualia 0.11.0, Knack 0.4.1, Stint 0.13.1, Lode 0.2.3, Trellis 0.5.0, Instinct 0.2.0, Haft and Helm 0.2.0, Anneal 0.1.0, Faetouched Fixes 1.20.0, Immersive Portals 6.0.7, Unium 2.1, Tendon 0.3.1 and Cantrip 0.6.0, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.24.0, Qualia 0.11.0, Knack 0.4.1, Stint 0.13.1, Lode 0.2.3, Trellis 0.5.0, Instinct 0.2.0, Haft and Helm 0.2.0, Anneal 0.1.0, Faetouched Fixes 1.22.0, Immersive Portals 6.0.7, Unium 2.1, Tendon 0.3.1 and Cantrip 0.6.0, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
+
+### HH. Flying without the hitches (Faetouched Fixes 1.22.0)
+
+Any world, shaders off (with a shader pack on, Create's drawing library switches itself off and there is nothing to compare). Fly into land that isn't made yet. Each command lasts until you close the game.
+
+1. Fly for a minute or two before any command: this is how the game runs today.
+2. Run `/flywheel_helpers higher` and fly on into new land.
+3. Run `/flywheel_helpers none` and fly on.
+4. Look at a running Create machine under both: it turns and looks as always.
+
+**Choose:** what the game uses from now on.
+
+- **A. `higher`** (recommended): on a busy PC the test flights fell from 293 hitches a minute to 1.6.
+- **B. `none`:** 293 to 11, and on a quiet PC 23 to none. A frame at a big Create base takes about 6% longer.
+- **C. As it is today.**
 
 ### The Magic tab in the visualizer (B-234)
 
@@ -22,7 +37,6 @@ Each arrives as one pass.
 
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
 - **Mending with gold, once more:** the seam lies on the haft without flickering. (Haft and Helm)
-- **Smoother flying, by feel:** a switch in the game changes how Create's drawing library shares the processor, and you compare. (Faetouched Fixes)
 - **Playing a garden, with its display:** waits for the in-world menus that begin one. (Trellis, Helve)
 - **The Leshy's gore with a stun:** after the hunt. (Cantrip 0.6.0)
 - **Vein mining by ear, on tin.** (Issue 51)
