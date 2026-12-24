@@ -45,4 +45,5 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 ## Git
 
 - `git add` on a file another session may edit (`log.md`, `now.md`, an index, a guide) also stages its uncommitted lines: prefer isolated task worktrees (`git-and-prs.md`), stage explicit paths, and inspect `git diff --cached` before committing ([Git, Branches & PRs](../guides/git-and-prs.md)). (2026-11-04, -20, -21, -28, 2026-12-12)
+- Give `git commit` a command of its own: one chained with `head -n 12` and `tail -n 4` on the same line was denied, most likely because the deny rule against skipping hooks (`git commit*-n *`) matches any ` -n ` after it. Alone, with the hooks on, the same commit went through. (2026-12-23)
 - `git status` once listed a tracked file as deleted (`minecraft/config/jei/server/world/default/jei-server.ini`) with the warning "could not open directory", while the file was there and untouched; the next `git status` was clean. Cause unknown, probably another program holding the folder for a moment. Look at the file and ask again before restoring or committing anything. (2026-12-23)

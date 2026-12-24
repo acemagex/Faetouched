@@ -31,7 +31,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 ## Unbuilt Planned Mods & Roadmap Docs
 
-Empty: `handandhearth`, `pollard`, `nock`, `cotter`. Begun: `effluvia`, `instinct`, `helve`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). Only Anneal installs (`tools/suite.js`); `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
+Empty: `handandhearth`, `nock`, `cotter`. Begun: `effluvia`, `instinct`, `helve`, `pollard`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). Only Anneal installs (`tools/suite.js`); `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
 
 | Doc | Kind | Scope |
 |---|---|---|
@@ -43,11 +43,11 @@ Empty: `handandhearth`, `pollard`, `nock`, `cotter`. Begun: `effluvia`, `instinc
 
 ## Surviving Suite Architecture Policies
 
-Enforced across `suite/` via `node tools/suite.js check` (amended 2026-12-20 to match built reality):
+Enforced across `suite/` via `node tools/suite.js check`:
 
 - **Professions are data (3-layer contract):** **Data** holds definitions, structure, curves, windows, and `condition/quantity/outcome` rules (no loops/variables); **KubeJS callbacks** handle server-side settling/custom outcomes only (never ticking/drawing); **Java registries** hold reusable step types, effect pieces, block kinds, renderers, and target providers.
 - **Amended Decision 9 (content boundary, 2026-12-20):** Suite mods **may** register generic, pack-agnostic mechanic primitives (`stint:workpiece`, `lode:dowsing_rod`, `trellis:*`, `cantrip:spell_bolt`, broken staff) so every mod loads and plays standalone without KubeJS; all pack-themed content stays `faetouched:`.
-- **Enforced dependency tiers (`tools/suite.js`):** Two shared libraries (`heddle`, `stint`), one standalone exception (`tendon`, zero suite deps), and one required external dependency (`cantrip` → `LDLib2`). All other third-party bridges (KubeJS, EMI, Jade, Curios, Photon, GeckoLib, FTB Teams) load as optional hooks inside each mod; version-pinned mixin hooks into Create, Dynamic Trees, or AgriCraft live in dedicated compatibility mods.
+- **Enforced dependency tiers (`tools/suite.js`):** Two shared libraries (`heddle`, `stint`), one standalone exception (`tendon`, zero suite deps), and two required outside mods (`cantrip`: LDLib2, `pollard`: Dynamic Trees). All other third-party bridges (KubeJS, EMI, Jade, Curios, Photon, GeckoLib, FTB Teams) load as optional hooks inside each mod; version-pinned mixin hooks into Create, Dynamic Trees, or AgriCraft live in dedicated compatibility mods.
 - **Fit-to-publish & parity bar:** MIT license, standalone docs & JSON schemas (`suite-schemas.js`), dedicated-server & single-player parity, EntityJS + scripts + suite mods for creatures, zero existing-world migration burden, market integration excluded ([Economy](../economy.md)), and full agent parity under [ADR 0019](../../decisions/0019-equal-agent-parity.md).
 
 ## Sources
