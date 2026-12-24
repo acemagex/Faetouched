@@ -53,5 +53,5 @@
   { "id": "handandhearth-anchors", "watches": ["handandhearth/site-anchor"], "cmd": "handandhearth test row anchors", "waitFor": "\\[handandhearth-test\\] anchors ok", "failOn": "\\[handandhearth-test\\] anchors FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-stores", "watches": ["handandhearth/stores-told"], "cmd": "handandhearth test row stores", "waitFor": "\\[handandhearth-test\\] stores ok", "failOn": "\\[handandhearth-test\\] stores FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-restart-before", "cmd": "handandhearth test row restart-before", "waitFor": "\\[handandhearth-test\\] restart-before ok", "failOn": "\\[handandhearth-test\\] restart-before FAIL", "timeoutMin": 3 },
-  { "id": "handandhearth-list", "cmd": "handandhearth list", "waitFor": "5 station\\(s\\), 10 process\\(es\\), 0 file\\(s\\) refused", "timeoutMin": 1 }
+  { "id": "handandhearth-list", "cmd": "handandhearth list", "waitFor": "7 station\\(s\\), 12 process\\(es\\), 0 file\\(s\\) refused", "timeoutMin": 1 }
 ]
