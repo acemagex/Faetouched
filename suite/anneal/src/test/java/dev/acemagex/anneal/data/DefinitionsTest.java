@@ -11,6 +11,7 @@ import com.mojang.serialization.DataResult;
 import dev.acemagex.anneal.Shipped;
 import dev.acemagex.anneal.data.Definitions.Files;
 import dev.acemagex.anneal.data.Definitions.Loaded;
+import dev.acemagex.anneal.rules.Metal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +31,7 @@ class DefinitionsTest {
 
     private Loaded<String, JsonElement> read(final Files files) {
         log.clear();
-        return Definitions.read(files, Codec.STRING, json -> json.isJsonObject() ? DataResult.success(json) : DataResult.error(() -> "an outcome is an object"), DefinitionsTest::holds, log::add);
+        return Definitions.read(files, Codec.STRING, item -> item.equals("anneal:plain_blade") ? 1 : 64, json -> json.isJsonObject() ? DataResult.success(json) : DataResult.error(() -> "an outcome is an object"), DefinitionsTest::holds, log::add);
     }
 
     /** Stands in for the game's own conditions: "yes", "no", or one it cannot read. */
@@ -170,6 +171,16 @@ class DefinitionsTest {
     }
 
     @Test
+    void aMetalMayHaveBandsColderThanTheAir() {
+        final Metal metal = read(with(band(0, "from", "-100").andThen(band(1, "from", "0")), same(), same())).definitions().metals().get(IRON);
+        assertEquals(List.of(), log);
+        assertEquals("dark_red", metal.band(metal.air()).name());
+        assertTrue(metal.cold(metal.air()), "as cold as the air, it has no colour of heat");
+        assertTrue(metal.cold(-50), "nor in a colder band");
+        assertTrue(!metal.cold(780), "cherry");
+    }
+
+    @Test
     void aBadFireIsRefused() {
         fire(put("beside", "{ \"steady\": 900 }"), "soak");
         fire(put("beside", "{ \"steady\": 900, \"soak\": 0 }"), "0.0 is not from 1 to 72000");
@@ -189,6 +200,7 @@ class DefinitionsTest {
         work(put("crack", "{ \"limit\": 1, \"warn\": 1 }"), "1.0 is not from 2 to 1000");
         work(put("crack", "{ \"limit\": 4, \"warn\": 3, \"spares\": 1 }"), "unknown key \"spares\"");
         work(put("result", "{ \"item\": \"anneal:plain_blade\", \"count\": 65 }"));
+        work(put("result", "{ \"item\": \"anneal:plain_blade\", \"count\": 3 }"), "result: 3 of anneal:plain_blade", "a stack of it holds 1");
         work(put("finish", "3"), "finish: an outcome is an object");
         work(o -> o.remove("forging"), "forging");
         work(put("quench", "{ \"soft\": 0.3 }"), "warp");

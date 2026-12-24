@@ -118,7 +118,7 @@ public final class AnnealData {
 
         @Override
         protected void apply(final Files files, final ResourceManager resources, final ProfilerFiller profiler) {
-            server = Definitions.read(files, ITEM, json -> HeddleApi.rules(registries).outcome(json),
+            server = Definitions.read(files, ITEM, Item::getDefaultMaxStackSize, json -> HeddleApi.rules(registries).outcome(json),
                     json -> ICondition.conditionsMatched(makeConditionalOps(), json), LOG::error);
             final Definitions<Item> d = server.definitions();
             LOG.info("Anneal: {} metal(s), {} work(s), {} fire(s) and {} bath(s) loaded, {} file(s) refused", d.metals().size(), d.works().size(), d.fires().size(), d.baths().size(),
