@@ -57,7 +57,9 @@ public final class RingRow {
     private static final int RIGHT_BUTTON = 1;
     /** Ticks a finger is down for a click. */
     private static final int CLICK = 2;
-    /** Ticks the game may take from its title to a player who stands in the new world. */
+    /** Ticks between two clicks after which the ring has surely come: a click before it does is one on the ground, wherever that lies by then. */
+    private static final int SOONEST = 4;
+    /** Ticks the game may take to its title, and as many again until a player stands in the new world. */
     private static final int LOADING = 20 * 180;
     /** The tile every case works, in the board's first row behind its edge. Those beside it are as empty and as tilled, so a click that misses plants there and is seen. */
     private static final Tile MID = new Tile(7, 1);
@@ -125,16 +127,17 @@ public final class RingRow {
     private static void alone() {
         final Minecraft mc = Minecraft.getInstance();
         if (over) return;
-        if (!made) {
+        if (++loading > LOADING) {
+            over = true;
+            LOG.info("[trellis-test] client-ring FAIL: {} after {} ticks, the screen is {}", made ? "no player stood in the new world" : "no title", LOADING, mc.screen);
+            mc.stop();
+        } else if (!made) {
             if (!(mc.screen instanceof TitleScreen) || mc.getOverlay() != null) return;
             made = true;
+            loading = 0;
             mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
             mc.options.pauseOnLostFocus = false;
             mc.tell(RingRow::world);   // not from inside a tick: making a world runs the game's own loop
-        } else if (++loading > LOADING) {
-            over = true;
-            LOG.info("[trellis-test] client-ring FAIL: no player stood in the new world after {} ticks", LOADING);
-            mc.stop();
         } else if (mc.player != null && mc.screen == null && ++settled == 100) {
             begin();
         }
@@ -166,9 +169,9 @@ public final class RingRow {
         for (final double away : new double[] {0.9, 1.5, 2.5, 3.4}) {
             again("two quick clicks, " + away + " from the tile", 5, () -> stand(MID, 0, -away), () -> look(tile(MID)));
         }
-        for (final Gait g : List.of(new Gait("sneaking", false, true, false, -0.9, -1.8), new Gait("walking", false, false, false, -2.4, -2.0), new Gait("sprinting", true, false, true, -3.0, -5.0))) {
+        for (final Gait g : List.of(new Gait("sneaking", false, true, false, -0.9, -1.8), new Gait("walking", false, false, false, -2.4, -2.0), new Gait("sprinting", true, false, true, -2.6, -4.4))) {
             for (final boolean follows : new boolean[] {false, true}) {
-                for (final int apart : new int[] {3, 5, 7}) past(g, follows, apart);
+                for (final int apart : new int[] {SOONEST, 5, 7}) past(g, follows, apart);
             }
         }
         modes();
@@ -247,7 +250,7 @@ public final class RingRow {
     private void nothing() {
         ready(50);
         click();
-        then(1, () -> mouse(true));
+        then(SOONEST - CLICK, () -> mouse(true));
         then(CLICK, () -> mouse(false));
         then(10, () -> judge("two quick clicks with nothing in the middle leave the ring open", ring().equals("seeds") && grew().isEmpty(), this::found));
     }

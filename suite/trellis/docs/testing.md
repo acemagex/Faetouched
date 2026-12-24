@@ -48,4 +48,4 @@ Run with `./suite/gradlew -p suite :trellis:test` or `node tools/suite.js check`
 
 - The log has a line for each case (`[trellis-test] client-ring case ...`), then `client-ring ok` or `FAIL`; the task fails unless it says `ok`.
 - `suite/trellis/build/ring/screenshots/trellis-ring-*.png` are for somebody to look at: by day, a choice looked at, through a wall, at night, what mana buys, and that with no mana. No case judges how a ring looks.
-- With other mods or shaders: `-Dtrellis.test=true` and `/trellisc ring` in a single player's world run the same script high above the player. It empties their inventory, so use a world made for it.
+- With other mods or shaders: `-Dtrellis.test=true` and `/trellisc ring` in a single player's world run the same script high above the player. It empties their inventory, so use a world made for it. Until it says `ok` or `FAIL`, leave the mouse alone, since the script turns the player's eyes itself; "use" stays on the right mouse button, and "toggle sneak" and "toggle sprint" are off.
