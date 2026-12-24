@@ -15,12 +15,19 @@
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
   ],
   "terminal": {
-    "title": "In a terminal: sharing the computer",
-    "blurb": "Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)).",
+    "title": "In a terminal: sharing the computer, checking the pages",
+    "blurb": "Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)). The page checks need no slot: they read the project and change nothing ([Knowledge & Session Tools](knowledge/maintainer/knowledge-tools.md)).",
     "commands": [
+      { "cmd": "node tools/stale-pages.js [--rule <a,b>] [--page <start>] [--sure] [--offline] [--issues <file>] [--json | --md] [--strict]", "does": "Lists what the live knowledge pages and the open issues get wrong today: files, commands, headings, versions, numbers, IDs, issues and decisions that are gone or changed, things called planned that are built, and passages told twice. `SURE` is proved, `look` needs a reader. Takes about 5 seconds, 2 with `--offline`." },
+      { "cmd": "node tools/stale-pages.js pairs [--top <n>] [--page <start>] [--json]", "does": "Lists pairs of pages that share a subject, closest first, for a reading pass that looks for contradictions." },
+      { "cmd": "node tools/stale-pages.js quotes <file.jsonl>", "does": "Strikes out a reading pass's findings whose quotes are not in their files word for word." },
       { "cmd": "node tools/headless-test.js slots", "does": "Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory." },
+      { "cmd": "node tools/headless-test.js slots --other-games <off|gentle|still>", "does": "Your choice of what a heavy game other than Minecraft does: nothing (off, until you choose), only small builds and servers at the lowest priority (gentle), or everything waits as beside Minecraft (still)." },
       { "cmd": "node tools/headless-test.js whole --what \"<why>\" --minutes <n> [-- <command>]", "does": "Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears." },
-      { "cmd": "node tools/headless-test.js place --what \"<why>\" --minutes <n> --memory <GB>", "does": "Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears." }
+      { "cmd": "node tools/headless-test.js series --what \"<why>\" --minutes <n> -- <command>", "does": "Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once." },
+      { "cmd": "node tools/headless-test.js place --what \"<why>\" --minutes <n> --memory <GB>", "does": "Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears." },
+      { "cmd": "node tools/jobs.js run <job>", "does": "Runs a test job (suite-tests, fixes-tests, anneal-mutants and others) on this PC in the usual line, and beside it on GitHub where that is possible, to compare the two." },
+      { "cmd": "node tools/jobs.js status", "does": "Shows the line on this PC, GitHub's runs, how many compared pairs agree for each job, and whose result counts." }
     ]
   },
   "roots": {
@@ -32,6 +39,7 @@
     "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java"] },
     "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
+    "pollard": { "src": ["suite/pollard/src/main/java/dev/acemagex/pollard/command/PollardCommands.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
     "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java", "minecraft/kubejs/server_scripts/faetouched_haft.js"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
@@ -42,6 +50,7 @@
     "tendon": { "src": ["suite/tendon/src/main/java/dev/acemagex/tendon/client/TendonCommand.java"] },
     "structuredev": { "src": ["minecraft/kubejs/server_scripts/structure_dev.js"] },
     "testworld": { "src": ["minecraft/kubejs/server_scripts/test_world/runner.js"] },
+    "flywheel_helpers": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperCommand.java", "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperThreads.java"] },
     "fttrees": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/unium/ParityProbe.java"] },
     "biome": { "src": ["minecraft/kubejs/server_scripts/zz_biome_patches.js", "minecraft/kubejs/server_scripts/zz_biome_share.js", "minecraft/kubejs/server_scripts/zz_biome_shots.js", "minecraft/kubejs/server_scripts/zz_unibench.js"] }
   },
@@ -279,6 +288,15 @@
       ]
     },
     {
+      "id": "pollard",
+      "title": "Pollard: felling by the lean",
+      "blurb": "Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.",
+      "commands": [
+        { "cmd": "/pollard tree [<x> <y> <z>]", "does": "The tree there: its species, foot, thickness, straight height, and how far and which way it leans.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/pollard fell lean|away|north|east|south|west [<x> <y> <z>]", "does": "Fells the tree the way it leans, away from you, or to one side. The branches it falls on break into sticks.", "side": "server", "op": 2, "use": "check", "example": "/pollard fell lean" }
+      ]
+    },
+    {
       "id": "tendon",
       "title": "Check how creatures stand",
       "blurb": "Tendon, which fits creatures' legs to the ground and folds their arms out of the way of steps (B-214).",
@@ -292,8 +310,10 @@
     {
       "id": "pack",
       "title": "Pack tools",
-      "blurb": "Scripts of the pack itself (KubeJS).",
+      "blurb": "Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.",
       "commands": [
+        { "cmd": "/flywheel_helpers", "does": "Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/flywheel_helpers flywheel|higher|none", "does": "Changes it until the game closes: as Flywheel has it (every start), at a higher priority, or not used, so the drawing thread does their work. A trial against hitches over new land.", "side": "client", "op": 0, "use": "check", "example": "/flywheel_helpers higher" },
         { "cmd": "/gas <layers> [<gas>]", "does": "Places a gas cloud of that many layers (steam when no gas is named) at your feet.", "side": "server", "op": 2, "use": "check", "example": "/gas 8 steam" },
         { "cmd": "/gas debug [<section>]", "does": "Prints the gas engine's state, a section at a time.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/gas debug gas|rule [<key>]", "does": "Focuses the debug print on one gas or one rule.", "side": "server", "op": 2, "use": "check" },
@@ -344,6 +364,7 @@
         { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/fttrees parity <label> <biome> <x> <z> [inner]", "does": "The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json.", "side": "server", "op": 2, "use": "harness", "switch": "fttrees" },
         { "cmd": "/anneal test row <name>", "does": "Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/pollard test row <name>", "does": "Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test row <name>", "does": "Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
