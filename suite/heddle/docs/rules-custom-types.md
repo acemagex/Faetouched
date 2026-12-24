@@ -3,7 +3,7 @@ title: "Heddle Rules: Late Binding & Registering Custom Types"
 summary: "Late binding, unknown-type fallbacks, client-safety declarations, reading rules in Java, and registering custom rule types."
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/rule/**
 depends_on:
@@ -21,7 +21,9 @@ depends_on:
 ## Reading rules in your mod
 
 ```java
-// inside a reload listener, with the registries it was handed:
+// in AddReloadListenerEvent; the lookup matters for tags, see below:
+HolderLookup.Provider registries = event.getServerResources().getRegistryLookup();
+// inside the reload listener:
 RuleReader reader = HeddleApi.rules(registries);
 DataResult<Condition> rule = reader.condition(json.get("when"));
 rule.ifError(e -> LOG.error("{}: {}", fileId, e.message()));
@@ -32,7 +34,7 @@ Codec<MyRecipe> CODEC = RecordCodecBuilder.create(i -> i.group(
 ) .apply(i, MyRecipe::new));
 ```
 
-`HeddleApi.rules()` with no argument binds to the running server's registries, and throws `IllegalStateException` when no server is running. Encoding a rule through the Codecs gives back the JSON it was read from (`source()`).
+`HeddleApi.rules()` with no argument binds to the running server's registries, and throws `IllegalStateException` when no server is running. Encoding a rule through the Codecs gives back the JSON it was read from (`source()`). With `event.getRegistryAccess()` instead, a rule that names a tag inline is refused at a server's first start ([why](rules-vanilla-bridge.md)).
 
 ## Registering a type
 

@@ -126,7 +126,7 @@ Every `/qualia` command answers in chat, logs, and returns a number. A carrier i
 | `/qualia ingredient check <item> <json>` | Tests a `qualia:quale` ingredient given as text on an item. | op 2 |
 | `/qualia recipe index [network]` | Builds the recipe viewer's index and gives its summary. | op 2 |
 | `/qualia recipe demands <recipe> [network]` | One recipe's demands as the index finds them. | op 2 |
-| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, or a drowned as tough as the zombie was. | test switch: qualia, op 2 |
+| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps\|inline-tag` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, or a tag named in a file's own predicate. | test switch: qualia, op 2 |
 | `/qualia lines <carrier>` | The lines Qualia draws for a carrier, as text. | op 2 |
 | `/qualia lines item\|fluid\|entity\|block ...` | The same for an item, fluid, entity or a block's tanks. | op 2 |
 | `/qualia sync [client]` | The definitions sent to clients; `client`: how many this game received. | op 2 |
@@ -362,7 +362,7 @@ Typed in PowerShell in the project folder, not in the game. Test servers and bui
 | `sh tools/line-wait.sh <job> [<job>...]` | Sleeps until the first of these jobs has ended, then says so and ends with its exit code: run it in the background to be woken. |
 | `node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>` | Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once. |
 | `node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>` | Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears. |
-| `node tools/jobs.js run <job>` | Runs a test job (suite-tests, fixes-tests, anneal-mutants and others) on this PC in the usual line, and beside it on GitHub where that is possible, to compare the two. |
+| `node tools/jobs.js run <job>` | Runs a test job (suite-tests, fixes-tests, stint-mutants and others): on GitHub where its result has proven to match, else on this PC in the usual line, with GitHub beside it to compare. |
 | `node tools/jobs.js status` | Shows the line on this PC, GitHub's runs, how many compared pairs agree for each job, and whose result counts. |
 
 ## Old names

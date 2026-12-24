@@ -4,7 +4,7 @@
 // must occur exactly once, a run of the test class the mutant names, which must fail, and the file put back. The clean copy
 // runs first, with every test of the mod, and must pass.
 //
-//   node tools/handandhearth-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//   node tools/handandhearth-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 //
 // About 15 s a mutant on this machine, after the first build of the copy. The tool keeps
 // its build slot for a few minutes of them (headless-slots.js, KEEP_MS), then lets others have their turn.
@@ -16,6 +16,7 @@ const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
 const { withBuildSlot } = require('./headless-slots.js');
 const { copySuite } = require('./suite.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'handandhearth/src/main/java/dev/acemagex/handandhearth/';
@@ -217,7 +218,7 @@ const MUTANTS = [
     from: 'if (read.isError()) return Optional.of("stage " + e.getKey() + ": look: "', to: 'if (read.isError()) continue;\n            if (false) return Optional.of("stage " + e.getKey() + ": look: "', expect: 'DefinitionsTest' },
 ];
 
-const USAGE = `usage: node tools/handandhearth-mutants.js [--only <name prefix>] [--java <JDK folder>] [--wait <min for a build slot, 60>]
+const USAGE = `usage: node tools/handandhearth-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>] [--wait <min for a build slot, 60>]
 With no option, all ${MUTANTS.length} mutants run, about 15 s each.`;
 
 function args() {
@@ -225,7 +226,7 @@ function args() {
   if (a.includes('--help') || a.includes('-h')) return { help: true };
   const opts = {};
   for (let i = 0; i < a.length; i += 2) {
-    if (a[i] !== '--only' && a[i] !== '--java' && a[i] !== '--wait') throw new Error(`handandhearth-mutants: unknown option ${a[i]}\n${USAGE}`);
+    if (!['--only', '--part', '--java', '--wait'].includes(a[i])) throw new Error(`handandhearth-mutants: unknown option ${a[i]}\n${USAGE}`);
     if (!a[i + 1] || a[i + 1].startsWith('--')) throw new Error(`handandhearth-mutants: ${a[i]} needs a value\n${USAGE}`);
     opts[a[i].slice(2)] = a[i + 1];
   }
@@ -246,8 +247,9 @@ function modTests(jdk, dir, mark, only) {
 function main() {
   const opts = args();
   if (opts.help) return console.log(USAGE);
-  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
-  if (!chosen.length) throw new Error(`handandhearth-mutants: no mutant's name starts with "${opts.only}"`);
+  const named = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  if (!named.length) throw new Error(`handandhearth-mutants: no mutant's name starts with "${opts.only}"`);
+  const chosen = ofPart(named, opts.part);
   const stale = MUTANTS.filter((m) => fs.readFileSync(path.join(ROOT, 'suite', m.file), 'utf8').split(m.from).length !== 2);
   if (stale.length) throw new Error(`handandhearth-mutants: the text to replace is not in its file exactly once:\n${stale.map((m) => `  ${m.name} (${m.file})`).join('\n')}`);
   const jdk = findJdk(opts.java);
