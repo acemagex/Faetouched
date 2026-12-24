@@ -186,6 +186,7 @@
 - [Dev Loop & Author Playtest Rules](knowledge/guides/testing/dev-loop-and-author-checks.md): Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
 - [Headless Server & Slots](knowledge/guides/testing/headless-server.md): Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and...
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
+- [Waiting in Line](knowledge/guides/testing/waiting-in-line.md): A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.
 - [Where Jobs Run](knowledge/guides/testing/where-jobs-run.md): One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.
 - [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 

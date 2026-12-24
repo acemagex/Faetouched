@@ -81,6 +81,7 @@ const WHOLE_ENV = 'FAETOUCHED_WHOLE_TURN'; // the id of the whole turn whose com
 const WHOLE_LAST = 'whole-last.json';
 const SERIES_ENV = 'FAETOUCHED_SERIES'; // the id of the series whose command this process runs under
 const MAX_SERIES = BARE_SLOTS.length - 1; // at once: one bare slot stays for single runs
+const LINE_ENV = 'FAETOUCHED_LINE'; // the place in the line that a job of the lean line (line.js) waited for as a file
 
 const slotsDir = (scratch) => path.join(scratch, 'slots');
 const lockFile = (scratch, slot) => path.join(slotsDir(scratch), `${slot}${/^build-/.test(slot) ? '.build.json' : '.lock.json'}`);
@@ -685,6 +686,24 @@ function plainlyWaits({ scratch, kind, names, ticket, alive, behindWhole, passes
   return !passes && olderTicket(scratch, kind, ticket, alive, (e) => cannotUse(e, kind, locks.filter(Boolean)));
 }
 
+// As many series as may run at once do.
+const seriesCrowded = (scratch, alive = pidAlive) => BARE_SLOTS.map((n) => readLock(lockFile(scratch, n))).filter((l) => l && l.series && [l.toolPid, l.borrower, l.serverPid].some((p) => p && alive(p))).length >= MAX_SERIES;
+
+// The place a job of the lean line has waited for as a file: { at, leave }, or null. It counts once, for the first slot
+// of its kind that the job asks for, in whichever of its programs. leave: its ticket goes, once this program's own stands.
+function placeFromLine(kind, env) {
+  if (!env[LINE_ENV]) return null;
+  const l = JSON.parse(env[LINE_ENV]);
+  if (l.kind !== kind) return null;
+  try {
+    fs.writeFileSync(l.claim, `${process.pid}\n`, { flag: 'wx' });
+  } catch (e) {
+    if (e.code === 'EEXIST') return null;
+    throw e;
+  }
+  return { at: l.at, leave: () => fs.rmSync(l.ticket, { force: true }) };
+}
+
 // Yields the milliseconds to wait before it looks again; returns the slot.
 function* slotSteps(opts, want, deps) {
   const scratch = opts.scratch;
@@ -713,17 +732,21 @@ function* slotSteps(opts, want, deps) {
   const settings = readSettings(scratch);
   const names = slotNames(want.kind, settings);
   fs.mkdirSync(queueDir(scratch), { recursive: true });
-  const ticket = `${want.kind}-${String(want.ticketAt || now()).padStart(15, '0')}-${process.pid}-${Math.random().toString(36).slice(2, 8)}.json`;
+  const line = want.ticketAt ? null : placeFromLine(want.kind, deps.env || process.env);
+  const ticket = `${want.kind}-${String(want.ticketAt || line && line.at || now()).padStart(15, '0')}-${process.pid}-${Math.random().toString(36).slice(2, 8)}.json`;
   const ticketFile = path.join(queueDir(scratch), ticket);
   // One exclusive create with its content: an empty ticket is left only by a run killed inside this call, and the
   // queue drops it after BROKEN_MS.
   const started = now();
   let stood = 0; // ms spent standing still for the author's game: an evening of it must not use up the wait
-  const queueUp = () => fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, ...(want.series ? { series: true, ...(want.series.id ? { away: true } : {}) } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: new Date(started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+  const queueUp = () => {
+    fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, ...(want.series ? { series: true, ...(want.series.id ? { away: true } : {}) } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: new Date(started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+    if (line) line.leave();
+  };
   if (!want.place && !want.series) queueUp(); // these do so in their first look, unless they have to stand aside
   // As many series as may run at once do. One more stays out of the queue, or single runs would wait behind it (those of
   // older copies too, which know nothing of a series) while the slot kept for them is free.
-  const crowded = () => Boolean(want.series) && names.map((n) => readLock(lockFile(scratch, n))).filter((l) => l && l.series && [l.toolPid, l.borrower, l.serverPid].some((p) => p && alive(p))).length >= MAX_SERIES;
+  const crowded = () => Boolean(want.series) && seriesCrowded(scratch, alive);
   let lastWhy = '';
   let lastSaid = 0;
   const alive = deps.alive || pidAlive;
@@ -844,6 +867,7 @@ function* slotSteps(opts, want, deps) {
         lastWhy = got.why;
         lastSaid = now();
       }
+      if (line) line.leave(); // one that stands aside has queued nothing
       const from = now();
       yield deps.pollMs || POLL_MS;
       if (got.game) stood += now() - from;
@@ -992,7 +1016,8 @@ async function acquireAll(opts, want, deps = {}) {
   const names = ALL_SLOTS; // whatever the cap
   fs.mkdirSync(queueDir(scratch), { recursive: true });
   const id = `${process.pid}-${Math.random().toString(36).slice(2, 10)}`;
-  const ticket = `whole-${String(now() - (want.first ? FIRST_MS : 0)).padStart(15, '0')}-${id}.json`;
+  const line = want.first ? null : placeFromLine('whole', deps.env || process.env);
+  const ticket = `whole-${String(line ? line.at : now() - (want.first ? FIRST_MS : 0)).padStart(15, '0')}-${id}.json`;
   const ticketFile = path.join(queueDir(scratch), ticket);
   const lastFile = path.join(slotsDir(scratch), WHOLE_LAST);
   const giveBack = () => {
@@ -1096,6 +1121,7 @@ async function acquireAll(opts, want, deps = {}) {
   };
   try {
     fs.writeFileSync(ticketFile, `${JSON.stringify({ id, toolPid: process.pid, what: want.what, ...(want.pauses ? { pauses: true } : {}), ...(want.first ? { first: true } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: new Date(started + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+    if (line) line.leave();
     // Quiet as a run is: behind an older taker or in another's turn, while it holds nothing itself.
     const alive = deps.alive || pidAlive;
     const holdsNone = () => !names.some((n) => (readLock(lockFile(scratch, n)) || {}).whole === id);
@@ -1440,6 +1466,7 @@ function status(scratch, deps = {}) {
 }
 
 module.exports = {
+  LINE_ENV, pidAlive, olderTicket, cannotUse, seriesCrowded,
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, LONG_WAIT_MIN, GAVE_UP, SHORT_MS,
   asksToGiveWay, giveWay, awayFile,
