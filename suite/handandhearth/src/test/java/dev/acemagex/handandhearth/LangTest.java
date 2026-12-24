@@ -30,8 +30,9 @@ class LangTest {
     private static final Set<String> FITS = Arrays.stream(Fit.values()).map(f -> f.name().toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
     /** The keys the code puts together: how each begins, and every way it can end. */
     private static final Map<String, Set<String>> ENDS = Map.of("handandhearth.telling.stands.", FITS, "handandhearth.telling.next.", FITS, "handandhearth.telling.when.", words(),
+            "handandhearth.page.time.", Set.of("days", "sun_hours", "hours", "minutes", "seconds"),
             // these fall back on the name in the file, or the block's own
-            "handandhearth.stage.", Set.of(), "handandhearth.handle.", Set.of());
+            "handandhearth.stage.", Set.of(), "handandhearth.handle.", Set.of(), "handandhearth.measure.", Set.of());
 
     /** Every word there is for a time, found by asking for many. */
     private static Set<String> words() {
@@ -63,7 +64,7 @@ class LangTest {
         }
         assertFalse(asked.isEmpty());
         final JsonObject words = JsonParser.parseString(Files.readString(Path.of(System.getProperty("handandhearth.data"), "../assets/handandhearth/lang/en_us.json"))).getAsJsonObject();
-        // a block's own name is asked for by the game
-        assertEquals(asked, words.keySet().stream().filter(k -> !k.startsWith("block.")).collect(Collectors.toCollection(TreeSet::new)));
+        // a block's own name is asked for by the game, and what a line of Jade's is about by Jade
+        assertEquals(asked, words.keySet().stream().filter(k -> !k.startsWith("block.") && !k.startsWith("config.jade.")).collect(Collectors.toCollection(TreeSet::new)));
     }
 }

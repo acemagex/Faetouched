@@ -264,6 +264,11 @@
       "name": "site-anchor",
       "says": "a site the world sets begins with its chunk and is looked at from then on",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
+    },
+    {
+      "name": "stores-told",
+      "says": "whoever asks a station for its pools and its levels has them as they are at that moment, with nobody having looked at it",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
     }
   ]
 }

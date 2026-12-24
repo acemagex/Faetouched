@@ -92,7 +92,8 @@
 //                     jars, configs or scripts, no probe, a flat world; it is stopped as soon as it is up, or, with
 //                     --commands (B-169), once its commands have run. For showing that mods load with only their
 //                     declared dependencies, and for a suite mod's own server rows (tools/suite-world.js). Needs at
-//                     least one --extra-mod; not with --test-world, --overlay, --collect-dir or --baseline.
+//                     least one --extra-mod; not with --test-world, --collect-dir or --baseline. An --overlay is
+//                     all it has beside its jars: a startup script for a mod that builds on KubeJS.
 //   --accept-eula     write eula=true for the scratch server (the Minecraft EULA, aka.ms/MinecraftEULA)
 //   --timeout <min>   stop the server after this long, whatever it is doing (default 25)
 //   --memory <GB>     the server's heap, a whole number (default 6; 1 with --bare: give 2 if a bare run logs OutOfMemoryError)
@@ -275,7 +276,7 @@ function parseArgs(argv) {
     if (!opts.extraMods.length) throw new Error('--bare needs at least one --extra-mod: it loads nothing else');
     // A commands file is not pack content (B-169): a bare server runs one once it is up, for the suite's server rows
     // and world faults (tools/suite-world.js), which need no pack.
-    for (const k of ['testWorld', 'overlay', 'collectDir', 'baseline']) if (opts[k] !== undefined) throw new Error(`--bare runs no pack content: drop --${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
+    for (const k of ['testWorld', 'collectDir', 'baseline']) if (opts[k] !== undefined) throw new Error(`--bare runs no pack content: drop --${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
     opts.flat = true;
     if (!opts.memoryGiven) opts.memory = BARE_MEMORY_GB; // B-143: the bare slot is small
   }
@@ -2164,6 +2165,7 @@ async function bareInSlot(opts, versions, java, metas, commands = null, then = n
   fs.mkdirSync(runDir, { recursive: true });
   const server = serverDir(opts);
   for (const f of FRESH) removeInScratch(opts, path.join(server, f));
+  const overlay = opts.overlay ? applyOverlay(opts, server, opts.overlay) : null;
   const mods = syncMods(opts, { decisions: [] });
   const port = await runPort(opts);
   fs.writeFileSync(path.join(server, 'server.properties'), `${serverProperties(opts, port).join('\n')}\n`);
@@ -2220,6 +2222,7 @@ async function bareInSlot(opts, versions, java, metas, commands = null, then = n
     '| Check | Result | What was seen |', '|---|---|---|', ...checks.map((c) => `| ${c.name} | ${c.status === 'fail' ? '**FAIL**' : c.status} | ${c.summary} |`), '',
     `- Minecraft ${versions.minecraft}, NeoForge ${versions.neoforge}, Java ${java.major} (\`${java.exe}\`), ${opts.memory} GB heap, flat world.`,
     `- Jars: ${opts.extraMods.map((p) => `\`${p}\``).join(', ')}; nothing of the pack (no jars, configs or scripts).`,
+    ...(overlay ? [`- Overlay \`${opts.overlay}\`: ${overlay.files} files.`] : []),
     `- Time: ${Math.round(run.totalSeconds)} s. Stopped because ${run.killed || run.stopReason || `the server exited by itself (code ${run.exit})`}.`];
   fs.writeFileSync(path.join(runDir, 'report.md'), L.join('\n') + '\n');
   if (opts.report) fs.writeFileSync(path.resolve(opts.report), L.join('\n') + '\n');

@@ -14,6 +14,7 @@ import static dev.acemagex.handandhearth.test.Acts.use;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.handandhearth.HearthBlocks;
+import dev.acemagex.handandhearth.host.HostEntity.Store;
 import dev.acemagex.handandhearth.host.Pieces;
 import dev.acemagex.handandhearth.host.SlotsParts;
 import dev.acemagex.handandhearth.rules.Work;
@@ -31,6 +32,7 @@ import dev.acemagex.helve.api.Places;
 import dev.acemagex.helve.api.SurfaceHandle;
 import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.api.Use;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
@@ -111,6 +113,11 @@ public final class VesselRows {
         rows.put("spoils", VesselRows::spoils);
         rows.put("empties", VesselRows::empties);
         rows.put("cans", VesselRows::cans);
+    }
+
+    /** After every older row, whose places stay where they were. */
+    public static void more(final Map<String, Consumer<Scene>> rows) {
+        rows.put("stores", VesselRows::stores);
     }
 
     // ---- the place -----------------------------------------------------------------------------------------------------
@@ -299,6 +306,20 @@ public final class VesselRows {
             press(here, hand(s, of(Items.DIRT)), VesselParts.LID);
             s.check(here.open() && press(here, hand(s, ItemStack.EMPTY)).is(Items.BAKED_POTATO), "opened again it gives nothing");
             s.ok("");
+        });
+    }
+
+    /** Whoever asks a vessel for its fire and its heat has them as they are now, though nobody has looked at it since. */
+    private static void stores(final Scene s) {
+        vessel(s, here -> {
+            s.check(here.stores().equals(List.of(new Store("fuel", 0, 8_000_000), new Store("heat", 20_000, 0))), "cold it has " + here.stores());
+            press(here, hand(s, of(Items.STICK)));
+            final long lit = s.level.getGameTime();
+            s.later(25, () -> {
+                final long gone = s.level.getGameTime() - lit;
+                s.check(here.stores().equals(List.of(new Store("fuel", 100_000 - 1_000 * gone, 8_000_000), new Store("heat", 20_000 + 500 * gone, 0))), gone + " ticks after a stick it has " + here.stores());
+                s.ok("");
+            });
         });
     }
 

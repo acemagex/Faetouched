@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -278,9 +279,16 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         return stack.copyWithCount(stack.getCount() - goes);
     }
 
-    /** What each pool holds and how much it could, by name. */
-    public final Map<String, Pool> pools() {
-        return file().map(f -> f.station().pools()).orElse(Map.of());
+    /** A pool or a level as it stands; a level has no end, so it holds 0. */
+    public record Store(String name, long has, long holds) { }
+
+    /** Its pools and then its levels, by name, as they are now. */
+    public final List<Store> stores() {
+        glance();
+        final Station is = file().map(StationFile::station).orElse(null);
+        if (is == null || state == null) return List.of();
+        return Stream.concat(is.pools().entrySet().stream().sorted(Map.Entry.comparingByKey()).map(p -> new Store(p.getKey(), in(p.getKey()), p.getValue().holds())),
+                is.levels().entrySet().stream().sorted(Map.Entry.comparingByKey()).map(l -> new Store(l.getKey(), state.levels().getOrDefault(l.getKey(), l.getValue().starts()), 0))).toList();
     }
 
     /** How much is in a pool. */

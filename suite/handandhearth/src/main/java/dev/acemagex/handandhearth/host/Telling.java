@@ -1,6 +1,8 @@
 package dev.acemagex.handandhearth.host;
 
+import dev.acemagex.handandhearth.host.HostEntity.Store;
 import dev.acemagex.handandhearth.rules.About;
+import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Engine.Next;
 import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Span;
@@ -33,7 +35,7 @@ public final class Telling {
         if (thing != null) out.add(thing);
         if (stage.isEmpty()) return out;
         final Component name = stage(work.process(), work.stage());
-        final MutableComponent stands = measured(stage.get()) ? Component.translatable("handandhearth.telling.stands." + key(stage.get().fit(work)), name) : name.copy();
+        final MutableComponent stands = measured(stage.get()) ? stands(work.process(), work.stage(), stage.get().fit(work)) : name.copy();
         out.add(thing == null ? stands : stands.withStyle(ChatFormatting.GRAY));
         if (next.isPresent() && when.isPresent()) {
             final MutableComponent time = Component.translatable("handandhearth.telling.when." + when.get().word(), when.get().number());
@@ -57,8 +59,30 @@ public final class Telling {
         return Component.translatableWithFallback("handandhearth.stage." + process.replace(':', '.').replace('/', '.') + "." + stage, plain(stage));
     }
 
+    /** A stage and how it stands. */
+    public static MutableComponent stands(final String process, final String stage, final Fit fit) {
+        return Component.translatable("handandhearth.telling.stands." + key(fit), stage(process, stage));
+    }
+
+    /** What a pool, a level or a reading is called: its text, or the name its file gives it. */
+    public static MutableComponent measure(final String name) {
+        return Component.translatableWithFallback("handandhearth.measure." + name, plain(name));
+    }
+
+    /** What a pool or a level has, down to a tenth. */
+    public static Component store(final Store store) {
+        final String has = number(Math.floorDiv(store.has(), Amount.ONE / 10) * (Amount.ONE / 10));
+        return store.holds() > 0 ? Component.translatable("handandhearth.telling.store.pool", measure(store.name()), has, number(store.holds()))
+                : Component.translatable("handandhearth.telling.store.level", measure(store.name()), has);
+    }
+
+    /** An amount as its file has it. */
+    public static String number(final long amount) {
+        return amount % Amount.ONE == 0 ? String.valueOf(amount / Amount.ONE) : String.valueOf(Amount.number(amount));
+    }
+
     /** What a handle is called: its text, or the name its block gives it. */
-    static MutableComponent handle(final String name) {
+    public static MutableComponent handle(final String name) {
         return Component.translatableWithFallback("handandhearth.handle." + name, plain(name));
     }
 

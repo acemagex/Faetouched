@@ -1299,6 +1299,22 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
       "from": "if (!level.getBlockTicks().hasScheduledTick(worldPosition, getBlockState().getBlock())) level.scheduleTick(",
       "to": "if (false) level.scheduleTick("
+    },
+    {
+      "name": "who asks for the fire is told of the last look",
+      "key": "handandhearth/stores-told",
+      "row": "handandhearth-stores",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "        glance();\n        final Station is",
+      "to": "        final Station is"
+    },
+    {
+      "name": "the heat of a vessel is not told",
+      "key": "handandhearth/stores-told",
+      "row": "handandhearth-stores",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "is.levels().entrySet().stream().sorted(",
+      "to": "is.levels().entrySet().stream().limit(0).sorted("
     }
   ]
 }

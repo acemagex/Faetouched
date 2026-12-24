@@ -58,6 +58,8 @@ public final class Rows {
         SurfaceRows.all(ROWS);
         VesselRows.all(ROWS);
         SiteRows.all(ROWS);
+        VesselRows.more(ROWS);
+        ScriptRows.all(ROWS);
     }
 
     private Rows() {
