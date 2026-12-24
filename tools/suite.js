@@ -161,7 +161,8 @@ const SUITE_MODS = [
   { id: 'tendon', name: 'Tendon', standalone: true, requires: [], optional: { geckolib: ['software/bernie/geckolib/'] }, compileAgainst: ['geckolib'] },
   // Effluvia: an empty shell (tools/suite-new.js), held out of the game until it has content. Qualia, for the qualities
   // of its gases, is optional: it runs without it (2026-12-23).
-  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // KubeJS too: its plugin gives server scripts the object Effluvia.
+  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'] }, compileAgainst: ['kubejs', 'rhino'], notInstalled: 'an empty shell: it has no content yet' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
