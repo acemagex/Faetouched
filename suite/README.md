@@ -18,7 +18,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Instinct](instinct/README.md) | `instinct` | `0.2.0` | Heddle | [instinct/docs/](instinct/docs/index.md) | Minds for creatures: one checked file of states says what a creature senses, decides and does, with a reason in words for every change. The mind also runs without a game (`tools/instinct.js`) |
 | [Hand and Hearth](handandhearth/README.md) | `handandhearth` | `0.0.1` | Heddle | [handandhearth/docs/](handandhearth/docs/index.md) | Empty shell. Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near. |
 | [Haft and Helm](haftandhelm/README.md) | `haftandhelm` | `0.2.0` | Heddle | [haftandhelm/docs/](haftandhelm/docs/index.md) | Tools made of parts: an item class nothing uses up, whose parts wear through named states from data, show it, and are mended by hand or at a bench. Armour and assembly are not built. |
-| [Helve](helve/README.md) | `helve` | `0.3.0` | Heddle | [helve/docs/](helve/docs/index.md) | Being built, and not used by any mod yet. Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. |
+| [Helve](helve/README.md) | `helve` | `0.5.0` | Heddle | [helve/docs/](helve/docs/index.md) | Being built, and not used by any mod yet. Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. |
 | [Anneal](anneal/README.md) | `anneal` | `0.1.0` | Heddle, Stint (opt: Qualia) | [anneal/docs/](anneal/docs/index.md) | Smithing by colour: a hot piece that keeps its own heat, worked by hand at the forge hearth and the smith's anvil. One test blade |
 | [Pollard](pollard/README.md) | `pollard` | `0.0.1` | Heddle | [pollard/docs/](pollard/docs/index.md) | Empty shell. Felling and trimming Dynamic Trees by hand. |
 | [Nock](nock/README.md) | `nock` | `0.0.1` | Heddle | [nock/docs/](nock/docs/index.md) | Empty shell. Bow making by hand, from the stave to the strung bow. |
@@ -60,7 +60,7 @@ node tools/suite-typings.js           # Verify KubeJS .d.ts typings against Java
 5. **Verified mixin targets:** `@Mixin` classes, method selectors, and `@At` targets are verified against NeoForge's patched game classes (`tools/mixin-targets.js`).
 6. **Complete translation keys:** Every full literal `<mod>.<key>...` referenced in bytecode exists in `assets/<mod>/lang/en_us.json`.
 7. **Embedded schemas & typings:** Every jar ships byte-identical copies of `suite/<mod>/schemas/**/*.schema.json` under `META-INF/<mod>/schemas/` and `typings/<mod>.d.ts` under `META-INF/<mod>/typings/`.
-8. **World-fault coverage:** Every world-acted data key (`schemas/kinds.json` `"world"`) and non-data behaviour (`testing/behaviours.json`) has a server watch row and a verified fault (`testing/world-faults.json`).
+8. **World-fault coverage:** Every world-acted data key (`schemas/kinds.json` `"world"`) and non-data behaviour (`testing/behaviours.json`) has a server watch row and a verified fault (`testing/world-faults.json`). `suite.js check` says what is missing only after a queued build; `worldProblems` (`tools/suite-world.js`) and `tableProblems` (`tools/suite.js`) say it at once, and each fault's and mutant's `from` text must stand once in its file.
 
 Jars also embed `Suite-Source-Tree` (the git tree hash of `suite/`); `tools/testpack.js` refuses to release any jar whose stamp differs from the release commit.
 
