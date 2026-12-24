@@ -21,6 +21,7 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What becomes of stacks as pieces are put together and taken apart. It knows no bench and no player, and loses nothing: each
@@ -52,23 +53,28 @@ public final class Making {
         record Nothing() implements Join { }
     }
 
+    /** Its piece file. A tool that was put together is no piece itself, whatever its item is: tools within tools would grow past what the game can read back. */
+    private Optional<Piece> piece(final Catalog catalog, final ItemStack stack) {
+        return wearing.madeOf(stack).isEmpty() ? catalog.pieceOf(stack) : Optional.empty();
+    }
+
     /** The shape at each place, or nothing where one is no piece or two are of one place. */
-    private static Optional<Map<String, String>> shapes(final Catalog catalog, final List<ItemStack> pieces) {
+    private Optional<Map<String, String>> shapes(final Catalog catalog, final List<ItemStack> pieces) {
         final Map<String, String> out = new LinkedHashMap<>();
         for (final ItemStack stack : pieces) {
-            final Piece piece = catalog.pieceOf(stack).orElse(null);
+            final Piece piece = piece(catalog, stack).orElse(null);
             if (piece == null || out.put(piece.place(), piece.shape()) != null) return Optional.empty();
         }
         return Optional.of(out);
     }
 
     /** What these could still become, or are: the builds that have a place for all of them. */
-    public static List<Build> builds(final Catalog catalog, final List<ItemStack> pieces, final Build.Fit fit) {
+    public List<Build> builds(final Catalog catalog, final List<ItemStack> pieces, final Build.Fit fit) {
         return shapes(catalog, pieces).map(now -> catalog.builds().values().stream().filter(b -> b.fit(now) == fit).toList()).orElse(List.of());
     }
 
     /** What the loose pieces lack to be that build, by place. */
-    public static List<String> lacks(final Catalog catalog, final List<ItemStack> pieces, final Build build) {
+    public List<String> lacks(final Catalog catalog, final List<ItemStack> pieces, final Build build) {
         return shapes(catalog, pieces).map(build::lacks).orElse(List.of());
     }
 
@@ -79,11 +85,10 @@ public final class Making {
      * @param piece one of what is held; a copy of it goes in
      */
     public Join join(final Catalog catalog, final List<ItemStack> lying, final ItemStack piece) {
-        final Piece file = catalog.pieceOf(piece).orElse(null);
-        // nor is a tool that was put together a piece itself: tools within tools would grow past what the game can read back
-        if (file == null || !wearing.madeOf(piece).isEmpty() || lying.stream().anyMatch(s -> wearing.madeOf(s).unread())) return new Join.Nothing();
+        final Piece file = piece(catalog, piece).orElse(null);
+        if (file == null || lying.stream().anyMatch(s -> wearing.madeOf(s).unread())) return new Join.Nothing();
         final List<ItemStack> all = new ArrayList<>(loose(catalog, lying));
-        if (all.stream().anyMatch(s -> catalog.pieceOf(s).filter(p -> p.place().equals(file.place())).isPresent())) return new Join.Taken(file.place());
+        if (all.stream().anyMatch(s -> piece(catalog, s).filter(p -> p.place().equals(file.place())).isPresent())) return new Join.Taken(file.place());
         all.add(piece.copyWithCount(1));
         if (builds(catalog, all, Build.Fit.WHOLE).isEmpty() && builds(catalog, all, Build.Fit.BEGUN).isEmpty()) return new Join.Nothing();
         return new Join.Fits(settled(catalog, all));
@@ -157,13 +162,23 @@ public final class Making {
         final ItemStack rest = tool.copy();
         wearing.setMadeOf(rest, MadeOf.NONE);
         wearing.setWear(rest, wear);
+        final DataComponentPatch.Builder before = DataComponentPatch.builder();
         for (final Build build : builds(catalog, out, Build.Fit.WHOLE)) build.components().entrySet().forEach(e -> {
             // what was put in its stead since is the player's, and goes along
             if (Objects.equals(rest.get(e.getKey()), e.getValue().orElse(null))) asNew(rest, e.getKey());
+            // and so does that it was taken off: a stack does not say so by itself, and the next tool would have it again
+            else if (rest.getComponentsPatch().get(e.getKey()) == null) put(before, e.getKey(), rest.get(e.getKey()));
         });
-        final DataComponentPatch before = rest.getComponentsPatch();
-        if (!before.isEmpty()) out.getFirst().set(bore.get(), before);
+        rest.getComponentsPatch().entrySet().forEach(e -> put(before, e.getKey(), e.getValue().orElse(null)));
+        final DataComponentPatch bears = before.build();
+        if (!bears.isEmpty()) out.getFirst().set(bore.get(), bears);
         return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void put(final DataComponentPatch.Builder patch, final DataComponentType<T> type, @Nullable final Object value) {
+        if (value == null) patch.remove(type);
+        else patch.set(type, (T) value);
     }
 
     /** As Heddle asks for them: the place each has, and the piece as it would come out. */

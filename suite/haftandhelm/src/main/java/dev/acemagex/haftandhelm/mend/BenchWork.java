@@ -193,14 +193,14 @@ public final class BenchWork implements BenchHooks {
     private Component becomes(final ServerLevel level, final List<ItemStack> now) {
         final Catalog catalog = wearing.catalog(level);
         if (now.size() == 1 && !wearing.madeOf(now.getFirst()).isEmpty()) return Component.translatable("haftandhelm.make.made", now.getFirst().getHoverName());
-        final List<Build> builds = Making.builds(catalog, now, Build.Fit.BEGUN);
+        final List<Build> builds = making.builds(catalog, now, Build.Fit.BEGUN);
         if (builds.isEmpty()) return Component.translatable("haftandhelm.make.nothing", now.getLast().getHoverName());
         final List<Component> names = builds.stream().map(b -> new ItemStack(BuiltInRegistries.ITEM.get(b.makes())).getHoverName()).distinct().toList();
         if (names.size() > 1) {
             final MutableComponent some = Wearing.listed(names.stream().limit(TOLD).toList());
             return Component.translatable("haftandhelm.make.becomes", names.size() > TOLD ? some.append(", ...") : some);
         }
-        return Component.translatable("haftandhelm.make.lacks", names.getFirst(), Wearing.listed(Making.lacks(catalog, now, builds.getFirst()).stream().map(BenchWork::place).toList()));
+        return Component.translatable("haftandhelm.make.lacks", names.getFirst(), Wearing.listed(making.lacks(catalog, now, builds.getFirst()).stream().map(BenchWork::place).toList()));
     }
 
     /** A place's name: a pack's translation, or the word its files use. */
