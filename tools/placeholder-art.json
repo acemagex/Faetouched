@@ -197,6 +197,36 @@
    "#566478",
    "#93a6bf",
    "#d6e0ec"
+  ],
+  "haft_dull": [
+   "#2c2a26",
+   "#4a453d",
+   "#6b6458",
+   "#8a8272"
+  ],
+  "haft_seam": [
+   "#8a5a10",
+   "#c08a1e",
+   "#f0c040",
+   "#fff2a0"
+  ],
+  "haft_stone": [
+   "#3c4046",
+   "#63686f",
+   "#8b9198",
+   "#b4babf"
+  ],
+  "haft_rag": [
+   "#6a5a44",
+   "#a08d6c",
+   "#c8b590",
+   "#e6d8b8"
+  ],
+  "haft_iron": [
+   "#3a3a3a",
+   "#7a7a7a",
+   "#b8b8b8",
+   "#ececec"
   ]
  },
  "textures": [
@@ -739,6 +769,46 @@
    "id": "faetouched:cantrip/spell/s8",
    "template": "crushed",
    "palette": "cantrip_j3"
+  },
+  {
+   "id": "faetouched:item/haft_pickaxe_dull",
+   "template": "haft_pickaxe_dull",
+   "palette": "haft_dull"
+  },
+  {
+   "id": "faetouched:item/haft_axe_dull",
+   "template": "haft_axe_dull",
+   "palette": "haft_dull"
+  },
+  {
+   "id": "faetouched:item/haft_sword_dull",
+   "template": "haft_sword_dull",
+   "palette": "haft_dull"
+  },
+  {
+   "id": "faetouched:item/haft_seam",
+   "template": "haft_seam",
+   "palette": "haft_seam"
+  },
+  {
+   "id": "faetouched:item/haft_pickaxe_head",
+   "template": "haft_pickaxe_head",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_axe_head",
+   "template": "haft_axe_head",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_whetstone",
+   "template": "haft_whetstone",
+   "palette": "haft_stone"
+  },
+  {
+   "id": "faetouched:item/haft_rag",
+   "template": "sheet",
+   "palette": "haft_rag"
   }
  ]
 }

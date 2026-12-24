@@ -135,6 +135,8 @@ What a glyph does *before* it is carved is read at the reading stand, and later 
 4. Hold click on the chosen cut for about a second. **Looking away stops it.** One raw gem is spent and the cut gem lies on the **tray** at the block's side.
 5. Click the gem to take it, or the arrow beside it to send it.
 
+**Everything on the block keeps its place** wherever the player stands: the raw gem, the tray and the arrow lie still, and the arc faces the side the block was placed from. Laid out anew from the side nearest the player, all of it jumps as they pass a corner, which the author saw and called a bug (2026-12-23).
+
 Each player sees their own arc, since each knows different cuts. If two players finish on the last raw gem, the second is refused. The tray holds one kind of cut gem; while another lies there, a cut is refused before the hold starts, so nothing is spent.
 
 ## The Attuning Stone
