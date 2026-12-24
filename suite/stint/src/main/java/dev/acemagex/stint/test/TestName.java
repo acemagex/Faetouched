@@ -27,6 +27,8 @@ public final class TestName implements OutcomeType {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "test_name");
     /** 0.17.0: says once, the next time it runs, that the stint is not paid. */
     static boolean unpaid;
+    /** Run right after it has said so. */
+    static Runnable ends;
 
     @Override
     public DataResult<Outcome> parse(final JsonObject settings, final RuleReader reader) {
@@ -37,8 +39,10 @@ public final class TestName implements OutcomeType {
             public void apply(final RuleContext ctx, final Outputs outputs) {
                 final String wood = ctx.subject("wood").flatMap(Subject::item).map(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()).orElse("nothing");
                 for (final ItemStack s : outputs.items()) s.set(DataComponents.CUSTOM_NAME, Component.literal(wood));
-                if (unpaid) ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));
+                if (!unpaid) return;
                 unpaid = false;
+                ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));
+                if (ends != null) ends.run();
             }
 
             @Override
