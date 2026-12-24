@@ -1,0 +1,24 @@
+{
+  "note": "Example, not final art: one flat ring that opens.",
+  "sprite": "minecraft:shriek",
+  "burst": 1,
+  "life": 8,
+  "facing": "flat",
+  "size": {
+    "points": [
+      [
+        0,
+        0.3
+      ],
+      [
+        1,
+        2.4
+      ]
+    ],
+    "ease": "out_cubic"
+  },
+  "opacity": [
+    0.9,
+    0
+  ]
+}

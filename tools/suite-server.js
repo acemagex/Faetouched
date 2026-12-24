@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+// suite-server: the job of that name in tools/jobs.js, the same on this PC and on GitHub's machines. It builds the
+// suite's mods, holds their jars to the rules, then starts them on bare servers (tools/suite.js server --bare): all
+// together, Heddle alone, and each mod with only what it requires.
+//
+//   node tools/suite-server.js
+//
+// Its servers run as one series (tools/headless-test.js series), so they queue once and not some twenty times.
+// It accepts no licence: a server starts only where someone has accepted Minecraft's already. On GitHub's machines
+// .github/workflows/twin.yml does that, on the author's word; nothing here passes it on.
+//
+// An outside mod that a suite mod requires (LDLib2, Dynamic Trees) comes from the pack's mods folder. GitHub's machine
+// has none, so there Gradle's download of the same file stands in. Each one's SHA-1 is printed, and the comparison of
+// the two sides reads it as a verdict: two different files can't pass for one.
+// Exit: 0 all passed, 1 a rule or a server failed, 75 it got no slot in time, anything else is no result.
+// Test: node tools/test-suite-server.js
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { spawnSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const MINUTES = 30; // the most a series may ask for; some twenty servers of about half a minute each
+
+/** The file name the pack's mod list gives a mod that is switched on. */
+function jarName(modlist, id) {
+  const row = modlist.split(/\r?\n/).map((l) => (l.match(/"([^"]*)"/g) || []).map((x) => x.slice(1, -1))).find((f) => f[1] === id && f[3] === 'True');
+  const name = row && row[row.length - 1];
+  if (!name || !/^[^\\/]+\.jar$/.test(name)) throw new Error(`reference/modlist.csv gives no jar for ${id}`);
+  return name;
+}
+
+/** Gradle's download of each outside mod, for a machine without the pack's mods: [{ id, from, name }]. Throws if one is missing. */
+function outsideJars(ids, { properties, modlist, cache }) {
+  return ids.map((id) => {
+    const coord = new RegExp(`^${id}_modrinth_coord=maven\\.modrinth:([A-Za-z0-9_-]+):([A-Za-z0-9_.-]+)\\s*$`, 'm').exec(properties);
+    if (!coord) throw new Error(`suite/gradle.properties names no ${id}_modrinth_coord`);
+    const dir = path.join(cache, coord[1], coord[2]);
+    const want = `${coord[1]}-${coord[2]}.jar`;
+    const from = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).map((h) => path.join(dir, h, want)).find((f) => fs.existsSync(f));
+    if (!from) throw new Error(`Gradle has not downloaded ${want} (${id})`);
+    return { id, from, name: jarName(modlist, id) };
+  });
+}
+
+function main() {
+  // Here and not at the top: the test needs neither.
+  const { SUITE_MODS } = require('./suite.js');
+  const { mainFolder } = require('./game-guard.js');
+  const node = (args) => {
+    const r = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' });
+    if (r.status !== 0) process.exit(r.status === null ? 2 : r.status);
+  };
+  node([path.join(__dirname, 'suite.js'), 'check']);
+  console.log('suite-server: the jars keep the rules');
+
+  const ids = [...new Set(SUITE_MODS.flatMap((m) => Object.keys(m.requiresOutside || {})))];
+  const read = (...f) => fs.readFileSync(path.join(ROOT, ...f), 'utf8');
+  const mods = path.join(mainFolder(), 'minecraft', 'mods');
+  const modlist = fs.readFileSync(path.join(mainFolder(), 'reference', 'modlist.csv'), 'utf8');
+  // Only GitHub's throwaway machine: on a PC the mods folder is the game's, and nothing is put there.
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    fs.mkdirSync(mods, { recursive: true });
+    const cache = path.join(os.homedir(), '.gradle', 'caches', 'modules-2', 'files-2.1', 'maven.modrinth');
+    for (const j of outsideJars(ids, { properties: read('suite', 'gradle.properties'), modlist, cache })) fs.copyFileSync(j.from, path.join(mods, j.name));
+  }
+  for (const id of ids) {
+    const file = path.join(mods, jarName(modlist, id));
+    if (!fs.existsSync(file)) throw new Error(`${id} is not in ${mods}`);
+    console.log(`suite-server: outside mod ${id}: ${crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex')}`);
+  }
+
+  node([path.join(__dirname, 'headless-test.js'), 'series', '--what', 'suite-server: every suite mod on bare servers', '--minutes', String(MINUTES), '--',
+    process.execPath, path.join(__dirname, 'suite.js'), 'server', '--bare']);
+  console.log('suite-server: every server passed');
+}
+
+if (require.main === module) {
+  try {
+    main();
+  } catch (e) {
+    console.error(`suite-server: ${e.message}`);
+    process.exit(2);
+  }
+}
+
+module.exports = { outsideJars };

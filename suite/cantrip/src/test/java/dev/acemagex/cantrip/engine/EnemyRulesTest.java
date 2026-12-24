@@ -215,7 +215,9 @@ class EnemyRulesTest {
         f.cast(0);
         assertEquals(List.of(13), f.landed());
         assertTrue(f.broken(d));
+        assertTrue(f.h.battle.natural(d), "a control: a creature's own");
         d.summon = Optional.of(new Combatant.SummonRecord(f.caster.id, CastRecord.paid(99, f.caster.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertFalse(f.h.battle.natural(d), "nor is it shown to have any");
         f.hits.clear();
         f.h.battle.breaks().forget(d.id);
         f.cast(0);
@@ -239,6 +241,27 @@ class EnemyRulesTest {
         f.dummy("slime", 10_000);
         f.cast(0);
         assertEquals(List.of(112), f.landed(), "a quantity of -12.7 counts -12");
+    }
+
+    @Test
+    void whatShowsACreatureForGoodLeavesItsStatusesAndItsBreakOut() {
+        final F f = new F("f10");
+        final Harness.Stand d = f.dummy("silverfish", 12);
+        final Harness.Stand s = f.h.enemy("cursed", 1000, 0, "silverfish", new Vec3(40, 0, 0));
+        f.h.battle.statuses().apply(s.id, DEFS.statuses().get(rl("fire_cut")), CastRecord.reactive(0, s.id), 0, java.util.OptionalInt.of(400));
+        assertEquals(-325, f.h.battle.resistanceNow(s, c("fire")), "a control: the status counts for a hit");
+        assertEquals(-25, f.h.battle.ownResistance(s, c("fire")), "and shows itself");
+        assertEquals(new Battle.MeterNow(0, 0), f.h.battle.meterNow(d));
+        f.cast(0);
+        assertEquals(-50, f.h.battle.resistanceNow(d, c("fire")), "a control: broken, its weakness is doubled");
+        assertEquals(-25, f.h.battle.ownResistance(d, c("fire")), "a break rewrites nothing");
+        assertEquals(new Battle.MeterNow(100, f.h.battle.keep(d.id).orElseThrow().meter().orElseThrow().broken()), f.h.battle.meterNow(d));
+        assertTrue(f.h.battle.meterNow(d).broken() > 0);
+        assertEquals(100, f.h.battle.ownResistance(f.h.enemy("bones", 20, 0, "stray", new Vec3(60, 0, 0)), c("fire")), "a Kind's immunity");
+        final Harness.Stand golem = f.h.enemy("golem", 1000, 0, "iron_golem", new Vec3(80, 0, 0));
+        f.sword(golem, 50);
+        assertEquals((int) (100L * f.fill(golem) / Breaks.size(1000, f.h.settings.breaks().share())), f.h.battle.meterNow(golem).fill(), "part of the way there");
+        assertTrue(f.h.battle.meterNow(golem).fill() > 0);
     }
 
     @Test

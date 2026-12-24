@@ -1,0 +1,130 @@
+{
+  "format": 2,
+  "note": "Example, not final art: a bolt, with every moment a flying spell has. /heddle effects preview heddle:example_bolt",
+  "moments": {
+    "charge": [
+      {
+        "note": "drawn in to the hand, more and more",
+        "sprite": "minecraft:generic_0",
+        "rate": [
+          6,
+          40
+        ],
+        "life": 9,
+        "shape": "sphere",
+        "radius": 0.9,
+        "speed": -2,
+        "size": [
+          0.03,
+          0.1
+        ],
+        "colour": [
+          "wood",
+          "gem"
+        ],
+        "opacity": [
+          0,
+          1
+        ]
+      },
+      {
+        "from": "heddle:example_glow",
+        "every": 4,
+        "life": 8,
+        "size": [
+          0.3,
+          0.5
+        ],
+        "opacity": [
+          0,
+          0.4,
+          0
+        ],
+        "follow": true
+      }
+    ],
+    "release": [
+      {
+        "from": "heddle:example_glow",
+        "life": 4,
+        "size": [
+          1.2,
+          0.4
+        ]
+      },
+      {
+        "from": "heddle:example_ring",
+        "size": [
+          0.2,
+          1.1
+        ],
+        "life": 6
+      }
+    ],
+    "flight": [
+      {
+        "note": "the head",
+        "sprite": "minecraft:glow",
+        "burst": 1,
+        "every": 1,
+        "life": 2,
+        "size": 0.55,
+        "colour": {
+          "of": "gem",
+          "towards": "#FFFFFF",
+          "by": 0.6
+        },
+        "follow": true
+      },
+      {
+        "note": "the trail",
+        "sprite": "minecraft:generic_0",
+        "rate": 90,
+        "life": [
+          6,
+          12
+        ],
+        "shape": "ball",
+        "radius": 0.08,
+        "speed": 0.3,
+        "size": [
+          0.16,
+          0
+        ],
+        "opacity": [
+          0.9,
+          0
+        ]
+      }
+    ],
+    "impact": [
+      {
+        "from": "heddle:example_glow",
+        "size": [
+          2.4,
+          0.8
+        ],
+        "life": 5,
+        "colour": {
+          "of": "gem",
+          "towards": "#FFFFFF",
+          "by": 0.5
+        }
+      },
+      {
+        "from": "heddle:example_ring",
+        "start": 1
+      },
+      {
+        "from": "heddle:example_sparks",
+        "burst": 24,
+        "push": 2
+      }
+    ],
+    "fade": [
+      {
+        "from": "heddle:example_smoke"
+      }
+    ]
+  }
+}
