@@ -10,6 +10,10 @@
     {"file":"instinct_declarations/bad-rule-name.json","kind":"instinct_declarations","path":"$.rules[0]","keyword":"pattern","expect":"a rule name with no namespace"},
     {"file":"instinct_declarations/bad-fact-gives.json","kind":"instinct_declarations","path":"$.facts.moon.gives","keyword":"enum","expect":"a fact that gives no kind there is"},
     {"file":"instinct_declarations/bad-task-no-ends.json","kind":"instinct_declarations","path":"$.tasks.howl","keyword":"required","expect":"a task that does not say whether it ends"},
+    {"file":"instinct_group/bad-no-pause.json","kind":"instinct_group","path":"$","keyword":"required","expect":"a group with no pause between its rounds"},
+    {"file":"instinct_group/bad-opening.json","kind":"instinct_group","path":"$.openings.asleep","keyword":"additionalProperties","expect":"an opening there is not"},
+    {"file":"instinct_group/bad-attack-no-mark.json","kind":"instinct_group","path":"$.members.examplemod:hound.attacks.bite","keyword":"required","expect":"an attack that does not say when its blow falls"},
+    {"file":"instinct_group/bad-half-tick.json","kind":"instinct_group","path":"$.between","keyword":"type","expect":"half a tick"},
     {"file":"instinct_story/bad-no-steps.json","kind":"instinct_story","path":"$","keyword":"required","expect":"a story with no steps"},
     {"file":"instinct_story/bad-step-at-zero.json","kind":"instinct_story","path":"$.steps[0].at","keyword":"minimum","expect":"a step before the first tick"},
     {"file":"instinct_story/bad-step-key.json","kind":"instinct_story","path":"$.steps[0].expects","keyword":"additionalProperties","expect":"a key no step has"}

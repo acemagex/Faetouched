@@ -8,8 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.acemagex.trellis.FakeHost;
 import dev.acemagex.trellis.TestData;
+import dev.acemagex.trellis.core.data.TrellisReaders;
 import dev.acemagex.trellis.core.rules.GardenAct.Brush;
 import dev.acemagex.trellis.core.rules.GardenAct.Buy;
 import dev.acemagex.trellis.core.rules.GardenAct.HitPest;
@@ -19,6 +22,7 @@ import dev.acemagex.trellis.core.rules.GardenAct.Use;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.Kinds.Purchase;
 import dev.acemagex.trellis.core.rules.TileState.Top;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -248,6 +252,33 @@ class ActsTest {
         for (int x = 1; x <= 10; x++) b.plant(x, 5, "dewcap", true);
         b.act(new Use(Mode.FIST, t(1, 5)));
         assertEquals(60, b.s.mana, "ten Dewcaps: 3 x 20");
+    }
+
+    @Test
+    void whatTheManaIsShownAsCanBeSpent() {
+        // three plants of 15 at 1 + 0.2 x 2 make 62.99999999999999 as doubles, and 63 by the contract and in the view
+        final TrellisReaders.Files f = TestData.files();
+        final JsonObject settings = f.settings().get(TestData.id("settings")).getAsJsonObject();
+        settings.add("harvest", JsonParser.parseString("{\"step\":0.2,\"max\":3}"));
+        settings.add("prices", JsonParser.parseString("{\"summon\":63,\"raise\":63,\"spare\":63,\"trowel\":63,\"brush_per_difficulty\":21}"));
+        f.species().get(TestData.id("dewcap")).getAsJsonObject().addProperty("mana", 15);
+        f.species().get(TestData.id("moonbell")).getAsJsonObject().addProperty("difficulty", 3);
+        final GardenData data = TrellisReaders.read(f).data();
+        for (final GardenAct spends : List.of(new Buy(Purchase.SUMMON, null), new Buy(Purchase.RAISE, Mode.SCYTHE), new Buy(Purchase.SPARE, Mode.SCYTHE),
+                new Buy(Purchase.TROWEL, null), new Brush(t(8, 8), t(9, 8)))) {
+            final GardenSession s = GardenSession.begin(TestData.ids("saltreed", "dewcap", "glimmerbean", "thimbleroot"), 12, 12, 42, data, new FakeHost()).session();
+            s.mana = 0;
+            s.charges[2].cap = 0;   // none left of the scythe's: a spare may be bought
+            for (final Tile at : List.of(t(3, 3), t(4, 3), t(5, 3), t(8, 8), t(9, 8))) {
+                s.testPutPlant(at, TestData.id(at.equals(t(9, 8)) ? "glimmerbean" : "dewcap"));
+                s.plantAt(at).prog = s.ripe(s.plantAt(at).species);
+            }
+            assertTrue(s.act(FakeHost.ALEX, new Use(Mode.FIST, t(4, 3))).applied());
+            assertEquals(63, s.view().mana());
+            assertTrue(s.act(FakeHost.ALEX, spends).applied(), "63 shown and 63 asked: " + spends);
+            assertEquals(0, s.mana(), "nothing left, and never less than nothing: " + spends);
+            assertEquals("trellis.refuse.mana", s.act(FakeHost.ALEX, new Buy(Purchase.SUMMON, null)).reason());
+        }
     }
 
     @Test
