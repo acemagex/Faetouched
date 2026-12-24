@@ -1,6 +1,7 @@
 package dev.acemagex.pollard.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
@@ -45,6 +46,21 @@ class SettingsTest {
                 "{\"min_radius\":5.5}", "{\"species\":[\"not an id\"]}", "{\"radius\":5}", "{\"with\":\"An Axe\"}", "{\"with\":\"##axes\"}", "{\"sneaking\":1}"}) {
             assertTrue(tree(bad).isError(), bad + " was taken");
         }
+    }
+
+    @Test
+    void howALogIsTouched() {
+        final Tool axes = new Tool(ResourceLocation.withDefaultNamespace("axes"), true);
+        assertEquals(new LogRules(Optional.empty(), false), LogRules.read(JsonParser.parseString("{}").getAsJsonObject()).getOrThrow());
+        assertEquals(new LogRules(Optional.of(axes), true), LogRules.read(JsonParser.parseString("{\"with\":\"#minecraft:axes\",\"sneaking\":true}").getAsJsonObject()).getOrThrow());
+        assertTrue(LogRules.read(JsonParser.parseString("{\"min_radius\":5}").getAsJsonObject()).isError());
+    }
+
+    @Test
+    void aTreeLeavesALogOnlyWhereTheFileSaysSo() {
+        assertFalse(((FellOutcome) fell("{\"toward\":\"lean\"}").getOrThrow()).lies());
+        assertTrue(((FellOutcome) fell("{\"log\":true}").getOrThrow()).lies());
+        assertTrue(fell("{\"log\":\"yes\"}").isError());
     }
 
     @Test

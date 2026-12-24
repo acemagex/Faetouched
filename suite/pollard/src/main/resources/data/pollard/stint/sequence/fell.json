@@ -7,4 +7,4 @@
     { "id": "set_wedges", "type": "pollard:wedges", "input": { "item": "pollard:felling_wedge", "count": 1, "returns": "on_complete" } },
     { "id": "drive", "type": "stint:hammer",
       "settings": { "props": "set_wedges", "tool": { "mines": "minecraft:oak_log" }, "wedge": { "ring_sound": "pollard:wedge" }, "blow_sound": "pollard:wedge", "pop_sound": "pollard:creak" } } ],
-  "yield": [ { "run": { "type": "pollard:fell", "toward": "aimed" } } ] }
+  "yield": [ { "run": { "type": "pollard:fell", "toward": "aimed", "log": true } } ] }

@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
@@ -26,17 +27,23 @@ import net.minecraft.server.level.ServerPlayer;
  * {@code pollard:fell}: fells the tree the question is about (its target, else the trunk at its position) one way:
  * {@code "toward"} is {@code north}, {@code east}, {@code south}, {@code west}, {@code lean} (where it leans; the default),
  * {@code away} (the way the player faces) or {@code aimed} (what the notch and the hinge of its stint make of its lean).
- * Where no tree stands nothing happens. Where the tree may not be felled it stands, and so does the stint that pays with it.
+ * With {@code "log": true} its stem is left lying to be worked up; else all its wood drops, as when it is chopped. Where no
+ * tree stands nothing happens. Where the tree may not be felled it stands, and so does the stint that pays with it.
  */
-public record FellOutcome(Toward toward, JsonElement source) implements Outcome {
+public record FellOutcome(Toward toward, boolean lies, JsonElement source) implements Outcome {
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("pollard", "fell");
 
-    private static final Set<String> KEYS = Set.of("type", "toward");
-    private static final Codec<Toward> TOWARD = Toward.CODEC.optionalFieldOf("toward", Toward.LEAN).codec();
+    private static final Set<String> KEYS = Set.of("type", "toward", "log");
+
+    private record Settings(Toward toward, boolean log) {
+        private static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Toward.CODEC.optionalFieldOf("toward", Toward.LEAN).forGetter(Settings::toward),
+                Codec.BOOL.optionalFieldOf("log", false).forGetter(Settings::log)).apply(i, Settings::new));
+    }
 
     public static DataResult<Outcome> parse(final JsonObject settings, final RuleReader reader) {
-        return Keys.read(settings, KEYS, TOWARD).map(t -> new FellOutcome(t, settings));
+        return Keys.read(settings, KEYS, Settings.CODEC).map(s -> new FellOutcome(s.toward(), s.log(), settings));
     }
 
     @Override
@@ -48,7 +55,7 @@ public record FellOutcome(Toward toward, JsonElement source) implements Outcome 
             final Optional<Worked> worked = ctx.target().flatMap(t -> StintApi.records(level.getServer()).get(t.identity())).map(Worked::of);
             final Direction way = worked.filter(w -> toward == Toward.AIMED).map(w -> w.falls(tree.lean()))
                     .orElseGet(() -> toward.from(tree.lean(), actor == null ? null : actor.getDirection()));
-            Felling.fell(tree, way, actor, ID, worked.map(Worked::fortune).orElse(OptionalInt.empty())).ifPresent(why -> {
+            Felling.fell(tree, way, lies, actor, ID, worked.map(Worked::fortune).orElse(OptionalInt.empty())).ifPresent(why -> {
                 if (actor != null) actor.displayClientMessage(why, true);
                 ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));
             });

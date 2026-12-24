@@ -76,7 +76,7 @@ public final class PollardCommands {
         final Trunk tree = tree(c, at);
         final ServerPlayer player = c.getSource().getPlayer();
         final Direction way = toward.from(tree.lean(), player == null ? null : player.getDirection());
-        final Optional<Component> why = Felling.fell(tree, way, player, FellOutcome.ID, OptionalInt.empty());
+        final Optional<Component> why = Felling.fell(tree, way, false, player, FellOutcome.ID, OptionalInt.empty());
         if (why.isPresent()) {
             c.getSource().sendFailure(why.get());
             return 0;
