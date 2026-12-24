@@ -81,7 +81,7 @@ ServerEvents.recipes(e => {
     e.blasting(output, input).xp(xp).id(rid(metal + '/' + name + '_blasting'))
   }
   cook('tin', fid('tin_ingot'), '#' + ctag('ores', 'tin'), 'tin_ingot_from_ore', 0.7)
-  cook('tin', fid('tin_ingot'), fid('raw_tin'), 'tin_ingot_from_raw', 0.7)
+  // Raw tin itself: faetouched_ore_cut.js, one recipe for each cut.
   cook('tin', fid('tin_ingot'), 'create:crushed_raw_tin', 'tin_ingot_from_crushed', 0.1)
   cook('lead', fid('lead_ingot'), '#' + ctag('ores', 'galena'), 'lead_ingot_from_ore', 0.7)
   cook('lead', fid('lead_ingot'), fid('raw_galena'), 'lead_ingot_from_raw', 0.7)
