@@ -24,12 +24,13 @@ final class Writes {
     /** @return whether the world took the write */
     static boolean set(final ServerLevel level, final BlockPos pos, final BlockState state, final int flags) {
         return Wakes.quietly(() -> {
+            final BlockState before = level.getBlockState(pos);
             try {
                 return level.setBlock(pos, state, flags);
             } catch (final RuntimeException | LinkageError e) {
                 warnOnce("a block beside changed gas", pos, e);
-                // The write itself comes before anything beside it is told.
-                return level.getBlockState(pos) == state;
+                // The write itself comes before anything beside it is told, and one told earlier may have taken some of the gas.
+                return level.getBlockState(pos) != before;
             }
         });
     }
