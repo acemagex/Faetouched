@@ -229,6 +229,21 @@
       "name": "a-button-is-pressed-first",
       "says": "an arrow that breaks at a wooden button has pressed it",
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java"
+    },
+    {
+      "name": "a-stave-stands",
+      "says": "a stave is set up two blocks high where there is room, and is carved to a bow with a knife alone",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/StaveItem.java"
+    },
+    {
+      "name": "only-a-stave-is-a-bow",
+      "says": "a workpiece that was no stave is carved to no bow",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/StaveTarget.java"
+    },
+    {
+      "name": "a-stave-makes-one-bow",
+      "says": "a stave that is carved makes one rough bow that keeps its name, and is used up",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/RoughOut.java"
     }
   ]
 }

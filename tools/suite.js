@@ -183,8 +183,8 @@ const SUITE_MODS = [
     requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
     notInstalled: 'being built: only a command fells a tree yet' },
-  // Nock (CR-19a, 0.1.0: the tillering stick). Held out of the game until its first pass is written for the author.
-  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its tillering stick first' },
+  // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/). Held out of the game until its first pass is written for the author.
+  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: { emi: ['dev/emi/emi/'] }, compileAgainst: ['emi'], notInstalled: 'being built: the author tries its tillering stick first' },
   // Cotter: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
 ];

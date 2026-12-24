@@ -301,12 +301,12 @@
       "to": "new Shot(1, 1)"
     },
     {
-      "name": "a strung bow loses its name",
+      "name": "a strung bow loses what was put on it",
       "key": "nock/strung-as-tillered",
       "row": "nock-strings",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "        if (name != null) bow.set(DataComponents.CUSTOM_NAME, name);\n",
-      "to": ""
+      "from": "NockItems.strung(this.held, shot);",
+      "to": "NockItems.longbow(shot);"
     },
     {
       "name": "the string is not used up",
@@ -531,6 +531,62 @@
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java",
       "from": "        breaking = true;\n",
       "to": "        discard();\n"
+    },
+    {
+      "name": "a stave is carved with an empty hand",
+      "key": "nock/a-stave-stands",
+      "row": "nock-stave-stands",
+      "file": "nock/src/main/resources/data/nock/stint/sequence/rough_bow.json",
+      "from": "      \"needs\": { \"type\": \"heddle:item_is\", \"item\": \"#nock:scrapers\", \"reason\": \"nock.stave.knife\" },\n",
+      "to": ""
+    },
+    {
+      "name": "a stave stands one block high",
+      "key": "nock/a-stave-stands",
+      "row": "nock-stave-stands",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/StaveItem.java",
+      "from": "use.getItemInHand(), true, Optional.empty()",
+      "to": "use.getItemInHand(), false, Optional.empty()"
+    },
+    {
+      "name": "any workpiece is a stave",
+      "key": "nock/only-a-stave-is-a-bow",
+      "row": "nock-stave-stands",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/StaveTarget.java",
+      "from": " && stave(ctx.level(), b.pos()).isPresent()",
+      "to": ""
+    },
+    {
+      "name": "a carved stave gives nothing",
+      "key": "nock/a-stave-makes-one-bow",
+      "row": "nock-roughs-out",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/StaveTarget.java",
+      "from": "        drops.add(stave.get());\n",
+      "to": ""
+    },
+    {
+      "name": "a carved stave is a stave again",
+      "key": "nock/a-stave-makes-one-bow",
+      "row": "nock-roughs-out",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/RoughOut.java",
+      "from": "StaveTarget.is(stack) ?",
+      "to": "false && StaveTarget.is(stack) ?"
+    },
+    {
+      "name": "a rough bow forgets its stave",
+      "key": "nock/a-stave-makes-one-bow",
+      "row": "nock-roughs-out",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/RoughOut.java",
+      "from": "stack.transmuteCopy(NockItems.ROUGH_BOW)",
+      "to": "new ItemStack(NockItems.ROUGH_BOW.get())"
+    },
+    {
+      "name": "every strung bow is called true",
+      "key": "nock/strung-as-tillered",
+      "row": "nock-strings",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "Word.strung(Grade.of(shot.trueness()))",
+      "to": "Word.strung(Grade.TRUE)"
     }
   ]
 }

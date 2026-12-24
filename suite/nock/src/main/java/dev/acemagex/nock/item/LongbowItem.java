@@ -1,5 +1,6 @@
 package dev.acemagex.nock.item;
 
+import dev.acemagex.nock.rules.Grade;
 import dev.acemagex.nock.rules.Shot;
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +46,7 @@ public final class LongbowItem extends BowItem {
         if (shot == null) return;
         lines.add(Component.translatable("nock.longbow.weight", percent(shot.weight())).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("nock.longbow.trueness", percent(shot.trueness())).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(Grade.of(shot.trueness()).key()).withStyle(ChatFormatting.GRAY));
     }
 
     private static String percent(final double share) {

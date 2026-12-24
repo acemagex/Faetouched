@@ -6,6 +6,7 @@ import dev.acemagex.nock.rules.Bow;
 import dev.acemagex.nock.rules.Bow.Scraped;
 import dev.acemagex.nock.rules.Bow.Stroke;
 import dev.acemagex.nock.rules.Figures;
+import dev.acemagex.nock.rules.Grade;
 import dev.acemagex.nock.rules.Limbs;
 import dev.acemagex.nock.rules.Pull;
 import dev.acemagex.nock.rules.Pull.Wood;
@@ -22,13 +23,11 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -296,14 +295,13 @@ public final class StickEntity extends BlockEntity implements Clearable {
             slippedOff();
             return;
         }
-        final ItemStack bow = NockItems.longbow(Shot.of(bow().orElseThrow(), figures()).strained(Stringing.strain(held, figures())));
-        final Component name = this.held.get(DataComponents.CUSTOM_NAME);
-        if (name != null) bow.set(DataComponents.CUSTOM_NAME, name);
+        final Shot shot = Shot.of(bow().orElseThrow(), figures()).strained(Stringing.strain(held, figures()));
+        final ItemStack bow = NockItems.strung(this.held, shot);
         string.consume(1, player);
         clear();
         NockSounds.play(level, worldPosition, NockSounds.STRING_ON, 1, 1);
         if (end == Stringing.End.STRAINED) NockSounds.play(level, worldPosition, NockSounds.CREAK, 0.7f, 1);
-        say(end == Stringing.End.STRAINED ? Word.STRAINED : Word.STRUNG, 0);
+        say(end == Stringing.End.STRAINED ? Word.STRAINED : Word.strung(Grade.of(shot.trueness())), 0);
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, bow);
         else ItemHandlerHelper.giveItemToPlayer(player, bow); // the inventory's own add loses it when a creative player's is full
     }

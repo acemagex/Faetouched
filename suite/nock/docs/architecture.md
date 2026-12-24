@@ -18,13 +18,15 @@ depends_on:
 | Package | Holds |
 |---|---|
 | `rules` | The limbs, the bow, the pull, the stringing, the shot, and the shape and faces of a bent bow, in plain Java with no game class |
+| `stave` | The stave set up as a workpiece and what its carving gives ([staves.md](staves.md)) |
 | `item` | The rough bow, the bowstring, the longbow and the drawknife, and how a bow and a shot are stored on an item |
 | `stick` | The tillering stick: its block, what it keeps, its picks, where the bow lies, its words and sounds |
 | `arrow` | The arrows ([arrows.md](arrows.md)): the item, what flies, what a part does, the stint's step and outcome |
 | `client` | Drawing the bow and the words, and handing Heddle what can be picked |
+| `compat/emi/client` | The pages in EMI ([staves.md](staves.md)) |
 | `command`, `test` | `/nock`, `/nockc` and the server rows |
 
-Every number is in `rules/Figures`, but for what a longbow's shot does, which is in `rules/Shot`.
+Every number is in `rules/Figures`, but for what a longbow's shot does, which is in `rules/Shot`, and the words for it, in `rules/Grade`.
 
 ## The Bend Rule
 
@@ -35,7 +37,7 @@ A bow has eight parts, four a limb, each with a **stiffness**: 1 is right for it
 - **Weight** is the force at a full draw, **trueness** how alike the parts bend. Both are for the finished bow.
 - **Tillered** means that the limbs bear a full draw. The item is then named Tillered Bow.
 
-The tooltip tells how often a bow was scraped and never where it is stiff: the bend shows that.
+The tooltip tells how often a bow was scraped and, once it holds a full draw, how evenly it bends. It never tells where it is stiff: the bend shows that.
 
 ## A Pull
 
@@ -53,7 +55,7 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 | Let go | Then |
 |---|---|
 | Before the tip is at the loop | It slips off. Nothing is used up |
-| While it is there, a quarter of a second either way | Strung: the longbow is in the hand, one bowstring is gone |
+| While it is there, a quarter of a second either way | Strung: the longbow is in the hand with all that was put on the bow, one bowstring is gone |
 | Well past it | Strung, less true by 1% a tick, 15% at most. The weight stays |
 
 - **A hand that is lost strings nothing**: a key release that never comes, a string swapped for another item, a player who dies or leaves. The loop slips off.

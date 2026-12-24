@@ -36,3 +36,11 @@ type="required"
 versionRange="[0.14,)"
 ordering="AFTER"
 side="BOTH"
+
+# Optional (0.4.0): the pages for carving, tillering, stringing and fletching load only with EMI, on the client.
+[[dependencies.${mod_id}]]
+modId="emi"
+type="optional"
+versionRange="[1.1,)"
+ordering="NONE"
+side="CLIENT"

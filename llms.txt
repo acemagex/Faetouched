@@ -156,7 +156,7 @@
 - [Instinct](suite/instinct/docs/index.md): Router for Instinct: a creature's behaviour as one checked file of states, with a reason in words for every change.
 - [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.
 - [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.
-- [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.3.0): bows made by the bend on a tillering stick, and arrows put together and tapped true.
+- [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.4.0): bows carved from a stave and made by the bend, and arrows put together and tapped true.
 - [Pollard Documentation](suite/pollard/docs/index.md): Standalone technical documentation for Pollard (0.1.0): a Dynamic Trees tree as a target, its lean, and an outcome that fells it one of four ways.
 - [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.0), data-driven properties on items, fluids, gases, and entities.
 - [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.14.0), the library for in-world physical crafting and gathering stints.

@@ -84,7 +84,8 @@ public final class NockCommands {
                     return 1;
                 }))))
                 .then(Commands.literal("setup").executes(c -> setup(c, false)).then(Commands.literal("tillered").executes(c -> setup(c, true)))
-                        .then(Commands.literal("arrows").executes(NockCommands::setupArrows))));
+                        .then(Commands.literal("arrows").executes(NockCommands::setupArrows))
+                        .then(Commands.literal("stave").executes(NockCommands::setupStave))));
     }
 
     /** The arrow being made nearest to a player. */
@@ -126,6 +127,15 @@ public final class NockCommands {
         for (final Item part : List.of(Items.FLINT, Items.STICK, Items.FEATHER)) give(player, new ItemStack(part, 8));
         give(player, NockItems.longbow(new Shot(1, 1)));
         c.getSource().sendSuccess(() -> Component.translatable("nock.command.setup_arrows"), false);
+        return 1;
+    }
+
+    /** What a bow is begun with. The player sets a stave up where they like. */
+    private static int setupStave(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        final ServerPlayer player = c.getSource().getPlayerOrException();
+        give(player, new ItemStack(NockItems.BOW_STAVE.get(), 3));
+        give(player, new ItemStack(NockItems.DRAWKNIFE.get()));
+        c.getSource().sendSuccess(() -> Component.translatable("nock.command.setup_stave"), false);
         return 1;
     }
 
