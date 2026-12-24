@@ -1,0 +1,29 @@
+---
+title: "Lessons: Measuring Smoothness"
+summary: "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself."
+kind: reference
+status: active
+updated: 2026-12-24
+covers:
+  - "prototypes/performance/**"
+relates_to:
+  - knowledge/lessons/index.md
+  - knowledge/lessons/suite-and-testing.md
+---
+
+# Lessons: Measuring Smoothness
+
+Loaded on demand when working on `prototypes/performance/**` (mirrored to `.claude/rules/` and `.agents/rules/` by `tools/agents-rules.js`).
+
+- Java reports G1's two short stops (Remark, Cleanup) under the name "G1 Concurrent GC", so leaving out every "concurrent" collector threw away 3,067 real pauses, the longest 60 ms. Only names with "Cycles" (ZGC, Shenandoah) run beside the game. (2026-12-24)
+- The times in Java's reports on memory pauses (`GcInfo.getStartTime`) count from a moment 20 to 55 ms after the start of the program. Laid on `System.nanoTime` through the uptime, they come out that much too early. Take the zero from the report that arrived soonest after its pause. (2026-12-24)
+- A thread that Java calls RUNNABLE may be waiting: the game's own wait gives its turn away in a loop (`Thread.yield`, a look at the clock). About half of the looks at such a wait say "running". Judge by the lines of the stack, not by the state. (2026-12-24)
+- Looks taken at uneven steps are not units of time. A recorder that looks every 5 ms at first and every second later has to weigh each look by the time until the next one, or the first moments of a long hitch decide its cause. (2026-12-24)
+- A tool that watches for stalls can make them: a low-priority thread that shares a lock with the drawing thread (also the hidden one in `LinkedBlockingQueue.offer`) is the fault Flywheel has. Hand over through queues without locks, and give such threads a normal priority. (2026-12-24)
+- A sentence with "never", "none" or "the longest" in a report goes stale with every new run. "No pause longer than 47 ms" stood there until all logs were counted again: 4 of 3,371 were longer than 50 ms. Count again over all runs before publishing. (2026-12-24)
+- Restarts of the same flight gave 21 and 41 late frames in two minutes, so separate runs show only big effects. Let the states take turns within one flight (`alternate.js`), and leave out the first block: it carries the loading of code. (2026-12-23)
+- Windows knows five steps for Java's ten thread priorities: 3 and 4 are the same to it, as are 5 and 6, and 7 and 8. (2026-12-23)
+- `jstack` started from inside a Java test on its own process hung: ask `ThreadMXBean` or `Thread.getAllStackTraces` instead. (2026-12-23, cause unknown)
+- JUnit's `@Timeout` on a class doesn't cover `@AfterEach`: a test whose clean-up waited for a thread that never ended held a build place for over an hour. Give the clean-up a limit of its own, and make a thread's end part of the test (a thread that died of an error also passes "is no longer alive"). (2026-12-24)
+- Tests with real threads and real time judge the build server as much as the code. Count the delays the computer made by itself, and skip the test (`assumeTrue`) when there were too many. (2026-12-24)
+- Windows' `typeperf` can write rows longer than its heading (a counter that appears later): read columns by name and drop rows that don't fit. (2026-12-23, cause unknown)
