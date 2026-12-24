@@ -1,6 +1,7 @@
 package dev.acemagex.nock.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,12 @@ class WordPlaceTest {
                 assertTrue(p.x() >= 4 && p.x() + 120 <= WIDE - 4 && p.y() >= 4 && p.y() + 8 <= HIGH - 4, x + " " + y + " gives " + p);
             }
         }
+    }
+
+    @Test
+    void aWordGoesWhenItsPlaceLeavesTheScreenToTheSide() {
+        assertTrue(WordPlace.aside(WIDE, -1) && WordPlace.aside(WIDE, WIDE + 1));
+        assertFalse(WordPlace.aside(WIDE, 0) || WordPlace.aside(WIDE, WIDE));
     }
 
     @Test
