@@ -16,7 +16,7 @@ It holds no rule of its own where Cantrip writes one down. The fields, their lim
 
 ## What holds it to Cantrip
 
-`node visualizer/src/magic-editor/record.ts` writes what the editor says into `suite/cantrip/src/test/resources/editor/`: its verdict on thousands of files with one thing altered, what 86 staves come to, and a gem, a spell, a glyph, their pair, a frame, a wood and a staff made in it. Cantrip's `Editor*Test` classes put the same files through the real loader, engine and codec. `record.test.ts` fails when the editor no longer says what is recorded.
+`node visualizer/src/magic-editor/record.ts` writes what the editor says into `suite/cantrip/src/test/resources/editor/`: its verdict on thousands of files of every kind with one thing altered (each limit and just past it, and a number past them all where the schema has none), what 86 staves come to, and a gem, a spell, a glyph, their pair, a frame, a wood and a staff made in it. Cantrip's `Editor*Test` classes put the same files through the real loader, engine and codec. `record.test.ts` fails when the editor no longer says what is recorded.
 
 - **Cantrip changed** (a rule, a limit, a schema, a new setting): its `SchemasMatchTheCodeTest` or an `Editor*Test` fails. Put the schema right, then `rules.ts` or `bench.ts` if it is one of their rules, and record again.
 - **The editor changed**: `node tools/test-editors.js` fails. Record again and run `:cantrip:test`: it says whether Cantrip agrees.
