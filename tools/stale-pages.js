@@ -213,26 +213,26 @@ RULES.path = (ctx) => {
     for (const s of page.spans) {
       if (page.fm.status === 'draft' || page.fm.kind === 'proposal' || /\b(art|sounds?|textures?|assets) .*\b(needed|list|owed|to make|missing)|\b(needed|required|missing|owed) (art|sounds?|assets)|^art\b/i.test(s.head)) continue; // names files still to be made
       for (const raw of s.text.replace(/<[^>]*>/g, '*').split(/\s+/)) {
-        const token = raw.replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^["'(]+|["'),;:]+$/g, '').replace(/#.*$/, '').replace(/:\d+(-\d+)?$/, '');
-        if (/^(https?:|[a-z]:\/|\/|~|\.\.\/|@|\$)/i.test(token) || /[=%…:]|\.\.\./.test(token)) continue;
-        const parts = token.split('/').filter(Boolean);
+        const cited = raw.replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^["'(]+|["'),;:]+$/g, '').replace(/#.*$/, '').replace(/:\d+(-\d+)?$/, '');
+        if (/^(https?:|[a-z]:\/|\/|~|\.\.\/|@|\$)/i.test(cited) || /[=%…:]|\.\.\./.test(cited)) continue;
+        const parts = cited.split('/').filter(Boolean);
         const rooted = parts.length > 1 && top.has(parts[0]);
-        if (!rooted && !(parts.length > 1 ? EXT.test(token) : BASE.test(token))) continue;
-        if (!/^[\w.@<>{}*,+/#?-]+$/.test(token)) continue;
-        if (/^config\//.test(token) || (rooted && kept.has(token.replace(/\/+$/, '')))) continue; // written by the game at run time, or a folder .gitignore lets in
-        if (exists(ctx, token.replace(/\/+$/, ''), rooted, page.rel, mod && mod[1])) continue;
-        wanted.push({ page, s, token, rooted });
+        if (!rooted && !(parts.length > 1 ? EXT.test(cited) : BASE.test(cited))) continue;
+        if (!/^[\w.@<>{}*,+/#?-]+$/.test(cited)) continue;
+        if (/^config\//.test(cited) || (rooted && kept.has(cited.replace(/\/+$/, '')))) continue; // written by the game at run time, or a folder .gitignore lets in
+        if (exists(ctx, cited.replace(/\/+$/, ''), rooted, page.rel, mod && mod[1])) continue;
+        wanted.push({ page, s, cited, rooted });
       }
     }
   }
   // What git ignores exists on the maintainer's PC only, so its absence here proves nothing.
   const probe = (t) => t.replace(/<[^>]*>|\*+/g, 'x').replace(/\{([^,}]*)[^}]*\}/g, '$1');
-  const forms = (w) => [w.token, `minecraft/${w.token}`, `minecraft/kubejs/${w.token}`].map(probe).flatMap((f) => [f, f.replace(/\/*$/, '/')]);
+  const forms = (w) => [w.cited, `minecraft/${w.cited}`, `minecraft/kubejs/${w.cited}`].map(probe).flatMap((f) => [f, f.replace(/\/*$/, '/')]);
   const ignored = new Set((git(ctx.root, ['check-ignore', '--no-index', '--stdin'], [...new Set(wanted.flatMap(forms))].join('\n')) || '').split('\n'));
   for (const w of wanted) {
-    const { page, s, token } = w;
+    const { page, s, cited } = w;
     if (forms(w).slice(0, w.rooted ? 2 : 6).some((f) => ignored.has(f)) || isPast(s.full, s.at)) continue;
-    const clean = token.replace(/\/+$/, '');
+    const clean = cited.replace(/\/+$/, '');
     const pattern = /[<*{?]/.test(clean);
     const like = pattern && new RegExp((w.rooted ? '^' : '(^|/)') + globRe(clean) + '(/|$)');
     if (/^suite\//.test(page.rel) && /^kubejs\//.test(clean)) continue; // a suite page speaks to any pack, and means that pack's folder
@@ -244,7 +244,7 @@ RULES.path = (ctx) => {
     const to = old && ctx.gone.get(old);
     const now = to && old === clean && ctx.set.has(to) ? [to] : to && old.startsWith(clean + '/') ? [path.posix.dirname(to) + '/'] : (ctx.byBase.get(base) || []).filter((f) => f !== page.rel).slice(0, 3);
     out.push({
-      page, line: s.line, sure: Boolean(old) || w.rooted, quote: token,
+      page, line: s.line, sure: Boolean(old) || w.rooted, quote: cited,
       truth: now.length ? `not there; ${to ? 'moved to' : 'a file of that name is'} ${now.join(' , ')}` : old ? 'was in the repository and is gone' : 'nothing in the repository has this name',
       mend: !now.length ? 'drop it, or name what took its place' : to ? `write ${now[0]}` : `name what took its place (is it ${now[0]}?)`,
     });
@@ -266,19 +266,19 @@ function globRe(g) {
   return globs.get(g);
 }
 
-function exists(ctx, token, rooted, from, mod) {
-  if (ctx.set.has(token) || ctx.dirs.has(token)) return true;
+function exists(ctx, cited, rooted, from, mod) {
+  if (ctx.set.has(cited) || ctx.dirs.has(cited)) return true;
   const here = path.posix.dirname(from);
-  if (/[<*{?]/.test(token)) {
-    const re = new RegExp((rooted ? '^' : '(^|/)') + globRe(token) + '(/|$)');
+  if (/[<*{?]/.test(cited)) {
+    const re = new RegExp((rooted ? '^' : '(^|/)') + globRe(cited) + '(/|$)');
     if (ctx.files.some((f) => re.test(f))) return true;
-    return rooted && mod ? ctx.files.some((f) => new RegExp('(^|/)' + globRe(token) + '(/|$)').test(f)) : false;
+    return rooted && mod ? ctx.files.some((f) => new RegExp('(^|/)' + globRe(cited) + '(/|$)').test(f)) : false;
   }
   // Pages shorten paths: from their own folder, their mod's folder, or any tail of the full path.
-  for (const b of [here, mod && `suite/${mod}`, 'knowledge', 'minecraft', 'minecraft/kubejs']) if (b && (ctx.set.has(`${b}/${token}`) || ctx.dirs.has(`${b}/${token}`))) return true;
-  const base = path.posix.basename(token);
-  if ((ctx.byBase.get(base) || []).some((f) => f === token || f.endsWith('/' + token)) && !(rooted && /^(knowledge|tools|suite)\//.test(token))) return true;
-  return !rooted && [...ctx.dirs].some((d) => d.endsWith('/' + token));
+  for (const b of [here, mod && `suite/${mod}`, 'knowledge', 'minecraft', 'minecraft/kubejs']) if (b && (ctx.set.has(`${b}/${cited}`) || ctx.dirs.has(`${b}/${cited}`))) return true;
+  const base = path.posix.basename(cited);
+  if ((ctx.byBase.get(base) || []).some((f) => f === cited || f.endsWith('/' + cited)) && !(rooted && /^(knowledge|tools|suite)\//.test(cited))) return true;
+  return !rooted && [...ctx.dirs].some((d) => d.endsWith('/' + cited));
 }
 
 // The text of a tool and of the tools it loads or starts, so an option it hands on counts as known.
