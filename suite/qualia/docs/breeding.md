@@ -36,7 +36,7 @@ At least one of `inherit`, `carry` and `outcome`. A quale is written once: by `i
 | `aggregate` | no | How the parents' values become one. Any rule the quale's shape allows as a combine (`weighted`, `lowest`, `highest`, `union`, `shared`, with an optional `min_share`), `"mean"`, `"pick"` or `"pick_each"`. Left out: the quale's own `combine`; a quale with none must name one |
 | `through` | no | A change to the reading, as in a carry rule ([through](carry-rules.md#through)); not on labels |
 | `value` | one of the three | A fixed value to set, written as the shape writes values |
-| `number` | one of the three | A Heddle quantity, landed by the shape's way back from a number ([carry rules](carry-rules.md#a-formula-number)); the subjects below are what it reads. Refused on labels |
+| `number` | one of the three | A Heddle quantity, landed by the shape's way back from a number ([carry rules](carry-formulas-and-hooks.md#a-formula-number)); the subjects below are what it reads. Refused on labels |
 | `to` | no | Who receives the value: a list of `"offspring"`, `"parent_a"`, `"parent_b"`. Left out: `["offspring"]` |
 
 `aggregate` goes only with `from`, and `through` not with `value`.

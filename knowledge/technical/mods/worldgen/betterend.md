@@ -3,7 +3,7 @@ title: "BetterEnd: New Dawn"
 summary: End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations/rituals disabled in pack while worldgen and items stay open.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/betterend/**
 relates_to:
@@ -14,7 +14,7 @@ relates_to:
 
 # BetterEnd: New Dawn
 
-**Mod ID:** `betterend` `21.0.44` (unofficial BetterEnd continuation; requires [BCLib](bclib.md) `21.0.35`, [WorldWeaver](../../../archive/mods-legacy/wover.md), [WunderLib](../../../archive/mods-legacy/wunderlib.md); required by [Dynamic Trees - BetterEnd](../../../archive/mods-legacy/dtbetterend.md)). Registers `715` blocks, `826` items, `6` entity types, `1` recipe type (`betterend:infusion`), and `869` recipes.
+**Mod ID:** `betterend` `21.0.44` (unofficial BetterEnd continuation; requires [BCLib](bclib.md) `21.0.35`, [WorldWeaver](../../../archive/mods-legacy/wover.md), [WunderLib](../../../archive/mods-legacy/wunderlib.md); required by [Dynamic Trees - BetterEnd](../../../archive/mods-legacy/dtbetterend.md)). Registers `725` blocks, `839` items, `6` entity types, `1` recipe type (`betterend:infusion`), and `869` recipes.
 
 ## Role in Faetouched
 
@@ -41,7 +41,7 @@ Retained for End worldgen, atmosphere, and materials:
 
 ## Test Pack
 
-`test` — adds 826 items, 715 blocks, 6 entities, and worldgen (`betterend:infusion` excluded from light list; `reference/testpack-tiers.json`).
+`test` — adds blocks, items, entities, and worldgen (`betterend:infusion` excluded from light list; `reference/testpack-tiers.json`).
 
 ## Open Questions
 

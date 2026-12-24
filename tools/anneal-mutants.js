@@ -13,7 +13,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
-const { withBuildSlot } = require('./headless-slots.js');
+const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
 const { copySuite } = require('./suite.js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -194,8 +194,8 @@ function annealTests(jdk, dir) {
   const env = { ...process.env, JAVA_HOME: jdk.home };
   const r = withBuildSlot('anneal mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(dir, 'gradlew.bat'), ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true });
-  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true, minutes: PIECE_MINUTES });
+  return { status: r.status, timedOut: r.timedOut, out: (r.stdout || '') + (r.stderr || '') };
 }
 
 function main() {
@@ -225,7 +225,7 @@ function main() {
       fs.writeFileSync(file, text);
       const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
       if (!caught) missed++;
-      const why = r.status === 0 ? '; every test passed' : /error: /.test(r.out) ? '; it did not compile' : '';
+      const why = r.timedOut ? '; it ran past its time limit' : r.status === 0 ? '; every test passed' : /error: /.test(r.out) ? '; it did not compile' : '';
       console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${caught ? '' : why})`);
     }
   } finally {
