@@ -480,7 +480,7 @@ h.inSlotAgain(opts, 'bare', async () => {
       take('server', s.acquireSlot({ scratch: m.scratch, wait: 60 }, want('pack', { reserveGb: 7.5, ticketAt: 1000 }), m.deps)),
     ];
     await m.deps.sleep(1);
-    all.push(take('build', s.acquireSlot({ scratch: m.scratch, wait: 60 }, want('build', { reserveGb: 2.5 }), { ...m.deps, freemem: () => 8 })));
+    all.push(take('build', s.acquireSlot({ scratch: m.scratch, wait: 60 }, want('build', { reserveGb: 2.5 }), m.deps)));
     all.push(take('pausing turn', wholeNow(m, { pauses: true }, { wait: 60 })));
     for (let i = 0; i < 20; i++) await m.deps.sleep(1000);
     assert.deepStrictEqual([...order].sort(), ['build', 'pausing turn']);
