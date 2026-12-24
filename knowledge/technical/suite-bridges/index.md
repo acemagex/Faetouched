@@ -20,3 +20,4 @@ Each custom NeoForge mod in `suite/` keeps its canonical standalone technical do
 | Lode | [suite-lode.md](suite-lode.md) | [suite/lode/docs/index.md](../../../suite/lode/docs/index.md) |
 | Trellis | [suite-trellis.md](suite-trellis.md) | [suite/trellis/docs/index.md](../../../suite/trellis/docs/index.md) |
 | Tendon | [suite-tendon.md](suite-tendon.md) | [suite/tendon/docs/index.md](../../../suite/tendon/docs/index.md) |
+| Haft and Helm | [suite-haftandhelm.md](suite-haftandhelm.md) | [suite/haftandhelm/docs/index.md](../../../suite/haftandhelm/docs/index.md) |

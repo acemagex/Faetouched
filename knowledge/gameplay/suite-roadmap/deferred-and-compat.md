@@ -1,9 +1,9 @@
 ---
 title: Deferred Suite Features, Compat Mods & Parked Work
-summary: Ledger of deferred features on the 8 built suite mods, planned Create/Dynamic Trees/AgriCraft compat mods, Woodcutting, Instinct, and shelved ideas.
+summary: Ledger of deferred features on the 8 built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.
 kind: proposal
 status: draft
-updated: 2026-12-22
+updated: 2026-12-23
 depends_on:
   - knowledge/gameplay/suite-roadmap/index.md
 relates_to:
@@ -37,8 +37,7 @@ Each item below is intentionally deferred until its first real consumer arrives:
 Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, and FTB Teams stay optional hooks inside each suite mod; **separate compatibility mods** exist only where version-pinned mixins or hard hooks touch a large external mod:
 
 - **Create Compatibility Mod (Phase 3a/3b):** Hard hooks into Create `6.0.10` for (1) **Effluvia's Create half** (fans, nozzles, open pipe ends, kinetic Gas Vent), (2) **Tailor Qualia carry hooks** (washing, heated mixing, sequenced assembly, spout filling — replacing rejected 3×3 generated recipe variants), (3) Create filter & Factory Gauge *"at least X"* Qualia attribute, and (4) fluid-blending hooks where differing Qualia fluids meet in tanks/pipes.
-- **Dynamic Trees Compatibility Mod (Woodcutting / Carpenter):** Treats suite mods as optional; supplies standing-tree & felled-log Stint target providers, `BranchDestructionData` 4-way branch-break rule, saved felled-log entity, and Carpenter timber-scribe geometry reading (`bole`, `crook`, `fork`, `burl`).
-- **Woodcutting System Mod (`B-237`):** Requires `stint` + `heddle`; implements felling steps (aimed notch via `stint:carve`, creak-stopped back cut, felling wedges, synthetic lean) and ground-log trimming ([Craft Designs](../professions/craft-designs.md)).
+- **Pollard (`pollard`, [#52](https://github.com/acemagex/Faetouched/issues/52)):** One mod for woodcutting, in place of the two planned before. It requires Heddle and Dynamic Trees, and brings the tree as a target, its lean, the 4-way branch rule and the felling steps ([Felling by the Lean](../professions/felling-by-the-lean.md)). Later: the saved felled log, trimming it on the ground, and the Carpenter's reading of timber (`bole`, `crook`, `fork`, `burl`).
 - **AgriCraft Compatibility Mod (Conditional):** Built only if AgriCraft remains beside Trellis and needs native `AgriGrowthConditionRegistry` / Qualia / Effluvia bridges.
 - **Exception-Only Pack Java Jar (Reserve Only):** Unpublished pack-only jar created *only* if single-profession Java fits no reusable mechanism mod; registers strictly into suite registries.
 

@@ -1,0 +1,9 @@
+# Haft and Helm's test tools, registered by minecraft/kubejs/startup_scripts/faetouched_haft.js (issue 122)
+faetouched:haft_pickaxe
+faetouched:haft_axe
+faetouched:haft_sword
+faetouched:haft_pickaxe_head
+faetouched:haft_axe_head
+faetouched:haft_whetstone
+faetouched:haft_rag
+faetouched:haft_mending_bench

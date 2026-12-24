@@ -156,6 +156,17 @@
       "how": "UNCERTAIN: no tag names version 1.2.16; took default branch 1.20, last commit before the Modrinth version date 2026-07-13 (2024-05-17); no candidate declares 1.2.16"
     },
     {
+      "id": "anneal",
+      "dir": "anneal",
+      "name": "Anneal",
+      "version": "0.1.0",
+      "file": "anneal-0.1.0.jar",
+      "resolved_at": "2026-12-24T00:26:01Z",
+      "repo": null,
+      "match": "own",
+      "how": "own mod: suite/anneal/ in this repository"
+    },
+    {
       "id": "apothic_attributes",
       "dir": "apothic_attributes",
       "name": "Apothic Attributes",
@@ -2471,6 +2482,17 @@
       "how": "UNCERTAIN: no tag names version 4.2.1; took branch 1.21.1-MAIN (named for 1.21.1), last commit before the Modrinth version date 2026-11-10 (2025-10-09), whose gradle.properties says mod_version=3.1.3; also tried: branch 1.21.1-TESTING (named for 1.21.1), last commit before the Modrinth version date 2026-11-10 (2025-08-17), whose gradle.properties says mod_version=3.1.2; branch 1.21.1-gravestone-MAIN (named for 1.21.1), last commit before the Modrinth version date 2026-11-10 (2025-05-22), whose gradle.properties says mod_version=3.0.1; default branch master, last commit before the Modrinth version date 2026-11-10 (2026-11-10); no candidate declares 4.2.1"
     },
     {
+      "id": "haftandhelm",
+      "dir": "haftandhelm",
+      "name": "Haft and Helm",
+      "version": "0.2.0",
+      "file": "haftandhelm-0.2.0.jar",
+      "resolved_at": "2026-12-24T00:26:01Z",
+      "repo": null,
+      "match": "own",
+      "how": "own mod: suite/haftandhelm/ in this repository"
+    },
+    {
       "id": "hangglider",
       "dir": "hangglider",
       "name": "Hang Glider",
@@ -2670,6 +2692,23 @@
       "commit": "39370a72dcb2a90bdc8352f510d8ccba9583e05c",
       "match": "exact",
       "how": "tag 0.8.2+1.21.1 contains the installed version"
+    },
+    {
+      "id": "immersive_portals_core",
+      "dir": "immersive_portals_core",
+      "name": "Immersive Portals for (Neo)Forge",
+      "version": "6.0.7",
+      "file": "immersive_portals-6.0.7-all.jar",
+      "resolved_at": "2026-12-23T18:38:19Z",
+      "repo": "https://github.com/iPortalTeam/ImmersivePortalsModForNeo",
+      "found_by": "Modrinth project's source link",
+      "license": "Apache-2.0",
+      "default_branch": "1.21",
+      "repo_size_kb": 43833,
+      "ref": "v6.0.7",
+      "commit": "aede93a4865fe4aab5dd2781fb38ab3e5cecd63b",
+      "match": "exact",
+      "how": "tag v6.0.7 equals the installed version"
     },
     {
       "id": "incontrol",
