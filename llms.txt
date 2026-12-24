@@ -160,7 +160,7 @@
 - [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.13.2), the library for in-world physical crafting and gathering stints.
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.5.0), the Stint-based live-session gardening mod.
-- [Faetouched Fixes](fixes/docs/index.md): Canonical router and status matrix for Faetouched Fixes (1.20.0): 11 active fixes, 6 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router and status matrix for Faetouched Fixes (1.22.0): 11 active fixes, a Flywheel trial switch, 6 for Immersive Portals, 1 dormant and 3 parked.
 
 ## Contributor & Workflow Guides (v2)
 
@@ -183,6 +183,8 @@
 - [Dev Loop & Author Playtest Rules](knowledge/guides/testing/dev-loop-and-author-checks.md): Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
 - [Headless Server & Slots](knowledge/guides/testing/headless-server.md): Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and...
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
+- [Where Jobs Run](knowledge/guides/testing/where-jobs-run.md): One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.
+- [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 
 ## Reference & Machine-Readable Data
 

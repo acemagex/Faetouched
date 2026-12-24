@@ -44,6 +44,10 @@ Not installed; weighed only if a profile points at the cost they address (the au
 
 - **Create: Threaded Trains**: runs the railway network's calculations on a second thread beside the server tick; server-side; its page says it works with all Create 6 versions and warns that add-ons touching Create's train code can freeze or crash the server. Evaluate if the spark scenario S1 in the [stack limits report](../../../../reference/research/2026-11-11-stack-limits.md) shows `GlobalRailwayManager.tick` as the cost. First check: [Create: Power Loader](../../../archive/mods-legacy/create_power_loader.md) adds a mixin to `Train#tick`, the kind of add-on the warning is about. Its version for NeoForge 1.21.1 and its mod ID are not confirmed yet.
 
+## Known fault: hitches from its drawing library
+
+Flywheel, inside Create's jar, makes the drawing thread wait for low-priority helper threads whenever the processors are busy, above all over new land and with no machine near. Cause, reports and repairs: [Flywheel's hitches](../../../../reference/research/2026-12-24-flywheel-hitches.md). With a shader pack on, Flywheel turns itself off and the fault is gone.
+
 ## Open questions
 
 - Create 6 changed many internals. Check each Create addon against 6.0.10 before relying on it.
