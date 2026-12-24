@@ -57,7 +57,7 @@ It declares the knack `<namespace>:<path>`: one behaviour (Java, from a mod) wit
 }
 ```
 
-**Refused when it loads** (the log line names the knack): an empty `name` or an empty `cost` list; no `behaviour`, or one nobody registered (the line lists the registered ones); an unknown key; `settings` that are not an object or that the behaviour refuses; a `cost.when` the behaviour does not take, or two costs with one `when`; a `cost.amount` that does not read; a sound or cue key the behaviour does not name, a sound event that does not exist, a colour that does not read; `on_activate` on a behaviour that is never activated; the namespaces `minecraft` and `knack`.
+**Refused when it loads** (the log line names the knack): text that is not JSON; an empty `name` or an empty `cost` list; no `behaviour`, or one nobody registered (the line lists the registered ones); an unknown key; `settings` that are not an object or that the behaviour refuses; a `cost.when` the behaviour does not take, or two costs with one `when`; a `cost.amount` that does not read; a sound or cue key the behaviour does not name, a sound event that does not exist, a colour that does not read; `on_activate` on a behaviour that is never activated; the namespaces `minecraft` and `knack`.
 
 **Not refused:** a rule of a type nobody registered (a typo in `"type"`) is no read error in Heddle: it loads as a stand-in that answers 0 (or no), with one line in the log. So a misspelt type in a cost's amount costs nothing: Heddle logs the type once, and `/knack list` names each knack that holds one.
 
@@ -108,6 +108,6 @@ A tool type with each source, as the shape of what Knack reads:
 }
 ```
 
-**Refused when it loads:** two active slots (a tool never has more than one active knack); `knack:has` anywhere in `stacks` or a pick's `when` (it asks a stack's knacks, which the tool type decides; the schema does not catch this, the game does); a slot with two sources (`knacks` with `pick`); a duplicate or malformed slot ID; a `stacks` or pick condition that does not answer on a client (a type nobody registered is named as such); a condition that does not read; no slots, an unknown key, the namespaces `minecraft` and `knack`.
+**Refused when it loads:** text that is not JSON; two active slots (a tool never has more than one active knack); `knack:has` anywhere in `stacks` or a pick's `when` (it asks a stack's knacks, which the tool type decides; the schema does not catch this, the game does); a slot with two sources (`knacks` with `pick`); a duplicate or malformed slot ID; a `stacks` or pick condition that does not answer on a client (a type nobody registered is named as such); a condition that does not read; no slots, an unknown key, the namespaces `minecraft` and `knack`.
 
 **Kept, with a log line:** a slot naming a knack with no file (knack files may arrive in a later pack), and a passive slot naming a knack that is activated: each is left out of the slot.
