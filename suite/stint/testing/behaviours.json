@@ -346,6 +346,21 @@
       "file": "stint/src/main/java/dev/acemagex/stint/replay/Recording.java"
     },
     {
+      "name": "inputs-held-first",
+      "says": "a step draws an input from the held stack first, then from the first slot that fits",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Inputs.java"
+    },
+    {
+      "name": "refused-holds-nothing",
+      "says": "a player whose first step refuses holds nothing, keeps the target they held, and no begin is told",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "refused-keeps-numbers",
+      "says": "a target's numbers are drawn once, also when its first begin is refused",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
       "name": "paying-ends-its-own",
       "says": "a stint begun from inside another's paying on the same target is neither ended nor emptied by it",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"

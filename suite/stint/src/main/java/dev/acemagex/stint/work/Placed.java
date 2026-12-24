@@ -1,12 +1,14 @@
 package dev.acemagex.stint.work;
 
 import dev.acemagex.stint.api.Workpieces;
+import dev.acemagex.stint.data.Defs.PieceRule;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
@@ -31,6 +33,18 @@ public record Placed(List<Piece> pieces) {
         final Set<Workpiece.Entity> found = new LinkedHashSet<>();
         for (final BlockPos p : places) if (level.isLoaded(p)) Workpiece.at(level, p).ifPresent(found::add);
         return new Placed(found.stream().filter(e -> !e.from().isEmpty()).map(e -> new Piece(e.from(), () -> !e.isRemoved())).toList());
+    }
+
+    /** Whether a target file is for what stands at these places (0.21.0): each a workpiece its rule fits. One that asks nothing is for anything. */
+    public static boolean fits(final PieceRule rule, final ServerLevel level, final List<BlockPos> places) {
+        if (rule.asks() == 0) return true;
+        for (final BlockPos p : places) {
+            final Workpiece.Entity e = level.isLoaded(p) ? Workpiece.at(level, p).orElse(null) : null;
+            if (e == null) return false;
+            final ItemStack from = e.from();
+            if (!rule.fits(from.isEmpty() ? Optional.empty() : Optional.of(BuiltInRegistries.ITEM.getKey(from.getItem())), from::is, e.pattern())) return false;
+        }
+        return !places.isEmpty();
     }
 
     /** What rules read: the item of the first piece. */

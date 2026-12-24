@@ -13,7 +13,7 @@ public final class StintBegunEvent extends StintEvent {
         this.fromRelease = fromRelease;
     }
 
-    /** True when it began on a released record, its members and numbers reused. */
+    /** True when it began on a released record, its members and numbers reused; also on one kept for its numbers alone when its first begin was refused (0.21.0). */
     public boolean fromRelease() {
         return fromRelease;
     }

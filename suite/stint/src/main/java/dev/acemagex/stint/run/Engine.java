@@ -52,6 +52,7 @@ import dev.acemagex.stint.seq.Progress;
 import dev.acemagex.stint.work.Placed;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -467,7 +468,9 @@ public final class Engine implements Stints, StintRecords {
         StintStart refused = null;
         // 0.14.0: a piece put down half worked goes on under the file it began under, whichever others could take it
         final Optional<TargetFile> own = touched instanceof Touched.Block b ? workFile(player.serverLevel(), b.pos()) : Optional.empty();
-        for (final TargetFile tf : own.isPresent() ? List.of(own.get()) : data().targets().values()) {
+        for (final TargetFile tf : own.isPresent() ? List.of(own.get()) : data().asked()) {
+            // 0.21.0: a file for other workpieces is as good as not there, so it refuses nothing either
+            if (own.isEmpty() && touched instanceof Touched.Block b && !Placed.fits(tf.pieces(), player.serverLevel(), List.of(b.pos()))) continue;
             final TargetFound found;
             try {
                 found = tf.spec().find(new FindContext(player.serverLevel(), Optional.of(player), touched));
@@ -482,6 +485,7 @@ public final class Engine implements Stints, StintRecords {
                 }
                 case TargetFound.Found f -> {
                     final Optional<Rec> again = file().get(f.target().identity());
+                    if (again.isEmpty() && own.isEmpty() && !Placed.fits(tf.pieces(), player.serverLevel(), f.target().members())) continue;
                     return again.isPresent() ? takeUp(player, again.get()) : start(player, tf, f.target(), null);
                 }
                 default -> { }
@@ -499,6 +503,9 @@ public final class Engine implements Stints, StintRecords {
             case TargetFound.Refused r -> new StintStart.Refused(r.reason());
             case TargetFound.Found f -> {
                 final Optional<Rec> existing = file().get(f.target().identity());
+                // 0.21.0: named outright, a file still takes only the workpieces it is for; one put down half worked is its own
+                final boolean own = touched instanceof Touched.Block b && workFile(player.serverLevel(), b.pos()).filter(tf.get()::equals).isPresent();
+                if (existing.isEmpty() && !own && !Placed.fits(tf.get().pieces(), player.serverLevel(), f.target().members())) yield new StintStart.NotThis();
                 yield existing.isPresent() ? takeUp(player, existing.get()) : start(player, tf.get(), f.target(), null);
             }
             default -> new StintStart.NotThis();
@@ -572,6 +579,10 @@ public final class Engine implements Stints, StintRecords {
         // 0.9.0: a live session's mechanic says who may join it, before its room is looked at
         final boolean joins = lives.playing(r) && !sessions.holds(player, r);
         if (joins && !lives.mayJoin(r, player)) return new StintStart.NotThis();
+        // 0.21.0: one on which nothing has begun is asked as a new one is, before anybody holds it
+        final Map<Integer, Optional<Component>> asked = Begins.untouched(r) && !overdue(r) ? askOpen(r, seq, player) : Map.of();
+        final Optional<Component> no = Begins.refusal(asked.values());
+        if (no.isPresent()) return new StintStart.Refused(no.get());
         final Optional<Component> held = sessions.claim(player, r);
         if (held.isPresent()) return new StintStart.Refused(held.get());
         resolveDue(r);
@@ -591,14 +602,59 @@ public final class Engine implements Stints, StintRecords {
         if (Progress.complete(seq.optionals(), states(r))) {
             complete(r, Optional.of(player));
         } else {
+            Optional<Component> refused = Optional.empty();
             for (final int i : Progress.open(seq.optionals(), states(r))) {
                 if (!alive(r)) break;
-                beginStep(r, seq, i, Optional.of(player));
+                final Optional<Component> why = beginStep(r, seq, i, Optional.of(player), asked);
+                if (why.isPresent()) refused = why;
             }
+            if (letGo(r, refused)) return new StintStart.Refused(refused.get());
         }
         if (!alive(r)) return gone(r, seq, failedIn);
         listener.changed(r);
         return new StintStart.Resumed(view(r));
+    }
+
+    /** 0.21.0: what each open step not yet begun says to beginning now for this player: why not, or empty. Nothing is drawn or changed. */
+    private Map<Integer, Optional<Component>> askOpen(final Rec r, final SequenceFile seq, final ServerPlayer player) {
+        final Map<Integer, Optional<Component>> out = new LinkedHashMap<>();
+        final Optional<ServerLevel> level = level(r);
+        if (level.isEmpty()) return out;
+        for (final int i : Progress.open(seq.optionals(), states(r))) {
+            if (!begun(r.steps.get(i))) out.put(i, refusesToBegin(r, i, seq.steps().get(i), level.get(), player, false));
+        }
+        return out;
+    }
+
+    /** Whether a step's deadline or the sequence's clock has run out and is still to be resolved. */
+    private boolean overdue(final Rec r) {
+        return r.clock.isPresent() && r.clock.getAsLong() <= now()
+                || r.steps.stream().anyMatch(s -> s.state == StepState.PENDING && s.deadline.isPresent() && s.deadline.getAsLong() <= now());
+    }
+
+    /**
+     * 0.21.0: when no step began after all, though asked before it would have (a listener of the begin took what it draws),
+     * nobody holds the target; the record stays, and the next touch asks again. Whether it did.
+     */
+    private boolean letGo(final Rec r, final Optional<Component> refused) {
+        if (refused.isEmpty() || !alive(r) || r.released || !Begins.untouched(r)) return false;
+        sessions.release(r);
+        listenerHolders(r);
+        listener.changed(r);
+        return true;
+    }
+
+    /**
+     * 0.21.0: the numbers drawn for a stint that did not begin, kept with the target in a released record, so that asking again
+     * draws no others. Not for a zone, which is staked anew each time, nor for a workpiece: its file may be another by then.
+     */
+    private void keepNumbers(final Rec r, final ServerLevel level) {
+        if (r.numbers.isEmpty() || r.identity().id() instanceof TargetId.Zone) return;
+        if (r.identity().id() instanceof TargetId.AtBlock b && dev.acemagex.stint.work.Workpiece.is(level.getBlockState(b.pos()))) return;
+        r.released = true;
+        file().put(r);
+        places.sync(r);
+        listener.changed(r);
     }
 
     /** What a touch answers when the stint ended inside it: that it failed (0.9.0), or the record as it was. */
@@ -684,6 +740,18 @@ public final class Engine implements Stints, StintRecords {
         final SequenceFile seq = seqOpt.get();
         final Rec r = released != null ? released : new Rec(target, tf.id(), now());
         if (released == null) draw(r, tf, player);
+        // 0.21.0: its first steps are asked before anything begins: one that refuses leaves the target free, and a released record as it was
+        final Rec probe = new Rec(target, tf.id(), now());
+        probe.numbers.putAll(r.numbers);
+        probe.carvedIdentity = r.carvedIdentity;
+        probe.sequence = seq.id();
+        for (final StepDef d : seq.steps()) probe.steps.add(new Rec.Step(d.id(), d.typeId()));
+        final Map<Integer, Optional<Component>> asked = askOpen(probe, seq, player);
+        final Optional<Component> no = Begins.refusal(asked.values());
+        if (no.isPresent()) {
+            if (released == null) keepNumbers(r, player.serverLevel());
+            return new StintStart.Refused(no.get());
+        }
         r.released = false;
         r.plays++;
         r.begun = now();
@@ -713,11 +781,14 @@ public final class Engine implements Stints, StintRecords {
         if (r.identity().id() instanceof TargetId.Zone) zones.watch(r, tf);
         post.accept(new StintBegunEvent(view(r), Optional.of(player), released != null));
         final List<StepState> none = states(r);
+        Optional<Component> why = Optional.empty();
         for (final int i : Progress.open(seq.optionals(), none)) {
             if (!alive(r)) break;
             openStep(r, seq, i, Optional.of(player));
-            beginStep(r, seq, i, Optional.of(player));
+            final Optional<Component> not = beginStep(r, seq, i, Optional.of(player), asked);
+            if (not.isPresent()) why = not;
         }
+        if (letGo(r, why)) return new StintStart.Refused(why.get());
         if (alive(r) && !r.released) {
             listener.changed(r);
             return new StintStart.Begun(view(r));
@@ -875,7 +946,7 @@ public final class Engine implements Stints, StintRecords {
     private Optional<Component> mayAct(final Rec r, final int i, final StepDef d, final ServerPlayer player, final Object act) {
         final Optional<ServerLevel> level = level(r);
         if (level.isEmpty()) return Optional.of(Component.translatable("stint.act.not_open", d.id()));
-        final Optional<Component> no = refusesToBegin(r, i, d, level.get(), player);
+        final Optional<Component> no = refusesToBegin(r, i, d, level.get(), player, false);
         if (no.isPresent()) return no;
         final Ctx<?, ?> c = new Ctx<>(this, r, i, d, level.get(), Optional.of(player));
         c.readOnly = true;
@@ -919,36 +990,42 @@ public final class Engine implements Stints, StintRecords {
         return s.data != null || s.value != null;
     }
 
-    /** Begins an open step that has not begun: its needs, its inputs, its first state, then its type's begin. */
-    private void beginStep(final Rec r, final SequenceFile seq, final int i, final Optional<ServerPlayer> player) {
+    /**
+     * Begins an open step that has not begun: its needs, its inputs, its first state, then its type's begin. Answers why it
+     * refused, once the player has read it; empty when it began or was not asked. {@code asked} holds what the open steps said
+     * a moment ago (0.21.0, {@link #askOpen}): a refusal stands, and needs that were met are not asked again, since they may be random.
+     */
+    private Optional<Component> beginStep(final Rec r, final SequenceFile seq, final int i, final Optional<ServerPlayer> player, final Map<Integer, Optional<Component>> asked) {
         final Rec.Step s = r.steps.get(i);
         final StepDef d = seq.steps().get(i);
-        if (s.state != StepState.PENDING || begun(s)) return;
+        if (s.state != StepState.PENDING || begun(s)) return Optional.empty();
         // a step begins once, when it is open and a player is there (the next touch begins it otherwise; begun is stored as its state)
-        if (player.isEmpty()) return;
+        if (player.isEmpty()) return Optional.empty();
         final Optional<ServerLevel> level = level(r);
-        if (level.isEmpty()) return;
-        final Optional<Component> no = refusesToBegin(r, i, d, level.get(), player.get());
+        if (level.isEmpty()) return Optional.empty();
+        final Optional<Component> said = asked.getOrDefault(i, Optional.empty());
+        final Optional<Component> no = said.isPresent() ? said : refusesToBegin(r, i, d, level.get(), player.get(), asked.containsKey(i));
         if (no.isPresent()) {
             player.get().displayClientMessage(no.get(), true);
-            return;
+            return no;
         }
         if (!d.inputs().isEmpty() && !Readers.drawsItself(d)) {
             final Optional<Component> lacking = drawAll(r, d, level.get(), player.get(), true);
             if (lacking.isPresent()) {
                 // a count that came out higher than when it was asked about above (a random one)
                 player.get().displayClientMessage(lacking.get(), true);
-                return;
+                return lacking;
             }
         }
         setState(r, i, d, d.type().state().initial());
         call(r, seq, i, player, c -> beginRaw(d.type(), c));
+        return Optional.empty();
     }
 
-    /** Why a step would not begin for this player now: its needs, its type's readiness, its inputs; nothing is drawn. */
-    private Optional<Component> refusesToBegin(final Rec r, final int i, final StepDef d, final ServerLevel level, final ServerPlayer player) {
+    /** Why a step would not begin for this player now: its needs (unless {@code met} already), its type's readiness, its inputs; nothing is drawn. */
+    private Optional<Component> refusesToBegin(final Rec r, final int i, final StepDef d, final ServerLevel level, final ServerPlayer player, final boolean met) {
         final Optional<ServerPlayer> p = Optional.of(player);
-        if (d.needs().isPresent()) {
+        if (d.needs().isPresent() && !met) {
             final Verdict v = d.needs().get().test(context(r, level, p).build());
             if (!v.passed()) return Optional.of(v.reason().orElse(Component.translatable("stint.step.needs")));
         }
@@ -965,8 +1042,7 @@ public final class Engine implements Stints, StintRecords {
      */
     private Optional<Component> drawAll(final Rec r, final StepDef d, final ServerLevel level, final ServerPlayer p, final boolean take) {
         final List<InputDef> ins = d.inputs();
-        final List<ItemStack> from = new ArrayList<>(p.getInventory().items);
-        from.addAll(p.getInventory().offhand);
+        final List<ItemStack> from = stacks(p);
         final int[] wants = ins.stream().mapToInt(in -> inputsWanted(r, d, in, level, Optional.of(p))).toArray();
         final int[] held = from.stream().mapToInt(ItemStack::getCount).toArray();
         final Inputs.Allotted a = Inputs.allot(wants, k -> ins.get(k).item().isPresent(), held, (k, slot) -> matches(ins.get(k), from.get(slot)));
@@ -1139,7 +1215,7 @@ public final class Engine implements Stints, StintRecords {
         for (final int j : Progress.opened(opt, before, after)) {
             if (!alive(r)) return;
             openStep(r, seq, j, player);
-            beginStep(r, seq, j, player);
+            beginStep(r, seq, j, player, Map.of());
         }
         if (alive(r)) listener.changed(r);
     }
@@ -2136,6 +2212,11 @@ public final class Engine implements Stints, StintRecords {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(in.item().orElseThrow());
     }
 
+    /** 0.21.0: a player's stacks in the order a step draws from them, the held one first. */
+    private static List<ItemStack> stacks(final ServerPlayer p) {
+        return Inputs.heldFirst(p.getInventory().items, p.getInventory().selected, p.getInventory().offhand);
+    }
+
     static int count(final ServerPlayer p, final InputDef in) {
         int n = 0;
         for (final ItemStack st : p.getInventory().items) if (matches(in, st)) n += st.getCount();
@@ -2147,9 +2228,7 @@ public final class Engine implements Stints, StintRecords {
         final InputDef in = d.input().orElseThrow();
         final List<ItemStack> taken = new ArrayList<>();
         int left = want;
-        final List<ItemStack> slots = new ArrayList<>(p.getInventory().items);
-        slots.addAll(p.getInventory().offhand);
-        for (final ItemStack st : slots) {
+        for (final ItemStack st : stacks(p)) {
             if (left <= 0) break;
             if (!matches(in, st)) continue;
             final ItemStack split = st.split(Math.min(left, st.getCount()));
