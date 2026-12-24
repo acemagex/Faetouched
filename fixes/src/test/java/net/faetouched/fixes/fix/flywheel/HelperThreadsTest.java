@@ -44,13 +44,14 @@ import org.objectweb.asm.tree.VarInsnNode;
  * {@link #theMixinNamesPlacesFlywheelHas} holds those names against the jar.
  */
 @Timeout(60)
-class HelperThreadsTest {
+public class HelperThreadsTest { // public: the woven class lives in another package and calls wake()
 
     private static final int HELPERS = 4;
     private static final int FLYWHEELS_PRIORITY = 3;
     private static final String EXECUTOR = "dev.engine_room.flywheel.impl.task.ParallelTaskExecutor";
 
     private final List<Runnable> cleanUp = new ArrayList<>();
+    private final AtomicBoolean executeCameBack = new AtomicBoolean();
 
     @AfterEach
     void putBack() {
@@ -67,6 +68,7 @@ class HelperThreadsTest {
         HelperThreads.use(HelperThreads.State.FLYWHEEL);
         final Thread drawing = executeWhileALockIsHeld(executor);
         until("the drawing thread is blocked", () -> drawing.getState() == Thread.State.BLOCKED);
+        assertFalse(executeCameBack.get());
     }
 
     @Test
@@ -76,6 +78,7 @@ class HelperThreadsTest {
         cleanUp.add(flywheels::stopWorkers);
         final Thread drawing = executeWhileALockIsHeld(flywheels);
         until("the drawing thread is blocked", () -> drawing.getState() == Thread.State.BLOCKED);
+        assertFalse(executeCameBack.get());
     }
 
     @Test
@@ -84,7 +87,7 @@ class HelperThreadsTest {
         HelperThreads.use(HelperThreads.State.NONE);
         final Thread drawing = executeWhileALockIsHeld(executor);
         drawing.join(10_000);
-        assertFalse(drawing.isAlive(), "execute came back although the lock was held");
+        assertTrue(executeCameBack.get(), "execute came back although the lock was held");
     }
 
     @Test
@@ -234,7 +237,10 @@ class HelperThreadsTest {
         }, "stands in for a helper without a processor");
         holder.start();
         held.await();
-        final Thread drawing = new Thread(() -> executor.execute(() -> { }), "stands in for the drawing thread");
+        final Thread drawing = new Thread(() -> {
+            executor.execute(() -> { });
+            executeCameBack.set(true); // not reached when it throws, which would end the thread too
+        }, "stands in for the drawing thread");
         cleanUp.addFirst(() -> {
             letGo.countDown();
             join(holder);
