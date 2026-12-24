@@ -3,7 +3,7 @@ title: Custom Mob Engineering
 summary: EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js
 depends_on:
@@ -80,4 +80,5 @@ Every custom mob must satisfy all six before implementation:
 ## Sources
 
 - Archived v1 snapshot: [custom-mobs.md](../../archive/pilot-v1-world/custom-mobs.md) (source audit of EntityJS 1.5.2, GeckoLib 4.9.3, KubeJS 2101.7.2, Alex's Mobs/Caves, Mowzie's, Twilight Forest).
+- How other games move creatures, warn, surround and cross water, with five proposed steps: [creature movement](../../../reference/research/2026-12-24-creature-movement.md) (research; decides nothing).
 - Working reference mobs: `prototypes/custom-mobs/smoke-test/README.md` (scripts beside it).
