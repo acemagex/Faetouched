@@ -3,7 +3,7 @@ title: "Instinct: How the Mind Works"
 summary: "The engine's tick order, its seams to a host, saving and reloading, the checker's groups of refusals, and what each package may name."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/core/**
   - suite/instinct/src/main/java/dev/acemagex/instinct/tool/**
@@ -26,6 +26,7 @@ The mind never touches the world. What it knows arrives as named facts, and what
 | `dev.acemagex.instinct.api` | what a script or another mod may ask and tell | the game |
 | `dev.acemagex.instinct.way` | a straight way walked in thought (`Line`), over land it is told of | the JDK alone |
 | `dev.acemagex.instinct.core` | the condition language (`Expr`), the vocabulary (`Vocabulary`, the jar's `shelf.json`), the checker (`Checker`, `Interval`), the tree as checked (`Tree`), the engine (`Mind`) | the JDK alone |
+| `dev.acemagex.instinct.core.group` | creatures that hunt together: the file (`Group`), whose turn it is (`Turns`), the parts and calls (`Pack`) | `core`, the JDK |
 | `dev.acemagex.instinct.core.json` | a JSON reader that keeps key order and finds keys written twice, with line and column | the JDK alone |
 | `dev.acemagex.instinct.tool` | the command line, stories and their logs, the random run, the picture | `core`, the JDK |
 
@@ -57,6 +58,34 @@ Beyond a state that `commits` nothing is asked, and the tasks around it are paus
 | Trouble | `Mind.settle(why)`: a state that stays begins anew, a move goes back to `start`. `recent()` gives the last twenty changes. A failure of what the vocabulary says cannot fail is settled the same way |
 | Calls from inside | A task may end, settle or reload its mind from inside `start` or `stop`: the change under way is made whole first. It may not tick it. What a host call throws comes out of the mind's own call, after the change |
 | Chance | mulberry32 on the creature's seed and a count of draws |
+
+## Groups
+
+Not yet in the game: `core.group` is complete and tested, and nothing calls it.
+
+**Turns belong to the prey,** so that every group that hunts it shares one room. Each tick, whoever would strike says so (`wish`), and `Turns.tick` gives at most one turn that waits to be begun.
+
+- **A round** begins with a blow. Another may join it while its weight fits what is left of the room, and its blow falls at least `between` ticks after the last.
+- **It ends** once no blow is on its way and `between` has passed. Then no blow falls until `pause` is over, counted from the last one. An attack may begin within the pause if its blow falls after it.
+- **The best opening goes first,** then the nearer, judged anew each tick. A better one takes a turn that waits, never one that is begun. Where the best is only too early, the worse ones wait with it: a shorter warning is no way to be always last.
+- **After everyone else** come whoever had the last round to itself, and whoever let a turn lapse unbegun.
+- **An attack broken off** counts as a blow at that moment, and nobody joins its round after it: whoever broke it has the pause. One begun before the break still falls.
+
+**A pack gives parts,** each with a place, to those who do not strike. The prey has eight places round it, counted from the leader's side. That place and its two neighbours stay empty, so the way open to the prey leads to the leader.
+
+| Part | Where |
+|---|---|
+| `aside` | out of the way of an attack that fills the room, from when its turn is given until it is over; before any other part |
+| `cut_off` | ahead of a prey that runs, but not of one that runs to the leader |
+| `drive` | on the far side from the leader; none without a leader of a kind of its own |
+| `behind` | in the half at its back |
+| `feint` | in towards it from a place; whoever has not for longest |
+| `circle` | a place at a time, turning back at the leader's side; the outer ring when the inner is full |
+| `scatter` | away, after the leader's death |
+
+A part is kept for `keep_part` ticks if its place can still be had. With no place to stand one has no part.
+
+**The host** calls `Turns.tick` and `Pack.tick` first in a tick, before anyone acts; `Pack.look` every few ticks and whenever `urgent()`; and `end` however an attack ends. It answers two questions of the land: whether one can stand on a spot, at most once for each place in a look, and whether this member gets there, asked only of whom it would send. Two packs on one prey share turns, but not places. **When the leader dies** the turns that wait go back, they scatter, and then each hunts for itself: no parts, no calls, one attack at a time, and no new leader. A leader that only leaves is followed by the next.
 
 ## Saving, loading, reloading, ending
 
