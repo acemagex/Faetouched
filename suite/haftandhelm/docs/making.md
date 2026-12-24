@@ -16,7 +16,7 @@ depends_on:
 
 # Putting tools together
 
-A tool may be put together from pieces: any items, each a real stack that stays in the tool and comes out of it again. Two kinds of file say what fits. They are read with the others ([Parts, tools, mends and causes](data-files.md)), after the tools, and refused by the same rules. `make/Making.java` holds what becomes of the stacks. It knows no block, player or click.
+A tool, or a [garment](armour.md), may be put together from pieces: any items, each a real stack that stays in the tool and comes out of it again. Two kinds of file say what fits. They are read with the others ([Parts, tools, mends and causes](data-files.md)), after the tools, and refused by the same rules. `make/Making.java` holds what becomes of the stacks. It knows no block, player or click.
 
 ## A piece: `data/<namespace>/haftandhelm/piece/<path>.json`
 
@@ -45,7 +45,8 @@ What an item is to a tool. Any item will do, the game's own included.
 | `parts` | The parts it brings, by their place on the tool, and the part file of each. They stand in the stead of the tool file's own. Of two pieces that bring the same one, the first in the build counts |
 | `mining_speed` | How fast the tool digs with it, against its item's own speed; those of all its pieces multiply. Left out, 1 |
 | `too_hard` | A `#tag` of blocks that give nothing to a tool with this piece |
-| `attributes` | What it adds to the holder's attributes. Added to the item's own attack damage or speed where it has one, so the tooltip shows one number |
+| `attributes` | What it adds to the attributes of whoever holds the tool or wears the garment. Added to the item's own number where it has one, so the tooltip shows one |
+| `against` | For a garment: the share (0 to 1) of a kind of damage it takes off after armour, by the damage type's ID or a `#tag`: `{ "minecraft:fall": 0.15 }` ([What happens to a blow](armour.md#what-happens-to-a-blow)) |
 | `out_with` | What knocks it out: an item, a `#tag` or a list. Left out, nothing does, as with glue |
 | `sound` | A sound as it goes in or comes out. Left out, a knock on wood |
 
@@ -70,7 +71,7 @@ Which pieces together are which tool.
 |---|---|
 | `of` | The places it needs a piece at, and the shape or shapes that fit there. The piece at the first keeps the tool's name (below) |
 | `may_have` | The same for places it can do without |
-| `makes` | The item it is then: of the mod's class, and named by a [tool file](data-files.md). The item decides its look, its abilities and what it may be enchanted with, so a pack that wants a long axe to be another weapon gives it another item and another build |
+| `makes` | The item it is then: of the mod's class for tools or for [garments](armour.md), and named by a [tool file](data-files.md). The item decides its look, its abilities and what it may be enchanted with, so a pack that wants a long axe to be another weapon gives it another item and another build |
 | `components` | Components the made tool has, another mod's too. They go when it is taken apart |
 
 Two builds that one set of pieces could both be are refused, the later by its ID, and so is one that makes an item a piece file names: a tool that was put together is no piece of another. A shape that no piece file has is warned of. Builds stay on the server.

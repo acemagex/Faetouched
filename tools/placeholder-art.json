@@ -907,6 +907,36 @@
    "id": "faetouched:item/haft_on/wrap",
    "template": "haft_on_wrap",
    "palette": "haft_rag"
+  },
+  {
+   "id": "faetouched:item/haft_doublet_cloth",
+   "template": "haft_doublet",
+   "palette": "haft_rag"
+  },
+  {
+   "id": "faetouched:item/haft_plate",
+   "template": "haft_plate",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_mail",
+   "template": "haft_mail",
+   "palette": "haft_stone"
+  },
+  {
+   "id": "faetouched:item/haft_on/points",
+   "template": "haft_points",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_on/rivets",
+   "template": "haft_rivets",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_on/rust",
+   "template": "haft_rust",
+   "palette": "haft_copper"
   }
  ]
 }

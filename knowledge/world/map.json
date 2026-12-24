@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 335,
-  "total_kb": 2149.5,
+  "total_kb": 2155,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1716,12 +1716,12 @@
     "knowledge/gameplay/suite-roadmap/haft-and-helm.md": {
       "id": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "title": "Haft and Helm (Phase 5 Equipment Mod)",
-      "summary": "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings.",
+      "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces. Planned: cloth linings.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5631,
-      "kb": 5.5,
+      "bytes": 6008,
+      "kb": 5.9,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -3995,9 +3995,9 @@
       "summary": "A shader pack loader compatible with most OptiFine shader packs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2144,
-      "kb": 2.1,
+      "updated": "2026-12-24",
+      "bytes": 3071,
+      "kb": 3,
       "depth": 3,
       "covers": [
         "minecraft/config/iris.properties",
@@ -4594,12 +4594,12 @@
     "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
       "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
       "title": "Haft and Helm (Faetouched Pack Integration)",
-      "summary": "How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for.",
+      "summary": "How Faetouched uses Haft and Helm (0.4.0): three test tools and two garments, their pieces, the mending bench, what wears and mends them, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 3923,
-      "kb": 3.8,
+      "updated": "2026-12-24",
+      "bytes": 8259,
+      "kb": 8.1,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",

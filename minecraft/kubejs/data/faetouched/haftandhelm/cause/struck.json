@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "on": "struck",
+  "tools": [
+    "faetouched:doublet",
+    "faetouched:cap"
+  ],
+  "wear": {
+    "cloth": 0.3,
+    "lining": 1,
+    "cords": 0.3,
+    "plate": 0.2,
+    "mail": 0.2
+  }
+}

@@ -7,7 +7,16 @@
     "faetouched:hilt": "as faetouched:edge",
     "faetouched:finish": "as faetouched:edge",
     "faetouched:wedge": "as faetouched:edge",
-    "faetouched:glue": "as faetouched:edge"
+    "faetouched:glue": "as faetouched:edge",
+    "faetouched:cloth": "as faetouched:edge",
+    "faetouched:lining": "as faetouched:edge",
+    "faetouched:cords": "as faetouched:edge",
+    "faetouched:plate": "as faetouched:edge",
+    "faetouched:mail": "as faetouched:edge",
+    "faetouched:rust": "as faetouched:edge",
+    "faetouched:damp": "as faetouched:edge",
+    "faetouched:doublet": "as faetouched:edge",
+    "faetouched:cap": "as faetouched:edge"
   },
   "modNames": {
     "haftandhelm": {

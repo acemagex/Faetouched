@@ -1,6 +1,6 @@
 ---
 title: Haft and Helm (Phase 5 Equipment Mod)
-summary: "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench, assembly from nested pieces. Planned: armour, cloth linings."
+summary: "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces. Planned: cloth linings."
 kind: proposal
 status: draft
 updated: 2026-12-24
@@ -15,7 +15,7 @@ relates_to:
 
 # Haft and Helm (Phase 5 Equipment Mod)
 
-**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, mending by hand and at a bench, and [tools put together from pieces](../../../suite/haftandhelm/docs/making.md); **only three test tools use it** ([in the pack](../../technical/suite-bridges/suite-haftandhelm.md)), and armour is not built.
+**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, mending by hand and at a bench, [tools put together from pieces](../../../suite/haftandhelm/docs/making.md), and [armour](../../../suite/haftandhelm/docs/armour.md) of the same kind; **only three test tools and two test garments use it** ([in the pack](../../technical/suite-bridges/suite-haftandhelm.md)).
 
 ## Goal & Scope
 
@@ -41,8 +41,9 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
 Composite item rendering is the highest-cost piece (4–6 weeks, mostly rendering/art) and must **not** gate gameplay validation:
 
 1. **Wear slice (built, [three test tools and the bench](../../technical/suite-bridges/suite-haftandhelm.md)):** physical wear states, symptoms, and the mending bench on fixed tools first: new pack items that borrow vanilla looks, so no live tool or recipe changes. **Author play stop:** *"Is physical upkeep a pleasure or a nag?"*
-2. **Phase 5 full assembly & composite drawing:** Built: the pieces' storage in the tool's own components (read through Heddle's stack parts), and the in-world loop on the mending bench: pieces are laid down one by one, and the right item knocks one out again. To come: linings, and multi-layer tinted item rendering (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
-3. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
+2. **Phase 5 full assembly & composite drawing:** Built: the pieces' storage in the tool's own components (read through Heddle's stack parts), the in-world loop on the mending bench (pieces are laid down one by one, and the right item knocks one out again), and a made tool drawn from its pieces' own pictures. To come: tinting one picture by material (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
+3. **Armour that wears and is cared for:** Built: garments whose pieces and wear decide what a blow does, with a lining as one of the pieces. To come: linings by cloth, their Qualia, and dyes. The switch-off of enchanting waits for this step.
+4. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
 
 ## Pending Spikes & Open Questions
 

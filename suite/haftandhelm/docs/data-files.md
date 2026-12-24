@@ -1,6 +1,6 @@
 ---
 title: "Haft and Helm Data Files: Parts, Tools, Mends & Causes"
-summary: "The JSON files that name a tool's parts, their states and symptoms, what mends them and what wears them; with the mod's rule types."
+summary: "The JSON files that name the parts of a tool or garment, their states and symptoms, what mends and what wears them; with the mod's rule types."
 kind: reference
 status: active
 updated: 2026-12-24
@@ -14,7 +14,7 @@ depends_on:
 
 # Parts, tools, mends and causes
 
-A pack says in four kinds of file which parts its tools have, what wears them and what mends them, in its own namespace (`mypack` below). Two more, for tools put together from pieces, are in [Putting tools together](making.md). All are read at every data load, `/reload` included, in this order: parts, tools, pieces, builds, mends, causes.
+A pack says in four kinds of file which parts its tools and garments have, what wears them and what mends them, in its own namespace (`mypack` below). Two more, for tools put together from pieces, are in [Putting tools together](making.md). Where these pages say tool, a [garment](armour.md) is meant too, unless they say otherwise. All are read at every data load, `/reload` included, in this order: parts, tools, pieces, builds, mends, causes.
 
 A file that cannot be used is refused whole, with one line in the log that names it and says why; the rest load. A refused part takes with it the tool and piece files that name it. A cause that lists several tools, or a mend that lists several parts, goes on for those that were read, with a warning; it is refused only if none was. A key no such file has is refused, so a typo is caught at once. What only looks wrong (a cause about a part no tool has) is warned of and kept. `/haftandhelm list` shows what was read and what was refused.
 
@@ -67,13 +67,16 @@ What a part does to its tool while it is in a state. A state without them does n
 | Key | What |
 |---|---|
 | `mining_speed`, `damage` | How fast it mines and how hard it hits, against a sound tool's 1. The numbers of all its parts multiply. Speed counts for the whole dig, enchantments and all, and is never less than an empty hand's |
-| `works` | `false`: it digs and hits as an empty hand (its swing keeps its own speed, and a hit what enchantments add), has no abilities, and nothing wears it until it is mended |
-| `rattle` | A sound at each block, hit and use |
-| `slips` | At each block, hit and use, the `chance` (0 to 1) that it goes at once `to` a later state |
+| `protection` | How well a garment protects, against a sound one's 1, 0 to 10. The numbers of all its parts multiply ([What happens to a blow](armour.md#what-happens-to-a-blow)) |
+| `gap` | The `chance` (0 to 1) that a blow finds a way past the garment, and a `sound` as one does |
+| `attributes` | What it adds to the attributes of whoever holds the tool or wears the garment, by the attribute's ID. Added to the item's own number where it has one |
+| `works` | `false`: it digs and hits as an empty hand (its swing keeps its own speed, and a hit what enchantments add), has no abilities, and nothing wears it until it is mended. A garment stops nothing |
+| `rattle` | A sound at each block, hit and use, and at each blow on a garment |
+| `slips` | At each of the same, the `chance` (0 to 1) that it goes at once `to` a later state |
 | `flies` | As the state begins, the item it `shows` is seen to fly off, or of a tool put together from pieces the one at the place that `piece` names. The part goes `back_to` an earlier state when its owner walks into it. The tool stays in the hand, and what flies holds nothing, so nothing is lost with it. It lies for a minute |
 | `sound` | A sound as the state begins |
 
-Damage that a machine or a mod takes (`"on": "damage"`) neither rattles a part nor makes it slip.
+Damage that a machine or a mod takes (`"on": "damage"`), and time (`"on": "worn"`), neither rattle a part nor make it slip.
 
 ## A tool: `data/<namespace>/haftandhelm/tool/<path>.json`
 
@@ -89,7 +92,7 @@ Damage that a machine or a mod takes (`"on": "damage"`) neither rattles a part n
 
 | Key | What |
 |---|---|
-| `items` | One item ID or a list. An item belongs to one tool file: a second file that names it is refused. An item that is not of the mod's class ([The item class](item-class.md)) never wears, and is warned of |
+| `items` | One item ID or a list. An item belongs to one tool file: a second file that names it is refused. An item of neither of the mod's classes ([tools](item-class.md), [garments](armour.md)) never wears, and is warned of |
 | `parts` | Each part's place on the tool, 1 to 16 of them, and the part file it is of. The tooltip lists them in this order. The [pieces](making.md) of a made tool may bring others |
 | `abilities` | NeoForge's item abilities it has, by name. `axe_strip`, `axe_scrape` and `axe_wax_off` work on a click as an axe's do. `sword_sweep` sweeps. A shovel's and a hoe's uses on a block are not built |
 
@@ -116,7 +119,7 @@ One way to mend a part. How each is done, and which is chosen when several fit: 
 | Key | What |
 |---|---|
 | `name` | What a player reads at each stroke |
-| `where` | `hand`: use held, the tool in the main hand. `bench`: on a mending bench, stroke by stroke |
+| `where` | `hand`: use held, the tool or garment in the main hand. `bench`: on a mending bench, stroke by stroke |
 | `parts` | The part files it mends, one ID or a list. Each has the states `to` and `at_least` |
 | `with` | What it is done with: an item, a `#tag` or a list. Left out, only in the hand: nothing at all |
 | `to` | The state it brings the part back to the beginning of |
@@ -144,21 +147,27 @@ Every cause that fits an event counts, and their wear adds up.
 
 | Key | What |
 |---|---|
-| `on` | `break_block`: it broke a block, but not one that breaks at a touch. `hit`: it hit a living thing. `use_on_block`: it changed a block it was used on. `damage`: anything else took durability, and the wear is for each point taken |
-| `tools` | The tool files it is about, one ID or a list. Left out: every tool |
+| `on` | `break_block`: it broke a block, but not one that breaks at a touch. `hit`: it hit a living thing. `use_on_block`: it changed a block it was used on. `damage`: anything else took durability, and the wear is for each point taken. For a garment: `struck`, a blow, for each point of it before armour, and `worn`, a second on a player's body ([What wears it](armour.md#what-wears-it)) |
+| `tools` | The tool files it is about, one ID or a list. Left out: every tool. A cause that can never happen to a tool it names is warned of |
+| `by` | Only with `struck`: the kinds of damage it is about, a damage type's ID, a `#tag` or a list. Left out: every blow |
 | `when` | A Heddle condition. Left out: always |
 | `wear` | How much each place wears: a number or a Heddle quantity. Below 0 mends. A place the tool lacks is passed over |
 
 A rule in `when` or `wear` is asked about the tool as it was before the event:
 
-| It reads | `break_block`, `use_on_block` | `hit` | `damage` |
+| It reads | `break_block`, `use_on_block` | `hit` | `damage`, `struck`, `worn` |
 |---|---|---|---|
-| Item | the tool | the tool | the tool |
-| Block and position | the block as it was | where the target stands, no block | where the holder stands, no block |
-| Entity | the holder | the target, even when it died of the hit | the holder |
+| Item | the tool | the tool | the tool or garment |
+| Block and position | the block as it was | where the target stands, no block | where the holder or wearer stands, no block |
+| Entity | the holder | the target, even when it died of the hit | the holder or wearer |
 | Actor | the holder, if a player | the same | the same |
 
-A machine or a mod may take durability and name nobody. A `damage` rule then has the overworld and the tool, and nothing else.
+Under a name, with Heddle's `"subject"`, it reads more:
+
+- **Each piece of a tool that was put together,** by its place: `{ "type": "item_is", "item": "#minecraft:wool", "subject": "lining" }`. Without a piece there a condition says no.
+- **Who struck,** in a `struck` rule: `attacking_entity`, and `direct_attacking_entity` for the arrow or whatever else touched the wearer, as the game's own predicates call them. They are missing where nobody did.
+
+A machine or a mod may take durability and name nobody. A `damage` rule then has the overworld, the tool and its pieces, and nothing else.
 
 ## Rule types
 

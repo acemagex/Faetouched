@@ -13,3 +13,8 @@ faetouched:haft_wedge
 faetouched:haft_whetstone
 faetouched:haft_rag
 faetouched:haft_mending_bench
+faetouched:haft_doublet
+faetouched:haft_cap
+faetouched:haft_doublet_cloth
+faetouched:haft_plate
+faetouched:haft_mail

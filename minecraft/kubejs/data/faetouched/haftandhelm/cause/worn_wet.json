@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "on": "worn",
+  "tools": [
+    "faetouched:doublet",
+    "faetouched:cap"
+  ],
+  "when": {
+    "type": "predicate",
+    "predicate": "faetouched:haft_wet"
+  },
+  "wear": {
+    "damp": 4,
+    "rust": 0.2
+  }
+}

@@ -1,3 +1,5 @@
+// `/haftandhelm kit armour`: a sound doublet with a plate, one with mail that is nearly due for every symptom, a cap, and what they
+// are put together from and mended with, from the loot table faetouched:haft_armour.
 // `/haftandhelm kit pieces`: what the tools are put together from, on a mending bench, from the loot table faetouched:haft_pieces.
 // `/haftandhelm kit`: Haft and Helm's test tools and all that mends them, from the loot table faetouched:haft_kit. The last
 // pickaxe is nearly due for every symptom: its edge is dull after two blocks of stone, its head loose after three, its haft cracked
@@ -17,5 +19,6 @@ ServerEvents.commandRegistry(function (event) {
   event.register(HaftKitCommands.literal('haftandhelm').then(HaftKitCommands.literal('kit')
     .requires(function (src) { return src.hasPermission(2) })
     .executes(gives('faetouched:haft_kit'))
-    .then(HaftKitCommands.literal('pieces').executes(gives('faetouched:haft_pieces')))))
+    .then(HaftKitCommands.literal('pieces').executes(gives('faetouched:haft_pieces')))
+    .then(HaftKitCommands.literal('armour').executes(gives('faetouched:haft_armour')))))
 })

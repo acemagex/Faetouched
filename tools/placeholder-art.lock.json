@@ -130,5 +130,11 @@
   "minecraft/kubejs/assets/faetouched/textures/item/haft_on/long_handle.png": "64a4f34e1ab5a914b74ddc96b646e31124b2369d",
   "minecraft/kubejs/assets/faetouched/textures/item/haft_on/wedge.png": "00ca3d3acd11f8637a365f3162566af615cdefc3",
   "minecraft/kubejs/assets/faetouched/textures/item/haft_on/glue.png": "133b849ccd6cedcc6674bac15ebaf0cad193a680",
-  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/wrap.png": "44c04ad8ee49195a51eda73cb66186e123ea4862"
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/wrap.png": "44c04ad8ee49195a51eda73cb66186e123ea4862",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_doublet_cloth.png": "1c979f10d461f1ffac7b89894b52b9c0d798fb5a",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_plate.png": "c819c29ddc96d68ffd3fb171a35588fc2b69c718",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_mail.png": "fff32b6860a9e5b91b6f2578abd008859ec775a6",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/points.png": "7d38ccbf26683b9605c0c857469fa2f530c4a454",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/rivets.png": "ce21fe7f410ef914e0bf23cf0d332e04379762e3",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/rust.png": "d631658726dd56bd43945a0f1f087b73fe663dbc"
 }

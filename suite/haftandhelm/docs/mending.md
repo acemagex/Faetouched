@@ -20,7 +20,7 @@ A [mend file](data-files.md) says what mends which part, with what, and to which
 
 ## In the field
 
-The tool in the main hand, what mends it in the other (or nothing, where the file names nothing), and use held for `takes` ticks. Letting go early, or changing what mends it on the way, changes and costs nothing. A block that has its own use still gets the click first. A stroke is heard every 8 ticks, which is in the code and not in a file. A mend that needs nothing does not mind what the other hand holds.
+The tool in the main hand, what mends it in the other (or nothing, where the file names nothing), and use held for `takes` ticks. A garment is mended this way too, before the same click would [put it on](armour.md#putting-it-on-and-mending-it). Letting go early, or changing what mends it on the way, changes and costs nothing. A block that has its own use still gets the click first. A stroke is heard every 8 ticks, which is in the code and not in a file. A mend that needs nothing does not mind what the other hand holds.
 
 ## At a mending bench
 

@@ -23,6 +23,10 @@
     {"file":"haft_piece/bad-speed.json","kind":"haft_piece","path":"$.mining_speed","keyword":"minimum","expect":"a speed below 0"},
     {"file":"haft_build/bad-of-nothing.json","kind":"haft_build","path":"$.of","keyword":"minProperties","expect":"a tool of no pieces"},
     {"file":"haft_build/bad-no-shape.json","kind":"haft_build","path":"$.of.head","keyword":"anyOf","expect":"a place that nothing fits"},
-    {"file":"haft_build/bad-makes-tag.json","kind":"haft_build","path":"$.makes","keyword":"pattern","expect":"a tag where one item belongs"}
+    {"file":"haft_build/bad-makes-tag.json","kind":"haft_build","path":"$.makes","keyword":"pattern","expect":"a tag where one item belongs"},
+    {"file":"haft_part/bad-gap-no-chance.json","kind":"haft_part","path":"$.states[1].symptoms.gap","keyword":"required","expect":"a gap that does not say how often"},
+    {"file":"haft_part/bad-protection.json","kind":"haft_part","path":"$.states[1].symptoms.protection","keyword":"minimum","expect":"a protection below 0"},
+    {"file":"haft_piece/bad-against-share.json","kind":"haft_piece","path":"$.against.minecraft:fall","keyword":"maximum","expect":"more than all of a kind of damage"},
+    {"file":"haft_cause/bad-by-not-struck.json","kind":"haft_cause","path":"$.on","keyword":"const","expect":"a kind of damage where there is no blow"}
   ]
 }

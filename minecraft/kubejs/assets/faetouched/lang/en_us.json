@@ -113,6 +113,11 @@
   "item.faetouched.haft_wedge": "Wedge",
   "item.faetouched.haft_whetstone": "Whetstone",
   "item.faetouched.haft_rag": "Rag",
+  "item.faetouched.haft_doublet": "Test Doublet of Parts",
+  "item.faetouched.haft_cap": "Test Cap of Parts",
+  "item.faetouched.haft_doublet_cloth": "Cut Doublet",
+  "item.faetouched.haft_plate": "Breastplate",
+  "item.faetouched.haft_mail": "Mail",
   "item.faetouched.haft_mending_bench": "Mending Bench",
   "block.faetouched.haft_mending_bench": "Mending Bench"
 }

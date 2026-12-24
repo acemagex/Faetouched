@@ -1,6 +1,6 @@
 ---
 title: "Haft and Helm (Faetouched Pack Integration)"
-summary: "How Faetouched uses Haft and Helm (0.3.0): three test tools, the pieces they are made of, the mending bench, what wears and mends them, and the art to come."
+summary: "How Faetouched uses Haft and Helm (0.4.0): three test tools and two garments, their pieces, the mending bench, what wears and mends them, and the art to come."
 kind: reference
 status: active
 updated: 2026-12-24
@@ -15,9 +15,9 @@ depends_on:
 
 # Haft and Helm (Pack Integration)
 
-Haft and Helm (`haftandhelm`) gives tools parts that wear one by one, faults that show, and mending by hand. How it works is in [suite/haftandhelm/docs/index.md](../../../suite/haftandhelm/docs/index.md); this page holds only what the pack adds. The design is [Haft and Helm](../../gameplay/suite-roadmap/haft-and-helm.md).
+Haft and Helm (`haftandhelm`) gives tools and armour parts that wear one by one, faults that show, and mending by hand. How it works is in [suite/haftandhelm/docs/index.md](../../../suite/haftandhelm/docs/index.md); this page holds only what the pack adds. The design is [Haft and Helm](../../gameplay/suite-roadmap/haft-and-helm.md).
 
-Everything here is a placeholder: names, numbers, sounds, looks, and which piece goes where. No recipe makes these items and no other tool changes. `/haftandhelm kit` gives the tools and what mends them, `/haftandhelm kit pieces` what they are put together from.
+Everything here is a placeholder: names, numbers, sounds, looks, and which piece goes where. No recipe makes these items and no other tool or armour changes. `/haftandhelm kit` gives the tools and what mends them, `/haftandhelm kit pieces` what they are put together from, `/haftandhelm kit armour` the garments, with all that goes into them and mends them.
 
 ## The Items
 
@@ -30,7 +30,7 @@ Everything here is a placeholder: names, numbers, sounds, looks, and which piece
 
 Breaking a block and hitting wear every part, the wrong block for the tool wears edge and haft twice, using the tool on a block wears edge and finish, and any other damage wears the edge. A dull edge shakes the head and the haft loose sooner.
 
-Sound, each tool mines and hits as the game's iron one does. Without the mod's jar the scripts register nothing, and the tag entries are optional.
+Sound, each tool mines and hits as the game's iron one does. Without the mod's jar the scripts register nothing, and the tag entries are optional. With a jar before 0.3.0 the new pieces are left out, with one before 0.4.0 the garments, and so are their kits.
 
 ## The Pieces
 
@@ -51,6 +51,23 @@ Laid on the mending bench in any order they become the tool, and flint or shears
 | `haft_sword_hilt` | the hilt | flint |
 | leather or a carpet | a slightly quicker swing | shears |
 
+## The Garments
+
+| Item | Parts | Worn out |
+|---|---|---|
+| `faetouched:haft_doublet` | cloth, lining, points, damp, and those of the plate or the mail on it | torn cloth, a packed lining, a dented plate and rust protect less; a staved-in plate and a soaked doublet slow its wearer; slack points rattle, then come undone, and torn mail opens: both let some blows through |
+| `faetouched:haft_cap` | cloth, damp | the same |
+
+The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool or rabbit hide), and string or iron nuggets to fasten it. It can have a `haft_plate` or `haft_mail` over it, which bring the armour of their own. A stick takes the lining out, flint the plate or the mail, shears the string. Nuggets are riveted for good. Bare, both garments protect as the game's leather does.
+
+| Piece | Stops |
+|---|---|
+| wool | some of a fall, half of the frost |
+| rabbit hide | some of an arrow, most of the frost, and packs down sooner |
+| `haft_mail` | some of an arrow |
+
+A blow wears every part a little, the lining most. Over a packed lining plate and mail take far more, and arrows tear cloth and mail. Rain and water soak a worn garment and rust its iron slowly, and dry air dries it.
+
 ## Mending
 
 | Where | With | What it does |
@@ -62,10 +79,16 @@ Laid on the mending bench in any order they become the tool, and flint or shears
 | at the bench | stick | wedges a head or a hilt tight |
 | at the bench | slime ball | glues a head again |
 | at the bench | gold nugget | fills a cracked haft and leaves a gold seam |
+| in the hand | string | stitches cloth, and leaves stitches |
+| in the hand | nothing | ties slack points again |
+| in the hand | rag | scours rust off |
+| at the bench | wool | stuffs the lining anew |
+| at the bench | cobblestone | beats dents out of a plate, and takes a little metal for good |
+| at the bench | iron nuggets | closes the links of mail |
 
 ## Testing
 
-`prototypes/haft/commands.json` asks a server with the pack's `test` tier of mods for the files, the tools, the mends, the bench and what the kit gives:
+`prototypes/haft/commands.json` asks a server with the pack's `test` tier of mods for the files, the tools, the mends, the bench and what the kits give, and has an arrow strike a husk that wears a doublet:
 
 ```bash
 node tools/headless-test.js run --tier test --drop-mod immersive_portals_core --commands prototypes/haft/commands.json --wait 60
@@ -75,9 +98,9 @@ While the main folder does not hold the two jars, add `--extra-mod` for each and
 
 ## Enchanting
 
-The tools take the enchantments for mining, loot, sharp weapons and swords through the finer `minecraft:enchantable/*` tags. They stay out of `minecraft:pickaxes`, `minecraft:axes` and `minecraft:swords`, which would also offer Unbreaking and Mending: nothing uses these tools up, so both would do nothing.
+The tools take the enchantments for mining, loot, sharp weapons and swords, and the garments those for armour, through the finer `minecraft:enchantable/*` tags. They stay out of `minecraft:pickaxes`, `minecraft:axes`, `minecraft:swords`, `minecraft:chest_armor` and `minecraft:head_armor`, which would also offer Unbreaking and Mending: nothing uses these items up, so both would do nothing.
 
-EMI writes a repair recipe for every item with durability. `minecraft/kubejs/assets/emi/recipe/filters/faetouched_haft.json` hides the false ones for these three.
+EMI writes a repair recipe for every item with durability. `minecraft/kubejs/assets/emi/recipe/filters/faetouched_haft.json` hides the false ones for these five.
 
 ## Art to Come
 
@@ -89,5 +112,9 @@ A tool that was put together is drawn from its pieces ([how](../../../suite/haft
 - `haft_whetstone.png`, `haft_rag.png`
 - `haft_soft_pickaxe_head.png`, `haft_sword_blade.png`, `haft_sword_hilt.png`, `haft_handle.png`, `haft_long_handle.png`, `haft_wedge.png`: the other pieces, each lying alone
 - `haft_on/`: `pickaxe_head.png`, `soft_pickaxe_head.png`, `axe_head.png`, `sword_blade.png`, `sword_hilt.png`, `handle.png`, `long_handle.png`, `wedge.png`, `glue.png`, `wrap.png`: each piece where it sits on a tool. Their models are in `models/haftandhelm/piece/`
+- `haft_doublet_cloth.png`, `haft_plate.png`, `haft_mail.png`: what a doublet is made of, lying alone and drawn over one another as the doublet
+- `haft_on/points.png`, `haft_on/rivets.png`: what fastens it. `haft_on/rust.png`: laid over a rusted plate or mail
+
+A doublet that never was put together, and the cap, borrow the game's leather ones, pale as undyed wool, and on a body both always do.
 
 A picture laid over the tool may reach its edge: the models that use one name the loader `haftandhelm:layers`, without which it would flicker there ([marks](../../../suite/haftandhelm/docs/mending.md#what-stays)).
