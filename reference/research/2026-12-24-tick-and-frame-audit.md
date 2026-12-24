@@ -1,27 +1,28 @@
 # What the mods do every tick and every frame
 
-**Asked** for the night of 2026-12-24: go through the code of every enabled mod for work done every tick or every frame, and name the worst. **Read, not measured:** every judgement here comes from code and settings. It says where to look with a recorder, not how many milliseconds something costs.
+**Asked** for the night of 2026-12-24: go through the code of every enabled mod for work done every tick or every frame, and name the worst. **Read, not measured:** the verdicts and proposals come from code and settings. The performance session then looked for the first ten in its recordings; what it saw stands in a part of its own.
 
 ## The answer in short
 
-- **No single mod eats the game.** Of 283 enabled jars, 6 are marked heavy (expected to show in a recording), 28 are worth watching in one kind of scene, 152 do a little, 95 do nothing worth a word, and 2 were not read.
+- **spark's background profiler is the first thing to switch off.** It stops the whole game 100 times a second, and the recordings show those stops growing long on a busy computer.
+- **No other mod stands out alone.** Of 283 enabled jars, 6 are marked heavy (expected to show in a recording), 28 are worth watching in one kind of scene, 152 do a little, 95 do nothing worth a word, and 2 were not read.
 - **The dearest work belongs to features this pack does not use:** a loading screen mod that asks the same question for every picture on the HUD, a menu mod that hooks all drawing, a profiler that never sleeps, a search for clouds that are not there.
 - **Most of it can be mended without changing play,** because the same answer is worked out again and again. A few settings are free.
 - **Our own mods are quiet when idle.** Our own gas script has one regular burst (row 16).
 
 ## The twenty worst
 
-In the order I expect them to matter. *Sure* is about what the code does; how much it costs stays open until it is recorded.
+spark stands first because of the recordings; the rest stand in the order I expected from the code. *Sure* is about what the code does; how much it costs stays open until it is recorded.
 
 | # | Mod and place | What it does, in plain words | Proposal | Sure |
 |---|---|---|---|---|
-| 1 | **Smooth Loading Screen**, `juxtui.util.WidgetSkin.fullUiLoaded` | Before each picture of the HUD or a menu is drawn it goes through the whole list of mods to see whether another mod is there, and never remembers the answer. The reader counted about 45 pictures on a full HUD, each asking twice. | **Mend:** remember the answer. Or leave the mod out; it is only for looks. | high |
-| 2 | **FancyMenu**, `MixinPoseStack` | Adds its own bookkeeping to every step of placing things on screen, for every part of every creature. Only Drippy Loading Screen needs the mod here. | **Mend:** skip it outside FancyMenu's own screens. Or leave both mods out. | high; the share of a frame is open |
-| 3 | **Sound Physics Remastered**, `SoundPhysics.evaluateEnvironment` | Sends up to 48 rays with 8 bounces through the world for each new sound, on the sound thread. The next sound that starts waits for that thread, and the frame with it. The pack's numbers are above the mod's own. | **Setting:** 32 rays, 4 bounces, no ambient sounds. It changes the echoes, so listen first. | medium |
-| 4 | **Alex's Caves**, `EntityMixin.ac_collide` | Replaces how every creature and item bumps into things, in every dimension, for the sake of its own moving metal blocks: one more search for each move, and Lithium's faster way is lost. | **Mend:** leave the game's own result alone while no such block is loaded. | high |
-| 5 | **Zombie Awareness**, `ZAUtil.getSenseNearEntity` | Every 5 ticks each idle monster on its list gathers every entity within 64 blocks, then throws the list away 9 times out of 10. Zombies do it one time in three. Worst at night and in caves. | **Mend:** roll the chance first, and ask only for scents. Until then `tickRateAILoop` 5 to 20, which makes monsters slower to notice. | high |
-| 6 | **spark**, `JavaSampler.run` | Its background profiler takes a picture of the server thread 100 times a second for as long as a world is open. Each picture stops every thread of the game for a moment. | **Setting:** `"backgroundProfiler": false` in `config/spark/config.json`. `/spark profiler start` still works. Lost: the history that is already running when a problem starts. | high; the length of a stop is open |
-| 7 | **Twilight Forest**, `CloudEvents.tickWeatherEffects` | Twice a second, in every dimension, looks through 21 x 21 columns around the camera for its own cloud blocks. All in one tick, so it can be a regular small hitch. | **Setting:** `cloudBlockPrecipitationDistance = 0` in `twilightforest-client.toml` and `twilightforest-common.toml`. Lost: rain falling out of cloud blocks. | high |
+| 1 | **spark**, `JavaSampler.run` | Its background profiler takes a picture of the server thread 100 times a second for as long as a world is open. Each picture stops every thread of the game for a moment. | **Setting:** `"backgroundProfiler": false` in `config/spark/config.json`. `/spark profiler start` still works. Lost: the history that is already running when a problem starts. | high, and seen in recordings |
+| 2 | **Smooth Loading Screen**, `juxtui.util.WidgetSkin.fullUiLoaded` | Before each picture of the HUD or a menu is drawn it goes through the whole list of mods to see whether another mod is there, and never remembers the answer. The reader counted about 45 pictures on a full HUD, each asking twice. | **Mend:** remember the answer. Or leave the mod out; it is only for looks. | high |
+| 3 | **FancyMenu**, `MixinPoseStack` | Adds its own bookkeeping to every step of placing things on screen, for every part of every creature. Only Drippy Loading Screen needs the mod here. | **Mend:** skip it outside FancyMenu's own screens. Or leave both mods out. | high; the share of a frame is open |
+| 4 | **Sound Physics Remastered**, `SoundPhysics.evaluateEnvironment` | Sends up to 48 rays with 8 bounces through the world for each new sound, on the sound thread. The next sound that starts waits for that thread, and the frame with it. The pack's numbers are above the mod's own. | **Setting:** 32 rays, 4 bounces, no ambient sounds. It changes the echoes, so listen first. | medium |
+| 5 | **Alex's Caves**, `EntityMixin.ac_collide` | Replaces how every creature and item bumps into things, in every dimension, for the sake of its own moving metal blocks: one more search for each move, and Lithium's faster way is lost. | **Mend:** leave the game's own result alone while no such block is loaded. | high |
+| 6 | **Zombie Awareness**, `ZAUtil.getSenseNearEntity` | Every 5 ticks each idle monster on its list gathers every entity within 64 blocks, then throws the list away 9 times out of 10. Zombies do it one time in three. Worst at night and in caves. | **Mend:** roll the chance first, and ask only for scents. Until then `tickRateAILoop` 5 to 20, which makes monsters slower to notice. | high |
+| 7 | **Twilight Forest**, `CloudEvents.tickWeatherEffects` | Twice a second, in every dimension, looks through 21 x 21 columns around the camera for its own cloud blocks. All in one tick. | **Setting:** `cloudBlockPrecipitationDistance = 0` in `twilightforest-client.toml` and `twilightforest-common.toml`. Lost: rain falling out of cloud blocks. | high |
 | 8 | **Fairy Lights**, `ClientEventHandler.collectFasteners` | Every frame walks every machine, chest and sign in the 25 to 36 chunks around the player to see whether you look at a string of lights, also when there is none. | **Mend:** return at once when no light is hung. | high |
 | 9 | **BCLib**, `RecipeManagerMixin.bcl_sort` | Before each ordinary recipe search it tests every recipe of that kind, and unless two fit the game then searches again. Create's presses, mills, crushers and fans search this way. | **Mend:** let the game's own search answer first. It decides which of two fitting recipes wins, so that must stay as it is. | high; the cost grows with the base |
 | 10 | **LambDynamicLights**, `LambDynLights.getLightmapWithDynamicLight` | While chunks are drawn anew, looks for a moving light near each block, behind one lock that all the workers share, even with no light in the world. | **Mend:** answer at once when there is no light. | medium |
@@ -47,26 +48,55 @@ In the order I expect them to matter. *Sure* is about what the code does; how mu
 
 **Watch when a setting changes: Immersive Portals** ticks every chunk in view, whatever the simulation distance says. Nothing extra at view 8 with simulation 12; at view 16 it is 1,089 chunks instead of 625.
 
+## What the recordings saw
+
+From the performance session on 2026-12-24: 29 runs, creative flight, hidden window, HUD shown. Its recorder looks only while a frame (over about 30 ms) or a tick is late, so this shows who is there in late moments, **not what a normal frame costs**.
+
+**spark: large.** Java's own log has exactly 100 stops a second in every phase after loading. Nearly all of a stop (96%) is waiting until every running thread has halted, so it grows with the threads that wait for a processor:
+
+| Threads waiting for a processor | Share of time stopped | Longest stop |
+|---|---|---|
+| quiet computer | 0.5 to 2% (middle stop 0.12 ms) | 5 to 27 ms |
+| 20 | 3 to 6% | |
+| 27 to 32 (new land, busy computer) | 26 to 28% | 280 ms |
+| 35 to 47 (Nether, midday) | 38 to 83% | 5.3 s |
+
+In those busy runs 37 to 80% of the late frames' time lies inside such stops. **Not proven as the cause yet:** a full computer lengthens both. Runs with spark on and off in turns are queued.
+
+| Row | Seen in late moments |
+|---|---|
+| 2 Smooth Loading Screen | Yes, small: 0.6% of the looks at the drawing thread, in all scenes, never most of a late frame |
+| 3 FancyMenu | Yes, very small in the pose stack. On the server its structure search and packets fill 10 late ticks |
+| 4 Sound Physics | Not tested: the test client is muted and no scene is noisy |
+| 5 Alex's Caves | Yes, small: 1% of the looks at the server, fills 15 late ticks. The whole mod is 3.4% and fills 98, with its dinosaurs' own ticks |
+| 6 Zombie Awareness | Yes, small: 0.4%, fills 8. Flying in creative, so survival may show more |
+| 7 Twilight Forest | Yes, very small, and never a long tick of its own, so my guess of a regular hitch is not borne out |
+| 8 Fairy Lights | Yes, very small; the test base is small |
+| 9 BCLib | Not seen; no scene has a fan over items without a recipe |
+| 10 LambDynamicLights | Very small on the drawing thread; the chunk builders are not recorded |
+
+JourneyMap, unread here, is 2.3% of the looks at the drawing thread and fills 61 late frames, mostly writing map pictures. StreamsReflowing, also unread, is 1% at the server, besides 1.6 to 1.9 processors on its own threads over new land.
+
 ## Five proposals, in order
 
 | # | Do this | Gain | Risk | Effort |
 |---|---|---|---|---|
-| 1 | **Four free settings:** rows 6, 7 and 14, and In Control's | 100 short stops a second gone, a burst twice a second gone, less for each monster | None in ordinary play; clouds stop raining and monsters stop collecting instruments. spark's running history is gone when a problem starts | Minutes |
-| 2 | **A frame batch in Faetouched Fixes:** rows 1, 2 and 8 | Every frame, most with the HUD on and many creatures or machines in view | Low; each keeps its answer | About a day with tests |
-| 3 | **A server batch in Faetouched Fixes:** rows 4, 5, 9 and 15, with both faults above | Every tick, most at night, near farms and in Create bases; survival flight works | Low to medium; collisions and the choice between two recipes need care | Two days with tests |
-| 4 | **Sound Physics' numbers:** row 3 | Fewer held frames when much sounds at once | Echoes change; the author's ear decides | Minutes, and a listen |
+| 1 | **Four free settings:** rows 1, 7 and 14, and In Control's | 100 stops a second gone, a burst twice a second gone, less for each monster | None in ordinary play; clouds stop raining and monsters stop collecting instruments. spark's running history is gone when a problem starts | Minutes |
+| 2 | **A frame batch in Faetouched Fixes:** rows 2, 3 and 8 | Every frame, most with the HUD on and many creatures or machines in view | Low; each keeps its answer | About a day with tests |
+| 3 | **A server batch in Faetouched Fixes:** rows 5, 6, 9 and 15, with both faults above | Every tick, most at night, near farms and in Create bases; survival flight works | Low to medium; collisions and the choice between two recipes need care | Two days with tests |
+| 4 | **Sound Physics' numbers:** row 4 | Fewer held frames when much sounds at once | Echoes change; the author's ear decides | Minutes, and a listen |
 | 5 | **A new land batch in Faetouched Fixes:** rows 10, 11 and 12 | Flying over new land, and rain | Low; land and picture must stay identical, and a test can prove it | One to two days with tests |
 
-Record the rows before building 2, 3 and 5: a row that does not show in a recording is not worth a mend.
+**Switch spark off first, and record again after it:** its stops lie inside the other numbers. Proposals 2 and 3 should wait for the table of normal frames and ticks that performance has queued. In late frames their rows are small, so a mend there would not cure stutter; a row that is small in normal frames too is not worth one. The two faults are worth mending in any case.
 
 **Mods that do nothing here,** by their settings: Chunks Fade In (switched off), Reliable Remover (no rules), Item Obliterator (only the shipped example), Surveyor (no mod uses it). Leaving them out saves little; the author's choice.
 
 ## How to check each with a recorder
 
-- **Rows 1, 2, 8:** stand still in a base with creatures in view, HUD shown and then hidden (F1). Look for `getAllMods`, `MixinPoseStack` handlers and `collectFasteners` on the drawing thread.
-- **Row 3:** a noisy place. Look for the drawing thread waiting under `SoundEngine.play`.
-- **Rows 4, 5, 14, 15:** the surface at night, then a monster farm. Look for `ac_collide`, `getSenseNearEntity`, `immersiveMelodies$injectBaseTick` and `citadel_guardEntityTick`.
-- **Row 6:** start the game with `-Xlog:safepoint` and count the stops named ThreadDump, with the setting on and off.
+- **Rows 2, 3, 8:** stand still in a base with creatures in view, HUD shown and then hidden (F1). Look for `getAllMods`, `MixinPoseStack` handlers and `collectFasteners` on the drawing thread.
+- **Row 4:** a noisy place. Look for the drawing thread waiting under `SoundEngine.play`.
+- **Rows 5, 6, 14, 15:** the surface at night, then a monster farm. Look for `ac_collide`, `getSenseNearEntity`, `immersiveMelodies$injectBaseTick` and `citadel_guardEntityTick`.
+- **Row 1:** start the game with `-Xlog:safepoint` and count the stops named ThreadDump, with the setting on and off.
 - **Row 9:** a Create base with a processing fan and items lying in its stream that have no recipe. Look for `bcl_sort`.
 - **Rows 7, 16:** stand still for a minute and look at single long ticks, not the average.
 - **Rows 10, 11, 18:** fly over new land. Look for `getLightmapWithDynamicLight`, `getNoiseBiome` by caller, and threads waiting in `getPoissonDiscs`.
@@ -76,11 +106,11 @@ Record the rows before building 2, 3 and 5: a row that does not show in a record
 ## How it was done, and what could not be checked
 
 1. `tools/hot-paths.js` opened every enabled jar, nested ones too, listed what the game calls each tick, frame or chunk, and followed the calls from there ([how to use it](../../knowledge/guides/reading-mod-jars.md)).
-2. Four readers went through the code of the 134 mods with something to read. I read our own mods and the small rest. I checked rows 1, 2, 4, 5, 7, 8, 9, 14 and 20 and the Oil Canister fault again in the installed jars, and the settings of rows 3, 6, 7 and 14.
+2. Four readers went through the code of the 134 mods with something to read. I read our own mods and the small rest. I checked rows 2, 3, 5, 6, 7, 8, 9, 14 and 20 and the Oil Canister fault again in the installed jars, and the settings of rows 1, 4, 7 and 14.
 3. The list below says how each mod was read: **code** (source or bytecode), or **scan** (only the tool's list, because it showed next to nothing).
 
 - **Two mods were not read, because their licences forbid it:** StreamsReflowing and JourneyMap. A recording can still show what they cost.
-- **No numbers on time.** Counts such as "16,000 a tick" are the most the code can do, not what it did.
+- **No numbers on time from the reading.** Counts such as "16,000 a tick" are the most the code can do, not what it did.
 - **The tool does not see** calls from one mod into another, reflection, or settings that switch code off. A mod marked "scan" could hide something there.
 - **Some sources are of a neighbouring version;** where it mattered the installed jar was read.
 - **Earlier work this builds on:** [the speed study](2026-12-17-speed/README.md) of the game's own ticking and drawing.
