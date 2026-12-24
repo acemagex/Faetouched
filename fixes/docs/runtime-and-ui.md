@@ -60,11 +60,17 @@ All 10 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix
 | Create and Create Deco | 3 | 3 (616, 598 and 1 of 699 items; two starts crashed) |
 | Create alone | 3 | 0 |
 | Create, Create Deco and the lock | 3 | 0, with 109 entries written by Create Deco's thread |
-| The same with the lock switched off | 2 | 2 |
+| The same with the lock switched off | 3 | 3 |
+
+Left to chance (no pause, no Fixes, starts taken in turn), 60 starts with Create Deco lost entries four times and 60 without it never did. Two of the four lost about 590 items and crashed in `Registry initialization` (`Index 0 out of bounds for length 0`); two lost one item (`schematicannon`, `tree_fertilizer`) and **came up as if nothing were wrong**.
 
 ### The crashes seen in this pack
 
-`create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (2026-12-22), `create:wrench` and `create:potato_cannon` (2026-12-23), all on Java 25. **This cause is very likely, not proven, for them:** the forced loss gives the same error from the same place, `create:wrench` among them, and Create Deco 2.1.3 was loaded in the last four (the first one's log is gone). None of their logs records which items were registered. An early check then compared the registry with `Registrate.getAll`, which reads the damaged table, so its silence proved nothing.
+`create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (2026-12-22), `create:wrench` and `create:potato_cannon` (2026-12-23), all on Java 25. **This cause is very likely, not proven, for them:** the forced loss gives the same error from the same place, `create:wrench` among them, and Create Deco 2.1.3 was loaded in the last four (the first one's log is gone). None of their logs records which items were registered.
+
+**The silent loss happened here too.** Of 257 kept logs, two show a session with exactly one Create item missing: `create:steam_engine` (2026-12-18) and `create:mechanical_mixer` (2026-12-22, a world open for two seconds). Both sessions ended in a crash of another cause. The mark to search a log for is `Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: create:<item>`, on that item's recipe and loot table.
+
+An early check then compared the registry with `Registrate.getAll`, which reads the damaged table, so its silence proved nothing.
 
 - **Ruled out: [JDK-8385993](https://bugs.openjdk.org/browse/JDK-8385993).** Java's C2 compiler, from JDK 23 on, can read null or 0 from an object it wrongly optimised away (`ReduceAllocationMerges`). The fourth crash came with `-XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges` set. These arguments still avoid that bug elsewhere: its test program gives wrong values on this Java every time without them. The fix is in JDK 28; the backport to 25 is open (2026-12-22).
 - **Not needed for it:** `-XX:+UseCompactObjectHeaders`; the first crash came without it.
