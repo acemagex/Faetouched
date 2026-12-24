@@ -251,8 +251,8 @@ public final class DefinitionReader {
         final List<String> named = Stream.of("gas", "block", "fluid").filter(v::has).toList();
         if (named.size() > 1) {
             v.fault("", "can name only one of gas, block, fluid");
-        } else if (alone && !named.isEmpty()) {
-            v.fault(named.getFirst(), "is for a rule with partners");
+        } else if (alone) {
+            Stream.of("gas", "block", "fluid", "floor", "cells").filter(v::has).limit(1).forEach(k -> v.fault(k, "is for a rule with partners"));
         }
         for (final String[] pair : new String[][] {{"state", "block"}, {"layers", "gas"}}) {
             if (v.has(pair[0]) && !v.has(pair[1])) {
@@ -270,7 +270,7 @@ public final class DefinitionReader {
             }
             default -> null;
         };
-        return new Reaction.Rig(partner, v.has("floor") ? known(v, "floor", Kind.BLOCK) : null, v.whole("layers", 1, LAYERS, LAYERS),
+        return new Reaction.Rig(partner, v.has("floor") ? known(v, "floor", Kind.BLOCK) : null, v.whole("layers", 1, LAYERS, 0),
                 v.whole("cells", 1, RIG_CELLS, 1), v.has("expect") ? v.line("expect") : null);
     }
 

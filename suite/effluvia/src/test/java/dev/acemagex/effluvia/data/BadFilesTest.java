@@ -84,6 +84,15 @@ class BadFilesTest {
                 + "\"rig\":{\"block\":\"t:b\",\"floor\":\"t:f\",\"cells\":2,\"expect\":\"it goes\"}}", from, to, fault);
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
+            "expect":"it goes"        | "floor":"t:f"              | rig.floor: is for a rule with partners
+            "expect":"it goes"        | "cells":2                  | rig.cells: is for a rule with partners
+            """)
+    void rigAlone(final String from, final String to, final String fault) {
+        expectOne("reaction", "{\"format\":1,\"order\":1,\"gas\":\"t:up\",\"when\":[\"sky\"],\"consume\":1,\"rig\":{\"expect\":\"it goes\"}}", from, to, fault);
+    }
+
     /** Changes one thing in a good file and expects one fault that begins so. */
     private static void expectOne(final String kind, final String good, final String from, final String to, final String fault) {
         assertEquals(List.of(), faults(kind, good), "the good file");

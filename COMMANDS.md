@@ -226,7 +226,7 @@ The Java gas engine being built beside the live one. Its test commands need its 
 | Command | What it does | Needs |
 |---|---|---|
 | `/effluvia data` | What Effluvia read from the data packs, and each file it left out with why. | op 2 |
-| `/effluvia rig all\|solo\|density\|side\|permeable\|reactions\|blasts` | Builds glass test chambers 3 blocks east of you, in place of what stands there: each gas, pair or reaction, asleep until you break its red block. `all` and `density` are too big for one build in the pack; the answer says so. | op 2 |
+| `/effluvia rig all\|solo\|density\|side\|permeable\|reactions\|blasts` | Builds glass test chambers 3 blocks east of you, in place of what stands there: each gas, pair or reaction, asleep until you break its red block. The next build takes it away. `all` is too big for one build in the pack; the answer says so. | op 2 |
 | `/effluvia rig gas <gas>` | Every test chamber that has this gas. Example: `/effluvia rig gas faetouched:rime` | op 2 |
 | `/effluvia rig rule <reaction>` | The test chamber of one reaction. Example: `/effluvia rig rule faetouched:freezing` | op 2 |
 | `/effluvia rig clear [force]` | Takes away the last rig built in this dimension. `force` empties its box even if the rig is gone. | op 2 |

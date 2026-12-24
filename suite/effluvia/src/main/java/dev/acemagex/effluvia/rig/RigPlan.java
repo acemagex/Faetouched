@@ -247,23 +247,27 @@ final class RigPlan {
         return c;
     }
 
+    /** Each lies one cell deep where it rests. Gases pass each other only up and down, so two that go the same way lie on different levels, the denser above. */
     private Chamber side(final GasFile light, final GasFile heavy) {
         final Chamber c = new Chamber(2 * PART + 1, 2, 3);
-        for (int x = 0; x < c.width; x++) {
-            for (int y = 0; y < c.height; y++) {
-                for (int z = 0; z < c.depth; z++) {
-                    final GasFile g = x < PART ? light : heavy;
-                    if (x == PART) {
-                        c.put(x, y, z, Chamber.DIVIDER);
-                    } else if (rests(g, y == 0, y == c.height - 1)) {
-                        c.fill(x, y, z, number(g), most(g));
-                    }
+        final boolean rises = light.motion().rising();
+        final boolean apart = rises && !heavy.motion().rising();
+        final int hole = rises ? 0 : 1;
+        for (int z = 0; z < c.depth; z++) {
+            for (int x = 0; x < PART; x++) {
+                c.fill(x, apart ? 1 : 0, z, number(light), most(light));
+                c.fill(PART + 1 + x, apart ? 0 : 1, z, number(heavy), most(heavy));
+                if (!apart) {
+                    // What holds the one that would leave its level.
+                    c.put(rises ? x : PART + 1 + x, rises ? 1 : 0, z, Chamber.GLASS);
                 }
             }
+            c.put(PART, 0, z, Chamber.DIVIDER);
+            c.put(PART, 1, z, Chamber.DIVIDER);
         }
-        c.divide(PART, 0, Chamber.DIVIDER);
+        c.divide(PART, hole, Chamber.DIVIDER);
         c.sign = new Sign(names.gas(light) + " and " + names.gas(heavy) + ", side by side",
-                "the denser " + names.gas(heavy) + " runs under the " + names.gas(light) + " and ends below it" + mayReact(light, heavy), START, List.of());
+                "the denser " + names.gas(heavy) + " gets under the " + names.gas(light) + " and stays over none of it" + mayReact(light, heavy), START, List.of());
         return c;
     }
 
@@ -356,7 +360,7 @@ final class RigPlan {
             c.put(x, y - 1, 0, floor(r));
         }
         switch (partner) {
-            case final Reaction.OfGas g -> c.fill(x, y, 0, all.gasIndex(g.gas()), r.rig() == null ? most(gas(g.gas())) : r.rig().layers());
+            case final Reaction.OfGas g -> c.fill(x, y, 0, all.gasIndex(g.gas()), r.rig() == null || r.rig().layers() == 0 ? most(gas(g.gas())) : r.rig().layers());
             case final Reaction.OfBlock b -> c.put(x, y, 0, new Piece(b.ref(), b.state(), false));
             case final Reaction.OfFluid f -> c.put(x, y, 0, new Piece(f.ref(), Map.of(), true));
         }

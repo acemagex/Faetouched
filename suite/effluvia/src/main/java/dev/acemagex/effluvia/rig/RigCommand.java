@@ -84,6 +84,9 @@ public final class RigCommand {
             if (done.plan().chambers().stream().anyMatch(c -> c.reach > 0)) {
                 text.append("\nSome chambers explode, up to ").append(done.plan().blastGap).append(" blocks away: test in creative, on cleared ground.");
             }
+            if (done.left() != null) {
+                text.append("\nThe rig before it, at ").append(done.left()).append(", had lost its first corner. What is left of it stays.");
+            }
         }
         done.plan().missing.forEach(m -> text.append("\nNo chamber for ").append(m));
         if (done.refused() != null) {

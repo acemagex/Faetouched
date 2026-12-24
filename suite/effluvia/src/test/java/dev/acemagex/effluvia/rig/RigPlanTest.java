@@ -21,6 +21,7 @@ import dev.acemagex.effluvia.rig.RigPlan.Focus;
 import dev.acemagex.effluvia.rig.RigPlan.Section;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -108,7 +109,7 @@ class RigPlanTest {
                             s + ": " + a.sign.what() + " and " + b.sign.what() + " stand too near");
                 }
             }
-            assertTrue(s == Section.DENSITY || box.cells() <= Rig.MOST_CELLS, s + " cannot be built whole: " + box.size());
+            assertTrue(box.cells() <= Rig.MOST_CELLS, s + " cannot be built whole: " + box.size());
         }
         // The worst blast, strength 8, reaches about 14 blocks.
         assertEquals(14, plan(Focus.ALL).blastGap);
@@ -146,13 +147,13 @@ class RigPlanTest {
         final List<String> missed = new ArrayList<>();
         for (final Reaction r : pack.reactions()) {
             for (final Chamber c : plan(new Focus("", r.id())).chambers()) {
-                Room room = new Room(c, true);
+                Room room = new Room(c, true, r);
                 final int gas = pack.gasIndex(r.gas());
                 final int had = room.layers(gas);
                 // A gas that may change by itself first, as its sign warns, gets another draw.
                 final int tries = room.selfStarting ? 5 : 1;
                 for (int t = 0; t < tries && !room.shows(r, gas, had); t++) {
-                    room = new Room(c, true);
+                    room = new Room(c, true, r);
                     room.draws = t;
                     room.open();
                     for (int i = 0; i < 40 && !room.shows(r, gas, had); i++) {
@@ -181,17 +182,53 @@ class RigPlanTest {
             // Any gas: one may have cooled into another on the way.
             assertNotEquals(0, room.gasAt(far), c.sign.what() + ": no gas reached the far end");
         }
-        for (final Chamber c : plan(Focus.ALL, Section.DENSITY).chambers()) {
-            final Room room = new Room(c, false);
-            final int low = c.gases.getFirst().gas();
-            final int high = c.gases.getLast().gas();
-            assertTrue(pack.gases().get(low).motion().density() <= pack.gases().get(high).motion().density(), c.sign.what() + ": the lighter gas is not below");
-            assertFalse(room.cells.isEmpty());
+    }
+
+    /** Two gases that both outlast it: the denser gets under the other, and nowhere stays over it. */
+    @Test
+    void breakingItSortsTwoGases() {
+        final List<String> wrong = new ArrayList<>();
+        final Map<Section, Integer> judged = new EnumMap<>(Section.class);
+        for (final RigPlan.Row row : plan(Focus.ALL, Section.DENSITY, Section.SIDE).rows) {
+            for (final Chamber c : row.chambers()) {
+                final int a = c.gases.getFirst().gas();
+                final int b = c.gases.getLast().gas();
+                final int light = pack.gases().get(a).motion().density() < pack.gases().get(b).motion().density() ? a : b;
+                final int heavy = light == a ? b : a;
+                final Room room = new Room(c, false);
+                assertFalse(room.liesUnder(heavy, light), c.sign.what() + ": sorted before it is opened");
+                room.open();
+                room.run(4000);
+                if (room.liesUnder(light, heavy)) {
+                    wrong.add(row.section() + " " + c.sign.what() + ": the denser stays over the lighter: " + room.gases());
+                }
+                if (room.selfStarting || c.sign.expect().contains("may also react") || room.layers(light) == 0 || room.layers(heavy) == 0) {
+                    continue;
+                }
+                judged.merge(row.section(), 1, Integer::sum);
+                if (!room.liesUnder(heavy, light)) {
+                    wrong.add(row.section() + " " + c.sign.what() + ": the denser never got under the lighter: " + room.gases());
+                }
+            }
         }
+        assertEquals(List.of(), wrong);
+        assertTrue(judged.get(Section.DENSITY) > 80 && judged.get(Section.SIDE) > 8, "too few outlast it: " + judged);
+    }
+
+    /** A partner gas whose file says nothing of its layers lies still in the rig, as every gas there does. */
+    @Test
+    void aPartnerThatSettlesIsNotLaidFull() {
+        final GasFile settling = pack.gases().stream().filter(g -> g.motion().settles()).findFirst().orElseThrow();
+        final Reaction rule = new Reaction("t:rule", 1, prefix + "hydrogen", List.of(new Reaction.OfGas(settling.id())), List.of(Condition.ALWAYS), 1, 1, 1, 0,
+                null, null, false, null, 0, new Reaction.Rig(null, null, 0, 1, "it goes"));
+        final Definitions one = new Definitions(pack.gases(), List.of(rule), List.of(), List.of(), List.of(), List.of(), List.of());
+        final Chamber c = new RigPlan(one, NAMES, EnumSet.of(Section.REACTIONS), Focus.ALL).chambers().getFirst();
+        assertEquals(List.of(CellAccess.MAX_LAYERS - 1), c.gases.stream().filter(f -> f.gas() == pack.gasIndex(settling.id())).map(Chamber.Filled::layers).toList());
     }
 
     /** A chamber as a world of its own. */
     private static final class Room implements CellAccess, Surroundings {
+        private static final String FIRED = "a:the_rule_asked_about";
         /** A cell code for gas, or a piece; air is not there. */
         final Map<List<Integer>, Object> cells = new HashMap<>();
         final Set<String> said = new HashSet<>();
@@ -205,6 +242,11 @@ class RigPlanTest {
 
         /** @param there whether the place or time each rule asks for is this one */
         Room(final Chamber c, final boolean there) {
+            this(c, there, null);
+        }
+
+        /** @param asked the rule that is to tell when it fires, or null */
+        Room(final Chamber c, final boolean there, final Reaction asked) {
             this.c = c;
             this.there = there;
             for (int x = -1; x <= c.width; x++) {
@@ -218,11 +260,18 @@ class RigPlanTest {
                 }
             }
             c.gases.forEach(f -> cells.put(List.of(f.x(), f.y(), f.z()), CellAccess.gas(f.gas(), f.layers())));
-            level = new GasLevel(this, this, Rules.of(pack), "a:world", -64, 320, false);
+            level = new GasLevel(this, this, Rules.of(new Definitions(pack.gases(), pack.reactions().stream().map(r -> r == asked ? telling(r) : r).toList(),
+                    pack.intakes(), pack.sensors(), pack.masks(), pack.detectors(), pack.bleaches())), "a:world", -64, 320, false);
             // Every part of the range comes up, the lowest too, which a chance of 2% waits for.
             engine = new GasEngine(() -> (draws++ * 37 % 101) / 101.0);
             selfStarting = pack.reactions().stream().anyMatch(r -> RigPlan.byItself(r)
                     && c.gases.stream().anyMatch(f -> f.gas() == pack.gasIndex(r.gas())));
+        }
+
+        /** The same rule with a vibration of its own: what it makes, another rule may make as well. */
+        private static Reaction telling(final Reaction r) {
+            return new Reaction(r.id(), r.order(), r.gas(), r.with(), r.when(), r.minLayers(), r.chance(), r.consume(), r.consumeOther(), r.result(), r.burst(),
+                    r.skipUltrawarm(), FIRED, r.bleachRadius(), r.rig());
         }
 
         void open() {
@@ -250,13 +299,29 @@ class RigPlanTest {
                     ? CellAccess.layersOf(cell) : 0).sum();
         }
 
+        /** Whether one gas lies anywhere under another in the same column. */
+        boolean liesUnder(final int gas, final int other) {
+            return cells.entrySet().stream().anyMatch(e -> is(e.getValue(), gas) && cells.entrySet().stream().anyMatch(o -> is(o.getValue(), other)
+                    && o.getKey().get(0).equals(e.getKey().get(0)) && o.getKey().get(2).equals(e.getKey().get(2)) && o.getKey().get(1) > e.getKey().get(1)));
+        }
+
+        private static boolean is(final Object cell, final int gas) {
+            return cell instanceof final Integer code && CellAccess.gasOf(code) == gas;
+        }
+
+        /** Every cell of gas by its place, for a message. */
+        String gases() {
+            return cells.entrySet().stream().filter(e -> e.getValue() instanceof Integer).map(e -> e.getKey() + " " + pack.gases().get(CellAccess.gasOf((Integer) e.getValue())).id()
+                    + " " + CellAccess.layersOf((Integer) e.getValue())).sorted().collect(Collectors.joining("; "));
+        }
+
         int gasAt(final int y) {
             return cells.entrySet().stream().filter(e -> e.getKey().get(1) == y).mapToInt(e -> e.getValue() instanceof final Integer cell ? CellAccess.layersOf(cell) : 0).sum();
         }
 
-        /** Whether the rule's own mark is on the room: what it puts, its burst, the gas it makes, or its gas used up. */
+        /** Whether the rule fired, and what it does is on the room: what it puts, its burst, the gas it makes, or its gas used up. */
         boolean shows(final Reaction r, final int gas, final int had) {
-            return switch (r.result()) {
+            return said.contains(FIRED) && switch (r.result()) {
                 case null -> r.burst() instanceof Reaction.Explosion ? said.contains("explosion") : layers(gas) < had;
                 case final Reaction.MakeGas m -> said.contains("gas " + m.gas()) && (!(r.burst() instanceof Reaction.Explosion) || said.contains("explosion"));
                 default -> said.contains(r.result().toString());
@@ -340,6 +405,7 @@ class RigPlanTest {
 
         @Override
         public void vibrate(final int x, final int y, final int z, final String event) {
+            said.add(event);
         }
 
         @Override

@@ -35,7 +35,7 @@ public record ApiBackend(GasService service) implements EffluviaApi.Backend {
         if (number < 0) {
             throw new IllegalArgumentException("Effluvia runs no gas " + gas);
         }
-        return layers <= 0 ? 0 : layers - service.of(level).add(pos.getX(), pos.getY(), pos.getZ(), number, layers, level.getGameTime());
+        return layers - service.of(level).add(pos.getX(), pos.getY(), pos.getZ(), number, layers, level.getGameTime());
     }
 
     @Override

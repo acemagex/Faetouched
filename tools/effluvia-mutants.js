@@ -195,7 +195,7 @@ const MUTANTS = [
 
   // The test rig
   { name: "a rig with two partners", file: READER, from: "if (named.size() > 1) {", to: "if (false) {", expect: 'BadFilesTest' },
-  { name: "a rig partner nobody asks for", file: READER, from: "else if (alone && !named.isEmpty())", to: "else if (false)", expect: 'BadFilesTest' },
+  { name: "a rig partner nobody asks for", file: READER, from: "} else if (alone) {\n            Stream.of(\"gas\"", to: "} else if (false) {\n            Stream.of(\"gas\"", expect: 'BadFilesTest' },
   { name: "a rig state of no block", file: READER, from: "if (v.has(pair[0]) && !v.has(pair[1])) {", to: "if (false) {", expect: 'BadFilesTest' },
   { name: "a rig state no block has", file: READER, from: "                hasState(v, \"state\", b.ref(), b.state());\n                yield b;", to: "                yield b;", expect: 'BadFilesTest' },
   { name: "a stilled cell still waits", file: LEVEL, from: "        queue.drop(pos);\n", to: "", expect: 'GasLevelTest' },
@@ -204,6 +204,8 @@ const MUTANTS = [
   { name: "settling gas laid full", file: PLAN, from: "g.motion().settles() ? SHORT : FULL", to: "FULL", expect: 'RigPlanTest' },
   { name: "gas and partner side by side", file: PLAN, from: "final int y = up ? i : i + 1;", to: "final int y = i;", expect: 'RigPlanTest' },
   { name: "gas that fades by day under clear glass", file: PLAN, from: "c.roof = Chamber.SHADE", to: "c.reach = 0", expect: 'RigPlanTest' },
+  { name: "gases side by side that never meet", file: PLAN, from: "final int hole = rises ? 0 : 1;", to: "final int hole = rises ? 1 : 0;", expect: 'RigPlanTest' },
+  { name: "a settling partner laid full", file: PLAN, from: "r.rig() == null || r.rig().layers() == 0", to: "false", expect: 'RigPlanTest' },
   { name: "blasts among the rest", file: PLAN, from: "blast || blastBefore ? blastGap", to: "false ? blastGap", expect: 'RigPlanTest' },
   { name: "the heavier gas below", file: PLAN, from: "a.motion().density() <= b.motion().density()", to: "a.motion().density() > b.motion().density()", expect: 'RigPlanTest' },
 

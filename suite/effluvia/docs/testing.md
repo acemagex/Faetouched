@@ -3,7 +3,7 @@ title: "Effluvia Testing"
 summary: "Effluvia's plain tests, its server rows under -Deffluvia.test=true and what each proves, the pack's test E1, and what only a person can judge."
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/effluvia/src/test/java/**
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/test/**
@@ -17,7 +17,7 @@ depends_on:
 
 ## Plain Tests
 
-`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. The rig's test runs each of its chambers for the pack's gases with the real engine, shut and then opened. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
+`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. The rig's test runs each of its chambers for the pack's gases with the real engine, shut and then opened: the rule on the sign fires, and of two gases the denser gets under the other. Two that react, settle or change by themselves need only not end upside down. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
 
 ## Server Rows
 
@@ -37,7 +37,7 @@ depends_on:
 | `keep` | A data load gives the level new rules and keeps the cell that waits |
 | `medium` | Another mod hands gas in and reads it back through Heddle: whole layers only, and asking changes nothing |
 | `api` | A script's way in: gas goes in, is read and is taken by its id, and an unknown id is refused |
-| `rig` | A chamber of the test rig keeps its gas asleep, reacts once opened, and is cleared; a rig that is gone is left alone |
+| `rig` | A chamber of the test rig keeps its gas asleep, reacts once opened, and is cleared; the next build takes it away; a rig that is gone is left alone |
 | `throwing` | Gas is written beside a block that throws, and a listener throws at a vibration |
 | `between` | A cell woken between two ticks is saved before the next, and looking at resting gas saves nothing |
 | `blocks` | Reactions change real blocks: water to ice, a campfire goes out and keeps its facing, a cell becomes water or snow; the freezing is heard once |
@@ -64,7 +64,7 @@ Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run
 |---|---|
 | `solo` | Each gas alone: it rises or sinks, and may settle |
 | `density` | Every two gases, the lighter below |
-| `side` | Gases next to each other in density, side by side |
+| `side` | Gases next to each other in density, side by side; two that go the same way lie on different levels, since gases pass each other only up and down |
 | `permeable` | A rising and a sinking gas through leaves, fences, bars, chains and panes |
 | `reactions` | Each reaction that does not explode |
 | `blasts` | Those that do, far enough apart that none reaches the next |
@@ -72,6 +72,7 @@ Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run
 - `rig gas <gas>` and `rig rule <reaction>` build only the chambers with that gas or of that reaction.
 - A gas that the open sky changes has a stained glass roof, except where that change is what the chamber shows.
 - One build fills at most 65,536 cells, all of them loaded; a bigger one is refused, with its size.
+- A dimension holds one rig, and the next build takes the last away. One whose first corner is broken is left as it is, and the answer says where.
 - A reaction whose partner is a tag needs a `rig` in [its file](data-formats.md#reaction). One that needs an ultrawarm dimension has no chamber. The answer names each that is left out.
 - Only gases Effluvia runs are shown, so beside a script that runs its own clouds the rig is empty. The commands are `/effluvia`'s for the same reason: `/gas` belongs to that script.
 
@@ -80,6 +81,8 @@ Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run
 A cloud saved from the live KubeJS block loads unchanged when `EffluviaApi.cloud` registers the same id, so one startup flag can choose who registers the clouds.
 
 `E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. Run it by name: `--test-world E1`.
+
+**With the gate open Effluvia answers for Heddle's medium**, since a cloud block of its own exists. It runs no gas yet, so it refuses every emission, and the live script's engine is not asked: `H2` fails, and a machine that emits keeps its gas. Take the gate file away after `E1`.
 
 ## Only a Person Can Judge
 

@@ -358,9 +358,11 @@ final class LiveRows {
         final BlockPos partner = gas.offset(1, 1, 0);
         final BlockPos divider = gas.above();
         final String build = "rig rule effluvia_test:freeze";
-        return new Scene("rig", "a chamber is built with its gas asleep, reacts once its red block goes, and is cleared; a rig that is gone is left alone")
+        return new Scene("rig", "a chamber is built with its gas asleep, reacts once its red block goes, and is cleared; the next build takes it away, and a rig that is gone is left alone")
                 .then(1, level -> {
+                    effluvia(level, corner.east(5), build);
                     effluvia(level, corner, build);
+                    require(level.getBlockState(gas.east(5)).isAir(), "the rig before it still stands");
                     effluvia(level, corner, build);
                     require(layers(level, gas, TestClouds.RISING.get()) == 8, "no full cell of gas: " + level.getBlockState(gas));
                     require(level.getFluidState(partner).isSource(), "no water: " + level.getBlockState(partner));

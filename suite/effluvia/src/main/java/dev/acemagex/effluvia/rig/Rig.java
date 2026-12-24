@@ -34,8 +34,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Builds the test rig in the world and takes it away again. A level remembers the last box built in it. Building empties the
- * whole box first; the gas put in sleeps until its red block is broken or a random tick finds it.
+ * Builds the test rig in the world and takes it away again. A level holds one rig: a new one takes the last away. Building
+ * empties the whole box first; the gas put in sleeps until its red block is broken or a random tick finds it.
  */
 final class Rig {
 
@@ -54,31 +54,48 @@ final class Rig {
         this.level = level;
     }
 
-    /** What a command did, or in {@code refused} why it did nothing. */
-    record Outcome(RigPlan plan, Box box, String refused) {
+    /**
+     * What a command did, or in {@code refused} why it did nothing.
+     *
+     * @param left the box of an earlier rig that lost its first corner and was left as it is, or null
+     */
+    record Outcome(RigPlan plan, Box box, String refused, Box left) {
+        private static Outcome refused(final RigPlan plan, final Box box, final String why) {
+            return new Outcome(plan, box, why, null);
+        }
     }
 
     Outcome build(final BlockPos from, final Set<Section> sections, final Focus focus) {
         final Definitions gases = GasService.INSTANCE.definitions();
         final RigPlan plan = new RigPlan(gases, NAMES, sections, focus);
         if (plan.rows.isEmpty()) {
-            return new Outcome(plan, null, gases.gases().isEmpty() ? "Effluvia runs no gas here" : "nothing to build");
+            return Outcome.refused(plan, null, gases.gases().isEmpty() ? "Effluvia runs no gas here" : "nothing to build");
         }
         final Box box = plan.place(from.getX() + AWAY, from.getY(), from.getZ());
         final String wrong = box.cells() > MOST_CELLS ? "it would fill " + box.size() + ", and the most is " + MOST_CELLS + ": build one section, gas or rule at a time"
                 : box.y1() < level.getMinBuildHeight() || box.y2() >= level.getMaxBuildHeight() ? "it would reach out of the world, from " + box.y1() + " to " + box.y2()
                 : unready(box);
         if (wrong != null) {
-            return new Outcome(plan, box, wrong);
+            return Outcome.refused(plan, box, wrong);
         }
+        final Built built = level.getDataStorage().computeIfAbsent(SAVED, LABEL);
+        final Box before = built.box;
+        if (before != null && unready(before) != null) {
+            return Outcome.refused(plan, box, "the rig before it, at " + before + ", is not loaded: go there and clear it first");
+        }
+        final boolean stood = before != null && stands(before);
+        if (stood) {
+            takeAway(before);
+        }
+        // First of all, so that one that fails halfway can be cleared.
+        built.set(box);
         empty(box);
         plan.chambers().forEach(this::shell);
         plan.chambers().forEach(c -> fill(c, gases.gases()));
         // A cloud wakes as it is placed.
         still(box);
         plan.chambers().forEach(this::label);
-        level.getDataStorage().computeIfAbsent(SAVED, LABEL).set(box);
-        return new Outcome(plan, box, null);
+        return new Outcome(plan, box, null, stood ? null : before);
     }
 
     /** Takes away the last rig built here. Without {@code force} only if its first corner still stands. */
@@ -86,20 +103,28 @@ final class Rig {
         final Built built = level.getDataStorage().computeIfAbsent(SAVED, LABEL);
         final Box box = built.box;
         if (box == null) {
-            return new Outcome(null, null, "no rig was built in this dimension");
+            return Outcome.refused(null, null, "no rig was built in this dimension");
         }
         final String wrong = unready(box);
         if (wrong != null) {
-            return new Outcome(null, box, wrong);
+            return Outcome.refused(null, box, wrong);
         }
-        // No window or divider ever stands at this edge of the first chamber.
-        if (!force && !level.getBlockState(new BlockPos(box.x1(), box.y1() + 1, box.z1())).is(Blocks.GLASS)) {
-            return new Outcome(null, box, "the rig at " + box + " is gone; add force to empty that box all the same");
+        if (!force && !stands(box)) {
+            return Outcome.refused(null, box, "the rig at " + box + " is gone; add force to empty that box all the same");
         }
+        takeAway(box);
+        built.set(null);
+        return new Outcome(null, box, null, null);
+    }
+
+    /** By the edge of its first chamber, where no window or divider ever is. */
+    private boolean stands(final Box box) {
+        return level.getBlockState(new BlockPos(box.x1(), box.y1() + 1, box.z1())).is(Blocks.GLASS);
+    }
+
+    private void takeAway(final Box box) {
         empty(box);
         still(box);
-        built.set(null);
-        return new Outcome(null, box, null);
     }
 
     /** Asks only for chunks that are there and tick, their entities too: a read elsewhere would wait for one to be made. */

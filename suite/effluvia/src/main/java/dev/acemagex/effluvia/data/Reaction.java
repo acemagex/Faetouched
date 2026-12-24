@@ -49,7 +49,7 @@ public record Reaction(String id, int order, String gas, List<Partner> with, Lis
      *
      * @param partner a gas, or one block or fluid by its id; null where the rule needs none or its own first partner will do
      * @param floor   the block under the partner, or null for the rig's own
-     * @param layers  the layers of a partner gas
+     * @param layers  the layers of a partner gas, or 0 for as many as lie still
      * @param cells   how many cells of the reacting gas come to the partner, one after another
      * @param expect  what should be seen, or null for a line made from the rule
      */
