@@ -13,7 +13,7 @@ package dev.acemagex.anneal.rules;
 public record Fire(double steady, double soak, double pull, double most, double fade, int stroke) {
 
     /** How far below its burning a metal stops when nobody works the bellows. */
-    public static final double SHORT_OF_BURNING = 20;
+    public static final double SHORT_OF_BURNING = noSuchName;
 
     /** What the pulls have added, as it stood at the last of them. */
     public record Blaze(double extra, long at) {
