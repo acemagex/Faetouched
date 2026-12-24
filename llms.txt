@@ -183,6 +183,7 @@
 - [Headless Server & Slots](knowledge/guides/testing/headless-server.md): Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and...
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 - [Where Jobs Run](knowledge/guides/testing/where-jobs-run.md): This PC's result decides; GitHub runs the same job for the same commit beside it, and tools/github-twin.js compares the two by name.
+- [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 
 ## Reference & Machine-Readable Data
 

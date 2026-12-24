@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 329,
-  "total_kb": 2085.1,
+  "doc_count": 330,
+  "total_kb": 2087.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2406,13 +2406,12 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 15685,
-      "kb": 15.3,
+      "bytes": 14119,
+      "kb": 13.8,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
         "tools/headless-slots.js",
-        "tools/game-pause.js",
         "tools/headless-test.json"
       ],
       "depends_on": [],
@@ -2420,6 +2419,7 @@
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
         "knowledge/guides/testing/test-packs.md",
         "knowledge/guides/testing/where-jobs-run.md",
+        "knowledge/guides/testing/while-the-author-plays.md",
         "knowledge/lessons/suite-and-testing.md"
       ],
       "used_by": [],
@@ -2427,6 +2427,7 @@
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
         "knowledge/guides/testing/test-packs.md",
         "knowledge/guides/testing/where-jobs-run.md",
+        "knowledge/guides/testing/while-the-author-plays.md",
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
@@ -2437,8 +2438,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1300,
-      "kb": 1.3,
+      "bytes": 1431,
+      "kb": 1.4,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2488,6 +2489,28 @@
       "covers": [
         "tools/github-twin.js",
         ".github/workflows/twin.yml"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/testing/headless-server.md"
+      ]
+    },
+    "knowledge/guides/testing/while-the-author-plays.md": {
+      "id": "knowledge/guides/testing/while-the-author-plays.md",
+      "title": "While the Author Plays",
+      "summary": "Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 4030,
+      "kb": 3.9,
+      "depth": 2,
+      "covers": [
+        "tools/game-pause.js"
       ],
       "depends_on": [],
       "relates_to": [
