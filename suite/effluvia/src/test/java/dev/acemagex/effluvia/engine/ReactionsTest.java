@@ -168,6 +168,20 @@ class ReactionsTest {
         assertEquals(CellAccess.AIR, place.at(6));
     }
 
+    /** Told that the reacting gas is gone, while the partner has yet to lose its share. */
+    @Test
+    void aBlockToldOfAReactionCannotTakeThePartner() {
+        place.steam(2);
+        place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(1, 4));
+        final GasLevel level = level(rule(FUME, List.of(), 2, 3, null, null, null));
+        final List<Integer> taken = new ArrayList<>();
+        place.told = () -> taken.add(level.take(6, 5, 5, 4, 1));
+        run(level, 5);
+        // The second write is the partner's own, and nothing is left to write after it.
+        assertEquals(List.of(0, 1), taken);
+        assertEquals(CellAccess.AIR, place.at(6));
+    }
+
     @Test
     void aBlastMarksOnlyTheGasThatIsThere() {
         place.steam(2);
@@ -212,6 +226,7 @@ class ReactionsTest {
         final Map<Long, Integer> cells = new HashMap<>();
         final List<String> said = new ArrayList<>();
         int writes;
+        Runnable told;
         boolean refuses;
         boolean cannot;
         int sunny = -1;
@@ -240,6 +255,12 @@ class ReactionsTest {
             assertEquals(read(x, y, z), had);
             writes++;
             cells.put(Pos.of(x, y, z), cell);
+            if (told != null) {
+                final Runnable once = told;
+                told = null;
+                once.run();
+                told = once;
+            }
             return true;
         }
 

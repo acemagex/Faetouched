@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.effluvia.engine.Pos;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.LongArrays;
+import it.unimi.dsi.fastutil.longs.Long2LongMaps;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
@@ -59,15 +59,50 @@ public final class GasTable {
      * @param graded  those whose gas has a grade, and which
      */
     public static GasTable of(final Long2LongMap waiting, final Long2ObjectMap<Object> graded) {
-        final long[] places = waiting.keySet().toLongArray();
-        LongArrays.quickSort(places, (a, b) -> Integer.compare(cell(a), cell(b)));
-        final int[] cells = new int[places.length];
-        final long[] due = new long[places.length];
-        for (int i = 0; i < places.length; i++) {
-            cells[i] = cell(places[i]);
-            due[i] = waiting.get(places[i]);
+        final int[] found = new int[waiting.size()];
+        final long[] when = new long[found.length];
+        int n = 0;
+        for (final Long2LongMap.Entry e : Long2LongMaps.fastIterable(waiting)) {
+            found[n] = cell(e.getLongKey());
+            when[n++] = e.getLongValue();
         }
-        return cells.length == 0 && graded.isEmpty() ? EMPTY : new GasTable(cells, due, GradeTable.of(graded));
+        final int[] rank = ranks(found);
+        final int[] cells = new int[n];
+        final long[] due = new long[n];
+        for (int i = 0; i < n; i++) {
+            cells[rank[i]] = found[i];
+            due[rank[i]] = when[i];
+        }
+        return n == 0 && graded.isEmpty() ? EMPTY : new GasTable(cells, due, GradeTable.of(graded));
+    }
+
+    /**
+     * For each of these cells, how many of them have a lower number: where it goes in rising order. No cell may be there
+     * twice. They are counted, not compared: a table is made for every chunk whose gas moved, every tick, and sorting its
+     * cells took most of that time.
+     */
+    static int[] ranks(final int[] cells) {
+        int low = Integer.MAX_VALUE;
+        int high = 0;
+        for (final int cell : cells) {
+            low = Math.min(low, cell);
+            high = Math.max(high, cell);
+        }
+        final int first = low >> 6;
+        final long[] there = new long[cells.length == 0 ? 0 : (high >> 6) - first + 1];
+        for (final int cell : cells) {
+            there[(cell >> 6) - first] |= 1L << cell;
+        }
+        final int[] before = new int[there.length];
+        for (int i = 1; i < there.length; i++) {
+            before[i] = before[i - 1] + Long.bitCount(there[i - 1]);
+        }
+        final int[] rank = new int[cells.length];
+        for (int i = 0; i < cells.length; i++) {
+            final int word = (cells[i] >> 6) - first;
+            rank[i] = before[word] + Long.bitCount(there[word] & (1L << cells[i]) - 1);
+        }
+        return rank;
     }
 
     static int cell(final long pos) {
