@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 337,
-  "total_kb": 2164.4,
+  "doc_count": 338,
+  "total_kb": 2171.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1093,6 +1093,7 @@
         "knowledge/gameplay/diegetic-ui/staff-station.md",
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/enchantment-ledger.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ]
@@ -1272,7 +1273,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/gameplay/professions/felling-by-the-lean.md"
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ]
     },
     "knowledge/gameplay/professions/craft-designs.md": {
@@ -1327,7 +1329,9 @@
         "knowledge/gameplay/professions/vein-by-ear.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ]
     },
     "knowledge/gameplay/professions/golem-assessment.md": {
       "id": "knowledge/gameplay/professions/golem-assessment.md",
@@ -1352,6 +1356,33 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/grades-by-craft.md": {
+      "id": "knowledge/gameplay/professions/grades-by-craft.md",
+      "title": "Grades by Craft",
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 7049,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/grades-in-use.md",
+        "knowledge/gameplay/professions/reusable-patterns.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ]
+    },
     "knowledge/gameplay/professions/grades-in-use.md": {
       "id": "knowledge/gameplay/professions/grades-in-use.md",
       "title": "Grades in Use",
@@ -1359,8 +1390,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 3934,
-      "kb": 3.8,
+      "bytes": 4163,
+      "kb": 4.1,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1369,9 +1400,12 @@
       ],
       "relates_to": [
         "knowledge/gameplay/professions/vein-by-ear.md",
-        "knowledge/gameplay/professions/reusable-patterns.md"
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ],
       "related_by": []
     },
     "knowledge/gameplay/professions/index.md": {
@@ -1381,8 +1415,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5328,
-      "kb": 5.2,
+      "bytes": 5478,
+      "kb": 5.3,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1421,7 +1455,9 @@
         "knowledge/gameplay/factories.md",
         "knowledge/gameplay/progression/contracts-and-choices.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ],
       "related_by": [
         "knowledge/gameplay/professions/grades-in-use.md"
       ]
@@ -1450,7 +1486,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/gameplay/professions/bows-by-the-bend.md"
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ]
     },
     "knowledge/gameplay/professions/vein-by-ear.md": {
@@ -1766,6 +1803,7 @@
         "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
         "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
