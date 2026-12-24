@@ -7,6 +7,7 @@ import dev.acemagex.trellis.Trellis;
 import dev.acemagex.trellis.client.HudRow.Cell;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.world.GardeningTool;
+import dev.acemagex.trellis.core.world.LastPlanted;
 import dev.acemagex.trellis.wiring.client.GardenViews;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +60,7 @@ final class GardenHud implements HudPiece {
         if (now != madeAt) {
             madeAt = now;
             row = GardenViews.held(player.getUUID()).filter(s -> !s.view().over())
-                    .map(s -> HudRow.of(s.view(), now - s.at(), mode(player))).orElse(null);
+                    .map(s -> HudRow.of(s.view(), now - s.at(), mode(player), LastPlanted.here())).orElse(null);
         }
         return Optional.ofNullable(row);
     }

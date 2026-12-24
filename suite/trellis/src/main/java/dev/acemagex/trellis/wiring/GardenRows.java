@@ -8,6 +8,12 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Activity;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.Touched;
+import dev.acemagex.helve.api.Fan;
+import dev.acemagex.helve.api.FanChoice;
+import dev.acemagex.helve.api.FanHandle;
+import dev.acemagex.helve.api.FanOwner;
+import dev.acemagex.helve.api.Fans;
+import dev.acemagex.helve.api.HelveApi;
 import dev.acemagex.stint.api.ActSource;
 import dev.acemagex.stint.api.LiveAct;
 import dev.acemagex.stint.api.LiveContext;
@@ -22,12 +28,16 @@ import dev.acemagex.trellis.core.rules.GardenSession;
 import dev.acemagex.trellis.core.rules.GardenState;
 import dev.acemagex.trellis.core.rules.GardenView;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
+import dev.acemagex.trellis.core.rules.Kinds.Purchase;
 import dev.acemagex.trellis.core.rules.PestState;
 import dev.acemagex.trellis.core.rules.Tile;
 import dev.acemagex.trellis.core.rules.TileState;
 import dev.acemagex.trellis.core.rules.TileState.Top;
 import dev.acemagex.trellis.core.world.BoardWorld;
+import dev.acemagex.trellis.core.world.GardeningTool;
+import dev.acemagex.trellis.core.world.LastPlanted;
 import dev.acemagex.trellis.core.world.PestEntity;
+import dev.acemagex.trellis.core.world.Pressed;
 import dev.acemagex.trellis.core.world.SeedItem;
 import dev.acemagex.trellis.core.world.TileBlocks;
 import dev.acemagex.trellis.core.world.TileEntity;
@@ -55,6 +65,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
@@ -498,6 +509,8 @@ final class GardenRows {
             case "garden-caught" -> caught(s, plot(s, level, 12, 12));
             case "garden-pace" -> pace(s, plot(s, level, 14, 14));
             case "garden-dug" -> dug(s, plot(s, level, 12, 12));
+            case "garden-ring" -> ring(s, plot(s, level, 14, 14));
+            case "garden-mana" -> manaRing(s, plot(s, level, 12, 12));
             case "garden-nodata" -> nodata(s, plot(s, level, 12, 12));
             default -> false;
         };
@@ -1021,6 +1034,169 @@ final class GardenRows {
 
     private static void punch(final PestEntity e, final ServerPlayer by) {
         e.hurt(by.damageSources().playerAttack(by), 1);
+    }
+
+    /** Stands in for Helve, which opens nothing for a stand-in player: the ring opened last, and what was said of it since. */
+    private static final class Shown implements Fans, FanHandle {
+        private Fan fan;
+        private FanOwner owner;
+        private ServerPlayer player;
+        private boolean live;
+        int opened;
+        final Map<String, FanChoice> drawn = new HashMap<>();
+        final Map<String, FanChoice> changed = new HashMap<>();
+
+        @Override
+        public Optional<FanHandle> open(final ServerPlayer to, final Fan what, final FanOwner by) {
+            close();
+            fan = what;
+            owner = by;
+            player = to;
+            live = true;
+            opened++;
+            drawn.clear();
+            changed.clear();
+            return Optional.of(this);
+        }
+
+        @Override
+        public Optional<FanHandle> of(final ServerPlayer whose) {
+            return live && whose == player ? Optional.of(this) : Optional.empty();
+        }
+
+        @Override
+        public ResourceLocation kind() {
+            return fan.kind();
+        }
+
+        @Override
+        public boolean live() {
+            return live;
+        }
+
+        @Override
+        public void draw(final FanChoice c) {
+            drawn.put(c.key(), c);
+        }
+
+        @Override
+        public void changed(final FanChoice c) {
+            changed.put(c.key(), c);
+        }
+
+        @Override
+        public void close() {
+            if (!live) return;
+            live = false;
+            owner.closed(player);
+        }
+
+        void pick(final String key) {
+            check(live && fan.choices().stream().anyMatch(c -> c.key().equals(key)), () -> "no ring with " + key + " is open");
+            live = false;
+            owner.picked(player, key);
+        }
+
+        boolean shows(final ResourceLocation kind) {
+            return live && fan.kind().equals(kind);
+        }
+
+        Optional<String> middle() {
+            return fan.choices().stream().filter(FanChoice::middle).map(FanChoice::key).findFirst();
+        }
+    }
+
+    private static Shown shown(final Script s) {
+        final Shown out = new Shown();
+        GardenRings.fans = () -> out;
+        s.cleanup.add(() -> GardenRings.fans = HelveApi::fans);
+        return out;
+    }
+
+    /** What a gardener's game sends of a press on a tile, standing beside it. */
+    private static void press(final Plot plot, final FakePlayer p, final Mode mode, final Tile t, final boolean held) {
+        hold(p, mode);
+        p.moveTo(plot.origin.getX() + t.x() + 0.5, Y + 1, plot.origin.getZ() + t.z() - 0.5, 0F, 0F);
+        GardeningTool.pressed(p, new Pressed(plot.at(t), held));
+    }
+
+    private static boolean grows(final Plot plot, final Tile t) {
+        return plot.session().tile(t).top() instanceof Top.Plant;
+    }
+
+    /** A press on an empty tilled tile opens the ring of seeds, a second one plants the kind planted last, and a tile that is taken closes it. */
+    private static boolean ring(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_ring");
+        final FakePlayer b = standIn(plot, "garden_ring_b");
+        final Shown shown = shown(s);
+        final List<Tile> t = new ArrayList<>();
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            t.addAll(plot.free(3));
+            for (final Tile k : t) press(plot, a, Mode.MATTOCK, k, false);
+        }).after(2, () -> {
+            for (final Tile k : t) check(plot.session().tile(k).tilled(), () -> "a press did not till " + k);
+            check(shown.opened == 0, () -> "a ring opened over untilled ground");
+            press(plot, a, Mode.MATTOCK, t.get(0), false);
+            check(shown.shows(GardenRings.SEEDS) && shown.fan.choices().size() == 4, () -> "a press on an empty tilled tile opened no ring of the four seeds");
+            check(shown.middle().isEmpty() && !grows(plot, t.get(0)), () -> "something was chosen before the player chose");
+            press(plot, a, Mode.MATTOCK, t.get(0), false);
+            check(shown.live && shown.opened == 1 && !grows(plot, t.get(0)), () -> "a second press with nothing in the middle did something");
+            shown.pick(shown.fan.choices().get(0).key());
+            check(grows(plot, t.get(0)), () -> "the seed picked was not planted");
+        }).after(2, () -> {
+            press(plot, a, Mode.MATTOCK, t.get(1), false);
+            check(shown.middle().equals(Optional.of(shown.fan.choices().get(0).key())), () -> "the kind planted last is not in the middle: " + shown.middle());
+            final int before = shown.opened;
+            press(plot, a, Mode.MATTOCK, t.get(1), false);
+            check(!shown.live && shown.opened == before && grows(plot, t.get(1)), () -> "a second press did not plant the kind in the middle");
+            check(plot.session().tile(t.get(1)).top() instanceof Top.Plant p && p.species().equals(LastPlanted.of(a)), () -> "another kind was planted");
+        }).after(2, () -> {
+            press(plot, a, Mode.MATTOCK, t.get(2), false);
+            check(shown.shows(GardenRings.SEEDS), () -> "no ring over the third tile");
+            plot.next(g -> g.testPutPlant(t.get(2), QUICK.get(0)));
+        }).after(3, () -> {
+            check(!shown.live, () -> "the ring stays open over a tile that is taken");
+            final int before = shown.opened;
+            hold(a, Mode.MATTOCK);
+            a.moveTo(plot.origin.getX() - 20, Y + 1, plot.origin.getZ() - 20, 0F, 0F);
+            GardeningTool.pressed(a, new Pressed(plot.at(t.get(0)), true));
+            check(shown.opened == before, () -> "a press from twenty blocks away was taken");
+            press(plot, b, Mode.MATTOCK, t.get(0), true);
+            check(shown.opened == before, () -> "one who is no gardener here was offered the garden's mana");
+        });
+        return true;
+    }
+
+    /** The button held opens the ring of what mana buys: kept true to the garden, and closed as the tool goes away. */
+    private static boolean manaRing(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_mana");
+        final Shown shown = shown(s);
+        final int[] had = new int[2];
+        final Tile t = new Tile(3, 3);
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            press(plot, a, Mode.MATTOCK, t, true);
+            check(shown.shows(GardenRings.PURCHASES) && shown.fan.choices().size() == plot.session().offers().size(), () -> "the button held opened no ring of what mana buys");
+            check(shown.fan.choices().stream().noneMatch(c -> c.key().equals("summon") && c.grey()), () -> "a seed is grey with " + plot.session().mana() + " mana");
+            StintApi.stints().act(a, plot.board().identity(), TrellisWiring.STEP, new GardenAct.Buy(Purchase.RAISE, Mode.SCYTHE));
+            accepted(plot, "the raise");
+        }).after(2, () -> {
+            check(shown.changed.keySet().equals(java.util.Set.of("raise_scythe")), () -> "the raise that costs more now was not made another offer: " + shown.changed.keySet());
+            check(shown.drawn.containsKey("summon") && shown.drawn.get("summon").grey(), () -> "a seed is not grey with " + plot.session().mana() + " mana");
+            a.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }).after(2, () -> {
+            check(!shown.live, () -> "the ring stays open with the tool put away");
+            plot.next(g -> g.testMana(50));
+        }).after(2, () -> {
+            had[0] = plot.session().view().hand().stream().mapToInt(GardenView.Seeds::count).sum();
+            had[1] = plot.session().shownMana();
+            press(plot, a, Mode.FIST, t, true);
+            shown.pick("summon");
+            check(plot.session().view().hand().stream().mapToInt(GardenView.Seeds::count).sum() == had[0] + 1, () -> "no seed came");
+            check(plot.session().shownMana() < had[1], () -> "it cost nothing");
+        });
+        return true;
     }
 
     /** Under the ground a burrower takes no click, on the server and on a client, which has no garden to ask: what is sent to it must say so. */

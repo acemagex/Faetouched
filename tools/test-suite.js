@@ -342,6 +342,10 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   // the review of 7baf507e: Qualia and Knack may never require Stint, wherever Stint's entry stands in the table
   cases.push([[heddle, stint, m('knack', ['heddle', 'stint'])], /requires stint, which knack may never require/]);
   cases.push([[heddle, m('qualia', ['heddle', 'stint']), stint], /requires stint, which qualia may never require/]);
+  // Helve is a library too, so only its own list keeps it out of the four below it
+  const helve = m('helve', ['heddle']);
+  for (const id of ['qualia', 'knack', 'stint']) cases.push([[heddle, helve, m(id, ['heddle', 'helve'])], new RegExp(`requires helve, which ${id} may never require`)]);
+  cases.push([[m('heddle', ['helve']), helve], /requires helve, which heddle may never require/]);
   cases.push([[m('heddle', ['stint']), m('stint', ['heddle'])], /require each other in a loop: heddle -> stint -> heddle/]);
   for (const [mods, re] of cases) {
     const p = s.tableProblems(mods);

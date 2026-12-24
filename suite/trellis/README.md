@@ -6,7 +6,7 @@ Players stake a real-block garden plot in survival, commit four distinct seed sp
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.18.1`, Stint `>= 0.9.0`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.18.1`, Stint `>= 0.9.0`, Helve `>= 0.5.0`
 - **Optional:** None
 
 ## What Trellis Provides

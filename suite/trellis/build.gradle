@@ -1,5 +1,5 @@
-// Trellis: requires Heddle and Stint, and may name only their api packages (tools/suite.js check enforces it on the
-// built classes). Only its wiring package names Stint: its own ArchitectureTest holds that, since the build's rule 2
+// Trellis: requires Heddle, Stint and Helve, and may name only their api packages (tools/suite.js check enforces it on the
+// built classes). Only its wiring package names Stint and Helve: its own ArchitectureTest holds that, since the build's rule 2
 // has no rule per package (suite/trellis/docs/architecture.md, "Layered Architecture"). Shared settings are in
 // suite/build.gradle; this file holds only what is Trellis's own.
 
@@ -13,6 +13,7 @@ configurations {
 dependencies {
     implementation project(':heddle')
     implementation project(':stint')
+    implementation project(':helve')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

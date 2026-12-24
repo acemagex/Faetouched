@@ -46,7 +46,7 @@
 //      (dev/acemagex/<mod>/api/package-info.class) exists, and its api names none of its own internal classes.
 //   2. No suite mod names another, except through the api package of a suite library it requires (SUITE_LIBRARIES:
 //      Heddle, which every mod requires but one marked standalone (B-214); Stint, which a system mod may require where its SUITE_MODS entry says so,
-//      B-144, and Heddle, Qualia and Knack never), or of a suite mod its entry lists as optional (SUITE_OPTIONAL:
+//      B-144, and Heddle, Qualia and Knack never; Helve, the same way, and Heddle, Qualia, Knack and Stint never), or of a suite mod its entry lists as optional (SUITE_OPTIONAL:
 //      Qualia), and that one only from classes under dev/acemagex/<mod>/compat/<that mod>/: any dev/acemagex/<other>/
 //      (slashes or dots) elsewhere fails, and so does naming one that mods.toml does not declare. In mods.toml a mod declares only neoforge, minecraft, the libraries its entry
 //      requires (as required), its listed optional mods, and an outside mod its entry allows by the author's name
@@ -153,8 +153,8 @@ const SUITE_MODS = [
   { id: 'cantrip', name: 'Cantrip', requires: ['heddle'], optional: {}, compileAgainst: ['ldlib2'],
     requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/'],
       clientPrefixes: ['com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] } } },
-  // Trellis (B-163, segment 9a): the gardening mod, the first that requires Stint; 0.1.0 is its core and names nothing of Stint (its own ArchitectureTest).
-  { id: 'trellis', name: 'Trellis', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
+  // Trellis (B-163): the gardening mod, the first that requires Stint, and the first that requires Helve; only its wiring names either (its own ArchitectureTest).
+  { id: 'trellis', name: 'Trellis', requires: ['heddle', 'stint', 'helve'], optional: {}, compileAgainst: [] },
   // Lode (B-166, 0.1.0: the vein generator; B-173, 0.2.0: the dowsing rod): requires only Heddle; no optional mod and no outside mod.
   { id: 'lode', name: 'Lode', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Tendon (B-214): standalone, so it requires no suite mod; GeckoLib through a client hook, as Heddle's.
@@ -168,8 +168,8 @@ const SUITE_MODS = [
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Helve: being built, held out of the game until a player can use it.
-  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
+  // Helve: a library other suite mods may require (SUITE_LIBRARIES), for what is worked by hand in the world.
+  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
   // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
@@ -183,7 +183,8 @@ const SUITE_MODS = [
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
 // "if it winds up being functionally necessary for future mods, I don't mind other dependencies being required" (the
 // author, 2026-12-09), first used by the garden (knowledge/archive/apis/suite-stint-legacy.md, "The build's rule, changed").
-const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/` };
+// Helve since 2026-12-23, first required by the garden for its rings of choices.
+const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/`, helve: `${ROOT_PACKAGE}/helve/api/` };
 // The suite mods another may list as optional (rule 2), each with the one package of its own that classes under the
 // other's compat/<mod>/ may name. A mod that lists one runs without it. First used by Effluvia (2026-12-23).
 const SUITE_OPTIONAL = { qualia: `${ROOT_PACKAGE}/qualia/api/` };
@@ -583,7 +584,8 @@ function staleRangeMutants(mutants, versions) {
 
 // The mods that may never require a library, whatever their entry says (B-144, Stint's contract, "The build's rule,
 // changed": "a required dependency on Stint by Heddle, Qualia or Knack" stays forbidden).
-const NEVER_REQUIRE = { stint: ['heddle', 'qualia', 'knack'] };
+// Helve, the hand in the world, is for the mods a player works with: none of the four below them requires it.
+const NEVER_REQUIRE = { stint: ['heddle', 'qualia', 'knack'], helve: ['heddle', 'qualia', 'knack', 'stint'] };
 // An outside allowance's prefix: a package path of three segments or more, ending in "/" ("com/lowdragmc/lowdraglib2/"),
 // so a short or empty one cannot switch the declared-dependency check off (a review of 7baf507e).
 const OUTSIDE_PREFIX = /^[a-z][a-z0-9_]*(\/[A-Za-z0-9_$]+){2,}\/$/;
@@ -606,7 +608,7 @@ function tableProblems(mods) {
     for (const r of m.requires) {
       if (r === m.id) say('requires itself');
       else if (!SUITE_LIBRARIES[r]) say(`requires ${r}, which is not one of the suite's libraries (${Object.keys(SUITE_LIBRARIES).join(', ')})`);
-      else if ((NEVER_REQUIRE[r] || []).includes(m.id)) say(`requires ${r}, which ${m.id} may never require (Stint's contract)`);
+      else if ((NEVER_REQUIRE[r] || []).includes(m.id)) say(`requires ${r}, which ${m.id} may never require`);
       else if (!mods.some((x) => x.id === r)) say(`requires ${r}, which has no entry`);
     }
     if (SUITE_LIBRARIES[m.id]) for (const r of m.requires) if (!SUITE_LIBRARIES[r]) say(`is a library and requires ${r}, which is not one`);
@@ -1159,6 +1161,7 @@ const MUTANTS = [
   { rule: '2 a Stint dependent names Stint outside its api', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Inside', 'final class Inside {\n    static Class<?> core() { return dev.acemagex.stint.Stint.class; }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Inside\.class: names dev\/acemagex\/stint\/Stint, another suite mod outside heddle's api package and stint's api package/m },
   { rule: '2 a Stint dependent names another system mod', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Cross', 'final class Cross {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.knack.api.KnackApi"); }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Cross\.class: names dev\.acemagex\.knack\.api, another suite mod outside heddle's api package and stint's api package/m },
   { rule: '2 Qualia requires Stint (not allowed for it)', mod: 'qualia', toml: '\n[[dependencies.${mod_id}]]\nmodId="stint"\ntype="required"\nversionRange="[0.1,)"\nordering="AFTER"\nside="BOTH"\n', expect: /^qualia: mods\.toml declares a dependency on the suite mod stint: qualia may depend only on heddle, as required/m },
+  { rule: '2 Stint requires Helve (not allowed for it)', mod: 'stint', toml: '\n[[dependencies.${mod_id}]]\nmodId="helve"\ntype="required"\nversionRange="[0.1,)"\nordering="AFTER"\nside="BOTH"\n', expect: /^stint: mods\.toml declares a dependency on the suite mod helve: stint may depend only on heddle, as required/m },
   { rule: '2 an outside mod required without an allowance', mod: 'knack', toml: '\n[[dependencies.${mod_id}]]\nmodId="ldlib2"\ntype="required"\nversionRange="[2.0,)"\nordering="NONE"\nside="BOTH"\n', expect: /^knack: mods\.toml requires ldlib2, which is not one of its declared dependencies/m },
   { rule: '2 an optional suite mod named outside its compat package', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Loose', 'final class Loose {\n    static Class<?> uses() { return dev.acemagex.qualia.api.QualiaApi.class; }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Loose\.class: names dev\/acemagex\/qualia\/api, another suite mod outside heddle's api package and stint's api package and qualia's from compat\/qualia\/$/m },
   { rule: '2 an optional suite mod named outside its api', mod: 'stintuser', add: [J('dev.acemagex.stintuser.compat.qualia', 'Core', 'final class Core {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.qualia.QualiaCore"); }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/compat\/qualia\/Core\.class: names dev\.acemagex\.qualia\.QualiaCore, another suite mod outside/m },

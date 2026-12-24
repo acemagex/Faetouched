@@ -25,6 +25,13 @@
   "trellis.mode.trowel": "Trowel",
   "trellis.mode.watering_can": "Watering Can",
   "trellis.pick.second": "Now the second tile",
+  "trellis.ring.bred": "Bred here",
+  "trellis.ring.left": "%s left",
+  "trellis.ring.price": "%s mana, and you have %s",
+  "trellis.ring.raise": "%s: one more charge for good",
+  "trellis.ring.spare": "%s: one spare charge",
+  "trellis.ring.summon": "A seed of one of the four kinds",
+  "trellis.ring.trowel": "Trowel uses",
   "trellis.refuse.begin.different": "The four seeds must be of four different species",
   "trellis.refuse.begin.far": "Stand closer to the plot",
   "trellis.refuse.begin.four": "A garden begins with exactly four seeds",
@@ -101,7 +108,7 @@
   "trellis.test": "Trellis test switch",
   "item.trellis.gardening_tool": "Gardening Tool",
   "item.trellis.gardening_tool.in": "Gardening Tool (%s)",
-  "item.trellis.gardening_tool.tip": "Sneak and use in the air to change mode",
+  "item.trellis.gardening_tool.tip": "Sneak and use in the air to change mode. Hold on your garden to spend mana",
   "item.trellis.seed": "Seed",
   "item.trellis.seed.of": "Seed of %s"
 }

@@ -2,6 +2,7 @@ package dev.acemagex.trellis.client;
 
 import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
 import dev.acemagex.trellis.Trellis;
+import dev.acemagex.trellis.core.world.LastPlanted;
 import dev.acemagex.trellis.core.world.TrellisRegistry;
 import dev.acemagex.trellis.wiring.client.GardenViews;
 import net.minecraft.client.model.EndermiteModel;
@@ -11,7 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Trellis's client half, a {@code @Mod} of its own for the client dist (the suite's rule 4). The tiles are block models,
@@ -28,6 +31,8 @@ public final class TrellisClient {
         GardenViews.register(modBus);
         TileModels.register(modBus);
         PickOutline.register();
+        PressInput.register();
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> LastPlanted.left());
         modBus.addListener(RegisterHeddleClientEvent.class, e -> e.hudPiece(GardenHud.ID, new GardenHud()));
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(TrellisRegistry.WALKING_PEST.get(),

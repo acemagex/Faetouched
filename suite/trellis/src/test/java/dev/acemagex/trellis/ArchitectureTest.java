@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 class ArchitectureTest {
 
     static final String WIRING = "dev/acemagex/trellis/wiring/";
-    static final List<String> ONLY_IN_WIRING = List.of("dev/acemagex/stint", "dev.acemagex.stint");
+    static final List<String> ONLY_IN_WIRING = List.of("dev/acemagex/stint", "dev.acemagex.stint", "dev/acemagex/helve", "dev.acemagex.helve");
     static final List<String> NOT_IN_RULES = List.of("net/minecraft", "net.minecraft", "net/neoforged", "net.neoforged",
             "dev/acemagex/heddle", "dev.acemagex.heddle", "com/mojang/blaze3d");
 
@@ -55,7 +55,7 @@ class ArchitectureTest {
     }
 
     @Test
-    void onlyTheWiringNamesStintAndTheRulesNameNoGame() throws IOException {
+    void onlyTheWiringNamesStintOrHelveAndTheRulesNameNoGame() throws IOException {
         final List<Path> all = classes();
         assertTrue(all.size() > 20, "the classes were found (" + all.size() + ")");
         int rules = 0;
@@ -81,6 +81,9 @@ class ArchitectureTest {
         assertEquals(1, problems("dev/acemagex/trellis/Trellis", stint).size(), "the entry class too");
         assertEquals(1, problems("dev/acemagex/trellis/client/Anything", stint).size());
         assertEquals(0, problems(WIRING + "client/Anything", stint).size());
+        final byte[] helve = "..dev/acemagex/helve/api/Fan..".getBytes(StandardCharsets.ISO_8859_1);
+        assertEquals(1, problems("dev/acemagex/trellis/core/world/Anything", helve).size());
+        assertEquals(0, problems(WIRING + "Anything", helve).size());
         final byte[] game = "..Lnet/minecraft/world/level/Level;..".getBytes(StandardCharsets.ISO_8859_1);
         assertEquals(1, problems("dev/acemagex/trellis/core/rules/GardenSession", game).size());
         assertEquals(0, problems("dev/acemagex/trellis/core/world/TrellisBlocks", game).size());

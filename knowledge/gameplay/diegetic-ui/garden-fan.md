@@ -12,7 +12,7 @@ depends_on:
 
 # The Garden's Fans and Seed Sockets
 
-The garden's side of [Helve's fan](fan.md): two fans and one surface with sockets. Nothing here is built. Prices and times are placeholders.
+The garden's side of [Helve's fan](fan.md): two fans and one surface with sockets. Built: the press and both fans (pieces 1 to 3). Not yet: the sockets. Prices and times are placeholders.
 
 **One rule for all three:** a choice sends the garden's own act, and the garden decides again on the server. Grey only saves the player a refusal.
 
@@ -37,11 +37,11 @@ With the gardening tool in hand, in a garden the player works:
 | Part | Rule |
 |---|---|
 | Choices | each kind in the shared hand: a species, brought or bred here. At most 9 with the pack's data |
-| Name | `seed/<species>` or `seed/<species>/bred` |
+| Name | `seed_` or `bred_`, the species' path and a hash of its ID: Helve takes letters, digits and underscores, 32 at most |
 | Act | `Plant(tile, species, bred)` |
 | Order | brought kinds by name, then bred ones, so a kind has the same neighbours each time |
 | Middle | the kind this player planted last, if one is left and it isn't bred. Otherwise empty |
-| Looks | the seed and how many are left. A bred one has a frame and a mark in its label |
+| Looks | the seed and how many are left. A bred one glints and says "Bred here" |
 | Hold | bred kinds, about half a second |
 
 | News | What happens |
@@ -67,9 +67,9 @@ So: **a click on a tile, from a player whose seed fan for that same tile is open
 | Choice | Name | Act | From tier | Hold |
 |---|---|---|---|---|
 | Summon a seed | `summon` | `Buy(SUMMON)` | 1 | |
-| Raise a cap, one for each tool | `raise/mattock`, `raise/watering_can`, `raise/scythe` | `Buy(RAISE, mode)` | 1 | about half a second |
+| Raise a cap, one for each tool | `raise_mattock`, `raise_watering_can`, `raise_scythe` | `Buy(RAISE, mode)` | 1 | about half a second |
 | Trowel uses | `trowel` | `Buy(TROWEL)` | 4 | |
-| A spare charge, one for each tool | `spare/mattock`, `spare/watering_can`, `spare/scythe` | `Buy(SPARE, mode)` | 5 | |
+| A spare charge, one for each tool | `spare_mattock`, `spare_watering_can`, `spare_scythe` | `Buy(SPARE, mode)` | 5 | |
 
 - **What a tier doesn't offer isn't shown.** A garden's tier never changes, so the ring has 4, 5 or 8 choices for the whole garden.
 - **Each kind has its own side of the ring,** and the three tools come in the same order in both groups.
@@ -130,4 +130,4 @@ A set that can't reach its rounds is refused in the garden's own words. They don
 | 3. The purchase fan | JUnit on choices, greys and prices; a server row for each act |
 | 4. The sockets | JUnit on marks; a server row that begins, and one refused with nothing taken |
 
-Pieces 2 to 4 wait for Helve. Piece 1 doesn't, but is of no use before piece 2.
+Pieces 1 to 3 are built (Trellis 0.6.0). Piece 4 is next.

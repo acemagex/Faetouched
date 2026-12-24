@@ -37,9 +37,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * {@code trellis:gardening_tool}: one item, its mode a data component ("the tools are all modes of one gardening tool").
- * 0.1.0's server half: a right-click on a board's tile is an act in the tool's mode; on ground outside a board it stakes
- * a corner; sneaking and using it in the air cycles the mode (sneak and scroll, the hold-for-menu and the pickers are
- * segment 10's client input). The click is used up on both sides (the suite's in-play rule 1).
+ * A click on a board's tile is an act in the tool's mode, or a choice of seed on an empty tilled one, and the button held
+ * there a choice of what mana buys; on ground outside a board a click stakes a corner; sneaking and using it in the air
+ * cycles the mode. A gardener's game sends {@link Pressed} for their own garden; every other click is the game's own, used
+ * up on both sides (the suite's in-play rule 1).
  */
 public final class GardeningTool extends Item {
 
@@ -49,6 +50,9 @@ public final class GardeningTool extends Item {
     /** A first click waiting for its second: a staking corner, the brush's first plant, the trowel's plant. */
     private record Pending(BlockPos pos, ResourceKey<Level> level, boolean corner, long at) {
     }
+
+    /** How much farther than a player's reach a press may lie: they moved on while it came. */
+    private static final double SLACK = 1;
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
     private static final int PENDING_TICKS = 60 * 20;
@@ -113,33 +117,57 @@ public final class GardeningTool extends Item {
         final ServerLevel sl = (ServerLevel) level;
         final BlockPos pos = ctx.getClickedPos();
         final var board = Boards.at(sl, pos);
-        if (board.isPresent()) {
-            final Board h = board.get();
-            final Optional<Component> why = h.join(player);
-            if (why.isPresent()) {
-                player.displayClientMessage(why.get(), true);
-                return InteractionResult.SUCCESS;
-            }
-            // taking a garden up may end it: its timer had run out, or it was won and waited for a holder
-            final Optional<GardenSession> s = h.play();
-            if (s.isEmpty()) {
-                if (!h.gone()) player.displayClientMessage(Component.translatable("trellis.refuse.data"), true);
-                return InteractionResult.SUCCESS;
-            }
-            final GardenAct act = act(h.world(), s.get(), player, mode(ctx.getItemInHand()), h.world().tile(pos));
-            if (act != null) h.act(player, act);
-            return InteractionResult.SUCCESS;
-        }
-        stake(sl, player, pos);
+        if (board.isPresent()) work(board.get(), player, mode(ctx.getItemInHand()), pos);
+        else stake(sl, player, pos);
         return InteractionResult.SUCCESS;
+    }
+
+    /** The tool is in the player's main hand; either side. */
+    public static boolean inHand(final Player player) {
+        return player.getMainHandItem().getItem() instanceof GardeningTool;
+    }
+
+    /** What a gardener's game sends in place of a click on their garden. It is not taken at its word: neither the reach, nor the tool, nor the garden. */
+    public static void pressed(final ServerPlayer player, final Pressed p) {
+        if (!player.isAlive() || player.isSpectator() || !inHand(player) || !player.canInteractWithBlock(p.pos(), SLACK)) return;
+        final ServerLevel level = player.serverLevel();
+        if (!level.isLoaded(p.pos()) || !level.mayInteract(player, p.pos())) return;
+        final Optional<Board> board = Boards.at(level, p.pos());
+        if (board.isEmpty()) return;
+        final Board h = board.get();
+        if (!p.held()) work(h, player, mode(player.getMainHandItem()), p.pos());
+        else if (h.holds(player)) h.offerPurchases(player, h.world().tile(p.pos()));
+    }
+
+    /** A click on a garden: joins it, chooses a seed, or does what the mode does there. */
+    private static void work(final Board h, final ServerPlayer player, final Mode mode, final BlockPos pos) {
+        final Optional<Component> why = h.join(player);
+        if (why.isPresent()) {
+            player.displayClientMessage(why.get(), true);
+            return;
+        }
+        // taking a garden up may end it: its timer had run out, or it was won and waited for a holder
+        final Optional<GardenSession> s = h.play();
+        if (s.isEmpty()) {
+            if (!h.gone()) player.displayClientMessage(Component.translatable("trellis.refuse.data"), true);
+            return;
+        }
+        final Tile t = h.world().tile(pos);
+        if (takesSeed(s.get().tile(t), mode) && h.offerSeeds(player, t)) return;
+        final GardenAct act = act(h.world(), s.get(), player, mode, t);
+        if (act != null) h.act(player, act);
+    }
+
+    /** Any mode on an empty tilled tile plants, but the trowel's: it puts a plant there. */
+    private static boolean takesSeed(final TileState t, final Mode mode) {
+        return t.tilled() && t.top() instanceof Top.None && mode != Mode.TROWEL;
     }
 
     /** The act a click makes; null while a two-click act waits for its second. */
     static GardenAct act(final BoardWorld w, final GardenSession s, final ServerPlayer player, final Mode mode, final Tile t) {
-        final TileState st = s.tile(t);
-        // any mode on an empty tilled tile plants: in 0.1.0 the first seed in the hand, bred ones first (the picker is segment 10's)
-        if (st.tilled() && st.top() instanceof Top.None && mode != Mode.TROWEL) {
-            final var seed = s.view().hand().stream().sorted((a, b) -> Boolean.compare(b.bred(), a.bred())).findFirst();
+        // for one who was shown no choice, a machine's player say: the first seed in the hand, bred ones first
+        if (takesSeed(s.tile(t), mode)) {
+            final var seed = s.seeds().stream().sorted((a, b) -> Boolean.compare(b.bred(), a.bred())).findFirst();
             if (seed.isPresent()) return new GardenAct.Plant(t, seed.get().species(), seed.get().bred());
         }
         if (mode == Mode.BRUSH || mode == Mode.TROWEL) {

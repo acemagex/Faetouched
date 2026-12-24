@@ -42,9 +42,13 @@ All tiles are real blocks with a `held` boolean state (`true` during a stint, `f
 | 1 | `trellis:plant` | `stage` (`0`–`3`), `dry`, `pollinating`, `enchanted`, `defended`, `magical`, `held`; BE stores species | No |
 | 1 | `trellis:obstacle` | `variant` (`0`–`2`), `held` | Yes (decorative, unbreakable while held) |
 
-## Gardening Tool Modes, Charges & Radial Menu
+## Gardening Tool Modes, Charges & Rings
 
-One item (`trellis:gardening_tool`) performs every action via modes switched with **sneak + scroll** (client segment 10; `0.1.0` uses sneak + air use). Releasing right-click under 6 ticks acts on the tile; holding `≥ 6` ticks opens the radial menu. Clicking any empty tilled tile opens the seed picker.
+One item (`trellis:gardening_tool`) performs every action, in modes switched by sneaking and using it in the air. For a gardener on their own plot:
+
+- **Let go within `6` ticks,** a right-click works the tile. On an empty tilled one it opens the **ring of seeds**, in any mode but the trowel's: every kind in the shared hand (`9` at most), brought kinds first, and the kind that player planted last in the middle. A second click before the ring is seen plants that one, so two quick clicks plant it again. With nothing in the middle it does nothing. A crossbreed bred here never lies in the middle, and is held about half a second.
+- **Held for `6` ticks,** it opens the **ring of what mana buys**, and the tile isn't worked. What the tier doesn't sell isn't shown; what can't be bought now is grey and says why.
+- A ring closes when the garden ends, its player is no gardener there any more, the tool leaves their hand, or the tile is taken.
 
 | Mode | Target | Effect | Cost |
 |---|---|---|---|
@@ -57,7 +61,7 @@ One item (`trellis:gardening_tool`) performs every action via modes switched wit
 | **Trowel** | Plant → empty tilled interior tile | Moves plant preserving stage, timers, `enchanted`, and `magical` marks | 1 trowel use |
 
 - **Independent charge refills:** Starting caps are Mattock `3`, Watering Can `4`, Scythe `3` (max `8`, refill `15s` simulation time). **Each spent charge refills on its own independent timer** (spending 2 charges returns both after `15s`). Each cap upgrade adds `+1` cap only.
-- **Radial menu purchases (session-only mana & caps):**
+- **What mana buys (session-only mana & caps):**
   - **Summon seed (Tier 1+, `8` mana):** Adds 1 random seed from the 4-species pool, weighted by `1 / difficulty`.
   - **Raise charge cap (Tier 1+, `10 × (raises + 1)` mana):** `+1` cap for one mode (up to `8`).
   - **Buy trowel (Tier 4+, `12` mana):** Grants `3` trowel uses.
@@ -66,7 +70,7 @@ One item (`trellis:gardening_tool`) performs every action via modes switched wit
 ## What a Gardener Is Shown
 
 - **While staking:** the first corner picked is outlined, and the rectangle to the block aimed at: green where it may be staked, red where not, with its size and the reason above the hotbar. Over a running garden no rectangle is drawn, since a click there works the garden. The first tile picked with the brush or the trowel is outlined until the second. A first click is forgotten after `60` seconds, when its player leaves or changes dimension, and by a first click of the other kind.
-- **While gardening,** two short lines by the crosshair. The first: the tier (with the rounds grown so far where it has more than one), mana, each charged mode's charges with the spares apart and the seconds until the next one is back, trowel uses, and a mark while a defence runs. The second: the seeds in hand, up to six kinds and a count of the rest, the one the next click plants first and by name. The mode in hand is underlined. The time left is Stint's clock, as for every stint.
+- **While gardening,** two short lines by the crosshair. The first: the tier (with the rounds grown so far where it has more than one), mana, each charged mode's charges with the spares apart and the seconds until the next one is back, trowel uses, and a mark while a defence runs. The second: the seeds in hand, up to six kinds and a count of the rest, the one planted last first and by name, since two quick clicks plant it again. The mode in hand is underlined. The time left is Stint's clock, as for every stint.
 - **On the plot:** a change of a tile makes a short burst with a sound of its own (tilled, cracked, cleared, a weed risen or hit, planted, harvested, a dry plant watered, withered, pollinating, enchanted, gone); growth is seen and not heard, and watering a plant that is not dry shows only as a spent charge. The board being laid and what is cleared away as the garden ends make none. Pests are coloured by type and sized by grade.
 
 ## Growth, Water, Harvest & Fairy Rings

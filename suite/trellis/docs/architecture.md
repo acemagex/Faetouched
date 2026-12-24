@@ -9,7 +9,7 @@ covers:
 ---
 # Trellis Architecture & Stint Integration
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`) is the first system mod depending on **Heddle** (`[0.18.1,)`), **Stint** (`[0.9,)`) and **Helve** (`[0.5,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
 
 ## Layered Architecture
 
@@ -23,7 +23,7 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 
 - **Ticking & chunk loading (`S1`, `S12`):** `LiveMechanic.tick` runs only while at least one holder is online in survival within `8` blocks and the entire watched box is loaded and compared against expected blocks. Far-chunk unloads pause the session cleanly without firing `unloading` (pests are never chunk-saved and respawn from checkpoint on reload). Expired deadlines while unloaded resolve as a loss upon reload.
 - **Session lifecycle (`S2`, `S3`, `S5`, `S10`, `S11`):** `Stints.begin(player, file, touched, args)` delivers the 4 species and board seed to `begun`, which calls `LiveContext.setLength` once for the tier's timer. State stays in memory by reference and encodes to `GardenState` only on checkpoint saves (last holder leaving, unload, world save, server stop). Completion from a tick (`pass`) resolves on an alive survival holder (or waits won until touched); unlocks write to Heddle `PlayerData` for all current `holders()` before passing.
-- **Acts & views (`S4`, `S6`, `S7`, `S8`):** Client act codec (`stint:act`) permits **only** purchases and plantings within reach (bucket of 20, +1/tick); tile clicks and pest hits execute server-side (`Stints.worldAct` routes pest reports while held). Full views (`≤ 4 KiB`, `changes_per_second` default `4`) sync mana, charges/refills, seed hand, and defence state to all watchers — checkpoints never go to clients, and the tier deadline reads from Stint's record. Live session holders have no idle timeout.
+- **Acts & views (`S4`, `S6`, `S7`, `S8`):** Client act codec (`stint:act`) permits **only** purchases and plantings within reach (bucket of 20, +1/tick); tile clicks and pest hits execute server-side (a gardener's click comes as `Pressed`, whose reach, tool and garden the server checks itself), and a ring's choice is the garden's own act, decided again when it comes (`Stints.worldAct` routes pest reports while held). Full views (`≤ 4 KiB`, `changes_per_second` default `4`) sync mana, charges/refills, seed hand, and defence state to all watchers — checkpoints never go to clients, and the tier deadline reads from Stint's record. Live session holders have no idle timeout.
 - **Block placement & data safety (`S9`):** `LiveContext.place` clears/places up to `2,028` blocks (3 layers of `26×26`) without neighbour updates (`7`–`13 ms` warm tick). Running gardens keep their initial rules across `/reload` (except `party` cap); gardens whose referenced data disappeared pause safely until data returns or the timer expires.
 
 ## Heddle & Display Boundaries
@@ -42,7 +42,8 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 | Staking outline | Heddle's client outlines (`PickOutline`), from the corner the server says is picked |
 | Tile bursts (rock crack, weed emerge, pollen, wilt) | `TileEffect`: vanilla particles and Trellis's own sound events, sent by the server as it places a tile |
 | HUD status | `HudRow` (what is said) drawn by `GardenHud` in Heddle's HUD row; the time left is Stint's own clock |
-| Begin screen, radial menu, seed picker | Pending |
+| The rings of seeds and of purchases | `GardenRings` in `wiring`, drawn by Helve's fan; what they offer is `core.rules.Rings` |
+| Beginning a garden | Pending |
 | Seed property & tier tooltips | Heddle `Describer`, filled by Trellis (`SeedLines`) |
 
 ## How a Tile Looks, and What It Costs
@@ -67,11 +68,12 @@ A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about
 |---|---|---|
 | **9a (`0.1.0`)** | Mod frame, data loaders/schemas, pure `GardenSession` rules, blocks/items/pests, standalone test host | **Built** |
 | **9b (`0.2.0`)** | `trellis:garden` Stint `0.9.0` wiring, `GardenBegins`, `PlayerData` unlocks, `#trellis:plot_ground`, survival-only gate | **Built** |
-| **10** | Client screens (begin, radial menu, seed picker), sneak+scroll mode switch, `<6t` release-vs-hold input | Pending |
+| **10** | Beginning a garden by hand, sneak+scroll mode switch | Pending |
 | **0.3.0** | What a garden leaves (`produce`), the seed book, a seed's tooltip | **Built** |
 | **0.4.0** | Tiles that look different: soil, rock, grass and obstacle states, plants and weeds by species, placeholder models | **Built** |
 | **0.5.0** | HUD row, staking outline, pests by type, short effects and sounds | **Built** |
 | **0.5.1** | Fixes from a bug hunt: every species a win grows is unlocked, data limits, shown mana pays | **Built** |
+| **0.6.0** | The press (let go or held), the ring of seeds, the ring of what mana buys, both in Helve's fan | **Built** |
 | **11** | The pack's garden data with unique crossbreeds per tier, checked by `PackDataTest` | **Built** as a placeholder roster; its names and looks are the author's |
 | **12** | Author play stop (4-plot feel check: T1 solo, T5 co-op, T9 two-round, T5 un-scythed) | Pending |
 

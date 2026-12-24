@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 
 /**
- * The garden on Stint (segment 9b): the only package of Trellis that names {@code dev.acemagex.stint} (its
+ * The garden on Stint, and its rings of choices in Helve: the only package of Trellis that names either (its
  * ArchitectureTest holds that). Registers the live mechanic, and tells the world side how Stint's gardens are found.
  */
 public final class TrellisWiring {
@@ -23,6 +23,7 @@ public final class TrellisWiring {
     public static void register(final IEventBus modBus) {
         modBus.addListener(RegisterStintEvent.class, e -> e.liveMechanic(GardenMechanic.ID, GardenMechanic.INSTANCE));
         Boards.finder(StintBoard::at);
+        GardenRings.register();
         if (Trellis.TEST) GardenRows.register();
     }
 }

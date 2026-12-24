@@ -39,3 +39,11 @@ type="required"
 versionRange="[0.9,)"
 ordering="AFTER"
 side="BOTH"
+
+# Helve, for the rings of choices: a seed for a tile, and what mana buys; rings are 0.5.0's.
+[[dependencies.${mod_id}]]
+modId="helve"
+type="required"
+versionRange="[0.5,)"
+ordering="AFTER"
+side="BOTH"
