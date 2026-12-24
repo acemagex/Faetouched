@@ -3,7 +3,7 @@ title: "Heddle Rules: Context, Subjects & Randomness"
 summary: "Heddle rule evaluation context, named subjects, deterministic random seeds, block subjects, and dying entities."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/rule/**
 depends_on:
@@ -44,7 +44,7 @@ RuleContext ctx = RuleContext.of(level).position(pos).actor(player).item(stack).
 
 - The asker makes it; nobody changes it. The builder **copies** the stacks it is given, so a rule can never change the asker's stacks.
 - **A rule reads only from its context.** That is the promise that lets a value that changes over time arrive later (as a new optional field) without changing any caller.
-- More optional fields may be added in later versions (a stint's target arrives with Stint).
+- More optional fields may be added in later versions.
 - A context is for one evaluation, or one tick: it holds entities by reference, and its random source moves on with every draw.
 
 ## Named subjects (0.4.0)

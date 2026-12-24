@@ -107,7 +107,7 @@ A fox that rests by day, roams round its den by night, runs home from a player, 
 | `start` | the state it begins in |
 | `numbers` | what the author may turn: `"grab_range": { "value": 3, "unit": "blocks", "says": "blocks off at which it grabs" }`. `unit` may be left out |
 | `facts` | what it knows: `"gap": { "type": "distance", "to": "prey" }` |
-| `memory` | what it keeps: `"throw_at": { "is": "place", "says": "..." }`; `is` is number, yesno, creature or place; a number may have a `unit` |
+| `memory` | what it keeps: `"throw_at": { "is": "place", "says": "..." }`; `is` is number, yesno, creature, place or crossing; a number may have a `unit` |
 | `anytime` | doors that are asked in every state, before any other |
 | `states` | every state, by its full name |
 

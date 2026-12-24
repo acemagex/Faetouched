@@ -20,7 +20,7 @@ A vein target is a `heddle:block_blob` (up to `64` connected members). Starting 
 - **Outer shell:** Stint computes the exterior boundary by flood-filling non-member blocks inside the vein's bounding box expanded by one block. Any air pocket completely sealed inside the vein is excluded.
 - **No unreachable targets:** Nothing flashes, spawns a spike spot, lays a web segment, or draws wireframe edges inside enclosed pockets.
 - **Buried outer-shell faces:** Faces on the outer shell that are still covered by surrounding rock are valid layout surfaces for spikes and webs, encouraging players to dig around a vein to expose and score more of it. Heddle's picker skips faces occluded by solid blocks until uncovered.
-- **Wireframe reveal outline:** Target files support `reveal` in wireframe mode (via Heddle `FaceOutline`). Only currently exposed faces of the outer shell are outlined, seen through blocks (`outline_through`), dynamically expanding as rock is dug away until the entire outer shell is framed. By default (`flatJoins: false`), lines render only where the vein's surface turns; setting `flatJoins: true` draws every open face edge as a block grid.
+- **Wireframe reveal outline:** Target files support `reveal` in wireframe mode (via Heddle `FaceOutline`). Only currently exposed faces of the outer shell are outlined, seen through blocks (`outline_through`), dynamically expanding as rock is dug away until the entire outer shell is framed. By default (`flat_joins: false`), lines render only where the vein's surface turns; setting `flat_joins: true` draws every open face edge as a block grid.
 
 ## Standard Tiered Vein Flow
 

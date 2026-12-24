@@ -25,7 +25,8 @@ module.exports = function (src, usrc, NL) {
     npush: 'fans: nozzle push',
     budget: 'fans: nozzle cap: a nozzle in open air',
     idle: 'fans: idle wake',
-    scan: 'fans: scan',
+    scan: 'fans: scan: after the registry is cleared',
+    scanWait: 'fans: scan: a chunk still generating',
     imprint: 'fans: filters: imprinting through two cloud cells',
     solid: 'fans: filters: imprinting through a solid block',
     assign: 'fans: filters: an imprinted filter goes into a collector',
@@ -86,6 +87,8 @@ module.exports = function (src, usrc, NL) {
     [T.idle])
   add('fans-no-scan', 'the player-area scan never runs, so fans are lost after a /reload', '  if (GAS_FANS != null) gasFanScan(e.server)' + NL, '',
     [T.scan])
+  add('fans-scan-waits', 'the scan reads a chunk that is still generating, which stops the server until it is done', 'var chunk = source.getChunkNow(cx + dx, cz + dz)', 'var chunk = level.hasChunkAt(at.offset(dx * 16, 0, dz * 16)) ? level.getChunkAt(at.offset(dx * 16, 0, dz * 16)) : null',
+    [T.scanWait])
 
   // --- Filters ---
   add('fans-collector-filter-ignored', "the collector's own draw ignores its filter", '    if (filter != null && GASES[gi].key != filter) continue' + NL, '',
