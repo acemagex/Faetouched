@@ -30,3 +30,9 @@ test {
         exceptionFormat 'full'
     }
 }
+
+// The tests of the shipped effect files read them and their schemas where they lie (ShippedEffectsTest).
+test {
+    systemProperty 'heddle.dir', projectDir.path
+    inputs.dir('schemas').withPathSensitivity(PathSensitivity.RELATIVE)
+}
