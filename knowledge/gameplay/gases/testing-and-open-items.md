@@ -3,7 +3,7 @@ title: Gases — Testing & Open Items
 summary: In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - prototypes/gases/tests/control-par.js
   - prototypes/gases/traces/record.js
@@ -30,9 +30,9 @@ Part of the [Gases](index.md) pack system. Full historical test logs and stub ru
 | `density` | `136` | `1×1×7` vertical sorting columns for every gas pair |
 | `side` | `16` | Side-by-side chambers for adjacent gases in density order |
 | `permeable` | `14` | Leaves (1/2/5 thick), fence, iron bars, chain, glass pane for `steam` and `bog_miasma` |
-| `reactions` | `35` | Non-explosive reactions, block results, and 4 condition chambers (`R34`–`R36`, `R38`; `R36` uses a light-block roof for rain) |
+| `reactions` | `35` | Non-explosive reactions, block results, and 3 condition chambers (`R34`, `R35`, `R38`) |
 | `gear` | `7` | Walk-in light-doorway rooms (mask, lamp, scald), rime intake chambers, and any registered sensors (no dividers) |
-| `blasts` | `5` | Explosive chambers (`R2`, `R16`, `R36`) and chain pockets (`R2`, `R16`) with 14-block blast gaps — test in Creative on cleared ground |
+| `blasts` | `5` | Explosive chambers (`R2`, `R16`, `R36`; `R36` uses a light-block roof for rain) and chain pockets (`R2`, `R16`) with 14-block blast gaps — test in Creative on cleared ground |
 | `fans` | `3` | Separate command only (not in `all`): pushing shaft, pulling shaft, and 5×4×3 nozzle chamber with filtered/plain collectors |
 
 - **Extending the rig:** New gases and rules auto-populate on restart. Tag-partner rules need a test partner in `GAS_DEBUG_TEST_PARTNERS` (or an inline `test` field on the rule). Run `/gamerule randomTickSpeed 0` during timing checks so self-starting condition chambers (`R34`, `R38`) stay dormant.

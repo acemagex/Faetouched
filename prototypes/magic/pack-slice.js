@@ -3,7 +3,12 @@
 // (suite/cantrip/src/main/resources/cantrip_slice/), so the numbers he plays with are the ones the mod is tested on.
 //
 //   node prototypes/magic/pack-slice.js           write the files
-//   node prototypes/magic/pack-slice.js --check   compare; exit 1 if a file is missing, differs or is left over
+//   node prototypes/magic/pack-slice.js --check   compare; exit 1 if the slice has changed since they were written
+//   node prototypes/magic/pack-slice.js --over <file>   write this one although it was changed or taken out by hand
+//
+// These files are also the author's to change (the visualizer's Magic editor, or by hand). pack-slice.json beside this script
+// holds what it last wrote: a file that is no longer that is theirs, and is left as it is and named. Any other file in the
+// same folders is none of this script's business.
 //
 // What is changed on the way: the namespace cantrip_test becomes faetouched; the vanilla creatures become the five test
 // creatures of startup_scripts/faetouched_cantrip.js; each gem type's raw and cut gems and each curio are the pack's items (B-220).
@@ -141,27 +146,40 @@ for (const [slot, items] of Object.entries(SLOTS)) put(path.join(DATA, `curios/t
 // An axe breaks the workstation faster. Not required: without Cantrip the block is not registered.
 put(path.join(DATA, 'minecraft/tags/block/mineable/axe.json'), { values: [{ id: 'faetouched:cantrip_workstation', required: false }] });
 
-// The whole of these two folders is this script's; elsewhere only the files it names.
-const own = ['minecraft/kubejs/data/faetouched/cantrip', 'minecraft/kubejs/data/cantrip'];
-const left = own.flatMap((d) => (fs.existsSync(path.join(ROOT, d)) ? walk(path.join(ROOT, d)) : [])).map((f) => path.relative(ROOT, f).split(path.sep).join('/')).filter((f) => !files.has(f));
+const RECORD = path.join(__dirname, 'pack-slice.json');
+const sum = (text) => require('crypto').createHash('sha256').update(text).digest('hex').slice(0, 16);
+const onDisk = (f) => (fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8').split('\r\n').join('\n') : null);
+const wrote = fs.existsSync(RECORD) ? JSON.parse(fs.readFileSync(RECORD, 'utf8')).files : {};
+const over = process.argv.flatMap((a, i, all) => (all[i - 1] === '--over' ? [a.split('\\').join('/')] : []));
+for (const f of over) if (!files.has(f)) throw new Error(`pack-slice: the slice has no ${f}`);
+
+/** Whether a file is someone's own by now: it was written once and is no longer that, or was there before it was ever written. */
+function theirs(f, text) {
+  const now = onDisk(f);
+  if (over.includes(f) || now === text) return false;
+  return now === null ? f in wrote : wrote[f] !== sum(now);
+}
+const kept = [...files].filter(([f, text]) => theirs(f, text)).map(([f]) => `${f}${onDisk(f) === null ? ' (taken out)' : ''}`);
+const due = [...files].filter(([f, text]) => onDisk(f) !== text && !theirs(f, text)).map(([f]) => f);
+// Written once, and the slice has it no longer. One changed since is no longer this script's to name.
+const left = Object.keys(wrote).filter((f) => !files.has(f) && onDisk(f) !== null && sum(onDisk(f)) === wrote[f]);
+const ofTheirs = kept.length ? `\n  changed by hand, left as they are:\n    ${kept.join('\n    ')}` : '';
 
 if (process.argv.includes('--check')) {
-  const wrong = [];
-  for (const [f, text] of files) {
-    const at = path.join(ROOT, f);
-    if (!fs.existsSync(at)) wrong.push(`missing: ${f}`);
-    else if (fs.readFileSync(at, 'utf8').split('\r\n').join('\n') !== text) wrong.push(`differs: ${f}`);
-  }
-  for (const f of left) wrong.push(`not from the slice any more: ${f}`);
+  const wrong = [...due.map((f) => `to be written: ${f}`), ...left.map((f) => `not from the slice any more: ${f}`)];
   if (wrong.length) {
-    console.log(`pack-slice: ${wrong.length} file(s) are not as the slice has them; run node prototypes/magic/pack-slice.js\n  ${wrong.join('\n  ')}`);
+    console.log(`pack-slice: ${wrong.length} file(s) are not as the slice has them; run node prototypes/magic/pack-slice.js\n  ${wrong.join('\n  ')}${ofTheirs}`);
     process.exit(1);
   }
-  console.log(`pack-slice: OK, ${files.size} files as the slice has them`);
+  console.log(`pack-slice: OK, ${files.size - kept.length} files as the slice has them${ofTheirs}`);
 } else {
-  for (const [f, text] of files) {
+  for (const f of due) {
     fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true });
-    fs.writeFileSync(path.join(ROOT, f), text);
+    fs.writeFileSync(path.join(ROOT, f), files.get(f));
   }
-  console.log(`pack-slice: wrote ${files.size} files${left.length ? `; left over, recycle them: ${left.join(', ')}` : ''}`);
+  const now = {};
+  for (const f of [...files.keys(), ...left].sort()) now[f] = theirs(f, files.get(f)) ? wrote[f] : sum(files.get(f) ?? onDisk(f));
+  const about = 'What pack-slice.js last wrote, each file with the start of its SHA-256: a file that is no longer that was changed by hand.';
+  fs.writeFileSync(RECORD, `${JSON.stringify({ about, files: now }, null, 2)}\n`);
+  console.log(`pack-slice: wrote ${due.length} of ${files.size} files${left.length ? `; left over, recycle them: ${left.join(', ')}` : ''}${ofTheirs}`);
 }
