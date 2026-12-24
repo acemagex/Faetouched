@@ -1,9 +1,9 @@
 ---
 title: "BetterNether: New Dawn"
-summary: Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations disabled while worldgen and items stay open.
+summary: Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations are to be disabled; worldgen and items stay open.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/betternether/**
 relates_to:
@@ -14,13 +14,13 @@ relates_to:
 
 # BetterNether: New Dawn
 
-**Mod ID:** `betternether` `21.0.35` (unofficial BetterNether continuation; requires [BCLib](bclib.md) `21.0.35`, [WorldWeaver](../../../archive/mods-legacy/wover.md), [WunderLib](../../../archive/mods-legacy/wunderlib.md); required by [Dynamic Trees - BetterNether](../../../archive/mods-legacy/dtbetternether.md)). Registers `648` blocks, `687` items, `7` entity types, `0` custom recipe types, and `728` recipes.
+**Mod ID:** `betternether` `21.0.35` (unofficial BetterNether continuation; requires [BCLib](bclib.md) `21.0.35`, [WorldWeaver](../../../archive/mods-legacy/wover.md), [WunderLib](../../../archive/mods-legacy/wunderlib.md); required by [Dynamic Trees - BetterNether](../../../archive/mods-legacy/dtbetternether.md)). Registers `660` blocks, `702` items, `7` entity types, `0` custom recipe types, and `728` recipes.
 
 ## Role in Faetouched
 
 Retained for Nether worldgen, atmosphere, and materials:
 
-- **Processing stations disabled (settled):** The Cincinnasite Forge (`betternether:cincinnasite_forge`) and Cincinnasite Anvil (`betternether:cincinnasite_anvil`) are to be disabled and hidden so they stay out of [Processing](../../../gameplay/processing/index.md) (in-game hiding/recipe stripping still pending).
+- **Processing stations to be disabled (settled, not applied yet):** The Cincinnasite Forge (`betternether:cincinnasite_forge`) and Cincinnasite Anvil (`betternether:cincinnasite_anvil`) are to be disabled and hidden so they stay out of [Processing](../../../gameplay/processing/index.md) (no pack script or config does it yet).
 - **Items, materials, crops, and mobs stay open (settled):** No final cut has been made on BetterNether metals, woods, plants, or mobs for pack chains yet ([Dimensions](../../../world/worldgen/dimensions.md)).
 - **Structures ([ADR 0016](../../../decisions/0016-structure-keep-list.md)):** Only `pillars` remains enabled in `structures_toggle.json` (plus `mega_lava_lake`, which has no config switch); cities, pyramids, ghast hives, jungle temples, altars, gardens, portals, respawn points, and spawn-altar ladders are toggled off.
 
@@ -40,7 +40,7 @@ Retained for Nether worldgen, atmosphere, and materials:
 
 ## Test Pack
 
-`test` — adds 687 items, 648 blocks, 7 entities, and worldgen (`reference/testpack-tiers.json`).
+`test` — adds blocks, items, entities, and worldgen (`reference/testpack-tiers.json`).
 
 ## Open Questions
 

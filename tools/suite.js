@@ -10,7 +10,9 @@
 //                                                missing or its stamp is not suite/'s current one. Needs no JDK
 //   node tools/suite.js gradle <arguments>       any other Gradle run of suite/, such as :stint:test --tests '*Clock*'
 //                                                Every Gradle run of this tool takes one of the machine's build slots
-//                                                (tools/headless-slots.js) and waits for it; gradlew by hand does not
+//                                                (tools/headless-slots.js) and waits for it; gradlew by hand does not.
+//                                                build and check read the source, the stamp and their own rules only once
+//                                                they hold it, and refuse if any of them changed before they were done
 //   node tools/suite.js mutants [--java <path>]  prove the rules bite: build a copy of suite/ with one deliberate
 //                                                breach per rule (MUTANTS below) and require check to name each
 //   node tools/suite.js server [--bare] [--wait <min>] [--java <path>]
@@ -102,9 +104,12 @@ const mixinTargets = require('./mixin-targets.js');
 const { findJdk, parseManifest } = require('./fixes.js');
 const { mainFolder, refuseIfGameRunning } = require('./game-guard.js');
 const { withBuildSlot } = require('./headless-slots.js');
+const { inSlot, rulesWatch, movedReason } = require('./build-in-slot.js');
 const world = require('./suite-world.js');
+const { GAVE_UP } = require('./headless-slots.js');
 
 const ROOT = path.resolve(__dirname, '..');
+const rulesChanged = rulesWatch();
 const STAMP_KEY = 'Suite-Source-Tree';
 const ROOT_PACKAGE = 'dev/acemagex';
 const LIBRARY = 'heddle';
@@ -172,8 +177,12 @@ const SUITE_MODS = [
   { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
-  // Pollard: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Pollard (CR-8, #52): requires Heddle, and Dynamic Trees, whose trees it fells. Held out of the game until a player
+  // can fell a tree with it by hand.
+  { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: ['dynamictrees'],
+    requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
+      clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
+    notInstalled: 'being built: only a command fells a tree yet' },
   // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Cotter: an empty shell (tools/suite-new.js), held out of the game until it has content.
@@ -946,8 +955,22 @@ function build(opts, suiteDir = path.join(ROOT, 'suite'), stamp = sourceTree(), 
   const jdk = findJdk(opts.java);
   const started = Date.now();
   console.log(`suite: building with ${jdk.home} (Java ${jdk.major}); source stamp ${stamp || 'none (unstamped copy)'}${tests ? '' : '; without the plain tests'}`);
-  gradle(jdk, suiteDir, [`-PsourceTree=${stamp || 'unstamped'}`, ...compileJarArgs(), tests ? 'build' : 'assemble']);
-  const jars = mods.map((m) => ({ mod: m, ...builtJar(suiteDir, m) }));
+  const jars = mods.map((m) => ({ mod: m, ...builtJar(suiteDir, m) })); // named by the versions of now, not of a change meanwhile
+  // A copy has no stamp, and nothing else writes in it.
+  const moved = () => (stamp ? movedReason('suite/', stamp, sourceTree()) : null);
+  try {
+    gradle(jdk, suiteDir, [`-PsourceTree=${stamp || 'unstamped'}`, ...compileJarArgs(), tests ? 'build' : 'assemble']);
+  } catch (e) {
+    const why = moved();
+    if (why) throw Object.assign(new Error(`${e.message}. That may say nothing about the code: ${why}. Run it again`), { exit: 2 });
+    throw e;
+  }
+  const why = moved();
+  if (why) {
+    // Removed, so that server and install can't take them once the folder is back at the stamp they carry.
+    for (const j of jars) fs.rmSync(j.file, { force: true });
+    throw Object.assign(new Error(`the jars are refused and removed, since nobody can say which source they hold: ${why}. Run it again`), { exit: 2 });
+  }
   for (const j of jars) if (!fs.existsSync(j.file)) throw new Error(`the build finished but ${j.file} is missing`);
   console.log(`suite: built ${jars.map((j) => path.basename(j.file)).join(', ')} in ${Math.round((Date.now() - started) / 1000)} s`);
   return { jars, stamp };
@@ -1035,6 +1058,8 @@ function langProblems(buf, mod) {
 function check(opts) {
   const { jars, stamp } = opts.noBuild ? asBuilt() : build(opts);
   const problems = checkJars(jars, stamp);
+  const why = movedReason('suite/', stamp, sourceTree(), rulesChanged());
+  if (why) throw Object.assign(new Error(`no verdict: ${why}. Run it again`), { exit: 2 });
   if (problems.length) {
     for (const p of problems) console.error(`suite check: ${p}`);
     throw Object.assign(new Error(`${problems.length} problem(s)`), { exit: 1 });
@@ -1402,6 +1427,7 @@ function runServer(opts, main, jars) {
   console.log(`suite: node ${args.slice(0).map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}`);
   const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
   process.stdout.write(r.stdout || '');
+  if (r.status === GAVE_UP) throw Object.assign(new Error('the server got no slot in time\nGAVE UP: this server never ran (its own line is above)'), { exit: GAVE_UP });
   const m = /console output: (.+)$/m.exec(r.stdout || '');
   if (!m) throw new Error(`headless-test.js wrote no console log (exit ${r.status})`);
   const log = fs.readFileSync(m[1].trim(), 'utf8');
@@ -1627,6 +1653,10 @@ function main() {
     process.exit(2);
   }
   try {
+    if (opts.command === 'build' || (opts.command === 'check' && !opts.noBuild)) {
+      const code = inSlot(__filename, process.argv.slice(2), `suite.js ${opts.command} in ${ROOT}`);
+      if (code !== null) process.exit(code);
+    }
     if (opts.command === 'stamp') console.log(sourceTree());
     else ({ build: (o) => build(o), gradle: gradleCommand, check, mutants, server, 'world-faults': worldFaults, staves, install, remove, status })[opts.command](opts);
   } catch (e) {
