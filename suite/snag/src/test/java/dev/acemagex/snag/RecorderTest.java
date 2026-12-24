@@ -193,6 +193,18 @@ class RecorderTest {
         assertEquals(List.of(), recorder.diary().entries());
     }
 
+    /** The game's threads hand things over here, so nothing in it may be a lock. */
+    @Test
+    void thePileTakesNoMoreThanItHolds() {
+        final Pile<String> pile = new Pile<>(2);
+        assertTrue(pile.add("a") && pile.add("b"));
+        assertFalse(pile.add("c"));
+        assertEquals("a", pile.next());
+        assertTrue(pile.add("d"));
+        assertEquals(List.of("b", "d"), List.of(pile.next(), pile.next()));
+        assertNull(pile.next());
+    }
+
     @Test
     void whatEachModCosts() throws InterruptedException {
         final AtomicReference<Costs.Table> table = new AtomicReference<>();

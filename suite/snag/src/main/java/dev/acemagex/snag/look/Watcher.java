@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.function.Consumer;
 import java.util.function.LongUnaryOperator;
 
@@ -36,7 +37,8 @@ public final class Watcher {
     private final List<Beat> beats;
     private final Consumer<Throwable> trouble;
     private final Map<Key, List<Look>> looks = new ConcurrentHashMap<>();
-    private final Set<Key> awaited = ConcurrentHashMap.newKeySet();
+    /** Starts of late beats that nobody has judged yet. The late thread itself writes here, so it is a set without any lock. */
+    private final Set<Long> awaited = new ConcurrentSkipListSet<>();
     private final ConcurrentLinkedDeque<Span> standstills = new ConcurrentLinkedDeque<>();
     private volatile boolean stopped;
     private volatile boolean resting;
@@ -157,19 +159,19 @@ public final class Watcher {
     private void tidy(final long now) {
         if (now - tidied < 1_000_000_000L) return;
         tidied = now;
-        looks.keySet().removeIf(k -> now - k.since > KEEP && !awaited.contains(k) && beats.stream().noneMatch(b -> b.kind() == k.kind && b.since() == k.since));
+        looks.keySet().removeIf(k -> now - k.since > KEEP && !awaited.contains(k.since) && beats.stream().noneMatch(b -> b.kind() == k.kind && b.since() == k.since));
         while (!standstills.isEmpty() && now - standstills.peekFirst().to() > 2 * KEEP) standstills.pollFirst();
     }
 
     /** A late beat is on its way to the judge: its looks stay until {@link #take}. */
     public void await(final Beat.Late late) {
-        awaited.add(new Key(late.kind(), late.start()));
+        awaited.add(late.start());
     }
 
     /** The looks at a late beat, handed out once. */
     public List<Look> take(final Beat.Late late) {
         final Key key = new Key(late.kind(), late.start());
-        awaited.remove(key);
+        awaited.remove(late.start());
         final List<Look> seen = looks.remove(key);
         if (seen == null) return List.of();
         synchronized (seen) {

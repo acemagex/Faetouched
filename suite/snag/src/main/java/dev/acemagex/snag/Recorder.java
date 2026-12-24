@@ -14,8 +14,6 @@ import dev.acemagex.snag.look.Pauses;
 import dev.acemagex.snag.look.Sampler;
 import dev.acemagex.snag.look.Watcher;
 import java.util.List;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -29,6 +27,9 @@ public final class Recorder {
     /** Java reports a stop shortly after it, from another thread. The clerk waits this long before it judges. */
     private static final long PATIENCE = 1_000_000_000L;
 
+    /** How often the clerk asks for something new, in milliseconds. */
+    private static final long LISTENS = 200;
+
     private record Case(long clock, Beat.Late late) {
     }
 
@@ -37,7 +38,7 @@ public final class Recorder {
         void hitch(long clock, Hitch hitch, Verdict verdict);
     }
 
-    private final BlockingQueue<Case> cases = new LinkedBlockingQueue<>(1_000);
+    private final Pile<Case> cases = new Pile<>(1_000);
     private final Beat picture;
     private final Beat world;
     private final Watcher watcher;
@@ -48,7 +49,7 @@ public final class Recorder {
     private final Listener listener;
     private final Consumer<Throwable> trouble;
     /** Looks for the table of costs. The clerk counts them; when it falls behind, some are lost, which only makes the table coarser. */
-    private final BlockingQueue<Runnable> counting = new LinkedBlockingQueue<>(5_000);
+    private final Pile<Runnable> counting = new Pile<>(5_000);
     private volatile Runnable counted;
     private volatile String broken;
     private Thread clerk;
@@ -72,7 +73,8 @@ public final class Recorder {
         watcher.start();
         clerk = new Thread(this::judgeAll, "Snag clerk");
         clerk.setDaemon(true);
-        clerk.setPriority(Thread.MIN_PRIORITY);
+        // Not a low priority: it writes to the game's log, which has a lock that every thread of the game takes too.
+        clerk.setPriority(Thread.NORM_PRIORITY);
         clerk.start();
     }
 
@@ -80,7 +82,7 @@ public final class Recorder {
         stopped = true;
         pauses.stop();
         watcher.stop();
-        // The clerk sees the mark within a second. It may be writing the page, which an interruption would break off.
+        // The clerk sees the mark soon. It may be writing the page, which an interruption would break off.
     }
 
     /** This runs on the game's own threads: whatever goes wrong while asking, the game goes on. */
@@ -135,7 +137,7 @@ public final class Recorder {
         return Sampler.start(watcher, picture, world, seconds * 1_000_000_000L, new Sampler.Sink() {
             @Override
             public void look(final Beat.Kind kind, final Look look) {
-                counting.offer(() -> costs.add(kind, look));
+                counting.add(() -> costs.add(kind, look));
             }
 
             @Override
@@ -147,7 +149,7 @@ public final class Recorder {
 
     private void count() {
         final Runnable last = counted; // read first: everything it counts is in the queue by now
-        for (Runnable next = counting.poll(); next != null; next = counting.poll()) next.run();
+        for (Runnable next = counting.next(); next != null; next = counting.next()) next.run();
         if (last == null) return;
         counted = null;
         last.run();
@@ -157,16 +159,23 @@ public final class Recorder {
     private void late(final Beat.Late late) {
         if (resting || stopped) return;
         watcher.await(late);
-        if (!cases.offer(new Case(System.currentTimeMillis() - late.length() / 1_000_000L, late))) watcher.take(late);
+        if (!cases.add(new Case(System.currentTimeMillis() - late.length() / 1_000_000L, late))) watcher.take(late);
     }
 
     private void judgeAll() {
+        long second = 0;
         while (!stopped) {
             try {
-                everySecond.run();
+                if (System.nanoTime() - second >= 1_000_000_000L) {
+                    second = System.nanoTime();
+                    everySecond.run();
+                }
                 count();
-                final Case next = cases.poll(1, TimeUnit.SECONDS);
-                if (next == null) continue;
+                final Case next = cases.next();
+                if (next == null) {
+                    Thread.sleep(LISTENS);
+                    continue;
+                }
                 final Beat.Late late = next.late;
                 final long wait = late.end() + PATIENCE - System.nanoTime();
                 if (wait > 0) TimeUnit.NANOSECONDS.sleep(wait);

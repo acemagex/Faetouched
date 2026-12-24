@@ -36,6 +36,8 @@ While nothing is late, a frame costs two looks at the clock and one at the threa
 - **Java's reports of memory pauses,** which come a moment later, so a hitch is judged one second after it. Their times count from a moment Java doesn't tell; Snag finds it from the report that came soonest after its pause. "G1 Concurrent GC" is among them: that name stands for two short stops, up to 60 ms in this pack;
 - **itself:** if the watcher too came back 40 ms late, everything stood still, not one thread.
 
+No thread of the game waits for one of Snag's, except in the moment you type `/snag`: what they hand over goes through queues without locks, and Snag's threads have no low priority. A low one that holds a lock for a moment is the very fault it finds in Flywheel.
+
 Looking at one thread stops only that thread. Java's report with stacks for a lock (`getThreadInfo(id, depth)`) would stop them all, so Snag asks for the holder without a stack.
 
 ## The Verdict
