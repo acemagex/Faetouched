@@ -15,7 +15,7 @@
         "type": "not",
         "condition": {
           "type": "item_is",
-          "item": "faetouched:haft_sea_silk",
+          "item": "#faetouched:haft_never_soaks",
           "subject": "lining"
         }
       }

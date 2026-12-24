@@ -295,13 +295,19 @@ final class Readers {
 
     /** Warns of each {@code haftandhelm:part_state} anywhere in these rules that none of these tools could ever answer yes to. */
     private static void askedStates(final JsonElement rule, final List<Map<String, Part>> tools, final Consumer<String> warn) {
-        if (rule instanceof JsonArray list) list.forEach(e -> askedStates(e, tools, warn));
-        if (!(rule instanceof JsonObject o)) return;
-        if (o.get("type") instanceof JsonPrimitive type && type.getAsString().equals(HaftRules.PART_STATE.toString())
-                && o.get("part") instanceof JsonPrimitive place && o.get("at_least") instanceof JsonPrimitive state
-                && tools.stream().map(parts -> parts.get(place.getAsString())).noneMatch(p -> p != null && p.indexOf(state.getAsString()).isPresent())) {
-            warn.accept("part_state: no tool it is about has a part " + place + " with a state " + state + ", so it never holds");
-        }
-        o.entrySet().forEach(e -> askedStates(e.getValue(), tools, warn));
+        states(rule).forEach(o -> {
+            if (o.get("part") instanceof JsonPrimitive place && o.get("at_least") instanceof JsonPrimitive state
+                    && tools.stream().map(parts -> parts.get(place.getAsString())).noneMatch(p -> p != null && p.indexOf(state.getAsString()).isPresent())) {
+                warn.accept("part_state: no tool it is about has a part " + place + " with a state " + state + ", so it never holds");
+            }
+        });
+    }
+
+    /** Each {@code haftandhelm:part_state} anywhere in this rule. */
+    static Stream<JsonObject> states(final JsonElement rule) {
+        if (rule instanceof JsonArray list) return list.asList().stream().flatMap(Readers::states);
+        if (!(rule instanceof JsonObject o)) return Stream.empty();
+        final boolean is = o.get("type") instanceof JsonPrimitive type && type.getAsString().equals(HaftRules.PART_STATE.toString());
+        return Stream.concat(is ? Stream.of(o) : Stream.empty(), o.entrySet().stream().flatMap(e -> states(e.getValue())));
     }
 }

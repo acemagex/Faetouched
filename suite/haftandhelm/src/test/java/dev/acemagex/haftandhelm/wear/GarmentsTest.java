@@ -7,13 +7,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.common.collect.ImmutableMultimap;
 import java.util.Set;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -51,6 +56,22 @@ class GarmentsTest {
     void piecesTakeTheirShareOfWhatArmourLeaves() {
         assertEquals(7, off(4, 0, 0.5), 1e-6);
         assertEquals(10, off(4, 0, 0), 1e-6);
+    }
+
+    private static boolean landed(final float shield, final float armour) {
+        final DamageContainer blow = new DamageContainer(new DamageSource(Holder.direct(new DamageType("cactus", 0))), 4);
+        blow.setNewDamage(4 - shield);
+        blow.setReduction(DamageContainer.Reduction.ARMOR, armour);
+        return Garments.landed(new LivingDamageEvent.Post(null, blow));
+    }
+
+    /** What a shield stops never came to the garment; what armour stops did. */
+    @Test
+    void aBlowLandsUnlessAShieldStopsAllOfIt() {
+        assertTrue(landed(0, 1));
+        assertTrue(landed(0, 4), "armour stopped it whole");
+        assertTrue(landed(3, 1), "a shield stopped some");
+        assertFalse(landed(4, 0), "a shield stopped it whole");
     }
 
     private static final ResourceLocation OURS = ResourceLocation.parse("haftandhelm:pieces/chestplate");

@@ -71,6 +71,7 @@ final class PieceReaders {
         if (o.has("places") && places.isEmpty()) throw new Json.Refusal("places: at least one place; leave the key out for every place");
 
         if (!o.has("when")) throw new Json.Refusal("when: missing; a trait of every such item is better said in its piece file");
+        noState("when", o.get("when"));
         final Condition when = Json.ok(env.rules().condition(o.get("when")), "when: ");
         alone("when", when.answersOnClient(), when.readsStackAlone());
         final Map<ResourceLocation, Quantity> attributes = new LinkedHashMap<>();
@@ -89,9 +90,15 @@ final class PieceReaders {
         return new Trait(id, Json.text(o.get("name"), "name"), places, when, attributes, against, pricks, o);
     }
 
+    /** Refuses a rule that asks how worn a part of the piece is: a piece is no tool, so it would never hold. */
+    private static void noState(final String where, final JsonElement rule) {
+        if (Readers.states(rule).findAny().isPresent()) throw new Json.Refusal(where + ": a piece is no tool and has no part that part_state could ask about");
+    }
+
     /** A number within these, or a Heddle quantity, whose answers are held within them. */
     private static Quantity amount(final JsonElement json, final String where, final double least, final double most, final ReadEnv env) {
         if (json.isJsonPrimitive()) Json.within(json, where, least, most);
+        noState(where, json);
         final Quantity asked = Json.ok(env.rules().quantity(json), where + ": ");
         alone(where, asked.answersOnClient(), asked.readsStackAlone());
         return new Quantity() {

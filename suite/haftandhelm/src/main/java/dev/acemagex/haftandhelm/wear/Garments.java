@@ -30,6 +30,9 @@ public final class Garments {
     /** How often a worn garment is asked what wears it for being worn: once a second. */
     private static final int WORN_TICKS = 20;
 
+    /** How far from the wearer, body to body, someone may stand and be pricked: past any arm's reach, short of a beam's or a boom's. */
+    private static final double PRICKS_WITHIN = 6;
+
     private final Wearing wearing;
 
     public Garments(final Wearing wearing) {
@@ -134,16 +137,24 @@ public final class Garments {
 
     /**
      * What the garments' pieces do to whoever struck their wearer, by the rule of a guardian's spines: to the one who is there to be
-     * pricked, not to one who shot, and never for a prick.
+     * pricked, not to one who shot or struck from afar, and never for a prick.
      */
     public void pricks(final LivingDamageEvent.Post e) {
         final LivingEntity who = e.getEntity();
         final DamageSource source = e.getSource();
         if (who.level().isClientSide() || source.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)) return;
-        if (!(source.getDirectEntity() instanceof LivingEntity other) || other == who) return;
+        if (!(source.getDirectEntity() instanceof LivingEntity other) || other == who || !landed(e)) return;
+        if (!who.getBoundingBox().inflate(PRICKS_WITHIN).intersects(other.getBoundingBox())) return;
         double all = 0;
         for (final On g : on(who)) all += pricks(g.stack(), who.level()) * wearing.symptoms(g.stack()).guards();
         if (all > 0) other.hurt(who.damageSources().thorns(who), (float) all);
+    }
+
+    /** Whether any of the blow got past a shield: what was lost to it, and what armour and the rest took off since. A blow that armour stops whole has landed. */
+    static boolean landed(final LivingDamageEvent.Post e) {
+        double all = e.getNewDamage();
+        for (final DamageContainer.Reduction by : DamageContainer.Reduction.values()) all += e.getReduction(by);
+        return all > 0;
     }
 
     /** What the pieces of a sound garment do together. */

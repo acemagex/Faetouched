@@ -67,7 +67,7 @@ The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool, 
 |---|---|
 | wool | some of what is blunt (falls, falling blocks, creatures' blows: the tag `#faetouched:blunt`), half of the frost |
 | rabbit hide | some of an arrow, most of the frost, and packs down sooner |
-| `haft_sea_silk` | nothing, but a doublet lined with it never soaks. Its iron rusts as before |
+| `haft_sea_silk` | nothing, but a doublet lined with it never soaks (the item tag `faetouched:haft_never_soaks`). Its iron rusts as before |
 | `haft_moon_silk` | some of magic (`#neoforge:is_magic`: potions, poison, wither, dragon's breath) |
 | `haft_mail` | some of an arrow |
 
@@ -75,14 +75,14 @@ A blow wears every part a little, the lining most. Over a packed lining plate an
 
 ### How fine a lining is, and its dye
 
-Two qualia sit on the cloth itself, whichever it is, and stay with it as it goes in and comes out. Nothing makes them yet: `/qualia set item faetouched:haft_cloth finest` and `/qualia set item faetouched:haft_dye red` do, on the held stack.
+Two qualia sit on the cloth itself, whichever it is, and stay with it as it goes in and comes out. Nothing makes them yet but `/haftandhelm kit cloth` and a command: `/give @s faetouched:haft_moon_silk[qualia:values={format:1,values:{"faetouched:haft_cloth":3,"faetouched:haft_dye":2}}]` is the finest, dyed blue. A cloth counts from 1; a dye is 1 red, 2 blue, 4 green, or their sum.
 
 | Quale | Values | What it does |
 |---|---|---|
 | `faetouched:haft_cloth` | plain, fine, finest | a blow wears a finer lining less, down to half, and the plate or mail over it too; a dye takes better on it |
 | `faetouched:haft_dye` | red, blue, green, or several | red takes some of fire and blasts off, blue gives breath and speed under water, green pricks whoever strikes from close by |
 
-The dyes are [trait files](../../../suite/haftandhelm/docs/traits.md) and hold for a dyed piece at any place, a garment's cloth and a tool's wrap too. The cap is not put together, so it can have neither.
+The dyes are [trait files](../../../suite/haftandhelm/docs/traits.md). Red and green hold at a garment's places alone, as nothing else stops or answers a blow; blue holds for a tool's wrap too. The cap is not put together, so it can have neither.
 
 ### What stands in for armour's enchantments
 

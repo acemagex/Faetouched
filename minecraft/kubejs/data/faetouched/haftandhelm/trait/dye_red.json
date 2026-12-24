@@ -1,6 +1,12 @@
 {
   "format": 1,
   "name": "haft.faetouched.trait.dye_red",
+  "places": [
+    "garment",
+    "lining",
+    "outer",
+    "fastening"
+  ],
   "when": {
     "type": "qualia:quale_is",
     "quale": "faetouched:haft_dye",

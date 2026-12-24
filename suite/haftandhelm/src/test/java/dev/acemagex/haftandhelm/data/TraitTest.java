@@ -103,6 +103,14 @@ class TraitTest {
         refuses("'pricks':2", "'pricks':{'type':'random','min':0,'max':2}", "pricks: it needs the server");
     }
 
+    /** A piece is no tool, so whether its part is dull would always be answered no. */
+    @Test
+    void aRuleAboutAPartOfThePieceIsRefused() {
+        final String dull = "{'type':'haftandhelm:part_state','part':'edge','at_least':'dull'}";
+        refuses("'when':" + RED, "'when':{'type':'not','condition':" + dull + "}", "when: a piece is no tool");
+        refuses("'pricks':2", "'pricks':{'type':'if','condition':" + dull + ",'then':1,'else':2}", "pricks: a piece is no tool");
+    }
+
     @Test
     void aPlaceThatNoPieceGoesIsWarnedOf() {
         assertEquals(1, read(TRAIT.replace("'places':'head'", "'places':['head','sleeve']")).traits().size());

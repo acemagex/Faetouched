@@ -287,7 +287,12 @@
     },
     {
       "name": "pricks-near",
-      "says": "A garment pricks who strikes from close by, and not who shoots.",
+      "says": "A garment pricks who strikes from close by, and not who shoots or strikes from afar.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "pricks-landed",
+      "says": "A blow that a shield stops altogether pricks nobody, and one that anything else stops does.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
     },
     {

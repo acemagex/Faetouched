@@ -58,10 +58,12 @@ A file whose `when` or amounts ask about anything but the piece's own stack is r
 
 - **Qualia's rules** read an item only when they say so: write `"carrier": "item"`.
 - **A rule type that is not there** (its mod is missing) is refused with the same words, since nothing is known of it.
+- **How worn a piece is** can't be asked: `haftandhelm:part_state` is about a tool's parts, and a piece is no tool. A file that asks it is refused.
 - **What depends on the world** belongs in a [cause](data-files.md#a-cause-datanamespacehaftandhelmcausepathjson), whose rules may read all of it, the pieces included: a lining that never gets damp, or a fine one that wears slower.
 
 ## What it does not do
 
+- **`against` and `pricks` do nothing on a tool,** only in a worn garment, though the tooltip still tells the trait's `name`. Give such a trait the `places` that garments have.
 - **It does not change how a piece looks.** A dyed piece is drawn as an undyed one.
 - **It gives no part, mining speed or build.** Those are the piece file's. A trait can add to `minecraft:player.block_break_speed` instead.
 - **It does nothing for a stack that lies loose** but tell what it would give.

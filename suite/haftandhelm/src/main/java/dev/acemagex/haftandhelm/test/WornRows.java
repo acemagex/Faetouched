@@ -72,6 +72,7 @@ final class WornRows {
                 Map.entry("asks-of-a-piece", joined(WornRows::asksOfAPiece)),
                 Map.entry("pricks", on(WornRows::pricks)),
                 Map.entry("pricks-near", on(WornRows::pricksNear)),
+                Map.entry("pricks-landed", on(WornRows::pricksLanded)),
                 Map.entry("pricks-once", on(WornRows::pricksOnce)),
                 Map.entry("trait", on(WornRows::trait)),
                 Map.entry("trait-places", on(WornRows::traitPlaces)),
@@ -110,6 +111,14 @@ final class WornRows {
             who.setItemSlot(slot, stack);
             who.tick();
             return this;
+        }
+
+        /** Holds a shield up towards the other one, for as long as it takes to stop a blow. */
+        void shields() {
+            who.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            who.startUsingItem(InteractionHand.OFF_HAND);
+            for (int i = 0; i < 6; i++) who.tick();
+            who.setYHeadRot(-90);
         }
 
         long costs(final DamageSource source, final float blow) {
@@ -425,10 +434,24 @@ final class WornRows {
         r.want("once packed", 1500L, body.pricked());
     }
 
-    /** Whoever shot stands too far off. */
+    /** Not who shot, wherever they stand, nor who strikes from afar with no arrow, as a warden's boom and a guardian's beam do. */
     private static void pricksNear(final Rows.Row r, final Body body) {
         body.wears(HEAD, lined(r, Items.CACTUS));
         r.want("the one who shot lost", 0L, body.pricked(body.arrow()));
+        body.other().moveTo(body.who().getX() + 8, body.who().getY(), body.who().getZ());
+        r.want("the one far off lost", 0L, body.pricked());
+    }
+
+    /** A blow that costs no health pricks all the same if something other than a shield took it. */
+    private static void pricksLanded(final Rows.Row r, final Body body) {
+        body.wears(HEAD, lined(r, Items.CACTUS));
+        body.who().getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(20);
+        body.who().setAbsorptionAmount(20);
+        r.want("a blow on golden hearts pricks for", 3000L, body.pricked());
+        body.who().setAbsorptionAmount(0);
+        body.shields();
+        r.want("a blow on the shield costs", 0L, body.costs(4));
+        r.want("a blow on the shield pricks for", 0L, body.pricked());
     }
 
     /** Two in spines would prick each other to death over one blow. */
@@ -461,9 +484,9 @@ final class WornRows {
         r.want("speed", 0.4, body.has(Attributes.MOVEMENT_SPEED));
     }
 
-    /** No piece file names the carpet, though the trait does. */
+    /** No piece file names the candle, though the trait does. */
     private static void traitNoPiece(final Rows.Row r, final Body body) {
-        body.wears(HEAD, lined(r, Items.RED_CARPET));
+        body.wears(HEAD, lined(r, Items.RED_CANDLE));
         r.want("armour", 2.0, body.has(Attributes.ARMOR));
     }
 
