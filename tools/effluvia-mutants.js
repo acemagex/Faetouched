@@ -218,7 +218,7 @@ const MUTANTS = [
   { name: 'an unloaded chunk still held', file: LEVEL, from: '        heldUntil.keySet().removeIf((final long pos) -> Pos.chunk(pos) == chunk);\n', to: '', expect: 'GasLevelTest' },
   { name: 'pouring in while gas appears', file: LEVEL, from: 'List.copyOf(poured.keySet())', to: 'poured.keySet()', expect: 'GasLevelTest' },
   { name: 'gas poured in while gas appears lost', file: LEVEL, from: 'at.addTo(gas, -placed * LAYER_MB);', to: 'at.put(gas, layers * LAYER_MB - placed * LAYER_MB);', expect: 'GasLevelTest' },
-  { name: 'only the wrapper told apart', file: JAVA + 'world/Writes.java', from: 'while (first.getCause() != null) {', to: 'while (false) {', expect: 'WritesTest' },
+  { name: 'only the wrapper told apart', file: JAVA + 'world/Writes.java', from: 'while (first.getCause() != null) {', to: 'while (first == null) {', expect: 'WritesTest' },
   { name: 'equal whatever the times', file: TABLE, from: ' && Arrays.equals(due, t.due)', to: '', expect: 'GasTableTest' },
   { name: 'equal whatever the cells', file: TABLE, from: 'Arrays.equals(cells, t.cells) && ', to: '', expect: 'GasTableTest' },
   { name: 'a chunk west of the origin', file: POS, from: 'x(pos) >> 4 & 0xFFFFFFFFL', to: 'x(pos) / 16 & 0xFFFFFFFFL', expect: 'PosTest' },
