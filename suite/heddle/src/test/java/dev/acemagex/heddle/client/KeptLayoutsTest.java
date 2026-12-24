@@ -19,11 +19,16 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentContents;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.KeybindResolver;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -123,6 +128,103 @@ class KeptLayoutsTest {
         }
     }
 
+    /** The same words may come from plain text first and from a key's name later. */
+    @Test
+    void aKeysNameIsFollowedInATextThatReadTheSameBefore() {
+        final TextLayout<String> first = ask(text(Component.literal("Press ").append(Component.literal("R"))));
+        final Drawing.Text hint = text(Component.literal("Press ").append(Component.keybind("key.use")));
+        assertSame(first, ask(hint));
+        key = "Right Shift";
+        assertNotSame(first, ask(hint));
+    }
+
+    /** NeoForge lets a language file give a whole component for a key. */
+    @Test
+    void aKeysNameInALanguageFileIsFollowed() {
+        final Language before = Language.getInstance();
+        Language.inject(new Language() {
+            @Override
+            public Component getComponent(final String name) {
+                return name.equals("mymod.press") ? Component.keybind("key.use") : null;
+            }
+
+            @Override
+            public String getOrDefault(final String name, final String other) {
+                return other;
+            }
+
+            @Override
+            public boolean has(final String name) {
+                return name.equals("mymod.press");
+            }
+
+            @Override
+            public boolean isDefaultRightToLeft() {
+                return false;
+            }
+
+            @Override
+            public FormattedCharSequence getVisualOrder(final FormattedText words) {
+                throw new UnsupportedOperationException();
+            }
+        });
+        try {
+            final Drawing.Text t = text(Component.translatable("mymod.press"));
+            ask(t);
+            ask(t);
+            assertEquals(1, made);
+            key = "Right Shift";
+            ask(t);
+            assertEquals(2, made);
+        } finally {
+            Language.inject(before);
+        }
+    }
+
+    /** Contents of a mod's making may change their style and keep their words: another font has other widths. */
+    @Test
+    void anotherStyleOfTheSameWordsIsSeen() {
+        final boolean[] bold = {false};
+        final Drawing.Text t = text(MutableComponent.create(new ComponentContents() {
+            @Override
+            public <R> Optional<R> visit(final FormattedText.StyledContentConsumer<R> to, final Style style) {
+                return to.accept(style.withBold(bold[0]), "Oak staff");
+            }
+
+            @Override
+            public Type<?> type() {
+                return null;
+            }
+        }));
+        ask(t);
+        ask(t);
+        assertEquals(1, made);
+        bold[0] = true;
+        ask(t);
+        assertEquals(2, made);
+    }
+
+    /** A mod that holds on to a line can append to it: the next put shows it, whatever object it comes in. */
+    @Test
+    void aLineThatWasAppendedToIsReadAgainAtThePut() {
+        final MutableComponent line = Component.literal("Oak staff");
+        final Drawing.Text t = text(line);
+        final TextLayout<String> first = ask(t);
+        kept.put(name -> true);
+        assertSame(first, ask(t), "a put alone changes nothing");
+        line.append("!");
+        kept.put(name -> true);
+        final TextLayout<String> second = ask(t);
+        assertNotSame(first, second);
+        line.append("!");
+        kept.readAgain(t.key());
+        assertNotSame(second, ask(t));
+        line.append("!");
+        assertEquals(3, made);
+        ask(text(line));
+        assertEquals(4, made, "the same line in another text");
+    }
+
     @Test
     void onlyWordsAndTranslationsAreTakenAsTheyWere() {
         assertTrue(KeptLayouts.steady(Component.empty().append(Component.translatable("a", "b", 3, Component.literal("c")))));
@@ -151,7 +253,7 @@ class KeptLayoutsTest {
         final SceneService.Shown first = (SceneService.Shown) scenes.put(id, new Scene(at, List.of(), List.of(stays, goes), List.of(), Optional.empty()));
         assertEquals(0, first.texts.size());
         final SceneService.FontBasis font = new SceneService.FontBasis(null, false, false, 0);
-        final var rows = new TextLayout<net.minecraft.util.FormattedCharSequence>(List.of(), 0, 0, 0);
+        final var rows = new TextLayout<FormattedCharSequence>(List.of(), 0, 0, 0);
         first.texts.of(stays, font, x -> rows);
         first.texts.of(goes, font, x -> rows);
         final SceneService.Shown second = (SceneService.Shown) scenes.put(id, new Scene(at, List.of(), List.of(stays), List.of(), Optional.empty()));
@@ -160,6 +262,14 @@ class KeptLayoutsTest {
         final Drawing.Text stamp = Drawing.Text.of("stamp", WALL, stays.lines(), 1, 0.1F);
         second.putDrawing(stamp);
         second.texts.of(stamp, font, x -> rows);
+        final MutableComponent line = Component.literal("Oak");
+        final Drawing.Text again = Drawing.Text.of("stamp", WALL, List.of(line), 1, 0.1F);
+        final var others = new TextLayout<FormattedCharSequence>(List.of(), 2, 2, 2);
+        second.putDrawing(again);
+        second.texts.of(again, font, x -> rows);
+        line.append(" staff");
+        second.putDrawing(again);
+        assertSame(others, second.texts.of(again, font, x -> others), "a stamp that is put again is read again");
         second.removeDrawing("stamp");
         assertEquals(1, second.texts.size(), "a stamp that is taken away is forgotten");
     }

@@ -303,7 +303,7 @@ final class SceneService implements Scenes {
         /** The layouts of the texts that this put still has: a scene is put again for every small change. */
         private void keepTexts(final Shown old) {
             texts = old.texts;
-            texts.retain(key -> scene.drawing(key).isPresent());
+            texts.put(key -> scene.drawing(key).isPresent());
         }
 
         TextLayout<FormattedCharSequence> laid(final Drawing.Text t, final FontBasis basis) {
@@ -396,13 +396,14 @@ final class SceneService implements Scenes {
             local.remove(drawing.key());
             if (scene.drawings().size() + local.size() >= Scene.MAX_DRAWINGS) throw new IllegalArgumentException("the scene is full of drawings");
             local.put(drawing.key(), drawing);
+            texts.readAgain(drawing.key());
         }
 
         @Override
         public void removeDrawing(final String key) {
             if (!live) return;
             local.remove(key);
-            texts.retain(k -> !k.equals(key));
+            texts.forget(key);
             ribbons.remove(key);
             meters.remove(key);
         }
