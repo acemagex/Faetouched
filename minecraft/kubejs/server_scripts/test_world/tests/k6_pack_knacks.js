@@ -111,7 +111,7 @@ TEST_WORLD_TESTS['K6'] = {
       ORDER.forEach(function (knack) { if (set.knack(id(knack)).isEmpty()) wrong.push(knack + ' is not loaded') })
       if (set.toolType(PICKAXE).isEmpty()) wrong.push('faetouched:pickaxe is not loaded')
       set.refused().keySet().forEach(function (key) {
-        if (String(key.getNamespace()) == 'faetouched' && String(key) != 'faetouched:k_broken') wrong.push('refused ' + key + ': ' + set.refused().get(key))
+        if (String(key).indexOf(' faetouched:') >= 0 && String(key) != 'tool type faetouched:k_broken') wrong.push('refused ' + key + ': ' + set.refused().get(key))
       })
       set.warnings().forEach(function (w) {
         var text = String(w)
