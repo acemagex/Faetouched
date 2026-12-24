@@ -64,6 +64,7 @@
   "message.faetouched.staff_making.known": "You know this cut already",
   "message.faetouched.staff_making.no_room": "A stave is two blocks high: there is no room above this log",
   "message.faetouched.staff_making.in_the_way": "Something stands in the way",
+  "message.faetouched.staff_making.too_close": "Another stave stands right beside this log",
   "message.faetouched.staff_making.refused": "You cannot carve here",
   "item.faetouched.cantrip_raw_j1": "Raw Gem J1",
   "cantrip.gem.faetouched.j1": "J1",

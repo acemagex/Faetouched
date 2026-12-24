@@ -2,7 +2,8 @@
 // does: server_scripts/faetouched_staff_making.js and the stints data/faetouched/stint/sequence/staff/. All placeholders.
 //   the recipes        the six are there; a broken staff burns
 //   refused            a log with no room above it stays a log
-//   the stave          the carving tool used on a stripped log makes a stave two blocks high, and a bare hand does not begin on it
+//   the stave          the carving tool used on a stripped log makes a stave two blocks high, and a bare hand takes no chip of it
+//   side by side       a log beside that stave stays a log (the control)
 //   ruined             a chip out of the stave itself gives a broken staff and no staff (the control)
 //   carved             every chip around the stave taken gives a staff with the frame F1
 //   two staves         the tracing table does not begin while two are carried (the control)
@@ -174,12 +175,28 @@ TEST_WORLD_TESTS['C3'] = {
       stand(3)
       use(3)
       var tall = Workpiece.at(lab, pos(3)).isPresent() && Workpiece.at(lab, pos(3).above()).isPresent()
+      // Stint keeps a record of a touch it refused, so a chip tells whether the carve began: with a bare hand it takes nothing.
+      var grid = Workpiece.at(lab, pos(3)).get().grid()
+      var corner = grid.index(0, 0, 15)
       emptyHand()
       touch(3, Direction.SOUTH)
-      var bare = recordAt(3).isPresent()
+      stroke++
+      chip(3, corner, Direction.SOUTH, 100)
+      var bare = !Workpiece.at(lab, pos(3)).get().grid().solid(corner)
       hold(TOOL)
       var begun = touch(3, Direction.SOUTH)
-      t.row('the stave', tall && !bare && recordAt(3).isPresent() ? 'pass' : 'fail', 'two blocks of stave: ' + tall + '; begun with a bare hand: ' + bare + '; with the tool: ' + begun.slice(0, 60))
+      stroke++
+      chip(3, corner, Direction.SOUTH, 100)
+      var tool = !Workpiece.at(lab, pos(3)).get().grid().solid(corner)
+      t.row('the stave', tall && !bare && tool ? 'pass' : 'fail', 'two blocks of stave: ' + tall + '; a chip taken with a bare hand: ' + bare + '; with the tool: ' + tool + ' (' + begun.slice(0, 60) + ')')
+    })
+    // A second stave beside the first would be one piece with it, which Stint does not begin: its log stays a log.
+    step(5, 'side by side', function () {
+      put(2, 0, 'minecraft:stripped_oak_log')
+      hold(TOOL)
+      use(2)
+      t.row('side by side', blockAt(2) == 'minecraft:stripped_oak_log' ? 'pass' : 'fail', 'the log beside a stave is ' + blockAt(2))
+      put(2, 0, 'minecraft:air')
     })
 
     // Straight in from the south, through the wood and one cell into the shaft.

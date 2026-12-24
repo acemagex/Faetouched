@@ -5,6 +5,6 @@
   "floor": "none",
   "sequence": "faetouched:staff/glyph",
   "session": {
-    "idle_ticks": 6000
+    "idle_ticks": 600
   }
 }

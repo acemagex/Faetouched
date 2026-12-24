@@ -18,15 +18,30 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
   var SmOptional = Java.loadClass('java.util.Optional')
   var SmLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
   var SmStack = Java.loadClass('net.minecraft.world.item.ItemStack')
+  var SmCollision = Java.loadClass('net.minecraft.world.phys.shapes.CollisionContext')
+  var SmPiece = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(SmLocation.parse('stint:workpiece'))
   var SM_BEGUN = {}                             // a player's UUID, the tick they last used the tool on a log
 
   function smTell(player, word) { player.displayClientMessage(Text.translate('message.faetouched.staff_making.' + word), true) }
 
+  // Why no stave can stand here, or null: all of it asked before the log is touched. Two staves side by side are one piece to Stint,
+  // too large for its work, so a second one cannot be begun beside the first.
+  function smInTheWay(player, level, pos) {
+    var top = pos.above()
+    if (!level.getBlockState(top).canBeReplaced()) return 'no_room'
+    var whole = SmPiece.defaultBlockState()
+    if (!level.isUnobstructed(whole, pos, SmCollision.of(player)) || !level.isUnobstructed(whole, top, SmCollision.of(player))) return 'in_the_way'
+    var beside = [pos.below(), top.above()]
+    ;[pos, top].forEach(function (p) { beside.push(p.north(), p.south(), p.east(), p.west()) })
+    return beside.some(function (p) { return level.getBlockState(p).getBlock() == SmPiece }) ? 'too_close' : null
+  }
+
   // The log goes as the player's own break of it would, so what may not be broken stays; then the stave stands in its place, holding
-  // the log. Refused by either, the world is as it was.
+  // the log. Should Stint still refuse, the log is set back.
   function smBegin(player, level, pos) {
     var state = level.getBlockState(pos)
-    if (!level.getBlockState(pos.above()).canBeReplaced()) { smTell(player, 'no_room'); return }
+    var why = smInTheWay(player, level, pos)
+    if (why != null) { smTell(player, why); return }
     var broken = Heddle.actions.breakBlock(player, [pos.x, pos.y, pos.z], SM_CAUSE, { anyTool: true, collectDrops: true })
     if (String(broken).indexOf('Broken[') != 0) { smTell(player, 'refused'); return }
     var log = new SmStack(state.getBlock())
@@ -36,9 +51,16 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
       smTell(player, SM_WORDS[result] || 'refused')
       return
     }
-    // What the log dropped beside itself (another mod's loot) is still the player's.
+    // One log is in the stave. Whatever else the block dropped (another mod's loot, a second log) is still the player's.
     var same = new SmStack(state.getBlock())
-    broken.drops().forEach(function (stack) { if (!SmStack.isSameItem(stack, same)) player.give(stack) })
+    var held = false
+    broken.drops().forEach(function (stack) {
+      if (!held && SmStack.isSameItem(stack, same)) {
+        held = true
+        stack.shrink(1)
+      }
+      if (!stack.isEmpty()) player.give(stack)
+    })
   }
 
   // The game goes on to the off hand after a click the client saw no use for: what it holds is not used in the same moment.

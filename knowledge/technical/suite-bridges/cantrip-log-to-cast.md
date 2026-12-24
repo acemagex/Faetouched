@@ -18,7 +18,7 @@ depends_on:
 
 One staff can be made and cast in survival with nothing given by command. **Everything here is a placeholder:** the tool, the two stations, the shapes, the recipes, the glyph and the cut stand in until the author decides them. The systems under them (Cantrip's outcomes and conditions, Stint's carving and tracing) are the real ones.
 
-It needs Cantrip `0.13.0` and Stint `0.14.0`. Without either, nothing is registered and the scripts do nothing.
+It needs Cantrip `0.13.0` and Stint `0.14.0`. Without either, the scripts register nothing and do nothing. The data files have no such guard: the game logs the items it does not know. Install both jars with this.
 
 ## The way
 
@@ -34,14 +34,17 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 
 ## What refuses, and when
 
-- The carving tool must be in the hand to carve.
+- The carving tool must be in the hand when the carving begins.
+- A log stays a log when there is no room above it, when somebody stands in the way, or when another stave touches the place: two staves side by side are one piece to Stint, and too large.
 - The tracing table asks [`cantrip:staff_takes`](../../../suite/cantrip/docs/data-formats-making.md) before the line begins, so a staff with no free face costs nothing.
 - The tracing table wants exactly one staff carried (`faetouched:carries_one`, in the server script). Stint takes a step's input from the first stack that fits, not from the hand, so with two staves the wrong one could get the glyph.
 - The study does not begin for a player who knows the cut.
+- **A refused player still holds the station.** Stint opens its session before it asks, so nobody else can use the table or the study until the refused player walks away, touches something else or has done nothing for 30 seconds.
 - A log that a claim or another guard protects stays: the first step breaks it as the player would.
 
 ## What it does not do yet
 
+- **A staff left in the tracing table is anyone's.** A line begun and left keeps the staff in the table. The next player can finish the line and is given the staff, or breaks the table and picks it up.
 - **The wood is always plain.** The sequence already names `placed_from` as the log, and Stint does not hand that name on yet.
 - **One shape, one glyph, one cut.** Choosing is the staff workshop's work. `stave_2` has a pattern and no way to be picked.
 - **No recharge site.** The tag `cantrip:recharge_sites` is empty. Attuning at the workstation fills a staff.
@@ -57,8 +60,8 @@ The looks are the game's own textures, named in the models. No texture file is a
 ## To replace or remove it
 
 - **Another shape:** save a pattern with Stint's editor and name it in the frame's file and in `SM_PATTERN`.
-- **All of it:** delete the two scripts named `faetouched_staff_making.js`, the folders `stint/sequence/staff/` and `stint/target/staff/`, the blockstates, models and loot tables of `cantrip_tracing_table` and `cantrip_study`, the model of `cantrip_carving_tool`, their lines in `en_us.json`, the axe tag and `extra-ids-cantrip.txt`, and test C3. The patterns stay: the two frames name them.
+- **All of it:** delete the two scripts named `faetouched_staff_making.js`, the folders `stint/sequence/staff/` and `stint/target/staff/`, the blockstates, models and loot tables of `cantrip_tracing_table` and `cantrip_study`, the model of `cantrip_carving_tool`, their lines in `en_us.json`, the axe tag and `extra-ids-cantrip.txt`, the broken staff in `data/neoforge/data_maps/item/furnace_fuels.json`, and test C3 with its words in `test_world/modules.js`. The patterns stay: the two frames name them.
 
 ## Test
 
-`C3` in the test world plays every step with a stand-in player in survival, with three controls: no room above the log, a chip out of the stave, two staves carried. It needs `-Dcantrip.standin=true`.
+`C3` in the test world plays every step with a stand-in player in survival, with four controls: no room above the log, a second stave beside the first, a chip out of the stave, two staves carried. It needs `-Dcantrip.standin=true`.

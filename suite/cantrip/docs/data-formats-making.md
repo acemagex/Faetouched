@@ -98,7 +98,7 @@ Two conditions (`0.13.0`) say no before anything is used up, for the `needs` of 
 { "type": "cantrip:knows_spell", "spell": "mypack:ember" }
 ```
 
-`cantrip:knows_spell` asks whether the acting player knows a cut. Its no does not name the cut. To let a cut be learned once only, put it inside Heddle's `not` with a `reason` of your own.
+`cantrip:knows_spell` asks whether the acting player knows a cut. Its no does not name the cut. To let a cut be learned once only, put it inside Heddle's `not` with a `reason` of your own. A spell no file has is answered with no and a line in the server log, and inside `not` that no is a yes: check the log when you name a new spell there.
 
 Both answer on the server only.
 

@@ -18,3 +18,7 @@ faetouched:staff_making/study
 faetouched:staff_making/workstation
 faetouched:staff_making/raw_gem
 faetouched:staff_making/sticks_from_broken_staff
+# Its three Stint sequences: minecraft/kubejs/data/faetouched/stint/sequence/staff/
+faetouched:staff/carve
+faetouched:staff/glyph
+faetouched:staff/study
