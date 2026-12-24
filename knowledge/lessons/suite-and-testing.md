@@ -27,6 +27,7 @@ Loaded automatically when working on `suite/`, `fixes/`, `tools/headless-test.js
 - **Source stamp & release ordering:** `suite.js`'s source stamp covers `suite/README.md` (edit it before `suite.js install` so jars stay current). Before bumping a suite mod version, check open task branches (`git show <branch>:suite/<mod>/gradle.properties`) to avoid version collisions. Never set `notInstalled` on a mod already active in-game (it recycles the installed jar). (2026-12-13)
 - **Merge pack data + jar changes atomically:** Do not merge pack data referencing a new suite mod feature onto `main` until the matching suite jar can be installed immediately, or the live instance rejects the new data on next launch. (2026-12-16)
 - **Cast the partial tick to `double` before adding it to the game time:** the game hands it out as a `float`, and in Java a `long` plus a `float` is a `float`, even when it is stored in a `double`. From 2^23 ticks (about 5 days of play) the drawing is no longer smooth, and from 2^24 the clock moves in steps of 2. A new test world never shows it. (2026-12-23)
+- **Suite tests run in `build/test-run`:** hand folders in from `build.gradle` (`systemProperty`). (2026-12-24)
 
 ## Headless Runs, Mutants & Fault Tests
 
@@ -68,4 +69,3 @@ Loaded automatically when working on `suite/`, `fixes/`, `tools/headless-test.js
 - `--jvm-prop` takes no slashes, so no path: put the path in a file inside the test mod's jar. (2026-12-23)
 - **A test client that keeps its folder keeps its settings:** Helve's new default (words beside the part) went untested through a whole run, because `helve-client.toml` from an earlier run still held the old one. Remove the mod's config file before a run that tests defaults, and compare the versions of reused jars, not only their names. (2026-12-23)
 - **Do no work inside `sendSuccess(() -> ...)`:** the game asks for the text only when someone will read it, so with `sendCommandFeedback` off a command that filled its stage in there placed the blocks and left them empty. Do the work first, then build the message. (2026-12-23)
-- Plain `javac` on the merged jar: pass an empty `-sourcepath`, or its sources compile too. (2026-12-23)

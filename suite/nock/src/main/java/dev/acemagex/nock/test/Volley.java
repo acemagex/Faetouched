@@ -13,9 +13,10 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 /** What a bow's arrows did as they left it: their mean speed, their mean angle off the aim in degrees, and how many flew at full power. Test only. */
 record Volley(double speed, double stray, int crits) {
 
-    static final int ARROWS = 40;
+    /** With fewer the spread of one bow can look like another's: with forty the row failed once in 700 runs. */
+    static final int ARROWS = 60;
 
-    /** Forty arrows, each after a draw of so many ticks; the bow is left in the main hand. */
+    /** All its arrows, each after a draw of so many ticks; the bow is left in the main hand. */
     static Volley of(final Scene s, final FakePlayer p, final ItemStack bow, final int ticks) {
         p.setItemInHand(InteractionHand.MAIN_HAND, bow);
         p.getInventory().setItem(9, new ItemStack(Items.ARROW, 64));

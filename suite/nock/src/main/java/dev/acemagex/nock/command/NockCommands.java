@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** {@code /nock}: for trying the mod out and for checking what the server holds. Operators only. */
 public final class NockCommands {
@@ -70,7 +71,7 @@ public final class NockCommands {
     }
 
     private static void give(final ServerPlayer player, final ItemStack stack) {
-        if (!player.getInventory().add(stack)) player.drop(stack, false);
+        ItemHandlerHelper.giveItemToPlayer(player, stack); // the inventory's own add loses it when a creative player's is full
     }
 
     /** A stick two blocks ahead with a rough bow on it, a knife and a second rough bow; or one that is tillered, and strings for it. */

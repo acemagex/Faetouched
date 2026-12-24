@@ -349,7 +349,7 @@
       "to": "true ? "
     },
     {
-      "name": "a screen that opens strings the bow",
+      "name": "a hand the client lost strings the bow",
       "key": "nock/too-early-slips",
       "row": "nock-string-slips",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickPicks.java",
@@ -377,8 +377,16 @@
       "key": "nock/silence-strings-nothing",
       "row": "nock-string-strains",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "if (stringing != null) slippedOff();",
-      "to": "if (stringing != null) strung(puller);"
+      "from": "            lost();\n            return;",
+      "to": "            if (stringing != null) strung(puller); else lost();\n            return;"
+    },
+    {
+      "name": "a late player's delay is their own fault",
+      "key": "nock/a-delay-is-forgiven",
+      "row": "nock-string-late",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "player.connection.latency()",
+      "to": "0"
     },
     {
       "name": "a finished bow goes into a full pack",
@@ -401,8 +409,16 @@
       "key": "nock/no-pull-is-kept",
       "row": "nock-saved",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "        if (level == null || !level.isClientSide()) return;\n",
-      "to": ""
+      "from": "        if (level == null || !level.isClientSide()) {",
+      "to": "        if (level == null) {"
+    },
+    {
+      "name": "a hand stays on a bow that was changed under it",
+      "key": "nock/no-pull-is-kept",
+      "row": "nock-saved",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "            pull = null;\n            stringing = null;\n            puller = null;\n            return;",
+      "to": "            return;"
     }
   ]
 }
