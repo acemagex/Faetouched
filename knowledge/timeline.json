@@ -133,7 +133,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/grades-by-craft.md",
-      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff."
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head and felled log. A staff has none."
     },
     {
       "id": "grades-in-use",

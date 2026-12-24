@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 339,
-  "total_kb": 2177.1,
+  "total_kb": 2175.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1093,7 +1093,6 @@
         "knowledge/gameplay/diegetic-ui/staff-station.md",
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/enchantment-ledger.md",
-        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ]
@@ -1340,8 +1339,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8384,
-      "kb": 8.2,
+      "bytes": 8463,
+      "kb": 8.3,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1359,12 +1358,12 @@
     "knowledge/gameplay/professions/grades-by-craft.md": {
       "id": "knowledge/gameplay/professions/grades-by-craft.md",
       "title": "Grades by Craft",
-      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff.",
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head and felled log. A staff has none.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 7049,
-      "kb": 6.9,
+      "bytes": 5797,
+      "kb": 5.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1375,8 +1374,7 @@
         "knowledge/gameplay/professions/bows-by-the-bend.md",
         "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/professions/felling-by-the-lean.md",
-        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-        "knowledge/gameplay/magic.md"
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1390,8 +1388,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 4163,
-      "kb": 4.1,
+      "bytes": 3811,
+      "kb": 3.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1415,8 +1413,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5478,
-      "kb": 5.3,
+      "bytes": 5505,
+      "kb": 5.4,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1440,8 +1438,8 @@
       "kind": "reference",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8538,
-      "kb": 8.3,
+      "bytes": 8691,
+      "kb": 8.5,
       "depth": 2,
       "covers": [
         "prototypes/professions/palette.js",
