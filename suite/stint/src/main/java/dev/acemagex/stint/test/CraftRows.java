@@ -104,6 +104,7 @@ final class CraftRows {
             onBreak = null;
             cancelBreaking = false;
             TestName.unpaid = false;
+            TestName.ends = null;
         }
     }
 
@@ -437,7 +438,7 @@ final class CraftRows {
         return let[1] ? "an outcome might take a target its stint harvests" : null;
     }
 
-    /** A stint whose own pay could not be taken is not over: nothing is made and nothing spent, and the next touch pays it, once. */
+    /** A stint whose own pay could not be taken is not over: nothing is made and nothing spent, and the next touch pays it, once. Ended by the outcome that could not be taken, it makes nothing and gives all back. */
     private static String unpaid(final ServerLevel level, final BlockPos pos) {
         level.setBlock(pos, Blocks.LODESTONE.defaultBlockState(), 3);
         final FakePlayer p = player(level, pos);
@@ -452,7 +453,22 @@ final class CraftRows {
         if (made != 0 || held(p, Items.WOODEN_SWORD) != 0 || held(p, Items.STICK) != 0) return "a stint that was not paid gave something";
         CarveRows.mark(Stint.engine(), p, pos, Direction.SOUTH);
         if (rec(level, pos).isPresent()) return "the next touch did not pay it: " + CarveRows.lastStart;
-        return made == 1 ? inHand(p) : "it was paid " + made + " times, not once";
+        if (made != 1) return "it was paid " + made + " times, not once";
+        final String paid = inHand(p);
+        if (paid != null) return paid;
+        final BlockPos other = pos.east(2);
+        level.setBlock(other, Blocks.LODESTONE.defaultBlockState(), 3);
+        p.getInventory().clearContent();
+        supply(p);
+        final Rec over = begin(level, p, other);
+        act(p, over, "lay");
+        TestName.unpaid = true;
+        TestName.ends = () -> Stint.engine().end(over, StintEndReason.RESET_BY_COMMAND, Optional.empty(), Optional.of(p));
+        act(p, over, "work");
+        if (rec(level, other).isPresent()) return "ended by its own outcome it is not over";
+        final int planks = held(p, Items.OAK_PLANKS) + held(p, Items.BIRCH_PLANKS);
+        if (made != 1 || held(p, Items.WOODEN_SWORD) != 0) return "not paid and ended at once it made something";
+        return planks == 3 && held(p, Items.STICK) == 1 ? null : "not paid and ended at once it gave back " + planks + " of 3 planks and " + held(p, Items.STICK) + " of 1 stick";
     }
 
     /** Stint's own answer to another mod's outcome that asks to break a block for a player. */
