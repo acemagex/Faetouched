@@ -8,7 +8,7 @@ updated: 2026-12-24
 
 # Flywheel's Hitches: Cause, Known Reports, Repairs
 
-**In short.** Most hitches over new land come from one lock in Flywheel, the drawing library inside Create. The drawing thread waits there for a helper thread that Windows has just put aside. It is a known fault that Flywheel hasn't repaired. **My advice: give the helpers a higher priority from every start.** In the full pack, beside a load, that turned 293 hitches a minute into 1.6. The author took it, and Faetouched Fixes 1.24.0 does it. **The lock is only half of the cause:** the many hitches came when spark's background profiler ran as well, which halted the whole game 100 times a second. With the profiler off and nothing else changed, 218 late frames in 40 seconds became 2 ([the proof flight](../../fixes/docs/flywheel-helpers.md#the-proof-flight)). Every figure on this page was measured with the profiler on.
+**In short.** Most hitches over new land come from one lock in Flywheel, the drawing library inside Create. The drawing thread waits there for a helper thread that Windows has just put aside. It is a known fault that Flywheel hasn't repaired. **My advice: give the helpers a higher priority from every start.** In the full pack, beside a load, that turned 293 hitches a minute into 1.6. The author took it, and Faetouched Fixes 1.22.1 does it. **The lock is only half of the cause:** the many hitches came when spark's background profiler ran as well, which halted the whole game 100 times a second. With the profiler off and nothing else changed, 218 late frames in 40 seconds became 2 ([the proof flight](../../fixes/docs/flywheel-helpers.md#the-proof-flight)). Every figure on this page was measured with the profiler on.
 
 ## The Cause
 
