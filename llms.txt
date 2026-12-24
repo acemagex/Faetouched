@@ -182,6 +182,7 @@
 - [Dev Loop & Author Playtest Rules](knowledge/guides/testing/dev-loop-and-author-checks.md): Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
 - [Headless Server & Slots](knowledge/guides/testing/headless-server.md): Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and...
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
+- [Where Jobs Run](knowledge/guides/testing/where-jobs-run.md): This PC's result decides; GitHub runs the same job for the same commit beside it, and tools/github-twin.js compares the two by name.
 
 ## Reference & Machine-Readable Data
 

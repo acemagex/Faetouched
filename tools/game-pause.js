@@ -156,4 +156,4 @@ function watch({ look: ask, onOpen = () => {}, onOver = () => {}, onClosed = () 
   return () => clear(timer);
 }
 
-module.exports = { standing, record, look, watch, javawPids, stateFile, lookFile, QUIET_MS, RECHECK_MS, LOOK_MS, GRACE_MS, BESIDE_ENV };
+module.exports = { write, standing, record, look, watch, javawPids, stateFile, lookFile, QUIET_MS, RECHECK_MS, LOOK_MS, GRACE_MS, BESIDE_ENV };

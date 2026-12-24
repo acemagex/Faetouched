@@ -3,7 +3,7 @@ title: Testing & Verification
 summary: Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 ---
 
 # Testing & Verification
@@ -14,6 +14,7 @@ How Faetouched changes are verified — from automated headless servers and test
 |---|---|
 | [Dev Loop & Author Playtest Rules](dev-loop-and-author-checks.md) | Reload vs restart matrix, reading game/crash logs, the 4 automation rules, the 9 author check-writing rules, and dev instance settings |
 | [Headless Server & Slots](headless-server.md) | Running `tools/headless-test.js`, slots & memory budgets, `--bare`, `--test-world`, `hold`, ID/recipe checks, and runtime traps |
+| [Where Jobs Run](where-jobs-run.md) | This PC and GitHub: which result counts, and comparing the two |
 | [Test Pack Tiers](test-packs.md) | Rules for `light`, `test`, and `full` tiers, `reference/testpack-tiers.json`, running `tools/testpack-list.ps1`, and open tier pins |
 
 ## Generated Artifacts & Related Lessons
