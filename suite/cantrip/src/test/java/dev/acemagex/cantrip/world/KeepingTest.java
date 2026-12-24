@@ -108,6 +108,18 @@ class KeepingTest {
     }
 
     @Test
+    void whatItsResistancesShowedIsRememberedByItself() {
+        final Battle b = new Battle();
+        final Keeping k = new Keeping(b);
+        k.shows(Map.of(rl("x:fire"), 50, rl("x:ice"), -25));
+        final Keeping back = Keeping.read(b, k.write());
+        assertEquals(Map.of(rl("x:fire"), 50, rl("x:ice"), -25), back.shown());
+        assertFalse(back.holds(), "no state, so nothing waits");
+        back.shows(Map.of());
+        assertNull(back.write(), "and nothing is kept once nothing is shown");
+    }
+
+    @Test
     void whatALaterCantripWroteIsKeptAndNotRead() {
         final Battle b = new Battle();
         final CompoundTag later = new CompoundTag();
