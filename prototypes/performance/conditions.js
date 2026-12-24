@@ -49,9 +49,10 @@ function read(run) {
   const dir = fs.existsSync(path.join(run, 'phases.csv')) ? run : path.join(env.work(), 'runs', run);
   const lines = (f) => fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/).filter(Boolean) : [];
   const phases = lines('phases.csv').slice(1).map((l) => l.split(','));
-  // "date","queue","idle %","pages read from disk/s","free MB","page faults/s"
+  // "date","queue","idle %","pages read from disk/s","free MB","page faults/s", and since 2026-12-23, 19:05: "page file % used","pages written out/s","committed bytes"
   const machine = lines('machine.csv').filter((l) => /^"\d/.test(l)).map((l) => l.split(',').map((x) => x.slice(1, -1)))
-    .map((c) => ({ at: new Date(c[0]).getTime(), queue: Number(c[1]), idle: Number(c[2]), pages: Number(c[3]), freeGb: Number(c[4]) / 1024, faults: Number(c[5]) })).filter((x) => Number.isFinite(x.freeGb));
+    .map((c) => ({ at: new Date(c[0]).getTime(), queue: Number(c[1]), idle: Number(c[2]), pages: Number(c[3]), freeGb: Number(c[4]) / 1024, faults: Number(c[5]),
+      file: c.length > 6 ? Number(c[6]) : NaN, out: c.length > 7 ? Number(c[7]) : NaN, committed: c.length > 8 ? Number(c[8]) / 2 ** 30 : NaN })).filter((x) => Number.isFinite(x.freeGb));
   const programs = lines('programs.csv').map((l) => l.split(',')).map(([t, n, v]) => ({ at: Number(t), name: n, cores: Number(v) * os.cpus().length / 100 }));
   return { run, phases, machine, programs };
 }
@@ -65,7 +66,7 @@ function part(r, name) {
   const mean = (k) => m.reduce((s, x) => s + x[k], 0) / m.length;
   const c = {
     run: r.run, phase: name, seconds: m.length, idle: mean('idle'), queue: mean('queue'), pages: mean('pages'), mostPages: Math.max(...m.map((x) => x.pages)), faults: mean('faults'),
-    freeGb: mean('freeGb'), leastGb: Math.min(...m.map((x) => x.freeGb)), looks,
+    freeGb: mean('freeGb'), leastGb: Math.min(...m.map((x) => x.freeGb)), looks, file: mean('file'), mostFile: Math.max(...m.map((x) => x.file)), out: mean('out'), committed: mean('committed'),
     others: looks ? p.filter((x) => x.name !== 'java').reduce((s, x) => s + x.cores, 0) / looks : NaN, java: looks ? p.filter((x) => x.name === 'java').reduce((s, x) => s + x.cores, 0) / looks : NaN,
   };
   c.why = [];
@@ -86,7 +87,11 @@ else if (pair) {
   const why = [...a.why.map((w) => `${a.run}: ${w}`), ...b.why.map((w) => `${b.run}: ${w}`)];
   if (Math.abs(a.others - b.others) > ALIKE.others) why.push(`other programs differ by ${Math.abs(a.others - b.others).toFixed(1)} processors`);
   if (Math.abs(a.freeGb - b.freeGb) > ALIKE.freeGb) why.push(`free memory differs by ${Math.abs(a.freeGb - b.freeGb).toFixed(1)} GB`);
-  console.log(`${a.run} and ${b.run}, ${only}: ${why.length ? 'NOT ALIKE: ' + why.join('; ') : 'alike'}`);
+  console.log(`${a.run} and ${b.run}, ${only}: ${why.length ? 'UNDECIDED, not alike: ' + why.join('; ') : 'alike'}`);
+  for (const c of [a, b]) {
+    const known = (x, digits) => (Number.isFinite(x) ? x.toFixed(digits) : 'not logged');
+    console.log(`  ${c.run}: free memory ${c.freeGb.toFixed(1)} GB (least ${c.leastGb.toFixed(1)}), page file ${known(c.file, 1)}% used (most ${known(c.mostFile, 1)}), pages a second in ${c.pages.toFixed(0)} and out ${known(c.out, 0)}, committed ${known(c.committed, 1)} GB, other programs ${c.others.toFixed(1)} processors`);
+  }
   process.exitCode = why.length ? 2 : 0;
 } else {
   console.log(`limits: other programs at most ${LIMIT.others} processors of ${os.cpus().length} on average, never less than ${LIMIT.freeGb} GB free, at most ${LIMIT.pages} pages a second from disk\n`);

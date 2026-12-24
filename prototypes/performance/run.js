@@ -181,7 +181,8 @@ function otherPrograms(file) {
 /** Once a second, how the machine stands: threads that are ready but have no processor, idle time, reads from the page file. */
 function machine(file) {
   // Java's own figure for the whole machine counts turbo speed as load, so it reads 100% long before the processors are all taken
-  return spawn('typeperf.exe', ['\\System\\Processor Queue Length', '\\Processor(_Total)\\% Idle Time', '\\Memory\\Pages Input/sec', '\\Memory\\Available MBytes', '\\Memory\\Page Faults/sec', '-si', '1'],
+  return spawn('typeperf.exe', ['\\System\\Processor Queue Length', '\\Processor(_Total)\\% Idle Time', '\\Memory\\Pages Input/sec', '\\Memory\\Available MBytes', '\\Memory\\Page Faults/sec',
+    '\\Paging File(_Total)\\% Usage', '\\Memory\\Pages Output/sec', '\\Memory\\Committed Bytes', '-si', '1'], // new ones at the end: conditions.js reads by place
     { stdio: ['ignore', fs.openSync(file, 'w'), 'ignore'] });
 }
 
