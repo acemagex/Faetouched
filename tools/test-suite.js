@@ -652,7 +652,7 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
         if (stamp !== null) wrong.push(`a stamp: ${stamp}`);
         const pest = path.join(dir, 'garden', 'src', 'main', 'java', 'Pest.java');
         const fault2 = !fs.readFileSync(pest, 'utf8').includes(froms[2]);
-        builds.push({ fault2, tests: how && how.tests });
+        builds.push({ fault2, tests: how && how.tests, changed: froms.filter((s) => !fs.readFileSync(pest, 'utf8').includes(s)).length });
         if (fault2 && how.tests !== false) throw new Error('gradle build failed (exit 1): a unit test caught it');
         return { jars: [{ mod: { id: 'garden' }, file: pest }] };
       },
@@ -690,8 +690,10 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
     assert.match(v['fault 3'].verdict, /^ABORTED during command 5 \(the server exited/);
     assert.match(v['fault 4'].verdict, /^MISSED: every row passed/);
     assert.strictEqual(err.results.length, 5, 'the run went on past every fault');
-    // every build was in a copy: the clean one and one per fault, all removed (suite/ itself: "wrong" above)
-    assert.strictEqual(copies.length, 6);
+    // every build was in the one copy, removed at the end (suite/ itself: "wrong" above), and each fault was taken out
+    // again before the next went in: the clean build has none, every other build exactly its own
+    assert.strictEqual(copies.length, 1);
+    assert.deepStrictEqual(builds.map((b) => b.changed), [0, 1, 1, 1, 1, 1, 1]);
     assert.ok(copies.every((c) => !fs.existsSync(c)), 'each copy removed');
     // control: with every fault's verdict a bite, the run passes and returns them
     const biting = { ...deps, serverArgs: (opts, main, jars) => [server, jars[0].file] };
@@ -709,6 +711,9 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
     console.log = () => {};
     try {
       assert.strictEqual(w.worldFaults({ only: 'fault 3' }, ok).length, 1);
+      // the parts of a split run hold every fault once
+      assert.deepStrictEqual(['1/2', '2/2'].map((part) => w.worldFaults({ part }, ok).map((r) => r.name)), [['fault 0', 'fault 2', 'fault 4'], ['fault 1', 'fault 3']]);
+      assert.throws(() => w.worldFaults({ part: '6/6' }, ok), /part 6\/6 of 5 is empty/);
       assert.throws(() => w.worldFaults({ mod: 'plain' }, ok), /plain has no suite\/plain\/testing\/world-faults\.json/);
       // a fault that does not build even without the plain tests (the compiler) is the build's catch, never its row's
       const compiler = { ...ok, build: (opts, dir) => {
@@ -1328,6 +1333,9 @@ test('rule 8, B-179: world-faults runs a test-world fault on the pack\'s server,
     let results;
     try {
       results = w.worldFaults(only, deps);
+      seen.push('bare only');
+      assert.deepStrictEqual(w.worldFaults({ ...only, bareOnly: true }, deps), [], 'a fault of a test-world row needs the pack');
+      assert.strictEqual(seen.pop(), 'bare only', 'and starts no server');
     } finally {
       console.log = quiet;
     }
