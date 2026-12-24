@@ -84,6 +84,7 @@ final class StickWords {
         final Component text = Component.translatable(s.word().key());
         final int wide = font.width(text);
         final int x = Math.round((v.x / v.w + 1) / 2 * g.guiWidth());
+        if (WordPlace.aside(g.guiWidth(), x)) return;
         final int y = Math.round((1 - v.y / v.w) / 2 * g.guiHeight());
         final WordPlace p = WordPlace.of(g.guiWidth(), g.guiHeight(), wide, font.lineHeight, x, y);
         g.fill(p.x() - 3, p.y() - 2, p.x() + wide + 2, p.y() + font.lineHeight, BACKING);
