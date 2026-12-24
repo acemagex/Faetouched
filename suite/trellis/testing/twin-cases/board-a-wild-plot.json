@@ -1,0 +1,21 @@
+{
+  "about": "Nobody tends it: weeds arrive and spread and pests arrive by the plot's own random numbers, three times as fast while a defence runs.",
+  "width": 12,
+  "depth": 11,
+  "tier": 11,
+  "seed": 987654321,
+  "four": ["trellis_test:starglass", "trellis_test:dewcap", "trellis_test:glimmerbean", "trellis_test:hushmoss"],
+  "tiles": [
+    {"x": 5, "z": 5, "plant": {"species": "trellis_test:moonbell", "bred": true, "round": 1}},
+    {"x": 6, "z": 5, "plant": {"species": "trellis_test:starglass"}},
+    {"x": 2, "z": 2, "rock": 1},
+    {"x": 0, "z": 5, "obstacle": true},
+    {"x": 8, "z": 8, "grass": 1}
+  ],
+  "acts": [
+    {"at": 900, "do": "use", "mode": "watering_can", "x": 5, "z": 5},
+    {"at": 1200, "do": "eat", "pest": 0, "x": 5, "z": 5},
+    {"at": 1700, "do": "use", "mode": "watering_can", "x": 5, "z": 5}
+  ],
+  "look": [0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3250, 3500, 3750, 4000]
+}

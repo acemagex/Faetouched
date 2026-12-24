@@ -1,0 +1,37 @@
+{
+  "about": "A meal takes longer on a hardy plant and half as long on one that pollinates; a burrower goes under between meals.",
+  "width": 9,
+  "depth": 6,
+  "tier": 3,
+  "seed": 21,
+  "mana": 100,
+  "four": ["trellis_test:emberpod", "trellis_test:dewcap", "trellis_test:glimmerbean", "trellis_test:hushmoss"],
+  "tiles": [
+    {"x": 1, "z": 1, "plant": {"species": "trellis_test:glimmerbean", "grown": 1}},
+    {"x": 3, "z": 1, "plant": {"species": "trellis_test:hushmoss", "grown": 1}},
+    {"x": 5, "z": 1, "plant": {"species": "trellis_test:dewcap", "grown": 1}},
+    {"x": 6, "z": 1, "plant": {"species": "trellis_test:glimmerbean", "grown": 1}},
+    {"x": 1, "z": 4, "plant": {"species": "trellis_test:dewcap"}},
+    {"x": 3, "z": 4, "plant": {"species": "trellis_test:hushmoss"}}
+  ],
+  "acts": [
+    {"at": 0, "do": "pest", "type": "trellis_test:nibbler", "x": 0, "z": 1},
+    {"at": 0, "do": "pest", "type": "trellis_test:nibbler", "x": 2, "z": 1},
+    {"at": 0, "do": "pest", "type": "trellis_test:nibbler", "x": 5, "z": 0},
+    {"at": 0, "do": "pest", "type": "trellis_test:grubling", "x": 0, "z": 4},
+    {"at": 10, "do": "eat", "pest": 0, "x": 1, "z": 1},
+    {"at": 10, "do": "eat", "pest": 1, "x": 3, "z": 1},
+    {"at": 10, "do": "eat", "pest": 2, "x": 5, "z": 1},
+    {"at": 11, "do": "hit", "pest": 3},
+    {"at": 12, "do": "eat", "pest": 3, "x": 1, "z": 4},
+    {"at": 20, "do": "brush", "a": {"x": 5, "z": 1}, "b": {"x": 6, "z": 1}},
+    {"at": 60, "do": "leave", "pest": 1},
+    {"at": 80, "do": "eat", "pest": 1, "x": 3, "z": 1},
+    {"at": 90, "do": "hit", "pest": 3},
+    {"at": 120, "do": "hit", "pest": 1},
+    {"at": 121, "do": "hit", "pest": 1},
+    {"at": 121, "do": "hit", "pest": 9},
+    {"at": 400, "do": "eat", "pest": 3, "x": 3, "z": 4}
+  ],
+  "look": [0, 10, 11, 12, 20, 21, 60, 80, 90, 121, 168, 169, 170, 171, 172, 180, 181, 182, 183, 400, 560, 700, 721]
+}

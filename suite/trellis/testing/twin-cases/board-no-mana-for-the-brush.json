@@ -1,0 +1,24 @@
+{
+  "about": "Mana that is short pays nothing; fractions from harvests pay up to the whole number shown.",
+  "width": 7,
+  "depth": 7,
+  "tier": 1,
+  "seed": 3,
+  "mana": 29,
+  "four": ["trellis_test:dewcap", "trellis_test:glimmerbean", "trellis_test:thimbleroot", "trellis_test:hushmoss"],
+  "tiles": [
+    {"x": 1, "z": 1, "plant": {"species": "trellis_test:dewcap", "grown": 1}},
+    {"x": 2, "z": 1, "plant": {"species": "trellis_test:glimmerbean", "grown": 1}},
+    {"x": 4, "z": 4, "plant": {"species": "trellis_test:glimmerbean", "grown": 1}},
+    {"x": 5, "z": 4, "plant": {"species": "trellis_test:glimmerbean", "grown": 1}}
+  ],
+  "acts": [
+    {"at": 0, "do": "brush", "a": {"x": 1, "z": 1}, "b": {"x": 2, "z": 1}},
+    {"at": 1, "do": "use", "mode": "fist", "x": 4, "z": 4},
+    {"at": 2, "do": "brush", "a": {"x": 1, "z": 1}, "b": {"x": 2, "z": 1}},
+    {"at": 3, "do": "buy", "what": "summon"},
+    {"at": 4, "do": "buy", "what": "raise", "mode": "scythe"},
+    {"at": 4, "do": "buy", "what": "raise", "mode": "fist"}
+  ],
+  "look": [0, 1, 2, 3, 4]
+}

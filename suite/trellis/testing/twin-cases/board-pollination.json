@@ -1,0 +1,38 @@
+{
+  "about": "The brush on two grown neighbours: its price and time, twice the water, no growth and no harvest meanwhile, a pause while a parent is dry, and an end without a seed when one dies.",
+  "width": 9,
+  "depth": 7,
+  "tier": 1,
+  "seed": 9,
+  "mana": 200,
+  "four": ["trellis_test:dewcap", "trellis_test:glimmerbean", "trellis_test:thimbleroot", "trellis_test:hushmoss"],
+  "tiles": [
+    {"x": 1, "z": 1, "plant": {"species": "trellis_test:dewcap", "grown": 1}},
+    {"x": 2, "z": 1, "plant": {"species": "trellis_test:glimmerbean", "grown": 1}},
+    {"x": 4, "z": 1, "plant": {"species": "trellis_test:thimbleroot", "grown": 1}},
+    {"x": 5, "z": 1, "plant": {"species": "trellis_test:hushmoss", "grown": 1}},
+    {"x": 6, "z": 1, "weed": "trellis_test:creepvine"},
+    {"x": 1, "z": 3, "plant": {"species": "trellis_test:dewcap", "grown": 1}},
+    {"x": 2, "z": 3, "plant": {"species": "trellis_test:dewcap", "grown": 1}},
+    {"x": 4, "z": 3, "plant": {"species": "trellis_test:glimmerbean", "grown": 0.9}},
+    {"x": 5, "z": 3, "plant": {"species": "trellis_test:dewcap", "grown": 1}},
+    {"x": 1, "z": 5, "plant": {"species": "trellis_test:glimmerbean", "grown": 1}},
+    {"x": 2, "z": 5, "plant": {"species": "trellis_test:dewcap", "grown": 1}},
+    {"x": 7, "z": 5, "plant": {"species": "trellis_test:dewcap", "grown": 1}}
+  ],
+  "acts": [
+    {"at": 0, "do": "brush", "a": {"x": 1, "z": 1}, "b": {"x": 2, "z": 1}},
+    {"at": 0, "do": "brush", "a": {"x": 2, "z": 3}, "b": {"x": 1, "z": 3}},
+    {"at": 0, "do": "brush", "a": {"x": 4, "z": 3}, "b": {"x": 5, "z": 3}},
+    {"at": 0, "do": "brush", "a": {"x": 1, "z": 5}, "b": {"x": 7, "z": 5}},
+    {"at": 0, "do": "brush", "a": {"x": 1, "z": 5}, "b": {"x": 3, "z": 5}},
+    {"at": 1, "do": "brush", "a": {"x": 4, "z": 1}, "b": {"x": 5, "z": 1}},
+    {"at": 1, "do": "brush", "a": {"x": 1, "z": 5}, "b": {"x": 2, "z": 5}},
+    {"at": 5, "do": "use", "mode": "fist", "x": 1, "z": 1},
+    {"at": 6, "do": "brush", "a": {"x": 1, "z": 1}, "b": {"x": 2, "z": 1}},
+    {"at": 300, "do": "use", "mode": "scythe", "x": 2, "z": 5},
+    {"at": 301, "do": "use", "mode": "fist", "x": 1, "z": 5},
+    {"at": 500, "do": "use", "mode": "watering_can", "x": 1, "z": 1}
+  ],
+  "look": [0, 1, 5, 6, 300, 301, 449, 450, 499, 500, 849, 850, 851, 900, 1100, 1300, 1700]
+}

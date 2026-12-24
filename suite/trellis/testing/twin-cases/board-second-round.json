@@ -1,0 +1,22 @@
+{
+  "about": "At tier 9 a first round wins nothing: a defended plant counts, and one bred of it wins. Two grown in one tick are both counted.",
+  "width": 8,
+  "depth": 7,
+  "tier": 9,
+  "seed": 31,
+  "mana": 500,
+  "four": ["trellis_test:ashblossom", "trellis_test:sunthistle", "trellis_test:glimmerbean", "trellis_test:hushmoss"],
+  "tiles": [
+    {"x": 2, "z": 2, "plant": {"species": "trellis_test:sunthistle", "bred": true, "round": 1, "grown": 0.998}},
+    {"x": 3, "z": 2, "plant": {"species": "trellis_test:ashblossom", "grown": 1}},
+    {"x": 5, "z": 2, "plant": {"species": "trellis_test:wyrdrose", "bred": true, "round": 2, "grown": 0.995}},
+    {"x": 5, "z": 4, "plant": {"species": "trellis_test:faerune", "bred": true, "round": 3, "grown": 0.9956}},
+    {"x": 6, "z": 4, "plant": {"species": "trellis_test:sunthistle", "bred": true, "round": 1, "grown": 0.2}}
+  ],
+  "acts": [
+    {"at": 0, "do": "brush", "a": {"x": 2, "z": 2}, "b": {"x": 3, "z": 2}},
+    {"at": 5, "do": "brush", "a": {"x": 2, "z": 2}, "b": {"x": 3, "z": 2}},
+    {"at": 23, "do": "use", "mode": "fist", "x": 5, "z": 2}
+  ],
+  "look": [0, 3, 4, 5, 12, 13, 14, 30]
+}

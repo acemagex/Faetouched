@@ -1,0 +1,27 @@
+{
+  "about": "Weeds that stand beside plants drink with them and spread; cutting one stops both.",
+  "width": 7,
+  "depth": 7,
+  "tier": 8,
+  "seed": 77,
+  "four": ["trellis_test:owlclover", "trellis_test:dewcap", "trellis_test:glimmerbean", "trellis_test:hushmoss"],
+  "tiles": [
+    {"x": 2, "z": 2, "plant": {"species": "trellis_test:dewcap"}},
+    {"x": 3, "z": 2, "weed": "trellis_test:creepvine"},
+    {"x": 4, "z": 2, "plant": {"species": "trellis_test:dewcap"}},
+    {"x": 4, "z": 3, "weed": "trellis_test:thornrush"},
+    {"x": 3, "z": 4, "plant": {"species": "trellis_test:hushmoss"}},
+    {"x": 3, "z": 5, "weed": "trellis_test:strangleroot"},
+    {"x": 2, "z": 4, "weed": "trellis_test:strangleroot"},
+    {"x": 0, "z": 0, "weed": "trellis_test:creepvine"}
+  ],
+  "acts": [
+    {"at": 200, "do": "use", "mode": "scythe", "x": 4, "z": 3},
+    {"at": 201, "do": "use", "mode": "scythe", "x": 4, "z": 3},
+    {"at": 202, "do": "use", "mode": "scythe", "x": 3, "z": 5},
+    {"at": 203, "do": "use", "mode": "scythe", "x": 5, "z": 5},
+    {"at": 520, "do": "use", "mode": "scythe", "x": 3, "z": 2},
+    {"at": 530, "do": "use", "mode": "watering_can", "x": 3, "z": 4}
+  ],
+  "look": [0, 1, 200, 201, 202, 203, 300, 599, 600, 601, 700, 800, 1000, 1200, 1500, 2000]
+}

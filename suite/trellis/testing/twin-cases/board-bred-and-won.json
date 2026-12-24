@@ -1,0 +1,34 @@
+{
+  "about": "From two grown parents to a win: the seed, its planting, the defence, and what the win ends.",
+  "width": 7,
+  "depth": 7,
+  "tier": 1,
+  "seed": 11,
+  "mana": 40,
+  "four": ["trellis_test:dewcap", "trellis_test:glimmerbean", "trellis_test:thimbleroot", "trellis_test:hushmoss"],
+  "tiles": [
+    {"x": 2, "z": 2, "plant": {"species": "trellis_test:dewcap", "grown": 1}},
+    {"x": 3, "z": 2, "plant": {"species": "trellis_test:glimmerbean", "grown": 1}},
+    {"x": 4, "z": 4, "tilled": true},
+    {"x": 4, "z": 5, "tilled": true},
+    {"x": 5, "z": 5, "weed": "trellis_test:thornrush"},
+    {"x": 1, "z": 5, "plant": {"species": "trellis_test:hushmoss"}}
+  ],
+  "acts": [
+    {"at": 0, "do": "brush", "a": {"x": 2, "z": 2}, "b": {"x": 3, "z": 2}},
+    {"at": 420, "do": "use", "mode": "watering_can", "x": 2, "z": 2},
+    {"at": 420, "do": "use", "mode": "watering_can", "x": 3, "z": 2},
+    {"at": 849, "do": "plant", "species": "trellis_test:moonbell", "bred": true, "x": 4, "z": 4},
+    {"at": 851, "do": "plant", "species": "trellis_test:moonbell", "bred": true, "x": 0, "z": 4},
+    {"at": 851, "do": "plant", "species": "trellis_test:moonbell", "bred": true, "x": 5, "z": 4},
+    {"at": 852, "do": "plant", "species": "trellis_test:moonbell", "bred": false, "x": 4, "z": 4},
+    {"at": 853, "do": "plant", "species": "trellis_test:moonbell", "bred": true, "x": 4, "z": 4},
+    {"at": 854, "do": "plant", "species": "trellis_test:moonbell", "bred": true, "x": 4, "z": 5},
+    {"at": 860, "do": "use", "mode": "watering_can", "x": 4, "z": 4},
+    {"at": 1500, "do": "use", "mode": "watering_can", "x": 4, "z": 4},
+    {"at": 1500, "do": "use", "mode": "watering_can", "x": 1, "z": 5},
+    {"at": 2200, "do": "use", "mode": "watering_can", "x": 4, "z": 4},
+    {"at": 2660, "do": "use", "mode": "fist", "x": 2, "z": 2}
+  ],
+  "look": [0, 848, 849, 850, 851, 853, 860, 1500, 2200, 2650, 2651, 2652, 2653, 2654, 2660, 2700]
+}

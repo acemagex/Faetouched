@@ -1,0 +1,29 @@
+{
+  "about": "Plants left alone and plants watered: growing, running dry, wilting, the can's push, and a plant bred here that takes no push.",
+  "width": 9,
+  "depth": 6,
+  "tier": 1,
+  "seed": 1,
+  "four": ["trellis_test:dewcap", "trellis_test:glimmerbean", "trellis_test:thimbleroot", "trellis_test:hushmoss"],
+  "tiles": [
+    {"x": 1, "z": 1, "plant": {"species": "trellis_test:dewcap"}},
+    {"x": 3, "z": 1, "plant": {"species": "trellis_test:glimmerbean"}},
+    {"x": 5, "z": 1, "plant": {"species": "trellis_test:hushmoss"}},
+    {"x": 7, "z": 1, "plant": {"species": "trellis_test:thimbleroot", "grown": 0.5}},
+    {"x": 1, "z": 3, "plant": {"species": "trellis_test:dewcap"}},
+    {"x": 3, "z": 3, "plant": {"species": "trellis_test:glimmerbean"}},
+    {"x": 5, "z": 3, "plant": {"species": "trellis_test:moonbell", "bred": true, "round": 0}},
+    {"x": 7, "z": 3, "plant": {"species": "trellis_test:hushmoss", "grown": 0.99}}
+  ],
+  "acts": [
+    {"at": 100, "do": "use", "mode": "watering_can", "x": 1, "z": 3},
+    {"at": 100, "do": "use", "mode": "watering_can", "x": 3, "z": 3},
+    {"at": 300, "do": "use", "mode": "watering_can", "x": 5, "z": 3},
+    {"at": 1200, "do": "use", "mode": "watering_can", "x": 3, "z": 3},
+    {"at": 1899, "do": "use", "mode": "watering_can", "x": 1, "z": 1},
+    {"at": 1900, "do": "use", "mode": "watering_can", "x": 1, "z": 1},
+    {"at": 2400, "do": "use", "mode": "watering_can", "x": 7, "z": 3},
+    {"at": 2400, "do": "use", "mode": "watering_can", "x": 2, "z": 2}
+  ],
+  "look": [0, 1, 99, 100, 101, 400, 899, 900, 901, 999, 1000, 1200, 1201, 1799, 1800, 1801, 1899, 1900, 2399, 2400, 3000, 4000]
+}

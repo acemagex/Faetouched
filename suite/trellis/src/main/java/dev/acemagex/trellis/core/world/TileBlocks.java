@@ -1,6 +1,7 @@
 package dev.acemagex.trellis.core.world;
 
 import dev.acemagex.trellis.core.rules.Defs.Species;
+import dev.acemagex.trellis.core.rules.Leaves;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -210,10 +211,10 @@ public final class TileBlocks {
             if (s.getValue(HELD)) return List.of();
             final BlockEntity be = b.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY);
             if (!(be instanceof TileEntity t) || t.id().isEmpty()) return List.of();
-            if (s.getValue(STAGE) < 3) return List.of(SeedItem.of(t.id(), 1));
+            final Leaves left = Leaves.of(s.getValue(STAGE));
             final List<ItemStack> out = new ArrayList<>();
-            out.add(SeedItem.of(t.id(), 2));
-            TrellisData.get().species(t.id()).map(Species::produce).map(ResourceLocation::tryParse).flatMap(BuiltInRegistries.ITEM::getOptional)
+            out.add(SeedItem.of(t.id(), left.seeds()));
+            if (left.produce()) TrellisData.get().species(t.id()).map(Species::produce).map(ResourceLocation::tryParse).flatMap(BuiltInRegistries.ITEM::getOptional)
                     .ifPresent(item -> out.add(new ItemStack(item)));
             return out;
         }

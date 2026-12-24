@@ -26,6 +26,11 @@ test {
     systemProperty 'trellis.classes', sourceSets.main.output.classesDirs.asPath
     // PackDataTest reads the pack's own garden data from here. Only that test knows of it: without the folder the mod
     // builds, its other tests run, and the build says what was left out (a skipped test's reason is not in its output).
+    // The cases shared with the plant editor's copy of the rules; Twin.java reads them and, asked to, writes the answers.
+    def twins = file('testing/twin-cases')
+    systemProperty 'trellis.twins', twins.path
+    inputs.files(twins).withPropertyName('twinCases').withPathSensitivity(PathSensitivity.RELATIVE)
+    if (System.getenv('TRELLIS_RECORD') == '1') outputs.upToDateWhen { false }
     def packGarden = rootProject.file('../minecraft/kubejs/data/faetouched/trellis')
     systemProperty 'trellis.pack', packGarden.path
     inputs.files(packGarden).withPropertyName('packGardenData').withPathSensitivity(PathSensitivity.RELATIVE)
