@@ -42,6 +42,14 @@ public interface Stints {
     void recheck(TargetIdentity target);
 
     /**
+     * Said by an outcome in the yield of a sequence with {@code "harvest": false}, while it runs: what the stint pays with
+     * could not be taken (a claim forbids it). The stint is not over then: the outcomes after this one are left out, nothing is given, what
+     * was laid in stays, and the next touch pays again. An outcome that may say so comes first, since those before it have
+     * run and will run again. Nothing happens at any other time (since 0.17.0).
+     */
+    void unpaid(TargetIdentity target);
+
+    /**
      * An act on an open live step with no player, from the mechanic's own world side (an entity of its own reporting;
      * Stint 0.9.0): its source is {@link ActSource#WORLD}. Refused while nobody holds the session (its simulation stands
      * still), while the zone is not wholly loaded, and from inside another call on the same record.

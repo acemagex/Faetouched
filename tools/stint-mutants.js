@@ -515,6 +515,8 @@ const MUTANTS = [
     from: "l.pick().map(own ->", to: "l.pick().filter(own -> false).map(own ->", expect: 'StruckShapeTest' },
   { name: '0.17.0 others: a prop\'s own shape is not posed', file: JAVA + 'client/HammerClient.java',
     from: "l.pose(), own.shape()", to: "PropPose.DEFAULT, own.shape()", expect: 'StruckShapeTest' },
+  { name: '0.17.0 others: a prop at a free point is struck', file: JAVA + 'client/HammerClient.java',
+    from: "if (l.at() instanceof Anchor.Point) return Optional.empty();", to: "", expect: 'StruckShapeTest' },
   { name: '0.17.0 station: another mod\'s block stays shut', file: JAVA + 'run/Engine.java',
     from: "&& target.id() instanceof TargetId.AtBlock && members == 1;", to: "&& target.id() instanceof TargetId.AtBlock && members < 1;", expect: 'StepNumbersTest' },
   { name: '0.17.0 station: a vein of several is one', file: JAVA + 'run/Engine.java',

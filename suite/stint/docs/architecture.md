@@ -91,7 +91,7 @@ System mods that declare `stint` as a required dependency may import **`dev.acem
 | Trace on what is no block face (`0.17.0`) | `TracePathSource.surface`, `TraceSurface` | A flat rectangle anywhere, up to 4 by 4 blocks (a round trunk's side), picked in cells of 1/32 block. `Stints.trace` gives a sample from the server. |
 | Strike from the server (`0.17.0`) | `Stints.strike` | One blow of an open `stint:hammer` step on one of its props. |
 | Trace by where the player stands (`0.17.0`) | `TracePathSource.againUntilTraced` | The paths are worked out afresh for whoever takes the stint up, until some of them is traced. |
-| Pay with the target itself (`0.17.0`) | A sequence with `"harvest": false` | While the stint pays, its yield's outcome may break the target for the player paid; Stint's guard refuses everyone else and every blast, and refuses it before then. |
+| Pay with the target itself (`0.17.0`) | A sequence with `"harvest": false` | While the stint pays, its yield's outcome may break the target for the player paid; Stint's guard refuses everyone else and every blast, and refuses it before then. An outcome that finds it may not take the target says `Stints.unpaid`: nothing is given, and the stint waits for the next touch to pay again. |
 | Lifecycle events | `StintBegunEvent`, `StepResolvedEvent`, `StintEndedEvent` | Mirrored into optional KubeJS server scripts (`StintEvents`, read-only `Stint`). |
 | Datapack schemas | `data/<ns>/stint/{target,sequence,pattern}/` | JSON Schemas shipped in jar (`META-INF/stint/schemas/`); see [data-formats.md](data-formats-targets-and-sequences.md). |
 
