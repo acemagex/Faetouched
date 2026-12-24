@@ -1122,6 +1122,11 @@ public final class Engine implements Stints, StintRecords {
         return act(player, target, step, act, ActSource.SERVER);
     }
 
+    @Override
+    public ActResult trace(final ServerPlayer player, final TargetIdentity target, final String step, final int stroke, final net.minecraft.world.phys.Vec3 at) {
+        return act(player, target, step, new dev.acemagex.stint.step.TraceStep.Sample(stroke, at));
+    }
+
     public ActResult act(final ServerPlayer player, final TargetIdentity target, final String step, final Object act, final ActSource source) {
         return act(player, target, step, act, source, false);
     }

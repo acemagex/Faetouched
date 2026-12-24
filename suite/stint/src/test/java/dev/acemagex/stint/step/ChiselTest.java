@@ -61,7 +61,8 @@ class ChiselTest {
         assertEquals(new Vec3(2.5, 0, 7), c.spreads().get(0).at());
         assertEquals(5, c.cut()[0]);
         final TraceStep.State t = new TraceStep.State(List.of(0.5, 1.0, 2.0), List.of(1), List.of((byte) 3), new long[] {9}, 4, 3, 1, 0, 0.2,
-                List.of(0.0, 0.0, 0.0), 1, List.of(1.0, 1.0, 1.0)).moved(by);
+                List.of(0.0, 0.0, 0.0), 1, List.of(1.0, 1.0, 1.0), Optional.of(new dev.acemagex.stint.api.TraceSurface(new Vec3(0.5, 1, 2), net.minecraft.core.Direction.SOUTH, 1, 1))).moved(by);
+        assertEquals(new Vec3(2.5, 0, 7), t.surface().orElseThrow().centre());
         assertEquals(List.of(2.5, 0.0, 7.0), t.points());
         assertEquals(List.of(2.0, -1.0, 5.0), t.lastAt());
         assertEquals(List.of(3.0, 0.0, 6.0), t.countedAt());

@@ -22,11 +22,13 @@ import dev.acemagex.heddle.api.client.OutlineWidth;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
 import dev.acemagex.heddle.api.client.SceneListener;
 import dev.acemagex.stint.api.StepState;
+import dev.acemagex.stint.api.TraceSurface;
 import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
 import dev.acemagex.stint.api.client.ClientStepQuery;
 import dev.acemagex.stint.api.client.StepClient;
 import dev.acemagex.stint.step.CarveStep;
+import dev.acemagex.stint.step.SurfaceGrid;
 import dev.acemagex.stint.step.TracePicks;
 import dev.acemagex.stint.step.TraceStep;
 import dev.acemagex.stint.step.TraceStroke;
@@ -103,6 +105,8 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         List<PickVolume> volumes = List.of();
         /** 0.8.0: whether the faces to trace are outlined (not on a vein, which its own outline shows). */
         boolean outlined = true;
+        /** 0.17.0: the source's own surface, in place of the faces. */
+        Optional<TraceSurface> surface = Optional.empty();
         /** 0.7.3: the outline round the faces the paths lie on (a wall; none on a workpiece), shown to the holder. */
         FaceOutlineHandle area;
     }
@@ -143,7 +147,8 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         o.guide = look.getInt("guide");
         o.stroke = look.getInt("stroke");
         o.width = look.contains("width") ? look.getFloat("width") : 0.04F;
-        o.outlined = !look.contains("area") || look.getBoolean("area");
+        o.surface = t.contains("surface") ? TraceSurface.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, t.get("surface")).result() : Optional.empty();
+        o.outlined = o.surface.isEmpty() && (!look.contains("area") || look.getBoolean("area"));
         o.builtAt = null;
         put(o);
     }
@@ -183,7 +188,9 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
             final List<RibbonPoint> pts = points(o.paths.get(p), o.faces.get(p));
             drawings.add(new Drawing.Ribbon("path." + p, pts, o.width, o.guide, marks(layout, covered, p, o.stroke), Layer.RIBBON));
         }
-        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) o.volumes = volumes(o.record, o.paths, HOLD_USE);
+        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) {
+            o.volumes = o.surface.isPresent() ? List.of(SurfaceGrid.volume(o.surface.get(), HOLD_USE)) : volumes(o.record, o.paths, HOLD_USE);
+        }
         o.drawn.put(canvas(o), drawings, o.width * 0.75F, o.stroke);
         o.builtAt = mc.player.getEyePosition();
         o.lifting = HalfWorked.lifting(mc.player);
@@ -364,7 +371,9 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
             for (int i = 0; i < p.samples().size(); i++) {
                 final PickSample s = p.samples().get(i);
                 Vec3 at = null;
-                if (p.volume().equals(TracePicks.CELLS) && o.record.members().size() == 1) {
+                if (p.volume().equals(SurfaceGrid.KEY)) {
+                    if (s.on() && o.surface.isPresent()) at = SurfaceGrid.world(o.surface.get(), p.locals().get(i));
+                } else if (p.volume().equals(TracePicks.CELLS) && o.record.members().size() == 1) {
                     at = Vec3.atLowerCornerOf(o.record.members().get(0)).add(p.locals().get(i));
                 } else if (s.at().isPresent() && s.at().get() instanceof Anchor.Face f) {
                     at = f.world();

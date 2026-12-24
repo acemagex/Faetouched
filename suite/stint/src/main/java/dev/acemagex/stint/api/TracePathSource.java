@@ -32,4 +32,12 @@ public interface TracePathSource {
     default boolean passesWithoutPaths(final Object settings) {
         return false;
     }
+
+    /**
+     * What a trace's paths are drawn on when it is no whole block face, worked out right after {@link #paths} and kept with
+     * them (since 0.17.0). Empty by default: the block faces the paths lie on. A {@code stint:chisel} step never asks.
+     */
+    default java.util.Optional<TraceSurface> surface(final StepContext<?, ?> ctx, final Object settings) {
+        return java.util.Optional.empty();
+    }
 }
