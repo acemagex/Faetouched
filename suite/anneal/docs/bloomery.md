@@ -23,6 +23,7 @@ depends_on:
 `Burn.step` moves the fire one tick on, and `Burn.pulled` is one pull of the bellows. Both are plain Java with no game class.
 
 - **The fire alone** stands at `steady`, plus or minus up to `wander` for the layer in the flame (`Charge.draught`). What a layer draws comes from the charge's own seed, so lighting it again draws nothing new. However hot a file makes it, the fire alone stays 20 degrees under the colour that forms metal.
+- **The fuel** lets the flame drift up and down, by up to its `drift` (`Charge.drift`): from one height to the next in two seconds, slowly enough to answer. The better the fuel, the less. The [fuel files](data-formats.md#a-fuel) name charcoal and coal; on any other fuel it drifts as far as the furnace's own `drift`. What burns now counts, not what lies in the slot. With the shipped numbers a smith who watches gets a Purity of 81 to 96 on charcoal and 74 to 87 on a fuel no file names.
 - **A pull** adds `pull`, up to `most` in all, and that sinks again by itself. A layer that forms or burns away takes `sink` from the flame.
 - **In the right colour** the layer in the flame forms. Too dull, slag gets in, once there is any metal. Too hot, the metal burns and nothing forms.
 - **Purity** is the ticks in the right colour out of all that counted, in percent: one figure for the whole charge.
@@ -50,7 +51,7 @@ What the main hand holds decides. The off hand is not asked.
 
 ## What Comes Out
 
-When the last layer has formed or burnt away the fire goes out, and what fuel was still burning is kept for the next one. Where the charge's `result` is the blank of a work, each is a **hot piece**, as hot as the flame was. That heat is not counted among the piece's heats (`Piece.smelted`). Any other item comes out as itself. In the furnace pieces cool in air by the clock.
+When the last layer has formed or burnt away the fire goes out, and what fuel was still burning is kept for the next one. Where the charge's `result` is the blank of a work, each is a **hot piece**, as hot as the flame was. The shipped ore gives a **raw lump** (`anneal:raw_lump`), whose own work is to be hammered clean: after its last blow it lies on the anvil as a blade's blank and [goes on](architecture.md#when-a-piece-is-finished) while it is hot. That heat is not counted among the piece's heats (`Piece.smelted`). Any other item comes out as itself. In the furnace pieces cool in air by the clock.
 
 - Each carries its Purity as the component `anneal:purity`. It stays through every station, on the blank that an unworked piece is again once cold, and shows in the tooltip. It decides how well the piece can be forged at best, by the metal's [`best`](data-formats.md#a-metal).
 - `MadeEvent` is posted once for a charge, as a player lifts the first of its pieces out, with all of them, the charge file's ID and the Purity as its score, 0 to 1. Pieces that fall because the furnace is broken give none.
@@ -73,7 +74,7 @@ Time takes nothing: not a logout, a crash, an unloaded chunk or a full pack. A f
 
 ## Fuel and Machines
 
-- Whatever burns in the game's furnace burns here, for `fuel` times as long.
+- Whatever burns in the game's furnace burns here, for `fuel` times as long, and [as steadily as its fuel file says](#the-flame). The line as it is laid in says so where that is more or less than most.
 - Hoppers and pipes reach the fuel slot from every side, at any time (`FuelSlot`). They get out only what a fuel left behind, such as an empty bucket, and reach neither ore nor pieces.
 - Out of fuel the charge waits, and goes on by itself with the next.
 - **A machine that clicks as a player does**, such as Create's deployer, feeds the fire too, one fuel a click, and does nothing else (`BloomeryBlock.feeds`): only a player reads the word that a layer can go.
@@ -100,6 +101,7 @@ The author's own files replace these stand-ins. Paths are under `suite/anneal/sr
 | `models/block/bloomery.json` | The game's blast furnace |
 | `models/block/bloomery_lit.json` | The game's blast furnace, lit |
 | `models/item/half_smelted_charge.json` | The raw iron's picture |
+| `models/item/raw_lump.json` | The netherite scrap's picture. Also what the hot lump looks like; keep it pale, since the colour is laid over it |
 
 The heap on top is drawn by code from the game's `minecraft:raw_iron_block` (`BloomeryRenderer`). New textures go in `textures/block/` and `textures/item/` under the same names. Sounds: add the file under `sounds/`, then name it in `sounds.json` in place of the game's own sound.
 

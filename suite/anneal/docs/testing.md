@@ -24,8 +24,8 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `CourseTest` | One long gap equals many short ones, in air and in the fire, for heat and for ticks burnt; an unattended hearth never burns |
 | `FireTest` | The bellows' limits, and that a stroke cannot be cut short |
 | `PieceTest` | Heats, blows, cracks, burning, both ways to lose a piece, the time a warning gives, and the score |
-| `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece; no way of pulling and waiting burns one away before its smith had the time to save it; and one deaf to the warnings loses it, at the bellows or on the anvil |
-| `BurnTest` | The bloomery on the shipped numbers: five scripted smiths and the Purity each reaches, one who watches losing nothing and a key held down every layer; only a pull takes a layer, and only the time after the word; a charge left alone rests; without fuel it waits; of 300 furnaces with random numbers, each that takes the ore loses it to a key held down, which presses every 4 ticks |
+| `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece; a lump is clean within one heat of the hearth, and the blade after it no worse; no way of pulling and waiting burns one away before its smith had the time to save it; and one deaf to the warnings loses it, at the bellows or on the anvil |
+| `BurnTest` | The bloomery on the shipped numbers: five scripted smiths and the Purity each reaches, one who watches losing nothing and a key held down every layer; the steadier the fuel the better each does, and the flame drifts without a jump; only a pull takes a layer, and only the time after the word; a charge left alone rests; without fuel it waits; of 300 furnaces with random numbers, each that takes the ore loses it to a key held down, which presses every 4 ticks |
 | `QuenchTest` | What each colour makes of a plunge, in water and in oil; warp; the temper colours and the hardness lost past them; one long gap beside the fire equals many short ones; a scripted smith goes from blank to blue |
 | `StrikeSettingsTest`, `PlungeLineTest` | The strike step's interval is a whole number in its range; the plunge's line runs down the middle of a side |
 | `ShippedStintsTest` | Stint's own reader takes every sequence the jar ships |
@@ -41,7 +41,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 
 ## Schemas
 
-`node tools/suite-schemas.js` checks the six schemas against the shipped files, the marked examples in [data-formats.md](data-formats.md), and the wrong files in `tools/suite-schema-fixtures/anneal_*/`.
+`node tools/suite-schemas.js` checks the seven schemas against the shipped files, the marked examples in [data-formats.md](data-formats.md), and the wrong files in `tools/suite-schema-fixtures/anneal_*/`.
 
 ## Server Rows
 
@@ -80,6 +80,8 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
 | `bloom-two-smiths` | Two at one furnace in the same moment: one stroke, and one piece to one of them; each is told that a layer can go before their pull can take it |
 | `bloom-figures` | Each number of the furnace's file in a fire of its own, and the time a layer takes |
+| `bloom-steadier` | The flame drifts on charcoal, on coal and on a fuel of no file as far as the files say, from the moment that fuel caught; what glows on after a fire is still that fuel; the smith reads that a fuel is a good one |
+| `bloom-lump` | A raw lump's last blow leaves a blade's piece lying there: as hot, with its cracks and its Purity, its blows and heats at nought. It takes the next blow, or is said to be too cold for it; gone cold it is a blank |
 | `bloom-hands` | Every click that lays something in, and what is refused: ore without fuel, a bow, a fifth layer, another fuel, ore in a lit furnace; a bucket of lava leaves its bucket |
 | `bloom-files` | A layer of three, an ore named by a tag, results that are no blank, one of which does not stack, and a metal too hard for the furnace, by definitions swapped for the moment (`AnnealData.tried`) |
 | `bloom-smelts` | Fuel, ore, flint and steel, and a smith who watches the flame: a piece as hot as the last flame, with its Purity, and one made notice |

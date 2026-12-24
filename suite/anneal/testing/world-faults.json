@@ -561,8 +561,8 @@
       "key": "anneal_bloomery.wander",
       "row": "anneal-bloom-figures",
       "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Bloomery.java",
-      "from": "wander * draught, smelt",
-      "to": "wander * 0, smelt"
+      "from": "wander * draught + drifted, smelt",
+      "to": "wander * 0 + drifted, smelt"
     },
     {
       "name": "the pulls add up without end",
@@ -665,7 +665,7 @@
       "key": "anneal_charge.metal",
       "row": "anneal-bloom-files",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
-      "from": "        if (!rules.furnace().suits(rules.smelt())) return Laid.UNSUITED;\n        if (ore.size()",
+      "from": "        if (!rules.furnace().suits(rules.smelt(), defs.wildest(rules.furnace()))) return Laid.UNSUITED;\n        if (ore.size()",
       "to": "        if (ore.size()"
     },
     {
@@ -801,7 +801,7 @@
       "key": "anneal/finished-by-its-last-blow",
       "row": "anneal-best",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
-      "from": "lay(made(player, after));",
+      "from": "lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held()));",
       "to": "made(player, after);"
     },
     {
@@ -987,6 +987,62 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
       "from": "if (next || hearth.now() % LOOKS == 0 && lit != hearth.lasts() > 0) hearth.advance();",
       "to": "if (next) hearth.advance();"
+    },
+    {
+      "name": "every fuel burns as steady as any other",
+      "key": "anneal_fuel.fuel",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "naming(defs.fuels(), FuelFile::fuel, stack)",
+      "to": "Optional.<ResourceLocation>empty()"
+    },
+    {
+      "name": "a fuel with a file burns without a flicker",
+      "key": "anneal_fuel.drift",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "defs.fuels().get(id).drift()",
+      "to": "0.0"
+    },
+    {
+      "name": "a fuel of no file burns without a flicker",
+      "key": "anneal_bloomery.drift",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "furnace().map(Bloomery::drift).orElse(0.0)",
+      "to": "0.0"
+    },
+    {
+      "name": "the next fuel burns as the last one did",
+      "key": "anneal/the-fuel-in-the-fire-counts",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "burn.fuelled(ticks, drift(fuel))",
+      "to": "burn.fuelled(ticks, burn.drift())"
+    },
+    {
+      "name": "embers forget what fuel they were",
+      "key": "anneal/embers-burn-as-their-fuel",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        drift = last.drift();\n",
+      "to": ""
+    },
+    {
+      "name": "a lump hammered clean is a cold blank",
+      "key": "anneal/hammered-clean-it-goes-on",
+      "row": "anneal-bloom-lump",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held()));",
+      "to": "lay(made(player, after));"
+    },
+    {
+      "name": "a lump grown cold under the hammer is said to be ready for more",
+      "key": "anneal/hammered-clean-it-goes-on",
+      "row": "anneal-bloom-lump",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
+      "from": "next.band().works() ? \"anneal.strike.goes_on\"",
+      "to": "true ? \"anneal.strike.goes_on\""
     }
   ]
 }

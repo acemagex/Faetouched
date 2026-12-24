@@ -18,7 +18,7 @@ relates_to:
 
 # Smithing by Colour
 
-A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. **Bog iron goes through all four, hardening and tempering included; steel later reaches a higher best** (the author, 2026-12-23). Consolidating the bloom, welding, grinding, hafting and casting are outside this design.
+A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. **Bog iron goes through all four, hardening and tempering included; steel later reaches a higher best** (the author, 2026-12-23). The bloomery gives **a raw lump that is hammered clean first**, one more step before the blade (the author, 2026-12-24). Welding, grinding, hafting and casting are outside this design.
 
 **Every figure and sound here is a placeholder.** All four stations are built, with one test blade that goes from ore to tempered; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md).
 
@@ -41,11 +41,12 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 ## The Four Acts
 
-**1. Bloomery.** The player lays in fuel and ore, up to four layers, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow**: too dull and no iron forms, white and the iron burns. Each layer done changes how the next one draws, so a steady beat does not do. The share of time held in the band sets the **Purity** of the hot pieces that come out, one for each layer ([how it works](../../../suite/anneal/docs/bloomery.md)).
+**1. Bloomery.** The player lays in fuel and ore, up to four layers, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow**: too dull and no iron forms, white and the iron burns. Each layer done changes how the next one draws, so a steady beat does not do. **Good fuel is steadier** (the author, 2026-12-24): the flame drifts less on it, so yellow is easier to hold. The share of time held in the band sets the **Purity** of the hot pieces that come out, one for each layer ([how it works](../../../suite/anneal/docs/bloomery.md)).
 
 **2. Anvil.** The piece is heated on the forge hearth, carried over and struck with a hammer.
+- What comes from the bloomery is a raw lump: about 6 blows clean it, and it is the blade's blank then, still on the anvil and still hot.
 - A blow cools it by 20 degrees. A yellow piece takes about 7 blows before it is dull; one drawn just short of white takes 9.
-- It needs 18 blows, so a careful smith takes 3 heats and a bold one 2. **Fewer heats make a better piece.**
+- The blade needs 18 blows, so a careful smith takes 3 heats and a bold one 2. **Fewer heats make a better piece.**
 - A blow on dull metal shapes nothing and leaves a crack. Heating it white burns it.
 - The hearth alone stops at orange. The bellows take it to yellow, and past it. A piece forgotten there never burns.
 

@@ -41,6 +41,13 @@
       "default": 0,
       "description": "How far each layer of a charge draws above or below that, at most."
     },
+    "drift": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5000,
+      "default": 0,
+      "description": "How far the flame drifts up and down on a fuel that no fuel file names, at most, in degrees."
+    },
     "pull": {
       "type": "number",
       "minimum": 0,

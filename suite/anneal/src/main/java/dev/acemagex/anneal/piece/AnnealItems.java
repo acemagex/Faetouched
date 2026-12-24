@@ -41,6 +41,8 @@ public final class AnnealItems {
     public static final DeferredItem<PieceItem> PIECE = ITEMS.registerItem("piece", PieceItem::new, new Item.Properties().stacksTo(1));
     /** A charge lifted out of a bloomery before it was done. */
     public static final DeferredItem<ChargeItem> HALF_SMELTED_CHARGE = ITEMS.registerItem("half_smelted_charge", ChargeItem::new, new Item.Properties().stacksTo(1));
+    /** What a bloomery gives: metal with its slag still in it. */
+    public static final DeferredItem<Item> RAW_LUMP = ITEMS.registerSimpleItem("raw_lump");
     public static final DeferredItem<Item> BLADE_BLANK = ITEMS.registerSimpleItem("blade_blank");
     public static final DeferredItem<Item> PLAIN_BLADE = ITEMS.registerSimpleItem("plain_blade", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> SMITHS_HAMMER = ITEMS.registerSimpleItem("smiths_hammer", new Item.Properties().stacksTo(1));
@@ -70,6 +72,7 @@ public final class AnnealItems {
             } else if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(SMITHS_HAMMER);
             } else if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+                e.accept(RAW_LUMP);
                 e.accept(BLADE_BLANK);
                 e.accept(PLAIN_BLADE);
             }
@@ -105,6 +108,22 @@ public final class AnnealItems {
             piece.applyComponents(stack.getComponentsPatch());
             return piece;
         })).orElse(ItemStack.EMPTY);
+    }
+
+    /**
+     * What lies on the anvil after a work's last blow: what it made, or where that is the blank of another work, the same metal as a piece of
+     * that one, still hot. What was put on the old piece, such as its Purity and a name, goes on with it.
+     *
+     * @param made  what the work made, as the listeners of the made notice left it
+     * @param piece the old piece, its last blow written
+     */
+    public static ItemStack goesOn(final Definitions<Item> defs, final ItemStack made, final ItemStack piece) {
+        final ResourceLocation next = made.getCount() == 1 ? defs.ofBlank(made.getItem()).orElse(null) : null;
+        if (next == null) return made;
+        final ItemStack on = piece.copy();
+        on.applyComponents(made.getComponentsPatch());
+        on.set(PIECE_STATE.get(), new PieceState(next, piece.get(PIECE_STATE.get()).piece().goingOn()));
+        return on;
     }
 
     /** How clean a bloomery made this metal, 0 to 100; 0 for metal that none did. */

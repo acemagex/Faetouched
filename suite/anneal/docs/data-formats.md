@@ -1,6 +1,6 @@
 ---
 title: "Anneal Data Formats: Metals, Fires, Baths, Works & Ores"
-summary: "The JSON files that say how a metal cools and hardens, how a hearth and a bloomery burn, what quenches, which ore gives what, and what a piece becomes."
+summary: "The JSON files that say how a metal cools and hardens, how a hearth, a bloomery and a fuel burn, what quenches, what an ore gives and what a piece becomes."
 kind: reference
 status: active
 updated: 2026-12-24
@@ -20,6 +20,7 @@ covers:
 | Work | `data/<namespace>/anneal/work/<path>.json` | One thing to forge |
 | Bloomery | `data/<namespace>/anneal/bloomery/<path>.json` | How one bloomery burns, and its bellows |
 | Charge | `data/<namespace>/anneal/charge/<path>.json` | One ore to smelt, and what comes of it |
+| Fuel | `data/<namespace>/anneal/fuel/<path>.json` | How steady the bloomery's flame burns on one fuel |
 
 They load with the server's data packs and again at `/reload`, and Heddle sends them to every client. The log then says how many loaded and how many were refused. A file that is wrong is left out alone, with one line that names it and why, for example `Anneal: work file mypack:knife refused: metal: no metal file mypack:tin has loaded`. A key that is not in these tables is refused. Write IDs with their namespace.
 
@@ -138,7 +139,7 @@ A bath that names the fluid itself counts before one that names a tag. The shipp
 | `metal` | The metal file it is made of | Must have loaded; required |
 | `blank` | The item that becomes the piece on a station | One work for each blank; required |
 | `look` | The item whose model and name the piece takes | Required |
-| `result` | What it becomes, at the last blow or as it is lifted from tempering: `item`, and `count` (default 1; no more than the item stacks to) | Not air; required |
+| `result` | What it becomes, at the last blow or as it is lifted from tempering: `item`, and `count` (default 1; no more than the item stacks to). Where the last blow makes the blank of another work, the hot piece goes on as that work's | Not air; required. Such a blank: one of it, of the same metal, and no work may lead back to itself |
 | `blows` | The good blows that finish it | 1 to 1000; required |
 | `chill` | The degrees a blow takes | 0 to 2000; required |
 | `burn` | `limit`: the ticks it can burn for. `warn`: from here the player is told. They are told again at the limit, and from then have as many ticks as lie between the two before a pull or a blow takes the piece. `leaves`: what is left when it is lost | `limit` from 2, `warn` below it; `leaves` up to 9, default nothing; required |
@@ -159,7 +160,7 @@ The Purity a piece brought from the bloomery is the quantity `{ "type": "anneal:
 
 <!-- schema: anneal_bloomery -->
 ```json
-{ "format": 1, "steady": 880, "wander": 80, "pull": 100, "most": 400, "fade": 300, "stroke": 12,
+{ "format": 1, "steady": 880, "wander": 80, "drift": 60, "pull": 100, "most": 400, "fade": 300, "stroke": 12,
   "sink": 150, "layers": 4, "rest": 100, "fuel": 0.3333 }
 ```
 
@@ -167,6 +168,7 @@ The Purity a piece brought from the bloomery is the quantity `{ "type": "anneal:
 |---|---|---|
 | `steady` | The degrees the fire stands at by itself. It never forms metal by itself, whatever this says | 0 to 10000; required |
 | `wander` | How far each layer of a charge draws above or below that, at most | 0 to 5000; default 0 |
+| `drift` | How far the flame drifts up and down, at most, on a fuel that no [fuel file](#a-fuel) names | 0 to 5000; default 0 |
 | `pull` | The degrees one pull of the bellows adds | 0 to 5000; required |
 | `most` | The most the pulls can add together. | 0 to 5000; required |
 | `fade` | The ticks in which about two thirds of what the pulls added is gone | 1 to 72000; required |
@@ -176,7 +178,7 @@ The Purity a piece brought from the bloomery is the quantity `{ "type": "anneal:
 | `rest` | The ticks too dull after which a charge nobody works at rests | 0 to 72000; required |
 | `fuel` | How long a fuel burns here for each tick it burns in the game's furnace | 0.001 to 100; default 1 |
 
-**The bellows must be able to burn the metal.** A furnace takes an ore only if a key held down at it, for up to ten minutes, burns a layer away and forms none, in the layer that draws worst (`Bloomery.suits`). In any other, nobody would have to watch the flame. So `pull`, `most`, `fade` and `stroke` together must carry the flame through the last colour in less than the charge's `forms`. Otherwise the ore stays in the hand, with the line "This furnace cannot smelt it".
+**The bellows must be able to burn the metal.** A furnace takes an ore only if a key held down at it, for up to ten minutes, burns a layer away and forms none, in the layer that draws worst and on the least steady fuel of all (`Bloomery.suits`). In any other, nobody would have to watch the flame. So `pull`, `most`, `fade` and `stroke` together must carry the flame through the last colour in less than the charge's `forms`. Otherwise the ore stays in the hand, with the line "This furnace cannot smelt it".
 
 The file's ID is the block's ID, as with a fire: `data/anneal/anneal/bloomery/bloomery.json` is the shipped one's.
 
@@ -191,7 +193,7 @@ The file's ID is the block's ID, as with a fire: `data/anneal/anneal/bloomery/bl
   "metal": "anneal:iron",
   "forms": 400,
   "burn": { "limit": 60, "warn": 20, "leaves": [ { "item": "minecraft:iron_nugget", "count": 3 } ] },
-  "result": { "item": "mypack:knife_blank" }
+  "result": { "item": "anneal:raw_lump" }
 }
 ```
 
@@ -205,3 +207,17 @@ The file's ID is the block's ID, as with a fire: `data/anneal/anneal/bloomery/bl
 | `result` | What a layer gives: `item` and `count`. The blank of a work comes out as that many hot pieces, each as hot as the flame was, so name a work of the same metal. Anything else comes out as itself | Not air; required |
 
 **To add an ore,** write the file and `/reload`.
+
+## A Fuel
+
+<!-- schema: anneal_fuel -->
+```json
+{ "format": 1, "fuel": "minecraft:charcoal", "drift": 10 }
+```
+
+| Key | Meaning | Allowed |
+|---|---|---|
+| `fuel` | The item, or with a `#` a tag of items. A file that names the item counts before one that names a tag | One file for each; not air; required |
+| `drift` | How far the bloomery's flame drifts up and down on it, at most, in degrees: the less, the easier it is to hold | 0 to 5000; required |
+
+A fuel needs no file: whatever burns in the game's furnace burns, and the flame drifts on it as the furnace's own `drift` says. The hearth asks no fuel file. How long a fuel burns is the game's own figure, times the `fuel` of the fire it lies in.

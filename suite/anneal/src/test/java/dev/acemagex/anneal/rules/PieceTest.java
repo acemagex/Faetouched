@@ -50,6 +50,16 @@ class PieceTest {
         assertTrue(out.untouched(), "gone cold unworked, it is a blank again");
     }
 
+    /** The next work begins with the metal as it is: its heat, its cracks and its burning stay, and its blows and heats are counted anew. */
+    @Test
+    void whatIsHammeredIntoTheNextBlankGoesOnAsItIs() {
+        final Piece clean = new Piece(1010, 500, 30, 2, true, SHAPING.blows(), 2, 480, new Quenched(0.1, 1, 200)).goingOn();
+        assertEquals(new Piece(1010, 500, 30, 0, false, 0, 2, 480, Quenched.NEVER), clean);
+        assertEquals(0, struck(clean).piece().heats(), "the heat it came with is a gift");
+        assertFalse(clean.untouched(), "gone cold it keeps its cracks");
+        assertTrue(new Piece(1010, 500, 0, 1, false, SHAPING.blows(), 0, Piece.UNTOLD, Quenched.NEVER).goingOn().untouched(), "sound, it is a blank again once cold");
+    }
+
     @Test
     void aColdBlowCracksAndTheLastCrackBreaksIt() {
         Piece p = at(500, 0, 0);
