@@ -18,6 +18,7 @@
   { "id": "effluvia-inside", "watches": ["effluvia/cloud-effects"], "cmd": "effluvia test inside", "waitFor": "\\[effluvia-test\\] inside ok", "failOn": "\\[effluvia-test\\] inside FAIL", "timeoutMin": 2 },
   { "id": "effluvia-chain", "watches": ["effluvia/blast-chain"], "cmd": "effluvia test chain", "waitFor": "\\[effluvia-test\\] chain ok", "failOn": "\\[effluvia-test\\] chain FAIL", "timeoutMin": 2 },
   { "id": "effluvia-keep", "watches": ["effluvia/reload-keeps"], "cmd": "effluvia test keep", "waitFor": "\\[effluvia-test\\] keep ok", "failOn": "\\[effluvia-test\\] keep FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-medium", "watches": ["effluvia/medium"], "cmd": "effluvia test medium", "waitFor": "\\[effluvia-test\\] medium ok", "failOn": "\\[effluvia-test\\] medium FAIL", "timeoutMin": 2 },
   { "id": "effluvia-cost", "cmd": "effluvia test cost effluvia:test_sinking", "waitFor": "\\[effluvia-test\\] cost ok", "failOn": "\\[effluvia-test\\] cost FAIL", "timeoutMin": 2 },
   { "id": "effluvia-cost-light", "cmd": "effluvia test cost effluvia:test_rising", "waitFor": "\\[effluvia-test\\] cost ok", "failOn": "\\[effluvia-test\\] cost FAIL", "timeoutMin": 2 },
   { "id": "effluvia-tablecost", "cmd": "effluvia test tablecost", "waitFor": "\\[effluvia-test\\] tablecost ok", "failOn": "\\[effluvia-test\\] tablecost FAIL", "timeoutMin": 2 },

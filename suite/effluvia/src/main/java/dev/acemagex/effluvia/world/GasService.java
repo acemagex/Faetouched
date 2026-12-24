@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -59,7 +60,7 @@ public final class GasService {
 
     /** What one data load gives the engine. The rules and the lists beside them count the gases alike. */
     private record Running(DefinitionReader.Loaded from, Rules rules, List<CloudBlock> clouds, List<BlockState> settled,
-                           List<Definitions.Bleach> bleaches, CloudEffects effects) {
+                           List<Definitions.Bleach> bleaches, CloudEffects effects, List<Fluid> fluids) {
     }
 
     private final GasEngine engine = new GasEngine(RandomSource.create()::nextDouble);
@@ -112,6 +113,11 @@ public final class GasService {
 
     // --- Data ---
 
+    /** The fluid of each gas it runs, by the gas's number. Good until the next data load, as {@link #of} is. */
+    List<Fluid> fluids() {
+        return running().fluids;
+    }
+
     /** What the last data load gave. Seen here first at the next tick or event, when the tags of that load are in place too. */
     private Running running() {
         final DefinitionReader.Loaded loaded = GasData.loaded();
@@ -127,16 +133,18 @@ public final class GasService {
         final List<CloudBlock> clouds = new ArrayList<>();
         final List<BlockState> settled = new ArrayList<>();
         final CloudEffects effects = new CloudEffects();
+        final List<Fluid> fluids = new ArrayList<>();
         for (final GasFile gas : d.gases()) {
             final CloudBlock cloud = (CloudBlock) block(gas.cloud());
             clouds.add(cloud);
             settled.add(gas.settlesInto() == null ? Blocks.AIR.defaultBlockState()
                     : BuiltInRegistries.FLUID.get(ResourceLocation.parse(gas.settlesInto())).defaultFluidState().createLegacyBlock());
             effects.add(cloud, gas);
+            fluids.add(BuiltInRegistries.FLUID.get(ResourceLocation.parse(gas.fluid())));
         }
         LOG.info("Effluvia: runs {} of {} gases and {} of {} reactions", d.gases().size(), loaded.definitions().gases().size(),
                 d.reactions().size(), loaded.definitions().reactions().size());
-        return new Running(loaded, Rules.of(d), clouds, settled, d.bleaches(), effects);
+        return new Running(loaded, Rules.of(d), clouds, settled, d.bleaches(), effects, List.copyOf(fluids));
     }
 
     private static Block block(final String id) {

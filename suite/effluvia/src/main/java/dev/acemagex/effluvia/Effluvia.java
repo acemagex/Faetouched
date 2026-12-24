@@ -6,7 +6,9 @@ import dev.acemagex.effluvia.cloud.CloudBlock;
 import dev.acemagex.effluvia.test.TestClouds;
 import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasData;
+import dev.acemagex.effluvia.world.GasMedium;
 import dev.acemagex.effluvia.world.GasService;
+import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -29,6 +31,7 @@ public final class Effluvia {
         ChunkTables.register(modBus);
         EffluviaApi.install(CloudBlock::new);
         GasService.INSTANCE.register();
+        modBus.addListener(RegisterHeddleEvent.class, GasMedium::register);
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new GasData(e.getRegistryAccess())));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> GasData.register(e.getDispatcher()));
         if (TEST) {

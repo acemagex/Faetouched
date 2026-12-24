@@ -129,6 +129,12 @@
     { "name": "a chunk that ticks again unseen", "key": "effluvia/queue-saved", "row": "effluvia-save",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java",
       "from": "            gas.sortChunks(chunk -> ReadyBlocks.ticks(level, chunk), now);\n", "to": "" },
+    { "name": "an engine Heddle never hears of", "key": "effluvia/medium", "row": "effluvia-medium",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasMedium.java",
+      "from": "            e.mediumEngine(ID, new GasMedium(GasService.INSTANCE));\n", "to": "" },
+    { "name": "asking that places gas", "key": "effluvia/medium", "row": "effluvia-medium",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasMedium.java",
+      "from": "action.simulate()\n", "to": "false\n" },
     { "name": "leaves that hold gas back", "key": "effluvia/tags", "row": "effluvia-cells",
       "file": "effluvia/src/main/resources/data/effluvia/tags/block/permeable.json",
       "from": "    \"#minecraft:leaves\",\n", "to": "" }

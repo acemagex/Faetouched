@@ -6,7 +6,12 @@ import dev.acemagex.effluvia.cloud.CloudBlock;
 import dev.acemagex.effluvia.engine.GasLevel;
 import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasService;
+import dev.acemagex.effluvia.world.GasMedium;
 import dev.acemagex.effluvia.world.GasTable;
+import dev.acemagex.heddle.api.Emission;
+import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.Medium;
+import dev.acemagex.heddle.api.MediumReading;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -32,6 +37,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.Event;
@@ -42,6 +49,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 /** The rows in which the real engine runs the test gases, over several ticks. */
 final class LiveRows {
@@ -143,6 +152,33 @@ final class LiveRows {
 
     private static GasLevel gas(final ServerLevel level) {
         return GasService.INSTANCE.of(level);
+    }
+
+    // --- Heddle's medium ---
+
+    /** Another mod's way in: through Heddle alone, into a closed cell. */
+    static Predicate<MinecraftServer> medium() {
+        return new Scene("medium", "Heddle hands gas in and reads it back, whole layers only")
+                .then(0, level -> {
+                    final Medium medium = HeddleApi.medium();
+                    require(medium.engine().filter(GasMedium.ID::equals).isPresent(), "the engine that answers is " + medium.engine());
+                    box(level, AT);
+                    require(emit(level, Fluids.WATER, 5000, FluidAction.SIMULATE).equals(Emission.stored(1000)), "a closed cell did not offer room for 1000 mB");
+                    require(layers(level, AT, TestClouds.RISING.get()) == 0, "asking placed gas");
+                    require(medium.read(level, AT).equals(MediumReading.EMPTY), "an empty cell read as " + medium.read(level, AT));
+                    require(emit(level, Fluids.WATER, 124, FluidAction.EXECUTE).equals(Emission.NONE), "less than a layer was taken");
+                    require(emit(level, Fluids.LAVA, 1000, FluidAction.EXECUTE).equals(Emission.NONE), "a fluid that is no gas was taken");
+                    require(emit(level, Fluids.WATER, 300, FluidAction.EXECUTE).equals(Emission.stored(250)), "300 mB did not go in as 250");
+                    require(layers(level, AT, TestClouds.RISING.get()) == 2, "250 mB made " + level.getBlockState(AT));
+                    final MediumReading now = medium.read(level, AT);
+                    require(now.total() == 250 && now.contents().getFirst().is(Fluids.WATER) && !now.stored(), "the cell read as " + now);
+                    require(medium.simulating(level, AT), "a chunk that ticks is not simulated");
+                    require(!medium.simulating(level, AT.offset(100000, 0, 0)), "a chunk that is not loaded is simulated");
+                });
+    }
+
+    private static Emission emit(final ServerLevel level, final Fluid fluid, final int mb, final FluidAction action) {
+        return HeddleApi.medium().emit(level, AT, new FluidStack(fluid, mb), action);
     }
 
     private static long due(final ServerLevel level, final BlockPos pos) {

@@ -223,6 +223,8 @@ const MUTANTS = [
   { name: 'equal whatever the cells', file: TABLE, from: 'Arrays.equals(cells, t.cells) && ', to: '', expect: 'GasTableTest' },
   { name: 'a chunk west of the origin', file: POS, from: 'x(pos) >> 4 & 0xFFFFFFFFL', to: 'x(pos) / 16 & 0xFFFFFFFFL', expect: 'PosTest' },
   { name: 'a chunk by the wrong side', file: POS, from: '(z(pos) >> 4 & 0xFFFFFFFFL) << 32', to: '(x(pos) >> 4 & 0xFFFFFFFFL) << 32', expect: 'PosTest' },
+  { name: 'room only at the cell itself', file: LEVEL, from: '            sum += Math.max(0, room(read(cells.getLong(i)), gas));', to: '            sum += i > 0 ? 0 : Math.max(0, room(read(cells.getLong(i)), gas));', expect: 'GasLevelTest' },
+  { name: 'a blocked side takes room away', file: LEVEL, from: 'Math.max(0, room(read(cells.getLong(i)), gas))', to: 'room(read(cells.getLong(i)), gas)', expect: 'GasLevelTest' },
   { name: 'cells saved in any order', file: TABLE, from: '        LongArrays.quickSort(places, (a, b) -> Integer.compare(cell(a), cell(b)));\n', to: '', expect: 'GasTableTest' },
   { name: 'x and z swapped on load', file: TABLE, from: 'chunkX << 4 | cells[i] & 15, (cells[i] >> 8) - Y_OFFSET, chunkZ << 4 | cells[i] >> 4 & 15', to: 'chunkX << 4 | cells[i] >> 4 & 15, (cells[i] >> 8) - Y_OFFSET, chunkZ << 4 | cells[i] & 15', expect: 'GasTableTest' },
   { name: 'a height lost on load', file: TABLE, from: '(cells[i] >> 8) - Y_OFFSET', to: 'cells[i] >> 8', expect: 'GasTableTest' },

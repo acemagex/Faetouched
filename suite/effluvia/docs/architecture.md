@@ -41,6 +41,15 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 - **Another mod's code cannot stop the tick:** a block that throws when it is told of a change beside it, or anything that throws in an explosion or at a vibration, is logged once for each cause (`Writes`).
 - **Not saved:** how long a cell has lain still, which cells a blast has set alight, holds, and gas poured in that has not appeared. After a restart a settling cell starts its wait again, a chain of explosions ends, and a pipe end loses up to 124 mB. A cloud first woken by the very tick that unloads its chunk sleeps until a random tick finds it.
 
+## Heddle's Medium
+
+`GasMedium` (`effluvia:gas`) answers [Heddle's medium interface](../../heddle/docs/medium.md), so another mod emits and reads gas without naming Effluvia.
+
+- **Emitting** takes whole layers of 125 mB into the cell, then the cell ahead of it, then its four sides. The rest stays with the emitter. A fluid that is no gas here is refused.
+- **Reading** gives the cell's gas as its fluid, with `stored` false: a cell keeps no data of a stack.
+- **`simulating`** says yes where chunks tick, if Effluvia runs any gas at all.
+- **It registers only where a cloud block of Effluvia's exists.** Heddle asks a Java engine instead of a script engine, for the whole run, so beside a pack script that still runs its own clouds this one would refuse every gas.
+
 ## The Cloud Block
 
 - It can be replaced, has no shape and no collision, drops nothing, and is destroyed by pistons and explosions. Flowing water and lava stop at it. It gives its gas's light.

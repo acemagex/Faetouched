@@ -42,6 +42,7 @@ final class TestCommand {
                 .then(Commands.literal("inside").executes(c -> start(LiveRows.inside())))
                 .then(Commands.literal("chain").executes(c -> start(LiveRows.chain())))
                 .then(Commands.literal("keep").executes(c -> start(LiveRows.keep())))
+                .then(Commands.literal("medium").executes(c -> start(LiveRows.medium())))
                 .then(Commands.literal("between").executes(c -> start(LiveRows.between())))
                 .then(Commands.literal("cells").executes(c -> row("cells", c.getSource(), CloudRows::cells)))
                 .then(Commands.literal("cost").then(Commands.argument("block", ResourceLocationArgument.id()).executes(c -> row("cost", c.getSource(),

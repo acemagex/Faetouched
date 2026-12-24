@@ -129,6 +129,21 @@ public final class GasLevel {
         return left;
     }
 
+    /** The layers {@link #add} would find room for at a cell. */
+    public int roomAround(final int x, final int y, final int z, final int gas) {
+        final LongArrayList cells = cellsToFill(Pos.of(x, y, z), gas);
+        int sum = 0;
+        for (int i = 0; i < cells.size(); i++) {
+            sum += Math.max(0, room(read(cells.getLong(i)), gas));
+        }
+        return sum;
+    }
+
+    /** What is at a cell, as {@link CellAccess} codes it. */
+    public int cellAt(final int x, final int y, final int z) {
+        return cells.read(x, y, z);
+    }
+
     /** Where gas put in at a cell goes, in order. */
     LongArrayList cellsToFill(final long pos, final int gas) {
         final LongArrayList cells = new LongArrayList(6);

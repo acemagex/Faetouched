@@ -20,6 +20,18 @@ class GasLevelTest {
     private final GasEngine engine = new GasEngine(() -> 0.5);
 
     @Test
+    void theRoomAroundACellIsWhatAddingFills() {
+        room.write(0, 1, 0, CellAccess.gas(0, 5), CellAccess.AIR);
+        room.write(0, 2, 0, CellAccess.gas(0, 8), CellAccess.AIR);
+        // A blocked side takes nothing, and takes nothing away from the rest.
+        room.write(1, 1, 0, CellAccess.BLOCKED, CellAccess.AIR);
+        assertEquals(3 + 3 * 8, level.roomAround(0, 1, 0, 0));
+        assertEquals(CellAccess.gas(0, 5), level.cellAt(0, 1, 0), "asking changed the cell");
+        assertEquals(13, level.add(0, 1, 0, 0, 40, 1));
+        assertEquals(0, level.roomAround(0, 1, 0, 0));
+    }
+
+    @Test
     void pouringNothingOrLessIsIgnored() {
         level.pour(0, 1, 0, 0, 100);
         level.pour(0, 1, 0, 0, 0);

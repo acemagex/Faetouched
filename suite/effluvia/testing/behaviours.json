@@ -24,6 +24,7 @@
     { "name": "cloud-effects", "says": "a living thing in a cloud gets the gas's mob effects, and its damage no more often than the gas says", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/CloudEffects.java" },
     { "name": "blast-chain", "says": "an explosion spares each cell of a gas that explodes, and each goes off by itself", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
     { "name": "reload-keeps", "says": "a data load gives every level the new rules and keeps the cells that wait", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
+    { "name": "medium", "says": "other mods put gas in and read it through Heddle alone: whole layers, the rest stays with them, and asking changes nothing", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasMedium.java" },
     { "name": "queue-saved", "says": "the cells that wait are saved with their chunk, let go with it, and go on when it ticks again", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
     { "name": "tags", "says": "gas passes through the blocks of the tag effluvia:permeable", "file": "effluvia/src/main/resources/data/effluvia/tags/block/permeable.json" }
   ]

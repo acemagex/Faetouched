@@ -35,6 +35,7 @@ depends_on:
 | `inside` | A pig in a cloud is poisoned, and hurt no more often than the gas says |
 | `chain` | A blast clears a cloud and spares three that explode, and each goes off by itself |
 | `keep` | A data load gives the level new rules and keeps the cell that waits |
+| `medium` | Another mod hands gas in and reads it back through Heddle: whole layers only, and asking changes nothing |
 | `throwing` | Gas is written beside a block that throws, and a listener throws at a vibration |
 | `between` | A cell woken between two ticks is saved before the next, and looking at resting gas saves nothing |
 | `blocks` | Reactions change real blocks: water to ice, a campfire goes out and keeps its facing, a cell becomes water or snow; the freezing is heard once |
