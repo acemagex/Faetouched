@@ -25,10 +25,11 @@ public final class Words {
     /** What a dose wants. */
     public static MutableComponent want(final Want want) {
         return switch (want) {
-            case Want.Takes(Lasting time, List<When> given, boolean best) -> with(best ? Component.translatable("handandhearth.page.best", time(time)) : time(time), given);
+            case Want.Takes(Lasting time, List<When> given, boolean best) -> with(time(time, best), given);
             case Want.Eats(String pool, OptionalLong least, OptionalLong most, List<When> given) ->
                     with(Component.translatable("handandhearth.page.eats", range(least, most, Telling::number, n -> Component.literal(Telling.number(n))), Telling.measure(pool)), given);
-            case Want.Lacks(String pool, Lasting time) -> Component.translatable("handandhearth.page.lacks", time(time), Telling.measure(pool));
+            case Want.Lacks(List<String> pools, Lasting time, List<When> given, boolean best) ->
+                    with(Component.translatable("handandhearth.page.lacks", time(time, best), pools.stream().map(Telling::measure).reduce((a, b) -> Component.translatable("handandhearth.page.or", a, b)).orElseThrow()), given);
             case Want.Carried(Want all) -> Component.translatable("handandhearth.page.carried", want(all));
         };
     }
@@ -49,6 +50,11 @@ public final class Words {
         return least.equals(most) ? each.apply(most.getAsLong()) : Component.translatable("handandhearth.page.from_to", bare.apply(least.getAsLong()), each.apply(most.getAsLong()));
     }
 
+    /** Going as fast as it can is the best where it has to take long enough, and the worst where it only must not take too long. */
+    private static MutableComponent time(final Lasting time, final boolean best) {
+        return best ? Component.translatable(time.least().isEmpty() ? "handandhearth.page.worst" : "handandhearth.page.best", time(time)) : time(time);
+    }
+
     private static MutableComponent time(final Lasting time) {
         return range(time.least(), time.most(), String::valueOf, n -> Component.translatable("handandhearth.page.time." + time.unit(), n));
     }
@@ -61,6 +67,11 @@ public final class Words {
         if (in.max() == Long.MAX_VALUE) return Component.translatable("handandhearth.page.least", name, Telling.number(in.min()));
         if (in.min() == Long.MIN_VALUE) return Component.translatable("handandhearth.page.most", name, Telling.number(in.max()));
         return Component.translatable("handandhearth.page.within", name, Telling.number(in.min()), Telling.number(in.max()));
+    }
+
+    /** What a thing that comes off a stage was: how that stood, where it can stand one way or another. */
+    public static MutableComponent off(final ResourceLocation process, final Step<?> step, final Fit fit) {
+        return step.measured() ? Telling.stands(process.toString(), step.name(), fit) : Telling.stage(process.toString(), step.name());
     }
 
     /** All there is to say of a stage: its name, what it wants, and what it becomes by itself. */

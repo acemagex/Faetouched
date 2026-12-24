@@ -5,9 +5,9 @@ import dev.acemagex.handandhearth.rules.About;
 import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Engine.Next;
 import dev.acemagex.handandhearth.rules.Fit;
-import dev.acemagex.handandhearth.rules.Span;
 import dev.acemagex.handandhearth.rules.Stage;
 import dev.acemagex.handandhearth.rules.Work;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -35,7 +35,7 @@ public final class Telling {
         if (thing != null) out.add(thing);
         if (stage.isEmpty()) return out;
         final Component name = stage(work.process(), work.stage());
-        final MutableComponent stands = measured(stage.get()) ? stands(work.process(), work.stage(), stage.get().fit(work)) : name.copy();
+        final MutableComponent stands = stage.get().measured() ? stands(work.process(), work.stage(), stage.get().fit(work)) : name.copy();
         out.add(thing == null ? stands : stands.withStyle(ChatFormatting.GRAY));
         if (next.isPresent() && when.isPresent()) {
             final MutableComponent time = Component.translatable("handandhearth.telling.when." + when.get().word(), when.get().number());
@@ -43,11 +43,6 @@ public final class Telling {
                     : Component.translatable("handandhearth.telling.next.stage", stage(work.process(), next.get().stage()), time)).withStyle(ChatFormatting.DARK_GRAY));
         }
         return out;
-    }
-
-    /** Whether there is a right measure to it at all. */
-    private static boolean measured(final Stage<?> stage) {
-        return stage.doses().stream().anyMatch(d -> !d.right().equals(Span.ALL));
     }
 
     private static String key(final Fit fit) {
@@ -78,7 +73,8 @@ public final class Telling {
 
     /** An amount as its file has it. */
     public static String number(final long amount) {
-        return amount % Amount.ONE == 0 ? String.valueOf(amount / Amount.ONE) : String.valueOf(Amount.number(amount));
+        // a double of ten million and a half would be 1.00000005E7
+        return BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(Amount.ONE)).stripTrailingZeros().toPlainString();
     }
 
     /** What a handle is called: its text, or the name its block gives it. */

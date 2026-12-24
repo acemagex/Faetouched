@@ -83,6 +83,11 @@ class PageTest {
     }
 
     @Test
+    void whatIsEatenHasTwoEnds() {
+        assertEquals(List.of(new Want.Eats("leaves", at(2_000), at(5_000), List.of())), wants("{ \"name\": \"food\", \"gains\": 1, \"eats\": \"leaves\", \"right\": { \"min\": 2, \"max\": 5 } }"));
+    }
+
+    @Test
     void whatHurriesItIsLeftOutOfItsConditions() {
         // 24000 at 1 a tick and 2 more in the sun: 8000 ticks of the day clock at best
         assertEquals(List.of(new Want.Takes(new Lasting("sun_hours", at(8), OPEN), List.of(), true)), shipped("trial_drying").steps().getFirst().wants());
@@ -127,8 +132,12 @@ class PageTest {
     @Test
     void doingWithoutHasItsOwnWords() {
         // half of what it gains is lost all the while: 4800 at half a one a tick
-        assertEquals(List.of(new Want.Lacks("leaves", new Lasting("minutes", OPEN, at(8)))),
+        assertEquals(List.of(new Want.Lacks(List.of("leaves"), new Lasting("minutes", OPEN, at(8)), List.of(), true)),
                 wants(EATS + "{ \"name\": \"hunger\", \"gains\": [{ \"add\": 1, \"short_of\": \"leaves\" }, { \"add\": -0.5 }], \"right\": { \"max\": 4800 } }"));
+        // it gains by either and twice as much by both, and only in the sun
+        assertEquals(List.of(new Want.Lacks(List.of("leaves", "wood"), new Lasting("minutes", OPEN, at(2)), List.of(new When("sun", Span.ANY)), true)),
+                wants(EATS + "{ \"name\": \"fire\", \"gains\": 1, \"eats\": \"wood\" }, { \"name\": \"hunger\", \"gains\": [{ \"add\": 1, \"short_of\": \"leaves\", \"when\": { \"sun\": \"any\" } }, "
+                        + "{ \"add\": 1, \"short_of\": \"wood\", \"when\": { \"sun\": \"any\" } }], \"right\": { \"max\": 4800 } }"));
         // one line that gains though nothing is short: that is no want of leaves
         assertEquals(List.of(new Want.Takes(new Lasting("minutes", OPEN, at(2)), List.of(), true)),
                 wants(EATS + "{ \"name\": \"hunger\", \"gains\": [{ \"add\": 1, \"short_of\": \"leaves\" }, { \"add\": 1 }], \"right\": { \"max\": 4800 } }"));
@@ -139,6 +148,38 @@ class PageTest {
         // the sun hurries it, and it gains without
         assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(2), OPEN), List.of(new When("heat", Span.ANY)), true)),
                 wants("{ \"name\": \"time\", \"gains\": [{ \"add\": 1, \"when\": { \"heat\": \"any\", \"sun\": \"any\" } }, { \"add\": 1, \"when\": { \"heat\": \"any\" } }], \"right\": { \"min\": 4800 } }"));
+    }
+
+    @Test
+    void aConditionIsAsWideAsItsLinesAllowTogether() {
+        final String time = "{ \"name\": \"time\", \"gains\": [{ \"add\": 1, \"when\": { \"%s\": %s } }, { \"add\": 1, \"when\": { \"%s\": %s } }], \"right\": { \"min\": 4800 } }";
+        assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(2), OPEN), List.of(new When("heat", new Span(5_000, 90_000))), true)),
+                wants(time.formatted("heat", "{ \"min\": 5, \"max\": 70 }", "heat", "{ \"min\": 50, \"max\": 90 }")));
+        // whatever the heat is, one of the two holds, or it is under 0 by one of them
+        assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(4), OPEN), List.of(), true)), wants(time.formatted("heat", "{ \"max\": 49 }", "heat", "{ \"min\": 50 }")));
+        assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(2), OPEN), List.of(new When("heat", new Span(0, Long.MAX_VALUE))), true)),
+                wants(time.formatted("heat", "{ \"min\": 0 }", "heat", "{ \"min\": 10 }")), "a level may be under 0");
+        assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(2), OPEN), List.of(), true)), wants(time.formatted("leaves", "{ \"min\": 0 }", "leaves", "\"any\"")), "a pool never is");
+    }
+
+    @Test
+    void byDayAndByNightAreNeverAtOnce() {
+        final Lasting apart = new Lasting("sun_hours", at(16), OPEN);
+        final Lasting both = new Lasting("sun_hours", at(8), OPEN);
+        assertEquals(List.of(new Want.Takes(apart, List.of(), true)), inTheSunAnd("\"moon\": \"any\""));
+        assertEquals(List.of(new Want.Takes(both, List.of(), true)), inTheSunAnd("\"moon\": \"none\""), "by day there is no moon");
+        assertEquals(List.of(new Want.Takes(both, List.of(), true)), inTheSunAnd("\"rain\": \"any\""), "it may rain in the sun");
+        // the second line never holds at all
+        assertEquals(List.of(new Want.Takes(apart, List.of(new When("sun", Span.ANY)), true)), inTheSunAnd("\"moon\": \"any\", \"sun\": \"any\""));
+    }
+
+    /** What a dose of 16 hours wants that gains one in the sun, and one while this holds. */
+    private static List<Want> inTheSunAnd(final String when) {
+        final Read read = Read.of("{ \"format\": 1, \"clock\": \"day\", \"readings\": { \"sun\": { \"is\": 0, \"only\": \"day\" }, \"moon\": { \"is\": 0, \"only\": \"night\" }, \"rain\": { \"is\": 0 } } }",
+                "{ \"format\": 1, \"at\": [\"test:station\"], \"takes\": \"egg\", \"stages\": [{ \"name\": \"one\", \"doses\": [{ \"name\": \"time\", \"gains\": [{ \"add\": 1, \"when\": { \"sun\": \"any\" } }, "
+                        + "{ \"add\": 1, \"when\": { " + when + " } }], \"right\": { \"min\": 16000 } }] }] }");
+        assertEquals(List.of(), read.errors);
+        return Page.all(read.data()).getFirst().steps().getFirst().wants();
     }
 
     @Test
@@ -157,17 +198,24 @@ class PageTest {
         assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(4), OPEN), List.of(new When("sun", Span.ANY)), true)),
                 wants("{ \"name\": \"time\", \"gains\": [{ \"add\": 2, \"when\": { \"sun\": \"any\" } }, { \"add\": -1, \"when\": { \"sun\": \"any\" } }, { \"add\": -5, \"when\": { \"rain\": \"any\" } }], \"right\": { \"min\": 4800 } }"));
         assertEquals(List.of(), wants("{ \"name\": \"time\", \"gains\": [{ \"add\": 1 }, { \"add\": -1 }], \"right\": { \"min\": 4800 } }"), "it never gains");
+        // nor is it always short of leaves, nor always no hotter than 60 where it is 50 at least
+        final List<Want> two = List.of(new Want.Takes(new Lasting("minutes", at(2), OPEN), List.of(), true));
+        assertEquals(two, wants(EATS + "{ \"name\": \"time\", \"gains\": [{ \"add\": 2 }, { \"add\": -1, \"short_of\": \"leaves\" }], \"right\": { \"min\": 4800 } }"));
+        assertEquals(List.of(new Want.Takes(new Lasting("minutes", at(2), OPEN), List.of(new When("heat", new Span(50_000, Long.MAX_VALUE))), true)),
+                wants("{ \"name\": \"time\", \"gains\": [{ \"add\": 2, \"when\": { \"heat\": { \"min\": 50 } } }, { \"add\": -1, \"when\": { \"heat\": { \"min\": 40, \"max\": 60 } } }], \"right\": { \"min\": 4800 } }"));
     }
 
     @Test
     void whatCameAlongIsCountedIn() {
         final String soot = "{ \"name\": \"soot\", \"gains\": 1, \"right\": { \"max\": 4800 }, \"carries\": true }";
         final Want alone = takes("minutes", OPEN, at(4));
-        final List<Step<String>> two = only("{ \"name\": \"one\", \"doses\": [" + soot + "] }, { \"name\": \"two\", \"doses\": [" + soot + "] }").steps();
+        final List<Step<String>> two = only("{ \"name\": \"one\", \"doses\": [" + soot + "], \"goes\": { \"too_much\": \"two\" } }, { \"name\": \"two\", \"doses\": [" + soot + "] }").steps();
         assertEquals(List.of(alone), two.getFirst().wants());
         assertEquals(List.of(new Want.Carried(alone)), two.get(1).wants());
-        // no stage before it has a dose of this name
-        assertEquals(List.of(alone), only("{ \"name\": \"one\" }, { \"name\": \"two\", \"doses\": [" + soot + "] }").steps().get(1).wants());
+        // the stage before it has no dose of this name
+        assertEquals(List.of(alone), only("{ \"name\": \"one\", \"doses\": [{ \"name\": \"time\", \"gains\": 1, \"right\": { \"min\": 1 } }], \"goes\": { \"right\": \"two\" } }, { \"name\": \"two\", \"doses\": [" + soot + "] }").steps().get(1).wants());
+        // one that has it never turns into this one: what a hand starts over begins with nothing
+        assertEquals(List.of(alone), only("{ \"name\": \"one\", \"doses\": [" + soot + "] }, { \"name\": \"two\", \"doses\": [" + soot + "] }").steps().get(1).wants());
     }
 
     @Test

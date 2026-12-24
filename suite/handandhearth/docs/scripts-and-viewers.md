@@ -37,7 +37,7 @@ StartupEvents.registry('block', event => {
 
 - A stack, a surface and a site also take `tool('#a:tag')`: what lifts a finished thing off, instead of an empty hand. Hoppers then take nothing.
 - Each spot of a site is six numbers in blocks: to the right, up, and towards whoever stands before the block, all from the middle of its floor; then how wide, high and deep it is.
-- KubeJS's own calls for strength, sound, tool, item, tags, textures, models and drops work as on any block. Those a station has no use for (`rightClick`, `randomTick`, `blockEntity`, `box`, `property` and their like) do nothing, and the startup log names them.
+- KubeJS's own calls for strength, sound, tool, item, tags, textures, models and drops work as on any block. Those a station has no use for (`rightClick`, `randomTick`, `blockEntity`, `box`, `property`, `transparent` and their like) do nothing, and the startup log names them.
 - A size nobody could work, such as a height of 0, 41 places, or 48 places and handles together, is an error of the startup script: KubeJS shows it as the game starts, and a server does not start with it. The block is there, in the usual size.
 - Where the pack has no model, the block is a plain box of its size, in the script's textures or in one of the block's own name; a side that `textures` leaves out has the one that `texture` names. A stack has a model for each number of layers: `<name>` for none, then `<name>_1` to `<name>_8`. Its textures may be called `top` and `side`.
 
@@ -54,12 +54,14 @@ Each station that a process names is a category, with its block as the icon and 
 A page shows what goes in, or that it begins by itself; then a row for each pool the process goes by, with what fills it and the tools of its handles; then each stage in order:
 
 - its name, and how long each dose wants when it is right: "10 to 30 min with Heat at least 80";
-- what is used up: "3 of Salt"; what must not be missing for long: "at most 4 min without Mulberry leaves";
-- "stages before included" where the dose `carries` on what it had before: the time is the one it takes in all, as fast as it gains now;
-- what too little and too much become;
+- what is used up: "3 of Salt"; what must not be missing for long: "at most 4 min without Mulberry leaves or Water";
+- "stages before included" where the dose `carries` on what it had in a stage that turns into this one: the time is the one it takes in all, as fast as it gains now;
+- what right and too much become;
 - the things that come off, as items that EMI can look up, each with how the work must stand for it.
 
-A time is told in the largest unit that keeps it within a tenth, by the process's clock: by the `day` clock, days and hours of the day. "At best" marks a dose that does not gain the same in every tick, or that loses: the page tells the shortest time there is, since it cannot know how things will stand. Lines that never hold together are not added up, and what is lost all the while is taken off. A dose that never gains has no line.
+A time is told in the largest unit that keeps it within a tenth, by the process's clock: by the `day` clock, days and hours of the day. "At best" marks a dose that does not gain the same in every tick, or that loses: the page tells the shortest time there is, since it cannot know how things will stand. Where all that counts is not to take too long, that time is told "at worst". It is told as if whatever hurries the work held throughout: what gains by day alone and takes more than one day takes the nights longer. Lines that never hold together are not added up, such as one by day alone and one by night alone, and what is lost all the while is taken off. A dose that never gains has no line.
+
+A condition is told where the work gains nothing without it. Where each line asks for another amount of the same thing, it is told from the lowest to the highest; nothing at all or any of it is no condition.
 
 A process is found by what goes in and by everything that may come off. EMI's recipe tree leaves these pages out: what comes off goes by when it is taken, which the tree cannot know.
 

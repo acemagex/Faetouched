@@ -15,8 +15,11 @@ import dev.acemagex.handandhearth.rules.Lasting;
 import dev.acemagex.handandhearth.rules.Level;
 import dev.acemagex.handandhearth.rules.Lift;
 import dev.acemagex.handandhearth.rules.Pool;
+import dev.acemagex.handandhearth.rules.Reading;
+import dev.acemagex.handandhearth.rules.Reading.Only;
 import dev.acemagex.handandhearth.rules.Span;
 import dev.acemagex.handandhearth.rules.Stage;
+import dev.acemagex.handandhearth.rules.Station;
 import dev.acemagex.handandhearth.rules.When;
 import dev.acemagex.heddle.api.TimeClock;
 import java.util.ArrayList;
@@ -54,8 +57,9 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
      *
      * @param gives what lifting makes of it, by how it then stands
      * @param goes  what it becomes by itself
+     * @param measured whether there is a right measure to it, or it is as it is
      */
-    public record Step<I>(String name, List<Want> wants, Map<Fit, Lift.Gives<Yield<I>>> gives, Map<Fit, String> goes) { }
+    public record Step<I>(String name, List<Want> wants, Map<Fit, Lift.Gives<Yield<I>>> gives, Map<Fit, String> goes, boolean measured) { }
 
     /** What one dose of a stage wants to be right. */
     public sealed interface Want {
@@ -63,15 +67,15 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         /**
          * So long, all of it while these hold.
          *
-         * @param best whether that is the shortest there is: it gains less in some ticks, or loses
+         * @param best whether that is as fast as it can go: it gains less in some ticks, or loses
          */
         record Takes(Lasting time, List<When> when, boolean best) implements Want { }
 
         /** So much out of a pool; without an end where it takes no more by itself. */
         record Eats(String pool, OptionalLong least, OptionalLong most, List<When> when) implements Want { }
 
-        /** So long at most without finding enough in a pool. */
-        record Lacks(String pool, Lasting time) implements Want { }
+        /** So long without finding enough in one of these pools, or in several; the rest as in {@link Takes}. */
+        record Lacks(List<String> pools, Lasting time, List<When> when, boolean best) implements Want { }
 
         /** The same, with what the dose of this name had before this stage counted in. */
         record Carried(Want all) implements Want { }
@@ -90,7 +94,7 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
     private static <I> List<Page<I>> of(final ResourceLocation station, final StationFile<I> file, final ResourceLocation id, final ProcessFile<I> process) {
         final boolean days = file.clock() == TimeClock.DAY;
         final List<Stage<Yield<I>>> stages = process.process().stages();
-        final List<Step<I>> steps = stages.stream().map(s -> Page.<I>step(s, stages, days)).toList();
+        final List<Step<I>> steps = stages.stream().map(s -> Page.<I>step(s, stages, file.station(), days)).toList();
         final List<Stock<I>> stocks = stocks(file, process);
         final int parts = (steps.size() + STEPS - 1) / STEPS;
         final List<Page<I>> out = new ArrayList<>();
@@ -100,55 +104,86 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         return out;
     }
 
-    private static <I> Step<I> step(final Stage<Yield<I>> stage, final List<Stage<Yield<I>>> all, final boolean days) {
+    private static <I> Step<I> step(final Stage<Yield<I>> stage, final List<Stage<Yield<I>>> all, final Station station, final boolean days) {
         final Map<Fit, Lift.Gives<Yield<I>>> gives = new EnumMap<>(Fit.class);
         stage.lift().forEach((fit, lift) -> {
             if (lift instanceof final Lift.Gives<Yield<I>> thing) gives.put(fit, thing);
         });
-        return new Step<>(stage.name(), stage.doses().stream().flatMap(d -> want(d, days).map(w -> carried(d, stage, all) ? new Want.Carried(w) : w).stream()).toList(), gives, stage.goes());
+        final List<Want> wants = stage.doses().stream().flatMap(d -> want(d, station, days).map(w -> carried(d, stage, all) ? new Want.Carried(w) : w).stream()).toList();
+        return new Step<>(stage.name(), wants, gives, stage.goes(), stage.measured());
     }
 
-    /** Whether a stage before this has a dose of the name, which this one goes on from. */
+    /** Whether a stage that turns into this one has a dose of the name, which this one goes on from. What a hand starts over begins with none. */
     private static <I> boolean carried(final Dose dose, final Stage<Yield<I>> stage, final List<Stage<Yield<I>>> all) {
-        return dose.carries() && all.subList(0, all.indexOf(stage)).stream().anyMatch(s -> s.doses().stream().anyMatch(d -> d.name().equals(dose.name())));
+        return dose.carries() && all.stream().anyMatch(s -> s.goes().containsValue(stage.name()) && s.doses().stream().anyMatch(d -> d.name().equals(dose.name())));
     }
 
     /** Nothing for a dose that is right whatever happens, or that never gains. */
-    private static Optional<Want> want(final Dose dose, final boolean days) {
+    private static Optional<Want> want(final Dose dose, final Station station, final boolean days) {
         final Span right = dose.right();
         final boolean least = right.min() > 0;
         final boolean most = right.max() < dose.most();
         final List<Gain> up = dose.gains().stream().filter(g -> g.add() > 0).toList();
         if (up.isEmpty() || !least && !most) return Optional.empty();
-        // what each of its lines asks for holds whenever it gains at all
-        final List<When> when = up.getFirst().when().stream().filter(w -> up.stream().allMatch(g -> g.when().contains(w))).toList();
+        final List<When> when = asked(up, station);
         if (dose.eats().isPresent()) {
             return Optional.of(new Want.Eats(dose.eats().get(), least ? OptionalLong.of(right.min()) : OptionalLong.empty(), most ? OptionalLong.of(right.max()) : OptionalLong.empty(), when));
         }
-        final long rate = fastest(dose.gains(), 0, List.of());
+        final long rate = fastest(dose.gains(), station, 0, List.of());
         if (rate <= 0) return Optional.empty();
         final Lasting time = Lasting.of(days, least ? OptionalLong.of((right.min() - 1) / rate + 1) : OptionalLong.empty(), most ? OptionalLong.of(right.max() / rate) : OptionalLong.empty());
-        final Optional<String> lacks = up.getFirst().shortOf().filter(p -> up.stream().allMatch(g -> g.shortOf().equals(Optional.of(p))));
-        return Optional.of(lacks.isPresent() ? new Want.Lacks(lacks.get(), time) : new Want.Takes(time, when, dose.gains().size() > 1));
+        final boolean best = dose.gains().size() > 1;
+        final List<String> lacks = up.stream().flatMap(g -> g.shortOf().stream()).distinct().toList();
+        return Optional.of(up.stream().allMatch(g -> g.shortOf().isPresent()) ? new Want.Lacks(lacks, time, when, best) : new Want.Takes(time, when, best));
+    }
+
+    /**
+     * What must hold for it to gain at all: each thing that every one of these lines asks for, from the lowest to the highest
+     * that any of them is content with. Where that is every number there may be, it is no condition.
+     */
+    private static List<When> asked(final List<Gain> up, final Station station) {
+        final List<When> out = new ArrayList<>();
+        for (final When first : up.getFirst().when()) {
+            final String of = first.of();
+            final List<Span> each = up.stream().flatMap(g -> g.when().stream()).filter(w -> w.of().equals(of)).map(When::in).toList();
+            if (each.size() < up.size()) continue;
+            final Span all = new Span(each.stream().mapToLong(Span::min).min().getAsLong(), each.stream().mapToLong(Span::max).max().getAsLong());
+            // with nothing of it and with any of it: what lies under 0 is not meant, and a pool has no such thing
+            final boolean always = all.equals(Span.ALL) || all.min() <= 0 && all.max() == Span.ALL.max() && (each.contains(Span.NONE) || station.pools().containsKey(of));
+            if (!always) out.add(new When(of, all));
+        }
+        return out;
     }
 
     /**
      * The most a dose gains in one tick, with these lines and any from {@code next} on: lines that never hold together do not
      * add up, and what is lost whenever they hold goes off.
      */
-    private static long fastest(final List<Gain> gains, final int next, final List<Gain> held) {
+    private static long fastest(final List<Gain> gains, final Station station, final int next, final List<Gain> held) {
         if (next == gains.size()) {
             return held.stream().mapToLong(Gain::add).sum() + gains.stream().filter(g -> g.add() < 0 && follows(g, held)).mapToLong(Gain::add).sum();
         }
         final Gain g = gains.get(next);
-        final long without = fastest(gains, next + 1, held);
-        if (g.add() <= 0 || !held.stream().allMatch(h -> together(h, g))) return without;
-        return Math.max(without, fastest(gains, next + 1, Stream.concat(held.stream(), Stream.of(g)).toList()));
+        final long without = fastest(gains, station, next + 1, held);
+        // a line that asks for the sun and the moon does not even hold with itself
+        if (g.add() <= 0 || !together(g, g, station) || !held.stream().allMatch(h -> together(h, g, station))) return without;
+        return Math.max(without, fastest(gains, station, next + 1, Stream.concat(held.stream(), Stream.of(g)).toList()));
     }
 
     /** Whether two lines can hold in one tick. */
-    private static boolean together(final Gain a, final Gain b) {
-        return a.when().stream().allMatch(x -> b.when().stream().allMatch(y -> !x.of().equals(y.of()) || x.in().max() >= y.in().min() && y.in().max() >= x.in().min()));
+    private static boolean together(final Gain a, final Gain b, final Station station) {
+        return a.when().stream().allMatch(x -> b.when().stream().allMatch(y -> x.of().equals(y.of()) ? x.in().max() >= y.in().min() && y.in().max() >= x.in().min()
+                : x.in().has(0) || y.in().has(0) || !apart(only(x, station), only(y, station))));
+    }
+
+    /** What counts by day alone and what counts by night alone: one of the two is 0 in every tick. */
+    private static boolean apart(final Only a, final Only b) {
+        return a != b && a != Only.ALWAYS && b != Only.ALWAYS;
+    }
+
+    private static Only only(final When when, final Station station) {
+        final Reading reading = station.readings().get(when.of());
+        return reading == null ? Only.ALWAYS : reading.only();
     }
 
     /** Whether a line holds whenever all of these do. */

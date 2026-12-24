@@ -8,6 +8,7 @@ import dev.acemagex.handandhearth.data.Read;
 import dev.acemagex.handandhearth.host.HostEntity.Store;
 import dev.acemagex.handandhearth.host.Telling;
 import dev.acemagex.handandhearth.page.Page.Want;
+import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Lasting;
 import dev.acemagex.handandhearth.rules.Span;
 import dev.acemagex.handandhearth.rules.When;
@@ -81,6 +82,18 @@ class WordsTest {
         assertEquals(List.of("Drying", "8 hour(s) of the day at best", "Becomes Dry"), stage("trial_drying", 0));
     }
 
+    private static String off(final String process, final int stage, final Fit fit) {
+        final Page<String> page = Page.all(Read.shipped().data()).stream().filter(p -> p.process().getPath().equals(process)).findFirst().orElseThrow();
+        return Words.off(page.process(), page.steps().get(stage), fit).getString();
+    }
+
+    /** As the station itself says it. */
+    @Test
+    void whatComesOffSaysHowItStoodWhereThatCanBeOneWayOrAnother() {
+        assertEquals(Telling.stands("handandhearth:trial_salting", "salted", Fit.RIGHT).getString(), off("trial_salting", 1, Fit.RIGHT));
+        assertEquals("Tough", off("trial_salting", 2, Fit.RIGHT));
+    }
+
     @Test
     void eachConditionHasItsWords() {
         assertEquals("5 min", with());
@@ -93,7 +106,11 @@ class WordsTest {
     void amountsAndWhatIsLackingToo() {
         assertEquals("2.5 to 3 of Salt", Words.want(new Want.Eats("salt", OptionalLong.of(2_500), OptionalLong.of(3_000), List.of())).getString());
         assertEquals("3 of Salt", Words.want(new Want.Eats("salt", OptionalLong.of(3_000), OptionalLong.of(3_000), List.of())).getString());
-        assertEquals("at most 4 min without Mulberry leaves", Words.want(new Want.Lacks("mulberry_leaves", new Lasting("minutes", OPEN, OptionalLong.of(4)))).getString());
+        assertEquals("at most 4 min without Mulberry leaves", Words.want(new Want.Lacks(List.of("mulberry_leaves"), new Lasting("minutes", OPEN, OptionalLong.of(4)), List.of(), false)).getString());
+        assertEquals("at most 4 min at worst without Leaves or Water with Heat at least 3", Words.want(new Want.Lacks(List.of("leaves", "water"), new Lasting("minutes", OPEN, OptionalLong.of(4)),
+                List.of(new When("heat", new Span(3_000, Long.MAX_VALUE))), true)).getString());
+        assertEquals("at most 4 min at worst", Words.want(new Want.Takes(new Lasting("minutes", OPEN, OptionalLong.of(4)), List.of(), true)).getString());
+        assertEquals("1000000000.5 of Salt", Words.want(new Want.Eats("salt", OptionalLong.of(1_000_000_000_500L), OPEN, List.of())).getString());
         assertEquals("3 of Salt, stages before included", Words.want(new Want.Carried(new Want.Eats("salt", OptionalLong.of(3_000), OPEN, List.of()))).getString());
     }
 

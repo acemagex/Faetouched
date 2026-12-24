@@ -1,6 +1,7 @@
 package dev.acemagex.handandhearth.compat.kubejs;
 
 import dev.latvian.mods.kubejs.block.BlockBuilder;
+import dev.latvian.mods.kubejs.block.BlockRenderType;
 import dev.latvian.mods.kubejs.client.ModelGenerator;
 import dev.latvian.mods.kubejs.client.VariantBlockStateGenerator;
 import dev.latvian.mods.kubejs.generator.KubeAssetGenerator;
@@ -57,6 +58,8 @@ public abstract class HostBuilder extends BlockBuilder {
         said.put("rotateState", rotateStateModification);
         said.put("mirrorState", mirrorStateModification);
         said.put("property", blockStateProperties.isEmpty() ? null : blockStateProperties);
+        // KubeJS's defaultCutout sets it too, along with how the block is drawn
+        said.put("transparent", transparent && renderType == BlockRenderType.SOLID ? true : null);
         said.put("box", customShape.isEmpty() ? null : customShape);
         return said.entrySet().stream().filter(e -> e.getValue() != null).map(Map.Entry::getKey).toList();
     }

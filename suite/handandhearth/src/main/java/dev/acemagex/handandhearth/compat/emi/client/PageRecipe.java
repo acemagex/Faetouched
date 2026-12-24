@@ -186,7 +186,7 @@ final class PageRecipe implements EmiRecipe {
         for (final Map.Entry<Fit, Lift.Gives<Yield<Item>>> g : step.gives().entrySet()) {
             for (final EmiStack made : made(g.getValue().thing())) {
                 final SlotWidget slot = widgets.addSlot(made, WIDE - (across - k % OUT) * SLOT, y + k / OUT * SLOT).recipeContext(this);
-                slot.appendTooltip(Telling.stands(page.process().toString(), step.name(), g.getKey()));
+                slot.appendTooltip(Words.off(page.process(), step, g.getKey()));
                 g.getValue().then().ifPresent(then -> slot.appendTooltip(Component.translatable("handandhearth.page.then", Telling.stage(page.process().toString(), then))));
                 k++;
             }
