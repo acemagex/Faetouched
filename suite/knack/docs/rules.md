@@ -3,7 +3,7 @@ title: "Knack Heddle Rule Types"
 summary: "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap)."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/knack/schemas/rules.schema.json
 depends_on:
@@ -33,7 +33,7 @@ Knack gives Heddle six rule types, so a pack's data, a stint's step, a loot tabl
 
 **What the outcomes leave as it was:** a stack with no tool type; a slot that is not conferred, or does not allow the knack; a slot holding a knack, for `knack:grant` without `replace`; a fixed knack, for `knack:swap` and for `knack:remove` without `force`. Each writes a whole new value on a copy of the stack in its output's place; the caller writes the stack back. **A write on a held stack resets the block being mined**, so an outcome is a deliberate act, never something done while mining.
 
-**An outcome ends the mode of the knack it takes off** (choice A10, R2): when `knack:grant` with `replace`, `knack:remove` or `knack:swap` takes a knack off a stack and the context's actor is a player with that knack's mode running, the mode ends (`STOPPED`). A burst is left: it ends by itself. A mode whose stack is destroyed or given away is not ended this way (no outcome runs): it keeps going, and its beat keeps sounding, until the player's next mode, death, a reload, leaving survival or `/knack stop`.
+**An outcome ends the mode of the knack it takes off** (choice A10, R2): when `knack:grant` with `replace`, `knack:remove` or `knack:swap` takes a knack off a stack and the context's actor is a player with that knack's mode running, the mode ends (`STOPPED`), unless another slot of the changed stack still carries that knack in effect. A burst is left: it ends by itself. A mode whose stack is destroyed or given away is not ended this way (no outcome runs): it keeps going, and its beat keeps sounding, until the player's next mode, death, a reload, leaving survival or `/knack stop`.
 
 The swap item a pack makes (Knack's own pages write `mypack:`):
 

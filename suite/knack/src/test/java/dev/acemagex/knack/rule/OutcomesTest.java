@@ -80,11 +80,16 @@ class OutcomesTest {
         assertEquals(List.of(A), off, "taken off, told once");
         // a fixed one stays without force, and does not shield the other
         final KnackSlots fixedFirst = KnackSlots.EMPTY.with("active", new KnackSlots.Conferred(A, true)).with("side", new KnackSlots.Conferred(A, false));
-        final List<ResourceLocation> stillHeld = new ArrayList<>();
-        assertEquals(KnackSlots.EMPTY.with("active", new KnackSlots.Conferred(A, true)), KnackRules.remove(remove, fixedFirst, stillHeld).orElse(fixedFirst));
-        assertEquals(List.of(), stillHeld, "the tool holds the knack yet, so its mode must not end");
+        assertEquals(KnackSlots.EMPTY.with("active", new KnackSlots.Conferred(A, true)), KnackRules.remove(remove, fixedFirst, new ArrayList<>()).orElse(fixedFirst));
         final KnackRules.Remove force = KnackRules.Remove.parse(TestEnv.json("{ \"knack\": \"mypack:a\", \"force\": true }")).getOrThrow();
         assertTrue(KnackRules.remove(force, fixedFirst, new ArrayList<>()).orElseThrow().isEmpty(), "with force every one goes");
+    }
+
+    @Test
+    void aModeEndsOnlyWhenTheStackNoLongerCarriesItsKnack() {
+        assertEquals(List.of(A), KnackRules.gone(List.of(A), List.of(B)));
+        assertEquals(List.of(), KnackRules.gone(List.of(A), List.of(B, A)), "another slot carries it yet, so its mode goes on");
+        assertEquals(List.of(A), KnackRules.gone(List.of(A), List.of()), "a stored copy is not in effect, and keeps no mode");
     }
 
     @Test
