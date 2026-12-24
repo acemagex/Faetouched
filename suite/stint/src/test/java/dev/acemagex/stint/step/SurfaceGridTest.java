@@ -86,6 +86,12 @@ class SurfaceGridTest {
     }
 
     @Test
+    void aTraceTellsHowTrueItsStrokesAre() {
+        final TraceStep.State s = new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of((byte) 6), new long[0], 8, 6, -1, -1, 0, java.util.List.of(), -1, java.util.List.of(), java.util.Optional.empty());
+        assertEquals(java.util.Map.of("accuracy", 0.75), new TraceStep(id -> java.util.Optional.empty()).numbers(null, s));
+    }
+
+    @Test
     void aTraceTellsHowLargeItsSurfaceIs() {
         final TraceStep.State s = new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of((byte) 2), new long[0], 0, 0, -1, -1, 0, java.util.List.of(), -1, java.util.List.of(),
                 java.util.Optional.of(new TraceSurface(MIDDLE, Direction.NORTH, 3.5, 1.25)));

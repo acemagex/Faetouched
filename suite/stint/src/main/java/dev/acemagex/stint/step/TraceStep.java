@@ -238,7 +238,10 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         }
     }
 
-    /** 0.17.0: {@code face}, the side every path lies on (the game's 3D data value), when it is one side; {@code wide} and {@code high}, the size in blocks of a surface its source gave. */
+    /**
+     * 0.17.0: {@code face}, the side every path lies on (the game's 3D data value), when it is one side; {@code wide} and {@code high}, the size in blocks of a surface its source gave;
+     * {@code accuracy}, the share of the samples that kept to the paths, once there is one.
+     */
     @Override
     public Map<String, Double> numbers(final Settings settings, final State state) {
         final Set<Byte> sides = Set.copyOf(state.faces());
@@ -249,6 +252,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
             out.put(WIDE, s.width());
             out.put(HIGH, s.height());
         });
+        if (state.samples() > 0) out.put("accuracy", state.on() / (double) state.samples());
         return Map.copyOf(out);
     }
 
@@ -333,7 +337,6 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         t.putDouble("complete", ctx.settings().complete());
         t.putInt("samples", st.samples());
         t.putInt("on", st.on());
-        t.putDouble("so_far", soFar(ctx));
         if (o != null && !st.counts().isEmpty()) {
             Line.show(t, o, st.paths(), st.faces());
             t.put("covered", new LongArrayTag(st.covered()));
