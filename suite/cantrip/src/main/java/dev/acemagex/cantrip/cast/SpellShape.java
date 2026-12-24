@@ -32,7 +32,7 @@ public record SpellShape(Kind kind, float range, float radius, float width, floa
             case Builtins.BurstSettings b -> new SpellShape(Kind.BURST, stat(b.range(), s, StatDef.RANGE, 0), stat(b.radius(), s, StatDef.RADIUS, 2), 0, 0, 1, 0, b.needsSurface());
             case Builtins.ZoneSettings z -> new SpellShape(Kind.ZONE, stat(z.range(), s, StatDef.RANGE, 16), stat(z.radius(), s, StatDef.RADIUS, 2), 0, 0, 1, 0, true);
             case Builtins.SummonSettings x -> new SpellShape(Kind.SUMMON, SUMMON_RANGE, 0, 0, 0, Math.max(1, s.whole(StatDef.NUM_SUMMONS, 1)), 0, true);
-            case Builtins.BlinkSettings b -> new SpellShape(Kind.BLINK, stat(b.range(), s, StatDef.RANGE, 8), 0, 0, 0, 1, 0, true);
+            case Builtins.BlinkSettings b -> new SpellShape(Kind.BLINK, stat(b.range(), s, StatDef.RANGE, 12), 0, 0, 0, 1, 0, true);
             default -> new SpellShape(Kind.OTHER, 0, 0, 0, 0, 1, 0, false);
         };
     }
