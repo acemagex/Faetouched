@@ -3,8 +3,9 @@
 import { create } from 'zustand'
 import { change, redo, startHistory, undo, type History } from '@/components/editor/history'
 import { sameJson } from '@/components/editor/pointer'
-import type { Loaded, Saved } from './disk'
-import { filesOf, openGarden, PACK, rebasedHistory, written, type FileChange, type Garden, type Opened, type Texts } from './garden'
+import type { FileChange, Refused } from '@/components/editor/saves'
+import type { Loaded, SaveReply } from './disk'
+import { filesOf, openGarden, PACK, rebasedHistory, written, type Garden, type Opened, type Texts } from './garden'
 import { LEAST, MOST, startPlot, type Plot } from './plot'
 import { read } from './readers'
 
@@ -54,7 +55,7 @@ function keepPlot(plot: Plot) {
 async function fetchGarden(): Promise<Loaded> {
   const res = await fetch('/__garden')
   if (!res.headers.get('content-type')?.includes('json')) throw new Error('The dev server gave no garden: start it again (npm run dev, or the visualizer skill).')
-  const body = (await res.json()) as Loaded & Partial<Extract<Saved, { ok: false }>>
+  const body = (await res.json()) as Loaded & Partial<Refused>
   if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`)
   return body
 }
@@ -109,9 +110,9 @@ export const useGarden = create<GardenState>()((set, get) => ({
     set({ saving: true, saveError: undefined })
     try {
       const res = await fetch('/__garden/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ changes }) })
-      const saved = (await res.json()) as Saved
+      const saved = (await res.json()) as SaveReply
       if (!saved.ok) {
-        set({ saving: false, saveError: { title: 'The last save', text: saved.error, stale: saved.stale === true } })
+        set({ saving: false, saveError: { title: 'The last save', text: saved.error, stale: saved.stale !== undefined } })
         return false
       }
       const loaded = { ...get().loaded!, texts: saved.texts }

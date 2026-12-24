@@ -13,7 +13,8 @@ import org.junit.jupiter.api.Test;
 class GasLevelTest {
 
     private final Room room = new Room();
-    private final GasLevel level = new GasLevel(room, List.of(new Gas("steam", true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0)), "a:world", 0, 100, false);
+    private final GasLevel level = new GasLevel(room, NoSurroundings.INSTANCE,
+            Rules.none(List.of(new Gas("steam", true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0))), "a:world", 0, 100, false);
     private final GasEngine engine = new GasEngine(() -> 0.5);
 
     @Test
