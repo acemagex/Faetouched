@@ -27,6 +27,7 @@ import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -65,6 +66,7 @@ final class BloomRows {
         rows.put("bloom-broken", BloomRows::broken);
         rows.put("bloom-fed", BloomRows::fed);
         rows.put("bloom-unloads", BloomRows::unloads);
+        rows.put("bloom-copied", BloomRows::copied);
         rows.put("bloom-purity", BloomRows::purity);
         rows.put("bloom-gone", BloomRows::gone);
         rows.put("bloom-guarded", BloomRows::guarded);
@@ -565,6 +567,21 @@ final class BloomRows {
                     s.ok("away for " + (s.level.getGameTime() - since) + " ticks");
                 }));
             }));
+        });
+    }
+
+    /** Placed as a structure is, with what was saved in a world whose clock is far ahead: it burns from the moment it stands here. */
+    private static void copied(final Scene s) {
+        final BloomeryEntity there = bloomery(s, s.at);
+        there.set(BOG, burn(Charge.of(2, SEED), 390), s.level.getGameTime() + 1_000_000);
+        final CompoundTag saved = there.saveWithFullMetadata(s.level.registryAccess());
+        s.level.setBlock(s.at.east(2), s.level.getBlockState(s.at), 3);
+        final BloomeryEntity here = (BloomeryEntity) s.level.getBlockEntity(s.at.east(2));
+        here.loadWithComponents(saved, s.level.registryAccess());
+        s.later(20, () -> {
+            final int used = 100_000 - is(s, here).fuel();
+            s.check(used >= 18 && used <= 20 && is(s, here).extra() < 390, "20 ticks after it was placed it had burnt for " + used + ": " + Describe.bloomery(here));
+            s.ok("");
         });
     }
 

@@ -481,6 +481,15 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         if (level.isClientSide()) furnace.seen = BloomeryCues.tick(level, pos, state, furnace, furnace.seen);
     }
 
+    /** Copied here from a world whose clock is ahead (server), it would stand still until this clock had caught up: it goes on from now. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level.isClientSide() || burn == null || at <= level.getGameTime()) return;
+        at = level.getGameTime();
+        changed();
+    }
+
     @Override
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);

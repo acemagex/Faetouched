@@ -81,6 +81,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `bloom-broken` | Not lit, lit and in the very tick it finishes: everything falls once, and no furnace stands there again |
 | `bloom-fed` | A hopper above feeds fuel while it burns and lays no ore; one below takes no fuel and no piece, only an empty bucket |
 | `bloom-unloads` | A lit furnace in a chunk really unloaded stands where stepping through the time brings it, with the fuel used that it needed |
+| `bloom-copied` | A lit furnace placed as a structure is, saved in a world whose clock is far ahead, burns on from there |
 | `bloom-purity` | The Purity stays through the anvil and on a blank gone cold, and with Qualia it is on the blade |
 | `bloom-gone`, `bloom-guarded` | A charge whose file is missing waits and comes out as it was; whom a guard keeps out does nothing |
 | `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, with a bloomery lit, and started again: the pieces have the heat the clock says, in a chest too, the anvil and the bellows can be worked, and the next smith at the trough gets a line of their own |

@@ -739,6 +739,14 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java",
       "from": "else if (may(player, furnace, TouchKind.INTERACT)) pull(player, furnace);",
       "to": "else pull(player, furnace);"
+    },
+    {
+      "name": "a furnace from a world farther on stands still until this one has caught up",
+      "key": "anneal/a-furnace-from-another-world",
+      "row": "anneal-bloom-copied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        at = level.getGameTime();\n        changed();\n",
+      "to": ""
     }
   ]
 }

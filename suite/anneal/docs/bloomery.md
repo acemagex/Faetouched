@@ -27,7 +27,7 @@ depends_on:
 - **In the right colour** the layer in the flame forms. Too dull, slag gets in, once there is any metal. Too hot, the metal burns and nothing forms.
 - **Purity** is the ticks in the right colour out of all that counted, in percent: one figure for the whole charge.
 
-**The bloomery is the one station that ticks on the server, and only while it is lit.** It is saved and sent when something happens to it: a pull, a layer, a fuel. Whoever has it, a client or a chunk that was unloaded, steps on from there to the same flame. A charge nobody works at **rests** after `rest` ticks under the right colour: from then on nothing counts, no fuel is used, and catching up stops there.
+**The bloomery is the one station that ticks on the server, and only while it is lit.** It is saved and sent when something happens to it: a pull, a layer, a fuel. Whoever has it, a client or a chunk that was unloaded, steps on from there to the same flame. A charge nobody works at **rests** after `rest` ticks under the right colour: from then on nothing counts, no fuel is used, and catching up stops there. One copied from a world whose clock is ahead goes on from the moment it is placed.
 
 ## What a Click Does
 

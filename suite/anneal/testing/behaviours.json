@@ -209,6 +209,11 @@
       "name": "a-guard-at-the-furnace",
       "says": "whom a guard keeps out neither feeds, charges, lights, pulls nor lifts",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java"
+    },
+    {
+      "name": "a-furnace-from-another-world",
+      "says": "a lit furnace copied from a world whose clock is ahead burns on from the moment it is placed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
     }
   ]
 }
