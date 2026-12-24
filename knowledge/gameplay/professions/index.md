@@ -3,7 +3,7 @@ title: Professions
 summary: Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.
 kind: router
 status: draft
-updated: 2026-12-23
+updated: 2026-12-24
 relates_to:
   - knowledge/gameplay/textiles.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -23,6 +23,8 @@ Active direction for Faetouched's craft professions, reusable questline design p
 | [Bows by the Bend](bows-by-the-bend.md) | proposal | draft | Roughing out, tillering and stringing a bow whose making shows in the shot (issue 55) |
 | [Felling by the Lean](felling-by-the-lean.md) | proposal | draft | Felling a Dynamic Trees tree by hand: its lean, the notch, the back cut, the wedges, and what breaks (issue 52) |
 | [Golem Assessment](golem-assessment.md) | proposal | draft | Whether and how a golem can repeat a recorded stint at stations: findings, proof plan and questions, no design (issue 54) |
+
+Research behind them, no decisions: [what makes hand crafting satisfying, and when it turns tedious](../../../reference/research/2026-12-24-hand-crafting.md), with one proposed change for each craft.
 
 ## Settled Direction
 
