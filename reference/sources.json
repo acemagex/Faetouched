@@ -156,6 +156,17 @@
       "how": "UNCERTAIN: no tag names version 1.2.16; took default branch 1.20, last commit before the Modrinth version date 2026-07-13 (2024-05-17); no candidate declares 1.2.16"
     },
     {
+      "id": "anneal",
+      "dir": "anneal",
+      "name": "Anneal",
+      "version": "0.1.0",
+      "file": "anneal-0.1.0.jar",
+      "resolved_at": "2026-12-24T00:26:01Z",
+      "repo": null,
+      "match": "own",
+      "how": "own mod: suite/anneal/ in this repository"
+    },
+    {
       "id": "apothic_attributes",
       "dir": "apothic_attributes",
       "name": "Apothic Attributes",
@@ -745,9 +756,9 @@
       "id": "cantrip",
       "dir": "cantrip",
       "name": "Cantrip",
-      "version": "0.5.0",
-      "file": "cantrip-0.5.0.jar",
-      "resolved_at": "2026-12-20T21:06:09Z",
+      "version": "0.6.0",
+      "file": "cantrip-0.6.0.jar",
+      "resolved_at": "2026-12-23T18:38:08Z",
       "repo": null,
       "match": "own",
       "how": "own mod: suite/cantrip/ in this repository"
@@ -1709,24 +1720,6 @@
       "how": "UNCERTAIN: no tag names version 1.0.0; took default branch develop/1.18.2 at its head, whose gradle.properties says modVersion=2.0.0; no candidate declares 1.0.0"
     },
     {
-      "id": "dynamic_fps",
-      "dir": "dynamic_fps",
-      "name": "Dynamic FPS",
-      "version": "3.11.4",
-      "file": "dynamic-fps-3.11.4+minecraft-1.21.0-neoforge.jar",
-      "resolved_at": "2026-12-18T03:04:27Z",
-      "repo": "https://github.com/juliand665/Dynamic-FPS",
-      "found_by": "the jar's issue tracker URL",
-      "license": "MIT",
-      "default_branch": "main",
-      "repo_size_kb": 2202,
-      "archived": true,
-      "ref": "3.11.4",
-      "commit": "673942b81a77267a24bfbb1c109ddae39f774bb7",
-      "match": "exact",
-      "how": "tag 3.11.4 equals the installed version"
-    },
-    {
       "id": "dynamictrees",
       "dir": "dynamictrees",
       "name": "Dynamic Trees",
@@ -2130,9 +2123,9 @@
       "id": "faetouched_fixes",
       "dir": "faetouched_fixes",
       "name": "Faetouched Fixes",
-      "version": "1.17.0",
-      "file": "faetouched_fixes-1.17.0.jar",
-      "resolved_at": "2026-12-20T23:58:10Z",
+      "version": "1.20.0",
+      "file": "faetouched_fixes-1.20.0.jar",
+      "resolved_at": "2026-12-23T18:38:08Z",
       "repo": null,
       "match": "own",
       "how": "own mod: fixes/ in this repository"
@@ -2489,6 +2482,17 @@
       "how": "UNCERTAIN: no tag names version 4.2.1; took branch 1.21.1-MAIN (named for 1.21.1), last commit before the Modrinth version date 2026-11-10 (2025-10-09), whose gradle.properties says mod_version=3.1.3; also tried: branch 1.21.1-TESTING (named for 1.21.1), last commit before the Modrinth version date 2026-11-10 (2025-08-17), whose gradle.properties says mod_version=3.1.2; branch 1.21.1-gravestone-MAIN (named for 1.21.1), last commit before the Modrinth version date 2026-11-10 (2025-05-22), whose gradle.properties says mod_version=3.0.1; default branch master, last commit before the Modrinth version date 2026-11-10 (2026-11-10); no candidate declares 4.2.1"
     },
     {
+      "id": "haftandhelm",
+      "dir": "haftandhelm",
+      "name": "Haft and Helm",
+      "version": "0.2.0",
+      "file": "haftandhelm-0.2.0.jar",
+      "resolved_at": "2026-12-24T00:26:01Z",
+      "repo": null,
+      "match": "own",
+      "how": "own mod: suite/haftandhelm/ in this repository"
+    },
+    {
       "id": "hangglider",
       "dir": "hangglider",
       "name": "Hang Glider",
@@ -2527,9 +2531,9 @@
       "id": "heddle",
       "dir": "heddle",
       "name": "Heddle",
-      "version": "0.20.0",
-      "file": "heddle-0.20.0.jar",
-      "resolved_at": "2026-12-20T21:06:09Z",
+      "version": "0.24.0",
+      "file": "heddle-0.24.0.jar",
+      "resolved_at": "2026-12-23T18:38:08Z",
       "repo": null,
       "match": "own",
       "how": "own mod: suite/heddle/ in this repository"
@@ -2690,6 +2694,23 @@
       "how": "tag 0.8.2+1.21.1 contains the installed version"
     },
     {
+      "id": "immersive_portals_core",
+      "dir": "immersive_portals_core",
+      "name": "Immersive Portals for (Neo)Forge",
+      "version": "6.0.7",
+      "file": "immersive_portals-6.0.7-all.jar",
+      "resolved_at": "2026-12-23T18:38:19Z",
+      "repo": "https://github.com/iPortalTeam/ImmersivePortalsModForNeo",
+      "found_by": "Modrinth project's source link",
+      "license": "Apache-2.0",
+      "default_branch": "1.21",
+      "repo_size_kb": 43833,
+      "ref": "v6.0.7",
+      "commit": "aede93a4865fe4aab5dd2781fb38ab3e5cecd63b",
+      "match": "exact",
+      "how": "tag v6.0.7 equals the installed version"
+    },
+    {
       "id": "incontrol",
       "dir": "incontrol",
       "name": "InControl",
@@ -2706,6 +2727,17 @@
       "match": "uncertain",
       "match_kind": "date+declared",
       "how": "UNCERTAIN: no tag names version 1.21-10.4.0 or 10.4.0; took branch 1.21_neo (named for 1.21), last commit before the Modrinth version date 2026-12-17 (2026-12-17), whose gradle.properties says version=1.21-10.4.0 (matches)"
+    },
+    {
+      "id": "instinct",
+      "dir": "instinct",
+      "name": "Instinct",
+      "version": "0.2.0",
+      "file": "instinct-0.2.0.jar",
+      "resolved_at": "2026-12-23T18:38:40Z",
+      "repo": null,
+      "match": "own",
+      "how": "own mod: suite/instinct/ in this repository"
     },
     {
       "id": "inventoryessentials",
@@ -2897,12 +2929,12 @@
       "id": "knack",
       "dir": "knack",
       "name": "Knack",
-      "version": "0.4.0",
-      "file": "knack-0.4.0.jar",
-      "resolved_at": "2026-12-14T14:18:53Z",
+      "version": "0.4.1",
+      "file": "knack-0.4.1.jar",
+      "resolved_at": "2026-12-23T18:38:08Z",
       "repo": null,
-      "match": "none",
-      "how": "none found; looked at: Modrinth source link, jar's issue and display URLs"
+      "match": "own",
+      "how": "own mod: suite/knack/ in this repository"
     },
     {
       "id": "konkrete",
@@ -3825,9 +3857,9 @@
       "id": "qualia",
       "dir": "qualia",
       "name": "Qualia",
-      "version": "0.9.1",
-      "file": "qualia-0.9.1.jar",
-      "resolved_at": "2026-12-16T06:17:18Z",
+      "version": "0.11.0",
+      "file": "qualia-0.11.0.jar",
+      "resolved_at": "2026-12-23T18:38:08Z",
       "repo": null,
       "match": "own",
       "how": "own mod: suite/qualia/ in this repository"
@@ -4241,9 +4273,9 @@
       "id": "stint",
       "dir": "stint",
       "name": "Stint",
-      "version": "0.13.0",
-      "file": "stint-0.13.0.jar",
-      "resolved_at": "2026-12-20T21:06:09Z",
+      "version": "0.13.1",
+      "file": "stint-0.13.1.jar",
+      "resolved_at": "2026-12-23T18:38:08Z",
       "repo": null,
       "match": "own",
       "how": "own mod: suite/stint/ in this repository"
@@ -4495,9 +4527,9 @@
       "id": "trellis",
       "dir": "trellis",
       "name": "Trellis",
-      "version": "0.2.0",
-      "file": "trellis-0.2.0.jar",
-      "resolved_at": "2026-12-20T21:06:09Z",
+      "version": "0.5.0",
+      "file": "trellis-0.5.0.jar",
+      "resolved_at": "2026-12-23T18:38:08Z",
       "repo": null,
       "match": "own",
       "how": "own mod: suite/trellis/ in this repository"

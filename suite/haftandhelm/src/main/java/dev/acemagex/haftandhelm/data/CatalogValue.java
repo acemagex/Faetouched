@@ -12,23 +12,23 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * What the server sends clients of its files: parts and tools, as accepted, which a client reads again with the same readers.
+ * What the server sends clients of its files: parts, tools and mends, as accepted, which a client reads again with the same readers.
  * Causes stay on the server.
  */
-public record CatalogValue(Map<ResourceLocation, String> parts, Map<ResourceLocation, String> tools) {
+public record CatalogValue(Map<ResourceLocation, String> parts, Map<ResourceLocation, String> tools, Map<ResourceLocation, String> mends) {
 
     private static final StreamCodec<ByteBuf, Map<ResourceLocation, String>> FILES = ByteBufCodecs.map(
             n -> new TreeMap<>(), ResourceLocation.STREAM_CODEC, ByteBufCodecs.stringUtf8(1_000_000));
 
     public static final StreamCodec<ByteBuf, CatalogValue> STREAM_CODEC = StreamCodec.composite(
-            FILES, CatalogValue::parts, FILES, CatalogValue::tools, CatalogValue::new);
+            FILES, CatalogValue::parts, FILES, CatalogValue::tools, FILES, CatalogValue::mends, CatalogValue::new);
 
     public static CatalogValue of(final Catalog catalog) {
-        return new CatalogValue(texts(catalog.parts(), Part::source), texts(catalog.tools(), Tool::source));
+        return new CatalogValue(texts(catalog.parts(), Part::source), texts(catalog.tools(), Tool::source), texts(catalog.mends(), Mend::source));
     }
 
     public Catalog.Files files() {
-        return new Catalog.Files(parsed(parts), parsed(tools), Map.of(), Map.of());
+        return new Catalog.Files(parsed(parts), parsed(tools), parsed(mends), Map.of(), Map.of());
     }
 
     private static <T> Map<ResourceLocation, String> texts(final Map<ResourceLocation, T> all, final Function<T, JsonObject> source) {

@@ -13,6 +13,7 @@ import dev.acemagex.heddle.api.Scene;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
+import dev.acemagex.stint.client.OwnView;
 import dev.acemagex.stint.pattern.CellEdit;
 import dev.acemagex.stint.pattern.Depth;
 import dev.acemagex.stint.pattern.EditHistory;
@@ -763,7 +764,8 @@ public final class EditorClient {
 
     void frame(final float partial) {
         final LocalPlayer p = Minecraft.getInstance().player;
-        if (pos == null || p == null) return;
+        // 0.13.2: in another dimension drawn through a portal the sweep would forget its face, and the log be shown there
+        if (pos == null || !OwnView.drawn()) return;
         final Vec3 eye = p.getEyePosition(partial);
         final Vec3 look = p.getViewVector(partial);
         final boolean moved = eye.distanceTo(lastEye) > SHIFT || look.distanceTo(lastLook) > SHIFT;

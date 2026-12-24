@@ -14,6 +14,24 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Twilight closed:** no new portals, the four magic trees out, 387 items with no source hidden in EMI (pull request 155, issue 16). 21 materials our designs name need a new source.
 - **Immersive Portals doesn't cause the stalls in new land:** three matched pairs; the gas script's fan scan waits for unfinished chunks (mend in pull request 161).
 - **GitHub didn't read the jar rules:** Helve 0.1.0 merged with a breach that stopped the installer; mended in pull request 164, and pull request 163 adds the check.
+- **The author's passes AA, BB and CC, the same day:** a portal they built themselves works, with Create's cogwheels drawn right; Twilight is closed; the workshop works but for a gem that jumps as the player moves and glass drawn over the words. Their choices: Immersive Portals stays in the pack for good, words stand beside the part and always draw in front, and test worlds are made with the "Faetouched Test" world type, not by name.
+- **Performance comes first (the author's call):** "We really really really need to solve performance for the pack." Hitches matter, not averages: "Framerate highs are fine but lows are miserable." A session measures and reports before any solution is chosen. Dynamic FPS is switched off for a hitch on returning to the window.
+- **Heavy test runs need no click (the author's call):** the delegating session decides when they run, at full speed (pull request 176).
+- **The lobby world gets its trial (the author's call):** the Immersive Portals session checks the research page's claims again and builds a throwaway doorway.
+- **Create's start crash is not JDK-8385993:** it came back in a test client with both Java arguments on. The cause is unknown again; Fixes 1.19.0 and later repair it (pull request 177).
+- **Installed on 2026-12-23, about 11:36:** Heddle 0.24.0, Qualia 0.11.0, Trellis 0.5.0 and, for the first time, Instinct 0.2.0, so the Leshy hunts by itself. The full pack passes all 12 checks on a test server with the same jars.
+- **Helve passed a dedicated server with two clients** (races, holds, sending) and a start with the full mod list; a surface seen through a portal is still unshown.
+- **Pillar check on the export of 11:16:** 135 items fail. 17 BetterEnd pieces are decided but not built; 118 need a machine (67 a press, 45 a mixer, 3 crushing wheels, 3 a railway casing), and 102 of those are from Create Deco. Whether a hand hammer counts, and whether brass blocks may stay behind a machine, is the author's to decide.
+
+- **Installed on 2026-12-23, about 17:25:** Haft and Helm 0.2.0 (three test tools of parts) and Anneal 0.1.0 (smithing by colour), both for the first time. A hidden client with the full pack started and worked both, and the full pack passes on a test server with the test tools.
+- **Content waits (the author's call):** progression, which materials exist, how they are obtained and recipes are a separate later task of the author's. Until then every system is built on placeholder content, and the pillar check's open items wait. A hand hammer counts as made by hand, and Create Deco's brass blocks may stay behind a machine.
+- **The lobby (the author's call):** a real, small world whose server runs in a process of its own, beside the chosen world while that loads, with a switch to turn it off ([design](/gameplay/lobby-world.md)). A second-join trial comes first; the real lobby is built after the workshop's in-world parts.
+- **GitHub's machines in tandem (the author's call):** builds and small test servers run there beside this PC until both agree reliably; this PC's results alone count until then. The author accepts Minecraft's licence for those test servers only. GitHub's build cache no longer holds Minecraft's own files (pull request 196).
+- **First cloud session:** reading, checking, pushing and pull requests work on Anthropic's machines; builds and web pages needed the environment's network setting opened. It found four bugs in Trellis (pull request 197).
+- **Performance, first numbers:** in two fair flights new land gives 220 and 296 frames over 50 ms a minute, land already made 6 and 55. About 95% of the long frames' time is inside Flywheel, Create's drawing library; that it is the cause is not proven. Memory cleaning is not the cause.
+- **The garden's ring (the author's call):** a click on an empty tile always opens it, the last kind in the middle, and two quick clicks plant that again.
+- **New builds under way:** Hand and Hearth without gas, Cantrip's systems, Pollard (felling) and Nock (arrows and bows).
+- **The run queue broke on odd characters:** an arrow or curly quote in any program's command line ended every session's wait. Mended in pull request 195, which also makes waiting cheap; pull request 200 keeps long waiters from being passed over.
 
 ## 2026-12-22
 

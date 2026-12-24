@@ -44,6 +44,61 @@
       "name": "shields",
       "says": "A tool that digs as an axe puts a shield down as one, and no other tool does.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingItem.java"
+    },
+    {
+      "name": "owner-only",
+      "says": "A part that flew off goes back on only for the player whose tool it left, and one that left a machine's for nobody.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/FlyingHead.java"
+    },
+    {
+      "name": "own-tool",
+      "says": "It goes back on the tool it left before another like it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "cut-short",
+      "says": "A mend let go of before its time, or whose stone is changed on the way, changes and costs nothing.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java"
+    },
+    {
+      "name": "machines",
+      "says": "A machine mends nothing by hand and lays no tool on a bench.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "one-press",
+      "says": "Use held down does one thing: a tool laid down stays there, and a finished mend is followed neither by the next nor by what the other hand would do.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HeldUse.java"
+    },
+    {
+      "name": "empty-hand",
+      "says": "A tool leaves a bench only into its owner's empty hand, so a full inventory never matters.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "laid-kept",
+      "says": "A tool on a bench is in its owner's own save, through a logout and a death. The dead take nothing up, one that cannot be saved is not laid down, and one that cannot be read stays in the file.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/LaidTools.java"
+    },
+    {
+      "name": "one-place",
+      "says": "Whatever a crash leaves the bench showing, there is one tool: the one its owner's save has.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "bench-gone",
+      "says": "A tool whose bench is gone, or whose place cannot be read, comes back to its owner's pack, or waits until there is room.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "bench-seen",
+      "says": "A bench stops showing a tool once it is taken.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/MendingBenchEntity.java"
+    },
+    {
+      "name": "bench-kept",
+      "says": "The strokes a tool has had are saved with the bench.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/MendingBenchEntity.java"
     }
   ]
 }

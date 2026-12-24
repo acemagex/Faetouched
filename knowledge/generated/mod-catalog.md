@@ -10,7 +10,7 @@ updated: 2026-12-23
 
 # Mod Catalog
 
-Enabled mods: **280** | Disabled mods: **5** | Curated third-party notes: **53**
+Enabled mods: **283** | Disabled mods: **6** | Curated third-party notes: **53**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -27,6 +27,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Almanac | `almanac` | 1.26.11.1 | modrinth |
 | Amendments | `amendments` | 1.21-2.3.6 | modrinth |
 | Amplified Nether | `amplified_nether` | 1.2.16 | modrinth |
+| [Anneal](../../suite/anneal/docs/index.md) | `anneal` | 0.1.0 | manual |
 | [Apothic Attributes](../technical/mods/mobs-and-combat/apothic_attributes.md) | `apothic_attributes` | 2.11.0 | modrinth |
 | AppleSkin | `appleskin` | 3.0.9+mc1.21 | modrinth |
 | Architectury | `architectury` | 13.0.12 | modrinth |
@@ -103,7 +104,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Double Doors | `doubledoors` | 7.5 | modrinth |
 | Dramatic Doors | `dramaticdoors` | 1.21.1-3.3.2 | modrinth |
 | Drippy Loading Screen | `drippyloadingscreen` | 3.2.1 | modrinth |
-| Dynamic FPS | `dynamic_fps` | 3.11.4 | modrinth |
 | Dynamic Sound Culling | `soundculling` | 2.1.0 | modrinth |
 | [Dynamic Trees](../technical/mods/worldgen/dynamictrees.md) | `dynamictrees` | 1.7.2 | modrinth |
 | Dynamic Trees - Biomes O' Plenty | `dtbop` |  | modrinth |
@@ -157,9 +157,10 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | GlitchCore | `glitchcore` | 2.1.0.2 | modrinth |
 | Gravestone Curios Compatibility | `gravestonecurioscompat` | 4.2.1 | modrinth |
 | Gravestone Mod | `gravestone` | 1.21.1-1.0.40 | modrinth |
+| [Haft and Helm](../../suite/haftandhelm/docs/index.md) | `haftandhelm` | 0.2.0 | manual |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
-| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.23.1 | manual |
+| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.24.0 | manual |
 | Highlight | `highlight` | 3.0.0 | modrinth |
 | Huge Structure Blocks | `hugestructureblocks` | 1.1.6 | modrinth |
 | Icarus | `icarus` | 4.8.1 | modrinth |
@@ -169,7 +170,9 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | ImmediatelyFast | `immediatelyfast` | 1.6.15+1.21.1 | modrinth |
 | Immersive Melodies | `immersive_melodies` | 0.8.6+1.21.1 | modrinth |
 | Immersive Paintings | `immersive_paintings` | 0.8.2 | modrinth |
+| Immersive Portals for (Neo)Forge | `immersive_portals_core`, `q_misc_util`, `imm_ptl` | 6.0.7 | modrinth |
 | [InControl](../technical/mods/core-and-tooling/incontrol.md) | `incontrol` | 1.21-10.4.0 | modrinth |
+| [Instinct](../../suite/instinct/docs/index.md) | `instinct` | 0.2.0 | manual |
 | Inventory Essentials | `inventoryessentials` | 21.1.20 | modrinth |
 | [Iris](../technical/mods/performance/iris.md) | `iris` | 1.8.14-beta.1+mc1.21.1 | modrinth |
 | Item Obliterator | `item_obliterator` | 2.3.0 | modrinth |
@@ -237,7 +240,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Prickle | `prickle` | 21.1.11 | modrinth |
 | Puzzles Lib | `puzzleslib` | 21.1.66 | modrinth |
 | Quad | `quad` | 1.2.9 | modrinth |
-| [Qualia](../../suite/qualia/docs/index.md) | `qualia` | 0.10.0 | manual |
+| [Qualia](../../suite/qualia/docs/index.md) | `qualia` | 0.11.0 | manual |
 | [Regions Unexplored](../technical/mods/worldgen/regions_unexplored.md) | `regions_unexplored` | 0.6.3 | modrinth |
 | Reliable Recipes | `reliable_recipes` | 3.9.1+1.21.1 | modrinth |
 | Reliable Recount | `reliable_recount` | 2.0.3 | modrinth |
@@ -279,7 +282,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [The Twilight Forest](../technical/mods/mobs-and-combat/twilightforest.md) | `twilightforest` | 4.8.3345 | curseforge |
 | Tooltip overhaul | `tooltipoverhaul` | 2.2.0 | modrinth |
 | TrashSlot | `trashslot` | 21.1.11 | modrinth |
-| [Trellis](../../suite/trellis/docs/index.md) | `trellis` | 0.4.0 | manual |
+| [Trellis](../../suite/trellis/docs/index.md) | `trellis` | 0.5.0 | manual |
 | Underground Rivers | `underground_rivers` | 1.0.3 | modrinth |
 | [Unium](../technical/mods/performance/unium.md) | `unium` | 2.1 | curseforge |
 | Wall-Jump TXF | `walljump` | 1.21.1-1.3.8-neoforge | modrinth |
@@ -307,4 +310,5 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Artifacts | `artifacts` | 13.2.5 | modrinth |
 | C2ME OpenCL Acceleration Module |  |  | modrinth |
 | Critters and Companions | `crittersandcompanions` | 2.7.1 | modrinth |
+| Dynamic FPS | `dynamic_fps` | 3.11.4 | modrinth |
 | Modest Magic | `modestmagic` | 1.4.2 | modrinth |

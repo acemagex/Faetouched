@@ -1,9 +1,9 @@
 ---
 title: Immersive Portals
-summary: See-through portals between dimensions (6.0.7). Not in the pack's mod list; needs Faetouched Fixes 1.18.0, and 1.20.0 for Unium's far land.
+summary: See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0, and 1.20.0 for Unium's far land.
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 relates_to:
   - fixes/docs/immersive-portals.md
   - knowledge/technical/mods/performance/sodium.md
@@ -12,7 +12,7 @@ relates_to:
 
 # Immersive Portals
 
-**Mod IDs:** `immersive_portals_core`, `imm_ptl`, `q_misc_util`, all `6.0.7` (Modrinth `immersive-portals-neoforge`, Apache-2.0, client and server). It is not in `reference/modlist.csv`; whether the pack adopts it is the author's decision.
+**Mod IDs:** `immersive_portals_core`, `imm_ptl`, `q_misc_util`, all `6.0.7` (Modrinth `immersive-portals-neoforge`, Apache-2.0, client and server). In the pack for good, the author's decision of 2026-12-23. It needs Cloth Config, which its own file does not declare: without it the game stops at load.
 
 ## Role in Faetouched
 

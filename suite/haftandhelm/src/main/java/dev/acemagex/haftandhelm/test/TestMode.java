@@ -2,6 +2,7 @@ package dev.acemagex.haftandhelm.test;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.haftandhelm.HaftAndHelm;
+import dev.acemagex.haftandhelm.api.block.MendingBenchBlock;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
 import dev.acemagex.haftandhelm.wear.Wearing;
 import java.util.List;
@@ -12,8 +13,13 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
@@ -29,7 +35,11 @@ public final class TestMode {
     public static final boolean ON = Boolean.getBoolean("haftandhelm.test");
 
     /** Each a pickaxe by its speeds; what sets them apart is their tool files. {@code test_plain} has none. */
-    private static final List<String> ITEMS = List.of("test_pick", "test_pick_too", "test_axe", "test_blade", "test_cudgel", "test_plain");
+    private static final List<String> ITEMS = List.of("test_pick", "test_pick_too", "test_axe", "test_blade", "test_cudgel", "test_plain", "test_maul");
+
+    /** Four more than an empty hand's 1. */
+    private static final ItemAttributeModifiers HITS = ItemAttributeModifiers.builder().add(Attributes.ATTACK_DAMAGE,
+            new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 4, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build();
 
     private TestMode() {
     }
@@ -37,8 +47,11 @@ public final class TestMode {
     public static void start(final IEventBus modBus, final Wearing wearing) {
         final DeferredRegister.Items items = DeferredRegister.createItems(HaftAndHelm.MOD_ID);
         ITEMS.forEach(name -> items.registerItem(name, WearingItem::new,
-                new Item.Properties().component(DataComponents.TOOL, Tiers.DIAMOND.createToolProperties(BlockTags.MINEABLE_WITH_PICKAXE))));
+                new Item.Properties().component(DataComponents.TOOL, Tiers.DIAMOND.createToolProperties(BlockTags.MINEABLE_WITH_PICKAXE)).attributes(HITS)));
         items.register(modBus);
+        final DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(HaftAndHelm.MOD_ID);
+        blocks.registerBlock("test_bench", MendingBenchBlock::new, BlockBehaviour.Properties.of().strength(1));
+        blocks.register(modBus);
         modBus.addListener(AddPackFindersEvent.class, e -> {
             if (e.getPackType() == PackType.SERVER_DATA) {
                 e.addPackFinders(HaftAndHelm.id("haftandhelm_test"), PackType.SERVER_DATA,
