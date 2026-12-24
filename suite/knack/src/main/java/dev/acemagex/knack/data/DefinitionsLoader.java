@@ -18,15 +18,15 @@ import org.slf4j.Logger;
 
 /**
  * Reads both folders on each data load ({@code /reload} included), knack files first and then tool types (one listener,
- * so the order is certain), and hands the server's set over. A file that fails is refused whole with one log line naming
- * it; the rest load.
+ * so the order is certain), and hands the server's set over. A file that fails, one that is not JSON too, is refused
+ * whole with one log line naming it, and kept in the set for {@code /knack list}; the rest load.
  */
 public final class DefinitionsLoader extends SimplePreparableReloadListener<DefinitionsLoader.Files> {
 
     private static final Logger LOG = LogUtils.getLogger();
 
-    /** The raw files of one load. */
-    public record Files(Map<ResourceLocation, JsonElement> knacks, Map<ResourceLocation, JsonElement> toolTypes) { }
+    /** The raw files of one load, and the refusals of those that could not be read, as {@link KnackSet#refused} keeps them. */
+    public record Files(Map<ResourceLocation, JsonElement> knacks, Map<ResourceLocation, JsonElement> toolTypes, Map<String, String> unread) { }
 
     private final Definitions definitions;
     private final Function<LogicalSide, ReadEnv> env;
@@ -44,10 +44,12 @@ public final class DefinitionsLoader extends SimplePreparableReloadListener<Defi
 
     @Override
     protected Files prepare(final ResourceManager resources, final ProfilerFiller profiler) {
-        return new Files(scan(resources, KnackReader.FOLDER), scan(resources, ToolTypeReader.FOLDER));
+        final Map<String, String> unread = new TreeMap<>();
+        return new Files(scan(resources, KnackReader.FOLDER, "knack ", unread), scan(resources, ToolTypeReader.FOLDER, "tool type ", unread), unread);
     }
 
-    private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String folder) {
+    private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String folder, final String kind,
+            final Map<String, String> unread) {
         final FileToIdConverter files = FileToIdConverter.json(folder);
         final Map<ResourceLocation, JsonElement> out = new TreeMap<>();
         for (final Map.Entry<ResourceLocation, Resource> e : files.listMatchingResources(resources).entrySet()) {
@@ -55,7 +57,7 @@ public final class DefinitionsLoader extends SimplePreparableReloadListener<Defi
             try (Reader reader = e.getValue().openAsReader()) {
                 out.put(id, JsonParser.parseReader(reader));
             } catch (final Exception ex) {
-                LOG.error("Knack: could not read {} ({}): left out", e.getKey(), ex.toString());
+                unread.put(kind + id, kind + id + ": the file could not be read (" + ex + ")");
             }
         }
         return out;
@@ -63,7 +65,7 @@ public final class DefinitionsLoader extends SimplePreparableReloadListener<Defi
 
     @Override
     protected void apply(final Files files, final ResourceManager resources, final ProfilerFiller profiler) {
-        final KnackSet set = Definitions.readAll(files.knacks(), files.toolTypes(), env.apply(LogicalSide.SERVER), m -> {
+        final KnackSet set = Definitions.readAll(files.knacks(), files.toolTypes(), files.unread(), env.apply(LogicalSide.SERVER), m -> {
             if (m.startsWith("refused ")) LOG.error("Knack: {}", m);
             else LOG.warn("Knack: {}", m);
         });
