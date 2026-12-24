@@ -39,7 +39,7 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 - The tracing table asks [`cantrip:staff_takes`](../../../suite/cantrip/docs/data-formats-making.md) before the line begins, so a staff with no free face costs nothing.
 - The tracing table wants exactly one staff carried (`faetouched:carries_one`, in the server script). Stint takes a step's input from the first stack that fits, not from the hand, so with two staves the wrong one could get the glyph.
 - The study does not begin for a player who knows the cut.
-- Nothing is graded on the way ([the author's call](../../gameplay/professions/grades-by-craft.md#staff)): a stave comes free or breaks, a glyph is traced or not. `tolerance` and `complete` in `glyph.json` only say when a line counts as followed.
+- Nothing is graded on the way (author call, 2026-12-24): a stave comes free or breaks, a glyph is traced or not. Stint scores a trace, and nothing here reads that score.
 - **A refused player still holds the station.** Stint opens its session before it asks, so nobody else can use the table or the study until the refused player walks away, touches something else or has done nothing for 30 seconds.
 - A log that a claim or another guard protects stays: the first step breaks it as the player would.
 
