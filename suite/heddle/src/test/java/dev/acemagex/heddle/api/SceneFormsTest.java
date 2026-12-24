@@ -338,7 +338,12 @@ class SceneFormsTest {
     @Test
     void effectCallsRoundTrip() {
         final EffectCall c = new EffectCall(ResourceLocation.fromNamespaceAndPath("heddle", "test_burst"), ZONE,
-                new Anchor.ZonePoint(new Vec3(1, 1, 1), Direction.UP), 0xFF20C0FF, 2F);
+                new Anchor.ZonePoint(new Vec3(1, 1, 1), Direction.UP), 0xFF20C0FF, 2F).withSecond(0xFFC98A4B);
+        assertEquals(0xFFC98A4B, c.withColour(1).withScale(3F).second(), "another colour or scale keeps the second");
+        final com.google.gson.JsonObject old = EffectCall.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, c).getOrThrow().getAsJsonObject();
+        assertTrue(old.has("second"));
+        old.remove("second");
+        assertEquals(c.withSecond(0), EffectCall.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, old).getOrThrow(), "one stored before 0.26.0");
         assertEquals(c, nbt(EffectCall.CODEC, c));
         assertEquals(c, json(EffectCall.CODEC, c));
         final ByteBuf b = Unpooled.buffer();

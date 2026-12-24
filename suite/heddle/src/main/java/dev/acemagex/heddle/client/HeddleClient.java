@@ -108,6 +108,10 @@ public final class HeddleClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, InputEvent.InteractionKeyMappingTriggered.class,
                 e -> guard("a pick's press", () -> picker.onInteraction(e)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("a pick's tick", picker::onTick));
+        // LOWEST: another mod may cancel the screen, or put none in its place, and then nothing opens
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, e -> guard("a screen over a pick", () -> {
+            if (e.getNewScreen() != null) picker.onScreen();
+        }));
         // 0.11.0: effect runs count down and replay each tick; a beam is aimed each frame (api-sketch-0.11.md, 4.4)
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("an effect run's tick", effects::tick));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> guard("an effect run's frame", effects::frame));
@@ -115,6 +119,9 @@ public final class HeddleClient {
         // 0.13.0: a resource reload moves the atlas, whose coordinates a body's buffer has baked in
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class,
                 e -> e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> draw.bodies.invalidate()));
+        // 0.26.1: and may bring other fonts, whose widths the kept layouts of texts were made with
+        modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class,
+                e -> e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> scenes.resourcesReloaded()));
         modBus.addListener(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional.class, e -> guard("prop models", () -> PropModels.register(e)));
         dev.acemagex.heddle.scene.SceneClientBridge.set(p -> guard("a scene message", () -> receive(p, scenes, effects)));
         HeddleClientApi.install(new Services(cues, playerData, timed, scenes, effects, picker, outlines));
@@ -140,6 +147,13 @@ public final class HeddleClient {
         // 0.13.0: /heddle look, the carving settings set from the game (api-sketch-0.13.md, 10.1)
         final LookCommand look = new LookCommand();
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle look", () -> look.register(e.getDispatcher())));
+        // 0.26.0: /heddle effects, the tools of whoever makes them
+        final EffectsCommand effectsCommand = new EffectsCommand(effects);
+        // the game leaves the last particles' blending set, and with no clouds the rain would be drawn with it
+        NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> {
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        });
+        NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle effects", () -> effectsCommand.register(e.getDispatcher())));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, cues::render);
         // 0.13.0: one pass for every see-through drawing, in a fixed order: face outlines, block outlines
         // (0.12.0's, which listened itself), chip outlines, x-ray guides (api-sketch-0.13.md, section 6; 0.18.2)

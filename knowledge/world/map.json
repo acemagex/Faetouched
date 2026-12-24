@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 336,
-  "total_kb": 2153.4,
+  "doc_count": 339,
+  "total_kb": 2177.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1093,6 +1093,7 @@
         "knowledge/gameplay/diegetic-ui/staff-station.md",
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/enchantment-ledger.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ]
@@ -1272,7 +1273,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/gameplay/professions/felling-by-the-lean.md"
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ]
     },
     "knowledge/gameplay/professions/craft-designs.md": {
@@ -1327,7 +1329,9 @@
         "knowledge/gameplay/professions/vein-by-ear.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ]
     },
     "knowledge/gameplay/professions/golem-assessment.md": {
       "id": "knowledge/gameplay/professions/golem-assessment.md",
@@ -1352,6 +1356,33 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/grades-by-craft.md": {
+      "id": "knowledge/gameplay/professions/grades-by-craft.md",
+      "title": "Grades by Craft",
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 7049,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/grades-in-use.md",
+        "knowledge/gameplay/professions/reusable-patterns.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ]
+    },
     "knowledge/gameplay/professions/grades-in-use.md": {
       "id": "knowledge/gameplay/professions/grades-in-use.md",
       "title": "Grades in Use",
@@ -1359,8 +1390,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 3934,
-      "kb": 3.8,
+      "bytes": 4163,
+      "kb": 4.1,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1369,9 +1400,12 @@
       ],
       "relates_to": [
         "knowledge/gameplay/professions/vein-by-ear.md",
-        "knowledge/gameplay/professions/reusable-patterns.md"
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ],
       "related_by": []
     },
     "knowledge/gameplay/professions/index.md": {
@@ -1381,8 +1415,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5328,
-      "kb": 5.2,
+      "bytes": 5478,
+      "kb": 5.3,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1421,7 +1455,9 @@
         "knowledge/gameplay/factories.md",
         "knowledge/gameplay/progression/contracts-and-choices.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ],
       "related_by": [
         "knowledge/gameplay/professions/grades-in-use.md"
       ]
@@ -1450,7 +1486,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/gameplay/professions/bows-by-the-bend.md"
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ]
     },
     "knowledge/gameplay/professions/vein-by-ear.md": {
@@ -1766,6 +1803,7 @@
         "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
         "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -2504,7 +2542,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 16361,
+      "bytes": 16379,
       "kb": 16,
       "depth": 2,
       "covers": [
@@ -2525,6 +2563,7 @@
       "related_by": [
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
         "knowledge/guides/testing/test-packs.md",
+        "knowledge/guides/testing/waiting-in-line.md",
         "knowledge/guides/testing/where-jobs-run.md",
         "knowledge/guides/testing/while-the-author-plays.md",
         "knowledge/lessons/suite-and-testing.md"
@@ -2537,8 +2576,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1457,
-      "kb": 1.4,
+      "bytes": 1582,
+      "kb": 1.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2575,6 +2614,28 @@
         "knowledge/guides/testing/headless-server.md"
       ]
     },
+    "knowledge/guides/testing/waiting-in-line.md": {
+      "id": "knowledge/guides/testing/waiting-in-line.md",
+      "title": "Waiting in Line",
+      "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 2763,
+      "kb": 2.7,
+      "depth": 2,
+      "covers": [
+        "tools/line.js",
+        "tools/line-wait.sh"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/where-jobs-run.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/guides/testing/where-jobs-run.md": {
       "id": "knowledge/guides/testing/where-jobs-run.md",
       "title": "Where Jobs Run",
@@ -2582,14 +2643,15 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4733,
-      "kb": 4.6,
+      "bytes": 7375,
+      "kb": 7.2,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
         "tools/jobs.json",
         "tools/github-twin.js",
         "tools/suite-server.js",
+        "tools/parts.js",
         ".github/workflows/twin.yml"
       ],
       "depends_on": [],
@@ -2598,7 +2660,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/waiting-in-line.md"
       ]
     },
     "knowledge/guides/testing/while-the-author-plays.md": {
@@ -2851,8 +2914,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11423,
-      "kb": 11.2,
+      "bytes": 11609,
+      "kb": 11.3,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2872,8 +2935,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 16269,
-      "kb": 15.9,
+      "bytes": 16335,
+      "kb": 16,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -3449,8 +3512,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1735,
-      "kb": 1.7,
+      "bytes": 2041,
+      "kb": 2,
       "depth": 3,
       "covers": [
         "minecraft/config/photon-client.toml"
@@ -4644,10 +4707,10 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.25.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.26.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "bytes": 4771,
       "kb": 4.7,
       "depth": 2,
@@ -4719,7 +4782,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.11.1), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
@@ -5826,7 +5889,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.25.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.26.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
@@ -5976,8 +6039,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8340,
-      "kb": 8.1,
+      "bytes": 8439,
+      "kb": 8.2,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -6030,15 +6093,38 @@
       "used_by": [],
       "related_by": []
     },
+    "suite/heddle/docs/effect-files.md": {
+      "id": "suite/heddle/docs/effect-files.md",
+      "title": "Heddle Effect Files: Layers, Moments & Live Editing",
+      "summary": "Making a spell's visuals: layered effect files (format 2), reusable layers, gem and wood colours, the live preview and what an effect costs.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 8946,
+      "kb": 8.7,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/schemas/layered_effect.schema.json",
+        "suite/heddle/schemas/layer.schema.json",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/effect/**",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/effect/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scenes-picking-and-effects.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.25.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.26.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 4820,
-      "kb": 4.7,
+      "updated": "2026-12-24",
+      "bytes": 4953,
+      "kb": 4.8,
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -6162,9 +6248,9 @@
       "summary": "Late binding, unknown-type fallbacks, client-safety declarations, reading rules in Java, and registering custom rule types.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 9215,
-      "kb": 9,
+      "updated": "2026-12-24",
+      "bytes": 9479,
+      "kb": 9.3,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -6182,9 +6268,9 @@
       "summary": "Using vanilla predicates and number providers inside Heddle rules, plus heddle:rule and heddle:outcome in loot tables.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 10330,
-      "kb": 10.1,
+      "updated": "2026-12-24",
+      "bytes": 11096,
+      "kb": 10.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -6222,9 +6308,9 @@
       "summary": "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 12024,
-      "kb": 11.7,
+      "updated": "2026-12-24",
+      "bytes": 12263,
+      "kb": 12,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/effect.schema.json",
@@ -6235,7 +6321,8 @@
       ],
       "relates_to": [],
       "used_by": [
-        "knowledge/gameplay/diegetic-ui/library.md"
+        "knowledge/gameplay/diegetic-ui/library.md",
+        "suite/heddle/docs/effect-files.md"
       ],
       "related_by": []
     },
@@ -6269,9 +6356,9 @@
       "summary": "Using Heddle JSON Schemas for editor validation, embedded jar schemas under META-INF/heddle/schemas/, and doc markers.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5772,
-      "kb": 5.6,
+      "updated": "2026-12-24",
+      "bytes": 6062,
+      "kb": 5.9,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/**"
@@ -7015,7 +7102,7 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.11.0), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.11.1), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
@@ -7229,8 +7316,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3527,
-      "kb": 3.4,
+      "bytes": 3540,
+      "kb": 3.5,
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",

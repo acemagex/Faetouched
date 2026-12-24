@@ -45,7 +45,7 @@ public final class PickGate {
     /** The kinds of refusal, so a refusal is logged once per player and kind. */
     public enum Refusal { RATE, HANDLER, PLAYER, LEVEL, ORDER, TIME, ENTITY, PLACE, REACH }
 
-    /** What a check gives: why the report was dropped (its kind and words), if it was; and a stroke the server ended for it (a new press). */
+    /** What a check gives: why the report was dropped (its kind and words), if it was; and a stroke the server ended for it (a new press, or an end that was dropped). */
     public record Result(Optional<Refusal> kind, Optional<String> refused, Optional<PickReport> cancelled) {
         static Result refuse(final Refusal kind, final String why) {
             return new Result(Optional.of(kind), Optional.of(why), Optional.empty());
@@ -56,18 +56,19 @@ public final class PickGate {
         }
     }
 
-    /**
-     * Checks a report. A stroke's own last report that is refused still ends it, since the client's stroke is over: the
-     * result then holds the cancel to hand its handler, beside the refusal.
-     */
     public Result check(final PickReport r, final World w) {
         final Result result = judge(r, w);
-        final boolean last = r.phase() == PickPhase.RELEASE || r.phase() == PickPhase.CANCEL;
-        return result.refused().isPresent() && last && ofOpenStroke(r) ? new Result(result.kind(), result.refused(), cancelOpen()) : result;
+        // an end that is refused is an end all the same (0.26.2): the client has ended the stroke, and nothing more of it comes
+        if (result.refused().isEmpty() || !ends(r.phase()) || !ofOpen(r)) return result;
+        return new Result(result.kind(), result.refused(), cancelOpen());
     }
 
-    /** Whether a stroke is open and this report is one of its own: the same number, scene, target, volume and button. */
-    private boolean ofOpenStroke(final PickReport r) {
+    private static boolean ends(final PickPhase phase) {
+        return phase == PickPhase.RELEASE || phase == PickPhase.CANCEL;
+    }
+
+    /** Whether a later report is the open stroke's own: the same number, scene, target, volume and button. */
+    private boolean ofOpen(final PickReport r) {
         return open != null && open.stroke() == r.stroke() && open.scene().equals(r.scene()) && open.target().equals(r.target())
                 && open.volume().equals(r.volume()) && open.button() == r.button();
     }
@@ -81,8 +82,7 @@ public final class PickGate {
         if (!w.targetInPlayersLevel()) return Result.refuse(Refusal.LEVEL, "the target is not in the player's level");
         final boolean click = r.phase() == PickPhase.CLICK;
         final boolean press = r.phase() == PickPhase.PRESS;
-        // a stroke's later reports must be its own
-        if (!press && !click && !ofOpenStroke(r)) return Result.refuse(Refusal.ORDER, "stroke " + r.stroke() + " was not pressed");
+        if (!press && !click && !ofOpen(r)) return Result.refuse(Refusal.ORDER, "stroke " + r.stroke() + " was not pressed");
         // times: never back, and never ahead of the server's own count since the press (plus a slack)
         final long serverMs = press || click ? 0 : (w.nowNanos() - openNanos) / 1_000_000L;
         int last = press || click ? 0 : lastMillis;
@@ -93,7 +93,7 @@ public final class PickGate {
         }
         for (final PickSample s : r.samples()) {
             if (s.at().isEmpty()) {
-                // only a ray still held may be off the volume; without a point nothing here would check where the press was
+                // only a ray still held may be off the volume; without a point nothing here would check where the press was (0.26.3)
                 if (press || click) return Result.refuse(Refusal.PLACE, "a press with no point");
                 continue;
             }
@@ -116,7 +116,7 @@ public final class PickGate {
             open = r;
             openNanos = w.nowNanos();
             lastMillis = 0;
-        } else if (r.phase() == PickPhase.RELEASE || r.phase() == PickPhase.CANCEL) {
+        } else if (ends(r.phase())) {
             open = null;
         } else {
             open = r;
