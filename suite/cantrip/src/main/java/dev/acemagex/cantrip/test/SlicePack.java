@@ -20,5 +20,8 @@ public final class SlicePack {
     public static void onAddPackFinders(final AddPackFindersEvent e) {
         e.addPackFinders(ResourceLocation.fromNamespaceAndPath("cantrip", "cantrip_slice"), e.getPackType(),
                 Component.literal("Cantrip's vertical slice (test data)"), PackSource.BUILT_IN, true, Pack.Position.TOP);
+        // What only the server's rows need, apart from the slice, whose files are counted, drawn by the editor and copied into the pack.
+        e.addPackFinders(ResourceLocation.fromNamespaceAndPath("cantrip", "cantrip_rows"), net.minecraft.server.packs.PackType.SERVER_DATA,
+                Component.literal("Cantrip's own server rows (test data)"), PackSource.BUILT_IN, true, Pack.Position.TOP);
     }
 }
