@@ -52,6 +52,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { GAVE_UP } = require('./headless-slots.js');
 
 const SEGMENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ROW_ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -630,6 +631,8 @@ function worldFaults(opts, deps) {
         }
         for (const p of set.jvmProps) args.push('--jvm-prop', p);
         const r = spawnSync(process.execPath, args, { cwd: deps.ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
+        // No slot in time says nothing about the row.
+        if (r.status === GAVE_UP) throw Object.assign(new Error(`${label}: its server got no slot in time\nGAVE UP: not finished, the rest never ran (the server's own line is above)`), { exit: GAVE_UP });
         const out = r.stdout || '';
         const line = /^console commands: .+$/m.exec(out);
         const log = /^console output: (.+)$/m.exec(out);
