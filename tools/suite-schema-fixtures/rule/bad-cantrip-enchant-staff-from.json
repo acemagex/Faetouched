@@ -1,0 +1,5 @@
+{
+  "type": "cantrip:enchant_staff",
+  "enchantment": "x:n",
+  "from": "x:staff"
+}
