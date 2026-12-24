@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 330,
-  "total_kb": 2087.6,
+  "total_kb": 2090.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2438,7 +2438,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1431,
+      "bytes": 1457,
       "kb": 1.4,
       "depth": 2,
       "covers": [],
@@ -2479,14 +2479,16 @@
     "knowledge/guides/testing/where-jobs-run.md": {
       "id": "knowledge/guides/testing/where-jobs-run.md",
       "title": "Where Jobs Run",
-      "summary": "This PC's result decides; GitHub runs the same job for the same commit beside it, and tools/github-twin.js compares the two by name.",
+      "summary": "One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.",
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1578,
-      "kb": 1.5,
+      "bytes": 4223,
+      "kb": 4.1,
       "depth": 2,
       "covers": [
+        "tools/jobs.js",
+        "tools/jobs.json",
         "tools/github-twin.js",
         ".github/workflows/twin.yml"
       ],
@@ -2687,9 +2689,9 @@
       "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 6724,
-      "kb": 6.6,
+      "updated": "2026-12-24",
+      "bytes": 7223,
+      "kb": 7.1,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
