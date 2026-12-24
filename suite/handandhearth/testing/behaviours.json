@@ -76,6 +76,11 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
     },
     {
+      "name": "made-any",
+      "says": "whoever hears of a making may leave nothing of it, and the place is free, or more than a stack, and none of it is lost with a save",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
+    },
+    {
       "name": "stack-starts-over",
       "says": "a layer that starts over as it is lifted gives all it has or nothing",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java"
@@ -208,6 +213,26 @@
     {
       "name": "vessel-door",
       "says": "every hand, bucket, hopper and pipe asks Heddle before it moves anything in a vessel or turns its lid",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java"
+    },
+    {
+      "name": "vessel-steeps",
+      "says": "a fluid with nothing in it is a batch like any other: once it is well on nothing goes in, and of what it becomes there is as much as the vessel holds, whoever asks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-spoilt",
+      "says": "pieces go together only if every dose of them stands alike, so two spoilt ones are never one good one",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-made-any",
+      "says": "whoever hears of a making may leave nothing of it, and the vessel is free; and as it breaks there is nothing in it for them to take",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "vessel-hand",
+      "says": "what holds a fluid is poured out and not topped up, none of a stack of buckets is lost where one does not fit whole, and the key that took something out does not go on with it",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java"
     },
     {

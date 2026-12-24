@@ -1,10 +1,10 @@
 package dev.acemagex.handandhearth.test;
 
-import dev.acemagex.handandhearth.data.Definitions.Loaded;
 import dev.acemagex.handandhearth.data.Definitions;
+import dev.acemagex.handandhearth.data.Definitions.Loaded;
 import dev.acemagex.handandhearth.data.HearthData;
-import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.data.ProcessFile;
+import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Dose;
 import dev.acemagex.handandhearth.rules.Engine;

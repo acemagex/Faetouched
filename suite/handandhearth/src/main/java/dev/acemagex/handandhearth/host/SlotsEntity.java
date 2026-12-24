@@ -51,6 +51,8 @@ public abstract class SlotsEntity extends HostEntity {
     /** Made once, for whoever asks first, and kept for whoever takes it: no asking twice for a better one. */
     private record Made(End end, ItemStack stack) { }
 
+    private static final String COUNT = "_count";
+
     private final List<Slot> slots;
     /** What a save has in slots this block no longer has. */
     private final List<ItemStack> over = new ArrayList<>();
@@ -209,13 +211,17 @@ public abstract class SlotsEntity extends HostEntity {
         show();
     }
 
-    /** What the thing in a slot became: made now, or the same as when it was first asked for. Empty if whoever heard of it changed the slot meanwhile. */
+    /**
+     * What the thing in a slot became: made now, or the same as when it was first asked for. Empty if whoever heard of it changed
+     * the slot meanwhile. An empty stack if they left nothing of it: the slot is then done with, and it is for the caller to say so.
+     */
     private Optional<ItemStack> made(final int slot, final Lifted.Thing<Yield<Item>> t, @Nullable final ServerPlayer by) {
         final Slot here = slots.get(slot);
         final End end = end(t);
         if (here.made() != null && here.made().end().equals(end)) return Optional.of(here.made().stack());
         final ItemStack stack = make(here.thing(), t, by);
         if (slots.get(slot) != here || !reaches(slot)) return Optional.empty();
+        if (stack.isEmpty()) return Optional.of(ItemStack.EMPTY);
         slots.set(slot, new Slot(here.thing(), new Made(end, stack)));
         write();
         return Optional.of(stack);
@@ -280,10 +286,13 @@ public abstract class SlotsEntity extends HostEntity {
 
     /**
      * What is handed over if somebody takes what is {@link #ready}. Made here if nobody asked before, for a hopper takes it as
-     * read that it is then handed the very thing it was offered.
+     * read that it is then handed the very thing it was offered. Where nothing came of it, the slot is done with.
      */
     public final ItemStack offered(final int slot, @Nullable final ServerPlayer by) {
-        return Hands.lift(engine(), state, slot) instanceof final Lifted.Thing<Yield<Item>> t ? made(slot, t, by).orElse(ItemStack.EMPTY) : slots.get(slot).thing();
+        if (!(Hands.lift(engine(), state, slot) instanceof final Lifted.Thing<Yield<Item>> t)) return slots.get(slot).thing();
+        final Optional<ItemStack> what = made(slot, t, by);
+        if (what.filter(ItemStack::isEmpty).isPresent()) done(slot);
+        return what.orElse(ItemStack.EMPTY);
     }
 
     /** Whether all of what is offered has to be taken at once: its slot starts over then, and has no room for a rest. */
@@ -370,7 +379,7 @@ public abstract class SlotsEntity extends HostEntity {
             if (s == Slot.FREE) continue;
             final CompoundTag one = thing(k, s.thing(), registries);
             if (s.made() != null) {
-                one.put("made", s.made().stack().saveOptional(registries));
+                written(one, "made", s.made().stack(), registries);
                 one.putString("process", s.made().end().process().toString());
                 one.putString("stage", s.made().end().stage());
                 one.putString("fit", s.made().end().fit().name());
@@ -384,8 +393,19 @@ public abstract class SlotsEntity extends HostEntity {
     private static CompoundTag thing(final int slot, final ItemStack thing, final HolderLookup.Provider registries) {
         final CompoundTag one = new CompoundTag();
         one.putInt("slot", slot);
-        one.put("thing", thing.saveOptional(registries));
+        written(one, "thing", thing, registries);
         return one;
+    }
+
+    /** The game writes no stack of more than 99, and whoever hears of a making may make more: the number is written beside it. */
+    private static void written(final CompoundTag in, final String key, final ItemStack stack, final HolderLookup.Provider registries) {
+        in.put(key, stack.copyWithCount(1).saveOptional(registries));
+        in.putInt(key + COUNT, stack.getCount());
+    }
+
+    private static ItemStack read(final CompoundTag in, final String key, final HolderLookup.Provider registries) {
+        final ItemStack stack = ItemStack.parseOptional(registries, in.getCompound(key));
+        return in.contains(key + COUNT) ? stack.copyWithCount(in.getInt(key + COUNT)) : stack;
     }
 
     @Override
@@ -398,7 +418,7 @@ public abstract class SlotsEntity extends HostEntity {
             final CompoundTag one = all.getCompound(k);
             // the first stacks were saved without the numbers, the lowest layer first
             final int slot = one.contains("slot") ? one.getInt("slot") : k;
-            final ItemStack thing = ItemStack.parseOptional(registries, one.getCompound("thing"));
+            final ItemStack thing = read(one, "thing", registries);
             if (slot >= 0 && slot < slots.size()) slots.set(slot, new Slot(thing, made(one, registries)));
             else over.add(thing);
         }
@@ -409,7 +429,7 @@ public abstract class SlotsEntity extends HostEntity {
     private static Made made(final CompoundTag one, final HolderLookup.Provider registries) {
         final ResourceLocation process = ResourceLocation.tryParse(one.getString("process"));
         final Fit fit = Arrays.stream(Fit.values()).filter(f -> f.name().equals(one.getString("fit"))).findFirst().orElse(null);
-        final ItemStack stack = ItemStack.parseOptional(registries, one.getCompound("made"));
+        final ItemStack stack = read(one, "made", registries);
         return process == null || fit == null || stack.isEmpty() ? null : new Made(new End(process, one.getString("stage"), fit), stack);
     }
 }

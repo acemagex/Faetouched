@@ -22,7 +22,7 @@ A process for a vessel `takes` a batch: so much of each thing and of a fluid, on
 
 Where more than one process takes what is there, the one that names more of it by itself and not by a tag goes first, then the one that takes more of it, then the first by ID.
 
-**Adding to work that goes on.** While the work is young (its first stage, and too little done in it), more may be added. If all of it is a batch again, what was done to the rest is spread over what is new: four potatoes with 50 of a dose and four raw ones are eight with 25. If what is there is now the batch of another process, the young work gives way and that one begins. Once the work is well on, only pieces that stand just like it still go in.
+**Adding to work that goes on.** While the work is young (its first stage, and too little done in it), more may be added. If all of it is a batch again, what was done to the rest is spread over what is new: four potatoes with 50 of a dose and four raw ones are eight with 25. What is there says which process it is, never which of it went in first: if that is now the batch of another one, the young work gives way and that one begins. So a large batch can be put in piece by piece, though a smaller one begins on the way. Once the work is well on, only pieces that stand just like it still go in, each dose of them, and into a fluid that is worked alone nothing does.
 
 **What was made rests.** Nothing begins on what a vessel has made until something is added to it or it has been empty.
 
@@ -32,10 +32,10 @@ The use key with the main hand, at the mouth or on the block:
 
 - **With something that fills a pool with room for it:** one goes in. This goes before everything else.
 - **With something a batch here has a use for:** one of it goes in. A wrong mix can be made this way, and only never begins.
-- **With a bucket or any other fluid container:** a full one is poured in, and an empty one draws off, whole. What is at work cannot be drawn off.
+- **With a bucket or any other fluid container:** one that holds something is poured in, a bucket only whole, and an empty one draws off. What is at work cannot be drawn off.
 - **With an empty hand:** the last stack comes out. What is finished is made first. What is half worked comes out if its stage lets it, and remembers what was done to it; a tooltip says so. It goes on from there once it is back in a batch, in any vessel of that process. Sneaking makes no difference, so the pack's gesture works here too.
 
-What a vessel makes may be more than its eight stacks. The rest goes to whoever takes from it, or falls beside it.
+Whoever hears of a making (`run`, `MadeEvent`) may make more things of it than eight stacks: the rest goes to whoever takes from it, or falls beside it. Of a fluid there is never more than the vessel holds. If they leave nothing, the vessel is empty.
 
 ## The Lid
 

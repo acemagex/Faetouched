@@ -79,6 +79,11 @@ public abstract class HostBlock extends BaseEntityBlock {
         return presses(player.level()).may(player.getId(), act, player.level().getGameTime(), Util.getMillis());
     }
 
+    /** Whether the key that lifted something is still down. */
+    protected static boolean lifting(final Player player) {
+        return presses(player.level()).goesOn(player.getId(), Presses.Act.LIFT, player.level().getGameTime(), Util.getMillis());
+    }
+
     /** Whether the answer was yes; if not, they are told why. */
     public static boolean told(final ServerPlayer player, final Verdict answer) {
         answer.reason().ifPresent(why -> say(player, why));
@@ -88,6 +93,12 @@ public abstract class HostBlock extends BaseEntityBlock {
     /** Above the hotbar, where it does not pile up. */
     protected static void say(final ServerPlayer player, final Component line) {
         player.displayClientMessage(line, true);
+    }
+
+    /** Into the hand if it is free, else the pack, else at their feet; never more than the game's own stacks hold, or the rest would be lost as it is saved. */
+    protected static void give(final ServerPlayer player, final ItemStack what) {
+        final ItemStack left = what.copy();
+        while (!left.isEmpty()) ItemHandlerHelper.giveItemToPlayer(player, left.split(left.getMaxStackSize()), player.getInventory().selected);
     }
 
     protected static void sound(final HostEntity here, final SoundType type, final SoundEvent sound) {
@@ -109,7 +120,7 @@ public abstract class HostBlock extends BaseEntityBlock {
         if (f == null || !may.test(Presses.Act.LAY) || !told(player, here.mayTouch(new TouchActor.Player(player), TouchKind.INSERT))) return false;
         here.fill(f, 1);
         held.consume(1, player);
-        if (!player.hasInfiniteMaterials()) f.fill().leaves().ifPresent(left -> ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(left), player.getInventory().selected));
+        if (!player.hasInfiniteMaterials()) f.fill().leaves().ifPresent(left -> give(player, new ItemStack(left)));
         final SoundType sound = here.getBlockState().getSoundType();
         sound(here, sound, sound.getPlaceSound());
         return true;

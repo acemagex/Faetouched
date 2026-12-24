@@ -8,12 +8,14 @@ import dev.acemagex.handandhearth.host.Pieces;
 import dev.acemagex.handandhearth.stack.Heaps;
 import dev.acemagex.handandhearth.stack.StackRows;
 import dev.acemagex.handandhearth.test.Acts;
+import dev.acemagex.handandhearth.test.Can;
 import dev.acemagex.handandhearth.vessel.Lid;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.TestSwitch;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -37,6 +39,7 @@ public final class HandAndHearth {
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, HostBlock::usedSneaking);
         if (TestSwitch.on()) {
             modBus.addListener(RegisterHeddleEvent.class, Acts::register);
+            modBus.addListener(RegisterCapabilitiesEvent.class, Can::register);
             StackRows.listen();
         }
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, HearthData::onReload);

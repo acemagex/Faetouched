@@ -39,7 +39,7 @@ Who may not build (adventure mode) can use a rack, as they can a chest, but not 
 What comes off is the `lift` of the process file's stage ([data formats](data-formats.md)):
 
 - **A piece** is the very item laid down, name and all, with its work in the component `handandhearth:work`. Laid on a stack again it goes on from there. If nothing had happened to it yet it carries no component, and stacks with the others. Its tooltip says "Half worked".
-- **A thing** is what the file gives, after Heddle's outcome (`run`) and `MadeEvent`. It is made once, for whoever asks first, and stays the same while its layer waits: the first machine that asks to take it makes it, though it may not take it then. To look at it makes nothing. An outcome or a listener that fails is logged, and the thing is given all the same.
+- **A thing** is what the file gives, after Heddle's outcome (`run`) and `MadeEvent`. It is made once, for whoever asks first, and stays the same while its layer waits: the first machine that asks to take it makes it, though it may not take it then. To look at it makes nothing. An outcome or a listener that fails is logged, and the thing is given all the same. One that leaves nothing of it leaves the layer free; one that makes more than a stack of it gives all of that.
 - **Refused** leaves the layer where it is.
 
 Anyone may go on with what another began: a layer knows no owner.

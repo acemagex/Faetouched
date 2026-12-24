@@ -1,9 +1,9 @@
 package dev.acemagex.handandhearth.host;
 
-import dev.acemagex.heddle.api.TouchActor;
-import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.handandhearth.data.StationFile.Handle;
 import dev.acemagex.handandhearth.data.Stationed;
+import dev.acemagex.heddle.api.TouchActor;
+import dev.acemagex.heddle.api.TouchKind;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -16,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** The block of a station with things in slots: what a hand does at one of them, the same on a stack and on a surface. */
 public abstract class SlotsBlock extends HostBlock implements Stationed {
@@ -97,8 +96,7 @@ public abstract class SlotsBlock extends HostBlock implements Stationed {
         }
         if (tool != null) held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         sound(here, sound, sound.getBreakSound());
-        // into the hand if it is free, else the pack, else at their feet
-        ItemHandlerHelper.giveItemToPlayer(player, off.get(), player.getInventory().selected);
+        give(player, off.get());
         return true;
     }
 }

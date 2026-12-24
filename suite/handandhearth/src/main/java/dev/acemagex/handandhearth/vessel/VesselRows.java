@@ -18,6 +18,7 @@ import dev.acemagex.handandhearth.host.Pieces;
 import dev.acemagex.handandhearth.host.SlotsParts;
 import dev.acemagex.handandhearth.rules.Work;
 import dev.acemagex.handandhearth.test.Acts;
+import dev.acemagex.handandhearth.test.Can;
 import dev.acemagex.handandhearth.test.Scene;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Outputs;
@@ -30,21 +31,24 @@ import dev.acemagex.helve.api.Places;
 import dev.acemagex.helve.api.SurfaceHandle;
 import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.api.Use;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -63,6 +67,18 @@ public final class VesselRows {
     /** How often it was run, and how many more it makes of each stack. */
     private static int runs;
     private static int more;
+    /** A bucket of water that turns into brine by itself, or into a thing that is only good if both its doses are. */
+    private static final ResourceLocation STEEPS = ResourceLocation.fromNamespaceAndPath("handandhearth", "test_steeping");
+    private static final String STEEPS_FILE = """
+            { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "fluid": { "fluid": "minecraft:water", "amount": 1000 }, "most": 4 },
+              "stages": [{ "name": "steeping", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "lift": { "right": { "fluid": { "fluid": "minecraft:lava", "amount": 1000 }, "run": { "type": "test" } } } }] }""";
+    /** Two doses, each spoilt over 100. */
+    private static final ResourceLocation SPOILS = ResourceLocation.fromNamespaceAndPath("handandhearth", "test_spoiling");
+    private static final String SPOILS_FILE = """
+            { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "items": [{ "item": "minecraft:brick" }], "most": 4 },
+              "stages": [{ "name": "on", "doses": [{ "name": "one", "gains": 1, "right": { "min": 10, "max": 100 }, "most": 400 }, { "name": "two", "gains": 1, "right": { "min": 10, "max": 100 }, "most": 400 }] }] }""";
+    /** What else is done as one of them is made. */
+    private static Consumer<Outputs> heard = out -> { };
     /** From cold to as hot as fuel gets it. */
     private static final int HEATS = 200;
 
@@ -71,6 +87,7 @@ public final class VesselRows {
         public void apply(final RuleContext context, final Outputs out) {
             runs++;
             out.items().forEach(i -> i.grow(more));
+            heard.accept(out);
         }
     }
 
@@ -90,6 +107,10 @@ public final class VesselRows {
         rows.put("passes", VesselRows::passes);
         rows.put("keeps", VesselRows::keeps);
         rows.put("bars", VesselRows::bars);
+        rows.put("steeps", VesselRows::steeps);
+        rows.put("spoils", VesselRows::spoils);
+        rows.put("empties", VesselRows::empties);
+        rows.put("cans", VesselRows::cans);
     }
 
     // ---- the place -----------------------------------------------------------------------------------------------------
@@ -315,6 +336,77 @@ public final class VesselRows {
         });
     }
 
+    /** A fluid with nothing in it is a batch like any other: what is well on takes nothing in, neither a raw thing nor a half-worked one, and remembers a save. */
+    private static void steeps(final Scene s) {
+        Acts.files(s, Map.of(), Map.of(STEEPS, STEEPS_FILE, TURNS, TURNS_FILE), json -> DataResult.success(new Grows(json)));
+        s.afterwards(() -> heard = o -> { });
+        more = 0;
+        vessel(s, here -> {
+            final IFluidHandler f = pipe(s);
+            water(s, here, 2000);
+            works(s, here, "of two buckets", "test_steeping", 2, "time", 0);
+            pass(here, 50);
+            water(s, here, 2000);
+            works(s, here, "with as much again", "test_steeping", 4, "time", 25);
+            reload(s, here);
+            works(s, here, "after a load", "test_steeping", 4, "time", 25);
+            s.check(here.fits(of(Items.BRICK), true) == 1, "to young water nothing may be added");
+            pass(here, 75);
+            s.check(f.getFluidInTank(0).is(Fluids.LAVA), "steeped, a pipe sees " + f.getFluidInTank(0));
+            s.check(press(here, hand(s, of(Items.BRICK))).getCount() == 1 && handler(s, s.at).insertItem(0, of(Items.BRICK), false).getCount() == 1, "a brick went into what is done");
+            works(s, here, "after the brick", "test_steeping", 4, "time", 100);
+            heard = o -> o.fluids().getFirst().setAmount(6000);
+            s.check(f.drain(1000, FluidAction.EXECUTE).getAmount() == 1000 && here.poured().getAmount() == 3000 && f.drain(9000, FluidAction.SIMULATE).getAmount() == 3000, "of more than it holds there is " + here.poured() + " left");
+            s.ok("");
+        });
+    }
+
+    /** What is spoilt in one way and what is spoilt in another are no good one together. */
+    private static void spoils(final Scene s) {
+        Acts.files(s, Map.of(), Map.of(SPOILS, SPOILS_FILE), json -> DataResult.error(() -> "no outcomes here"));
+        vessel(s, here -> {
+            here.add(spoilt(150, 20), 1);
+            s.check(here.work(0).isPresent() && here.fits(spoilt(170, 30), true) == 1, "one that is spoilt in the same way does not go in: " + here.work(0));
+            s.check(here.fits(spoilt(20, 150), true) == 0, "one that is spoilt in another way goes in with it");
+            s.check(here.fits(spoilt(50, 50), true) == 0 && here.fits(of(Items.BRICK), true) == 0, "one that is right, or new, goes in with one that is spoilt");
+            s.ok("");
+        });
+    }
+
+    private static ItemStack spoilt(final long one, final long two) {
+        final ItemStack stack = of(Items.BRICK);
+        stack.set(Pieces.WORK.get(), new Work(SPOILS.toString(), "on", Map.of("one", 1000 * one, "two", 1000 * two)));
+        return stack;
+    }
+
+    /** Whoever hears of a making may leave nothing of it, and the vessel is free; and as it breaks they find nothing in it to take a second time. */
+    private static void empties(final Scene s) {
+        Acts.files(s, Map.of(), Map.of(TURNS, TURNS_FILE), json -> DataResult.success(new Grows(json)));
+        s.afterwards(() -> heard = o -> { });
+        runs = 0;
+        more = 0;
+        vessel(s, here -> {
+            final IItemHandler h = handler(s, s.at);
+            heard = o -> o.items().forEach(i -> i.setCount(0));
+            for (int n = 0; n < 2; n++) {
+                add(s, here, Items.BRICK, 3);
+                pass(here, 10);
+                s.check((n == 0 ? h.extractItem(0, 1, false) : press(here, hand(s, ItemStack.EMPTY))).isEmpty() && here.isEmpty() && runs == n + 1, "nothing was made of it, and it holds " + here.thing(0) + " after " + runs + " time(s)");
+            }
+            add(s, here, Items.BRICK, 3);
+            works(s, here, "with three more", "test_turning", 3, "time", 0);
+            pass(here, 10);
+            sweep(s);
+            final int[] taken = new int[1];
+            heard = o -> {
+                if (runs < 5) here.take(null).ifPresent(i -> taken[0] += i.getCount());
+            };
+            s.level.setBlock(s.at, Blocks.AIR.defaultBlockState(), 3);
+            s.check(taken[0] == 0 && runs == 3 && fallen(s, i -> i.is(Items.BRICK)) == 3, "as it broke " + taken[0] + " were taken, " + fallen(s, i -> true) + " fell, and it was made " + runs + " time(s)");
+            s.ok("");
+        });
+    }
+
     /** A bucket pours and draws what is not at work; a pipe draws only what was made, and pours in no more than some batch takes with what is there. */
     private static void pours(final Scene s) {
         hot(s, here -> {
@@ -341,6 +433,39 @@ public final class VesselRows {
             s.check(f.drain(1000, FluidAction.EXECUTE).isEmpty() && press(here, hand(s, of(Items.BUCKET))).is(Items.BUCKET), "the water of a stew was drawn off");
             s.ok("");
         });
+    }
+
+    /** What holds a fluid is poured out, however much room it has; of a stack of buckets none is lost where one does not fit whole; and the key that took something out does not go on with it. */
+    private static void cans(final Scene s) {
+        hot(s, here -> {
+            water(s, here, 1000);
+            s.check(press(here, hand(s, buckets(2))).getCount() == 1 && here.poured().getAmount() == 2000, "one of two buckets poured in makes " + here.poured());
+            water(s, here, 1500);
+            final FakePlayer p = hand(s, buckets(2));
+            s.check(press(here, p).getCount() == 2 && p.getInventory().countItem(Items.BUCKET) == 0 && here.poured().getAmount() == 3500, "with room for half a bucket two are " + p.getMainHandItem() + ", and it holds " + here.poured());
+
+            here.clearContent();
+            water(s, here, 1000);
+            s.check(Can.in(press(here, hand(s, Can.of(8000)))) == 5000 && here.poured().getAmount() == 4000, "a can that is half full made it " + here.poured());
+            s.check(Can.in(press(here, hand(s, Can.of(0)))) == 4000 && here.isEmpty(), "an empty can left " + here.poured());
+
+            potatoes(s, here);
+            pass(here, 2400);
+            final FakePlayer eats = hand(s, ItemStack.EMPTY);
+            s.check(use(s, eats, s.at).is(Items.BAKED_POTATO), "nothing came out");
+            final BlockHitResult at = new BlockHitResult(Vec3.atCenterOf(s.at).add(0, 0.5, 0), Direction.UP, s.at, false);
+            s.check(eats.gameMode.useItemOn(eats, s.level, eats.getMainHandItem(), InteractionHand.MAIN_HAND, at) == InteractionResult.CONSUME, "the key held on goes on with what it took out");
+            final FakePlayer other = hand(s, of(Items.BAKED_POTATO));
+            s.check(other.gameMode.useItemOn(other, s.level, other.getMainHandItem(), InteractionHand.MAIN_HAND, at) == InteractionResult.PASS, "a hand that took nothing out may not eat there");
+            s.ok("");
+        });
+    }
+
+    /** Buckets of water that stack, as some other mod's might. */
+    private static ItemStack buckets(final int count) {
+        final ItemStack stack = new ItemStack(Items.WATER_BUCKET, count);
+        stack.set(DataComponents.MAX_STACK_SIZE, 16);
+        return stack;
     }
 
     /** Hoppers put in only what some batch takes with all that is there, and take only what is finished. */

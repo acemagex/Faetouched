@@ -19,6 +19,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.TreeMap;
+import java.util.function.Predicate;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * A station as its file tells it (docs/data-formats.md).

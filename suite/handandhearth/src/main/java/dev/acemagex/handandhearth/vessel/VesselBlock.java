@@ -38,8 +38,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidActionResult;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 
 /**
  * A tub, a pot, a kettle: things and a fluid go in together and are worked as one batch (docs/vessel.md). A click puts one in or
@@ -100,7 +105,10 @@ public final class VesselBlock extends HostBlock implements Stationed {
     @Override
     protected ItemInteractionResult useItemOn(final ItemStack stack, final BlockState state, final Level level, final BlockPos pos, final Player player,
             final InteractionHand hand, final BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND || stack.isEmpty() || player.isSecondaryUseActive() || !works(level, state, stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (hand != InteractionHand.MAIN_HAND || stack.isEmpty() || player.isSecondaryUseActive()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        // the key that took this out is still down: it does not eat or place it
+        if (lifting(player)) return ItemInteractionResult.CONSUME;
+        if (!works(level, state, stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         return player instanceof final ServerPlayer server && level.getBlockEntity(pos) instanceof final VesselEntity here && used(server, here, stack, act -> pressed(server, act))
                 ? ItemInteractionResult.SUCCESS : ItemInteractionResult.CONSUME;
     }
@@ -155,21 +163,39 @@ public final class VesselBlock extends HostBlock implements Stationed {
         final SoundType sound = here.getBlockState().getSoundType();
         final Optional<ItemStack> out = here.take(player);
         if (out.isEmpty()) {
+            // whoever heard of the making left nothing of it
+            if (here.isEmpty()) return true;
             say(player, Component.translatable(here.flows(true, player).isEmpty() ? "handandhearth.station.not_yet" : "handandhearth.vessel.a_fluid"));
             return false;
         }
         sound(here, sound, sound.getBreakSound());
-        ItemHandlerHelper.giveItemToPlayer(player, out.get(), player.getInventory().selected);
+        give(player, out.get());
         return true;
     }
 
-    /** A bucket is poured out or filled, whole; a key held down does not draw off again what it has just poured in. */
+    /** What holds something is poured out, and what is empty is filled; a key held down does not draw off again what it has just poured in. */
     private static boolean pour(final ServerPlayer player, final VesselEntity here, final ItemStack held, final Predicate<Presses.Act> may) {
         final boolean in = FluidUtil.getFluidContained(held).isPresent();
         if (!may.test(in ? Presses.Act.LAY : Presses.Act.LIFT) || !told(player, here.mayTouch(new TouchActor.Player(player), in ? TouchKind.INSERT : TouchKind.EXTRACT))) return false;
-        if (FluidUtil.interactWithFluidHandler(player, InteractionHand.MAIN_HAND, new VesselFluids(here, player))) return true;
+        final VesselFluids fluids = new VesselFluids(here, player);
+        final IItemHandler pack = new PlayerMainInvWrapper(player.getInventory());
+        final FluidActionResult done = !in ? FluidUtil.tryFillContainerAndStow(held, fluids, pack, Integer.MAX_VALUE, player, true)
+                : pours(held, fluids) ? FluidUtil.tryEmptyContainerAndStow(held, fluids, pack, Integer.MAX_VALUE, player, true) : FluidActionResult.FAILURE;
+        if (done.isSuccess()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, done.getResult());
+            return true;
+        }
         say(player, Component.translatable(in ? "handandhearth.vessel.no_more" : "handandhearth.vessel.no_fluid"));
         return false;
+    }
+
+    /** Whether one of these gives as much as fits. A bucket gives all or nothing, and NeoForge would take one from a stack of them before it finds that out. */
+    private static boolean pours(final ItemStack held, final VesselFluids into) {
+        final IFluidHandlerItem one = held.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
+        if (one == null) return false;
+        final FluidStack all = one.drain(Integer.MAX_VALUE, FluidAction.SIMULATE);
+        final int goes = into.fill(all, FluidAction.SIMULATE);
+        return goes > 0 && !one.drain(all.copyWithAmount(goes), FluidAction.SIMULATE).isEmpty();
     }
 
     /** What the use key does at the lid: it turns it, whatever is in the hand, unless that fills a pool. */

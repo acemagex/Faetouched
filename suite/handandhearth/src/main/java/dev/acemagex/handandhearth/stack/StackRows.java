@@ -65,6 +65,8 @@ public final class StackRows {
     private static int runs;
     private static int heard;
     private static Runnable listener = () -> { };
+    /** How many an outcome of the row leaves of what is made. */
+    private static int leaves;
 
     private StackRows() {
     }
@@ -79,6 +81,7 @@ public final class StackRows {
         rows.put("sneaks", StackRows::sneaks);
         rows.put("machines", StackRows::machines);
         rows.put("made", StackRows::made);
+        rows.put("alters", StackRows::alters);
         rows.put("regrows", StackRows::regrows);
         rows.put("piles", StackRows::piles);
         rows.put("shut", StackRows::shut);
@@ -118,6 +121,13 @@ public final class StackRows {
     }
 
     /** Writes on the thing how often it ran. */
+    private record Leaves(JsonElement source) implements Outcome {
+        @Override
+        public void apply(final RuleContext ctx, final Outputs outputs) {
+            outputs.items().getFirst().setCount(leaves);
+        }
+    }
+
     private record Stamps(JsonElement source) implements Outcome {
         @Override
         public void apply(final RuleContext ctx, final Outputs outputs) {
@@ -394,6 +404,28 @@ public final class StackRows {
 
     private static String name(final ItemStack stack) {
         return stack.getHoverName().getString();
+    }
+
+    /** Whoever hears of a making may leave nothing of it, and its place is free; or more than the game writes as one stack, and none of it is lost with a save. */
+    private static void alters(final Scene s) {
+        Acts.files(s, Map.of(), Map.of(MADE, MADE_FILE), json -> DataResult.success(new Leaves(json)));
+        final StackEntity rack = rack(s, s.at);
+        final IItemHandler h = handler(s, s.at);
+        for (int n = 0; n < 2; n++) use(s, hand(s, of(Items.CLAY_BALL)), s.at);
+        pass(rack, 100);
+        leaves = 0;
+        s.check(h.extractItem(1, 1, false).isEmpty() && rack.layers() == 1, "of the layer that came to nothing there are still " + rack.layers() + " layers");
+        leaves = 200;
+        s.check(h.extractItem(0, 1, true).getCount() == 1, "of 200 a machine is offered " + h.extractItem(0, 1, true));
+        for (final int is : new int[] { 200, 136 }) {
+            rack.loadCustomOnly(rack.saveCustomOnly(s.level.registryAccess()), s.level.registryAccess());
+            s.check(rack.layers() == 1 && h.getStackInSlot(0).getCount() == is, "saved with " + is + " it has " + h.getStackInSlot(0) + " after a load");
+            if (is == 200) s.check(h.extractItem(0, 99, false).getCount() == 64, "a machine took more than a stack at once, or less");
+        }
+        final FakePlayer p = hand(s, ItemStack.EMPTY);
+        use(s, p, s.at);
+        s.check(p.getInventory().countItem(Items.BRICK) == 136 && rack.layers() == 0, "a hand got " + p.getInventory().countItem(Items.BRICK) + " of 136");
+        s.ok("");
     }
 
     /** What starts over gives all or nothing, and its layer stays. */
