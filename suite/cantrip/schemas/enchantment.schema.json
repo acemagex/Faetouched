@@ -16,10 +16,11 @@
     "cooldown": {
       "type": "integer",
       "minimum": 0,
-      "description": "Ticks of the player's clock before the effect fires again for them; default 0."
+      "description": "Ticks of the player's clock before the effect fires again for them; default 0.",
+      "maximum": 10000000
     },
     "break_effect": {
-      "$ref": "common.schema.json#/$defs/pieceList",
+      "$ref": "pieces.schema.json#/$defs/loneList",
       "description": "The pieces run on a creature this staff breaks, or first hits while it is broken. A damage piece names its element and amount.",
       "minItems": 1
     }
