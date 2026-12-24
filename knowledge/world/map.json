@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 343,
-  "total_kb": 2214.7,
+  "total_kb": 2216.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1838,17 +1838,18 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 5726,
-      "kb": 5.6,
+      "updated": "2026-12-23",
+      "bytes": 5878,
+      "kb": 5.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
-        "knowledge/gameplay/suite-roadmap/index.md"
+        "knowledge/gameplay/suite-roadmap/index.md",
+        "suite/handandhearth/docs/core.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -2547,8 +2548,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 5392,
-      "kb": 5.3,
+      "bytes": 6131,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -2722,8 +2723,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8013,
-      "kb": 7.8,
+      "bytes": 8096,
+      "kb": 7.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4786,7 +4787,7 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -6154,8 +6155,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9883,
-      "kb": 9.7,
+      "bytes": 10105,
+      "kb": 9.9,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
@@ -6705,7 +6706,7 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.2), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -6730,7 +6731,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7850,
+      "bytes": 7896,
       "kb": 7.7,
       "depth": 3,
       "covers": [
@@ -6771,9 +6772,9 @@
       "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3906,
-      "kb": 3.8,
+      "updated": "2026-12-23",
+      "bytes": 4034,
+      "kb": 3.9,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/rules.schema.json"
@@ -6814,8 +6815,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2410,
-      "kb": 2.4,
+      "bytes": 2570,
+      "kb": 2.5,
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
