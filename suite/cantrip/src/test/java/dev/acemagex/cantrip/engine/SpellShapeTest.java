@@ -114,6 +114,15 @@ class SpellShapeTest {
         assertEquals(0, past.taken);
         assertTrue(first.pushes.get(0).startsWith("16.0 from "), first.pushes.toString());
         assertEquals(10, new Bearer(high, BOLTS).shape().speed());
+        final Bearer pull = new Bearer(high.replace("\"knockback\":", "\"knockback\":-"), "{\"piece\":\"cantrip:line\",\"on_hit\":" + hit + "}");
+        final Harness.Stand pulled = pull.h.enemy("pulled", 100, 0, null, new Vec3(10, 0, 0));
+        assertEquals(Battle.CastResult.CAST, pull.h.battle.cast(pull.caster, 0));
+        assertTrue(pulled.pushes.get(0).startsWith("-16.0 from "), "and a pull no harder than a push: " + pulled.pushes);
+        final Bearer blink = new Bearer(high, "{\"piece\":\"cantrip:blink\"}");
+        final Vec3 from = blink.caster.pos;
+        assertEquals(Battle.CastResult.CAST, blink.h.battle.cast(blink.caster, 0));
+        assertEquals(128, blink.caster.pos.distanceTo(from), 0.001, "a blink may write less than the others");
+        assertEquals(128, blink.shape().range());
     }
 
     @Test
