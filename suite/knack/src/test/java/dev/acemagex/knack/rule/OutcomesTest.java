@@ -80,7 +80,9 @@ class OutcomesTest {
         assertEquals(List.of(A), off, "taken off, told once");
         // a fixed one stays without force, and does not shield the other
         final KnackSlots fixedFirst = KnackSlots.EMPTY.with("active", new KnackSlots.Conferred(A, true)).with("side", new KnackSlots.Conferred(A, false));
-        assertEquals(KnackSlots.EMPTY.with("active", new KnackSlots.Conferred(A, true)), KnackRules.remove(remove, fixedFirst, new ArrayList<>()).orElse(fixedFirst));
+        final List<ResourceLocation> stillHeld = new ArrayList<>();
+        assertEquals(KnackSlots.EMPTY.with("active", new KnackSlots.Conferred(A, true)), KnackRules.remove(remove, fixedFirst, stillHeld).orElse(fixedFirst));
+        assertEquals(List.of(), stillHeld, "the tool holds the knack yet, so its mode must not end");
         final KnackRules.Remove force = KnackRules.Remove.parse(TestEnv.json("{ \"knack\": \"mypack:a\", \"force\": true }")).getOrThrow();
         assertTrue(KnackRules.remove(force, fixedFirst, new ArrayList<>()).orElseThrow().isEmpty(), "with force every one goes");
     }

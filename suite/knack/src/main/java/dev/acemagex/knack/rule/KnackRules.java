@@ -238,7 +238,8 @@ public final class KnackRules {
         return Optional.of(before.with(slot.get().id(), new KnackSlots.Conferred(s.knack(), s.fixed())));
     }
 
-    /** knack:remove: by slot, or by knack from every slot holding it; a fixed one only with force. */
+    /** knack:remove: by slot, or by knack from every slot holding it; a fixed one only with force. A knack another slot
+     *  still holds is not told as taken off: the tool has it yet, so its mode goes on. */
     static Optional<KnackSlots> remove(final Remove s, final KnackSlots before, final List<ResourceLocation> takenOff) {
         KnackSlots after = before;
         for (final java.util.Map.Entry<String, KnackSlots.Conferred> e : before.slots().entrySet()) {
@@ -248,6 +249,7 @@ public final class KnackRules {
             if (!takenOff.contains(held.knack())) takenOff.add(held.knack());
             after = after.without(e.getKey());
         }
+        for (final KnackSlots.Conferred kept : after.slots().values()) takenOff.remove(kept.knack());
         return after.equals(before) ? Optional.empty() : Optional.of(after);
     }
 

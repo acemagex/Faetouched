@@ -145,6 +145,19 @@ const MUTANTS = [
     from: 'if (carried.isPresent() && carried.get().equals(k)) continue;', to: '', expect: 'RunningElsewhereTest' },
   { name: 'a tool on an activated knack ends the running mode', file: JAVA + 'act/Activation.java',
     from: 'if (carried.isPresent() && carriedActivated) return Optional.empty();', to: '', expect: 'ModeToEndTest' },
+  // pull request 203: five fixes from a bug hunt
+  { name: 'a number a hair past its top edge is refused', file: JAVA + 'behaviour/shared/Fields.java',
+    from: 'v > max + EDGE', to: 'v > max', expect: 'RampTest' },
+  { name: 'a file that is not JSON is only logged', file: JAVA + 'data/DefinitionsLoader.java',
+    from: 'unread.put(kind + id, kind + id + ": the file could not be read (" + ex + ")");', to: 'LOG.error("{}", ex.toString());', expect: 'DefinitionsLoaderTest' },
+  { name: 'a tool type\'s refusal replaces its knack\'s', file: JAVA + 'data/Definitions.java',
+    from: 'refused.put("tool type " + e.getKey(), r.error().get().message());', to: 'refused.put("knack " + e.getKey(), r.error().get().message());', expect: 'DefinitionsLoaderTest' },
+  { name: 'remove by knack stops at the first slot', file: JAVA + 'rule/KnackRules.java',
+    from: '            after = after.without(e.getKey());', to: '            after = after.without(e.getKey());\n            break;', expect: 'OutcomesTest' },
+  { name: 'remove ends the mode of a knack another slot holds', file: JAVA + 'rule/KnackRules.java',
+    from: 'for (final KnackSlots.Conferred kept : after.slots().values()) takenOff.remove(kept.knack());', to: '', expect: 'OutcomesTest' },
+  { name: 'one world\'s definitions reach the next', file: JAVA + 'run/Lifecycle.java',
+    from: 'definitions.serverStopped();', to: 'definitions.dropPrevious();', expect: 'LifecycleTest' },
 ];
 
 function args() {
