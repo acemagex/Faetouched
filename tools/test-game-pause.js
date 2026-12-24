@@ -193,10 +193,11 @@ const look = (m) => s.gameLook(m.scratch, m.deps);
   await test('slots says in its first line that everything stands still, and when it goes on', () => {
     const m = machine([client(5001)]);
     assert.match(s.status(m.scratch, m.deps), /^EVERYTHING STANDS STILL: the author's game is open \(pid 5001\)/);
+    assert.doesNotMatch(s.status(m.scratch, m.deps), /may start now/, 'and does not contradict itself');
     m.end(5001);
     assert.match(s.status(m.scratch, m.deps), /^EVERYTHING STANDS STILL: the author's game closed at \d\d:\d\d: nothing starts before \d\d:\d\d/);
     m.t += QUIET;
-    assert.match(s.status(m.scratch, m.deps), /^pack slots/);
+    assert.match(s.status(m.scratch, m.deps), /^pack slots[^]*a new build may start now/);
   });
 
   await test('whileGame waits as long as the look finds the game', async () => {

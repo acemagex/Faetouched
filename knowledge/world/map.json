@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 328,
-  "total_kb": 2071.6,
+  "total_kb": 2073.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2379,8 +2379,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4982,
-      "kb": 4.9,
+      "bytes": 5254,
+      "kb": 5.1,
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -2403,12 +2403,13 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 14373,
-      "kb": 14,
+      "bytes": 15886,
+      "kb": 15.5,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
         "tools/headless-slots.js",
+        "tools/game-pause.js",
         "tools/headless-test.json"
       ],
       "depends_on": [],
