@@ -26,7 +26,7 @@ Nothing runs on load (the author's call, 2026-12-01: "Don't start fully automati
 
 ## A garden to play
 
-**`/testworld garden`** lays a field of 12 by 12 grass blocks in the test dimension, far from the test plots, takes you to its edge in survival (a plot is staked in no other mode), fills your inventory up to one gardening tool and four seeds of each first kind, and says the steps in chat, from staking the plot to winning the garden. Given again it clears the field, ending a garden that still plays there, and starts over. It is not a test: whether the garden plays well is for the player to say. The field, the seeds and the steps are in `minecraft/kubejs/server_scripts/test_world/garden.js`; the plants are placeholders.
+**`/testworld garden`** lays a field of 12 by 12 grass blocks in the test dimension, far from the test plots, takes you to its edge in survival (a plot is staked in no other mode), fills your inventory up to one gardening tool and four seeds of each first kind, and says the steps in chat, from staking the plot to winning the garden. Given again it clears the field, ending a garden that still plays there, and starts over. Whether the garden plays well is for the player to say; test `G1` asks only that it can be staked, begun and won. The field, the seeds and the steps are in `minecraft/kubejs/server_scripts/test_world/garden.js`; the plants are placeholders.
 
 ## Modules
 

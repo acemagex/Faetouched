@@ -1,6 +1,6 @@
 // A garden to play by hand, for Trellis (issue 124; prototypes/test-world/README.md, "A garden to play").
 // Laid by /testworld garden in faetouched:testlab, far from the test plots and the showcase (z = 768): a field of grass
-// blocks just large enough for a small plot, what a first garden takes, and the steps in chat. Nothing here is a test.
+// blocks just large enough for a small plot, what a first garden takes, and the steps in chat. Test G1 asks Trellis whether all that can be played.
 
 var GP_DIM = 'faetouched:testlab'
 var GP_X = 0
