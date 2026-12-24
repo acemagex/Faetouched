@@ -21,7 +21,7 @@ Faults that delete players' items without a crash or a line in the log. Items lo
 - **Targets:** `biomesoplenty 21.1.0.14`.
 - **Problem:** `ChestBoatBOP` replaces the game's two save methods and writes only its wood. A chest boat of Biomes O' Plenty is empty after its chunk unloads, the world closes or it goes through a portal ([#2025](https://github.com/Glitchfiend/BiomesOPlenty/issues/2025), open).
 - **Fix:** at the end of both methods, the calls the game's own chest boat makes there (`addChestVehicleSaveData`, `readChestVehicleSaveData`). A loot table not opened yet is kept the same way.
-- **Without the fix again:** the boat ignores the saved contents and drops them at its next save.
+- **Without the fix again:** the boat ignores the saved contents, and its next save deletes them.
 - **Not mended:** the boats, with a chest or without, also forget that they are leashed.
 - **Remove when:** `theBoatAloneForgetsItsContents` fails: the mod then saves the contents itself.
 
