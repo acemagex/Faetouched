@@ -14,8 +14,10 @@ import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StrokeEnd;
 import dev.acemagex.stint.api.StrokeView;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -111,27 +113,36 @@ public final class Plunges {
         return BuiltInRegistries.SOUND_EVENT.getOptional(id).orElseGet(() -> SoundEvent.createVariableRangeEvent(id));
     }
 
-    /** What a plunge sounds and looks like, and its word to the smith; {@code cut} is Stint's own on a stroke cut short, which this one takes the place of. */
+    /** What a plunge sounds and looks like, and its word to the smith. */
     private static void show(final ServerPlayer smith, final BlockPos pos, final TroughEntity.Quench q, final Optional<Component> cut) {
         final ServerLevel level = smith.serverLevel();
         final double heat = q.plunged().metal().glow(q.plunged().now().degrees());
         AnnealSounds.play(level, pos, () -> sound(q.bath().sound()), 1, (float) (0.8 + 0.4 * heat));
         level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 6 + (int) (14 * heat), 0.25, 0.05, 0.25, 0.03);
         final Reading r = q.plunged();
-        final Reading after = new Reading(r.state(), r.work(), r.metal(), q.after());
-        final int crooked = (int) Math.round(q.after().quenched().warp() * 100);
-        switch (q.plunge()) {
-            case HARDENED -> StationBlock.say(smith, after.withDanger(cut.map(why -> Component.translatable("anneal.quench.hardened.cut", why, crooked)).orElseGet(() -> Component.translatable("anneal.quench.hardened", crooked))));
-            case SOFT -> StationBlock.say(smith, after.withDanger(Component.translatable("anneal.quench.soft", r.hardening()).withStyle(ChatFormatting.GOLD)));
-            case CRACKED -> {
-                AnnealSounds.play(level, pos, AnnealSounds.STRIKE_COLD, 1, 1);
-                StationBlock.say(smith, Component.translatable(after.crackingApart() ? "anneal.quench.cracked.near" : "anneal.quench.cracked", q.after().cracks(), r.work().shaping().crack().most())
-                        .withStyle(after.crackingApart() ? ChatFormatting.RED : ChatFormatting.GOLD));
-            }
-            case BROKEN -> {
-                AnnealSounds.play(level, pos, AnnealSounds.RUINED, 1, 1);
-                StationBlock.say(smith, Component.translatable("anneal.lost.broken").withStyle(ChatFormatting.RED));
-            }
-        }
+        if (q.plunge() == Piece.Plunge.CRACKED) AnnealSounds.play(level, pos, AnnealSounds.STRIKE_COLD, 1, 1);
+        if (q.plunge() == Piece.Plunge.BROKEN) AnnealSounds.play(level, pos, AnnealSounds.RUINED, 1, 1);
+        StationBlock.say(smith, word(q.plunge(), new Reading(r.state(), r.work(), r.metal(), q.after()), cut));
+    }
+
+    /**
+     * The one line a smith reads after a plunge. {@code cut} is Stint's own word on a stroke cut short, which this line takes the
+     * place of: it goes first, whatever the colour made of the piece. Only one that broke says nothing of it: its colour broke it.
+     */
+    static Component word(final Piece.Plunge how, final Reading after, final Optional<Component> cut) {
+        final int cracks = after.now().cracks();
+        final int most = after.work().shaping().crack().most();
+        return switch (how) {
+            case HARDENED -> after.withDanger(line("anneal.quench.hardened", cut, (int) Math.round(after.now().quenched().warp() * 100)));
+            case SOFT -> after.withDanger(line("anneal.quench.soft", cut, after.hardening()).withStyle(ChatFormatting.GOLD));
+            case CRACKED -> after.crackingApart() ? line("anneal.quench.cracked.near", cut, cracks, most).withStyle(ChatFormatting.RED)
+                    : line("anneal.quench.cracked", cut, cracks, most).withStyle(ChatFormatting.GOLD);
+            case BROKEN -> Component.translatable("anneal.lost.broken").withStyle(ChatFormatting.RED);
+        };
+    }
+
+    /** The text of this key; for a stroke cut short its shorter form, {@code .cut}, which begins with the reason. */
+    private static MutableComponent line(final String key, final Optional<Component> cut, final Object... with) {
+        return cut.map(why -> Component.translatable(key + ".cut", Stream.concat(Stream.of(why), Arrays.stream(with)).toArray())).orElseGet(() -> Component.translatable(key, with));
     }
 }

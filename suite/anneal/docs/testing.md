@@ -31,6 +31,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
 | `PieceStateTest` | The piece survives being saved and sent |
 | `ReadingTest` | Which danger is said after a line at the trough |
+| `PlungesTest` | The line after a plunge begins with why the stroke was cut short, unless the piece broke |
 | `VisitTest` | When a smith is in the middle of a stroke, so that the attack key undoes nothing (`Visit.drawing`, which `Visit.guard` asks too) |
 | `PureTest` | No game class is named in `rules` |
 | `LangTest` | Every text the code, the sounds and the IDs ask for stands in `en_us.json` |

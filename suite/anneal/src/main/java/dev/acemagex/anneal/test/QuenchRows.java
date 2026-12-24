@@ -236,17 +236,22 @@ final class QuenchRows {
         s.check(untouched(s.trough().held()), "their death plunged it: " + Scene.at(s.trough()));
         // one who has changed dimension is there already as Stint tells it, and so may a trough be, at the same place
         final ServerLevel nether = s.level.getServer().getLevel(Level.NETHER);
-        nether.setBlock(s.troughPos(), AnnealBlocks.QUENCH_TROUGH.get().defaultBlockState(), 3);
-        final TroughEntity other = (TroughEntity) nether.getBlockEntity(s.troughPos());
-        other.fill(new FluidStack(Fluids.WATER, 1000));
-        other.lay(forged(s, 781, 2));
+        s.check(nether != null, "this server has no Nether, so the row shows nothing of a journey");
         final FakePlayer away = s.smith("anneal_away");
-        away.setServerLevel(nether);
-        tell(s, away, pressed, StrokeEnd.LEFT, StepReason.LEFT, 0.4);
-        away.setServerLevel(s.level);
-        final boolean spared = untouched(other.held());
-        other.clear();
-        nether.setBlock(s.troughPos(), Blocks.AIR.defaultBlockState(), 3);
+        final boolean spared;
+        try {
+            nether.setBlock(s.troughPos(), AnnealBlocks.QUENCH_TROUGH.get().defaultBlockState(), 3);
+            final TroughEntity other = (TroughEntity) nether.getBlockEntity(s.troughPos());
+            other.fill(new FluidStack(Fluids.WATER, 1000));
+            other.lay(forged(s, 781, 2));
+            away.setServerLevel(nether);
+            tell(s, away, pressed, StrokeEnd.LEFT, StepReason.LEFT, 0.4);
+            spared = untouched(other.held());
+            other.clear();
+        } finally {
+            away.setServerLevel(s.level);
+            nether.setBlock(s.troughPos(), Blocks.AIR.defaultBlockState(), 3);
+        }
         s.check(spared, "a journey to another dimension plunged the piece at the same place there");
         s.check(untouched(s.trough().held()), "a journey to another dimension plunged it: " + Scene.at(s.trough()));
         tell(s, p, pressed, StrokeEnd.LEFT, StepReason.LEFT, 0.4);
