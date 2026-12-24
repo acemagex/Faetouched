@@ -1,8 +1,20 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 105,
+  "count": 109,
   "entries": [
+    {
+      "id": "draw-in-front",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Drawn in Front: What the Ring Needs From Heddle",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/diegetic-ui/draw-in-front.md",
+      "summary": "Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does."
+    },
     {
       "id": "enchanting-and-mining",
       "category": "gameplay",
@@ -14,6 +26,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/enchanting-and-mining.md",
       "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
+    },
+    {
+      "id": "factories",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Factories",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/factories.md",
+      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
     },
     {
       "id": "catalog-and-simulation",
@@ -98,6 +122,42 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/craft-designs.md",
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
+    },
+    {
+      "id": "grades-by-craft",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Grades by Craft",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/grades-by-craft.md",
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff."
+    },
+    {
+      "id": "grades-in-use",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Grades in Use",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/grades-in-use.md",
+      "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed."
+    },
+    {
+      "id": "reusable-patterns",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Reusable Profession Structural Patterns",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/reusable-patterns.md",
+      "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,..."
     },
     {
       "id": "stage-gating",
@@ -194,6 +254,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/custom-mob-engineering.md",
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "hunting-together",
+      "category": "world",
+      "date": "2026-12-24",
+      "title": "Hunting Together: Packs, Turns & the Hound",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/hunting-together.md",
+      "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it."
     },
     {
       "id": "leshy-design",
@@ -748,18 +820,6 @@
       "summary": "Parked Vision Pillar 4 rotating market design: 2026-12-10 freeze, Create Numismatics removal, Create-6 stock-keeper ruling, and ratchet simulator takeaways."
     },
     {
-      "id": "factories",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Factories",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/factories.md",
-      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
-    },
-    {
       "id": "machines-and-gear",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -794,18 +854,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
       "summary": "First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques."
-    },
-    {
-      "id": "reusable-patterns",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Reusable Profession Structural Patterns",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/professions/reusable-patterns.md",
-      "summary": "Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and..."
     },
     {
       "id": "contracts-and-choices",
