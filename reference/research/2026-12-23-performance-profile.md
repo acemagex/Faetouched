@@ -53,6 +53,41 @@ One pair on a quiet computer, through a portal the player built, over the minute
 
 Teleporting there gave 0 and 1. The frames of several seconds from midday, when the computer was busy, didn't come back.
 
+## New land against made land
+
+The same flight over land that didn't exist yet, and again once it did. Late frames a minute, three pairs on a busy computer:
+
+| | New | Made |
+|---|---|---|
+| Pair 1 | 220 | 6 |
+| Pair 2 | 209 | 20 |
+| Pair 3 | 297 | 55 |
+
+**It is the making of land, not the flying.** In pair 2 the computer was over the limit for the new half. On a quiet computer new land gave 0 to 21 late frames in each of six stretches of a minute; made land isn't measured there.
+
+What worked beside the picture over new land, in processors of 16, at about 28 new chunks a second:
+
+| Threads | Processors |
+|---|---|
+| World generation (C2ME's workers) | 3.0 to 4.4 |
+| Streams Reflowing, looking for rivers | 1.6 to 1.9 |
+| KubeJS's web server | 0.96 |
+| JourneyMap's map tasks | 0.3 to 0.6 |
+| Just Enough Structures, listing loot | 0.3 to 0.4 |
+
+The drawing thread itself used 0.2 to 0.3 of a processor. The graphics card needed 2.7 to 3.3 ms a frame, and 6.2 with shaders. **Neither the drawing nor the card is what makes the picture late.**
+
+## Memory
+
+Java's collector (G1) over new land:
+
+- **How often:** 68 to 103 pauses a minute, 0.9 to 1.5 seconds a minute together.
+- **How long:** 16 to 19 ms in the middle, the longest while flying 47 ms. While a world loads up to 148 ms.
+- **Why so often:** the game makes 1.5 to 1.9 GB of short-lived data a second there, against 0.9 to 1.2 over made land.
+- **What stays:** 3.5 GB after a thorough clearing. The heap grows to 6.1 to 7.4 GB.
+
+A pause of 16 ms makes one frame about three times as long as usual at 120 pictures a second. It is no late frame here, though it may be felt as unevenness. Which mod makes the data isn't measured yet.
+
 ## How busy the computer is while the author plays
 
 One evening's play with our builds and test servers stopped (2026-12-23, 21:42 to 22:13), counted every ten seconds from outside. Processors of 16:
@@ -72,7 +107,7 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 
 ## What is not the cause
 
-- **Garbage collection:** the longest pause was 44 ms.
+- **Java clearing its memory:** no pause while flying was longer than 47 ms. It is no cause of the long hitches, but it takes its share of the small ones (see "Memory").
 - **Immersive Portals on entering the Nether**, on a quiet computer: the run with it was the smoother one. One pair.
 - **The server thread's priority:** six rounds within one flight showed no difference.
 - **The recorder:** it adds about 3.4% to the mean frame over new land.
@@ -99,6 +134,6 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 - The visible window, and the hitch on returning to it with and without Dynamic FPS.
 - New land with and without C2ME, Unium and Immersive Portals; world generation by mod.
 - Standing still, a big Create base, a dense forest, many creatures, gases, the inventory with EMI.
-- Memory by mod, the heap the pack needs, start-up.
+- Which mod makes the short-lived data, whether a smaller or larger heap is smoother, start-up.
 - How busy the computer is while the author flies into new land.
 - What Discord's clip recorder costs while Minecraft runs. The logs of the scripted runs don't show it, but they leave out programs this small.
