@@ -65,7 +65,7 @@ public interface Workpieces {
 
     /**
      * The item a workpiece was placed from (a copy), used or not, so what is made of it can depend on it (a rule reads it as
-     * {@link #PLACED}, also once the piece is gone); empty for one
+     * {@link #PLACED_FROM}, also once the piece is gone); empty for one
      * placed by code, or where there is none. {@code pos} is either block of a tall one. Server only: clients are not sent it.
      * Since 0.14.0.
      */
