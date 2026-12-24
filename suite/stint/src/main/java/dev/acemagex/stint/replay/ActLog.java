@@ -1,5 +1,6 @@
 package dev.acemagex.stint.replay;
 
+import dev.acemagex.heddle.api.CellMask;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -19,8 +20,12 @@ public final class ActLog {
     private final long begun;
     private final UUID player;
     private final Strokes strokes = new Strokes();
-    private final List<Recording.Act> acts = new ArrayList<>();
+    private final List<Heard> acts = new ArrayList<>();
+    private Optional<CellMask> left = Optional.empty();
     private String lacks;
+
+    /** An act and its form: what the step refused of it stands in it only once the step has heard it. */
+    private record Heard(int at, String step, CompoundTag kept, ActForm<?> form, Object act) { }
 
     public ActLog(final ResourceLocation file, final ResourceLocation sequence, final List<Recording.Step> steps, final Recording.Start start, final Frame here, final long begun, final UUID player) {
         this.file = Objects.requireNonNull(file, "file");
@@ -39,9 +44,18 @@ public final class ActLog {
             lack("not only its player worked on it");
             return;
         }
-        final Optional<CompoundTag> kept = ActForms.of(type).flatMap(f -> f.save(settings, act, here, strokes));
+        final Optional<ActForm<?>> form = ActForms.of(type);
+        final Optional<CompoundTag> kept = form.flatMap(f -> f.save(settings, act, here, strokes));
         if (kept.isEmpty()) lack("the acts of its step " + step + " (" + type + ") have no form to keep");
-        else acts.add(new Recording.Act((int) (now - begun), step, kept.get()));
+        else acts.add(new Heard((int) (now - begun), step, kept.get(), form.get(), act));
+    }
+
+    /** The stint ended, its piece left like this (as it stands, turned); {@code worked}: it completed or failed. */
+    public void ended(final boolean worked, final Optional<CellMask> cells, final long now) {
+        left = cells.map(c -> Turn.cells(c, Turn.back(here.turn())));
+        // an end no act brought about would not come by playing the acts
+        if (!worked) lack("its stint was cut short");
+        else if (acts.isEmpty() || acts.get(acts.size() - 1).at() != now - begun) lack("its stint ended by itself, not by an act");
     }
 
     /** What it cannot hold; the first thing said stays. */
@@ -54,6 +68,6 @@ public final class ActLog {
     }
 
     public Recording recording() {
-        return new Recording(file, sequence, steps, start, acts, Optional.ofNullable(lacks));
+        return new Recording(file, sequence, steps, start, acts.stream().map(h -> new Recording.Act(h.at(), h.step(), h.kept(), h.form().refused(h.act()))).toList(), left, Optional.ofNullable(lacks));
     }
 }

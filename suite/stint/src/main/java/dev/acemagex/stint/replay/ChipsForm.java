@@ -48,6 +48,11 @@ final class ChipsForm implements ActForm<CarveStep.Chips> {
                 there.out(k.eye()), k.reach(), new ArrayList<>()));
     }
 
+    @Override
+    public int refused(final Object act) {
+        return ((CarveStep.Chips) act).refused().size();
+    }
+
     private static PickSample moved(final PickSample s, final BlockPos by) {
         return new PickSample(s.at().map(a -> a instanceof Anchor.Face f ? new Anchor.Face(f.pos().offset(by), f.face(), f.u(), f.v()) : a), s.face(), s.part(), s.millis(), s.chips());
     }
