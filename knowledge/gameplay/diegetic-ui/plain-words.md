@@ -64,6 +64,7 @@ Partly. **Diegesis** is free to use and close to the idea, with a view that flie
 - **The reading stand comes last.** Until then the spellbook keeps its present screen, with a page added for what you wear.
 - **A small throwaway test may be built.**
 - **One click sends a finished thing to a block nearby.** Your words: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
+- **Words stand beside the part you look at,** and always in front (2026-12-23, after the test).
 
 ## What Comes First
 

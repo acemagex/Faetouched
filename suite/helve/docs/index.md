@@ -26,8 +26,9 @@ Working things by hand: parts that live in the world, with no menu (`helve`, pac
 | File | Kind | Read when you need... |
 |---|---|---|
 | [surfaces.md](surfaces.md) | spec | to put parts in the world, or to know what is checked before your code hears of a use |
+| [fans.md](fans.md) | spec | to let one player choose among a few things in the air |
 | [sending.md](sending.md) | spec | to let a player send a thing to a surface nearby, or to take what is sent |
 
 ## Not Built Yet
 
-Fans of choices, pages, looking closer, the narrator and a size setting for the words are designed only ([the design](../../../knowledge/gameplay/diegetic-ui/library.md)).
+No mod in the suite opens a fan so far. Pages, labels on a fan's choices, looking closer, the narrator and a size setting for the words are designed only ([the design](../../../knowledge/gameplay/diegetic-ui/library.md)).

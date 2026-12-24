@@ -99,5 +99,14 @@
   "cantrip.status.faetouched.burning": "burning",
   "cantrip.status.faetouched.rooted": "a root",
   "cantrip.status.faetouched.cut_f": "less Fire resistance",
-  "cantrip.status.faetouched.cut_l": "less Lightning resistance"
+  "cantrip.status.faetouched.cut_l": "less Lightning resistance",
+  "item.faetouched.haft_pickaxe": "Test Pickaxe of Parts",
+  "item.faetouched.haft_axe": "Test Axe of Parts",
+  "item.faetouched.haft_sword": "Test Sword of Parts",
+  "item.faetouched.haft_pickaxe_head": "Pickaxe Head",
+  "item.faetouched.haft_axe_head": "Axe Head",
+  "item.faetouched.haft_whetstone": "Whetstone",
+  "item.faetouched.haft_rag": "Rag",
+  "item.faetouched.haft_mending_bench": "Mending Bench",
+  "block.faetouched.haft_mending_bench": "Mending Bench"
 }

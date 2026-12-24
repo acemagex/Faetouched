@@ -163,7 +163,8 @@ final class Sending {
             changed(p);
             return;
         }
-        to.tell(new SurfaceMessages.Flew(p.serverLevel().dimension(), start, m.to(), m.toPart(), p.serverLevel().getGameTime()));
+        // From a surface of their own, only they see it fly: where that surface stands is nobody else's business.
+        (s.isPrivate() ? s : to).tell(new SurfaceMessages.Flew(p.serverLevel().dimension(), start, m.to(), m.toPart(), p.serverLevel().getGameTime()));
     }
 
     private static void changed(final ServerPlayer p) {
