@@ -75,6 +75,7 @@ public final class Rows {
         ROWS.put("grown", Rows::grown);
         ROWS.put("commanded", Rows::commanded);
         ROWS.put("chopped", Rows::chopped);
+        FellRows.add(ROWS);
     }
 
     private Rows() {
@@ -105,6 +106,10 @@ public final class Rows {
     /** The tests' own touch guard, registered under the test switch only. */
     public static Verdict guard(final TouchQuery query) {
         return guarded ? Verdict.no(Component.literal("a test says no")) : Verdict.yes();
+    }
+
+    static void guarded(final boolean on) {
+        guarded = on;
     }
 
     // ---- what the rows ask -----------------------------------------------------------------------------------------

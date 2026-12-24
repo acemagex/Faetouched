@@ -139,6 +139,166 @@
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
       "from": "StillThere.THERE : StillThere.GONE",
       "to": "StillThere.THERE : StillThere.THERE"
+    },
+    {
+      "name": "by hand: an axe begins it with no sneaking",
+      "key": "pollard/begins-with-axe-and-sneak",
+      "row": "pollard-begun",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "(!rules.sneaking() || player.isSecondaryUseActive()) &&",
+      "to": ""
+    },
+    {
+      "name": "by hand: anything in the hand begins it",
+      "key": "pollard/begins-with-axe-and-sneak",
+      "row": "pollard-begun",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "&& (rules.with().isEmpty() || rules.with().get().is(player.getMainHandItem()))",
+      "to": ""
+    },
+    {
+      "name": "by hand: the no comes after all the work",
+      "key": "pollard/begins-with-axe-and-sneak",
+      "row": "pollard-begun",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "ctx.player().flatMap(player -> refusal(tree, identity, player));",
+      "to": "Optional.empty();"
+    },
+    {
+      "name": "by hand: the notch stays where the first click was",
+      "key": "pollard/falls-to-its-notch",
+      "row": "pollard-notched",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/NotchPath.java",
+      "from": "return true;",
+      "to": "return false;"
+    },
+    {
+      "name": "by hand: the notch steers nothing",
+      "key": "pollard/falls-to-its-notch",
+      "row": "pollard-notched",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java",
+      "from": "Worked.of(stint).falls(tree.lean())",
+      "to": "tree.lean().toward()"
+    },
+    {
+      "name": "by hand: the axe is hardly worn",
+      "key": "pollard/falls-to-its-notch",
+      "row": "pollard-notched",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "tree.radius() / 2",
+      "to": "0"
+    },
+    {
+      "name": "by hand: sawn through it stands on",
+      "key": "pollard/sawn-through-falls-as-it-leans",
+      "row": "pollard-loose",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "ctx.choreograph(GONE, (int) Math.max(0, state.saw().gone() - ctx.now()), new CompoundTag());",
+      "to": ""
+    },
+    {
+      "name": "by hand: a hinge that is gone still steers",
+      "key": "pollard/sawn-through-falls-as-it-leans",
+      "row": "pollard-loose",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "ctx.state(state.still(state.whole()));",
+      "to": "ctx.state(state.still(state.whole() - 1));"
+    },
+    {
+      "name": "by hand: every notch is a true one",
+      "key": "pollard/true-notch-holds",
+      "row": "pollard-pulled",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Worked.java",
+      "from": "trueness = Math.clamp(step.score().orElse(0), 0, 1);",
+      "to": "trueness = 1;"
+    },
+    {
+      "name": "by hand: every notch is a rough one",
+      "key": "pollard/true-notch-holds",
+      "row": "pollard-pulled",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Worked.java",
+      "from": "trueness = Math.clamp(step.score().orElse(0), 0, 1);",
+      "to": "trueness = 0;"
+    },
+    {
+      "name": "by hand: it tips against its lean with no wedge",
+      "key": "pollard/wedged-against-its-lean",
+      "row": "pollard-wedged",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/WedgesStep.java",
+      "from": "if (places == 0) {",
+      "to": "if (places >= 0) {"
+    },
+    {
+      "name": "by hand: a wedge out of nothing",
+      "key": "pollard/wedged-against-its-lean",
+      "row": "pollard-wedged",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/WedgesStep.java",
+      "from": "if (ctx.draw(1) instanceof DrawResult.Lacking) {",
+      "to": "if (false) {"
+    },
+    {
+      "name": "by hand: two wedges in one place",
+      "key": "pollard/wedged-against-its-lean",
+      "row": "pollard-wedged",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/WedgesStep.java",
+      "from": "|| ctx.props(ctx.step()).stream().anyMatch(w -> w.key().equals(key(n)))",
+      "to": ""
+    },
+    {
+      "name": "by hand: the wedges are lost",
+      "key": "pollard/wedged-against-its-lean",
+      "row": "pollard-wedged",
+      "file": "pollard/src/main/resources/data/pollard/stint/sequence/fell.json",
+      "from": "\"returns\": \"on_complete\"",
+      "to": "\"returns\": \"never\""
+    },
+    {
+      "name": "by hand: let go too early it falls",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-later",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "case HOLDS -> { }",
+      "to": "case HOLDS -> through(ctx, 1);"
+    },
+    {
+      "name": "by hand: let go, and the cut is as before",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-later",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "ctx.state(state.still(saw.done(ctx.now())));",
+      "to": "ctx.state(state.still(state.done()));"
+    },
+    {
+      "name": "by hand: whoever saws goes, and the cut with them",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-later",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "state.still(Math.min(state.whole() - 1, state.saw().done(ctx.now())))",
+      "to": "state.still(0)"
+    },
+    {
+      "name": "by hand: the bark of a thick trunk is inside it",
+      "key": "pollard/cut-on-its-bark",
+      "row": "pollard-stout",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Bark.java",
+      "from": "return radius / PIXELS;",
+      "to": "return Math.min(radius, 8) / PIXELS;"
+    },
+    {
+      "name": "by hand: cut off higher up it is worked on",
+      "key": "pollard/given-up-is-over",
+      "row": "pollard-given",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "&& t.height() >= was.getInt(HEIGHT)",
+      "to": ""
+    },
+    {
+      "name": "by hand: another tree takes over the work",
+      "key": "pollard/given-up-is-over",
+      "row": "pollard-given",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "t.family().toString().equals(was.getString(FAMILY)) &&",
+      "to": ""
     }
   ]
 }

@@ -4,7 +4,7 @@ summary: Short design for felling Dynamic Trees by hand, read by how each tree l
 kind: proposal
 status: draft
 date: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - suite/pollard/docs/index.md
 relates_to:
@@ -90,15 +90,14 @@ On paper, over every lean: aiming anywhere with a rough notch and no wedges land
 
 **Missing:**
 
-1. A step held until it creaks, with a warning and a limit. Pollard builds its own, as [tillering a bow](bows-by-the-bend.md) does. If the two come out alike, Stint may take them over.
-2. Lines and wedges on a round trunk: Stint's lie on whole block faces.
-3. Stint's carving on a standing tree. It works only on its own workpiece, so the first notch is two traced strokes with the cut drawn dark, not chips taken out.
+1. Stint's carving on a standing tree. It works only on its own workpiece, so the notch is two traced strokes with the cut drawn dark, not chips taken out.
+2. One held step for all crafts. Pollard's back cut is its own, as [tillering a bow](bows-by-the-bend.md) is. If the two come out alike, Stint may take them over.
 
 Not now: the felled log as something to haul, trim and carve.
 
 ## Smallest Version First
 
-**The rules and a command:** read a tree's lean, and fell it a given way ([built](../../../suite/pollard/docs/index.md)). Then the three acts with the plumb line. The tilted drawing is tried on its own, in a throwaway client, and is built only if the author likes the pictures and it costs no frames.
+**The rules and a command,** then **the three acts with the plumb line and the strip**: both [built](../../../suite/pollard/docs/index.md). The tilted drawing is tried on its own, in a throwaway client, and is built only if the author likes the pictures and it costs no frames.
 
 ## Tests Without the Author
 
@@ -118,4 +117,7 @@ Not now: the felled log as something to haul, trim and carve.
 ## Questions for the Author
 
 1. **Four ways to fall, or any angle?** Default: four. Any angle would need a fall of our own in place of Dynamic Trees', and the branch rule and the felled log would have to work at every angle.
-2. **Does ordinary chopping stay for big trees?** Default: yes. If big trees may only be felled by hand, their trunks need a guard against axes, saws and machines.
+2. **Which tool saws?** Default: the axe in hand, so one tool does it all. A saw of its own would be one more thing to make and carry.
+3. **What do badly driven wedges cost?** Default: nothing but the ring that says so. They could split and be lost, or let the tree slip round to its lean.
+4. **Do the wedges come back?** Default: yes, all of them, when the tree falls.
+5. **Does ordinary chopping stay for big trees?** Default: yes. If big trees may only be felled by hand, their trunks need a guard against axes, saws and machines.

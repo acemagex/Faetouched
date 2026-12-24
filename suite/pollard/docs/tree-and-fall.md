@@ -3,9 +3,12 @@ title: "Pollard: The Tree and Its Fall"
 summary: "How Pollard finds a Dynamic Trees tree, works out its lean, fells it one of four ways, breaks its branches and counts the wood; commands and tests."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
-  - suite/pollard/src/main/java/dev/acemagex/pollard/**
+  - suite/pollard/src/main/java/dev/acemagex/pollard/rules/**
+  - suite/pollard/src/main/java/dev/acemagex/pollard/tree/**
+  - suite/pollard/src/main/java/dev/acemagex/pollard/command/**
+  - suite/pollard/src/main/java/dev/acemagex/pollard/test/**
   - suite/pollard/src/test/java/dev/acemagex/pollard/**
   - suite/pollard/testing/**
 depends_on:
@@ -20,12 +23,13 @@ relates_to:
 
 | Package | Holds |
 |---|---|
-| `rules` | Plain rules, no Dynamic Trees class: the lean, the limbs, the wood's share, what a data file may say |
+| `rules` | Plain rules, no Dynamic Trees class: the lean, the notch's hold, the saw, the limbs, the wood's share, what a data file may say |
 | `tree` | All that names Dynamic Trees: a standing trunk, the target kind, the felling, the outcome |
+| `fell`, `item`, `client` | [Felling by hand](by-hand.md): its steps, its items, and what a client draws |
 | `command` | `/pollard` |
 | `test` | The server rows, behind Heddle's test switch |
 
-Pollard listens to no tick and saves nothing. While nobody fells a tree it costs nothing.
+On the server Pollard listens to no tick and saves nothing of its own: Stint keeps the work on a tree. While nobody fells one it costs nothing.
 
 ## The Lean
 
@@ -42,11 +46,14 @@ A touch on a trunk, at most 4 blocks above its foot, finds the tree. A touch on 
 | `min_radius` | 5 | Radius of the lowest trunk block in pixels, 1 to 24 |
 | `min_height` | 3 | Blocks of straight trunk, 1 to 64 |
 | `species` | any | List of Dynamic Trees species IDs |
+| `with` | any | What a player's main hand must hold: an item, or a tag with `#` |
+| `sneaking` | `false` | Whether a player must sneak |
 
 - **Too thin or too short:** refused, with a word to the player.
-- **Another species, a limb, roots or a touch too high:** not this kind. Nor is a plant whose log is not in `#minecraft:logs`, such as the cactus and the giant mushrooms of Dynamic Trees Plus.
+- **A tree the player may not take down** (Heddle's touch guards for breaking it): refused, with the guard's reason. Work that has begun is not asked again until the fall.
+- **Another species, a limb, roots, a touch too high, the wrong hand or no sneaking:** not this kind. Nor is a plant whose log is not in `#minecraft:logs`, such as the cactus and the giant mushrooms of Dynamic Trees Plus.
 - **Numbers:** `radius`, `height`, `lean` (degrees).
-- **Gone** once the trunk is gone, is of another family, or is more than a pixel thinner than when it was found (losing its bark takes one). **Unknown** while its chunk is not loaded; the kind never loads one.
+- **Gone** once the trunk is gone, is of another family, is lower than when it was found, or is more than a pixel thinner (losing its bark takes one). **Unknown** while its chunk is not loaded; the kind never loads one.
 - **Claims** every Dynamic Trees branch and trunk bark, but no roots.
 
 ## The Outcome: `pollard:fell`
@@ -56,11 +63,11 @@ A touch on a trunk, at most 4 blocks above its foot, finds the tree. A touch on 
 { "type": "pollard:fell", "toward": "lean" }
 ```
 
-It fells the target's tree, or the one at the question's position when there is no target. `toward` is `north`, `east`, `south`, `west`, `lean` (the default: the nearest of the four to its lean) or `away` (the way the player faces; without a player, its lean).
+It fells the target's tree, or the one at the question's position when there is no target. `toward` is `north`, `east`, `south`, `west`, `lean` (the default: the nearest of the four to its lean), `away` (the way the player faces; without a player, its lean) or `aimed` (what the notch and the hinge of the tree's Stint record make of its lean; without a record, its lean).
 
 **Asked first,** in this order: Heddle's touch guards, then for a player the game's break event, which claims listen to. If either says no, the tree stands and the player is told why. Heddle asks its guards once more from that event, as for any break, so a guard that refuses a player's breaking refuses their felling too.
 
-**The fall is Dynamic Trees' own:** its cut, its falling tree, its sounds, the hurt it does, and the wood at the foot when it is down. Pollard gives the direction and the wood. The outcome does not wear the axe, as chopping does: that is for the work that ends in it.
+**The fall is Dynamic Trees' own:** its cut, its falling tree, its sounds, the hurt it does, and the wood at the foot when it is down. Pollard gives the direction and the wood. The outcome does not wear the axe, as chopping does: the back cut has done that.
 
 ## Which Branches Break
 
@@ -91,5 +98,5 @@ Operators only. Each takes the tree looked at, or one at a position, touched any
 ## Tests
 
 - **JUnit** (`node tools/suite.js gradle :pollard:test`): the rules, the settings and the language file. No test loads a Dynamic Trees class.
-- **Server rows** (`testing/world.json`), on a bare server with Dynamic Trees: `node tools/suite.js server --bare --wait 60`. They plant trees block by block, so each count of logs and sticks can be worked out on paper.
+- **Server rows** (`testing/world.json`), on a bare server with Dynamic Trees: `node tools/suite.js server --bare --wait 60`. They plant trees block by block, so each count of logs and sticks can be worked out on paper. The rows of felling by hand look for a spot near by whose tree leans as they need, and two stand-ins do each act through Stint's interface. No server row holds a mouse button: the picks and all that is drawn need a client.
 - **Planted faults** (`testing/world-faults.json`): `node tools/suite.js world-faults --mod pollard`. Each must stop at its own row.

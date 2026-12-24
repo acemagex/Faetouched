@@ -10,5 +10,13 @@
   { "id": "pollard-thick", "watches": ["pollard/bark-is-trunk"], "cmd": "pollard test row thick", "waitFor": "\\[pollard-test\\] thick ok", "failOn": "\\[pollard-test\\] thick FAIL", "timeoutMin": 2 },
   { "id": "pollard-grown", "watches": ["pollard/under-limb-to-sticks"], "cmd": "pollard test row grown", "waitFor": "\\[pollard-test\\] grown ok", "failOn": "\\[pollard-test\\] grown FAIL", "timeoutMin": 3 },
   { "id": "pollard-commanded", "watches": ["pollard/any-part-by-command"], "cmd": "pollard test row commanded", "waitFor": "\\[pollard-test\\] commanded ok", "failOn": "\\[pollard-test\\] commanded FAIL", "timeoutMin": 2 },
-  { "id": "pollard-chopped", "watches": ["pollard/gone-or-unknown"], "cmd": "pollard test row chopped", "waitFor": "\\[pollard-test\\] chopped ok", "failOn": "\\[pollard-test\\] chopped FAIL", "timeoutMin": 2 }
+  { "id": "pollard-chopped", "watches": ["pollard/gone-or-unknown"], "cmd": "pollard test row chopped", "waitFor": "\\[pollard-test\\] chopped ok", "failOn": "\\[pollard-test\\] chopped FAIL", "timeoutMin": 2 },
+  { "id": "pollard-begun", "watches": ["pollard/begins-with-axe-and-sneak"], "cmd": "pollard test row begun", "waitFor": "\\[pollard-test\\] begun ok", "failOn": "\\[pollard-test\\] begun FAIL", "timeoutMin": 2 },
+  { "id": "pollard-notched", "watches": ["pollard/falls-to-its-notch"], "cmd": "pollard test row notched", "waitFor": "\\[pollard-test\\] notched ok", "failOn": "\\[pollard-test\\] notched FAIL", "timeoutMin": 4 },
+  { "id": "pollard-loose", "watches": ["pollard/sawn-through-falls-as-it-leans"], "cmd": "pollard test row loose", "waitFor": "\\[pollard-test\\] loose ok", "failOn": "\\[pollard-test\\] loose FAIL", "timeoutMin": 2 },
+  { "id": "pollard-pulled", "watches": ["pollard/true-notch-holds"], "cmd": "pollard test row pulled", "waitFor": "\\[pollard-test\\] pulled ok", "failOn": "\\[pollard-test\\] pulled FAIL", "timeoutMin": 3 },
+  { "id": "pollard-wedged", "watches": ["pollard/wedged-against-its-lean"], "cmd": "pollard test row wedged", "waitFor": "\\[pollard-test\\] wedged ok", "failOn": "\\[pollard-test\\] wedged FAIL", "timeoutMin": 2 },
+  { "id": "pollard-later", "watches": ["pollard/half-done-stands"], "cmd": "pollard test row later", "waitFor": "\\[pollard-test\\] later ok", "failOn": "\\[pollard-test\\] later FAIL", "timeoutMin": 2 },
+  { "id": "pollard-stout", "watches": ["pollard/cut-on-its-bark"], "cmd": "pollard test row stout", "waitFor": "\\[pollard-test\\] stout ok", "failOn": "\\[pollard-test\\] stout FAIL", "timeoutMin": 2 },
+  { "id": "pollard-given", "watches": ["pollard/given-up-is-over"], "cmd": "pollard test row given", "waitFor": "\\[pollard-test\\] given ok", "failOn": "\\[pollard-test\\] given FAIL", "timeoutMin": 3 }
 ]

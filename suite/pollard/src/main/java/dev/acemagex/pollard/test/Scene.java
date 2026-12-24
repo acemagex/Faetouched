@@ -9,11 +9,13 @@ import com.dtteam.dynamictrees.tree.species.Species;
 import com.dtteam.dynamictrees.worldgen.DynamicTreeGenerationContext;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+import dev.acemagex.pollard.rules.Lean;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -58,7 +60,7 @@ final class Scene {
     final ServerLevel level;
     final String row;
     /** The lowest trunk block of the row's tree: one block above the middle of the floor. */
-    final BlockPos base;
+    BlockPos base;
     private boolean over;
 
     Scene(final ServerLevel level, final String row) {
@@ -122,6 +124,19 @@ final class Scene {
     }
 
     // ---- the place ------------------------------------------------------------------------------------------------
+
+    /** Moves the row to a spot near by whose tree leans as it needs: a lean follows from the place alone. To be laid anew. */
+    void move(final Predicate<Lean> leans) {
+        final BlockPos middle = level.getSharedSpawnPos();
+        for (int up = 150; up < 190; up++) for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
+            final BlockPos spot = middle.offset(x, 0, z).atY(up);
+            if (leans.test(Lean.at(spot))) {
+                base = spot;
+                return;
+            }
+        }
+        fail("no tree near by leans as this row needs");
+    }
 
     /** Empty air over a floor of stone, its chunks kept loaded, and no random tick, by which a tree without leaves would rot. */
     void lay(final Runnable then) {
@@ -249,7 +264,11 @@ final class Scene {
 
     /** A stand-in beside the trunk with an axe, facing this way. */
     FakePlayer feller(final GameType mode, final Direction facing) {
-        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes("pollard_a".getBytes(StandardCharsets.UTF_8)), "pollard_a"));
+        return feller("pollard_a", mode, facing);
+    }
+
+    FakePlayer feller(final String name, final GameType mode, final Direction facing) {
+        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
         p.setGameMode(mode);
         p.moveTo(base.getX() + 0.5 - 2 * facing.getStepX(), base.getY(), base.getZ() + 0.5 - 2 * facing.getStepZ(), facing.toYRot(), 0);
         p.getInventory().clearContent();

@@ -20,6 +20,8 @@ import dev.acemagex.stint.api.StepType;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.data.Readers;
 import dev.acemagex.stint.data.StintData;
+import dev.acemagex.stint.step.HammerStep;
+import dev.acemagex.stint.step.Mark;
 import dev.acemagex.stint.step.TraceStep;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,7 +37,7 @@ import org.junit.jupiter.api.Test;
 /** The files that make a felling, read as the game reads them. A test may name Heddle's and Stint's internals; the jar may not. */
 class ShippedTest {
 
-    private static final Map<ResourceLocation, StepType<?, ?, ?>> TYPES = Map.of(SawStep.ID, new SawStep(), WedgesStep.ID, new WedgesStep(),
+    private static final Map<ResourceLocation, StepType<?, ?, ?>> TYPES = Map.of(SawStep.ID, new SawStep(), WedgesStep.ID, new WedgesStep(), Mark.ID, Mark.INSTANCE, HammerStep.ID, new HammerStep(),
             TraceStep.ID, new TraceStep(id -> id.equals(NotchPath.ID) ? Optional.of(new NotchPath()) : Optional.empty()));
     private static final ResourceLocation FELL = ResourceLocation.fromNamespaceAndPath("pollard", "fell");
 

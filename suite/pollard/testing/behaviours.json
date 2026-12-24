@@ -54,6 +54,46 @@
       "name": "gone-or-unknown",
       "says": "a felled tree is gone at once, and one in a chunk that is not loaded is unknown and loads nothing",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
+    },
+    {
+      "name": "begins-with-axe-and-sneak",
+      "says": "a sneaking click with an axe begins a felling, any other click does not, and where a guard says no nothing is begun",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
+    },
+    {
+      "name": "falls-to-its-notch",
+      "says": "notched on a side and sawn until it creaks a tree falls to its notch, for as much wood as chopping gives, and the axe is worn",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/NotchPath.java"
+    },
+    {
+      "name": "sawn-through-falls-as-it-leans",
+      "says": "sawn right through a tree falls by itself, and as it leans",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java"
+    },
+    {
+      "name": "true-notch-holds",
+      "says": "a tree that leans hard to a side of its notch is pulled round by a rough notch and held by a true one",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Worked.java"
+    },
+    {
+      "name": "wedged-against-its-lean",
+      "says": "a tree that leans away from its notch stands until as many wedges as its lean asks for are driven, and the wedges come back",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/WedgesStep.java"
+    },
+    {
+      "name": "half-done-stands",
+      "says": "let go too early or left alone a tree stands, and what is sawn stays sawn for whoever goes on",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java"
+    },
+    {
+      "name": "cut-on-its-bark",
+      "says": "a trunk three blocks thick is notched and sawn on its bark",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Bark.java"
+    },
+    {
+      "name": "given-up-is-over",
+      "says": "the work on a tree is over once it is chopped, cut off higher up or another tree stands there",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
     }
   ]
 }
