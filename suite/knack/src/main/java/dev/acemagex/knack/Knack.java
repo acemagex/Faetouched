@@ -96,6 +96,7 @@ public final class Knack {
                 e -> dev.acemagex.knack.command.KnackCommands.register(e.getDispatcher(), DEFINITIONS, KNACKS_IMPL, RUNNING));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent.class, e -> COSTS.forget(e.getEntity().getUUID()));
         new Lifecycle(RUNNING, DEFINITIONS, Knack::real).register(NeoForge.EVENT_BUS);
+        // whatever the cause, a server's reload or a client's packet: the row tags-reload can send only the second
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.TagsUpdatedEvent.class, e -> KNACKS_IMPL.tagsChanged());
         modBus.addListener(RegisterPayloadHandlersEvent.class, FormatPayload::register);
         modBus.addListener(RegisterHeddleEvent.class, Knack::registerHeddle);
