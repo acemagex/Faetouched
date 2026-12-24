@@ -55,7 +55,7 @@ final class Grip {
         final LivingEntity who;
         final Vec3 way;
         final float damage;
-        final Flight flight = new Flight();
+        final Flight flight;
         /** Where they were at the last tick, and at the one before it. */
         Vec3 last;
         Vec3 before;
@@ -64,6 +64,7 @@ final class Grip {
             this.who = who;
             this.way = way;
             this.damage = damage;
+            flight = new Flight(way.x, way.z);
             last = who.position();
             before = last;
         }

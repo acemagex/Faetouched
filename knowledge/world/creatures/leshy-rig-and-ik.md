@@ -63,7 +63,7 @@ What a creature does hangs on moments in its clips: when the antlers hook, when 
 | Gore: its head is down, 5 blocks from them | `leshy.mob.json`, `over.notice`; `gore_notice` in the tree repeats it | `test-leshy-moves.js` |
 | Grab: `shut`; throw: `let_go` | `gait/leshy.json` `moves`, plus 3 ticks | `test-leshy-moves.js` |
 | Path of the hand, take-off and landing of a leap or climb | `gait/leshy.json` `moves` alone; the scripts read it there | `test-leshy-moves.js`, `test-leshy-leap.js` |
-| Hound's bite: `snap`, `snap_end` | `hound.animation.json`: the jaws shut, the head is down; plus 2 ticks | `test-hound-moves.js` |
+| Hound's bite: `snap`, `snap_end` | `hound.animation.json`: the jaws shut, the head is down; plus 2 ticks. `bite_notice` in the tree repeats `snap` | `test-hound-moves.js` |
 
 **When a clip is redone:** export it (`tools/mob-export.js` writes the gait file), run both tests, and write into the body file what they say. The 18 ticks of warning before a gore are the author's, so a clip that hooks sooner is the clip's fault.
 

@@ -3,7 +3,7 @@ package dev.acemagex.instinct.way;
 /**
  * One who was thrown, watched from tick to tick until a wall stops them or they come to rest. A player's own game moves them, and
  * learns of the throw only once word of it is there: until then they are where they were let go, and count as on the ground they
- * last stood on. In between, a tick may bring no word of them, and the next one that of two.
+ * last stood on. In between, a tick may bring no word of them, and the next one that of two: so one such tick alone is no stop.
  *
  * <p>A wall takes only the speed that goes into it, and leaves what goes along it. So a stop is looked for along x and along z.
  */
@@ -30,10 +30,14 @@ public final class Flight {
         boolean before(boolean alongX);
     }
 
-    /** What they went along one axis in the last two ticks that brought word of them. */
+    /** What they went along one axis in the last two ticks that brought word of them; at first, what they were thrown with. */
     private static final class Along {
         private double went;
         private double before;
+
+        Along(final double thrown) {
+            went = Math.abs(thrown);
+        }
 
         boolean stops(final double gone) {
             return went > FAST && gone < went * LEFT || before > FAST && gone < before * LEFT_OF_TWO;
@@ -45,11 +49,19 @@ public final class Flight {
         }
     }
 
-    private final Along x = new Along();
-    private final Along z = new Along();
+    private final Along x;
+    private final Along z;
     private int age;
+    /** Ticks without word of them, since the last that brought some. */
+    private int silent;
     private double went;
     private boolean flew;
+
+    /** The throw: blocks a tick along x and z. */
+    public Flight(final double x, final double z) {
+        this.x = new Along(x);
+        this.z = new Along(z);
+    }
 
     /** How many ticks it has been watched for. */
     public int age() {
@@ -59,17 +71,24 @@ public final class Flight {
     /** A tick: how far they went in it along x and z, either way; whether they count as on the ground; and the walls before them. */
     public Now tick(final double goneX, final double goneZ, final boolean grounded, final Walls walls) {
         if (++age > LASTS) return Now.RESTS;
-        final double gone = Math.hypot(goneX, goneZ);
-        if (gone > TORN) return Now.RESTS;
-        final double last = went;
-        final boolean stopsX = x.stops(Math.abs(goneX));
-        final boolean stopsZ = z.stops(Math.abs(goneZ));
-        if (gone > 0.01) {
-            went = gone;
-            x.goes(Math.abs(goneX));
-            z.goes(Math.abs(goneZ));
-        }
+        final double all = Math.hypot(goneX, goneZ);
+        if (all > TORN) return Now.RESTS;
         if (age <= SET_DOWN) return Now.FLIES;
+        final boolean word = all > 0.01;
+        if (!word && (!flew || ++silent < 2)) return Now.FLIES;
+        final int ticks = word ? silent + 1 : 1; // that this step took
+        final double gone = all / ticks;
+        final double alongX = Math.abs(goneX) / ticks;
+        final double alongZ = Math.abs(goneZ) / ticks;
+        final double last = went;
+        final boolean stopsX = x.stops(alongX);
+        final boolean stopsZ = z.stops(alongZ);
+        if (word) {
+            silent = 0;
+            went = gone;
+            x.goes(alongX);
+            z.goes(alongZ);
+        }
         if (stopsX && walls.before(true) || stopsZ && walls.before(false)) return Now.STRUCK;
         flew |= gone >= FAST;
         return flew && grounded && gone < FAST && last < FAST ? Now.RESTS : Now.FLIES;
