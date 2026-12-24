@@ -4,6 +4,7 @@ import dev.acemagex.pollard.rules.Aim;
 import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.Lean;
 import dev.acemagex.pollard.rules.Saw;
+import dev.acemagex.pollard.rules.Timber;
 import dev.acemagex.pollard.rules.TreeRules;
 import dev.acemagex.pollard.tree.Trunk;
 import dev.acemagex.stint.api.StepState;
@@ -106,7 +107,7 @@ final class FellRows {
 
     // ---- the four ways ---------------------------------------------------------------------------------------------------
 
-    /** Notched on a side and sawn from the other until it creaks, it falls to the notch; whoever begins may walk round to another side before the first stroke. It gives the wood chopping gives and wears the axe as chopping does. */
+    /** Notched on a side and sawn from the other until it creaks, it falls to the notch; whoever begins may walk round to another side before the first stroke. It leaves its log that way, and no wood besides, and wears the axe as chopping does. */
     private static void notched(final Scene s, final List<Direction> left) {
         if (left.isEmpty()) {
             s.ok();
@@ -124,7 +125,9 @@ final class FellRows {
                 s.check(a.wear() == RADIUS / 2, "the axe is worn by " + a.wear() + ", not " + RADIUS / 2);
                 s.fallen(() -> {
                     s.check(!s.stands(), "something of it still stands");
-                    s.gave(Items.OAK_LOG, LOGS, 0);
+                    final Timber log = s.log().timber().orElseThrow();
+                    s.check(log.toward() == side && log.length() == LOGS, "notched in the " + side + " it leaves a log " + log.length() + " long to the " + log.toward());
+                    s.gave(Items.OAK_LOG, 0, 0);
                     notched(s, left.subList(1, left.size()));
                 });
             }));

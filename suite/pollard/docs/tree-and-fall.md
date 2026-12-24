@@ -25,11 +25,13 @@ relates_to:
 |---|---|
 | `rules` | Plain rules, no Dynamic Trees class: the lean, the notch's hold, the saw, the limbs, the wood's share, what a data file may say |
 | `tree` | All that names Dynamic Trees: a standing trunk, the target kind, the felling, the outcome |
-| `fell`, `item`, `client` | [Felling by hand](by-hand.md): its steps, its items, and what a client draws |
+| `fell`, `item` | [Felling by hand](by-hand.md): its steps and its items |
+| `log` | [The felled log](felled-log.md): the entity, its landing, the work on it |
+| `client` | What a client draws of both |
 | `command` | `/pollard` |
 | `test` | The server rows, behind Heddle's test switch |
 
-On the server Pollard listens to no tick and saves nothing of its own: Stint keeps the work on a tree. While nobody fells one it costs nothing.
+On the server Pollard listens to no tick. Stint keeps the work on a tree; all Pollard saves is the logs that lie about. While nobody fells a tree it costs nothing.
 
 ## The Lean
 
@@ -60,10 +62,10 @@ A touch on a trunk, at most 4 blocks above its foot, finds the tree. A touch on 
 
 <!-- schema: rule#/$defs/outcome -->
 ```json
-{ "type": "pollard:fell", "toward": "lean" }
+{ "type": "pollard:fell", "toward": "lean", "log": false }
 ```
 
-It fells the target's tree, or the one at the question's position when there is no target. `toward` is `north`, `east`, `south`, `west`, `lean` (the default: the nearest of the four to its lean), `away` (the way the player faces; without a player, its lean) or `aimed` (what the notch and the hinge of the tree's Stint record make of its lean; without a record, its lean).
+It fells the target's tree, or the one at the question's position when there is no target. `toward` is `north`, `east`, `south`, `west`, `lean` (the default: the nearest of the four to its lean), `away` (the way the player faces; without a player, its lean) or `aimed` (what the notch and the hinge of the tree's Stint record make of its lean; without a record, its lean). With `log` the tree leaves [a log](felled-log.md) in place of its kept wood; without it, the default, all its wood drops.
 
 **Asked first,** in this order: Heddle's touch guards, then for a player the game's break event, which claims listen to. If either says no, the tree stands and the player is told why. Heddle asks its guards once more from that event, as for any break, so a guard that refuses a player's breaking refuses their felling too.
 
@@ -81,7 +83,7 @@ It fells the target's tree, or the one at the question's position when there is 
 
 ## The Wood
 
-A falling tree gives what chopping it gives, with the same tool. Dynamic Trees counts a log for every 4,096 voxels and a stick for every eighth of one left over. The kept wood is counted that way; the broken wood gives the sticks still missing from the whole tree's count. So no wood is won or lost, whichever way it falls.
+A falling tree gives what chopping it gives, with the same tool. Dynamic Trees counts a log for every 4,096 voxels and a stick for every eighth of one left over. The kept wood is counted that way; the broken wood gives the sticks still missing from the whole tree's count. So no wood is won or lost, whichever way it falls. A log that is left holds the kept wood, and gives it as it is cut up.
 
 A family that has no stick, as a nether fungus may, gives its whole wood as logs. The leaves' drops are Dynamic Trees' own.
 
@@ -98,5 +100,5 @@ Operators only. Each takes the tree looked at, or one at a position, touched any
 ## Tests
 
 - **JUnit** (`node tools/suite.js gradle :pollard:test`): the rules, the settings and the language file. No test loads a Dynamic Trees class.
-- **Server rows** (`testing/world.json`), on a bare server with Dynamic Trees: `node tools/suite.js server --bare --wait 60`. They plant trees block by block, so each count of logs and sticks can be worked out on paper. The rows of felling by hand look for a spot near by whose tree leans as they need, and two stand-ins do each act through Stint's interface. No server row holds a mouse button: the picks and all that is drawn need a client.
+- **Server rows** (`testing/world.json`), on a bare server with Dynamic Trees: `node tools/suite.js server --bare --wait 60`. They plant trees block by block, so each count of logs and sticks can be worked out on paper. The rows of felling by hand look for a spot near by whose tree leans as they need, and two stand-ins do each act through Stint's interface. The rows of the log fell a whole oak to the north and work on what it leaves. No server row holds a mouse button: the picks and all that is drawn need a client.
 - **Planted faults** (`testing/world-faults.json`): `node tools/suite.js world-faults --mod pollard`. Each must stop at its own row.

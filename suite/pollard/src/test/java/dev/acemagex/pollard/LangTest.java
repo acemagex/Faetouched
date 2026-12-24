@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** No player reads a raw key: every text the code and the sounds ask for stands in the language file, and so does each item's name. */
+/** No player reads a raw key: every text the code and the sounds ask for stands in the language file, and so does the name of each item and of the log. */
 class LangTest {
 
     private static final Path ASSETS = Path.of(System.getProperty("pollard.assets"));
@@ -42,6 +42,8 @@ class LangTest {
         try (Stream<Path> items = Files.list(ASSETS.resolve("models/item"))) {
             items.forEach(f -> asked.add("item.pollard." + f.getFileName().toString().replace(".json", "")));
         }
+
+        asked.add("entity.pollard.felled_log");
 
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         assertEquals(asked, new TreeSet<>(words.keySet()));

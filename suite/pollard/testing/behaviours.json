@@ -94,6 +94,41 @@
       "name": "given-up-is-over",
       "says": "the work on a tree is over once it is chopped, cut off higher up or another tree stands there, and only who works on it may chop it",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
+    },
+    {
+      "name": "log-lies",
+      "says": "a tree felled by hand leaves one solid log where it came down, saved, which sinks when nothing bears it",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java"
+    },
+    {
+      "name": "log-is-the-wood",
+      "says": "a log and the sticks of what broke are worth as much as the tree chopped the ordinary way",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java"
+    },
+    {
+      "name": "log-finds-room",
+      "says": "a log lies on what is low in its way, is drawn back from what is high, and drops as wood where it has no room",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java"
+    },
+    {
+      "name": "log-chopped-to-pieces",
+      "says": "an axe takes a log to pieces blow by blow for its wood, where the guards allow it, and nothing else does",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java"
+    },
+    {
+      "name": "limbs-come-off",
+      "says": "a hold on a limb cuts it off, a cut let be keeps its depth, and one hold goes on from limb to limb",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java"
+    },
+    {
+      "name": "cut-into-lengths",
+      "says": "a hold on the stem cuts it in two there, both pieces lie where the whole lay, and one block is the end of the work",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java"
+    },
+    {
+      "name": "log-is-one-persons",
+      "says": "while one works on a log nobody else may, and once they are gone another goes on with it",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java"
     }
   ]
 }

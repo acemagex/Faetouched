@@ -9,6 +9,7 @@ import com.dtteam.dynamictrees.tree.species.Species;
 import com.dtteam.dynamictrees.worldgen.DynamicTreeGenerationContext;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+import dev.acemagex.pollard.log.FelledLog;
 import dev.acemagex.pollard.rules.Lean;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -233,6 +234,17 @@ final class Scene {
             if (b instanceof BranchBlock || b instanceof TrunkShellBlock || b instanceof SoilBlock) return true;
         }
         return false;
+    }
+
+    /** The felled logs that lie here. */
+    List<FelledLog> logs() {
+        return level.getEntitiesOfClass(FelledLog.class, box());
+    }
+
+    FelledLog log() {
+        final List<FelledLog> all = logs();
+        check(all.size() == 1, all.size() + " logs lie here, not one");
+        return all.get(0);
     }
 
     /** How many of an item lie about. */

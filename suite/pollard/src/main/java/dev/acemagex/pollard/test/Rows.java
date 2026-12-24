@@ -55,7 +55,7 @@ public final class Rows {
     /** The whole oak of the wood rows: 8 blocks of trunk and four limbs of 3, 12 logs and 5 sticks when chopped. */
     private static final int LIMB_UP = 4;
     /** One of Dynamic Trees' own oaks, as it writes the shape of a tree. */
-    private static final String GROWN = "JOJOOOJx+XfbPyy9xPvj+b0np9uZ9p+beePz98MP0yOJXU8xOPnkj9WJvWWJXWXvtv";
+    static final String GROWN = "JOJOOOJx+XfbPyy9xPvj+b0np9uZ9p+beePz98MP0yOJXU8xOPnkj9WJvWWJXWXvtv";
 
     private static boolean listening;
     /** While set, the guard of the tests refuses every touch, or the break event is called off. */
@@ -76,6 +76,7 @@ public final class Rows {
         ROWS.put("commanded", Rows::commanded);
         ROWS.put("chopped", Rows::chopped);
         FellRows.add(ROWS);
+        LogRows.add(ROWS);
     }
 
     private Rows() {
@@ -132,15 +133,20 @@ public final class Rows {
 
     /** Fells the row's tree through the outcome, as a stint's end would. */
     private static void fell(final Scene s, final String toward, @Nullable final Player actor) {
+        fell(s, toward, false, actor);
+    }
+
+    static void fell(final Scene s, final String toward, final boolean lies, @Nullable final Player actor) {
         final JsonObject json = new JsonObject();
         json.addProperty("type", FellOutcome.ID.toString());
         json.addProperty("toward", toward);
+        if (lies) json.addProperty("log", true);
         final TargetIdentity tree = TargetIdentity.of(TreeKind.ID, s.level.dimension(), new TargetId.AtBlock(s.base));
         HeddleApi.rules().outcome(json).getOrThrow(why -> new IllegalStateException("the outcome was refused: " + why))
                 .apply(RuleContext.of(s.level).target(TargetView.of(tree, Map.of())).actor(actor).build(), Outputs.none());
     }
 
-    private static void wholeOak(final Scene s) {
+    static void wholeOak(final Scene s) {
         s.trunk(OAK, 8, 8);
         for (final Direction out : Direction.Plane.HORIZONTAL) s.limb(OAK, LIMB_UP, out, 3, 5);
     }
