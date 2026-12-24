@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 335,
-  "total_kb": 2151.4,
+  "total_kb": 2155.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4945,8 +4945,8 @@
       "kind": "spec",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 9024,
-      "kb": 8.8,
+      "bytes": 10086,
+      "kb": 9.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4995,8 +4995,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9251,
-      "kb": 9,
+      "bytes": 11093,
+      "kb": 10.8,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_leshy.js",
@@ -5036,8 +5036,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 5809,
-      "kb": 5.7,
+      "bytes": 7335,
+      "kb": 7.2,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/faetouched/tendon/leshy.json",
@@ -5046,7 +5046,9 @@
         "minecraft/kubejs/server_scripts/test_world/tests/m2_leshy_leap.js",
         "tools/test-mob-export.js",
         "tools/test-mob-paces.js",
-        "tools/test-leshy-leap.js"
+        "tools/test-leshy-leap.js",
+        "tools/test-leshy-moves.js",
+        "tools/test-hound-moves.js"
       ],
       "depends_on": [
         "suite/tendon/docs/data-formats.md"

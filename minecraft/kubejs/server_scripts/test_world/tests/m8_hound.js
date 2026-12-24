@@ -28,6 +28,7 @@ TEST_WORLD_TESTS['M8'] = {
     } catch (err) { testRun = false }
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
     var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3904
+    var BITE = JsonIO.read('kubejs/data/faetouched/instinct/hound.body.json').clips.bite.marks
 
     function check(name, fn, describe) {
       var got
@@ -119,7 +120,7 @@ TEST_WORLD_TESTS['M8'] = {
       }, function () { return hits.length >= 2 }, function (there, n) {
         data.bites = { ticks: n, hits: hits, order: order.slice(0, 20).join(' ') }
         check('bites', function () {
-          if (!there || !hits.every(function (h) { return h.state == 'bite' && h.hurt >= 2 && h.notice >= 12 && h.notice <= 14 })) return JSON.stringify(data.bites)
+          if (!there || !hits.every(function (h) { return h.state == 'bite' && h.hurt >= 2 && h.notice >= Number(BITE.snap) && h.notice <= Number(BITE.snap_end) })) return JSON.stringify(data.bites)
           return hits[1].at - hits[0].at >= 40 && /bite hunt\.loose hunt\.run/.test(order.join(' ')) ? true : JSON.stringify(data.bites)
         }, 'it bites twice, ' + (hits.length > 1 ? hits[1].at - hits[0].at : '?') + ' ticks apart, each shown before, and circles between')
         moving('flees', function () { moving('aside', calm) })

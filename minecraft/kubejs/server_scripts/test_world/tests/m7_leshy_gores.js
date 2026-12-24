@@ -32,6 +32,7 @@ TEST_WORLD_TESTS['M7'] = {
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
     var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3776
     var SPRINT = Number(LeshyPaces.sprint.blocksPerTick)
+    var HOOK = Number(JsonIO.read('kubejs/data/faetouched/instinct/leshy.body.json').clips.gore.marks.hook) // ticks from its head going down to its blow
     var version = String(Java.loadClass('net.neoforged.fml.ModList').get().getModContainerById('cantrip').get().getModInfo().getVersion())
     var knows = Number(version.split('.')[0]) > 0 || Number(version.split('.')[1]) >= 6 // its rule words came with 0.6.0
 
@@ -146,7 +147,7 @@ TEST_WORLD_TESTS['M7'] = {
       }, function () { return seen != null || told >= 0 && state() != 'gore' }, function (there) {
         data[what] = { from: gap, struck: seen, ran: px - X - far0, aside: pz - 16.5 }
         if (flee) check('flees', function () { return seen != null && gap > 0 ? true : JSON.stringify(data.flees) }, 'one who runs from it at a player\'s sprint is struck, its head down from ' + gap.toFixed(1) + ' blocks off')
-        else if (what == 'near') check('near', function () { return seen != null && seen.notice >= 18 && seen.notice <= 20 ? true : JSON.stringify(data.near) }, 'one it finds ten blocks off is struck too, its head down from ' + gap.toFixed(1) + ' blocks off')
+        else if (what == 'near') check('near', function () { return seen != null && seen.notice >= HOOK && seen.notice <= HOOK + 2 ? true : JSON.stringify(data.near) }, 'one it finds ten blocks off is struck too, its head down from ' + gap.toFixed(1) + ' blocks off')
         else check('aside', function () { return there && told >= 0 && seen == null ? true : JSON.stringify(data.aside) }, 'one who walks aside once its head goes down is not struck')
         then()
       })
@@ -154,7 +155,7 @@ TEST_WORLD_TESTS['M7'] = {
     function flees(first) {
       notices = [first, data.flees.struck == null ? -1 : data.flees.struck.notice]
       data.notice = notices
-      check('notice', function () { return notices.every(function (n) { return n >= 18 && n <= 20 }) ? true : JSON.stringify(notices) }, 'its head goes down ' + notices.join(' and ') + ' ticks before the blow, for one who stands and one who runs')
+      check('notice', function () { return notices.every(function (n) { return n >= HOOK && n <= HOOK + 2 }) ? true : JSON.stringify(notices) }, 'its head goes down ' + notices.join(' and ') + ' ticks before the blow, for one who stands and one who runs')
       moving('near', function () { moving('aside', held1) })
     }
 

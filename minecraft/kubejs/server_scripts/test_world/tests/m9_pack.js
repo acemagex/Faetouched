@@ -32,6 +32,8 @@ TEST_WORLD_TESTS['M9'] = {
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
     var Cost = Java.loadClass('dev.acemagex.instinct.world.Cost')
     var level = t.level, server = t.server, Mind = global.leshyMind(), leshy = null, pack = [], me = null, data = {}, over = false, X = 4032, tick = 0
+    var FILES = 'kubejs/data/faetouched/instinct/', GROUP = JsonIO.read(FILES + 'leshy.group.json'), BETWEEN = Number(GROUP.between), PAUSE = Number(GROUP.pause[0])
+    var GORE = JsonIO.read(FILES + 'leshy.body.json').clips.gore.marks, BITE = JsonIO.read(FILES + 'hound.body.json').clips.bite.marks
     var stand = 32, idle = 0, blows = [], seen = {}, spoiled = [], most = 0, waits = {}, longest = 0, thrown = -99
 
     function check(name, fn, describe) {
@@ -107,9 +109,9 @@ TEST_WORLD_TESTS['M9'] = {
       var round = 1, pairs = 0
       for (var i = 1; i < list.length; i++) {
         var gap = list[i].at - list[i - 1].at
-        var late = list[i - 1].gore ? 4 : 2
-        if (gap < 10 - late) return 'two blows ' + gap + ' ticks apart at ' + list[i].at
-        round = gap < 40 - late ? round + 1 : 1
+        var late = list[i - 1].gore ? Number(GORE.hook_end) - Number(GORE.hook) : Number(BITE.snap_end) - Number(BITE.snap)
+        if (gap < BETWEEN - late) return 'two blows ' + gap + ' ticks apart at ' + list[i].at
+        round = gap < PAUSE - late ? round + 1 : 1
         if (round > room) return round + ' blows in one round at ' + list[i].at
         if (round > 1 && (list[i].gore || list[i - 1].gore)) return 'a bite in the round of a gore at ' + list[i].at
         if (round == 2) pairs++
