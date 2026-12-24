@@ -17,6 +17,7 @@ import dev.acemagex.trellis.core.rules.GardenAct.Plant;
 import dev.acemagex.trellis.core.rules.GardenAct.Use;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.TileState.Top;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -320,6 +321,35 @@ class TickTest {
         }
         final int sent = b.host.views.size() - quiet;
         assertTrue(sent <= 7, "not each tick: " + sent);
+    }
+
+    /** The rules look at a tile, and at the view, only when something may have changed: over whole gardens, nothing that did is missed. */
+    @Test
+    void theTilesAndTheViewAreTrueAfterEveryTick() {
+        final String[][] fours = { { "saltreed", "dewcap", "glimmerbean", "thimbleroot" }, { "glimmerbean", "brindlewort", "ashblossom", "starglass" } };
+        for (final String[] four : fours) {
+            for (int k = 0; k < 2; k++) {
+                final FakeHost host = new FakeHost();
+                final GardenSession s = GardenSession.begin(TestData.ids(four), 12, 12, 1000 + k, TestData.data(), host).session();
+                final long[] sent = { 0, host.views.size() };
+                ScriptedPlayer.play(s, ScriptedPlayer.Style.PROMPT, k, (int) s.tierDef.timer(), () -> {
+                    for (int i = 0; i < s.cells.length; i++) assertEquals(s.state(i), host.board.get(s.at(i)), "the tile " + s.at(i) + " at tick " + s.now());
+                    if (host.views.size() != sent[1]) {
+                        sent[0] = s.now();
+                        sent[1] = host.views.size();
+                    }
+                    if (s.now() - sent[0] >= GardenSession.VIEW_EVERY) assertEquals(bare(s.view()), bare(host.views.getLast()), "the view at tick " + s.now());
+                });
+                assertTrue(sent[1] > 20, "a garden that was played: " + sent[1] + " views");
+            }
+        }
+    }
+
+    /** What a view says, without how long each charge still takes. */
+    private static List<Object> bare(final GardenView v) {
+        final List<Object> out = new ArrayList<>(List.of(v.mana(), v.trowelUses(), v.bestRound(), v.hand(), v.defence(), v.over()));
+        for (final GardenView.Charges c : v.charges()) out.add(List.of(c.available(), c.cap(), c.spares(), c.returning().size()));
+        return out;
     }
 
     private static void keepWatered(final Boards b, final long ticks, final Tile t) {

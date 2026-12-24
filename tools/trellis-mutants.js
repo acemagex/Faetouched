@@ -144,7 +144,7 @@ const MUTANTS = [
   { name: 'row: seeds past the sixth are not counted', file: C + 'client/HudRow.java', from: 'if (more > 0) seeds.add(', to: 'if (false) seeds.add(', expect: 'HudRowTest' },
   { name: 'effects: a plant that dries looks watered', file: C + 'core/world/TileEffect.java', from: 'q.dry() ? WITHERED : WATERED', to: 'q.dry() ? WATERED : WITHERED', expect: 'TileEffectTest' },
   { name: 'row: a kind bred in two rounds is counted by one of them', file: C + 'client/HudRow.java', from: 'a.count() + b.count()', to: 'a.count()', expect: 'HudRowTest' },
-  { name: 'row: a wait is told once and never again', file: C + 'core/rules/GardenSession.java', from: '!force && !untold && lastView', to: '!force && lastView', expect: 'TickTest' },
+  { name: 'row: a wait is told once and never again', file: C + 'core/rules/GardenSession.java', from: 'if (tellWaits && !c.due.isEmpty()) return false;', to: '', expect: 'TickTest' },
   { name: 'effects: a whole board bursts as it is cleared away', file: C + 'core/rules/GardenSession.java', from: 'was != null && !over', to: 'was != null', expect: 'TickTest' },
   { name: 'effects: a harvested field is heard plant by plant', file: C + 'core/world/TileEffect.java', from: 'return heard++ < HEARD_AT_ONCE;', to: 'return true;', expect: 'TileEffectTest' },
   { name: 'effects: a tile that did not change makes a burst', file: C + 'core/world/TileEffect.java', from: 'return Optional.empty();', to: 'return Optional.of(TILLED);', expect: 'TileEffectTest' },
@@ -164,6 +164,13 @@ const MUTANTS = [
   { name: 'hunt: mana that is shown does not pay', file: S, from: 'if (mana + MANA_HAIR < price)', to: 'if (mana < price)', expect: 'ActsTest' },
   { name: 'hunt: a price leaves less mana than none', file: S, from: 'mana = Math.max(0, mana - price);', to: 'mana -= price;', expect: 'ActsTest' },
   { name: 'hunt: the summon keeps a rule of its own for mana', file: R + 'Purchases.java', from: 'if (!s.pay(prices.summon()))', to: 'if (s.mana < prices.summon() || !s.pay(prices.summon()))', expect: 'ActsTest' },
+  // what is looked at only when it may have changed
+  { name: 'cost: a plant that runs dry is not shown', file: C + 'core/rules/GardenSession.java', from: '                    shows = true;', to: '', expect: 'TickTest' },
+  { name: 'cost: a step of growth is not shown', file: C + 'core/rules/GardenSession.java', from: 'shows |= pl.prog / step != was / step;', to: '', expect: 'TickTest' },
+  { name: 'cost: changed mana is not told', file: C + 'core/rules/GardenSession.java', from: 'v.mana() != shownMana() || ', to: '', expect: 'TickTest' },
+  { name: 'cost: a seed more in hand is not told', file: C + 'core/rules/GardenSession.java', from: 'x.count() != e.getValue() || ', to: '', expect: 'TickTest' },
+  { name: 'cost: a defence that ends is not told', file: C + 'core/rules/GardenSession.java', from: 'return v.defence() == defenceRuns();', to: 'return true;', expect: 'TickTest' },
+  { name: 'cost: a spent charge is not told', file: C + 'core/rules/GardenSession.java', from: 'x.available() != regular + c.spares || ', to: '', expect: 'TickTest' },
 ];
 
 function args() {

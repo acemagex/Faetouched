@@ -47,6 +47,11 @@ public final class GardenSession {
     final List<String> four;
     final Rng rng;
     final Cell[] cells;
+    /** Each tile's cardinal neighbours: asked for every plant each tick, so worked out once. */
+    private final int[][] nbrs;
+    /** The tier's mixes in a stable order, for the draws. */
+    private final TreeMap<String, Integer> weedMix;
+    private final TreeMap<String, Integer> pestMix;
     final TileState[] placed;
     final Charge[] charges = new Charge[3];
     final TreeMap<Seed, Integer> hand = new TreeMap<>();
@@ -137,6 +142,10 @@ public final class GardenSession {
         this.rng = new Rng(seed);
         this.cells = new Cell[width * depth];
         this.placed = new TileState[width * depth];
+        this.nbrs = new int[width * depth][];
+        for (int i = 0; i < nbrs.length; i++) nbrs[i] = beside(i);
+        this.weedMix = new TreeMap<>(tierDef.weeds());
+        this.pestMix = new TreeMap<>(tierDef.pests());
         for (int i = 0; i < 3; i++) {
             charges[i] = new Charge();
             charges[i].cap = settings.cap(i);
@@ -408,7 +417,7 @@ public final class GardenSession {
         pests(mult);
         plants();
         pollinations();
-        defences();
+        if (defence) defences();
         sendView(false);
     }
 
@@ -421,13 +430,12 @@ public final class GardenSession {
         if (tierDef.weeds().isEmpty()) return;
         final int counted = Math.min(cells.length, settings.weedTilesCap());
         weedAcc += counted / 100.0 / (tierDef.weedInterval() * TPS) * mult;
-        final TreeMap<String, Integer> mix = new TreeMap<>(tierDef.weeds());
         while (weedAcc >= 1) {
             weedAcc -= 1;
             final List<Integer> empty = new ArrayList<>();
             for (int i = 0; i < cells.length; i++) if (cells[i].top instanceof Top.None && cells[i].plant == null) empty.add(i);
             final Integer at = rng.pick(empty);
-            if (at != null) newWeed(at, rng.pickWeighted(mix));
+            if (at != null) newWeed(at, rng.pickWeighted(weedMix));
         }
         for (int i = 0; i < cells.length; i++) {
             final Cell c = cells[i];
@@ -435,7 +443,7 @@ public final class GardenSession {
             final WeedType wt = data.weeds().get(w.type());
             c.weedNext += secs(wt.fertility());
             final List<Integer> empty = new ArrayList<>();
-            for (final int n : nbrs(i)) if (cells[n].top instanceof Top.None && cells[n].plant == null) empty.add(n);
+            for (final int n : nbrs[i]) if (cells[n].top instanceof Top.None && cells[n].plant == null) empty.add(n);
             final Integer to = rng.pick(empty);
             if (to != null) newWeed(to, w.type());
         }
@@ -457,10 +465,9 @@ public final class GardenSession {
     private void spawnPests(final double mult) {
         if (tierDef.pests().isEmpty()) return;
         pestAcc += mult / (tierDef.pestInterval() * TPS);
-        final TreeMap<String, Integer> mix = new TreeMap<>(tierDef.pests());
         while (pestAcc >= 1) {
             pestAcc -= 1;
-            final String type = rng.pickWeighted(mix);
+            final String type = rng.pickWeighted(pestMix);
             final PestType pt = data.pests().get(type);
             if (pests.size() + pt.group() > tierDef.pestCap()) continue;
             final List<Integer> edge = new ArrayList<>();
@@ -514,12 +521,15 @@ public final class GardenSession {
         for (int i = 0; i < cells.length; i++) {
             final Plant pl = cells[i].plant;
             if (pl == null) continue;
+            // its tile is looked at only when what it shows may have changed: every act and end does so itself
+            boolean shows = false;
             if (!pl.dry) {
                 pl.water -= drain(i);
                 if (pl.water <= 0) {
                     pl.water = 0;
                     pl.dry = true;
                     pl.dryTicks = 0;
+                    shows = true;
                 }
             } else {
                 pl.dryTicks++;
@@ -528,8 +538,13 @@ public final class GardenSession {
                     continue;
                 }
             }
-            if (!pl.dry && pl.poll == null) pl.prog = Math.min(ripe(pl.species), pl.prog + 1);
-            sync(i);
+            if (!pl.dry && pl.poll == null) {
+                final long step = Math.max(1, secs(sp(pl.species).growth()));
+                final long was = pl.prog;
+                pl.prog = Math.min(ripe(pl.species), was + 1);
+                shows |= pl.prog / step != was / step;
+            }
+            if (shows) sync(i);
         }
     }
 
@@ -537,7 +552,7 @@ public final class GardenSession {
     long drain(final int i) {
         final Plant pl = cells[i].plant;
         long d = pl.poll != null ? 2 : 1;
-        for (final int n : nbrs(i)) if (cells[n].top instanceof Top.Weed w) d += data.weeds().get(w.type()).damage();
+        for (final int n : nbrs[i]) if (cells[n].top instanceof Top.Weed w) d += data.weeds().get(w.type()).damage();
         return d;
     }
 
@@ -697,7 +712,7 @@ public final class GardenSession {
         while (!q.isEmpty()) {
             final int i = q.remove(q.size() - 1);
             out.add(i);
-            for (final int n : nbrs(i)) {
+            for (final int n : nbrs[i]) {
                 if (seen.contains(n) || cells[n].plant == null || !cells[n].plant.species.equals(species) || !harvestable(n)) continue;
                 seen.add(n);
                 q.add(n);
@@ -964,6 +979,10 @@ public final class GardenSession {
     }
 
     int[] nbrs(final int i) {
+        return nbrs[i].clone();
+    }
+
+    private int[] beside(final int i) {
         final int x = i % width;
         final int z = i / width;
         final int[] out = new int[4];
@@ -997,6 +1016,11 @@ public final class GardenSession {
         }
     }
 
+    /** The mana as it is shown: what it holds in whole numbers. */
+    private int shownMana() {
+        return (int) Math.floor(mana + MANA_HAIR);
+    }
+
     public GardenView view() {
         final List<GardenView.Charges> ch = new ArrayList<>();
         for (final Charge c : charges) {
@@ -1010,31 +1034,40 @@ public final class GardenSession {
         for (final Map.Entry<Seed, Integer> e : hand.entrySet()) {
             seeds.add(new GardenView.Seeds(e.getKey().species(), e.getKey().bred(), e.getKey().round(), e.getValue()));
         }
-        return new GardenView(tier, tierDef.rounds(), bestRound, (int) Math.floor(mana + MANA_HAIR), List.copyOf(ch), trowelUses, List.copyOf(seeds),
+        return new GardenView(tier, tierDef.rounds(), bestRound, shownMana(), List.copyOf(ch), trowelUses, List.copyOf(seeds),
                 defenceRuns(), over);
     }
 
     void sendView(final boolean force) {
         if (!force && tick - lastViewTick < VIEW_EVERY) return;
+        // looked at every tick, so nothing is made before it is known that it will be sent
+        if (!force && lastView != null && told(lastView)) return;
         final GardenView v = view();
-        if (!force && v.equals(lastView)) return;
-        // charges' return ticks count down every tick: compared without them, so a quiet board sends nothing
-        final boolean untold = tick - lastViewTick >= WAIT_TOLD_EVERY && v.charges().stream().anyMatch(c -> !c.returning().isEmpty());
-        if (!force && !untold && lastView != null && sameButCountdown(v, lastView)) return;
         lastView = v;
         lastViewTick = tick;
         host.send(v);
     }
 
-    private static boolean sameButCountdown(final GardenView a, final GardenView b) {
-        if (a.charges().size() != b.charges().size()) return false;
-        for (int k = 0; k < a.charges().size(); k++) {
-            final GardenView.Charges x = a.charges().get(k);
-            final GardenView.Charges y = b.charges().get(k);
-            if (x.available() != y.available() || x.cap() != y.cap() || x.spares() != y.spares()
-                    || x.returning().size() != y.returning().size()) return false;
+    /**
+     * True when a view already says all there is to say. The charges' return ticks count down every tick: they are left
+     * out, but for a wait untold for {@link #WAIT_TOLD_EVERY}. The tier and its rounds never change.
+     */
+    private boolean told(final GardenView v) {
+        final boolean tellWaits = tick - lastViewTick >= WAIT_TOLD_EVERY;
+        for (int k = 0; k < charges.length; k++) {
+            final Charge c = charges[k];
+            final GardenView.Charges x = v.charges().get(k);
+            final int regular = c.regular(tick);
+            if (tellWaits && !c.due.isEmpty()) return false;
+            if (x.available() != regular + c.spares || x.cap() != c.cap || x.spares() != c.spares || x.returning().size() != c.due.size()) return false;
         }
-        return a.tier() == b.tier() && a.rounds() == b.rounds() && a.bestRound() == b.bestRound() && a.mana() == b.mana()
-                && a.trowelUses() == b.trowelUses() && a.hand().equals(b.hand()) && a.defence() == b.defence() && a.over() == b.over();
+        if (v.mana() != shownMana() || v.trowelUses() != trowelUses || v.bestRound() != bestRound || v.over() != over || v.hand().size() != hand.size()) return false;
+        int at = 0;
+        for (final Map.Entry<Seed, Integer> e : hand.entrySet()) {
+            final GardenView.Seeds x = v.hand().get(at++);
+            final Seed s = e.getKey();
+            if (x.count() != e.getValue() || x.round() != s.round() || x.bred() != s.bred() || !x.species().equals(s.species())) return false;
+        }
+        return v.defence() == defenceRuns();
     }
 }
