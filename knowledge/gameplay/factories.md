@@ -3,7 +3,7 @@ title: Factories
 summary: Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.
 kind: spec
 status: draft
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - mbd2/README.md
   - mbd2/machines/*.json
@@ -40,6 +40,7 @@ Settled by the author (2026-10-22 & 2026-10-23):
 
 - Every factory recipe must beat its standalone-machine equivalent on **ratio** or **merge several steps into one** — speed alone is never enough justification.
 - Standalone machines teach the early game with intuitive recipes; factories take over as scale matters.
+- Frames, fillers and modules also raise the best grade a machine can make of a process that players do by hand ([Machines and Handwork](professions/reusable-patterns.md#machines-and-handwork-settled)).
 - Each factory gets its own distinct casing look (author-owned art).
 
 ## MBD2 vs. `Hand and Hearth` Capability Boundary (`ADR 0013`)
