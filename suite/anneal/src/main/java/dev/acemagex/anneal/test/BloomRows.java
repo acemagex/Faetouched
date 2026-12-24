@@ -130,11 +130,11 @@ final class BloomRows {
         return furnace.burn().orElseThrow().flame(rules.furnace(), rules.smelt());
     }
 
-    private static void hold(final FakePlayer p, final ItemStack stack) {
+    static void hold(final FakePlayer p, final ItemStack stack) {
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
     }
 
-    private static void press(final Scene s, final FakePlayer p, final BloomeryEntity furnace) {
+    static void press(final Scene s, final FakePlayer p, final BloomeryEntity furnace) {
         s.use(p, furnace.getBlockPos(), Direction.SOUTH);
     }
 
