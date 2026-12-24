@@ -25,6 +25,8 @@ relates_to:
 | `jobs.js here <job>` | The job alone, on whatever machine this is. GitHub and a cloud session call this. |
 | `jobs.js brief <job>` | The text to start a cloud session with. |
 
+**While the author plays**, this PC's side waits until 5 minutes after the game closes ([While the Author Plays](while-the-author-plays.md)). GitHub's side starts at once if the checkout is clean, its commit is pushed and no limit below holds it back. The command ends with this PC's side.
+
 Jobs: `suite-tests`, `fixes-tests`, `anneal-mutants`, `effluvia-mutants`; on this PC only `cantrip-`, `knack-`, `stint-` and `trellis-mutants`, and `suite-server`.
 
 ## What Each Place Can Do

@@ -6,6 +6,8 @@ import { CatchBoundary, useNavigate, useSearch, type ErrorComponentProps } from 
 import { CircleHelp, RefreshCw, Save } from 'lucide-react'
 import { goTo, IconButton, placeId } from '@/components/editor/controls'
 import { SaveDialog } from '@/components/editor/compare'
+import type { FileChange } from '@/components/editor/saves'
+import { LastSaves } from '@/components/editor/saves-view'
 import { undoKeys, UndoButtons } from '@/components/editor/history-hook'
 import type { Path } from '@/components/editor/pointer'
 import { ProblemList } from '@/components/editor/problem-list'
@@ -13,7 +15,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { DeskProvider, wordsOf, type Desk } from './desk'
 import { isExample } from './examples'
-import { nameOf, PACK, pairsOf, shownName, written, type FileChange, type Garden, type Opened } from './garden'
+import { nameOf, PACK, pairsOf, shownName, written, type Garden, type Opened } from './garden'
 import type { Loaded } from './disk'
 import { PlantForm } from './plant-form'
 import { PlantList } from './plant-list'
@@ -124,6 +126,13 @@ function Open({ loaded, opened, work }: { loaded: Loaded; opened: Opened; work: 
               <CircleHelp className="size-4" />
               Help
             </a>
+            <LastSaves
+              at="/__garden"
+              onBack={async () => {
+                await reload()
+                useGarden.setState({ savedAt: undefined })
+              }}
+            />
             <IconButton label="Read the files again: new art, and what changed on disk. Your changes stay on top." onClick={() => void reload()}>
               <RefreshCw />
             </IconButton>

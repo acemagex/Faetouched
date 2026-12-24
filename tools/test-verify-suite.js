@@ -15,6 +15,7 @@ const { scanText } = require('./id-check');
 const { checkHygiene } = require('./check-repo-hygiene');
 const { checkMods } = require('./check-mods');
 const { exportRef } = require('./prepare-public');
+const { covered, changedFiles, findTests } = require('./test-editors');
 
 function mkTmp() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'ft-verify-test-'));
@@ -26,17 +27,17 @@ function write(dir, rel, text) {
   fs.writeFileSync(abs, text, 'utf8');
 }
 
-function runTests() {
+async function runTests() {
   let passed = 0;
-  const test = (name, fn) => {
-    fn();
+  const test = async (name, fn) => {
+    await fn();
     passed++;
     console.log(`  ok - ${name}`);
   };
 
   console.log('Running verification suite unit tests...');
 
-  test('check-docs catches oversized doc, long description, long single line, and broken links', () => {
+  await test('check-docs catches oversized doc, long description, long single line, and broken links', () => {
     const d = mkTmp();
     try {
       write(d, 'knowledge/systems/good.md', [
@@ -74,7 +75,7 @@ function runTests() {
     }
   });
 
-  test('check-docs exempts archive/ from active size budgets and ignores runtime links in CI', () => {
+  await test('check-docs exempts archive/ from active size budgets and ignores runtime links in CI', () => {
     const d = mkTmp();
     try {
       write(d, 'knowledge/archive/old-monolith.md', 'z'.repeat(50000));
@@ -95,7 +96,7 @@ function runTests() {
     }
   });
 
-  test('gen-docs-index writes deterministic llms.txt, mod-catalog.md, and timeline.json', () => {
+  await test('gen-docs-index writes deterministic llms.txt, mod-catalog.md, and timeline.json', () => {
     const d = mkTmp();
     try {
       write(d, 'AGENTS.md', '# Agents\n');
@@ -117,7 +118,7 @@ function runTests() {
     }
   });
 
-  test('id-check catches unknown/disabled namespace and respects id-check-ignore', () => {
+  await test('id-check catches unknown/disabled namespace and respects id-check-ignore', () => {
     const allowed = new Set(['minecraft', 'create', 'faetouched']);
     const confirmed = new Set(['minecraft:stone', 'create:andesite_alloy']);
     const declared = new Set();
@@ -132,7 +133,7 @@ function runTests() {
     assert.strictEqual(hits[0].id, 'feywild:fake_item');
   });
 
-  test('check-repo-hygiene catches hardcoded machine path, secret token, and oversized AGENTS.md', () => {
+  await test('check-repo-hygiene catches hardcoded machine path, secret token, and oversized AGENTS.md', async () => {
     const d = mkTmp();
     try {
       execFileSync('git', ['init', '-q'], { cwd: d });
@@ -141,7 +142,7 @@ function runTests() {
       write(d, 'suite/gradle.properties', 'mod_license=All Rights Reserved\n');
       write(d, 'leak.txt', 'const k = "ghp_' + 'A1b2C3d4E5f6'.repeat(3) + '";\n');
       execFileSync('git', ['add', '--', '.'], { cwd: d });
-      const res = checkHygiene(d, { publicAudit: true });
+      const res = await checkHygiene(d, { publicAudit: true });
       assert.strictEqual(res.ok, false);
       assert(res.errors.some((e) => e.includes('known token format')), 'should catch GitHub token');
       assert(res.errors.some((e) => e.includes('AGENTS.md') && e.includes('exceeds')), 'should catch oversized AGENTS.md');
@@ -152,12 +153,12 @@ function runTests() {
     }
   });
 
-  test('shortSummary trims cleanly at sentence boundaries', () => {
+  await test('shortSummary trims cleanly at sentence boundaries', () => {
     const s = shortSummary('First clean sentence here is just over thirty characters. Second sentence makes it way too long ' + 'x'.repeat(200), 150);
     assert.strictEqual(s, 'First clean sentence here is just over thirty characters.');
   });
 
-  test('prepare-public exports strictly from HEAD, ignoring dirty working-tree edits and excluded paths', () => {
+  await test('prepare-public exports strictly from HEAD, ignoring dirty working-tree edits and excluded paths', () => {
     const d = mkTmp();
     const out = mkTmp();
     try {
@@ -185,7 +186,7 @@ function runTests() {
     }
   });
 
-  test('check-mods catches missing/disabled dependencies, missing tier entries, and untracked .pw.toml', () => {
+  await test('check-mods catches missing/disabled dependencies, missing tier entries, and untracked .pw.toml', () => {
     const d = mkTmp();
     try {
       execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: d });
@@ -211,7 +212,52 @@ function runTests() {
     }
   });
 
+  await test('test-editors: which paths call for the editor tests, and which files a branch changed', () => {
+    for (const p of ['visualizer/src/shared/magic.ts', 'suite/trellis/schemas/species.schema.json', 'suite/newmod/schemas/a/b.schema.json', 'suite/cantrip/gradle.properties', 'minecraft/kubejs/data', 'tools/test-editors.js', 'tools/editor-tests-trace.mjs']) assert(covered(p), `${p} should call for them`);
+    for (const p of ['suite/', 'suite/trellis/build.gradle', 'suite/trellis/docs/schemas/x.md', 'suite/cantrip/gradle.properties.bak', 'knowledge/index.md', 'tools/verify.js', 'minecraft/kubejs/database.txt']) assert(!covered(p), `${p} should not`);
+    const d = mkTmp();
+    try {
+      const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'core.autocrlf=false', ...args], { cwd: d, encoding: 'utf8' });
+      git('init', '-q', '-b', 'main');
+      for (const f of ['same', 'edited', 'gone', 'moved', 'committed']) write(d, `${f}.txt`, `${f}\n`);
+      write(d, '.gitignore', 'ignored.txt\n');
+      git('add', '--', '.');
+      git('commit', '-q', '-m', 'one');
+      assert.strictEqual(changedFiles(d), null, 'without origin/main it can\'t say, so the tests run');
+      git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+      assert.deepStrictEqual(changedFiles(d), []);
+      write(d, 'committed.txt', 'other\n');
+      git('commit', '-q', '-a', '-m', 'two');
+      write(d, 'edited.txt', 'other\n');
+      fs.rmSync(path.join(d, 'gone.txt'));
+      git('mv', 'moved.txt', 'here.txt');
+      write(d, 'new.txt', 'new\n');
+      write(d, 'ignored.txt', 'x\n');
+      assert.deepStrictEqual(changedFiles(d).sort(), ['committed.txt', 'edited.txt', 'gone.txt', 'here.txt', 'moved.txt', 'new.txt']);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  await test('test-editors runs every *.test.ts, wherever it is, and names a test by another ending', () => {
+    const d = mkTmp();
+    try {
+      for (const f of ['a.test.ts', 'shared/deep/b.test.ts', 'c.test.tsx', 'shared/d.spec.ts', 'e.test.mjs', 'latest.ts', 'contest.ts', 'test.ts']) write(d, f, '');
+      const names = (list) => list.map((f) => path.relative(d, f).replace(/\\/g, '/'));
+      const { tests, unrun } = findTests(d);
+      assert.deepStrictEqual(names(tests), ['a.test.ts', 'shared/deep/b.test.ts']);
+      assert.deepStrictEqual(names(unrun), ['c.test.tsx', 'e.test.mjs', 'shared/d.spec.ts']);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+    const magic = findTests(path.join(__dirname, '..', 'visualizer', 'src')).tests.filter((f) => /[\\/]shared[\\/]magic\.test\.ts$/.test(f));
+    assert.strictEqual(magic.length, 1, 'visualizer/src/shared/magic.test.ts was run by no check until 2026-12-24');
+  });
+
   console.log(`\nAll ${passed} tests passed.`);
 }
 
-runTests();
+runTests().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
