@@ -3,6 +3,8 @@ package dev.acemagex.haftandhelm;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.haftandhelm.api.block.BenchHooks;
 import dev.acemagex.haftandhelm.api.item.ItemHooks;
+import dev.acemagex.haftandhelm.api.item.PartedItem;
+import dev.acemagex.haftandhelm.api.item.WearingArmor;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
 import dev.acemagex.haftandhelm.client.HaftClient;
 import dev.acemagex.haftandhelm.command.HaftCommands;
@@ -15,13 +17,17 @@ import dev.acemagex.haftandhelm.make.Making;
 import dev.acemagex.haftandhelm.mend.BenchWork;
 import dev.acemagex.haftandhelm.rule.HaftRules;
 import dev.acemagex.haftandhelm.test.TestMode;
+import dev.acemagex.haftandhelm.wear.Garments;
 import dev.acemagex.haftandhelm.wear.Wearing;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -31,6 +37,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.slf4j.Logger;
@@ -39,7 +47,7 @@ import org.slf4j.Logger;
  * Haft and Helm's entry on both sides: the components, the item and block classes' hooks, the part, tool, piece, build, mend and
  * cause files read at each data load and sent to clients, the rule types, the parts of a made tool as Heddle asks for them, and
  * {@code /haftandhelm}. It
- * registers no item and no block: a pack does, with {@link WearingItem} and
+ * registers no item and no block: a pack does, with {@link WearingItem}, {@link WearingArmor} and
  * {@link dev.acemagex.haftandhelm.api.block.MendingBenchBlock}.
  */
 @Mod(HaftAndHelm.MOD_ID)
@@ -61,7 +69,7 @@ public final class HaftAndHelm {
 
         modBus.addListener(RegisterHeddleEvent.class, e -> {
             HaftRules.register(e, wearing);
-            BuiltInRegistries.ITEM.stream().filter(i -> i instanceof WearingItem).forEach(i -> e.parts(i, making::parts));
+            BuiltInRegistries.ITEM.stream().filter(i -> i instanceof PartedItem).forEach(i -> e.parts(i, making::parts));
             catalogs.channel(e.syncChannel(id("catalog"), CatalogValue.STREAM_CODEC, server -> CatalogValue.of(catalogs.server())));
         });
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new CatalogLoader(() -> env(e.getRegistryAccess()), catalogs::server)));
@@ -69,6 +77,11 @@ public final class HaftAndHelm {
         NeoForge.EVENT_BUS.addListener(ItemAttributeModifierEvent.class, wearing::attributes);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.BreakSpeed.class, wearing::digs);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, benches::tick);
+        final Garments garments = new Garments(wearing);
+        // last, so that what other mods make armour take off is known
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LivingIncomingDamageEvent.class, garments::incoming);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ArmorHurtEvent.class, garments::counted);
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, garments::tick);
         if (FMLEnvironment.dist.isClient()) HaftClient.start(modBus, wearing, making, catalogs::client, HaftTypes.HEAD, HaftTypes.BENCH);
         if (TestMode.ON) TestMode.start(modBus, wearing);
         LOG.info("Haft and Helm {} loaded", container.getModInfo().getVersion());
@@ -76,8 +89,10 @@ public final class HaftAndHelm {
 
     private static ReadEnv env(final HolderLookup.Provider registries) {
         return new ReadEnv(HeddleApi.rules(registries), BuiltInRegistries.ITEM::containsKey,
-                item -> BuiltInRegistries.ITEM.get(item) instanceof WearingItem,
-                ability -> ItemAbility.getActions().stream().anyMatch(a -> a.name().equals(ability)), BuiltInRegistries.ATTRIBUTE::containsKey);
+                item -> BuiltInRegistries.ITEM.get(item) instanceof PartedItem, item -> BuiltInRegistries.ITEM.get(item) instanceof WearingArmor,
+                ability -> ItemAbility.getActions().stream().anyMatch(a -> a.name().equals(ability)), BuiltInRegistries.ATTRIBUTE::containsKey,
+                // a client's built-in registries hold no damage types; what the server accepted it need not check
+                damage -> registries.lookup(Registries.DAMAGE_TYPE).map(all -> all.get(ResourceKey.create(Registries.DAMAGE_TYPE, damage)).isPresent()).orElse(true));
     }
 
     public static ResourceLocation id(final String path) {

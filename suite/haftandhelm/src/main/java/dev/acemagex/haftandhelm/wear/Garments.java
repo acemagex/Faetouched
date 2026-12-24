@@ -1,0 +1,128 @@
+package dev.acemagex.haftandhelm.wear;
+
+import dev.acemagex.haftandhelm.api.item.WearingArmor;
+import dev.acemagex.haftandhelm.data.Cause;
+import dev.acemagex.haftandhelm.data.Piece;
+import dev.acemagex.haftandhelm.data.Symptoms;
+import dev.acemagex.haftandhelm.data.Tool;
+import dev.acemagex.heddle.api.RuleContext;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/** What garments of parts do to a blow, what it does to them, and what wearing them does. On the server only. */
+public final class Garments {
+
+    /** How often a worn garment is asked what wears it for being worn: once a second. */
+    private static final int WORN_TICKS = 20;
+
+    private final Wearing wearing;
+
+    public Garments(final Wearing wearing) {
+        this.wearing = wearing;
+    }
+
+    /** One garment on a body. */
+    private record On(EquipmentSlot slot, ItemStack stack) { }
+
+    private static List<On> on(final LivingEntity who) {
+        final List<On> out = new ArrayList<>();
+        for (final EquipmentSlot slot : EquipmentSlot.values()) {
+            final ItemStack stack = who.getItemBySlot(slot);
+            if (slot.isArmor() && stack.getItem() instanceof WearingArmor) out.add(new On(slot, stack));
+        }
+        return out;
+    }
+
+    /** Asks to have the last word on what armour takes off this blow, which is also where its size is known: past shields and helmets. */
+    public void incoming(final LivingIncomingDamageEvent e) {
+        final LivingEntity who = e.getEntity();
+        if (who.level().isClientSide() || on(who).isEmpty()) return;
+        e.addReductionModifier(DamageContainer.Reduction.ARMOR, (blow, taken) -> struck(who, blow.getSource(), blow.getNewDamage(), taken));
+    }
+
+    /** The game's own count of armour wear, a quarter of the blow in whole points: ours is by the blow itself. */
+    public void counted(final ArmorHurtEvent e) {
+        for (final ArmorHurtEvent.ArmorEntry entry : e.getArmorMap().values()) if (entry.armorItemStack.getItem() instanceof WearingArmor) entry.newDamage = 0;
+    }
+
+    /** @return what armour takes off the blow, of which the game would have it take {@code taken} */
+    private float struck(final LivingEntity who, final DamageSource source, final float blow, final float taken) {
+        if (!(blow > 0)) return taken;
+        final List<On> garments = on(who);
+        final boolean stopped = !source.is(DamageTypeTags.BYPASSES_ARMOR);
+        float off = taken;
+        if (stopped) for (final On g : garments) if (finds(g, who)) off -= taken * share(g, who);
+        if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) off = (float) (blow - (blow - off) * let(garments, who, source));
+        if (stopped) {
+            for (final On g : garments) wearing.wear(g.stack(), Cause.On.STRUCK, blow, who, about(who, source), cause -> cause.by().isEmpty() || cause.by().get().test(source));
+        }
+        return off;
+    }
+
+    /** Whether this blow finds a gap in the garment. */
+    private boolean finds(final On g, final LivingEntity who) {
+        final Tool tool = wearing.toolOf(g.stack(), who.level()).orElse(null);
+        if (tool == null) return false;
+        final Wear wear = wearing.wearOf(g.stack());
+        for (final String place : tool.parts().keySet()) {
+            final Symptoms.Gap gap = wear.state(tool, place).symptoms().gap().orElse(null);
+            if (gap == null || who.getRandom().nextDouble() >= gap.chance()) continue;
+            gap.sound().ifPresent(s -> Effects.play(s, who, 1));
+            return true;
+        }
+        return false;
+    }
+
+    /** How much of the wearer's armour is this garment, 0 to 1. */
+    private static float share(final On g, final LivingEntity who) {
+        final double all = who.getAttributeValue(Attributes.ARMOR);
+        final double[] own = {0};
+        g.stack().forEachModifier(g.slot(), (attribute, m) -> {
+            if (attribute.is(Attributes.ARMOR) && m.operation() == AttributeModifier.Operation.ADD_VALUE) own[0] += m.amount();
+        });
+        return all > 0 ? (float) Math.clamp(own[0] / all, 0, 1) : 0;
+    }
+
+    /** How much of such a blow what the garments are made of lets by, 0 to 1: each piece takes its share of what the others leave. */
+    private double let(final List<On> garments, final LivingEntity who, final DamageSource source) {
+        double by = 1;
+        for (final On g : garments) {
+            final double stands = wearing.symptoms(g.stack()).guards();
+            for (final Piece piece : wearing.pieces(g.stack(), wearing.catalog(who.level()))) {
+                for (final Piece.Against against : piece.against()) if (against.what().test(source)) by *= 1 - Math.clamp(against.share() * stands, 0, 1);
+            }
+        }
+        return by;
+    }
+
+    private static RuleContext.Builder about(final LivingEntity who, final DamageSource source) {
+        final RuleContext.Builder about = about(who);
+        // under the names by which the game's own predicates ask for them
+        if (source.getEntity() != null) about.entitySubject("attacking_entity", source.getEntity());
+        if (source.getDirectEntity() != null) about.entitySubject("direct_attacking_entity", source.getDirectEntity());
+        return about;
+    }
+
+    private static RuleContext.Builder about(final LivingEntity who) {
+        return RuleContext.of(who.level()).position(who.blockPosition()).entity(who);
+    }
+
+    /** Once a second, for what a player wears: time passes over a garment on a creature without a trace. */
+    public void tick(final PlayerTickEvent.Post e) {
+        final Player who = e.getEntity();
+        if (who.level().isClientSide() || !who.isAlive() || who.tickCount % WORN_TICKS != 0 || !wearing.wornWears()) return;
+        for (final On g : on(who)) wearing.wear(g.stack(), Cause.On.WORN, 1, who, about(who), cause -> true);
+    }
+}

@@ -2,6 +2,8 @@ package dev.acemagex.haftandhelm.wear;
 
 import dev.acemagex.haftandhelm.HaftAndHelm;
 import dev.acemagex.haftandhelm.api.item.ItemHooks;
+import dev.acemagex.haftandhelm.api.item.PartedItem;
+import dev.acemagex.haftandhelm.api.item.WearingArmor;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
 import dev.acemagex.haftandhelm.data.Catalog;
 import dev.acemagex.haftandhelm.data.Catalogs;
@@ -20,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -45,6 +48,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -98,7 +102,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
     }
 
     /** The files of the pieces it was put together from; none for a tool that never was. */
-    private List<Piece> pieces(final ItemStack stack, final Catalog catalog) {
+    List<Piece> pieces(final ItemStack stack, final Catalog catalog) {
         final MadeOf made = madeOf(stack);
         return made.isEmpty() ? List.of() : file(stack, catalog).map(file -> made.files(file, catalog)).orElse(List.of());
     }
@@ -157,8 +161,17 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         if (server != null && server.isSameThread()) wear(stack, Cause.On.DAMAGE, amount, null, RuleContext.of(server.overworld()));
     }
 
-    /** Asks every cause of this event, wears the stack by the sum, and lets what that brings be heard and seen. */
     private void wear(final ItemStack stack, final Cause.On on, final double times, @Nullable final LivingEntity who, final RuleContext.Builder about) {
+        wear(stack, on, times, who, about, cause -> true);
+    }
+
+    /** Whether anything wears a garment for being worn. */
+    boolean wornWears() {
+        return !catalogs.server().causes(Cause.On.WORN).isEmpty();
+    }
+
+    /** Asks every cause of this event that fits it, wears the stack by the sum, and lets what that brings be heard and seen. */
+    void wear(final ItemStack stack, final Cause.On on, final double times, @Nullable final LivingEntity who, final RuleContext.Builder about, final Predicate<Cause> fits) {
         if (stack.has(DataComponents.UNBREAKABLE) || who != null && who.hasInfiniteMaterials()) return;
         final Tool tool = toolOf(stack, catalogs.server()).orElse(null);
         if (tool == null) return;
@@ -166,15 +179,18 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         if (!Symptoms.of(tool, before).works()) return;                                  // without its head it is no tool, and nothing wears it
         about.item(stack);
         if (who instanceof Player player) about.actor(player);
-        Wear after = before.plus(tool, Cause.amounts(catalogs.server().causes(on), tool, times, about.build()));
-        if (who != null && on != Cause.On.DAMAGE) {
+        for (final MadeOf.In in : madeOf(stack).pieces()) about.itemSubject(in.place(), in.stack());
+        Wear after = before.plus(tool, Cause.amounts(catalogs.server().causes(on).stream().filter(fits).toList(), tool, times, about.build()));
+        if (who != null && on.isUse()) {
             effects.rattle(tool, before, who);
             after = Effects.slipped(tool, before, after, who.getRandom());
         }
         if (after.equals(before)) return;
         setWear(stack, after);
         final Wear now = after;
-        effects.begun(tool, stack, before, now, who, place -> line(tool, now, place));
+        // of the four garments on a body, or while something else is in the hand, a part's name alone would not say whose it is
+        effects.begun(tool, stack, before, now, who, place -> stack.getItem() instanceof WearingArmor
+                ? Component.translatable("haftandhelm.worn_line", stack.getHoverName(), line(tool, now, place)) : line(tool, now, place));
     }
 
     // ---- what its wear does ----
@@ -209,7 +225,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         return toolOf(stack, catalogs.server()).filter(t -> t.parts().containsKey(place)).flatMap(t -> wearOf(stack).state(t, place).symptoms().flies());
     }
 
-    private Symptoms.Whole symptoms(final ItemStack stack) {
+    Symptoms.Whole symptoms(final ItemStack stack) {
         return toolOf(stack, here()).map(t -> Symptoms.of(t, wearOf(stack))).orElse(Symptoms.Whole.SOUND);
     }
 
@@ -241,32 +257,54 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
     }
 
     /**
-     * How hard it hits, as a modifier of the game's own, so the tooltip, other mods and the hit itself agree. Always there, if
-     * only by 0: the game takes a stack's modifiers off again by asking for them once more.
+     * How hard it hits or how well it protects, as modifiers of the game's own, so the tooltip, other mods and the hit itself
+     * agree. A tool's own is always there, if only by 0: the game takes a stack's modifiers off again by asking for them once more.
      */
     public void attributes(final ItemAttributeModifierEvent e) {
-        if (!(e.getItemStack().getItem() instanceof WearingItem)) return;
+        if (!(e.getItemStack().getItem() instanceof PartedItem)) return;
         given(e);
         final Symptoms.Whole now = symptoms(e.getItemStack());
+        if (e.getItemStack().getItem() instanceof WearingArmor) {
+            if (now.guards() != 1) weakened(e, now.guards());
+            return;
+        }
         if (!now.works()) e.removeAllModifiersFor(Attributes.ATTACK_DAMAGE);
         e.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(HaftAndHelm.id("wear"), now.works() ? now.damage() - 1 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
                 EquipmentSlotGroup.MAINHAND);
     }
 
-    /** What its pieces add: to the item's own number where it has one, so that it reads as one, else as a modifier of ours. */
+    /** What its pieces and its parts' states add: to the item's own number where it has one, so that it reads as one, else as a modifier of ours. */
     private void given(final ItemAttributeModifierEvent e) {
+        final ItemStack stack = e.getItemStack();
         final Map<ResourceLocation, Double> sums = new TreeMap<>();
-        for (final Piece piece : pieces(e.getItemStack(), here())) piece.attributes().forEach((attribute, amount) -> sums.merge(attribute, amount, Double::sum));
+        for (final Piece piece : pieces(stack, here())) piece.attributes().forEach((attribute, amount) -> sums.merge(attribute, amount, Double::sum));
+        toolOf(stack, here()).ifPresent(tool -> tool.parts().keySet().forEach(place ->
+                wearOf(stack).state(tool, place).symptoms().attributes().forEach((attribute, amount) -> sums.merge(attribute, amount, Double::sum))));
+        if (sums.isEmpty()) return;
+        // the game keeps one modifier of a name on a body, so each slot's has a name of its own, as the game's own armour does
+        final ArmorItem.Type worn = stack.getItem() instanceof WearingArmor armour ? armour.getType() : null;
+        final Set<ResourceLocation> its = worn == null ? OWN : Set.of(ResourceLocation.withDefaultNamespace("armor." + worn.getName()));
+        final ResourceLocation ours = HaftAndHelm.id(worn == null ? "pieces" : "pieces/" + worn.getName());
+        final EquipmentSlotGroup slot = worn == null ? EquipmentSlotGroup.MAINHAND : EquipmentSlotGroup.bySlot(worn.getSlot());
         sums.forEach((id, sum) -> BuiltInRegistries.ATTRIBUTE.getHolder(id).ifPresent(attribute -> {
             final AttributeModifier own = e.getModifiers().stream().filter(m -> m.attribute().equals(attribute)).map(ItemAttributeModifiers.Entry::modifier)
-                    .filter(m -> OWN.contains(m.id()) && m.operation() == AttributeModifier.Operation.ADD_VALUE).findFirst()
-                    .orElse(new AttributeModifier(HaftAndHelm.id("pieces"), 0, AttributeModifier.Operation.ADD_VALUE));
-            e.replaceModifier(attribute, new AttributeModifier(own.id(), own.amount() + sum, own.operation()), EquipmentSlotGroup.MAINHAND);
+                    .filter(m -> its.contains(m.id()) && m.operation() == AttributeModifier.Operation.ADD_VALUE).findFirst()
+                    .orElse(new AttributeModifier(ours, 0, AttributeModifier.Operation.ADD_VALUE));
+            e.replaceModifier(attribute, new AttributeModifier(own.id(), own.amount() + sum, own.operation()), slot);
         }));
     }
 
-    /** The modifiers that a tooltip shows as the item's own numbers. */
+    /** The modifiers that a tooltip shows as a tool's own numbers. */
     private static final Set<ResourceLocation> OWN = Set.of(Item.BASE_ATTACK_DAMAGE_ID, Item.BASE_ATTACK_SPEED_ID);
+
+    /** This garment's own armour and toughness, times that: never the whole body's, which its other garments share. */
+    private static void weakened(final ItemAttributeModifierEvent e, final double times) {
+        for (final ItemAttributeModifiers.Entry entry : List.copyOf(e.getModifiers())) {
+            final AttributeModifier m = entry.modifier();
+            if (m.operation() != AttributeModifier.Operation.ADD_VALUE || !entry.attribute().is(Attributes.ARMOR) && !entry.attribute().is(Attributes.ARMOR_TOUGHNESS)) continue;
+            e.replaceModifier(entry.attribute(), new AttributeModifier(m.id(), m.amount() * times, m.operation()), entry.slot());
+        }
+    }
 
     // ---- mending it in the hand ----
 

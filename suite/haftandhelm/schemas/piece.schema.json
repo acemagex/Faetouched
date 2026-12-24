@@ -25,9 +25,16 @@
     "too_hard": { "type": "string", "pattern": "^#[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "A #tag of blocks that give nothing to a tool with this piece." },
     "attributes": {
       "type": "object",
-      "description": "What it adds to the attributes of whoever holds the tool, by the attribute's ID.",
+      "description": "What it adds to the attributes of whoever holds the tool or wears the garment, by the attribute's ID.",
       "propertyNames": { "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
       "additionalProperties": { "type": "number", "minimum": -1024, "maximum": 1024 }
+    },
+    "against": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "The share of a kind of damage that a garment with it takes off, after what armour does, by the damage type's ID or a #tag of them. It holds for damage that goes past armour too.",
+      "propertyNames": { "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
     },
     "out_with": {
       "description": "What knocks it out of a tool on a mending bench: an item, a #tag, or a list of either. Left out: nothing does.",

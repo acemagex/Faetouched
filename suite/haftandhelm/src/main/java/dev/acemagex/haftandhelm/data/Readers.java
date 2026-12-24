@@ -25,6 +25,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
@@ -93,7 +94,13 @@ final class Readers {
     }
 
     private static Symptoms symptoms(final JsonObject s, final String at, final ReadEnv env) {
-        Json.onlyKeys(s, at, List.of("mining_speed", "damage", "works", "rattle", "slips", "flies", "sound"));
+        Json.onlyKeys(s, at, List.of("mining_speed", "damage", "protection", "attributes", "gap", "works", "rattle", "slips", "flies", "sound"));
+        Optional<Symptoms.Gap> gap = Optional.empty();
+        if (s.has("gap")) {
+            final JsonObject g = Json.object(s.get("gap"), at + ".gap");
+            Json.onlyKeys(g, at + ".gap", List.of("chance", "sound"));
+            gap = Optional.of(new Symptoms.Gap(Json.within(g.get("chance"), at + ".gap.chance", 0, 1), sound(g, "sound", at + ".gap")));
+        }
         Optional<Symptoms.Slip> slips = Optional.empty();
         if (s.has("slips")) {
             final JsonObject slip = Json.object(s.get("slips"), at + ".slips");
@@ -110,8 +117,33 @@ final class Readers {
             flies = Optional.of(new Symptoms.Flight(piece, shows, Json.text(flight.get("back_to"), at + ".flies.back_to")));
         }
         return new Symptoms(s.has("mining_speed") ? Json.within(s.get("mining_speed"), at + ".mining_speed", 0, 10) : 1,
-                s.has("damage") ? Json.within(s.get("damage"), at + ".damage", 0, 10) : 1, Json.yes(s.get("works"), at + ".works", true),
-                sound(s, "rattle", at), slips, flies, sound(s, "sound", at));
+                s.has("damage") ? Json.within(s.get("damage"), at + ".damage", 0, 10) : 1, s.has("protection") ? Json.within(s.get("protection"), at + ".protection", 0, 10) : 1,
+                attributes(s, at + ".attributes", env), gap, Json.yes(s.get("works"), at + ".works", true), sound(s, "rattle", at), slips, flies, sound(s, "sound", at));
+    }
+
+    /** The key {@code attributes} of a piece or of a state's symptoms: what is added to each, by its ID. */
+    static Map<ResourceLocation, Double> attributes(final JsonObject o, final String where, final ReadEnv env) {
+        final Map<ResourceLocation, Double> out = new LinkedHashMap<>();
+        if (!o.has("attributes")) return out;
+        for (final Map.Entry<String, JsonElement> e : Json.object(o.get("attributes"), where).entrySet()) {
+            final ResourceLocation attribute = ResourceLocation.tryParse(e.getKey());
+            if (attribute == null || !env.attributeExists().test(attribute)) throw new Json.Refusal(where + ": no attribute " + e.getKey() + " exists");
+            out.put(attribute, Json.within(e.getValue(), where + "." + e.getKey(), -1024, 1024));
+        }
+        return out;
+    }
+
+    /** Kinds of damage by ID, and {@code #tags} of them. */
+    static DamageMatch damage(final Collection<String> texts, final String where, final ReadEnv env) {
+        final Set<ResourceLocation> types = new LinkedHashSet<>();
+        final Set<TagKey<DamageType>> tags = new LinkedHashSet<>();
+        for (final String text : texts) {
+            final ResourceLocation id = Json.id(new JsonPrimitive(text.startsWith("#") ? text.substring(1) : text), where);
+            if (text.startsWith("#")) tags.add(TagKey.create(Registries.DAMAGE_TYPE, id));
+            else if (!env.damageExists().test(id)) throw new Json.Refusal(where + ": no damage type " + id + " exists");
+            else types.add(id);
+        }
+        return new DamageMatch(types, tags);
     }
 
     static Optional<ResourceLocation> sound(final JsonObject o, final String key, final String at) {
@@ -125,7 +157,7 @@ final class Readers {
             final ResourceLocation item = Json.id(e, "items");
             if (!env.itemExists().test(item)) throw new Json.Refusal("items: no item " + item + " exists");
             if (!env.itemWears().test(item)) {
-                warn.accept("items: " + item + " is not of the class dev.acemagex.haftandhelm.api.item.WearingItem, so its parts never wear");
+                warn.accept("items: " + item + " is neither a WearingItem nor a WearingArmor of dev.acemagex.haftandhelm.api.item, so its parts never wear");
             }
             items.add(item);
         }
@@ -212,10 +244,11 @@ final class Readers {
 
     static Cause cause(final ResourceLocation id, final JsonElement json, final Map<ResourceLocation, Tool> tools, final Collection<Piece> pieces, final ReadEnv env,
             final Consumer<String> warn) {
-        final JsonObject o = Json.file(json, id, CAUSE, List.of("format", "on", "tools", "when", "wear"));
+        final JsonObject o = Json.file(json, id, CAUSE, List.of("format", "on", "tools", "by", "when", "wear"));
         final Map<String, Cause.On> events = Arrays.stream(Cause.On.values()).collect(Collectors.toMap(Cause.On::key, x -> x));
         final String on = Json.text(o.get("on"), "on");
         if (!events.containsKey(on)) throw new Json.Refusal("on: \"" + on + "\" is not " + Json.among(events.keySet()));
+        final Cause.On event = events.get(on);
 
         final Set<ResourceLocation> about = new LinkedHashSet<>();
         for (final JsonElement e : Json.several(o.get("tools"))) {
@@ -224,7 +257,20 @@ final class Readers {
             else warn.accept("tools: no tool file " + tool + " was loaded");
         }
         if (o.has("tools") && about.isEmpty()) throw new Json.Refusal("tools: at least one tool file that was loaded; leave the key out for every tool");
+        for (final ResourceLocation tool : about) {
+            if (tools.get(tool).items().stream().noneMatch(i -> env.itemIsWorn().test(i) == event.isWorn()) && event != Cause.On.DAMAGE) {
+                warn.accept("tools: " + tool + (event.isWorn() ? " is worn by nobody" : " is worn, not used") + ", so nothing is ever \"" + on + "\" to it");
+            }
+        }
 
+        Optional<DamageMatch> by = Optional.empty();
+        if (o.has("by")) {
+            if (event != Cause.On.STRUCK) throw new Json.Refusal("by: only a cause on \"struck\" has a kind of damage");
+            final List<String> kinds = new ArrayList<>();
+            for (final JsonElement e : Json.several(o.get("by"))) kinds.add(Json.text(e, "by"));
+            if (kinds.isEmpty()) throw new Json.Refusal("by: at least one damage type or tag; leave the key out for every blow");
+            by = Optional.of(damage(kinds, "by", env));
+        }
         final Optional<Condition> when = o.has("when") ? Optional.of(Json.ok(env.rules().condition(o.get("when")), "when: ")) : Optional.empty();
         // a piece may bring any tool a part, so what one brings is never told as missing
         final List<Map<String, Part>> its = Stream.concat(tools.values().stream().filter(t -> about.isEmpty() || about.contains(t.id())).map(Tool::parts), pieces.stream().map(Piece::parts)).toList();
@@ -237,7 +283,7 @@ final class Readers {
         if (wear.isEmpty()) throw new Json.Refusal("wear: at least one part to wear");
         askedStates(o.get("when"), its, warn);
         askedStates(o.get("wear"), its, warn);
-        return new Cause(id, events.get(on), about, when, wear);
+        return new Cause(id, event, about, by, when, wear);
     }
 
     /** Warns of each {@code haftandhelm:part_state} anywhere in these rules that none of these tools could ever answer yes to. */

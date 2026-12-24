@@ -3,6 +3,7 @@ package dev.acemagex.haftandhelm.test;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.haftandhelm.HaftAndHelm;
 import dev.acemagex.haftandhelm.api.block.MendingBenchBlock;
+import dev.acemagex.haftandhelm.api.item.WearingArmor;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
 import dev.acemagex.haftandhelm.wear.Wearing;
 import java.util.List;
@@ -16,6 +17,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -48,6 +51,9 @@ public final class TestMode {
         final DeferredRegister.Items items = DeferredRegister.createItems(HaftAndHelm.MOD_ID);
         ITEMS.forEach(name -> items.registerItem(name, WearingItem::new,
                 new Item.Properties().component(DataComponents.TOOL, Tiers.DIAMOND.createToolProperties(BlockTags.MINEABLE_WITH_PICKAXE)).attributes(HITS)));
+        items.registerItem("test_coat", p -> new WearingArmor(ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE, p));
+        items.registerItem("test_made_coat", p -> new WearingArmor(ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE, p));
+        items.registerItem("test_cap", p -> new WearingArmor(ArmorMaterials.IRON, ArmorItem.Type.HELMET, p));
         items.register(modBus);
         final DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(HaftAndHelm.MOD_ID);
         blocks.registerBlock("test_bench", MendingBenchBlock::new, BlockBehaviour.Properties.of().strength(1));

@@ -81,7 +81,10 @@ class CatalogTest {
 
     @Test
     void aBadCauseIsRefused() {
-        refuses("cause/bad", "{'format':1,'on':'rain','wear':{'edge':1}}", "one of break_block, damage, hit, use_on_block");
+        refuses("cause/bad", "{'format':1,'on':'rain','wear':{'edge':1}}", "one of break_block, damage, hit, struck, use_on_block, worn");
+        refuses("cause/bad", "{'format':1,'on':'hit','by':'minecraft:arrow','wear':{'edge':1}}", "by: only a cause on \"struck\"");
+        refuses("cause/bad", "{'format':1,'on':'struck','by':'minecraft:arow','wear':{'edge':1}}", "by: no damage type minecraft:arow exists");
+        refuses("cause/bad", "{'format':1,'on':'struck','by':[],'wear':{'edge':1}}", "by: at least one damage type or tag");
         refuses("cause/bad", "{'format':1,'on':'hit','tools':'my:gone','wear':{'edge':1}}", "at least one tool file that was loaded");
         refuses("cause/bad", "{'format':1,'on':'hit','tools':[],'wear':{'edge':1}}", "leave the key out");
         refuses("cause/bad", "{'format':1,'on':'hit','wear':{}}", "at least one part");
@@ -107,6 +110,10 @@ class CatalogTest {
     void aBadSymptomIsRefused() {
         refuses("part/head", part("'speed':1"), "states[1].symptoms: unknown key \"speed\"");
         refuses("part/head", part("'mining_speed':-1"), "states[1].symptoms.mining_speed");
+        refuses("part/head", part("'protection':11"), "states[1].symptoms.protection");
+        refuses("part/head", part("'gap':{'chance':1.5}"), "states[1].symptoms.gap.chance");
+        refuses("part/head", part("'gap':{'chance':1,'to':'off'}"), "states[1].symptoms.gap: unknown key \"to\"");
+        refuses("part/head", part("'attributes':{'minecraft:armour':1}"), "states[1].symptoms.attributes: no attribute minecraft:armour exists");
         refuses("part/head", part("'slips':{'chance':2,'to':'off'}"), "states[1].symptoms.slips.chance");
         refuses("part/head", part("'slips':{'chance':1,'to':'tight'}"), "\"tight\" is no later state");
         refuses("part/head", part("'flies':{'shows':'my:stick','back_to':'off'}"), "\"off\" is no earlier state");
@@ -158,6 +165,7 @@ class CatalogTest {
     void whatOnlyLooksWrongIsWarnedOf() {
         warns("tool/stick", PICK.replace("my:pick", "my:stick"), "never wear");
         warns("tool/axe", TestEnv.AXE.replace("axe_strip", "axe_stirp"), "\"axe_stirp\"");
+        warns("cause/odd", "{'format':1,'on':'struck','tools':'my:axe','wear':{'edge':1}}", "my:axe is worn by nobody, so nothing is ever \"struck\" to it");
         warns("cause/odd", "{'format':1,'on':'hit','wear':{'hilt':1}}", "no tool it is about has a part there");
         warns("cause/odd", "{'format':1,'on':'hit','tools':'my:axe','wear':{'haft':1}}", "no tool it is about has a part there");
         warns("cause/odd", "{'format':1,'on':'hit','wear':{'edge':{'type':'if','condition':{'type':'haftandhelm:part_state','part':'edge','at_least':'blunt'},'then':1,'else':0}}}", "\"blunt\"");
@@ -196,6 +204,22 @@ class CatalogTest {
         refuses("piece/bad", HEAD.replace("generic.attack_damage", "damage"), "no attribute minecraft:damage exists");
         refuses("piece/bad", HEAD.replace("'mining_speed':2", "'mining_speed':-1"), "not from 0");
         refuses("piece/bad", POLE.replace("my:stone", "my:gone"), "out_with: no item my:gone");
+        refuses("piece/bad", HEAD.replace("'mining_speed':2", "'against':{'minecraft:arow':1}"), "against: no damage type minecraft:arow exists");
+        refuses("piece/bad", HEAD.replace("'mining_speed':2", "'against':{'#minecraft:is_fire':1.5}"), "against.#minecraft:is_fire");
+    }
+
+    /** What is only worn is told apart from what is used: a cause for the other kind would never come. */
+    @Test
+    void aGarmentIsStruckAndWornAndNeverUsed() {
+        final String coat = "{'format':1,'items':'my:coat','parts':{'edge':'my:edge'}}";
+        final Catalog c = TestEnv.catalog(log::add, "tool/coat", coat, "cause/struck", "{'format':1,'on':'struck','tools':'my:coat','by':['minecraft:arrow','#minecraft:is_fire'],'wear':{'edge':1}}",
+                "cause/worn", "{'format':1,'on':'worn','tools':'my:coat','wear':{'edge':1}}", "cause/taken", "{'format':1,'on':'damage','tools':'my:coat','wear':{'edge':1}}");
+        assertEquals(List.of(), log);
+        final DamageMatch by = c.causes(Cause.On.STRUCK).getFirst().by().orElseThrow();
+        assertEquals(Set.of(ResourceLocation.parse("minecraft:arrow")), by.types());
+        assertEquals(1, by.tags().size());
+        TestEnv.catalog(log::add, "tool/coat", coat, "cause/hit", "{'format':1,'on':'hit','tools':'my:coat','wear':{'edge':1}}");
+        assertEquals(List.of("cause my:hit: tools: my:coat is worn, not used, so nothing is ever \"hit\" to it"), log);
     }
 
     @Test
@@ -211,7 +235,7 @@ class CatalogTest {
                 BUILD.replace("'head':'pick','haft':['long','short']", ""), "of: at least one place",
                 BUILD.replace("['long','short']", "[]"), "of.haft: at least one shape",
                 BUILD.replace("my:pick", "my:gone"), "makes: no item my:gone",
-                BUILD.replace("my:pick", "my:stick"), "makes: my:stick is not of the class",
+                BUILD.replace("my:pick", "my:stick"), "makes: my:stick is neither a WearingItem nor a WearingArmor",
                 BUILD.replace("my:pick", "my:bow"), "makes: no tool file names my:bow",
                 BUILD.replace("'makes'", "'may_have':{'haft':'short'},'makes'"), "may_have: \"haft\" is already in \"of\"");
         bad.forEach((json, says) -> {

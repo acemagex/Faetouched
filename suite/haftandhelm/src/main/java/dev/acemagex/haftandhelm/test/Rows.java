@@ -113,6 +113,7 @@ final class Rows {
         final MendRows mends = new MendRows();
         rows.putAll(mends.rows());
         rows.putAll(new MakeRows(mends.sounds).rows());
+        rows.putAll(new WornRows(mends.sounds).rows());
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> {
             if (going.getAsBoolean()) going = () -> true;
         });

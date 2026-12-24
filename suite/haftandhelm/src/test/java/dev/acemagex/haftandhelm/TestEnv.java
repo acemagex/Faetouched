@@ -30,9 +30,9 @@ import net.minecraft.world.level.Level;
 /** What the plain tests read files with: Heddle's real rule reader, holding its own types and ours, and a few made-up items. */
 public final class TestEnv {
 
-    private static final Set<String> ITEMS = Set.of("my:pick", "my:axe", "my:stick", "my:bow", "my:stone", "my:head", "my:pole", "my:wedge");
-    public static final ReadEnv ENV = new ReadEnv(rules(), id -> ITEMS.contains(id.toString()), id -> !id.getPath().equals("stick"), Set.of("axe_strip", "sword_sweep")::contains,
-            id -> id.toString().equals("minecraft:generic.attack_damage"));
+    private static final Set<String> ITEMS = Set.of("my:pick", "my:axe", "my:stick", "my:bow", "my:stone", "my:head", "my:pole", "my:wedge", "my:coat");
+    public static final ReadEnv ENV = new ReadEnv(rules(), id -> ITEMS.contains(id.toString()), id -> !id.getPath().equals("stick"), id -> id.getPath().equals("coat"),
+            Set.of("axe_strip", "sword_sweep")::contains, id -> id.toString().equals("minecraft:generic.attack_damage"), id -> id.toString().equals("minecraft:arrow"));
 
     private TestEnv() {
     }

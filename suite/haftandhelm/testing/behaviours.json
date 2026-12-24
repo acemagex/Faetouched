@@ -154,6 +154,71 @@
       "name": "made-heddle",
       "says": "Every mod can ask Heddle for the pieces of a tool, each by its place and as worn as it is.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/HaftAndHelm.java"
+    },
+    {
+      "name": "struck-once",
+      "says": "A blow wears a garment by how hard it was, and the game's own count of it is not added.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "struck-through",
+      "says": "What goes past armour does nothing to a garment.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "guards-own",
+      "says": "A worn garment protects less by its own share, and takes nothing from the others on the body.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "guards-not",
+      "says": "A garment that is of no use stops nothing, and nothing wears it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/data/Symptoms.java"
+    },
+    {
+      "name": "weighs-both",
+      "says": "Two garments that add to one attribute both count, and each takes only its own off again.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "garment-kept",
+      "says": "However much durability anything takes, the game never uses a garment up, and nothing the game has mends it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingArmor.java"
+    },
+    {
+      "name": "against-worn",
+      "says": "What a lining does against a kind of damage grows less as the garment protects less.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "asks-of-a-piece",
+      "says": "A cause may ask about a piece itself, by its place: which cloth a lining is of.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "told-whose",
+      "says": "The line said as a garment's part gets worse names the garment.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "puts-on",
+      "says": "Using a garment puts it on.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingArmor.java"
+    },
+    {
+      "name": "mends-first",
+      "says": "With what mends it in the other hand, using it mends it first and puts it on once nothing is left to mend.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingArmor.java"
+    },
+    {
+      "name": "puts-on-few",
+      "says": "Where there is too little to mend it with, it is said and the garment stays in the hand.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java"
+    },
+    {
+      "name": "puts-on-machine",
+      "says": "A machine never puts a garment on itself.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingArmor.java"
     }
   ]
 }

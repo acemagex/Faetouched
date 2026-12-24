@@ -441,7 +441,7 @@ final class MakeRows {
     // ---- hands ----
 
     /** Lays one of each on the bench, in a new place for them. */
-    private static void puts(final Rows.Row r, final StandIn who, final Item... pieces) {
+    static void puts(final Rows.Row r, final StandIn who, final Item... pieces) {
         MendRows.forget(who);
         r.level.setBlockAndUpdate(BENCH, Blocks.AIR.defaultBlockState());
         final Block bench = BuiltInRegistries.BLOCK.get(HaftAndHelm.id("test_bench"));
@@ -455,7 +455,7 @@ final class MakeRows {
     }
 
     /** Takes up with an empty hand, to be looked at as the row's stack. */
-    private static void takes(final Rows.Row r, final StandIn who) {
+    static void takes(final Rows.Row r, final StandIn who) {
         use(r, who, ItemStack.EMPTY);
         r.stack = who.player.getMainHandItem();
     }
@@ -487,7 +487,7 @@ final class MakeRows {
         return read;
     }
 
-    private static String id(final ItemStack stack) {
+    static String id(final ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
     }
 

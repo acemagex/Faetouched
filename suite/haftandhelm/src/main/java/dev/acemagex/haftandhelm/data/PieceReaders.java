@@ -3,6 +3,7 @@ package dev.acemagex.haftandhelm.data;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -27,7 +28,7 @@ final class PieceReaders {
     }
 
     static Piece piece(final ResourceLocation id, final JsonElement json, final Map<ResourceLocation, Part> parts, final ReadEnv env) {
-        final JsonObject o = Json.file(json, id, Readers.PIECE, List.of("format", "items", "place", "shape", "parts", "mining_speed", "too_hard", "attributes", "out_with", "sound"));
+        final JsonObject o = Json.file(json, id, Readers.PIECE, List.of("format", "items", "place", "shape", "parts", "mining_speed", "too_hard", "attributes", "against", "out_with", "sound"));
         final ItemMatch items = Readers.match(o.get("items"), "items", env);
         if (items.isEmpty()) throw new Json.Refusal("items: at least one item or tag");
 
@@ -40,17 +41,15 @@ final class PieceReaders {
             if (blocks == null) throw new Json.Refusal("too_hard: \"" + tag + "\" is no block tag: # and its ID");
             tooHard = Optional.of(TagKey.create(Registries.BLOCK, blocks));
         }
-        final Map<ResourceLocation, Double> attributes = new LinkedHashMap<>();
-        if (o.has("attributes")) {
-            for (final Map.Entry<String, JsonElement> e : Json.object(o.get("attributes"), "attributes").entrySet()) {
-                final ResourceLocation attribute = ResourceLocation.tryParse(e.getKey());
-                if (attribute == null || !env.attributeExists().test(attribute)) throw new Json.Refusal("attributes: no attribute " + e.getKey() + " exists");
-                attributes.put(attribute, Json.within(e.getValue(), "attributes." + e.getKey(), -1024, 1024));
+        final List<Piece.Against> against = new ArrayList<>();
+        if (o.has("against")) {
+            for (final Map.Entry<String, JsonElement> e : Json.object(o.get("against"), "against").entrySet()) {
+                against.add(new Piece.Against(Readers.damage(List.of(e.getKey()), "against", env), Json.within(e.getValue(), "against." + e.getKey(), 0, 1)));
             }
         }
         final ItemMatch out = Readers.match(o.get("out_with"), "out_with", env);
         return new Piece(id, items, Json.name(Json.text(o.get("place"), "place"), "place"), Json.name(Json.text(o.get("shape"), "shape"), "shape"), brings,
-                o.has("mining_speed") ? Json.within(o.get("mining_speed"), "mining_speed", 0, 100) : 1, tooHard, attributes,
+                o.has("mining_speed") ? Json.within(o.get("mining_speed"), "mining_speed", 0, 100) : 1, tooHard, Readers.attributes(o, "attributes", env), against,
                 out.isEmpty() ? Optional.empty() : Optional.of(out), Readers.sound(o, "sound", ""), o);
     }
 
@@ -65,7 +64,7 @@ final class PieceReaders {
 
         final ResourceLocation makes = Json.id(o.get("makes"), "makes");
         if (!env.itemExists().test(makes)) throw new Json.Refusal("makes: no item " + makes + " exists");
-        if (!env.itemWears().test(makes)) throw new Json.Refusal("makes: " + makes + " is not of the class dev.acemagex.haftandhelm.api.item.WearingItem, so it would be no tool of parts");
+        if (!env.itemWears().test(makes)) throw new Json.Refusal("makes: " + makes + " is neither a WearingItem nor a WearingArmor of dev.acemagex.haftandhelm.api.item, so it would be no tool of parts");
         if (tools.stream().noneMatch(t -> t.items().contains(makes))) throw new Json.Refusal("makes: no tool file names " + makes + ", so nothing would say what it can do");
 
         final DataComponentPatch components = !o.has("components") ? DataComponentPatch.EMPTY

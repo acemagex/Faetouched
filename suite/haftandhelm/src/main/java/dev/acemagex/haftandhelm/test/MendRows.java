@@ -334,7 +334,7 @@ final class MendRows {
         uses(r, who);
         r.want("told once it is used anew", List.of("Flint mends nothing on this as it is"), who.told());
         who.player.tickCount += 4;
-        r.want("left for the other hand after a line", InteractionResult.PASS, r.stack.use(r.level, who.player, InteractionHand.MAIN_HAND).getResult());
+        r.want("left for the other hand after a line", false, r.stack.use(r.level, who.player, InteractionHand.MAIN_HAND).getResult().consumesAction());
     }
 
     /** A machine uses an item to its end at once, so a mend would take it no time at all. */

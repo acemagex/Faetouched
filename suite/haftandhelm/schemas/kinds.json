@@ -4,7 +4,7 @@
     "haft_part": {
       "schema": "part.schema.json",
       "pack": "minecraft/kubejs/data/faetouched/haftandhelm/part",
-      "world": ["states.from", "most", "can_lose", "states.symptoms.mining_speed", "states.symptoms.damage", "states.symptoms.works", "states.symptoms.rattle", "states.symptoms.slips", "states.symptoms.flies", "states.symptoms.flies.piece", "states.symptoms.sound"]
+      "world": ["states.from", "most", "can_lose", "states.symptoms.mining_speed", "states.symptoms.damage", "states.symptoms.protection", "states.symptoms.attributes", "states.symptoms.gap", "states.symptoms.gap.sound", "states.symptoms.works", "states.symptoms.rattle", "states.symptoms.slips", "states.symptoms.flies", "states.symptoms.flies.piece", "states.symptoms.sound"]
     },
     "haft_tool": {
       "schema": "tool.schema.json",
@@ -14,7 +14,7 @@
     "haft_piece": {
       "schema": "piece.schema.json",
       "pack": "minecraft/kubejs/data/faetouched/haftandhelm/piece",
-      "world": ["items", "place", "shape", "parts", "mining_speed", "too_hard", "attributes", "out_with", "sound"]
+      "world": ["items", "place", "shape", "parts", "mining_speed", "too_hard", "attributes", "against", "out_with", "sound"]
     },
     "haft_build": {
       "schema": "build.schema.json",
@@ -29,7 +29,7 @@
     "haft_cause": {
       "schema": "cause.schema.json",
       "pack": "minecraft/kubejs/data/faetouched/haftandhelm/cause",
-      "world": ["on=break_block", "on=hit", "on=use_on_block", "on=damage", "tools", "when", "wear"]
+      "world": ["on=break_block", "on=hit", "on=use_on_block", "on=struck", "on=worn", "on=damage", "tools", "by", "when", "wear"]
     }
   }
 }

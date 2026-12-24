@@ -34,10 +34,7 @@ import org.jetbrains.annotations.Nullable;
  * and a machine that counts what is left never finds it spent. A mod that sets the damage itself, past
  * {@code hurtAndBreak}, wears the parts instead ({@link #setDamage}).
  */
-public class WearingItem extends Item {
-
-    /** The durability the item carries and never loses. Large, so a mod that refuses a nearly broken tool never refuses this. */
-    public static final int HIDDEN_POINTS = 1000;
+public class WearingItem extends Item implements PartedItem {
 
     /** How well an enchanting table takes to it, where a pack does not say: as iron tools do. */
     public static final int ENCHANTABILITY = 14;
