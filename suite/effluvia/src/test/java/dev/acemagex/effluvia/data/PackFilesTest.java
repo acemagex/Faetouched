@@ -2,22 +2,17 @@ package dev.acemagex.effluvia.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import dev.acemagex.effluvia.engine.Gas;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -30,29 +25,14 @@ class PackFilesTest {
 
     private static DefinitionReader.Loaded loaded;
     private static JsonObject tables;
-    /** The pack's namespace and its colon, as the files give it. */
     private static String prefix;
 
     @BeforeAll
     static void read() throws IOException {
-        tables = json(Path.of(System.getProperty("effluvia.traces"), "tables.json")).getAsJsonObject();
-        final String folder = System.getProperty("effluvia.pack");
-        assertNotNull(folder, "the pack's gas files are missing: no folder in minecraft/kubejs/data holds an effluvia folder. A copy of suite/ needs minecraft/kubejs/data beside it");
-        final Path pack = Path.of(folder);
-        prefix = pack.getParent().getFileName() + ":";
-        final Map<String, Map<String, JsonElement>> files = new HashMap<>();
-        try (Stream<Path> all = Files.walk(pack)) {
-            for (final Path p : all.filter(f -> f.toString().endsWith(".json")).toList()) {
-                final String name = p.getFileName().toString();
-                files.computeIfAbsent(p.getParent().getFileName().toString(), k -> new HashMap<>())
-                        .put(prefix + name.substring(0, name.length() - ".json".length()), json(p));
-            }
-        }
-        loaded = DefinitionReader.read(files, Map.of(), AnyNames.INSTANCE);
-    }
-
-    private static JsonElement json(final Path p) throws IOException {
-        return JsonParser.parseString(Files.readString(p));
+        final PackFiles pack = PackFiles.read();
+        loaded = pack.loaded();
+        tables = pack.tables();
+        prefix = pack.prefix();
     }
 
     @Test
@@ -198,38 +178,6 @@ class PackFilesTest {
             assertEquals(t.get("to").getAsString(), b.to());
             assertEquals(t.has("except") ? t.getAsJsonArray("except").size() : 0, b.except().size(), b.from());
             b.except().forEach(x -> assertTrue(t.getAsJsonArray("except").toString().contains(x), x));
-        }
-    }
-
-    /** Takes every name for a real one. */
-    enum AnyNames implements GameNames {
-        INSTANCE;
-
-        @Override
-        public boolean has(final Kind kind, final String id) {
-            return true;
-        }
-
-        @Override
-        public boolean stands(final String fluid) {
-            return true;
-        }
-
-        @Override
-        public boolean air(final String block) {
-            return false;
-        }
-
-        @Override
-        public boolean hasState(final String block, final String property, final String value) {
-            return true;
-        }
-
-        @Override
-        public Cloud cloud(final String block) {
-            final JsonObject gas = tables.getAsJsonArray("gases").asList().stream().map(JsonElement::getAsJsonObject)
-                    .filter(g -> block.equals(prefix + g.get("key").getAsString() + "_cloud")).findFirst().orElseThrow();
-            return gas.get("dir").getAsInt() > 0 ? Cloud.RISING : Cloud.SINKING;
         }
     }
 }

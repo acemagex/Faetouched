@@ -697,5 +697,5 @@ try {
   main();
 } catch (e) {
   console.error(e.message);
-  process.exit(2);
+  process.exit(e.exit || 2);
 }

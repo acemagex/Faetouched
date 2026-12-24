@@ -14,6 +14,7 @@ import dev.acemagex.heddle.api.client.RibbonHandle;
 import dev.acemagex.heddle.api.client.SceneHandle;
 import dev.acemagex.heddle.api.client.SceneListener;
 import dev.acemagex.heddle.api.client.Scenes;
+import dev.acemagex.heddle.api.client.TextSize;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -177,6 +179,11 @@ final class SceneService implements Scenes {
     /** What a prop's first drawing came to: which of its two models was drawn, and whether that went well. */
     private record Tried(boolean geo, boolean well) { }
 
+    @Override
+    public TextSize size(final Drawing.Text text) {
+        return TextDraw.layout(Minecraft.getInstance().font, text).size(text);
+    }
+
     int count() {
         return shown.size();
     }
@@ -196,6 +203,9 @@ final class SceneService implements Scenes {
                     for (final RibbonPoint p : x.points()) if (p.at() instanceof Anchor.ZonePoint) return true;
                 }
                 case Drawing.Body x -> {
+                    if (x.at() instanceof Anchor.ZonePoint) return true;
+                }
+                case Drawing.Text x -> {
                     if (x.at() instanceof Anchor.ZonePoint) return true;
                 }
             }
