@@ -24,6 +24,7 @@ import dev.acemagex.stint.Stint;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
+import dev.acemagex.stint.api.client.ClientStep;
 import dev.acemagex.stint.api.client.ClientStepQuery;
 import dev.acemagex.stint.api.client.StepClient;
 import dev.acemagex.stint.step.BeatStep;
@@ -100,21 +101,20 @@ public final class BeatClient implements TimedInputClientHandler, StepClient<Bea
     @Override
     public void shown(final ClientStepQuery q) {
         final String key = q.record().identity().asKey();
-        final Optional<CompoundTag> st = q.step().shown();
-        final Optional<Web> web = st.flatMap(Web::read);
-        if (st.isEmpty() || web.isEmpty() || q.step().state() == StepState.SKIPPED) {
-            // another beat step, not begun or skipped, leaves this one's web alone; one begun with no web takes its place
-            final Drawn held = drawn.get(key);
-            if (held == null || !held.step.equals(q.step().id()) && (st.isEmpty() || q.step().state() != StepState.PENDING)) return;
-            drawn.remove(key);
-            HeddleClientApi.scenes().remove(SCENE, q.record().identity());
+        // a client is told of every beat step the record has: the web drawn is the last begun one's, and none if that beat has none
+        final Optional<ClientStep> last = q.record().steps().stream()
+                .filter(s -> s.type().equals(BeatStep.ID) && s.shown().isPresent() && s.state() != StepState.SKIPPED).reduce((a, b) -> b);
+        if (last.isPresent() && !last.get().id().equals(q.step().id())) return;
+        final Optional<Web> web = last.flatMap(ClientStep::shown).flatMap(Web::read);
+        if (web.isEmpty()) {
+            if (drawn.remove(key) != null) HeddleClientApi.scenes().remove(SCENE, q.record().identity());
             return;
         }
         final Drawn d = drawn.computeIfAbsent(key, k -> new Drawn());
         d.record = q.record();
         d.step = q.step().id();
         d.web = web.get();
-        d.state = st.get();
+        d.state = last.get().shown().orElseThrow();
         put(d);
     }
 
