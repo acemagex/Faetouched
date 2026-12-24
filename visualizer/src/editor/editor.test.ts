@@ -1,0 +1,240 @@
+// Tests of the editors' pure parts: reading a schema, plain errors, places, the comparison and undo.
+//   node tools/test-editor.js      (part of node tools/verify.js; no npm package needed)
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import type { JsonSchema } from '../../../tools/lib/json-schema.mjs'
+import { diffLines, shorten } from './diff.ts'
+import { idFault, idFrom, search } from './ids.ts'
+import { insertItem, moveItem, removeAt, renameKey, sameJson, setAt, toText, type Json, type JsonObject } from './json.ts'
+import { closest, EMPTY, problems } from './plain.ts'
+import { choicesOfPattern, humanize, pointsAt, Schemas, setSwitch, starter } from './schema.ts'
+import { change, changes, EMPTY_SESSION, fileKey, isStale, rebase, redo, reviveSession, undo, type DiskFile, type Draft } from './session.ts'
+
+const COMMON: JsonSchema = {
+  $defs: {
+    id: { type: 'string', pattern: '^[a-z0-9_.-]+:[a-z0-9_./-]+$' },
+    idOrTag: { type: 'string', pattern: '^#?[a-z0-9_.-]+:[a-z0-9_./-]+$' },
+    itemId: { $ref: '#/$defs/id' },
+    colour: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+    chance: { type: 'number', minimum: 0, maximum: 1 },
+    shape: {
+      type: 'object',
+      required: ['piece'],
+      properties: { piece: { type: 'string', enum: ['bolt', 'line', 'cloud'] } },
+      allOf: [
+        {
+          if: { required: ['piece'], properties: { piece: { const: 'bolt' } } },
+          then: { description: 'Flies until it hits.', additionalProperties: false, properties: { piece: {}, speed: { type: 'number', exclusiveMinimum: 0 }, spread: { $ref: '#/$defs/chance' } }, required: ['speed'] },
+        },
+        {
+          if: { required: ['piece'], properties: { piece: { const: 'line' } } },
+          then: { description: 'At once, along a line.', additionalProperties: false, properties: { piece: {}, reach: { type: 'integer', minimum: 1, maximum: 64 } }, required: ['reach'] },
+        },
+      ],
+    },
+  },
+}
+
+const THING: JsonSchema = {
+  type: 'object',
+  description: 'A thing.',
+  additionalProperties: false,
+  required: ['format', 'cast'],
+  properties: {
+    format: { const: 1 },
+    cast: { $ref: 'common.json#/$defs/shape' },
+    colour: { $ref: 'common.json#/$defs/colour' },
+    item: { $ref: 'common.json#/$defs/itemId', description: 'What it is made of.' },
+    power: { type: 'integer', minimum: 0, maximum: 10, default: 5 },
+    mood: { anyOf: [{ const: 'calm', description: 'Never strikes first.' }, { const: 'wild', description: 'Strikes first.' }] },
+    amount: { anyOf: [{ type: 'number', title: 'a number' }, { type: 'object', title: 'a range', additionalProperties: false, required: ['min', 'max'], properties: { min: { type: 'number' }, max: { type: 'number' } } }] },
+    lasts: { anyOf: [{ type: 'integer', minimum: 1 }, { const: 'permanent' }] },
+    list: { type: 'array', minItems: 1, items: { $ref: 'common.json#/$defs/idOrTag' }, uniqueItems: true },
+    stats: { type: 'object', propertyNames: { enum: ['damage', 'range'] }, additionalProperties: { type: 'number' } },
+    left: { type: 'string' },
+    right: { type: 'string' },
+  },
+  not: { required: ['left', 'right'] },
+}
+
+const schemas = new Schemas({ 's/thing.json': THING, 's/common.json': COMMON })
+const root = schemas.root('s/thing.json')
+const say = (v: Json) => problems(schemas, root, v).map((p) => `${p.at.join('.')}: ${p.text}`)
+const good: JsonObject = { format: 1, cast: { piece: 'bolt', speed: 2 } }
+
+test('a schema says which settings there are, through references and conditions', () => {
+  const s = schemas.shape(root, good)
+  assert.deepEqual(s.props.map((p) => p.key), ['format', 'cast', 'colour', 'item', 'power', 'mood', 'amount', 'lasts', 'list', 'stats', 'left', 'right'])
+  assert.deepEqual(s.props.filter((p) => p.required).map((p) => p.key), ['format', 'cast'])
+  assert.equal(s.rest, false)
+  const cast = schemas.shape(s.props[1].where, good.cast)
+  assert.deepEqual(cast.props.map((p) => p.key), ['piece', 'speed', 'spread'])
+  assert.deepEqual(cast.switches.get('piece'), [{ value: 'bolt', about: 'Flies until it hits.' }, { value: 'line', about: 'At once, along a line.' }])
+  const line = schemas.shape(s.props[1].where, { piece: 'line' })
+  assert.deepEqual(line.props.map((p) => p.key), ['piece', 'reach'])
+})
+
+test('a setting knows its limits, its choices and what it points at', () => {
+  const s = schemas.shape(root, good)
+  const of = (key: string, value?: Json) => schemas.shape(s.props.find((p) => p.key === key)!.where, value)
+  assert.deepEqual([of('power').min, of('power').max, of('power').start, of('power').types], [0, 10, 5, ['integer']])
+  assert.deepEqual(of('mood').options, [{ value: 'calm', about: 'Never strikes first.' }, { value: 'wild', about: 'Strikes first.' }])
+  assert.equal(pointsAt(of('item')), 'item')
+  assert.equal(of('item').about, 'What it is made of.')
+  assert.equal(pointsAt(of('colour')), undefined)
+  assert.deepEqual(of('amount').forms.map((f) => f.label), ['a number', 'a range'])
+  assert.equal(of('amount', 3).form, 0)
+  assert.equal(of('amount', { min: 1 }).form, 1, 'a half-filled range is still a range')
+  assert.deepEqual(['', 0.5, 3, 'permanent', 'x'].map((v) => of('lasts', v).form), [0, 0, 0, 1, 1])
+  assert.deepEqual(of('stats').rest !== null && schemas.shape(of('stats').keys!, '').options.map((o) => o.value), ['damage', 'range'])
+})
+
+test('a new file holds what is needed and guesses nothing', () => {
+  assert.deepEqual(starter(schemas, root), { format: 1, cast: { piece: '' } })
+  const s = schemas.shape(root, good)
+  const of = (key: string) => starter(schemas, s.props.find((p) => p.key === key)!.where)
+  assert.equal(of('power'), 5, 'the default the schema names')
+  assert.equal(of('mood'), '')
+  assert.deepEqual(of('list'), [''])
+  assert.deepEqual(say(starter(schemas, root)), [`cast.piece: ${EMPTY}`])
+})
+
+test('another choice brings its settings and takes the old ones out', () => {
+  const where = schemas.shape(root, good).props[1].where
+  const r = setSwitch(schemas, where, { piece: 'bolt', speed: 2, spread: 0.1 }, 'piece', 'line')
+  assert.deepEqual(r, { value: { piece: 'line', reach: '' }, dropped: ['speed', 'spread'] })
+})
+
+test('errors are in plain words, at the field', () => {
+  assert.deepEqual(say(good), [])
+  assert.deepEqual(say({ format: 1 }), ['cast: “Cast” is needed here.'])
+  assert.deepEqual(say({ ...good, colur: '#112233' }), ['colur: “colur” is no setting of this. Did you mean “colour”?'])
+  assert.deepEqual(say({ ...good, power: 11 }), ['power: At most 10.'])
+  assert.deepEqual(say({ ...good, power: 1.5 }), ['power: This must be a whole number.'])
+  assert.deepEqual(say({ ...good, power: '' }), [`power: ${EMPTY}`])
+  assert.deepEqual(say({ ...good, item: 'Oak Log' }), ['item: “Oak Log”: an ID has small letters only.'])
+  assert.deepEqual(say({ ...good, item: 'oak_log' }), ['item: “oak_log” needs its namespace before it, as in faetouched:oak_log.'])
+  assert.deepEqual(say({ ...good, item: '#minecraft:logs' }), ["item: “#minecraft:logs”: a tag can't stand here, only one ID."])
+  assert.deepEqual(say({ ...good, mood: 'clam' }), ['mood: “clam” is not allowed here. Did you mean “calm”?'])
+  assert.deepEqual(say({ ...good, cast: { piece: 'bolt', speed: 0 } }), ['cast.speed: More than 0.'])
+  assert.deepEqual(say({ ...good, cast: { piece: 'bolt', speed: 1, reach: 3 } }), ['cast.reach: “reach” is no setting of this as it is now: take it out.'])
+  assert.deepEqual(say({ ...good, amount: { min: 1 } }), ['amount.max: “Max” is needed here.'])
+  assert.deepEqual(say({ ...good, amount: true }), ['amount: This must be a number or a group of settings.'])
+  assert.deepEqual(say({ ...good, lasts: 0.5 }), ['lasts: This must be a whole number.', 'lasts: At least 1.'])
+  assert.deepEqual(say({ ...good, lasts: 'permanant' }), ['lasts: “permanant” is not allowed here. Did you mean “permanent”?'])
+  assert.deepEqual(say({ ...good, lasts: true }), ['lasts: This must be a whole number or “permanent”.'])
+  assert.deepEqual(say({ ...good, list: [] }), ['list: This list needs at least one entry.'])
+  assert.deepEqual(say({ ...good, list: ['a:b', 'a:b'] }), ['list.1: Entry 2 is the same as entry 1.'])
+  assert.deepEqual(say({ ...good, stats: { damge: 1 } }), ['stats.damge: “damge” is no name that is known here. Did you mean “damage”?'])
+  assert.deepEqual(say({ ...good, left: 'a', right: 'b' }), ['right: “Right” can\'t stand beside “Left”: take one out.'])
+})
+
+test('a slip of the hand finds the name that was meant, and nothing far from it', () => {
+  assert.equal(closest('damgae', ['damage', 'range']), 'damage')
+  assert.equal(closest('fire', ['damage', 'range']), undefined)
+  assert.equal(closest('cantrip:bolr', ['cantrip:bolt', 'cantrip:burst']), 'cantrip:bolt')
+  assert.deepEqual(choicesOfPattern('^(cantrip:)?(cast|hit|kill)$'), ['cast', 'hit', 'kill'])
+  assert.deepEqual(choicesOfPattern('^[a-z]+$'), [])
+  assert.equal(humanize('num_projectiles'), 'Num projectiles')
+})
+
+test('a change at a place leaves the old value as it was', () => {
+  const v: Json = { a: { b: [1, 2, 3] }, c: 1 }
+  const before = JSON.stringify(v)
+  assert.deepEqual(setAt(v, ['a', 'b', 1], 9), { a: { b: [1, 9, 3] }, c: 1 })
+  assert.deepEqual(setAt(v, ['x', 'y'], 1), { a: { b: [1, 2, 3] }, c: 1, x: { y: 1 } })
+  assert.deepEqual(removeAt(v, ['a', 'b', 0]), { a: { b: [2, 3] }, c: 1 })
+  assert.deepEqual(removeAt(v, ['a']), { c: 1 })
+  assert.deepEqual(insertItem(v, ['a', 'b'], 1, 7), { a: { b: [1, 7, 2, 3] }, c: 1 })
+  assert.deepEqual(moveItem(v, ['a', 'b'], 0, 2), { a: { b: [2, 3, 1] }, c: 1 })
+  assert.equal(moveItem(v, ['a', 'b'], 0, 3), v)
+  assert.deepEqual(Object.keys(renameKey(v, [], 'a', 'z') as JsonObject), ['z', 'c'], 'a renamed key keeps its place')
+  assert.equal(renameKey(v, [], 'a', 'c'), v, 'a name that is taken takes nothing over')
+  assert.equal(JSON.stringify(v), before)
+  assert.ok(sameJson({ a: 1, b: 2 }, { b: 2, a: 1 }))
+  assert.ok(!sameJson([1, 2], [2, 1]))
+})
+
+test('the comparison shows what goes out and what comes in', () => {
+  const kinds = (a: string, b: string) => diffLines(a, b).map((l) => `${{ same: ' ', out: '-', in: '+' }[l.kind]}${l.text}`)
+  assert.deepEqual(kinds('a\nb\nc\n', 'a\nx\nc\n'), [' a', '-b', '+x', ' c'])
+  assert.deepEqual(kinds('', 'a\n'), ['+a'])
+  assert.deepEqual(kinds('a\r\nb\r\n', 'a\nb\n'), [' a', ' b'], 'line endings are no change')
+  const long = Array.from({ length: 30 }, (_, i) => `line ${i}`)
+  const next = long.map((l, i) => (i === 15 ? 'other' : l))
+  const short = shorten(diffLines(long.join('\n'), next.join('\n')), 2)
+  assert.deepEqual(short.map((l) => (l.kind === 'gap' ? l.lines : l.text)), [13, 'line 13', 'line 14', 'line 15', 'other', 'line 16', 'line 17', 12])
+})
+
+const file = (value: Json, rev: string): DiskFile => ({ kind: 'gem', id: 'x:a', layer: 'pack', path: 'p', text: toText(value), value, rev })
+const draft = (value: Json | null, base: string | null): Draft => ({ kind: 'gem', id: 'x:a', value, base })
+const KEY = fileKey('gem', 'x:a')
+
+test('undo and redo walk through the steps; typing on in one box is one', () => {
+  let s = change(EMPTY_SESSION, 'one', { [KEY]: draft({ a: 1 }, null) }, 0)
+  s = change(s, 'type', { [KEY]: draft({ a: 12 }, null) }, 1000, 'a')
+  s = change(s, 'type', { [KEY]: draft({ a: 123 }, null) }, 1500, 'a')
+  s = change(s, 'type', { [KEY]: draft({ a: 1234 }, null) }, 9000, 'a')
+  assert.equal(s.past.length, 3)
+  s = undo(s)
+  assert.deepEqual(s.drafts[KEY].value, { a: 123 })
+  s = undo(s)
+  assert.deepEqual(s.drafts[KEY].value, { a: 1 })
+  s = undo(s)
+  assert.deepEqual(s.drafts, {})
+  assert.equal(undo(s), s)
+  s = redo(redo(s))
+  assert.deepEqual(s.drafts[KEY].value, { a: 123 })
+  s = change(s, 'other', { [KEY]: undefined }, 20000)
+  assert.equal(s.future.length, 0, 'a new step ends the way forward')
+})
+
+test('after a save, undo still leads back to the text before it, as a draft against the new file', () => {
+  const old = file({ a: 1 }, 'r1')
+  let s = change(EMPTY_SESSION, 'edit', { [KEY]: draft({ a: 2 }, 'r1') }, 0)
+  assert.deepEqual(changes(s, { [KEY]: old }).map((d) => d.value), [{ a: 2 }])
+  const saved = file({ a: 2 }, 'r2')
+  s = rebase(s, [{ key: KEY, kind: 'gem', id: 'x:a', before: old, after: saved }])
+  assert.deepEqual(s.drafts, {}, 'the disk holds it now')
+  s = undo(s)
+  assert.deepEqual(s.drafts[KEY], { kind: 'gem', id: 'x:a', value: { a: 1 }, base: 'r2' })
+  assert.deepEqual(changes(s, { [KEY]: saved }).length, 1)
+  s = redo(s)
+  assert.deepEqual(changes(s, { [KEY]: saved }), [])
+})
+
+test('after a new file is saved, undo leads to its being taken out again', () => {
+  let s = change(EMPTY_SESSION, 'new', { [KEY]: draft({ a: 1 }, null) }, 0)
+  const saved = file({ a: 1 }, 'r1')
+  s = rebase(s, [{ key: KEY, kind: 'gem', id: 'x:a', before: undefined, after: saved }])
+  s = undo(s)
+  assert.deepEqual(changes(s, { [KEY]: saved }), [{ kind: 'gem', id: 'x:a', value: null, base: 'r1' }])
+})
+
+test('a file that changed on disk is noticed, and drafts outlive the page', () => {
+  assert.ok(isStale(draft({}, 'r1'), file({}, 'r2')))
+  assert.ok(isStale(draft({}, null), file({}, 'r2')))
+  assert.ok(isStale(draft({}, 'r1'), undefined))
+  assert.ok(!isStale(draft({}, null), undefined))
+  const s = change(EMPTY_SESSION, 'new', { [KEY]: { ...draft({ a: 1 }, null), from: 'a note' } }, 0)
+  assert.deepEqual(reviveSession(JSON.stringify({ drafts: s.drafts })).drafts, s.drafts)
+  assert.deepEqual(reviveSession('{ broken'), EMPTY_SESSION)
+  assert.deepEqual(reviveSession(JSON.stringify({ drafts: { [KEY]: { kind: 'gem' }, other: draft({}, null) } })).drafts, {})
+})
+
+test('a name becomes an ID, and an ID that can not name a file is refused', () => {
+  assert.equal(idFrom('Fire Bolt', 'faetouched'), 'faetouched:fire_bolt')
+  assert.equal(idFrom(' Fée’s  Éclair! ', 'faetouched'), 'faetouched:fees_eclair')
+  assert.equal(idFrom('other:thing/part', 'faetouched'), 'other:thing/part')
+  assert.equal(idFrom('  ', 'faetouched'), '')
+  for (const id of ['a:b', 'a:b/c_d-e.f']) assert.equal(idFault(id), undefined, id)
+  for (const id of ['a', 'A:b', 'a:../b', 'a:b/../../c', '..:b', 'a:/b', 'a:b/', 'a:con', 'a:b c', 'a:b:c', 'a:nul.x']) assert.ok(idFault(id), id)
+})
+
+test('a list is searched by ID and by name, the nearest first', () => {
+  const list = [{ value: 'minecraft:iron_golem', label: 'Iron Golem' }, { value: 'minecraft:golem_core' }, { value: 'minecraft:cow', label: 'Cow' }]
+  assert.deepEqual(search(list, 'golem').map((c) => c.value), ['minecraft:golem_core', 'minecraft:iron_golem'])
+  assert.deepEqual(search(list, 'iron gol').map((c) => c.value), ['minecraft:iron_golem'])
+  assert.deepEqual(search(list, 'zzz'), [])
+  assert.equal(search(list, '').length, 3)
+})

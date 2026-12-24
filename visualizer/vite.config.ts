@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { isShotFile, manualFile, Pick, Picks, ShotsLog, type ShotsState } from './src/shared/biome-shots.ts'
 import { applyCastMutation, CastFile, CastMutation, type CastLoadResponse } from './src/shared/cast.ts'
 import { applyMagicMutations, MagicFile, MagicMutateRequest, serializeMagicFile, type MagicLoadResponse, type MagicMutateResponse } from './src/shared/magic.ts'
+import { dataFilesPlugin } from './server/files-plugin.ts'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -406,8 +407,12 @@ function magicSystem(): Plugin {
   }
 }
 
+// The editors (src/editor/): each reads and writes one mod's data files by that mod's own
+// schemas. An editor adds its source here; AGENTS.md, "Editors", says how.
+const EDITORS: Parameters<typeof dataFilesPlugin>[0] = []
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), serveIcons(), dataStatus(), biomeShots(), castAndPlaces(), magicSystem(), jobBoard()],
+  plugins: [react(), tailwindcss(), serveIcons(), dataStatus(), biomeShots(), castAndPlaces(), magicSystem(), jobBoard(), dataFilesPlugin(EDITORS)],
   resolve: { alias: { '@': path.resolve(HERE, 'src') } },
   server: {
     port: 5178,
@@ -416,6 +421,8 @@ export default defineConfig({
     // Tailwind scans every file here for class names, and a change to a scanned
     // file that is no module reloads the page: without this, each save of the
     // cast and magic tabs (and their temp files) would reload it under the author's typing.
-    watch: { ignored: ['**/cast-and-places.json*', '**/magic-system.json*'] },
+    watch: { ignored: ['**/cast-and-places.json*', '**/magic-system.json*', '**/.saves/**'] },
+    // The schema validator is shared with tools/suite-schemas.js.
+    fs: { allow: [HERE, path.resolve(HERE, '..', 'tools', 'lib')] },
   },
 })

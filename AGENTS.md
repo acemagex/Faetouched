@@ -9,7 +9,7 @@ This file is the universal contract for **every AI coding agent** (Claude Code, 
 Run from the repository root:
 
 ```bash
-node tools/verify.js              # Full 12-check verification (strict docs, Knowledge v2, indexes, mod deps/tiers, hygiene, secrets, IDs, KubeJS lint, commands, schemas, gas files, typings, rule twins)
+node tools/verify.js              # Full 13-check verification (strict docs, Knowledge v2, indexes, mod deps/tiers, hygiene, secrets, IDs, KubeJS lint, commands, schemas, gas files, typings, editor tests, rule twins)
 node tools/verify.js --changed    # Strict verification of git-changed docs & pack scripts
 node tools/gen-docs-index.js --write   # Regenerate llms.txt, mod catalog, and knowledge/timeline.json
 ```
