@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { CircleHelp, FlaskConical, Save, StickyNote } from 'lucide-react'
 import { undoKeys, UndoButtons } from '@/components/editor/history-hook'
+import { LastSaves } from '@/components/editor/saves-view'
 import { EmptyState, ErrorState, Loading } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -109,6 +110,7 @@ function Editor() {
           <span role="status" className="text-xs text-muted-foreground">
             {changed.length > 0 ? `${changed.length === 1 ? 'One file' : `${changed.length} files`} not saved` : savedAt ? `Saved · ${new Date(savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
           </span>
+          <LastSaves at="/__magic-editor" onBack={useEditor.getState().load} />
           <UndoButtons history={history} {...steps} />
           <Button
             type="button"

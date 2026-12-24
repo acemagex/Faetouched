@@ -2,6 +2,7 @@
 // of them. No Node module here: the browser, the server and the tests use it.
 import { isObject, sameJson, setAt, type Json, type JsonObject } from '../components/editor/pointer.ts'
 import { parseJsonText, toJsonText, withoutComments } from '../components/editor/json-text.ts'
+import type { FileChange } from '../components/editor/saves.ts'
 import type { SchemaFiles } from '../components/editor/schema.ts'
 import { ALL_KINDS, dataPath, EDITED, fromDataPath, textsOf, type Kind, type World, short } from './data.ts'
 import type { FromNote } from './notes.ts'
@@ -165,12 +166,6 @@ export function withTexts(lang: string, texts: Record<string, string>): string {
 
 // ---------- What a save writes ----------
 
-export interface Change {
-  file: string
-  before: string | null
-  after: string | null
-}
-
 /** The draft's language lines that differ from the file. */
 export const changedTexts = (state: DiskState, d: Draft): Record<string, string> => {
   const lang = langOf(state.lang)
@@ -185,8 +180,8 @@ export const isChanged = (state: DiskState, d: Draft): boolean => {
 }
 
 /** The files these drafts write, the language file last. */
-export function changesOf(state: DiskState, drafts: readonly Draft[]): Change[] {
-  const out: Change[] = []
+export function changesOf(state: DiskState, drafts: readonly Draft[]): FileChange[] {
+  const out: FileChange[] = []
   let texts: Record<string, string> = {}
   for (const d of drafts) {
     const before = d.base === null ? null : d.base

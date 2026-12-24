@@ -7,15 +7,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { diffLines, foldDiff } from './diff'
 import { mixedEndings } from './json-text'
-
-export interface FileChange {
-  /** From the repository's root. */
-  file: string
-  /** `null`: the file is new. */
-  before: string | null
-  /** `null`: the file goes. */
-  after: string | null
-}
+import type { FileChange } from './saves'
 
 const MARK = { same: ' ', gone: '-', new: '+' } as const
 
@@ -64,9 +56,12 @@ interface SaveDialogProps {
   saving?: boolean
   onSave(): void
   saveLabel?: string
+  /** What the button does, in a picture. */
+  icon?: ReactNode
+  cancelLabel?: string
 }
 
-export function SaveDialog({ open, onClose, title, changes, notes, error, saving, onSave, saveLabel = 'Save' }: SaveDialogProps) {
+export function SaveDialog({ open, onClose, title, changes, notes, error, saving, onSave, saveLabel = 'Save', icon = <Save />, cancelLabel = 'Back to editing' }: SaveDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && !saving && onClose()}>
       <Dialog.Portal>
@@ -84,10 +79,10 @@ export function SaveDialog({ open, onClose, title, changes, notes, error, saving
           )}
           <div className="mt-4 flex justify-end gap-2">
             <Button type="button" variant="ghost" disabled={saving} onClick={onClose}>
-              Back to editing
+              {cancelLabel}
             </Button>
             <Button type="button" disabled={saving || changes.length === 0} onClick={onSave}>
-              {saving ? <LoaderCircle className="animate-spin" /> : <Save />}
+              {saving ? <LoaderCircle className="animate-spin" /> : icon}
               {saveLabel}
             </Button>
           </div>
