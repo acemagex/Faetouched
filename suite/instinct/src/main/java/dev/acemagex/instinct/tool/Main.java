@@ -2,6 +2,7 @@ package dev.acemagex.instinct.tool;
 
 import dev.acemagex.instinct.core.Checker;
 import dev.acemagex.instinct.core.Vocabulary;
+import dev.acemagex.instinct.core.group.Group;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
@@ -20,7 +21,8 @@ import java.util.List;
 public final class Main {
     private static final String USE = """
             node tools/instinct.js <command> ...
-              check <tree> [--declares <file>]...   everything wrong with a creature's file, each with its place and its cure
+              check <tree> [--declares <file>]...   everything wrong with a creature's file, each with its place and its cure;
+                                                    also a group's, <name>.group.json
               picture <tree>                        the tree in plain words
               play <story> [--log <file>]           a story told in facts, with what is expected when
               stories <folder>                      every story in a folder
@@ -70,6 +72,12 @@ public final class Main {
         try {
             switch (cmd) {
                 case "check": {
+                    if (args.get(1).endsWith(".group.json")) {
+                        final Group.Result g = Load.group(Path.of(args.get(1)));
+                        g.errors().forEach(x -> out.println("wrong  " + x));
+                        out.println(g.errors().isEmpty() ? "good: " + g.group().kinds().size() + " kinds of member" : "refused: " + g.errors().size() + " wrong");
+                        return g.errors().isEmpty() ? 0 : 1;
+                    }
                     final Checker.Result r = Load.check(Path.of(args.get(1)), declares);
                     r.errors().forEach(x -> out.println("wrong  " + x));
                     r.warnings().forEach(x -> out.println("look   " + x));

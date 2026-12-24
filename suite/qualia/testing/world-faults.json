@@ -67,6 +67,14 @@
       "file": "qualia/src/main/java/dev/acemagex/qualia/life/Life.java",
       "from": "entities.put(outcome, Values.land(merged, set.lookup()), set.lookup());",
       "to": ""
+    },
+    {
+      "name": "rules are read with the lookup that has no tags yet",
+      "key": "qualia/inline-tag",
+      "row": "inline-tag",
+      "file": "qualia/src/main/java/dev/acemagex/qualia/Qualia.java",
+      "from": "e.getServerResources().getRegistryLookup()",
+      "to": "e.getRegistryAccess()"
     }
   ]
 }
