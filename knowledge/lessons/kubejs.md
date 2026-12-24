@@ -7,6 +7,7 @@ updated: 2026-12-23
 covers:
   - "minecraft/kubejs/**"
   - "prototypes/**/kubejs/**"
+  - "suite/*/src/**/compat/kubejs/**"
 relates_to:
   - knowledge/lessons/index.md
   - knowledge/lessons/gases-prototype.md
@@ -41,3 +42,4 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - `reference/dumps/` holds no sound list, so a search there says every sound ID is missing: check vanilla ones in `SoundEvents.java` of the NeoForge sources jar. EMI writes its repair recipes itself, as `emi:/crafting/repairing/<mod>/<item>`, `emi:/grindstone/repairing/...` and `emi:/anvil/repairing/tool/...`; a filter file in `assets/emi/recipe/filters/` hides them (read in EMI 1.1.24, not yet seen in a client). (2026-12-23)
 - Rhino scripts can't call `getClass()` on a Java object ("Cannot find function getClass", E1 in game), and the headless tool still says its commands ran: read the `[testworld]` line, not only the PASS rows. To ask for a class use `obj instanceof Java.loadClass(...)`. (2026-12-22)
 - In 1.21 a loot table entry of type `minecraft:loot_table` names its table in `value`; with the old `name` the whole table fails to load ("Couldn't parse element ... loot_table") and its block drops nothing. Beautify 2.0.2 ships 11 such tables (9 trellises, the hanging pot, the lamp jar); mended copies are in `minecraft/kubejs/data/beautify/loot_table/blocks/`, checked by `tools/test-loot-tables.js`. Delete them when Beautify mends its own. (2026-12-23)
+- KubeJS 2101.7 catches nothing around a mod's own block or item builder: `RegistryEventHandler` registers `createTransformedObject` as it is, so an exception from `createObject` (a script's wrong number) ends the game's start with a stack trace that names no script. A builder turns it into `ConsoleJS.STARTUP.error(...)` with a sentence, and makes the block in its usual form: a client shows KubeJS's error screen, a dedicated server refuses to start. After `noItem()` the item builder is null, and `tag(...)` calls `tagItem`, which uses it: override it. (read in the classes for Hand and Hearth's builders, 2026-12-23)
