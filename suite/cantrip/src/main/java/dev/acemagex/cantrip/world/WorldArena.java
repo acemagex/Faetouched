@@ -151,6 +151,7 @@ final class WorldArena implements Arena {
     Optional<Placed> summonPlace(final UUID owner, final ResourceLocation entity, final Optional<Vec3> from) {
         final Optional<EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entity);
         final Optional<Vec3> at = from.flatMap(p -> Aim.ground(world.level, p.add(0, 0.1, 0))).or(() -> aimPoint(owner, SpellShape.SUMMON_RANGE));
+        if (type.isEmpty()) Summons.notACreature(entity);
         if (type.isEmpty() || at.isEmpty()) return Optional.empty();
         if (!(type.get().create(world.level) instanceof Mob m)) {
             Summons.notACreature(entity);
