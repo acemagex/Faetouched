@@ -1,8 +1,8 @@
 // Everything of ours stands still while the author's game is open (their word, 2026-12-23): from about 4 busy processor
 // threads beside it, new land begins to hitch. tools/headless-slots.js and headless-test.js ask here.
 //
-// "The author's game" is a Minecraft client that no slot's holder started, so a hidden test client inside a slot or a
-// whole turn is not one. One look finds it and writes slots/game.json; from then on every waiter only asks whether that
+// "The author's game" is a Minecraft client that Prism started (headless-slots.js, authorsGame), so a hidden test client
+// is not one. One look finds it and writes slots/game.json; from then on every waiter only asks whether that
 // pid still lives, which costs nothing:
 //   { pid, since, checked }     it is open; `checked` is the last full look, repeated by one waiter every RECHECK_MS,
 //                               since Windows gives a closed game's pid to other programs
@@ -40,7 +40,11 @@ function write(file, value) {
     fs.writeFileSync(temp, `${JSON.stringify(value)}\n`);
     fs.renameSync(temp, file);
   } catch (e) {
-    fs.rmSync(temp, { force: true });
+    try {
+      fs.rmSync(temp, { force: true });
+    } catch (e2) {
+      // a scanner holds it: it stays behind, which harms nothing
+    }
   }
 }
 
@@ -66,7 +70,7 @@ function standing(scratch, { now = Date.now, alive = pidAlive, claim = true, qui
   if (!g.closed) {
     if (alive(g.pid)) {
       const s = { open: true, why: `the author's game is open (pid ${g.pid}, since ${clock(g.since)}): nothing starts beside it` };
-      if (claim && now() - g.checked >= RECHECK_MS) {
+      if (claim && !(g.checked <= now() && now() - g.checked < RECHECK_MS)) {
         write(file, { ...g, checked: now() }); // the others see it as checked, so one of them looks, not all
         s.due = true;
       }
@@ -84,6 +88,7 @@ function standing(scratch, { now = Date.now, alive = pidAlive, claim = true, qui
 function record(scratch, clients, { now = Date.now, alive = pidAlive, quietMs = QUIET_MS } = {}) {
   const file = stateFile(scratch);
   const g = read(file);
+  clients = clients.filter((c) => alive(c.pid)); // the list may be some seconds old
   if (clients.length) {
     const same = g && !g.closed && clients.some((c) => c.pid === g.pid);
     write(file, { pid: same ? g.pid : clients[0].pid, since: same ? g.since : now(), checked: now() });
@@ -109,12 +114,14 @@ function javawPids() {
  */
 function look(scratch, { clients, now = Date.now, alive = pidAlive, javaw = javawPids, quietMs = QUIET_MS } = {}) {
   const s = standing(scratch, { now, alive, quietMs });
-  if (s && !s.due) return s;
+  if (s && s.open && !s.due) return s;
   const last = read(lookFile(scratch)) || { at: 0, others: [] };
-  if (!s && now() - last.at < LOOK_MS && now() >= last.at) return null;
+  if (!(s && s.due) && now() - last.at < LOOK_MS && now() >= last.at) return s;
   write(lookFile(scratch), { ...last, at: now() });
   const found = javaw();
-  if (!s && found && !found.some((pid) => !last.others.includes(pid))) return null;
+  const others = found ? last.others.filter((pid) => found.includes(pid)) : last.others; // an ended one's pid may be the game's next
+  if (others.length < last.others.length) write(lookFile(scratch), { at: now(), others });
+  if (!(s && s.due) && found && found.length === others.length) return s;
   let outside;
   try {
     outside = clients();

@@ -206,6 +206,80 @@ const look = (m) => s.gameLook(m.scratch, m.deps);
     assert.deepStrictEqual([left, said], [-1, ['paused: the game']]);
   });
 
+  // ---- what a review of the first version found (2026-12-23)
+  const OPTS = (m) => ({ scratch: m.scratch, pack: 'C:/pack', mods: 'C:/pack/minecraft/mods' });
+  await test('only what Prism started is the author\'s game: no tool that names the pack folder, and no test client cut loose from its slot', async () => {
+    const m = machine([
+      { pid: 5001, ppid: 1, name: 'java.exe', cmd: 'java -jar vineflower.jar C:/pack/minecraft/mods/x.jar' },
+      { pid: 5002, ppid: 1, name: 'javap.exe', cmd: 'javap -cp C:/pack/minecraft/mods/x.jar a.B' },
+      { pid: 5003, ppid: 77, name: 'java.exe', cmd: 'java net.minecraft.client.main.Main --gameDir C:/copy --assetIndex 17' },
+    ]);
+    h.checkNoClient(OPTS(m), m.deps);
+    assert.strictEqual(look(m), null);
+    (await s.acquireSlot({ scratch: m.scratch, noWait: true }, want('build'), m.deps)).release();
+    assert.match(s.status(m.scratch, m.deps), /^pack slots[^]*a test client runs outside the slots: pid 5003/);
+    await assert.rejects(s.acquireAll({ scratch: m.scratch, noWait: true }, { what: 'x' }, { ...m.deps, commandLine: 'node headless-test.js whole' }), /a test client runs outside the slots \(pid 5003\)/);
+    m.list.push({ pid: 5004, ppid: 1, name: 'java.exe', cmd: 'java -cp NewLaunch.jar org.prismlauncher.EntryPoint' });
+    await assert.rejects(s.acquireSlot({ scratch: m.scratch, noWait: true }, want('build'), m.deps), /author's game is open \(pid 5004\)/, 'whatever Java Prism uses');
+  });
+
+  await test('a game that ended while the list was made is not noted', () => {
+    const m = machine();
+    assert.strictEqual(game.record(m.scratch, [client(5001)], m.deps), null);
+    assert.ok(!fs.existsSync(game.stateFile(m.scratch)));
+  });
+
+  await test('at the author\'s word a whole turn and a place start beside the game too, ahead of the line', async () => {
+    const m = machine([client(5001), tool(4001)]);
+    for (const kind of ['pack', 'whole']) fs.writeFileSync(path.join(m.scratch, 'slots', 'queue', `${kind}-${'1'.padStart(15, '0')}-4001-aaaaaa.json`), JSON.stringify({ id: 'z', toolPid: 4001, needGb: 1 }));
+    const deps = { ...m.deps, commandLine: 'node headless-test.js whole', env: { [game.BESIDE_ENV]: 'the author asked' } };
+    (await s.acquireAll({ scratch: m.scratch, noWait: true }, { what: 'x' }, deps)).release();
+    (await s.acquireSlot({ scratch: m.scratch, noWait: true }, want('pack', { command: 'hold', place: { minutes: 5 } }), deps)).release();
+    await assert.rejects(s.acquireAll({ scratch: m.scratch, noWait: true }, { what: 'x' }, { ...deps, env: {} }), /whole turn\(s\) ahead|author's game is open/);
+  });
+
+  await test('running work sees a game that is started again within the five minutes', () => {
+    const m = machine([client(5001)]);
+    assert.ok(look(m).open);
+    m.end(5001);
+    assert.strictEqual(look(m).open, false);
+    m.list.push(client(5002));
+    m.t += game.LOOK_MS + 1;
+    assert.match(look(m).why, /game is open \(pid 5002\)/);
+  });
+
+  await test('a pid once known as another program\'s is forgotten when that ends', () => {
+    const m = machine([{ pid: 5001, ppid: 1, name: 'javaw.exe', cmd: 'javaw -jar other.jar' }]);
+    assert.strictEqual(look(m), null);
+    m.end(5001);
+    m.t += game.LOOK_MS + 1;
+    const lists = m.lists;
+    assert.strictEqual(look(m), null);
+    assert.strictEqual(m.lists, lists, 'which takes no list');
+    m.list.push(client(5001));
+    m.t += game.LOOK_MS + 1;
+    assert.ok(look(m).open);
+  });
+
+  await test('a waiter that may run beside the game and lacks memory lists the processes every five minutes only', async () => {
+    const m = machine([client(5001)]);
+    await assert.rejects(s.acquireSlot({ scratch: m.scratch, wait: 60 }, want('pack', { besideGame: true }), { ...m.deps, freemem: () => 2 }), /gave up waiting/);
+    assert.ok(m.lists <= 15, `${m.lists} lists in an hour`);
+  });
+
+  await test('a look noted in the future (the clock was set back) is made again', () => {
+    const m = machine([client(5001)]);
+    fs.writeFileSync(game.stateFile(m.scratch), JSON.stringify({ pid: 5001, since: m.t, checked: m.t + 9e6 }));
+    assert.strictEqual(game.standing(m.scratch, m.deps).due, true);
+    assert.ok(!game.standing(m.scratch, m.deps).due, 'by the first who asks, not by all');
+  });
+
+  await test('a server whose game opened while its folder was made is not started', async () => {
+    const m = machine();
+    fs.writeFileSync(game.stateFile(m.scratch), JSON.stringify({ pid: process.pid, since: Date.now(), checked: Date.now() }));
+    await assert.rejects(h.runServer({ scratch: m.scratch }, {}, { exe: 'nothing-to-start' }, m.scratch, null), (e) => e.gameOpened === true);
+  });
+
   // ---- with real processes and short times (FAETOUCHED_GAME_TIMES above)
   // Stands in for tasklist and the process list: every live pid named in a lock or ticket is this tool, and the pid in
   // game.txt, while it lives, is a game client.
@@ -275,6 +349,7 @@ h.inSlotAgain(opts, 'bare', async () => {
       await until('the server runs', () => fs.existsSync(path.join(r.scratch, 'run-1', 'console.log')) && /START/.test(fs.readFileSync(path.join(r.scratch, 'run-1', 'console.log'), 'utf8')), 20000, () => c.text);
       const g = r.game();
       await until('it is stopped', () => /stopped for the author's game: this run gave no verdict/.test(c.text));
+      assert.ok(!/Done/.test(fs.readFileSync(path.join(r.scratch, 'run-1', 'console.log'), 'utf8')), 'stopped, not left to end by itself');
       await until('it gave its slot back', () => !fs.readdirSync(path.join(r.scratch, 'slots')).some((f) => f.endsWith('.lock.json')));
       await pause(400);
       assert.ok(!fs.existsSync(path.join(r.scratch, 'run-2')), 'nothing starts beside the game');

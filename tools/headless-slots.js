@@ -569,11 +569,11 @@ function orLook(plain) {
 }
 
 // Whether a run or build plainly waits still. behindWhole: its last full look put it behind a whole turn.
-function plainlyWaits({ scratch, kind, names, ticket, alive, behindWhole }) {
+function plainlyWaits({ scratch, kind, names, ticket, alive, behindWhole, passes }) {
   const locks = names.map((n) => readLock(lockFile(scratch, n)));
   if (locks.every((l) => l && (alive(l.toolPid) || alive(l.serverPid)))) return true;
   if (turnStanding(scratch, alive, { collecting: behindWhole })) return true;
-  return olderTicket(scratch, kind, ticket, alive, (e) => cannotUse(e, kind, locks.filter(Boolean)));
+  return !passes && olderTicket(scratch, kind, ticket, alive, (e) => cannotUse(e, kind, locks.filter(Boolean)));
 }
 
 // Yields the milliseconds to wait before it looks again; returns the slot.
@@ -619,18 +619,18 @@ function* slotSteps(opts, want, deps) {
     for (;;) {
       const g = game.standing(scratch, clock);
       const stands = Boolean(g) && !g.due && !beside;
-      const still = stands || full && now() - full.at < RECHECK_MS && waited() < waitMs && !deps.noQueue && !(g && beside)
+      const still = stands || full && now() - full.at < RECHECK_MS && waited() < waitMs && !deps.noQueue
         && (!want.place || fs.existsSync(ticketFile)) // one that stood aside looks each time, to be back in the queue at once
-        && (freemem() < least - 1e-9 || orLook(() => plainlyWaits({ scratch, kind: want.kind, names, ticket, alive, behindWhole: full.behindWhole })));
+        && (freemem() < least - 1e-9 || orLook(() => plainlyWaits({ scratch, kind: want.kind, names, ticket, alive, behindWhole: full.behindWhole, passes: g && beside })));
       const listedAt = Date.now(); // files written after this may belong to processes the list misses
       const procs = still ? null : listed();
       const attempt = () => {
         const locks = liveLocks(scratch, procs, log, listedAt);
-        const open = game.record(scratch, clientsOutside(procs, locks), clock);
+        const open = game.record(scratch, authorsGame(procs, locks), clock);
         if (open && !beside) return { why: open.why, game: true };
         const passes = Boolean(open); // nobody who waits can start now, so what runs beside the game waits behind no one
         if (want.place) {
-          const aside = placeMustWait({ scratch, ticket, locks, procs, listedAt, now });
+          const aside = placeMustWait({ scratch, ticket, locks, procs, listedAt, now, passes });
           if (aside) {
             fs.rmSync(ticketFile, { force: true });
             return { why: aside };
@@ -727,16 +727,16 @@ function clientsOutside(processes, locks) {
   return processes.filter((p) => /java/i.test(p.name || '') && CLIENT_LINE.test(String(p.cmd || '')) && !startedUnder(processes, p.pid, holders));
 }
 
-// Which processes a slot's holder started: a hidden test client among them is not the author's game.
-function inASlot(scratch, processes) {
-  const holders = new Set(ALL_SLOTS.map((n) => (readTwice(lockFile(scratch, n)) || {}).toolPid).filter(Boolean));
-  return (p) => startedUnder(processes, p.pid, holders);
-}
+// The author's game among them: Prism starts it, as javaw.exe with its own launcher class. Our test clients are java.exe,
+// so one that outlives its slot, or was cut loose from it, never holds everything up (a reviewer, 2026-12-23).
+const PRISM_LINE = /NewLaunch\.jar|org\.prismlauncher\./i;
+const authorsGame = (processes, locks) => clientsOutside(processes, locks).filter((p) => /javaw/i.test(p.name || '') || PRISM_LINE.test(p.cmd));
+const locksNow = (scratch) => ALL_SLOTS.map((n) => readTwice(lockFile(scratch, n))).filter((l) => l && !l.unreadable);
 
 // For work that runs already: why it should pause for the author's game, or null. Cheap (game-pause.js, `look`).
 function gameLook(scratch, deps = {}) {
   if ((deps.env || process.env)[game.BESIDE_ENV] || !fs.existsSync(path.join(scratch, SCRATCH_MARKER))) return null;
-  const clients = () => clientsOutside((deps.processes || listProcesses)(), ALL_SLOTS.map((n) => readTwice(lockFile(scratch, n))).filter((l) => l && !l.unreadable));
+  const clients = () => authorsGame((deps.processes || listProcesses)(), locksNow(scratch));
   return game.look(scratch, { clients, now: deps.now, alive: deps.alive, javaw: deps.javaw, quietMs: deps.quietMs });
 }
 
@@ -793,7 +793,8 @@ function wholeAhead({ scratch, ticket, locks, procs, listedAt, now }) {
 
 // Why a place must stay out of the queue for now, or null: a ticket that can't be served would hold up the runs behind
 // it. It keeps its ticket's time, so it comes back to where it stood.
-function placeMustWait({ scratch, ticket, locks, procs, listedAt, now }) {
+function placeMustWait({ scratch, ticket, locks, procs, listedAt, now, passes }) {
+  if (passes) return null; // beside the author's game, at their word
   const clients = [...clientsOutside(procs, []), ...procs.filter((p) => /java/i.test(p.name || '') && !p.cmd)]; // one that can't be read may be the game
   if (clients.length) return `a Minecraft client runs, or a Java program that can't be told from one (pid ${clients.map((p) => p.pid).join(', ')})`;
   // Behind an older whole turn, even while another place or a hold keeps that from starting: else places could follow
@@ -849,6 +850,7 @@ async function acquireAll(opts, want, deps = {}) {
     if (!short.has(t.file)) short.set(t.file, now());
     return waitMs <= 0 || t.needGb > totalmem() || now() - short.get(t.file) >= SHORT_MS;
   };
+  const beside = Boolean((deps.env || process.env)[game.BESIDE_ENV]);
   const clock = { now, alive: deps.alive || pidAlive, quietMs: deps.quietMs };
   let stood = 0; // as in slotSteps
   const attempt = (procs, listedAt) => {
@@ -858,10 +860,14 @@ async function acquireAll(opts, want, deps = {}) {
       giveBack();
       return { why };
     };
+    const theirs = authorsGame(procs, locks);
+    const open = game.record(scratch, theirs, clock);
+    const passes = Boolean(open) && beside; // as in slotSteps: nobody who waits can start now
     const ahead = queueEntries(scratch, 'whole', procs, listedAt).filter((e) => e.file < ticket);
-    if (ahead.length) return stop(`${ahead.length} whole turn(s) ahead in the queue (${ahead.map((e) => `pid ${e.toolPid}${e.what ? `, ${e.what}` : ''}`).join('; ')})`);
-    const open = game.record(scratch, clientsOutside(procs, locks), clock);
-    if (open) return { ...stop(open.why), game: true };
+    if (ahead.length && !passes) return stop(`${ahead.length} whole turn(s) ahead in the queue (${ahead.map((e) => `pid ${e.toolPid}${e.what ? `, ${e.what}` : ''}`).join('; ')})`);
+    if (open && !passes) return { ...stop(open.why), game: true };
+    const clients = clientsOutside(procs, locks).filter((p) => !theirs.includes(p));
+    if (clients.length) return stop(`a test client runs outside the slots (pid ${clients.map((p) => p.pid).join(', ')})`);
     const hold = others.find(isHold);
     if (hold) return stop(`a ${hold.place ? 'place is held for another program' : 'held server is up'} (${describeLock(hold)})`);
     const waiting = plainTickets(scratch, procs, listedAt);
@@ -873,7 +879,7 @@ async function acquireAll(opts, want, deps = {}) {
     const most = freemem() + [...withHeld(others, procs), ...unmanagedServers(procs, locks)].reduce((n, l) => n + (l.heldGb || 0), 0);
     if (now() - shortSeen > SHORT_GAP_MS) short = new Map();
     shortSeen = now();
-    const first = others.length < locks.length ? [] : waiting.filter((t) => goesBefore(t.file, ticket, lastEnd) && !cannotFit(t, most));
+    const first = passes || others.length < locks.length ? [] : waiting.filter((t) => goesBefore(t.file, ticket, lastEnd) && !cannotFit(t, most));
     if (first.length) return { why: `${first.length} waiting run(s) or build(s) go first (${first.map((t) => `pid ${t.toolPid}${t.what ? `, ${t.what}` : ''}`).join('; ')})` };
     const turn = others.find((l) => l.whole);
     const busy = [...others.filter((l) => !l.whole || l === turn).map(describeLock), ...unmanagedServers(procs, locks).map((u) => `a NeoForge server outside the slots, pid ${u.pid}`)];
@@ -926,8 +932,8 @@ async function acquireAll(opts, want, deps = {}) {
     const listed = steadyList(processes, log, waitMs > 0);
     for (;;) {
       const g = game.standing(scratch, clock);
-      const stands = Boolean(g) && !g.due && holdsNone(); // one that has begun to collect gives its slots back first
-      const still = stands || full && now() - full.at < RECHECK_MS && now() - started - stood < waitMs && orLook(plainly);
+      const stands = Boolean(g) && !g.due && !beside && holdsNone(); // one that has begun to collect gives its slots back first
+      const still = stands || full && now() - full.at < RECHECK_MS && now() - started - stood < waitMs && !(g && beside) && orLook(plainly);
       const listedAt = Date.now();
       const procs = still ? null : listed();
       const got = stands ? { why: g.why, game: true } : still ? full : !procs ? NO_LIST : withMutex(scratch, () => attempt(procs, listedAt), { now });
@@ -1143,7 +1149,9 @@ function status(scratch, deps = {}) {
   }
   for (const l of locks.filter((x) => /^pack-/.test(x.slot) && !slotNames('pack', settings).includes(x.slot))) L.push(`  ${l.slot.padEnd(7)} ${describeLock(l).replace(/^[^:]+: /, '')} (above the cap: it finishes, no new run takes it)`);
   for (const u of unmanaged) L.push(`  other NeoForge server pid ${u.pid}, counted at ${gb(u.reserveGb)} (an older copy of the tool, or started by hand)`);
-  const open = game.record(scratch, clientsOutside(procs, locks), { alive: deps.alive, now: deps.now, quietMs: deps.quietMs });
+  const theirs = authorsGame(procs, locks);
+  const open = game.record(scratch, theirs, { alive: deps.alive, now: deps.now, quietMs: deps.quietMs });
+  for (const p of clientsOutside(procs, locks).filter((c) => !theirs.includes(c))) L.push(`  a test client runs outside the slots: pid ${p.pid} (no whole turn or place starts beside it)`);
   if (open) L.unshift(`EVERYTHING STANDS STILL: ${open.why}`);
   for (const k of ['whole', 'pack', 'bare', 'build']) {
     const q = queueEntries(scratch, k, procs, listedAt);
@@ -1159,5 +1167,5 @@ function status(scratch, deps = {}) {
 module.exports = {
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, SHORT_MS,
-  inASlot, gameLook, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, KEEP_MS, treeGb, prepareSlotFolder, slotServer, lockFile, status,
+  authorsGame, locksNow, gameLook, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, KEEP_MS, treeGb, prepareSlotFolder, slotServer, lockFile, status,
 };

@@ -1082,12 +1082,11 @@ function checkNoClient(opts, deps = {}) {
   } catch (e) {
     throw new Error(`could not check whether a Minecraft client is running (${e.message}); close the game and pass --allow-client to skip this check`);
   }
-  const instance = path.resolve(opts.mods, '..', '..');
-  const ours = slots.inASlot(opts.scratch, procs);
-  const found = findClientProcesses(procs.filter((p) => /java/i.test(p.name || '')), [...new Set([opts.pack, instance])]).filter((p) => !ours(p));
+  // The queue's own rule, not findClientProcesses: any Java program that names the pack folder would hold up every session.
+  const found = slots.authorsGame(procs, slots.locksNow(opts.scratch));
   if (found.length) {
     game.record(opts.scratch, found); // so that the wait for it costs nothing
-    throw Object.assign(new Error(`a Minecraft client seems to be running (pid ${found.map((p) => p.pid).join(', ')}): memory is tight, so close it first, or pass --allow-client`), { clientOpen: true });
+    throw Object.assign(new Error(`the author's game is open (pid ${found.map((p) => p.pid).join(', ')}): nothing starts beside it, unless --allow-client is passed`), { clientOpen: true });
   }
 }
 
@@ -1262,6 +1261,9 @@ function serverJavaArgs(opts, versions, server) {
 }
 
 function runServer(opts, versions, java, runDir, commands) {
+  const besideGame = opts.allowClient || process.env[game.BESIDE_ENV] || process.env[slots.WHOLE_ENV];
+  const opened = besideGame ? null : slots.gameLook(opts.scratch); // since the slot was taken: copying a pack takes a while
+  if (opened && opened.open) return Promise.reject(Object.assign(new Error('not started beside the author\'s game'), { gameOpened: true }));
   return new Promise((resolve, reject) => {
     const server = serverDir(opts);
     const args = java.args || serverJavaArgs(opts, versions, server); // java.args: tests
@@ -1316,7 +1318,6 @@ function runServer(opts, versions, java, runDir, commands) {
     // The author's game opened: what is left of two minutes to end by itself, then it makes room and the run is made again
     // (inSlotAgain). In a whole turn the turn decides, and a run given --allow-client goes on.
     let forGame = null;
-    const besideGame = opts.allowClient || process.env[game.BESIDE_ENV] || process.env[slots.WHOLE_ENV];
     const endWatch = besideGame ? () => {} : game.watch({
       look: () => slots.gameLook(opts.scratch),
       onOpen: (s) => console.log(`${s.why}. This run has ${game.GRACE_MS / 60000} minutes to end by itself`),
@@ -2048,7 +2049,7 @@ async function takeSlot(opts, kind, command, afterTake, port, keepFreeGb, ticket
 }
 
 // takeSlot for a run. The queue itself waits for the author's game (headless-slots.js); this looks once more when the
-// slot is held, by the pack folder too, and with a client there the run goes back to its old place in the line, unless
+// slot is held, and with the game there the run goes back to its old place in the line, unless
 // --no-wait. deps (tests): take, sleep.
 async function takeSlotNoClient(opts, kind, ticketAt, deps = {}) {
   for (let at = ticketAt; ;) {
