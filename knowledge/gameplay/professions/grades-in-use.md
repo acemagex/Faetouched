@@ -15,7 +15,7 @@ relates_to:
 
 # Grades in Use
 
-Crafts and veins give items grades, and no recipe or tool reads one yet. The author picked the first to count: a vein's **Cut** (2026-12-24). **Every number here is a placeholder;** content and amounts are the author's.
+Crafts and veins give items grades, and no recipe or tool reads one yet. The other crafts are in [Grades by Craft](grades-by-craft.md). The author picked the first to count: a vein's **Cut** (2026-12-24). **Every number here is a placeholder;** content and amounts are the author's.
 
 ## What a Cut of Ore Does
 
