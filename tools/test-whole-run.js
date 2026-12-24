@@ -42,6 +42,7 @@ fs.writeFileSync(FAKE, `
 const cp = require('child_process'); const fs = require('fs'); const path = require('path');
 const real = cp.spawnSync; const dir = process.env.RUN_TEST_SLOTS;
 cp.spawnSync = (cmd, args, o) => {
+  if (cmd === 'tasklist') return { status: 0, stdout: '', stderr: '' };
   if (cmd !== 'powershell' && cmd !== 'ps') return real(cmd, args, o);
   const pids = new Set([process.pid]);
   for (const d of [dir, path.join(dir, 'queue')]) for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.json'))) {
@@ -108,7 +109,7 @@ async function test(name, fn) {
     const e = setUp();
     const c = control(e, { LAST: '41', GAME: '1' }, '--wait', '0');
     assert.strictEqual(await c.done, 3, c.text);
-    assert.match(c.text, /Minecraft client runs/);
+    assert.match(c.text, /the author's game is open/);
     assert.match(c.text, /NOTHING RAN/);
     assert.deepStrictEqual([e.runs().length, e.taken(), e.waiting()], [0, 0, 0]);
   });

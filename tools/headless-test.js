@@ -12,7 +12,7 @@
 //   node tools/headless-test.js stop             stop a held server (from any terminal)
 //   node tools/headless-test.js slots [--pack-slots <1-3>]  show the slots, who holds them and the memory; cap them
 //                                                (it also clears stale locks and the tickets of waiters that are gone)
-//   node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]  have the whole computer: no run or build
+//   node tools/headless-test.js whole --what "<why>" --minutes <n> [--pauses] [-- <command>]  have the whole computer: no run or build
 //                                                of this tool beside it (see below)
 //   node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>  keep one pack slot for a program that
 //                                                isn't ours, beside our runs and builds (see below)
@@ -27,6 +27,8 @@
 // process is killed the slots are free at once, but its command may run on. Exit: the command's own code; 1 if the time
 // or the stop file ended it; 2 if it never held the computer. A script that needs the computer to itself is started
 // this way; taking slots one by one jams (2026-12-23), and a process that holds one can no longer wait for another.
+// When the author's game opens, the turn has two minutes and is then ended, unless --pauses says that its command stops by
+// itself between two pieces (tools/whole-run.js, whileGame): then it stands still, its --minutes too, until the game has closed.
 //
 // Place: starts nothing, only keeps a pack slot and --memory GB (all the other program may use, not a heap) in the
 // slots' memory rule. It waits its turn like a run, up to --wait <min> (default 240; --no-wait: exit 2), and never starts
@@ -132,8 +134,8 @@
 //                     (10 min). Not with --commands. Add --collect-dir to keep local/test-world/world/latest.json.
 //   --collect-dir <dir>  after the server stops, copy local/visualizer/biome-*.json (flat) and every other file the
 //                     commands wrote under the server's local/ (not the probe's) into <dir>
-//   --allow-client    run although a Minecraft client of this pack seems to be running (the default is to
-//                     refuse: the machine's memory is tight)
+//   --allow-client    run beside the author's game (the default is to wait until it has been closed for five
+//                     minutes, tools/game-pause.js; with --no-wait, to refuse)
 //   --working-tree    copy the pack folders exactly as they are on disk (see "Pinning" below)
 //   --use-working <paths>  comma-separated files or folders (relative to minecraft/ or to the pack) to take from
 //                     the working tree although they have uncommitted changes: the work this run is meant to test
@@ -164,6 +166,7 @@ const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const jar = require('./jar.js');
 const slots = require('./headless-slots.js');
+const game = require('./game-pause.js');
 
 const BARE_MEMORY_GB = 1; // a bare run's heap unless --memory says otherwise (B-143; NeoForge and a few small jars took 0.4 GB of heap, 2026-12-23)
 
@@ -200,7 +203,7 @@ function parseArgs(argv) {
     argv = argv.slice(0, argv.indexOf('--'));
     if (!opts.run.length) throw new Error('nothing follows --: give a command, or leave -- out');
   }
-  const flags = { '--accept-eula': 'acceptEula', '--flat': 'flat', '--allow-client': 'allowClient', '--working-tree': 'workingTree', '--bare': 'bare', '--no-wait': 'noWait' };
+  const flags = { '--accept-eula': 'acceptEula', '--flat': 'flat', '--allow-client': 'allowClient', '--working-tree': 'workingTree', '--bare': 'bare', '--no-wait': 'noWait', '--pauses': 'pauses' };
   const extraMods = [];
   const dropMods = [];
   const jvmProps = [];
@@ -246,6 +249,7 @@ function parseArgs(argv) {
     if (!(opts.minutes > 0 && opts.minutes <= WHOLE_MAX_MIN)) throw new Error(`${opts.command} needs --minutes <n>, above 0 and at most ${WHOLE_MAX_MIN}`);
     if (!opts.what || !opts.what.trim()) throw new Error(`${opts.command} needs --what "<why>": others waiting read it`);
   } else if (opts.what !== undefined || opts.minutes !== undefined) throw new Error('--what and --minutes are for whole and place only');
+  if (opts.pauses && !(opts.command === 'whole' && opts.run)) throw new Error('--pauses is for whole with a command that pauses by itself (tools/whole-run.js, whileGame)');
   if (opts.command === 'place') {
     if (!opts.memoryGiven) throw new Error('place needs --memory <GB>: all the memory the other program may use');
     if (/whole computer/i.test(opts.what) || /[\r\n]/.test(opts.what)) throw new Error('a place\'s --what is one line and does not say "whole computer": scripts look for that');
@@ -1070,34 +1074,20 @@ function listJavaProcesses() {
   });
 }
 
-function checkNoClient(opts) {
-  if (opts.allowClient) return;
+function checkNoClient(opts, deps = {}) {
+  if (opts.allowClient || process.env[game.BESIDE_ENV]) return;
   let procs;
   try {
-    procs = listJavaProcesses();
+    procs = (deps.processes || slots.listProcesses)();
   } catch (e) {
     throw new Error(`could not check whether a Minecraft client is running (${e.message}); close the game and pass --allow-client to skip this check`);
   }
   const instance = path.resolve(opts.mods, '..', '..');
-  const found = findClientProcesses(procs, [...new Set([opts.pack, instance])]);
+  const ours = slots.inASlot(opts.scratch, procs);
+  const found = findClientProcesses(procs.filter((p) => /java/i.test(p.name || '')), [...new Set([opts.pack, instance])]).filter((p) => !ours(p));
   if (found.length) {
+    game.record(opts.scratch, found); // so that the wait for it costs nothing
     throw Object.assign(new Error(`a Minecraft client seems to be running (pid ${found.map((p) => p.pid).join(', ')}): memory is tight, so close it first, or pass --allow-client`), { clientOpen: true });
-  }
-}
-
-// A run or bare run given --wait also waits, up to that long, for the game to be closed (INF-4). Without --wait it
-// stops at once. deps (tests): check, now, sleep, log.
-async function waitForNoClient(opts, deps = {}) {
-  const now = deps.now || Date.now;
-  const until = now() + (opts.wait || 0) * 60000;
-  for (let said = false; ; said = true) {
-    try {
-      return (deps.check || checkNoClient)(opts);
-    } catch (e) {
-      if (!e.clientOpen || now() >= until) throw e;
-      if (!said) (deps.log || console.error)(`waiting for the game to be closed (up to ${opts.wait} min): ${e.message}`);
-      await (deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms))))(30000);
-    }
   }
 }
 
@@ -1272,9 +1262,9 @@ function serverJavaArgs(opts, versions, server) {
 }
 
 function runServer(opts, versions, java, runDir, commands) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const server = serverDir(opts);
-    const args = serverJavaArgs(opts, versions, server);
+    const args = java.args || serverJavaArgs(opts, versions, server); // java.args: tests
     const consoleLog = fs.createWriteStream(path.join(runDir, 'console.log'));
     const started = Date.now();
     const child = spawn(java.exe, args, { cwd: server, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -1323,6 +1313,19 @@ function runServer(opts, versions, java, runDir, commands) {
       if (runner && !runner.finished) runner.abort(`the ${opts.timeout} minute limit ran out`);
       kill(`still running after the ${opts.timeout} minute limit`);
     }, opts.timeout * 60000);
+    // The author's game opened: what is left of two minutes to end by itself, then it makes room and the run is made again
+    // (inSlotAgain). In a whole turn the turn decides, and a run given --allow-client goes on.
+    let forGame = null;
+    const besideGame = opts.allowClient || process.env[game.BESIDE_ENV] || process.env[slots.WHOLE_ENV];
+    const endWatch = besideGame ? () => {} : game.watch({
+      look: () => slots.gameLook(opts.scratch),
+      onOpen: (s) => console.log(`${s.why}. This run has ${game.GRACE_MS / 60000} minutes to end by itself`),
+      onOver: () => {
+        if (result.exit !== null || result.killed) return;
+        forGame = 'stopped for the author\'s game';
+        kill(forGame);
+      },
+    });
     const onExit = () => kill('this tool was interrupted');
     process.on('SIGINT', onExit);
     process.on('SIGTERM', onExit);
@@ -1378,9 +1381,10 @@ function runServer(opts, versions, java, runDir, commands) {
       clearTimeout(overall);
       clearTimeout(stopTimer);
       clearInterval(probeTimer);
+      endWatch();
       process.removeListener('SIGINT', onExit);
       process.removeListener('SIGTERM', onExit);
-      consoleLog.end(() => resolve(result));
+      consoleLog.end(() => (forGame ? reject(Object.assign(new Error(forGame), { gameOpened: true })) : resolve(result)));
     });
   });
 }
@@ -2028,8 +2032,8 @@ function describeRun(opts, command) {
 // B-143: takes a slot for the run's whole life (tools/headless-slots.js), waiting its turn unless --no-wait, then
 // points the run at the slot's own server folder. afterTake runs once the slot is held (the game check again: a wait
 // can be long). The caller releases the slot in a finally.
-async function takeSlot(opts, kind, command, afterTake, port, keepFreeGb) {
-  const handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind, command, heapGb: opts.memory, what: describeRun(opts, command), port, keepFreeGb });
+async function takeSlot(opts, kind, command, afterTake, port, keepFreeGb, ticketAt) {
+  const handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind, command, heapGb: opts.memory, what: describeRun(opts, command), port, keepFreeGb, ticketAt, besideGame: command === 'hold' || opts.allowClient });
   try {
     if (afterTake) afterTake();
     const made = slots.prepareSlotFolder(opts.scratch, handle.slot);
@@ -2039,21 +2043,38 @@ async function takeSlot(opts, kind, command, afterTake, port, keepFreeGb) {
     return handle;
   } catch (e) {
     handle.release();
-    throw e;
+    throw Object.assign(e, { ticketAt: handle.ticketAt });
   }
 }
 
-// takeSlot for a run: a game opened while it queued is waited for too (with --wait), then the run queues again.
-// deps (tests): take, and waitForNoClient's own.
-async function takeSlotNoClient(opts, kind, deps = {}) {
-  const now = deps.now || Date.now;
-  const until = now() + (opts.wait || 0) * 60000;
-  for (;;) {
+// takeSlot for a run. The queue itself waits for the author's game (headless-slots.js); this looks once more when the
+// slot is held, by the pack folder too, and with a client there the run goes back to its old place in the line, unless
+// --no-wait. deps (tests): take, sleep.
+async function takeSlotNoClient(opts, kind, ticketAt, deps = {}) {
+  for (let at = ticketAt; ;) {
     try {
-      return await (deps.take || takeSlot)(opts, kind, 'run', () => checkNoClient(opts));
+      return await (deps.take || takeSlot)(opts, kind, 'run', () => checkNoClient(opts), undefined, undefined, at);
     } catch (e) {
-      if (!e.clientOpen || now() >= until) throw e;
-      await waitForNoClient(opts, deps);
+      if (!e.clientOpen || opts.noWait) throw e;
+      at = e.ticketAt || at;
+      await (deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms))))(slots.POLL_MS);
+    }
+  }
+}
+
+// Runs body() in a slot. When the author's game opened and stopped the server (runServer), the whole run is made again
+// from its old place in the line: it had given no verdict yet. deps (tests): takeSlotNoClient's.
+async function inSlotAgain(opts, kind, body, deps = {}) {
+  for (let at; ;) {
+    const handle = await takeSlotNoClient(opts, kind, at, deps);
+    try {
+      return await body();
+    } catch (e) {
+      if (!e.gameOpened) throw e;
+      at = handle.ticketAt;
+      console.log(`${e.message}: this run gave no verdict and starts again once the game is closed`);
+    } finally {
+      handle.release();
     }
   }
 }
@@ -2069,7 +2090,6 @@ async function runCommand(opts) {
   }
   const commands = opts.commands ? parseCommands(fs.readFileSync(opts.commands, 'utf8')) : opts.testWorld ? testWorldCommands(opts.testWorld) : null;
   if (opts.overlay) readConfigEdits(opts.overlay); // a bad config-edits.json stops the run before anything is deleted
-  await waitForNoClient(opts);
   const java = findJava(opts);
   loadSelection(opts); // a bad mods folder or --drop-mod stops the run before it queues
   findPins(opts);
@@ -2077,16 +2097,13 @@ async function runCommand(opts) {
     const total = commands.reduce((n, c) => n + c.timeoutMin, 0);
     if (total > opts.timeout) console.log(`note: the commands' timeouts add up to ${total} min, more than --timeout ${opts.timeout}: the run limit may end them first`);
   }
-  const handle = await takeSlotNoClient(opts, 'pack');
-  try {
+  return inSlotAgain(opts, 'pack', () => {
     // Read again now: jars and commits may have changed while the run waited.
     const selection = loadSelection(opts);
     opts.pins = findPins(opts);
     printPins(opts);
-    return await runInSlot(opts, versions, java, selection, commands);
-  } finally {
-    handle.release();
-  }
+    return runInSlot(opts, versions, java, selection, commands);
+  });
 }
 
 function printPins(opts) {
@@ -2144,18 +2161,13 @@ async function runBare(opts) {
   if (!opts.acceptEula && !/^eula=true/m.test(fs.existsSync(eula) ? fs.readFileSync(eula, 'utf8') : '')) {
     throw new Error('a dedicated server only starts once the Minecraft EULA (https://aka.ms/MinecraftEULA) is accepted: run with --accept-eula if you agree to it');
   }
-  await waitForNoClient(opts);
   const java = findJava(opts);
   opts.extraMods.forEach((p) => readJarMeta(p)); // an unreadable jar stops the run before it queues
   // Read before a slot is taken, so a bad file stops the run at once (B-169).
   const commands = opts.commands ? parseCommands(fs.readFileSync(opts.commands, 'utf8')) : null;
   const then = opts.then ? parseCommands(fs.readFileSync(opts.then, 'utf8')) : null;
-  const handle = await takeSlotNoClient(opts, 'bare');
-  try {
-    return await bareInSlot(opts, versions, java, opts.extraMods.map((p) => readJarMeta(p)), commands, then); // read again: a jar may have been rebuilt meanwhile
-  } finally {
-    handle.release();
-  }
+  // The jars are read again each time: one may have been rebuilt meanwhile.
+  return inSlotAgain(opts, 'bare', () => bareInSlot(opts, versions, java, opts.extraMods.map((p) => readJarMeta(p)), commands, then));
 }
 
 async function bareInSlot(opts, versions, java, metas, commands = null, then = null) {
@@ -2865,7 +2877,30 @@ async function wholeCommand(opts) {
   const timers = [];
   try {
     console.log(`WHOLE COMPUTER HELD since ${turn.since}, for up to ${opts.minutes} min: ${opts.what} (to end it early, create ${stopFile})`);
-    timers.push(setTimeout(() => end({ why: `its ${opts.minutes} min are over`, code: opts.run ? 1 : 0, cut: true }), opts.minutes * 60000));
+    const overAt = () => end({ why: `its ${opts.minutes} min are over`, code: opts.run ? 1 : 0, cut: true });
+    let left = opts.minutes * 60000;
+    let since = Date.now();
+    let limit = setTimeout(overAt, left);
+    timers.push({ clear: () => clearTimeout(limit) });
+    // The author's game opened. A command that pauses by itself (--pauses) keeps the turn, its clock standing still; any
+    // other has two minutes to end, since what must run alone is worth nothing beside the game.
+    const endWatch = game.watch({
+      look: () => slots.gameLook(opts.scratch),
+      onOpen: (s) => {
+        console.log(`${s.why}. ${opts.pauses ? 'This turn stands still until it has closed' : `This turn has ${game.GRACE_MS / 60000} minutes to end by itself`}`);
+        if (!opts.pauses) return;
+        clearTimeout(limit);
+        left -= Date.now() - since;
+      },
+      onClosed: () => {
+        if (!opts.pauses) return;
+        console.log('the turn goes on');
+        since = Date.now();
+        limit = setTimeout(overAt, left);
+      },
+      onOver: () => opts.pauses || end({ why: 'the author\'s game opened', code: opts.run ? 1 : 0, cut: true }),
+    });
+    timers.push({ clear: endWatch });
     timers.push(setInterval(() => fs.existsSync(stopFile) && end({ why: 'its stop file appeared', code: opts.run ? 1 : 0, cut: true }), 1000));
     let closed = Promise.resolve();
     if (opts.run) {
@@ -2900,7 +2935,7 @@ async function wholeCommand(opts) {
     console.log(`WHOLE COMPUTER LET GO after ${((Date.now() - from) / 60000).toFixed(1)} min: ${how.why}`);
     return how.code;
   } finally {
-    for (const t of timers) clearTimeout(t);
+    for (const t of timers) t.clear ? t.clear() : clearTimeout(t);
     turn.release();
     removeInScratch(opts, stopFile);
   }
@@ -2975,4 +3010,4 @@ if (require.main === module) {
 
 module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
 // Apart from the list above: that is one long line, and two branches adding to it always conflict.
-Object.assign(module.exports, { waitForNoClient, takeSlotNoClient });
+Object.assign(module.exports, { checkNoClient, takeSlotNoClient, inSlotAgain, runServer });

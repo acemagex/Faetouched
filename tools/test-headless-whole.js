@@ -48,7 +48,7 @@ const setUp = (procs = []) => {
   const scratch = tmp();
   const list = [node(process.pid), ...procs];
   const said = [];
-  const deps = { processes: () => list.slice(), alive: (pid) => list.some((p) => p.pid === pid), freemem: () => 25, totalmem: () => 31, log: (x) => said.push(x), pollMs: 15, manyRuns: true, commandLine: 'node headless-test.js whole' };
+  const deps = { processes: () => list.slice(), alive: (pid) => list.some((p) => p.pid === pid), freemem: () => 25, totalmem: () => 31, log: (x) => said.push(x), pollMs: 15, quietMs: 0, manyRuns: true, commandLine: 'node headless-test.js whole' };
   return { scratch, list, said, deps, end: (pid) => list.splice(list.findIndex((p) => p.pid === pid), 1) };
 };
 const locksIn = (scratch) => ALL.map((n) => s.lockFile(scratch, n)).filter((f) => fs.existsSync(f)).map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
@@ -179,14 +179,14 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     (await w).release();
   });
 
-  await test('a Minecraft client outside the slots: no turn starts, nothing is held or held up for it, and slots lists it', async () => {
+  await test('a Minecraft client outside the slots: no turn, run or build starts, nothing is held, and slots says so', async () => {
     const e = setUp([java(5001, CLIENT)]);
-    await assert.rejects(whole(e, 'now', { wait: undefined, noWait: true }), /a Minecraft client runs outside the slots \(pid 5001\)/);
+    await assert.rejects(whole(e, 'now', { wait: undefined, noWait: true }), /the author's game is open \(pid 5001\)/);
     const w = whole(e, 'later');
-    await until('it says so', () => e.said.some((x) => /client runs outside/.test(x)));
+    await until('it says so', () => e.said.some((x) => /game is open/.test(x)));
     assert.deepStrictEqual(locksIn(e.scratch), []);
-    (await run(e, 'build', { wait: undefined, noWait: true })).release();
-    assert.match(s.status(e.scratch, e.deps), /a Minecraft client runs outside the slots: pid 5001[^]*waiting for the whole computer: pid \d+ \(later\)/);
+    for (const k of ['pack', 'bare', 'build']) await assert.rejects(run(e, k, { wait: undefined, noWait: true }), /the author's game is open/, k);
+    assert.match(s.status(e.scratch, e.deps), /^EVERYTHING STANDS STILL: the author's game is open \(pid 5001, since [\d:]+\)[^]*waiting for the whole computer: pid \d+ \(later\)/);
     e.end(5001);
     (await w).release();
     // one that opens while a turn collects makes it give the slots back
@@ -363,19 +363,17 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     (await w).release();
   });
 
-  await test('a place never starts while a Minecraft client runs, whoever started it, and holds no run up meanwhile', async () => {
+  await test('a place never starts while a Minecraft client runs, whoever started it', async () => {
     const e = setUp([node(4001)]);
     lock(e.scratch, 'bare', 4001);
     for (const c of [java(5001, 'javaw -cp D:/PrismLauncher/jars/NewLaunch.jar org.prismlauncher.EntryPoint'), java(5001, CLIENT, 4001), java(5001, null)]) {
       e.list.push(c);
-      await assert.rejects(place(e, NOW), /a Minecraft client runs, or .* \(pid 5001\)/, String(c.cmd));
+      await assert.rejects(place(e, NOW), /(a Minecraft client runs, or .*|the author's game is open) \(pid 5001/, String(c.cmd));
       e.end(5001);
     }
     e.list.push(java(5001, CLIENT));
     const p = place(e);
-    await until('it waits', () => e.said.some((x) => /a Minecraft client runs/.test(x)));
-    await pause(5);
-    (await run(e, 'pack', NOW)).release();
+    await until('it waits', () => e.said.some((x) => /game is open/.test(x)));
     assert.strictEqual(locksIn(e.scratch).length, 1);
     e.end(5001);
     const h = await p;
@@ -403,6 +401,7 @@ require('os').freemem = () => 25 * 2 ** 30; require('os').totalmem = () => 31 * 
 const cp = require('child_process'); const fs = require('fs'); const path = require('path');
 const real = cp.spawnSync; const dir = process.env.WHOLE_TEST_SLOTS;
 cp.spawnSync = (cmd, args, o) => {
+  if (cmd === 'tasklist') return { status: 0, stdout: '', stderr: '' };
   if (cmd !== 'powershell' && cmd !== 'ps') return real(cmd, args, o);
   const pids = new Set([process.pid]);
   for (const d of [dir, path.join(dir, 'queue')]) for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.json'))) {

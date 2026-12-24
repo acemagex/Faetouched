@@ -370,7 +370,7 @@ function writeLock(scratch, slot, lock) {
     let t = 1e12;
     let lists = 0;
     const self = { ...builder, cmd: 'node C:/x/tools/test-headless-slots.js' };
-    const deps = { scratch, env, keep: true, now: () => t, processes: () => { lists++; return [self]; }, log: quiet, totalmem: () => 31, freemem: () => 20, sleepSync: () => {} };
+    const deps = { scratch, env, keep: true, javaw: () => [], now: () => t, processes: () => { lists++; return [self]; }, log: quiet, totalmem: () => 31, freemem: () => 20, sleepSync: () => {} };
     s.withBuildSlot('x', () => {}, deps);
     const asked = lists;
     assert.deepStrictEqual([locks(), env], [['build-1.build.json'], {}], 'kept between two builds, and a child started then is told of no slot');
@@ -675,8 +675,8 @@ function writeLock(scratch, slot, lock) {
     const tickets = () => fs.readdirSync(path.join(m.scratch, 'slots', 'queue')).length;
     m.steps[3] = (x) => { assert.strictEqual(tickets(), 0); x.end(4343); };
     m.steps[4] = () => assert.strictEqual(tickets(), 1);
-    m.steps[20] = (x) => { assert.strictEqual(x.lists, 4, 'quiet again once it is in the queue'); x.end(4242); };
-    const h = await s.acquireSlot({ scratch: m.scratch, wait: 3 }, { kind: 'pack', command: 'hold', reserveGb: 1, place: { minutes: 5 } }, m.deps);
+    m.steps[20] = (x) => { assert.strictEqual(x.lists, 2, 'quiet while the game is open, and again once it is in the queue'); x.end(4242); };
+    const h = await s.acquireSlot({ scratch: m.scratch, wait: 3 }, { kind: 'pack', command: 'hold', reserveGb: 1, place: { minutes: 5 } }, { ...m.deps, quietMs: 0 });
     h.release();
     assert.strictEqual(m.clock.sleeps, 20);
   });
@@ -767,7 +767,7 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
       m.held = () => fs.readdirSync(path.join(m.scratch, 'slots')).some((f) => /\.lock\.json$/.test(f));
       return m;
     };
-    const take = (m, wait = 30) => s.acquireAll({ scratch: m.scratch, wait }, { what: 'x' }, { ...m.deps, commandLine: 'node headless-test.js whole', env: {} });
+    const take = (m, wait = 30) => s.acquireAll({ scratch: m.scratch, wait }, { what: 'x' }, { ...m.deps, quietMs: 0, commandLine: 'node headless-test.js whole', env: {} });
     const looks = s.SHORT_MS / s.POLL_MS;
     const closing = make(7.5);
     closing.steps[4] = (m) => { m.free = 12; };
