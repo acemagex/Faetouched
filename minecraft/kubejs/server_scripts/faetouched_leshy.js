@@ -594,6 +594,7 @@ ServerEvents.commandRegistry(function (event) {
     mob.persistentData.remove('leshy_lane')
     mob.persistentData.remove('leshy_spot')
     mind.tell(mob, 'calm', false)
+    leshyNear(ctx.source.getLevel(), ctx.source.getPosition(), 'faetouched:hound').forEach(function (h) { mind.tell(h, 'calm', false) })
     mind.call(mob, who)
     say(ctx, 'The Leshy comes to you. If it can hunt you, in survival, it hunts you instead')
     return 1
@@ -720,7 +721,7 @@ ServerEvents.commandRegistry(function (event) {
         for (var up = 2; up >= -3; up--) {
           var y = Math.floor(Number(leshy.getY())) + up, hound = level.createEntity('faetouched:hound'), under = new LeshyPos(Math.floor(x), y - 1, Math.floor(z))
           hound.setPosition(x, y, z)
-          if (level.getBlockState(under).getCollisionShape(level, under).isEmpty() || !level.noCollision(hound, hound.getBoundingBox())) continue
+          if (level.getBlockState(under).getCollisionShape(level, under).isEmpty() || !level.noCollision(hound, hound.getBoundingBox()) || level.containsAnyLiquid(hound.getBoundingBox())) continue
           hound.setYaw(Number(leshy.getYaw()))
           if (level.addFreshEntity(hound)) put++
           break

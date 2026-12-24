@@ -20,8 +20,8 @@
     "bite_reach": { "value": 2, "says": "blocks from its middle that its teeth reach" },
     "bite_wide": { "value": 1, "says": "blocks to either side that they reach" },
     "bite_damage": { "value": 4, "says": "half hearts a bite takes before armour" },
-    "too_near": { "value": 3, "says": "blocks off at which it has no room to bite in, and runs by" },
-    "loose_for": { "value": 30, "says": "ticks it circles before it comes again" }
+    "too_near": { "value": 3, "says": "blocks off below which it has no room for another run at them" },
+    "loose_for": { "value": 40, "says": "ticks it circles before it comes again: no fewer than its bite rests" }
   },
 
   "facts": {
@@ -89,11 +89,11 @@
       "do": [{ "type": "go_to", "to": "prey", "within": 1 }],
       "go": [
         { "to": "bite", "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open'" },
-        { "to": "hunt.loose", "when": "gap < too_near or going == 'no_way' or going == 'arrived'" }
+        { "to": "hunt.loose", "when": "gap - closing * bite_notice < bite_room or going == 'no_way' or going == 'arrived'" }
       ]
     },
     "hunt.loose": {
-      "says": "Runs round them, out of reach of its own teeth, until it has room to come again.",
+      "says": "Runs about near them without biting, until it has room to come again.",
       "do": [{ "type": "wander", "round": "prey", "within": 8 }],
       "stays": true,
       "go": [{ "to": "hunt.run", "when": "time_here >= loose_for and gap > too_near + 2 or time_here >= 4 * loose_for" }]

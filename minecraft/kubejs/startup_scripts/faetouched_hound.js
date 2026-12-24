@@ -17,6 +17,7 @@ StartupEvents.registry('entity_type', event => {
   hound.isPersistenceRequired(true)
   hound.clientTrackingRange(8)
   hound.canJump(false) // it walks up a whole block
+  hound.canBreatheUnderwater(true) // its head is under in one block of water, and its tree knows no swimming yet
   hound.attributes(a => {
     a.add('minecraft:generic.movement_speed', 0.3) // its tree sets each pace
     a.add('minecraft:generic.step_height', 1.0)
