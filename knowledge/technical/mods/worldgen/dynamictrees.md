@@ -23,6 +23,10 @@ covers:
 
 It grows most of the pack's trees; which species grow in which biome is set by `tools/apply-tree-hosts.js` in `minecraft/trees/dynamictrees/world_gen/default.json` ([tree hosts](../../../archive/proposals/tree-hosts.md)).
 
+### Felling
+
+Chopping a tree is Dynamic Trees' own. [Pollard](../../../../suite/pollard/docs/index.md), the suite's mod for felling these trees by hand, is being built and is not in the pack yet.
+
 ### Around structures
 
 How its trees meet structures matters for the pack's own structures; details and the fix are in [Structure placement](../../../world/structures/tools-and-rules.md), "Dynamic Trees Around Structures":

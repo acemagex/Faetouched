@@ -1,15 +1,15 @@
-// The garden's files on disk, for the dev server (server.ts): what the tab is given, and one save. A save is checked here
-// again, whatever the page sent: only the garden's own files, only over the text the page started from, and only a garden
-// the mod would load. All files of a save are written, or none.
+// The garden's files on disk, for the dev server (server.ts): what the tab is given, and what it may save. A save is checked
+// here again, whatever the page sent: only the garden's own files, and only a garden the mod would load.
 //
 // Only Node's own modules, so disk.test.ts runs it as it is.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { parseJsonText } from '../components/editor/json-text.ts'
-import { isObject, sameJson, type Json } from '../components/editor/pointer.ts'
+import { sameJson, type Json } from '../components/editor/pointer.ts'
+import type { Desk, FileChange, Refused } from '../components/editor/saves.ts'
 import type { SchemaFiles, SchemaNode } from '../components/editor/schema.ts'
 import { ART } from './art.ts'
-import { openGarden, written, type FileChange, type Place, type Texts } from './garden.ts'
+import { openGarden, written, type Opened, type Place, type Texts } from './garden.ts'
 import { check } from './problems.ts'
 
 /** Everything the tab needs, in one answer. */
@@ -22,7 +22,7 @@ export interface Loaded {
   /** The items of the last registry dump. */
   items: string[]
 }
-export type Saved = { ok: true; texts: Texts } | { ok: false; error: string; /** The files are no longer what the page started from. */ stale?: true }
+export type SaveReply = { ok: true; texts: Texts } | Refused
 
 const TRELLIS = 'suite/trellis/'
 const ITEMS = 'reference/dumps/item.txt'
@@ -82,88 +82,54 @@ function mayWrite(place: Place, file: string): boolean {
   return /^(species|pairs)(\/[a-z0-9_-][a-z0-9_.-]*)+\.json$/.test(inside)
 }
 
-const isChange = (v: unknown): v is FileChange => isObject(v) && typeof v.file === 'string' && [v.before, v.after].every((t) => t === null || typeof t === 'string')
-
-let temp = 0
-
-export function save(root: string, place: Place, sent: unknown): Saved {
-  const no = (error: string): Saved => ({ ok: false, error })
-  if (!isObject(sent) || !Array.isArray(sent.changes) || sent.changes.length === 0 || !sent.changes.every(isChange)) return no('Nothing was saved: the page sent no list of files.')
-  const changes = sent.changes as unknown as FileChange[]
-  const barred = changes.find((c) => !mayWrite(place, c.file))
-  if (barred) return no(`Nothing was saved: ${barred.file} is not one of the garden's files.`)
-
+/** Why the garden can't take a save, over the files as they are now; null: it can. */
+function judge(root: string, place: Place, changes: readonly FileChange[]): { status: number; error: string } | null {
+  const no = (error: string) => ({ status: 422, error })
   const texts = readTexts(root, place)
-  const stale = changes.filter((c) => (texts[c.file] ?? null) !== c.before)
-  if (stale.length > 0) return { ok: false, stale: true, error: `Nothing was saved: ${stale.map((c) => c.file).join(', ')} changed on disk since this page read ${stale.length === 1 ? 'it' : 'them'}.` }
-
   // what the files would say is opened as the page opens it: written back, it must be the same change and nothing more
-  const next: Texts = { ...texts }
-  for (const c of changes) {
-    if (c.after === null) delete next[c.file]
-    else next[c.file] = c.after
-  }
-  const opened = openGarden(place, next)
+  const opened = openGarden(place, changed(texts, changes))
   // a file that can't be read already, and that this save leaves alone, is no reason to refuse it
   const bad = opened.broken.find((b) => changes.some((c) => c.file === b.file))
-  if (bad) return no(`Nothing was saved: ${bad.file} would be no JSON (${bad.message}).`)
+  if (bad) return no(`${bad.file} would be no JSON (${bad.message}).`)
   const again = written(place, texts, opened.garden)
   const other = changes.find((c) => {
     const a = again.find((x) => x.file === c.file)
     return a === undefined || (a.after === null) !== (c.after === null) || (c.after !== null && !sameJson(parseJsonText(c.after), parseJsonText(a.after!)))
   })
-  if (other || again.length !== changes.length) return no(`Nothing was saved: ${(other ?? again.find((a) => !changes.some((c) => c.file === a.file)))!.file} would change in a way that is not the garden's.`)
+  if (other || again.length !== changes.length) return no(`${(other ?? again.find((a) => !changes.some((c) => c.file === a.file)))!.file} would change in a way that is not the garden's.`)
+  const [first] = checker(root, place)(opened)
+  return first === undefined ? null : no(first)
+}
+
+function changed(texts: Texts, changes: readonly FileChange[]): Texts {
+  const next: Texts = { ...texts }
+  for (const c of changes) {
+    if (c.after === null) delete next[c.file]
+    else next[c.file] = c.after
+  }
+  return next
+}
+
+/** Says what is wrong in a garden; the schemas and the items are read once for all that it is asked about. */
+function checker(root: string, place: Place): (opened: Opened) => string[] {
+  const schemas = readSchemas(root)
   const items = new Set(readItems(root))
-  const { problems } = check(place, readSchemas(root), opened.garden, opened.rest, (i) => items.has(i), opened.broken.map((b) => b.file))
-  if (problems.length > 0) return no(`Nothing was saved: ${problems[0].path.join(' / ')}: ${problems[0].message}`)
-
-  // every new text first beside its file, then all in place; whatever fails, what was there comes back
-  const laid: { from: string; to: string }[] = []
-  let at = ''
-  const done: FileChange[] = []
-  try {
-    for (const c of changes) {
-      if (c.after === null) continue
-      at = c.file
-      const to = join(root, c.file)
-      const from = `${to}.${process.pid}.${++temp}.tmp`
-      mkdirSync(dirname(to), { recursive: true })
-      laid.push({ from, to })
-      writeFileSync(from, c.after)
-    }
-    for (const c of changes) {
-      at = c.file
-      const to = join(root, c.file)
-      if (c.after === null) rmSync(to)
-      else renameSync(laid.find((l) => l.to === to)!.from, to)
-      done.push(c)
-    }
-  } catch (e) {
-    const stuck = done.filter((c) => !putBack(root, c)).map((c) => c.file)
-    const why = `${at} can't be written; perhaps another program holds it open (${e instanceof Error ? e.message : String(e)}).`
-    return no(stuck.length === 0 ? `Nothing was saved: ${why}` : `The save stopped half way: ${why} These files already have their new text and could not be put back: ${stuck.join(', ')}. Git has them as they were committed.`)
-  } finally {
-    for (const l of laid) {
-      try {
-        rmSync(l.from, { force: true })
-      } catch {
-        // left behind beside the file: the game reads only names that end in .json
-      }
-    }
-  }
-  return { ok: true, texts: readTexts(root, place) }
+  return ({ garden, rest, broken }) => check(place, schemas, garden, rest, (i) => items.has(i), broken.map((b) => b.file)).problems.map((p) => `${p.path.join(' / ')}: ${p.message}`)
 }
 
-/** One file as it was before the save; false where that fails too. */
-function putBack(root: string, c: FileChange): boolean {
-  try {
-    if (c.before === null) rmSync(join(root, c.file), { force: true })
-    else writeFileSync(join(root, c.file), c.before)
-    return true
-  } catch {
-    return false
-  }
-}
+/** What the tab may save, and where; components/editor/saves.ts does it. */
+export const deskOf = (root: string, place: Place): Desk => ({
+  root,
+  name: 'garden',
+  mayWrite: (file) => mayWrite(place, file),
+  judge: (changes) => judge(root, place, changes),
+  warn: () => {
+    const texts = readTexts(root, place)
+    const problems = checker(root, place)
+    const now = new Set(problems(openGarden(place, texts)))
+    return (changes) => problems(openGarden(place, changed(texts, changes))).filter((p) => !now.has(p))
+  },
+})
 
 /** The pack's own texture of a model (`faetouched:block/dewcap`), or null: Minecraft's are not in the repository. */
 export function textureFile(root: string, id: string): string | null {

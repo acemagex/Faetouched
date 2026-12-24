@@ -1,0 +1,14 @@
+[
+  { "id": "pollard-finds", "watches": ["pollard/known-by-its-foot"], "cmd": "pollard test row finds", "waitFor": "\\[pollard-test\\] finds ok", "failOn": "\\[pollard-test\\] finds FAIL", "timeoutMin": 2 },
+  { "id": "pollard-thin", "watches": ["pollard/too-thin-is-refused"], "cmd": "pollard test row thin", "waitFor": "\\[pollard-test\\] thin ok", "failOn": "\\[pollard-test\\] thin FAIL", "timeoutMin": 2 },
+  { "id": "pollard-guarded", "watches": ["pollard/guards-are-asked"], "cmd": "pollard test row guarded", "waitFor": "\\[pollard-test\\] guarded ok", "failOn": "\\[pollard-test\\] guarded FAIL", "timeoutMin": 2 },
+  { "id": "pollard-asked", "watches": ["pollard/claims-are-asked"], "cmd": "pollard test row asked", "waitFor": "\\[pollard-test\\] asked ok", "failOn": "\\[pollard-test\\] asked FAIL", "timeoutMin": 2 },
+  { "id": "pollard-ways", "watches": ["pollard/falls-as-told"], "cmd": "pollard test row ways", "waitFor": "\\[pollard-test\\] ways ok", "failOn": "\\[pollard-test\\] ways FAIL", "timeoutMin": 4 },
+  { "id": "pollard-leans", "watches": ["pollard/falls-as-it-leans"], "cmd": "pollard test row leans", "waitFor": "\\[pollard-test\\] leans ok", "failOn": "\\[pollard-test\\] leans FAIL", "timeoutMin": 2 },
+  { "id": "pollard-limbs", "watches": ["pollard/under-limb-to-sticks"], "cmd": "pollard test row limbs", "waitFor": "\\[pollard-test\\] limbs ok", "failOn": "\\[pollard-test\\] limbs FAIL", "timeoutMin": 2 },
+  { "id": "pollard-tip", "watches": ["pollard/tip-in-stone"], "cmd": "pollard test row tip", "waitFor": "\\[pollard-test\\] tip ok", "failOn": "\\[pollard-test\\] tip FAIL", "timeoutMin": 2 },
+  { "id": "pollard-thick", "watches": ["pollard/bark-is-trunk"], "cmd": "pollard test row thick", "waitFor": "\\[pollard-test\\] thick ok", "failOn": "\\[pollard-test\\] thick FAIL", "timeoutMin": 2 },
+  { "id": "pollard-grown", "watches": ["pollard/under-limb-to-sticks"], "cmd": "pollard test row grown", "waitFor": "\\[pollard-test\\] grown ok", "failOn": "\\[pollard-test\\] grown FAIL", "timeoutMin": 3 },
+  { "id": "pollard-commanded", "watches": ["pollard/any-part-by-command"], "cmd": "pollard test row commanded", "waitFor": "\\[pollard-test\\] commanded ok", "failOn": "\\[pollard-test\\] commanded FAIL", "timeoutMin": 2 },
+  { "id": "pollard-chopped", "watches": ["pollard/gone-or-unknown"], "cmd": "pollard test row chopped", "waitFor": "\\[pollard-test\\] chopped ok", "failOn": "\\[pollard-test\\] chopped FAIL", "timeoutMin": 2 }
+]

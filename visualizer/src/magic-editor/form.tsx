@@ -2,7 +2,7 @@
 // top: a piece with its own settings, what a pair may change of its spell's
 // pieces, a colour, a rule of Heddle's.
 import { useMemo, type ReactNode } from 'react'
-import { ChoiceInput, CONTROL, Errors, Field, JsonInput, placeId, TextInput, type Suggestion } from '@/components/editor/controls'
+import { ChoiceInput, CONTROL, Errors, Field, JsonInput, Notes, placeId, TextInput, type Suggestion } from '@/components/editor/controls'
 import { brokenAt, Fields, keyWords, Place, SchemaForm, useForm, type PlaceProps } from '@/components/editor/form'
 import type { BrokenText } from '@/components/editor/json-text'
 import { getAt, isObject, samePath, setAt, toPointer, type Json, type JsonObject, type Path } from '@/components/editor/pointer'
@@ -68,13 +68,14 @@ interface FileFormProps {
   kind: Kind
   value: Json
   problems: readonly Problem[]
+  notes?: readonly Problem[]
   onChange(path: Path, next: Json | undefined, what: string): void
   onBroken?(path: Path, broken: BrokenText | null): void
   broken?(path: Path): BrokenText | undefined
   disabled?: boolean
 }
 
-export function FileForm({ kind, value, problems, onChange, onBroken, broken, disabled }: FileFormProps) {
+export function FileForm({ kind, value, problems, notes, onChange, onBroken, broken, disabled }: FileFormProps) {
   const known = useKnown()
   const { schemas } = known.world
   const at = useMemo(() => schemaOf(schemas, kind), [schemas, kind])
@@ -85,6 +86,7 @@ export function FileForm({ kind, value, problems, onChange, onBroken, broken, di
       files={schemas}
       words={WORDS}
       problems={problems}
+      notes={notes}
       disabled={disabled}
       onBroken={onBroken}
       broken={broken}
@@ -150,7 +152,7 @@ function OpenSettings({ open, piece, help, ...place }: PlaceProps & { open?: Loc
 
 /** One piece: what it is, its own settings, and the pieces it sets off. */
 function PieceCall({ path, from, value, label, name, required, bare, shape }: PlaceProps & { shape: Shape }) {
-  const { files, problems, onChange, disabled } = useForm()
+  const { files, problems, notes, onChange, disabled } = useForm()
   const call: JsonObject = isObject(value) ? value : {}
   const id = typeof call.piece === 'string' ? full(call.piece) : undefined
   const defs = files[schemaPath('pieces')] as { $defs: Record<'delivery' | 'effect', { enum: string[] }> }
@@ -159,7 +161,8 @@ function PieceCall({ path, from, value, label, name, required, bare, shape }: Pl
   // A call may hold any list, for the pieces of other mods; Cantrip's own run the ones they name.
   const others = known ? LISTS.filter((l) => !known.lists.includes(l) && call[l] === undefined) : []
   const here = [...path, 'piece']
-  const wrong = problems.filter((p) => samePath(p.path, path) || samePath(p.path, here))
+  const mine = (p: Problem) => samePath(p.path, path) || samePath(p.path, here)
+  const wrong = problems.filter(mine)
   const pick = (next: string) => {
     const def = pieceDef(files, short(next))
     const fields = def && shapeAt(files, [def], undefined).fields
@@ -188,6 +191,7 @@ function PieceCall({ path, from, value, label, name, required, bare, shape }: Pl
         {says && <span className="min-w-0 flex-1 basis-60 text-xs text-muted-foreground">{says}</span>}
       </div>
       <Errors problems={wrong} />
+      <Notes notes={(notes ?? []).filter(mine)} />
       {id && (
         <div className="mt-3">
           <Fields path={path} from={from} value={call} except={['piece', ...others]} />
