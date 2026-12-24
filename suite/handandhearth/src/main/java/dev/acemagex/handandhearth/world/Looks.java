@@ -33,6 +33,11 @@ public final class Looks {
         return file(station).map(f -> State.empty(clock(f, level), level.getGameTime(), slots).seeing(readings(level, from, station)));
     }
 
+    /** A station that was saved at another place, in a structure perhaps; empty while its file is not loaded. */
+    public static Optional<State> elsewhere(final ServerLevel level, final BlockPos from, final ResourceLocation station, final State state) {
+        return file(station).map(f -> state.elsewhere(clock(f, level), level.getGameTime()).seeing(readings(level, from, station)));
+    }
+
     /**
      * The station now, and what turned since the last look. One whose file is not loaded stays as it was.
      *

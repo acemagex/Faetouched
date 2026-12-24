@@ -75,7 +75,7 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 | `item` | An item, or `#` and a tag | Required |
 | `gives` | How much is in one. One goes in only where all of it fits | Above 0 and at most what the pool `holds`; required |
 | `leaves` | The item the player gets back for each one. A machine cannot fill with such a thing | Optional |
-| `handles` | What a hand does at each handle of a [site](site.md), by the names its block has for them | Up to 16; default none |
+| `handles` | What a hand does at each handle of a [site](site.md), by the names its block has for them | Up to 8; default none |
 | `fills` | The pool a turn fills, as far as it has room | Required |
 | `gives` | How much a turn fills it by | Above 0 and at most what the pool `holds`; required |
 | `every` | How many ticks a turn takes | 1 to 200; default 10 |

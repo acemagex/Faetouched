@@ -237,7 +237,7 @@
     },
     {
       "name": "site-handles",
-      "says": "each full turn of a handle fills its pool as far as there is room, and a tap does not; the work goes on while the pool lasts, the block shows it, and whoever looks reads how full it is",
+      "says": "each full turn of a handle fills its pool as far as there is room, and a tap does not; the work goes on while the pool lasts, the block shows it, and whoever looks reads how full it is; a machine at a full one places nothing, and the block shows within a second that a pool ran dry",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java"
     },
     {
@@ -262,8 +262,13 @@
     },
     {
       "name": "site-anchor",
-      "says": "a site the world sets begins with its chunk and is looked at from then on",
+      "says": "a site the world sets begins with its chunk and is looked at from then on; a copy of it in a structure is as it was when that was saved",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
+    },
+    {
+      "name": "site-reaps",
+      "says": "what has grown is made and given once, whatever whoever hears of it does with the block or the thing; what grew by a file that is gone makes room",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
     }
   ]
 }

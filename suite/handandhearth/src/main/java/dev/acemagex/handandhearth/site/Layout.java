@@ -1,7 +1,9 @@
 package dev.acemagex.handandhearth.site;
 
+import dev.acemagex.handandhearth.data.StationFile;
 import dev.acemagex.handandhearth.surface.Grid;
 import dev.acemagex.handandhearth.surface.Spots;
+import dev.acemagex.helve.api.Surfaces;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -26,7 +28,6 @@ public record Layout(Spot body, List<Spot> places, Map<String, Spot> handles, Sp
 
     /** Blocks from the middle of the block's floor that a part reaches at most. */
     public static final double REACH = 3;
-    public static final int HANDLES = 8;
     /** With what goes before it, no longer than the key of a part may be. */
     private static final Pattern NAME = Pattern.compile("[a-z0-9_]{1,24}");
     private static final double NEAR = 1e-9;
@@ -68,7 +69,9 @@ public record Layout(Spot body, List<Spot> places, Map<String, Spot> handles, Sp
         places = List.copyOf(places);
         handles = Collections.unmodifiableMap(new TreeMap<>(handles));
         if (places.isEmpty() || places.size() > Grid.MOST) throw new IllegalArgumentException("a site has 1 to " + Grid.MOST + " places, not " + places.size());
-        if (handles.size() > HANDLES) throw new IllegalArgumentException("a site has at most " + HANDLES + " handles, not " + handles.size());
+        if (handles.size() > StationFile.HANDLES) throw new IllegalArgumentException("a site has at most " + StationFile.HANDLES + " handles, not " + handles.size());
+        // with the arrow
+        if (places.size() + handles.size() >= Surfaces.MAX_PARTS) throw new IllegalArgumentException("a site has at most " + (Surfaces.MAX_PARTS - 1) + " places and handles together, not " + (places.size() + handles.size()));
         handles.keySet().stream().filter(n -> !NAME.matcher(n).matches()).findFirst().ifPresent(n -> {
             throw new IllegalArgumentException("a handle's name is 1 to 24 lower-case letters, digits or underscores, not " + n);
         });

@@ -6,15 +6,18 @@ import dev.acemagex.handandhearth.host.SlotsParts;
 import dev.acemagex.handandhearth.surface.SurfaceEntity;
 import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.helve.api.Part;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -50,9 +53,11 @@ public final class SiteEntity extends SurfaceEntity {
         return out;
     }
 
-    /** One turn of the first handle that a machine may work with what it holds; whether there was one. */
+    /** One turn of the first handle with room in its pool that a machine may work with what it holds. Whether any is for it, full or not: then its click places nothing. */
     boolean clicked(final ServerPlayer machine) {
-        return layout().handles().keySet().stream().filter(name -> mayTurn(machine, name).yes()).findFirst().filter(name -> SlotsBlock.turn(machine, this, name)).isPresent();
+        final List<String> its = layout().handles().keySet().stream().filter(name -> mayTurn(machine, name).yes()).toList();
+        for (final String name : its) if (SlotsBlock.turn(machine, this, name)) return true;
+        return !its.isEmpty();
     }
 
     /** Whether any handle's pool still holds something, as of the last look. */
@@ -64,6 +69,29 @@ public final class SiteEntity extends SurfaceEntity {
     protected void show() {
         super.show();
         final BlockState is = getBlockState();
-        if (is.getValue(SiteBlock.WORKING) != working()) level.setBlock(worldPosition, is.setValue(SiteBlock.WORKING, working()), Block.UPDATE_ALL);
+        if (is.getValue(SiteBlock.WORKING) != working()) {
+            level.setBlock(worldPosition, is.setValue(SiteBlock.WORKING, working()), Block.UPDATE_ALL);
+            // the look that is due may be a while off, and the pool long dry by then
+            server().getBlockTicks().clearArea(new BoundingBox(worldPosition));
+            level.scheduleTick(worldPosition, is.getBlock(), pace());
+        }
+    }
+
+    /** While it works somebody may see it stop. */
+    @Override
+    protected int pace() {
+        return working() ? GLANCE : super.pace();
+    }
+
+    /** Whether it stands in water is another reading from that tick on, not from the next look. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void setBlockState(final BlockState now) {
+        final boolean wet = getBlockState().getValue(SiteBlock.WATERLOGGED);
+        super.setBlockState(now);
+        if (state == null || !(level instanceof ServerLevel) || wet == now.getValue(SiteBlock.WATERLOGGED)) return;
+        settle();
+        reread();
+        write();
     }
 }

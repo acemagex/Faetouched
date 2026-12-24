@@ -139,9 +139,9 @@ public abstract class SlotsEntity extends HostEntity {
         return !free(slot);
     }
 
-    /** Whether nothing lies in a slot, and nothing grows there. */
+    /** Whether nothing lies in a slot, and nothing grows there. What grew by a file that is gone takes no room. */
     public final boolean free(final int slot) {
-        return slots.get(slot) == Slot.FREE && work(slot).isEmpty();
+        return slots.get(slot) == Slot.FREE && work(slot).filter(w -> engine().stage(w).isPresent()).isEmpty();
     }
 
     /** Whether something goes on in a slot where nothing was laid. */
@@ -180,7 +180,7 @@ public abstract class SlotsEntity extends HostEntity {
     public final void lay(final int slot, final ItemStack stack) {
         settle();
         final Work work = Pieces.work(HearthData.of(level), station(), stack).orElseThrow();
-        acted(slot, new Slot(Pieces.bare(stack), null), Hands.put(state, slot, work));
+        acted(slot, new Slot(Pieces.bare(stack), null), Hands.put(Hands.off(state, slot), slot, work));
     }
 
     /** Takes out what lies in a slot (server); empty where it cannot be taken yet, and then nothing changes. */
@@ -217,10 +217,12 @@ public abstract class SlotsEntity extends HostEntity {
      */
     private Optional<ItemStack> made(final int slot, final Lifted.Thing<Yield<Item>> t, @Nullable final ServerPlayer by) {
         final Slot here = slots.get(slot);
+        final Optional<Work> work = work(slot);
         final End end = end(t);
         if (here.made() != null && here.made().end().equals(end)) return Optional.of(here.made().stack());
         final ItemStack stack = make(here.thing(), t, by);
-        if (slots.get(slot) != here || !reaches(slot)) return Optional.empty();
+        // where something grew the slot looks like any free one: its work tells whether that is still there
+        if (slots.get(slot) != here || !work(slot).equals(work) || !reaches(slot)) return Optional.empty();
         if (stack.isEmpty()) return Optional.of(ItemStack.EMPTY);
         slots.set(slot, new Slot(here.thing(), new Made(end, stack)));
         write();
