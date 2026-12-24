@@ -1,5 +1,6 @@
 package dev.acemagex.heddle.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.Drawing;
@@ -14,6 +15,7 @@ import dev.acemagex.heddle.api.client.SceneHandle;
 import dev.acemagex.heddle.api.client.SceneListener;
 import dev.acemagex.heddle.api.client.Scenes;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,13 +23,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
 /**
  * The scenes shown on this client (api-sketch-0.10.md, section 6): the registered IDs and their listeners, every shown
- * scene with its client state (a ribbon's appended points and marks, a meter's override, local stamps), and the IDs
- * whose drawing failed (they stop drawing and picking for the session). Client thread only. Internal.
+ * scene with its client state (a ribbon's appended points and marks, a meter's override, local stamps, and since 0.24.1
+ * what of it failed: a prop by itself, or the scene at its one target). Client thread only. Internal.
  */
 final class SceneService implements Scenes {
 
@@ -35,7 +38,8 @@ final class SceneService implements Scenes {
 
     private final Map<ResourceLocation, SceneListener> registered = new LinkedHashMap<>();
     private final Map<Key, Shown> shown = new LinkedHashMap<>();
-    private final Set<ResourceLocation> failed = new HashSet<>();
+    /** What has been logged as failed, each cause once a session, never by its target ({@link #firstTime}). */
+    private final Set<String> said = new HashSet<>();
     /** 0.13.0: the bodies whose drawing failed, by scene ID, target and key: stopped for the session. */
     private final Set<String> failedBodies = new HashSet<>();
 
@@ -77,6 +81,7 @@ final class SceneService implements Scenes {
             for (final BodyState gone : old.bodies.values()) gone.close();
             old.bodies.clear();
             old.live = false;
+            s.keepFailures(old);
             for (final Drawing d : scene.drawings()) {
                 final Optional<Drawing> was = old.scene.drawing(d.key());
                 if (was.isPresent() && was.get().equals(d)) {
@@ -117,29 +122,60 @@ final class SceneService implements Scenes {
         shown.clear();
     }
 
-    /** Every shown body, live, in scenes whose ID has not failed (for the picker and the see-through pass). */
+    /** Every shown body, live, in scenes that have not failed (for the picker and the see-through pass). */
     List<BodyState> bodies() {
         final List<BodyState> out = new ArrayList<>();
         for (final Shown s : live()) for (final BodyState b : s.bodies.values()) if (b.live && !b.failed) out.add(b);
         return out;
     }
 
-    /** The scenes to draw and pick now: those whose ID has not failed. */
+    /** The scenes to draw and pick now: those that have not failed. */
     List<Shown> live() {
         final List<Shown> out = new ArrayList<>();
-        for (final Shown s : shown.values()) if (!failed.contains(s.id)) out.add(s);
+        for (final Shown s : shown.values()) if (!s.failed) out.add(s);
         return out;
     }
 
-    /** A scene's drawing or picking failed: its ID stops for the session, logged once. */
-    void fail(final ResourceLocation id, final String what, final RuntimeException e) {
-        if (failed.add(id)) LOG.error("Heddle: {} of scene {} failed; it is not drawn or picked again this session", what, id, e);
+    /**
+     * A scene's drawing, picking or listener failed: the scene at that target stops until it is removed, whatever is put
+     * there meanwhile. Other targets of the same ID go on (0.24.1): one mod may show many mods' scenes under one ID.
+     */
+    void fail(final ResourceLocation id, final TargetIdentity target, final String what, final RuntimeException e) {
+        final Shown s = shown.get(new Key(id, target));
+        if (s != null) s.failed = true;
+        if (firstTime(id + " " + what, e)) {
+            LOG.error("Heddle: {} of scene {} at {} failed; it is not drawn or picked there until it is removed", what, id, target, e);
+        }
     }
 
-    /** Whether a scene ID has failed this session. */
-    boolean failed(final ResourceLocation id) {
-        return failed.contains(id);
+    /**
+     * Whether this is the first failure of its cause this session, so that each is logged once. Where it was thrown counts:
+     * two mods that show scenes under one ID may fail in the same call for reasons of their own.
+     */
+    boolean firstTime(final String what, final Throwable e) {
+        final StackTraceElement[] from = e.getStackTrace();   // empty for one the machine has seen very often
+        return said.add(what + " " + e.getClass().getName() + (from.length == 0 ? "" : " " + from[0]));
     }
+
+    /** Puts a pose stack back to {@code outside}, whatever a renderer that threw left pushed: the level renderer checks it is empty. */
+    static void back(final PoseStack pose, final PoseStack.Pose outside) {
+        while (pose.last() != outside && !pose.clear()) pose.popPose();
+    }
+
+    /** How a prop is drawn. */
+    @FunctionalInterface
+    interface PropDraw {
+        /** Draws it; false when nothing was drawn (too far off, its anchor gone, its GeckoLib model just failed). */
+        boolean draw(PropLine prop, MultiBufferSource to);
+
+        /** Whether its GeckoLib model is drawn now, rather than the model that stands in for it. */
+        default boolean geo(final PropLine prop) {
+            return false;
+        }
+    }
+
+    /** What a prop's first drawing came to: which of its two models was drawn, and whether that went well. */
+    private record Tried(boolean geo, boolean well) { }
 
     int count() {
         return shown.size();
@@ -212,10 +248,57 @@ final class SceneService implements Scenes {
         /** 0.13.0: each body's client state, by key. */
         final Map<String, BodyState> bodies = new LinkedHashMap<>();
         boolean live = true;
+        /** Its drawing, picking or listener failed: neither drawn nor picked until it is removed. */
+        boolean failed;
+        /** 0.24.1: the props drawn at least once, by key: one that threw is left out. */
+        private final Map<String, Tried> tried = new HashMap<>();
 
         Shown(final ResourceLocation id, final Scene scene) {
             this.id = id;
             this.scene = scene;
+        }
+
+        /** What failed in the scene this one replaces: a prop is tried anew once its model is another, or after a put without it. */
+        private void keepFailures(final Shown old) {
+            failed = old.failed;
+            for (final PropLine p : scene.props()) {
+                final Tried went = old.tried.get(p.key());
+                if (went == null) continue;
+                final Optional<PropLine> was = old.scene.prop(p.key());
+                if (was.isPresent() && was.get().model().equals(p.model()) && was.get().geo().equals(p.geo())) tried.put(p.key(), went);
+            }
+        }
+
+        /**
+         * Draws every prop, each by itself (0.24.1): one that throws is left out and logged once, and the rest of the scene
+         * is drawn and picked as before. A model's first time, it is drawn into nothing: one that throws halfway through a
+         * vertex would break the buffer it shares with others, and the game with it when that buffer ends.
+         */
+        void drawProps(final PoseStack pose, final MultiBufferSource to, final PropDraw draw) {
+            for (final PropLine p : scene.props()) {
+                final boolean geo = draw.geo(p);
+                final Tried last = tried.get(p.key());
+                final boolean known = last != null && last.geo == geo;
+                if (known && !last.well) continue;
+                final PoseStack.Pose outside = pose.last();
+                pose.pushPose();
+                try {
+                    if (!known) {
+                        if (!draw.draw(p, AlphaBuffers.NOWHERE)) continue;
+                        tried.put(p.key(), new Tried(geo, true));
+                        back(pose, outside);   // a renderer may push once too often without throwing
+                        pose.pushPose();
+                    }
+                    draw.draw(p, to);
+                } catch (final RuntimeException | LinkageError e) {
+                    tried.put(p.key(), new Tried(geo, false));
+                    if (firstTime(id + " " + p.model().describe(), e)) {
+                        LOG.error("Heddle: drawing the prop {} ({}) of scene {} at {} failed; it is left out until its model changes", p.key(), p.model().describe(), id, scene.target(), e);
+                    }
+                } finally {
+                    back(pose, outside);
+                }
+            }
         }
 
         /** A body's drawing failed: it stays stopped for the session, at this put and every later one (logged by the caller, once). */

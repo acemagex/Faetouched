@@ -26,7 +26,7 @@ const DEFAULT_PATHS = ['minecraft/kubejs/startup_scripts', 'minecraft/kubejs/ser
 const DEFAULT_EXTS = new Set(['.js', '.json', '.mcfunction', '.snbt']);
 const ALWAYS_ALLOWED_NS = new Set([
   'minecraft', 'c', 'neoforge', 'forge', 'kubejs', 'faetouched',
-  'heddle', 'qualia', 'knack', 'stint', 'cantrip', 'lode', 'trellis', 'tendon', 'faetouched_fixes',
+  'heddle', 'qualia', 'knack', 'stint', 'cantrip', 'lode', 'trellis', 'tendon', 'haftandhelm', 'faetouched_fixes',
   'mbd2', 'ldlib2',
 ]);
 
