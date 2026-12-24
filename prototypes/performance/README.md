@@ -11,6 +11,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `run.js` | Copies the game, starts the clients one after another, keeps the results. Its options are at the top of the file. |
 | `scenes/*.txt` | What a run does. `prepare.txt` makes the test world once; the others start from a fresh copy of it. |
 | `scenes/make-switch.js` | Writes the four `switch-*.txt` scenes, balanced. |
+| `scenes/make-spark.js` | Writes `spark.txt` and `spark-full.txt`: spark's background profiler on and off, on a quiet computer and beside a full load. |
 | `scenes/make-commands.js` | Writes the Create base, the creatures and the gas hall as command files. |
 | `analyze.js` | Tables of frames and ticks, hitches a minute with their causes, sampled stacks, times by name, the longest frames. |
 | `conditions.js` | How the computer stood during each part of a run, whether that part counts, whether two runs may be compared, and whether a run may start now. |
@@ -20,6 +21,10 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. |
 | `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. |
 | `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
+| `find.js` | Where a class, a method or a mod stands in the stacks of late frames and ticks, over all runs at once. |
+| `stops.js` | Every kind of stop of the whole game by phase: how many a second, how long, their share of the time. From Java's own log. |
+| `stopped.js` | How much of the late frames and ticks lies inside such stops. The recorder's stacks can't show that: it stands still too. |
+| `costs.js` | The tables of Snag's `/snag costs` from several runs side by side, by place. |
 | `programs.js` | Which other programs took processors in one phase of a run. |
 | `others.js` | Names any other program that holds more than 2 GB or draws with more than 20% of the graphics card. No run starts beside one, and a run ends when one opens. |
 | `beside.js` | How busy the computer is while somebody plays: a light count from outside, with nothing added to the game. |

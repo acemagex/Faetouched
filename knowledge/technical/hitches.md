@@ -18,6 +18,7 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 | Cause | Where it shows | Whose it is |
 |---|---|---|
 | The drawing thread waits for Flywheel's low-priority helper threads | New land, and any place while the processors are busy. The largest cause by far. | Flywheel, inside Create |
+| The whole game stops, 100 times a second, and each stop lasts until every running thread has got a processor | Everywhere. 1 to 2% of the time on a quiet computer, a quarter to most of it on a full one | spark's background profiler (`config/spark/config.json`); how many hitches go away without it is still being tested |
 | The server thread gets no processor | New land, long ticks | Everything that runs at once, world generation first |
 | A script on the server thread waits for land that isn't made yet | New land with gases, ticks of 2 to 4 seconds | Our gas script (pull request 161) |
 | A map region is written on the drawing thread | Now and then while exploring, 50 to 250 ms | JourneyMap |
@@ -36,6 +37,8 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 - **The drawing thread and the server thread take no lock that a helper thread also takes.** Hand things over through queues without locks (`ConcurrentLinkedQueue`, not `LinkedBlockingQueue`).
 - **A helper thread the game waits for has the normal priority**, never a lower one. A low priority is only for work nobody waits for and that holds nothing.
 - **Server scripts ask only for chunks that are already loaded.** Asking for others makes the whole world wait for them.
+
+- **Nothing asks for other threads' stacks all the time.** `ThreadMXBean` with a stack depth, `Thread.getAllStackTraces` and profilers that use them stop the whole game for each question. `Thread.getStackTrace` of one thread stops only that one.
 
 ## Measuring a Change
 

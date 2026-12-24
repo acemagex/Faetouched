@@ -7,8 +7,9 @@ Measured with the scripts in [prototypes/performance](../../prototypes/performan
 ## In short
 
 1. **Over new land, most late frames are the drawing thread waiting for Flywheel's helper threads.** Flywheel is the part of Create that draws its machines. The helpers have a low priority. When the processors are busy, one of them gets no turn while it holds a lock the drawing thread needs.
-2. **How busy the computer is decides how bad it gets.** The same flight had 8 late frames a minute on a quiet computer and 237 beside eight busy threads. In the author's day, builds, test servers and the virus scanner make that load.
-3. **The rest is smaller:** map images written on the drawing thread (JourneyMap), long server ticks that wait for chunks, and one processor KubeJS's web server keeps busy for nothing.
+2. **On a full computer, spark stops the whole game a hundred times a second, and each stop can last.** Its background profiler is on in this pack. On a quiet computer that costs 1 to 2% of the time. Over new land beside other busy programs it was a quarter, and in the midday runs through the Nether half and more, with single stops of up to 5.3 seconds. A test with it on and off waits for its turn.
+3. **How busy the computer is decides how bad it gets.** The same flight had 8 late frames a minute on a quiet computer and 237 beside eight busy threads. In the author's day, builds, test servers and the virus scanner make that load.
+4. **The rest is smaller:** map images written on the drawing thread (JourneyMap), long server ticks that wait for chunks, and one processor KubeJS's web server keeps busy for nothing.
 
 ## The causes, by size
 
@@ -16,6 +17,7 @@ Measured with the scripts in [prototypes/performance](../../prototypes/performan
 |---|---|---|---|
 | Flywheel's helpers at priority 3, on a busy computer | 245 late frames a minute against 0.6 at priority 7 | One flight, five rounds in changing order, eight busy threads beside it; 406 of 412 late frames blocked at that lock | High for the cause. One flight, no shaders |
 | The same, on a quiet computer | 5 a minute (10 with only four helpers) against 0 to 1 at the higher priorities | Two flights with the priorities in turn, and one restart run without helpers (5 late frames in two minutes against 21 and 41) | High |
+| spark's background profiler, on a full computer | 12 to 84% of all time spent in stops of the whole game | Java's own log of its stops, 54 stretches of 19 runs | High that the stops are there and grow with the load. How many late frames go away without it is not tested yet |
 | JourneyMap writing a map region on the drawing thread | Single frames of 51 to 254 ms | The drawing thread's stack in those frames, and the mod's code | High for the cause. How often is not settled |
 | The gas script waiting for chunks | Server ticks of 2.3 to 3.7 s | The server thread's stack. Pull request 161 mends it; all runs here are without it | High |
 | A new Nether portal looking for its place | One server tick of 2.1 s | The server thread's stack in one run: Minecraft's own search for a portal's place | Seen once |
@@ -41,6 +43,30 @@ Five flights over new land, three of them on a busy computer. The judge of the h
 | Everything else, none above 4 s | 105 | 26 s |
 
 **"Got no processor" is not a guess:** all runs together, those beside a made load included, have 727 server ticks over 100 ms in which the thread had less than a tenth of a processor. For those Windows counted the whole computer as 100% busy (the middle value; 99% of them over 85%) with 26 threads waiting for a processor. In 42% of the looks the thread stood where it had stood the look before, against 3% in ticks that had a processor to themselves.
+
+**These tables can't show the stops of the next section.** The recorder looks at threads from inside the game, and stands still with it. Over new land on a busy computer, 22 to 38% of the time of the late frames and 19 to 51% of the late ticks lies inside such stops. They come on top of the causes named here.
+
+## spark's stops
+
+spark keeps a profile of the last minutes on its own (`backgroundProfiler` in `config/spark/config.json`, on as delivered). For it, it asks for the server thread's stack 100 times a second. Java can only answer by stopping every thread of the game. The answer itself takes 0.05 to 0.1 ms. But first Java waits until each running thread has come to a halt, and a thread that Windows has just put aside can't halt before it gets a processor again. All others wait for it.
+
+So the cost depends on how many threads of the whole computer wait for a processor:
+
+| Threads waiting (average) | Share of the time in spark's stops | Longest stop | Where |
+|---|---|---|---|
+| 0 to 5 | 0.5 to 2% | 37 ms | Quiet evening, any scene |
+| 5 to 10 | 1 to 13% | 164 ms | New land, or after a busy stretch |
+| 16 to 22 | 3 to 23% | 290 ms | New land beside eight busy threads; the Nether in the afternoon |
+| 23 to 32 | 12 to 30% | 706 ms | New land on a busy computer |
+| 34 to 48 | 38 to 84% | 5,288 ms | The Nether at midday, beside builds and test servers |
+
+85 to 98% of the time in the long stretches is the waiting for the halt, not spark's work.
+
+- **It explains the frames of several seconds from midday,** which never came back on a quiet computer: single stops of 2.2, 2.3 and 5.3 seconds are in those logs. Whether the morning's 28 and 58 seconds were the same isn't known, since Java's log of its stops was off then.
+- **It is not proved yet that the hitches go away without it.** A full computer lengthens the stops and also slows everything else. Java's memory clearing stops the game in the same way, but about once a second, not 100 times. The test with spark on and off in turns, beside a full load and on a quiet computer, is written (`scenes/spark-full.txt`, `scenes/spark.txt`).
+- **It is in every number of this report,** since it ran in every run.
+
+Found through the [audit of work done every tick and frame](https://github.com/acemagex/Faetouched/pull/229), which read in spark's code that it asks every 10 ms.
 
 ## Flywheel's helpers
 
@@ -145,12 +171,14 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 
 - **Flywheel's helpers:** another priority, no wake-up through a lock, or fewer helpers. A trial switch for Faetouched Fixes is written and not tested yet.
 - **The computer's load:** what runs beside the game, when, and at what priority. The game fills the processors by itself over new land, so world generation (C2ME's workers) belongs here too.
+- **spark:** its background profiler off. Profiles asked for by command still work.
 - **JourneyMap:** writing map regions on its own thread, or fewer map layers.
 - **KubeJS's web server:** switched off, or waiting properly for its next visitor.
 - **Chunk waits on the server thread:** scripts and searches that ask only for chunks already there.
 
 ## Still open
 
+- spark's background profiler on and off, beside a full load and on a quiet computer.
 - The stalls of 28 and 58 seconds from the morning, on a quiet computer and with tight memory.
 - The second and third Nether pair, and the repeats of the restart runs.
 - The visible window, and the hitch on returning to it with and without Dynamic FPS.
