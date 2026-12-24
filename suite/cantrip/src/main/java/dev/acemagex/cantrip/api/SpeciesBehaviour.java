@@ -27,7 +27,7 @@ public interface SpeciesBehaviour<S> {
         return Optional.empty();
     }
 
-    /** A spell or a player's weapon has hurt it, and it lives. Asked at the end of that tick. Whether it did anything. */
+    /** Somebody's blow has hurt it, by spell, weapon or bite, and it lives. Asked at the end of that tick. Whether it did anything. */
     default boolean struck(final S settings, final Answering to) {
         return false;
     }
