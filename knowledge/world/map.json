@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 332,
-  "total_kb": 2107.9,
+  "total_kb": 2108.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1289,8 +1289,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 8038,
-      "kb": 7.8,
+      "bytes": 8086,
+      "kb": 7.9,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1760,7 +1760,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6099,
+      "bytes": 6109,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -2799,8 +2799,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 10940,
-      "kb": 10.7,
+      "bytes": 11423,
+      "kb": 11.2,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -7408,8 +7408,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 5907,
-      "kb": 5.8,
+      "bytes": 5497,
+      "kb": 5.4,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
