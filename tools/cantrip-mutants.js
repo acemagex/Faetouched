@@ -4,7 +4,7 @@
 // hit, its effect, weapon hits, whose kill it was, creatures' own budget, the display. Of the staff: the pair's tags, the frame and the wood, curios joined, a source in its own chain,
 // once a cast, admission before a cooldown, the minion's mark, a match's fields, the one rounding, the hit limit for each
 // player, clarity, who a piece reaches, aims and peace, the chain, up_to and max_active, the loader's reports, a dropped
-// action told. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
+// action told. Of making (MAG-1): what its outcomes may be written with, and that every text has its words. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
 // test class the mutant names. The clean copy runs first and must pass. One copy of suite/ serves them all, each
 // mutant's file put back after it (tools/trellis-mutants.js copies per mutant).
 //
@@ -27,6 +27,33 @@ const E = 'cantrip/src/main/java/dev/acemagex/cantrip/engine/';
 const D = 'cantrip/src/main/java/dev/acemagex/cantrip/data/';
 
 const MUTANTS = [
+  { name: 'M a setting no outcome has is let through', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'if (!key.equals("type") && !key.equals(op.part) && !op.more.contains(key)) return',
+    to: 'if (false) return', expect: 'MakeSettingsTest' },
+  { name: 'M a wood named and read from a log', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'if (s.has("wood") && s.has("log")) return',
+    to: 'if (false) return', expect: 'MakeSettingsTest' },
+  { name: 'M a subject with no name', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'text(s.get(key)).filter(Subject::isValidName).isEmpty()',
+    to: 'false', expect: 'MakeSettingsTest' },
+  { name: 'M a fifth face', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'n >= 1 && n <= Loadout.FACES',
+    to: 'n >= 1 && n <= Loadout.FACES + 1', expect: 'MakeSettingsTest' },
+  { name: 'M a face between two', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: ' && Math.abs(face - n) < 1e-6',
+    to: '', expect: 'MakeSettingsTest' },
+  { name: 'M faces counted from 0', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'OptionalInt.of((int) n - 1)',
+    to: 'OptionalInt.of((int) n)', expect: 'MakeSettingsTest' },
+  { name: 'M the first carved face is the free one', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'if (glyphs.get(i).isEmpty()) return',
+    to: 'if (glyphs.get(i).isPresent()) return', expect: 'MakeSettingsTest' },
+  { name: 'M anyone may cut unless the file says no', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'known == null || known.getAsBoolean()',
+    to: 'known != null && known.getAsBoolean()', expect: 'MakeSettingsTest' },
+  { name: 'M a text with no words', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/StaffEdits.java',
+    from: '"cantrip.make.enchanted"',
+    to: '"cantrip.make.enchantd"', expect: 'LangTest' },
   { name: 'W a hold is not clear when its end runs', file: E + 'Battle.java',
     from: '        gone(d, who, record, reason);\n        afterEnd(d, who, record, reason);\n',
     to: '        afterEnd(d, who, record, reason);\n        gone(d, who, record, reason);\n', expect: 'PlayableRulesTest' },

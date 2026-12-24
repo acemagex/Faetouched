@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Heddle Rule (with Cantrip Types)",
-  "description": "A Heddle rule extended with Cantrip's four rule types (cantrip:broken, cantrip:break_step, cantrip:give_status, cantrip:restore_charges), checked wherever they are nested (suite/cantrip/docs/data-formats-enemies.md). Built as Qualia's rules schema is.",
+  "description": "A Heddle rule extended with Cantrip's nine rule types: cantrip:broken and cantrip:break_step (suite/cantrip/docs/data-formats-enemies.md), cantrip:give_status and cantrip:restore_charges, and the five that make magic things, cantrip:make_staff, cantrip:carve_glyph, cantrip:enchant_staff, cantrip:cut_gem and cantrip:learn_spell (suite/cantrip/docs/data-formats-making.md); checked wherever they are nested. Built as Qualia's rules schema is.",
   "allOf": [
     {
       "$ref": "../../heddle/schemas/rule.schema.json"
@@ -127,6 +127,86 @@
       }
     },
     {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:make_staff"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripMakeStaff"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:carve_glyph"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripCarveGlyph"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:enchant_staff"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripEnchantStaff"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:cut_gem"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripCutGem"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:learn_spell"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripLearnSpell"
+      }
+    },
+    {
       "$ref": "#/$defs/recurseConditionContainers"
     },
     {
@@ -231,6 +311,149 @@
         "^heddle_": true
       },
       "additionalProperties": false
+    },
+    "cantripMakeStaff": {
+      "type": "object",
+      "description": "Makes the plain staff items about to be given staves of a frame and a wood.",
+      "properties": {
+        "frame": {
+          "$ref": "#/$defs/id"
+        },
+        "wood": {
+          "$ref": "#/$defs/id",
+          "description": "The wood by name; not beside \"log\"."
+        },
+        "log": {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/subjectName",
+          "description": "The subject whose log says the wood."
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "frame"
+      ],
+      "not": {
+        "required": [
+          "wood",
+          "log"
+        ]
+      }
+    },
+    "cantripCarveGlyph": {
+      "type": "object",
+      "description": "Carves a glyph on a face that has none.",
+      "properties": {
+        "glyph": {
+          "$ref": "#/$defs/id"
+        },
+        "face": {
+          "description": "1 to 4, or a quantity that comes to one; left out, the first face with no glyph.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/quantity"
+            },
+            {
+              "if": {
+                "type": "number"
+              },
+              "then": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            }
+          ]
+        },
+        "from": {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/subjectName",
+          "description": "The subject whose staff is worked on and handed back."
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "glyph"
+      ]
+    },
+    "cantripEnchantStaff": {
+      "type": "object",
+      "description": "Puts an enchantment on a staff that has none.",
+      "properties": {
+        "enchantment": {
+          "$ref": "#/$defs/id"
+        },
+        "from": {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/subjectName",
+          "description": "The subject whose staff is worked on and handed back."
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "enchantment"
+      ]
+    },
+    "cantripCutGem": {
+      "type": "object",
+      "description": "Cuts raw gems into a spell of their type.",
+      "properties": {
+        "spell": {
+          "$ref": "#/$defs/id"
+        },
+        "from": {
+          "$ref": "../../heddle/schemas/rule.schema.json#/$defs/subjectName",
+          "description": "The subject whose raw gem is cut and handed back."
+        },
+        "known": {
+          "type": "boolean",
+          "description": "Whether the acting player must know the cut; true when left out."
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "spell"
+      ]
+    },
+    "cantripLearnSpell": {
+      "type": "object",
+      "description": "Teaches the acting player a cut.",
+      "properties": {
+        "spell": {
+          "$ref": "#/$defs/id"
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "spell"
+      ]
     },
     "recurseConditionContainers": {
       "allOf": [
@@ -932,6 +1155,86 @@
           },
           "then": {
             "$ref": "#/$defs/cantripRestoreCharges"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:make_staff"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripMakeStaff"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:carve_glyph"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripCarveGlyph"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:enchant_staff"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripEnchantStaff"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:cut_gem"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripCutGem"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:learn_spell"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripLearnSpell"
           }
         }
       ]
