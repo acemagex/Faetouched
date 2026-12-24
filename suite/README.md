@@ -10,7 +10,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Qualia](qualia/README.md) | `qualia` | `0.11.0` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
 | [Knack](knack/README.md) | `knack` | `0.4.1` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
 | [Stint](stint/README.md) | `stint` | `0.13.2` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, pattern editor, live sessions |
-| [Cantrip](cantrip/README.md) | `cantrip` | `0.6.0` | Heddle, LDLib2 | [cantrip/docs/](cantrip/docs/index.md) | Carved four-faced staff magic engine, enemy Kind/Type/Species resistances & break meters, held spells, LDLib2 workstation/codex |
+| [Cantrip](cantrip/README.md) | `cantrip` | `0.8.0` | Heddle, LDLib2 (opt: Jade) | [cantrip/docs/](cantrip/docs/index.md) | Carved four-faced staff magic engine, enemy Kind/Type/Species resistances & break meters, held spells, LDLib2 workstation/codex |
 | [Lode](lode/README.md) | `lode` | `0.2.3` | Heddle | [lode/docs/](lode/docs/index.md) | Chunk-complete sealed ore vein generator, `LodeApi` chunk records, and data-attuned dowsing rods |
 | [Trellis](trellis/README.md) | `trellis` | `0.5.2` | Heddle, Stint | [trellis/docs/](trellis/docs/index.md) | Stint-based live-session gardening on staked real-block plots: 11 tiers, crossbreeding, pests, weeds, party unlocks |
 | [Tendon](tendon/README.md) | `tendon` | `0.3.1` | Standalone (opt: GeckoLib client) | [tendon/docs/](tendon/docs/index.md) | Client-side procedural foot/hand IK fitting animated creatures to slopes, stairs, slabs, and ledges |
@@ -60,7 +60,7 @@ node tools/suite-typings.js           # Verify KubeJS .d.ts typings against Java
 5. **Verified mixin targets:** `@Mixin` classes, method selectors, and `@At` targets are verified against NeoForge's patched game classes (`tools/mixin-targets.js`).
 6. **Complete translation keys:** Every full literal `<mod>.<key>...` referenced in bytecode exists in `assets/<mod>/lang/en_us.json`.
 7. **Embedded schemas & typings:** Every jar ships byte-identical copies of `suite/<mod>/schemas/**/*.schema.json` under `META-INF/<mod>/schemas/` and `typings/<mod>.d.ts` under `META-INF/<mod>/typings/`.
-8. **World-fault coverage:** Every world-acted data key (`schemas/kinds.json` `"world"`) and non-data behaviour (`testing/behaviours.json`) has a server watch row and a verified fault (`testing/world-faults.json`).
+8. **World-fault coverage:** Every world-acted data key (`schemas/kinds.json` `"world"`) and non-data behaviour (`testing/behaviours.json`) has a server watch row and a verified fault (`testing/world-faults.json`). `suite.js check` says what is missing only after a queued build; `worldProblems` (`tools/suite-world.js`) and `tableProblems` (`tools/suite.js`) say it at once, and each fault's and mutant's `from` text must stand once in its file.
 
 Jars also embed `Suite-Source-Tree` (the git tree hash of `suite/`); `tools/testpack.js` refuses to release any jar whose stamp differs from the release commit.
 
