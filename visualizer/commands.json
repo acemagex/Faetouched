@@ -288,7 +288,7 @@
       "title": "Anneal: smithing by colour",
       "blurb": "The forge hearth and the smith's anvil, with one test blade.",
       "commands": [
-        { "cmd": "/anneal setup", "does": "A bloomery, a burning hearth, a trough of water and an anvil ahead of you; a hammer, 8 blanks, raw iron, charcoal and flint and steel in your pack; and survival mode.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/anneal setup", "does": "A bloomery, a burning hearth, a trough of water and an anvil ahead of you; a hammer, 4 raw lumps, 8 blanks, raw iron, charcoal, coal and flint and steel in your pack; and survival mode.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/anneal piece <work> [<degrees>]", "does": "A piece of that work in your pack, at that heat or cold.", "side": "server", "op": 2, "use": "check", "example": "/anneal piece anneal:plain_blade 1080" },
         { "cmd": "/anneal look", "does": "What the server makes of the station you look at, or the piece you hold: heat, colour, blows, cracks, burning.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/annealc look", "does": "The same line as `/anneal look`, worked out by your own game: the two should agree.", "side": "client", "op":0,"use": "check" }

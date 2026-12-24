@@ -44,6 +44,7 @@ public final class PieceItem extends Item {
         final Reading r = read.get();
         lines.add(r.colourLine());
         lines.add(Component.translatable("anneal.piece.blows", r.now().blows(), r.work().shaping().blows()).withStyle(ChatFormatting.GRAY));
+        AnnealData.of(level).next(r.work()).ifPresent(next -> lines.add(goesOn(r.work())));
         if (r.wantsQuench()) lines.add(Component.translatable("anneal.piece.wants_quench").withStyle(ChatFormatting.GRAY));
         if (r.now().quenched().hard()) lines.add(Component.translatable("anneal.piece.hardness", Math.round(r.now().quenched().hardness() * 100)).withStyle(ChatFormatting.GRAY));
         final long warp = Math.round(r.now().quenched().warp() * 100);
@@ -53,6 +54,11 @@ public final class PieceItem extends Item {
         if (r.now().burnt() > 0) lines.add(Component.translatable("anneal.piece.burnt", r.burntShare()).withStyle(ChatFormatting.GRAY));
         r.danger().ifPresent(lines::add);
         if (flag.isAdvanced()) lines.add(Component.translatable("anneal.piece.degrees", Math.round(r.now().degrees())).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** What a work's piece becomes under the hammer, where that is the blank of the next one. */
+    public static Component goesOn(final WorkFile<Item> work) {
+        return Component.translatable("anneal.piece.goes_on", work.result().item().getDescription()).withStyle(ChatFormatting.GRAY);
     }
 
     // the bar under the stack fills with the blows it has taken: a count to see without the tooltip

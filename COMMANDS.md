@@ -241,7 +241,7 @@ The forge hearth and the smith's anvil, with one test blade.
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/anneal setup` | A bloomery, a burning hearth, a trough of water and an anvil ahead of you; a hammer, 8 blanks, raw iron, charcoal and flint and steel in your pack; and survival mode. | op 2 |
+| `/anneal setup` | A bloomery, a burning hearth, a trough of water and an anvil ahead of you; a hammer, 4 raw lumps, 8 blanks, raw iron, charcoal, coal and flint and steel in your pack; and survival mode. | op 2 |
 | `/anneal piece <work> [<degrees>]` | A piece of that work in your pack, at that heat or cold. Example: `/anneal piece anneal:plain_blade 1080` | op 2 |
 | `/anneal look` | What the server makes of the station you look at, or the piece you hold: heat, colour, blows, cracks, burning. | op 2 |
 | `/annealc look` | The same line as `/anneal look`, worked out by your own game: the two should agree. | client, anyone |

@@ -110,9 +110,12 @@ final class HearthRows {
         });
     }
 
-    /** The key that laid the last charcoal, still down: neither the blank in the other hand goes in, nor do the bellows move. */
+    /** The key that laid the last charcoal, still down: neither the blank in the other hand goes in nor, with that hand empty, do the bellows move. */
     private static void holdsOn(final Scene s, final FakePlayer p, final HearthEntity hearth, final int more) {
+        final ItemStack blank = p.getOffhandItem();
+        if (more % 2 == 0) p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         s.use(p, s.hearthPos(), Direction.SOUTH);
+        if (more % 2 == 0) p.setItemInHand(InteractionHand.OFF_HAND, blank);
         s.check(hearth.held().isEmpty() && !p.getOffhandItem().isEmpty() && hearth.extra() == 0, "the key that laid the last fuel did more: " + Scene.at(hearth));
         if (more > 0) {
             s.later(4, () -> holdsOn(s, p, hearth, more - 1));
@@ -173,8 +176,8 @@ final class HearthRows {
         final long placed = s.level.getGameTime();
         s.later(50, () -> {
             final long gone = s.level.getGameTime() - placed;
-            // it may have begun a tick later
-            s.near(inFire(700, gone), degrees(s, here), 3, gone + " ticks after it was placed");
+            // it may have begun a tick later; standing still for one look more is 3.4
+            s.near(inFire(700, gone), degrees(s, here), 2.5, gone + " ticks after it was placed");
             s.check(Math.abs(here.lasts() + gone - 3 * 533) <= 1, "its fuel did not burn from there: " + here.lasts() + " ticks left");
             s.check(s.level.getBlockState(pos).getValue(HearthBlock.LIT), "it burns and shows no fire");
             s.level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);

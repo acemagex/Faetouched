@@ -108,8 +108,8 @@ public final class AnnealCommands {
         level.setBlockAndUpdate(middle, AnnealBlocks.QUENCH_TROUGH.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getOpposite()));
         if (level.getBlockEntity(middle) instanceof TroughEntity trough) trough.fill(new FluidStack(Fluids.WATER, FluidType.BUCKET_VOLUME));
         player.setGameMode(GameType.SURVIVAL);
-        for (final ItemStack stack : new ItemStack[] {new ItemStack(AnnealItems.SMITHS_HAMMER.get()), new ItemStack(AnnealItems.BLADE_BLANK.get(), 8),
-                new ItemStack(Items.RAW_IRON, 16), new ItemStack(Items.CHARCOAL, 32), new ItemStack(Items.FLINT_AND_STEEL)}) {
+        for (final ItemStack stack : new ItemStack[] {new ItemStack(AnnealItems.SMITHS_HAMMER.get()), new ItemStack(AnnealItems.RAW_LUMP.get(), 4), new ItemStack(AnnealItems.BLADE_BLANK.get(), 8),
+                new ItemStack(Items.RAW_IRON, 16), new ItemStack(Items.CHARCOAL, 32), new ItemStack(Items.COAL, 16), new ItemStack(Items.FLINT_AND_STEEL)}) {
             if (!player.getInventory().add(stack)) player.drop(stack, false);
         }
         c.getSource().sendSuccess(() -> Component.translatable("anneal.command.setup"), false);

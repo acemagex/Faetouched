@@ -36,6 +36,10 @@
     { "file": "anneal_charge/bad-ore-by-name.json", "kind": "anneal_charge", "path": "$.ore", "keyword": "pattern", "expect": "an ore that is no ID and no tag" },
     { "file": "anneal_charge/bad-forms-at-once.json", "kind": "anneal_charge", "path": "$.forms", "keyword": "minimum", "expect": "metal that forms with no fire" },
     { "file": "anneal_charge/bad-loss-not-told.json", "kind": "anneal_charge", "path": "$.burn", "keyword": "required", "expect": "a limit with no warning before it" },
-    { "file": "anneal_charge/bad-result-of-air.json", "kind": "anneal_charge", "path": "$.result.item", "keyword": "not", "expect": "a layer that gives nothing" }
+    { "file": "anneal_charge/bad-result-of-air.json", "kind": "anneal_charge", "path": "$.result.item", "keyword": "not", "expect": "a layer that gives nothing" },
+    { "file": "anneal_fuel/bad-unknown-key.json", "kind": "anneal_fuel", "path": "$.burns", "keyword": "additionalProperties", "expect": "unknown key \"burns\"" },
+    { "file": "anneal_fuel/bad-fuel-by-name.json", "kind": "anneal_fuel", "path": "$.fuel", "keyword": "pattern", "expect": "a fuel that is no ID and no tag" },
+    { "file": "anneal_fuel/bad-steadier-than-still.json", "kind": "anneal_fuel", "path": "$.drift", "keyword": "minimum", "expect": "a flame steadier than one that stands still" },
+    { "file": "anneal_fuel/bad-says-nothing.json", "kind": "anneal_fuel", "path": "$", "keyword": "required", "expect": "a fuel file that never says how steady it burns" }
   ]
 }

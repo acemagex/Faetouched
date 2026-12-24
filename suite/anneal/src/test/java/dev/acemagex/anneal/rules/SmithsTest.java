@@ -12,7 +12,10 @@ class SmithsTest {
 
     /** Puts the piece in, pulls until it is this hot, carries it over, strikes while it shows a working colour, and again. */
     private static Forge smith(final double draw, final int interval, final int carry) {
-        final Forge f = new Forge();
+        return work(new Forge(), draw, interval, carry);
+    }
+
+    private static Forge work(final Forge f, final double draw, final int interval, final int carry) {
         for (int heat = 0; heat < 12 && !f.over(); heat++) {
             f.intoFire();
             for (int t = 0; t < 2000 && f.read().degrees() < draw && !f.over(); t++) {
@@ -38,6 +41,27 @@ class SmithsTest {
         assertEquals(0, f.piece.cracks());
         assertEquals(0, f.piece.burnt());
         assertTrue(f.forging() >= 0.85, "forged at " + f.forging());
+    }
+
+    /** Straight from the bloomery onto the anvil, the lump takes most of its blows in the furnace's own heat, and the blade after it is no worse for it. */
+    @Test
+    void aLumpIsHammeredCleanInOneHeatOfTheHearthAndGoesOnAsABlade() {
+        final Forge f = Forge.lump(1080);
+        f.wait(25);
+        int gift = 0;
+        while (!f.over() && f.band().works()) {
+            assertTrue(f.strike().good());
+            gift++;
+            f.wait(8);
+        }
+        assertTrue(gift >= 3 && gift <= Forge.LUMP.blows(), gift + " blows in the furnace's heat");
+        assertEquals(0, f.piece.heats());
+        work(f, 1075, 8, 25);
+        assertTrue(f.finished && f.piece.heats() <= 1 && f.piece.cracks() == 0, "clean after " + f.piece.heats() + " heats: " + f.piece);
+        assertEquals(1, Forge.LUMP.score(f.piece), 1e-9, "a careful smith loses nothing here");
+        f.goOn();
+        work(f, 1075, 8, 25);
+        assertTrue(f.finished && f.piece.heats() <= 3 && f.forging() >= 0.85, "forged at " + f.forging() + " after " + f.piece.heats() + " heats");
     }
 
     @Test

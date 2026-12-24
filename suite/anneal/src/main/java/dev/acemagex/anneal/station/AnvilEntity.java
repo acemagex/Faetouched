@@ -1,5 +1,7 @@
 package dev.acemagex.anneal.station;
 
+import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Metal;
@@ -14,8 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** The smith's anvil: the piece lies on it, cooling, and takes the blows. */
 public final class AnvilEntity extends StationEntity {
 
-    /** A blow as it landed: the piece as it was struck and as the blow left it, and what the blow did. */
-    public record Landed(Reading struck, Reading after, Blow blow) { }
+    /** A blow as it landed: the piece as it was struck and as the blow left it, and what the blow did. {@code next} is the piece it goes on as, if the last blow made one. */
+    public record Landed(Reading struck, Reading after, Blow blow, Optional<Reading> next) { }
 
     /** When the last blow landed; never saved, since it only holds blows apart. */
     private long lastBlow = Long.MIN_VALUE / 2;
@@ -46,11 +48,13 @@ public final class AnvilEntity extends StationEntity {
             case SHAPED, FORGED, CRACKED -> write(s.piece().warned(r.work().shaping()));
             case FINISHED -> {
                 write(s.piece());
-                lay(made(player, after));
+                lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held()));
             }
             case BROKEN -> lose(r.work().brokenLeaves());
             case CRUMBLED -> lose(r.work().burntLeaves());
         }
-        return Optional.of(new Landed(r, after, s.blow()));
+        final Optional<Reading> next = s.blow() == Blow.FINISHED ? reading() : Optional.empty();
+        next.ifPresent(on -> write(on.now().warned(on.work().shaping())));
+        return Optional.of(new Landed(r, after, s.blow(), next));
     }
 }
