@@ -36,6 +36,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.connection.ConnectionType;
@@ -226,7 +227,7 @@ public final class Rows {
 
     // ---- looking -----------------------------------------------------------------------------------------------------------
 
-    /** The shelf sees the sky above it, and once it is walled in, none. */
+    /** The shelf sees the sky above it, and once it is walled in, none; and it knows water by its tag. */
     private static void sees(final Scene s) {
         final State open = Looks.fresh(s.level, s.at, SHELF, 1).orElseThrow();
         s.check(open.seen().get("sky") == 15 * Amount.ONE, "under the open sky it sees " + open.seen());
@@ -238,6 +239,9 @@ public final class Rows {
             final Map<String, Long> top = Looks.readings(s.level, s.at.atY(s.level.getMaxBuildHeight()), SHELF);
             s.check(top.getOrDefault("sky", 0L) == 15 * Amount.ONE, "above the top of the world it sees " + top);
             s.check(Looks.readings(s.level, s.at.offset(1_000_000, 0, 0), SHELF).isEmpty(), "it sees a place that is not loaded");
+            s.check(walled.seen().get("wet") == 0, "dry it sees " + walled.seen());
+            s.level.setBlock(s.at, Blocks.WATER.defaultBlockState(), 3);
+            s.check(Looks.readings(s.level, s.at, SHELF).get("wet") == Amount.ONE, "in water it sees " + Looks.readings(s.level, s.at, SHELF));
             s.ok("");
         });
     }
