@@ -69,6 +69,8 @@ public final class BeatClient implements TimedInputClientHandler, StepClient<Bea
 
     private static final class Drawn {
         ClientRecord record;
+        /** The step's ID: a record's client half is told of every beat step it has. */
+        String step;
         Web web;
         CompoundTag state;
     }
@@ -101,11 +103,16 @@ public final class BeatClient implements TimedInputClientHandler, StepClient<Bea
         final Optional<CompoundTag> st = q.step().shown();
         final Optional<Web> web = st.flatMap(Web::read);
         if (st.isEmpty() || web.isEmpty() || q.step().state() == StepState.SKIPPED) {
-            if (drawn.remove(key) != null) HeddleClientApi.scenes().remove(SCENE, q.record().identity());
+            // another beat step, not begun or skipped, leaves this one's web alone; one begun with no web takes its place
+            final Drawn held = drawn.get(key);
+            if (held == null || !held.step.equals(q.step().id()) && (st.isEmpty() || q.step().state() != StepState.PENDING)) return;
+            drawn.remove(key);
+            HeddleClientApi.scenes().remove(SCENE, q.record().identity());
             return;
         }
         final Drawn d = drawn.computeIfAbsent(key, k -> new Drawn());
         d.record = q.record();
+        d.step = q.step().id();
         d.web = web.get();
         d.state = st.get();
         put(d);

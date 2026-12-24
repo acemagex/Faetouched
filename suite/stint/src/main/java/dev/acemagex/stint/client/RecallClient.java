@@ -59,6 +59,8 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
 
     private static final class Drawn {
         ClientRecord record;
+        /** The step's ID: a record's client half is told of every recall step it has. */
+        String step;
         CompoundTag shown;
         RecallState state;
         boolean mine;
@@ -167,7 +169,7 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
         final double now = mc.level == null ? 0 : mc.level.getGameTime();
         if (q.step().state() != StepState.PENDING || q.step().shown().isEmpty()) {
             final Drawn gone = drawn.get(key);
-            if (gone == null) return;
+            if (gone == null || !gone.step.equals(q.step().id())) return;
             // already closing on its last right answer: kept until its highlight is over (tick) or the record is forgotten
             // (a later summary, such as the drive's in the same tick, changes nothing; a forget still cuts it short)
             if (gone.closing) return;
@@ -189,8 +191,11 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
             remove(key);
             return;
         }
+        final Drawn before = drawn.get(key);
+        if (before != null && !before.step.equals(q.step().id())) remove(key);
         final Drawn d = drawn.computeIfAbsent(key, k -> new Drawn());
         d.record = q.record();
+        d.step = q.step().id();
         d.shown = q.step().shown().get();
         d.state = RecallState.of(d.shown);
         d.closing = false;
