@@ -243,12 +243,14 @@ The forge hearth and the smith's anvil, with one test blade.
 
 ## Nock: bows by the bend
 
-The tillering stick, with ready-made rough bows.
+The tillering stick with ready-made bows, and a longbow to shoot.
 
 | Command | What it does | Needs |
 |---|---|---|
 | `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
+| `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |
+| `/nock longbow <weight> <trueness>` | A longbow with that shot: weight 0.1 to 2, trueness 0 to 1. Example: `/nock longbow 1.15 0.9` | op 2 |
 | `/nock look` | What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness. | op 2 |
 | `/nockc look` | The same line as `/nock look`, worked out by your own game: the two should agree. | client, anyone |
 
