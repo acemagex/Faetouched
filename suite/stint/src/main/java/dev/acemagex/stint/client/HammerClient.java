@@ -6,6 +6,7 @@ import dev.acemagex.heddle.api.Layer;
 import dev.acemagex.heddle.api.PickButton;
 import dev.acemagex.heddle.api.PickInput;
 import dev.acemagex.heddle.api.PickShape;
+import dev.acemagex.heddle.api.PickSpec;
 import dev.acemagex.heddle.api.PickVolume;
 import dev.acemagex.heddle.api.PropLine;
 import dev.acemagex.heddle.api.PropPose;
@@ -102,10 +103,15 @@ public final class HammerClient implements SceneListener {
             for (final PropLine l : ClientProps.of(s)) {
                 if (l.state().equals(HammerStep.HOME) && !wedge || out.size() >= Scene.MAX_PICKS) continue;
                 if (out.stream().anyMatch(v -> v.key().equals(l.key()))) continue;
-                out.add(new PickVolume(l.key(), l.at(), PropPose.DEFAULT, new PickShape.Box(BOX), input));
+                out.add(new PickVolume(l.key(), l.at(), PropPose.DEFAULT, shape(l), input));
             }
         }
         return out;
+    }
+
+    /** 0.17.0: a prop with a shape of its own is struck there (a wedge in a trunk's bark, off its block's face); any other close round where it stands. */
+    static PickShape shape(final PropLine l) {
+        return l.pick().map(PickSpec::shape).orElse(new PickShape.Box(BOX));
     }
 
     /** Whether an open, begun step of the record is one an act on {@code step} ends. */

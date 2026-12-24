@@ -146,6 +146,9 @@
     {"name":"by ear: a tap that drives","key":"stint_sequence.$defs.hammer.wedge","row":"ear-wedge","file":"stint/src/main/java/dev/acemagex/stint/step/HammerPicks.java","from":"r.button() == PickButton.USE","to":"false"},
     {"name":"by ear: a wedge driven ahead with no strain","key":"stint_sequence.$defs.hammer.wedge","row":"ear-wedge","file":"stint/src/main/java/dev/acemagex/stint/step/Wedges.java","from":"return struck - slackest <= s.even() + 1e-9;","to":"return true;"},
     {"name":"by ear: every ring alike","key":"stint_sequence.$defs.hammer.wedge","row":"ear-wedge","file":"stint/src/main/java/dev/acemagex/stint/step/HammerStep.java","from":"sound(ctx, Optional.of(w.ring()), at, Wedges.pitch(w, tight));","to":"sound(ctx, Optional.of(w.ring()), at, 1F);"},
-    {"name":"by ear: strains that cost nothing","key":"stint_sequence.$defs.hammer.wedge","row":"ear-wedge","file":"stint/src/main/java/dev/acemagex/stint/step/HammerStep.java","from":"ctx.pass(s.wedge().isEmpty() ? 1 : Wedges.score(ctx.state().good(), ctx.state().struck()));","to":"ctx.pass(1);"}
+    {"name":"by ear: strains that cost nothing","key":"stint_sequence.$defs.hammer.wedge","row":"ear-wedge","file":"stint/src/main/java/dev/acemagex/stint/step/HammerStep.java","from":"ctx.pass(s.wedge().isEmpty() ? 1 : Wedges.score(ctx.state().good(), ctx.state().struck()));","to":"ctx.pass(1);"},
+    {"name":"own pay: the target shut to its own stint's pay","key":"stint/pays-with-its-target","row":"craft-own-pay","file":"stint/src/main/java/dev/acemagex/stint/run/Sessions.java","from":"if (player.isPresent() && engine.mayTakeAsPay(r.get(), player.get())) return Verdict.yes();","to":""},
+    {"name":"own pay: the target open to anyone while it pays","key":"stint/pays-with-its-target","row":"craft-own-pay","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"!p.getUUID().equals(r.payee)","to":"false"},
+    {"name":"own pay: a harvested target open to outcomes","key":"stint/pays-with-its-target","row":"craft-own-pay","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"return seq != null && !seq.harvest();","to":"return seq != null;"}
   ]
 }

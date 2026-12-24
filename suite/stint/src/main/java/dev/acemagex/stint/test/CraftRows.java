@@ -4,6 +4,10 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Activity;
 import dev.acemagex.heddle.api.MadeEvent;
+import dev.acemagex.heddle.api.TouchActor;
+import dev.acemagex.heddle.api.TouchKind;
+import dev.acemagex.heddle.api.TouchOrigin;
+import dev.acemagex.heddle.api.TouchQuery;
 import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.stint.Stint;
 import dev.acemagex.stint.api.StepState;
@@ -47,7 +51,7 @@ import org.slf4j.Logger;
 final class CraftRows {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station");
+    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station", "craft-own-pay");
     private static final ResourceLocation CRAFT = ResourceLocation.fromNamespaceAndPath("stint", "test/craft");
     private static final UUID SECOND = UUID.fromString("5717a7e5-0000-4000-8000-00000000c4e8");
     private static boolean listening;
@@ -87,6 +91,7 @@ final class CraftRows {
                 case "craft-tall" -> tall(level, pos);
                 case "craft-reset" -> reset(level, pos);
                 case "craft-station" -> station(level, pos);
+                case "craft-own-pay" -> ownPay(level, pos);
                 default -> session(level, pos);
             };
         } catch (final RuntimeException ex) {
@@ -393,6 +398,44 @@ final class CraftRows {
             return CarveRows.GOING_ON;
         });
         return CarveRows.GOING_ON;
+    }
+
+    /**
+     * A stint that leaves its target standing may pay with it (a tree that falls): while it pays, another mod's outcome may
+     * take the target for the player it pays, and for nobody else; before that, and where the stint harvests, nobody's may.
+     */
+    private static String ownPay(final ServerLevel level, final BlockPos pos) {
+        final BlockPos taken = pos.east(2);
+        level.setBlock(pos, Blocks.LODESTONE.defaultBlockState(), 3);
+        level.setBlock(taken, Blocks.TARGET.defaultBlockState(), 3);
+        final FakePlayer p = player(level, pos);
+        final FakePlayer q = second(level, pos);
+        supply(p);
+        final Rec r = begin(level, p, pos);
+        act(p, r, "lay");
+        if (mayTake(level, p, pos)) return "an outcome might take the target before its stint paid";
+        final boolean[] let = new boolean[2];
+        inside = () -> {
+            let[0] = mayTake(level, p, pos);
+            let[1] = mayTake(level, q, pos);
+        };
+        act(p, r, "work");
+        if (inside != null) return "nothing was made, so this shows nothing";
+        if (!let[0]) return "an outcome could not take the target for the player its stint paid";
+        if (let[1]) return "an outcome might take the target for a player its stint did not pay";
+        p.getInventory().clearContent();
+        p.getInventory().setItem(0, new ItemStack(Items.STICK));
+        final Rec harvested = begin(level, p, taken);
+        onBreak = () -> let[1] = mayTake(level, p, taken);
+        act(p, harvested, "work");
+        if (onBreak != null) return "nothing broke, so this shows nothing";
+        return let[1] ? "an outcome might take a target its stint harvests" : null;
+    }
+
+    /** Stint's own answer to another mod's outcome that asks to break a block for a player. */
+    private static boolean mayTake(final ServerLevel level, final FakePlayer p, final BlockPos pos) {
+        return Stint.engine().sessions().guard(new TouchQuery(new TouchActor.Player(p), level, pos, TouchKind.BREAK,
+                ResourceLocation.fromNamespaceAndPath("stint", "test_pay"), TouchOrigin.SUITE)).passed();
     }
 
     /** A target's own limits hold: two seconds with no act end its session and not another's, and ten blocks off end another's and not its. */

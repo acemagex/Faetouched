@@ -9,7 +9,7 @@ covers:
 ---
 # Stint Architecture & Library Contract
 
-Stint (`stint`, package `dev.acemagex.stint`, current version `0.15.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.17.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
 
 ## Core Model: Act-Driven vs Live Stints
 
@@ -86,6 +86,8 @@ System mods that declare `stint` as a required dependency may import **`dev.acem
 | Register step types / trace paths / live mechanics | `RegisterStintEvent` (`StepType<S, T, A>`, `TracePathSource`, `LiveMechanic<M, C, A, L>`) | Single context object (`StepContext`, `LiveContext`) per call so new fields stay source-compatible. |
 | Client rendering & input halves | `RegisterStintClientEvent` (`api.client`, `StepClient`, `LiveClient`) | Registered apart under `Dist.CLIENT` so dedicated servers never load client classes. |
 | Begin, act, inspect, workpieces | `StintApi.stints()`, `StintApi.records(server)`, `StintApi.workpieces()` | Read-only `RecordView`; records mutate only through steps, live mechanics, or `worldAct`. |
+| Tell others how a step went (`0.17.0`) | `StepType.numbers(settings, state)`, `StepView.numbers()` | Small named figures beside the score (which side a cut is on), for an outcome or another mod to read from the record. |
+| Pay with the target itself (`0.17.0`) | A sequence with `"harvest": false` | While the stint pays, its yield's outcome may break the target for the player paid; Stint's guard refuses everyone else, and refuses it before then. |
 | Lifecycle events | `StintBegunEvent`, `StepResolvedEvent`, `StintEndedEvent` | Mirrored into optional KubeJS server scripts (`StintEvents`, read-only `Stint`). |
 | Datapack schemas | `data/<ns>/stint/{target,sequence,pattern}/` | JSON Schemas shipped in jar (`META-INF/stint/schemas/`); see [data-formats.md](data-formats-targets-and-sequences.md). |
 

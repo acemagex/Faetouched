@@ -334,6 +334,11 @@
       "name": "flaws-differ",
       "says": "veins of one shape hide their flaws in different places, and a vein keeps its own through a player leaving and another taking over",
       "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
+    },
+    {
+      "name": "pays-with-its-target",
+      "says": "while a stint that harvests nothing pays, an outcome may take its target for the player paid, and for nobody else (0.17.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
     }
   ]
 }

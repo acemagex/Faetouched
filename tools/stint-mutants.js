@@ -505,6 +505,18 @@ const MUTANTS = [
     from: "lastAlong, Line.moved(lastAt, by),", to: "lastAlong, lastAt,", expect: 'ChiselTest' },
   { name: '0.14.0 lift: a cut that spreads stays behind', file: JAVA + 'step/ChiselStep.java',
     from: "s.at().add(by.getX(), by.getY(), by.getZ())", to: "s.at()", expect: 'ChiselTest' },
+  { name: '0.17.0 others: a hammer strikes only Stint\'s own props', file: JAVA + 'data/Readers.java',
+    from: "|| others && !ownType(steps.get(j).typeId())", to: "", expect: 'ClockTest' },
+  { name: '0.17.0 others: every step may name another mod\'s props', file: JAVA + 'data/Readers.java',
+    from: "others && !ownType(", to: "!ownType(", expect: 'ClockTest' },
+  { name: '0.17.0 others: a hammer strikes a mark', file: JAVA + 'data/Readers.java',
+    from: "others && !ownType(steps.get(j).typeId())", to: "others", expect: 'ClockTest' },
+  { name: '0.17.0 others: a prop\'s own shape is not struck', file: JAVA + 'client/HammerClient.java',
+    from: "l.pick().map(PickSpec::shape).orElse(new PickShape.Box(BOX))", to: "new PickShape.Box(BOX)", expect: 'StruckShapeTest' },
+  { name: '0.17.0 numbers: a later state is told', file: JAVA + 'run/Views.java',
+    from: "final Object state = value != null ?", to: "final Object state = s.value != null ? s.value : value != null ?", expect: 'StepNumbersTest' },
+  { name: '0.17.0 numbers: a stored state is not read', file: JAVA + 'run/Views.java',
+    from: "data == null ? type.state().initial() : Engine.decode(type.state(), data)", to: "type.state().initial()", expect: 'StepNumbersTest' },
 ];
 
 const USAGE = `usage: node tools/stint-mutants.js [--only <name prefix>] [--java <JDK folder>]

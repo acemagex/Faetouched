@@ -1596,11 +1596,23 @@ public final class Engine implements Stints, StintRecords {
     private void completeNow(final Rec r, final Optional<ServerPlayer> player) {
         if (r.paying) return;
         r.paying = true;
+        r.payee = player.map(ServerPlayer::getUUID).orElse(null);
         try {
             pay(r, player);
         } finally {
             r.paying = false;
+            r.payee = null;
         }
+    }
+
+    /**
+     * 0.17.0: whether this player may take the target now because their stint on it pays with it: a sequence that harvests
+     * nothing leaves the target to its own yield (a tree that falls), and that is asked for while the record still stands.
+     */
+    boolean mayTakeAsPay(final Rec r, final ServerPlayer p) {
+        if (!r.paying || !p.getUUID().equals(r.payee)) return false;
+        final SequenceFile seq = sequenceOf(r);
+        return seq != null && !seq.harvest();
     }
 
     private void pay(final Rec r, final Optional<ServerPlayer> player) {
