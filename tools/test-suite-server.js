@@ -52,8 +52,9 @@ test('a server that fails is named with the checks that failed; so is a broken r
 
 test('no result: no slot, a server that was killed, the network, a stop between servers, a pass that shows too little', () => {
   const cut = good(PC).slice(0, 7);
-  assert.strictEqual(read(cut, 75).done, false);
-  assert.strictEqual(read(cut, 2).done, false);
+  assert.match(read(cut, 75).why, /exit code 75/);
+  const other = read([...cut, 'FAIL  No crash report: crash.txt'], 2);
+  assert.deepStrictEqual([other.done, other.why], [false, 'exit code 2']);
   assert.match(read([...cut, 'FAIL  The server starts: it never reported "Done" (over)', 'FAIL  The server stops cleanly: it was killed: over 25 minutes'], 1).why, /killed/);
   assert.match(read(['Could not resolve all files'], 1).why, /Could not resolve/);
   assert.match(read(good(PC).slice(0, 6), 1).why, /between two servers/);
