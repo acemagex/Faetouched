@@ -7,7 +7,7 @@ Measured with the scripts in [prototypes/performance](../../prototypes/performan
 ## In short
 
 1. **Over new land, most late frames are the drawing thread waiting for Flywheel's helper threads.** Flywheel is the part of Create that draws its machines. The helpers have a low priority. When the processors are busy, one of them gets no turn while it holds a lock the drawing thread needs.
-2. **On a full computer, spark stops the whole game a hundred times a second, and each stop can last.** Its background profiler is on in this pack. On a quiet computer that costs 1 to 2% of the time. Over new land beside other busy programs it was a quarter, and in the midday runs through the Nether half and more, with single stops of up to 5.3 seconds. A test with it on and off waits for its turn.
+2. **On a full computer, spark stops the whole game a hundred times a second, and each stop can last.** Its background profiler is on in this pack. On a quiet computer that costs 1 to 2% of the time. Over new land beside other busy programs it was a quarter, and 203 of 1,512 late frames were mostly such stops. In the midday runs through the Nether it was half and more: 593 of 1,307 late frames, with single stops of up to 5.3 seconds. A test with it on and off waits for its turn.
 3. **How busy the computer is decides how bad it gets.** The same flight had 8 late frames a minute on a quiet computer and 237 beside eight busy threads. In the author's day, builds, test servers and the virus scanner make that load.
 4. **The rest is smaller:** map images written on the drawing thread (JourneyMap), long server ticks that wait for chunks, and one processor KubeJS's web server keeps busy for nothing.
 
@@ -25,26 +25,35 @@ Measured with the scripts in [prototypes/performance](../../prototypes/performan
 
 ### Every late frame and tick over new land
 
-Five flights over new land, three of them on a busy computer. The judge of the hitch recorder Snag (a mod of its own, not in the game yet) read the recorded stacks of each late frame and each server tick that began more than 100 ms after the one before. It names a cause only when 60% of the time shows the same one.
+Five flights over new land, three of them on a busy computer. The judge of the hitch recorder Snag (a mod of its own, not in the game yet) read the recorded stacks of each late frame and each server tick that began more than 100 ms after the one before. It names a cause only when 60% of the time shows the same one. Stops of the whole game (next section) can't be seen in stacks, so their exact times come from Java's own log.
 
 | The picture | Late frames | Together |
 |---|---|---|
-| Flywheel waiting for its helpers | 1,269 | 174 s |
-| Unknown: too short to look often enough, or several at once | 204 | 16 s |
-| The drawing thread got no processor | 17 | 7 s |
-| Everything else (Sodium, JourneyMap, Java's memory, the graphics card, Unium) | 22 | 3 s |
+| Flywheel waiting for its helpers | 975 | 115 s |
+| spark's stops | 203 | 56 s |
+| Unknown: too short to look often enough, or several at once | 308 | 26 s |
+| Java's memory | 16 | 1 s |
+| Everything else (Sodium, JourneyMap, Minecraft, the graphics card, no processor) | 10 | 2 s |
 
 | The server | Late ticks | Together |
 |---|---|---|
-| Its thread got no processor | 193 | 59 s |
-| Unknown | 174 | 52 s |
-| A script waiting for land (the gas script, pull request 161) | 24 | 30 s |
-| Minecraft's own work | 37 | 8 s |
-| Everything else, none above 4 s | 105 | 26 s |
+| spark's stops | 141 | 51 s |
+| Its thread got no processor | 141 | 36 s |
+| Unknown | 127 | 34 s |
+| A script waiting for land (the gas script, pull request 161) | 25 | 33 s |
+| Minecraft's own work, and its own waits for land | 31 | 7 s |
+| Everything else, none above 2 s | 68 | 14 s |
 
 **"Got no processor" is not a guess:** all runs together, those beside a made load included, have 727 server ticks over 100 ms in which the thread had less than a tenth of a processor. For those Windows counted the whole computer as 100% busy (the middle value; 99% of them over 85%) with 26 threads waiting for a processor. In 42% of the looks the thread stood where it had stood the look before, against 3% in ticks that had a processor to themselves.
 
-**These tables can't show the stops of the next section.** The recorder looks at threads from inside the game, and stands still with it. Over new land on a busy computer, 22 to 38% of the time of the late frames and 19 to 51% of the late ticks lies inside such stops. They come on top of the causes named here.
+**A frame counts for spark when its stops fill at least half of what made it late.** In many of Flywheel's frames there are stops too: over new land on a busy computer, 22 to 38% of the time of all late frames and 19 to 51% of the late ticks lies inside them.
+
+**In the Nether at midday spark's stops come first by far.** Six flights through the portal and by teleport, the computer full of builds and test servers:
+
+| | Late | spark's stops | Flywheel's helpers | Unknown | The rest |
+|---|---|---|---|---|---|
+| The picture | 1,307 frames, 440 s | 593, 326 s | 418, 68 s | 245, 33 s | 51, 12 s |
+| The server | 670 ticks, 388 s | 498, 328 s | none | 63, 15 s | 109, 45 s |
 
 ## spark's stops
 
