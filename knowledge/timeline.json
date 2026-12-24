@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 109,
+  "count": 110,
   "entries": [
     {
       "id": "draw-in-front",
@@ -110,6 +110,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
       "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions."
+    },
+    {
+      "id": "bloomery",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "The Bloomery (First Act of Smithing)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/bloomery.md",
+      "summary": "Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests."
     },
     {
       "id": "craft-designs",
