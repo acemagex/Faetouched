@@ -110,11 +110,13 @@ public final class Worlds {
         new GameHits(this).register(bus);
     }
 
-    /** {@code cantrip:restore_charges}, {@code cantrip:give_status}, {@code cantrip:broken} and {@code cantrip:break_step}, for a pack's files [contract 2.7, 2.13]. */
+    /** {@code cantrip:restore_charges}, {@code cantrip:give_status}, {@code cantrip:broken}, {@code cantrip:break_step} and
+     *  {@code cantrip:resistance}, for a pack's files [contract 2.7, 2.11, 2.13]. */
     public void registerHeddle(final RegisterHeddleEvent e) {
         e.outcome(Cantrip.id("restore_charges"), (settings, reader) -> restore(settings));
         e.outcome(Cantrip.id("give_status"), (settings, reader) -> give(settings));
         e.condition(Cantrip.id("broken"), (settings, reader) -> broken(settings));
+        e.quantity(Cantrip.id("resistance"), (settings, reader) -> resistance(settings));
         e.quantity(Cantrip.id("break_step"), (settings, reader) -> DataResult.success(new Quantity() {
             @Override
             public double value(final RuleContext ctx) {
@@ -126,6 +128,26 @@ public final class Worlds {
                 return settings;
             }
         }));
+    }
+
+    /** The resistance being shown of the context's creature, inside a resistance display; 0 anywhere else, where no element is
+     *  meant. No battle is made to ask it. */
+    private DataResult<Quantity> resistance(final JsonObject s) {
+        for (final String key : s.keySet()) {
+            if (!key.equals("type")) return DataResult.error(() -> "cantrip:resistance reads no settings, not \"" + key + "\"");
+        }
+        return DataResult.success(new Quantity() {
+            @Override
+            public double value(final RuleContext ctx) {
+                return ctx.entity().filter(x -> x.level() instanceof ServerLevel)
+                        .flatMap(x -> existing((ServerLevel) x.level()).flatMap(w -> w.showing(x.getUUID()))).orElse(0);
+            }
+
+            @Override
+            public JsonObject source() {
+                return s;
+            }
+        });
     }
 
     /** Whether the context's creature is broken now. No battle is made to ask it. */
@@ -245,6 +267,7 @@ public final class Worlds {
         }
         w.dismissOwnerless();
         for (final ServerPlayer p : level.players()) staves.look(p);
+        w.showChanged();
         if (level.getGameTime() % 20 == 0) hunted(w);
         w.battle.tick();
         for (final ServerPlayer p : level.players()) staves.write(p);
@@ -276,6 +299,7 @@ public final class Worlds {
         final Keeping k = e.getData(CantripItems.KEEPING.get());
         if (!k.joined() && w.battle.joined(w.of(e))) k.markJoined();
         if (e instanceof ServerPlayer p) w.battle.present(p.getUUID());
+        w.show(e, true);
     }
 
     /** A player any mob close by is after is in combat [contract 2.7]. */
