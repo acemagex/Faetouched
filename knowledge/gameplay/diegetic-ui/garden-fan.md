@@ -130,4 +130,4 @@ A set that can't reach its rounds is refused in the garden's own words. They don
 | 3. The purchase fan | JUnit on choices, greys and prices; a server row for each act |
 | 4. The sockets | JUnit on marks; a server row that begins, and one refused with nothing taken |
 
-Helve has the fan and surfaces for one player, so pieces 2 to 4 wait only for piece 1. Prices in the world are still to come ([piece 3 of the fan](fan.md#build-pieces)).
+Helve has the fan and surfaces for one player, so pieces 2 to 4 wait only for piece 1. Drawing in front and prices in the world are still to come ([pieces 3 and 4 of the fan](fan.md#build-pieces)).
