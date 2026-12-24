@@ -34,6 +34,7 @@ var LeshyModifier = Java.loadClass('net.minecraft.world.entity.ai.attributes.Att
 var LeshyPath = Java.loadClass('net.minecraft.world.level.pathfinder.Path')
 var LeshyNode = Java.loadClass('net.minecraft.world.level.pathfinder.Node')
 var LeshyPos = Java.loadClass('net.minecraft.core.BlockPos')
+var LeshyHeights = Java.loadClass('net.minecraft.world.level.levelgen.Heightmap$Types')
 var LeshyPathType = Java.loadClass('net.minecraft.world.level.pathfinder.WalkNodeEvaluator')
 var LESHY_REACH = 64  // blocks the command looks for one
 var LESHY_FACING = 3  // degrees off its way at which it has done turning and may take up a faster pace
@@ -192,7 +193,9 @@ function leshyWorld(mob) {
   var level = mob.level, half = Number(mob.getBbWidth()) / 2, columns = {}, harms = {}
   var solid = function (x, y, z) {
     var key = x + ' ' + z, column = columns[key]
-    if (column == null) column = columns[key] = {}
+    // the game keeps the height of the highest block that is not air: all over it is known without reading it
+    if (column == null) column = columns[key] = { sky: Number(level.getHeight(LeshyHeights.WORLD_SURFACE, x, z)) }
+    if (y >= column.sky) return 0
     var top = column[y]
     if (top == null) {
       var pos = new LeshyPos(x, y, z), shape = level.getBlockState(pos).getCollisionShape(level, pos)

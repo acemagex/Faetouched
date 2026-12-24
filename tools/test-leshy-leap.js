@@ -159,6 +159,25 @@ test('random land: whatever it agrees to is flown clear and stood on, and a scri
   assert.ok(without('if (!runs[key]) { fail(4); continue }', '') > 0, 'the run-up unchecked');
 });
 
+test('it reads only the land that could hold a better landing, and answers as if it had read it all', () => {
+  let seed = 23, reads = 0;
+  const rand = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  const asks = Array.from({ length: 400 }, () => {
+    const cut = 6 + Math.floor(rand() * 5), tall = Array.from({ length: 200 }, () => Math.floor(rand() * 12) - 7), none = tall.map(() => rand() < 0.2);
+    const n = (x, z) => (((Math.floor(x / 4) * 7 + Math.floor(z / 5) * 13) % 200) + 200) % 200;
+    const w = land((x, y, z) => (x < cut ? y < 0 : !none[n(x, z)] && (y < tall[n(x, z)] || y === tall[n(x, z)] + 9)));
+    const moving = rand() < 0.5, goal = { x: 8 + rand() * 30, y: Math.floor(rand() * 12) - 6, z: rand() * 16 - 8 };
+    return [{ ...w, tops: (x, z, high, low) => { if (high - low > 10) reads++; return w.tops(x, z, high, low); } }, at(0.5, 0, 0.5, { moving, past: rand() < 0.3 ? [{ x: 14, y: 0, z: 0.5 }] : [], clear: rand() * 8 }), goal];
+  });
+  const LEAST = 'least: least }', answers = (to) => { assert.strictEqual(LEAP.split(LEAST).length, 2); const fn = leaper(game.global, (s) => s.replace(LEAST, () => to)).leshyLeap; reads = 0; return asks.map((a) => { const had = reads, r = fn(...a); if (!r.ok) reads = had; return r; }); }; // counted for the looks that end in a leap
+  const lazy = answers(LEAST), some = reads, all = answers('least: -1e9 }'), every = reads, leapt = all.filter((r) => r.ok).length;
+  assert.ok(leapt > 60 && leapt < 380, `${leapt} leaps in 400`);
+  assert.deepStrictEqual(lazy, all);
+  assert.ok(some < every * 0.75, `${some} columns read of ${every}`);
+  assert.notDeepStrictEqual(answers('least: least + 3 }'), all, 'a column passed over that held a better landing');
+  console.log(`        ${leapt} leaps in 400 looks; for those ${some} columns read of ${every}`);
+});
+
 // ---- the play ----
 
 const PLANS = { // blocks 7 ticks apart are nobody's: these stand for the shortest, a middling and the longest leap
