@@ -27,7 +27,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /**
  * A station's slots as Helve's parts: what a player sees and works at them, and one click that sends what is finished on to a
@@ -178,7 +177,7 @@ public final class SlotsParts implements SurfaceOwner {
         for (int k = 0; k < here.count(); k++) lay(k, rest);
         final SoundType sound = here.getBlockState().getSoundType();
         HostBlock.sound(here, sound, sound.getPlaceSound());
-        if (!rest.isEmpty()) ItemHandlerHelper.giveItemToPlayer(player, rest);
+        HostBlock.stow(player, rest);
     }
 
     private void lay(final int slot, final ItemStack of) {

@@ -1,5 +1,6 @@
 package dev.acemagex.handandhearth.vessel;
 
+import dev.acemagex.handandhearth.host.HostBlock;
 import dev.acemagex.handandhearth.host.SlotsParts;
 import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.heddle.api.TouchKind;
@@ -25,7 +26,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.joml.Vector3f;
 
 /** A vessel as Helve's parts: its mouth, its lid, and the arrow that sends what is finished on. Kept while the block is loaded, on the server alone. */
@@ -184,6 +184,6 @@ public final class VesselParts implements SurfaceOwner {
     public void receive(final ServerPlayer player, final String part, final ItemStack thing) {
         final int goes = here.fits(thing, false);
         if (goes > 0) here.block().put(here, thing, goes);
-        if (goes < thing.getCount()) ItemHandlerHelper.giveItemToPlayer(player, thing.copyWithCount(thing.getCount() - goes));
+        HostBlock.stow(player, thing.copyWithCount(thing.getCount() - goes));
     }
 }

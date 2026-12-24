@@ -54,8 +54,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /** The vessel's server rows (docs/testing.md). Under Heddle's test switch only. A row asks it what Helve would, in Helve's order. */
@@ -450,6 +450,11 @@ public final class VesselRows {
             water(s, here, 1000);
             s.check(Can.in(press(here, hand(s, Can.of(8000)))) == 5000 && here.poured().getAmount() == 4000, "a can that is half full made it " + here.poured());
             s.check(Can.in(press(here, hand(s, Can.of(0)))) == 4000 && here.isEmpty(), "an empty can left " + here.poured());
+
+            water(s, here, 3000);
+            final FakePlayer draws = hand(s, new ItemStack(Items.BUCKET, 4));
+            for (int n = 0; n < 3; n++) use(s, draws, s.at);
+            s.check(draws.getInventory().countItem(Items.WATER_BUCKET) == 3 && draws.getMainHandItem().is(Items.BUCKET) && here.isEmpty(), "the key held on with empty buckets drew " + draws.getInventory().countItem(Items.WATER_BUCKET) + " and left " + here.poured());
 
             potatoes(s, here);
             pass(here, 2400);
