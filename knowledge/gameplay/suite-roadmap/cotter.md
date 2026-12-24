@@ -62,6 +62,15 @@ Create runs a recipe twice, a rehearsal and then the real run. It also rehearses
 - **It forgets:** Create makes a new in-between item at each step and copies nothing onto it. Cotter keeps a list on that item, in a data component that compares its stacks by content: the base item as it went in, and each item and fluid added since. The last step posts one notice with the assembly's ID and the whole list. An in-between item from before Cotter has no list and counts as the base item itself.
 - **The in-between item shows its grade.** The components in the tag `cotter:kept_in_assembly` are copied from step to step; Cotter's own file lists `qualia:values` as an optional entry.
 
+### What the first machines may make (settled)
+
+The author, 2026-12-24, picked **"Only stock"**: machines make the raw shapes, and everything finished stays handmade.
+
+- **It is a pack's data.** Machine recipes and carry rules are written for stock alone. Cotter can't tell stock from a finished thing and holds no list of either; a finished thing that some mod's own recipe lets a machine make has no rule, so it comes out plain.
+- **For every process alike:** washing, mixing, pressing, filling, placing on and assemblies may all make stock, and none of them anything finished.
+- **Upgrades may open more later,** each process as the author picks it. The first limit of each and the upgrades that lift it are not picked yet.
+- **The bloomery's bellows** may one day be worked by a machine, with a limit. Until then no machine reaches bellows, ore or pieces. Feeding fuel is open to them.
+
 ### The first machine's limit
 
 The author's [rule for machines](../professions/reusable-patterns.md#machines-and-handwork-settled) is a line in a carry rule, not code. This placeholder lets no result pass 60, whatever goes in:
@@ -70,7 +79,7 @@ The author's [rule for machines](../professions/reusable-patterns.md#machines-an
 { "quale": "mypack:evenness", "from": ["mypack:fleece"], "aggregate": "lowest", "through": { "points": [[0, 0], [60, 60], [100, 60]] }, "to": ["mypack:washed_fleece"] }
 ```
 
-**Upgrades that lift it** need the notice to say which machine it was, and the shared method doesn't know. Once the author has picked an upgrade for a process, that machine gets a small hook that adds its place to the notice, and a Heddle quantity reads the frame, filler or module there.
+**Upgrades that lift it** (the grade limit) need the notice to say which machine it was, and the shared method doesn't know. Once the author has picked an upgrade for a process, that machine gets a small hook that adds its place to the notice, and a Heddle quantity reads the frame, filler or module there.
 
 ## Gas from pipes, fans and nozzles
 
@@ -81,7 +90,7 @@ None of this patches Create.
 - Cotter registers one handler for the fluid tag `c:gaseous`, which is empty in this pack. The pack's script has a handler for its own gases, and only the newest one for a fluid answers, so the change that fills the tag also takes the script's out.
 - For a fluid that has no block, Create hands over 1 mB a tick at any pump speed: a layer (125 mB) in about 6 seconds. Fluids that have a block are left alone, since Create places that block as well.
 - Cotter adds these up for each outlet cell and grade, and offers whole layers to [Heddle's medium](../../../suite/heddle/docs/medium.md), which answers for whichever gas engine runs. Effluvia keeps the grade from its values branch (acemagex/Faetouched#304) on.
-- **Gas that finds no room waits**, and is saved with the world. The pipe can't be told to stop, so how much may wait is question 3, [a number in data](../../../suite/cotter/docs/pipe-ends.md#the-numbers).
+- **Gas that finds no room waits**, and is saved with the world. The pipe can't be told to stop, so how much may wait is question 2, [a number in data](../../../suite/cotter/docs/pipe-ends.md#the-numbers).
 
 **Fans and nozzles** keep today's behaviour ([the rules](../gases/machines-and-gear.md#create-fans-nozzles--filters)): pace, reach, the held current, a nozzle's search, drawing in and pushing out.
 
@@ -131,18 +140,9 @@ Create compiles from Maven (`maven.modrinth:LNytGWDc:UjX6dr61`, the same file as
 1. **May Cotter patch Create on the server side?** The suite's [policy](index.md#surviving-suite-architecture-policies) already puts patches of Create, tied to one version, into a mod like this; no suite mod patches the server yet.
    - A. Yes, under the rules above (recommended).
    - B. No: then grades stop at basins and assemblies, and only washing and pressing could be done, by replacing their recipes.
-2. **Which processes may a machine take over?** Not picked yet, for each row. A. yes, with a limit that upgrades lift; B. yes, with no limit; C. it stays handwork.
-3. **How much gas may wait at a blocked pipe end?** ([Open item](../gases/testing-and-open-items.md) of today's gases, too.)
+2. **How much gas may wait at a blocked pipe end?** ([Open item](../gases/testing-and-open-items.md) of today's gases, too.)
    - A. One bucket for each end, and the rest is lost (recommended: without a limit a blocked end is an endless tank).
    - B. No limit, as today.
-
-| Process | First limit | Upgrades that lift it | Suggested |
-|---|---|---|---|
-| Washing (fan) | not picked yet | not picked yet | A |
-| Mixing and heating (basin) | not picked yet | not picked yet | A |
-| Pressing and compacting | not picked yet | not picked yet | A |
-| Sequenced assembly | not picked yet | not picked yet | A |
-| Filling (spout), placing on (deployer) | not picked yet | not picked yet | B: they pass a grade on, with no skill in it |
 
 ## Sources
 
