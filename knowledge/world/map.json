@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 342,
-  "total_kb": 2207.8,
+  "doc_count": 343,
+  "total_kb": 2215.4,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2542,7 +2542,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 16361,
+      "bytes": 16379,
       "kb": 16,
       "depth": 2,
       "covers": [
@@ -2563,6 +2563,7 @@
       "related_by": [
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
         "knowledge/guides/testing/test-packs.md",
+        "knowledge/guides/testing/waiting-in-line.md",
         "knowledge/guides/testing/where-jobs-run.md",
         "knowledge/guides/testing/while-the-author-plays.md",
         "knowledge/lessons/suite-and-testing.md"
@@ -2575,8 +2576,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1457,
-      "kb": 1.4,
+      "bytes": 1582,
+      "kb": 1.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2613,6 +2614,28 @@
         "knowledge/guides/testing/headless-server.md"
       ]
     },
+    "knowledge/guides/testing/waiting-in-line.md": {
+      "id": "knowledge/guides/testing/waiting-in-line.md",
+      "title": "Waiting in Line",
+      "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 2763,
+      "kb": 2.7,
+      "depth": 2,
+      "covers": [
+        "tools/line.js",
+        "tools/line-wait.sh"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/where-jobs-run.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/guides/testing/where-jobs-run.md": {
       "id": "knowledge/guides/testing/where-jobs-run.md",
       "title": "Where Jobs Run",
@@ -2620,14 +2643,15 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4733,
-      "kb": 4.6,
+      "bytes": 7375,
+      "kb": 7.2,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
         "tools/jobs.json",
         "tools/github-twin.js",
         "tools/suite-server.js",
+        "tools/parts.js",
         ".github/workflows/twin.yml"
       ],
       "depends_on": [],
@@ -2636,7 +2660,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/waiting-in-line.md"
       ]
     },
     "knowledge/guides/testing/while-the-author-plays.md": {
@@ -2910,7 +2935,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 16381,
+      "bytes": 16335,
       "kb": 16,
       "depth": 1,
       "covers": [
@@ -4624,8 +4649,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 5087,
-      "kb": 5,
+      "bytes": 5227,
+      "kb": 5.1,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
@@ -4664,8 +4689,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4778,
-      "kb": 4.7,
+      "bytes": 4905,
+      "kb": 4.8,
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5622,7 +5647,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11228,
+      "bytes": 11281,
       "kb": 11,
       "depth": 3,
       "covers": [
@@ -5646,8 +5671,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6449,
-      "kb": 6.3,
+      "bytes": 8047,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java",
@@ -5671,7 +5696,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 15850,
+      "bytes": 15919,
       "kb": 15.5,
       "depth": 3,
       "covers": [
@@ -5769,8 +5794,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6661,
-      "kb": 6.5,
+      "bytes": 6955,
+      "kb": 6.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/common.schema.json",

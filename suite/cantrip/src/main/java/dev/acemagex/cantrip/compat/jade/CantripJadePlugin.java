@@ -1,5 +1,6 @@
 package dev.acemagex.cantrip.compat.jade;
 
+import dev.acemagex.cantrip.world.CantripEntities;
 import net.minecraft.world.entity.LivingEntity;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -19,5 +20,7 @@ public final class CantripJadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(final IWailaClientRegistration registration) {
         registration.registerEntityComponent(CreatureLines.INSTANCE, LivingEntity.class);
+        // It hangs before its caster's own eyes, and Jade does not ask an entity whether it can be picked.
+        registration.hideTarget(CantripEntities.WIND_UP.get());
     }
 }

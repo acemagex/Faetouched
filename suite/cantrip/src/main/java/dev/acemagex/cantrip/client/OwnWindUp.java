@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 final class OwnWindUp {
 
     private static @Nullable WindUp shown;
-    /** The press it is of, kept once it has gone: one press shows one. */
+    /** The press it is of. A press the server first keeps for later has its bar taken away and brought back, and this with it. */
     private static int press;
 
     private OwnWindUp() {
@@ -23,7 +23,7 @@ final class OwnWindUp {
     static void tick(final LocalPlayer p) {
         final Optional<HandCount.Bar> bar = CastClient.HAND.bar().filter(b -> !b.hold().stream());
         if (shown != null && (bar.isEmpty() || bar.get().press() != press || shown.level() != p.level())) away();
-        if (bar.isEmpty() || bar.get().press() == press || !(p.level() instanceof ClientLevel level)) return;
+        if (bar.isEmpty() || shown != null || !(p.level() instanceof ClientLevel level)) return;
         press = bar.get().press();
         CastClient.HAND.face(bar.get().face()).filter(f -> f.spell().isPresent()).ifPresent((final FaceView f) -> {
             shown = WindUp.drawn(p, f.spell().get(), new Shows.Hues(f.colour(), CastClient.HAND.wood()), bar.get().hold().ticks());
@@ -38,6 +38,5 @@ final class OwnWindUp {
 
     static void clear() {
         if (shown != null) away();
-        press = 0;
     }
 }

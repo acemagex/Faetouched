@@ -96,7 +96,7 @@ public final class World {
             if (x.kind() == Model.EventKind.BREAK) x.target().flatMap(this::living).ifPresent(b -> Shows.broken(level, Aim.middle(b), x.record(), x.fields().element().orElseThrow()));
         });
         battle.onHit(h -> {
-            if (!h.hit().minion()) struck(h.hit().record().caster(), h.target());
+            if (h.hit().minion().isEmpty()) struck(h.hit().record().caster(), h.target());
         });
     }
 

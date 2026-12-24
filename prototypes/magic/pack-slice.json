@@ -3,6 +3,7 @@
   "files": {
     "minecraft/kubejs/assets/faetouched/heddle_effects/cantrip_arrive.json": "361f275b59f2dc76",
     "minecraft/kubejs/assets/faetouched/heddle_effects/cantrip_burn.json": "51cb3d5f85471bf4",
+    "minecraft/kubejs/assets/faetouched/heddle_effects/cantrip_ember.json": "46d7137034d0642f",
     "minecraft/kubejs/assets/faetouched/heddle_effects/cantrip_flame.json": "f10ce42857735af4",
     "minecraft/kubejs/assets/faetouched/heddle_effects/cantrip_mire.json": "fca4e69a5d8a9345",
     "minecraft/kubejs/assets/faetouched/heddle_effects/cantrip_shatter.json": "a7e2015aae63a63c",
@@ -74,7 +75,7 @@
     "minecraft/kubejs/data/faetouched/cantrip/spell/s4.json": "195199cd7437c6e1",
     "minecraft/kubejs/data/faetouched/cantrip/spell/s5.json": "b3654b02c3cc28a4",
     "minecraft/kubejs/data/faetouched/cantrip/spell/s6.json": "2cd0eed42c37aefd",
-    "minecraft/kubejs/data/faetouched/cantrip/spell/s7.json": "b88d475a76199c89",
+    "minecraft/kubejs/data/faetouched/cantrip/spell/s7.json": "8368d1954bd856cb",
     "minecraft/kubejs/data/faetouched/cantrip/spell/s8.json": "4112ef90943252ce",
     "minecraft/kubejs/data/faetouched/cantrip/status/burning.json": "9225d18bcfbeef9d",
     "minecraft/kubejs/data/faetouched/cantrip/status/chill.json": "1373d6b09bde017a",
@@ -99,11 +100,11 @@
     "minecraft/kubejs/data/faetouched/cantrip/type/y2.json": "585155dc98455d76",
     "minecraft/kubejs/data/faetouched/cantrip/type/y3.json": "bc6620168e0cc75f",
     "minecraft/kubejs/data/faetouched/cantrip/type/y4.json": "af909bdde41dd587",
-    "minecraft/kubejs/data/faetouched/cantrip/wood/w1.json": "50e91c4d984519d0",
+    "minecraft/kubejs/data/faetouched/cantrip/wood/w1.json": "7ab3df7e4376c429",
     "minecraft/kubejs/data/faetouched/cantrip/wood/w2.json": "181618d4e58f6179",
     "minecraft/kubejs/data/faetouched/qualia/quale/cantrip_break.json": "8800d0ed6acaac5a",
     "minecraft/kubejs/data/faetouched/qualia/quale/cantrip_status.json": "d765760d68ceea5d",
     "minecraft/kubejs/data/faetouched/tags/entity_type/cantrip_test_creatures.json": "bab876cd341207c5",
-    "minecraft/kubejs/data/minecraft/tags/block/mineable/axe.json": "ab017ff1b8297cd5"
+    "minecraft/kubejs/data/minecraft/tags/block/mineable/axe.json": "d7a06cf1569cb3eb"
   }
 }

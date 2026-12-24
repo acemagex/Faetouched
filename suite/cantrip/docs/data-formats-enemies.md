@@ -90,7 +90,7 @@ Its other keys are its own settings:
 | ID | Answers | What it does | Settings |
 |---|---|---|---|
 | `cantrip:turn_aside` | A spell's bolt, before it strikes | The bolt goes on another way, to the left or the right, still its caster's. It can strike others, and never this creature again. Lines, bursts and zones are not turned | `arc`: how wide the side is that turns bolts, in degrees about the way its body faces (1 to 360; 360). `angle`: how far a bolt is turned (1 to 180; 90; 180 sends it back) |
-| `cantrip:blink_away` | A blow by anyone that hurt it and did not kill it, at the end of that tick; all of one tick are one blow | It stands at once at a free, dry place on the ground, to the far side of who struck. With none in 16 tries it stays | `range`: how far at most, in blocks (2 to 32; 8). `least`: how far at least (1 to `range`; half of it). `tells`, `tells_for`: see the border below |
+| `cantrip:blink_away` | A blow by anyone that hurt it and did not kill it, at the end of that tick; all of one tick are one blow | It stands at once at a free, dry place on the ground, to the far side of who struck (a summon, not its owner, for the summon's own blow). With none in 16 tries it stays | `range`: how far at most, in blocks (2 to 32; 8). `least`: how far at least (1 to `range`; half of it). `tells`, `tells_for`: see the border below |
 
 A player's summon has no Species, so it answers nothing.
 

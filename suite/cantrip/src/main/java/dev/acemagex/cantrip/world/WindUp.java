@@ -82,9 +82,9 @@ public final class WindUp extends Entity {
         b.define(TICKS, 1);
     }
 
+    /** Nothing of the game's own tick: it would splash at a hand that dips into water. */
     @Override
     public void tick() {
-        super.tick();
         final Optional<Player> by = caster().map(level()::getPlayerByUUID);
         by.ifPresent(this::follow);
         if (!level().isClientSide) {

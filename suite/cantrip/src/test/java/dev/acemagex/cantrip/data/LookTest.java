@@ -162,7 +162,7 @@ class LookTest {
 
     @Test
     void itComesThroughTheWire() {
-        final Look l = new Look(Map.of(Moment.CAST, new Cue(Optional.of(new Sound(id("a:b"), 0.5F, 2)), Optional.empty()), Moment.BREAK, cue("a:c", "a:d")), Optional.of(id("a:e")));
+        final Look l = new Look(Map.of(Moment.CAST, new Cue(Optional.of(new Sound(id("a:b"), 0.5F, 2)), Optional.empty()), Moment.CHARGE, cue("a:f", "a:g"), Moment.BREAK, cue("a:c", "a:d")), Optional.of(id("a:e")));
         final ByteBuf b = Unpooled.buffer();
         Look.CODEC.encode(b, l);
         Look.CODEC.encode(b, Look.NONE);

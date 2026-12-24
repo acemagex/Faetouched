@@ -29,7 +29,7 @@
       "run": {
         "type": "cantrip:make_staff",
         "frame": "faetouched:f1",
-        "log": "placed_from",
+        "log": "placed",
         "subject": "staff"
       }
     }

@@ -89,6 +89,13 @@ class EngineRulesTest {
                     + "\"do\":[{\"piece\":\"cantrip:status\",\"status\":\"cantrip_test:rep\"}]}]}}",
             "spell", "cantrip_test:selfcast", applying("{\"piece\":\"cantrip:cast\",\"spell\":\"cantrip_test:selfcast\",\"from\":\"target\"}"),
             "spell", "cantrip_test:again", freeCast("\"range\":12"),
+            "spell", "cantrip_test:shot", "{\"format\":1,\"tags\":[],\"damage_types\":[],\"stats\":{\"range\":20,\"max_charges\":99},\"recharge\":\"cantrip_test:heavy\","
+                    + "\"cast\":{\"piece\":\"cantrip:bolt\",\"on_hit\":[{\"piece\":\"cantrip:damage\",\"element\":\"cantrip:physical\",\"amount\":7}]}}",
+            "spell", "cantrip_test:ray", "{\"format\":1,\"tags\":[],\"damage_types\":[],\"stats\":{\"range\":20,\"max_charges\":99},\"recharge\":\"cantrip_test:heavy\","
+                    + "\"cast\":{\"piece\":\"cantrip:line\",\"on_hit\":[{\"piece\":\"cantrip:damage\",\"element\":\"cantrip:physical\",\"amount\":7}]}}",
+            "spell", "cantrip_test:again_shot", freeCast("\"range\":12").replace(":poke", ":shot"),
+            "spell", "cantrip_test:again_ray", freeCast("\"range\":12").replace(":poke", ":ray"),
+            "spell", "cantrip_test:again_shot_there", freeCast("\"aim\":\"at_target\",\"from\":\"target\"").replace(":poke", ":shot"),
             "spell", "cantrip_test:again_point", freeCast("\"from\":\"point\""),
             "spell", "cantrip_test:again_caster", freeCast("\"from\":\"caster\""),
             "spell", "cantrip_test:again_same", freeCast("\"aim\":\"at_target\",\"range\":1"),
@@ -627,6 +634,19 @@ class EngineRulesTest {
         final List<Optional<java.util.UUID>> aimed = f.events.stream().filter(e -> e.kind() == Model.EventKind.CAST && !e.record().paid()).map(Event::target).toList();
         assertEquals(List.of(Optional.empty(), Optional.of(near.id), Optional.empty()), aimed, "nobody else is there; the one it hit; never its own caster");
         assertEquals(2, others.size());
+    }
+
+    /** Its bolt or line starts where the one it came of stands, and is meant for somebody else. */
+    @Test
+    void aFreeCastFromACreatureStrikesTheOneItIsAimedAt() {
+        for (final String spell : List.of("again_shot", "again_ray")) {
+            final F f = new F(List.of(spell), none());
+            f.dummy(null, new Vec3(5, 0, 0));
+            final Harness.Stand far = f.dummy(null, new Vec3(12, 0, 0));
+            f.h.battle.cast(f.caster, 0);
+            f.h.step();
+            assertEquals(List.of(far.id), f.hits.stream().filter(h -> h.raw() == 7).map(Battle.HitReport::target).toList(), spell);
+        }
     }
 
     @Test

@@ -210,8 +210,8 @@ class StaffRulesTest {
         f.h.run(10);
         for (int i = 0; i < 9; i++) f.h.battle.minionHit(minion.id, d.id);
         f.cast(0);
-        assertEquals(8, f.hits.stream().filter(r -> r.hit().minion()).count());
-        assertEquals(8, f.hits.stream().filter(r -> !r.hit().minion()).count(), "the spell's own eight still land");
+        assertEquals(8, f.hits.stream().filter(r -> r.hit().minion().isPresent()).count());
+        assertEquals(8, f.hits.stream().filter(r -> r.hit().minion().isEmpty()).count(), "the spell's own eight still land");
     }
 
     // ---- P5: trigger options -----------------------------------------------------------------------------------------------

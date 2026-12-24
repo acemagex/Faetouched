@@ -2,7 +2,7 @@
 //   /cantrip test pens          builds four pens, puts you on the lane above them in survival, and keeps them stocked
 //   /cantrip test pens again    the pens filled anew
 //   /cantrip test pens clear    the creatures gone, your game mode back
-//   /cantrip test staff 1|2     a ready staff in your hand: attuned, full
+//   /cantrip test staff 1|2|3   a ready staff in your hand: attuned, full; the third holds the two spells one holds the button for
 //   /cantrip test station       a workstation on the lane with both ready staves in it, raw gems, the curios and the spellbook for you,
 //                               and every cut known but S6 (B-220)
 // Only in a world made as "Faetouched Test"; elsewhere each says so and does nothing.
@@ -22,7 +22,7 @@ var CP_PITCH = 12              // a pen's 9 inside, its two walls and the space 
 var CP_KEY = 'faetouched_cantrip_pens'
 var CP_REFILL = 100            // ticks an emptied pen stays empty
 var CP_PENS = [
-  { id: 'faetouched:cantrip_e1', count: 1, says: 'E1, quick, and it blinks away from a blow' },
+  { id: 'faetouched:cantrip_e1', count: 1, says: 'E1, quick, and it blinks away from a blow (out of its pen, it is put back)' },
   { id: 'faetouched:cantrip_e2', count: 1, says: 'E2, heavy' },
   { id: 'faetouched:cantrip_e3', count: 6, says: 'E3, a swarm' },
   { id: 'faetouched:cantrip_e4', count: 1, says: 'E4, large, and it turns bolts of fire aside' }
@@ -31,7 +31,9 @@ var CP_STAVES = {
   '1': { frame: 'faetouched:f1', wood: 'faetouched:w1', enchantment: 'faetouched:n1',
     faces: [['faetouched:s1', 'faetouched:l1'], ['faetouched:s2', 'faetouched:l4'], ['faetouched:s3', 'faetouched:l2'], ['faetouched:s4', 'faetouched:l6']] },
   '2': { frame: 'faetouched:f2', wood: 'faetouched:w2', enchantment: 'faetouched:n1',
-    faces: [['faetouched:s1', 'faetouched:l5'], ['faetouched:s2', 'faetouched:l3'], ['faetouched:s3', 'faetouched:l1'], ['faetouched:s5', 'faetouched:l1']] }
+    faces: [['faetouched:s1', 'faetouched:l5'], ['faetouched:s2', 'faetouched:l3'], ['faetouched:s3', 'faetouched:l1'], ['faetouched:s5', 'faetouched:l1']] },
+  // The two held spells: S7 is wound up, and has every moment of one effect (Cantrip 0.14.0), S8 is a stream. No glyphs.
+  '3': { frame: 'faetouched:f1', wood: 'faetouched:w1', enchantment: 'faetouched:n1', faces: [['faetouched:s7'], ['faetouched:s8']] }
 }
 
 function cpTell(player, text) { player.tell(Text.joinSep(Text.empty(), [Text.of('[Cantrip] ').gold(), Text.of(text).white()])) }
@@ -66,16 +68,23 @@ function cpBuild(server) {
   })
 }
 
-// Everything alive in a pen that this script put there.
+// Everything alive that this script put in a pen, wherever it is now: a blink goes through walls.
 function cpAlive(level, i) {
-  var c = cpCorner(i)
-  var all = level.getEntitiesWithin(AABB.of(c.x - 1, CP_Y - 1, c.z - 1, c.x + 10, CP_Y + 8, c.z + 10))
+  var all = level.getEntitiesWithin(AABB.of(CP_X - 16, CP_Y - 8, CP_Z - 24, CP_X + CP_PENS.length * CP_PITCH + 16, CP_Y + 24, CP_Z + 28))
   var out = []
   for (var k = 0; k < all.size(); k++) {
     var e = all.get(k)
-    if (e.isAlive() && e.getTags().contains('cantrip_pen')) out.push(e)
+    if (e.isAlive() && e.getTags().contains('cantrip_pen_' + i)) out.push(e)
   }
   return out
+}
+
+// One that has left its pen goes back to the middle of it.
+function cpBack(alive, i) {
+  var c = cpCorner(i)
+  alive.forEach(function (e) {
+    if (e.getX() < c.x - 1 || e.getX() > c.x + 10 || e.getZ() < c.z - 1 || e.getZ() > c.z + 10) e.teleportTo(c.x + 4.5, CP_Y, c.z + 4.5)
+  })
 }
 
 function cpFill(server, level, i) {
@@ -85,7 +94,7 @@ function cpFill(server, level, i) {
   for (var n = 0; n < pen.count; n++) {
     var x = c.x + 4.5 + (pen.count == 1 ? 0 : (n % 3 - 1) * 2)
     var z = c.z + 4.5 + (pen.count == 1 ? 0 : (n < 3 ? -1 : 1) * 1.5)
-    twCmd(server, CP_LAB, 'summon ' + pen.id + ' ' + x + ' ' + CP_Y + ' ' + z + ' {Tags:["cantrip_pen"],PersistenceRequired:1b}')
+    twCmd(server, CP_LAB, 'summon ' + pen.id + ' ' + x + ' ' + CP_Y + ' ' + z + ' {Tags:["cantrip_pen_' + i + '"],PersistenceRequired:1b}')
   }
   if (pen.id != 'faetouched:cantrip_e2') return
   // The game's golem walks about every twelve seconds: this one strolls every second or so, so that a root shows.
@@ -174,7 +183,7 @@ function cpStaff(ctx, which) {
   say('set enchantment ' + made.enchantment)
   made.faces.forEach(function (f, n) {
     say('set gem ' + (n + 1) + ' ' + f[0])
-    say('set glyph ' + (n + 1) + ' ' + f[1])
+    if (f[1]) say('set glyph ' + (n + 1) + ' ' + f[1])
   })
   say('attune')
   say('charges full')
@@ -232,7 +241,7 @@ ServerEvents.commandRegistry(function (event) {
       .then(TwCommands.literal('clear').executes(function (ctx) { return cpPens(ctx, 'clear') })))
     .then(TwCommands.literal('station').executes(function (ctx) { return cpStation(ctx) }))
     .then(TwCommands.literal('staff')
-      .then(TwCommands.argument('which', CpNumber.integer(1, 2)).executes(function (ctx) { return cpStaff(ctx, String(CpNumber.getInteger(ctx, 'which'))) })))))
+      .then(TwCommands.argument('which', CpNumber.integer(1, 3)).executes(function (ctx) { return cpStaff(ctx, String(CpNumber.getInteger(ctx, 'which'))) })))))
 })
 
 ServerEvents.tick(function (event) {
@@ -255,7 +264,9 @@ ServerEvents.tick(function (event) {
     }
   } else {
     CP_PENS.forEach(function (pen, i) {
-      if (cpAlive(level, i).length > 0) state.putInt('empty' + i, 0)
+      var alive = cpAlive(level, i)
+      cpBack(alive, i)
+      if (alive.length > 0) state.putInt('empty' + i, 0)
       else if (state.getInt('empty' + i) == 0 || state.getInt('empty' + i) > now) state.putInt('empty' + i, now)
       else if (now - state.getInt('empty' + i) >= CP_REFILL) {
         cpFill(server, level, i)

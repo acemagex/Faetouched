@@ -186,7 +186,8 @@ final class LookRows {
             look(t.by.player, t.by.player.getEyePosition().add(10, 0, 0));
         }).then(3, () -> {
             final Vec3 hand = Shows.hand(t.by.player.getEyePosition(), t.by.player.getLookAngle());
-            r.check(windUps(r).stream().allMatch(w -> w.position().distanceTo(hand) < 0.01), "it stays where its caster's hand was");
+            r.equal(1, windUps(r).size(), "wind-ups while it is held");
+            r.check(windUps(r).get(0).position().distanceTo(hand) < 0.01, "it stays where its caster's hand was");
             Cantrip.casting().release(t.by.player, presses);
             r.equal(0, windUps(r).size(), "wind-ups once it is let go");
             look(t.by.player, aim);
@@ -209,7 +210,7 @@ final class LookRows {
                 .map(m -> SECOND.matcher(((ClientboundCustomPayloadPacket) m).payload().toString())).filter(Matcher::find).map(m -> Integer.parseInt(m.group(1))).toList();
     }
 
-    /** W1 has a colour and W2 none: an effect sent, a bolt, and what the caster's own client plays by. */
+    /** W1 has a colour and W2 none: an effect sent, a bolt, a zone, and what the caster's own client plays by. */
     private static void wood(final Row r) {
         final int brown = 0xFFC98A4B;
         final Two t = two(r, data("s2").withWood(Optional.of(slice("w1"))));
@@ -228,6 +229,13 @@ final class LookRows {
             final List<SpellBolt> b = r.level.getEntities(CantripEntities.BOLT.get(), new AABB(r.floor).inflate(40), x -> true);
             r.equal(1, b.size(), "bolts");
             r.equal(brown, b.get(0).hues().wood(), "the wood a bolt carries");
+            give(r, t.by.player, data("s4").withWood(Optional.of(slice("w1"))));
+            look(t.by.player, r.floor.getBottomCenter().add(0, 1, 5));
+        }).then(12, () -> {
+            press(t.by.player);
+            final List<SpellZone> z = r.level.getEntities(CantripEntities.ZONE.get(), new AABB(r.floor).inflate(40), x -> true);
+            r.equal(1, z.size(), "zones");
+            r.equal(brown, z.get(0).hues().wood(), "the wood a zone carries");
         });
     }
 

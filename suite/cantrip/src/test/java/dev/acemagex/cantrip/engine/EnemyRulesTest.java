@@ -522,6 +522,23 @@ class EnemyRulesTest {
     }
 
     @Test
+    void aSummonsBlowIsItsOwnAndItsOwnersOnlyToTheRecord() {
+        final F f = new F(staff(1, null, null, "n1", faces("s5", "s1")));
+        final Harness.Stand d = f.dummy(null, 1000);
+        f.cast(0);
+        final List<Event> hurts = new ArrayList<>();
+        f.h.battle.onEvent(e -> { if (e.kind() == Model.EventKind.HURT) hurts.add(e); });
+        f.h.battle.minionHit(f.minion().id, d.id);
+        assertEquals(List.of(Optional.of(f.minion().id)), hurts.stream().map(Event::striker).toList());
+        assertEquals(List.of(Optional.of(f.caster.id)), hurts.stream().map(Event::caster).toList());
+        f.h.run(20);
+        hurts.clear();
+        f.cast(1);
+        f.h.run(5);
+        assertEquals(Optional.of(f.caster.id), hurts.get(0).striker(), "a spell's own is its caster's");
+    }
+
+    @Test
     void onlyAHitOfASpellOnTheStaffFiresIt() {
         // A minion's attack and a zone's pulse do (the author, 127 A); a curio's chain, a spell no longer on the staff and a
         // staff with no enchantment do not.
