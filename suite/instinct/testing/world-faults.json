@@ -83,7 +83,7 @@
     {"name":"it holds one who cannot be hurt","key":"instinct/grip-lost","row":"mind-grip-ends","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"who instanceof ServerPlayer p && !Senses.fair(p) ?","to":"who == null ?"},
     {"name":"who leaves takes it along","key":"instinct/grip-leaves","row":"mind-grip-leaves","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"PlayerEvent.PlayerLoggedOutEvent.class, e -> free(e.getEntity())","to":"PlayerEvent.PlayerLoggedOutEvent.class, e -> { }"},
     {"name":"it only sets them down","key":"instinct/throw","row":"mind-throw","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"        f.who.setDeltaMovement(f.way);\n","to":""},
-    {"name":"a wall does not hurt","key":"instinct/throw-wall","row":"mind-throw","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"if (f.damage > 0) f.who.hurt(","to":"if (f.damage < 0) f.who.hurt("},
+    {"name":"a wall does not hurt","key":"instinct/throw-wall","row":"mind-throw","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"if (is == Flight.Now.STRUCK && f.damage > 0)","to":"if (is == Flight.Now.STRUCK && f.damage < 0)"},
     {"name":"a step is a wall","key":"instinct/wall-near","row":"mind-throw","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"if (up == high && far >= NEAREST)","to":"if (far >= NEAREST)"},
     {"name":"its seat stays in its hand","key":"instinct/grip-seat","row":"mind-grip","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"if (seat != null) seat.discard();","to":"if (seat == null) return;"}
   ]

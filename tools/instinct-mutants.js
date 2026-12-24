@@ -24,6 +24,7 @@ const MIND = C + 'Mind.java';
 const CHECK = C + 'Checker.java';
 const LINE = 'dev/acemagex/instinct/way/Line.java';
 const SHARE = 'dev/acemagex/instinct/way/Share.java';
+const FLIGHT = 'dev/acemagex/instinct/way/Flight.java';
 const GROUP = C + 'group/Group.java';
 const TURNS = C + 'group/Turns.java';
 const PACK = C + 'group/Pack.java';
@@ -152,6 +153,22 @@ const MUTANTS = [
     from: '        waits.values().removeIf(asked -> asked < tick);\n', to: '', expect: 'ShareTest' },
   { name: 'a group takes the look of one that waits', file: SHARE,
     from: 'if (left <= first.size()) return false;', to: 'if (left <= 0) return false;', expect: 'ShareTest' },
+  { name: 'thrown: whose game learns of it late is let off', file: FLIGHT,
+    from: 'return flew && grounded', to: 'return grounded', expect: 'FlightTest' },
+  { name: 'thrown: who slides is at rest', file: FLIGHT,
+    from: 'grounded && gone < FAST ?', to: 'grounded ?', expect: 'FlightTest' },
+  { name: 'thrown: a tick without word is a stop', file: FLIGHT,
+    from: 'if (gone > 0.01) went', to: 'went', expect: 'FlightTest' },
+  { name: 'thrown: a stop in the open is a blow', file: FLIGHT,
+    from: ' && walled.getAsBoolean()', to: '', expect: 'FlightTest' },
+  { name: 'thrown: whoever slows is struck', file: FLIGHT,
+    from: 'gone < before * LEFT', to: 'gone < before', expect: 'FlightTest' },
+  { name: 'thrown: a crawl into a wall is a blow', file: FLIGHT,
+    from: 'before > FAST && ', to: '', expect: 'FlightTest' },
+  { name: 'thrown: being set down is a blow', file: FLIGHT,
+    from: '        if (age <= SET_DOWN) return Now.FLIES;\n', to: '', expect: 'FlightTest' },
+  { name: 'thrown: one is watched for ever', file: FLIGHT,
+    from: '        if (++age > LASTS) return Now.RESTS;\n', to: '        age++;\n', expect: 'FlightTest' },
   // ---- creatures that hunt together ----
   { name: 'group: a begun turn may be taken', file: TURNS,
     from: 'if (x.blow < 0) waiting = x;', to: 'waiting = x;', expect: 'GroupTest' },

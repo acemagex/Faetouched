@@ -1,5 +1,7 @@
 package dev.acemagex.instinct.world;
 
+import dev.acemagex.instinct.way.Flight;
+import dev.acemagex.instinct.way.Line;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -21,11 +23,6 @@ import org.jetbrains.annotations.Nullable;
  * is, the creature's own {@code positionRider} says. They cannot climb down, and are let go however the hold ends.
  */
 final class Grip {
-    /** Ticks for which one who was thrown is watched for a wall. */
-    private static final int FLIGHT = 40;
-    /** Blocks a tick they must have gone, and the share of it that is left, for a stop to be a blow. */
-    private static final double FAST = 0.5;
-    private static final double LEFT = 0.3;
     private static final double GRAVITY = 0.08;
     private static final double DRAG = 0.91;
     /** Blocks above a wall's foot at which it aims, and the steepest it throws, in blocks a tick. */
@@ -46,18 +43,17 @@ final class Grip {
     @Nullable private LivingEntity who;
     @Nullable private Entity seat;
     private float dealt;
-    @Nullable private Flight flight;
+    @Nullable private Thrown thrown;
 
     /** One who was thrown. */
-    private static final class Flight {
+    private static final class Thrown {
         final LivingEntity who;
         final Vec3 way;
         final float damage;
+        final Flight flight = new Flight();
         Vec3 last;
-        double went;
-        int age;
 
-        Flight(final LivingEntity who, final Vec3 way, final float damage) {
+        Thrown(final LivingEntity who, final Vec3 way, final float damage) {
             this.who = who;
             this.way = way;
             this.damage = damage;
@@ -79,6 +75,7 @@ final class Grip {
         letGo();
         if (e == null || e == life.mob || !e.isAlive() || e.hasPassenger(life.mob)) return;
         if (e.isPassenger()) e.stopRiding();
+        if (e.isSleeping()) e.stopSleeping();
         final Entity s = EntityType.ITEM_DISPLAY.create(life.mob.level());
         if (s == null) return;
         s.addTag(MARK);
@@ -140,7 +137,7 @@ final class Grip {
                 way = new Vec3(to.x / far, 0, to.z / far);
                 // the ticks it takes them there against the air, and what they fall in that time
                 final double left = 1 - far * (1 - DRAG) / Math.max(0.1, speed);
-                final double ticks = left <= 0.05 ? FLIGHT : Math.max(1, Math.log(left) / Math.log(DRAG));
+                final double ticks = left <= 0.05 ? Flight.LASTS : Math.max(1, Math.log(left) / Math.log(DRAG));
                 up = Mth.clamp((to.y + AIM + GRAVITY * ticks * ticks / 2) / ticks, -STEEP, STEEP);
             }
         }
@@ -148,39 +145,34 @@ final class Grip {
             final double turn = Math.toRadians(life.mob.getYRot());
             way = new Vec3(-Math.sin(turn), 0, Math.cos(turn));
         }
-        flight = new Flight(e, new Vec3(way.x * speed, up, way.z * speed), damage);
-        push(flight);
+        thrown = new Thrown(e, new Vec3(way.x * speed, up, way.z * speed), damage);
+        push(thrown);
     }
 
-    private static void push(final Flight f) {
+    private static void push(final Thrown f) {
         f.who.setDeltaMovement(f.way);
         f.who.hurtMarked = true;
     }
 
     /** Each tick: whoever it threw is hurt by the wall that stops them. */
     void tick() {
-        final Flight f = flight;
+        final Thrown f = thrown;
         if (f == null) return;
-        f.age++;
+        if (f.who.isRemoved() || !f.who.isAlive() || f.who.isPassenger() || f.who.level() != life.mob.level()) {
+            thrown = null;
+            return;
+        }
         // a rider set down is put in their place once more in the next tick, which takes their speed: so it is given again
-        if (f.age == 1) push(f);
+        if (f.flight.age() == 0) push(f);
         final Vec3 now = f.who.position();
-        final double went = now.subtract(f.last).horizontalDistance();
+        final double gone = now.subtract(f.last).horizontalDistance();
         f.last = now;
-        if (f.who.isRemoved() || !f.who.isAlive() || f.who.isPassenger() || f.age > FLIGHT) {
-            flight = null;
-            return;
-        }
-        if (f.age > 2 && f.went > FAST && went < f.went * LEFT && walled(f)) {
-            flight = null;
-            if (f.damage > 0) f.who.hurt(life.mob.damageSources().flyIntoWall(), f.damage);
-            return;
-        }
-        if (f.age > 2 && f.who.onGround() && went < FAST) flight = null;
-        f.went = went;
+        final Flight.Now is = f.flight.tick(gone, f.who.onGround(), () -> walled(f));
+        if (is != Flight.Now.FLIES) thrown = null;
+        if (is == Flight.Now.STRUCK && f.damage > 0) f.who.hurt(life.mob.damageSources().flyIntoWall(), f.damage);
     }
 
-    private static boolean walled(final Flight f) {
+    private static boolean walled(final Thrown f) {
         final Vec3 on = new Vec3(f.way.x, 0, f.way.z).normalize().scale(0.6);
         return !f.who.level().noBlockCollision(f.who, f.who.getBoundingBox().inflate(0, -0.1, 0).move(on));
     }
@@ -229,7 +221,7 @@ final class Grip {
         final Ground ground = new Ground(mob);
         for (final Wall w : seen.subList(0, Math.min(TRIED, seen.size()))) {
             final double need = w.far() - mob.getBbWidth() - 1;
-            if (need > 0 && ground.look(w.dx(), w.dz(), need, dev.acemagex.instinct.way.Line.Steep.NEVER).far() < need - 0.01) continue;
+            if (need > 0 && ground.look(w.dx(), w.dz(), need, Line.Steep.NEVER).far() < need - 0.01) continue;
             return new Vec3(mob.getX() + w.dx() * (w.far() - 0.5), mob.getY(), mob.getZ() + w.dz() * (w.far() - 0.5));
         }
         return null;
