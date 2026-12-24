@@ -11,6 +11,7 @@ import dev.acemagex.effluvia.gear.GearTypes;
 import dev.acemagex.effluvia.test.LiveRows.Scene;
 import dev.acemagex.effluvia.world.GasService;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -38,6 +39,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -105,6 +107,12 @@ final class GearRows {
         return stack;
     }
 
+    /** At the collector, with what is in the hand, as the game does it for a player. */
+    private static void click(final ServerLevel level, final FakePlayer player) {
+        player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(AT), Direction.EAST, AT, false));
+    }
+
     private static List<ItemEntity> drops(final ServerLevel level) {
         return level.getEntitiesOfClass(ItemEntity.class, new AABB(AT).inflate(4));
     }
@@ -119,21 +127,32 @@ final class GearRows {
                 .then(1, level -> {
                     box(level, AT.east(4));
                     level.setBlock(AT, TestClouds.COLLECTOR.get().defaultBlockState(), Block.UPDATE_ALL);
-                    cloud(level, AT.east(2), TestClouds.RISING.get(), 3);
+                    cloud(level, AT.east(2), TestClouds.RISING.get(), 4);
                     final FakePlayer player = FakePlayerFactory.getMinecraft(level);
                     player.getInventory().clearContent();
                     player.setShiftKeyDown(false);
                     final Vec3 eye = Vec3.atCenterOf(AT.east(4));
                     player.moveTo(eye.x, eye.y - player.getEyeHeight(), eye.z, 90, 0);
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TestClouds.FILTER.get(), 2));
-                    player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
-                    require(layers(level, AT.east(2), TestClouds.RISING.get()) == 2, "the cloud of 3 layers has " + layers(level, AT.east(2), TestClouds.RISING.get()));
+                    player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+                    require(layers(level, AT.east(2), TestClouds.RISING.get()) == 3, "the cloud of 4 layers has " + layers(level, AT.east(2), TestClouds.RISING.get()));
                     require(player.getMainHandItem().getCount() == 1, "of 2 blank filters " + player.getMainHandItem().getCount() + " are left");
                     require(player.getInventory().contains(imprinted(Fluids.WATER)), "no filter for the gas in sight");
-                    player.setItemInHand(InteractionHand.MAIN_HAND, imprinted(Fluids.WATER));
-                    level.getBlockState(AT).useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND,
-                            new BlockHitResult(Vec3.atCenterOf(AT), Direction.EAST, AT, false));
+                    player.getInventory().clearContent();
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TestClouds.FILTER.get()));
+                    player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+                    require(ItemStack.matches(player.getMainHandItem(), imprinted(Fluids.WATER)), "the last blank filter became " + player.getMainHandItem());
+                    player.setShiftKeyDown(true);
+                    click(level, player);
                     require(player.getMainHandItem().isEmpty(), "the filter stayed in the hand: " + player.getMainHandItem());
+                    click(level, player);
+                    require(ItemStack.matches(player.getMainHandItem(), imprinted(Fluids.WATER)), "sneaking with empty hands took out " + player.getMainHandItem());
+                    player.setItemInHand(InteractionHand.MAIN_HAND, imprinted(Fluids.LAVA));
+                    click(level, player);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, imprinted(Fluids.WATER));
+                    click(level, player);
+                    require(ItemStack.matches(player.getMainHandItem(), imprinted(Fluids.LAVA)), "for the new filter it gave back " + player.getMainHandItem());
+                    player.setShiftKeyDown(false);
                     player.getInventory().clearContent();
                     level.setBlock(AT.east(2), Blocks.GLASS.defaultBlockState(), Block.UPDATE_ALL);
                     cloud(level, beside, TestClouds.SINKING.get(), 4);
@@ -184,6 +203,7 @@ final class GearRows {
                     player.moveTo(AT.getX() + 0.5, AT.getY(), AT.getZ() + 0.5, 0, 0);
                     player.tickCount = 0;
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LANTERN));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
                     require(!isBlue(level, player), "the lamp is blue in clean air");
                     cloud(level, AT.offset(1, 3, 1), TestClouds.RISING.get(), 1);
                     require(isBlue(level, player), "the lamp is not blue near its gas");
@@ -191,20 +211,29 @@ final class GearRows {
                     cloud(level, AT.offset(2, 0, 0), TestClouds.RISING.get(), 1);
                     cloud(level, AT.offset(-1, -1, 0), TestClouds.SINKING.get(), 1);
                     require(!isBlue(level, player), "the lamp stays blue with its gas out of sight");
+                    require(Detecting.look(player.blockPosition(), GasService.INSTANCE.of(level), GasService.INSTANCE.gear().detectors().get(Items.LANTERN)).keySet()
+                            .equals(Set.of("gutter")), "the gas below the feet is not seen");
                     player.getInventory().clearContent();
                 });
     }
 
     private static boolean isBlue(final ServerLevel level, final FakePlayer player) {
         Detecting.tick(player, GasService.INSTANCE.of(level), GasService.INSTANCE.gear());
-        return player.getMainHandItem().has(DataComponents.CUSTOM_MODEL_DATA);
+        final boolean blue = player.getMainHandItem().has(DataComponents.CUSTOM_MODEL_DATA);
+        require(player.getOffhandItem().has(DataComponents.CUSTOM_MODEL_DATA) == blue, "the lamp in the other hand differs");
+        return blue;
     }
 
-    /** The furnace never burns: only the sensor file has it lit. */
+    /**
+     * The furnace never burns: only the sensor file has it lit. The smoker spends a layer every 40 ticks, and the game is
+     * stopped on the very tick of the first, for 60 ticks in which it must not spend another.
+     */
     static Scene sensor() {
         final BlockPos at = AT.east();
         final String met = "effluvia:met/effluvia_test:lit";
-        return new Scene("sensor", "a furnace is lit while its gas is against it, and keeps the reading")
+        final boolean[] stopped = new boolean[1];
+        final Scene scene = new Scene("sensor", "a furnace is lit while its gas is against it and keeps the reading, and a smoker spends gas in its time, but none while the game stands still");
+        return scene
                 .then(1, level -> {
                     box(level, at);
                     level.setBlock(at, Blocks.FURNACE.defaultBlockState(), Block.UPDATE_ALL);
@@ -219,6 +248,20 @@ final class GearRows {
                 .then(22, level -> {
                     require(!level.getBlockState(at).getValue(BlockStateProperties.LIT), "the furnace is still lit with the gas gone");
                     require(!level.getBlockEntity(at).getPersistentData().getBoolean(met), "the reading was not changed");
-                });
+                    level.setBlock(at, Blocks.SMOKER.defaultBlockState(), Block.UPDATE_ALL);
+                    cloud(level, AT, TestClouds.RISING.get(), 8);
+                    scene.listen(ServerTickEvent.Post.class, e -> {
+                        if (!stopped[0] && layers(level, AT, TestClouds.RISING.get()) == 7) {
+                            stopped[0] = true;
+                            e.getServer().tickRateManager().setFrozen(true);
+                        }
+                    });
+                })
+                .then(100, level -> {
+                    level.getServer().tickRateManager().setFrozen(false);
+                    require(stopped[0], "in 40 ticks the smoker spent no layer, or more than one at once");
+                    require(layers(level, AT, TestClouds.RISING.get()) == 7, "with the game stopped the cloud went on to " + layers(level, AT, TestClouds.RISING.get()) + " layers");
+                })
+                .then(70, level -> require(layers(level, AT, TestClouds.RISING.get()) == 6, "70 ticks later there are " + layers(level, AT, TestClouds.RISING.get()) + " layers, not 6"));
     }
 }

@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.Containers;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -91,7 +92,7 @@ public final class CollectorBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState now, final boolean moved) {
         if (!state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof final CollectorEntity collector) {
-            Block.popResource(level, pos, collector.swapFilter(ItemStack.EMPTY));
+            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), collector.swapFilter(ItemStack.EMPTY));
         }
         super.onRemove(state, level, pos, now, moved);
     }

@@ -4,6 +4,7 @@ import dev.acemagex.effluvia.engine.CellAccess;
 import dev.acemagex.effluvia.engine.GasLevel;
 import dev.acemagex.effluvia.engine.Sight;
 import dev.acemagex.effluvia.world.GasService;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,20 +35,31 @@ public final class BlankFilterItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(final Level level, final Player player, final InteractionHand hand) {
         final ItemStack held = player.getItemInHand(hand);
-        return hand == InteractionHand.MAIN_HAND && player instanceof final ServerPlayer p && imprint(p, held)
-                ? InteractionResultHolder.success(held) : InteractionResultHolder.pass(held);
+        // The hand anew: the last blank one makes room there, and the game puts what is handed back here into it.
+        return player instanceof final ServerPlayer p && imprint(p, held)
+                ? InteractionResultHolder.success(player.getItemInHand(hand)) : InteractionResultHolder.pass(held);
     }
 
     /** The click is used up on the client whether or not a gas is there, or it would send a second one for the item itself. */
     @Override
     public InteractionResult useOn(final UseOnContext context) {
-        if (context.getHand() != InteractionHand.MAIN_HAND) {
-            return InteractionResult.PASS;
-        }
         if (!(context.getPlayer() instanceof final ServerPlayer player)) {
             return InteractionResult.CONSUME;
         }
-        return imprint(player, context.getItemInHand()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        // NeoForge takes what changes during a click for blocks placed, and gives it back if a mod forbids placing here.
+        final Level level = context.getLevel();
+        final boolean captures = level.captureBlockSnapshots;
+        level.captureBlockSnapshots = false;
+        try {
+            return imprint(player, context.getItemInHand()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        } finally {
+            level.captureBlockSnapshots = captures;
+        }
+    }
+
+    @Override
+    public boolean doesSneakBypassUse(final ItemStack stack, final LevelReader level, final BlockPos pos, final Player player) {
+        return level.getBlockState(pos).getBlock() instanceof CollectorBlock;
     }
 
     /** Imprints one of these with the gas in the player's sight, which gives up a layer for it. */
