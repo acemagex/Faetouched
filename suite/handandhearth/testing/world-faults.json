@@ -398,8 +398,8 @@
     },
     {
       "name": "how many there are is lost with a save",
-      "key": "handandhearth/made-any",
-      "row": "handandhearth-alters",
+      "key": "handandhearth/stack-made-once",
+      "row": "handandhearth-made",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
       "from": "in.putInt(key + COUNT, stack.getCount());",
       "to": ""

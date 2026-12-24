@@ -60,7 +60,6 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `sneaks` | Sneaking with an empty main hand takes a half-worked piece off a heap without its shears, the off hand full; the key held on does not place it; what is finished stays |
 | `machines` | Real hoppers above and below a rack; asking alone; what is taken in parts |
 | `made` | A finished thing is made once: asked for many times, saved, lifted by hand and fallen; with a listener that fails, and with one that takes the block away |
-| `alters` | An outcome that leaves nothing frees the layer; one that leaves 200 loses none of them, saved whole and in part, to a machine and to a hand |
 | `regrows` | A layer that starts over gives all or nothing |
 | `piles` | `Stacks.pile`: how much goes, and where none begins |
 | `falls` | A rack taken away drops each layer as it stands |
@@ -76,6 +75,7 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `shrinks` | What a save has at a place the block no longer has falls beside it |
 | `sends` | What a rack offers, which place a table names, three bricks to two places and one to the player, and a full table's word |
 | `guards` | Behind a touch guard nothing is laid, lifted, filled or sent |
+| `alters` | An outcome that leaves nothing frees the layer; one that leaves 200 loses none of them, saved whole and in part, to a machine and to a hand |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. No planted fault runs these two |
 
