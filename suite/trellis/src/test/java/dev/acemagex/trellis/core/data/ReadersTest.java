@@ -1,15 +1,20 @@
 package dev.acemagex.trellis.core.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.acemagex.trellis.FakeHost;
 import dev.acemagex.trellis.TestData;
 import dev.acemagex.trellis.core.rules.Defs.Settings;
 import dev.acemagex.trellis.core.rules.GardenData;
+import dev.acemagex.trellis.core.rules.GardenSession;
 import dev.acemagex.trellis.core.rules.Kinds.Mechanic;
+import dev.acemagex.trellis.core.rules.Tile;
+import dev.acemagex.trellis.core.rules.TileState.Top;
 import java.util.EnumSet;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -162,6 +167,86 @@ class ReadersTest {
         assertEquals(7, m.data().pairs().all().size());
         assertEquals(7, l.data().pairs().all().size(), "the good pairs file still loads");
         assertEquals(10, l.data().tiers().size());
+    }
+
+    @Test
+    void aMixsWeightsAreWholeNumbersAndTheirSumIsOneToo() {
+        final TrellisReaders.Files f = TestData.files();
+        final JsonObject tier = f.tiers().get(TestData.id("tier5")).getAsJsonObject();
+        for (final String kind : List.of("weeds", "pests")) {
+            final String a = TestData.id(kind.equals("weeds") ? "creepvine" : "nibbler");
+            final String b = TestData.id(kind.equals("weeds") ? "thornrush" : "mothling");
+            // together past the largest int: such a tier was read without a word, and its gardens broke as they drew one
+            tier.add(kind, mix(a, 2_000_000_000, b, 2_000_000_000));
+            assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be 1 to 1000000"), kind);
+            tier.add(kind, mix(a, 1.9, b, 1));
+            assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be a whole number"), kind);
+            final JsonObject wordy = mix(a, 1, b, 1);
+            wordy.addProperty(a, "often");
+            tier.add(kind, wordy);
+            assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be a number"), kind);
+            tier.add(kind, mix(a, 0, b, 1));
+            assertTrue(any(TrellisReaders.read(f).refused(), "tier trellis_test:tier5: " + kind + ": " + a + " must be 1 to 1000000"), kind);
+            // the control: the heaviest a mix may hold is read, and its garden draws from it
+            tier.add(kind, mix(a, 1_000_000, b, 1_000_000));
+            tier.addProperty("pest_interval", 30);
+            tier.addProperty("pest_cap", 8);
+            final TrellisReaders.Loaded l = TrellisReaders.read(f);
+            assertEquals(List.of(), l.refused());
+            final GardenSession s = GardenSession.begin(TestData.ids("saltreed", "dewcap", "glimmerbean", "thimbleroot"), 12, 12, 42, l.data(), new FakeHost()).session();
+            for (int k = 0; k < 60 * GardenSession.TPS; k++) s.tick();
+        }
+    }
+
+    private static JsonObject mix(final String a, final double first, final String b, final double second) {
+        final JsonObject o = new JsonObject();
+        o.addProperty(a, first);
+        o.addProperty(b, second);
+        return o;
+    }
+
+    @Test
+    void numbersTheRulesCannotCountInTicksAreRefused() {
+        // arrivals are counted off one by one: an interval of nearly nothing, or a rush without end, held the server's tick for good
+        for (final String key : List.of("weed_interval", "pest_interval", "timer")) refusedAt("tier", "tier5", key, 1e-300, " must be at least 0.05");
+        refusedAt("tier", "tier5", "defence_multiplier", 101, " above 100");
+        // a step under a tick is none: a plant was ripe while its tile showed a seedling for good
+        for (final String key : List.of("growth", "water", "wilt", "fertility")) refusedAt("species", "dewcap", key, 0.02, " must be at least 0.05");
+        refusedAt("weed", "creepvine", "fertility", 0.02, " must be at least 0.05");
+        for (final String key : List.of("refill", "eat_seconds")) refusedAt("settings", "settings", key, 0.02, " must be at least 0.05");
+        // and past what a tick count holds, it turned around: a plant that takes for ever was ripe at once, a spent charge back at once
+        final String most = " must be at most 1000000";
+        for (final double huge : new double[] { 1_000_001, 2e17, 1e300 }) {
+            for (final String key : List.of("weed_interval", "pest_interval", "timer")) refusedAt("tier", "tier5", key, huge, most);
+            for (final String key : List.of("growth", "water", "wilt", "fertility", "hardiness")) refusedAt("species", "dewcap", key, huge, most);
+            refusedAt("weed", "creepvine", "fertility", huge, most);
+            refusedAt("pest", "nibbler", "strength", huge, most);
+            for (final String key : List.of("refill", "eat_seconds", "water_boost")) refusedAt("settings", "settings", key, huge, most);
+        }
+        refusedAt("weed", "creepvine", "format", 1.7, "");
+        // the control: the least growth is read, and is a step
+        final TrellisReaders.Files f = TestData.files();
+        f.species().get(TestData.id("dewcap")).getAsJsonObject().addProperty("growth", 0.05);
+        final TrellisReaders.Loaded l = TrellisReaders.read(f);
+        assertEquals(List.of(), l.refused());
+        final GardenSession s = GardenSession.begin(TestData.ids("saltreed", "dewcap", "glimmerbean", "thimbleroot"), 12, 12, 42, l.data(), new FakeHost()).session();
+        s.testPutPlant(new Tile(5, 5), TestData.id("dewcap"));
+        for (int k = 0; k < 3; k++) s.tick();
+        assertEquals(3, assertInstanceOf(Top.Plant.class, s.tile(new Tile(5, 5)).top()).stage(), "three steps of a tick each");
+    }
+
+    private static void refusedAt(final String kind, final String file, final String key, final double value, final String why) {
+        final TrellisReaders.Files f = TestData.files();
+        final var files = switch (kind) {
+            case "tier" -> f.tiers();
+            case "species" -> f.species();
+            case "weed" -> f.weeds();
+            case "pest" -> f.pests();
+            default -> f.settings();
+        };
+        files.get(TestData.id(file)).getAsJsonObject().addProperty(key, value);
+        final List<String> refused = TrellisReaders.read(f).refused();
+        assertTrue(any(refused, kind + " trellis_test:" + file + ": " + key + why), key + " " + value + ": " + refused);
     }
 
     @Test

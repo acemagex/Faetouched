@@ -10,10 +10,12 @@ import dev.acemagex.cantrip.data.Definitions;
 import dev.acemagex.cantrip.data.ReadEnv;
 import dev.acemagex.cantrip.piece.Pieces;
 import dev.acemagex.cantrip.staff.CantripItems;
+import dev.acemagex.cantrip.staff.Making;
 import dev.acemagex.cantrip.staff.Staves;
 import dev.acemagex.cantrip.station.Stations;
 import dev.acemagex.cantrip.test.ChannelRows;
 import dev.acemagex.cantrip.test.Rows;
+import dev.acemagex.cantrip.test.ShownRows;
 import dev.acemagex.cantrip.test.SlicePack;
 import dev.acemagex.cantrip.world.CantripEntities;
 import dev.acemagex.cantrip.world.Worlds;
@@ -75,6 +77,7 @@ public final class Cantrip {
         if (TEST) {
             modBus.addListener(AddPackFindersEvent.class, SlicePack::onAddPackFinders);
             modBus.addListener(RegisterHeddleEvent.class, ChannelRows::registerHeddle);
+            modBus.addListener(RegisterHeddleEvent.class, ShownRows::registerHeddle);
             LOG.warn("Cantrip: -Dcantrip.test=true: the vertical slice's datapack is added");
         }
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(
@@ -87,6 +90,7 @@ public final class Cantrip {
         CASTING.register(NeoForge.EVENT_BUS);
         modBus.addListener(RegisterPayloadHandlersEvent.class, e -> Messages.register(e, CASTING));
         modBus.addListener(RegisterHeddleEvent.class, WORLDS::registerHeddle);
+        modBus.addListener(RegisterHeddleEvent.class, Making::registerHeddle);
         modBus.addListener(RegisterHeddleEvent.class, CASTING::registerHeddle);
         if (rows != null) NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> rows.tick());
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> STAVES.clear());
