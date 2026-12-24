@@ -87,9 +87,14 @@ dependencies {
             include 'META-INF/jarjar/net.caffeinemc.sodium-neoforge-*-mod.jar'
         }.files
     })
-    // Create is only opened for the Flywheel nested in it.
+    // Create is only opened for the Flywheel nested in it. The helper switch is tested on Flywheel's own executor.
     createShell "maven.modrinth:create:${create_modrinth_version}"
     compileOnly files(provider {
+        zipTree(configurations.createShell.singleFile).matching {
+            include 'META-INF/jarjar/flywheel-neoforge-*.jar'
+        }.files
+    })
+    testImplementation files(provider {
         zipTree(configurations.createShell.singleFile).matching {
             include 'META-INF/jarjar/flywheel-neoforge-*.jar'
         }.files

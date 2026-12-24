@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 329,
-  "total_kb": 2089.4,
+  "doc_count": 332,
+  "total_kb": 2105,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -25,6 +25,7 @@
       "relates_to": [],
       "used_by": [
         "fixes/docs/development.md",
+        "fixes/docs/flywheel-helpers.md",
         "fixes/docs/immersive-portals.md",
         "fixes/docs/runtime-and-ui.md",
         "fixes/docs/worldgen-and-c2me.md"
@@ -38,8 +39,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 7137,
-      "kb": 7,
+      "bytes": 7412,
+      "kb": 7.2,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -57,6 +58,27 @@
       "related_by": [
         "knowledge/decisions/0017-faetouched-fixes.md"
       ]
+    },
+    "fixes/docs/flywheel-helpers.md": {
+      "id": "fixes/docs/flywheel-helpers.md",
+      "title": "Faetouched Fixes: Flywheel's Helper Threads",
+      "summary": "The trial switch /flywheel_helpers: Flywheel's helper threads as they are, at priority 7, or not used, against hitches over new land, and what was measured.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 7766,
+      "kb": 7.6,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/flywheel/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
     },
     "fixes/docs/immersive-portals.md": {
       "id": "fixes/docs/immersive-portals.md",
@@ -87,12 +109,12 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Canonical router and status matrix for Faetouched Fixes (1.20.0): 11 active fixes, 6 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.22.0): 11 active fixes, a Flywheel trial switch, 6 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5149,
-      "kb": 5,
+      "bytes": 5484,
+      "kb": 5.4,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -2431,26 +2453,29 @@
       "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 15939,
-      "kb": 15.6,
+      "updated": "2026-12-24",
+      "bytes": 14119,
+      "kb": 13.8,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
         "tools/headless-slots.js",
-        "tools/game-pause.js",
         "tools/headless-test.json"
       ],
       "depends_on": [],
       "relates_to": [
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
         "knowledge/guides/testing/test-packs.md",
+        "knowledge/guides/testing/where-jobs-run.md",
+        "knowledge/guides/testing/while-the-author-plays.md",
         "knowledge/lessons/suite-and-testing.md"
       ],
       "used_by": [],
       "related_by": [
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
         "knowledge/guides/testing/test-packs.md",
+        "knowledge/guides/testing/where-jobs-run.md",
+        "knowledge/guides/testing/while-the-author-plays.md",
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
@@ -2460,9 +2485,9 @@
       "summary": "Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1195,
-      "kb": 1.2,
+      "updated": "2026-12-24",
+      "bytes": 1457,
+      "kb": 1.4,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2496,6 +2521,53 @@
       "used_by": [],
       "related_by": [
         "knowledge/guides/refresh-reference.md",
+        "knowledge/guides/testing/headless-server.md"
+      ]
+    },
+    "knowledge/guides/testing/where-jobs-run.md": {
+      "id": "knowledge/guides/testing/where-jobs-run.md",
+      "title": "Where Jobs Run",
+      "summary": "One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 4223,
+      "kb": 4.1,
+      "depth": 2,
+      "covers": [
+        "tools/jobs.js",
+        "tools/jobs.json",
+        "tools/github-twin.js",
+        ".github/workflows/twin.yml"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/testing/headless-server.md"
+      ]
+    },
+    "knowledge/guides/testing/while-the-author-plays.md": {
+      "id": "knowledge/guides/testing/while-the-author-plays.md",
+      "title": "While the Author Plays",
+      "summary": "Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 4030,
+      "kb": 3.9,
+      "depth": 2,
+      "covers": [
+        "tools/game-pause.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md"
+      ],
+      "used_by": [],
+      "related_by": [
         "knowledge/guides/testing/headless-server.md"
       ]
     },
@@ -2665,9 +2737,9 @@
       "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 6724,
-      "kb": 6.6,
+      "updated": "2026-12-24",
+      "bytes": 7223,
+      "kb": 7.1,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -3379,8 +3451,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 5714,
-      "kb": 5.6,
+      "bytes": 6127,
+      "kb": 6,
       "depth": 3,
       "covers": [],
       "depends_on": [],
