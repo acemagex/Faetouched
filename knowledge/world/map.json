@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 340,
-  "total_kb": 2190.1,
+  "total_kb": 2190.4,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4761,7 +4761,7 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -6680,7 +6680,7 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.2), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -6705,7 +6705,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7850,
+      "bytes": 7896,
       "kb": 7.7,
       "depth": 3,
       "covers": [
@@ -6746,9 +6746,9 @@
       "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3906,
-      "kb": 3.8,
+      "updated": "2026-12-23",
+      "bytes": 4034,
+      "kb": 3.9,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/rules.schema.json"
@@ -6789,8 +6789,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2410,
-      "kb": 2.4,
+      "bytes": 2570,
+      "kb": 2.5,
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
