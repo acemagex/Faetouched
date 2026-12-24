@@ -42,22 +42,24 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 | with the button up | a right click on a choice | a right click on nothing |
 
 - **A tap only opens it:** let go within a quarter of a second, and where the fan opened, the fan stays for a click. So two clicks in one place pick the choice in the middle, on a fast server and on a slow one.
-- **A second click in the same place counts even while walking.** For half a second after it opened, a player whose view has hardly turned (3 degrees) still points at what they pointed at, though the ring stays where it is.
+- **A quick second click counts even while walking.** The ring stays where it opened, so it slides from under the crosshair of a player who walks. For the first 0.4 seconds the middle counts for everyone who looks where they did, or at the spot they looked at then, or between the two (within 4 degrees). Turning to a choice while standing is never taken for that.
 - **A press works one fan.** If a pick opens another fan, letting go does nothing in it.
 - **A full bar only makes a choice ready.** Letting go picks it, and looking away empties the bar, so reading a price with the button down never buys.
 - **A pick that fails to happen leaves the fan open:** on a grey choice, or let go too early. From then on a click picks.
-- **The left button closes it** and still strikes what it was aimed at. No right click reaches the world until the button has come up again. A mod that counts presses of its own asks `HelveClientApi.pressTaken()`: a press may have begun before the fan came, and picked from it.
+- **The left button closes it** and still strikes what it was aimed at. No right click reaches the world until the button has come up again. A mod that counts presses of its own asks `HelveClientApi.pressTaken()`: a press may have begun before the fan came, and picked from it, been let go on a grey choice, or been down as the fan closed.
 - **It also closes** after half a second of looking well away, 2 blocks of walking, or when a screen opens.
 
 ## Where It Stands
 
-1.5 blocks from the eye, around the crosshair if the player looks nearly at what the fan is about or far away from it, otherwise on the way there. A flat one is always around the crosshair. It then stays where it is.
+1.5 blocks from the eye, around the crosshair, wherever the thing it is about lies: what lights up there is what a click picks. It then stays where it is.
+
+**What it is about** only says how far away the player looked as it opened. That tells a second click on that thing from a turn to a choice.
 
 **Nothing in the world covers it,** neither a plant nor a wall nor a creature, and it is as bright at night as by day: it is one of [Heddle's scenes in front](../../heddle/docs/scenes-in-front.md). It can stand inside a wall or behind it, and is picked there all the same.
 
 **Straight down it is cramped:** looking lower than about 70 degrees, the bottom choice lies past straight down, and the player must turn round to reach it.
 
-**How a choice looks:** a dark sheet behind it (`assets/helve/models/heddle_prop/fan_sheet.json`), its tag at the sheet's lower edge, and a red ✖ on a grey one. The one looked at is larger. The sizes, the sheet and the ✖ are placeholders.
+**How a choice looks:** a dark sheet behind it (`assets/helve/models/heddle_prop/fan_sheet.json`), its tag at the sheet's lower edge, and a red ✖ on a grey one. The one looked at is larger, and never wider than its sheet. The sizes, the sheet and the ✖ are placeholders.
 
 ## What the Owner Hears
 

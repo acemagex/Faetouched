@@ -1,0 +1,114 @@
+package dev.acemagex.helve.client;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import dev.acemagex.helve.client.OpenFan.Aim;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
+
+/** Where a fan stands, and what a player who moves on points at. */
+class OpenFanTest {
+
+    private static final ResourceKey<Level> WHERE = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld"));
+    private static final Vec3 TILE = new Vec3(0.5, 64, 0.5);
+    /** Which of the nine choices lies in the middle. */
+    private static final int MIDDLE = 2;
+    /** Blocks a tick, as fast as a player walks. */
+    private static final double WALK = 0.216;
+
+    private static Vec3 turned(final double yaw, final double pitch) {
+        return Vec3.directionFromRotation((float) pitch, (float) yaw);
+    }
+
+    private static OpenFan open(final boolean flat, final Vec3 eye, final Vec3 view, final double yaw) {
+        return OpenFan.at(1, flat, new FanRing(9, MIDDLE), TILE, WHERE, eye, view, (float) yaw, eye.subtract(0, 1.62, 0), new FanHand(false, false));
+    }
+
+    private static int picked(final OpenFan f, final int age, final Vec3 eye, final Vec3 view) {
+        final Aim a = f.aimed(age, eye, view);
+        return a == null ? -1 : f.ring().at(a.right(), a.up());
+    }
+
+    private static Vec3 to(final Vec3 at, final Vec3 eye) {
+        return at.subtract(eye).normalize();
+    }
+
+    /** Wherever the tile lies by the time the ring comes: also 20 to 34 degrees off, as after half a block of walking past a near one. */
+    @Test
+    void itOpensRoundTheCrosshairHoweverFarOffTheTileLies() {
+        for (final double far : new double[] {0.7, 1.5, 2.5, 4}) {
+            final Vec3 eye = TILE.add(0, 1.62, -far);
+            final double down = Math.toDegrees(Math.atan2(1.62, far));
+            for (int off = -90; off <= 90; off += 3) {
+                final Vec3 view = turned(off, down);
+                final OpenFan f = open(false, eye, view, off);
+                assertEquals(0, f.middle().distanceTo(eye.add(view.scale(FanRing.REACH))), 1e-6);
+                for (int age = 0; age < 30; age++) assertEquals(MIDDLE, picked(f, age, eye, view), "a second click where the first was, " + off + " degrees off a tile " + far + " blocks away");
+            }
+        }
+    }
+
+    /** Between two clicks a player walks on, and keeps the tile in sight, or looks on as before, or something between the two. */
+    @Test
+    void aQuickSecondClickMeetsTheMiddleWhileWalking() {
+        for (final boolean flat : new boolean[] {false, true}) for (final double far : new double[] {0.7, 1.5, 2.5, 4}) for (int way = 0; way < 360; way += 30) {
+            final Vec3 eye = TILE.add(0, 1.62, -far);
+            final Vec3 view = to(TILE, eye);
+            final OpenFan f = open(flat, eye, view, 0);
+            for (int age = 0; age <= 8; age++) {
+                final Vec3 now = eye.add(turned(way, 0).scale(WALK * age));
+                for (final double follows : new double[] {0, 0.3, 0.7, 1}) {
+                    final Vec3 looks = view.lerp(to(TILE, now), follows).normalize();
+                    assertEquals(MIDDLE, picked(f, age, now, looks), "flat " + flat + ", " + far + " blocks away, walking " + way + " degrees off, after " + age + " ticks, following by " + follows);
+                }
+            }
+        }
+    }
+
+    @Test
+    void whoStandsAndTurnsToAChoiceHasItAtOnce() {
+        for (final boolean flat : new boolean[] {false, true}) for (final double pitch : new double[] {-80, 0, 40, 65}) {
+            final Vec3 eye = TILE.add(0, 1.62, -2);
+            final OpenFan f = open(flat, eye, turned(20, pitch), 20);
+            for (int i = 0; i < 9; i++) {
+                final FanRing.Spot s = f.ring().spots().get(i);
+                final Vec3 choice = f.middle().add(f.right().scale(s.right())).add(f.up().scale(s.up()));
+                assertEquals(i, picked(f, 0, eye, to(choice, eye)), "choice " + i + ", looking down " + pitch);
+            }
+        }
+    }
+
+    /** The ring stays where it is: once a second click is no longer to be thought of, it is picked from as it is seen. */
+    @Test
+    void laterItIsWhereItIsSeen() {
+        final Vec3 eye = TILE.add(0, 1.62, -2.5);
+        final Vec3 view = to(TILE, eye);
+        final OpenFan f = open(false, eye, view, 0);
+        final Vec3 now = eye.add(0.6, 0, 0);
+        assertEquals(MIDDLE, picked(f, 8, now, view));
+        assertNotEquals(MIDDLE, picked(f, 9, now, view), "the ring has stayed behind");
+        assertEquals(MIDDLE, picked(f, 9, now, to(f.middle(), now)));
+        assertEquals(MIDDLE, picked(open(true, eye, view, 0), 9, now, view), "a flat one goes along");
+        assertNull(f.aimed(9, now, view.reverse()), "behind the player");
+    }
+
+    /** The spot is one place as far away as the tile, so a step beside it is not taken for looking at it. */
+    @Test
+    void whoLooksElsewhereWhileWalkingChooses() {
+        final Vec3 eye = TILE.add(0, 1.62, -2.5);
+        final OpenFan f = open(false, eye, to(TILE, eye), 0);
+        final Vec3 now = eye.add(0.4, 0, 0);
+        for (final int i : List.of(0, 5)) {   // the topmost and the one opposite: a step to the side leads to neither
+            final FanRing.Spot s = f.ring().spots().get(i);
+            final Vec3 choice = f.middle().add(f.right().scale(s.right())).add(f.up().scale(s.up()));
+            assertEquals(i, picked(f, 5, now, to(choice, now)));
+        }
+    }
+}

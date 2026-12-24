@@ -13,9 +13,10 @@ public final class HelveClientApi {
     }
 
     /**
-     * True while the right button's present press has already picked from a fan or closed one, and until the end of the client
-     * tick in which it comes up. A press may begin before the fan of an earlier one has come: a mod that counts presses of its
-     * own asks this at the end of each tick, after Helve (a listener of low priority), and forgets a press that is taken.
+     * True once a fan has used the right button's present press, until the end of the client tick in which it comes up: it
+     * picked or closed one, was let go to choose what can't be picked so, or was down as one closed for any other reason. A press
+     * may begin before the fan of an earlier one has come: a mod that counts presses of its own asks this at the end of each
+     * tick, after Helve (a listener of low priority), and forgets a press that is taken.
      */
     public static boolean pressTaken() {
         final BooleanSupplier now = pressTaken;
