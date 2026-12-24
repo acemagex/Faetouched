@@ -61,6 +61,7 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
   - HUD row draws at `hud_offset = -12` (above crosshair, clear of attack indicator).
   - Block cues default to `cue_draw = "shared"` with `"own"` fallback for shader packs where shared cues disappear under water.
   - Drawings render within `drawing_distance = 32` blocks in unsorted layer order (bodies before ribbons/marks) using Heddle's own buffer source (except entity-attached drawings and free-point tinted decals).
+  - `Drawing.Text` (0.25.0) lays wrapped `Component`s over every layer, drawn as the game draws a text display; `Scenes.size` measures one.
   - Surface darkening (`Blend.DARKEN`) renders on the block-cracks pass (`drawing_darken = "tint"` fallback); `Drawing.Mark` supports world-anchored `grain` noise (`0..1`) via cached textures.
   - See-through pass uses explicit `SeenThrough.STATE` in fixed order: **face-set outlines → block outlines → chip outlines → x-ray guides**.
   - Face-set outlines default to `FaceOutline.Edges.NEAR` and cut out visible scene props/drawings/bodies so outlines never draw over spikes or ribbons.
