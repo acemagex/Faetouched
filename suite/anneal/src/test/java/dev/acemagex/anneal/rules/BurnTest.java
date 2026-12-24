@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.anneal.rules.Burn.Pull;
 import dev.acemagex.anneal.rules.Burn.Zone;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ class BurnTest {
         int soonest = LONGEST;
         for (int t = 1; t < LONGEST && !burn.charge().over(); t++) {
             if (t - last >= FURNACE.stroke() && smith.pulls(t, burn.flame(FURNACE, IRON), last)) {
-                final Burn.Pulled p = burn.pulled(FURNACE, IRON);
+                final Burn.Pulled p = burn.pulled(FURNACE, IRON, true);
                 burn = p.burn();
                 last = t;
                 if (p.pull() == Pull.TOLD) told = t;
@@ -137,7 +138,7 @@ class BurnTest {
         for (int i = 0; i < 300; i++) {
             Burn burn = Burn.lit(Charge.of(1 + random.nextInt(4), random.nextLong()), random.nextInt(3000));
             for (int t = random.nextInt(1500); t > 0; t--) {
-                if (random.nextInt(20) == 0) burn = burn.pulled(FURNACE, IRON).burn();
+                if (random.nextInt(20) == 0) burn = burn.pulled(FURNACE, IRON, true).burn();
                 burn = burn.step(FURNACE, IRON);
             }
             final int layers = burn.charge().layers();
@@ -155,10 +156,10 @@ class BurnTest {
         for (int seed = 0; seed < BURNS; seed++) {
             Burn burn = Burn.lit(Charge.of(4, seed), PLENTY);
             for (int t = 0; t < 1000 && burn.charge().right() < 100; t++) {
-                if (burn.flame(FURNACE, IRON) < 1040) burn = burn.pulled(FURNACE, IRON).burn();
+                if (burn.flame(FURNACE, IRON) < 1040) burn = burn.pulled(FURNACE, IRON, true).burn();
                 burn = burn.step(FURNACE, IRON);
             }
-            for (int t = 0; t < 200 && burn.extra() < FURNACE.most(); t++) burn = burn.step(FURNACE, IRON).pulled(FURNACE, IRON).burn();
+            for (int t = 0; t < 200 && burn.extra() < FURNACE.most(); t++) burn = burn.step(FURNACE, IRON).pulled(FURNACE, IRON, true).burn();
             assertEquals(FURNACE.most(), burn.extra(), "not a full blast");
             final Charge left = burn.charge();
             for (int t = 0; t < 20 * 3600; t++) burn = burn.step(FURNACE, IRON);
@@ -175,7 +176,7 @@ class BurnTest {
         Burn burn = Burn.lit(Charge.of(4, 3), PLENTY);
         Pull pull = Pull.NOTHING;
         for (int t = 0; t < 1000 && pull != Pull.TOLD; t++) {
-            final Burn.Pulled p = burn.pulled(FURNACE, IRON);
+            final Burn.Pulled p = burn.pulled(FURNACE, IRON, true);
             pull = p.pull();
             burn = p.burn().step(FURNACE, IRON);
         }
@@ -185,7 +186,7 @@ class BurnTest {
         assertEquals(Burn.UNTOLD, burn.step(FURNACE, IRON).told());
         assertTrue(burn.step(FURNACE, IRON).burnt() < burn.burnt(), "it recovers as it leaves white");
         for (int t = 0; t < 1000 && pull != Pull.BURNT_AWAY; t++) {
-            final Burn.Pulled p = burn.pulled(FURNACE, IRON);
+            final Burn.Pulled p = burn.pulled(FURNACE, IRON, true);
             if (p.pull() == Pull.BURNT_AWAY) assertTrue(burn.told() >= IRON.grace(), "the old word counted");
             pull = p.pull();
             burn = p.burn().step(FURNACE, IRON);
@@ -198,7 +199,7 @@ class BurnTest {
     @Test
     void layersThatHaveFormedAreSafe() {
         final Burn hot = new Burn(new Charge(2, 2, 2, 50, 900, 0, 0, 1), FURNACE.most(), 0, 0, IRON.burn().most(), IRON.grace(), PLENTY);
-        final Burn.Pulled p = hot.pulled(FURNACE, IRON);
+        final Burn.Pulled p = hot.pulled(FURNACE, IRON, true);
         assertEquals(Pull.BURNT_AWAY, p.pull());
         assertEquals(2, p.burn().charge().made());
         assertEquals(1, p.burn().charge().ore());
@@ -206,11 +207,38 @@ class BurnTest {
     }
 
     @Test
+    void theLastLayerLeavesTheFlameAsItWas() {
+        for (int seed = 0; seed < 50; seed++) {
+            final Charge last = new Charge(1, 3, 3, IRON.forms() - 1, 1500, 0, 0, seed);
+            final double alone = FURNACE.alone(IRON, last.draught());
+            final Burn formed = new Burn(last, 1080 - alone, 0, 0, 0, Burn.UNTOLD, PLENTY).step(FURNACE, IRON);
+            assertTrue(formed.charge().over());
+            between(1078, 1080, formed.flame(FURNACE, IRON), "the flame as the last layer formed");
+            final Burn.Pulled burnt = new Burn(last, 1170 - alone, 0, 0, IRON.burn().most(), IRON.grace(), PLENTY).pulled(FURNACE, IRON, true);
+            assertEquals(Pull.BURNT_AWAY, burnt.pull());
+            assertTrue(burnt.burn().charge().over() && burnt.burn().flame(FURNACE, IRON) >= 1170, "it sank as the last layer burnt away");
+        }
+        assertEquals(1149, IRON.kept(1300), "what is left is not as hot as metal that burns");
+        assertEquals(1000, new Smelt(1000, 1000.5, 400, IRON.burn()).kept(1300), "a last colour of half a degree");
+    }
+
+    /** One smith told is not everyone told. */
+    @Test
+    void whoWasNotThereForTheWordHearsItFirst() {
+        final Burn told = new Burn(Charge.of(4, 3), FURNACE.most(), 0, 0, IRON.burn().most(), IRON.grace(), PLENTY);
+        assertEquals(Pull.BURNT_AWAY, told.pulled(FURNACE, IRON, true).pull());
+        final Burn.Pulled other = told.pulled(FURNACE, IRON, false);
+        assertEquals(Pull.TOLD, other.pull());
+        assertEquals(0, other.burn().told(), "the time after the word begins again for both");
+        assertEquals(4, other.burn().charge().layers());
+    }
+
+    @Test
     void withoutFuelItWaits() {
         final Burn dry = new Burn(new Charge(3, 1, 1, 50, 450, 9, 4, 1), 200, 0, 0, 30, Burn.UNTOLD, 0);
         assertTrue(dry.starved());
-        assertEquals(Pull.STARVED, dry.pulled(FURNACE, IRON).pull());
-        assertEquals(dry, dry.pulled(FURNACE, IRON).burn(), "a pull does nothing to it");
+        assertEquals(Pull.STARVED, dry.pulled(FURNACE, IRON, true).pull());
+        assertEquals(dry, dry.pulled(FURNACE, IRON, true).burn(), "a pull does nothing to it");
         final Burn later = dry.step(FURNACE, IRON);
         assertEquals(dry.charge(), later.charge(), "nothing counts");
         assertTrue(later.extra() < dry.extra() && later.burnt() < dry.burnt(), "it only sinks");
@@ -222,7 +250,7 @@ class BurnTest {
         Burn burn = Burn.lit(Charge.of(1, 1), PLENTY);
         for (int t = 0; t < 5000; t++) burn = burn.step(FURNACE, IRON);
         assertEquals(PLENTY - FURNACE.rest(), burn.fuel());
-        assertTrue(burn.pulled(FURNACE, IRON).burn().step(FURNACE, IRON).fuel() < burn.fuel(), "a pull wakes it");
+        assertTrue(burn.pulled(FURNACE, IRON, true).burn().step(FURNACE, IRON).fuel() < burn.fuel(), "a pull wakes it");
     }
 
     /** One layer takes 20 seconds of the right flame, and a charcoal burns for longer than that. */
@@ -246,7 +274,32 @@ class BurnTest {
     @Test
     void aFurnaceThatNeverBurnsTheMetalDoesNotSuitIt() {
         assertTrue(FURNACE.suits(IRON));
-        assertFalse(new Bloomery(880, 80, 100, 300, 300, 12, 150, 4, 100, 1).suits(IRON), "a key held down would bring a perfect charge from a layer that draws badly");
+        for (final Bloomery weak : List.of(
+                new Bloomery(880, 80, 100, 300, 300, 12, 150, 4, 100, 1),
+                new Bloomery(880, 80, 0, 400, 300, 12, 150, 4, 100, 1),
+                new Bloomery(880, 80, 10, 400, 300, 12, 150, 4, 100, 1),
+                new Bloomery(880, 80, 30, 400, 100, 12, 150, 4, 100, 1),
+                new Bloomery(880, 80, 100, 400, 120, 60, 150, 4, 100, 1),
+                new Bloomery(880, 80, 4, 400, 5000, 12, 150, 4, 100, 1))) {
+            assertFalse(weak.suits(IRON), "a key held down would bring good metal from " + weak);
+        }
+    }
+
+    /** Whatever a furnace's file says: where it takes an ore, a key held down brings nothing of it. */
+    @Test
+    void aFurnaceThatTakesAnOreLosesItToAKeyHeldDown() {
+        final Random random = new Random(11);
+        int takes = 0;
+        for (int i = 0; i < 300; i++) {
+            final Bloomery any = new Bloomery(600 + 500 * random.nextDouble(), 200 * random.nextDouble(), 300 * random.nextDouble() * random.nextDouble(), 100 + 900 * random.nextDouble(),
+                    20 + 3000 * random.nextDouble() * random.nextDouble(), 1 + random.nextInt(60), 300 * random.nextDouble(), 4, 100, 1);
+            if (!any.suits(IRON)) continue;
+            takes++;
+            Burn burn = Burn.lit(Charge.of(4, i), PLENTY);
+            for (int t = 0; t < 60_000 && !burn.charge().over(); t++) burn = burn.pulled(any, IRON, true).burn().step(any, IRON);
+            assertTrue(burn.charge().over() && burn.charge().made() == 0, any + " gave " + burn);
+        }
+        between(50, 250, takes, "how many of 300 take it");
     }
 
     @Test
@@ -272,14 +325,14 @@ class BurnTest {
         assertEquals(0, Charge.of(4, 1).purity());
     }
 
-    /** Whoever looks before each pull of a smith who loses nothing sees the danger seldom, and a stroke cannot be cut short. */
+    /** Until a stroke is over, another pull does nothing. */
     @Test
     void aStrokeTakesItsTime() {
-        final Burn once = Burn.lit(Charge.of(1, 1), PLENTY).pulled(FURNACE, IRON).burn();
-        assertEquals(Pull.NOTHING, once.pulled(FURNACE, IRON).pull());
-        assertEquals(once, once.pulled(FURNACE, IRON).burn());
+        final Burn once = Burn.lit(Charge.of(1, 1), PLENTY).pulled(FURNACE, IRON, true).burn();
+        assertEquals(Pull.NOTHING, once.pulled(FURNACE, IRON, true).pull());
+        assertEquals(once, once.pulled(FURNACE, IRON, true).burn());
         Burn burn = once;
         for (int t = 0; t < FURNACE.stroke(); t++) burn = burn.step(FURNACE, IRON);
-        assertEquals(Pull.PULLED, burn.pulled(FURNACE, IRON).pull());
+        assertEquals(Pull.PULLED, burn.pulled(FURNACE, IRON, true).pull());
     }
 }

@@ -22,9 +22,12 @@ import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -60,7 +63,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     /** What the use key can do here. */
     enum Key { FUEL, ORE, CHARGE, LIGHT, PULL, LIFT }
 
-    /** What came of laying something in; each but the first has a line that says why not. */
+    /** What came of laying something in or lighting it; each but the first has a line that says why not. */
     enum Laid {
         LAID(""),
         FULL("anneal.bloomery.full"),
@@ -110,6 +113,10 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     /** The moment {@link #burn} stands at. */
     private long at;
     private final List<ItemStack> pieces = new ArrayList<>();
+    /** Whether the made notice for the pieces has gone out: once for a charge, however many times they are lifted in. */
+    private boolean announced;
+    /** Who has been told in this burning that a layer can go. Not saved: after a restart everyone is told again. */
+    private final Set<UUID> heard = new HashSet<>();
     /** The client's own: what was last seen of the flame, for its signs. */
     private BloomeryCues.Seen seen = BloomeryCues.Seen.NOTHING;
 
@@ -249,12 +256,13 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     }
 
     /**
-     * Lights what was laid in; false without fuel.
+     * Lights what was laid in; without fuel, or with its files not loaded, it stays as it is.
      *
      * @param seed what fresh ore draws by from now on; a half-smelted charge keeps its own
      */
-    public boolean light(final long seed) {
-        if (!unlit() || embers <= 0 && worth(fuel) <= 0) return false;
+    public Laid light(final long seed) {
+        if (rules().isEmpty()) return Laid.UNKNOWN;
+        if (!unlit() || embers <= 0 && worth(fuel) <= 0) return Laid.NO_BED;
         burn = Burn.lit(charge != null ? charge : Charge.of(ore.size(), seed), embers);
         at = level.getGameTime();
         embers = 0;
@@ -263,7 +271,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         if (burn.starved()) feed();
         show(true);
         changed();
-        return true;
+        return Laid.LAID;
     }
 
     /** Puts a lit charge in as it stood at a moment: for the server's own rows. */
@@ -307,14 +315,16 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         if (tell) changed();
     }
 
-    /** One pull of the bellows (server); empty when its files are not loaded. */
-    Optional<Pull> pull() {
+    /** One pull of the bellows by somebody (server); empty when its files are not loaded. */
+    Optional<Pull> pull(final UUID who) {
         advance();
         final Rules rules = rules().orElse(null);
         if (rules == null) return Optional.empty();
         if (burn == null) return Optional.of(Pull.NOTHING);
         if (burn.starved()) feed();
-        final Burn.Pulled p = burn.pulled(rules.furnace(), rules.smelt());
+        if (burn.told() == Burn.UNTOLD) heard.clear();
+        final Burn.Pulled p = burn.pulled(rules.furnace(), rules.smelt(), heard.contains(who));
+        if (p.pull() == Pull.TOLD) heard.add(who);
         burn = p.burn();
         if (p.pull() == Pull.BURNT_AWAY) {
             for (final WorkFile.Portion<Item> left : rules.file().leaves()) StationEntity.fall(level, worldPosition.above(), new ItemStack(left.item(), left.count()));
@@ -339,7 +349,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     /** The last layer has formed or burnt away: the fire goes out, and what it made lies here, as hot as the flame was. */
     private void finish(final Rules rules) {
         final Burn last = burn;
-        final double degrees = Math.clamp(last.flame(rules.furnace(), rules.smelt()), rules.smelt().from(), rules.smelt().white() - 1);
+        final double degrees = rules.smelt().kept(last.flame(rules.furnace(), rules.smelt()));
         charge = last.charge();
         embers = last.fuel();
         burn = null;
@@ -389,15 +399,25 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         return fuel.isEmpty() ? List.of() : List.of(fuel.copy());
     }
 
-    /** Takes the first {@code count} of {@link #next}, all of it but for the pieces, and gives them as they are handed over. */
+    /**
+     * Takes the first {@code count} of {@link #next}, all of it but for the pieces, and gives them as they are handed over. The first
+     * to lift pieces makes them: what the listeners of the made notice left of them lies here from then on.
+     */
     List<ItemStack> lift(final ServerPlayer player, final int count) {
         final List<ItemStack> out = next().stream().limit(count).toList();
         if (!pieces.isEmpty()) {
-            final List<ItemStack> given = made(player, out);
-            pieces.subList(0, out.size()).clear();
+            if (!announced) {
+                final List<ItemStack> given = made(player, next());
+                pieces.clear();
+                pieces.addAll(given);
+                announced = true;
+            }
+            final List<ItemStack> first = pieces.subList(0, Math.min(count, pieces.size()));
+            final List<ItemStack> lifted = first.stream().map(this::asIs).toList();
+            first.clear();
             if (pieces.isEmpty()) empty();
             changed();
-            return given;
+            return lifted;
         }
         if (file != null) {
             if (burn != null) {
@@ -412,7 +432,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         return out;
     }
 
-    /** The made notice for the pieces about to be handed over: used up was the charge, and its score is its Purity. */
+    /** The made notice for all the pieces: used up was the charge, and its score is its Purity. */
     private List<ItemStack> made(final ServerPlayer player, final List<ItemStack> out) {
         final ItemStack from = half(charge);
         final RuleContext context = RuleContext.of(level).position(worldPosition).actor(player).item(from).score(charge.purity() / 100.0).build();
@@ -452,6 +472,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         file = null;
         charge = null;
         burn = null;
+        announced = false;
         ore.clear();
         pieces.clear();
     }
@@ -498,6 +519,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         if (file != null) tag.putString("file", file.toString());
         tag.put("ore", list(ore, registries));
         tag.put("pieces", list(pieces, registries));
+        tag.putBoolean("announced", announced);
         if (charge != null) ChargeState.CHARGE.encodeStart(NbtOps.INSTANCE, charge).ifSuccess(t -> tag.put("charge", t));
         if (burn != null) BURN.encodeStart(NbtOps.INSTANCE, burn).ifSuccess(t -> tag.put("burn", t));
         tag.putLong("at", at);
@@ -514,6 +536,9 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         charge = tag.contains("charge") ? ChargeState.CHARGE.parse(NbtOps.INSTANCE, tag.get("charge")).result().orElse(null) : null;
         burn = tag.contains("burn") ? BURN.parse(NbtOps.INSTANCE, tag.get("burn")).result().orElse(null) : null;
         at = tag.getLong("at");
+        announced = tag.getBoolean("announced");
+        // the ore or the pieces were of a mod that is gone: nothing is left of the charge, and the fuel is not to pass for it
+        if (burn == null && ore.isEmpty() && pieces.isEmpty() && (charge == null || charge.over())) empty();
     }
 
     private static ListTag list(final List<ItemStack> stacks, final HolderLookup.Provider registries) {
