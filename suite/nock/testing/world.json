@@ -34,5 +34,6 @@
   { "id": "nock-staves-apart", "watches": ["nock/staves-side-by-side"], "cmd": "nock test row staves-apart", "waitFor": "\\[nock-test\\] staves-apart ok", "failOn": "\\[nock-test\\] staves-apart FAIL", "timeoutMin": 2 },
   { "id": "nock-roughs-out", "watches": ["nock/a-stave-makes-one-bow"], "cmd": "nock test row roughs-out", "waitFor": "\\[nock-test\\] roughs-out ok", "failOn": "\\[nock-test\\] roughs-out FAIL", "timeoutMin": 2 },
   { "id": "nock-recipes", "watches": ["nock/all-can-be-crafted"], "cmd": "nock test row recipes", "waitFor": "\\[nock-test\\] recipes ok", "failOn": "\\[nock-test\\] recipes FAIL", "timeoutMin": 2 },
-  { "id": "nock-bow-words", "watches": ["nock/no-word-before-its-time"], "cmd": "nock test row bow-words", "waitFor": "\\[nock-test\\] bow-words ok", "failOn": "\\[nock-test\\] bow-words FAIL", "timeoutMin": 2 }
+  { "id": "nock-bow-words", "watches": ["nock/no-word-before-its-time"], "cmd": "nock test row bow-words", "waitFor": "\\[nock-test\\] bow-words ok", "failOn": "\\[nock-test\\] bow-words FAIL", "timeoutMin": 2 },
+  { "id": "nock-arrow-words", "watches": ["nock/parts-say-what-they-do"], "cmd": "nock test row arrow-words", "waitFor": "\\[nock-test\\] arrow-words ok", "failOn": "\\[nock-test\\] arrow-words FAIL", "timeoutMin": 2 }
 ]

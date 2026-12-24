@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 340,
-  "total_kb": 2187.6,
+  "total_kb": 2187.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1259,9 +1259,9 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
-      "bytes": 6638,
-      "kb": 6.5,
+      "updated": "2026-12-24",
+      "bytes": 6876,
+      "kb": 6.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1728,7 +1728,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6862,
+      "bytes": 6831,
       "kb": 6.7,
       "depth": 2,
       "covers": [],

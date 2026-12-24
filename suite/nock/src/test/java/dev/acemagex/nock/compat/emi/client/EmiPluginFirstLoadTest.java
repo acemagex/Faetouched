@@ -10,6 +10,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import dev.acemagex.nock.compat.emi.client.NockEmiPlugin.Step;
 import dev.acemagex.nock.rules.Bow;
+import dev.acemagex.nock.rules.Effect;
 import dev.acemagex.nock.rules.Figures;
 import dev.acemagex.nock.rules.Grade;
 import dev.emi.emi.api.EmiRegistry;
@@ -23,6 +24,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
@@ -95,6 +97,17 @@ class EmiPluginFirstLoadTest {
             grades.add(Grade.of(bow.trueness(f)));
         }
         assertEquals(List.of(Grade.values()), grades);
+    }
+
+    /** Parts that do the same share a page, so a hundred kinds of planks are one. */
+    @Test
+    void partsThatDoTheSameShareAPage() {
+        final var pages = NockEmiPlugin.alike(Stream.of("oak", "birch", "spruce", "dark_oak"), wood -> switch (wood) {
+            case "birch" -> Effect.wood(1.1, 0.75);
+            case "dark_oak" -> Effect.wood(0.9, 0.95);
+            default -> Effect.wood(1, 0.8);
+        });
+        assertEquals(List.of(List.of("oak", "spruce"), List.of("birch"), List.of("dark_oak")), List.copyOf(pages.values()));
     }
 
     /** One item three ways, as EMI holds it, with no game behind it. */

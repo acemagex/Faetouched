@@ -75,7 +75,11 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 
 `LongbowItem` tells the game how long its own bow would have been drawn, so an arrow's power and what other mods hear of the shot are as for that bow. One without the component shoots as the game's. It takes the game's bow enchantments. Two worn ones cannot be put together in a crafting grid, which would forget what they were. A grindstone refuses them too, for it asks the same of an item. An anvil joins them, and keeps the first one's shot.
 
-**Not as the game's bow yet:** the hand in first person is drawn back over the game's 20 ticks whatever the weight; the other hand stays in view during a draw; a skeleton shoots with it at its own speed and spread.
+**Seen from behind it,** a heavy bow comes back slowly and a light one fast: the picture, the closing view and the hand (`client/LongbowHand`) all go by the bow's own draw, and the other hand is out of sight meanwhile. The game does these for its own bow, which it knows by its ID, or over 20 ticks whatever the bow.
+
+**A skeleton** shoots with it at the skeleton's own speed and spread, as it does with any bow.
+
+**Beside Better Combat** none of Nock's things is a weapon: that mod's presets go by an item's name (`knife` and `stave` are among them) but only to items with attack damage, and these have none.
 
 **Traps found here (2026-12-24),** for any item that carries a component of its own:
 

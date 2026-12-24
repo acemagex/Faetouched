@@ -274,6 +274,11 @@
       "name": "no-word-before-its-time",
       "says": "a bow that does not hold a full draw yet does not tell how true it is",
       "file": "nock/src/main/java/dev/acemagex/nock/item/RoughBowItem.java"
+    },
+    {
+      "name": "parts-say-what-they-do",
+      "says": "an arrow tells what each of its parts does otherwise than the game's own, by the pack's figures",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/MadeArrowItem.java"
     }
   ]
 }

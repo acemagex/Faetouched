@@ -32,10 +32,11 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `TruingTest` | A tap at the top of a swing brings a part nearer, at the bottom further out; a watchful maker ends true, a careless one does not |
 | `ArrowShapeTest` | Of a part one pixel off only its own stretch swings |
 | `FlightTest` | What the making does to the flight, and how often an arrow breaks |
+| `EffectTest` | What a part's figure is said to do, beside the game's arrow |
 | `GradeTest` | The word for a bow agrees with how far its arrows stray, and with the percentage beside it |
 | `ShippedStintTest` | Stint takes every shipped target, sequence and pattern; the bow in a stave is one piece that a knife can reach; what a spoiled one leaves |
 | `StavesTest` | A stave that is not set up says why |
-| `EmiPluginFirstLoadTest` | EMI can load the pages, a fault in them stays inside, they count as the shipped files do, and a slot shows a bow of each grade |
+| `EmiPluginFirstLoadTest` | EMI can load the pages, a fault in them stays inside, they count as the shipped files do, a slot shows a bow of each grade, and parts that do the same share a page |
 | `PureTest` | No game class is named in `rules` |
 | `LangTest` | Every text the code, the words, the sounds and the IDs ask for stands in `en_us.json` |
 
@@ -69,7 +70,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `stave-stands` | A stave stands two blocks high where there is room; an empty hand leaves it a stave, a knife alone begins it; taken along half carved it holds its stave and goes on; another mod's workpiece is no stave |
 | `staves-apart` | Two staves side by side are begun each on its own |
 | `roughs-out` | A stave whose sequence is done is one rough bow with its name and components, and nothing of it is left. One click stands for the carving |
-| `recipes`, `bow-words` | Each recipe gives its one thing; what a bow's tooltip says, and that it says nothing of how true it is too early |
+| `recipes`, `bow-words`, `arrow-words` | Each recipe gives its one thing; what a bow's tooltip says, and that it says nothing of how true it is too early; what an arrow's says of its parts |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
 - `node tools/suite.js world-rows --mod nock` builds the suite and runs every row on a bare server.
@@ -78,6 +79,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 ## Not Covered by a Server
 
 - How the bow, the arrow and the words are drawn, the sounds, and whether the flat place or the swinging part can be seen.
+- The hands in first person: that a drawn longbow comes back over its own draw, and that the other hand is gone meanwhile. `ShotTest` has the rule.
 - Carving a stave with a real knife. The carving is Stint's and has Stint's rows; that this guide can be reached and seen shows only in a client.
 - How the pages look in EMI.
 - That a real mouse button reaches the picks. The rows hand Nock what Heddle hands over after its own checks.

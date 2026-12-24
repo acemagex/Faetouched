@@ -62,4 +62,6 @@ A bow **bends evenly** from a trueness of 90%, **a little unevenly** from 65%, a
 
 `compat/emi/client/` is loaded by EMI alone. It adds a tab for bow making (carving, tillering, stringing) and one for fletching, each with its workstation. A page shows what goes in, the knife where one is needed, what comes of it in its three grades one after the other, and in a few words what the hands do. A rough bow and a tillered one are one item, and each leads to its own page.
 
+Everything that may be a part of an arrow has a page of EMI's own information kind, which says what it does as that part. Parts that do the same share a page, so a pack's hundred kinds of planks have one. The figures are the data maps' own.
+
 The pages hold their own counts, which a test compares with the shipped files. A pack that changes `arrow.json` still reads the shipped counts there.

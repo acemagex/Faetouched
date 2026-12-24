@@ -643,6 +643,14 @@
       "file": "nock/src/main/java/dev/acemagex/nock/item/RoughBowItem.java",
       "from": "if (bow != null && bow.tillered(Figures.PLACEHOLDER)) lines",
       "to": "if (bow != null) lines"
+    },
+    {
+      "name": "an arrow names its parts and not what they do",
+      "key": "nock/parts-say-what-they-do",
+      "row": "nock-arrow-words",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/MadeArrowItem.java",
+      "from": "if (!e.plain()) line",
+      "to": "if (e.plain()) line"
     }
   ]
 }
