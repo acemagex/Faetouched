@@ -60,7 +60,7 @@ Windows knows five steps for Java's ten priorities: 1-2, 3-4, 5-6, 7-8 and 9-10.
 
 ## The Proof Flight
 
-Two things met in the bad hitches. [spark](https://spark.lucko.me)'s background profiler halted the whole game 100 times a second, and afterwards the helpers, at their low priority, started again last. One flight over new land had all four cases in turn, in changing order (2026-12-24): four times 10 seconds each beside eight busy threads, twice 12 seconds each without them. Late frames are those over 50 ms.
+Two things met in the bad hitches. [spark](https://spark.lucko.me)'s background profiler halted the whole game 100 times a second, and afterwards the helpers, at their low priority, probably got a processor again last, now and then while one of them held the lock. One flight over new land had all four cases in turn, in changing order (2026-12-24): four times 10 seconds each beside eight busy threads, twice 12 seconds each without them. Late frames are those over 50 ms.
 
 | spark's profiler | Helpers | Late, eight busy threads (40 s) | Longest | Late, quiet computer (24 s) | Longest |
 |---|---|---|---|---|---|
