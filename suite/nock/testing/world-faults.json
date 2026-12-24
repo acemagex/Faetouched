@@ -565,6 +565,14 @@
       "to": "if (false) {"
     },
     {
+      "name": "a stave is begun where nothing may be touched",
+      "key": "nock/asks-before-it-touches",
+      "row": "nock-stave-stands",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/Staves.java",
+      "from": "        if (!StickBlock.may(player, at, TouchKind.INTERACT)) return;\n",
+      "to": ""
+    },
+    {
       "name": "a stave is touched past Nock",
       "key": "nock/a-knife-begins-it",
       "row": "nock-stave-stands",

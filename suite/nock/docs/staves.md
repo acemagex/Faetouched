@@ -31,7 +31,7 @@ Every material here is a placeholder: the recipes are files, and the author sets
 
 ## Roughing Out
 
-The use key on a block sets a stave up there as Stint's tall workpiece. With a knife (`#nock:scrapers`) in the hand the first click begins the carving, which is Stint's own: a guide shows the bow in the wood, and all outside it is carved off. Without one nothing is begun, and the stave can be taken back as the stave it was.
+The use key on a block sets a stave up there as Stint's tall workpiece. With a knife (`#nock:scrapers`) in the hand the first click begins the carving, which is Stint's own: a guide shows the bow in the wood, and all outside it is carved off. Without one nothing is begun, and the stave can be taken back as the stave it was. The click must find nothing else to do: with a shield, food or a block in the other hand the game uses that instead, and nothing is begun or said.
 
 - **`StaveItem`** places the piece through Stint's service, so the game's rules for placing hold, the piece keeps the stave with all that was put on it, and a stave half carved can be taken along.
 - **`Staves.used`** answers the first click, before Stint does, and begins `nock:bow_stave` by name. Stint would ask every target file for `stint:workpiece` in turn (by path, then by namespace), and would note a stint before it asks for the knife. From then on every click is Stint's.
