@@ -31,7 +31,7 @@ What the pool does then is for the process files, with nothing new in [the core]
 - A turn goes in as far as the pool has room. A full pool takes no more, and holding on tops it up.
 - A tool wears by one for each turn that filled anything.
 - Whoever looks at a handle reads its name, how full its pool is, and whether it wants a tool.
-- While the pool of any handle holds something the block's state `working` is true, so its model can turn. It stops within a second of the pool running dry.
+- While the pool of any handle holds something the block's state `working` is true, so its model can turn. It stops within a second of the pool running dry; one that was copied while it turned, within five.
 
 Every turn asks Heddle's `mayTouch` (`INTERACT`). A machine that clicks as a player does (a deployer) gives one turn a click, on the first handle by name that takes what it holds and has room. Where every one of those is full the click does nothing. A real player's click on the block turns nothing.
 
