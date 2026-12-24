@@ -107,6 +107,8 @@ dependencies {
     testImplementation sourceSets.faultmod.output.classesDirs
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // A test that runs a mixin's own handler needs MixinExtras, which NeoForge gives for compiling only (same version).
+    testRuntimeOnly 'io.github.llamalad7:mixinextras-neoforge:0.5.5'
 }
 
 test {
