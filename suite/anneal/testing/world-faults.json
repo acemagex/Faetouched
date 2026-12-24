@@ -349,6 +349,14 @@
       "to": "!Visit.drawing(server, pos)"
     },
     {
+      "name": "a machine's sneaking click holds its owner's key down",
+      "key": "anneal/no-machine-at-a-station",
+      "row": "anneal-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "        if (machine(player)) return;\n",
+      "to": ""
+    },
+    {
       "name": "a machine works a station as a player does",
       "key": "anneal/no-machine-at-a-station",
       "row": "anneal-machine",

@@ -56,7 +56,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `baths` | Of two baths for one fluid the one that names it counts before one that names its tag, and of two tags the first by its file's name; a bath that forgives does |
 | `plunge-drawn` | A stroke let go plunges the piece at the colour it had at the press; one that a restart cut off changed nothing |
 | `plunge-turned` | A smith who turns to another station mid-stroke has plunged the piece; one who logged out, died or changed dimension has changed nothing |
-| `machine` | A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one; with its owner's ID it ends no visit of theirs |
+| `machine` | A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one; with its owner's ID it ends no visit of theirs and holds no key of theirs down |
 | `trough-visit` | A visit begins with a forged piece over a bath; lifted off or logged out before the line is drawn, the piece is as it was |
 | `trough-broken` | The smith at the trough can break it while their line is not begun |
 | `trough-emptied` | The water taken out from under a piece ends the visit and changes nothing; another smith can't take it; poured back in, a new line is drawn |
