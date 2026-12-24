@@ -1,0 +1,24 @@
+{
+  "format": 2,
+  "note": "Example, not final art: layers with no spell behind them: played by its own ID.",
+  "layers": [
+    {
+      "from": "heddle:example_glow"
+    },
+    {
+      "from": "heddle:example_sparks"
+    },
+    {
+      "start": 4,
+      "particle": {
+        "type": "minecraft:end_rod"
+      },
+      "burst": 4,
+      "speed": [
+        1,
+        2
+      ],
+      "note": "a vanilla particle as a layer"
+    }
+  ]
+}
