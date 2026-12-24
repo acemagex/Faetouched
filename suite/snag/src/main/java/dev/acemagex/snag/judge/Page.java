@@ -122,9 +122,9 @@ public final class Page {
 
     private void table(final StringBuilder p, final Costs.Table t) {
         p.append("<h3>").append(title(t)).append("</h3>\n<p class=\"soft\">Taken over ").append(whole(t.seconds())).append(" seconds, ").append(t.looks())
-                .append(" looks. Without waits for a frame limit and the graphics card, a frame took ").append(ms(t.frame())).append(" ms, a tick of the world ").append(ms(t.tick())).append(" ms.").append(stops(t)).append("</p>\n<table><tr><th>Mod</th><th class=\"n\">ms in each frame</th><th class=\"n\">ms in each tick</th></tr>\n");
+                .append(" looks. Without waits for a frame limit and the graphics card, a frame took ").append(ms(t.frame())).append(" ms, a tick of the world ").append(ms(t.tick())).append(" ms.").append(stops(t)).append("</p>\n<table><tr><th>Mod</th><th class=\"n\">ms in each frame</th><th class=\"n\">ms in each tick</th><th>Seen most often in</th></tr>\n");
         for (final Costs.Row row : t.rows()) {
-            p.append("<tr><td>").append(safe(words.name(row.mod()))).append("</td><td class=\"n\">").append(cost(row.frame(), t.frameStep())).append("</td><td class=\"n\">").append(cost(row.tick(), t.tickStep())).append("</td></tr>\n");
+            p.append("<tr><td>").append(safe(words.name(row.mod()))).append("</td><td class=\"n\">").append(cost(row.frame(), t.frameStep())).append("</td><td class=\"n\">").append(cost(row.tick(), t.tickStep())).append("</td><td class=\"soft\">").append(row.place() == null ? "" : safe(row.place()) + " (" + row.share() + "%)").append("</td></tr>\n");
         }
         p.append("</table>\n<p>What this table can't say:</p><ul>\n")
                 .append("<li class=\"soft\">It holds only for what happened in those seconds. Elsewhere, or with another machine running, it looks different.</li>\n")
@@ -132,7 +132,8 @@ public final class Page {
                 .append("<li class=\"soft\">Work counts for the mod whose code is nearest to it. What a mod makes Minecraft do later, such as drawing many more creatures, counts for Minecraft.</li>\n")
                 .append("<li class=\"soft\">Java shows what a thread does only at certain points of its code. Very short work between two of them counts for its neighbour.</li>\n")
                 .append("<li class=\"soft\">A mod that makes another part faster shows its own cost and not what it saves.</li>\n")
-                .append("<li class=\"soft\">The graphics card's work isn't in it.</li></ul>\n");
+                .append("<li class=\"soft\">The graphics card's work isn't in it.</li>\n")
+                .append("<li class=\"soft\">The last column is for whoever wants to look the place up in the code. It is where Java could show the mod at work, and the dear part can lie right beside it.</li></ul>\n");
         if (t.helpers().isEmpty()) return;
         p.append("<h3>Work beside the game</h3>\n<p class=\"soft\">Threads that run next to the picture and the world. They cost frames only when the processors run out: this computer has ").append(t.processors()).append(".</p>\n<table><tr><th>Threads named</th><th class=\"n\">Processors used</th></tr>\n");
         for (final Costs.Helper helper : t.helpers()) p.append("<tr><td>").append(safe(helper.name())).append("</td><td class=\"n\">").append(String.format(Locale.ROOT, "%.2f", helper.processors())).append("</td></tr>\n");

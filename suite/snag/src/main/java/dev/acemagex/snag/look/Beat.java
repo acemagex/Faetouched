@@ -92,7 +92,8 @@ public final class Beat {
     private void ended(final long began, final long length, final long ran, final long stood, final long times) {
         count++;
         worked += length;
-        if (length > lateAfter()) judge.accept(new Late(kind, began, length, (long) usual, ran, STOPS.known() ? stood : -1, times, around.get()));
+        // Java counts a stop only after it has let the threads go. On a full computer that can be in the next beat, which was not stopped for longer than it took.
+        if (length > lateAfter()) judge.accept(new Late(kind, began, length, (long) usual, ran, STOPS.known() ? Math.min(stood, length) : -1, times, around.get()));
         if (learns) usual += (Math.min(length, 2 * usual) - usual) / 64;
     }
 

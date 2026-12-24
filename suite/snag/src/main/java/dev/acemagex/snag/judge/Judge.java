@@ -58,8 +58,13 @@ public final class Judge {
         this.known = known;
     }
 
-    /** One look, understood. {@code holderMod} is whose code the thread ran that held the lock. */
-    record Sight(Why why, String mod, String doing, String place, String holder, String holderMod) {
+    /**
+     * One look, understood.
+     *
+     * @param line      the line that shows whose code it is; for Minecraft itself the topmost that is not Java's own, or null
+     * @param holderMod whose code the thread ran that held the lock
+     */
+    record Sight(Why why, String mod, StackTraceElement line, String doing, String place, String holder, String holderMod) {
     }
 
     public Verdict judge(final Hitch hitch) {
@@ -129,9 +134,11 @@ public final class Judge {
         }
         final Known.Found place = known.find(stack, WHERE);
         final boolean asked = doing != null && doing.rule().sort() == Known.Sort.ASKED;
-        final String mod = Owners.of(stack, asked ? doing.line() + 1 : 0, names, known);
+        final int from = asked ? doing.line() + 1 : 0;
+        final int at = Owners.at(stack, from, names, known);
+        final StackTraceElement line = at >= 0 ? stack[at] : Arrays.stream(stack).skip(from).filter(l -> !ofJava(l)).findFirst().orElse(null);
         final Look.Holder holder = look.holder();
-        return new Sight(why(look), mod, doing == null ? null : doing.rule().words(), place == null ? null : place.rule().words(), holder == null ? null : holder.thread(),
+        return new Sight(why(look), Owners.of(stack, at, names), line, doing == null ? null : doing.rule().words(), place == null ? null : place.rule().words(), holder == null ? null : holder.thread(),
                 holder == null ? null : Owners.of(holder.stack(), 0, names, known));
     }
 

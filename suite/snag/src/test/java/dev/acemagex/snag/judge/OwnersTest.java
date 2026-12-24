@@ -30,6 +30,13 @@ class OwnersTest {
     }
 
     @Test
+    void aPlaceInShortHasNoneOfMixinsLetters() {
+        assertEquals("LevelChunkSection.astages$getBlockState", Owners.inShort(new StackTraceElement("net.minecraft.world.level.chunk.LevelChunkSection", "modifyReturnValue$bdb000$astages$astages$getBlockState", null, 1)));
+        assertEquals("Biomes.lambda$read$0", Owners.inShort(new StackTraceElement("net.minecraft.Biomes", "md9a64f4$unium$lambda$read$0", null, 1)));
+        assertEquals("Entity.tick", Owners.inShort(new StackTraceElement("net.minecraft.world.entity.Entity", "tick", null, 1)));
+    }
+
+    @Test
     void whatAModInjectsIsItsOwn() {
         assertEquals("gases", owner("minecraft/net.minecraft.world.level.Level.setBlock", "minecraft/net.minecraft.server.MinecraftServer.handler$abc000$gases$spread", "minecraft/net.minecraft.server.MinecraftServer.tickServer"));
     }

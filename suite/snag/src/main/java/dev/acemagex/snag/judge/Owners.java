@@ -62,6 +62,25 @@ public final class Owners {
 
     /** The mod, or null when nothing but the game, Java and libraries is in the stack from {@code from} downwards. */
     static String of(final StackTraceElement[] stack, final int from, final Names names, final Known known) {
+        return of(stack, at(stack, from, names, known), names);
+    }
+
+    /** The mod whose line {@link #at} found, or null for -1. */
+    static String of(final StackTraceElement[] stack, final int at, final Names names) {
+        return at < 0 ? null : names.closer(modOf(stack[at], names), stack, at);
+    }
+
+    /** A line in short, for who wants to look it up in the code: "LevelChunkSection.astages$getBlockState". What Mixin puts in front of a name is left out. */
+    static String inShort(final StackTraceElement line) {
+        final String type = line.getClassName();
+        final String method = line.getMethodName();
+        Matcher m = INJECTED.matcher(method);
+        if (!m.matches()) m = RENAMED.matcher(method);
+        return type.substring(type.lastIndexOf('.') + 1) + "." + (m.matches() ? method.substring(m.end(1) + 1) : method);
+    }
+
+    /** The line of the stack that shows whose code it is, or -1 when nothing but the game, Java and libraries is in it from {@code from} downwards. */
+    static int at(final StackTraceElement[] stack, final int from, final Names names, final Known known) {
         StackTraceElement above = null; // the line above this one, without those that only pass calls on
         for (int i = from; i < stack.length; i++) {
             if (known.passes(stack[i])) continue;
@@ -76,9 +95,8 @@ public final class Owners {
             final boolean passedOn = method.startsWith("redirect$") && above != null && ofTheGame(above, names);
             above = stack[i];
             if (passedOn) continue;
-            final String mod = modOf(stack[i], names);
-            if (mod != null) return names.closer(mod, stack, i);
+            if (modOf(stack[i], names) != null) return i;
         }
-        return null;
+        return -1;
     }
 }

@@ -53,7 +53,7 @@ final class Pages {
         costs.addFirst(table);
         if (costs.size() > TABLES) costs.removeLast();
         LOG.debug("COSTS at {} {} s place={} frame={} tick={} looks={} stopped={} stops={}", table.at(), Math.round(table.seconds()), table.place(), ms(table.frame()), ms(table.tick()), table.looks(), ms(table.stopped()), ms(table.stops()));
-        for (final Costs.Row row : table.rows()) LOG.debug("COSTS   mod {} frame={} tick={}", row.mod() == null ? "-" : row.mod(), ms(row.frame()), ms(row.tick()));
+        for (final Costs.Row row : table.rows()) LOG.debug("COSTS   mod {} frame={} tick={} at={} {}%", row.mod() == null ? "-" : row.mod(), ms(row.frame()), ms(row.tick()), row.place() == null ? "-" : row.place(), row.share());
         for (final Costs.Helper helper : table.helpers()) LOG.debug("COSTS   threads {} processors={}", helper.name(), ms(helper.processors()));
         return write();
     }

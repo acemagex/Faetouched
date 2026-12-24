@@ -12,8 +12,12 @@ import java.util.Map;
 /** Turns many looks over a stretch of play into milliseconds a frame and a tick for each mod. */
 public final class Costs {
 
-    /** @param mod a mod's ID, or null for Minecraft itself. The figures are milliseconds. */
-    public record Row(String mod, double frame, double tick) {
+    /**
+     * @param mod   a mod's ID, or null for Minecraft itself. The figures are milliseconds.
+     * @param place where in the code it was seen most often on the thread that it costs more, or null when it was hardly seen
+     * @param share how much of what was seen of it there that is, in percent
+     */
+    public record Row(String mod, double frame, double tick, String place, int share) {
     }
 
     /** Threads beside the game, by name without their numbers. */
@@ -35,13 +39,23 @@ public final class Costs {
     /** The looks of one thread, counted by owner. Waits on purpose and for the card belong to nobody. */
     private static final class Counted {
         private final Map<String, Integer> owners = new HashMap<>();
+        private final Map<String, Map<String, Integer>> places = new HashMap<>();
         private int all;
         private int nobodys;
 
         private void add(final Judge.Sight sight) {
             all++;
             if (sight.why() == Verdict.Why.ON_PURPOSE || sight.why() == Verdict.Why.CARD) nobodys++;
-            else owners.merge(sight.mod(), 1, Integer::sum);
+            else {
+                owners.merge(sight.mod(), 1, Integer::sum);
+                if (sight.line() != null) places.computeIfAbsent(sight.mod(), k -> new HashMap<>()).merge(Owners.inShort(sight.line()), 1, Integer::sum);
+            }
+        }
+
+        private Row row(final String mod, final double frame, final double tick) {
+            final int seen = owners.getOrDefault(mod, 0);
+            final Map.Entry<String, Integer> most = places.getOrDefault(mod, Map.of()).entrySet().stream().max(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey())).orElse(null);
+            return most == null || seen < Judge.ENOUGH ? new Row(mod, frame, tick, null, 0) : new Row(mod, frame, tick, most.getKey(), Math.round(100f * most.getValue() / seen));
         }
     }
 
@@ -65,7 +79,7 @@ public final class Costs {
         picture.ms.forEach((mod, ms) -> rows.computeIfAbsent(mod, k -> new double[2])[0] = ms);
         world.ms.forEach((mod, ms) -> rows.computeIfAbsent(mod, k -> new double[2])[1] = ms);
         final List<Row> list = new ArrayList<>();
-        rows.forEach((mod, ms) -> list.add(new Row(mod, ms[0], ms[1])));
+        rows.forEach((mod, ms) -> list.add((ms[0] >= ms[1] ? this.picture : this.world).row(mod, ms[0], ms[1])));
         list.sort(Comparator.comparingDouble(r -> -(r.frame() + r.tick())));
         final List<Helper> helpers = result.helpers().entrySet().stream().map(e -> new Helper(e.getKey(), e.getValue() / (result.seconds() * 1e9)))
                 .filter(h -> h.processors() >= 0.02).sorted(Comparator.comparingDouble(h -> -h.processors())).limit(15).toList();

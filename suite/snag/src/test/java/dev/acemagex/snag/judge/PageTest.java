@@ -64,15 +64,31 @@ class PageTest {
         final Sampler.Result result = new Sampler.Result(1, new Sampler.Part(100, 1_000 * MS), new Sampler.Part(0, 0), Map.of("Worker-Main", 500 * MS, "idle", MS), 15 * MS, 100);
         final Costs.Table table = costs.table(result, "my <base>", 75_600_000L, "spark");
         assertEquals(9.0, table.frame(), 1e-9);
-        assertEquals(List.of(new Costs.Row(null, 6.0, 0), new Costs.Row("journeymap", 3.0, 0)), table.rows().stream().map(r -> new Costs.Row(r.mod(), Math.round(r.frame() * 1e6) / 1e6, r.tick())).toList());
+        assertEquals(List.of("null 6.0 0.0", "journeymap 3.0 0.0"), table.rows().stream().map(r -> r.mod() + " " + Math.round(r.frame() * 1e6) / 1e6 + " " + r.tick()).toList());
+        assertEquals(List.of("ModelPart.render 100", "RegionImageSet.writeToDisk 100"), table.rows().stream().map(r -> r.place() + " " + r.share()).toList());
         assertEquals(List.of(new Costs.Helper("Worker-Main", 0.5)), table.helpers());
         final Costs.Table older = costs.table(result, null, 75_500_000L, null);
         final String text = page.write(diary, List.of(table, older), diary.started() + 60_000);
         assertTrue(text.contains("<h3>At 21:00:00, my &lt;base&gt;</h3>"), text);
         assertTrue(text.contains("<summary>At 20:58:20: 9.0 ms a frame, 0.00 ms a tick</summary>"), text);
-        assertTrue(text.contains("<td>Minecraft itself</td><td class=\"n\">6.0</td><td class=\"n\">0</td>"), text);
+        assertTrue(text.contains("<td>Minecraft itself</td><td class=\"n\">6.0</td><td class=\"n\">0</td><td class=\"soft\">" + table.rows().getFirst().place() + " (100%)</td>"), text);
         assertTrue(text.contains("Below 0.30 ms a frame"), text);
         assertTrue(text.contains("Java stopped all parts of the game 100 times a second, together for 1.5% of the time; spark asks for most of these stops"), text);
+    }
+
+    /** Two looks say nothing about where a mod is at work, and the thread it costs more is the one that counts. */
+    @Test
+    void whereAModWasSeenMostOften() {
+        final Costs costs = new Costs(judge);
+        for (final Look look : looks(2, Thread.State.RUNNABLE, Stacks.MAP_SAVED, null)) costs.add(Beat.Kind.PICTURE, look);
+        for (final Look look : looks(8, Thread.State.RUNNABLE, Stacks.WORLD_DRAWN, null)) costs.add(Beat.Kind.PICTURE, look);
+        for (final Look look : looks(9, Thread.State.RUNNABLE, Stacks.CREATURES_MOVED, null)) costs.add(Beat.Kind.WORLD, look);
+        final Costs.Table table = costs.table(new Sampler.Result(1, new Sampler.Part(100, 100 * MS), new Sampler.Part(20, 400 * MS), Map.of(), -1, 0), null, 75_600_000L, null);
+        final Costs.Row map = table.rows().stream().filter(r -> "journeymap".equals(r.mod())).findFirst().orElseThrow();
+        assertTrue(map.place() == null && map.frame() > 0, map.toString());
+        final Costs.Row most = table.rows().getFirst();
+        assertTrue(most.tick() > most.frame(), most.toString());
+        assertEquals(Owners.inShort(judge.understand(looks(1, Thread.State.RUNNABLE, Stacks.CREATURES_MOVED, null).getFirst()).line()), most.place());
     }
 
     @Test
