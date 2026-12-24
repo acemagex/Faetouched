@@ -348,6 +348,17 @@ public final class Engine implements Stints, StintRecords {
         return r.sequence != null && data().sequence(r.sequence).map(s -> !matches(r, s)).orElse(false);
     }
 
+    /**
+     * 0.14.0: whether a record's target is a station: a block that is a target alone ({@code heddle:block}), which its
+     * sequence leaves standing. Such a block is somebody's table or anvil, not ore: a touch must not shut it for good.
+     */
+    boolean station(final Rec r) {
+        return r.identity().kind().equals(STATION) && data().target(r.file)
+                .flatMap(tf -> data().sequence(r.sequence != null ? r.sequence : tf.sequence())).filter(s -> !s.harvest()).isPresent();
+    }
+
+    private static final ResourceLocation STATION = ResourceLocation.fromNamespaceAndPath("heddle", "block");
+
     Optional<TargetSpec> spec(final Rec r) {
         return data().target(r.file).map(TargetFile::spec);
     }
