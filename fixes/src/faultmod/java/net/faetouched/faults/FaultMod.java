@@ -16,6 +16,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.apache.logging.log4j.LogManager;
 import org.slf4j.Logger;
@@ -48,6 +49,9 @@ public final class FaultMod {
     public FaultMod(IEventBus bus) {
         bus.addListener(EventPriority.HIGHEST, FaultMod::beforeAdvancements);
         bus.addListener(FaultMod::afterRegistration);
+        if (!Losses.ASKED.isEmpty()) {
+            NeoForge.EVENT_BUS.addListener(Losses::run);
+        }
     }
 
     /**

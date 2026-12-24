@@ -1,0 +1,34 @@
+---
+title: "Fixes for Lost Items"
+summary: "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's chest boats."
+kind: reference
+status: active
+updated: 2026-12-24
+covers:
+  - fixes/src/main/java/net/faetouched/fixes/fix/biomesoplenty/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/biomesoplenty/**
+  - fixes/src/faultmod/java/net/faetouched/faults/Losses.java
+depends_on:
+  - fixes/docs/architecture.md
+---
+
+# Fixes for Lost Items
+
+Faults that delete players' items without a crash or a line in the log. Items lost before a fix was installed do not come back.
+
+## `bop_chest_boat_contents` (both sides)
+
+- **Targets:** `biomesoplenty 21.1.0.14`.
+- **Problem:** `ChestBoatBOP` replaces the game's two save methods and writes only its wood. A chest boat of Biomes O' Plenty is empty after its chunk unloads, the world closes or it goes through a portal ([#2025](https://github.com/Glitchfiend/BiomesOPlenty/issues/2025), open).
+- **Fix:** at the end of both methods, the calls the game's own chest boat makes there (`addChestVehicleSaveData`, `readChestVehicleSaveData`). A loot table not opened yet is kept the same way.
+- **Without the fix again:** the boat ignores the saved contents and drops them at its next save.
+- **Not mended:** the boats, with a chest or without, also forget that they are leashed.
+- **Remove when:** `theBoatAloneForgetsItsContents` fails: the mod then saves the contents itself.
+
+## Showing a loss
+
+The fault mod ([development.md](development.md)) does in a real server what loses the items, and counts them: `-Dfaetouched.loss=chest_boat`, on a bare server with Biomes O' Plenty, GlitchCore and TerraBlender. Its `LOSS` lines end in `LOST` or `KEPT`; turn the fix off with `-Dfaetouched.fixes.<id>=false` for the control.
+
+## Sources
+
+- [Fixes.java](../src/main/java/net/faetouched/fixes/core/Fixes.java), [known bugs](../../reference/research/2026-12-24-known-bugs.md) (C3).

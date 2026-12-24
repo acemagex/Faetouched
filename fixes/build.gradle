@@ -106,6 +106,8 @@ dependencies {
             include 'META-INF/jarjar/flywheel-neoforge-*.jar'
         }.files
     })
+    // A test reads the bytecode of Biomes O' Plenty's chest boat.
+    testRuntimeOnly "maven.modrinth:biomes-o-plenty:${project.property('biomes-o-plenty_modrinth_version')}"
     compileOnly "maven.modrinth:badoptimizations:${badoptimizations_modrinth_version}"
     compileOnly "maven.modrinth:entityculling:${entityculling_modrinth_version}"
     compileOnly "maven.modrinth:immersive-portals-neoforge:${project.property('immersive-portals-neoforge_modrinth_version')}"
