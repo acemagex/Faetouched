@@ -1,6 +1,7 @@
 // The Leshy and six hounds hunt one player together on a server.
 //   howl       the hunt begins with a howl, and hounds stop to answer it
-//   turns      blows fall 10 ticks apart at the least, two bites to a round at the most, and at least 40 ticks between rounds
+//   turns      blows are timed 10 ticks apart at the least, two bites to a round at the most, and at least 40 ticks between rounds;
+//              each may land a few ticks after the mark it is timed by, a bite 2 and a gore 4, so what is seen is that much less
 //   gore       the Leshy gores among its hounds, alone: none of them bites while it does
 //   parts      they go to places round the player, feint, and rush at them
 //   cost       what the seven take of the server's time with the group and without it, twice each, in one place
@@ -104,8 +105,9 @@ TEST_WORLD_TESTS['M9'] = {
       var round = 1, pairs = 0
       for (var i = 1; i < list.length; i++) {
         var gap = list[i].at - list[i - 1].at
-        if (gap < 10) return 'two blows ' + gap + ' ticks apart at ' + list[i].at
-        round = gap < 40 ? round + 1 : 1
+        var late = list[i - 1].gore ? 4 : 2
+        if (gap < 10 - late) return 'two blows ' + gap + ' ticks apart at ' + list[i].at
+        round = gap < 40 - late ? round + 1 : 1
         if (round > room) return round + ' blows in one round at ' + list[i].at
         if (round > 1 && (list[i].gore || list[i - 1].gore)) return 'a bite in the round of a gore at ' + list[i].at
         if (round == 2) pairs++

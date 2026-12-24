@@ -36,8 +36,11 @@ public final class Pack {
 
     /** What the pack may ask of the land. The second question costs the more, and is asked only of whom it would send. */
     public interface Land {
-        /** Whether a member of the pack can stand there. */
+        /** Whether a member of the pack can stand there, about as high as the prey. */
         boolean stands(Spot at);
+
+        /** Whether this one can, about as high as it stands itself: it runs off from there, or steps aside. */
+        boolean stands(UUID who, Spot at);
 
         /** Whether this one can get there. */
         boolean reaches(UUID who, Spot at);
@@ -60,6 +63,7 @@ public final class Pack {
         int round = 1; // which way it goes round
         int feinted = Integer.MIN_VALUE;
         Turns own; // those of a prey of its own; null for the pack's
+        boolean hunts = true; // the pack's prey, and no other
 
         Member(final UUID id, final String kind, final Spot at) {
             this.id = id;
@@ -118,11 +122,14 @@ public final class Pack {
         its.takeBack(who);
         its.end(who);
         due.removeIf(d -> d.call().who().equals(who));
-        if (!who.equals(leader)) return;
-        leader = null;
-        leaderHealth = 1;
-        if (!died) {
-            for (final Member m : members.values()) if (leader == null || m.kind.equals(group.leads()) && !members.get(leader).kind.equals(group.leads())) leader = m.id;
+        final boolean led = who.equals(leader);
+        if (led) {
+            leader = null;
+            leaderHealth = 1;
+        }
+        if (!led || !died) {
+            if (led) for (final Member m : members.values()) if (leader == null || m.kind.equals(group.leads()) && !members.get(leader).kind.equals(group.leads())) leader = m.id;
+            if (members.size() == 1 && !disorder) partless(members.values().iterator().next()); // what it did beside the others is over
             return;
         }
         disorder = true;
@@ -130,8 +137,7 @@ public final class Pack {
         due.clear();
         for (final Member m : members.values()) {
             turns(m.id).takeBack(m.id);
-            m.part = null;
-            m.place = -1;
+            partless(m);
             call(now, m.id, "lost");
         }
     }
@@ -157,9 +163,13 @@ public final class Pack {
         due.clear();
         for (final Member m : members.values()) {
             turns(m.id).takeBack(m.id);
-            m.part = null;
-            m.place = -1;
+            partless(m);
         }
+    }
+
+    private static void partless(final Member m) {
+        m.part = null;
+        m.place = -1;
     }
 
     /** It turns to another prey, whose turns these are: what is left of the last hunt is over. */
@@ -176,6 +186,12 @@ public final class Pack {
         if (m == null || m.own == its) return;
         turns(who).takeBack(who);
         m.own = its;
+    }
+
+    /** Whether one of it hunts the pack's prey now: one that does not has no part, and keeps no place from those who do. */
+    public void hunts(final UUID who, final boolean does) {
+        final Member m = members.get(who);
+        if (m != null) m.hunts = does;
     }
 
     /** The turns a member waits for. */
@@ -240,8 +256,7 @@ public final class Pack {
         final Member m = members.get(who);
         final Group.Attack a = m == null ? null : group.attack(m.kind, attack);
         if (!may(who, attack) || !turns(who).begin(who)) return false;
-        m.part = null;
-        m.place = -1;
+        partless(m);
         if (a.sound() != null) due.add(new Due(now, new Call(who, attack, a.sound())));
         return true;
     }
@@ -284,6 +299,11 @@ public final class Pack {
 
     // ---- the parts ----
 
+    /** Whether a look would give nobody anything: one alone does as its tree says, and so does each once a dead leader's pack has scattered. */
+    public boolean idle() {
+        return disorder ? !scattering() && members.values().stream().allMatch(m -> m.part == null) : members.size() < 2;
+    }
+
     /** Whether to {@link #look} at once: an attack that fills the room was given or is over since the last look. */
     public boolean urgent() {
         return !Objects.equals(cleared, turns.alone());
@@ -303,10 +323,8 @@ public final class Pack {
         final Member lead = lead(); // it does as its own tree says
         final List<Member> free = new ArrayList<>();
         for (final Member m : members.values()) {
-            if (m == lead || turns(m.id).striking(m.id)) {
-                m.part = null;
-                m.place = -1;
-            } else free.add(m);
+            if (m == lead || !m.hunts || members.size() < 2 || turns(m.id).striking(m.id)) partless(m); // alone it does as its tree says too
+            else free.add(m);
         }
         final Lane lane = lane(prey);
         if (lane != null) free.removeIf(m -> steppedAside(m, lane, land));
@@ -351,7 +369,7 @@ public final class Pack {
         Spot to = null;
         for (final double way : new double[] {side, -side}) {
             final Spot s = on.on(-lane.dz() * way, lane.dx() * way, LANE + 1);
-            if (to == null && land.stands(s) && land.reaches(m.id, s)) to = s;
+            if (to == null && land.stands(m.id, s) && land.reaches(m.id, s)) to = s;
         }
         m.place = -1;
         m.part = to == null ? null : new Part("aside", to, m.part != null && m.part.name().equals("aside") ? m.part.since() : now);
@@ -364,7 +382,7 @@ public final class Pack {
         for (final int eighth : new int[] {0, 1, -1, 2, -2}) {
             final double a = from + eighth * Math.PI / 4;
             final Spot s = m.at.on(Math.cos(a), Math.sin(a), group.scatterOff);
-            if (land.stands(s) && land.reaches(m.id, s)) return s;
+            if (land.stands(m.id, s) && land.reaches(m.id, s)) return s;
         }
         return null;
     }
@@ -517,8 +535,7 @@ public final class Pack {
                 if (p < 0) p = place(m, "circle", RING, 2 * RING);
                 if (p >= 0) give(m, "circle", p, spot(p));
                 else {
-                    m.part = null; // nowhere to stand: its tree does as it does alone
-                    m.place = -1;
+                    partless(m); // nowhere to stand: its tree does as it does alone
                 }
             }
         }

@@ -28,7 +28,7 @@
     "gore_wide": { "value": 2.8, "says": "blocks to either side that they reach (placeholder)" },
     "gore_damage": { "value": 8, "says": "what a gore does before armour (placeholder)" },
     "gore_rest": { "value": 60, "says": "ticks from one gore to the next" },
-    "gore_wish": { "value": 13, "says": "blocks off at which it asks its hounds for the room to gore, so that they clear its way (placeholder)" },
+    "gore_ask": { "value": 15, "says": "ticks before its head goes down at which it asks its hounds for the room, so that they clear its way: fewer than the begin_within of its group, or the turn goes back unused (placeholder)" },
     "gore_push": { "value": 1.1, "says": "how hard it throws them along its way (placeholder)" },
     "hold_pace": { "value": 16, "says": "ticks it keeps a pace on its way to a caller" }
   },
@@ -219,7 +219,7 @@
       "while": { "pace": "sprint", "box": "all_fours" },
       "stays": true,
       "go": [
-        { "to": "gore", "when": "closing > 0 and gap < gore_wish and since_gore >= gore_rest and rise < 1.5 and rise > -1.5 and off < 10 and ahead == 'open' and turn and gap - closing * gore_notice <= gore_range and gap - closing * gore_notice >= gore_room" },
+        { "to": "gore", "when": "closing > 0 and gap - closing * (gore_notice + gore_ask) <= gore_range and since_gore >= gore_rest and rise < 1.5 and rise > -1.5 and off < 10 and ahead == 'open' and gap - closing * gore_notice >= gore_room and turn and gap - closing * gore_notice <= gore_range" },
         { "to": "hunt.caught", "when": "gap <= reach and rise < 2" },
         { "to": "hunt.walk", "when": "off > 45" },
         { "to": "hunt.jog", "when": "ahead != 'open'" }

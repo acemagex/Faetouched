@@ -23,9 +23,11 @@ const T = 'dev/acemagex/instinct/tool/';
 const MIND = C + 'Mind.java';
 const CHECK = C + 'Checker.java';
 const LINE = 'dev/acemagex/instinct/way/Line.java';
+const SHARE = 'dev/acemagex/instinct/way/Share.java';
 const GROUP = C + 'group/Group.java';
 const TURNS = C + 'group/Turns.java';
 const PACK = C + 'group/Pack.java';
+const LOOKS = C + 'group/Looks.java';
 
 const MUTANTS = [
   // ---- the mind ----
@@ -142,6 +144,14 @@ const MUTANTS = [
     from: 'if (Math.abs(at - back[1]) >= steep.rise())', to: 'if (Math.abs(at - back[1]) >= 2)', expect: 'LineTest' },
   { name: 'the climb before it is not told', file: LINE,
     from: 'if (b[0] <= steep.within() + 0.01) begins = b[1];', to: 'if (b[0] < 0) begins = b[1];', expect: 'LineTest' },
+  { name: 'a crowd looks for its ways at once', file: SHARE,
+    from: ' || left <= first.size()) {', to: ') {', expect: 'ShareTest' },
+  { name: 'whoever asks first looks first, however long another waits', file: SHARE,
+    from: 'while (first.size() < most && next.hasNext()) first.add(next.next());', to: '', expect: 'ShareTest' },
+  { name: 'whoever asks no more is waited for', file: SHARE,
+    from: '        waits.values().removeIf(asked -> asked < tick);\n', to: '', expect: 'ShareTest' },
+  { name: 'a group takes the look of one that waits', file: SHARE,
+    from: 'if (left <= first.size()) return false;', to: 'if (left <= 0) return false;', expect: 'ShareTest' },
   // ---- creatures that hunt together ----
   { name: 'group: a begun turn may be taken', file: TURNS,
     from: 'if (x.blow < 0) waiting = x;', to: 'waiting = x;', expect: 'GroupTest' },
@@ -194,9 +204,9 @@ const MUTANTS = [
   { name: 'group: one that left calls on', file: PACK,
     from: '        due.removeIf(d -> d.call().who().equals(who));\n', to: '', expect: 'GroupTest' },
   { name: 'group: a dead leader is answered', file: PACK,
-    from: '        due.clear();\n        for (final Member m : members.values()) {\n            turns(m.id).takeBack(m.id);\n            m.part = null;\n            m.place = -1;\n            call', to: '        for (final Member m : members.values()) {\n            turns(m.id).takeBack(m.id);\n            m.part = null;\n            m.place = -1;\n            call', expect: 'GroupTest' },
+    from: '        due.clear();\n        for (final Member m : members.values()) {\n            turns(m.id).takeBack(m.id);\n            partless(m);\n            call', to: '        for (final Member m : members.values()) {\n            turns(m.id).takeBack(m.id);\n            partless(m);\n            call', expect: 'GroupTest' },
   { name: 'group: the next leader is as angry', file: PACK,
-    from: '        leaderHealth = 1;\n        if (!died)', to: '        if (!died)', expect: 'GroupTest' },
+    from: '            leaderHealth = 1;\n', to: '', expect: 'GroupTest' },
   { name: 'group: an attack has no points of its own', file: PACK,
     from: ' + a.points()', to: '', expect: 'GroupTest' },
   { name: 'group: a turn begins any attack', file: PACK,
@@ -236,7 +246,7 @@ const MUTANTS = [
   { name: 'group: behind is the lowest number', file: PACK,
     from: 'Comparator.comparingDouble((Integer p) -> l.before(p))', to: 'Comparator.comparingInt((Integer p) -> p)', expect: 'GroupTest' },
   { name: 'group: a striker keeps its part', file: PACK,
-    from: 'if (m == lead || turns(m.id).striking(m.id)) {', to: 'if (m == lead) {', expect: 'GroupTest' },
+    from: ' || turns(m.id).striking(m.id)) partless(m);', to: ') partless(m);', expect: 'GroupTest' },
   { name: 'group: a striker scatters', file: PACK,
     from: 'scattering() && !turns(m.id).striking(m.id) ?', to: 'scattering() ?', expect: 'GroupTest' },
   { name: 'group: anyone cuts it off', file: PACK,
@@ -251,6 +261,26 @@ const MUTANTS = [
     from: 'springs[place] = land.stands(stand(name, place));', to: 'springs[place] = true;', expect: 'GroupTest' },
   { name: 'group: a hunt is called twice', file: PACK,
     from: 'disorder || hunting || ', to: 'disorder || ', expect: 'GroupTest' },
+  { name: 'group: a calm one keeps a place', file: PACK,
+    from: ' || !m.hunts || ', to: ' || ', expect: 'GroupTest' },
+  { name: 'group: one alone is sent to a place', file: PACK,
+    from: 'members.size() < 2 || turns', to: 'turns', expect: 'GroupTest' },
+  { name: 'group: one left alone keeps its part', file: PACK,
+    from: 'if (members.size() == 1 && !disorder) partless', to: 'if (false) partless', expect: 'GroupTest' },
+  { name: 'group: one steps aside as high as the prey', file: PACK,
+    from: 'to == null && land.stands(m.id, s)', to: 'to == null && land.stands(s)', expect: 'GroupTest' },
+  { name: 'group: one runs off as high as the prey', file: PACK,
+    from: 'if (land.stands(m.id, s) && land.reaches(m.id, s)) return s;', to: 'if (land.stands(s) && land.reaches(m.id, s)) return s;', expect: 'GroupTest' },
+  { name: 'group: a scattered pack looks for ever', file: PACK,
+    from: '!scattering() && members.values()', to: 'members.isEmpty() && members.values()', expect: 'GroupTest' },
+  { name: 'group: a scattered pack keeps its parts', file: PACK,
+    from: '!scattering() && members.values().stream().allMatch(m -> m.part == null)', to: '!scattering()', expect: 'GroupTest' },
+  { name: 'group: a hurried group waits like any', file: LOOKS,
+    from: 'Comparator.comparing((Due<T> d) -> !d.hurried()).thenComparingInt(Due::last)', to: 'Comparator.comparingInt((Due<T> d) -> d.last())', expect: 'GroupTest' },
+  { name: 'group: whoever looked last looks first', file: LOOKS,
+    from: '.thenComparingInt(Due::last)', to: '.thenComparingInt(d -> -d.last())', expect: 'GroupTest' },
+  { name: 'group: every group looks', file: LOOKS,
+    from: '.limit(most)', to: '', expect: 'GroupTest' },
   { name: 'group: a blow falls a tick late', file: GROUP,
     from: 'blow = d.intValue();', to: 'blow = d.intValue() + 1;', expect: 'GroupTest' },
   { name: 'group: a mark beyond its clip', file: GROUP,
