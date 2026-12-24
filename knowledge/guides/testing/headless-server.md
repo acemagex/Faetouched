@@ -7,6 +7,7 @@ updated: 2026-12-23
 covers:
   - tools/headless-test.js
   - tools/headless-slots.js
+  - tools/game-pause.js
   - tools/headless-test.json
 relates_to:
   - knowledge/guides/testing/dev-loop-and-author-checks.md
@@ -16,17 +17,29 @@ relates_to:
 
 # Headless Server & Slots
 
-Worldgen, script load, ID/recipe integrity, and test-world suites run on a headless dedicated server via `tools/headless-test.js` (full flags at top of file). Never pass `--accept-eula` — the scratch server already holds the author's EULA acceptance. Runs refuse while a Minecraft client of this pack is open (`hold` is the only exception).
+Worldgen, script load, ID/recipe integrity, and test-world suites run on a headless dedicated server via `tools/headless-test.js` (full flags at top of file). Never pass `--accept-eula` — the scratch server already holds the author's EULA acceptance. While the author's game is open nothing of ours starts (below); only `hold` is made to run beside it.
 
 ## Slots, Queuing & Memory Budget (`tools/headless-slots.js`)
 
-- **Isolated folders & ports:** Three pack slots (`pack-1..3`, ports `25571..25573`) and two bare slots (`bare` and `bare-2`, ports `25574` and `25576`) each run in `<scratch>/slots/<slot>/server` so concurrent runs never collide. Check status with `node tools/headless-test.js slots`; cap concurrency with `slots --pack-slots <1-3>`.
-- **Queueing:** Use `--wait <min>` (default 240; `--no-wait` exits 2 immediately) rather than custom shell polling loops. Runs queue oldest-first until both a slot and memory are available. A run or bare run given `--wait` also waits, up to as long again, for an open Minecraft client to close (`suite.js server --wait <min>` passes it on).
+- **Isolated folders & ports:** Three pack slots (`pack-1..3`, ports `25571..25573`) and three bare slots (`bare`, `bare-2` and `bare-3`, ports `25574`, `25576` and `25577`) each run in `<scratch>/slots/<slot>/server` so concurrent runs never collide. Check status with `node tools/headless-test.js slots`; cap concurrency with `slots --pack-slots <1-3>`.
+- **Queueing:** Use `--wait <min>` (default 240; `--no-wait` exits 2 immediately) rather than custom shell polling loops. Runs queue oldest-first until both a slot and memory are available. The time the author's game is open does not count against the wait.
 - **Memory rule:** Each server reserves `heap + 1.5 GB`, a bare one `heap + 0.75 GB` (`hold` reserves `heap + 2 GB`). A bare server's heap is 1 GB: if one logs `OutOfMemoryError`, give it `--memory 2`. Combined reserves stay under `RAM - 8 GB`, and a new server requires `reserve + 4 GB` free after accounting for growth of active servers.
-- **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to 4 hours. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
+- **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to 4 hours. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. A mutant tool keeps its slot for 4 minutes of short builds, then queues again. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
 - **Measured (2026-12-22):** a full `suite.js check` holds 2.2 to 3.0 GB at its peak (137 to 159 s); a full-pack server holds 3.3 GB at its peak and is up in 71 s; a bare server with the whole suite holds about 1.4 GB, with one mod 0.7 to 1.0 GB (both with a 2 GB heap).
 - **Waiting is cheap:** a waiter that is behind another, finds every slot held, lacks free memory or sees a held `whole` turn lists the processes every 5 minutes only. Copies of the tool from before 2026-12-23 do so every 5 seconds, and 20 of them cost about 2 processors: merge `main` into such a branch.
 - **From a task worktree:** Pass `--pack <worktree> --mods <main-repo>/minecraft/mods` (or run the worktree's copy of `headless-test.js` with `--mods`).
+
+## While the Author Plays (`tools/game-pause.js`)
+
+From about 4 busy processor threads beside the game, new land begins to hitch; at 8 it hitches some 240 times a minute (measured 2026-12-23). So everything of ours stands still while the author's game is open, and for 5 minutes after it closes, in case it is started again. `slots` says so in its first line.
+
+- **Nothing new starts:** no run, build, place or whole turn. The line keeps its order.
+- **What runs already:** a build finishes (2 to 3 minutes). A mutant or fault set stops before its next piece, gives its slot back, and goes on by itself at its old place in the line. A server run has 2 minutes; then the tool ends its own server and makes the whole run again after the game, since a run gives no verdict before its end. A whole turn has 2 minutes too, then it ends with exit 1.
+- **A long script of small pieces** calls `await whileGame()` from `tools/whole-run.js` before each, and passes `pauses: true` to `runInTurn` (`whole --pauses`): it keeps its turn, whose clock stands still. The gas control does. A `hold` finds no slot during such a turn: end the turn with its stop file.
+- **The author's game** is a Minecraft client that Prism started: `javaw.exe`, or Prism's launcher class in the command line. Start a hidden test client with `java.exe` and it never counts.
+- **Beside the game:** `hold` and `--allow-client`, ahead of the line. For anything else set `FAETOUCHED_BESIDE_GAME` to the reason, only at the author's word.
+- **Cost:** the waiters ask whether the game's process still lives, which is free, and one of them lists the processes every 5 minutes. Running work looks for a new `javaw.exe` once in 10 seconds, for all tools together.
+- **Not covered:** a program in a `place`, a `gradlew` started by hand, and copies of the tool from before this, so merge `main` into older branches. Tests: `node tools/test-game-pause.js`.
 
 ## The Whole Computer (`headless-test.js whole`)
 
@@ -35,11 +48,12 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 `node tools/headless-test.js whole --what "<why>" --minutes <n> [--wait <min>|--no-wait] [-- <command>]`
 
 - **Order:** one taker collects at a time, oldest first. Runs and builds that queued before it, or were waiting when the last whole turn ended, go first, so two turns never pass the same waiting run. The exception is a run that has lacked memory for 3 minutes even counting all that servers and builds hold. Running ones finish; later ones wait.
-- **Output:** one line, `WHOLE COMPUTER HELD since ...`, once it holds everything, and one, `WHOLE COMPUTER LET GO ...`, at the end. All eight locks carry that same time.
+- **Output:** one line, `WHOLE COMPUTER HELD since ...`, once it holds everything, and one, `WHOLE COMPUTER LET GO ...`, at the end. All nine locks carry that same time.
 - **It ends** with its command, after `--minutes` (at most 120), on Ctrl+C, or when the file `<scratch>/slots/whole-<pid>.stop` appears. All but the first also end the command and what it started, except a program cut loose with `start`. If the holder is killed, its slots are free at once, but its command may run on. Everything else waits meanwhile, so keep turns short.
 - **From a script:** `tools/whole-run.js` starts a script again inside a turn and tells "nothing ran" (exit 3) and "no verdict" (exit 4) from a result. The gas control uses it for more than 40 mutants. Heavy runs need no approval (the author, 2026-12-23). Tests: `node tools/test-whole-run.js`.
 - **Inside the turn,** the command's own `headless-test.js run`, `--bare` runs and builds work in the turn's slots, and keep them if they outlive it. A copy of the tool from before 2026-12-23 can't: its runs would wait for the very turn they are in, so merge `main` into that branch first.
-- **Clients:** it waits while a Minecraft client runs outside the slots (told by its command line: a client launch target, `--assetIndex` or Prism's launcher), or a `hold` is up, and holds nothing and nobody up meanwhile. `slots` lists such clients. A client that opens during a turn does not end it, and a `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
+- **A `hold`:** it waits while one is up, and holds nothing and nobody up meanwhile. A `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
+- **A hidden client plays no sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
 - **Scripts:** start the script after `--`. Taking slots one by one jams, so a process that holds a slot can't wait for another. `acquireAll` in the module works only inside `headless-test.js`, because older copies of the tool remove the locks of any other program.
 
 ## GitHub's Side of a Run (`tools/github-twin.js`)
@@ -93,7 +107,7 @@ The same job for the same commit runs here and on GitHub, and the tool compares 
 - **Slow tick-rate tests require Faetouched Fixes:** Without `citadel_tick_rate` (`fixes/`, included in `test` and `full` tiers), Citadel resets `/tick rate` back to `20` every tick. Verify with `--test-world F1`.
 - **Parallel test-world rows:** `--test-world` starts listed tests simultaneously. Tests mutating global state (tick rate, shared logs) must run alone; dependent tests must wait for prerequisites; commands executed via `runCommandSilent` inside a command handler run *after* the outer command returns in 1.21 (`scheduleInTicks` across ticks).
 - **Transient startup failures:** `ENOENT` on a jar during copy (concurrent mod install), rare vanilla `GameRules` OOM, Moonlight `DispenserHelper` parallel-load race, or a midnight `latest.log` rotation hiding `Mod List:` — inspect the error and rerun before blaming code.
-- **Client-process detection:** Any Java process whose command line contains the pack path (excluding Gradle) triggers the client guard; wait for stray reviewer/analyst Java probes to exit rather than using `--allow-client`. If waiting for the author's game to close, confirm 5 quiet minutes without `javaw.exe` before starting.
+- **Client-process detection:** `hold` and `tools/game-guard.js` take any Java process whose command line contains the pack path (excluding Gradle) for the game: wait for stray Java probes to exit.
 - **`suite.js` `--java` trap:** Do not pass a JDK *directory* to `suite.js server` or `world-faults` (`headless-test.js` expects an executable `bin/java.exe` or auto-detection).
 - **Fluid & sky-light tests:** Wall fluid sources on three sides (fluids flow only toward drops within 4 blocks for water / 2 for lava). Wait 1–2 ticks after `/time set` before reading sky darkening.
 - **NeoForge attachments & Java 25 Rhino reflection:** Attachments save only after `getData()` has initialized them (`getExistingDataOrNull()` creates nothing). On Java 25, Rhino throws uncaught `Type T not present` when KubeJS reads a Sparkweave-mixed `DeferredHolder` — expose those references via Java helper methods instead.
