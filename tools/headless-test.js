@@ -18,6 +18,8 @@
 //                                                of this tool beside it (see below)
 //   node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>  keep one pack slot for a program that
 //                                                isn't ours, beside our runs and builds (see below)
+//   node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>  one bare slot for every `run --bare` the
+//                                                command starts, one after another, with one wait in the queue (see below)
 //
 // Whole: one place in one queue for every slot at once, for work that must run alone (a timed run, a scripted client).
 // Runs and builds already waiting go first, running ones finish, later ones wait. It waits while a Minecraft client runs
@@ -38,6 +40,14 @@
 // starts until it ends. It prints PLACE HELD, and PLACE LET GO when --minutes are over, its stop file
 // (<scratch>/slots/place-<pid>.stop) appears or on Ctrl+C; a killed one's slot is free at once. The other program is
 // never touched: end it first. Exit: 0 after the time or the stop file, 130 on Ctrl+C, 2 if it never held a place.
+//
+// Series: for many short bare runs in a row (a set of planted faults). It waits its turn like one bare run, up to --wait <min>
+// (default 240; --no-wait: exit 2), prints SERIES HELD and starts the command; each `run --bare` in it uses the slot without
+// queueing. At most 30 minutes and two series at once, so that a single run always finds a bare slot. When the time is up the slot
+// is let go and the command goes on: the run in progress finishes, later ones queue one by one. Builds queue as always, so
+// build before the series, not in it. When the author's game opens, its runs stop and start again as single ones do, and
+// its minutes stand still. --memory <GB>: the largest heap its runs use (default 1). Ctrl+C or the stop file (named in the
+// first line) ends the command too. Exit: the command's own code; 2 if it never held the slot.
 //
 // Slots (B-143, tools/headless-slots.js): every run, bare run and hold takes a slot for its whole life (preparing the
 // folder, the server, reading the results) and works in that slot's own server folder, <scratch>/slots/<slot>/server,
@@ -174,6 +184,8 @@ const BARE_MEMORY_GB = 1; // a bare run's heap unless --memory says otherwise (B
 
 const WHOLE_MAX_MIN = 120; // a place's too, since whole turns wait for one, and so does every run queued after them
 
+const SERIES_MAX_MIN = 30; // a whole turn waits for a series with every other slot idle
+
 const MAVEN_HOST = 'maven.neoforged.net';
 const MARKER = '.faetouched-headless';
 // Copied from the pack into the server folder before each run.
@@ -200,7 +212,7 @@ const POOL_FILE = /^(kubejs|datapacks\/[^/]+)\/data\/[^/]+\/worldgen\/template_p
 
 function parseArgs(argv) {
   const opts = { command: argv[0], tier: 'test', timeout: 25, memory: 6 };
-  if (opts.command === 'whole' && argv.includes('--')) {
+  if (['whole', 'series'].includes(opts.command) && argv.includes('--')) {
     opts.run = argv.slice(argv.indexOf('--') + 1);
     argv = argv.slice(0, argv.indexOf('--'));
     if (!opts.run.length) throw new Error('nothing follows --: give a command, or leave -- out');
@@ -247,11 +259,16 @@ function parseArgs(argv) {
   }
   if (opts.otherGames !== undefined && opts.command !== 'slots') throw new Error('--other-games is for the slots command: node tools/headless-test.js slots --other-games <off|gentle|still>');
   opts.memoryGiven = argv.includes('--memory');
-  if (opts.command === 'whole' || opts.command === 'place') {
+  if (['whole', 'place', 'series'].includes(opts.command)) {
+    const most = opts.command === 'series' ? SERIES_MAX_MIN : WHOLE_MAX_MIN;
     opts.minutes = Number(opts.minutes);
-    if (!(opts.minutes > 0 && opts.minutes <= WHOLE_MAX_MIN)) throw new Error(`${opts.command} needs --minutes <n>, above 0 and at most ${WHOLE_MAX_MIN}`);
+    if (!(opts.minutes > 0 && opts.minutes <= most)) throw new Error(`${opts.command} needs --minutes <n>, above 0 and at most ${most}`);
     if (!opts.what || !opts.what.trim()) throw new Error(`${opts.command} needs --what "<why>": others waiting read it`);
-  } else if (opts.what !== undefined || opts.minutes !== undefined) throw new Error('--what and --minutes are for whole and place only');
+  } else if (opts.what !== undefined || opts.minutes !== undefined) throw new Error('--what and --minutes are for whole, place and series only');
+  if (opts.command === 'series') {
+    if (!opts.run) throw new Error('series needs -- <command>: what starts the runs');
+    if (!opts.memoryGiven) opts.memory = BARE_MEMORY_GB;
+  }
   if (opts.pauses && !(opts.command === 'whole' && opts.run)) throw new Error('--pauses is for whole with a command that pauses by itself (tools/whole-run.js, whileGame)');
   if (opts.command === 'place') {
     if (!opts.memoryGiven) throw new Error('place needs --memory <GB>: all the memory the other program may use');
@@ -2980,6 +2997,94 @@ async function placeCommand(opts) {
   }
 }
 
+// ---------------------------------------------------------------- a series of bare runs
+
+async function seriesCommand(opts) {
+  checkScratch(opts);
+  if (!fs.existsSync(path.join(opts.scratch, MARKER))) throw new Error(`no test server was set up in ${opts.scratch}, so there are no slots to take: run "node tools/headless-test.js setup" first`);
+  const stopFile = path.join(opts.scratch, 'slots', `series-${process.pid}.stop`);
+  removeInScratch(opts, stopFile); // an earlier process may have had this pid
+  let handle = null;
+  let end = null; // ends the command, with the reason
+  const ended = new Promise((r) => (end = r));
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.on(signal, () => {
+      if (handle) end({ why: signal === 'SIGINT' ? 'Ctrl+C' : signal, code: 130, cut: true });
+      else process.exit(130); // still waiting: its ticket is dropped with its process
+    });
+  }
+  let limit = null;
+  let stopWatch = null;
+  let endWatch = () => {};
+  try {
+    handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind: 'bare', command: 'series', heapGb: opts.memory, series: { minutes: opts.minutes }, what: opts.what }, { stopped: () => fs.existsSync(stopFile) });
+    const from = Date.now();
+    const letGo = (why) => {
+      if (!handle) return;
+      handle.release();
+      handle = null;
+      clearTimeout(limit);
+      endWatch();
+      console.log(`SERIES LET GO after ${((Date.now() - from) / 60000).toFixed(1)} min: ${why}`);
+    };
+    const overAt = () => letGo(`its ${opts.minutes} min are over. The run in progress finishes; later ones of this command queue one by one`);
+    let left = opts.minutes * 60000;
+    let since = Date.now();
+    console.log(`SERIES HELD (${handle.slot}) until ${handle.lock.until}: ${opts.what} (to end it early, create ${stopFile})`);
+    limit = setTimeout(overAt, left);
+    // The author's game: each run makes room and starts again by itself (runServer), so only the time stands still.
+    endWatch = game.watch({
+      look: () => slots.gameLook(opts.scratch, { small: true }),
+      onOpen: (s) => {
+        console.log(`${s.why}. The series stands still until it has closed`);
+        clearTimeout(limit);
+        left -= Date.now() - since;
+        handle.update({ paused: true });
+      },
+      onClosed: () => {
+        console.log('the series goes on');
+        since = Date.now();
+        limit = setTimeout(overAt, left);
+        handle.update({ paused: undefined, until: new Date(since + left).toISOString() });
+      },
+    });
+    stopWatch = setInterval(() => fs.existsSync(stopFile) && end({ why: 'its stop file appeared', code: 1, cut: true }), 1000);
+    let child = null;
+    const closed = new Promise((r) => {
+      const failed = (e) => {
+        child = null;
+        end({ why: `its command could not start (${e.message}; a .bat or .cmd needs cmd /c before it)`, code: 2 });
+        r();
+      };
+      try {
+        child = spawn(opts.run[0], opts.run.slice(1), { stdio: 'inherit', env: { ...process.env, [slots.SERIES_ENV]: handle.lock.series }, detached: process.platform !== 'win32' });
+      } catch (e) {
+        failed(e); // a .bat or .cmd is refused at once (EINVAL)
+        return;
+      }
+      child.on('error', failed);
+      child.on('exit', (code, signal) => {
+        child = null;
+        end({ why: `its command ended (${signal || `exit code ${code}`})`, code: code === null ? 1 : code });
+        r();
+      });
+    });
+    const how = await ended;
+    if (how.cut && child) {
+      endTree(child);
+      await Promise.race([closed, sleep(30000)]);
+    }
+    letGo(how.why);
+    return how.code;
+  } finally {
+    clearTimeout(limit);
+    clearInterval(stopWatch);
+    endWatch();
+    if (handle) handle.release();
+    removeInScratch(opts, stopFile);
+  }
+}
+
 async function main(argv) {
   const opts = parseArgs(argv);
   if (opts.command === 'run' && opts.bare) return runBare(opts);
@@ -2993,6 +3098,7 @@ async function main(argv) {
   if (opts.command === 'stop') return stopCommand(opts);
   if (opts.command === 'whole') return wholeCommand(opts);
   if (opts.command === 'place') return placeCommand(opts);
+  if (opts.command === 'series') return seriesCommand(opts);
   if (opts.command === 'slots') {
     checkScratch(opts);
     if (opts.packSlots !== undefined) console.log(`pack slots capped at ${opts.packSlots}: written to ${slots.writeSettings(opts.scratch, { packSlots: opts.packSlots })}`);
@@ -3000,7 +3106,7 @@ async function main(argv) {
     console.log(slots.status(opts.scratch));
     return 0;
   }
-  console.error('usage: node tools/headless-test.js setup|mods|run|hold|stop|slots|whole|place [options]  (see the top of the file)');
+  console.error('usage: node tools/headless-test.js setup|mods|run|hold|stop|slots|whole|place|series [options]  (see the top of the file)');
   return 2;
 }
 
