@@ -10,6 +10,7 @@ import { isShotFile, manualFile, Pick, Picks, ShotsLog, type ShotsState } from '
 import { applyCastMutation, CastFile, CastMutation, type CastLoadResponse } from './src/shared/cast.ts'
 import { applyMagicMutations, MagicFile, MagicMutateRequest, serializeMagicFile, type MagicLoadResponse, type MagicMutateResponse } from './src/shared/magic.ts'
 import { magicEditor } from './src/magic-editor/server.ts'
+import { effectEditor } from './src/effect-editor/server.ts'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -408,7 +409,7 @@ function magicSystem(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), serveIcons(), dataStatus(), biomeShots(), castAndPlaces(), magicSystem(), magicEditor(path.resolve(HERE, '..')), jobBoard()],
+  plugins: [react(), tailwindcss(), serveIcons(), dataStatus(), biomeShots(), castAndPlaces(), magicSystem(), magicEditor(path.resolve(HERE, '..')), effectEditor(path.resolve(HERE, '..')), jobBoard()],
   resolve: { alias: { '@': path.resolve(HERE, 'src') } },
   server: {
     port: 5178,

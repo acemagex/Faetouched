@@ -22,6 +22,7 @@ import { MobsTab } from '@/tabs/mobs'
 import { CastTab } from '@/tabs/cast'
 import { MagicTab } from '@/tabs/magic'
 import { MagicEditorTab } from '@/magic-editor/tab'
+import { EffectEditorTab } from '@/effect-editor/tab'
 import { CommandsTab } from '@/tabs/commands'
 import { BoardTab } from '@/tabs/board'
 import { EntryKind } from '@/shared/cast'
@@ -42,6 +43,7 @@ const TABS = [
   { to: '/cast', label: 'Cast & places' },
   { to: '/magic', label: 'Magic' },
   { to: '/magic-editor', label: 'Magic editor' },
+  { to: '/effect-editor', label: 'Effect editor' },
   { to: '/commands', label: 'Commands' },
   { to: '/board', label: 'Board' },
 ] as const
@@ -363,6 +365,15 @@ export const magicEditorRoute = createRoute({
   component: MagicEditorTab,
 })
 
+/** Heddle's layered effects, with forms (src/effect-editor/). */
+export const effectEditorRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/effect-editor',
+  /** `<kind> <id>` of the open file. */
+  validateSearch: z.object({ open: z.string().optional() }),
+  component: EffectEditorTab,
+})
+
 export const commandsSearch = z.object({
   /** Filter text across the command, what it does and its group. */
   q: z.string().optional(),
@@ -384,7 +395,7 @@ export const commandsRoute = createRoute({
 /** The job board between the author, Claude and Antigravity (B-215). */
 export const boardRoute = createRoute({ getParentRoute: () => rootRoute, path: '/board', component: BoardTab })
 
-const routeTree = rootRoute.addChildren([indexRoute, treeRoute, biomesRoute, biomeShotsRoute, machinesRoute, ratiosRoute, modsRoute, questsRoute, mobsRoute, castRoute, magicRoute, magicEditorRoute, commandsRoute, boardRoute])
+const routeTree = rootRoute.addChildren([indexRoute, treeRoute, biomesRoute, biomeShotsRoute, machinesRoute, ratiosRoute, modsRoute, questsRoute, mobsRoute, castRoute, magicRoute, magicEditorRoute, effectEditorRoute, commandsRoute, boardRoute])
 
 export const router = createRouter({ routeTree })
 

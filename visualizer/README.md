@@ -44,6 +44,7 @@ The sun and moon button in the header switches light, dark and the system's choi
 | `src/components/editor/` | The shared pieces of the data editors: forms drawn from the suite's own schemas, errors at the field, undo, the comparison before saving ([its README](src/components/editor/README.md)) |
 | `src/magic-editor/` | The Magic editor tab (`/magic-editor`): Cantrip's spells, gems, glyphs, pairs, staff parts and curios as forms, and a staff bench ([its README](src/magic-editor/README.md)). The Magic tab beside it stays free text |
 | `magic-staves.json` | The staves kept on the editor's bench (made by the first one kept; in git; the game doesn't read it) |
+| `src/effect-editor/` | The Effect editor tab (`/effect-editor`): Heddle's layered effects and shared layers as forms, saved while the game plays them ([its README](src/effect-editor/README.md)) |
 | `scripts/try-magic-editor.ts` | Tries the Magic editor in a real browser and takes its pictures |
 | `src/shared/data.ts` | Zod schemas for the data files, shared by the build and the app |
 | `src/shared/keys.ts` | The global keys (`item:`, `tag:`, `recipe:`, `type:`, `mod:`, …), one per entry in every tab |
