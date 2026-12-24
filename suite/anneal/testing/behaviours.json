@@ -206,8 +206,18 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java"
     },
     {
+      "name": "fuel-burns-from-when-it-came",
+      "says": "fuel that a hopper brings to a furnace nobody has reckoned for a while does not burn for the time before",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java"
+    },
+    {
+      "name": "machines-only-feed-the-fire",
+      "says": "a machine that clicks at the bloomery as a player does lays in fuel and does nothing else",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java"
+    },
+    {
       "name": "fuel-from-a-click-is-kept",
-      "says": "fuel that a click puts into the fire is saved and sent, also when the click does nothing else",
+      "says": "fuel that a click puts into the fire is saved, also when the click does nothing else",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
     },
     {

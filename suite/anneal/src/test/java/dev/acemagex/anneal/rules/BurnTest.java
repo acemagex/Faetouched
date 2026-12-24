@@ -292,7 +292,7 @@ class BurnTest {
         int takes = 0;
         for (int i = 0; i < 300; i++) {
             final Bloomery any = new Bloomery(600 + 500 * random.nextDouble(), 200 * random.nextDouble(), 300 * random.nextDouble() * random.nextDouble(), 100 + 900 * random.nextDouble(),
-                    20 + 3000 * random.nextDouble() * random.nextDouble(), 1 + random.nextInt(60), 300 * random.nextDouble(), 4, 100, 1);
+                    20 + 3000 * random.nextDouble() * random.nextDouble(), random.nextInt(i % 2 == 0 ? 16 : 60), 300 * random.nextDouble(), 4, 100, 1);
             if (!any.suits(IRON)) continue;
             takes++;
             Burn burn = Burn.lit(Charge.of(4, i), PLENTY);

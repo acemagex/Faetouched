@@ -32,6 +32,8 @@ final class BloomeryRenderer implements BlockEntityRenderer<BloomeryEntity> {
     private static final float OUT = 13 / 16f;
     /** How high one layer stands. */
     private static final float LAYER = 1.5f / 16;
+    /** How high what came out of it can reach, a block at the most. */
+    private static final float RESULT = 0.25f;
 
     private final PieceDrawer drawer;
 
@@ -39,10 +41,10 @@ final class BloomeryRenderer implements BlockEntityRenderer<BloomeryEntity> {
         this.drawer = drawer;
     }
 
-    /** With the heap over the block, or it would be gone from the screen as soon as the block itself is. */
+    /** With what stands over the block, or it would be gone from the screen as soon as the block itself is. */
     @Override
     public AABB getRenderBoundingBox(final BloomeryEntity furnace) {
-        return new AABB(furnace.getBlockPos()).expandTowards(0, LAYER * Math.max(1, furnace.unformed()), 0);
+        return new AABB(furnace.getBlockPos()).expandTowards(0, furnace.pieces().isEmpty() ? LAYER * furnace.unformed() : RESULT, 0);
     }
 
     @Override

@@ -773,6 +773,22 @@
       "to": ""
     },
     {
+      "name": "fuel from a hopper burns for the time before it came",
+      "key": "anneal/fuel-burns-from-when-it-came",
+      "row": "anneal-bloom-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java",
+      "from": "if (!simulate) furnace.advance();",
+      "to": ""
+    },
+    {
+      "name": "a machine works the bloomery as a player does",
+      "key": "anneal/machines-only-feed-the-fire",
+      "row": "anneal-bloom-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java",
+      "from": "if (StationBlock.machine(server)) feeds(server, furnace, server.getMainHandItem());\n        else if (lifts)",
+      "to": "if (lifts)"
+    },
+    {
       "name": "fuel that a click put in is forgotten when the click did nothing else",
       "key": "anneal/fuel-from-a-click-is-kept",
       "row": "anneal-bloom-goes-out",

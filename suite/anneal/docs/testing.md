@@ -82,7 +82,8 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `bloom-held-key` | A key held on goes on doing only what its first press did |
 | `bloom-lifted` | A charge lifted out goes on in a second furnace; pieces come out as far as there is room, with one made notice for all of them; the ore comes out before the fuel |
 | `bloom-broken` | Not lit, lit and in the very tick it finishes: everything falls once, and no furnace stands there again |
-| `bloom-fed` | A hopper above feeds fuel while it burns and lays no ore; one below takes no fuel and no piece, only an empty bucket |
+| `bloom-fed` | Fuel burns from the moment it came, also after a time nobody reckoned. A hopper above feeds fuel while it burns and lays no ore; one below takes no fuel and no piece, only an empty bucket |
+| `bloom-machine` | A machine that clicks as a player does lays in fuel, one a click, and no ore; it lights nothing, pulls no bellows and gets no piece |
 | `bloom-goes-out` | Fuel that a click puts in is saved when the click does nothing else; placed lit with nothing in it, or emptied by a command, a furnace goes out |
 | `bloom-unloads` | A lit furnace in a chunk really unloaded stands where stepping through the time brings it, with the fuel used that it needed |
 | `bloom-copied` | A lit furnace placed as a structure is, saved in a world whose clock is far ahead, burns on from there |
