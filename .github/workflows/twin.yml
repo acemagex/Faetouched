@@ -36,7 +36,7 @@ jobs:
   twin:
     name: ${{ inputs.job }} ${{ matrix.part }}
     if: github.repository == 'acemagex/Faetouched'
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

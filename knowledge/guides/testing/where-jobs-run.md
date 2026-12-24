@@ -83,7 +83,7 @@ For the caller nothing changes: `jobs.js run <job>`, started in the background f
 | Has run this commit already | Reads that result, at once |
 | Is full, or a pull request's checks wait | Asks again every 2 minutes for an hour, then runs the job here |
 | Ends without a result (network, disk, a machine lost) | Starts it there once more, then runs it here |
-| Is slow | Waits 90 minutes, then runs the job here |
+| Is slow | Waits 120 minutes, then runs the job here |
 | Can't be reached, or the commit isn't pushed | Runs it here at once, or after 10 minutes if the run had begun |
 
 A failing test is a result, never a reason to run again. Where this PC's result counts, a full or failing GitHub is only left out of the comparison, or asked once more at the end.
@@ -100,7 +100,7 @@ A long job is split over several of GitHub's machines (`parts` in `JOBS`): each 
 
 `jobs.js` does this by itself; by hand, for a clean checkout whose commit is pushed: `github-twin.js start <job>`, `local <job>`, then `compare <job>` (exit 0: all verdicts agree, 1: some differ, each is named, 3: a side isn't done).
 
-- **Limits:** at most 8 machines at once over all sessions, one run per commit and job, none while a pull request's checks wait for a runner, 60 minutes a machine. A new start on the same branch cancels the older one. No schedule.
+- **Limits:** at most 8 machines at once over all sessions, one run per commit and job, none while a pull request's checks wait for a runner, 90 minutes a machine. A new start on the same branch cancels the older one. No schedule.
 - **GitHub's own rules** (read 2026-12-24): standard machines are [free and unlimited for public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners); a free account gets [20 jobs at once, 6 hours each, 256 per run](https://docs.github.com/en/actions/reference/limits), pull request checks included. They are [only for producing, testing and publishing the repository's own software](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features), and excessive use may be cut off: so only a commit that needs testing, once.
 - **A new job** needs an entry in `JOBS` (`tools/github-twin.js`), nothing in the workflow.
 - **Tests:** `node tools/test-jobs.js`, `node tools/test-parts.js`, `node tools/test-github-twin.js`, `node tools/test-suite-server.js`.

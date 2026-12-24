@@ -424,7 +424,7 @@ function uncompared(gh = (args) => run('gh', args), store = STORE) {
 
 // GitHub's result, once its run has ended. after: the newest run there was before the one waited for. Without a result:
 // { done: false, why }, and final if starting it again would not help. GitHub out of reach for a while is waited out.
-async function waitFor(opts, { sleep, after = 0, gh = (args) => run('gh', args), minutes = 90 } = {}) {
+async function waitFor(opts, { sleep, after = 0, gh = (args) => run('gh', args), minutes = 120 } = {}) {
   const title = titleOf(opts.job, opts.only, cleanCommit());
   let trouble = 0;
   let ended = null;
