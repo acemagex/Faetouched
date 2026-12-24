@@ -2,9 +2,9 @@ package dev.acemagex.heddle.client;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.PropLine;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.slf4j.Logger;
 
 /**
  * The scenes drawn in front of the world (0.27.0, {@link dev.acemagex.heddle.api.client.SceneLook#front}): once the level is
@@ -28,19 +29,19 @@ import org.joml.Matrix4fStack;
  */
 final class FrontDraw {
 
+    private static final Logger LOG = LogUtils.getLogger();
     private final SceneService scenes;
     private final ClientEntities entities;
     private final SceneDraw draw;
     /** What the scenes in front took of each frame. */
     final FrameCost cost = new FrameCost();
-    private MultiBufferSource.BufferSource source;
-    /** The source's buffers: memory that nothing else gives back. */
-    private final List<ByteBufferBuilder> memory = new ArrayList<>();
+    private FrontSource source;
     /** The player's own camera, as the frame began. */
     private Camera own;
-    /** Whether a prop threw in the middle of its vertices in this frame, so that what the buffers hold is lost. */
+    /** Whether a prop or a text threw in the middle of its vertices in this frame, so that what the buffers hold is lost. */
     private boolean broken;
     private final Strikes strikes = new Strikes();
+    private boolean told;
 
     FrontDraw(final SceneService scenes, final ClientEntities entities, final SceneDraw draw) {
         this.scenes = scenes;
@@ -66,11 +67,13 @@ final class FrontDraw {
         try {
             broken = false;
             inFront(mc, event, () -> drawAll(mc, event, front));
-            if (broken) drop();   // the prop is left out from now on: the next frame is whole again
+            if (broken) drop();   // the prop, or the text's scene, is left out from now on: the next frame is whole again
             else strikes.clear();
         } catch (final RuntimeException e) {
-            // a text broke its buffer, and its scene has stopped, or something nobody can be blamed for did
+            // something broke that no prop or text can be blamed for
             drop();
+            if (!told) LOG.error("Heddle: drawing the scenes in front of the world failed; it is tried again, and they stop after {} frames in a row (said once)", Strikes.MOST, e);
+            told = true;
             if (strikes.out()) for (final SceneService.Shown s : front) scenes.fail(s.id, s.scene.target(), "drawing in front", e);
         }
         cost.add(System.nanoTime() - start);
@@ -78,9 +81,8 @@ final class FrontDraw {
 
     /** Lets go of a source whose buffers hold half a corner; the next frame makes a new one. */
     private void drop() {
+        if (source != null) source.close();
         source = null;
-        memory.forEach(ByteBufferBuilder::close);
-        memory.clear();
     }
 
     /**
@@ -119,7 +121,7 @@ final class FrontDraw {
     private record Later(SceneService.Shown scene, PropLine prop, FrontPass pass) { }
 
     private void drawAll(final Minecraft mc, final RenderLevelStageEvent event, final List<SceneService.Shown> front) {
-        if (source == null) source = SceneDraw.source(memory::add);
+        if (source == null) source = new FrontSource(SceneDraw.glintBuffers());
         final ClientFrames frames = new ClientFrames(mc.level, entities, event.getPartialTick().getGameTimeDeltaPartialTick(false));
         final Vec3 cam = event.getCamera().getPosition();
         final PoseStack pose = event.getPoseStack();
@@ -160,8 +162,8 @@ final class FrontDraw {
             if (broken) return;
             source.endBatch();   // each by itself: nothing else keeps an order between types, and a glint goes on what is there
         }
-        draw.drawWords(mc, pose, new SceneDraw.Ordered(source), words, cam);
-        source.endBatch();
+        broken = !draw.drawWords(mc, pose, new SceneDraw.Ordered(source), words, cam);
+        if (!broken) source.endBatch();
     }
 
     /**
