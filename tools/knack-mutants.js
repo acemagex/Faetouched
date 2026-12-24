@@ -216,7 +216,7 @@ function knackTests(jdk, dir, jars, mods = ['knack']) {
   const env = { ...process.env, JAVA_HOME: jdk.home };
   const r = withBuildSlot('knack mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }));
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true });
   return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 

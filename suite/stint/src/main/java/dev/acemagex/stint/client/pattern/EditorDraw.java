@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.AnchorFrame;
+import dev.acemagex.stint.client.OwnView;
 import dev.acemagex.stint.pattern.Floating;
 import dev.acemagex.stint.pattern.PatternAim;
 import dev.acemagex.stint.pattern.PatternEditor;
@@ -82,7 +83,7 @@ final class EditorDraw {
 
     void lines(final RenderLevelStageEvent e) {
         final EditorClient ed = EditorClient.INSTANCE;
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || failed || !ed.editing() || Minecraft.getInstance().level == null) return;
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || failed || !ed.editing() || !OwnView.drawn()) return;
         final PoseStack pose = e.getPoseStack();
         pose.pushPose();
         try {
