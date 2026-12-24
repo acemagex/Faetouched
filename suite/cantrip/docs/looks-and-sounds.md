@@ -61,6 +61,7 @@ A [layered effect file](../../heddle/docs/effect-files.md) holds all of a spell'
 
 - A moment that names an `effect` of its own plays that one.
 - It is the whole show: a moment the file lacks shows nothing, not the element's effect or Cantrip's own.
+- The file must be one with `moments`: one with only `layers` shows nothing at any of them, and no log says so.
 - It covers no sounds, and no `break`: that is written out by itself.
 - `"effect": "cantrip:none"` is none at every moment but `break`.
 
