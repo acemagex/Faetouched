@@ -4,6 +4,7 @@ import dev.acemagex.heddle.api.client.ClientPick;
 import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
 import dev.acemagex.heddle.api.client.SceneListener;
 import dev.acemagex.helve.Helve;
+import dev.acemagex.helve.api.client.HelveClientApi;
 import dev.acemagex.helve.surface.FanMessages;
 import dev.acemagex.helve.surface.SurfaceMessages;
 import net.minecraft.client.Minecraft;
@@ -36,6 +37,7 @@ public final class HelveClient {
         final ClientSurfaces surfaces = new ClientSurfaces();
         final ClientFan fan = new ClientFan();
         final Looking looking = new Looking(surfaces, fan::isOpen);
+        HelveClientApi.install(fan::pressTaken);
         final WordsDraw words = new WordsDraw(surfaces, looking, fan);
         FanMessages.onShow = fan::show;
         FanMessages.onGone = fan::gone;

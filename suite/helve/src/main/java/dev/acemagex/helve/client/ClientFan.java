@@ -34,8 +34,8 @@ final class ClientFan {
     private static final double OUT = 0.83;       // of about 34 degrees: looking so far from it, too, or the ring would open unseen
     private static final int FLAT = 110;          // GUI pixels to a block of the ring, on the screen
 
-    /** One fan. {@code eye}, {@code ahead}, {@code right} and {@code up} are as they were when it opened. */
-    private record Open(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 ahead, Vec3 right, Vec3 up, Vec3 feet, TargetIdentity target, FanHand hand) {
+    /** One fan. {@code eye}, {@code view}, {@code ahead}, {@code right} and {@code up} are as they were when it opened. */
+    private record Open(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 view, Vec3 ahead, Vec3 right, Vec3 up, Vec3 feet, TargetIdentity target, FanHand hand) {
 
         Vec3 middle() {
             return eye.add(ahead.scale(FanRing.REACH));
@@ -49,16 +49,27 @@ final class ClientFan {
     private Open open;
     private List<Offered> choices = List.of();
     private Aim aim;
+    /** Where the crosshair met it as it opened, and the ticks since. */
+    private Aim opened;
+    private int age;
     private int away;
     /** The last fan that is over here: news of it may still be on its way. */
     private int over;
     /** The button is down since a fan took it: until it comes up, it must not work what is behind. */
     private boolean taken;
-    /** The ring as Heddle has it. */
+    /** The press that is down, or that came up in this tick, picked from a fan or closed one. */
+    private boolean worked;
+    /** The ring as Heddle has it, and what it was made from. */
     private Scene placed;
+    private List<Offered> placedOf;
+    private int placedLooked;
 
     boolean isOpen() {
         return open != null;
+    }
+
+    boolean pressTaken() {
+        return worked;
     }
 
     void show(final FanMessages.ShowFan m) {
@@ -82,9 +93,11 @@ final class ClientFan {
         for (int i = 0; i < choices.size(); i++) if (choices.get(i).choice().middle()) middle = i;
         final FanRing ring = new FanRing(choices.size(), middle);
         final TargetIdentity target = TargetIdentity.of(KIND, mc.level.dimension(), new TargetId.AtBlock(BlockPos.containing(eye.add(ahead.scale(FanRing.REACH)))));
-        open = new Open(m.number(), m.flat(), ring, eye, ahead, right, up, p.position(), target, new FanHand(mc.options.keyUse.isDown(), taken));
+        open = new Open(m.number(), m.flat(), ring, eye, view, ahead, right, up, p.position(), target, new FanHand(mc.options.keyUse.isDown(), taken));
         away = 0;
-        look(p);
+        age = 0;
+        aim = pointed(p);
+        opened = aim;
     }
 
     void gone(final FanMessages.GoneFan m) {
@@ -113,21 +126,23 @@ final class ClientFan {
         aim = null;
         placed = null;
         taken = false;
+        worked = false;
         over = 0;   // another server counts anew
     }
 
-    /** A flat ring turns with the eye and stays put as the player walks; one in the world stands where it is. */
     private void look(final LocalPlayer p) {
+        aim = FanRing.settling(age, p.getViewVector(1).dot(open.view())) ? opened : pointed(p);
+    }
+
+    /** A flat ring turns with the eye and stays put as the player walks; one in the world stands where it is. */
+    private Aim pointed(final LocalPlayer p) {
         final Vec3 view = p.getViewVector(1);
         final Vec3 to = open.flat() ? open.ahead().scale(FanRing.REACH) : open.middle().subtract(p.getEyePosition());
         final double facing = view.dot(open.ahead());
         final double along = to.dot(open.ahead());
-        if (facing < 0.1 || along <= 0.05) {
-            aim = null;
-            return;
-        }
+        if (facing < 0.1 || along <= 0.05) return null;
         final Vec3 at = view.scale(along / facing).subtract(to);
-        aim = new Aim(at.dot(open.right()), at.dot(open.up()));
+        return new Aim(at.dot(open.right()), at.dot(open.up()));
     }
 
     /** Which choice is under the crosshair, or -1. */
@@ -149,8 +164,11 @@ final class ClientFan {
 
     private void act(final FanHand.Act a, final LocalPlayer p) {
         final Offered at = looked();
-        if (a == FanHand.Act.CLOSE) close();
-        else if (a == FanHand.Act.PICK && at != null) {
+        if (a == FanHand.Act.CLOSE) {
+            worked = true;
+            close();
+        } else if (a == FanHand.Act.PICK && at != null) {
+            worked = true;
             p.swing(InteractionHand.MAIN_HAND);
             PacketDistributor.sendToServer(new FanMessages.PickFan(open.number(), at.choice().key(), at.revision()));
             away();
@@ -178,8 +196,12 @@ final class ClientFan {
         final Minecraft mc = Minecraft.getInstance();
         final LocalPlayer p = mc.player;
         final boolean down = mc.options.keyUse.isDown();
-        if (!down) taken = false;
+        if (!down) {
+            taken = false;
+            worked = false;
+        }
         if (open == null) return;
+        age++;
         if (p == null || mc.level == null) {
             clear();
             return;
@@ -197,11 +219,15 @@ final class ClientFan {
 
     /** In front of the world and in full light: grass, walls and the night hide nothing of it. */
     private void place() {
+        final int looked = which(aim);
+        if (placed != null && placedOf == choices && placedLooked == looked && HeddleClientApi.scenes().get(Helve.FAN, open.target()).isPresent()) return;
         final List<FanScene.Thing> things = choices.stream().map(c -> new FanScene.Thing(c.choice().icon(), c.choice().tag(), c.choice().grey())).toList();
         final Scene scene = FanScene.of(open.target(), new Anchor.Point(Minecraft.getInstance().level.dimension(), open.middle()), new FanScene.Facing(open.ahead(), open.right(), open.up()),
-                open.ring(), things, which(aim));
-        if (!scene.equals(placed) || HeddleClientApi.scenes().get(Helve.FAN, open.target()).isEmpty()) HeddleClientApi.scenes().put(Helve.FAN, scene, SceneLook.FRONT);
+                open.ring(), things, looked);
+        HeddleClientApi.scenes().put(Helve.FAN, scene, SceneLook.FRONT);
         placed = scene;
+        placedOf = choices;
+        placedLooked = looked;
     }
 
     // ---- what is read ----------------------------------------------------------------------------------------------------------

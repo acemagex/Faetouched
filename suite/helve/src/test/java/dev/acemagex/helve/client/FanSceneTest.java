@@ -40,7 +40,14 @@ class FanSceneTest {
     }
 
     private static final List<FanScene.Facing> WAYS = List.of(facing(new Vec3(0, 0, 1)), facing(new Vec3(1, 0, 0)), facing(new Vec3(-0.6, -0.8, 0.4)), facing(new Vec3(0.3, 0.7, -0.5)),
-            facing(new Vec3(0, -1, 0)), facing(new Vec3(0, 1, 0)));
+            steep(-1, 0), steep(-1, 50), steep(-1, 200), steep(1, 0), steep(1, 130), steep(1, -75));
+
+    /** Straight up or down, the player's own turn in degrees says where right is. */
+    private static FanScene.Facing steep(final int y, final double yaw) {
+        final Vec3 ahead = new Vec3(0, y, 0);
+        final Vec3 right = new Vec3(-Math.cos(Math.toRadians(yaw)), 0, -Math.sin(Math.toRadians(yaw)));
+        return new FanScene.Facing(ahead, right, right.cross(ahead));
+    }
 
     private static Scene ring(final FanScene.Facing f, final int n, final int looked) {
         final List<FanScene.Thing> things = new ArrayList<>();
@@ -50,6 +57,31 @@ class FanSceneTest {
 
     private static double near(final FanScene.Facing f, final Vec3 offset) {
         return -offset.dot(f.ahead());
+    }
+
+    /** Where the eye that opened the ring sees it, on the ring's own plane. */
+    private static FanRing.Spot seen(final FanScene.Facing f, final Vec3 offset) {
+        final double size = FanScene.size(near(f, offset));
+        return new FanRing.Spot(offset.dot(f.right()) / size, offset.dot(f.up()) / size);
+    }
+
+    @Test
+    void aChoiceItsSheetAndItsTagAreSeenAsOne() {
+        for (final FanScene.Facing f : WAYS) for (final int n : new int[] { 1, 5, 9 }) {
+            final Scene s = ring(f, n, -1);
+            final FanRing r = new FanRing(n, 0);
+            for (int i = 0; i < n; i++) {
+                final FanRing.Spot at = r.spots().get(i);
+                final PropLine sheet = s.prop("sheet" + i).orElseThrow();
+                for (final PropLine p : List.of(sheet, s.prop("choice" + i).orElseThrow())) assertEquals(0, FanRing.beside(at, seen(f, p.pose().offset())), 1e-6, p.key());
+                assertEquals(r.sheet(), sheet.pose().scale() / FanScene.size(near(f, sheet.pose().offset())), 1e-6);
+                if (i == 1) continue;
+                final Drawing.Text tag = (Drawing.Text) s.drawing("tag" + i).orElseThrow();
+                final FanRing.Spot top = seen(f, tag.pose().offset());
+                assertEquals(at.right(), top.right(), 1e-6);
+                assertEquals(at.up() - r.sheet() / 2, top.up() - 0.05, 1e-6, "one row above the sheet's lower edge");
+            }
+        }
     }
 
     @Test
@@ -98,7 +130,7 @@ class FanSceneTest {
             for (int middle = -1; middle <= 0; middle++) {
                 final FanRing r = new FanRing(n, middle);
                 for (final FanRing.Spot a : r.spots()) for (final FanRing.Spot b : r.spots()) {
-                    if (a != b) assertTrue(Math.hypot(a.right() - b.right(), a.up() - b.up()) >= r.sheet(), n + " choices, middle " + middle);
+                    if (a != b) assertTrue(FanRing.beside(a, b) > r.sheet(), n + " choices, middle " + middle);
                 }
                 assertTrue(r.sheet() > FanScene.ICON, "a sheet is seen round its choice");
             }
