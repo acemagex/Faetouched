@@ -3,7 +3,12 @@ package dev.acemagex.heddle.client;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.acemagex.heddle.api.GeoRef;
+import java.util.Optional;
 import java.util.Properties;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -31,5 +36,39 @@ class HooksTest {
         final Hooks none = Hooks.none();
         none.setOn(false);
         assertTrue(none.describe().endsWith("(both off)"));
+    }
+
+    /** Stands in for the GeckoLib hook. */
+    static final class Drawer implements GeoHook {
+        @Override
+        public boolean draw(final PoseStack pose, final MultiBufferSource buffers, final Draw draw) {
+            return true;
+        }
+
+        @Override
+        public void endFrame() {
+        }
+
+        @Override
+        public void clear() {
+        }
+    }
+
+    private static GeoRef model(final String name) {
+        final ResourceLocation id = ResourceLocation.fromNamespaceAndPath("heddle", name);
+        return new GeoRef(id, id, Optional.empty());
+    }
+
+    @Test
+    void aGeckoLibModelThatThrowsIsLeftOutAndTheOthersAreNot() {
+        final Properties p = new Properties();
+        p.setProperty("geckolib", Drawer.class.getName());
+        final Hooks h = Hooks.load(p, mod -> true);
+        h.geoFailed(model("bad"), new IllegalStateException("no such bone"));
+        assertTrue(h.geo(model("bad")).isEmpty(), "its block model stands in");
+        assertTrue(h.geo(model("good")).isPresent());
+        assertTrue(h.geo().isPresent());
+        h.geoFailed(model("good"), new NoSuchMethodError("another GeckoLib"));
+        assertTrue(h.geo(model("third")).isEmpty(), "the hook itself does not fit: block models for all");
     }
 }

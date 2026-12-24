@@ -8,7 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Scenes drawn on this client (H5, H6; api-sketch-0.10.md, section 6): a mod's client half hands Heddle the scene its
  * own record describes, under an ID it registered with {@link RegisterHeddleClientEvent#scene}; Heddle draws it every
- * frame and picks it with the crosshair until it is removed or the level changes. Implemented by Heddle only. Client
+ * frame and picks it with the crosshair until it is removed or the level changes. A prop that throws while it is drawn is
+ * left out by itself; any other failure stops the scene at its one target until it is removed (0.24.1). Implemented by Heddle only. Client
  * thread only.
  *
  * <p>Since 0.10.0.
