@@ -42,6 +42,8 @@ public final class Life {
     Trees.Grown grown;
     Mind mind;
     final Senses senses;
+    /** Whom it holds in its hand, and whom it threw. */
+    final Grip grip = new Grip(this);
     /** Its place among those it hunts with; null for one whose kind no group names. */
     @Nullable Packs.Member member;
     private final Map<Mind.Task, Tasks.Running> running = new LinkedHashMap<>();
@@ -217,6 +219,7 @@ public final class Life {
 
     private void live() {
         offer = null;
+        grip.tick();
         final Map<String, String> failed = new LinkedHashMap<>();
         final List<String> done = new ArrayList<>();
         for (final Map.Entry<Mind.Task, Tasks.Running> e : List.copyOf(running.entrySet())) {
@@ -226,11 +229,17 @@ public final class Life {
             if (end.done()) done.add(e.getKey().type());
             else failed.put(e.getKey().type(), end.why());
         }
-        for (final Map.Entry<String, Object> h : held.entrySet()) Aspects.of(h.getKey()).tick(this, h.getValue());
+        final Map<String, String> lost = new LinkedHashMap<>();
+        for (final Map.Entry<String, Object> h : held.entrySet()) {
+            final Aspects.Aspect a = Aspects.of(h.getKey());
+            a.tick(this, h.getValue());
+            final String why = a.lost(this);
+            if (why != null) lost.put(h.getKey(), why);
+        }
         final int ticks = age - thought;
-        if (failed.isEmpty() && done.isEmpty() && ticks < every()) return;
+        if (failed.isEmpty() && done.isEmpty() && lost.isEmpty() && ticks < every()) return;
         thought = age;
-        final Mind.Tells tells = new Mind.Tells(failed, done, Map.of(), null);
+        final Mind.Tells tells = new Mind.Tells(failed, done, lost, null);
         mind.tick(ticks, Map.of(), tells);
         write(tells);
         hold();
@@ -414,6 +423,11 @@ public final class Life {
         shown = false;
     }
 
+    /** What everyone is told of it has changed. */
+    void unseen() {
+        shown = false;
+    }
+
     void box(final float wide, final float high) {
         box = new float[] {wide, high};
         shown = false;
@@ -427,8 +441,9 @@ public final class Life {
         final Look before = mob.hasData(shows) ? mob.getData(shows) : null;
         final float wide = crossing == null ? box[0] : 0;
         final float high = crossing == null ? box[1] : 0;
-        final Look now = clip.isEmpty() ? new Look("", 0, 0, wide, high) : new Look(clip, clipTime, clips, wide, high);
-        if (before == null ? clip.isEmpty() && high == 0 : now.same(before)) return;
+        final boolean grips = grip.who() != null;
+        final Look now = clip.isEmpty() ? new Look("", 0, 0, wide, high, grips) : new Look(clip, clipTime, clips, wide, high, grips);
+        if (before == null ? clip.isEmpty() && high == 0 && !grips : now.same(before)) return;
         mob.setData(shows, now.after(before));
     }
 

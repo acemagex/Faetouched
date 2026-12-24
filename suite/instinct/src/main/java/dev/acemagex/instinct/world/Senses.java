@@ -80,6 +80,12 @@ final class Senses implements Mind.Source {
             final double turn = Math.toRadians(l.mob.getYRot());
             return new Ground(l.mob).look(-Math.sin(turn), Math.cos(turn), 32, Line.Steep.NEVER).far();
         }));
+        KNOWN.put("in_hand", new Sense(1, (l, f, was) -> l.grip.who() == null ? null : l.grip.who().getStringUUID()));
+        KNOWN.put("hurt_by", new Sense(1, (l, f, was) -> Math.min(40.0, l.grip.dealtBy(l.whom(f.get("who"))))));
+        KNOWN.put("wall_near", new Sense(20, (l, f, was) -> {
+            final Vec3 at = Grip.wall(l.mob, Mth.ceil(l.number(f.get("height"), 1)), l.number(f.get("within"), 0));
+            return at == null ? null : Life.place(at);
+        }));
         KNOWN.put("my_turn", new Sense(1, (l, f, was) -> l.member == null || l.member.turn(String.valueOf(f.get("attack")))));
         KNOWN.put("my_part", new Sense(1, (l, f, was) -> l.member == null ? "none" : l.member.part()));
         KNOWN.put("my_place", new Sense(1, (l, f, was) -> l.member == null ? null : l.member.place()));

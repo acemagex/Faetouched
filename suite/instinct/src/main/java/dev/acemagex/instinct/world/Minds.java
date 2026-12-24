@@ -29,6 +29,8 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -84,13 +86,16 @@ public final class Minds {
         });
         bus.addListener(LivingDamageEvent.Post.class, e -> {
             final Life life = of(e.getEntity());
-            if (life != null && e.getNewDamage() > 0) life.hurt();
+            if (life != null && e.getNewDamage() > 0) {
+                life.hurt();
+                if (e.getSource().getEntity() != null && e.getSource().getEntity() == life.grip.who()) life.grip.dealt(e.getNewDamage());
+            }
         });
         bus.addListener(LivingIncomingDamageEvent.class, e -> {
             final Life life = of(e.getEntity());
             if (life != null && life.holds("untouchable") && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setCanceled(true);
             // its eyes stay where they are when its box is low: under a roof that its box fits, it is not walled in
-            if (e.getSource().is(DamageTypes.IN_WALL) && Look.low(e.getEntity(), looks)) e.setCanceled(true);
+            if (e.getSource().is(DamageTypes.IN_WALL) && (Look.low(e.getEntity(), looks) || holder(e.getEntity()) != null)) e.setCanceled(true);
         });
         bus.addListener(EntityTickEvent.Post.class, e -> {
             Look.lay(e.getEntity(), looks); // on both sides
@@ -98,6 +103,9 @@ public final class Minds {
             if (life != null) life.moved();
         });
         bus.addListener(EntityMountEvent.class, Minds.this::onMount);
+        // the game saves what a player rides with them, and takes it out of the world as they leave
+        bus.addListener(EventPriority.HIGHEST, false, PlayerEvent.PlayerLoggedOutEvent.class, e -> free(e.getEntity()));
+        bus.addListener(ServerStoppingEvent.class, e -> e.getServer().getPlayerList().getPlayers().forEach(this::free));
         bus.addListener(ServerTickEvent.Pre.class, e -> {
             if (again) bind(e.getServer());
             if (!arrived.isEmpty()) {
@@ -190,9 +198,26 @@ public final class Minds {
 
     /** The game takes MOVE and LOOK from every goal while a mob rides, and JUMP in a boat: the mind's goal would stop. */
     private void onMount(final EntityMountEvent e) {
-        if (!e.isMounting() || e.getLevel().isClientSide()) return;
+        if (e.getLevel().isClientSide()) return;
+        if (e.isDismounting()) {
+            final Life by = of(e.getEntityBeingMounted());
+            if (by != null && by.grip.keeps(e.getEntityMounting())) e.setCanceled(true);
+            return;
+        }
         if (of(e.getEntityBeingMounted()) != null && e.getEntityMounting() instanceof Mob) e.setCanceled(true);
         if (of(e.getEntityMounting()) != null && e.getEntityBeingMounted() instanceof Boat) e.setCanceled(true);
+    }
+
+    /** Who holds them in its hand, or null. */
+    @Nullable
+    private Life holder(final Entity e) {
+        final Life by = of(e.getVehicle());
+        return by != null && by.grip.who() == e ? by : null;
+    }
+
+    private void free(final Entity e) {
+        final Life by = holder(e);
+        if (by != null) by.grip.letGo();
     }
 
     // ---- joining and leaving ----
@@ -229,7 +254,9 @@ public final class Minds {
     private void settleIn(final Mob mob) {
         final Life life = of(mob);
         if (life == null || mob.isRemoved()) return;
-        for (final Entity rider : List.copyOf(mob.getPassengers())) if (rider instanceof Mob) rider.stopRiding();
+        // one that has a hand is ridden by nobody: whoever is, was in it as the world was last saved
+        final boolean hand = life.grown.tree().states.values().stream().anyMatch(s -> s.holds.containsKey("grip"));
+        for (final Entity rider : List.copyOf(mob.getPassengers())) if (hand || rider instanceof Mob) rider.stopRiding();
         if (mob.getVehicle() instanceof Boat) mob.stopRiding();
         final Kept k = life.kept;
         if (k.loaded && life.grown.tree().fresh) {

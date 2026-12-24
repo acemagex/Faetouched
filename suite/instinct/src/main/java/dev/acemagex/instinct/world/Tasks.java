@@ -82,6 +82,8 @@ final class Tasks {
         KNOWN.put("face", Face::new);
         KNOWN.put("play", Play::new);
         KNOWN.put("hit", Hit::new);
+        KNOWN.put("reach_for", ReachFor::new);
+        KNOWN.put("throw", Throw::new);
         KNOWN.put("cross", Crossings.Cross::new);
         KNOWN.put("hold_turn", HoldTurn::new);
     }
@@ -524,6 +526,50 @@ final class Tasks {
             if (settings.get("then") == null || !who.isAlive()) return;
             final RuleContext ctx = RuleContext.of(mob.level()).entity(who).position(who.blockPosition()).build();
             HeddleApi.rules().outcome(JsonParser.parseString(Json.write(settings.get("then")))).getOrThrow().apply(ctx, Outputs.none());
+        }
+    }
+
+    /** {@code reach_for}: at its mark, whether they are before it, near enough, on its level, and nothing solid between. */
+    private static final class ReachFor extends Running {
+        /** Degrees to either side of its heading that count as before it. */
+        private static final double BEFORE = 60;
+
+        ReachFor(final Life life, final Tree.TaskSpec spec) {
+            super(life, spec);
+        }
+
+        @Override
+        Ended tick() {
+            final Tree.Clip clip = life.clip();
+            final Integer at = clip == null ? null : clip.marks().get(String.valueOf(settings.get("at")));
+            if (at == null || life.clipAge() < at) return null;
+            final Mob mob = life.mob;
+            final LivingEntity who = life.whom(settings.get("who"));
+            if (who == null) return Ended.failed("there is nobody");
+            if (flat(mob, who.position()) > life.number(settings.get("within"), 0) || Senses.off(mob, who.position()) > BEFORE) return Ended.failed("they are out of its reach");
+            if (who.getBoundingBox().minY > mob.getY() + mob.getBbHeight() || who.getBoundingBox().maxY < mob.getY()) return Ended.failed("they are above or below it");
+            final ClipContext line = new ClipContext(mob.getBoundingBox().getCenter(), who.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob);
+            return mob.level().clip(line).getType() == HitResult.Type.MISS ? Ended.DONE : Ended.failed("something is between");
+        }
+    }
+
+    /** {@code throw}: at its mark, once, whom it holds flies toward a place, or the way it faces. */
+    private static final class Throw extends Running {
+        private boolean over;
+
+        Throw(final Life life, final Tree.TaskSpec spec) {
+            super(life, spec);
+        }
+
+        @Override
+        Ended tick() {
+            final Tree.Clip clip = life.clip();
+            final Integer at = clip == null ? null : clip.marks().get(String.valueOf(settings.get("at")));
+            if (over || at == null || life.clipAge() < at) return null;
+            over = true;
+            life.grip.fling(life.where(settings.get("toward")), life.number(settings.get("speed"), 0), (float) life.number(settings.get("wall_damage"), 0));
+            life.unseen();
+            return null;
         }
     }
 

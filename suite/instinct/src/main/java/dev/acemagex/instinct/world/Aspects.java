@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What a state holds, kept true in the world: laid on when it begins to hold, and taken off when it no longer does,
@@ -22,6 +23,12 @@ final class Aspects {
         void hold(Life life, Object value);
 
         void drop(Life life);
+
+        /** Why it can hold no longer, asked each tick; null while it can. */
+        @Nullable
+        default String lost(final Life life) {
+            return null;
+        }
 
         /** Each tick while it holds. */
         default void tick(final Life life, final Object value) {
@@ -63,6 +70,24 @@ final class Aspects {
             @Override
             public void drop(final Life life) {
                 life.box(0, 0);
+            }
+        });
+        KNOWN.put("grip", new Aspect() {
+            @Override
+            public void hold(final Life life, final Object value) {
+                life.grip.take(life.whom(value));
+                life.unseen();
+            }
+
+            @Override
+            public String lost(final Life life) {
+                return life.grip.lost();
+            }
+
+            @Override
+            public void drop(final Life life) {
+                life.grip.letGo();
+                life.unseen();
             }
         });
         // asked by way-finding, which walks, and looks for another way only where one is allowed
