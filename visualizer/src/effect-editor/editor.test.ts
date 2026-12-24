@@ -8,11 +8,11 @@ import { join } from 'node:path'
 import { change, redo, startHistory, undo, type History } from '../components/editor/history.ts'
 import type { Json } from '../components/editor/pointer.ts'
 import { toCss } from './colour.ts'
-import { isChanges, putInPlace, readDisk, saveToDisk } from './disk.ts'
+import { keptSaves, takeBack } from '../components/editor/saves.ts'
+import { deskOf, readDisk, saveToDisk } from './disk.ts'
 import { record, RECORDED, recordedText, ROOT } from './record.ts'
 import { costOf, curve, notesOf, problemsOf, settle, type World } from './rules.ts'
 import { afterSave, changedOf, changeOf, follow, fromAssetPath, isChanged, isStale, keepOver, madeFrom, newlyRefused, packPath, putDraft, touched, uidOf, valueOf, worldOf, writable, type Drafts, type Work } from './state.ts'
-import { fromOwnPage } from './server.ts'
 
 const disk = readDisk(ROOT)
 const world = (layers: Record<string, Json> = {}): World => ({ schemas: disk.schemas, effects: new Map(), layers: new Map(Object.entries(layers)) })
@@ -77,7 +77,6 @@ test('paths: only the pack’s own effect and layer files may be written', () =>
   assert.deepEqual(writable(packPath('layer', 'faetouched:ember/ring')), { kind: 'layer', id: 'faetouched:ember/ring' })
   for (const bad of ['minecraft/kubejs/assets/x/heddle_effects/../../../../a.json', 'minecraft/kubejs/assets/x/lang/en_us.json', 'suite/heddle/src/main/resources/assets/heddle/heddle_effects/a.json', 'minecraft/kubejs/assets/../heddle_effects/a.json', 'minecraft/kubejs/assets/x/heddle_effects/A.json']) assert.equal(writable(bad), null, bad)
   assert.equal(fromAssetPath('x/heddle_effects//a.json'), null)
-  assert.ok(!isChanges([]) && !isChanges([{ file: 1, before: null, after: '' }]) && isChanges([{ file: 'a', before: null, after: '' }]))
 })
 
 test('a save writes, an undo after it is a change again, and a file changed outside stops it', (t) => {
@@ -104,6 +103,16 @@ test('a save writes, an undo after it is a change again, and a file changed outs
   const refused = save({ [uid]: { value: plain({ burst: 5 }) }, [uidOf('layer', 'x:a')]: { value: { life: 0 } } })
   assert.ok(!refused.ok && refused.status === 422 && refused.error.includes('x:a'))
   assert.match(readFileSync(file, 'utf8'), /7/, 'one refused file keeps all of them back')
+  assert.ok(!existsSync(join(root, packPath('layer', 'x:a'))))
+  const elsewhere = saveToDisk(root, [{ file: 'suite/heddle/a.json', before: null, after: '{}' }])
+  assert.ok(!elsewhere.ok && elsewhere.status === 400)
+  const layer = uidOf('layer', 'x:a')
+  assert.deepEqual(save({ [layer]: { value: { burst: 1 } } }), { ok: true })
+  assert.deepEqual(save({ [uid]: { value: plain({ from: 'x:a' }) } }), { ok: true })
+  const made = keptSaves(deskOf(root))[1]!
+  assert.deepEqual([made.files[0]!.how, made.warnings.length], ['new', 1])
+  assert.match(made.warnings[0]!, /refuse the effect faetouched:ember\/bolt/)
+  assert.deepEqual(takeBack(deskOf(root), made.id), { ok: true })
   assert.ok(!existsSync(join(root, packPath('layer', 'x:a'))))
   assert.deepEqual(save({ [uid]: null }), { ok: true })
   assert.ok(!existsSync(file))
@@ -151,15 +160,6 @@ test('a shared layer that would break an effect made from it is known before it 
   const uid = uidOf('layer', 'heddle:example_ring')
   assert.ok(newlyRefused(disk, { [uid]: { value: { size: 1 } } }, [uid]).some(([e]) => e === 'effect heddle:example_bolt'))
   assert.deepEqual(newlyRefused(disk, { [uid]: { value: { burst: 1 } } }, [uid]), [])
-})
-
-test('a file another program holds for a moment is tried again, and only the own page may save', () => {
-  let tries = 0
-  putInPlace('a', 'b', () => { if (++tries < 3) throw Object.assign(new Error('held'), { code: 'EPERM' }) })
-  assert.equal(tries, 3)
-  assert.throws(() => putInPlace('a', 'b', () => { throw Object.assign(new Error('gone'), { code: 'ENOENT' }) }), /gone/)
-  assert.ok(fromOwnPage('http://localhost:5173', 'localhost:5173'))
-  for (const bad of ['http://localhost:5174', 'https://example.com', undefined, 'null']) assert.ok(!fromOwnPage(bad, 'localhost:5173'), bad)
 })
 
 test('the pack’s file goes before a mod’s, and the mod’s comes back when it goes', () => {

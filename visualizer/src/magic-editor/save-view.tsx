@@ -5,8 +5,8 @@ import { SaveDialog } from '@/components/editor/compare'
 import { kindWord, type Kind } from './data'
 import { changedDrafts, staleDrafts, uidOf } from './drafts'
 import { readWorld } from './rules'
-import { changesOf, worldOf, type Draft } from './state'
-import { useEditor, useKnown } from './store'
+import { changedTexts, changesOf, langBroken, worldOf, type Draft } from './state'
+import { brokenIn, useEditor, useKnown } from './store'
 import { Named } from './words'
 
 /** Drawn anew each time it opens, so that it starts with every draft that can go. */
@@ -22,7 +22,8 @@ export function SaveView({ onClose, onSaved }: { onClose(): void; onSaved(saved:
   /** Why a draft can't go, whatever else is chosen. */
   const stops = (d: Draft): string | undefined => {
     if (stale.has(d.uid)) return 'the file changed since you began: open it and say which one holds'
-    if ((broken[d.uid]?.length ?? 0) > 0) return 'a box in it holds no JSON yet'
+    if (!d.gone && brokenIn(broken[d.uid], d.value).length > 0) return 'a box in it holds no JSON yet'
+    if (langBroken(state.lang) !== undefined && Object.keys(changedTexts(state, d)).length > 0) return 'its name can’t be written: the language file has to be put right first'
     const n = d.gone ? 0 : (reading.get(uidOf(d.kind, d.id))?.problems.length ?? 0)
     return n > 0 ? `${n === 1 ? 'one thing' : `${n} things`} to put right in it` : undefined
   }

@@ -17,6 +17,8 @@ export interface Row {
   name?: string
   mark?: 'new' | 'changed' | 'goes' | 'own'
   refused: boolean
+  /** The editor can't read it; whether Cantrip can is another matter. */
+  unread: boolean
 }
 
 export function rowsOf(known: Known, kind: Kind): Row[] {
@@ -36,7 +38,8 @@ export function rowsOf(known: Known, kind: Kind): Row[] {
         kind,
         id,
         name: names.get(`${kind} ${id}`),
-        refused: !draft?.gone && (unread || (reading.get(keyOf(kind, id))?.problems.length ?? 0) > 0),
+        refused: !draft?.gone && (reading.get(keyOf(kind, id))?.problems.length ?? 0) > 0,
+        unread,
         ...(draft?.gone ? { mark: 'goes' } : draft?.base === null ? { mark: 'new' } : changed ? { mark: 'changed' } : !draft && file?.own ? { mark: 'own' } : {}),
       },
     ]
@@ -53,7 +56,7 @@ export function FileList({ open, onOpen, onNew, className }: { open?: string; on
   const words = text.toLowerCase().split(/\s+/).filter(Boolean)
   return (
     <nav aria-label="Files" className={cn('flex min-h-0 flex-col', className)}>
-      <div className="border-b p-2">
+      <div className="border-b p-2" data-own-undo>
         <TextInput aria-label="Find a file" placeholder="Find a file by name or ID" value={text || undefined} onChange={(v) => setText(typeof v === 'string' ? v : '')} />
       </div>
       <div className="relative min-h-0 flex-1 overflow-y-auto p-2">
@@ -88,7 +91,7 @@ export function FileList({ open, onOpen, onNew, className }: { open?: string; on
                         <span className={cn('min-w-0 truncate', !r.name && 'font-mono text-xs', r.mark === 'goes' && 'line-through')}>{r.name ?? r.id.replace(/^faetouched:/, '')}</span>
                         {r.name && <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{r.id.replace(/^faetouched:/, '')}</span>}
                         <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                          {r.refused && <TriangleAlert className="size-3.5 self-center text-destructive" aria-label="Cantrip would refuse it" />}
+                          {(r.refused || r.unread) && <TriangleAlert className="size-3.5 self-center text-destructive" aria-label={r.refused ? 'Cantrip would refuse it' : 'The editor can’t work on it'} />}
                           {r.mark && <span className={cn(r.mark !== 'own' && 'text-hl')}>{MARKS[r.mark]}</span>}
                         </span>
                       </button>

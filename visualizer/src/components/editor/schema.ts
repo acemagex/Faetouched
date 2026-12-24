@@ -3,11 +3,10 @@
 // (`validate`). The rules are never copied here: an editor passes the schema
 // files themselves, so a changed schema changes the form.
 //
-// It knows the same keywords as tools/suite-schemas.js, which checks the same
-// files on GitHub; schema.test.ts runs every example and broken sample of the
-// suite through it, so the two can't come apart. `unsupported` lists anything
-// a schema uses that this file does not know.
-import { isObject, sameJson, type Json, type Path } from './pointer.ts'
+// tools/suite-schemas.js checks the suite's files on GitHub with this same code,
+// and asks for `places: 'schema'`. `unsupported` lists anything a schema uses
+// that this file does not know.
+import { isObject, sameJson, toPointer, type Json, type Path } from './pointer.ts'
 
 export type SchemaNode = boolean | { [keyword: string]: unknown }
 /** Schema files by their path from one common folder: `cantrip/schemas/spell.schema.json`. */
@@ -30,13 +29,19 @@ export interface Problem {
 
 /** Words for what a schema only says in code; an editor passes its own. */
 export interface Words {
+  /**
+   * Where a problem is put. Left out: at the field a form shows it at (a missing key at that key, a value that fits none of
+   * several forms at what is wrong in the nearest). 'schema': where the schema says it, under its keyword.
+   */
+  places?: 'schema'
   /** By the name of a definition: `{ quantity: 'a Heddle quantity' }`. */
   defs?: Record<string, string>
   /** By the exact pattern. */
   patterns?: Record<string, string>
 }
 
-const KEYWORDS = new Set(
+/** Every keyword that `validate` knows; tools/suite-schemas.js refuses a schema with any other. */
+export const KEYWORDS: ReadonlySet<string> = new Set(
   `$schema $comment title description default examples $defs $ref type const enum minimum maximum exclusiveMinimum
   exclusiveMaximum minLength maxLength pattern minItems maxItems uniqueItems prefixItems items contains minContains
   maxContains required minProperties maxProperties properties patternProperties propertyNames additionalProperties
@@ -204,6 +209,7 @@ function check(files: SchemaFiles, at: Located, value: Json, path: Path, words: 
   if (s === true) return []
   if (s === false) return [{ path, rule: 'false', message: 'Has no place here: take it out.' }]
   const out: Problem[] = []
+  const inSchema = words?.places === 'schema'
   const add = (rule: string, message: string, where: Path = path) => void out.push({ path: where, rule, message })
   /** A schema for the same value, and one for a value inside it (where a `$ref` may come round again). */
   const same = (sub: Located) => check(files, sub, value, path, words, active)
@@ -236,7 +242,7 @@ function check(files: SchemaFiles, at: Located, value: Json, path: Path, words: 
     if (typeof s.maxLength === 'number' && length > s.maxLength) add('maxLength', `At most ${s.maxLength} letters; this has ${length}.`)
     if (typeof s.pattern === 'string' && !matches(s.pattern, value)) add('pattern', `${value === '' ? 'Needs' : `${say(value)} isn't`} ${patternWords(s.pattern, words)}.`)
   }
-  const here: Here = { files, at, s, path, words, add, within, out }
+  const here: Here = { files, at, s, path, words, inSchema, add, within, out }
   if (Array.isArray(value)) checkList(here, value)
   if (isObject(value)) checkObject(here, value)
 
@@ -245,11 +251,15 @@ function check(files: SchemaFiles, at: Located, value: Json, path: Path, words: 
     const tries = indexes(s[key]).map((i) => ({ at: inside(at, key, i), problems: same(inside(at, key, i)) }))
     if (tries.length === 0) continue
     const passed = tries.filter((t) => t.problems.length === 0).length
-    if (passed === 0) out.push(...closest(files, key, tries, path, words))
+    if (passed === 0) {
+      const near = closest(files, key, tries, path, words)
+      if (inSchema) add(key, `Fits no form of several. ${near.map((p) => `${toPointer(p.path) || 'Here'}: ${p.message}`).join(' ')}`)
+      else out.push(...near)
+    }
     else if (key === 'oneOf' && passed > 1) add('oneOf', `Fits ${passed} forms that shut each other out: keep one of ${listOf(tries.filter((t) => t.problems.length === 0).map((t) => inWords(files, t.at, words)))}.`)
   }
   if (s.not !== undefined && same(inside(at, 'not')).length === 0) {
-    const banned = isObject(value) ? bannedKeys(files, inside(at, 'not')).filter((k) => Object.hasOwn(value, k)) : []
+    const banned = isObject(value) && !inSchema ? bannedKeys(files, inside(at, 'not')).filter((k) => Object.hasOwn(value, k)) : []
     if (banned.length > 0) for (const k of banned) add('not', 'Has no place with the other choices here: take it out.', [...path, k])
     else {
       // The schema's own words where it gives some: `not: { enum: [...], description: "A pulse may hold no zone." }`.
@@ -293,6 +303,7 @@ interface Here {
   s: Record<string, unknown>
   path: Path
   words: Words | undefined
+  inSchema: boolean
   add: (rule: string, message: string, where?: Path) => void
   within: (sub: Located, v: Json, step: string | number) => Problem[]
   out: Problem[]
@@ -309,20 +320,21 @@ function checkList({ files, at, s, words, add, within, out }: Here, value: Json[
   if (s.contains !== undefined) {
     const fits = value.filter((v, i) => within(inside(at, 'contains'), v, i).length === 0).length
     const least = typeof s.minContains === 'number' ? s.minContains : 1
-    if (fits < least) add('contains', `Needs at least ${entries(least)} that ${least === 1 ? 'is' : 'are'} ${inWords(files, inside(at, 'contains'), words)}.`)
+    if (fits < least) add(s.minContains === undefined ? 'contains' : 'minContains', `Needs at least ${entries(least)} that ${least === 1 ? 'is' : 'are'} ${inWords(files, inside(at, 'contains'), words)}.`)
     if (typeof s.maxContains === 'number' && fits > s.maxContains) add('maxContains', `Takes at most ${entries(s.maxContains)} that ${s.maxContains === 1 ? 'is' : 'are'} ${inWords(files, inside(at, 'contains'), words)}.`)
   }
 }
 
-function checkObject({ at, s, path, add, within, out }: Here, value: { [key: string]: Json }): void {
+function checkObject({ at, s, path, inSchema, add, within, out }: Here, value: { [key: string]: Json }): void {
   const keys = Object.keys(value)
-  for (const key of (s.required as string[] | undefined) ?? []) if (!Object.hasOwn(value, key)) add('required', 'Needs a value.', [...path, key])
+  const missing = (rule: string, key: string, why = '') => (inSchema ? add(rule, `Needs “${key}”${why}.`) : add(rule, `Needs a value${why}.`, [...path, key]))
+  for (const key of (s.required as string[] | undefined) ?? []) if (!Object.hasOwn(value, key)) missing('required', key)
   if (typeof s.minProperties === 'number' && keys.length < s.minProperties) add('minProperties', `Needs at least ${s.minProperties} of its fields.`)
   if (typeof s.maxProperties === 'number' && keys.length > s.maxProperties) add('maxProperties', `Takes at most ${s.maxProperties} fields.`)
   if (isObject(s.dependentRequired))
     for (const [key, needs] of Object.entries(s.dependentRequired))
-      if (Object.hasOwn(value, key)) for (const need of needs as string[]) if (!Object.hasOwn(value, need)) add('dependentRequired', `Needs a value, because “${key}” has one.`, [...path, need])
-  if (s.propertyNames !== undefined) for (const key of keys) for (const p of within(inside(at, 'propertyNames'), key, key)) out.push({ ...p, rule: 'propertyNames', message: `The name: ${p.message}` })
+      if (Object.hasOwn(value, key)) for (const need of needs as string[]) if (!Object.hasOwn(value, need)) missing('dependentRequired', need, `, because “${key}” has one`)
+  if (s.propertyNames !== undefined) for (const key of keys) for (const p of within(inside(at, 'propertyNames'), key, inSchema ? `<key:${key}>` : key)) out.push({ ...p, rule: inSchema ? p.rule : 'propertyNames', message: `The name: ${p.message}` })
   const known = new Set<string>()
   for (const key of isObject(s.properties) ? Object.keys(s.properties) : [])
     if (Object.hasOwn(value, key)) {
@@ -423,12 +435,22 @@ export function shapeAt(files: SchemaFiles, from: readonly Located[], value: Jso
 
 const narrow = (a: string[], b: string[]): string[] => (a.length === 0 ? b : a.flatMap((t) => (b.includes(t) ? [t] : t === 'number' && b.includes('integer') ? ['integer'] : [])))
 
-/** The form of several that a value has now: the one it passes, else the one of its type. */
-export function formOf(files: SchemaFiles, forms: readonly Located[], value: Json): number {
+/**
+ * The form of several that a value has now: the one it passes, else the one of its type. `before` is the form it had:
+ * text that suits none (a number's box, emptied or half typed) stays in the box it is typed in.
+ */
+export function formOf(files: SchemaFiles, forms: readonly Located[], value: Json, before = -1): number {
   const problems = forms.map((f) => validate(files, f, value))
   const fits = problems.findIndex((p) => p.length === 0)
   if (fits >= 0) return fits
+  if (typeof value === 'string' && before >= 0) return before
   return Math.max(0, problems.findIndex((p) => !p.some((q) => q.path.length === 0 && ['type', 'const', 'enum', 'anyOf'].includes(q.rule))))
+}
+
+/** A value to start one of several forms with: one that no other form takes for its own. */
+export function startForm(files: SchemaFiles, forms: readonly Located[], i: number): Json {
+  const start = startValue(files, [forms[i]!])
+  return [start, {}, [], ''].find((v) => formOf(files, forms, v) === i) ?? start
 }
 
 /** A value to start a place with: what the schema fixes, its required fields, else the emptiest thing of its type. */

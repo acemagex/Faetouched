@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { ChoiceInput, ClearButton, Errors, Field, IconButton, JsonInput, NumberInput, placeId, SuggestInput, TextInput } from '@/components/editor/controls'
-import { Place, useForm, type PlaceProps } from '@/components/editor/form'
+import { brokenAt, Place, useForm, type PlaceProps } from '@/components/editor/form'
 import { isObject, isUnder, samePath, type Json, type Path } from '@/components/editor/pointer'
 import { formOf, type Shape } from '@/components/editor/schema'
 import { cn } from '@/lib/utils'
@@ -192,7 +192,8 @@ function Colour({ path, value, label, name, bare, required, help, named }: Place
 
 /** A vanilla particle: its type from the list, and the options some of them want. */
 function Particle({ path, value, label, name, help }: PlaceProps & { help?: string }) {
-  const { onChange, onBroken, problems, disabled } = useForm()
+  const setup = useForm()
+  const { onChange, problems, disabled } = setup
   const now = isObject(value) ? value : {}
   const { type, ...options } = now
   const [odd, setOdd] = useState(false)
@@ -204,7 +205,7 @@ function Particle({ path, value, label, name, help }: PlaceProps & { help?: stri
         {(tied) => <SuggestInput {...tied} value={type} disabled={disabled} suggestions={VANILLA_PARTICLES.map((v) => ({ value: v }))} onChange={(v) => onChange(path, { type: v ?? '', ...options }, name)} />}
       </Field>
       <Field path={[...path, 'options']} label="Its options" help="Only some particles have any. A dust: {&quot;color&quot;: [1, 0.5, 0], &quot;scale&quot;: 1}." problems={odd ? [{ path, rule: 'json', message: 'The options are an object, { ... }: what you typed was left out.' }] : []}>
-        {(tied) => <JsonInput {...tied} value={Object.keys(options).length > 0 ? options : undefined} disabled={disabled} onBroken={(m) => onBroken?.([...path, 'options'], m)} onChange={(v) => {
+        {(tied) => <JsonInput {...tied} value={Object.keys(options).length > 0 ? options : undefined} disabled={disabled} {...brokenAt(setup, [...path, 'options'])} onChange={(v) => {
               setOdd(v !== undefined && !isObject(v))
               if (v === undefined || isObject(v)) onChange(path, { ...(type !== undefined && { type }), ...v }, name)
             }} />}

@@ -46,8 +46,13 @@ export function staffOf(component: Json): Staff {
   return { ...(frame && { frame }), ...(wood && { wood }), ...(enchantment && { enchantment }), faces }
 }
 
-/** `/give` for the staff; the game reads a component as SNBT, which takes JSON's own form. */
-export const giveCommand = (component: JsonObject): string => `/give @s ${STAFF_ITEM}[cantrip:staff=${JSON.stringify(component)}]`
+/**
+ * `/give` for the staff; the game reads a component as SNBT, which takes JSON's own form. It goes to the nearest
+ * player: in the chat that is whoever types it, and a command block has no `@s`.
+ */
+export const giveCommand = (component: JsonObject): string => `/give @p ${STAFF_ITEM}[cantrip:staff=${JSON.stringify(component)}]`
+/** As much as the game's chat line takes. A command block takes 32,500. */
+export const CHAT_TAKES = 256
 
 /**
  * The Heddle outcomes that make this staff in the game, in the order they can run; undefined where this Cantrip has

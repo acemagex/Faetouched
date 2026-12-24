@@ -6,6 +6,7 @@
 // files held then (afterSave): so an undo leads back to it, as a change like
 // any other, and a step begun from a text that is gone shows itself as such.
 import { isObject, sameJson, type Json } from '../components/editor/pointer.ts'
+import type { FileChange } from '../components/editor/saves.ts'
 import type { History } from '../components/editor/history.ts'
 import { parseJsonText, toJsonText } from '../components/editor/json-text.ts'
 import type { SchemaFiles } from '../components/editor/schema.ts'
@@ -29,11 +30,6 @@ export interface DiskState {
   /** Pictures and Photon effects of the pack and the suite, beside vanilla's (vanilla.ts). */
   sprites: string[]
   photon: string[]
-}
-export interface Change {
-  file: string
-  before: string | null
-  after: string | null
 }
 
 /** `effect faetouched:ember`. */
@@ -161,7 +157,7 @@ export function saysTheSame(draft: { value: Json } | null, text: string | null):
 export const isChanged = (state: DiskState, drafts: Drafts, uid: Uid): boolean => uid in drafts && !saysTheSame(drafts[uid]!, packFile(state, uid)?.text ?? null)
 export const changedOf = (state: DiskState, drafts: Drafts): Uid[] => Object.keys(drafts).filter((uid) => isChanged(state, drafts, uid))
 
-export function changeOf(state: DiskState, drafts: Drafts, uid: Uid): Change {
+export function changeOf(state: DiskState, drafts: Drafts, uid: Uid): FileChange {
   const { kind, id } = fromUid(uid)!
   const before = packFile(state, uid)?.text ?? null
   const draft = drafts[uid]

@@ -6,6 +6,7 @@ import { Plus, Save, TriangleAlert } from 'lucide-react'
 import { SaveDialog } from '@/components/editor/compare'
 import { ChoiceInput, Field, TextInput } from '@/components/editor/controls'
 import { undoKeys, UndoButtons } from '@/components/editor/history-hook'
+import { LastSaves } from '@/components/editor/saves-view'
 import { isObject, type Json } from '@/components/editor/pointer'
 import { EmptyState, ErrorState, Loading } from '@/components/states'
 import { Button } from '@/components/ui/button'
@@ -80,7 +81,7 @@ function Editor() {
   const goes = live && !saving && open !== undefined && changed.includes(open) && !why && drafts[open] !== null && state.files.some((f) => !f.own && uidOf(f.kind, f.id) === open)
   useEffect(() => {
     if (!goes) return
-    const wait = setTimeout(() => void save([open]), 300)
+    const wait = setTimeout(() => void save([open], true), 300)
     return () => clearTimeout(wait)
   }, [goes, open, drafts, save])
 
@@ -96,6 +97,13 @@ function Editor() {
             <input type="checkbox" className="size-4 accent-primary" checked={live} onChange={(e) => setLive(e.target.checked)} />
             Save as I edit
           </label>
+          <LastSaves
+            at="/__effect-editor"
+            onBack={async () => {
+              await useEffects.getState().load()
+              useEffects.setState({ savedAt: undefined })
+            }}
+          />
           <UndoButtons history={history} undo={() => step('undo')} redo={() => step('redo')} />
           <Button
             type="button"

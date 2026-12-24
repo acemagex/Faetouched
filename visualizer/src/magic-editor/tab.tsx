@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { CircleHelp, FlaskConical, Save, StickyNote } from 'lucide-react'
 import { undoKeys, UndoButtons } from '@/components/editor/history-hook'
+import { LastSaves } from '@/components/editor/saves-view'
 import { EmptyState, ErrorState, Loading } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -16,7 +17,8 @@ import { Help } from './help'
 import { emptyFile, freeId } from './notes'
 import { Notes } from './notes-view'
 import { SaveView } from './save-view'
-import { useEditor, useKnown } from './store'
+import { langBroken, LANG_FILE } from './state'
+import { useEditor, useKnown, watchWindows } from './store'
 
 const route = getRouteApi('/magic-editor')
 
@@ -27,6 +29,7 @@ const VIEWS = [
 ] as const
 
 export function MagicEditorTab() {
+  useEffect(watchWindows, [])
   const status = useEditor((s) => s.status)
   const error = useEditor((s) => s.error)
   const has = useEditor((s) => s.state !== null)
@@ -51,6 +54,8 @@ export function MagicEditorTab() {
 function Editor() {
   const known = useKnown()
   const { state, work, world, names } = known
+  const unkept = useEditor((s) => s.unkept)
+  const langWhy = langBroken(state.lang)
   const history = useEditor((s) => s.history)
   const savedAt = useEditor((s) => s.savedAt)
   const { open = 'help' } = route.useSearch()
@@ -73,7 +78,7 @@ function Editor() {
   const steps = { undo: () => step('undo'), redo: () => step('redo') }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return
+      if (document.querySelector('[role="dialog"]')) return
       undoKeys({ undo: () => step('undo'), redo: () => step('redo') })(e as unknown as React.KeyboardEvent)
     }
     window.addEventListener('keydown', onKey)
@@ -81,9 +86,7 @@ function Editor() {
   }, [step])
 
   const make = (kind: Kind, start: Record<string, string> = {}, name = '') => {
-    const made = add(work, { kind, id: freeId(isTaken(state, work, kind), kind, name), value: { ...emptyFile(world, kind), ...start } })
-    useEditor.getState().edit(() => made.work, `New ${kindWord(kind)}`)
-    show(made.uid)
+    show(useEditor.getState().begin((w) => add(w, { kind, id: freeId(isTaken(state, w, kind), kind, name), value: { ...emptyFile(world, kind), ...start } }), `New ${kindWord(kind)}`))
   }
   const newPair = (spell: string, glyph: string) => make('pair', { spell, glyph }, `${full(spell).split(':')[1]} ${full(glyph).split(':')[1]}`)
 
@@ -107,6 +110,13 @@ function Editor() {
           <span role="status" className="text-xs text-muted-foreground">
             {changed.length > 0 ? `${changed.length === 1 ? 'One file' : `${changed.length} files`} not saved` : savedAt ? `Saved · ${new Date(savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
           </span>
+          <LastSaves
+            at="/__magic-editor"
+            onBack={async () => {
+              await useEditor.getState().load()
+              useEditor.setState({ savedAt: undefined })
+            }}
+          />
           <UndoButtons history={history} {...steps} />
           <Button
             type="button"
@@ -122,6 +132,16 @@ function Editor() {
           </Button>
         </span>
       </div>
+      {(langWhy || unkept) && (
+        <div role="alert" className="space-y-1 border-b border-destructive/40 bg-destructive/10 px-3 py-1.5 text-sm">
+          {langWhy && (
+            <p>
+              The pack’s language file can’t be worked on, so no name can be changed until it is put right: <code className="font-mono text-xs break-all">{LANG_FILE}</code>. {langWhy}
+            </p>
+          )}
+          {unkept && <p>This browser has no room to keep your drafts, so they last only as long as this page: save before you close it.</p>}
+        </div>
+      )}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <FileList open={at} onOpen={show} onNew={make} className={cn('max-h-56 shrink-0 border-b md:max-h-none md:w-72 md:border-r md:border-b-0')} />
         <div key={at ?? open} className="min-h-0 min-w-0 flex-1 overflow-y-auto">

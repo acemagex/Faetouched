@@ -15,7 +15,7 @@ covers:
 ## What it adds
 
 - A visual effects library: particle and effect systems authored in an editor, which mods built on it can play.
-- It bundles KilaGraph 21.1.0.15; Multiblocked2 bundles 21.1.0.16, and the game loads Multiblocked2's copy.
+- It bundles KilaGraph 21.1.0.18; Multiblocked2 bundles 21.1.0.16 (`reference/mod-meta.json`). Which copy the game loads is unchecked in a log.
 
 ## Role in the pack
 
@@ -24,7 +24,7 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 ## Dependencies
 
 - **Requires:** [LDLib2](../core-and-tooling/ldlib2.md). KilaGraph is bundled inside the jar.
-- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md).
+- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md) and Heddle ([its effects](../../../../suite/heddle/docs/scenes-picking-and-effects.md)).
 
 ## Config
 

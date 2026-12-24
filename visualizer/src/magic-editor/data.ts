@@ -67,6 +67,8 @@ export interface World {
   files: ReadonlyMap<Kind, ReadonlyMap<string, Json>>
   /** Whether the game has it; undefined where there is no list to ask. */
   has(what: GameThing | 'item_tag' | 'block_tag', id: string): boolean | undefined
+  /** Whether a file is there that this editor can't read. */
+  unread?(kind: Kind, id: string): boolean
 }
 
 export const fileOf = (world: World, kind: Kind, id: string): Json | undefined => world.files.get(kind)?.get(id)

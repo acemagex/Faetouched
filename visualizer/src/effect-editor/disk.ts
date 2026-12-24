@@ -1,13 +1,17 @@
 // The effect files on disk, for the dev server and the tests: reading them all,
-// and writing a save. A save is refused whole where a file changed since it was
-// opened, or where Heddle would refuse one of the files it writes.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { isObject } from '../components/editor/pointer.ts'
+// and what a save of them may not do. The shared saves.ts does the writing.
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { parseJsonText } from '../components/editor/json-text.ts'
+import { saveFiles, type Desk, type FileChange, type SaveAnswer } from '../components/editor/saves.ts'
 import type { SchemaFiles, SchemaNode } from '../components/editor/schema.ts'
-import { problemsOf } from './rules.ts'
-import { fromAssetPath, PACK_ASSETS, parsed, worldOf, writable, type Change, type DiskFile, type DiskState } from './state.ts'
+import { problemsOf, type Kind } from './rules.ts'
+import { fromAssetPath, PACK_ASSETS, parsed, worldOf, writable, type DiskFile, type DiskState } from './state.ts'
+
+interface Is {
+  kind: Kind
+  id: string
+}
 
 const read = (path: string): string => readFileSync(path, 'utf8')
 const foldersIn = (at: string): string[] =>
@@ -49,75 +53,58 @@ export function readDisk(root: string): DiskState {
   return state
 }
 
-export type SaveAnswer = { ok: true } | { ok: false; status: number; error: string; /** Files that are not as they were when they were opened. */ stale?: string[]; /** Some of the files were written before it went wrong. */ partly?: boolean }
-
-/** Whether a request's body is a list of changes; anything else is refused before a file is touched. */
-export const isChanges = (v: unknown): v is Change[] =>
-  Array.isArray(v) && v.length > 0 && v.length <= 200 && v.every((c) => isObject(c) && typeof c.file === 'string' && (c.before === null || typeof c.before === 'string') && (c.after === null || typeof c.after === 'string'))
-
-/** Puts a file in its place. Windows refuses that while a program has the old one open, as the game has for a moment. */
-export function putInPlace(from: string, to: string, rename = renameSync): void {
-  for (let left = 25; ; left--)
-    try {
-      return rename(from, to)
-    } catch (e) {
-      if (left === 0 || !['EPERM', 'EACCES', 'EBUSY'].includes((e as NodeJS.ErrnoException).code ?? '')) throw e
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
-    }
-}
-
-let temp = 0
-export function saveToDisk(root: string, changes: readonly Change[]): SaveAnswer {
-  const no = (status: number, error: string, stale?: string[]) => ({ ok: false as const, status, error, ...(stale && { stale }) })
-  const outside = changes.filter((c) => writable(c.file) === null)
-  if (outside.length > 0) return no(400, `The editor does not write ${outside.map((c) => c.file).join(', ')}.`)
-  if (new Set(changes.map((c) => c.file)).size < changes.length) return no(400, 'A file stands twice in one save.')
-  const now = (file: string) => (existsSync(join(root, file)) ? read(join(root, file)) : null)
-  const stale = changes.filter((c) => now(c.file) !== c.before).map((c) => c.file)
-  if (stale.length > 0) return no(409, `Changed outside the editor since you opened ${stale.length === 1 ? 'it' : 'them'}: ${stale.join(', ')}.`, stale)
-
-  // What the author was shown is checked once more, against the files as they are now.
-  const state = readDisk(root)
+/** The files with some changed, and which of them those are. */
+function changed(state: DiskState, changes: readonly FileChange[]): { state: DiskState; written: Is[] } {
   const files: DiskFile[] = state.files.filter((f) => !changes.some((c) => c.file === f.path))
+  const written: Is[] = []
   for (const c of changes) {
-    if (c.after === null) continue
-    const value = parsed(c.after)
-    if ('broken' in value) return no(422, `${c.file} would not be JSON: ${value.broken}`)
-    files.push({ path: c.file, ...writable(c.file)!, text: c.after, own: false })
+    const is = writable(c.file)
+    if (c.after === null || !is) continue
+    files.push({ path: c.file, ...is, text: c.after, own: false })
+    written.push(is)
   }
-  const world = worldOf({ ...state, files })
-  for (const c of changes) {
-    if (c.after === null) continue
-    const { kind, id } = writable(c.file)!
-    const first = problemsOf(world, kind, (kind === 'effect' ? world.effects : world.layers).get(id)!, id)[0]
-    if (first) return no(422, `Heddle would refuse the ${kind} ${id}: ${first.message}`)
-  }
-
-  // All texts lie beside their files before the first one takes its place; the game looks at .json files only.
-  const moves: [string, string][] = []
-  let done = 0
-  try {
-    for (const c of changes) {
-      if (c.after === null) continue
-      const file = join(root, c.file)
-      const beside = `${file}.${process.pid}.${++temp}.tmp`
-      mkdirSync(dirname(file), { recursive: true })
-      moves.push([beside, file])
-      writeFileSync(beside, c.after, 'utf8')
-    }
-    for (const [from, to] of moves) {
-      putInPlace(from, to)
-      done++
-    }
-    for (const c of changes)
-      if (c.after === null && c.before !== null) {
-        rmSync(join(root, c.file))
-        done++
-      }
-  } catch (e) {
-    for (const [from] of moves) rmSync(from, { force: true })
-    const why = `Could not write: ${e instanceof Error ? e.message : String(e)}.`
-    return done === 0 ? no(500, why) : { ...no(500, `${why} ${done} of ${changes.length} files were saved before it.`), partly: true }
-  }
-  return { ok: true }
+  return { state: { ...state, files }, written }
 }
+
+/** What the author was shown is checked once more, against the files as they are now. */
+function judge(root: string, changes: readonly FileChange[]): { status: number; error: string } | null {
+  const no = (error: string) => ({ status: 422, error })
+  for (const c of changes) {
+    const value = c.after === null ? undefined : parsed(c.after)
+    if (value && 'broken' in value) return no(`${c.file} would not be JSON: ${value.broken}`)
+  }
+  const next = changed(readDisk(root), changes)
+  const world = worldOf(next.state)
+  for (const { kind, id } of next.written) {
+    const first = problemsOf(world, kind, (kind === 'effect' ? world.effects : world.layers).get(id)!, id)[0]
+    if (first) return no(`Heddle would refuse the ${kind} ${id}: ${first.message}`)
+  }
+  return null
+}
+
+/** What Heddle refuses among these files, by its name. */
+function refused(state: DiskState): Map<string, string> {
+  const world = worldOf(state)
+  return new Map(
+    (['effect', 'layer'] as const).flatMap((kind) =>
+      [...(kind === 'effect' ? world.effects : world.layers)].flatMap(([id, value]): [string, string][] => {
+        const first = problemsOf(world, kind, value, id)[0]
+        return first ? [[`${kind} ${id}`, first.message]] : []
+      }),
+    ),
+  )
+}
+
+/** What the editor may save, and where; components/editor/saves.ts does it. */
+export const deskOf = (root: string): Desk => ({
+  root,
+  name: 'effects',
+  mayWrite: (file) => writable(file) !== null,
+  judge: (changes) => judge(root, changes),
+  warn: () => {
+    const state = readDisk(root)
+    const now = refused(state)
+    return (changes) => [...refused(changed(state, changes).state)].filter(([key]) => !now.has(key)).map(([key, why]) => `Heddle would refuse the ${key}: ${why}`)
+  },
+})
+export const saveToDisk = (root: string, changes: unknown): SaveAnswer => saveFiles(deskOf(root), changes)

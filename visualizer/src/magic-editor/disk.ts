@@ -1,14 +1,15 @@
 // The editor's files on disk, for the dev server and the tests: reading them
-// all, and writing a save. A save is refused whole where a file changed since
-// it was opened, or where Cantrip would refuse one of the files it writes.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+// all, and what a save may write (components/editor/saves.ts writes it): only
+// files that Cantrip would not refuse.
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { isObject } from '../components/editor/pointer.ts'
 import { parseJsonText } from '../components/editor/json-text.ts'
+import { saveFiles, type Desk, type FileChange, type SaveAnswer } from '../components/editor/saves.ts'
 import type { SchemaFiles, SchemaNode } from '../components/editor/schema.ts'
 import { fromDataPath, kindWord, type Kind } from './data.ts'
 import { keyOf, readWorld } from './rules.ts'
-import { LANG_FILE, PACK_DATA, parsed, STAVES_FILE, stavesOf, worldOf, writable, type Change, type DiskFile, type DiskState } from './state.ts'
+import { langBroken, LANG_FILE, PACK_DATA, parsed, STAVES_FILE, stavesOf, worldOf, writable, type DiskFile, type DiskState } from './state.ts'
 
 const CANTRIP_DATA = 'suite/cantrip/src/main/resources/data'
 const OWN_LANG = 'suite/cantrip/src/main/resources/assets/cantrip/lang/en_us.json'
@@ -71,69 +72,62 @@ export function readDisk(root: string): DiskState {
   }
 }
 
-export type SaveAnswer = { ok: true } | { ok: false; status: number; error: string; /** Files that are not as they were when they were opened. */ stale?: string[] }
-
-/** Whether a request's body is a list of changes; anything else is refused before a file is touched. */
-export const isChanges = (v: unknown): v is Change[] =>
-  Array.isArray(v) && v.length > 0 && v.length <= 200 && v.every((c) => isObject(c) && typeof c.file === 'string' && (c.before === null || typeof c.before === 'string') && (c.after === null || typeof c.after === 'string'))
-
-let temp = 0
-export function saveToDisk(root: string, changes: readonly Change[]): SaveAnswer {
-  const no = (status: number, error: string, stale?: string[]): SaveAnswer => ({ ok: false, status, error, ...(stale && { stale }) })
-  const at = changes.map((c) => writable(c.file))
-  const outside = changes.filter((_, i) => at[i] === null)
-  if (outside.length > 0) return no(400, `The editor does not write ${outside.map((c) => c.file).join(', ')}.`)
-  if (new Set(changes.map((c) => c.file)).size < changes.length) return no(400, 'A file stands twice in one save.')
-
-  const now = (file: string) => (existsSync(join(root, file)) ? read(join(root, file)) : null)
-  const stale = changes.filter((c) => now(c.file) !== c.before).map((c) => c.file)
-  if (stale.length > 0) return no(409, `Changed outside the editor since you opened ${stale.length === 1 ? 'it' : 'them'}: ${stale.join(', ')}.`, stale)
-
-  // What the author was shown is checked once more, against the files as they are now.
-  const state = readDisk(root)
+/** The files with some changed, and which of them those are. */
+function changed(state: DiskState, changes: readonly FileChange[]): { state: DiskState; written: [Kind, string][] } {
   const files = state.files.filter((f) => f.own || !changes.some((c) => c.file === f.path))
   const written: [Kind, string][] = []
-  for (const [i, c] of changes.entries()) {
-    const is = at[i]!
+  for (const c of changes) {
+    const is = writable(c.file)
+    if (c.after === null || is === null || typeof is === 'string') continue
+    files.push({ path: c.file, ...is, text: c.after, own: false })
+    written.push([is.kind, is.id])
+  }
+  return { state: { ...state, files }, written }
+}
+
+/** What the author was shown is checked once more, against the files as they are now. */
+function judge(root: string, changes: readonly FileChange[]): { status: number; error: string } | null {
+  const no = (error: string, status = 422) => ({ status, error })
+  for (const c of changes) {
+    const is = writable(c.file)
     if (c.after === null) {
-      if (typeof is === 'string') return no(400, `${c.file} can't be taken out.`)
+      if (typeof is === 'string') return no(`${c.file} can't be taken out.`, 400)
       continue
     }
     const value = parsed(c.after)
-    if ('broken' in value) return no(422, `${c.file} would not be JSON: ${value.broken}`)
+    if ('broken' in value) return no(`${c.file} would not be JSON: ${value.broken}`)
     if (is === 'lang') {
-      if (!isObject(value.value) || !Object.values(value.value).every((v) => typeof v === 'string')) return no(422, 'The language file holds texts only.')
+      const broken = langBroken(c.before ?? '')
+      if (broken) return no(`${c.file} can't be read as it stands, so it is left alone: ${broken}`)
+      if (!isObject(value.value) || !Object.values(value.value).every((v) => typeof v === 'string')) return no('the language file holds texts only.')
     } else if (is === 'staves') {
       const staves = stavesOf(c.after)
-      if (!Array.isArray(staves)) return no(422, `${c.file}: ${staves.broken}`)
-    } else {
-      files.push({ path: c.file, ...is, text: c.after, own: false })
-      written.push([is.kind, is.id])
+      if (!Array.isArray(staves)) return no(`${c.file}: ${staves.broken}`)
     }
   }
-  const reading = readWorld(worldOf({ ...state, files }))
-  for (const [kind, id] of written) {
+  const next = changed(readDisk(root), changes)
+  const reading = readWorld(worldOf(next.state))
+  for (const [kind, id] of next.written) {
     const first = reading.get(keyOf(kind, id))?.problems[0]
-    if (first) return no(422, `Cantrip would refuse the ${kindWord(kind)} ${id}: ${first.message}`)
+    if (first) return no(`Cantrip would refuse the ${kindWord(kind)} ${id}: ${first.message}`)
   }
-
-  // All texts lie beside their files before the first one takes its place.
-  const moves: [string, string][] = []
-  try {
-    for (const c of changes)
-      if (c.after !== null) {
-        const file = join(root, c.file)
-        const beside = `${file}.${process.pid}.${++temp}.tmp`
-        mkdirSync(dirname(file), { recursive: true })
-        moves.push([beside, file])
-        writeFileSync(beside, c.after, 'utf8')
-      }
-    for (const [from, to] of moves) renameSync(from, to)
-    for (const c of changes) if (c.after === null) rmSync(join(root, c.file))
-  } catch (e) {
-    for (const [from] of moves) rmSync(from, { force: true })
-    return no(500, `Could not write: ${e instanceof Error ? e.message : String(e)}. Look at git status before going on.`)
-  }
-  return { ok: true }
+  return null
 }
 
+/** What the editor may save, and where; components/editor/saves.ts does it. */
+export const deskOf = (root: string): Desk => ({
+  root,
+  name: 'magic',
+  mayWrite: (file) => writable(file) !== null,
+  judge: (changes) => judge(root, changes),
+  warn: () => {
+    const state = readDisk(root)
+    const refused = (of: DiskState) => [...readWorld(worldOf(of))].filter(([, v]) => v.problems.length > 0)
+    const now = new Set(refused(state).map(([key]) => key))
+    return (changes) =>
+      refused(changed(state, changes).state)
+        .filter(([key]) => !now.has(key))
+        .map(([key, v]) => `Cantrip would refuse the ${kindWord(key.split(' ')[0] as Kind)} ${key.split(' ')[1]}: ${v.problems[0]!.message}`)
+  },
+})
+export const saveToDisk = (root: string, changes: unknown): SaveAnswer => saveFiles(deskOf(root), changes)

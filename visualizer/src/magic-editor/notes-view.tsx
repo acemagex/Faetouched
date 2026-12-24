@@ -43,9 +43,7 @@ export function Notes({ onOpen, onMagicTab }: { onOpen(uid: string): void; onMag
       </EmptyState>
     )
   const make = (entry: MagicEntry, kind: Kind) => {
-    const made = add(work, draftFromNote(world, names, entry, kind, isTaken(state, work, kind)))
-    useEditor.getState().edit(() => made.work, `Draft from ${entry.name}`)
-    onOpen(made.uid)
+    onOpen(useEditor.getState().begin((w) => add(w, draftFromNote(world, names, entry, kind, isTaken(state, w, kind))), `Draft from ${entry.name}`))
   }
   return (
     <div className="mx-auto max-w-4xl space-y-5 p-4">

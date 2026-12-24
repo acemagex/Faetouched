@@ -106,6 +106,13 @@ test('sourceTree equals <commit>:fixes once committed, and ignores git-ignored b
   }
 });
 
+test('every pinned Modrinth version in gradle.properties is read, a hyphen in its name or not', () => {
+  const file = path.join(__dirname, '..', 'fixes', 'gradle.properties');
+  const pins = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => /^\S+_modrinth_version=/.test(l)).map((l) => l.split('=')[0]);
+  assert.ok(pins.some((p) => p.includes('-')), 'the file still holds a hyphenated pin');
+  assert.deepStrictEqual(Object.keys(fx.readProps(file)).filter((k) => k.endsWith('_modrinth_version')), pins);
+});
+
 test('testpack fixesJarEntry refuses a missing jar and a ref without fixes/', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fixes-pack-'));
   try {

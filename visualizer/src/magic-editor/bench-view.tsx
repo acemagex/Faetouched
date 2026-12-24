@@ -11,7 +11,7 @@ import { emptyStaff, outcomeOf, type FaceOutcome, type Outcome, type Staff } fro
 import { fileOf, kindWord, short, textsOf, type Kind } from './data'
 import { uidOf } from './drafts'
 import { Block, choicesOf, Go, HELD, PieceList } from './outcome'
-import { componentOf, giveCommand, makingOf, STAFF_ITEM, staffOf } from './staff'
+import { CHAT_TAKES, componentOf, giveCommand, makingOf, STAFF_ITEM, staffOf } from './staff'
 import { langOf, STAVES_FILE, stavesOf, stavesText, type KeptStaff } from './state'
 import { useEditor, useKnown, type Known } from './store'
 import { BonusWords, Named, PieceWords, signed, Stats } from './words'
@@ -199,6 +199,7 @@ function InTheGame({ known, staff, empty }: { known: Known; staff: Staff; empty:
   const { value, missing } = componentOf(known.world, staff)
   const making = makingOf(known.world.schemas, staff)
   const text = JSON.stringify(value, null, 2)
+  const command = giveCommand(value)
   return (
     <Block title="In the game">
       <p className="text-muted-foreground">
@@ -210,9 +211,18 @@ function InTheGame({ known, staff, empty }: { known: Known; staff: Staff; empty:
         </p>
       ))}
       <div className="mt-2 flex flex-wrap gap-2">
-        <Copied text={giveCommand(value)} label="Copy the /give command" />
+        <Copied text={command} label="Copy the /give command" />
         <Copied text={text} label="Copy the component" />
       </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {command.length <= CHAT_TAKES ? (
+          'The command fits the chat.'
+        ) : (
+          <>
+            The command has {command.length} characters, and the chat takes {CHAT_TAKES}. Paste it into a command block (<code className="font-mono">/give @s command_block</code>) and set that off with a button: the nearest player gets the staff.
+          </>
+        )}
+      </p>
       <details className="mt-2">
         <summary className="cursor-pointer text-muted-foreground">The component</summary>
         <pre className="mt-1 max-h-80 overflow-auto rounded-lg border bg-muted/40 p-2 font-mono text-xs">{text}</pre>
@@ -274,7 +284,7 @@ function Kept({ known, staff, empty, onTake }: { known: Known; staff: Staff; emp
       </ul>
       <div className="mt-2 flex items-end gap-2">
         <Field path={['kept', 'name']} label="Name" className="flex-1">
-          {(tied) => <TextInput {...tied} value={name || undefined} onChange={(v) => setName(typeof v === 'string' ? v : '')} />}
+          {(tied) => <TextInput {...tied} data-own-undo value={name || undefined} onChange={(v) => setName(typeof v === 'string' ? v : '')} />}
         </Field>
         <Button
           type="button"

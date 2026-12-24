@@ -1,0 +1,462 @@
+{
+  "about": "What the mod made of these cases: written by its own tests (gradlew :trellis:test -PtrellisRecord), played again in the browser's copy of the rules by node tools/test-editors.js. Data files and what the load says of them.",
+  "cases": [
+    {"name":"the starting files as they are","expect":{"refused":[],"warnings":[]}},
+    {
+      "name": "numbers missing, of the wrong kind or out of their limits",
+      "change": {
+        "species/ashblossom": {"tier":0},
+        "species/bramblethorn": {"tier":12},
+        "species/brindlewort": {"tier":2.5},
+        "species/dewcap": {"difficulty":0},
+        "species/emberpod": {"difficulty":1001},
+        "species/faerune": {"plot":"4"},
+        "species/fernwhistle": {"water":0},
+        "species/ghostcap": {"growth":-1},
+        "species/glimmerbean": {"hardiness":0},
+        "species/hushmoss": {"mana":-1},
+        "species/moonbell": {"wilt":null},
+        "species/owlclover": {"mana":1.5},
+        "species/saltreed": {"fertility":true}
+      },
+      "expect": {
+        "refused": [
+          "species trellis_test:ashblossom: tier must be 1 to 11",
+          "species trellis_test:bramblethorn: tier must be 1 to 11",
+          "species trellis_test:brindlewort: tier must be a whole number",
+          "species trellis_test:dewcap: difficulty must be 1 to 1000",
+          "species trellis_test:emberpod: difficulty must be 1 to 1000",
+          "species trellis_test:faerune: missing number plot",
+          "species trellis_test:fernwhistle: water must be above 0",
+          "species trellis_test:ghostcap: growth must be above 0",
+          "species trellis_test:glimmerbean: hardiness must be above 0",
+          "species trellis_test:hushmoss: mana must be 0 to 1000000",
+          "species trellis_test:moonbell: missing number wilt",
+          "species trellis_test:owlclover: mana must be a whole number",
+          "species trellis_test:saltreed: missing number fertility",
+          "pairs trellis_test:starting[0]: a parent or the child is no species (trellis_test:dewcap, trellis_test:glimmerbean -> trellis_test:moonbell)",
+          "pairs trellis_test:starting[1]: a parent or the child is no species (trellis_test:thimbleroot, trellis_test:hushmoss -> trellis_test:fernwhistle)",
+          "pairs trellis_test:starting[2]: a parent or the child is no species (trellis_test:glimmerbean, trellis_test:brindlewort -> trellis_test:sunthistle)",
+          "pairs trellis_test:starting[3]: a parent or the child is no species (trellis_test:hushmoss, trellis_test:emberpod -> trellis_test:ashblossom)",
+          "pairs trellis_test:starting[4]: a parent or the child is no species (trellis_test:moonbell, trellis_test:fernwhistle -> trellis_test:starglass)",
+          "pairs trellis_test:starting[5]: a parent or the child is no species (trellis_test:sunthistle, trellis_test:ashblossom -> trellis_test:wyrdrose)",
+          "pairs trellis_test:starting[6]: a parent or the child is no species (trellis_test:wyrdrose, trellis_test:starglass -> trellis_test:faerune)"
+        ],
+        "warnings": [
+          "tier 1: fewer than four species of its tier or lower",
+          "tier 2: fewer than four species of its tier or lower",
+          "tier 3: fewer than four species of its tier or lower",
+          "tier 4: fewer than four species of its tier or lower",
+          "tier 5: fewer than four species of its tier or lower",
+          "tier 6: fewer than four species of its tier or lower",
+          "tier 7: fewer than four species of its tier or lower",
+          "tier 8: fewer than four species of its tier or lower",
+          "tier 9: fewer than four species of its tier or lower",
+          "tier 10: fewer than four species of its tier or lower",
+          "tier 11: no four species of its tier or lower reach its 3 round(s) through the pair table"
+        ]
+      }
+    },
+    {
+      "name": "keys missing",
+      "drop": [
+        "species/ashblossom.format",
+        "species/bramblethorn.tier",
+        "species/brindlewort.difficulty",
+        "species/dewcap.plot",
+        "species/emberpod.water",
+        "species/faerune.growth",
+        "species/fernwhistle.hardiness",
+        "species/ghostcap.fertility",
+        "species/glimmerbean.mana",
+        "species/hushmoss.wilt",
+        "species/moonbell.model"
+      ],
+      "expect": {
+        "refused": [
+          "species trellis_test:ashblossom: format must be 1",
+          "species trellis_test:bramblethorn: missing number tier",
+          "species trellis_test:brindlewort: missing number difficulty",
+          "species trellis_test:dewcap: missing number plot",
+          "species trellis_test:emberpod: missing number water",
+          "species trellis_test:faerune: missing number growth",
+          "species trellis_test:fernwhistle: missing number hardiness",
+          "species trellis_test:ghostcap: missing number fertility",
+          "species trellis_test:glimmerbean: missing number mana",
+          "species trellis_test:hushmoss: missing number wilt",
+          "pairs trellis_test:starting[0]: a parent or the child is no species (trellis_test:dewcap, trellis_test:glimmerbean -> trellis_test:moonbell)",
+          "pairs trellis_test:starting[1]: a parent or the child is no species (trellis_test:thimbleroot, trellis_test:hushmoss -> trellis_test:fernwhistle)",
+          "pairs trellis_test:starting[2]: a parent or the child is no species (trellis_test:glimmerbean, trellis_test:brindlewort -> trellis_test:sunthistle)",
+          "pairs trellis_test:starting[3]: a parent or the child is no species (trellis_test:hushmoss, trellis_test:emberpod -> trellis_test:ashblossom)",
+          "pairs trellis_test:starting[4]: a parent or the child is no species (trellis_test:moonbell, trellis_test:fernwhistle -> trellis_test:starglass)",
+          "pairs trellis_test:starting[5]: a parent or the child is no species (trellis_test:sunthistle, trellis_test:ashblossom -> trellis_test:wyrdrose)",
+          "pairs trellis_test:starting[6]: a parent or the child is no species (trellis_test:wyrdrose, trellis_test:starglass -> trellis_test:faerune)"
+        ],
+        "warnings": [
+          "tier 1: fewer than four species of its tier or lower",
+          "tier 2: fewer than four species of its tier or lower",
+          "tier 3: fewer than four species of its tier or lower",
+          "tier 4: fewer than four species of its tier or lower",
+          "tier 5: no four species of its tier or lower reach its 1 round(s) through the pair table",
+          "tier 6: no species of its own: no four seeds begin a plot of this tier",
+          "tier 7: no species of its own: no four seeds begin a plot of this tier",
+          "tier 8: no four species of its tier or lower reach its 1 round(s) through the pair table",
+          "tier 9: no species of its own: no four seeds begin a plot of this tier",
+          "tier 10: no four species of its tier or lower reach its 2 round(s) through the pair table",
+          "tier 11: no four species of its tier or lower reach its 3 round(s) through the pair table"
+        ]
+      }
+    },
+    {
+      "name": "files that are no species",
+      "files": {"species/list":[],"species/number":3,"species/nothing":null,"species/empty":{}},
+      "change": {
+        "species/dewcap": {"waters":5},
+        "species/hushmoss": {"format":2},
+        "species/moonbell": {"format":"1"},
+        "species/emberpod": {"model":7},
+        "species/saltreed": {"model":{}}
+      },
+      "expect": {
+        "refused": [
+          "species trellis_test:dewcap: unknown key \"waters\"",
+          "species trellis_test:hushmoss: format must be 1",
+          "species trellis_test:saltreed: missing model",
+          "species trellis_test:list: not an object",
+          "species trellis_test:number: not an object",
+          "species trellis_test:nothing: not an object",
+          "species trellis_test:empty: format must be 1",
+          "pairs trellis_test:starting[0]: a parent or the child is no species (trellis_test:dewcap, trellis_test:glimmerbean -> trellis_test:moonbell)",
+          "pairs trellis_test:starting[1]: a parent or the child is no species (trellis_test:thimbleroot, trellis_test:hushmoss -> trellis_test:fernwhistle)",
+          "pairs trellis_test:starting[3]: a parent or the child is no species (trellis_test:hushmoss, trellis_test:emberpod -> trellis_test:ashblossom)"
+        ],
+        "warnings": ["tier 1: fewer than four species of its tier or lower","tier 5: no species of its own: no four seeds begin a plot of this tier"]
+      }
+    },
+    {
+      "name": "what a plant leaves",
+      "items": ["minecraft:wheat","some_mod:deep/thing.x-1"],
+      "change": {
+        "species/dewcap": {"produce":"minecraft:wheat"},
+        "species/glimmerbean": {"produce":"some_mod:deep/thing.x-1"},
+        "species/hushmoss": {"produce":"minecraft:wheet"},
+        "species/moonbell": {"produce":"wheat"},
+        "species/emberpod": {"produce":"Minecraft:Wheat"},
+        "species/saltreed": {"produce":""},
+        "species/ghostcap": {"produce":5}
+      },
+      "expect": {
+        "refused": [
+          "species trellis_test:emberpod: produce must be an item's ID with its namespace, such as minecraft:wheat, and is \"Minecraft:Wheat\"",
+          "species trellis_test:ghostcap: produce must be an item's ID with its namespace, such as minecraft:wheat, and is \"5\"",
+          "species trellis_test:moonbell: produce must be an item's ID with its namespace, such as minecraft:wheat, and is \"wheat\"",
+          "species trellis_test:saltreed: produce must be an item's ID with its namespace, such as minecraft:wheat, and is \"\"",
+          "pairs trellis_test:starting[0]: a parent or the child is no species (trellis_test:dewcap, trellis_test:glimmerbean -> trellis_test:moonbell)",
+          "pairs trellis_test:starting[3]: a parent or the child is no species (trellis_test:hushmoss, trellis_test:emberpod -> trellis_test:ashblossom)",
+          "pairs trellis_test:starting[4]: a parent or the child is no species (trellis_test:moonbell, trellis_test:fernwhistle -> trellis_test:starglass)"
+        ],
+        "warnings": [
+          "species trellis_test:hushmoss: its produce minecraft:wheet is no item: its plants leave seeds alone",
+          "tier 5: no species of its own: no four seeds begin a plot of this tier",
+          "tier 6: no species of its own: no four seeds begin a plot of this tier"
+        ]
+      }
+    },
+    {
+      "name": "pairs: a plant with itself, a stranger, one pair twice, a child below its parents",
+      "files": {
+        "pairs/more": {
+          "format": 1,
+          "pairs": [
+            {"parents":["trellis_test:dewcap","trellis_test:dewcap"],"child":"trellis_test:moonbell"},
+            {"parents":["trellis_test:dewcap","trellis_test:nobody"],"child":"trellis_test:moonbell"},
+            {"parents":["trellis_test:dewcap","trellis_test:hushmoss"],"child":"trellis_test:nobody"},
+            {"parents":["trellis_test:glimmerbean","trellis_test:dewcap"],"child":"trellis_test:moonbell"},
+            {"parents":["trellis_test:dewcap","trellis_test:hushmoss"],"child":"trellis_test:moonbell"},
+            {"parents":["trellis_test:hushmoss","trellis_test:dewcap"],"child":"trellis_test:thimbleroot"},
+            {"parents":["trellis_test:dewcap","trellis_test:ashblossom"],"child":"trellis_test:moonbell"},
+            {"parents":["trellis_test:dewcap"],"child":"trellis_test:moonbell"},
+            {"parents":["a","b","c"],"child":"d"}
+          ]
+        }
+      },
+      "expect": {
+        "refused": [
+          "pairs trellis_test:more[0]: both parents are trellis_test:dewcap",
+          "pairs trellis_test:more[1]: a parent or the child is no species (trellis_test:dewcap, trellis_test:nobody -> trellis_test:moonbell)",
+          "pairs trellis_test:more[2]: a parent or the child is no species (trellis_test:dewcap, trellis_test:hushmoss -> trellis_test:nobody)",
+          "pairs trellis_test:more[3]: the pair trellis_test:glimmerbean x trellis_test:dewcap is listed twice",
+          "pairs trellis_test:more[5]: the pair trellis_test:hushmoss x trellis_test:dewcap is listed twice",
+          "pairs trellis_test:more[7]: parents must be two species",
+          "pairs trellis_test:more[8]: parents must be two species"
+        ],
+        "warnings": ["pairs trellis_test:more[6]: trellis_test:moonbell is tier 2, below its higher parent's 9"]
+      }
+    },
+    {
+      "name": "pairs files that cannot be read are refused whole",
+      "files": {
+        "pairs/a": {"format":1,"pairs":[]},
+        "pairs/b": {"format":1},
+        "pairs/c": {
+          "format": 1,
+          "pairs": [
+            {"parents":["trellis_test:dewcap","trellis_test:hushmoss"],"child":"trellis_test:moonbell"},
+            {"parents":["trellis_test:dewcap","trellis_test:thimbleroot"]}
+          ]
+        },
+        "pairs/d": {"format":1,"pairs":{}},
+        "pairs/e": {"format":1,"pairs":[{"parents":["trellis_test:dewcap","trellis_test:hushmoss"],"child":"trellis_test:moonbell"},4]},
+        "pairs/f": {"format":1,"pairs":[{"parents":["trellis_test:dewcap",{}],"child":"x"}]},
+        "pairs/g": {"format":1,"pairs":[{"parents":["trellis_test:dewcap","trellis_test:hushmoss"],"child":"trellis_test:moonbell","chance":1}]},
+        "pairs/h": {"format":1,"pairs":[{"child":"trellis_test:moonbell"}]},
+        "pairs/i": {"pairs":[{"parents":["trellis_test:dewcap","trellis_test:hushmoss"],"child":"trellis_test:moonbell"}]}
+      },
+      "expect": {
+        "refused": [
+          "pairs trellis_test:a: no pairs",
+          "pairs trellis_test:b: no pairs",
+          "pairs trellis_test:c: missing child",
+          "pairs trellis_test:d: pairs must be a list",
+          "pairs trellis_test:e: not an object",
+          "pairs trellis_test:f: [0]: a parent is not an ID",
+          "pairs trellis_test:g: unknown key \"chance\"",
+          "pairs trellis_test:h[0]: parents must be two species",
+          "pairs trellis_test:i: format must be 1"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "a good pair in a pairs file that is refused does not count",
+      "drop": ["pairs/starting","tier/tier3","tier/tier4","tier/tier5","tier/tier6","tier/tier7","tier/tier8","tier/tier9","tier/tier10","tier/tier11"],
+      "files": {"pairs/a":{"format":1,"pairs":[{"parents":["trellis_test:dewcap","trellis_test:glimmerbean"],"child":"trellis_test:moonbell"},{"child":4},5]}},
+      "expect": {
+        "refused": ["pairs trellis_test:a: not an object"],
+        "warnings": [
+          "tier 1: no four species of its tier or lower reach its 1 round(s) through the pair table",
+          "tier 2: no four species of its tier or lower reach its 1 round(s) through the pair table"
+        ]
+      }
+    },
+    {
+      "name": "weeds and pests out of their limits",
+      "change": {
+        "weed/creepvine": {"grade":"mild"},
+        "weed/strangleroot": {"health":5},
+        "weed/thornrush": {"damage":21},
+        "pest/grubling": {"speed":11},
+        "pest/mothling": {"movement":"swimming"},
+        "pest/nibbler": {"pattern":"shy"},
+        "pest/swarmlet": {"group":9}
+      },
+      "expect": {
+        "refused": [
+          "weed trellis_test:creepvine: unknown grade \"mild\"",
+          "weed trellis_test:strangleroot: health must be 1 to 4",
+          "weed trellis_test:thornrush: damage must be 0 to 20",
+          "pest trellis_test:grubling: speed above 10",
+          "pest trellis_test:mothling: unknown movement \"swimming\"",
+          "pest trellis_test:nibbler: unknown pattern \"shy\"",
+          "pest trellis_test:swarmlet: group must be 1 to 8",
+          "tier trellis_test:tier10: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier11: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier3: pests names trellis_test:nibbler, which is no pest type",
+          "tier trellis_test:tier4: pests names trellis_test:nibbler, which is no pest type",
+          "tier trellis_test:tier5: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier6: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier7: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier8: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier9: weeds names trellis_test:creepvine, which is no weed type"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "weeds and pests with keys missing or strange",
+      "drop": ["weed/creepvine.health","pest/nibbler.pattern","pest/grubling.strength"],
+      "change": {"weed/thornrush":{"colour":"red"},"pest/mothling":{"health":21}},
+      "expect": {
+        "refused": [
+          "weed trellis_test:creepvine: missing number health",
+          "weed trellis_test:thornrush: unknown key \"colour\"",
+          "pest trellis_test:grubling: missing number strength",
+          "pest trellis_test:mothling: health must be 1 to 20",
+          "tier trellis_test:tier10: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier11: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier5: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier6: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier7: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier8: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier9: weeds names trellis_test:creepvine, which is no weed type"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "tiers: keys that belong together, a strange name, a gap, a tier twice",
+      "drop": ["tier/tier2","tier/tier5.weed_interval","tier/tier4.pest_cap"],
+      "change": {
+        "tier/tier3": {"introduces":["lakes"]},
+        "tier/tier6": {"defence_multiplier":0.5},
+        "tier/tier7": {"weeds":{"trellis_test:nettle":1}},
+        "tier/tier8": {"defense_multiplier":2},
+        "tier/tier9": {"tier":10},
+        "tier/tier11": {"rounds":12}
+      },
+      "expect": {
+        "refused": [
+          "tier trellis_test:tier11: rounds must be 1 to 11",
+          "tier trellis_test:tier3: unknown mechanic \"lakes\"",
+          "tier trellis_test:tier4: pests with no pest_interval or pest_cap",
+          "tier trellis_test:tier5: weeds with no weed_interval",
+          "tier trellis_test:tier6: defence_multiplier below 1",
+          "tier trellis_test:tier7: weeds names trellis_test:nettle, which is no weed type",
+          "tier trellis_test:tier8: \"defence_multiplier\" and \"defense_multiplier\" are two spellings of one key: give one of them"
+        ],
+        "warnings": [
+          "tier trellis_test:tier9 replaces an earlier file for tier 10",
+          "tier 2 has no file: a plot of that tier cannot begin",
+          "tier 3 has no file: a plot of that tier cannot begin",
+          "tier 4 has no file: a plot of that tier cannot begin",
+          "tier 5 has no file: a plot of that tier cannot begin",
+          "tier 6 has no file: a plot of that tier cannot begin",
+          "tier 7 has no file: a plot of that tier cannot begin",
+          "tier 8 has no file: a plot of that tier cannot begin",
+          "tier 9 has no file: a plot of that tier cannot begin"
+        ]
+      }
+    },
+    {
+      "name": "a tier no seeds can begin, and one no seeds reach the rounds of",
+      "drop": ["species/ghostcap"],
+      "change": {"tier/tier1":{"rounds":2},"tier/tier2":{"rounds":3},"tier/tier10":{"timer":0}},
+      "expect": {
+        "refused": ["tier trellis_test:tier10: timer must be above 0"],
+        "warnings": [
+          "tier 10 has no file: a plot of that tier cannot begin",
+          "tier 2: no four species of its tier or lower reach its 3 round(s) through the pair table",
+          "tier 6: no species of its own: no four seeds begin a plot of this tier"
+        ]
+      }
+    },
+    {
+      "name": "settings changed",
+      "change": {
+        "settings/settings": {
+          "start_mana": 0,
+          "start_seeds": 16,
+          "party": 1,
+          "charges": {"mattock":{"cap":8},"scythe":{"cap":1}},
+          "refill": 1,
+          "water_boost": 0,
+          "prices": {"summon":0,"trowel_uses":1},
+          "harvest": {"step":0,"max":1},
+          "eat_seconds": 0.5,
+          "weed_tiles_cap": 1,
+          "board": {"small_rocks":0,"tilled":1}
+        }
+      },
+      "expect": {"refused":[],"warnings":[]}
+    },
+    {
+      "name": "settings refused: a cap above the highest",
+      "change": {"settings/settings":{"charges":{"scythe":{"cap":9}}}},
+      "expect": {"refused":["settings trellis_test:settings: a starting cap above max_cap"],"warnings":[]}
+    },
+    {
+      "name": "settings refused: a harvest below one",
+      "change": {"settings/settings":{"harvest":{"max":0.5}}},
+      "expect": {"refused":["settings trellis_test:settings: harvest.max below 1"],"warnings":[]}
+    },
+    {
+      "name": "settings refused: a strange tool",
+      "change": {"settings/settings":{"charges":{"trowel":{"cap":1}}}},
+      "expect": {"refused":["settings trellis_test:settings: unknown key \"trowel\""],"warnings":[]}
+    },
+    {
+      "name": "settings refused: a price below nothing",
+      "change": {"settings/settings":{"prices":{"raise":-1}}},
+      "expect": {"refused":["settings trellis_test:settings: raise must be 0 to 1000000"],"warnings":[]}
+    },
+    {
+      "name": "settings refused: a share above one",
+      "change": {"settings/settings":{"board":{"grass":1.5}}},
+      "expect": {"refused":["settings trellis_test:settings: grass must be 0 to 1"],"warnings":[]}
+    },
+    {
+      "name": "two settings files: the last wins",
+      "files": {"settings/zz":{"format":1,"party":2}},
+      "expect": {"refused":[],"warnings":["settings trellis_test:zz replaces trellis_test:settings (the last loaded wins)"]}
+    },
+    {
+      "name": "times below one tick, and numbers past a million",
+      "since": "0.5.1",
+      "change": {
+        "species/dewcap": {"water":0.049},
+        "species/hushmoss": {"growth":0.05},
+        "species/moonbell": {"wilt":1000001},
+        "species/emberpod": {"hardiness":1000000.5},
+        "species/saltreed": {"mana":1000001},
+        "species/ghostcap": {"format":1.7},
+        "species/owlclover": {"fertility":1000000},
+        "weed/creepvine": {"fertility":0.01},
+        "pest/nibbler": {"strength":10000000},
+        "tier/tier1": {"timer":0.04},
+        "tier/tier3": {"defence_multiplier":100.5}
+      },
+      "expect": {
+        "refused": [
+          "species trellis_test:dewcap: water must be at least 0.05 (one tick)",
+          "species trellis_test:emberpod: hardiness must be at most 1000000",
+          "species trellis_test:ghostcap: format must be 1",
+          "species trellis_test:moonbell: wilt must be at most 1000000",
+          "species trellis_test:saltreed: mana must be 0 to 1000000",
+          "weed trellis_test:creepvine: fertility must be at least 0.05 (one tick)",
+          "pest trellis_test:nibbler: strength must be at most 1000000",
+          "pairs trellis_test:starting[0]: a parent or the child is no species (trellis_test:dewcap, trellis_test:glimmerbean -> trellis_test:moonbell)",
+          "pairs trellis_test:starting[3]: a parent or the child is no species (trellis_test:hushmoss, trellis_test:emberpod -> trellis_test:ashblossom)",
+          "pairs trellis_test:starting[4]: a parent or the child is no species (trellis_test:moonbell, trellis_test:fernwhistle -> trellis_test:starglass)",
+          "tier trellis_test:tier1: timer must be at least 0.05 (one tick)",
+          "tier trellis_test:tier10: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier11: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier3: pests names trellis_test:nibbler, which is no pest type",
+          "tier trellis_test:tier4: pests names trellis_test:nibbler, which is no pest type",
+          "tier trellis_test:tier5: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier6: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier7: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier8: weeds names trellis_test:creepvine, which is no weed type",
+          "tier trellis_test:tier9: weeds names trellis_test:creepvine, which is no weed type"
+        ],
+        "warnings": ["tier 1 has no file: a plot of that tier cannot begin"]
+      }
+    },
+    {
+      "name": "weights that are no whole numbers",
+      "since": "0.5.1",
+      "change": {
+        "tier/tier5": {"weeds":{"trellis_test:creepvine":0.5}},
+        "tier/tier6": {"weeds":{"trellis_test:creepvine":0}},
+        "tier/tier7": {"pests":{"trellis_test:nibbler":"2"}}
+      },
+      "expect": {
+        "refused": [
+          "tier trellis_test:tier5: weeds: trellis_test:creepvine must be a whole number",
+          "tier trellis_test:tier6: weeds: trellis_test:creepvine must be 1 to 1000000",
+          "tier trellis_test:tier7: pests: trellis_test:nibbler must be a number"
+        ],
+        "warnings": [
+          "tier 5 has no file: a plot of that tier cannot begin",
+          "tier 6 has no file: a plot of that tier cannot begin",
+          "tier 7 has no file: a plot of that tier cannot begin"
+        ]
+      }
+    },
+    {
+      "name": "settings past a million",
+      "since": "0.5.1",
+      "change": {"settings/settings":{"refill":1000001}},
+      "expect": {"refused":["settings trellis_test:settings: refill must be at most 1000000"],"warnings":[]}
+    }
+  ]
+}

@@ -4,11 +4,11 @@
 import { getAt, isObject, setAt, type Json, type JsonObject, type Path } from '../components/editor/pointer.ts'
 import type { History } from '../components/editor/history.ts'
 import { emptyStaff, type Staff } from './bench.ts'
-import { ALL_KINDS, textsOf, type Kind } from './data.ts'
+import { ALL_KINDS, EDITED_KINDS, full, textsOf, type Kind } from './data.ts'
 import type { Example } from './examples.ts'
 import type { FromNote } from './notes.ts'
 import type { Reading } from './rules.ts'
-import { changedTexts, isChanged, langOf, parsedOnce, type DiskFile, type DiskState, type Draft } from './state.ts'
+import { changedTexts, isChanged, isThere, langOf, parsedOnce, type DiskFile, type DiskState, type Draft } from './state.ts'
 
 export interface Work {
   drafts: readonly Draft[]
@@ -24,7 +24,7 @@ export const diskFile = (state: DiskState, kind: Kind, id: string): DiskFile | u
 export const uidOf = (kind: Kind, id: string): string => `${kind} ${id}`
 export const fromUid = (uid: string): { kind: Kind; id: string } | undefined => {
   const [kind, id] = uid.split(' ')
-  return id && ALL_KINDS.includes(kind as Kind) ? { kind: kind as Kind, id } : undefined
+  return id && EDITED_KINDS.includes(kind as Kind) ? { kind: kind as Kind, id } : undefined
 }
 export const isTaken = (state: DiskState, work: Work, kind: Kind) => (id: string): boolean => state.files.some((f) => f.kind === kind && f.id === id) || work.drafts.some((d) => d.kind === kind && d.id === id)
 
@@ -53,10 +53,11 @@ export interface NewDraft {
   from?: FromNote
   example?: boolean
 }
+/** Never used twice: a step of undo, or another window, may still hold a draft that is saved or dropped here. */
+const newUid = (): string => `new-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 export function add(work: Work, { kind, id, name, value, from, example }: NewDraft): { work: Work; uid: string } {
-  const n = Math.max(0, ...work.drafts.map((d) => Number(/^new-(\d+)$/.exec(d.uid)?.[1] ?? 0))) + 1
   const key = textsOf(kind, id)[0]?.key
-  const draft: Draft = { uid: `new-${n}`, kind, id, value, base: null, texts: name && key ? { [key]: name } : {}, ...(from && { from }), ...(example && { example }) }
+  const draft: Draft = { uid: newUid(), kind, id, value, base: null, texts: name && key ? { [key]: name } : {}, ...(from && { from }), ...(example && { example }) }
   return { work: put(work, draft), uid: draft.uid }
 }
 
@@ -71,7 +72,8 @@ export function rename(work: Work, uid: string, id: string, reading: Reading): W
     let value = d.value
     for (const r of reading.get(uidOf(d.kind, d.id))?.refs ?? []) {
       if (r.kind !== mine.kind || r.id !== mine.id) continue
-      if (getAt(value, r.path) === mine.id) value = setAt(value, r.path, id)
+      const named = getAt(value, r.path)
+      if (typeof named === 'string' && full(named) === mine.id) value = setAt(value, r.path, id)
       else if (r.path.at(-1) === mine.id) value = renamedKey(value, r.path, id)
     }
     return value === d.value ? d : { ...d, value }
@@ -115,11 +117,11 @@ export function touched(state: DiskState, was: Work, now: Work): string | undefi
   return changed ? changed.uid : JSON.stringify(was.staff) !== JSON.stringify(now.staff) ? 'staff' : undefined
 }
 
-/** The drafts whose file is no longer as it was when they were begun. */
+/** The drafts whose file is no longer as it was when they were begun, and says something else than they do. */
 export const staleDrafts = (state: DiskState, work: Work): Draft[] =>
   work.drafts.filter((d) => {
     const file = diskFile(state, d.kind, d.id)
-    return (file && !file.own ? file.text : null) !== d.base
+    return (file && !file.own ? file.text : null) !== d.base && !isThere(state, d)
   })
 /** Keeps the draft and takes the file's present text as what it is compared with. */
 export const rebased = (state: DiskState, work: Work, uid: string): Work => {
@@ -142,7 +144,8 @@ export function afterSave(h: History<Work>, before: DiskState, after: DiskState,
       const file = diskFile(before, s.kind, s.id)
       const now = diskFile(after, s.kind, s.id)
       const at = file && !file.own ? parsedOnce(file) : undefined
-      const was: Draft = mine ?? { uid: s.uid, kind: s.kind, id: s.id, base: null, texts: {}, ...(at && 'value' in at ? { value: at.value } : { value: {}, gone: true }) }
+      // In that step the draft may have had another ID: it stays there as it was, beside this file.
+      const was: Draft = mine ?? { uid: uidOf(s.kind, s.id), kind: s.kind, id: s.id, base: null, texts: {}, ...(at && 'value' in at ? { value: at.value } : { value: {}, gone: true }) }
       const texts = { ...was.texts }
       for (const { key } of textsOf(s.kind, s.id)) if (texts[key] === undefined && lang[key] !== langNow[key]) texts[key] = typeof lang[key] === 'string' ? lang[key] : ''
       out = put(out, { ...was, texts, base: now && !now.own ? now.text : null })

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Check, Copy, RotateCcw, Trash2 } from 'lucide-react'
 import { IconButton, placeId } from '@/components/editor/controls'
 import { Fields, SchemaForm, type FormSetup } from '@/components/editor/form'
-import { getAt, isObject, setAt, toPointer, type Path } from '@/components/editor/pointer'
+import { getAt, isObject, samePath, setAt, toPointer, type Path } from '@/components/editor/pointer'
 import { ProblemList } from '@/components/editor/problem-list'
 import { locate } from '@/components/editor/schema'
 import { EmptyState, ErrorState } from '@/components/states'
@@ -15,13 +15,13 @@ import { drawField } from './fields'
 import { LayerFields, Layers } from './layers'
 import { CAP, costOf, costWords, HELD_TICKS, isLayered, listsOf, schemaOf } from './rules'
 import { fileAt, fromUid, isChanged, isStale, madeFrom, packFile, packPath, uidOf, valueOf, type Uid } from './state'
-import { readingOf, useEffects, useKnown, type Known } from './store'
+import { brokenIn, readingOf, useEffects, useKnown, type Known } from './store'
 
 export function FileView({ uid, onOpen }: { uid: Uid; onOpen(uid?: Uid): void }) {
   const known = useKnown()
   const { state, drafts, world } = known
   const { kind, id } = fromUid(uid)!
-  const broken = useEffects((s) => s.broken[uid])
+  const texts = useEffects((s) => s.broken[uid])
   const work = useEffects((s) => s.history.now)
   const { put, setBroken, keepMine } = useEffects.getState()
   const draft = drafts[uid]
@@ -50,7 +50,7 @@ export function FileView({ uid, onOpen }: { uid: Uid; onOpen(uid?: Uid): void })
   const changed = isChanged(state, drafts, uid)
   const stale = changed && isStale(state, work, uid)
   const reading = readingOf(known, kind, id, value)
-  const problems = [...(broken ?? []), ...reading.problems]
+  const problems = [...brokenIn(texts, value), ...reading.problems]
   const copy = () => {
     const path = id.split(':')[1]!
     let to = `faetouched:${path}`
@@ -125,7 +125,8 @@ export function FileView({ uid, onOpen }: { uid: Uid; onOpen(uid?: Uid): void })
           problems={problems}
           disabled={locked}
           suggest={suggest}
-          onBroken={(path, message) => setBroken(uid, path, message)}
+          onBroken={(path, text) => setBroken(uid, path, text)}
+          broken={(path) => texts?.find((t) => samePath(t.path, path))}
           onChange={(path, next, what) => {
             // The drafts as they are now: two boxes may change in one go.
             const now = useEffects.getState().history.now.drafts[uid]?.value ?? value

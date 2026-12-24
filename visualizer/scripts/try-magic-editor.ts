@@ -55,14 +55,19 @@ interface Page extends Pick<Locator, 'locator' | 'getByRole' | 'getByLabel' | 'g
   route(url: string, f: (route: { request(): { url(): string }; fulfill(o: object): Promise<void> }) => unknown): Promise<void>
   on(event: string, f: (x: { type(): string; text(): string; message: string }) => void): void
   setDefaultTimeout(ms: number): void
-  keyboard: { press(key: string): Promise<void> }
+  keyboard: { press(key: string): Promise<void>; type(text: string): Promise<void> }
+  context(): Context
   screenshot(o: object): Promise<void>
   waitForTimeout(ms: number): Promise<void>
   evaluate<T>(f: () => T): Promise<T>
+  url(): string
   close(): Promise<void>
 }
+interface Context {
+  newPage(): Promise<Page>
+}
 interface Browser {
-  newPage(o: object): Promise<Page>
+  newContext(o: object): Promise<Context>
   close(): Promise<void>
 }
 function playwright(): { chromium: { launch(): Promise<Browser> } } {
@@ -111,7 +116,9 @@ const NOTES = {
 
 const wrong: string[] = []
 async function open(browser: Browser, theme: 'light' | 'dark', size = { width: 1440, height: 1000 }, scale = 1): Promise<Page> {
-  const page = await browser.newPage({ viewport: size, colorScheme: theme, deviceScaleFactor: scale })
+  return ready(await (await browser.newContext({ viewport: size, colorScheme: theme, deviceScaleFactor: scale })).newPage())
+}
+async function ready(page: Page): Promise<Page> {
   page.setDefaultTimeout(5000)
   page.on('pageerror', (e) => wrong.push(e.message))
   page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !m.text().includes('404') && wrong.push(m.text()))
@@ -184,10 +191,92 @@ async function fill(page: Page, path: Path, value: Json): Promise<void> {
   if ((await plain.count()) < (await place.locator('select').count())) await choose(place.locator('select').last(), (text) => text === String(value).replaceAll('_', ' '))
 }
 
+/** What a hand does to a field that holds something: into its end, the old text out letter by letter, the new one in. */
+async function retype(page: Page, path: Path, text: string): Promise<void> {
+  const input = at(page, path).last().locator('input:not([aria-hidden]):not([type=color])').first()
+  await input.click()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('End')
+  for (let n = (await input.inputValue()).length; n > 0; n--) await page.keyboard.press('Backspace')
+  assert.equal(await input.inputValue(), '', `${path.join(' / ')} can be emptied`)
+  assert.ok(await input.evaluate((el) => el === document.activeElement), `${path.join(' / ')}: the cursor stays in the emptied field`)
+  await page.keyboard.type(text)
+  assert.equal(await input.inputValue(), text, `${path.join(' / ')} takes what is typed`)
+  await page.keyboard.press('Tab')
+}
+/** The open drafts as the browser keeps them. */
+const drafts = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('faetouched-visualizer-magic-editor') ?? '{"work":{"drafts":[]}}') as { work: { drafts: { kind: string; id: string; value: Record<string, unknown> }[] } }).work.drafts)
+
 const list = (page: Page) => page.getByRole('navigation', { name: 'Files' })
 const say = (text: string) => console.log(`ok  ${text}`)
 
 // ---------- The trial ----------
+
+/** Typing as a hand does it, into every sort of place that can lose its field when it is emptied. */
+async function typing(browser: Browser): Promise<void> {
+  const page = await open(browser, 'light')
+  await page.getByRole('button', { name: 'Open the example: A whole staff' }).click()
+  await list(page).getByRole('button', { name: /^Example bolt/ }).click()
+  await retype(page, ['stats', 'damage'], '9')
+  await retype(page, ['tags', 0], 'cantrip:zone')
+  // Of a form with many fields the unused ones wait behind "Add a field": an emptied one is not to go there under the cursor.
+  await list(page).getByRole('button', { name: 'New curio source', exact: true }).click()
+  await fill(page, ['cooldown'], 20)
+  await retype(page, ['cooldown'], '55')
+  await page.getByRole('button', { name: 'Drop this draft' }).click()
+  await list(page).getByRole('button', { name: /^Example wood/ }).click()
+  await retype(page, ['logs', 0], 'minecraft:oak_log')
+  await retype(page, ['resistances', 'cantrip:ice'], '15')
+  await retype(page, ['bonuses', 0, 'percent'], '35')
+  const now = await drafts(page)
+  const of = (kind: string) => now.find((d) => d.kind === kind)!.value
+  assert.deepEqual([(of('spell').stats as Record<string, Json>).damage, (of('spell').stats as Record<string, Json>).range, (of('spell').tags as string[])[0]], [9, 24, 'cantrip:zone'])
+  assert.deepEqual([of('wood').logs, of('wood').resistances, (of('wood').bonuses as Record<string, Json>[])[0]!.percent], [['minecraft:oak_log', 'minecraft:stripped_cherry_log'], { 'cantrip:ice': 15 }, 35])
+  say('a field that is emptied keeps the cursor and its place')
+
+  // A rule instead of a number: a box for its JSON, whose text outlives the page's other views, and gives way to undo.
+  const percent = at(page, ['bonuses', 0, 'percent']).first()
+  await percent.getByLabel(/^What .* is$/).selectOption({ label: 'a rule (a Heddle quantity)' })
+  const box = percent.locator('textarea')
+  await box.fill('{ "type": "sum", "terms": [1, ')
+  await page.getByText("This text can't be read as JSON yet", { exact: false }).first().waitFor()
+  await page.getByRole('button', { name: 'Staff bench', exact: true }).click()
+  await list(page).getByRole('button', { name: /^Example wood/ }).click()
+  assert.equal(await box.inputValue(), '{ "type": "sum", "terms": [1, ', 'the half-typed rule is still there')
+  await page.getByRole('button', { name: /^Undo: / }).click()
+  assert.equal(await page.getByText("This text can't be read as JSON yet", { exact: false }).count(), 0, 'and no complaint of it once undo has put the number back')
+  assert.equal(await percent.locator('input').first().inputValue(), '35')
+  say('a rule is typed as JSON, and half a rule is not lost')
+
+  // Ctrl+Z belongs to a box whose text is in no file yet.
+  const before = JSON.stringify(await drafts(page))
+  const find = page.getByLabel('Find a file')
+  await find.fill('zzz')
+  await find.press('Control+z')
+  assert.equal(await find.inputValue(), '')
+  await page.getByLabel('ID', { exact: true }).click()
+  await page.keyboard.type('x')
+  await page.keyboard.press('Control+z')
+  assert.equal(JSON.stringify(await drafts(page)), before, 'no step of the work is undone')
+  say('undo in the search and in a half-typed ID is their own')
+
+  // A second window: what is made in one is in the other, and neither writes over it.
+  const other = await ready(await page.context().newPage())
+  const count = (await drafts(page)).length
+  await list(other).getByRole('button', { name: 'New glyph', exact: true }).click()
+  await list(page).getByRole('button', { name: /^new_glyph/ }).waitFor()
+  await list(page).getByRole('button', { name: 'New gem', exact: true }).click()
+  assert.equal((await drafts(other)).length, count + 2)
+  await list(other).getByRole('button', { name: /^new_gem/ }).waitFor()
+  await other.close()
+  say('two windows share their drafts')
+
+  // An address that names a kind the editor does not work on.
+  await page.goto(`${page.url().split('?')[0]}?open=element%20cantrip:fire`)
+  await page.getByText('This file is not here (any more).').waitFor()
+  say('an address of a file that can’t be opened says so')
+  await page.close()
+}
 
 async function trial(browser: Browser, root: string): Promise<void> {
   const page = await open(browser, 'light')
@@ -301,8 +390,41 @@ async function trial(browser: Browser, root: string): Promise<void> {
   assert.equal(await at(page, ['colour']).locator('input').first().inputValue(), '#445566')
   say('a file changed by another program is never written over unseen')
 
+  // A slip in the language file: nothing is written into it, and the page says why.
+  const lang = readFileSync(join(root, LANG_FILE), 'utf8')
+  const slip = lang.replace(/"\n\}\n$/, '",\n}\n')
+  assert.notEqual(slip, lang)
+  writeFileSync(join(root, LANG_FILE), slip)
+  await page.evaluate(() => void window.dispatchEvent(new Event('focus')))
+  await page.getByText('The pack’s language file can’t be worked on', { exact: false }).waitFor()
+  assert.ok(await page.getByLabel('Name', { exact: true }).isDisabled(), 'no name can be typed that could not be saved')
+  await fill(page, ['colour'], '#223344')
+  await page.getByRole('button', { name: 'Compare and save' }).click()
+  await dialog.getByRole('button', { name: 'Save the file' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.match(readFileSync(gem, 'utf8'), /#223344/)
+  assert.equal(readFileSync(join(root, LANG_FILE), 'utf8'), slip)
+  writeFileSync(join(root, LANG_FILE), lang)
+  await page.evaluate(() => void window.dispatchEvent(new Event('focus')))
+  await page.getByText('The pack’s language file can’t be worked on', { exact: false }).waitFor({ state: 'detached' })
+  say('a language file with a slip in it is left alone')
+
+  // A file taken out, and its name with it.
+  await list(page).getByRole('button', { name: /^Made wood/ }).click()
+  await page.getByRole('button', { name: 'Take out', exact: true }).click()
+  await page.getByRole('button', { name: 'Take it out too' }).click()
+  await page.getByRole('button', { name: 'Keep it' }).click()
+  assert.equal(await page.getByLabel('Name', { exact: true }).inputValue(), 'Made wood', 'a file that is kept keeps its name')
+  await page.getByRole('button', { name: /^Undo: / }).click()
+  await page.getByRole('button', { name: 'Compare and save' }).click()
+  await dialog.getByRole('button', { name: 'Save the file' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(existsSync(wood), false)
+  assert.doesNotMatch(readFileSync(join(root, LANG_FILE), 'utf8'), /Made wood/)
+  say('a file goes, and its name with it')
+
   // One click from a note to a draft.
-  await page.getByRole('button', { name: 'Your notes', exact: true }).click()
+  await page.getByRole('button', { name: 'Your notes', exact: true }).first().click()
   await page.getByRole('button', { name: 'Make a frame' }).click()
   assert.equal(await page.getByLabel('Name', { exact: true }).inputValue(), 'Note frame')
   assert.equal(await at(page, ['pattern']).locator('input').inputValue(), 'faetouched:note_frame')
@@ -366,7 +488,10 @@ await server.listen()
 const browser = await playwright().chromium.launch()
 try {
   if (shots) await pictures(browser, shots)
-  else await trial(browser, root)
+  else {
+    await trial(browser, root)
+    await typing(browser)
+  }
   assert.deepEqual(wrong, [], 'the page reports no error')
 } finally {
   await browser.close()

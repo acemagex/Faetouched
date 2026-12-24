@@ -1034,7 +1034,7 @@
             "random",
             "at_target"
           ],
-          "description": "How it picks its target (default nearest_enemy)."
+          "description": "How it picks its target (default nearest_enemy). at_target does what nearest_enemy does for now."
         },
         "range": {
           "type": "number",
@@ -1048,13 +1048,13 @@
             "point",
             "caster"
           ],
-          "description": "Where the spell starts (default target)."
+          "description": "Where the spell starts (default target). For now it starts where this piece runs, whatever stands here."
         }
       }
     },
     "restore_charges": {
       "type": "object",
-      "description": "Gives charges back to the caster's staff: to every spell, or to those named.",
+      "description": "Gives charges back to the caster's staff: to every spell, or to those named. Only a spell whose recharge profile has \"triggers\": true takes any.",
       "additionalProperties": false,
       "properties": {
         "piece": true,

@@ -5,9 +5,9 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formOf, inWords, locate, nearest, patternChoices, shapeAt, startValue, unsupported, validate, type SchemaFiles } from './schema.ts'
+import { formOf, inWords, locate, nearest, patternChoices, shapeAt, startForm, startValue, unsupported, validate, type SchemaFiles } from './schema.ts'
 import { parseJsonText } from './json-text.ts'
-import type { JsonObject, Path } from './pointer.ts'
+import type { Json, JsonObject, Path } from './pointer.ts'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const suite = join(root, 'suite')
@@ -134,6 +134,27 @@ test('problems are said in plain words at the field', () => {
   assert.deepEqual(said({ parts: ['zone'] }), ['$.parts[0] “zone” is not allowed here. A pulse may hold no zone.'])
 })
 
+test('for the check on GitHub, a problem stands where the schema says it, under its keyword', () => {
+  const at = (files: SchemaFiles, value: Json) => validate(files, locate(files, Object.keys(files)[0]!), value, { places: 'schema' }).map((p) => `${dollar(p.path)} ${p.rule}`)
+  const { item: _, colour: __, ...less } = good
+  assert.deepEqual(at(sample, less), ['$ required', '$ oneOf'])
+  assert.deepEqual(at(sample, { ...good, color: '#112233' }), ['$ oneOf'])
+  assert.deepEqual(at(sample, { ...good, rest: 'some', chanel: 1 }), ['$.rest anyOf', '$.chanel additionalProperties'])
+  assert.deepEqual(at(sample, { ...good, bonuses: [{ scope: 'global', tag: 'a:b' }] }), ['$.bonuses[0] not'])
+  const other: SchemaFiles = {
+    'a.json': {
+      dependentRequired: { a: ['b'] },
+      propertyNames: { pattern: '^[a-z]+$' },
+      properties: { a: { contains: { type: 'string' }, maxContains: 1 }, c: { contains: { const: 1 }, minContains: 2 } },
+    },
+  }
+  assert.deepEqual(at(other, { a: ['x'], b: 1, c: [1, 1] }), [])
+  assert.deepEqual(at(other, { a: [1], c: [1], 'B-': 0 }), ['$ dependentRequired', '$.<key:B-> pattern', '$.a contains', '$.c minContains'])
+  assert.deepEqual(at(other, { a: ['x', 'y'], b: 1 }), ['$.a maxContains'])
+  const [none] = validate(sample, thing, { ...good, rest: -1 }, { places: 'schema' })
+  assert.equal(none!.message, 'Fits no form of several. /rest: Must be 0 or more; this is -1.', 'and still says what the nearest form lacks')
+})
+
 test('a shape gathers what the schemas say about one place', () => {
   const shape = shapeAt(sample, [thing], undefined)
   assert.deepEqual([...shape.fields.keys()].slice(0, 3), ['format', 'item', 'parts'])
@@ -158,6 +179,16 @@ test('a new value starts with what must be there', () => {
   assert.equal(formOf(sample, rest.forms!, 3), 1)
   assert.equal(formOf(sample, rest.forms!, -3), 1)
   assert.equal(inWords(sample, rest.forms![1]!), 'a whole number (0 or more)')
+  // A number's box, emptied or half typed, does not turn into another form under the cursor.
+  assert.deepEqual(['', '3x'].map((v) => formOf(sample, rest.forms!, v, 1)), [1, 1])
+  assert.equal(formOf(sample, rest.forms!, 'all', 1), 0, 'but a value that is another form is that form')
+})
+
+test('each form that is chosen starts as itself, though another would take its first value', () => {
+  const heddle = 'heddle/schemas/rule.schema.json'
+  const forms = [{ type: 'number' }, { $ref: '#/$defs/quantity' }].map((schema, i) => ({ file: heddle, at: `/x/${i}`, schema }))
+  assert.equal(formOf(files, forms, startValue(files, [forms[1]!])), 0, 'a rule may be a plain number, so its own start is one')
+  assert.deepEqual(forms.map((_, i) => formOf(files, forms, startForm(files, forms, i))), [0, 1])
 })
 
 test('a near miss is named, a far one is not', () => {

@@ -149,14 +149,15 @@ export function outcomeOf(world: World, reading: Reading, staff: Staff): Outcome
     const line = (stat: string, base: number, baseFrom: StatLine['baseFrom']) => void lines.set(stat, { stat, base, baseFrom, parts: [], value: 0, floored: false })
     for (const [stat, base] of Object.entries(isObject(spell.stats) ? spell.stats : {})) line(full(stat), Number(base), 'spell')
     for (const [stat, base] of Object.entries(DEFAULTS)) if (!lines.has(stat)) line(stat, base, 'default')
-    for (const [stat, change] of Object.entries(isObject(pair?.stats) ? pair.stats : {})) {
+    // Of `damage` and `cantrip:damage`, one stat, the last holds.
+    for (const [stat, change] of new Map(Object.entries(isObject(pair?.stats) ? pair.stats : {}).map(([k, v]) => [full(k), v]))) {
       const part = partOf('glyph', isObject(change) ? change : {})
-      const has = lines.get(full(stat))
+      const has = lines.get(stat)
       if (has) has.parts.push(part)
       else {
         // A flat number on a stat the spell lacks becomes its base.
-        line(full(stat), part.flat, 'glyph')
-        lines.get(full(stat))!.parts.push({ ...part, flat: 0 })
+        line(stat, part.flat, 'glyph')
+        lines.get(stat)!.parts.push({ ...part, flat: 0 })
       }
     }
     for (const { from, bonus } of bonuses) if (applies(bonus, spellId, tags)) lines.get(full(String(bonus.stat)))?.parts.push(partOf(from, bonus))
