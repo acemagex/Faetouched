@@ -644,7 +644,7 @@ final class Rows {
     private void back(final Script s) {
         final Plot plot = s.plot;
         final Mob[] cow = new Mob[1];
-        final BlockPos there = plot.origin.offset(8, 1, -6 * 16);
+        final BlockPos there = plot.origin.offset(8, 1, 8 - 6 * 16); // the middle of its chunk: a step out of it, and it stands still
         s.run(() -> cow[0] = plot.put(EntityType.COW, 9)).after(5, () -> {
             cow[0].setNoGravity(true);
             cow[0].teleportTo(there.getX(), there.getY(), there.getZ());
@@ -1179,7 +1179,7 @@ final class Rows {
             return ++ticks[0] > 20;
         }, () -> {
             for (final Mob h : husks) strolled.put(h, life(h).looks); // for a stroll they look too
-            plot.join("mobbed", 25);
+            plot.join("mobbed", 18); // the farthest senses one 20 blocks off
         }).when("all of them to look for a way to one who comes", 40, () -> {
             count.run();
             return husks.stream().allMatch(h -> state(h).startsWith("hunt") && life(h).looks > strolled.get(h));
