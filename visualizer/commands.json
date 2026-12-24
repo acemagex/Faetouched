@@ -14,9 +14,12 @@
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
   ],
   "terminal": {
-    "title": "In a terminal: sharing the computer",
-    "blurb": "Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)).",
+    "title": "In a terminal: sharing the computer, checking the pages",
+    "blurb": "Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)). The page checks need no slot: they read the project and change nothing ([Knowledge & Session Tools](knowledge/maintainer/knowledge-tools.md)).",
     "commands": [
+      { "cmd": "node tools/stale-pages.js [--rule <a,b>] [--page <start>] [--sure] [--offline] [--issues <file>] [--json | --md] [--strict]", "does": "Lists what the live knowledge pages and the open issues get wrong today: files, commands, headings, versions, numbers, IDs, issues and decisions that are gone or changed, things called planned that are built, and passages told twice. `SURE` is proved, `look` needs a reader. Takes about 5 seconds, 2 with `--offline`." },
+      { "cmd": "node tools/stale-pages.js pairs [--top <n>] [--page <start>] [--json]", "does": "Lists pairs of pages that share a subject, closest first, for a reading pass that looks for contradictions." },
+      { "cmd": "node tools/stale-pages.js quotes <file.jsonl>", "does": "Strikes out a reading pass's findings whose quotes are not in their files word for word." },
       { "cmd": "node tools/headless-test.js slots", "does": "Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory." },
       { "cmd": "node tools/headless-test.js whole --what \"<why>\" --minutes <n> [-- <command>]", "does": "Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears." },
       { "cmd": "node tools/headless-test.js place --what \"<why>\" --minutes <n> --memory <GB>", "does": "Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears." }
@@ -32,7 +35,7 @@
     "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
-    "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java"] },
+    "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java", "minecraft/kubejs/server_scripts/faetouched_haft.js"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
     "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java"] },
     "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
@@ -251,6 +254,7 @@
         { "cmd": "/haftandhelm list", "does": "The parts, tools, mends and causes loaded, and each refused file with its reason.", "side": "server", "op": 0, "use": "check" },
         { "cmd": "/haftandhelm held", "does": "Each part of the held tool, its state, its wear, the metal it has lost and its marks.", "side": "server", "op": 0, "use": "check" },
         { "cmd": "/haftandhelm wear <part> <amount>", "does": "Wears that part of the held tool; below 0 mends it.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/haftandhelm kit", "does": "Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm test <row>", "does": "Runs one of the server rows with a test tool and prints whether it held.", "side": "server", "op": 2, "use": "check", "switch": "haftandhelm" }
       ]
     },

@@ -1,15 +1,15 @@
 ---
 title: "Heddle Architecture & Settled Invariants"
-summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.24.0."
+summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.24.1."
 kind: spec
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 # Heddle Architecture & Settled Invariants
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.24.0`, network version `"9"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
+Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.24.1`, network version `"9"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
 
 ## Core Principles
 
@@ -27,10 +27,10 @@ Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.24.0`, netwo
 - **Three registries:** **Conditions** (boolean + translatable refusal reason), **Quantities** (plain finite number — deliberately named *quantities* rather than *numbers*), and **Outcomes** (actions applied to context and outputs).
 - **Late binding & graceful fallback:** Rules bind lazily against Heddle's own lookups so script reloads require no load-order coupling. Unknown types evaluate as safe stand-ins (`false`, `0`, no-op) with one warning log line.
 - **No scripting control flow in JSON:** Data rules have no variables, loops, or user-defined functions; expressive logic goes into script callbacks (`HeddleEvents.registerTypes`).
-- **Reserved keys:** `RuleReader.RESERVED` (`type`, `reason`, `subject`) and any `heddle_*` prefix are stripped from a deep copy before passing settings to a type's `parse()`.
+- **Reserved keys:** `RuleReader.RESERVED` (`type`, `reason`, `subject`) and any `heddle_*` prefix are Heddle's own: all but `type` are stripped from a deep copy before a type's `parse()` sees the settings.
 - **Finite numbers only:** No quantity evaluated through Heddle ever returns `NaN` or infinity; non-finite results clamp to `0` with one warning per rule.
 - **Client evaluation policy:** Every rule type is **server-only by default** (`answersOnClient(JsonObject)` defaults to `false`). A rule evaluates on the client only when every type in its tree declares client safety; otherwise the client returns a stand-in (`heddle.rule.server_only` / `0`) logged once per rule. A server-backed rule-watch service is deferred until its first caller needs it.
-- **Vanilla bridge:** `predicate` and `loot_number` delegate world, entity, and item checks to vanilla predicates and number providers (loop guard at depth 16; loot parameter names are the public subject names; `Subject.entityUntilRemoved` preserves dying entities during loot rolls). Heddle adds only what vanilla predicates cannot express (`light`, `time_of_day`, `moon_phase`, `health`, `fluid_is`).
+- **Vanilla bridge:** `predicate` and `loot_number` delegate world, entity, and item checks to vanilla predicates and number providers (loop guard at depth 16; loot parameter names are the public subject names; `Subject.entityUntilRemoved` preserves dying entities during loot rolls). Heddle adds only what vanilla predicates cannot express (`light`, `time_of_day`, `moon_phase`, `health`, `fluid_is`, and since 0.21.0 `item_is`).
 
 See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](schemas.md), and [typings.md](typings.md).
 
@@ -64,6 +64,7 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
   - Surface darkening (`Blend.DARKEN`) renders on the block-cracks pass (`drawing_darken = "tint"` fallback); `Drawing.Mark` supports world-anchored `grain` noise (`0..1`) via cached textures.
   - See-through pass uses explicit `SeenThrough.STATE` in fixed order: **face-set outlines → block outlines → chip outlines → x-ray guides**.
   - Face-set outlines default to `FaceOutline.Edges.NEAR` and cut out visible scene props/drawings/bodies so outlines never draw over spikes or ribbons.
+  - A buffer source that draws nothing hands out a new consumer each time: an enchanted item joins two, and the same one twice throws "Duplicate delegates".
   - Carving x-ray guides show through their own body only (`xray_layer = "target"`, `xray_alpha = 0.25`, `guide_wireframe = true`, `guide_wireframe_edges = "near"`).
   - See [client.md](client-cues-and-hud.md).
 - **Test switch:** `/heddle test on|off` (permission level 4) writes `local/heddle-test.json` for the next launch; `TestSwitch.on()` reads either that file or `-Dheddle.test=true` (fake-player activities remain JVM-property / debug-config only). See [commands.md](commands.md) and [testing.md](testing.md).
@@ -72,7 +73,7 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 
 | Status | Services |
 |---|---|
-| **Built (`0.2.0`–`0.24.0`)** | Registries & late-bound rules, named subjects & random seeds, vanilla predicate/loot bridge, `DataFormat`, `Mergers` + remainders, `MadeEvent`, `SyncChannel` + clear hook, `Medium` + KubeJS plugin/typings, `ToolRules`, `PlayerActions` + `TouchGuard` + `ZoneWatches`, `ChunkHolds`, `TimeClock` + `TimeCurve`, `StackParts`, `UnusedUseEvent`, `Activities` + player clock, `PlayerData`, `TimedInputs` + calibration/readout, `Targets` (`block`, `block_blob`, `zone`, `entity`), `Spelling`, `Describers`, `Scenes` + picking + `Effects`/`EffectRun`, `InputClaims`, `Worn`, `CellGrid` carving/planing, block & face-set outlines, `Blend.DARKEN` + grain, in-game test switch |
+| **Built (`0.2.0`–`0.24.1`)** | Registries & late-bound rules, named subjects & random seeds, vanilla predicate/loot bridge, `DataFormat`, `Mergers` + remainders, `MadeEvent`, `SyncChannel` + clear hook, `Medium` + KubeJS plugin/typings, `ToolRules`, `PlayerActions` + `TouchGuard` + `ZoneWatches`, `ChunkHolds`, `TimeClock` + `TimeCurve`, `StackParts`, `UnusedUseEvent`, `Activities` + player clock, `PlayerData`, `TimedInputs` + calibration/readout, `Targets` (`block`, `block_blob`, `zone`, `entity`), `Spelling`, `Describers`, `Scenes` + picking + `Effects`/`EffectRun`, `InputClaims`, `Worn`, `CellGrid` carving/planing, block & face-set outlines, `Blend.DARKEN` + grain, in-game test switch |
 | **Planned (deferred to first caller)** | Rule-watch server-to-client service; station hold & station stint contract (Phase 4); rooms & fields (when first profession needs them) |
 
 ## Open Items

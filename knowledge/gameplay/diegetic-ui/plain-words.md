@@ -4,7 +4,7 @@ summary: "One page for the author: the staff workshop's four blocks, how they fe
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 depends_on:
   - knowledge/gameplay/diegetic-ui/staff-station.md
   - knowledge/gameplay/diegetic-ui/library.md
@@ -64,7 +64,8 @@ Partly. **Diegesis** is free to use and close to the idea, with a view that flie
 - **The reading stand comes last.** Until then the spellbook keeps its present screen, with a page added for what you wear.
 - **A small throwaway test may be built.**
 - **One click sends a finished thing to a block nearby.** Your words: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
+- **Words stand beside the part you look at,** and always in front (2026-12-23, after the test).
 
 ## What Comes First
 
-The **small throwaway test**: two stands, a cutting block and a stone, with real staves and nothing saved. None of it is kept. You judge whether aiming at a socket feels good, whether the words are readable with shaders on, and **whether carrying a staff between blocks feels like work in a workshop or like a chore.** The real workshop starts only after that, and once you have read the design.
+The **small throwaway test** is done: two stands, a cutting block and a stone, with real staves and nothing saved. You tried it on 2026-12-23, preferred the words beside the part and always in front, and said that everything else works. None of it is kept. The real workshop starts once you have read the design.

@@ -50,7 +50,7 @@ test('parseArgs: the slots options (B-143)', () => {
   const jarFile = path.join(require('os').tmpdir(), 'b143-parse-test.jar');
   require('fs').writeFileSync(jarFile, '');
   try {
-    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jarFile]).memory, 2);
+    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jarFile]).memory, 1);
     assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jarFile, '--memory', '3']).memory, 3);
     assert.strictEqual(h.parseArgs(['run']).memory, 6);
   } finally {
@@ -72,13 +72,13 @@ test('--min-memory sets the starting heap, at most --memory, and nothing without
   assert.throws(() => h.parseArgs(['run', '--min-memory', '2.5']), /whole number/);
   assert.throws(() => h.parseArgs(['run', '--memory', '6.5']), /whole number/);
   assert.throws(() => h.parseArgs(['run', '--min-memory', '7']), /above the heap's 6 GB/);
-  // A bare run's heap is 2 GB unless --memory says otherwise, and --min-memory is checked against that.
+  // A bare run's heap is 1 GB unless --memory says otherwise, and --min-memory is checked against that.
   const fs = require('fs');
   const jar = path.join(require('os').tmpdir(), `min-memory-test-${process.pid}.jar`);
   fs.writeFileSync(jar, '');
   try {
-    assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', jar, '--min-memory', '3']), /above the heap's 2 GB/);
-    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jar, '--min-memory', '2']).minMemory, 2);
+    assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', jar, '--min-memory', '2']), /above the heap's 1 GB/);
+    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jar, '--min-memory', '1']).minMemory, 1);
   } finally {
     fs.unlinkSync(jar);
   }
@@ -1060,40 +1060,24 @@ function staleScratch() {
 }
 
 const runAsync = (async () => {
-  await testAsync('waitForNoClient: with --wait it waits for the game to close, without it stops at once; another error is not waited for (INF-4)', async () => {
-    const open = () => { throw Object.assign(new Error('a Minecraft client seems to be running'), { clientOpen: true }); };
-    const clock = (looks) => { const c = { t: 0, n: 0 }; return Object.assign(c, { now: () => c.t, sleep: async (ms) => { c.t += ms; }, log: () => {}, check: () => { if (++c.n <= looks) open(); } }); };
-    const c = clock(3);
-    await h.waitForNoClient({ wait: 5 }, c);
-    assert.deepStrictEqual([c.n, c.t], [4, 90000]);
-    const never = clock(99);
-    await assert.rejects(h.waitForNoClient({ wait: 1 }, never), /seems to be running/);
-    assert.strictEqual(never.t, 60000);
-    const none = clock(1);
-    await assert.rejects(h.waitForNoClient({}, none), /seems to be running/);
-    assert.strictEqual(none.n, 1);
-    const broken = Object.assign(clock(0), { check: () => { throw new Error('could not check'); } });
-    await assert.rejects(h.waitForNoClient({ wait: 5 }, broken), /could not check/);
-    assert.strictEqual(broken.t, 0);
-  });
-
-  await testAsync('takeSlotNoClient: a game opened while the run queued is waited for with --wait, then it queues again (INF-4)', async () => {
+  await testAsync('takeSlotNoClient: a client seen once the slot is held sends the run back to its old place; --no-wait stops at once', async () => {
     const queue = (opens) => {
-      const c = { t: 0, taken: 0, shut: true, now: () => c.t, log: () => {}, sleep: async (ms) => { c.t += ms; c.shut = true; } };
-      const refuse = () => { throw Object.assign(new Error('a Minecraft client seems to be running'), { clientOpen: true }); };
-      c.check = () => { if (!c.shut) refuse(); };
-      c.take = async () => { if (++c.taken <= opens) { c.shut = false; refuse(); } return 'slot'; };
+      const c = { at: [], sleeps: 0, sleep: async () => { c.sleeps++; } };
+      c.take = async (opts, kind, command, after, port, keep, ticketAt) => {
+        c.at.push(ticketAt);
+        if (c.at.length <= opens) throw Object.assign(new Error('a Minecraft client seems to be running'), { clientOpen: true, ticketAt: 4000 });
+        return 'slot';
+      };
       return c;
     };
-    const once = queue(1);
-    assert.strictEqual(await h.takeSlotNoClient({ wait: 5 }, 'bare', once), 'slot');
-    assert.deepStrictEqual([once.taken, once.t], [2, 30000]);
-    const again = queue(99);
-    await assert.rejects(h.takeSlotNoClient({ wait: 1 }, 'bare', again), /seems to be running/);
-    assert.strictEqual(again.t, 60000, 'one limit for all of its waits');
+    const twice = queue(2);
+    assert.strictEqual(await h.takeSlotNoClient({}, 'bare', undefined, twice), 'slot');
+    assert.deepStrictEqual([twice.at, twice.sleeps], [[undefined, 4000, 4000], 2]);
     const none = queue(1);
-    await assert.rejects(h.takeSlotNoClient({}, 'bare', none), /seems to be running/);
-    assert.strictEqual(none.taken, 1);
+    await assert.rejects(h.takeSlotNoClient({ noWait: true }, 'bare', undefined, none), /seems to be running/);
+    assert.strictEqual(none.at.length, 1);
+    const broken = { take: async () => { throw new Error('could not check'); } };
+    await assert.rejects(h.takeSlotNoClient({}, 'bare', undefined, broken), /could not check/);
   });
 
   await testAsync('prepare: a plain run gets the committed machine files and none of the leftovers (with a control)', async () => {

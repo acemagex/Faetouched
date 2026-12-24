@@ -4,7 +4,7 @@ summary: Seven small parts for in-world interfaces, their home in a mod over Hed
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 depends_on:
   - suite/heddle/docs/scenes-picking-and-effects.md
 relates_to:
@@ -21,12 +21,12 @@ The smallest set of parts that lets a system be worked by hand. The mod is **Hel
 
 | Part | What it does | Built on |
 |---|---|---|
-| **Caption** | Up to three lines beside the crosshair for the thing looked at, after a short pause. Also spoken by the narrator | Heddle's hover events, and its own place on the screen: Heddle's HUD row is shared and sits above the crosshair |
+| **Caption** | Up to three lines beside the thing looked at, after a short pause. They always draw in front (the author, 2026-12-23); a player may move them to the crosshair. Also spoken by the narrator | Heddle's hover events, and its own place on the screen: Heddle's HUD row is shared and sits above the crosshair |
 | **Socket** | A place for one item: set, take or swap by hand, with a ghost of what is held. The owner says what fits and why not | Heddle props and picks |
 | **Control** | Press, hold with a filling bar, or turn by steps | Heddle picks and meters |
 | **Look closer** | Zoom on a key, with a slower mouse | Stint's pattern editor already has it |
 | **Page** | A solid sheet with text, shown while looking closer | **New in Heddle: text in a scene** |
-| **Fan** | A few choices around a point, with paging | Heddle props and picks |
+| **Fan** | A ring of up to nine choices around a point, for one player ([as built](../../../suite/helve/docs/fans.md)) | Heddle props and picks |
 | **Send** | One click moves a finished thing to a block nearby that accepts it | Two sockets, and a search for blocks nearby |
 
 **What Heddle lacks for this:** text in a scene, for pages and for labels on choices.
@@ -46,7 +46,7 @@ The author's ruling (2026-12-22): "Workshop blocks near each other should have a
 **Any block can say what it gives and what it accepts.** The workshop uses it first. Whether other stations do is a later question, not a ruling.
 
 - **Before the click:** an arrow lies beside the finished thing, a part of its own, because a click on the thing itself takes it by hand. Looking at the arrow marks the target with a ghost and an outline, and the caption names it: "To the stand: north face".
-- **When several fit:** each accepting block ranks its own places and may put the player's own things first. Between blocks the nearest wins, and ties always fall the same way.
+- **When several fit:** each accepting block ranks its own places and may put the player's own things first. Between blocks a place that a block marks as the player's own comes first, near or far, then the nearest; ties always fall the same way.
 - **To pick another,** left click the arrow (right click sends): it points at the next place, and after the last at the first. Sneaking is no good for this: it lowers the eye, and the crosshair falls off a part this small. The choice is each player's own and lasts until they look away for a few seconds.
 - **A full place is never the first choice.** It is reached only by stepping to it, and the caption says what would be replaced.
 - **A refusal moves nothing** and gives its reason: no room, wrong kind, already there, somebody working there, or changed since the player looked. Both blocks are asked, so a stint's hold on either one counts.
@@ -71,7 +71,7 @@ The author's ruling (2026-12-22): "Workshop blocks near each other should have a
 
 - **Garden:** sockets that one player sees to begin, and a fan for seeds and purchases ([the fan](fan.md)). Both hang in the air, so no part may assume a station.
 - **Smithing** also needs a glowing piece, which its own design draws itself.
-- **Lobby:** a server address must be typed, and before a world loads there is no server to answer clicks. Both stay with the lobby research. It does set one rule now: what a part *is* must stay apart from *where it is drawn and who answers*.
+- **Lobby:** a server address must be typed. Clicks are answered by the lobby's own server ([lobby world](../lobby-world.md)). It does set one rule now: what a part *is* must stay apart from *where it is drawn and who answers*.
 
 ## Where It Lives
 
@@ -130,7 +130,7 @@ S is up to about 300 lines, M up to about 800, L more, tests included. These are
 
 | Piece | Where | Size | After |
 |---|---|---|---|
-| 0. Trial jar | throwaway | M | |
+| 0. Trial jar | throwaway, tried by the author on 2026-12-23 | M | |
 | 1. Caption, narrator, settings | Helve | M | 0 |
 | 2. Sockets, sending a block's contents to players, and telling the server who looks and what they saw | Helve | M | 0 |
 | 3. Controls | Helve | M | 0 |

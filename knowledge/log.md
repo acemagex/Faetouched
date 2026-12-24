@@ -23,6 +23,24 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Helve passed a dedicated server with two clients** (races, holds, sending) and a start with the full mod list; a surface seen through a portal is still unshown.
 - **Pillar check on the export of 11:16:** 135 items fail. 17 BetterEnd pieces are decided but not built; 118 need a machine (67 a press, 45 a mixer, 3 crushing wheels, 3 a railway casing), and 102 of those are from Create Deco. Whether a hand hammer counts, and whether brass blocks may stay behind a machine, is the author's to decide.
 
+- **Installed on 2026-12-23, about 17:25:** Haft and Helm 0.2.0 (three test tools of parts) and Anneal 0.1.0 (smithing by colour), both for the first time. A hidden client with the full pack started and worked both, and the full pack passes on a test server with the test tools.
+- **Content waits (the author's call):** progression, which materials exist, how they are obtained and recipes are a separate later task of the author's. Until then every system is built on placeholder content, and the pillar check's open items wait. A hand hammer counts as made by hand, and Create Deco's brass blocks may stay behind a machine.
+- **The lobby (the author's call):** a real, small world whose server runs in a process of its own, beside the chosen world while that loads, with a switch to turn it off ([design](/gameplay/lobby-world.md)). A second-join trial comes first; the real lobby is built after the workshop's in-world parts.
+- **GitHub's machines in tandem (the author's call):** builds and small test servers run there beside this PC until both agree reliably; this PC's results alone count until then. The author accepts Minecraft's licence for those test servers only. GitHub's build cache no longer holds Minecraft's own files (pull request 196).
+- **First cloud session:** reading, checking, pushing and pull requests work on Anthropic's machines; builds and web pages needed the environment's network setting opened. It found four bugs in Trellis (pull request 197).
+- **Performance, first numbers:** in two fair flights new land gives 220 and 296 frames over 50 ms a minute, land already made 6 and 55. About 95% of the long frames' time is inside Flywheel, Create's drawing library; that it is the cause is not proven. Memory cleaning is not the cause.
+- **The garden's ring (the author's call):** a click on an empty tile always opens it, the last kind in the middle, and two quick clicks plant that again.
+- **New builds under way:** Hand and Hearth without gas, Cantrip's systems, Pollard (felling) and Nock (arrows and bows).
+- **The run queue broke on odd characters:** an arrow or curly quote in any program's command line ended every session's wait. Mended in pull request 195, which also makes waiting cheap; pull request 200 keeps long waiters from being passed over.
+
+- **The author's passes DD to GG, the same evening:** the Leshy hunts, a garden can be staked, tools wear part by part and are mended by hand, and the first blade can be forged. One fault: the gold seam of a mended haft flickers. The author on the tools: "All tools are fine for now. The functionality is what matters, we'll iterate as necessary."
+- **Our work stands still while the author plays:** builds, runs and mutant sets wait while their game is open and for five minutes after (pull request 211). It saw their real game open and close the same evening. Three small test servers may run at once, and hidden test clients are muted (pull request 209).
+- **Flywheel's helpers cause much of the hitching on a busy PC:** with it under full load, frames over 50 ms fell from 245 to 0.6 a minute when Create's drawing helpers ran at a higher priority (7) than Flywheel gives them (3). The author chose a switch in Faetouched Fixes, off by default, to try that and no helpers at all while playing.
+- **Create's start crash, fifth time:** at 19:54 in a test client, and the rescue logged nothing. It repeats the lookup that just failed and stays silent if that fails too; a fuller record is being built. The cause is unknown.
+- **Arrows (the author's call):** a sheaf spins while its parts are set, without guide rings.
+- **Cloud sessions can build:** the author opened their network access, and builds pass there. A first build may fail once and pass on the next try.
+- **Questions reach the author once:** away mode (`phone-notify` 0.3.1) leaves a delegated session's questions to the session that started it.
+
 ## 2026-12-22
 
 - **Far land stays off (the author's call, 2026-12-23):** Unium's `distantPreviews` is false in the pack and stays so. The far trees check (issue 46) waits until it is ever switched on.

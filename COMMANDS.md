@@ -216,6 +216,7 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 | `/haftandhelm list` | The parts, tools, mends and causes loaded, and each refused file with its reason. | anyone |
 | `/haftandhelm held` | Each part of the held tool, its state, its wear, the metal it has lost and its marks. | anyone |
 | `/haftandhelm wear <part> <amount>` | Wears that part of the held tool; below 0 mends it. | op 2 |
+| `/haftandhelm kit` | Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia
@@ -312,12 +313,15 @@ The author never types these; the test scripts do.
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
 | `/trellis test stake\|act\|plant\|buy\|hit\|tick\|view\|expire\|restart\|end\|seeds\|pest\|put\|lure\|probe\|watch ...` | The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value. | test switch: trellis, op 2 |
 
-## In a terminal: sharing the computer
+## In a terminal: sharing the computer, checking the pages
 
-Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)).
+Typed in PowerShell in the project folder, not in the game. Test servers and builds take turns through slots ([Headless Server & Slots](knowledge/guides/testing/headless-server.md)). The page checks need no slot: they read the project and change nothing ([Knowledge & Session Tools](knowledge/maintainer/knowledge-tools.md)).
 
 | Command | What it does |
 |---|---|
+| `node tools/stale-pages.js [--rule <a,b>] [--page <start>] [--sure] [--offline] [--issues <file>] [--json \| --md] [--strict]` | Lists what the live knowledge pages and the open issues get wrong today: files, commands, headings, versions, numbers, IDs, issues and decisions that are gone or changed, things called planned that are built, and passages told twice. `SURE` is proved, `look` needs a reader. Takes about 5 seconds, 2 with `--offline`. |
+| `node tools/stale-pages.js pairs [--top <n>] [--page <start>] [--json]` | Lists pairs of pages that share a subject, closest first, for a reading pass that looks for contradictions. |
+| `node tools/stale-pages.js quotes <file.jsonl>` | Strikes out a reading pass's findings whose quotes are not in their files word for word. |
 | `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
 | `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
 | `node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>` | Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears. |

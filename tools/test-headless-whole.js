@@ -48,7 +48,7 @@ const setUp = (procs = []) => {
   const scratch = tmp();
   const list = [node(process.pid), ...procs];
   const said = [];
-  const deps = { processes: () => list.slice(), freemem: () => 25, totalmem: () => 31, log: (x) => said.push(x), pollMs: 15, manyRuns: true, commandLine: 'node headless-test.js whole' };
+  const deps = { processes: () => list.slice(), alive: (pid) => list.some((p) => p.pid === pid), freemem: () => 25, totalmem: () => 31, log: (x) => said.push(x), pollMs: 15, quietMs: 0, manyRuns: true, commandLine: 'node headless-test.js whole' };
   return { scratch, list, said, deps, end: (pid) => list.splice(list.findIndex((p) => p.pid === pid), 1) };
 };
 const locksIn = (scratch) => ALL.map((n) => s.lockFile(scratch, n)).filter((f) => fs.existsSync(f)).map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
@@ -179,14 +179,14 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     (await w).release();
   });
 
-  await test('a Minecraft client outside the slots: no turn starts, nothing is held or held up for it, and slots lists it', async () => {
+  await test('a Minecraft client outside the slots: no turn, run or build starts, nothing is held, and slots says so', async () => {
     const e = setUp([java(5001, CLIENT)]);
-    await assert.rejects(whole(e, 'now', { wait: undefined, noWait: true }), /a Minecraft client runs outside the slots \(pid 5001\)/);
+    await assert.rejects(whole(e, 'now', { wait: undefined, noWait: true }), /the author's game is open \(pid 5001\)/);
     const w = whole(e, 'later');
-    await until('it says so', () => e.said.some((x) => /client runs outside/.test(x)));
+    await until('it says so', () => e.said.some((x) => /game is open/.test(x)));
     assert.deepStrictEqual(locksIn(e.scratch), []);
-    (await run(e, 'build', { wait: undefined, noWait: true })).release();
-    assert.match(s.status(e.scratch, e.deps), /a Minecraft client runs outside the slots: pid 5001[^]*waiting for the whole computer: pid \d+ \(later\)/);
+    for (const k of ['pack', 'bare', 'build']) await assert.rejects(run(e, k, { wait: undefined, noWait: true }), /the author's game is open/, k);
+    assert.match(s.status(e.scratch, e.deps), /^EVERYTHING STANDS STILL: the author's game is open \(pid 5001, since [\d:]+\)[^]*waiting for the whole computer: pid \d+ \(later\)/);
     e.end(5001);
     (await w).release();
     // one that opens while a turn collects makes it give the slots back
@@ -269,17 +269,19 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     assert.deepStrictEqual(fs.readdirSync(path.join(e.scratch, 'slots', 'queue')), []);
   });
 
-  await test('a run inside a turn works in the turn\'s slots, two at most in two bare ones, and queues once the turn is over', async () => {
+  await test('a run inside a turn works in the turn\'s slots, three at most in three bare ones, and queues once the turn is over', async () => {
     const e = setUp();
     const t = await whole(e, 'measure');
     const inner = Object.assign({}, e, { deps: Object.assign({}, e.deps, { env: { [s.WHOLE_ENV]: t.id } }) });
     const a = await run(inner, 'bare');
     const b = await run(inner, 'bare');
-    assert.deepStrictEqual([a.slot, b.slot], ['bare', 'bare-2']);
+    const c = await run(inner, 'bare');
+    assert.deepStrictEqual([a.slot, b.slot, c.slot], ['bare', 'bare-2', 'bare-3']);
     await assert.rejects(run(inner, 'bare', { wait: undefined, noWait: true }), /every bare slot of this whole turn is in use/);
+    c.release();
     a.update({ serverPid: 7001 });
     const l = locksIn(e.scratch).find((x) => x.slot === 'bare');
-    assert.deepStrictEqual([l.whole, l.serverPid, l.started, l.reserveGb], [t.id, 7001, t.since, 3.5]);
+    assert.deepStrictEqual([l.whole, l.serverPid, l.started, l.reserveGb], [t.id, 7001, t.since, 2.75]);
     a.release();
     (await run(inner, 'bare', { wait: undefined, noWait: true })).release();
     t.release();
@@ -361,19 +363,17 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
     (await w).release();
   });
 
-  await test('a place never starts while a Minecraft client runs, whoever started it, and holds no run up meanwhile', async () => {
+  await test('a place never starts while a Minecraft client runs, whoever started it', async () => {
     const e = setUp([node(4001)]);
     lock(e.scratch, 'bare', 4001);
     for (const c of [java(5001, 'javaw -cp D:/PrismLauncher/jars/NewLaunch.jar org.prismlauncher.EntryPoint'), java(5001, CLIENT, 4001), java(5001, null)]) {
       e.list.push(c);
-      await assert.rejects(place(e, NOW), /a Minecraft client runs, or .* \(pid 5001\)/, String(c.cmd));
+      await assert.rejects(place(e, NOW), /(a Minecraft client runs, or .*|the author's game is open) \(pid 5001/, String(c.cmd));
       e.end(5001);
     }
     e.list.push(java(5001, CLIENT));
     const p = place(e);
-    await until('it waits', () => e.said.some((x) => /a Minecraft client runs/.test(x)));
-    await pause(5);
-    (await run(e, 'pack', NOW)).release();
+    await until('it waits', () => e.said.some((x) => /game is open/.test(x)));
     assert.strictEqual(locksIn(e.scratch).length, 1);
     e.end(5001);
     const h = await p;
@@ -397,9 +397,11 @@ const whole = (e, what, opts = {}) => s.acquireAll(Object.assign({ scratch: e.sc
   // in a lock or ticket that is alive counts as this tool, so what else runs on this machine changes nothing.
   const FAKE = path.join(tmp(), 'fake.js');
   fs.writeFileSync(FAKE, `
+require('os').freemem = () => 25 * 2 ** 30; require('os').totalmem = () => 31 * 2 ** 30;
 const cp = require('child_process'); const fs = require('fs'); const path = require('path');
 const real = cp.spawnSync; const dir = process.env.WHOLE_TEST_SLOTS;
 cp.spawnSync = (cmd, args, o) => {
+  if (cmd === 'tasklist') return { status: 0, stdout: '', stderr: '' };
   if (cmd !== 'powershell' && cmd !== 'ps') return real(cmd, args, o);
   const pids = new Set([process.pid]);
   for (const d of [dir, path.join(dir, 'queue')]) for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.json'))) {
@@ -428,7 +430,7 @@ cp.spawnSync = (cmd, args, o) => {
     once(c.text, /WHOLE COMPUTER HELD since .* for up to 1 min: a test/g);
     once(c.text, /WHOLE COMPUTER LET GO after .* its command ended \(exit code 7\)/g);
     assert.match(c.text, /OLDER COPIES BUILD UNDER whole/);
-    assert.match(c.text, /HELD[^]*SLOTS 8 build args -Dfaetouched\.build=build-1[^]*LET GO/);
+    assert.match(c.text, /HELD[^]*SLOTS 9 build args -Dfaetouched\.build=build-1[^]*LET GO/);
     assert.deepStrictEqual(locksIn(scratch), []);
     const bad = start(scratch, ['--what', 'x', '--minutes', '1', '--', 'no-such-program-here']);
     assert.strictEqual(await bad.done, 2);
@@ -462,7 +464,7 @@ cp.spawnSync = (cmd, args, o) => {
     await until('it holds', () => /HELD/.test(dead.text));
     dead.kill('SIGKILL');
     await dead.done;
-    assert.strictEqual(locksIn(scratch).length, 8, 'nothing cleaned up after it');
+    assert.strictEqual(locksIn(scratch).length, s.ALL_SLOTS.length, 'nothing cleaned up after it');
     const log = path.join(scratch, 'slots', 'turns.txt');
     const code = `const fs=require('fs');fs.appendFileSync(process.argv[1],'in ');setTimeout(()=>fs.appendFileSync(process.argv[1],'out '),300)`;
     const three = [1, 2, 3].map((n) => start(scratch, ['--what', `taker ${n}`, '--minutes', '1', '--', process.execPath, '-e', code, log]));

@@ -11,7 +11,7 @@
 - **`generated:` stamps (when used):** `by: claude-code/<model-id>`.
 - **Lessons:** Never store project lessons in tool auto-memory; add portable rules to the relevant scoped `AGENTS.md` or the matching category file under `knowledge/lessons/` (see `knowledge/lessons/index.md`).
 - **Agents:** `scout`, `researcher`, `builder`, `reviewer`, `reviewer-deep` and `analyst` are in `.claude/agents/`, each with a fixed model and effort. Before handing out work or starting a session, read [Agents, Models & Usage Meter](knowledge/maintainer/model-routing.md).
-- **Maintainer-only local setup** (`okf-knowledge`, `model-router`, `game-watch`, `.board/`, reserve runs): documented in `knowledge/maintainer/` (kept separate from contributor rules so external Claude Code users without local plugins work cleanly without errors).
+- **Maintainer-only local setup** (`okf-knowledge`, `model-router`, `game-watch`, `.board/`, reserve runs): documented in `knowledge/maintainer/` and, for reserve runs, `knowledge/reserve.md` (kept separate from contributor rules so external Claude Code users without local plugins work cleanly without errors).
 
 @knowledge/lessons/shells-and-git.md
 @knowledge/lessons/agent-tools.md

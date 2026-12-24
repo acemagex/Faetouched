@@ -53,7 +53,7 @@ Names that neither Instinct's shelf nor Heddle has: a mod's rule types (Cantrip'
 }
 ```
 
-A fact's `gives` is `number` (with a `range`, so a random run can vary it, and a `unit`), `yesno`, `one_of` (with its `values`), `creature`, `place`, or `rule` (a Heddle rule, read as `condition` or `quantity`, as the shelf's own `rule`). A task's `ends` says whether it ends by itself, `ticks` how long it takes when that is known, `can_fail` whether a state doing it needs an `otherwise`. A setting is written as the shelf writes them: `number`, `creature|place`, `rule`, `clip`, `mark`, `word`; `?` may be left out, `=2` has a default.
+A fact's `gives` is `number` (with a `range`, so a random run can vary it, and a `unit`), `yesno`, `one_of` (with its `values`), `creature`, `place`, or `rule` (a Heddle rule, read as `condition` or `quantity`, as the shelf's own `rule`). A task's `ends` says whether it ends by itself, `ticks` how long it takes when that is known, `can_fail` whether a state doing it needs an `otherwise`. A setting is written as the shelf writes them: `number`, `rule`, `state`, `clip`, `mark`, `word`, `range`, `creature`, `place`, `crossing`, or two joined by `|`, as in `creature|place`; `?` may be left out, `=2` has a default. The file's `units` names units of its own for facts to give.
 
 ## Stories
 
@@ -70,7 +70,7 @@ Facts by tick, with what is expected. Every fact begins as "nobody about" (a num
 | `settle` | a reload or a fault before the tick: a state that stays begins anew, a move goes back to `start` |
 | `save_and_load` | its land unloads and loads again before the tick |
 
-And for the whole story: `tree` (from the story's folder), `says`, `seed` (1 when left out), `end`, `most_changes`, `runs_on`. The 25 stories of the Leshy and the wisp in `src/test/resources/creatures/stories/` are examples of every kind of step.
+And for the whole story: `tree` (from the story's folder), `says`, `seed` (1 when left out), `end`, `most_changes`, `runs_on`, `facts` (facts from the first tick, over "nobody about"). The 25 stories of the Leshy and the wisp in `src/test/resources/creatures/stories/` are examples of every kind of step.
 
 ## The log
 

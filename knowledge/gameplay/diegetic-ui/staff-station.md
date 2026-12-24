@@ -4,7 +4,7 @@ summary: "Replaces Cantrip's staff menu with four blocks, one for each job: what
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 depends_on:
   - knowledge/gameplay/diegetic-ui/library.md
 relates_to:
@@ -14,7 +14,7 @@ relates_to:
 
 # The Staff Workshop, Worked by Hand
 
-The station today is one LDLib2 screen in Cantrip 0.5.0. This design replaces it with **four blocks**. Every figure and name here is a placeholder. In plain words: [the author's page](plain-words.md).
+The station today is one LDLib2 screen in Cantrip. This design replaces it with **four blocks**. Every figure and name here is a placeholder. In plain words: [the author's page](plain-words.md).
 
 ## Rulings
 
@@ -135,6 +135,8 @@ What a glyph does *before* it is carved is read at the reading stand, and later 
 4. Hold click on the chosen cut for about a second. **Looking away stops it.** One raw gem is spent and the cut gem lies on the **tray** at the block's side.
 5. Click the gem to take it, or the arrow beside it to send it.
 
+**Everything on the block keeps its place** wherever the player stands: the raw gem, the tray and the arrow lie still, and the arc faces the side the block was placed from. Laid out anew from the side nearest the player, all of it jumps as they pass a corner, which the author saw and called a bug (2026-12-23).
+
 Each player sees their own arc, since each knows different cuts. If two players finish on the last raw gem, the second is refused. The tray holds one kind of cut gem; while another lies there, a cut is refused before the hold starts, so nothing is spent.
 
 ## The Attuning Stone
@@ -173,7 +175,7 @@ The spellbook lies open on it, and its pages are turned by hand: cuts by gem typ
 | Stays | Changes | Goes |
 |---|---|---|
 | `Cutting`, `Codex`, `Words`, the gem rules in `StaffEdits` | `StationView` and `StationRequest`: named by block position, not menu number | The layout of `StationScreen` |
-| `attune`, as it is, and `fill`, whose message moves to the caption. Both work on a staff in the hand today | `StationSession`: lives in the open menu today, and needs a new start and end | `StationSlots` and `screen()` in `Stations`; their limits move to the sockets |
+| `attune`, as it is, and `fill`, whose message moves to the caption. `attune` takes any staff it is given: today the one on the bench, and by command the one in the hand | `StationSession`: lives in the open menu today, and needs a new start and end | `StationSlots` and `screen()` in `Stations`; their limits move to the sockets |
 | The stat work behind `StationView` | `StationEntity`: must be sent to players nearby, which it never is today. It becomes two, one for a staff and one for raw gems and the tray | The `COMPARE` slot and the trade request |
 | `CodexView`, with `Pen` and `Board`, for the spellbook | `WorkstationBlock`, a public class built on LDLib2's screen type | `StationRows` tests of the layout, replaced by tests of the clicks |
 
@@ -188,7 +190,7 @@ The spellbook lies open on it, and its pages are turned by hand: cuts by gem typ
 
 The four are **new blocks beside the old station**, which keeps working until everything it does has a new home. Then the old block becomes a stand. A second staff or raw gems left in it stay inside, and go to the first player who clicks it, or drop when it is broken. Dropping them on their own could destroy a staff while nobody is near.
 
-The blocks' slots and their single "may I touch this" check follow the station contract being drafted for all our stations (LIB-8a, not in the repository yet).
+The blocks' slots and their single "may I touch this" check follow the [station contract](../suite-roadmap/station-contract.md) proposed for all our stations.
 
 ## Placeholders and Art
 

@@ -34,12 +34,11 @@ No Minecraft launcher or modpack install is required to build and test:
 
 ### Path B: Full Dev Instance — Pack Scripts, Recipes, Configs & Worldgen (`minecraft/`)
 1. Clone your fork directly into your Prism Launcher `instances/` folder (e.g. `%APPDATA%\PrismLauncher\instances\Faetouched-dev` on Windows, `~/Library/Application Support/PrismLauncher/instances/Faetouched-dev` on macOS, or `~/.local/share/PrismLauncher/instances/Faetouched-dev` on Linux).
-2. Turn on the commit checks, then run the one-step bootstrap from the repo root (requires **JDK 21** and **Node.js 24+**):
+2. Run the one-step bootstrap from the repo root (requires **JDK 21** and **Node.js 24+**):
    ```bash
-   git config core.hooksPath .githooks
    node tools/dev-setup.js
    ```
-   This downloads all enabled third-party mods from `minecraft/mods/.index/*.pw.toml` in **mods-only** mode (never touching your `kubejs/` or `config/` edits), compiles and installs `Faetouched Fixes` + all 8 `suite/` jars into `minecraft/mods/`, writes a starter `instance.cfg` (with no auto-updater pre-launch command), and verifies all 280 enabled jars are present.
+   This turns on the commit checks (`.githooks`), downloads all enabled third-party mods from `minecraft/mods/.index/*.pw.toml` in **mods-only** mode (never touching your `kubejs/` or `config/` edits), compiles and installs `Faetouched Fixes` + the `suite/` jars into `minecraft/mods/`, writes a starter `instance.cfg` (with no auto-updater pre-launch command), and verifies every enabled jar is present.
    - Rebuilding only custom jars after Java edits: `node tools/dev-setup.js --skip-mods`
    - Previewing without writing: `node tools/dev-setup.js --dry-run`
    - Leave Prism's automatic Java choice on (Java 21). If you run the game on Java 23 or newer, add `-XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges` to the instance's Java arguments, in that order: they avoid a Java compiler bug that can give wrong values ([details](fixes/docs/runtime-and-ui.md)).
