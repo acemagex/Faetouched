@@ -99,5 +99,6 @@
   { "id": "craft-side", "cmd": "stint test row craft-side", "waitFor": "\\[stint-test\\] craft-side ok", "failOn": "\\[stint-test\\] craft-side FAIL", "timeoutMin": 2 },
   { "id": "craft-tall", "watches": ["stint/results-only-whole"], "cmd": "stint test row craft-tall", "waitFor": "\\[stint-test\\] craft-tall ok", "failOn": "\\[stint-test\\] craft-tall FAIL", "timeoutMin": 2 },
   { "id": "craft-reset", "watches": ["stint/results-only-whole", "stint/paying-ends-its-own"], "cmd": "stint test row craft-reset", "waitFor": "\\[stint-test\\] craft-reset ok", "failOn": "\\[stint-test\\] craft-reset FAIL", "timeoutMin": 2 },
-  { "id": "craft-session", "watches": ["stint_target.session.idle_ticks", "stint_target.session.max_distance"], "cmd": "stint test row craft-session", "waitFor": "\\[stint-test\\] craft-session ok", "failOn": "\\[stint-test\\] craft-session FAIL", "timeoutMin": 2 }
+  { "id": "craft-session", "watches": ["stint_target.session.idle_ticks", "stint_target.session.max_distance"], "cmd": "stint test row craft-session", "waitFor": "\\[stint-test\\] craft-session ok", "failOn": "\\[stint-test\\] craft-session FAIL", "timeoutMin": 2 },
+  { "id": "craft-station", "watches": ["stint/station-broken-by-hand"], "cmd": "stint test row craft-station", "waitFor": "\\[stint-test\\] craft-station ok", "failOn": "\\[stint-test\\] craft-station FAIL", "timeoutMin": 2 }
 ]
