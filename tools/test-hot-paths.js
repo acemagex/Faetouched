@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { parse, parseHead } = require('./class-code.js');
-const { analyse, openJar, addHeads, run, targetFreq, callbackFreq } = require('./hot-paths.js');
+const { analyse, functionEntries, openJar, addHeads, run, targetFreq, callbackFreq } = require('./hot-paths.js');
 
 // ---- a class file writer, just enough for these tests
 const u1 = (n) => Buffer.from([n & 255]), u2 = (n) => Buffer.from([(n >> 8) & 255, n & 255]), u4 = (n) => { const b = Buffer.alloc(4); b.writeUInt32BE(n >>> 0); return b; };
@@ -202,6 +202,24 @@ test('a folder of jars: nested jars are searched, counted once, and a broken cla
   assert.strictEqual(cli.status, 2, cli.stdout + cli.stderr);
   assert.match(cli.stdout, /NOT READ b\.jar/);
   assert.throws(() => run({ mods: fs.mkdtempSync(path.join(os.tmpdir(), 'hot-paths-')), game }), /no jar in/);
+});
+
+test('a data pack: functions on the tick list and those put on the clock are found, others are not', () => {
+  const f = (name, ...lines) => [name, Buffer.from(lines.join('\n'))];
+  const { units } = openJar(zip([
+    f('data/minecraft/tags/function/tick.json', '{"values":["a:every",{"id":"a:quiet","required":false}]}'),
+    f('data/minecraft/tags/function/load.json', '{"values":["a:start"]}'),
+    f('data/a/tags/function/tick.json', '{"values":["a:start"]}'),
+    f('data/a/function/every.mcfunction', 'execute as @e[type=cow] run say hi'),
+    f('data/a/function/quiet.mcfunction', '# kill @e'),
+    f('data/a/function/start.mcfunction', 'function a:deep/slow', '# schedule function a:never 1t'),
+    f('data/a/functions/deep/slow.mcfunction', 'execute as @e[nbt={A:{}}] run say x', 'schedule function a:deep/slow 2s'),
+  ]));
+  const got = functionEntries(units).map((e) => [e.at, e.what, e.hits.map((h) => h.kind).join(), e.everyN]);
+  assert.deepStrictEqual(got, [['a:every', 'every tick', 'scan for creatures', false], ['a:quiet', 'every tick', '', false], ['a:deep/slow', 'every 40 ticks', 'every creature saved to be compared', true]]);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hot-paths-'));
+  fs.writeFileSync(path.join(dir, 'd.jar'), zip([f('data/a/function/x.mcfunction', 'kill @e', 'schedule function a:x 1t')]));
+  assert.deepStrictEqual(run({ mods: dir, game: null }).mods[0].entries.map((e) => [e.at, e.score]), [['a:x', 65]]);
 });
 
 test('a jar with a notice against reading its code stays closed, and is named', () => {

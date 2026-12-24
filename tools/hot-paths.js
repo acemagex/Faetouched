@@ -191,23 +191,57 @@ const closed = (buf) => jar.readEntries(buf).some((e) => /^META-INF\/NOTICE-AI(\
 
 /** The classes, mixin lists and nested jars of one jar, by nested jar ('' = the jar itself). */
 function openJar(buf, label = '', out = { units: [], problems: [] }) {
-  const unit = { label, classes: [], mixins: new Set(), configs: 0 };
+  const unit = { label, classes: [], mixins: new Set(), configs: 0, functions: new Map(), onTick: new Set() };
   out.units.push(unit);
   for (const e of jar.readEntries(buf)) {
     const isClass = e.name.endsWith('.class') && !/^META-INF\//.test(e.name) && !/(^|\/)(package|module)-info\.class$/.test(e.name);
     const isJar = /\.jar$/i.test(e.name);
-    if (!isClass && !isJar && !/^[^/]+\.json$/.test(e.name)) continue;
+    const isData = /^data[/][^/]+[/](functions?[/].+[.]mcfunction|tags[/]functions?[/]tick[.]json)$/.test(e.name);
+    if (!isClass && !isJar && !isData && !/^[^/]+[.]json$/.test(e.name)) continue;
     let data;
     try { data = jar.readEntry(buf, e); } catch (err) { out.problems.push(`${label}!${e.name}: ${err.message}`); continue; }
     if (isJar) {
       try { openJar(data, `${label ? label + '!' : ''}${path.posix.basename(e.name)}`, out); } catch (err) { out.problems.push(`${label}!${e.name}: ${err.message}`); }
     } else if (isClass) unit.classes.push(data);
+    else if (isData) addFunction(unit, e.name.split('/'), data.toString('utf8'));
     else {
       let c;
       try { c = JSON.parse(data.toString('utf8').replace(/^\ufeff/, '').replace(/^\s*\/\/.*$/gm, '')); } catch { continue; }
       if (!c || typeof c.package !== 'string') continue;
       unit.configs++;
       for (const list of [c.mixins, c.client, c.server]) for (const m of Array.isArray(list) ? list : []) unit.mixins.add(`${c.package}.${m}`.replace(/\./g, '/'));
+    }
+  }
+  return out;
+}
+
+/** A data pack's command function, or the list of those the game runs every tick. No bytecode shows either. */
+function addFunction(unit, way, text) {
+  if (way[2] !== 'tags') { unit.functions.set(`${way[1]}:${way.slice(3).join('/').replace(/[.]mcfunction$/, '')}`, text); return; }
+  if (way[1] !== 'minecraft') return;
+  let list;
+  try { list = JSON.parse(text).values; } catch { return; }
+  for (const v of Array.isArray(list) ? list : []) unit.onTick.add(typeof v === 'string' ? v : v.id);
+}
+/** The functions run every tick, or put on the clock by a "schedule function" line, with what they look for. */
+function functionEntries(units) {
+  const out = [];
+  for (const u of units) {
+    const every = new Map([...u.onTick].map((id) => [id, 1]));
+    for (const text of u.functions.values()) {
+      for (const m of text.matchAll(/^[^#\n]*schedule function ([a-z0-9_.:/-]+) ([0-9.]+)([tsd]?)/gm)) {
+        const ticks = Number(m[2]) * ({ s: 20, d: 24000 }[m[3]] || 1);
+        if (!every.has(m[1]) || ticks < every.get(m[1])) every.set(m[1], ticks);
+      }
+    }
+    for (const [id, ticks] of every) {
+      const lines = (u.functions.get(id) || '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+      const hits = lines.filter((l) => /@[en]([^a-z]|$)/.test(l)).map((l) => {
+        const nbt = /nbt=/.test(l);
+        return { kind: nbt ? 'every creature saved to be compared' : 'scan for creatures', what: l.slice(0, 120), at: id, way: [id], loops: 1, times: 1, rare: false, score: nbt ? 200 : 60 };
+      });
+      const score = Math.round((5 + hits.reduce((a, h) => a + h.score, 0)) / Math.min(Math.max(ticks, 1), 10));
+      out.push({ kind: 'command function', what: ticks > 1 ? `every ${ticks} ticks` : 'every tick', freq: 'tick', at: id, everyN: ticks > 1, listed: true, methods: lines.length, news: 0, hits, score });
     }
   }
   return out;
@@ -373,6 +407,7 @@ function run({ mods, only, game = gameJar(), log = () => {} }) {
     for (const u of o.units) if (u.label) done.add(u.label.replace(/^.*!/, ''));
     if (!wanted) continue;
     const a = analyse(o.units, heads, cache, skip);
+    a.entries = [...a.entries, ...functionEntries(o.units.filter((u) => !skip.has(u.label)))].sort((x, y) => y.score - x.score);
     problems.push(...[...o.problems, ...a.problems].map((p) => `${f}: ${p}`));
     out.push({ file: f, nested: o.units.filter((u) => u.label).map((u) => u.label), countedElsewhere: [...skip], classes: a.classes, score: modScore(a.entries), entries: a.entries, aside: a.aside, threads: a.threads });
     log(`${f}: ${a.classes} classes, ${a.entries.length} entry points`);
@@ -414,4 +449,4 @@ if (require.main === module) {
   try { process.exitCode = main(process.argv.slice(2)); } catch (err) { console.error(`hot-paths.js: ${err.message}`); process.exitCode = 2; }
 }
 
-module.exports = { analyse, openJar, addHeads, run, targetFreq, callbackFreq, smellOf, FREQ };
+module.exports = { analyse, functionEntries, openJar, addHeads, run, targetFreq, callbackFreq, smellOf, FREQ };
