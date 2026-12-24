@@ -78,5 +78,6 @@ Below it are the threads beside the game with the processors they used. They cos
 
 ## Tests
 
+- **`PageTest`, `CountingTest`:** the page, the table and the counting.
 - **`JudgeTest`, `OwnersTest`:** verdicts and sentences from stacks recorded in this pack, and the cases in which nobody may be named.
 - **`RecorderTest`:** the whole recorder on real threads: planted work, a lock held by a helper, a wait, a memory pause, a smooth run in which it may find nothing.
