@@ -28,7 +28,7 @@ const REPO = 'acemagex/Faetouched';
 const WORKFLOW = 'twin.yml';
 const MAX_MACHINES = 8; // busy at once, over all sessions; GitHub's own limit is 20 jobs for a free account, the usual checks included
 const MAX_PARTS = 8;
-const FAULTS_A_MACHINE = 12;
+const FAULTS_A_MACHINE = 27;
 const STORE = path.join(os.homedir(), 'faetouched-twins'); // logs and pairs.jsonl, shared by every checkout
 const ACTIVE = ['queued', 'in_progress', 'waiting', 'requested', 'pending'];
 

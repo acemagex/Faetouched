@@ -641,9 +641,17 @@ function runFaults(opts, deps, folders) {
           args.push('--test-world', target.test, '--collect-dir', collect);
         } else {
           args = deps.serverArgs({ ...opts, bare: true }, main, jars.filter((j) => need.includes(j.mod.id)));
-          args.push('--commands', path.join(dir, id, 'testing', target.commands));
-          // This trial only: the clean rows, then those after a restart.
-          if (!change && fs.existsSync(path.join(dir, id, 'testing', 'world-again.json'))) args.push('--then', path.join(dir, id, 'testing', 'world-again.json'));
+          // This trial only: the clean run goes on past a failed row, and then does the rows after a restart.
+          const given = (name) => {
+            const from = path.join(dir, id, 'testing', name);
+            if (change || id !== 'effluvia' || !fs.existsSync(from)) return from;
+            const rows = JSON.parse(fs.readFileSync(from, 'utf8')).map(({ failOn, ...c }) => ({ ...c, waitFor: c.waitFor.replace(/ ok$/, ' (?:ok|FAIL)') }));
+            const to = path.join(os.tmpdir(), `trial-${process.pid}-${name}`);
+            fs.writeFileSync(to, JSON.stringify(rows));
+            return to;
+          };
+          args.push('--commands', given(target.commands));
+          if (!change && fs.existsSync(path.join(dir, id, 'testing', 'world-again.json'))) args.push('--then', given('world-again.json'));
         }
         for (const p of set.jvmProps) args.push('--jvm-prop', p);
         const r = spawnSync(process.execPath, args, { cwd: deps.ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -663,15 +671,18 @@ function runFaults(opts, deps, folders) {
     // The clean tree first, each commands file and each test the faults run: every row must pass.
     for (const name of [...new Set(commandFaults.map((f) => f.commands))]) {
       const clean = run({ commands: name }, `${id}: the clean tree's rows (testing/${name})`, null);
+      const said = [];
+      for (const m of (clean.stdout || '').matchAll(/^(?:second start's )?console output: (.+)$/gm)) {
+        if (fs.existsSync(m[1].trim())) said.push(...(fs.readFileSync(m[1].trim(), 'utf8').match(/\[[a-z]+-test\] .*/g) || []));
+      }
+      for (const l of said) console.log(`trial: ${l.trim()}`);
+      const wrong = said.filter((l) => / FAIL: /.test(l));
+      if (wrong.length) throw Object.assign(new Error(`${id}: ${wrong.length} clean row(s) fail`), { exit: 1 });
       if (!clean.built || !clean.line || !/all \d+ finished/.test(clean.line) || clean.exit !== 0) {
         if (clean.stdout) process.stdout.write(clean.stdout);
         throw Object.assign(new Error(`${id}: the clean tree's rows in testing/${name} do not all pass (${clean.built ? `${clean.line || 'no commands line'}, exit ${clean.exit}` : `the build failed: ${clean.why}`}): fix them before proving faults`), { exit: 1 });
       }
       console.log(`world-faults: ${id}: the clean tree's rows pass (testing/${name})`);
-      for (const m of clean.stdout.matchAll(/^(?:second start's )?console output: (.+)$/gm)) {
-        if (!fs.existsSync(m[1].trim())) continue;
-        for (const l of fs.readFileSync(m[1].trim(), 'utf8').matchAll(/\[[a-z]+-test\] .*/g)) console.log(`trial: ${l[0].trim()}`);
-      }
       for (const l of clean.stdout.matchAll(/^(?:PASS|FAIL) .*$/gm)) console.log(`trial: ${l[0]}`);
     }
     for (const test of [...new Set(testFaults.map((f) => f.test))]) {
