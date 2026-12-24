@@ -82,8 +82,9 @@ test('a save that Cantrip would refuse is refused, whatever the page let through
   }))
 
 test('only a list of changes is a save', () => {
-  assert.ok(isChanges([{ file: 'a', before: null, after: 'b' }]))
-  for (const no of [null, {}, [], [null], ['a'], [{ file: 'a', before: null }], [{ file: 1, before: null, after: null }], [{ file: 'a', before: 1, after: null }], Array.from({ length: 201 }, () => ({ file: 'a', before: null, after: null }))]) assert.ok(!isChanges(no), JSON.stringify(no)?.slice(0, 80))
+  const good = { file: 'a', before: null, after: 'b' }
+  assert.ok(isChanges([good]))
+  for (const no of [[good, 'a'], null, {}, [], [null], ['a'], [{ file: 'a', before: null }], [{ file: 1, before: null, after: null }], [{ file: 'a', before: 1, after: null }], Array.from({ length: 201 }, () => ({ file: 'a', before: null, after: null }))]) assert.ok(!isChanges(no), JSON.stringify(no)?.slice(0, 80))
 })
 
 test('undo after a save leads back, and saving that puts back every byte', () => {
@@ -150,7 +151,7 @@ test('another ID for a new file goes to all that name it', () => {
 test('the drafts a browser keeps are read back as they were, and anything else as nothing', () =>
   saved((_, __, work) => {
     assert.deepEqual(readWork(workText(work)), work)
-    for (const no of [null, '', '{', '[]', '{"format":2}', workText({ ...work, drafts: [{ kind: 'nothing' } as never] })]) assert.equal(readWork(no), undefined)
+    for (const no of [null, '', '{', '[]', '{"format":2}', workText({ ...work, drafts: [{ ...work.drafts[0]!, kind: 'nothing' as never }] })]) assert.equal(readWork(no), undefined)
   }))
 
 test('every example can be saved as it is, and says that it is one', () => {
