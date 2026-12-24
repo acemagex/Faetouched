@@ -1,2 +1,20 @@
 {
+  "pollard.tree.too_thin": "This tree is too thin to fell with a notch: chop it",
+  "pollard.tree.too_short": "This tree is too short to fell with a notch: chop it",
+  "pollard.fell.not_here": "You may not fell this tree",
+  "pollard.command.no_tree": "No tree stands there",
+  "pollard.command.tree": "%1$s, its foot at %2$s %3$s %4$s: %5$s pixels thick, %6$s blocks of straight trunk, leaning %7$s degrees to the %8$s",
+  "pollard.command.fell": "The tree falls to the %s",
+  "pollard.point.0": "north",
+  "pollard.point.1": "north-east",
+  "pollard.point.2": "east",
+  "pollard.point.3": "south-east",
+  "pollard.point.4": "south",
+  "pollard.point.5": "south-west",
+  "pollard.point.6": "west",
+  "pollard.point.7": "north-west",
+  "pollard.way.north": "north",
+  "pollard.way.east": "east",
+  "pollard.way.south": "south",
+  "pollard.way.west": "west"
 }

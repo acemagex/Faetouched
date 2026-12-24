@@ -13,18 +13,18 @@
       "additionalProperties": false,
       "description": "Charges come back with time.",
       "properties": {
-        "every": { "type": "integer", "minimum": 1, "description": "Ticks for one recharge." },
-        "amount": { "type": "integer", "minimum": 1, "description": "Charges a recharge gives (default 1)." },
+        "every": { "type": "integer", "minimum": 1, "maximum": 100000000, "description": "Ticks for one recharge." },
+        "amount": { "type": "integer", "minimum": 1, "maximum": 100000, "description": "Charges a recharge gives (default 1)." },
         "in_combat": { "type": "boolean", "description": "Whether time counts during combat (default false)." }
       }
     },
     "rest": {
       "description": "What resting gives: \"all\", \"none\" or a number (default none).",
-      "anyOf": [{ "enum": ["all", "none"] }, { "type": "integer", "minimum": 0 }]
+      "anyOf": [{ "enum": ["all", "none"] }, { "type": "integer", "minimum": 0, "maximum": 100000 }]
     },
     "site": {
       "description": "What a site gives: \"all\", \"none\" or a number (default none).",
-      "anyOf": [{ "enum": ["all", "none"] }, { "type": "integer", "minimum": 0 }]
+      "anyOf": [{ "enum": ["all", "none"] }, { "type": "integer", "minimum": 0, "maximum": 100000 }]
     },
     "items": { "type": "boolean", "description": "Whether items restore charges (default false)." },
     "triggers": { "type": "boolean", "description": "Whether trigger pieces (cantrip:restore_charges) restore charges (default false)." },

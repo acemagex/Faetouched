@@ -3,7 +3,7 @@ title: "Tendon (Faetouched Pack Integration)"
 summary: "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/tendon/gradle.properties
   - minecraft/kubejs/assets/faetouched/tendon/**
@@ -30,7 +30,7 @@ Tendon (`tendon`, package `dev.acemagex.tendon`, version `0.3.1`, standalone cli
 
 ## Faetouched Pack Usage
 
-- **Mob architecture boundary:** Custom pack mobs are built with **EntityJS + KubeJS scripts** plus relevant `suite/` mods ([Custom Mob Engineering](../../world/creatures/custom-mob-engineering.md)). Tendon handles **client visual IK only** — it never alters hitboxes, server movement, or AI (hierarchical AI and terrain way-finding belong to parked **Instinct**, `#45`).
+- **Mob architecture boundary:** Custom pack mobs are built with **EntityJS + KubeJS scripts** plus relevant `suite/` mods ([Custom Mob Engineering](../../world/creatures/custom-mob-engineering.md)). Tendon handles **client visual IK only** — it never alters hitboxes, server movement, or AI (hierarchical AI and terrain way-finding belong to **Instinct**, `suite/instinct/`, `#45`).
 - **Live creature configs (`minecraft/kubejs/assets/faetouched/tendon/`):**
   - `leshy.json` — Fits the five-block Leshy's legs, pelvis sink, quadrupedal sprint palms, and arm clearance; see [Leshy Rig & IK](../../world/creatures/leshy-rig-and-ik.md) for bone pivots, palm windows, and tuning history.
 - **Hot-reload & debugging:** Edit resource-pack JSON under `minecraft/kubejs/assets/faetouched/tendon/` and reload in-game with `F3+T`; use `/tendon` client debug commands (`architecture.md`) to inspect ground hits, target pins, and per-frame timing (ceiling ≤ 0.5 ms/frame for 30 fitted creatures).

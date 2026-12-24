@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "gem": "cantrip_made:shard",
+  "tags": [
+    "cantrip:projectile",
+    "cantrip:ice"
+  ],
+  "damage_types": [
+    "cantrip:ice"
+  ],
+  "stats": {
+    "damage": 6,
+    "range": 24,
+    "num_projectiles": 1,
+    "max_charges": 8
+  },
+  "recharge": "cantrip_made:slow",
+  "cast": {
+    "piece": "cantrip:bolt",
+    "on_hit": [
+      {
+        "piece": "cantrip:damage"
+      }
+    ]
+  }
+}

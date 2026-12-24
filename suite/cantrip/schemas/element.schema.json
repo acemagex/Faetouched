@@ -15,6 +15,6 @@
     "look": { "$ref": "common.schema.json#/$defs/look", "description": "How this element's spells look and sound wherever a spell's own look says nothing (since 0.9.0; suite/cantrip/docs/looks-and-sounds.md)." }
   },
   "$defs": {
-    "id": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$" }
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" }
   }
 }

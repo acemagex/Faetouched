@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "properties": {
     "format": { "const": 1, "description": "The file format: 1." },
-    "element": { "$ref": "common.schema.json#/$defs/id", "description": "The element file." },
+    "element": { "$ref": "common.schema.json#/$defs/elementId", "description": "The element file." },
     "show": { "$ref": "rules.schema.json#/$defs/outcome", "description": "A Heddle outcome run to show the resistance, which is cantrip:resistance inside it." }
   }
 }
