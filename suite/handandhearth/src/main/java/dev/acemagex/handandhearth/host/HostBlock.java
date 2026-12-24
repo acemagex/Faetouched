@@ -90,6 +90,12 @@ public abstract class HostBlock extends BaseEntityBlock {
         player.displayClientMessage(line, true);
     }
 
+    /** Into the hand if it is free, else the pack, else at their feet; never more than the game's own stacks hold, or the rest would be lost as it is saved. */
+    protected static void give(final ServerPlayer player, final ItemStack what) {
+        final ItemStack left = what.copy();
+        while (!left.isEmpty()) ItemHandlerHelper.giveItemToPlayer(player, left.split(left.getMaxStackSize()), player.getInventory().selected);
+    }
+
     protected static void sound(final HostEntity here, final SoundType type, final SoundEvent sound) {
         here.getLevel().playSound(null, here.getBlockPos(), sound, SoundSource.BLOCKS, (type.getVolume() + 1) / 2, type.getPitch() * 0.8F);
     }
@@ -109,7 +115,7 @@ public abstract class HostBlock extends BaseEntityBlock {
         if (f == null || !may.test(Presses.Act.LAY) || !told(player, here.mayTouch(new TouchActor.Player(player), TouchKind.INSERT))) return false;
         here.fill(f, 1);
         held.consume(1, player);
-        if (!player.hasInfiniteMaterials()) f.fill().leaves().ifPresent(left -> ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(left), player.getInventory().selected));
+        if (!player.hasInfiniteMaterials()) f.fill().leaves().ifPresent(left -> give(player, new ItemStack(left)));
         final SoundType sound = here.getBlockState().getSoundType();
         sound(here, sound, sound.getPlaceSound());
         return true;
