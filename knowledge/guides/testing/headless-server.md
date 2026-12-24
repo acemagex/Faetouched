@@ -6,6 +6,7 @@ status: active
 updated: 2026-12-24
 covers:
   - tools/headless-test.js
+  - tools/build-in-slot.js
   - tools/headless-slots.js
   - tools/headless-test.json
 relates_to:
@@ -26,6 +27,7 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 - **Queueing:** Use `--wait <min>` (default 240; `--no-wait` exits 2 immediately) rather than custom shell polling loops. Runs queue oldest-first until both a slot and memory are available. The time the author's game is open does not count against the wait.
 - **Memory rule:** Each server reserves `heap + 1.5 GB`, a bare one `heap + 0.75 GB` (`hold` reserves `heap + 2 GB`). A bare server's heap is 1 GB: if one logs `OutOfMemoryError`, give it `--memory 2`. Combined reserves stay under `RAM - 8 GB`, and a new server requires `reserve + 4 GB` free after accounting for growth of active servers.
 - **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to 4 hours. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. A mutant tool keeps its slot for 4 minutes of short builds, then queues again. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
+- **A build reads the folder once it has its slot:** `build` and `check` of both tools start afresh then (`tools/build-in-slot.js`), so source, stamp and rules are those of that moment, even after a merge during the wait. If one changes later, before they are done, they give no verdict (exit 2) and remove jars whose source moved: run it again. The mutant tools take one copy of `suite/` at the start.
 - **Measured (2026-12-22):** a full `suite.js check` holds 2.2 to 3.0 GB at its peak (137 to 159 s); a full-pack server holds 3.3 GB at its peak and is up in 71 s; a bare server with the whole suite holds about 1.4 GB, with one mod 0.7 to 1.0 GB (both with a 2 GB heap).
 - **Waiting is cheap:** a waiter that is behind another, finds every slot held, lacks free memory or sees a held `whole` turn lists the processes every 5 minutes only. Copies of the tool from before 2026-12-23 do so every 5 seconds, and 20 of them cost about 2 processors: merge `main` into such a branch.
 - **A holder that hangs:** when a run's or build's programs have used next to no processor time for 10 minutes, `slots` says `SEEMS TO HANG` in its first lines, and so do the waiters. If it is yours, look at it and end it; if not, tell its session. Never flagged: `hold`, a place, a whole turn (it has its `--minutes`). Only full looks measure, so nothing shows until 10 minutes after the first one.
