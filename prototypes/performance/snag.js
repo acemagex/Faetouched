@@ -54,7 +54,9 @@ for (const run of runs) {
       lengths.push(ms);
       if (ms <= 51) continue; // the two look at the clock at slightly different moments
       late++;
-      if (!found.some((f) => f.kind === 'PICTURE' && Math.abs(f.at - at) < 30)) missed++;
+      // the two start a frame at different places in it, so one wait can be cut into two frames differently: what counts is that Snag has the time
+      const its = found.reduce((a, f) => a + (f.kind === 'PICTURE' ? Math.max(0, Math.min(f.at + f.ms, at + ms) - Math.max(f.at, at)) : 0), 0);
+      if (2 * its < ms) missed++;
     }
     const o = by.get(p.name) || { late: 0, missed: 0, mine: 0, medians: [], seconds: 0, why: new Map() };
     o.late += late; o.missed += missed; o.mine += mine.length; o.medians.push(median(lengths)); o.seconds += lengths.reduce((a, b) => a + b, 0) / 1000;

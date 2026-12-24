@@ -27,8 +27,13 @@ for (const run of runs) {
       continue;
     }
     if (!now) continue;
-    m = /COSTS   mod (\S+) frame=([\d.]+) tick=([\d.]+)/.exec(l);
-    if (m) { const x = now.mods.get(m[1]) || { frame: [], tick: [] }; x.frame.push(Number(m[2])); x.tick.push(Number(m[3])); now.mods.set(m[1], x); continue; }
+    m = /COSTS   mod (\S+) frame=([\d.]+) tick=([\d.]+)(?: at=(\S+) (\d+)%)?/.exec(l);
+    if (m) {
+      const x = now.mods.get(m[1]) || { frame: [], tick: [], places: new Map() };
+      x.frame.push(Number(m[2])); x.tick.push(Number(m[3])); now.mods.set(m[1], x);
+      if (m[4] && m[4] !== '-') x.places.set(m[4], [...(x.places.get(m[4]) || []), Number(m[5])]);
+      continue;
+    }
     m = /COSTS   threads (.+) processors=([\d.]+)/.exec(l);
     if (m) { const x = now.threads.get(m[1]) || []; x.push(Number(m[2])); now.threads.set(m[1], x); }
   }
@@ -47,10 +52,12 @@ const line = (cells, widths) => (md ? `| ${cells.join(' | ')} |` : cells.map((c,
 for (const [place, p] of places) {
   console.log(`\n${md ? '### ' : ''}${place}: a frame ${cell(p.frame, p.runs)} ms, a tick ${cell(p.tick, p.runs)} ms (${p.runs} run(s), ${p.looks.join(' and ')} looks)${p.stopped.length ? `; the whole game stood still for ${cell(p.stopped, p.stopped.length)}% of the time` : ''}\n`);
   const w = [34, 24, 24];
-  console.log(line(['Mod', 'ms a frame', 'ms a tick'], w));
-  if (md) console.log('|---|---|---|');
+  const placed = [...p.mods.values()].some((x) => x.places.size);
+  const where = (x) => (placed ? [[...x.places].sort((a, b) => b[1].length - a[1].length || middle(b[1]) - middle(a[1])).slice(0, 2).map(([at, share]) => (md ? '`' + at + '`' : at) + ` ${middle(share).toFixed(0)}%`).join(', ')] : []);
+  console.log(line(['Mod', 'ms a frame', 'ms a tick', ...(placed ? ['Seen most often in'] : [])], w));
+  if (md) console.log('|---|---|---|' + (placed ? '---|' : ''));
   const weight = ([, x]) => middle([...x.frame, ...Array(p.runs - x.frame.length).fill(0)]) / Math.max(0.01, middle(p.frame)) + middle([...x.tick, ...Array(p.runs - x.tick.length).fill(0)]) / Math.max(0.01, middle(p.tick));
-  for (const [mod, x] of [...p.mods].sort((a, b) => weight(b) - weight(a)).slice(0, top)) console.log(line([mod === '-' ? 'Minecraft itself' : mod, cell(x.frame, p.runs), cell(x.tick, p.runs)], w));
+  for (const [mod, x] of [...p.mods].sort((a, b) => weight(b) - weight(a)).slice(0, top)) console.log(line([mod === '-' ? 'Minecraft itself' : mod, cell(x.frame, p.runs), cell(x.tick, p.runs), ...where(x)], w));
   if (p.threads.size) {
     console.log();
     console.log(line(['Threads beside the game', 'processors'], w));
