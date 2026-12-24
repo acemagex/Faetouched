@@ -6,7 +6,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { ChoiceInput, ClearButton, Errors, Field, IconButton, JsonInput, NumberInput, placeId, SuggestInput, TextInput, YesNoInput, type Suggestion } from './controls'
+import { ChoiceInput, ClearButton, Errors, Field, IconButton, JsonInput, Notes, NumberInput, placeId, SuggestInput, TextInput, YesNoInput, type Suggestion } from './controls'
 import type { BrokenText } from './json-text'
 import { insertKey, isObject, isUnder, moveItem, renameKey, samePath, type Json, type JsonObject, type Path } from './pointer'
 import { formOf, inWords, shapeAt, startForm, startValue, type Located, type Problem, type SchemaFiles, type Shape, type Words } from './schema'
@@ -17,6 +17,8 @@ export interface FormSetup {
   words?: Words
   /** Every problem of the whole value; each field shows its own. */
   problems: readonly Problem[]
+  /** What is allowed and still worth knowing; each field shows its own, under what is wrong with it. */
+  notes?: readonly Problem[]
   /** Puts `next` at a place (`undefined`: takes it out). `what` names the change for undo. */
   onChange(path: Path, next: Json | undefined, what: string): void
   /**
@@ -91,7 +93,7 @@ export function Fields({ path, from, value, only, except }: { path: Path; from: 
   // A field that has held something stays while the form is open: emptied, it would else go from under the cursor.
   const [met, setMet] = useState<ReadonlySet<string>>(new Set())
   if (Object.keys(object).some((key) => !met.has(key))) setMet(new Set([...met, ...Object.keys(object)]))
-  const waiting = listed.length <= SHOWN_AT_ONCE ? [] : unused.filter(([key]) => !met.has(key) && !setup.problems.some((p) => isUnder(p.path, [...path, key])))
+  const waiting = listed.length <= SHOWN_AT_ONCE ? [] : unused.filter(([key]) => !met.has(key) && ![...setup.problems, ...(setup.notes ?? [])].some((p) => isUnder(p.path, [...path, key])))
   const shown = listed.filter(([key]) => !twin(key) && !barred(key) && !waiting.some(([k]) => k === key) && !(key === 'colour' && object.color !== undefined))
   const strangers = only ? [] : Object.keys(object).filter((key) => !shape.fields.has(key) && !except?.includes(key))
   return (
@@ -139,6 +141,7 @@ export function Place(props: PlaceProps) {
   if (shape.constant !== undefined && value !== undefined && own(setup.problems, path).length === 0) return null
 
   const problems = own(setup.problems, path)
+  const notes = own(setup.notes ?? [], path)
   const help = bare ? undefined : (setup.help?.(path, shape) ?? shape.description)
   // An entry, a row or a form's own box keeps its place when it is emptied: the next letter belongs there too.
   const set = (next: Json | undefined) => setup.onChange(path, next === undefined && bare ? '' : next, name)
@@ -167,6 +170,7 @@ export function Place(props: PlaceProps) {
         )}
         {help && <p className="mt-0.5 text-xs text-muted-foreground">{help}</p>}
         <Errors problems={problems} />
+        <Notes notes={notes} />
         {!empty && (
           <div className={cn(!bare && 'mt-3')}>
             <Inside path={path} from={from} value={value} />
@@ -176,12 +180,12 @@ export function Place(props: PlaceProps) {
     )
   }
 
-  if (kind === 'forms') return <Forms {...props} shape={shape} help={help} problems={problems} clear={clear} />
+  if (kind === 'forms') return <Forms {...props} shape={shape} help={help} problems={problems} notes={notes} clear={clear} />
 
   const fallback = kind === 'yesno' ? { true: 'yes', false: 'no' }[shape.fallback ?? ''] : shape.fallback
   const placeholder = fallback === undefined ? (shape.range ? shape.range.words : undefined) : `${fallback} if left out`
   return (
-    <Field path={path} label={label} help={help} problems={problems} required={required && value === undefined} aside={clear} className={bare ? '[&>div:first-child]:sr-only' : undefined}>
+    <Field path={path} label={label} help={help} problems={problems} notes={notes} required={required && value === undefined} aside={clear} className={bare ? '[&>div:first-child]:sr-only' : undefined}>
       {(tied) => {
         const input = { ...tied, value, onChange: set, disabled: setup.disabled }
         if (kind === 'choice') return <ChoiceInput {...input} clearable={!required && !bare} placeholder={placeholder ?? 'not set'} choices={shape.choices!.map((c) => ({ value: c, label: typeof c === 'string' ? c.replaceAll('_', ' ') : JSON.stringify(c) }))} />
@@ -218,7 +222,7 @@ const startOf = (files: SchemaFiles, from: readonly Located[], kind: Kind): Json
 }
 
 /** Several forms ("a number, or a rule"): which one, and then that form's own field. */
-function Forms({ shape, help, problems, clear, ...place }: PlaceProps & { shape: Shape; help: ReactNode; problems: readonly Problem[]; clear: ReactNode }) {
+function Forms({ shape, help, problems, notes, clear, ...place }: PlaceProps & { shape: Shape; help: ReactNode; problems: readonly Problem[]; notes: readonly Problem[]; clear: ReactNode }) {
   const setup = useForm()
   const forms = shape.forms!
   const [before, setBefore] = useState(-1)
@@ -250,6 +254,7 @@ function Forms({ shape, help, problems, clear, ...place }: PlaceProps & { shape:
         )}
       </div>
       {at < 0 && <Errors problems={problems} />}
+      {(at < 0 || constant) && <Notes notes={notes} />}
       {help && <p className="mt-1 text-xs text-muted-foreground">{help}</p>}
     </section>
   )
