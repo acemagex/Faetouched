@@ -101,4 +101,4 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 - Standing still, a big Create base, a dense forest, many creatures, gases, the inventory with EMI.
 - Memory by mod, the heap the pack needs, start-up.
 - How busy the computer is while the author flies into new land.
-- What Discord's clip recorder costs while Minecraft runs. The scripted runs never had it beside them.
+- What Discord's clip recorder costs while Minecraft runs. The logs of the scripted runs don't show it, but they leave out programs this small.
