@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -15,8 +16,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Whom a creature holds in its hand. They ride it, so that everyone sees them go with it; where the hand is, the creature's
- * own {@code positionRider} says. They cannot climb down, and are let go however the hold ends.
+ * Whom a creature holds in its hand. They sit on a seat that nobody sees, and the seat rides the creature: so everyone sees them
+ * go with it, and it still moves by itself, for the game and some mods let whoever rides a creature first steer it. Where the hand
+ * is, the creature's own {@code positionRider} says. They cannot climb down, and are let go however the hold ends.
  */
 final class Grip {
     /** Ticks for which one who was thrown is watched for a wall. */
@@ -36,8 +38,13 @@ final class Grip {
     private static final double NEAREST = 3;
     private static final int TRIED = 6;
 
+    /** How far above their feet a seat is, and what marks one as ours. */
+    private static final double SEAT = 0.6;
+    private static final String MARK = "instinct_hand";
+
     private final Life life;
     @Nullable private LivingEntity who;
+    @Nullable private Entity seat;
     private float dealt;
     @Nullable private Flight flight;
 
@@ -72,8 +79,13 @@ final class Grip {
         letGo();
         if (e == null || e == life.mob || !e.isAlive() || e.hasPassenger(life.mob)) return;
         if (e.isPassenger()) e.stopRiding();
-        if (!e.startRiding(life.mob, true)) return;
-        who = e;
+        final Entity s = EntityType.ITEM_DISPLAY.create(life.mob.level());
+        if (s == null) return;
+        s.addTag(MARK);
+        s.moveTo(e.getX(), e.getY() + SEAT, e.getZ());
+        seat = s;
+        if (life.mob.level().addFreshEntity(s) && s.startRiding(life.mob, true) && e.startRiding(s, true)) who = e;
+        else drop();
         dealt = 0;
     }
 
@@ -81,7 +93,7 @@ final class Grip {
     @Nullable
     String lost() {
         if (who == null) return "it holds nobody";
-        final String why = who.isRemoved() || !who.isAlive() ? "they are gone" : who.getVehicle() != life.mob ? "they got away" : who instanceof ServerPlayer p && !Senses.fair(p) ? "they cannot be hurt any more" : null;
+        final String why = who.isRemoved() || !who.isAlive() ? "they are gone" : seat == null || who.getVehicle() != seat || seat.getVehicle() != life.mob ? "they got away" : who instanceof ServerPlayer p && !Senses.fair(p) ? "they cannot be hurt any more" : null;
         if (why != null) letGo();
         return why;
     }
@@ -89,14 +101,29 @@ final class Grip {
     /** Sets them down where they are, or beside its feet where there is no room for them. */
     void letGo() {
         final LivingEntity e = who;
+        final boolean sat = e != null && e.getVehicle() == seat;
         who = null;
-        if (e == null || e.getVehicle() != life.mob) return;
+        if (!sat) {
+            drop();
+            return;
+        }
         final Vec3 at = e.position();
         e.stopRiding();
+        drop();
         if (e.isRemoved() || !e.isAlive()) return;
         final Vec3 to = e.level().noCollision(e, e.getDimensions(e.getPose()).makeBoundingBox(at)) ? at : life.mob.position();
         e.teleportTo(to.x, to.y, to.z);
         e.resetFallDistance();
+    }
+
+    private void drop() {
+        if (seat != null) seat.discard();
+        seat = null;
+    }
+
+    /** Whether it is a seat of ours: one that was saved with its creature is nobody's. */
+    static boolean seat(final Entity e) {
+        return e.getTags().contains(MARK);
     }
 
     /** Lets go of them, flying: to the foot of a wall, or the way it faces. */

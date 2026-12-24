@@ -18,7 +18,7 @@ depends_on:
 A data pack holds trees at `data/<namespace>/instinct/**.tree.json`, each with its body and declarations beside it, as the command line reads them. `creature` names the entity type the tree drives; a type has one tree. They load with the data and again on `/reload`.
 
 - A file with a fault is refused whole, with every fault in the log. The tree it gave before goes on.
-- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`, `hit`, `cross`, `hold_turn`; the aspects `pace`, `box`, `ways` (`walk`, `leap` and `climb`), `labels`, `hunts`, `untouchable`, `heals`, `own_goals`.
+- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`, `hit`, `cross`, `hold_turn`, `reach_for`, `throw`; the aspects `pace`, `box`, `ways` (`walk`, `leap` and `climb`), `labels`, `hunts`, `untouchable`, `heals`, `own_goals`, `grip`.
 - A `*.group.json` there says who hunts together. It is refused as a tree is, and also when a kind of its members is in another group already.
 - A warning refuses nothing and is logged with its file. One is a rule whose name no mod has: Heddle takes it, and answers no.
 - Living creatures take up changed files where they are, as [the engine's page](engine.md) says of a reload. Creatures whose files are unchanged notice nothing. A tree that is gone gives its creatures back to the game, and what they remember is kept in case it returns.
@@ -41,7 +41,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 | `depth`, `rule` | 2 | a `rule` is read by Heddle as the file loads, so one written wrongly refuses the file |
 | `distance`, `closing`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `since_struck`, `going` | 1 | |
 
-`area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads, or before the edge of what it means to cross. `crossing`, `stage`, `landed` 1. `my_turn`, `my_part`, `my_place`, `leader`, `group_size`, `leader_lost`, `since_call` 1.
+`area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads, or before the edge of what it means to cross. `crossing`, `stage`, `landed` 1. `my_turn`, `my_part`, `my_place`, `leader`, `group_size`, `leader_lost`, `since_call` 1. `in_hand`, `hurt_by` 1. `wall_near` 20: the foot of the nearest wall so high that it can walk up to in a straight line, of the six nearest.
 
 **An area** is a circle round the creature's home, and its floor or roof goes with the surface over each place. Whoever is outside is nobody to `player_near`, even one it hunts already, and it strolls to no place outside. A `go_to` whose goal is outside does lead out, but no crossing lands there.
 
@@ -77,6 +77,14 @@ A pack's script or another mod says how a type leaps or climbs, by `InstinctApi.
 - **While it waits:** `my_part` and `my_place`. A place is where the widest of the followers can stand, looked for up to 4 blocks above or below the prey. At most 4 ways are searched for in one look; past that a place counts as reachable.
 - **Openings:** the prey looks away from it, eats or drinks, swings, or blocks towards another.
 - **The leader dies:** `leader_lost` counts from then. They scatter, then each hunts for itself, and no other leader takes them. That is forgotten when they are unloaded or the files change.
+
+## Holding and throwing
+
+- **`reach_for`** ends well if its creature is alive and within reach at the clip's mark, else it fails. The aspect **`grip`** then holds them, for as long as states with it follow each other; `from` and `until` name marks of the clip.
+- **They sit on a seat nobody sees, and the seat rides the creature.** Were they its first rider themselves, the game or another mod could let them steer it. Where the hand is, the creature's own `positionRider` says; without one they sit where any rider would.
+- **They cannot climb down,** but can strike whoever holds them: Instinct's one client class sends that blow, since the game lets nobody hit what they ride. `hurt_by` counts it.
+- **A hold ends** with its states, or when they die, leave the game, change worlds or can no longer be hurt; the state then goes its `otherwise`. They are set down where they are, or at its feet where there is no room. A seat that was saved with its creature is taken away as it loads.
+- **`throw`** lets go at the clip's mark, towards a wall or straight ahead. Whoever then meets a wall within the flight takes `wall_damage`, once; the ground does them only the harm of a fall.
 
 ## For scripts and other mods
 

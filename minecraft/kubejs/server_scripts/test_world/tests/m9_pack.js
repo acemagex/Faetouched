@@ -31,7 +31,7 @@ TEST_WORLD_TESTS['M9'] = {
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
     var Cost = Java.loadClass('dev.acemagex.instinct.world.Cost')
     var level = t.level, server = t.server, Mind = global.leshyMind(), leshy = null, pack = [], me = null, data = {}, over = false, X = 4032, tick = 0
-    var stand = 32, idle = 0, blows = [], seen = {}, spoiled = [], most = 0, waits = {}, longest = 0
+    var stand = 32, idle = 0, blows = [], seen = {}, spoiled = [], most = 0, waits = {}, longest = 0, thrown = -99
 
     function check(name, fn, describe) {
       var got
@@ -76,24 +76,26 @@ TEST_WORLD_TESTS['M9'] = {
     // One tick of the fight: whose blow fell, and what everyone does.
     function look() {
       tick++
-      var p = me.player, h = Number(p.getHealth()), by = p.getLastHurtByMob()
-      if (h < 19.99) {
+      var p = me.player, h = Number(p.getHealth()), by = p.getLastHurtByMob(), holds = leshy != null && leshy.isAlive() && /^grab/.test(state(leshy))
+      if (holds) { seen.grab = true; thrown = tick }
+      if (h < 19.99 && tick - thrown > 40) { // what a throw does to them is no blow
         var gored = by != null && leshy != null && String(by.getStringUuid()) == String(leshy.getStringUuid())
         blows.push({ at: tick, gore: gored })
         if (gored) idle = 40
       }
-      // it gores only out of a sprint: once it has gored, or stands over them, they are put down where it must run again
+      // it gores only out of a sprint: once it has gored, thrown them, or stands over them, they are put down where it must run again
       if (leshy != null && leshy.isAlive() && state(leshy) == 'hunt.caught') idle++
+      if (thrown == tick - 20) idle = 40
       if (idle >= 40) { idle = 0; stand = Number(leshy.getX()) < X + 32 ? 50 : 14; p.teleportTo(X + stand, 151, 24.5) }
       p.setHealth(20)
       p.invulnerableTime = 0
-      if (Math.abs(Number(p.getX()) - X - stand) > 8 || Math.abs(Number(p.getZ()) - 24) > 10) p.teleportTo(X + stand, 151, 24.5)
+      if (!holds && (Math.abs(Number(p.getX()) - X - stand) > 8 || Math.abs(Number(p.getZ()) - 24) > 10)) p.teleportTo(X + stand, 151, 24.5)
       var gores = leshy != null && leshy.isAlive() && state(leshy) == 'gore', biting = 0
       if (gores) seen.gore = true
       pack.forEach(function (m, i) {
         var s = state(m)
         seen[s] = (seen[s] || 0) + 1
-        if (s == 'bite') { biting++; if (gores) spoiled.push(tick) }
+        if (s == 'bite') { biting++; if (gores || holds) spoiled.push(tick) }
         waits[i] = s == 'hunt.there' ? (waits[i] || 0) + 1 : 0
         longest = Math.max(longest, waits[i])
       })
@@ -146,7 +148,7 @@ TEST_WORLD_TESTS['M9'] = {
           var ok = kept(blows, 2)
           return ok !== true ? ok : blows.length - gores >= 6 && data.pairs > 0 && most <= 2 ? true : JSON.stringify(data.fight)
         }, (blows.length - gores) + ' bites and ' + gores + ' gores in a minute, ' + data.pairs + ' rounds of two')
-        check('gore', function () { return gores >= 1 && spoiled.length == 0 ? true : gores + ' gores, bites beside them at ' + spoiled.join(' ') }, 'it gores among its hounds, and none bites meanwhile')
+        check('gore', function () { return gores >= 1 && spoiled.length == 0 ? true : gores + ' gores, bites beside them or a grab at ' + spoiled.join(' ') }, 'it gores among its hounds, and none bites meanwhile, nor while it holds them' + (seen.grab ? '' : ' (it never did)'))
         check('parts', function () { return seen['hunt.there'] > 0 && seen['hunt.feint'] > 0 && seen['hunt.rush'] > 0 && longest <= 120 ? true : longest + ' ticks in one place; ' + JSON.stringify(seen) }, 'they take places, feint and rush; the longest any stood in one was ' + longest + ' ticks')
         cost([true, false, true, false], [])
       })

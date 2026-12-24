@@ -200,7 +200,7 @@ public final class Minds {
     private void onMount(final EntityMountEvent e) {
         if (e.getLevel().isClientSide()) return;
         if (e.isDismounting()) {
-            final Life by = of(e.getEntityBeingMounted());
+            final Life by = holder(e.getEntityMounting());
             if (by != null && by.grip.keeps(e.getEntityMounting())) e.setCanceled(true);
             return;
         }
@@ -211,7 +211,7 @@ public final class Minds {
     /** Who holds them in its hand, or null. */
     @Nullable
     private Life holder(final Entity e) {
-        final Life by = of(e.getVehicle());
+        final Life by = e.isPassenger() ? of(e.getRootVehicle()) : null;
         return by != null && by.grip.who() == e ? by : null;
     }
 
@@ -254,9 +254,10 @@ public final class Minds {
     private void settleIn(final Mob mob) {
         final Life life = of(mob);
         if (life == null || mob.isRemoved()) return;
-        // one that has a hand is ridden by nobody: whoever is, was in it as the world was last saved
-        final boolean hand = life.grown.tree().states.values().stream().anyMatch(s -> s.holds.containsKey("grip"));
-        for (final Entity rider : List.copyOf(mob.getPassengers())) if (hand || rider instanceof Mob) rider.stopRiding();
+        for (final Entity rider : List.copyOf(mob.getPassengers())) {
+            if (Grip.seat(rider)) rider.discard(); // whoever sat there was in its hand as the world was last saved
+            else if (rider instanceof Mob) rider.stopRiding();
+        }
         if (mob.getVehicle() instanceof Boat) mob.stopRiding();
         final Kept k = life.kept;
         if (k.loaded && life.grown.tree().fresh) {

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "creature": "faetouched:leshy",
-  "says": "Territorial: hunts any player it senses, at a walk, a jog and on all fours. It climbs and leaps what it cannot walk, and gores out of its sprint. It stands over whom it has caught: its grab comes later.",
+  "says": "Territorial: hunts any player it senses, at a walk, a jog and on all fours. It climbs and leaps what it cannot walk, and gores out of its sprint. Whom it has caught it lifts, carries to a wall and throws at it.",
   "body": "leshy.body.json",
   "area": { "radius": "area_radius", "under": "area_under" },
   "comes_back": "fresh",
@@ -21,6 +21,17 @@
     "stare_for": { "value": 100, "says": "ticks it stares at a player whom it cannot reach before it looks about, or leaves them be" },
     "sprint_beyond": { "value": 8, "says": "blocks off at which it goes down on all fours" },
     "reach": { "value": 3.5, "says": "blocks off at which it has caught them" },
+    "grab_reach": { "value": 4, "says": "blocks from its middle that its hand reaches as it shuts: who steps back in time is missed" },
+    "grab_after_gore": { "value": 4, "says": "blocks off at which it grabs whom it has just gored, once it has turned back" },
+    "grab_rest": { "value": 60, "says": "ticks from one grab to the next" },
+    "break_free": { "value": 15, "says": "half hearts whoever is in its hand must deal it to be dropped (the author)" },
+    "wall_height": { "value": 3, "says": "blocks a wall must be high to be thrown at (the author)" },
+    "wall_within": { "value": 24, "says": "blocks round it that it looks for one (placeholder)" },
+    "throw_from": { "value": 6, "says": "blocks before the wall at which it stops and throws (placeholder)" },
+    "carry_for": { "value": 160, "says": "ticks it carries them at the most: then it throws from where it is" },
+    "throw_speed": { "value": 1.8, "says": "blocks a tick they fly at first (placeholder)" },
+    "wall_damage": { "value": 6, "says": "half hearts the wall takes from them before armour, beside what the fall does (placeholder)" },
+    "breathe": { "value": 20, "says": "ticks it stands after a grab, thrown or missed: the opening for a player" },
     "gore_range": { "value": 5, "says": "blocks off at which its blow begins, out of its sprint (the author)" },
     "gore_notice": { "value": 12, "says": "ticks its head goes down before that. The antlers hook 6 ticks into the blow: 18 in all, about 0.9 seconds (the author)" },
     "gore_room": { "value": 1.4, "says": "blocks off at the least as its blow begins: nearer, it would have run past them before its antlers hook (placeholder)" },
@@ -59,6 +70,12 @@
     "stage": { "type": "stage" },
     "since_gore": { "type": "since_state", "state": "gore" },
     "turn": { "type": "my_turn", "attack": "gore" },
+    "grab_turn": { "type": "my_turn", "attack": "grab" },
+    "since_grab": { "type": "since_state", "state": "grab" },
+    "held": { "type": "in_hand" },
+    "held_hurt": { "type": "hurt_by", "who": "held" },
+    "wall": { "type": "wall_near", "height": "wall_height", "within": "wall_within" },
+    "throw_off": { "type": "facing_off", "to": "throw_at" },
     "broken": { "type": "rule", "condition": { "type": "cantrip:broken" } }
   },
 
@@ -66,6 +83,7 @@
     "spared": { "is": "creature", "says": "the player it could not reach and leaves alone" },
     "linger": { "is": "number", "says": "ticks it stands before it strolls on" },
     "spared_at": { "is": "number", "says": "how far off that player was as it turned its back" },
+    "throw_at": { "is": "place", "says": "the foot of the wall it throws them at" },
     "searched": { "is": "yesno", "says": "whether it has looked about for a way to this player" }
   },
 
@@ -246,11 +264,14 @@
       "otherwise": "calm"
     },
     "hunt.caught": {
-      "says": "Has caught them: rears up and stands over them, its face to theirs. Its grab will begin here.",
+      "says": "Has caught them: rears up and stands over them, its face to theirs, until its hand is free to take them.",
       "while": { "pace": "still" },
       "do": [{ "type": "face", "to": "prey" }],
       "stays": true,
-      "go": [{ "to": "hunt.walk", "when": "time_here >= 20 and (gap > reach + 1 or rise >= 2)" }]
+      "go": [
+        { "to": "grab", "when": "gap <= reach and rise < 2 and rise > -2 and off < 30 and since_grab >= grab_rest and grab_turn" },
+        { "to": "hunt.walk", "when": "time_here >= 20 and (gap > reach + 1 or rise >= 2)" }
+      ]
     },
     "hunt.baffled": {
       "says": "Cannot get at them: stands below and stares.",
@@ -284,8 +305,73 @@
       "while": { "pace": "still", "box": "upright", "hunts": "prey" },
       "do": [{ "type": "face", "to": "prey" }],
       "most": 45,
-      "go": [{ "to": "calm", "when": "not has(prey)" }, { "to": "hunt", "when": "off < 30" }],
+      "go": [
+        { "to": "calm", "when": "not has(prey)" },
+        { "to": "grab", "when": "off < 30 and gap <= grab_after_gore and rise < 2 and rise > -2 and since_grab >= grab_rest and grab_turn" },
+        { "to": "hunt", "when": "off < 30" }
+      ],
       "otherwise": "hunt"
+    },
+    "grab": {
+      "says": "Lifts them in one hand, carries them to the nearest wall and throws them at it. Whoever is in its hand frees themselves by hurting it enough.",
+      "set": { "throw_at": "wall" },
+      "while": { "pace": "still", "box": "upright", "ways": ["walk"], "hunts": "prey" },
+      "do": [{ "type": "hold_turn", "attack": "grab" }],
+      "start": "grab.reach",
+      "go": [{ "to": "recover", "when": "held_hurt >= break_free" }],
+      "otherwise": "recover"
+    },
+    "grab.reach": {
+      "says": "Reaches out, and lifts whoever is still there as its hand shuts.",
+      "ignores": ["shown", "calm"],
+      "while": { "grip": { "is": "prey", "from": "shut" } },
+      "do": [
+        { "type": "play", "clip": "grab" },
+        { "type": "reach_for", "who": "prey", "within": "grab_reach", "at": "shut" }
+      ],
+      "then": [{ "to": "grab.carry", "when": "has(throw_at)" }, { "to": "grab.throw" }],
+      "otherwise": "grab.miss"
+    },
+    "grab.miss": {
+      "says": "Closes its hand on nothing and lets the arm fall.",
+      "do": [{ "type": "play", "clip": "grab_miss" }],
+      "then": "recover"
+    },
+    "grab.carry": {
+      "says": "Holds them up and walks to the wall.",
+      "while": { "pace": "walk", "grip": "prey" },
+      "do": [{ "type": "go_to", "to": "throw_at", "within": "throw_from" }],
+      "stays": true,
+      "go": [{ "to": "grab.aim", "when": "going == 'arrived' or going == 'no_way' or time_here >= carry_for" }],
+      "otherwise": "recover"
+    },
+    "grab.aim": {
+      "says": "Stands and turns to the wall, still holding them.",
+      "while": { "grip": "prey" },
+      "do": [{ "type": "face", "to": "throw_at" }],
+      "stays": true,
+      "go": [{ "to": "grab.throw", "when": "throw_off < 15 or time_here >= 45" }],
+      "otherwise": "recover"
+    },
+    "grab.throw": {
+      "says": "Winds up and throws: at the wall, or the way it faces where there is none.",
+      "ignores": ["shown", "calm"],
+      "while": { "grip": { "is": "prey", "until": "let_go" } },
+      "do": [
+        { "type": "play", "clip": "throw" },
+        { "type": "throw", "toward": "throw_at", "at": "let_go", "speed": "throw_speed", "wall_damage": "wall_damage" }
+      ],
+      "then": "recover",
+      "otherwise": "recover"
+    },
+    "recover": {
+      "says": "Stands and breathes: the opening for a player.",
+      "while": { "pace": "still", "box": "upright" },
+      "stays": true,
+      "go": [
+        { "to": "hunt", "when": "time_here >= breathe and has(prey)" },
+        { "to": "calm", "when": "time_here >= breathe" }
+      ]
     },
     "staggered": {
       "says": "Its guard is broken: it stands and can do nothing until that is over.",

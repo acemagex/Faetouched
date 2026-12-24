@@ -4,7 +4,7 @@
   "leads": "faetouched:leshy",
   "together": 24,
   "members": {
-    "faetouched:leshy": { "body": "leshy.body.json", "attacks": { "gore": { "weight": "all", "clip": "gore", "at": "hook", "points": 4 } } },
+    "faetouched:leshy": { "body": "leshy.body.json", "attacks": { "gore": { "weight": "all", "clip": "gore", "at": "hook", "points": 4 }, "grab": { "weight": "all", "clip": "grab", "at": "shut", "points": 4 } } },
     "faetouched:hound": { "body": "hound.body.json", "attacks": { "bite": { "weight": 4, "clip": "bite", "at": "snap", "sound": "minecraft:entity.wolf.growl" } } }
   },
   "room": { "calm": 8, "angry": 12, "angry_below": 0.5 },

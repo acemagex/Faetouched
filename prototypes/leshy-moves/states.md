@@ -42,7 +42,7 @@ The author's words are in `knowledge/systems/leshy.md`; the plan and the reasons
 | recovering > falling | the pose it had, or the hang of `jump` | gravity's | 1.9 x 3.4 | fades by itself | | until it stands |
 | **dead** | idle held (no clip yet) | 0 | as it was | off | | vanilla's 20 |
 
-Every clip named here is made. `/leshy gore`, `grab` and `miss` show them. Its tree plays the gore and the climbs.
+Every clip named here is made. `/leshy gore`, `grab` and `miss` show them. Its tree plays the gore, the climbs, and the grab with its carry and throw.
 
 **The box never grows into a block, and no state waits for it.** The state changes when its line says so; the box keeps its old height until the higher one is free (`leshyBox`, built). So nothing is held for ever under a low roof: the creature walks on with a low box until it is out.
 

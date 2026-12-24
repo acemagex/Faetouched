@@ -306,7 +306,7 @@ var LESHY_SHOW = { blend: 4, grab: 30, carry: 64, settle: 6, gone: 40, gravity: 
 global.leshyShow = LESHY_SHOW
 
 // What a show plays, each at its tick since it was told.
-function leshyShowSteps(kind, show, now) {
+function leshyShowSteps(kind, show, now, tree) {
   let M = LeshyGait.moves, G = LESHY_SHOW
   if (kind == 'gore') { // the copy that starts at the next eighth of the stride but one: the blend into it takes the one between
     let eighth = Number(LeshyGait.paces.sprint.seconds) * 20 / 8, done = Number(show.start) * 8 / Number(LeshyGait.starts) + (now - show.from) / eighth
@@ -315,7 +315,7 @@ function leshyShowSteps(kind, show, now) {
     return [{ at: begin, blend: 2, clip: String(M.gore.clip) + (copy == 0 ? '' : '.' + copy) },
       { at: begin + 2 + Number(M.gore.ticks), blend: 2, pace: 'sprint', start: (end + 1) % 8 * Number(LeshyGait.starts) / 8 }]
   }
-  if (M[kind] != null && kind != 'grab') return [{ at: 0, blend: 3, clip: String(M[kind].clip) }] // its tree's: Instinct says when it is over
+  if (M[kind] != null && (tree || kind != 'grab')) return [{ at: 0, blend: 3, clip: String(M[kind].clip) }] // its tree's: Instinct says when it is over
   let steps = [{ at: 0, blend: G.blend, clip: String(M.grab.clip) }]
   if (kind == 'miss') {
     let shut = G.blend + Math.floor(Number(M.grab.ticks) / 3) // where the miss parts from it
@@ -340,14 +340,25 @@ function leshyShowClip(show, mob, now, partial, blend) {
     show.carries = false
     let w = text.split(' ')
     // not one that was over before this player saw the creature
-    if (w.length >= 3 && Number(mob.level.getTime()) - Number(w[1]) < 20) show.act = { kind: w[2], stand: w.length == 4 ? Number(w[3]) : 0, tick: Number(mob.tickCount), steps: null, clip: null }
+    if (w.length >= 3 && Number(mob.level.getTime()) - Number(w[1]) < 20) show.act = { kind: w[2], tree: w.length == 3, stand: w.length == 4 ? Number(w[3]) : 0, tick: Number(mob.tickCount), steps: null, clip: null }
+    else if (text == '' && mind != null && mob.isVehicle()) show.act = { kind: 'carry', tree: true, stand: 0, tick: Number(mob.tickCount), steps: [{ at: 0, carries: true }], clip: null } // it has someone in its hand
     else if (show.pace != null) { show.pace = 'idle'; show.start = 0; show.speed = 0; show.blend = 5; show.from = now; show.next = null; blend(5) }
   }
   let act = show.act
+  if (act != null && act.kind == 'carry' && !mob.isVehicle()) { // set down
+    act = show.act = null
+    show.carries = false
+    show.pace = 'idle'
+    show.start = show.speed = 0
+    show.blend = 5
+    show.from = now
+    show.next = null
+    blend(5)
+  }
   if (act == null) return null
   if (act.steps == null) {
     if (act.kind == 'gore' && (show.pace != 'sprint' || show.blend > 0)) return null // until it is in its stride
-    act.steps = leshyShowSteps(act.kind, show, now)
+    act.steps = leshyShowSteps(act.kind, show, now, act.tree)
     act.tick = Number(mob.tickCount) + partial
   }
   // a clip starts on the first frame after its time, and its blend ends on the first after that: half a frame early, it is right on average
@@ -398,7 +409,7 @@ function leshyShowHold(t, show, now) {
 // One frame of the stand: in the hand, then in the air. Its place and its place a tick ago are set alike, so that it is drawn just there.
 function leshyShowStand(show, mob, now, partial) {
   let act = show.act
-  if (act == null || act.kind != 'grab') return
+  if (act == null || act.kind != 'grab' || act.tree) return
   let stand = mob.level.getEntity(act.stand) // kubejs-lint-ignore getEntity: the client's level, where it takes the number
   if (stand == null) return
   let t = Number(mob.tickCount) + partial - act.tick, yaw = Number(mob.yBodyRot) * Math.PI / 180, hold = leshyShowHold(t, show, now)
@@ -430,6 +441,43 @@ function leshyShowStand(show, mob, now, partial) {
   stand.yo = stand.yOld = y
   stand.zo = stand.zOld = z
 }
+
+// ---- whoever is in its hand ----
+//
+// Instinct holds them on a seat that rides it (its aspect "grip"), 0.6 above their feet; where the hand is, is said here, on both sides alike: from the clip its state plays
+// and the game time that began at, and between two clips from the pose it stands or walks in.
+var LESHY_HAND_BLEND = 3 // ticks a clip of its tree is blended in for (leshyShowSteps)
+var leshyHands = {}      // by side and UUID: { who, tick, at: [right, up, ahead], walked }
+function leshyHandAt(list, i) {
+  let k = Math.max(0, Math.min(list.length - 2, Math.floor(i))), u = Math.max(0, Math.min(1, i - k))
+  return [0, 1, 2].map(n => Number(list[k][n]) + (Number(list[k + 1][n]) - Number(list[k][n])) * u)
+}
+function leshyHand(mob, rider) {
+  let key = (mob.level.isClientSide() ? 'c' : 's') + String(mob.getStringUuid()), who = String(rider.getStringUuid()), tick = Number(mob.tickCount), h = leshyHands[key], M = LeshyGait.moves
+  let yaw = Number(mob.yBodyRot) * Math.PI / 180, sin = Math.sin(yaw), cos = Math.cos(yaw), x = Number(mob.getX()), y = Number(mob.getY()), z = Number(mob.getZ())
+  if (h == null || h.who != who || tick < h.tick || tick - h.tick > 5) {
+    if (Object.keys(leshyHands).length > 100) leshyHands = {}
+    let dx = Number(rider.getX()) - x, dy = Number(rider.getY()) - y, dz = Number(rider.getZ()) - z // lifted from where they stand
+    h = leshyHands[key] = { who: who, tick: tick - 1, at: Math.abs(dx) + Math.abs(dy) + Math.abs(dz) < 8 ? [-dx * cos - dz * sin, dy, -dx * sin + dz * cos] : null, walked: false }
+  }
+  if (h.tick != tick) {
+    let mind = global.leshyMind(), w = mind == null ? [] : String(mind.clip(mob)).split(' '), to = null
+    if (w.length == 3 && (w[2] == 'grab' || w[2] == 'throw')) {
+      to = leshyHandAt(M[w[2]].hold, Number(mob.level.getTime()) - Number(w[1]) - LESHY_HAND_BLEND)
+      h.walked = false
+    } else {
+      let mx = x - Number(mob.xo), mz = z - Number(mob.zo)
+      if (mx * mx + mz * mz > 0.0004) h.walked = true
+      to = leshyHandAt(h.walked ? M.carry.hold : M.grab.hold, h.walked ? 0 : 999)
+    }
+    to[1] += 0.6 - 0.95 // by their middle
+    let u = 1 - Math.pow(0.45, tick - h.tick)
+    h.at = h.at == null ? to : h.at.map((v, i) => v + (to[i] - v) * u)
+    h.tick = tick
+  }
+  return { x: x - sin * h.at[2] - cos * h.at[0], y: y + h.at[1], z: z + cos * h.at[2] - sin * h.at[0] }
+}
+global.leshyHand = leshyHand
 
 // ---- its box ----
 //
@@ -483,6 +531,10 @@ StartupEvents.registry('entity_type', event => {
   leshy.setMoveControl(entity => {
     let SmoothMove = Java.loadClass('net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl')
     return new SmoothMove(entity, LESHY_TURN, LESHY_TURN, 1.0, 1.0, false)
+  })
+  leshy.positionRider(context => {
+    let at = leshyHand(context.entity, context.passenger)
+    context.moveFunction.accept(context.passenger, at.x, at.y, at.z)
   })
   // A body that stands follows its head only past 75 degrees, then snaps when it walks: keep it on its heading.
   leshy.tick(entity => {

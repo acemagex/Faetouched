@@ -117,7 +117,7 @@ TEST_WORLD_TESTS['M7'] = {
       }, function () { return at != null && order.indexOf('turn') >= 0 && state() != 'turn' && held >= 0 && order.length > 5 }, function (there, n) {
         data.gores = { ticks: n, order: order.join(' '), blows: blows, hurt: hurt, at: at, slow: slow, shoved: shoved, held: held }
         check('gores', function () {
-          if (!/hunt\.sprint gore turn hunt/.test(order.join(' ')) || blows != 1) return JSON.stringify(data.gores)
+          if (!/hunt\.sprint gore turn (hunt|grab)/.test(order.join(' ')) || blows != 1) return JSON.stringify(data.gores)
           if (at.state != 'gore' || hurt < 4) return JSON.stringify(data.gores)
           if (slow < SPRINT * 0.95) return 'it slows to ' + slow.toFixed(3) + ' blocks a tick'
           return shoved > 0.5 ? true : 'it pushes them only ' + shoved.toFixed(2) + ' blocks'

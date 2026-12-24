@@ -25,8 +25,8 @@ public final class InstinctClient {
         final Minecraft game = Minecraft.getInstance();
         final LocalPlayer me = game.player;
         if (!e.isAttack() || me == null || game.gameMode == null) return;
-        final Entity holder = me.getVehicle();
-        if (holder == null || !Look.grips(holder)) return;
+        final Entity holder = me.getRootVehicle();
+        if (holder == me || !Look.grips(holder)) return;
         e.setCanceled(true);
         final boolean ready = me.getAttackStrengthScale(0.5f) >= READY;
         e.setSwingHand(ready);

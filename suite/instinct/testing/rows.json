@@ -38,5 +38,10 @@
   {"id":"mind-way-asked","watches":["instinct/way-asked"],"cmd":"instinct test way-asked","waitFor":"\\[instinct-test\\] way-asked ok","failOn":"\\[instinct-test\\] way-asked FAIL","timeoutMin":2},
   {"id":"mind-pack-lost","watches":["instinct/pack-lost"],"cmd":"instinct test pack-lost","waitFor":"\\[instinct-test\\] pack-lost ok","failOn":"\\[instinct-test\\] pack-lost FAIL","timeoutMin":3},
   {"id":"mind-pack-alone","watches":["instinct/pack-follows","instinct/pack-strays"],"cmd":"instinct test pack-alone","waitFor":"\\[instinct-test\\] pack-alone ok","failOn":"\\[instinct-test\\] pack-alone FAIL","timeoutMin":3},
+  {"id":"mind-grip-not","watches":["instinct/grip-reach"],"cmd":"instinct test grip-not","waitFor":"\\[instinct-test\\] grip-not ok","failOn":"\\[instinct-test\\] grip-not FAIL","timeoutMin":2},
+  {"id":"mind-grip","watches":["instinct/grip-keeps","instinct/grip-breaks","instinct/grip-told"],"cmd":"instinct test grip","waitFor":"\\[instinct-test\\] grip ok","failOn":"\\[instinct-test\\] grip FAIL","timeoutMin":2},
+  {"id":"mind-grip-ends","watches":["instinct/grip-lost"],"cmd":"instinct test grip-ends","waitFor":"\\[instinct-test\\] grip-ends ok","failOn":"\\[instinct-test\\] grip-ends FAIL","timeoutMin":2},
+  {"id":"mind-grip-leaves","watches":["instinct/grip-leaves"],"cmd":"instinct test grip-leaves","waitFor":"\\[instinct-test\\] grip-leaves ok","failOn":"\\[instinct-test\\] grip-leaves FAIL","timeoutMin":2},
+  {"id":"mind-throw","watches":["instinct/throw","instinct/throw-wall","instinct/wall-near"],"cmd":"instinct test throw","waitFor":"\\[instinct-test\\] throw ok","failOn":"\\[instinct-test\\] throw FAIL","timeoutMin":2},
   {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2}
 ]

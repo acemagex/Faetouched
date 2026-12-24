@@ -32,6 +32,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -108,6 +109,11 @@ final class Rows {
         rows.put("way-asked", this::wayAsked);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-alone", this::packAlone);
+        rows.put("grip-not", this::gripNot);
+        rows.put("grip", this::grip);
+        rows.put("grip-ends", this::gripEnds);
+        rows.put("grip-leaves", this::gripLeaves);
+        rows.put("throw", this::flung);
         rows.put("cost", this::cost);
     }
 
@@ -1125,6 +1131,143 @@ final class Rows {
             check(golem[0].onGround() && Math.abs(golem[0].getY() - Y - 1) < 0.01, () -> "it was carried over the edge: " + plot.say());
             check(golem[0].getX() - plot.at(0).x > 13.5, () -> "it stopped long before the edge: " + plot.say());
         });
+    }
+
+    /** A creature with a hand and a player before it, who can be hurt by now. */
+    private Script hand(final Script s, final Mob[] panda, final StandIn[] p, final double at) {
+        return s.run(() -> {
+            panda[0] = s.plot.put(EntityType.PANDA, 12);
+            p[0] = s.plot.join("in hand", at);
+        }).after(SPARED, () -> { });
+    }
+
+    private void grabs(final Mob panda, final StandIn p) {
+        minds.tell(panda, "throw", false);
+        minds.tell(panda, "grab", true);
+        minds.call(panda, p.player);
+    }
+
+    /** Its hand closes on nobody who is out of its reach, behind it, or behind a wall. */
+    private void gripNot(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] panda = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        hand(s, panda, p, 17);
+        for (final String what : List.of("out of its reach", "behind it", "behind a wall")) {
+            s.run(() -> {
+                if (what.equals("behind it")) look(plot, p[0], 10);
+                if (what.equals("behind a wall")) {
+                    plot.fill(13, 13, 1, 4, Blocks.STONE);
+                    look(plot, p[0], 14.4);
+                }
+                grabs(panda[0], p[0]);
+            }).when("it to reach for one " + what, 10, () -> state(panda[0]).equals("reach"), () -> { }).when("its hand to close", 20, () -> !state(panda[0]).equals("reach"), () -> {
+                check(state(panda[0]).equals("missed") && !p[0].player.isPassenger(), () -> "it takes one " + what + ": " + plot.say());
+                minds.tell(panda[0], "grab", false);
+            }).when("it to be calm", 10, () -> state(panda[0]).equals("calm"), () -> { });
+        }
+    }
+
+    /** Whom it took it keeps, though they want to climb down, and drops them once they have hurt it enough: them, and nobody else. */
+    private void grip(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] panda = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        hand(s, panda, p, 14).run(() -> grabs(panda[0], p[0])).when("it to reach", 10, () -> state(panda[0]).equals("reach"), () -> { })
+                .after(3, () -> check(!p[0].player.isPassenger(), () -> "it has them before its hand closes"))
+                .when("it to have them", 10, () -> state(panda[0]).equals("hold"), () -> {
+                    check(p[0].player.getRootVehicle() == panda[0], () -> "they are not in its hand");
+                    check(Look.grips(panda[0]), () -> "nobody is told that it holds them");
+                    check(!(panda[0].getFirstPassenger() instanceof LivingEntity), () -> "whoever rides it first may steer it");
+                    p[0].player.setShiftKeyDown(true);
+                }).after(20, () -> {
+                    check(p[0].player.getRootVehicle() == panda[0], () -> "they climbed down");
+                    check(state(panda[0]).equals("hold"), () -> "it no longer holds them: " + plot.say());
+                    check(p[0].player.getHealth() == p[0].player.getMaxHealth(), () -> "its hand hurts them");
+                    panda[0].hurt(panda[0].damageSources().generic(), 6);
+                }).after(12, () -> {
+                    check(state(panda[0]).equals("hold"), () -> "it drops them for what another did to it");
+                    panda[0].invulnerableTime = 0;
+                    panda[0].hurt(panda[0].damageSources().playerAttack(p[0].player), 5);
+                }).when("it to drop them", 10, () -> state(panda[0]).equals("dropped"), () -> {
+                    check(!p[0].player.isPassenger(), () -> "they still ride it");
+                    check(!Look.grips(panda[0]), () -> "everyone is told that it holds them still");
+                    check(panda[0].getPassengers().isEmpty(), () -> "the seat is left in its hand");
+                });
+    }
+
+    /** However the hold ends, they are out of its hand: it is told to let go, they cannot be hurt any more, they die, or it does. */
+    private void gripEnds(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] panda = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        hand(s, panda, p, 14);
+        final Runnable again = () -> {
+            look(plot, p[0], 14);
+            grabs(panda[0], p[0]);
+        };
+        s.run(again).when("it to have them", 30, () -> state(panda[0]).equals("hold"), () -> minds.tell(panda[0], "grab", false))
+                .when("it to let go", 10, () -> state(panda[0]).equals("calm"), () -> check(!p[0].player.isPassenger(), () -> "told to let go, it holds them"))
+                .run(again).when("it to have them again", 30, () -> state(panda[0]).equals("hold"), () -> p[0].player.setGameMode(GameType.CREATIVE))
+                .when("it to lose one in creative", 10, () -> state(panda[0]).equals("lost"), () -> {
+                    check(!p[0].player.isPassenger(), () -> "it holds one in creative");
+                    p[0].player.setGameMode(GameType.SURVIVAL);
+                    minds.tell(panda[0], "grab", false);
+                }).when("it to be calm", 10, () -> state(panda[0]).equals("calm"), again).when("it to have them a third time", 30, () -> state(panda[0]).equals("hold"), () -> panda[0].kill())
+                .after(3, () -> {
+                    check(!p[0].player.isPassenger(), () -> "a dead one holds them");
+                    panda[0] = plot.put(EntityType.PANDA, 12);
+                }).after(5, again).when("another to have them", 30, () -> state(panda[0]).equals("hold"), () -> p[0].player.kill())
+                .when("it to lose the dead", 10, () -> state(panda[0]).equals("lost"), () -> check(panda[0].getPassengers().isEmpty(), () -> "it holds the dead"));
+    }
+
+    /** A player who leaves the game is let go before the game saves them: else it would save the creature with them, and take it away. */
+    private void gripLeaves(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] panda = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        hand(s, panda, p, 14).run(() -> grabs(panda[0], p[0])).when("it to have them", 30, () -> state(panda[0]).equals("hold"), () -> {
+            p[0].leave();
+            check(panda[0].getPassengers().isEmpty(), () -> "it holds one who left");
+        }).after(3, () -> {
+            check(!panda[0].isRemoved() && plot.level.getEntity(panda[0].getUUID()) == panda[0], () -> "it left with them");
+            check(state(panda[0]).equals("lost"), () -> "it does not notice: " + plot.say());
+        });
+    }
+
+    /** It throws at the wall it saw, and that hurts them; with no wall the way it faces, over open ground, and nothing does. */
+    private void flung(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] panda = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final double[] far = new double[1];
+        hand(s, panda, p, 14).run(() -> {
+            plot.fill(3, 3, 1, 2, Blocks.STONE); // too low to be a wall
+            plot.fill(20, 20, 1, 5, Blocks.STONE);
+            grabs(panda[0], p[0]);
+        }).when("it to have them", 30, () -> state(panda[0]).equals("hold"), () -> {
+            final String wall = String.valueOf(life(panda[0]).senses.read("wall"));
+            check(wall.startsWith(String.valueOf(plot.origin.getX() + 19)), () -> "it sees its wall at " + wall + ", not at " + (plot.origin.getX() + 19));
+            minds.tell(panda[0], "throw", true);
+        }).after(4, () -> check(p[0].player.getRootVehicle() == panda[0], () -> "it lets go before its mark"))
+                .when("it to let go", 10, () -> !p[0].player.isPassenger(), () -> { })
+                .when("the wall to hurt them", 30, () -> p[0].player.getHealth() < p[0].player.getMaxHealth(), () -> {
+                    check(p[0].player.getX() - plot.at(0).x > 18.5, () -> "something else hurt them: " + plot.say());
+                    check(p[0].player.getMaxHealth() - p[0].player.getHealth() <= 4, () -> "it hurt them for " + (p[0].player.getMaxHealth() - p[0].player.getHealth()));
+                    plot.fill(20, 20, 1, 5, Blocks.AIR);
+                    minds.tell(panda[0], "grab", false);
+                }).when("it to be calm", 20, () -> state(panda[0]).equals("calm"), () -> {
+                    p[0].player.setHealth(p[0].player.getMaxHealth());
+                    look(plot, p[0], 14);
+                    grabs(panda[0], p[0]);
+                }).when("it to have them again", 30, () -> state(panda[0]).equals("hold"), () -> { }).after(20, () -> { // it looks for a wall every 20 ticks
+                    check(life(panda[0]).senses.read("wall") == null, () -> "it sees a wall in the open: " + life(panda[0]).senses.read("wall"));
+                    minds.tell(panda[0], "throw", true);
+                }).when("it to let go again", 20, () -> !p[0].player.isPassenger(), () -> { }).after(25, () -> {
+                    far[0] = p[0].player.getX() - panda[0].getX();
+                    check(far[0] > 5, () -> "they flew " + far[0] + " blocks: " + plot.say());
+                    check(p[0].player.getHealth() == p[0].player.getMaxHealth(), () -> "nothing was there to hurt them");
+                });
     }
 
     /** One whose leap begins from standing asks for that, and stands before the edge, not at it. */

@@ -20,7 +20,7 @@
 //   /leshy info     its state, its pace, its speed and turn right now beside what its clip needs, where the clip came from, and its leap
 //   /leshy hounds   three placeholder hounds beside the nearest one, or as many as you say, eight at most
 //   /leshy remove   every one within 64 blocks, its hounds too
-// Operators only (permission 2). It attacks nothing yet: it stands over whom it has caught.
+// Operators only (permission 2). By itself it gores, and grabs whom it has caught.
 //
 // Every goal moves at speed 1.0. A pace is a change to its movement_speed (a transient modifier, never saved), to what
 // that pace's clip needs (assets/faetouched/gait/leshy.json). Which clip shows follows from how fast it moves.
