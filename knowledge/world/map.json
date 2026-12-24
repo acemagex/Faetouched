@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 330,
-  "total_kb": 2091,
+  "doc_count": 331,
+  "total_kb": 2099.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -25,6 +25,7 @@
       "relates_to": [],
       "used_by": [
         "fixes/docs/development.md",
+        "fixes/docs/flywheel-helpers.md",
         "fixes/docs/immersive-portals.md",
         "fixes/docs/runtime-and-ui.md",
         "fixes/docs/worldgen-and-c2me.md"
@@ -38,8 +39,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 7137,
-      "kb": 7,
+      "bytes": 7412,
+      "kb": 7.2,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -57,6 +58,27 @@
       "related_by": [
         "knowledge/decisions/0017-faetouched-fixes.md"
       ]
+    },
+    "fixes/docs/flywheel-helpers.md": {
+      "id": "fixes/docs/flywheel-helpers.md",
+      "title": "Faetouched Fixes: Flywheel's Helper Threads",
+      "summary": "The trial switch /flywheel_helpers: Flywheel's helper threads as they are, at priority 7, or not used, against hitches over new land, and what was measured.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 7766,
+      "kb": 7.6,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/flywheel/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
     },
     "fixes/docs/immersive-portals.md": {
       "id": "fixes/docs/immersive-portals.md",
@@ -87,12 +109,12 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Canonical router and status matrix for Faetouched Fixes (1.20.0): 11 active fixes, 6 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.22.0): 11 active fixes, a Flywheel trial switch, 6 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5149,
-      "kb": 5,
+      "bytes": 5484,
+      "kb": 5.4,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",

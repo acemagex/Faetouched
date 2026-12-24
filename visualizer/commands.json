@@ -47,6 +47,7 @@
     "tendon": { "src": ["suite/tendon/src/main/java/dev/acemagex/tendon/client/TendonCommand.java"] },
     "structuredev": { "src": ["minecraft/kubejs/server_scripts/structure_dev.js"] },
     "testworld": { "src": ["minecraft/kubejs/server_scripts/test_world/runner.js"] },
+    "flywheel_helpers": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperCommand.java", "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperThreads.java"] },
     "fttrees": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/unium/ParityProbe.java"] },
     "biome": { "src": ["minecraft/kubejs/server_scripts/zz_biome_patches.js", "minecraft/kubejs/server_scripts/zz_biome_share.js", "minecraft/kubejs/server_scripts/zz_biome_shots.js", "minecraft/kubejs/server_scripts/zz_unibench.js"] }
   },
@@ -296,8 +297,10 @@
     {
       "id": "pack",
       "title": "Pack tools",
-      "blurb": "Scripts of the pack itself (KubeJS).",
+      "blurb": "Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.",
       "commands": [
+        { "cmd": "/flywheel_helpers", "does": "Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/flywheel_helpers flywheel|higher|none", "does": "Changes it until the game closes: as Flywheel has it (every start), at a higher priority, or not used, so the drawing thread does their work. A trial against hitches over new land.", "side": "client", "op": 0, "use": "check", "example": "/flywheel_helpers higher" },
         { "cmd": "/gas <layers> [<gas>]", "does": "Places a gas cloud of that many layers (steam when no gas is named) at your feet.", "side": "server", "op": 2, "use": "check", "example": "/gas 8 steam" },
         { "cmd": "/gas debug [<section>]", "does": "Prints the gas engine's state, a section at a time.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/gas debug gas|rule [<key>]", "does": "Focuses the debug print on one gas or one rule.", "side": "server", "op": 2, "use": "check" },
