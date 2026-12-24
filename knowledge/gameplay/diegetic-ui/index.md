@@ -39,4 +39,4 @@ The author allowed a throwaway test on 2026-12-22. The real workshop is not buil
 | [Survey](../../../reference/research/2026-12-22-diegetic-ui-survey.md) | What exists for NeoForge 1.21.1, and what was read or only seen described |
 | [In-world interfaces elsewhere](../../../reference/research/2026-12-24-in-world-interfaces.md) | What works and fails in VR and flat games, measured against Helve, and ring or flat for purchases with pictures |
 
-The lobby world is separate research, kept in [ideas](../../ideas.md). The library page says only which parts it could share.
+The lobby world has [its own page](../lobby-world.md). The library page says only which parts it could share.

@@ -98,7 +98,7 @@ function isFixesJar(name) {
 function readProps(file) {
   const out = {};
   for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const m = /^\s*([\w.]+)\s*=\s*(.*?)\s*$/.exec(line);
+    const m = /^\s*([\w.-]+)\s*=\s*(.*?)\s*$/.exec(line);
     if (m && !line.trim().startsWith('#')) out[m[1]] = m[2];
   }
   return out;
@@ -310,4 +310,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { sourceTree, parseManifest, jarStamp, isFixesJar, checkJar, findJdk, parseArgs, indexModrinthVersion, STAMP_KEY, MOD_ID };
+module.exports = { sourceTree, parseManifest, jarStamp, isFixesJar, checkJar, findJdk, parseArgs, readProps, indexModrinthVersion, STAMP_KEY, MOD_ID };

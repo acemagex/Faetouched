@@ -3,7 +3,7 @@ title: Biomes & Lithostitched Injectors
 summary: Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**
   - minecraft/config/biomesoplenty/biome_toggles.json
@@ -41,7 +41,7 @@ For every biome sample point in `minecraft:overworld`, Lithostitched's `Injector
    - **Regions Unexplored placements at default `1000`** (29 active placements; 16 kept RU biomes depend on vanilla targets still existing before step 5).
    - **Reserved for future custom biomes (`1100`):** Runs after pack and RU patches so custom glades sit only inside visible hosts.
 5. **`replace_fully`** (runs last, single pass; removes targets from `possibleBiomes()`):
-   - Rewrites all disabled vanilla, Terralith, and selected cold mod biomes (`priority: 900` on retargeted files).
+   - Rewrites the disabled vanilla and Terralith biomes that step 4 leaves (23 and 45), and selected cold mod biomes (`priority: 900` on retargeted files). The 11 that `retarget_*` files take out slice by slice (vanilla desert, forest, old growth spruce taiga, plains, savanna, snowy plains, taiga; Terralith brushland, forested highlands, highlands, yellowstone) stay in `possibleBiomes()`.
 
 In total, the pack loads **274 injector JSON files** under `minecraft/kubejs/data/faetouched/lithostitched/biome_injector/` alongside **29 RU placements** (303 Overworld injectors logged at startup).
 
@@ -52,10 +52,10 @@ In total, the pack loads **274 injector JSON files** under `minecraft/kubejs/dat
 | `biomesoplenty` | 28 | Config toggle (26) + injector (2) | `minecraft/config/biomesoplenty/biome_toggles.json` |
 | `biomeswevegone` | 27 | Config toggle (25) + injector (2) | `minecraft/config/biomeswevegone/world_generation.json` |
 | `regions_unexplored` | 31 | Config toggle (`"enabled": false`) | `minecraft/config/regions_unexplored/common.json` |
-| `minecraft` | 30 | `lithostitched:replace_fully` | `kubejs/data/faetouched/lithostitched/biome_injector/` |
-| `terralith` | 49 | `lithostitched:replace_fully` | `kubejs/data/faetouched/lithostitched/biome_injector/` |
+| `minecraft` | 30 | `lithostitched:replace_fully` (23) + sliced `retarget_*` `replace_partially` (7) | `kubejs/data/faetouched/lithostitched/biome_injector/` |
+| `terralith` | 49 | `lithostitched:replace_fully` (45) + sliced `retarget_*` `replace_partially` (4) | `kubejs/data/faetouched/lithostitched/biome_injector/` |
 
-BOP's two wastelands (`wasteland`, `wasteland_steppe`) are disabled via toggle (falling back to vanilla desert/badlands and thus into `joshua_desert` / dry replacements) rather than direct rows so river and beach slots stay clean.
+BOP's two wastelands (`wasteland`, `wasteland_steppe`) are disabled via toggle (falling back to vanilla desert/badlands and thus into `joshua_desert` / dry replacements) rather than direct rows, by the author's call: river and stony shore slots go back to vanilla, while hot beaches become `joshua_desert` too.
 
 ## Active Consequences & Tag Impacts
 
@@ -68,7 +68,7 @@ BOP's two wastelands (`wasteland`, `wasteland_steppe`) are disabled via toggle (
 
 - Generate a fresh test world with fixed seed; pregenerate with Chunky and profile with spark.
 - Confirm Lithostitched startup log reports zero codec/registry errors and all 165 disabled biomes show `dims: []` in visualizer exports.
-- Run `/biomeshare` (grid sample without chunk generation) to measure real land shares into `minecraft/local/visualizer/biome-share.json`.
+- Run `/biome share` (grid sample without chunk generation) to measure real land shares into `minecraft/local/visualizer/biome-share.json`. The run of 2026-11-20 (radius 50,000, Y 64, all samples, oceans included: `minecraft:ocean` alone 7.4%) gave vanilla 35.9%, Regions Unexplored 19.1%, Oh The Biomes We've Gone 18.6% and Biomes O' Plenty 12.7%. Every run rewrites the file, so rerun before citing.
 
 ## Open Questions
 

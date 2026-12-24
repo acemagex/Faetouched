@@ -27,7 +27,7 @@ Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.6.0`, requiring H
 
 ## Faetouched Pack Integration Notes
 
-- **Pack-defined schools & Kinds:** Faetouched declares four playstyle school tags (`Summoning`, `Sorcery`, `Ritualism`, `Enchanting`) and four enemy Kinds (`construct`, `living`, `undead`, `elemental`; final immunity profiles await author definition in Segment 5).
+- **Pack-defined schools & Kinds:** Faetouched declares three playstyle school tags (`Summoning`, `Sorcery`, `Ritualism`) and three placeholder Kinds (`k1` to `k3`). `Enchanting` and the four real Kinds (`construct`, `living`, `undead`, `elemental`) come with Segment 5, where the author defines their immunities.
 - **Spared entities (`#cantrip:spared`):** Includes Keeper Wisps (`keeper_wisps`) and custom NPCs (`easy_npc`) so area spells do not scatter death wisps or harm merchants; teammates follow the server's PvP setting.
 - **Third-party mod interactions:**
   - **Apothic Attributes (`2.11.0`):** Physical spells and weapons follow Apothic's armour formula; `cantrip:cannot_crit` disables Apothic's 5% base crit on spells; non-Physical spells carry `neoforge:is_magic`.

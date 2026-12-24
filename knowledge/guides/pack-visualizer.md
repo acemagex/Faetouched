@@ -3,7 +3,7 @@ title: Pack Visualizer Guide
 summary: Building normalized pack data, running the local React/Vite visualizer on port 5178, tab routes and data sources, and maintenance rules.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - visualizer/README.md
   - visualizer/package.json
@@ -46,7 +46,7 @@ In dev mode, the header's data-age indicator turns brass whenever the game has e
 | Professions | `/quests` | `prototypes/professions/` (reference design viewer for FTB Quests layouts, pair matrix, ladders, materials) |
 | Mobs | `/mobs` | Local mob catalog and baked 3D geometry (local-only, git-ignored) |
 | Cast & Places | `/cast` | `visualizer/cast-and-places.json` (open-book worldbuilding/NPC sheets; saved atomically via `/__cast/mutate`) |
-| Magic | `/magic` | `src/tabs/magic.tsx` & `src/shared/magic.ts` (Cantrip/magic design explorer) |
+| Magic | `/magic` | `visualizer/magic-system.json`, the author's form for the parts of Cantrip, saved through the dev server (`src/tabs/magic.tsx`) |
 | Commands | `/commands` | `visualizer/commands.json` (single source shared with root `COMMANDS.md`) |
 | Board | `/board` | Maintainer-only local `.board/` viewer (`tools/board-page.js` at `/__board`; see [Job Board](../maintainer/job-board.md)) |
 
