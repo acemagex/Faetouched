@@ -225,6 +225,7 @@ test('a name matching two jars is refused', () => {
 });
 test('no match is an error', () => {
   assert.throws(() => findJar('absent', folder), /no jar/);
+  assert.throws(() => findJar('twi', folder), /whole word; it begins the name of twilightforest-1.0.jar/);
 });
 fs.rmSync(folder, { recursive: true });
 

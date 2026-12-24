@@ -1,9 +1,9 @@
 ---
 title: "Knack Commands"
-summary: "Reference for /knack subcommands: listing, granting, removing, swapping, inspecting runs, and ending active runs."
+summary: "Reference for /knack subcommands: listing, granting, removing, inspecting runs, ending active runs, and clearing cooldowns."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/knack/src/main/java/dev/acemagex/knack/command/**
 depends_on:
