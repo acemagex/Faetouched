@@ -43,6 +43,11 @@ record TextLayout<T>(List<Row<T>> rows, float left, float right, float bottom) {
         return Math.max(1, (int) Math.floor(t.width() / pixel(t) + 1e-3) - 2 * margin(t));
     }
 
+    /** Whether two texts are laid out alike: everything {@link #of} reads. Where a text is and its colours are not in it. */
+    static boolean alike(final Drawing.Text a, final Drawing.Text b) {
+        return a.width() == b.width() && a.row() == b.row() && a.centred() == b.centred() && margin(a) == margin(b) && a.lines().equals(b.lines());
+    }
+
     /**
      * Lays out a text. {@code split} breaks a line into rows of at most so many pixels (none for a line without words,
      * which then takes one {@code blank} row), {@code width} measures a row.
