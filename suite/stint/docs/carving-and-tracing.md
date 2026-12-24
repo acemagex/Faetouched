@@ -53,7 +53,7 @@ The block has no item of its own while it is whole. A mod decides which item sta
   1. The initial press chips the aimed face.
   2. While held, each subsequent chip applies only when the crosshair moves onto a **new** face — never digging straight into faces uncovered by the current stroke under an unmoved or leaning crosshair, even while walking (`CarveFrames.drag`).
   3. Any face uncovered during the stroke is skipped until the crosshair leaves it and later returns, allowing intentional back-and-forth passes to dig deeper.
-- **Prediction & server replay:** Because quick sweeps cross more than 20 cells/sec, the client decides chips post-picker (`RenderLevelStageEvent.AFTER_SKY`) and sends short chip batches inside Heddle `HOLD` pick samples. The server replays every chip in order against its authoritative mask, rejecting out-of-reach or occluded faces.
+- **Prediction & server replay:** Because quick sweeps cross more than 20 cells/sec, the client decides chips post-picker (`RenderLevelStageEvent.AFTER_SKY`) and sends short chip batches inside Heddle `HOLD` pick samples. The server replays every chip in order against its authoritative mask, rejecting out-of-reach or occluded faces. A pass that draws another dimension through a portal (Immersive Portals switches the client's level for it) is skipped (`OwnView`), or the stroke would forget the face it has just laid bare and chip it again; the pattern editor skips it too.
 
 ### Visual Guides & No-Warning Ruin
 
