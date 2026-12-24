@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 341,
-  "total_kb": 2195.9,
+  "doc_count": 342,
+  "total_kb": 2197.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2772,9 +2772,9 @@
       "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2723,
-      "kb": 2.7,
+      "updated": "2026-12-24",
+      "bytes": 2861,
+      "kb": 2.8,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2792,6 +2792,7 @@
         "knowledge/lessons/node-tools.md",
         "knowledge/lessons/pack.md",
         "knowledge/lessons/powershell.md",
+        "knowledge/lessons/server-rows.md",
         "knowledge/lessons/shells-and-git.md",
         "knowledge/lessons/suite-and-testing.md",
         "knowledge/lessons/visualizer.md",
@@ -2906,6 +2907,29 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/lessons/server-rows.md": {
+      "id": "knowledge/lessons/server-rows.md",
+      "title": "Lessons: Writing Server Rows & Planted Faults",
+      "summary": "Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 1885,
+      "kb": 1.8,
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/main/java/**/test/**",
+        "suite/*/src/test/java/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/lessons/shells-and-git.md": {
       "id": "knowledge/lessons/shells-and-git.md",
       "title": "Lessons: Shells, Jars & Git",
@@ -2951,6 +2975,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/guides/testing/headless-server.md",
+        "knowledge/lessons/server-rows.md",
         "knowledge/maintainer/delegation-and-briefs.md"
       ]
     },
