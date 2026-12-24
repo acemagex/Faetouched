@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,6 +26,9 @@ public final class Carving {
 
     /** Planing's tag bit (the bit Heddle 0.14.0's test handler uses, B-183). */
     public static final int PLANE = 16;
+    /** Toward the lower side of the face's first, and of its second, other axis. */
+    private static final int LEAN_A = 4;
+    private static final int LEAN_B = 8;
 
     private Carving() {
     }
@@ -32,7 +36,7 @@ public final class Carving {
     /** A chip's tag from its size and where in the cell the crosshair is (fractions 0 to 1 along the face's two other axes). */
     public static int tag(final int size, final double fracA, final double fracB) {
         final int s = Math.max(1, Math.min(3, size));
-        return s | (fracA < 0.5 ? 4 : 0) | (fracB < 0.5 ? 8 : 0);
+        return s | (fracA < 0.5 ? LEAN_A : 0) | (fracB < 0.5 ? LEAN_B : 0);
     }
 
     /** A chip's tag from its size and the point the crosshair hit, in cell units of the grid's frame. */
@@ -65,7 +69,7 @@ public final class Carving {
         // n cells into the material: away from the face's outward normal
         if (normal[axis] > 0) c[axis] -= n - 1;
         final int[] other = otherAxes(face);
-        final boolean[] lean = {(tag & 4) != 0, (tag & 8) != 0};
+        final boolean[] lean = {(tag & LEAN_A) != 0, (tag & LEAN_B) != 0};
         for (int i = 0; i < 2; i++) c[other[i]] += -((n - 1) / 2) - (n % 2 == 0 && lean[i] ? 1 : 0);
         return new int[] {c[0], c[1], c[2], n};
     }
@@ -106,6 +110,23 @@ public final class Carving {
             }
         }
         return out;
+    }
+
+    /**
+     * The same chip on a grid turned about its upright middle, where its cell is {@code cell} (0.20.0): it takes the same cells
+     * there. The two lean bits go with the sides they lean toward.
+     */
+    public static CellChip turned(final CellChip chip, final int cell, final Rotation r) {
+        final Direction face = r.rotate(chip.face());
+        final int[] from = otherAxes(chip.face());
+        final int[] to = otherAxes(face);
+        int tag = chip.tag() & ~(LEAN_A | LEAN_B);
+        for (int i = 0; i < 2; i++) {
+            final boolean low = (chip.tag() & (i == 0 ? LEAN_A : LEAN_B)) != 0;
+            final Direction side = r.rotate(Direction.fromAxisAndDirection(Direction.Axis.VALUES[from[i]], low ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE));
+            if (side.getAxisDirection() == Direction.AxisDirection.NEGATIVE) tag |= side.getAxis().ordinal() == to[0] ? LEAN_A : LEAN_B;
+        }
+        return new CellChip(cell, face, tag);
     }
 
     /**

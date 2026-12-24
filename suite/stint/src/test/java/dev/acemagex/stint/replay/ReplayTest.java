@@ -1,0 +1,277 @@
+package dev.acemagex.stint.replay;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.acemagex.heddle.api.Anchor;
+import dev.acemagex.heddle.api.CellChip;
+import dev.acemagex.heddle.api.CellGrid;
+import dev.acemagex.heddle.api.CellMask;
+import dev.acemagex.heddle.api.CellReplay;
+import dev.acemagex.heddle.api.CellSnapshot;
+import dev.acemagex.heddle.api.CellWorld;
+import dev.acemagex.heddle.api.PickSample;
+import dev.acemagex.stint.step.CarveStep;
+import dev.acemagex.stint.step.Carving;
+import dev.acemagex.stint.test.CarveSweep;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
+
+/**
+ * 0.20.0: a carving recorded, saved, read and played at another piece turned another way takes the same cells, chip for chip, and
+ * has the same chips refused for the same reasons. Heddle's own replay judges both; the rows act-log and act-replay do it in a world.
+ */
+class ReplayTest {
+
+    private static final int N = 16;
+    private static final UUID CARVER = new UUID(1, 2);
+    private static final ResourceLocation FILE = ResourceLocation.parse("test:log");
+    private static final ResourceLocation SEQUENCE = ResourceLocation.parse("test:carving");
+    private static final ResourceLocation OTHER = ResourceLocation.parse("test:other");
+    private static final List<Recording.Step> STEPS = List.of(new Recording.Step("mark", ResourceLocation.parse("stint:mark")), new Recording.Step("carve", CarveStep.ID));
+    private static final CarveStep.Settings FINE = settings(16);
+
+    private static CarveStep.Settings settings(final int resolution) {
+        return new CarveStep.Settings(resolution, List.of(), Optional.empty(), Optional.empty(), Optional.empty(), true, CarveStep.Look.DEFAULT);
+    }
+
+    /** A block with a corner off, so that it does not look the same turned. */
+    private static CellGrid block() {
+        final CellGrid g = CellGrid.full(N, N, N, N);
+        final IntArrayList off = new IntArrayList();
+        for (int y = 9; y < N; y++) for (int x = 0; x < 4; x++) for (int z = 12; z < N; z++) off.add(g.index(x, y, z));
+        g.remove(off);
+        return g;
+    }
+
+    private static CellGrid turned(final CellGrid g, final Rotation r) {
+        return CellGrid.of(new CellSnapshot(9, 0, Turn.cells(g.mask(), r)));
+    }
+
+    private static CellWorld standing(final BlockPos at) {
+        return new CellWorld() {
+            @Override public Vec3 toWorld(final Vec3 p) { return p.scale(1.0 / N).add(at.getX(), at.getY(), at.getZ()); }
+            @Override public double slack() { return 0; }
+        };
+    }
+
+    /** What the carve step does with an act: Heddle's replay, by the act's own eye, reach and tally. */
+    private static void carve(final CellGrid grid, final BlockPos at, final CarveStep.Chips c) {
+        c.refused().addAll(CellReplay.replay(grid, c.sample(), standing(at), c.eye(), c.reach(), CarveStep.LIMITS, c.tally(), x -> Carving.cells(grid, x)).refused());
+    }
+
+    /** One act as the recorded carver did it: the cells left after it, and what of it was refused. */
+    private record Done(int tick, CellMask left, List<CellReplay.Refusal> refused) { }
+
+    private static final class Bench {
+        final BlockPos at;
+        final Rotation facing;
+        final CellGrid grid;
+        final ActLog log;
+        final List<Done> done = new ArrayList<>();
+        long now = 5_000;
+
+        Bench(final BlockPos at, final Rotation facing) {
+            this.at = at;
+            this.facing = facing;
+            this.grid = turned(block(), facing);
+            this.log = new ActLog(FILE, SEQUENCE, STEPS, new Recording.Start(Optional.of(block().mask()), Map.of()), new Frame(at, facing), now, CARVER);
+        }
+
+        /** A chip or more as the pick path hands them over. {@code eye}: from the piece's corner. */
+        int act(final PickSample s, final CellReplay.StrokeTally tally, final Vec3 eye) {
+            final CarveStep.Chips c = new CarveStep.Chips(s, tally, eye.add(Vec3.atLowerCornerOf(at)), 4.5, new ArrayList<>());
+            log.taken(Optional.of(CARVER), "carve", CarveStep.ID, FINE, c, now);
+            carve(grid, at, c);
+            done.add(new Done((int) (now - 5_000), grid.mask(), List.copyOf(c.refused())));
+            return c.refused().size();
+        }
+
+        /** A held drag across the south face, in frames of 60 a second. */
+        void drag(final Vec3 from, final Vec3 to, final int size) {
+            final CellReplay.StrokeTally tally = new CellReplay.StrokeTally();
+            final Vec3 eye = new Vec3(0.4, 1.1, 3.1);
+            CarveSweep.run(grid.copy(), eye, from, to, 60, 0.5, size, CarveSweep.Order.HOVER_NOW, true, CarveStep.LIMITS, at, s -> {
+                now = Math.max(now, 5_000 + done.size() / 3);
+                return act(s, tally, eye);
+            }, () -> grid);
+        }
+
+        void chip(final CellReplay.StrokeTally tally, final Vec3 eye, final int cell, final Direction face, final int tag, final int millis) {
+            act(PickSample.hit(new Anchor.Face(at, face, 0.5F, 0.5F), face, cell, millis).withChips(List.of(new CellChip(cell, face, tag))), tally, eye);
+        }
+    }
+
+    /** Two drags, a stroke faster than the server allows, and chips from too far off. */
+    private static Bench carved(final BlockPos at, final Rotation facing) {
+        final Bench c = new Bench(at, facing);
+        c.drag(new Vec3(0.1, 0.8, 1), new Vec3(0.9, 0.3, 1), 2);
+        c.now += 7;
+        c.drag(new Vec3(0.3, 0.9, 1), new Vec3(0.35, 0.1, 1), 3);
+        final CellReplay.StrokeTally fast = new CellReplay.StrokeTally();
+        final Vec3 above = new Vec3(0.6, 2.4, 0.3);
+        for (int i = 0; i < 15 * 15; i++) c.chip(fast, above, c.grid.index(i % 15, 15, i / 15), Direction.UP, 1, 0);
+        // only just out of reach of some of the west face, so which are refused hangs on where the eye is
+        final CellReplay.StrokeTally far = new CellReplay.StrokeTally();
+        for (int z = 0; z < N; z++) c.chip(far, new Vec3(-5.3, 0.5, -1.2), c.grid.index(0, 4, z), Direction.WEST, 1, 40 * z);
+        return c;
+    }
+
+    private static Recording saved(final Recording r) {
+        final Tag t = Recording.CODEC.encodeStart(NbtOps.INSTANCE, r).getOrThrow();
+        final Recording back = Recording.CODEC.parse(NbtOps.INSTANCE, t).getOrThrow();
+        assertEquals(r, back);
+        return back;
+    }
+
+    private static long refusedFor(final Bench c, final CellReplay.Reason why) {
+        return c.done.stream().flatMap(d -> d.refused().stream()).filter(f -> f.reason() == why).count();
+    }
+
+    @Test
+    void theSameCarvingComesOutHoweverThePieceStands() {
+        for (final Rotation facing : new Rotation[] {Rotation.NONE, Rotation.CLOCKWISE_90}) {
+            final Bench was = carved(new BlockPos(30, 64, -7), facing);
+            // controls: it took cells, and chips were refused by pace and by reach, some of each let through
+            final int taken = block().mask().count() - was.grid.mask().count();
+            assertTrue(taken > 300, "only " + taken + " cells taken");
+            assertTrue(refusedFor(was, CellReplay.Reason.RATE) > 0 && refusedFor(was, CellReplay.Reason.RATE) < 100, "by pace: " + refusedFor(was, CellReplay.Reason.RATE));
+            assertTrue(refusedFor(was, CellReplay.Reason.OUT_OF_REACH) > 0 && refusedFor(was, CellReplay.Reason.OUT_OF_REACH) < N, "by reach: " + refusedFor(was, CellReplay.Reason.OUT_OF_REACH));
+            final Recording rec = saved(was.log.recording());
+            assertEquals(was.done.size(), rec.acts().size());
+            for (final Rotation turn : Rotation.values()) {
+                final BlockPos there = new BlockPos(-812, -3, 4_001);
+                final CellGrid grid = turned(block(), turn);
+                final Rotation between = turn.getRotated(Turn.back(facing));
+                final int[] played = {0};
+                final long begun = 77_000;
+                final long[] now = {begun};
+                final Replay play = new Replay(rec, new Frame(there, turn), begun, (step, act) -> {
+                    assertEquals("carve", step);
+                    final CarveStep.Chips c = (CarveStep.Chips) act;
+                    carve(grid, there, c);
+                    final Done want = was.done.get(played[0]);
+                    final String at = facing + " to " + turn + ", act " + played[0];
+                    assertEquals(want.tick(), now[0] - begun, at);
+                    assertEquals(Turn.cells(want.left(), between), grid.mask(), at);
+                    assertEquals(want.refused().stream().map(f -> new CellReplay.Refusal(Carving.turned(f.chip(), Turn.cell(f.chip().cell(), N, between), between), f.reason())).toList(), c.refused(), at);
+                    played[0]++;
+                    return Optional.empty();
+                });
+                for (; !play.over() && now[0] < begun + 1_000; now[0]++) play.tick(now[0]);
+                assertEquals(Optional.empty(), play.stopped());
+                assertEquals(was.done.size(), played[0]);
+            }
+        }
+    }
+
+    @Test
+    void theEyeIsTheCarversWhereverTheWorkerStands() {
+        final Bench c = new Bench(BlockPos.ZERO, Rotation.NONE);
+        c.chip(new CellReplay.StrokeTally(), new Vec3(0.5, 1.6, 3), c.grid.index(8, 8, 15), Direction.SOUTH, 1, 0);
+        final List<Vec3> eyes = new ArrayList<>();
+        new Replay(c.log.recording(), new Frame(new BlockPos(10, 0, 0), Rotation.CLOCKWISE_90), 0, (step, act) -> {
+            eyes.add(((CarveStep.Chips) act).eye());
+            return Optional.empty();
+        }).tick(0);
+        // south of the piece becomes west of it
+        assertEquals(1, eyes.size());
+        assertEquals(0, new Vec3(10 - 2, 1.6, 0.5).distanceTo(eyes.get(0)), 1e-9, "" + eyes);
+    }
+
+    @Test
+    void itStopsAtTheFirstActRefusedAndSaysWhich() {
+        final Recording rec = carved(BlockPos.ZERO, Rotation.NONE).log.recording();
+        final int[] handed = {0};
+        final Replay play = new Replay(rec, new Frame(BlockPos.ZERO, Rotation.NONE), 0, (step, act) -> ++handed[0] == 3 ? Optional.of("too far") : Optional.empty());
+        for (int t = 0; t < 200; t++) play.tick(t);
+        assertTrue(play.over());
+        assertEquals(3, handed[0]);
+        assertEquals(Optional.of("act 3 of " + rec.acts().size() + " was not taken: too far"), play.stopped());
+    }
+
+    @Test
+    void anActThatCannotBeReadStopsItToo() {
+        final Recording rec = new Recording(FILE, SEQUENCE, STEPS, new Recording.Start(Optional.empty(), Map.of()), List.of(new Recording.Act(0, "carve", new CompoundTag())), Optional.empty());
+        final Replay play = new Replay(rec, new Frame(BlockPos.ZERO, Rotation.NONE), 0, (step, act) -> Optional.empty());
+        play.tick(0);
+        assertEquals(Optional.of("act 1 of 1 was not taken: it cannot be read"), play.stopped());
+    }
+
+    private static CarveStep.Chips chips(final Anchor hit) {
+        return new CarveStep.Chips(PickSample.hit(hit, Direction.UP, 0, 0).withChips(List.of(new CellChip(0, Direction.UP, 1))), new CellReplay.StrokeTally(), Vec3.ZERO, 4.5, new ArrayList<>());
+    }
+
+    private static ActLog log() {
+        return new ActLog(FILE, SEQUENCE, STEPS, new Recording.Start(Optional.empty(), Map.of()), new Frame(BlockPos.ZERO, Rotation.NONE), 0, CARVER);
+    }
+
+    @Test
+    void aLogThatMissesSomethingSaysWhatAndIsNotPlayed() {
+        final CarveStep.Chips chip = chips(new Anchor.Face(BlockPos.ZERO, Direction.UP, 0.5F, 0.5F));
+        final Recording.Start start = new Recording.Start(Optional.empty(), Map.of());
+        final ActLog whole = log();
+        whole.taken(Optional.of(CARVER), "carve", CarveStep.ID, FINE, chip, 3);
+        assertEquals(Optional.empty(), whole.recording().lacks());
+        assertEquals(Optional.empty(), whole.recording().unfit(SEQUENCE, STEPS, start));
+
+        final ActLog helped = log();
+        helped.taken(Optional.of(CARVER), "carve", CarveStep.ID, FINE, chip, 3);
+        helped.taken(Optional.of(new UUID(3, 4)), "carve", CarveStep.ID, FINE, chip, 4);
+        helped.taken(Optional.of(CARVER), "carve", CarveStep.ID, FINE, chip, 5);
+        assertEquals(Optional.of("not only its player worked on it"), helped.recording().lacks());
+        assertEquals(1, helped.recording().acts().size());
+        assertEquals(Optional.of("the recording is not whole: not only its player worked on it"), saved(helped.recording()).unfit(SEQUENCE, STEPS, start));
+
+        // a step type with no form, a carving of real blocks, a hit on something that is no block
+        final ActLog other = log();
+        other.taken(Optional.of(CARVER), "sing", OTHER, FINE, chip, 3);
+        assertEquals(Optional.of("the acts of its step sing (test:other) have no form to keep"), other.recording().lacks());
+        final ActLog coarse = log();
+        coarse.taken(Optional.of(CARVER), "carve", CarveStep.ID, settings(1), chip, 3);
+        assertTrue(coarse.recording().lacks().isPresent());
+        final ActLog zone = log();
+        zone.taken(Optional.of(CARVER), "carve", CarveStep.ID, FINE, chips(new Anchor.ZonePoint(Vec3.ZERO, Direction.UP)), 3);
+        assertTrue(zone.recording().lacks().isPresent());
+    }
+
+    @Test
+    void itIsPlayedOnlyOnWorkThatStartsTheSame() {
+        final CellMask cells = block().mask();
+        final CellMask guide = Carving.guide(N, N, N, N, List.of(new int[] {6, 0, 6, 9, 16, 9}), new IntArrayList());
+        final Recording.Start start = new Recording.Start(Optional.of(cells), Map.of("carve", guide));
+        final Recording rec = saved(new Recording(FILE, SEQUENCE, STEPS, start, List.of(), Optional.empty()));
+        assertEquals(Optional.empty(), rec.unfit(SEQUENCE, STEPS, start));
+        assertEquals(Optional.of("the steps of test:carving changed since it was recorded"), rec.unfit(OTHER, STEPS, start));
+        assertEquals(Optional.of("the steps of test:carving changed since it was recorded"), rec.unfit(SEQUENCE, List.of(STEPS.get(1), STEPS.get(0)), start));
+        // turned the wrong way it is another piece, and another guide
+        final CellMask wrong = Turn.cells(cells, Rotation.CLOCKWISE_90);
+        assertNotEquals(cells, wrong);
+        assertEquals(Optional.of("the piece does not start as the recorded one did"), rec.unfit(SEQUENCE, STEPS, new Recording.Start(Optional.of(wrong), Map.of("carve", guide))));
+        assertEquals(Optional.of("the piece is to be carved into something else"),
+                rec.unfit(SEQUENCE, STEPS, new Recording.Start(Optional.of(cells), Map.of("carve", Turn.cells(guide, Rotation.CLOCKWISE_90)))));
+    }
+
+    @Test
+    void aRecordingOfAnotherFormatIsNotRead() {
+        final CompoundTag t = (CompoundTag) Recording.CODEC.encodeStart(NbtOps.INSTANCE, log().recording()).getOrThrow();
+        assertEquals(1, t.getInt("format"));
+        t.putInt("format", 2);
+        assertFalse(Recording.CODEC.parse(NbtOps.INSTANCE, t).isSuccess());
+    }
+}

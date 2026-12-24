@@ -382,6 +382,11 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
         return st.guide().or(() -> patternOf(s, e).flatMap(dev.acemagex.stint.pattern.Patterns::get).map(dev.acemagex.stint.pattern.PatternFile::cells)).filter(m -> m.fits(g));
     }
 
+    /** The cells a step would carve a workpiece to, were it to begin now; none at resolution 1, or when it could not begin (0.20.0). */
+    public static Optional<CellMask> guideNow(final Settings s, final Workpiece.Entity e) {
+        return s.resolution() == Workpiece.RESOLUTION ? guide(s, State.NONE, e) : Optional.empty();
+    }
+
     static Optional<Piece> piece(final StepContext<Settings, State> ctx) {
         final Settings s = ctx.settings();
         final List<BlockPos> members = ctx.record().target().members();
