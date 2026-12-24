@@ -11,7 +11,7 @@ depends_on:
 ---
 # Trellis Gameplay Rules & Mechanics
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.0`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
 
 ## Staking, Board Layers & Edge Rules
 
