@@ -14,6 +14,11 @@ public record WordPlace(int x, int y) {
     /** Kept free around the crosshair's middle. */
     static final int CROSS = 10;
 
+    /** Whether its place has gone out of view to the side. Above or below it a word stays: one works a tall thing close by. */
+    public static boolean aside(final int screenWide, final int atX) {
+        return atX < 0 || atX > screenWide;
+    }
+
     /**
      * @param wide how wide the word is
      * @param high how high the word is
