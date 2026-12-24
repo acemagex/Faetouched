@@ -34,6 +34,14 @@ public interface TracePathSource {
     }
 
     /**
+     * Whether a trace's paths are worked out afresh each time a player takes the stint up before anything of them is traced
+     * (since 0.17.0): for a source that goes by where the player stands. False by default: the paths a step began with stay.
+     */
+    default boolean againUntilTraced(final Object settings) {
+        return false;
+    }
+
+    /**
      * What a trace's paths are drawn on when it is no whole block face, worked out right after {@link #paths} and kept with
      * them (since 0.17.0). Empty by default: the block faces the paths lie on. A {@code stint:chisel} step never asks.
      */

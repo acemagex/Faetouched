@@ -1,6 +1,7 @@
 package dev.acemagex.stint.step;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -68,6 +69,13 @@ class SurfaceGridTest {
         assertEquals(java.util.Map.of(), step.numbers(null, lying((byte) 3, (byte) 4)), "round a corner");
         assertEquals(java.util.Map.of(), step.numbers(null, lying((byte) 6)), "on no side it knows");
         assertEquals(java.util.Map.of(), step.numbers(null, TraceStep.State.NONE), "not begun");
+    }
+
+    @Test
+    void pathsMayBeDrawnAgainUntilSomeOfThemIsTraced() {
+        assertTrue(TraceStep.untouched(TraceStep.State.NONE));
+        final TraceStep.State s = new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of(), new long[] {0, 4}, 3, 1, 0, 0, 0, java.util.List.of(), 0, java.util.List.of(), java.util.Optional.empty());
+        assertFalse(TraceStep.untouched(s));
     }
 
     private static TraceStep.State lying(final Byte... sides) {
