@@ -3,7 +3,7 @@ title: "Heddle Testing & Verification"
 summary: "Plain JUnit test suite, build rule mutants, bare-server runs, Rule 8 world-fault checks, and the /heddle test switch."
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/heddle/src/test/java/**
   - suite/heddle/testing/**
@@ -17,12 +17,12 @@ Heddle is verified across four layers without requiring a full modpack install f
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :heddle:test` or `node tools/suite.js check`. Eighty test classes cover every pure subsystem without starting Minecraft:
+Run with `./suite/gradlew -p suite :heddle:test` or `node tools/suite.js check`. The test classes cover every pure subsystem without starting Minecraft:
 
 - **Rules & registries:** Context subjects, random seeds, vanilla predicates/loot bridge, late binding, reserved keys, `answersOnClient` default safety, mergers with rational remainders, `DataFormat`.
 - **Services & arbitration:** `Activities` exclusivity/priorities/player clock, `InputClaims` band resolution, `PlayerData`, `Targets` flood fills and unloaded-chunk safety, `ZoneWatches` disturbance causes and non-chunk-loading reads, `ChunkHolds` line, caps, clocks and save (`HoldBookTest`) and which chunks they keep (`HoldPlanTest`), clocks and curves (`TimeCurveTest`), stacks in a stack (`PartWalkTest`), `Describers`, `Worn`.
 - **Timed input & calibration:** `BeatClockTest`, `BeatCueTest`, `BeatLedgerTest`, `TimingReadoutTest`, `CalibrationTest`.
-- **Scenes, picking & carving:** Scene size caps, props/drawings/darken-grain layer sorting, pick ray hit tests (`Boxes`, `Cells`, `Faces`), `CellGrid` snapshot/change codecs, `CellReplay` validation, `CellShapes` exact collision, `CarveCubeTest`, `PlaneChipTest`, `FaceOutline` edge visibility, and first-load `ClientConfigTest`.
+- **Scenes, picking & carving:** Scene size caps, props/drawings/darken-grain layer sorting, pick ray hit tests (`Boxes`, `Cells`, `Faces`), `CellGrid` snapshot/change codecs, `CellReplay` validation, `CellShapes` exact collision, `CarveCubeTest` (cubes and whole planes), `FaceOutline` edge visibility, and first-load `ClientConfigTest`.
 
 All JUnit tests run in `build/test-run` and avoid triggering `BuiltInRegistries` bootstrap (pass registry types via injected functions and use translation keys rather than rich hover-event JSON components).
 
@@ -44,6 +44,6 @@ All JUnit tests run in `build/test-run` and avoid triggering `BuiltInRegistries`
 
 Enable Heddle's built-in test commands, test workpiece block, and test guards via:
 - JVM property `-Dheddle.test=true`, or
-- Operator command `/heddle test on|off` (writes git-ignored `local/heddle-test.json` for the next launch; fake-player test activities remain JVM-property only).
+- Operator command `/heddle test on|off` (writes git-ignored `local/heddle-test.json` for the next launch; fake-player test activities need the JVM property or `debug.allow_fake_players` in the server config).
 
-Client diagnostic commands under the switch include `/heddle test draw`, `/heddle test scene`, `/heddle test carve`, `/heddle test chip`, `/heddle test timed`, `/heddle look`, and `/heddle timing`.
+Client diagnostic commands under the switch include `/heddle test draw`, `/heddle test scene`, `/heddle test carve`, `/heddle test chip`, and `/heddle test timed`. `/heddle look` and `/heddle timing` are always there, without the switch.

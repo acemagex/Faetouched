@@ -3,7 +3,7 @@ title: "BetterNether: New Dawn"
 summary: Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations disabled while worldgen and items stay open.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/betternether/**
 relates_to:
@@ -14,7 +14,7 @@ relates_to:
 
 # BetterNether: New Dawn
 
-**Mod ID:** `betternether` `21.0.35` (unofficial BetterNether continuation; requires [BCLib](bclib.md) `21.0.35`, [WorldWeaver](../../../archive/mods-legacy/wover.md), [WunderLib](../../../archive/mods-legacy/wunderlib.md); required by [Dynamic Trees - BetterNether](../../../archive/mods-legacy/dtbetternether.md)). Registers `648` blocks, `687` items, `7` entity types, `0` custom recipe types, and `728` recipes.
+**Mod ID:** `betternether` `21.0.35` (unofficial BetterNether continuation; requires [BCLib](bclib.md) `21.0.35`, [WorldWeaver](../../../archive/mods-legacy/wover.md), [WunderLib](../../../archive/mods-legacy/wunderlib.md); required by [Dynamic Trees - BetterNether](../../../archive/mods-legacy/dtbetternether.md)). Registers `660` blocks, `702` items, `7` entity types, `0` custom recipe types, and `728` recipes.
 
 ## Role in Faetouched
 
@@ -40,7 +40,7 @@ Retained for Nether worldgen, atmosphere, and materials:
 
 ## Test Pack
 
-`test` — adds 687 items, 648 blocks, 7 entities, and worldgen (`reference/testpack-tiers.json`).
+`test` — adds blocks, items, entities, and worldgen (`reference/testpack-tiers.json`).
 
 ## Open Questions
 

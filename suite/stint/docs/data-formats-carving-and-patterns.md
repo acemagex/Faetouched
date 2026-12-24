@@ -73,7 +73,7 @@ The client draws the guide path and the growing stroke. Each sample of the held 
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `path` | required | A path source: `type` names a registered source (Stint's own is `stint:points`), and its other keys are that source's settings. An unknown or missing `type` is refused |
+| `path` | required | A path source: `type` names a registered source (Stint's own are `stint:points` and `stint:web`, both below), and its other keys are that source's settings. An unknown or missing `type` is refused |
 | `tolerance` | 0.06 | Blocks: a sample farther than this from every path is off it (about one cell at 16 a block). 0.01 to 1 |
 | `complete` | 0.95 | The share of the paths' length that must be covered. 0.1 to 1 |
 | `stroke` | none | (0.16.0) `{ "within": 20 }`: the first stroke is the only one, and may take that many ticks of the server, 1 to 1,200, from the press. However it ends, the step passes with the coverage and accuracy so far. A `length` beside it is then the time to begin the stroke |
