@@ -3,7 +3,7 @@ title: "Nock Architecture: Bend, Pull & Tillering Stick"
 summary: "How Nock works out a bow's bend and its limit, why a pull needs no messages, how a bow is strung and shoots, and which files the author replaces."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/nock/src/main/java/dev/acemagex/nock/**
   - suite/nock/src/main/resources/**
@@ -76,6 +76,12 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 `LongbowItem` tells the game how long its own bow would have been drawn, so an arrow's power and what other mods hear of the shot are as for that bow. One without the component shoots as the game's. It takes the game's bow enchantments. Two worn ones cannot be put together in a crafting grid, which would forget what they were.
 
 **Not as the game's bow yet:** the hand in first person is drawn back over the game's 20 ticks whatever the weight; the other hand stays in view during a draw; a skeleton shoots with it at its own speed and spread.
+
+**Traps found here (2026-12-24),** for any item that carries a component of its own:
+
+- `Inventory.add` says yes and drops nothing when a creative player's inventory is full, so the item is lost. `ItemHandlerHelper.giveItemToPlayer` lays it at their feet.
+- The game's repair recipe makes a new stack of two worn ones and forgets every component but the enchantments that are curses. `Item.Properties.setNoRepair()` keeps them out of it and out of the grindstone.
+- An item copied by hand into another (name, then enchantments, then lore) always forgets one. `ItemStack.transmuteCopy` takes all, and the few that must go are removed after it.
 
 ## The Tillering Stick
 
