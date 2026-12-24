@@ -253,24 +253,32 @@ final class FellRows {
             s.later(once, () -> {
                 a.letGo();
                 s.check(s.falling().isEmpty() && a.step(Feller.BACK_CUT).state() == StepState.PENDING, "let go too early it did not stand");
+                sawn(s, a, once, "let go");
                 a.press();
                 s.check(b.touch() instanceof StintStart.Refused, "somebody else took the saw out of their hands");
                 s.later(once, () -> {
                     a.walkOff();
+                    sawn(s, a, 2 * once, "gone from");
                     s.later(Saw.whole(RADIUS), () -> {
                         s.check(s.falling().isEmpty(), "it fell with nobody at it");
                         final StintStart taken = b.touch();
                         s.check(taken instanceof StintStart.Resumed, "nobody else can go on with it: " + taken);
-                        // had anything been forgotten, it would not creak yet when they go
                         b.press();
                         s.later(Saw.whole(RADIUS) - 2 * once - Saw.CREAKS / 2, () -> {
                             b.walkOff();
+                            sawn(s, b, Saw.whole(RADIUS) - Saw.CREAKS, "gone from in the creak");
                             s.later(Saw.CREAKS, () -> goesOn(s, a));
                         });
                     });
                 });
             });
         });
+    }
+
+    /** So many ticks of the back cut are done, give or take the one a hold may begin or end in. */
+    private static void sawn(final Scene s, final Feller by, final int ticks, final String when) {
+        final double done = (1 - by.hinge()) * Saw.whole(RADIUS);
+        s.check(Math.abs(done - ticks) <= 1.01, when + ", " + done + " ticks of the cut are kept, not " + ticks);
     }
 
     /** Left in the creak it still stands, and the next one has all of the creak to let go in. */
