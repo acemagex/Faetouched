@@ -78,7 +78,7 @@ public final class StrokeRows implements PickHandler {
             return endedAcross == null && heard.contains(PickPhase.PRESS);
         }
 
-        /** Whether there is something to judge: the stroke ended, or the player is across. At once, so that no later end passes for the crossing's. */
+        /** Whether there is something to judge: the stroke ended, or the player is across. At the first look, so that an end some ticks later does not pass for the crossing's; another one in the crossing's own tick still would. */
         boolean decided(final boolean across) {
             return endedAcross != null || across;
         }
