@@ -15,7 +15,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
-const { withBuildSlot } = require('./headless-slots.js');
+const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
 const { mainFolder } = require('./game-guard.js');
 const { SUITE_MODS } = require('./suite.js');
 
@@ -171,8 +171,7 @@ function compileJarArgs() {
   });
 }
 
-function copySuite(dir) {
-  const suite = path.join(ROOT, 'suite');
+function copySuite(dir, suite = path.join(ROOT, 'suite')) {
   const spike = path.join(suite, 'spike');
   const skip = new Set(['build', '.gradle', 'run']);
   const outputAt = (src) => skip.has(path.basename(src)) && path.relative(suite, src).split(path.sep).length <= 2;
@@ -186,8 +185,8 @@ function trellisTests(jdk, dir, jars) {
   const env = { ...process.env, JAVA_HOME: jdk.home };
   const r = withBuildSlot('trellis mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true });
-  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true, minutes: PIECE_MINUTES });
+  return { status: r.status, timedOut: r.timedOut, out: (r.stdout || '') + (r.stderr || '') };
 }
 
 function main() {
@@ -208,7 +207,7 @@ function main() {
     console.log('trellis-mutants: the clean copy passes');
     chosen.forEach((m, i) => {
       const dir = path.join(base, `m${i}`);
-      copySuite(dir);
+      copySuite(dir, clean); // not the folder again: a merge into it meanwhile would test code the clean run never saw
       const file = path.join(dir, m.file);
       const text = fs.readFileSync(file, 'utf8');
       if (text.split(m.from).length !== 2) throw new Error(`trellis-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
@@ -216,7 +215,7 @@ function main() {
       const r = trellisTests(jdk, dir, jars);
       const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
       if (!caught) failed++;
-      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.status === 0 ? '; every test passed' : ''})`);
+      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.timedOut ? '; it ran past its time limit' : r.status === 0 ? '; every test passed' : ''})`);
       if (!caught && r.status !== 0) console.log(r.out.split(/\r?\n/).filter((l) => /FAILED|error:/.test(l)).slice(0, 8).join('\n'));
       fs.rmSync(dir, { recursive: true, force: true });
     });

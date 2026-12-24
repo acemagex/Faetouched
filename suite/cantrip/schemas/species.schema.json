@@ -18,29 +18,29 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/creatureId"
       },
       "description": "Entity type IDs (checked), never a tag; one Species for each entity type."
     },
     "kind": {
-      "$ref": "common.schema.json#/$defs/id",
+      "$ref": "common.schema.json#/$defs/kindId",
       "description": "The Kind file."
     },
     "types": {
       "type": "array",
       "items": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/typeId"
       },
       "description": "Type files."
     },
     "resistances": {
       "type": "object",
-      "description": "Element ID to a whole percentage, or a Heddle quantity read for the creature; added to the creature's others.",
+      "description": "Element ID to a whole percentage from -1000 to 1000, or a Heddle quantity read for the creature; added to the creature's others.",
       "propertyNames": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/elementId"
       },
       "additionalProperties": {
-        "$ref": "common.schema.json#/$defs/amount"
+        "$ref": "common.schema.json#/$defs/resistance"
       }
     },
     "break": {
@@ -71,7 +71,7 @@
     "clarity": {
       "type": "object",
       "propertyNames": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/controlGroupId"
       },
       "additionalProperties": {
         "type": "integer",
@@ -83,7 +83,7 @@
     "statuses": {
       "type": "array",
       "items": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/statusId"
       },
       "description": "Statuses a creature is given when it first joins the world; each lasts as its own file says."
     },

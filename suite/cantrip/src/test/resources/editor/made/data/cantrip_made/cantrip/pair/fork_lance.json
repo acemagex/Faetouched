@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "spell": "cantrip_made:lance",
+  "glyph": "cantrip_made:fork",
+  "stats": {
+    "num_projectiles": {
+      "flat": 2
+    },
+    "damage": {
+      "percent": -40
+    }
+  },
+  "settings": {
+    "spread": 10
+  }
+}
