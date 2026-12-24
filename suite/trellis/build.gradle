@@ -34,6 +34,10 @@ test {
         if (!packGarden.isDirectory()) logger.warn("trellis: PackDataTest is skipped, the pack's garden data is missing: there is no folder ${packGarden}. "
                 + "It is in the repository at minecraft/kubejs/data/faetouched/trellis, and a copy of suite/ needs it beside it")
     }
+    // The cases the pack's plant editor plays too (Recorded.java); -PtrellisRecord writes the mod's answers into them.
+    systemProperty 'trellis.preview', file('src/test/resources/preview').path
+    systemProperty 'trellis.version', project.mod_version
+    if (project.hasProperty('trellisRecord')) systemProperty 'trellis.record', 'true'
     testLogging {
         events 'failed', 'skipped'
         exceptionFormat 'full'

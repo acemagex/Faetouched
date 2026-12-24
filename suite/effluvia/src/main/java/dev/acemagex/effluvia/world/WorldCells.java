@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 
 /** The cells of one level, held as cloud blocks. Server thread only. */
 public final class WorldCells implements CellAccess {
@@ -49,10 +48,10 @@ public final class WorldCells implements CellAccess {
     @Override
     public int read(final int x, final int y, final int z) {
         at.set(x, y, z);
-        if (level.isOutsideBuildHeight(at) || !level.shouldTickBlocksAt(at)) {
+        final BlockState state = ReadyBlocks.at(level, at);
+        if (state == null) {
             return BLOCKED;
         }
-        final BlockState state = level.getBlockState(at);
         if (state.isAir()) {
             return AIR;
         }
@@ -75,10 +74,6 @@ public final class WorldCells implements CellAccess {
     @Override
     public boolean settle(final int x, final int y, final int z, final int gas) {
         final BlockPos pos = new BlockPos(x, y, z);
-        if (!Wakes.quietly(() -> level.setBlock(pos, settled.apply(gas), APPEARS))) {
-            return false;
-        }
-        level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
-        return true;
+        return Wakes.quietly(() -> level.setBlock(pos, settled.apply(gas), APPEARS));
     }
 }

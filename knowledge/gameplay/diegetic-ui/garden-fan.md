@@ -4,7 +4,7 @@ summary: "What Trellis puts into Helve's fan and one-player surface: each choice
 kind: proposal
 status: draft
 date: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - knowledge/gameplay/diegetic-ui/fan.md
   - suite/trellis/docs/gameplay.md

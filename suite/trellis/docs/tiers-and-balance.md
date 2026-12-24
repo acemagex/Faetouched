@@ -36,7 +36,7 @@ Session tier equals the highest-tier seed brought (`1`–`11`). Each tier inheri
 
 ## Board Generator
 
-`generate(size, tier, combinedDifficulty, tierData, seed)` is pure and deterministic (seeded from world seed + plot identity). `combinedDifficulty` is accepted for future within-tier scaling but currently unused (`tier` alone drives generation).
+`generate(size, tier, combinedDifficulty, tierData, seed)` is pure and deterministic (seeded from the world seed, the plot's corner and the game time at the start, so a plot staked again is another board). `combinedDifficulty` is accepted for future within-tier scaling but currently unused (`tier` alone drives generation).
 
 - **Edge ring:** Always empty untilled `trellis:soil` (`edge = true`).
 - **Interior tile shares (enabled only at/above introducing tier):**

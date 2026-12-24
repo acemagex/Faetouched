@@ -3,7 +3,7 @@ title: "Heddle Activities & Player Clock"
 summary: "Player activity arbitration, claim exclusivity, priority bands (0-9, 10-19, 20-29), lifecycle rules, and logout-paused player clock."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/activity/**
 depends_on:
@@ -57,7 +57,7 @@ A kind's ID is in your namespace; a second kind under one ID throws. Kinds are f
 | Band | For |
 |---|---|
 | 0 to 9 | Activities that claim nothing |
-| 10 to 19 | A knack's mode (Knack's strike mode is 10); a spell's channel (Cantrip, later) |
+| 10 to 19 | A knack's mode (`knack:mode` is 10); a held spell (`cantrip:channel`) |
 | 20 to 29 | A stint's session (20) |
 
 A mod outside these bands says why on its own page. The same bands rank [input claims](claims.md) (0.11.0).
@@ -130,9 +130,9 @@ The clock runs only while the player is in the world: it stands still from logou
 
 | Attachment | Form |
 |---|---|
-| `heddle:activities` | `{ format: 1, value: { entries: [ { kind, key, paused, begun, ends?, anchor? { dimension, pos, entity? (since 0.9.0, a UUID), area? (since 0.9.0, { min, max }) }, timed? } ] } }`, a `PlayerData` kept through death |
+| `heddle:activities` | `{ format: 1, value: { entries: [ { kind, key, paused, begun, ends?, anchor? { dimension, pos, entity? (since 0.9.0, a UUID), area? (since 0.9.0, { min, max }) }, timed?, idle?, reach? (both since 0.21.0) } ] } }`, a `PlayerData` kept through death |
 | `heddle:player_clock` | `{ format: 1, saved: <ticks> }`, the clock's value at the moment of the save, kept through death |
 
 ## The test switch
 
-`config/heddle-server.toml` (the instance's `config` folder; a copy in a world's `serverconfig` folder overrides it for that world; the 0.7.0 pages said `serverconfig/`), `[debug] allow_fake_players` (default `false`): lets a `FakePlayer` begin activities, for the test world's headless rows. Leave it off in play. The JVM property `-Dheddle.test=true` (the headless tool's `--jvm-prop heddle.test=true`) does the same whatever the file says, and also registers two test kinds, `heddle:test_low` (priority 10, claims `heddle:attack`, survival only, kept through logout) and `heddle:test_high` (priority 20, the same claim, ends when outranked), for the test world's H14 (`docs/testing.md`); a server started without it has neither. Since 0.14.0 the switch set in the game (`/heddle test on`, `local/heddle-test.json`, read at launch) registers the two test kinds too, but never lets fake players begin activities: only the property and `allow_fake_players` do that.
+`config/heddle-server.toml` (the instance's `config` folder; a copy in a world's `serverconfig` folder overrides it for that world; the 0.7.0 pages said `serverconfig/`), `[debug] allow_fake_players` (default `false`): lets a `FakePlayer` begin activities, for the test world's headless rows. Leave it off in play. The JVM property `-Dheddle.test=true` (the headless tool's `--jvm-prop heddle.test=true`) does the same whatever the file says, and also registers four test kinds: `heddle:test_low` (priority 10, claims `heddle:attack`, survival only, kept through logout) and `heddle:test_high` (priority 20, the same claim, ends when outranked), for the test world's H14 (`docs/testing.md`), `heddle:test_timed` and `heddle:test_session`; a server started without it has none. Since 0.14.0 the switch set in the game (`/heddle test on`, `local/heddle-test.json`, read at launch) registers the test kinds too, but never lets fake players begin activities: only the property and `allow_fake_players` do that.
