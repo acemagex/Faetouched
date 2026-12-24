@@ -11,3 +11,10 @@ faetouched:carries_one
 faetouched:staff_making
 # A stave's pattern: minecraft/kubejs/data/faetouched/stint/pattern/stave_1.json
 faetouched:stave_1
+# Its recipes (explicit IDs): minecraft/kubejs/server_scripts/faetouched_staff_making.js
+faetouched:staff_making/carving_tool
+faetouched:staff_making/tracing_table
+faetouched:staff_making/study
+faetouched:staff_making/workstation
+faetouched:staff_making/raw_gem
+faetouched:staff_making/sticks_from_broken_staff
