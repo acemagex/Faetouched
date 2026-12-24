@@ -46,18 +46,22 @@ public final class TestData {
     /** The starting data's files, read fresh (a test may change them before reading). */
     public static TrellisReaders.Files files() {
         try {
-            final Path root = Path.of(TestData.class.getResource("/data/trellis_test/trellis").toURI());
-            final TrellisReaders.Files f = TrellisReaders.Files.empty();
-            read(root.resolve("species"), f.species());
-            read(root.resolve("pairs"), f.pairs());
-            read(root.resolve("pest"), f.pests());
-            read(root.resolve("weed"), f.weeds());
-            read(root.resolve("tier"), f.tiers());
-            read(root.resolve("settings"), f.settings());
-            return f;
+            return files(Path.of(TestData.class.getResource("/data/trellis_test/trellis").toURI()), NS);
         } catch (final URISyntaxException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** A namespace's {@code trellis} folder, each of its six kinds; {@code namespace} ends in its colon. */
+    public static TrellisReaders.Files files(final Path root, final String namespace) {
+        final TrellisReaders.Files f = TrellisReaders.Files.empty();
+        read(root.resolve("species"), f.species(), namespace);
+        read(root.resolve("pairs"), f.pairs(), namespace);
+        read(root.resolve("pest"), f.pests(), namespace);
+        read(root.resolve("weed"), f.weeds(), namespace);
+        read(root.resolve("tier"), f.tiers(), namespace);
+        read(root.resolve("settings"), f.settings(), namespace);
+        return f;
     }
 
     /** The starting data with the server rows' quick species beside it, as the game reads both under the test switch. */
@@ -71,10 +75,6 @@ public final class TestData {
         } catch (final URISyntaxException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    private static void read(final Path dir, final Map<String, JsonElement> into) {
-        read(dir, into, NS);
     }
 
     private static void read(final Path dir, final Map<String, JsonElement> into, final String namespace) {

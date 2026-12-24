@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "steady": 980,
+  "soak": 100,
+  "pull": 60,
+  "most": 300,
+  "fade": 120,
+  "stroke": 0.5
+}

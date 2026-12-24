@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "anneal:block/smiths_anvil"
+    },
+    "facing=east": {
+      "model": "anneal:block/smiths_anvil",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "anneal:block/smiths_anvil",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "anneal:block/smiths_anvil",
+      "y": 270
+    }
+  }
+}

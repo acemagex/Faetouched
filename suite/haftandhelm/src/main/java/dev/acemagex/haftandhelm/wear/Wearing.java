@@ -1,16 +1,18 @@
 package dev.acemagex.haftandhelm.wear;
 
+import dev.acemagex.haftandhelm.HaftAndHelm;
 import dev.acemagex.haftandhelm.api.item.ItemHooks;
+import dev.acemagex.haftandhelm.api.item.WearingItem;
 import dev.acemagex.haftandhelm.data.Catalog;
 import dev.acemagex.haftandhelm.data.Catalogs;
 import dev.acemagex.haftandhelm.data.Cause;
 import dev.acemagex.haftandhelm.data.Part;
+import dev.acemagex.haftandhelm.data.Symptoms;
 import dev.acemagex.haftandhelm.data.Tool;
+import dev.acemagex.haftandhelm.mend.HandWork;
 import dev.acemagex.haftandhelm.rule.HaftRules;
 import dev.acemagex.heddle.api.RuleContext;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
@@ -21,6 +23,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -28,7 +31,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,29 +50,34 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.util.thread.EffectiveSide;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
-/** What happens to a tool of parts: asks the causes how much each event wears it, and writes that to the stack. */
+/** What happens to a tool of parts: asks the causes how much each event wears it, writes that to the stack, and lets the symptoms show. */
 public final class Wearing implements ItemHooks, HaftRules.Host {
 
     private final Catalogs catalogs;
     private final Supplier<DataComponentType<Wear>> component;
+    private final Effects effects;
+    private final HandWork hands = new HandWork(this);
 
-    public Wearing(final Catalogs catalogs, final Supplier<DataComponentType<Wear>> component) {
+    public Wearing(final Catalogs catalogs, final Supplier<DataComponentType<Wear>> component, final Supplier<EntityType<FlyingHead>> head) {
         this.catalogs = catalogs;
         this.component = component;
+        this.effects = new Effects(head, this::refit);
     }
 
     // ---- what a stack is ----
 
     @Override
     public Optional<Tool> toolOf(final ItemStack stack, final Level level) {
-        return toolOf(stack, level.isClientSide() ? catalogs.client() : catalogs.server());
+        return catalog(level).toolOf(stack);
     }
 
-    private static Optional<Tool> toolOf(final ItemStack stack, final Catalog catalog) {
-        return catalog.toolOf(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+    public Catalog catalog(final Level level) {
+        return level.isClientSide() ? catalogs.client() : catalogs.server();
     }
 
     /** For the calls that bring no level: a client asks what the server sent it. */
@@ -109,24 +122,112 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         if (server != null && server.isSameThread()) wear(stack, Cause.On.DAMAGE, amount, null, RuleContext.of(server.overworld()));
     }
 
-    /** Asks every cause of this event, and wears the stack by the sum. */
+    /** Asks every cause of this event, wears the stack by the sum, and lets what that brings be heard and seen. */
     private void wear(final ItemStack stack, final Cause.On on, final double times, @Nullable final LivingEntity who, final RuleContext.Builder about) {
         if (stack.has(DataComponents.UNBREAKABLE) || who != null && who.hasInfiniteMaterials()) return;
-        final Tool tool = toolOf(stack, catalogs.server()).orElse(null);
-        final List<Cause> causes = catalogs.server().causes(on);
-        if (tool == null || causes.isEmpty()) return;
+        final Tool tool = catalogs.server().toolOf(stack).orElse(null);
+        if (tool == null) return;
+        final Wear before = wearOf(stack);
+        if (!Symptoms.of(tool, before).works()) return;                                  // without its head it is no tool, and nothing wears it
         about.item(stack);
         if (who instanceof Player player) about.actor(player);
-        final Wear before = wearOf(stack);
-        final Wear after = before.plus(tool, Cause.amounts(causes, tool, times, about.build()));
-        if (!after.equals(before)) setWear(stack, after);
+        Wear after = before.plus(tool, Cause.amounts(catalogs.server().causes(on), tool, times, about.build()));
+        if (who != null && on != Cause.On.DAMAGE) {
+            effects.rattle(tool, before, who);
+            after = Effects.slipped(tool, before, after, who.getRandom());
+        }
+        if (after.equals(before)) return;
+        setWear(stack, after);
+        final Wear now = after;
+        effects.begun(tool, stack, before, now, who, place -> line(tool, now, place));
+    }
+
+    // ---- what its wear does ----
+
+    /** The place's part back on: on the tool it flew off, or where that has changed since, on another such tool that is without one. */
+    private boolean refit(final Player owner, final ItemStack lost, final String place) {
+        ItemStack found = ItemStack.EMPTY;
+        for (int i = 0; i < owner.getInventory().getContainerSize(); i++) {
+            final ItemStack stack = owner.getInventory().getItem(i);
+            if (!stack.is(lost.getItem()) || flown(stack, place).isEmpty()) continue;
+            final boolean same = ItemStack.isSameItemSameComponents(stack, lost);
+            if (same || found.isEmpty()) found = stack;
+            if (same) break;
+        }
+        if (found.isEmpty()) return false;
+        final Tool tool = catalogs.server().toolOf(found).orElseThrow();
+        final Wear wear = wearOf(found);
+        final PartWear own = wear.part(place);
+        final Wear now = wear.with(place, own.wornTo(own.of(tool.parts().get(place).from(flown(found, place).orElseThrow().backTo()))));
+        setWear(found, now);
+        owner.displayClientMessage(line(tool, now, place), true);
+        return true;
+    }
+
+    /** How that part came off, while it is off. */
+    private Optional<Symptoms.Flight> flown(final ItemStack stack, final String place) {
+        return catalogs.server().toolOf(stack).filter(t -> t.parts().containsKey(place)).flatMap(t -> wearOf(stack).state(t, place).symptoms().flies());
+    }
+
+    private Symptoms.Whole symptoms(final ItemStack stack) {
+        return here().toolOf(stack).map(t -> Symptoms.of(t, wearOf(stack))).orElse(Symptoms.Whole.SOUND);
+    }
+
+    @Override
+    public boolean works(final ItemStack stack) {
+        return symptoms(stack).works();
+    }
+
+    /**
+     * How fast it digs: as the last word on the whole dig, since an enchantment's share is added after the tool's own. Never
+     * slower than an empty hand, and nothing is said of a block it is no tool for.
+     */
+    public void digs(final PlayerEvent.BreakSpeed e) {
+        final ItemStack stack = e.getEntity().getMainHandItem();
+        if (!(stack.getItem() instanceof WearingItem)) return;
+        final float sound = stack.getDestroySpeed(e.getState());
+        if (sound > 1) e.setNewSpeed(e.getNewSpeed() * (float) Math.max(1 / sound, symptoms(stack).miningSpeed()));
+    }
+
+    /**
+     * How hard it hits, as a modifier of the game's own, so the tooltip, other mods and the hit itself agree. Always there, if
+     * only by 0: the game takes a stack's modifiers off again by asking for them once more.
+     */
+    public void attributes(final ItemAttributeModifierEvent e) {
+        if (!(e.getItemStack().getItem() instanceof WearingItem)) return;
+        final Symptoms.Whole now = symptoms(e.getItemStack());
+        if (!now.works()) e.removeAllModifiersFor(Attributes.ATTACK_DAMAGE);
+        e.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(HaftAndHelm.id("wear"), now.works() ? now.damage() - 1 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+                EquipmentSlotGroup.MAINHAND);
+    }
+
+    // ---- mending it in the hand ----
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(final Level level, final Player player, final InteractionHand hand) {
+        return hands.use(level, player, hand);
+    }
+
+    @Override
+    public int mendTicks(final ItemStack stack, final LivingEntity who) {
+        return hands.ticks(stack, who);
+    }
+
+    @Override
+    public void mendTick(final ItemStack stack, final LivingEntity who, final int left) {
+        hands.tick(stack, who, left);
+    }
+
+    @Override
+    public void mended(final ItemStack stack, final LivingEntity who) {
+        hands.done(stack, who);
     }
 
     // ---- what it can do ----
 
     @Override
     public boolean can(final ItemStack stack, final ItemAbility ability) {
-        return toolOf(stack, here()).filter(t -> t.abilities().contains(ability.name())).isPresent();
+        return here().toolOf(stack).filter(t -> t.abilities().contains(ability.name()) && Symptoms.of(t, wearOf(stack)).works()).isPresent();
     }
 
     /** What an axe does to a block it is used on: the ability asked, its sound, and its puff of particles or 0. */
@@ -171,16 +272,28 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
     /** One line for each part, in words: {@code Edge: dull}. */
     @Override
     public List<Component> lines(final ItemStack stack) {
-        final Tool tool = toolOf(stack, here()).orElse(null);
-        if (tool == null) return List.of();
+        final Catalog catalog = here();
         final Wear wear = wearOf(stack);
-        final List<Component> out = new ArrayList<>();
-        for (final Map.Entry<String, Part> e : tool.parts().entrySet()) {
-            final Part.State state = wear.state(tool, e.getKey());
-            out.add(Component.translatable("haftandhelm.part_line", words(e.getValue().name()),
-                    words(state.name()).withStyle(state.fault() ? ChatFormatting.GOLD : ChatFormatting.GRAY)).withStyle(ChatFormatting.DARK_GRAY));
-        }
+        return catalog.toolOf(stack).map(t -> t.parts().keySet().stream().map(place -> line(catalog, t, wear, place)).toList()).orElse(List.of());
+    }
+
+    /** The same line of one part, on the server. */
+    public Component line(final Tool tool, final Wear wear, final String place) {
+        return line(catalogs.server(), tool, wear, place);
+    }
+
+    private static Component line(final Catalog catalog, final Tool tool, final Wear wear, final String place) {
+        final Part.State state = wear.state(tool, place);
+        final MutableComponent out = Component.translatable("haftandhelm.part_line", words(tool.parts().get(place).name()),
+                words(state.name()).withStyle(state.fault() ? ChatFormatting.GOLD : ChatFormatting.GRAY)).withStyle(ChatFormatting.DARK_GRAY);
+        final long ground = Math.round(wear.part(place).lost() * 100);
+        if (ground > 0) out.append(Component.translatable("haftandhelm.part_ground", ground));
+        wear.part(place).marks().forEach((mark, n) -> out.append(Component.translatable(n == 1 ? "haftandhelm.part_mark" : "haftandhelm.part_marks", words(catalog.markName(mark)), n)));
         return out;
+    }
+
+    public static SoundEvent sound(final ResourceLocation id) {
+        return SoundEvent.createVariableRangeEvent(id);
     }
 
     /** A name from a data file: a translation where there is one, else the words themselves. */

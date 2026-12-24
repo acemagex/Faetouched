@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const devSetup = require('./dev-setup.js');
 const testpack = require('./testpack.js');
@@ -140,6 +141,31 @@ test('discoverJavaCandidates honors explicit --java and normalizes bin/java path
     pathJavaHome: null,
   });
   assert.deepStrictEqual(given, [path.resolve(os.tmpdir(), 'jdk21')]);
+});
+
+test('turnOnHooks sets .githooks on a fresh clone, once, and leaves other hooks alone', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-setup-hooks-'));
+  // Without the settings of the person who runs the tests.
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: path.join(tmp, 'none'), GIT_CONFIG_NOSYSTEM: '1' };
+  for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[k];
+  const git = (...a) => spawnSync('git', ['-C', tmp, ...a], { encoding: 'utf8', env });
+  const set = () => git('config', '--get', 'core.hooksPath').stdout.trim();
+  try {
+    assert.strictEqual(git('init', '-q').status, 0);
+    assert.strictEqual(devSetup.turnOnHooks(tmp, false, env), 'will turn on (.githooks)');
+    assert.strictEqual(set(), '', 'a dry run writes nothing');
+    assert.strictEqual(devSetup.turnOnHooks(tmp, true, env), 'turned on (.githooks)');
+    assert.strictEqual(set(), '.githooks');
+    assert.strictEqual(devSetup.turnOnHooks(tmp, true, env), 'on');
+    git('config', 'core.hooksPath', path.join(tmp, '.githooks')); // as the maintainer's clone has it
+    assert.strictEqual(devSetup.turnOnHooks(tmp, true, env), 'on');
+    git('config', 'core.hooksPath', '/my/hooks');
+    assert.match(devSetup.turnOnHooks(tmp, true, env), /^OFF: git uses the hooks in .*my\/hooks; .*git config core\.hooksPath \.githooks$/);
+    assert.match(set(), /my\/hooks$/, 'left alone');
+    assert.match(devSetup.turnOnHooks(path.join(tmp, 'nowhere'), true, env), /^could not be read/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('looksInsidePrismInstances detects standard Prism Launcher folders', () => {

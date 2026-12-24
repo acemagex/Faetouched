@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "items": "haftandhelm:test_maul",
+  "parts": {
+    "head": "haftandhelm_test:head"
+  },
+  "abilities": [
+    "axe_strip"
+  ]
+}

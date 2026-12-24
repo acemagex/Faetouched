@@ -57,15 +57,27 @@ public record Wear(Map<String, PartWear> parts) {
         for (final Map.Entry<String, Double> e : amounts.entrySet()) {
             final Part part = tool.parts().get(e.getKey());
             if (part == null || e.getValue() == 0 || Double.isNaN(e.getValue())) continue;
-            final double before = out.part(e.getKey()).wear();
-            out = out.with(e.getKey(), new PartWear(Math.clamp(before + e.getValue(), 0, part.most())));
+            final PartWear own = out.part(e.getKey());
+            out = out.with(e.getKey(), own.wornTo(Math.clamp(own.wear() + e.getValue(), 0, own.of(part.most()))));
         }
         return out;
     }
 
-    /** The state the part at that place is in. */
-    public Part.State state(final Tool tool, final String place) {
+    /** Which of its states the part at that place is in: the last one begun. */
+    public int index(final Tool tool, final String place) {
         final Part part = tool.parts().get(place);
-        return part.states().get(part.stateAt(part(place).wear()));
+        final PartWear own = part(place);
+        int i = part.states().size() - 1;
+        while (i > 0 && own.wear() < own.of(part.states().get(i).from())) i--;
+        return i;
+    }
+
+    public Part.State state(final Tool tool, final String place) {
+        return tool.parts().get(place).states().get(index(tool, place));
+    }
+
+    /** How many of that mark all its parts bear. */
+    public int marks(final String mark) {
+        return parts.values().stream().mapToInt(p -> p.marks().getOrDefault(mark, 0)).sum();
     }
 }
