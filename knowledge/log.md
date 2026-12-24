@@ -33,6 +33,14 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **New builds under way:** Hand and Hearth without gas, Cantrip's systems, Pollard (felling) and Nock (arrows and bows).
 - **The run queue broke on odd characters:** an arrow or curly quote in any program's command line ended every session's wait. Mended in pull request 195, which also makes waiting cheap; pull request 200 keeps long waiters from being passed over.
 
+- **The author's passes DD to GG, the same evening:** the Leshy hunts, a garden can be staked, tools wear part by part and are mended by hand, and the first blade can be forged. One fault: the gold seam of a mended haft flickers. The author on the tools: "All tools are fine for now. The functionality is what matters, we'll iterate as necessary."
+- **Our work stands still while the author plays:** builds, runs and mutant sets wait while their game is open and for five minutes after (pull request 211). It saw their real game open and close the same evening. Three small test servers may run at once, and hidden test clients are muted (pull request 209).
+- **Flywheel's helpers cause much of the hitching on a busy PC:** with it under full load, frames over 50 ms fell from 245 to 0.6 a minute when Create's drawing helpers ran at a higher priority (7) than Flywheel gives them (3). The author chose a switch in Faetouched Fixes, off by default, to try that and no helpers at all while playing.
+- **Create's start crash, fifth time:** at 19:54 in a test client, and the rescue logged nothing. It repeats the lookup that just failed and stays silent if that fails too; a fuller record is being built. The cause is unknown.
+- **Arrows (the author's call):** a sheaf spins while its parts are set, without guide rings.
+- **Cloud sessions can build:** the author opened their network access, and builds pass there. A first build may fail once and pass on the next try.
+- **Questions reach the author once:** away mode (`phone-notify` 0.3.1) leaves a delegated session's questions to the session that started it.
+
 ## 2026-12-22
 
 - **Far land stays off (the author's call, 2026-12-23):** Unium's `distantPreviews` is false in the pack and stays so. The far trees check (issue 46) waits until it is ever switched on.
