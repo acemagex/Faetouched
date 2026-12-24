@@ -4,7 +4,9 @@ import dev.acemagex.instinct.way.Flight;
 import dev.acemagex.instinct.way.Line;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,6 +37,9 @@ final class Grip {
     private static final int WAYS = 48;
     private static final double NEAREST = 3;
     private static final int TRIED = 6;
+    /** Blocks from the middle of a wall's block back to where one stands at its foot, and from one who flies to a wall that stopped them. */
+    private static final double FOOT = 0.7;
+    private static final double CLOSE = 0.6;
 
     /** What marks a seat as ours. */
     private static final String MARK = "instinct_hand";
@@ -50,13 +56,16 @@ final class Grip {
         final Vec3 way;
         final float damage;
         final Flight flight = new Flight();
+        /** Where they were at the last tick, and at the one before it. */
         Vec3 last;
+        Vec3 before;
 
         Thrown(final LivingEntity who, final Vec3 way, final float damage) {
             this.who = who;
             this.way = way;
             this.damage = damage;
             last = who.position();
+            before = last;
         }
     }
 
@@ -105,9 +114,11 @@ final class Grip {
             return;
         }
         final Vec3 at = e.position();
-        e.stopRiding();
+        final boolean here = e.level() == life.mob.level();
+        if (here) e.stopRiding();
+        else e.removeVehicle(); // the game would put them beside their seat, in a level that is no longer theirs
         drop();
-        if (e.isRemoved() || !e.isAlive() || e.level() != life.mob.level()) return;
+        if (e.isRemoved() || !e.isAlive() || !here) return;
         final Vec3 to = e.level().noCollision(e, e.getDimensions(e.getPose()).makeBoundingBox(at)) ? at : life.mob.position();
         e.teleportTo(to.x, to.y, to.z);
         e.resetFallDistance();
@@ -179,16 +190,21 @@ final class Grip {
         // a rider set down is put in their place once more in the next tick, which takes their speed: so it is given again
         if (f.flight.age() == 0) push(f);
         final Vec3 now = f.who.position();
-        final double gone = now.subtract(f.last).horizontalDistance();
+        final Vec3 gone = now.subtract(f.last);
+        final Flight.Now is = f.flight.tick(gone.x, gone.z, f.who.onGround(), alongX -> walled(f, alongX));
+        f.before = f.last;
         f.last = now;
-        final Flight.Now is = f.flight.tick(gone, f.who.onGround(), () -> walled(f));
         if (is != Flight.Now.FLIES) thrown = null;
         if (is == Flight.Now.STRUCK && f.damage > 0) f.who.hurt(life.mob.damageSources().flyIntoWall(), f.damage);
     }
 
-    private static boolean walled(final Thrown f) {
-        final Vec3 on = new Vec3(f.way.x, 0, f.way.z).normalize().scale(0.6);
-        return !f.who.level().noBlockCollision(f.who, f.who.getBoundingBox().inflate(0, -0.1, 0).move(on));
+    /** Whether a wall is close before them along x or z, wherever they were in the last two ticks: they may have slid past it since. */
+    private static boolean walled(final Thrown f, final boolean alongX) {
+        final AABB box = f.who.getBoundingBox();
+        final Vec3 now = f.who.position();
+        final AABB swept = box.minmax(box.move(f.last.subtract(now))).minmax(box.move(f.before.subtract(now)));
+        final Vec3 on = alongX ? new Vec3(Math.signum(f.way.x) * CLOSE, 0, 0) : new Vec3(0, 0, Math.signum(f.way.z) * CLOSE);
+        return !f.who.level().noBlockCollision(f.who, swept.inflate(0, -0.1, 0).move(on));
     }
 
     void dealt(final float damage) {
@@ -202,6 +218,7 @@ final class Grip {
 
     // ---- a wall to throw at ----
 
+    /** The middle of a wall's block: how far off, and which way. */
     private record Wall(double far, double dx, double dz) {
     }
 
@@ -211,7 +228,7 @@ final class Grip {
         final Level level = mob.level();
         final int floor = Mth.floor(mob.getY() + 0.01);
         final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        final List<Wall> seen = new ArrayList<>();
+        final Map<Long, Wall> found = new HashMap<>(); // by its block: many ways lead to one near by
         for (int i = 0; i < WAYS; i++) {
             final double turn = Math.PI * 2 * i / WAYS;
             final double dx = Math.cos(turn);
@@ -222,16 +239,22 @@ final class Grip {
                 int up = 0;
                 while (up < high && level.getBlockState(p.setY(floor + up)).isCollisionShapeFullBlock(level, p)) up++;
                 if (up == 0) continue;
-                if (up == high && far >= NEAREST) seen.add(new Wall(far, dx, dz));
+                if (up == high && far >= NEAREST) {
+                    final double x = p.getX() + 0.5 - mob.getX();
+                    final double z = p.getZ() + 0.5 - mob.getZ();
+                    final double to = Math.sqrt(x * x + z * z);
+                    found.putIfAbsent(BlockPos.asLong(p.getX(), 0, p.getZ()), new Wall(to, x / to, z / to));
+                }
                 break; // behind it nothing is seen
             }
         }
-        seen.sort(Comparator.comparingDouble(Wall::far));
+        final List<Wall> seen = new ArrayList<>(found.values());
+        seen.sort(Comparator.comparingDouble(Wall::far)); // so of a long wall the block straight before it
         final Ground ground = new Ground(mob);
         for (final Wall w : seen.subList(0, Math.min(TRIED, seen.size()))) {
             final double need = w.far() - mob.getBbWidth() - 1;
             if (need > 0 && ground.look(w.dx(), w.dz(), need, Line.Steep.NEVER).far() < need - 0.01) continue;
-            return new Vec3(mob.getX() + w.dx() * (w.far() - 0.5), mob.getY(), mob.getZ() + w.dz() * (w.far() - 0.5));
+            return new Vec3(mob.getX() + w.dx() * (w.far() - FOOT), mob.getY(), mob.getZ() + w.dz() * (w.far() - FOOT));
         }
         return null;
     }

@@ -1,6 +1,7 @@
 package dev.acemagex.instinct;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.instinct.way.Flight;
 import dev.acemagex.instinct.way.Flight.Now;
@@ -13,7 +14,7 @@ class FlightTest {
         Now now = null;
         for (final double g : gone) {
             assertEquals(now == null ? Now.FLIES : now, Now.FLIES, "it was over before tick " + (f.age() + 1));
-            now = f.tick(g, grounded, () -> walled);
+            now = f.tick(g, 0, grounded, alongX -> walled);
         }
         return now;
     }
@@ -55,10 +56,51 @@ class FlightTest {
                 if (step == 0) speed = 1.8 / 0.91;
                 at += step;
                 final boolean there = far / 100.0 - at < 0.6;
-                now = f.tick(step, false, () -> there);
+                now = f.tick(0, -step, false, alongX -> there);
             }
             assertEquals(Now.STRUCK, now, far + " hundredths of a block off");
         }
+    }
+
+    /** A wall across x, met at a slant: it takes what goes into it, and they slide on along it. */
+    @Test
+    void aWallHurtsHoweverSlantedTheyMeetIt() {
+        int struck = 0;
+        for (int turn = 0; turn <= 80; turn += 5) {
+            final double into = Math.cos(Math.toRadians(turn));
+            final double along = Math.sin(Math.toRadians(turn));
+            for (int far = 200; far <= 800; far += 5) {
+                final Flight f = new Flight();
+                Now now = Now.FLIES;
+                double at = 0;
+                double hard = 0;
+                boolean stopped = false;
+                for (double speed = 1.8; now == Now.FLIES && f.age() < Flight.LASTS; speed *= 0.91) {
+                    final double wants = stopped || f.age() < 2 ? 0 : speed * into;
+                    final double step = Math.min(wants, far / 100.0 - at);
+                    if (f.age() < 2) speed = 1.8 / 0.91;
+                    if (step < wants) {
+                        stopped = true;
+                        hard = wants;
+                    }
+                    at += step;
+                    final boolean there = far / 100.0 - at < 0.6;
+                    now = f.tick(step, f.age() < 2 ? 0 : speed * along, false, alongX -> alongX && there);
+                }
+                final String of = turn + " degrees aslant, " + far + " hundredths of a block off, " + hard + " blocks a tick into it: ";
+                if (hard > 0.5) assertEquals(Now.STRUCK, now, of);
+                if (hard < 0.41) assertEquals(Now.FLIES, now, of);
+                if (now == Now.STRUCK) struck++;
+            }
+        }
+        assertTrue(struck > 1000, "only " + struck + " were struck");
+    }
+
+    @Test
+    void whoeverIsPutElsewhereIsWatchedNoMore() {
+        final Flight f = new Flight();
+        fly(f, false, true, 0, 0, 1.8, 1.6);
+        assertEquals(Now.RESTS, f.tick(30, 4, false, alongX -> true));
     }
 
     /** A third of a second passes until their own game has word of it, and until then they count as standing. */
@@ -86,7 +128,7 @@ class FlightTest {
     @Test
     void nobodyIsWatchedForEver() {
         final Flight f = new Flight();
-        for (int i = 0; i < Flight.LASTS; i++) assertEquals(Now.FLIES, f.tick(0, true, () -> true));
-        assertEquals(Now.RESTS, f.tick(0, true, () -> true));
+        for (int i = 0; i < Flight.LASTS; i++) assertEquals(Now.FLIES, f.tick(0, 0, true, alongX -> true));
+        assertEquals(Now.RESTS, f.tick(0, 0, true, alongX -> true));
     }
 }

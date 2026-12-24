@@ -406,6 +406,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
     },
     {
+      "name": "throw-aslant",
+      "says": "a trunk they meet aslant hurts them too, though they slide on along it",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/way/Flight.java"
+    },
+    {
       "name": "wall-near",
       "says": "a wall is as high as was asked for, and a step is none",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"

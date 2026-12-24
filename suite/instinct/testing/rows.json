@@ -46,5 +46,6 @@
   {"id":"mind-grip-ends","watches":["instinct/grip-lost"],"cmd":"instinct test grip-ends","waitFor":"\\[instinct-test\\] grip-ends ok","failOn":"\\[instinct-test\\] grip-ends FAIL","timeoutMin":2},
   {"id":"mind-grip-leaves","watches":["instinct/grip-leaves"],"cmd":"instinct test grip-leaves","waitFor":"\\[instinct-test\\] grip-leaves ok","failOn":"\\[instinct-test\\] grip-leaves FAIL","timeoutMin":2},
   {"id":"mind-throw","watches":["instinct/throw","instinct/throw-wall","instinct/wall-near"],"cmd":"instinct test throw","waitFor":"\\[instinct-test\\] throw ok","failOn":"\\[instinct-test\\] throw FAIL","timeoutMin":2},
+  {"id":"mind-throw-aslant","watches":["instinct/throw-aslant"],"cmd":"instinct test throw-aslant","waitFor":"\\[instinct-test\\] throw-aslant ok","failOn":"\\[instinct-test\\] throw-aslant FAIL","timeoutMin":2},
   {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2}
 ]
