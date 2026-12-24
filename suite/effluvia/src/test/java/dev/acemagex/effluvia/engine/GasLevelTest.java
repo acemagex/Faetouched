@@ -96,12 +96,14 @@ class GasLevelTest {
         final GasLevel before = world("steam", "smoke", "gone");
         before.wake(0, 1, 0, 7);
         before.hold(0, 1, 0, 1000);
+        before.prime(Pos.of(2, 1, 0), 5);
         before.pour(5, 1, 0, 1, 60);
         before.pour(5, 1, 0, 2, 70);
         // The new load counts the gases in another order, and one is no more.
         final GasLevel after = new GasLevel(before, room, NoSurroundings.INSTANCE,
                 Rules.none(List.of(named("mist", 0), named("smoke", 0), named("steam", 0)).reversed()));
         assertEquals(7, after.dueAt(0, 1, 0, -1));
+        assertTrue(after.takePrimed(Pos.of(2, 1, 0)), "gas set alight was forgotten");
         assertEquals(60, after.pouredAt(5, 1, 0, 1));
         assertEquals(0, after.pouredAt(5, 1, 0, 0) + after.pouredAt(5, 1, 0, 2));
         room.write(0, 1, 0, CellAccess.gas(0, 1), CellAccess.AIR);

@@ -190,7 +190,7 @@ const MUTANTS = [
   { name: "rules by name", file: DEFS, from: "Comparator.comparingInt(Reaction::order).thenComparing(Reaction::id)", to: "Comparator.comparing(Reaction::id)", expect: 'PackFilesTest' },
   { name: "bleaches by name", file: DEFS, from: "Comparator.comparingInt(Bleach::order).thenComparing(Bleach::id)", to: "Comparator.comparing(Bleach::id)", expect: 'PackFilesTest' },
   { name: "numbers of any size", file: VIEW, from: "p.getAsDouble() == Math.rint(p.getAsDouble()) && p.getAsDouble() >= min && p.getAsDouble() <= max", to: "p.getAsDouble() == Math.rint(p.getAsDouble())", expect: 'BadFilesTest' },
-  { name: "an id said twice", file: VIEW, from: "            if (!id.isEmpty() && out.contains(id)) {", to: "            if (false) {", expect: 'BadFilesTest' }
+  { name: "an id said twice", file: VIEW, from: "            if (!id.isEmpty() && out.contains(id)) {", to: "            if (false) {", expect: 'BadFilesTest' },
 
   // The queue by chunk, saving it, and a data load
   { name: 'what waits is not set aside', file: QUEUE, from: 'cells != null && !aside.contains(chunk) && ', to: 'cells != null && ', expect: 'DueQueueTest' },
@@ -199,7 +199,7 @@ const MUTANTS = [
   { name: 'brought back in another age', file: QUEUE, from: ', now + MOST_AHEAD)', to: ', Long.MAX_VALUE)', expect: 'DueQueueTest' },
   { name: 'a restored cell goes on at once', file: QUEUE, from: '        note(chunk, pos, due);\n        setAside(chunk);', to: '        note(chunk, pos, due);\n        line(pos, due);', expect: 'DueQueueTest' },
   { name: 'a restored cell counts as a change', file: QUEUE, from: '        note(chunk, pos, due);\n        setAside(chunk);', to: '        note(chunk, pos, due);\n        changed.add(chunk);\n        setAside(chunk);', expect: 'DueQueueTest' },
-  { name: 'a wake that changes nothing', file: QUEUE, from: '            changed.add(chunk);\n            if', to: '            if', expect: 'DueQueueTest' },
+  { name: 'a wake that changes nothing', file: QUEUE, from: '            changed.add(chunk);\n            line', to: '            line', expect: 'DueQueueTest' },
   { name: 'a cell taken changes nothing', file: QUEUE, from: '        size--;\n        changed.add(chunk);', to: '        size--;', expect: 'DueQueueTest' },
   { name: 'an empty chunk kept', file: QUEUE, from: '        if (cells.isEmpty()) {', to: '        if (false) {', expect: 'DueQueueTest' },
   { name: 'a forgotten chunk still counted', file: QUEUE, from: '        size -= cells(chunk).size();\n', to: '', expect: 'DueQueueTest' },
@@ -242,6 +242,8 @@ function run(suite, java) {
 
 function main() {
   const args = process.argv.slice(2);
+  const unknown = args.find((a, i) => i % 2 === 0 && !['--from', '--only', '--java'].includes(a));
+  if (unknown || args.length % 2) throw new Error(`usage: node tools/effluvia-mutants.js [--from <name>] [--only <name,name>] [--java <home>]${unknown ? `; not known: ${unknown}` : ''}`);
   const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
   const first = opt('--from') ? MUTANTS.findIndex((m) => m.name.includes(opt('--from'))) : 0;
   if (first < 0) throw new Error('no mutant has the --from text in its name');
