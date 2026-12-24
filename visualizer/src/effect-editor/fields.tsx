@@ -204,7 +204,7 @@ function Particle({ path, value, label, name, help }: PlaceProps & { help?: stri
       <Field path={[...path, 'type']} label={label} help={help} problems={[...at(), ...at('type')]} aside={clear}>
         {(tied) => <SuggestInput {...tied} value={type} disabled={disabled} suggestions={VANILLA_PARTICLES.map((v) => ({ value: v }))} onChange={(v) => onChange(path, { type: v ?? '', ...options }, name)} />}
       </Field>
-      <Field path={[...path, 'options']} label="Its options" help="Only some particles have any. A dust: {&quot;color&quot;: [1, 0.5, 0], &quot;scale&quot;: 1}." problems={odd ? [{ path, rule: 'json', message: 'The options are an object, { ... }: what you typed was left out.' }] : []}>
+      <Field path={[...path, 'options']} label="Its options" help="Only some particles have any. A dust: {&quot;color&quot;: [1, 0.5, 0], &quot;scale&quot;: 1}." problems={odd ? [{ path, rule: 'json', message: 'The options are an object, { ... }: what you typed was left out.' }] : at('options')}>
         {(tied) => <JsonInput {...tied} value={Object.keys(options).length > 0 ? options : undefined} disabled={disabled} {...brokenAt(setup, [...path, 'options'])} onChange={(v) => {
               setOdd(v !== undefined && !isObject(v))
               if (v === undefined || isObject(v)) onChange(path, { ...(type !== undefined && { type }), ...v }, name)
