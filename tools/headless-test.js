@@ -48,6 +48,8 @@
 // build before the series, not in it. When the author's game opens, its runs stop and start again as single ones do, and
 // its minutes stand still. --memory <GB>: the largest heap its runs use (default 1). Ctrl+C or the stop file (named in the
 // first line) ends the command too. Exit: the command's own code; 2 if it never held the slot.
+// When only series keep a whole turn waiting, a series gives way before its next run (SERIES GIVES WAY) and goes on after the turn
+// (SERIES GOES ON); the run waits meanwhile, and neither its --wait nor the series' minutes count that time.
 //
 // Giving up: a command whose wait runs out ends with the line "GAVE UP: never ran, waited <n> min, <n> ahead" and exit code
 // 75, whatever its own codes above; `slots` shows when each one that waits will.
@@ -3018,9 +3020,14 @@ async function seriesCommand(opts) {
   }
   let limit = null;
   let stopWatch = null;
+  let wayWatch = null;
   let endWatch = () => {};
+  let comeBack = () => {}; // removes the word that the series will be back
+  let away = null; // the wait for a slot after it gave way
+  let over = false;
+  const take = (wait, series) => slots.acquireSlot(wait, { kind: 'bare', command: 'series', heapGb: opts.memory, series, what: opts.what }, { stopped: () => over || fs.existsSync(stopFile) });
   try {
-    handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind: 'bare', command: 'series', heapGb: opts.memory, series: { minutes: opts.minutes }, what: opts.what }, { stopped: () => fs.existsSync(stopFile) });
+    handle = await take({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { minutes: opts.minutes });
     const from = Date.now();
     const letGo = (why) => {
       if (!handle) return;
@@ -3032,25 +3039,56 @@ async function seriesCommand(opts) {
     };
     const overAt = () => letGo(`its ${opts.minutes} min are over. The run in progress finishes; later ones of this command queue one by one`);
     let left = opts.minutes * 60000;
-    let since = Date.now();
+    let since = null; // null: its time stands still
+    const id = handle.lock.series;
+    const go = () => {
+      since = Date.now();
+      limit = setTimeout(overAt, left);
+    };
+    const stand = () => {
+      clearTimeout(limit);
+      if (since) left -= Date.now() - since;
+      since = null;
+    };
     console.log(`SERIES HELD (${handle.slot}) until ${handle.lock.until}: ${opts.what} (to end it early, create ${stopFile})`);
-    limit = setTimeout(overAt, left);
+    go();
     // The author's game: each run makes room and starts again by itself (runServer), so only the time stands still.
-    endWatch = game.watch({
+    const watchGame = () => game.watch({
       look: () => slots.gameLook(opts.scratch, { small: true }),
       onOpen: (s) => {
         console.log(`${s.why}. The series stands still until it has closed`);
-        clearTimeout(limit);
-        left -= Date.now() - since;
+        stand();
         handle.update({ paused: true });
       },
       onClosed: () => {
         console.log('the series goes on');
-        since = Date.now();
-        limit = setTimeout(overAt, left);
+        go();
         handle.update({ paused: undefined, until: new Date(since + left).toISOString() });
       },
     });
+    endWatch = watchGame();
+    const stepAside = async () => {
+      stand();
+      endWatch();
+      endWatch = () => {};
+      const held = handle;
+      handle = null;
+      comeBack = slots.giveWay(opts.scratch, held);
+      console.log('SERIES GIVES WAY: a whole turn waits for nothing else. It goes on after that turn');
+      try {
+        handle = await take({ scratch: opts.scratch, wait: opts.wait || undefined }, { minutes: left / 60000, id });
+        console.log(`SERIES GOES ON (${handle.slot}) until ${handle.lock.until}`);
+        go();
+        endWatch = watchGame();
+      } catch (e) {
+        if (!e.stopped) console.error(`${e.message}\nthe series is over; later runs of its command queue one by one`);
+      } finally {
+        comeBack();
+      }
+    };
+    wayWatch = setInterval(() => {
+      if (handle && slots.asksToGiveWay(handle)) away = stepAside();
+    }, 1000);
     stopWatch = setInterval(() => fs.existsSync(stopFile) && end({ why: 'its stop file appeared', code: 1, cut: true }), 1000);
     let child = null;
     const closed = new Promise((r) => {
@@ -3073,16 +3111,21 @@ async function seriesCommand(opts) {
       });
     });
     const how = await ended;
+    over = true;
+    clearInterval(wayWatch);
     if (how.cut && child) {
       endTree(child);
       await Promise.race([closed, sleep(30000)]);
     }
+    await away; // stops at its next look
     letGo(how.why);
     return how.code;
   } finally {
     clearTimeout(limit);
     clearInterval(stopWatch);
+    clearInterval(wayWatch);
     endWatch();
+    comeBack();
     if (handle) handle.release();
     removeInScratch(opts, stopFile);
   }
