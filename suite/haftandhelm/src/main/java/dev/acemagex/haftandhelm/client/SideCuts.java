@@ -4,9 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where the sides of a flat item stand that is drawn from several layers. All layers seen on a stretch of side share that one
- * cut, so their faces get the same four corners and the later layer covers the earlier. Two faces in one plane with other
- * corners would flicker through each other.
+ * Where the sides of a flat item stand that is drawn from several layers: one side to a stretch, for the layers drawn there. Two
+ * faces in one plane with other corners would flicker through each other.
  */
 final class SideCuts {
 
@@ -36,7 +35,7 @@ final class SideCuts {
         }
     }
 
-    /** Which layers have something at a pixel, as bits. Asked only for pixels within the picture. */
+    /** Which layers are drawn at a pixel, as bits. Asked only for pixels within the picture. */
     @FunctionalInterface
     interface Picture {
         int at(int x, int y);

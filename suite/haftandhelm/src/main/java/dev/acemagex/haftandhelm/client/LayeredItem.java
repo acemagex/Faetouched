@@ -1,5 +1,6 @@
 package dev.acemagex.haftandhelm.client;
 
+import dev.acemagex.haftandhelm.client.FrontCuts.Need;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,7 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.model.IModelBuilder;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
@@ -23,9 +25,8 @@ import org.joml.Vector3f;
 
 /**
  * The model loader {@code haftandhelm:layers}: a flat item of {@code layer0}, {@code layer1} and so on, as the game makes one
- * from {@code item/generated}, except that its layers share their sides ({@link SideCuts}). The game gives each layer sides of
- * its own, so a mark that reaches the tool's edge flickers there. The two broad faces are the same rectangle in every layer
- * already.
+ * from {@code item/generated}, except that each pixel is drawn by one layer only: the last that is solid there, and what is half
+ * clear above it. The game draws every layer whole, so a mark lies in the tool's own plane and flickers there.
  */
 final class LayeredItem extends SimpleUnbakedGeometry<LayeredItem> {
 
@@ -35,6 +36,8 @@ final class LayeredItem extends SimpleUnbakedGeometry<LayeredItem> {
     private static final float BACK = 7.5F;
     /** A side stands this far in from the edge, in sixteenths of a block, so that no hairline is left between it and the faces. */
     private static final float IN = 0.007F;
+    /** And a cut piece of a broad face reaches this far under its neighbours, for the same reason. */
+    private static final float OVER = 0.01F;
 
     private LayeredItem() {
     }
@@ -46,17 +49,28 @@ final class LayeredItem extends SimpleUnbakedGeometry<LayeredItem> {
         // pictures of different sizes meet on the finest one's pixels
         final int width = layers.stream().mapToInt(s -> s.contents().width()).max().orElse(0);
         final int height = layers.stream().mapToInt(s -> s.contents().height()).max().orElse(0);
-        final int[][] pixels = new int[width][height];
-        for (int i = 0; i < layers.size(); i++) {
-            final SpriteContents of = layers.get(i).contents();
-            for (int x = 0; x < width; x++) {
-                for (int y = 0; y < height; y++) if (seen(of, x * of.width() / width, y * of.height() / height)) pixels[x][y] |= 1 << i;
+        final int[][] seen = new int[width][height];
+        final int[][] drawn = new int[width][height];
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                int solid = 0;
+                for (int i = 0; i < layers.size(); i++) {
+                    final TextureAtlasSprite layer = layers.get(i);
+                    final int u = x * layer.contents().width() / width;
+                    final int v = y * layer.contents().height() / height;
+                    if (seen(layer.contents(), u, v)) seen[x][y] |= 1 << i;
+                    if (solid(layer, u, v)) solid |= 1 << i;
+                }
+                drawn[x][y] = FrontCuts.drawn(seen[x][y], solid);
             }
         }
-        final List<SideCuts.Cut> cuts = SideCuts.of(width, height, (x, y) -> pixels[x][y]);
+        final List<SideCuts.Cut> cuts = SideCuts.of(width, height, (x, y) -> drawn[x][y]);
         for (int i = 0; i < layers.size(); i++) {
+            final int bit = 1 << i;
             final List<BlockElement> elements = new ArrayList<>();
-            elements.add(new BlockElement(new Vector3f(0, 0, BACK), new Vector3f(16, 16, FRONT), Map.of(Direction.SOUTH, face(i, 0, 0, 16, 16), Direction.NORTH, face(i, 16, 0, 0, 16)), null, true));
+            for (final FrontCuts.Piece piece : FrontCuts.of(width, height, (x, y) -> (seen[x][y] & bit) == 0 ? Need.CLEAR : (drawn[x][y] & bit) == 0 ? Need.HIDDEN : Need.DRAWN)) {
+                elements.add(broad(i, piece, 16F / width, 16F / height, layers.get(i).uvShrinkRatio()));
+            }
             for (final SideCuts.Cut cut : cuts) if (cut.shows(i)) elements.add(side(i, cut, 16F / width, 16F / height));
             // by the first layer's sprite for all: by its own, each would round its corners a little differently
             ClientHooks.fixItemModelSeams(elements, layers.getFirst());
@@ -69,6 +83,35 @@ final class LayeredItem extends SimpleUnbakedGeometry<LayeredItem> {
     /** Whether a pixel shows in any frame of its picture. */
     private static boolean seen(final SpriteContents of, final int x, final int y) {
         return of.getUniqueFrames().anyMatch(frame -> !of.isTransparent(frame, x, y));
+    }
+
+    /** Whether nothing shows through a pixel in any frame. */
+    private static boolean solid(final TextureAtlasSprite of, final int x, final int y) {
+        return of.contents().getUniqueFrames().allMatch(frame -> of.getPixelRGBA(frame, x, y) >>> 24 == 255);
+    }
+
+    /** One piece of a layer, before and behind. */
+    private static BlockElement broad(final int layer, final FrontCuts.Piece piece, final float w, final float h, final float shrink) {
+        final float x0 = edge(piece.x0() * w, -OVER, shrink);
+        final float x1 = edge(piece.x1() * w, OVER, shrink);
+        final float y0 = edge(piece.y0() * h, -OVER, shrink);
+        final float y1 = edge(piece.y1() * h, OVER, shrink);
+        final float u = middle(x0, x1, shrink);
+        final float v = middle(y0, y1, shrink);
+        final float du = (x1 - x0) / 2;
+        final float dv = (y1 - y0) / 2;
+        return new BlockElement(new Vector3f(x0, 16 - y1, BACK), new Vector3f(x1, 16 - y0, FRONT),
+            Map.of(Direction.SOUTH, face(layer, u - du, v - dv, u + du, v + dv), Direction.NORTH, face(layer, u + du, v - dv, u - du, v + dv)), null, true);
+    }
+
+    /** Where a line of the picture lies on the item: the game draws the picture that much larger than its item, from the middle. */
+    private static float edge(final float line, final float by, final float shrink) {
+        return Mth.clamp(line + shrink * (line - 8) + by, 0, 16);
+    }
+
+    /** The game shrinks each face's part of the picture towards its own middle. With this middle a piece shows what the whole face would. */
+    private static float middle(final float from, final float to, final float shrink) {
+        return 8 + ((from + to) / 2 - 8) * (1 - shrink);
     }
 
     private static BlockElement side(final int layer, final SideCuts.Cut cut, final float w, final float h) {

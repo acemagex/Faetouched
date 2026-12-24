@@ -75,7 +75,9 @@ They exist once the server has sent its files, so a model with them shows its pl
 }
 ```
 
-The game cuts the thin sides of each layer by themselves, so a mark's short side lies in the plane of the tool's long one, and the two show through each other. `client/LayeredItem.java` draws the same flat item with sides that all its layers share, so a later layer covers an earlier one everywhere. The line must stand in the model's own file: the game does not take a loader from a parent, and says nothing.
+The game draws each layer whole, so a mark lies in the tool's own plane. On the thin sides, which it cuts for each layer by itself, the two show through each other. With shaders on, a mark can vanish altogether: Iris 1.8.14-beta.1 gives an entity's vertex 54 bytes, the game's sorting of see-through faces counts in fours, and so the layers are drawn in any order. `client/LayeredItem.java` draws the same flat item with each pixel in one layer only: the last that is solid there, and what is half clear above it. No order can spoil that. A mark that is half clear still lies on the tool's plane, so draw marks solid.
+
+The line must stand in the model's own file: the game does not take a loader from a parent, and says nothing.
 
 ## A tool is never lost
 
