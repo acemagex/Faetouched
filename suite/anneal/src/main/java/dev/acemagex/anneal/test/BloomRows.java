@@ -1,0 +1,694 @@
+package dev.acemagex.anneal.test;
+
+import com.mojang.datafixers.util.Either;
+import dev.acemagex.anneal.command.Describe;
+import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.ChargeFile;
+import dev.acemagex.anneal.data.Definitions;
+import dev.acemagex.anneal.data.WorkFile;
+import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.ChargeState;
+import dev.acemagex.anneal.piece.PieceState;
+import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.rules.Burn;
+import dev.acemagex.anneal.rules.Charge;
+import dev.acemagex.anneal.rules.Metal;
+import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.rules.Quenched;
+import dev.acemagex.anneal.station.AnnealBlocks;
+import dev.acemagex.anneal.station.BloomeryBlock;
+import dev.acemagex.anneal.station.BloomeryEntity;
+import dev.acemagex.heddle.api.MadeEvent;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+
+/** The rows of the bloomery, beside {@link Rows}. The numbers they expect are those the shipped files give, not read from them. */
+final class BloomRows {
+
+    private static final ResourceLocation BOG = id("bog_iron");
+    /** The ticks one charcoal burns here. */
+    private static final int CHARCOAL = 533;
+    private static final long SEED = 7;
+    /** The score of the last made notice of smelted ore, and how many there were. */
+    private static OptionalDouble score = OptionalDouble.empty();
+    private static int notices;
+
+    private BloomRows() {
+    }
+
+    static void register(final Map<String, Consumer<Scene>> rows) {
+        rows.put("bloom-figures", BloomRows::figures);
+        rows.put("bloom-hands", BloomRows::hands);
+        rows.put("bloom-files", BloomRows::files);
+        rows.put("bloom-smelts", BloomRows::smelts);
+        rows.put("bloom-loses", BloomRows::loses);
+        rows.put("bloom-held-key", BloomRows::heldKey);
+        rows.put("bloom-two-smiths", BloomRows::twoSmiths);
+        rows.put("bloom-lifted", BloomRows::lifted);
+        rows.put("bloom-broken", BloomRows::broken);
+        rows.put("bloom-fed", BloomRows::fed);
+        rows.put("bloom-unloads", BloomRows::unloads);
+        rows.put("bloom-purity", BloomRows::purity);
+        rows.put("bloom-gone", BloomRows::gone);
+        rows.put("bloom-guarded", BloomRows::guarded);
+    }
+
+    static void listen() {
+        NeoForge.EVENT_BUS.addListener(MadeEvent.class, e -> {
+            if (!e.process().equals(BOG)) return;
+            score = e.context().score();
+            notices++;
+        });
+    }
+
+    private static ResourceLocation id(final String path) {
+        return ResourceLocation.fromNamespaceAndPath("anneal", path);
+    }
+
+    // ---- the place ---------------------------------------------------------------------------------------------------
+
+    /** An empty bloomery at a place. */
+    private static BloomeryEntity bloomery(final Scene s, final BlockPos pos) {
+        s.level.setBlock(pos, AnnealBlocks.BLOOMERY.get().defaultBlockState(), 3);
+        return (BloomeryEntity) s.level.getBlockEntity(pos);
+    }
+
+    /** One with a lit charge in it, as if it had burnt this far. */
+    private static BloomeryEntity lit(final Scene s, final BlockPos pos, final Burn burn) {
+        final BloomeryEntity furnace = bloomery(s, pos);
+        furnace.set(BOG, burn, s.level.getGameTime());
+        return furnace;
+    }
+
+    private static Burn burn(final Charge charge, final double extra) {
+        return new Burn(charge, extra, 0, 0, 0, Burn.UNTOLD, 100_000);
+    }
+
+    private static Burn is(final Scene s, final BloomeryEntity furnace) {
+        return furnace.burn().orElseGet(() -> {
+            s.fail("it does not burn: " + Describe.bloomery(furnace));
+            return null;
+        });
+    }
+
+    /** What the fire alone comes to in the layer of a charge that is in the flame. */
+    private static double alone(final Charge charge) {
+        return 880 + 80 * charge.draught();
+    }
+
+    private static double flame(final BloomeryEntity furnace) {
+        final BloomeryEntity.Rules rules = furnace.rules().orElseThrow();
+        return furnace.burn().orElseThrow().flame(rules.furnace(), rules.smelt());
+    }
+
+    private static void hold(final FakePlayer p, final ItemStack stack) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+    }
+
+    private static void press(final Scene s, final FakePlayer p, final BloomeryEntity furnace) {
+        s.use(p, furnace.getBlockPos(), Direction.SOUTH);
+    }
+
+    /** Sneaks with an empty main hand, presses once and stands up again. */
+    private static void sneak(final Scene s, final FakePlayer p, final BloomeryEntity furnace) {
+        hold(p, ItemStack.EMPTY);
+        p.setShiftKeyDown(true);
+        press(s, p, furnace);
+        p.setShiftKeyDown(false);
+    }
+
+    private static Definitions<Item> with(final Definitions<Item> d, final Map<ResourceLocation, Metal> metals, final Map<ResourceLocation, ChargeFile<Item>> charges) {
+        return new Definitions<>(metals, d.works(), d.fires(), d.baths(), d.bloomeries(), charges);
+    }
+
+    /** The loaded definitions with the shipped charge as given. */
+    private static UnaryOperator<Definitions<Item>> charge(final UnaryOperator<ChargeFile<Item>> as) {
+        return d -> {
+            final Map<ResourceLocation, ChargeFile<Item>> charges = new TreeMap<>(d.charges());
+            charges.put(BOG, as.apply(charges.get(BOG)));
+            return with(d, d.metals(), charges);
+        };
+    }
+
+    // ---- the fire ----------------------------------------------------------------------------------------------------
+
+    /** Each number of the furnace's file, seen in a fire of its own: they all burn at once. */
+    private static void figures(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final Charge fresh = Charge.of(4, SEED);
+        final BloomeryEntity pulled = lit(s, s.at, burn(fresh, 0));
+        final BloomeryEntity most = lit(s, s.at.west(2), burn(fresh, 380));
+        final BloomeryEntity sinks = lit(s, s.at.east(2), burn(new Charge(3, 1, 1, 395, 795, 0, 0, SEED), 1080 - alone(new Charge(3, 1, 1, 395, 795, 0, 0, SEED))));
+        final BloomeryEntity rests = lit(s, s.at.north(2), burn(fresh, 0));
+        s.near(alone(fresh), flame(pulled), 1e-6, "the fire alone");
+        s.check(Math.abs(fresh.draught()) > 0.1, "a layer with this seed draws no different from the mean");
+        press(s, p, pulled);
+        s.near(100, is(s, pulled).extra(), 1e-6, "one pull");
+        press(s, p, most);
+        s.near(400, is(s, most).extra(), 1e-6, "the most that pulls add");
+        s.later(8, () -> {
+            press(s, p, pulled);
+            s.near(100 * Math.exp(-8 / 300.0), is(s, pulled).extra(), 1e-6, "eight ticks after a pull, pressed again before the stroke was over");
+            s.check(is(s, sinks).charge().made() == 2 && is(s, sinks).charge().gone() == 2, "a layer did not form in its 400 ticks: " + Describe.bloomery(sinks));
+            s.near((1080 - alone(new Charge(3, 1, 1, 0, 0, 0, 0, SEED))) * Math.exp(-8 / 300.0) - 150 * Math.exp(-3 / 300.0), is(s, sinks).extra(), 1e-6, "after a layer sank");
+            s.later(7, () -> {
+                press(s, p, pulled);
+                s.near(100 * Math.exp(-15 / 300.0) + 100, is(s, pulled).extra(), 1e-6, "a pull after the stroke was over");
+                s.later(200, () -> {
+                    s.check(is(s, rests).fuel() == 100_000 - 100, "at rest it used fuel for " + (100_000 - is(s, rests).fuel()) + " ticks, not 100");
+                    s.check(is(s, rests).charge().equals(fresh), "a fire nobody touched did something to its charge: " + Describe.bloomery(rests));
+                    s.ok("");
+                });
+            });
+        });
+    }
+
+    /** One layer from ore to a hot piece in the hand, by a smith who watches the flame: the piece, its heat, its Purity and the notice that it was made. */
+    private static void smelts(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final BloomeryEntity furnace = bloomery(s, s.at);
+        hold(p, new ItemStack(Items.CHARCOAL, 2));
+        press(s, p, furnace);
+        s.later(8, () -> {
+            press(s, p, furnace);
+            s.later(8, () -> {
+                hold(p, new ItemStack(Items.RAW_IRON, 1));
+                press(s, p, furnace);
+                s.check(furnace.ore().size() == 1 && p.getMainHandItem().isEmpty(), "the ore did not go in: " + Describe.bloomery(furnace));
+                s.later(8, () -> {
+                    hold(p, new ItemStack(Items.FLINT_AND_STEEL));
+                    press(s, p, furnace);
+                    s.check(furnace.burn().isPresent() && s.level.getBlockState(s.at).getValue(BloomeryBlock.LIT) && p.getMainHandItem().getDamageValue() == 1, "it was not lit: " + Describe.bloomery(furnace));
+                    s.check(furnace.fuel().getCount() == 1 && is(s, furnace).fuel() == CHARCOAL, "a charcoal does not burn for its " + CHARCOAL + " ticks: " + Describe.bloomery(furnace));
+                    hold(p, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
+                    notices = 0;
+                    s.later(8, () -> watch(s, p, furnace, s.level.getGameTime(), 0));
+                });
+            });
+        });
+    }
+
+    private static void watch(final Scene s, final FakePlayer p, final BloomeryEntity furnace, final long from, final long last) {
+        final long now = s.level.getGameTime();
+        if (furnace.pieces().isEmpty()) {
+            s.check(now - from < 1200, "a minute gave no metal: " + Describe.bloomery(furnace));
+            final boolean pulls = flame(furnace) < 1040 && now - last >= 12;
+            if (pulls) press(s, p, furnace);
+            s.later(1, () -> watch(s, p, furnace, from, pulls ? now : last));
+            return;
+        }
+        s.check(!s.level.getBlockState(s.at).getValue(BloomeryBlock.LIT) && furnace.burn().isEmpty(), "done, the fire did not go out: " + Describe.bloomery(furnace));
+        s.check(notices == 0, "it was said to be made before it was lifted out");
+        s.later(8, () -> {
+            press(s, p, furnace);
+            final ItemStack out = p.getOffhandItem();
+            final Piece piece = Reading.inAir(AnnealData.server(), out, s.level.getGameTime()).orElseThrow(() -> new IllegalStateException("no piece came out: " + out)).now();
+            s.check(out.getCount() == 1 && furnace.pieces().isEmpty() && furnace.file().isEmpty(), "it was not lifted out whole: " + Describe.bloomery(furnace));
+            s.check(piece.degrees() > 950 && piece.degrees() < 1150 && !piece.fresh() && piece.heats() == 0, "it did not come out hot, its heat not counted: " + piece);
+            final int purity = out.getOrDefault(AnnealItems.PURITY.get(), -1);
+            s.check(purity >= 90, "a smith who watched got a Purity of " + purity);
+            s.check(notices == 1 && score.orElse(-1) == purity / 100.0, notices + " notices, the last with a score of " + score);
+            s.check(p.getMainHandItem().is(AnnealItems.SMITHS_HAMMER.get()), "the hammer is gone from the hand");
+            s.ok("Purity " + purity + " after " + (now - from) + " ticks");
+        });
+    }
+
+    /** A bellows key held down for good: a layer burns away, but not before its smith had two seconds after the word; the layers that are metal stay. */
+    private static void loses(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final BloomeryEntity furnace = lit(s, s.at, burn(new Charge(2, 2, 2, 50, 850, 0, 0, SEED), 400));
+        holds(s, p, furnace, -1, 0);
+    }
+
+    private static void holds(final Scene s, final FakePlayer p, final BloomeryEntity furnace, final long told, final int presses) {
+        s.check(presses < 100, "a key held down burns nothing away: " + Describe.bloomery(furnace));
+        press(s, p, furnace);
+        final Burn burn = is(s, furnace);
+        final long now = s.level.getGameTime();
+        if (burn.charge().ore() == 2) {
+            s.check(told >= 0 || burn.burnt() <= 60, "it burnt past its limit");
+            s.later(4, () -> holds(s, p, furnace, told < 0 && burn.told() != Burn.UNTOLD ? now : told, presses + 1));
+            return;
+        }
+        s.check(told >= 0 && now - told >= 40, "a layer went " + (told < 0 ? "with no word" : now - told + " ticks after the word"));
+        s.check(burn.charge().made() == 2 && burn.charge().ore() == 1, "it took more than the layer in the flame: " + Describe.bloomery(furnace));
+        s.check(s.dropped(Items.IRON_NUGGET) == 3, s.dropped(Items.IRON_NUGGET) + " nuggets are left of it, not 3");
+        s.ok((now - told) + " ticks after the word");
+    }
+
+    // ---- the hands ---------------------------------------------------------------------------------------------------
+
+    /** What goes in and what does not, a click at a time: nothing refused leaves the hand. */
+    private static void hands(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final BloomeryEntity furnace = bloomery(s, s.at);
+        final ItemStack ore = new ItemStack(Items.RAW_IRON, 16);
+        final ItemStack charcoal = new ItemStack(Items.CHARCOAL, 16);
+        clicks(s, 8, List.of(
+                () -> {
+                    hold(p, ore);
+                    press(s, p, furnace);
+                    s.check(ore.getCount() == 16 && furnace.ore().isEmpty(), "ore went in with no fuel under it");
+                    hold(p, new ItemStack(Items.BOW));
+                },
+                () -> {
+                    press(s, p, furnace);
+                    s.check(p.getMainHandItem().is(Items.BOW) && furnace.fuel().isEmpty(), "a bow went into the fire");
+                    hold(p, charcoal);
+                },
+                () -> press(s, p, furnace),
+                () -> {
+                    hold(p, ore);
+                    press(s, p, furnace);
+                },
+                () -> {
+                    press(s, p, furnace);
+                    s.check(ore.getCount() == 15 && furnace.ore().size() == 1, "a second layer went in on fuel for one: " + Describe.bloomery(furnace));
+                    furnace.setFuel(new ItemStack(Items.CHARCOAL, 10));
+                },
+                () -> press(s, p, furnace),
+                () -> press(s, p, furnace),
+                () -> press(s, p, furnace),
+                () -> {
+                    press(s, p, furnace);
+                    s.check(ore.getCount() == 12 && furnace.ore().size() == 4, "it does not hold four layers: " + Describe.bloomery(furnace));
+                    hold(p, new ItemStack(Items.COAL));
+                },
+                () -> {
+                    press(s, p, furnace);
+                    s.check(furnace.fuel().is(Items.CHARCOAL) && p.getMainHandItem().is(Items.COAL), "coal went in on the charcoal");
+                    hold(p, new ItemStack(Items.FLINT_AND_STEEL));
+                },
+                () -> {
+                    press(s, p, furnace);
+                    s.check(furnace.burn().isPresent() && furnace.fuel().getCount() == 9, "it was not lit: " + Describe.bloomery(furnace));
+                    hold(p, ore);
+                },
+                () -> {
+                    press(s, p, furnace);
+                    s.check(ore.getCount() == 12 && is(s, furnace).charge().ore() == 4, "ore went into the lit furnace");
+                    hold(p, charcoal);
+                },
+                () -> {
+                    press(s, p, furnace);
+                    s.check(furnace.fuel().getCount() == 10 && charcoal.getCount() == 14, "no fuel went into the lit furnace: " + Describe.bloomery(furnace));
+                    furnace.clearContent();
+                    furnace.setFuel(new ItemStack(Items.LAVA_BUCKET));
+                    hold(p, new ItemStack(Items.RAW_IRON));
+                },
+                () -> {
+                    press(s, p, furnace);
+                    furnace.light(SEED);
+                    s.check(furnace.burn().isPresent() && furnace.fuel().is(Items.BUCKET), "the bucket of the lava is gone: " + Describe.bloomery(furnace));
+                    hold(p, charcoal);
+                },
+                () -> {
+                    press(s, p, furnace);
+                    s.check(furnace.fuel().is(Items.CHARCOAL) && p.getOffhandItem().is(Items.BUCKET), "the bucket did not come out for the next fuel: " + Describe.bloomery(furnace));
+                    s.ok("");
+                }));
+    }
+
+    /** One step after another, so many ticks apart. */
+    private static void clicks(final Scene s, final int apart, final List<Runnable> steps) {
+        steps.getFirst().run();
+        if (steps.size() > 1) s.later(apart, () -> clicks(s, apart, steps.subList(1, steps.size())));
+    }
+
+    /** What the charge file says and the shipped one does not show: a layer of several items, a tag, a result that is no blank, and a metal that this furnace cannot burn. */
+    private static void files(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final BloomeryEntity furnace = bloomery(s, s.at);
+        furnace.setFuel(new ItemStack(Items.CHARCOAL, 64));
+        final ItemStack ore = new ItemStack(Items.RAW_IRON, 2);
+        hold(p, ore);
+        final UnaryOperator<Definitions<Item>> three = charge(c -> new ChargeFile<>(c.ore(), 3, c.metal(), c.forms(), c.burn(), c.leaves(), c.result()));
+        AnnealData.tried(three, () -> press(s, p, furnace));
+        s.check(ore.getCount() == 2 && furnace.ore().isEmpty(), "two of them made a layer of three");
+        final UnaryOperator<Definitions<Item>> hard = d -> {
+            final Map<ResourceLocation, Metal> metals = new TreeMap<>(d.metals());
+            final Metal iron = metals.get(id("iron"));
+            metals.put(id("hard"), new Metal(iron.air(), iron.slow(), iron.blend(),
+                    iron.bands().stream().map(b -> b.burns() ? new Metal.Band(b.name(), 3000, b.colour(), b.glow(), b.works(), true, b.hardens()) : b).toList(), iron.temper()));
+            final Map<ResourceLocation, ChargeFile<Item>> charges = new TreeMap<>(d.charges());
+            charges.computeIfPresent(BOG, (k, c) -> new ChargeFile<>(c.ore(), c.count(), id("hard"), c.forms(), c.burn(), c.leaves(), c.result()));
+            return with(d, metals, charges);
+        };
+        s.later(8, () -> {
+            AnnealData.tried(hard, () -> press(s, p, furnace));
+            s.check(ore.getCount() == 2 && furnace.ore().isEmpty(), "it took an ore whose metal it cannot burn");
+            s.later(8, () -> {
+                ore.setCount(5);
+                AnnealData.tried(three, () -> press(s, p, furnace));
+                s.check(ore.getCount() == 2 && furnace.ore().size() == 1 && furnace.ore().getFirst().getCount() == 3, "a layer did not take three: " + Describe.bloomery(furnace));
+                furnace.clearContent();
+                furnace.setFuel(new ItemStack(Items.CHARCOAL, 64));
+                final ItemStack gold = new ItemStack(Items.RAW_GOLD, 1);
+                hold(p, gold);
+                s.later(8, () -> {
+                    press(s, p, furnace);
+                    s.check(gold.getCount() == 1, "it took an ore that no file names");
+                    s.later(8, () -> {
+                        final ResourceLocation tag = ResourceLocation.fromNamespaceAndPath("c", "raw_materials");
+                        AnnealData.tried(charge(c -> new ChargeFile<>(new ChargeFile.Ore<>(Either.left(tag)), 1, c.metal(), c.forms(), c.burn(), c.leaves(), c.result())), () -> press(s, p, furnace));
+                        s.check(gold.isEmpty() && furnace.ore().size() == 1, "it did not take an ore of the tag");
+                        // a layer a tick from done, that gives two plain things
+                        final BloomeryEntity plain = lit(s, s.at.east(2), burn(new Charge(1, 0, 0, 399, 399, 0, 0, SEED), 1080 - alone(Charge.of(1, SEED))));
+                        s.level.setBlock(s.at.east(2), s.level.getBlockState(s.at.east(2)).setValue(BloomeryBlock.LIT, false), 3); // its ticker rests, so that the click finishes it
+                        s.later(8, () -> {
+                            hold(p, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
+                            AnnealData.tried(charge(c -> new ChargeFile<>(c.ore(), 1, c.metal(), c.forms(), c.burn(), c.leaves(), new WorkFile.Portion<>(Items.IRON_INGOT, 2))), () -> press(s, p, plain));
+                            final ItemStack out = p.getOffhandItem();
+                            s.check(out.is(Items.IRON_INGOT) && out.getCount() == 2 && out.has(AnnealItems.PURITY.get()), "it did not give two plain ingots with their Purity: " + out + ", " + Describe.bloomery(plain));
+                            s.ok("");
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    /** A use key held down goes on doing what its first press did, and nothing else: from the last fuel it does not go over to the bellows, nor from the bellows to the pieces. */
+    private static void heldKey(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final FakePlayer other = s.smith("anneal_b");
+        final BloomeryEntity furnace = lit(s, s.at, burn(Charge.of(1, SEED), 0));
+        final BloomeryEntity done = lit(s, s.at.east(2), burn(new Charge(1, 0, 0, 396, 396, 0, 0, SEED), 1030 - alone(Charge.of(1, SEED))));
+        hold(p, new ItemStack(Items.CHARCOAL));
+        press(s, p, furnace);
+        s.check(furnace.fuel().getCount() == 1 && p.getMainHandItem().isEmpty(), "the fuel did not go in");
+        press(s, other, done);
+        clicks(s, 4, List.of(() -> { }, () -> {
+            press(s, p, furnace);
+            s.check(is(s, furnace).extra() == 0, "the key that laid the fuel pulled the bellows too");
+            press(s, other, done);
+            s.check(done.pieces().size() == 1, "the key held on at the bellows lifted the piece, or it was not done: " + Describe.bloomery(done));
+        }, () -> {
+            press(s, p, furnace);
+            press(s, other, done);
+            s.check(is(s, furnace).extra() == 0 && done.pieces().size() == 1, "held on longer it did something else");
+        }, () -> { }, () -> {
+            press(s, p, furnace);
+            s.check(is(s, furnace).extra() == 100, "let go and pressed again it did not pull");
+            press(s, other, done);
+            s.check(done.pieces().isEmpty() && other.getOffhandItem().is(AnnealItems.PIECE.get()), "let go and pressed again it did not lift the piece");
+            s.ok("");
+        }));
+    }
+
+    /** Two at one furnace in the same moment: one stroke of the bellows, and each piece to one of them. */
+    private static void twoSmiths(final Scene s) {
+        final FakePlayer a = s.smith("anneal_a");
+        final FakePlayer b = s.smith("anneal_b");
+        final BloomeryEntity furnace = lit(s, s.at, burn(Charge.of(1, SEED), 0));
+        final BloomeryEntity done = lit(s, s.at.east(2), burn(new Charge(1, 0, 0, 399, 399, 0, 0, SEED), 1080 - alone(Charge.of(1, SEED))));
+        press(s, a, furnace);
+        press(s, b, furnace);
+        s.check(is(s, furnace).extra() == 100, "two smiths at one bellows pulled twice: " + Describe.bloomery(furnace));
+        s.later(8, () -> {
+            press(s, a, done);
+            press(s, b, done);
+            s.check(a.getOffhandItem().is(AnnealItems.PIECE.get()) && b.getOffhandItem().isEmpty() && done.pieces().isEmpty(), "one piece came out for " + a.getOffhandItem() + " and " + b.getOffhandItem());
+            s.ok("");
+        });
+    }
+
+    /** Lifted out half done, a charge goes on in another furnace from where it stood, once that is lit; what is lifted is lifted whole. */
+    private static void lifted(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final Charge half = new Charge(2, 1, 2, 120, 520, 40, 11, SEED);
+        final BloomeryEntity first = lit(s, s.at, new Burn(half, 30, 0, 100, 0, Burn.UNTOLD, 400));
+        final BloomeryEntity second = bloomery(s, s.at.east(2));
+        sneak(s, p, first);
+        final ItemStack item = p.getMainHandItem();
+        s.check(item.is(AnnealItems.HALF_SMELTED_CHARGE.get()) && new ChargeState(BOG, half).equals(item.get(AnnealItems.CHARGE_STATE.get())), "what came out is not the charge as it stood: " + item + ", " + item.get(AnnealItems.CHARGE_STATE.get()));
+        s.check(first.burn().isEmpty() && first.file().isEmpty() && !s.level.getBlockState(s.at).getValue(BloomeryBlock.LIT), "the first furnace still has it: " + Describe.bloomery(first));
+        clicks(s, 8, List.of(() -> { }, () -> {
+            press(s, p, second);
+            s.check(p.getMainHandItem().isEmpty() && second.unformed() == 2 && second.burn().isEmpty(), "it did not go into the second: " + Describe.bloomery(second));
+            s.check(!second.light(99), "it was lit with no fuel");
+            second.setFuel(new ItemStack(Items.CHARCOAL, 2));
+            hold(p, new ItemStack(Items.FLINT_AND_STEEL));
+        }, () -> {
+            press(s, p, second);
+            s.check(is(s, second).charge().equals(half), "lit again it is not the charge it was: " + Describe.bloomery(second));
+            // two pieces, and only the off hand is free
+            second.set(BOG, burn(new Charge(1, 1, 1, 399, 799, 0, 0, SEED), 1080 - alone(new Charge(1, 1, 1, 399, 799, 0, 0, SEED))), s.level.getGameTime());
+            for (int slot = 0; slot < p.getInventory().items.size(); slot++) p.getInventory().items.set(slot, new ItemStack(Items.DIRT, 64));
+        }, () -> {
+            press(s, p, second);
+            s.check(p.getOffhandItem().is(AnnealItems.PIECE.get()) && second.pieces().size() == 1, "with room for one, one piece did not come out: " + Describe.bloomery(second));
+        }, () -> {
+            press(s, p, second);
+            s.check(second.pieces().size() == 1 && s.dropped(AnnealItems.PIECE.get()) == 0, "with no room the piece did not stay: " + Describe.bloomery(second));
+            // the ore of an unlit furnace comes out together
+            first.setFuel(new ItemStack(Items.CHARCOAL, 8));
+            p.getInventory().clearContent();
+            hold(p, new ItemStack(Items.RAW_IRON, 3));
+        }, () -> press(s, p, first), () -> press(s, p, first), () -> press(s, p, first), () -> {
+            s.check(first.ore().size() == 3, "three layers did not go in: " + Describe.bloomery(first));
+            sneak(s, p, first);
+            s.check(p.getMainHandItem().is(Items.RAW_IRON) && p.getMainHandItem().getCount() == 3 && first.fuel().getCount() == 8, "the ore did not come out together, before the fuel: " + p.getMainHandItem());
+        }, () -> {
+            sneak(s, p, first);
+            s.check(p.getMainHandItem().is(Items.CHARCOAL) && p.getMainHandItem().getCount() == 8 && first.fuel().isEmpty(), "the fuel did not come out last: " + p.getMainHandItem());
+            s.ok("");
+        }));
+    }
+
+    /** Whatever takes the furnace away, what was in it falls once, as it was; also in the very moment the last layer is done. */
+    private static void broken(final Scene s) {
+        final Charge half = new Charge(3, 1, 1, 120, 520, 40, 0, SEED);
+        final BloomeryEntity unlit = bloomery(s, s.at);
+        final BloomeryEntity burning = lit(s, s.at.west(2), burn(half, 50));
+        final BloomeryEntity ends = lit(s, s.at.east(2), burn(new Charge(1, 1, 1, 399, 799, 0, 0, SEED), 1080 - alone(new Charge(1, 1, 1, 399, 799, 0, 0, SEED))));
+        final FakePlayer p = s.smith("anneal_a");
+        unlit.setFuel(new ItemStack(Items.CHARCOAL, 5));
+        burning.setFuel(new ItemStack(Items.COAL, 3));
+        hold(p, new ItemStack(Items.RAW_IRON));
+        press(s, p, unlit);
+        // its own tick has come and gone, so one that is a tick behind is what a piston or a command meets
+        ends.set(BOG, burn(new Charge(1, 1, 1, 399, 799, 0, 0, SEED), 1080 - alone(new Charge(1, 1, 1, 399, 799, 0, 0, SEED))), s.level.getGameTime() - 5);
+        s.level.setBlock(s.at.east(2), Blocks.STONE.defaultBlockState(), 3);
+        s.level.destroyBlock(s.at, false);
+        s.withoutBlockDrops(() -> s.level.setBlock(s.at.west(2), Blocks.AIR.defaultBlockState(), 3));
+        s.later(5, () -> {
+            s.check(s.level.getBlockState(s.at.east(2)).is(Blocks.STONE), "the furnace stands there again: " + s.level.getBlockState(s.at.east(2)));
+            s.check(s.dropped(Items.RAW_IRON) == 1 && s.dropped(Items.CHARCOAL) == 5, "of the unlit one fell " + s.dropped(Items.RAW_IRON) + " ore and " + s.dropped(Items.CHARCOAL) + " charcoal");
+            s.check(s.dropped(AnnealItems.HALF_SMELTED_CHARGE.get()) == 1 && s.dropped(Items.COAL) == 3, "of the lit one fell " + s.dropped(AnnealItems.HALF_SMELTED_CHARGE.get()) + " charges and " + s.dropped(Items.COAL) + " coal");
+            s.check(s.dropped(AnnealItems.PIECE.get()) == 2, "of the finished one fell " + s.dropped(AnnealItems.PIECE.get()) + " pieces, not 2");
+            s.check(s.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(s.at).inflate(6)).stream().map(e -> e.getItem().get(AnnealItems.CHARGE_STATE.get()))
+                    .filter(c -> c != null).allMatch(c -> c.charge().made() == 1 && c.charge().right() == 520 && c.charge().seed() == SEED), "the charge fell changed");
+            s.ok("");
+        });
+    }
+
+    /** Hoppers on every side: fuel goes in at any time, and out comes only what a fuel left behind. */
+    private static void fed(final Scene s) {
+        final BloomeryEntity furnace = bloomery(s, s.at);
+        for (final BlockPos pos : new BlockPos[] {s.at.above(), s.at.below()}) s.level.setBlock(pos, Blocks.HOPPER.defaultBlockState(), 3);
+        final Container above = (Container) s.level.getBlockEntity(s.at.above());
+        final Container below = (Container) s.level.getBlockEntity(s.at.below());
+        above.setItem(0, new ItemStack(Items.RAW_IRON, 4));
+        above.setItem(1, new ItemStack(Items.CHARCOAL, 6));
+        s.later(80, () -> {
+            s.check(furnace.fuel().is(Items.CHARCOAL) && furnace.fuel().getCount() == 6, "the hopper did not fill it: " + Describe.bloomery(furnace));
+            s.check(above.getItem(0).getCount() == 4 && furnace.ore().isEmpty(), "the hopper laid ore in");
+            s.check(below.isEmpty(), "the hopper below took " + below.getItem(0));
+            furnace.set(BOG, burn(new Charge(1, 1, 1, 340, 740, 0, 0, SEED), 1080 - alone(new Charge(1, 1, 1, 340, 740, 0, 0, SEED))), s.level.getGameTime());
+            above.setItem(1, new ItemStack(Items.CHARCOAL, 2));
+            s.later(40, () -> {
+                s.check(furnace.burn().isPresent() && furnace.fuel().getCount() == 8, "nothing was fed while it burnt: " + Describe.bloomery(furnace));
+                s.later(60, () -> {
+                    s.check(furnace.pieces().size() == 2 && below.isEmpty(), "two pieces do not lie there, or the hopper below took one: " + Describe.bloomery(furnace) + ", " + below.getItem(0));
+                    furnace.setFuel(new ItemStack(Items.BUCKET));
+                    s.later(30, () -> {
+                        s.check(below.getItem(0).is(Items.BUCKET) && furnace.fuel().isEmpty(), "the empty bucket did not come out: " + Describe.bloomery(furnace));
+                        s.ok("");
+                    });
+                });
+            });
+        });
+    }
+
+    // ---- away and back -----------------------------------------------------------------------------------------------
+
+    /** The chunk unloaded with the fire at a full blast: back again, the flame stands where the time has brought it, and the fuel it needed was taken from the slot. */
+    private static void unloads(final Scene near) {
+        final BlockPos spawn = near.level.getSharedSpawnPos();
+        final ChunkPos c = new ChunkPos((spawn.getX() >> 4) + 44, (spawn.getZ() >> 4) + 44);
+        final Scene s = new Scene(near.level, near.row, new BlockPos(c.getMinBlockX() + 7, 150, c.getMinBlockZ() + 7));
+        s.level.setChunkForced(c.x, c.z, true);
+        s.until(200, () -> s.level.isLoaded(s.at), "the far chunk", () -> {
+            final Burn before = new Burn(new Charge(3, 1, 1, 10, 410, 20, 0, SEED), 390, 0, 0, 0, Burn.UNTOLD, 30);
+            final BloomeryEntity furnace = lit(s, s.at, before);
+            furnace.setFuel(new ItemStack(Items.CHARCOAL, 5));
+            final BloomeryEntity.Rules rules = furnace.rules().orElseThrow();
+            final long since = s.level.getGameTime();
+            s.level.setChunkForced(c.x, c.z, false);
+            s.until(2400, () -> !s.level.isLoaded(s.at), "the far chunk to unload", () -> s.later(60, () -> {
+                s.check(!s.level.isLoaded(s.at), "the furnace loaded its chunk again");
+                s.level.setChunkForced(c.x, c.z, true);
+                s.until(200, () -> s.level.isLoaded(s.at), "the far chunk again", () -> s.later(40, () -> {
+                    final BloomeryEntity back = (BloomeryEntity) s.level.getBlockEntity(s.at);
+                    s.check(back != furnace, "the furnace was never unloaded");
+                    Burn wanted = before;
+                    int fed = 0;
+                    for (long t = since; t < s.level.getGameTime(); t++) {
+                        if (wanted.starved()) {
+                            wanted = wanted.fuelled(CHARCOAL);
+                            fed++;
+                        }
+                        wanted = wanted.step(rules.furnace(), rules.smelt());
+                    }
+                    s.check(is(s, back).equals(wanted), "after " + (s.level.getGameTime() - since) + " ticks it stands at " + is(s, back) + ", not " + wanted);
+                    s.check(fed > 0 && back.fuel().getCount() == 5 - fed, "it took " + (5 - back.fuel().getCount()) + " charcoal, not " + fed);
+                    s.level.setBlock(s.at, Blocks.AIR.defaultBlockState(), 3);
+                    s.level.setChunkForced(c.x, c.z, false);
+                    s.ok("away for " + (s.level.getGameTime() - since) + " ticks");
+                }));
+            }));
+        });
+    }
+
+    private static final Charge KEPT = new Charge(3, 1, 1, 77, 477, 21, 3, SEED);
+
+    private static BlockPos kept(final Scene s) {
+        return s.at.west(3);
+    }
+
+    /** The first half of a restart: a lit furnace beside the other stations. */
+    static void leavesLit(final Scene s) {
+        lit(s, kept(s), burn(KEPT, 390)).setFuel(new ItemStack(Items.CHARCOAL, 5));
+    }
+
+    /** The second: the charge is there, the flame has sunk by the clock, and a pull works. */
+    static void findsLit(final Scene s, final long since) {
+        s.check(s.level.getBlockEntity(kept(s)) instanceof BloomeryEntity, "the furnace is gone");
+        final BloomeryEntity furnace = (BloomeryEntity) s.level.getBlockEntity(kept(s));
+        final Burn burn = is(s, furnace);
+        s.check(burn.charge().layers() == 4 && burn.charge().right() >= KEPT.right() && furnace.fuel().getCount() == 5 && s.level.getBlockState(kept(s)).getValue(BloomeryBlock.LIT), "the furnace changed: " + Describe.bloomery(furnace));
+        if (burn.charge().gone() == KEPT.gone()) s.near(since > 1900 ? 0 : 390 * Math.exp(-since / 300.0), burn.extra(), 0.6, "the flame");
+        final double was = burn.extra();
+        press(s, s.smith("anneal_d"), furnace);
+        s.check(is(s, furnace).extra() > was, "the bellows do not blow after a restart: " + Describe.bloomery(furnace));
+    }
+
+    // ---- the piece ---------------------------------------------------------------------------------------------------
+
+    /** The Purity of the furnace goes with the piece: through the anvil, cold in the pack as a blank, and onto the finished blade. */
+    private static void purity(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final BloomeryEntity furnace = lit(s, s.at, burn(new Charge(1, 0, 0, 398, 398, 60, 40, SEED), 1080 - alone(Charge.of(1, SEED))));
+        s.later(8, () -> {
+            press(s, p, furnace);
+            final ItemStack piece = p.getOffhandItem();
+            s.check(piece.getOrDefault(AnnealItems.PURITY.get(), -1) == 80, "400 ticks of 500 right are not a Purity of 80: " + piece.get(AnnealItems.PURITY.get()));
+            s.later(8, () -> {
+                s.anvil();
+                s.use(p, s.anvilPos(), Direction.UP);
+                s.check(!s.anvil().held().isEmpty(), "it does not lie on the anvil");
+                s.later(8, () -> {
+                    s.use(p, s.anvilPos(), Direction.UP);
+                    s.check(p.getOffhandItem().getOrDefault(AnnealItems.PURITY.get(), -1) == 80, "the anvil took its Purity: " + p.getOffhandItem());
+                    final ItemStack cold = AnnealItems.piece(new PieceState(Rows.BLADE, Piece.smelted(300, s.level.getGameTime())));
+                    cold.set(AnnealItems.PURITY.get(), 80);
+                    s.anvil().lay(cold);
+                    p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                    s.later(8, () -> {
+                        s.use(p, s.anvilPos(), Direction.UP);
+                        s.check(p.getOffhandItem().is(AnnealItems.BLADE_BLANK.get()) && p.getOffhandItem().getOrDefault(AnnealItems.PURITY.get(), -1) == 80, "gone cold it is no blank with its Purity: " + p.getOffhandItem());
+                        final ItemStack hard = AnnealItems.piece(new PieceState(Rows.BLADE, new Piece(240, s.level.getGameTime(), 0, 1, false, Rows.shaping().blows(), 0, Piece.UNTOLD, new Quenched(0, 1, 240))));
+                        hard.set(AnnealItems.PURITY.get(), 80);
+                        s.anvil().lay(hard);
+                        p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                        s.later(8, () -> {
+                            s.use(p, s.anvilPos(), Direction.UP);
+                            final ItemStack blade = p.getOffhandItem();
+                            s.check(blade.is(AnnealItems.PLAIN_BLADE.get()), "it was not finished: " + blade);
+                            final boolean qualia = ModList.get().isLoaded("qualia");
+                            final String saved = blade.save(s.level.registryAccess()).toString();
+                            s.check(!qualia || saved.contains("\"anneal:purity\":80"), "the blade does not carry its Purity: " + saved);
+                            s.ok(qualia ? "" : "Qualia is not here, so the blade's Purity was not looked for");
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    /** A charge whose file is gone from the data stays, burns no further, loses nothing to a pull, and comes out as it was. */
+    private static void gone(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final Charge half = new Charge(2, 1, 2, 120, 520, 40, 11, SEED);
+        final BloomeryEntity furnace = bloomery(s, s.at);
+        furnace.setFuel(new ItemStack(Items.CHARCOAL, 3));
+        furnace.set(id("nowhere"), new Burn(half, 400, 0, 0, 60, 500, 40), s.level.getGameTime());
+        s.later(20, () -> {
+            press(s, p, furnace);
+            s.check(is(s, furnace).equals(new Burn(half, 400, 0, 0, 60, 500, 40)) && s.dropped(Items.IRON_NUGGET) == 0, "it went on, or the pull did something: " + Describe.bloomery(furnace));
+            s.later(8, () -> {
+                sneak(s, p, furnace);
+                final ItemStack item = p.getMainHandItem();
+                s.check(new ChargeState(id("nowhere"), half).equals(item.get(AnnealItems.CHARGE_STATE.get())) && furnace.fuel().getCount() == 3, "it did not come out as it was: " + item);
+                s.later(8, () -> {
+                    press(s, p, furnace);
+                    s.check(!p.getMainHandItem().isEmpty() && furnace.file().isEmpty(), "a furnace took a charge that nobody can read: " + Describe.bloomery(furnace));
+                    s.ok("");
+                });
+            });
+        });
+    }
+
+    /** Whom a guard keeps out neither feeds, charges, lights, pulls nor lifts. */
+    private static void guarded(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final BloomeryEntity unlit = bloomery(s, s.at);
+        final BloomeryEntity burning = lit(s, s.at.east(2), burn(Charge.of(1, SEED), 0));
+        final BloomeryEntity done = lit(s, s.at.west(2), burn(new Charge(1, 0, 0, 399, 399, 0, 0, SEED), 1080 - alone(Charge.of(1, SEED))));
+        Rows.bar(p);
+        clicks(s, 8, List.of(() -> { }, () -> {
+            hold(p, new ItemStack(Items.CHARCOAL));
+            press(s, p, unlit);
+            s.check(unlit.fuel().isEmpty(), "they laid fuel in");
+            hold(p, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
+            press(s, p, burning);
+            s.check(is(s, burning).extra() == 0, "they pulled the bellows");
+            press(s, p, done);
+            s.check(done.pieces().size() == 1, "they lifted the piece: " + Describe.bloomery(done));
+            unlit.setFuel(new ItemStack(Items.CHARCOAL, 4));
+        }, () -> {
+            hold(p, new ItemStack(Items.RAW_IRON));
+            press(s, p, unlit);
+            s.check(unlit.ore().isEmpty(), "they laid ore in");
+            sneak(s, p, burning);
+            s.check(burning.burn().isPresent() && p.getMainHandItem().isEmpty(), "they lifted the charge out");
+        }, () -> {
+            final FakePlayer other = s.smith("anneal_b");
+            hold(other, new ItemStack(Items.RAW_IRON));
+            press(s, other, unlit);
+            s.check(unlit.ore().size() == 1, "another smith could not lay ore in");
+            hold(p, new ItemStack(Items.FLINT_AND_STEEL));
+            press(s, p, unlit);
+            s.check(unlit.burn().isEmpty(), "they lit it");
+            s.ok("");
+        }));
+    }
+}

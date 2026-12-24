@@ -88,7 +88,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     private static final Codec<Burn> BURN = RecordCodecBuilder.create(i -> i.group(
             ChargeState.CHARGE.fieldOf("charge").forGetter(Burn::charge),
             Codec.DOUBLE.fieldOf("extra").forGetter(Burn::extra),
-            Codec.INT.fieldOf("wait").forGetter(Burn::wait),
+            Codec.INT.fieldOf("stroke").forGetter(Burn::stroke),
             Codec.INT.fieldOf("idle").forGetter(Burn::idle),
             Codec.INT.fieldOf("burnt").forGetter(Burn::burnt),
             Codec.INT.fieldOf("told").forGetter(Burn::told),
@@ -208,7 +208,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         return Laid.LAID;
     }
 
-    void setFuel(final ItemStack stack) {
+    public void setFuel(final ItemStack stack) {
         fuel = stack;
         changed();
     }
@@ -264,6 +264,16 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         show(true);
         changed();
         return true;
+    }
+
+    /** Puts a lit charge in as it stood at a moment: for the server's own rows. */
+    public void set(final ResourceLocation charge, final Burn as, final long moment) {
+        empty();
+        file = charge;
+        burn = as;
+        at = moment;
+        show(true);
+        changed();
     }
 
     // ---- the fire --------------------------------------------------------------------------------------------------

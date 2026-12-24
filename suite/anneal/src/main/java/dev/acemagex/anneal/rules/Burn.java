@@ -5,13 +5,13 @@ package dev.acemagex.anneal.rules;
  * a client and after a long absence. A charge nobody works at comes to rest: from then on a step changes nothing. Pure; no game.
  *
  * @param extra how far the flame is above what the fire comes to alone; below 0 for a while after a layer sank
- * @param wait  the ticks until the bellows are ready for another pull
+ * @param stroke the ticks left of the last pull: until they are over, another does nothing
  * @param idle  the ticks the flame was too dull since the last pull, up to where the charge rests
  * @param burnt how far the metal is into its burning, in ticks: it recovers as fast as it burns
  * @param told  the ticks since the smith was told that a layer can be lost; {@link #UNTOLD} before that, and again once the flame has left white
  * @param fuel  the ticks its fire can still burn for
  */
-public record Burn(Charge charge, double extra, int wait, int idle, int burnt, int told, int fuel) {
+public record Burn(Charge charge, double extra, int stroke, int idle, int burnt, int told, int fuel) {
 
     public static final int UNTOLD = -1;
     /** Closer than this to what the fire comes to alone, the flame is there. */
@@ -72,14 +72,14 @@ public record Burn(Charge charge, double extra, int wait, int idle, int burnt, i
     }
 
     public Burn fuelled(final int ticks) {
-        return new Burn(charge, extra, wait, idle, burnt, told, fuel + ticks);
+        return new Burn(charge, extra, stroke, idle, burnt, told, fuel + ticks);
     }
 
     /** One tick on. */
     public Burn step(final Bloomery furnace, final Smelt smelt) {
         if (charge.over()) return this;
         final double left = extra * StrictMath.exp(-1 / furnace.fade());
-        final Burn next = new Burn(charge, Math.abs(left) < THERE ? 0 : left, Math.max(0, wait - 1), idle, burnt, told, fuel);
+        final Burn next = new Burn(charge, Math.abs(left) < THERE ? 0 : left, Math.max(0, stroke - 1), idle, burnt, told, fuel);
         final int recovered = Math.max(0, burnt - 1);
         if (starved()) return next.with(charge, idle, recovered, UNTOLD, fuel);
         return switch (next.zone(furnace, smelt)) {
@@ -98,7 +98,7 @@ public record Burn(Charge charge, double extra, int wait, int idle, int burnt, i
      * so long enough before in this same burning ({@link Smelt#grace}).
      */
     public Pulled pulled(final Bloomery furnace, final Smelt smelt) {
-        if (charge.over() || wait > 0) return new Pulled(this, Pull.NOTHING);
+        if (charge.over() || stroke > 0) return new Pulled(this, Pull.NOTHING);
         if (starved()) return new Pulled(this, Pull.STARVED);
         final Burn next = new Burn(charge, Math.min(furnace.most(), extra + furnace.pull()), furnace.stroke(), 0, burnt, told, fuel);
         if (zone(furnace, smelt) != Zone.WHITE || burnt < smelt.burn().most()) return new Pulled(next, Pull.PULLED);
@@ -108,11 +108,11 @@ public record Burn(Charge charge, double extra, int wait, int idle, int burnt, i
     }
 
     private Burn with(final Charge charge, final int idle, final int burnt, final int told, final int fuel) {
-        return new Burn(charge, extra, wait, idle, burnt, told, fuel);
+        return new Burn(charge, extra, stroke, idle, burnt, told, fuel);
     }
 
     /** A layer has gone: the charge sinks, and the flame with it. */
     private Burn sunk(final Bloomery furnace) {
-        return new Burn(charge, extra - furnace.sink(), wait, idle, burnt, told, fuel);
+        return new Burn(charge, extra - furnace.sink(), stroke, idle, burnt, told, fuel);
     }
 }
