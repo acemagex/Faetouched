@@ -381,6 +381,30 @@
       "to": ""
     },
     {
+      "name": "what came to nothing keeps its place",
+      "key": "handandhearth/made-any",
+      "row": "handandhearth-alters",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "if (what.filter(ItemStack::isEmpty).isPresent()) done(slot);",
+      "to": ""
+    },
+    {
+      "name": "more than a stack is written as the game would",
+      "key": "handandhearth/made-any",
+      "row": "handandhearth-alters",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "in.put(key, stack.copyWithCount(1).saveOptional(registries));",
+      "to": "in.put(key, stack.saveOptional(registries));"
+    },
+    {
+      "name": "how many there are is lost with a save",
+      "key": "handandhearth/made-any",
+      "row": "handandhearth-alters",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "in.putInt(key + COUNT, stack.getCount());",
+      "to": ""
+    },
+    {
       "name": "a machine takes a part of what starts over",
       "key": "handandhearth/stack-starts-over",
       "row": "handandhearth-regrows",

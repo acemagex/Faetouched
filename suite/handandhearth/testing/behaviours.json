@@ -76,6 +76,11 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
     },
     {
+      "name": "made-any",
+      "says": "whoever hears of a making may leave nothing of it, and the place is free, or more than a stack, and none of it is lost with a save",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
+    },
+    {
       "name": "stack-starts-over",
       "says": "a layer that starts over as it is lifted gives all it has or nothing",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java"

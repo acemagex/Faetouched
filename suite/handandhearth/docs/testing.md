@@ -62,6 +62,7 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `sneaks` | Sneaking with an empty main hand takes a half-worked piece off a heap without its shears, the off hand full; the key held on does not place it; what is finished stays |
 | `machines` | Real hoppers above and below a rack; asking alone; what is taken in parts |
 | `made` | A finished thing is made once: asked for many times, saved, lifted by hand and fallen; with a listener that fails, and with one that takes the block away |
+| `alters` | An outcome that leaves nothing frees the layer; one that leaves 200 loses none of them, saved whole and in part, to a machine and to a hand |
 | `regrows` | A layer that starts over gives all or nothing |
 | `piles` | `Stacks.pile`: how much goes, and where none begins |
 | `falls` | A rack taken away drops each layer as it stands |
