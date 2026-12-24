@@ -40,6 +40,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.ModList;
@@ -320,7 +321,7 @@ final class QuenchRows {
         s.ok("");
     }
 
-    /** A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one, whatever it holds; and one that carries its owner's ID ends no visit of theirs. */
+    /** A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one, whatever it holds; and one that carries its owner's ID ends no visit of theirs and holds no key of theirs down. */
     private static void machine(final Scene s) {
         final FakePlayer m = s.smith("a_machine"); // no smith of the rows, by its name
         final HearthEntity hearth = s.hearth();
@@ -350,13 +351,26 @@ final class QuenchRows {
                 for (final BlockPos pos : List.of(s.hearthPos(), s.anvilPos(), s.troughPos())) s.use(m, pos, Direction.UP);
                 s.check(!hearth.held().isEmpty() && !s.anvil().held().isEmpty() && !s.trough().held().isEmpty(), "it lifted a piece off");
                 final FakePlayer p = s.smith("anneal_a");
-                s.use(p, s.troughPos(), Direction.SOUTH);
-                s.check(s.visited(s.troughPos()), "no visit to the trough began: " + Scene.at(s.trough()));
                 final FakePlayer theirs = FakePlayerFactory.get(s.level, new GameProfile(p.getUUID(), "a_machine"));
+                theirs.setGameMode(GameType.SURVIVAL);
                 theirs.moveTo(p.position());
-                s.attack(theirs, s.troughPos());
-                s.check(s.visited(s.troughPos()), "their own machine ended a smith's visit");
-                s.ok("");
+                s.use(p, s.anvilPos(), Direction.UP);
+                s.check(s.anvil().held().isEmpty() && !p.getOffhandItem().isEmpty(), "the smith got no piece off the anvil: " + Scene.at(s.anvil()));
+                s.later(4, () -> {
+                    theirs.setShiftKeyDown(true);
+                    s.use(theirs, s.anvilPos(), Direction.UP);
+                    theirs.setShiftKeyDown(false);
+                    s.later(4, () -> {
+                        // 8 ticks after the smith's own click, 4 after the machine's
+                        s.use(p, s.anvilPos(), Direction.UP);
+                        s.check(!s.anvil().held().isEmpty(), "their own machine held a smith's key down");
+                        s.use(p, s.troughPos(), Direction.SOUTH);
+                        s.check(s.visited(s.troughPos()), "no visit to the trough began: " + Scene.at(s.trough()));
+                        s.attack(theirs, s.troughPos());
+                        s.check(s.visited(s.troughPos()), "their own machine ended a smith's visit");
+                        s.ok("");
+                    });
+                });
             });
         });
     }
