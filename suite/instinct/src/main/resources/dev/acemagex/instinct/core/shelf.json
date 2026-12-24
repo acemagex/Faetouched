@@ -33,6 +33,13 @@
     "clear_ahead": {"gives": "number", "unit": "blocks", "range": [0, 32], "nobody": 32, "settings": {}, "says": "blocks it could run straight on before something is in its way; 32 at most"},
     "depth": {"gives": "number", "unit": "blocks", "rare": true, "range": [0, 8], "nobody": 0, "settings": {}, "says": "blocks of water or lava it stands in"},
     "dry_ground": {"gives": "place", "settings": {"within": "number"}, "says": "the nearest place out of the water with a way to it"},
+    "my_turn": {"gives": "yesno", "settings": {"attack": "word"}, "says": "whether its group lets it begin this attack now. To ask is to say that it would, so ask it last, once nothing else stands in the way. With no group, or one that does not name the attack, always yes"},
+    "my_part": {"gives": "one_of", "values": ["none", "aside", "cut_off", "drive", "behind", "feint", "circle", "scatter"], "settings": {}, "says": "what its group has it do while it does not strike; none for its leader, and with no group"},
+    "my_place": {"gives": "place", "settings": {}, "says": "where that part is to be done"},
+    "leader": {"gives": "creature", "settings": {}, "says": "whom it follows; nobody for one that leads or has no group"},
+    "group_size": {"gives": "number", "range": [1, 64], "nobody": 1, "settings": {}, "says": "how many its group still has, itself among them"},
+    "leader_lost": {"gives": "number", "unit": "ticks", "rare": true, "range": [0, 999], "nobody": 999, "settings": {}, "says": "ticks since its group's leader died; 999 while it has not"},
+    "since_call": {"gives": "number", "unit": "ticks", "range": [0, 999], "nobody": 999, "settings": {"call": "word"}, "says": "ticks since it made this call itself: hunt, answer, cut_off, feint, lost, or an attack's name; 999 at most"},
     "caller": {"gives": "creature", "rare": true, "settings": {}, "says": "who last called it by command, until told otherwise"}
   },
   "tasks": {
@@ -47,6 +54,7 @@
     "shoot": {"ends": false, "settings": {"who": "creature", "at": "mark", "what": "word", "damage": "number"}, "says": "at the mark, sends something flying at them: `what` is an item or projectile of the game"},
     "throw": {"ends": false, "settings": {"toward": "place", "at": "mark", "speed": "number", "wall_damage": "number=0"}, "says": "at the mark, lets go of whom it grips, flying toward a place; with none, the way it faces"},
     "float_ahead": {"ends": false, "settings": {"of": "creature", "toward": "place", "by": "number"}, "says": "floats so many blocks ahead of them on their way to a place"},
+    "hold_turn": {"ends": false, "can_fail": true, "settings": {"attack": "word"}, "says": "begins this attack in its group's eyes, and gives the turn up as its state ends, however it ends; fails when it is not its turn. With no group it does nothing"},
     "give": {"ends": true, "ticks": 1, "settings": {"outcome": "rule"}, "says": "runs a Heddle outcome once"}
   },
   "aspects": {
@@ -55,6 +63,7 @@
     "ways": {"is": "ways", "values": ["walk", "wade", "leap", "climb"], "committing": ["leap", "climb"], "says": "the ways of going way-finding may use now"},
     "pose": {"is": "clip", "says": "a clip that loops, or is held at its end, as long as the state lasts"},
     "grip": {"is": "creature", "can_fail": true, "says": "holds them in its hand; set down when this ends, however it ends; cannot be kept once they are gone. With `from` and `until` it holds between two marks"},
+    "hunts": {"is": "creature", "says": "whom it hunts, for its group: they share turns to strike and are given parts, and those who follow sense whom their leader hunts"},
     "labels": {"is": "labels", "says": "words another system may ask for"},
     "untouchable": {"is": "yesno", "says": "takes no damage"},
     "heals": {"is": "number", "says": "the share of its whole health it gets back each tick"},

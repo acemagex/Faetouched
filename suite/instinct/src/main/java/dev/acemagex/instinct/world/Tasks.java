@@ -83,6 +83,7 @@ final class Tasks {
         KNOWN.put("play", Play::new);
         KNOWN.put("hit", Hit::new);
         KNOWN.put("cross", Crossings.Cross::new);
+        KNOWN.put("hold_turn", HoldTurn::new);
     }
 
     static boolean known(final String type) {
@@ -508,6 +509,26 @@ final class Tasks {
             if (settings.get("then") == null || !who.isAlive()) return;
             final RuleContext ctx = RuleContext.of(mob.level()).entity(who).position(who.blockPosition()).build();
             HeddleApi.rules().outcome(JsonParser.parseString(Json.write(settings.get("then")))).getOrThrow().apply(ctx, Outputs.none());
+        }
+    }
+
+    /** {@code hold_turn}: begins the attack its group gave it the turn for, and gives the turn up as its state ends, however it ends. */
+    private static final class HoldTurn extends Running {
+        @Nullable private final Runnable over;
+
+        HoldTurn(final Life life, final Tree.TaskSpec spec) {
+            super(life, spec);
+            over = life.member == null ? () -> { } : life.member.begin(String.valueOf(settings.get("attack")));
+        }
+
+        @Override
+        Ended tick() {
+            return over == null ? Ended.failed("it is not its turn") : null;
+        }
+
+        @Override
+        void stop() {
+            if (over != null) over.run();
         }
     }
 

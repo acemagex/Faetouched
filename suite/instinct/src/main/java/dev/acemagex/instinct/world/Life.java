@@ -42,6 +42,8 @@ public final class Life {
     Trees.Grown grown;
     Mind mind;
     final Senses senses;
+    /** Its place among those it hunts with; null for one whose kind no group names. */
+    @Nullable Packs.Member member;
     private final Map<Mind.Task, Tasks.Running> running = new LinkedHashMap<>();
     private Map<String, Object> held = Map.of();
 
@@ -550,6 +552,7 @@ public final class Life {
         if (still != null) out.add("stands still: " + still);
         out.add("in " + mind.at() + (mind.at() == null ? "" : " for " + (mind.t() - mind.entered(mind.at())) + " ticks") + ", thinks every " + every() + " tick(s)");
         out.add("holds " + held + ", does " + mind.tasks().stream().map(Mind.Task::type).toList() + ", going: " + going());
+        if (member != null) out.add(member.say());
         final List<String> recent = mind.recent();
         out.addAll(recent.subList(Math.max(0, recent.size() - 5), recent.size()));
         return out;

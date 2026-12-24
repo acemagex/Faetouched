@@ -80,6 +80,13 @@ final class Senses implements Mind.Source {
             final double turn = Math.toRadians(l.mob.getYRot());
             return new Ground(l.mob).look(-Math.sin(turn), Math.cos(turn), 32, Line.Steep.NEVER).far();
         }));
+        KNOWN.put("my_turn", new Sense(1, (l, f, was) -> l.member == null || l.member.turn(String.valueOf(f.get("attack")))));
+        KNOWN.put("my_part", new Sense(1, (l, f, was) -> l.member == null ? "none" : l.member.part()));
+        KNOWN.put("my_place", new Sense(1, (l, f, was) -> l.member == null ? null : l.member.place()));
+        KNOWN.put("leader", new Sense(1, (l, f, was) -> l.member == null ? null : l.member.leader()));
+        KNOWN.put("group_size", new Sense(1, (l, f, was) -> l.member == null ? 1.0 : l.member.size()));
+        KNOWN.put("leader_lost", new Sense(1, (l, f, was) -> l.member == null ? 999.0 : l.member.lost()));
+        KNOWN.put("since_call", new Sense(1, (l, f, was) -> l.member == null ? 999.0 : l.member.since(String.valueOf(f.get("call")))));
         KNOWN.put("rule", new Sense(2, (l, f, was) -> l.senses.rule(l, f)));
     }
 
@@ -158,6 +165,8 @@ final class Senses implements Mind.Source {
         final double crouches = l.number(f.get("crouches"), 0);
         final double behind = l.number(f.get("behind"), crouches);
         final double keeps = l.number(f.get("keeps_within"), 0);
+        // whom its group hunts comes before anyone it would find for itself
+        if (l.member != null && l.member.shared() instanceof ServerPlayer p && fair(p) && p.distanceTo(l.mob) <= Math.max(stands, keeps) && l.inArea(p.position())) return p.getStringUUID();
         if (before != null && l.someone(String.valueOf(before)) instanceof ServerPlayer p && fair(p) && p.distanceTo(l.mob) <= keeps && l.inArea(p.position())) return before;
         ServerPlayer best = null;
         double least = Double.MAX_VALUE;

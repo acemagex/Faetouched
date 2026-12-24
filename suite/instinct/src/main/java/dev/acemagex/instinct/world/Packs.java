@@ -1,0 +1,453 @@
+package dev.acemagex.instinct.world;
+
+import com.mojang.logging.LogUtils;
+import dev.acemagex.instinct.core.group.Group;
+import dev.acemagex.instinct.core.group.Pack;
+import dev.acemagex.instinct.core.group.Turns;
+import dev.acemagex.instinct.way.Line;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+
+/**
+ * The groups at work in the world (docs/in-the-game.md, "Hunting together"): who is in one, whom it hunts, and what it is
+ * told of the land and of its prey. Ticked first in a server tick, before any creature acts. A creature in no group costs
+ * nothing here.
+ */
+final class Packs {
+    private static final Logger LOG = LogUtils.getLogger();
+    /** Ticks between two looks for a leader to follow. Placeholders, all of these. */
+    private static final int SEEKS = 20;
+    /** Ticks between two looks at who does what. */
+    private static final int LOOKS = 10;
+    /** Ticks with nobody hunted after which a hunt is over: one lost sight of for a moment is not howled at anew. */
+    private static final int QUIET = 40;
+    /** Ticks for which a prey's turns are kept once nobody hunts it: longer than any pause. */
+    private static final int FORGOTTEN = 1200;
+    /** Ticks over which it sees how a prey moves: the server knows no speed of a player's own walking. */
+    private static final int WATCHED = 5;
+    /** Ways looked for at most in one look: past that a place with ground is taken to have one. */
+    private static final int SEARCHES = 4;
+
+    private static final class Held {
+        final Turns turns;
+        int used;
+
+        Held(final Turns turns) {
+            this.turns = turns;
+        }
+    }
+
+    private Map<String, Trees.Grouped> groups = Map.of();
+    private final Map<UUID, Member> members = new LinkedHashMap<>();
+    private final List<Band> bands = new ArrayList<>();
+    private final Map<UUID, Held> prey = new HashMap<>();
+    private final RandomSource random = RandomSource.create();
+    private int now;
+    /** Something went wrong: everyone hunts for itself until the files are loaded again. */
+    private boolean off;
+
+    // ---- who there is ----
+
+    /** Other files: every group is made anew, unless they say what these said. */
+    void files(final Map<String, Trees.Grouped> next) {
+        if (next.equals(groups) && !off) return;
+        dissolve();
+        groups = next;
+        off = false;
+    }
+
+    void clear() {
+        dissolve();
+        prey.clear();
+        groups = Map.of();
+        off = false;
+    }
+
+    private void dissolve() {
+        for (final Member m : members.values()) {
+            if (m.band != null) m.band.pack.leave(m.id, false);
+            m.band = null;
+            m.life.member = null;
+        }
+        members.clear();
+        bands.clear();
+    }
+
+    /** A creature has a mind: if a group names its kind, it may belong to one. */
+    void add(final Life life) {
+        if (groups.isEmpty() || off) return;
+        final String kind = BuiltInRegistries.ENTITY_TYPE.getKey(life.mob.getType()).toString();
+        final Member there = members.get(life.mob.getUUID());
+        if (!groups.containsKey(kind) || there != null && there.life == life) return;
+        if (there != null) gone(there.life, false);
+        life.member = new Member(life, kind);
+        members.put(life.member.id, life.member);
+    }
+
+    /** It died, or left the level. */
+    void gone(final Life life, final boolean died) {
+        final Member m = life.member;
+        if (m == null) return;
+        members.remove(m.id);
+        life.member = null;
+        if (m.band != null) m.band.leave(m, died);
+    }
+
+    // ---- a tick ----
+
+    void tick(final int t) {
+        if (members.isEmpty() && prey.isEmpty()) return;
+        final long from = System.nanoTime();
+        now = t;
+        try {
+            for (final Member m : List.copyOf(members.values())) {
+                if (m.band == null) join(m);
+                else if (now % SEEKS == 0) follow(m);
+            }
+            for (final Band b : bands) b.whom();
+            prey.values().removeIf(h -> now - h.used > FORGOTTEN);
+            for (final Held h : prey.values()) h.turns.tick(now);
+            for (final Band b : bands) b.tick();
+        } catch (final RuntimeException | LinkageError ex) {
+            LOG.error("Instinct: the groups went wrong: everyone hunts for itself until the files are loaded again", ex);
+            dissolve();
+            off = true;
+        }
+        Cost.packs(System.nanoTime() - from);
+    }
+
+    private Turns turns(final UUID of) {
+        final Held h = prey.computeIfAbsent(of, k -> new Held(new Turns(random::nextDouble)));
+        h.used = now;
+        return h.turns;
+    }
+
+    /** To the nearest band it may belong to: one with a leader first. With none, it begins one. */
+    private void join(final Member m) {
+        final Trees.Grouped of = groups.get(m.kind);
+        final boolean leads = m.kind.equals(of.group().leads());
+        Band best = null;
+        for (final Band b : bands) {
+            if (b.of != of || b.pack.lost() >= 0 || leads && b.led()) continue;
+            final double far = b.off(m);
+            if (far > of.group().together()) continue;
+            if (best == null || b.led() && !best.led() || b.led() == best.led() && far < best.off(m)) best = b;
+        }
+        if (best == null) {
+            best = new Band(of);
+            bands.add(best);
+        }
+        best.join(m);
+    }
+
+    /** Whoever strayed from its leader is with it no more, and one with no leader of the kind that leads goes to one that has come. */
+    private void follow(final Member m) {
+        final Band in = m.band;
+        if (in.pack.lost() >= 0 || in.pack.turns(m.id).striking(m.id) || m == in.leader()) return;
+        final boolean strays = in.off(m) > 2 * in.of.group().together();
+        final boolean finds = !in.led() && bands.stream().anyMatch(b -> b != in && b.of == in.of && b.led() && b.pack.lost() < 0 && b.off(m) <= b.of.group().together());
+        if (!strays && !finds) return;
+        in.leave(m, false);
+        join(m);
+    }
+
+    // ---- one creature in a group ----
+
+    /** What a tree's facts and tasks ask of its group. */
+    final class Member {
+        private final Life life;
+        private final UUID id;
+        private final String kind;
+        @Nullable private Band band;
+        /** Whom its state says that it hunts. */
+        @Nullable private LivingEntity hunts;
+        @Nullable private Vec3 place;
+        private final Map<String, Integer> called = new HashMap<>();
+
+        private Member(final Life life, final String kind) {
+            this.life = life;
+            this.kind = kind;
+            this.id = life.mob.getUUID();
+        }
+
+        private boolean free(final String attack) {
+            return band == null || band.of.group().attack(kind, attack) == null;
+        }
+
+        /** Whether it may begin this attack now. To ask is to say that it would. */
+        boolean turn(final String attack) {
+            if (free(attack)) return true;
+            final LivingEntity on = life.whom(life.held("hunts"));
+            if (on == null || on != hunts) return false; // nobody, or someone its group does not know of yet
+            band.pack.wish(id, attack, openings(on), life.mob.distanceTo(on));
+            return band.pack.may(id, attack);
+        }
+
+        /** What it sees of them that makes this a good moment. */
+        private List<String> openings(final LivingEntity on) {
+            final List<String> out = new ArrayList<>();
+            final Vec3 to = life.mob.position().subtract(on.position());
+            final double turn = Math.toRadians(on.getYHeadRot());
+            final boolean away = -Math.sin(turn) * to.x + Math.cos(turn) * to.z < 0;
+            if (away) out.add("turned_away");
+            if (away && on.isBlocking()) out.add("shield_elsewhere"); // a shield stops what comes from before them
+            if (on.swinging) out.add("swinging");
+            if (on.isUsingItem() && (on.getUseItem().getUseAnimation() == UseAnim.EAT || on.getUseItem().getUseAnimation() == UseAnim.DRINK)) out.add("healing");
+            return out;
+        }
+
+        /** It begins an attack. Gives what ends its turn, or null when it has none. */
+        @Nullable
+        Runnable begin(final String attack) {
+            if (free(attack)) return () -> { };
+            if (!band.pack.begin(id, attack)) return null;
+            place = null;
+            final Turns its = band.pack.turns(id);
+            return () -> its.end(id);
+        }
+
+        String part() {
+            final Pack.Part p = band == null ? null : band.pack.part(id);
+            return p == null ? "none" : p.name();
+        }
+
+        @Nullable
+        String place() {
+            return part().equals("none") || place == null ? null : Life.place(place);
+        }
+
+        /** Whom it follows; null for one that leads, or has nobody to follow. */
+        @Nullable
+        String leader() {
+            final Member l = band == null ? null : band.leader();
+            return l == null || l == this ? null : l.life.mob.getStringUUID();
+        }
+
+        double size() {
+            return band == null ? 1 : band.in.size();
+        }
+
+        double lost() {
+            final int t = band == null ? -1 : band.pack.lost();
+            return t < 0 ? 999 : Math.min(999, t);
+        }
+
+        double since(final String call) {
+            final Integer at = called.get(call);
+            return at == null ? 999 : Math.min(999, now - at);
+        }
+
+        /** Whom its group hunts, for one that follows; null once the leader is dead, and each hunts for itself. */
+        @Nullable
+        LivingEntity shared() {
+            return band == null || band.pack.lost() >= 0 || band.led() && band.leader() == this ? null : band.hunted();
+        }
+
+        String say() {
+            return band == null ? "in no group" : "in a group of " + band.in.size() + (band.leader() == this ? " that it leads" : band.pack.lost() >= 0 ? " whose leader is dead" : "")
+                    + ", part: " + part() + (band.pack.turns(id).striking(id) ? ", strikes" : band.pack.turns(id).mine(id) ? ", has the turn" : "");
+        }
+    }
+
+    // ---- one group ----
+
+    private final class Band {
+        final Trees.Grouped of;
+        final Pack pack;
+        final Map<UUID, Member> in = new LinkedHashMap<>();
+        @Nullable UUID hunted;
+        private int seen;
+        private int looked = -LOOKS;
+        /** Where the leader fell. */
+        private Vec3 fell = Vec3.ZERO;
+        private final Deque<Vec3> trail = new ArrayDeque<>();
+
+        Band(final Trees.Grouped of) {
+            this.of = of;
+            pack = new Pack(of.group(), new Turns(random::nextDouble), random::nextDouble, now);
+        }
+
+        void join(final Member m) {
+            in.put(m.id, m);
+            m.band = this;
+            pack.join(m.id, m.kind, spot(m.life.mob.position()));
+        }
+
+        void leave(final Member m, final boolean died) {
+            if (died && m == leader()) fell = m.life.mob.position();
+            in.remove(m.id);
+            m.band = null;
+            m.place = null;
+            pack.leave(m.id, died);
+            if (in.isEmpty()) bands.remove(this);
+        }
+
+        @Nullable
+        Member leader() {
+            return pack.leader() == null ? null : in.get(pack.leader());
+        }
+
+        /** Whether one of the kind that leads does. */
+        boolean led() {
+            final Member l = leader();
+            return l != null && l.kind.equals(of.group().leads());
+        }
+
+        /** How far off its leader is from somebody. */
+        double off(final Member m) {
+            final Member l = leader();
+            return l == null || l.life.mob.level() != m.life.mob.level() ? Double.MAX_VALUE : l.life.mob.distanceTo(m.life.mob);
+        }
+
+        @Nullable
+        LivingEntity hunted() {
+            if (hunted == null) return null;
+            for (final Member m : in.values()) if (m.life.someone(hunted.toString()) instanceof LivingEntity e) return e;
+            return null;
+        }
+
+        /** Whom it hunts: whom its leader does, else whom it hunted before, else whomever one of it has found. */
+        void whom() {
+            Member first = null;
+            for (final Member m : in.values()) {
+                m.hunts = m.life.whom(m.life.held("hunts"));
+                if (m.hunts == null) continue;
+                if (first == null || better(m, first)) first = m;
+            }
+            if (first == null) {
+                if (hunted != null && now - seen > QUIET) {
+                    pack.over();
+                    hunted = null;
+                    for (final Member m : in.values()) m.place = null;
+                }
+            } else {
+                seen = now;
+                if (!first.hunts.getUUID().equals(hunted)) {
+                    hunted = first.hunts.getUUID();
+                    trail.clear();
+                    pack.against(turns(hunted));
+                    pack.hunt(first.id);
+                    looked = now - LOOKS;
+                }
+            }
+            if (hunted != null) turns(hunted); // still in use
+            for (final Member m : in.values()) pack.on(m.id, m.hunts == null || m.hunts.getUUID().equals(hunted) ? null : turns(m.hunts.getUUID()));
+        }
+
+        private boolean better(final Member m, final Member than) {
+            if (led() && (m == leader() || than == leader())) return m == leader();
+            return m.hunts.getUUID().equals(hunted) && !than.hunts.getUUID().equals(hunted);
+        }
+
+        void tick() {
+            pack.tick(now);
+            for (final Member m : in.values()) pack.at(m.id, spot(m.life.mob.position()));
+            final Member lead = leader();
+            if (lead != null && lead.life.mob.getMaxHealth() > 0) pack.health(lead.life.mob.getHealth() / lead.life.mob.getMaxHealth());
+            final LivingEntity on = hunted();
+            if (on != null) {
+                trail.addLast(on.position());
+                while (trail.size() > WATCHED + 1) trail.removeFirst();
+            }
+            if ((on != null || pack.lost() >= 0) && (now - looked >= LOOKS || pack.urgent())) look(on);
+            for (final Pack.Call c : pack.calls()) call(c);
+        }
+
+        private void look(@Nullable final LivingEntity on) {
+            looked = now;
+            final Vec3 at = on == null ? fell : on.position();
+            final double turn = on == null ? 0 : Math.toRadians(on.getYHeadRot());
+            final int over = Math.max(1, trail.size() - 1);
+            final Vec3 goes = on == null || trail.isEmpty() ? Vec3.ZERO : trail.getLast().subtract(trail.getFirst()).scale(1.0 / over);
+            final Floors land = new Floors(at.y);
+            pack.look(new Pack.Prey(spot(at), -Math.sin(turn), Math.cos(turn), goes.x, goes.z), land);
+            for (final Member m : in.values()) {
+                final Pack.Part p = pack.part(m.id);
+                m.place = p == null ? null : new Vec3(p.at().x(), land.high(p.at()), p.at().z());
+            }
+        }
+
+        private void call(final Pack.Call c) {
+            final Member m = in.get(c.who());
+            if (m == null) return;
+            m.called.put(c.name(), now);
+            final Mob mob = m.life.mob;
+            final float loud = (float) (of.group().heard() / 16); // the game lets one be heard 16 blocks off for each 1 of it
+            mob.level().playSound(null, mob.getX(), mob.getEyeY(), mob.getZ(), SoundEvent.createVariableRangeEvent(ResourceLocation.parse(c.sound())), SoundSource.HOSTILE, loud, 0.9f + random.nextFloat() * 0.2f);
+        }
+
+        /** What one look asks of the land: each spot once, by the body of one that has to stand there. */
+        private final class Floors implements Pack.Land {
+            private final double y;
+            private final Ground body;
+            private final Map<Pack.Spot, Double> floors = new HashMap<>();
+            private int searches;
+
+            Floors(final double y) {
+                this.y = y;
+                // the widest of those who are given parts: where it has room, so has every other
+                body = new Ground(in.values().stream().filter(m -> !led() || m != leader()).max(Comparator.comparingDouble(m -> m.life.mob.getBbWidth())).orElseGet(() -> in.values().iterator().next()).life.mob);
+            }
+
+            /** The floor there, near the prey's own height first; not a number where nobody can stand. */
+            private double floor(final Pack.Spot s) {
+                return floors.computeIfAbsent(s, k -> {
+                    final double near = body.ground(k.x(), y, k.z(), 1.2, 1.5);
+                    if (!Double.isNaN(near) && body.room(k.x(), near, k.z())) return near;
+                    final double far = body.ground(k.x(), y, k.z(), 3.5, 4.5);
+                    return !Double.isNaN(far) && body.room(k.x(), far, k.z()) ? far : Double.NaN;
+                });
+            }
+
+            double high(final Pack.Spot s) {
+                final double f = floor(s);
+                return Double.isNaN(f) ? y : f;
+            }
+
+            @Override
+            public boolean stands(final Pack.Spot at) {
+                return !Double.isNaN(floor(at));
+            }
+
+            @Override
+            public boolean reaches(final UUID who, final Pack.Spot at) {
+                final Mob mob = in.get(who).life.mob;
+                final double high = floor(at);
+                final double x = at.x() - mob.getX();
+                final double z = at.z() - mob.getZ();
+                final double gap = Math.hypot(x, z);
+                if (gap < 1) return true;
+                final Line.Seen seen = new Ground(mob).look(x / gap, z / gap, gap, Line.Steep.NEVER);
+                if (seen.far() >= gap - 0.01 && Math.abs(seen.y() - high) < 1.5) return true;
+                if (!mob.onGround() || ++searches > SEARCHES) return true; // its tree learns it as it goes
+                final Path way = mob.getNavigation().createPath(BlockPos.containing(at.x(), high + 0.01, at.z()), 1);
+                return way != null && way.canReach();
+            }
+        }
+    }
+
+    private static Pack.Spot spot(final Vec3 at) {
+        return new Pack.Spot(at.x, at.z);
+    }
+}

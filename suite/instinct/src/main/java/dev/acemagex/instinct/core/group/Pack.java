@@ -59,6 +59,7 @@ public final class Pack {
         int place = -1;
         int round = 1; // which way it goes round
         int feinted = Integer.MIN_VALUE;
+        Turns own; // those of a prey of its own; null for the pack's
 
         Member(final UUID id, final String kind, final Spot at) {
             this.id = id;
@@ -81,7 +82,7 @@ public final class Pack {
     private static final double OPEN_SIDE = Math.cos(1.5 * 2 * Math.PI / RING);
 
     private final Group group;
-    private final Turns turns;
+    private Turns turns;
     private final DoubleSupplier chance;
     private final Map<UUID, Member> members = new LinkedHashMap<>();
     private final List<Due> due = new ArrayList<>();
@@ -112,9 +113,10 @@ public final class Pack {
 
     /** One is gone, dead or not: a leader that died leaves disorder behind it, for good. One that only left is followed by the next. */
     public void leave(final UUID who, final boolean died) {
+        final Turns its = turns(who);
         if (members.remove(who) == null) return;
-        turns.takeBack(who);
-        turns.end(who);
+        its.takeBack(who);
+        its.end(who);
         due.removeIf(d -> d.call().who().equals(who));
         if (!who.equals(leader)) return;
         leader = null;
@@ -127,7 +129,7 @@ public final class Pack {
         lost = now;
         due.clear();
         for (final Member m : members.values()) {
-            turns.takeBack(m.id);
+            turns(m.id).takeBack(m.id);
             m.part = null;
             m.place = -1;
             call(now, m.id, "lost");
@@ -154,10 +156,32 @@ public final class Pack {
         hunting = false;
         due.clear();
         for (final Member m : members.values()) {
-            turns.takeBack(m.id);
+            turns(m.id).takeBack(m.id);
             m.part = null;
             m.place = -1;
         }
+    }
+
+    /** It turns to another prey, whose turns these are: what is left of the last hunt is over. */
+    public void against(final Turns its) {
+        if (turns == its) return;
+        over();
+        turns = its;
+        cleared = null;
+    }
+
+    /** One of it hunts a prey of its own, whose turns these are; null for the pack's again. An attack under way is left to its end. */
+    public void on(final UUID who, final Turns its) {
+        final Member m = members.get(who);
+        if (m == null || m.own == its) return;
+        turns(who).takeBack(who);
+        m.own = its;
+    }
+
+    /** The turns a member waits for. */
+    public Turns turns(final UUID who) {
+        final Member m = members.get(who);
+        return m == null || m.own == null ? turns : m.own;
     }
 
     /** The leader if it is of the kind that leads. One that leads for want of another hunts with the rest. */
@@ -195,7 +219,7 @@ public final class Pack {
         final Member m = members.get(who);
         final Group.Attack a = m == null ? null : group.attack(m.kind, attack);
         if (a == null || scattering()) return;
-        turns.wish(new Turns.Wish(who, a, group, room(a), group.points(openings) + a.points(), gap));
+        turns(who).wish(new Turns.Wish(who, a, group, room(a), group.points(openings) + a.points(), gap));
     }
 
     /** With no leader left, one at a time; angry, more than calm. */
@@ -204,11 +228,18 @@ public final class Pack {
         return leader != null && leaderHealth < group.angryBelow ? group.roomAngry : group.room;
     }
 
+    /** Whether it may begin this attack now. */
+    public boolean may(final UUID who, final String attack) {
+        final Member m = members.get(who);
+        final Group.Attack a = m == null ? null : group.attack(m.kind, attack);
+        return a != null && turns(who).given(who) == a;
+    }
+
     /** It begins the attack it was given, and is heard; false when it has no turn, or one for another attack. */
     public boolean begin(final UUID who, final String attack) {
         final Member m = members.get(who);
         final Group.Attack a = m == null ? null : group.attack(m.kind, attack);
-        if (a == null || turns.given(who) != a || !turns.begin(who)) return false;
+        if (!may(who, attack) || !turns(who).begin(who)) return false;
         m.part = null;
         m.place = -1;
         if (a.sound() != null) due.add(new Due(now, new Call(who, attack, a.sound())));
@@ -258,7 +289,7 @@ public final class Pack {
         cleared = turns.alone();
         if (disorder) {
             for (final Member m : members.values()) {
-                final Spot to = scattering() && !turns.striking(m.id) ? away(m, prey.at(), land) : null;
+                final Spot to = scattering() && !turns(m.id).striking(m.id) ? away(m, prey.at(), land) : null;
                 m.place = -1;
                 m.part = to == null ? null : new Part("scatter", to, m.part == null ? now : m.part.since());
             }
@@ -267,7 +298,7 @@ public final class Pack {
         final Member lead = lead(); // it does as its own tree says
         final List<Member> free = new ArrayList<>();
         for (final Member m : members.values()) {
-            if (m == lead || turns.striking(m.id)) {
+            if (m == lead || turns(m.id).striking(m.id)) {
                 m.part = null;
                 m.place = -1;
             } else free.add(m);

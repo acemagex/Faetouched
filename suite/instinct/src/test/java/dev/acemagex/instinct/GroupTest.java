@@ -116,6 +116,8 @@ class GroupTest {
         spoil.put("pause: must be [least, most], two whole numbers of ticks, 12000 at most", g -> g.put("pause", List.of(40.0, 20000.0)));
         spoil.put("room.calm: must be a number", g -> in(g, "room").put("calm", "large"));
         spoil.put("room.angry: must be a number", g -> in(g, "room").put("angry", "larger"));
+        spoil.put("together: is missing", g -> g.remove("together"));
+        spoil.put("calls.heard: must be a number", g -> in(g, "calls").put("heard", 0.0));
         spoil.put("places: is missing", g -> g.remove("places"));
         spoil.put("members." + HOUND + ": must be an object", g -> in(g, "members").put(HOUND, 4.0));
         spoil.put("members." + HOUND + ".body: is missing", g -> in(g, "members", HOUND).remove("body"));
@@ -383,6 +385,64 @@ class GroupTest {
             for (int i = 1; i <= 3; i++) if (a.begin(id(i), "bite") || b.begin(id(10 + i), "bite")) begun++;
         }
         assertEquals(2, begun);
+    }
+
+    @Test
+    void aPackThatTurnsToAnotherPreyWaitsForThatOnesTurns() {
+        final Turns first = new Turns(() -> 0);
+        final Turns second = new Turns(() -> 0);
+        final Pack p = pack(2, first);
+        p.hunt(id(100));
+        p.wish(id(1), "bite", List.of(), 3);
+        first.tick(0);
+        assertTrue(p.may(id(1), "bite"));
+        assertFalse(p.may(id(2), "bite"));
+        assertFalse(p.may(id(1), "gore"), "no attack of its own");
+        p.look(prey(0, 0), OPEN);
+        assertNotNull(p.part(id(2)));
+        p.against(second);
+        assertFalse(first.mine(id(1)), "the turn that waited goes back");
+        assertNull(p.part(id(2)));
+        assertEquals(List.of(), p.calls(), "the answers still to come are not heard any more");
+        p.hunt(id(100));
+        assertEquals("hunt", p.calls().get(0).name(), "the next hunt is called anew");
+        p.wish(id(1), "bite", List.of(), 3);
+        second.tick(1);
+        assertTrue(p.begin(id(1), "bite"));
+        assertTrue(second.striking(id(1)));
+        p.against(second);
+        assertTrue(second.striking(id(1)), "the same prey is no other");
+    }
+
+    @Test
+    void oneThatHuntsAnotherPreyWaitsForThatOnesTurns() {
+        final Turns ours = new Turns(() -> 0);
+        final Turns its = new Turns(() -> 0);
+        final Pack p = pack(2, ours);
+        p.wish(id(1), "bite", List.of(), 1);
+        ours.tick(0);
+        p.on(id(1), its);
+        assertFalse(ours.mine(id(1)), "the turn that waited goes back");
+        p.wish(id(1), "bite", List.of(), 1);
+        p.wish(id(2), "bite", List.of(), 1);
+        ours.tick(1);
+        its.tick(1);
+        assertTrue(p.begin(id(1), "bite") && p.begin(id(2), "bite"), "two preys, two turns");
+        assertTrue(its.striking(id(1)) && ours.striking(id(2)));
+        p.look(prey(0, 0), OPEN);
+        assertNull(p.part(id(1)), "one that strikes has no part, whomever it strikes");
+        p.leave(id(1), false);
+        assertFalse(its.striking(id(1)));
+        p.on(id(2), its);
+        p.on(id(2), null);
+        assertTrue(ours.striking(id(2)), "an attack under way is left to its end");
+    }
+
+    @Test
+    void theFileSaysHowFarOneBelongsAndIsHeard() {
+        assertEquals(24, group().together());
+        assertEquals(48, group().heard());
+        assertEquals(16, Group.check(text().replace(", \"heard\": 48", ""), GroupTest::body).group().heard());
     }
 
     // ---- the parts ----

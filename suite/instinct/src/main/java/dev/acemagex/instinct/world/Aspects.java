@@ -68,6 +68,7 @@ final class Aspects {
         // asked by way-finding, which walks, and looks for another way only where one is allowed
         KNOWN.put("ways", new Quiet());
         KNOWN.put("labels", new Quiet());
+        KNOWN.put("hunts", new Quiet()); // asked by its group: Packs
         KNOWN.put("own_goals", new Quiet() { // asked by the goal that holds the others still
             @Override
             public void drop(final Life life) {

@@ -51,6 +51,7 @@ public final class Minds {
 
     private final Supplier<AttachmentType<Kept>> kept;
     public final Trees trees = new Trees(this::loaded);
+    final Packs packs = new Packs();
     /** Types already told of: thinking with the game's Brain, or with goals nothing holds still. */
     private final Set<EntityType<?>> told = new HashSet<>();
     private boolean again;
@@ -77,7 +78,9 @@ public final class Minds {
         });
         bus.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
             final Life life = of(e.getEntity());
-            if (life != null) life.end("it died");
+            if (life == null) return;
+            life.end("it died"); // its turn ends with its tasks, and then it is gone from its group
+            packs.gone(life, true);
         });
         bus.addListener(LivingDamageEvent.Post.class, e -> {
             final Life life = of(e.getEntity());
@@ -102,12 +105,14 @@ public final class Minds {
                 arrived.clear();
                 now.forEach(this::settleIn);
             }
+            packs.tick(e.getServer().getTickCount());
         });
         bus.addListener(ServerTickEvent.Post.class, e -> Cost.turn());
         bus.addListener(ServerAboutToStartEvent.class, e -> Cost.reset());
         bus.addListener(ServerStoppedEvent.class, e -> {
             again = false;
             arrived.clear();
+            packs.clear();
             trees.clear();
         });
     }
@@ -203,6 +208,7 @@ public final class Minds {
         final Kept k = mob.getData(kept.get());
         k.life = new Life(mob, k, grown, looks);
         arrived.add(mob);
+        packs.add(k.life);
         first(mob.goalSelector, new Hush(k.life));
         mob.goalSelector.addGoal(Integer.MIN_VALUE, new MindGoal(k.life));
         first(mob.targetSelector, new Hush(k.life));
@@ -239,7 +245,9 @@ public final class Minds {
 
     private void leave(final Mob mob) {
         final Life life = of(mob);
-        if (life != null) life.leave();
+        if (life == null) return;
+        life.leave();
+        packs.gone(life, false);
     }
 
     /** Its own goals have run and shall no more: each is stopped, and the mind's take their flags at the next look. */
@@ -278,6 +286,7 @@ public final class Minds {
 
     private void bind(final MinecraftServer server) {
         again = false;
+        packs.files(trees.groups());
         for (final ServerLevel level : server.getAllLevels()) {
             final List<Mob> mobs = new ArrayList<>();
             for (final Entity e : level.getAllEntities()) if (e instanceof Mob mob && mob.isAlive()) mobs.add(mob);
@@ -292,9 +301,13 @@ public final class Minds {
             if (next != null) begin(mob, next);
         } else if (next == null) {
             life.leave(); // what lasts is kept: the files may come back
+            packs.gone(life, false);
             life.show();
             release(mob);
-        } else if (!next.same(life.grown)) life.reload(next);
+        } else {
+            if (!next.same(life.grown)) life.reload(next);
+            packs.add(life);
+        }
     }
 
     // ---- the goals ----
@@ -340,6 +353,7 @@ public final class Minds {
         public void tick() {
             if (life.kept.life == null) {
                 life.back();
+                packs.add(life);
                 again = true; // its files may have changed meanwhile
             }
             life.tick();
