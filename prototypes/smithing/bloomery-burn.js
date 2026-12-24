@@ -35,6 +35,10 @@ for (const arg of process.argv.slice(2)) {
   }
   R[key] = Number(value);
 }
+// the fuel lets the flame drift no lower than this: from here up, a key held down drives it white before a layer has formed (Bloomery.low)
+const BEAT = Math.max(1, Math.ceil(R.stroke / 4)) * 4;
+const LEFT = Math.exp(-BEAT / R.fade);
+const LOW = R.white - Math.min(R.most, R.pull * (1 - LEFT ** Math.floor((R.forms - 1) / BEAT)) / (1 - LEFT)) * LEFT + 1;
 const BURNS = 400;
 const LONGEST = 20 * 1200;
 
@@ -65,7 +69,10 @@ function burn(pulls, seed) {
     const counted = o.right + o.dull + o.white, n = Math.floor(counted / R.drifts), part = counted / R.drifts - n;
     return height(n) * (1 - part) + height(n + 1) * part;
   };
-  const flame = () => Math.min(R.steady + draught[gone] + drifted(), R.from - R.short) + extra;
+  const flame = () => {
+    const draws = R.steady + draught[gone];
+    return Math.min(Math.max(draws + drifted(), Math.min(draws, LOW)), R.from - R.short) + extra;
+  };
   const layerGone = () => {
     ore--;
     gone++;

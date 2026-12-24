@@ -93,11 +93,6 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
         return work.shaping().quench().isPresent() ? Optional.empty() : ofBlank(work.result().item());
     }
 
-    /** The degrees the flame of this furnace drifts at most on the least steady fuel there is. */
-    public double wildest(final Bloomery furnace) {
-        return fuels.values().stream().mapToDouble(FuelFile::drift).reduce(furnace.drift(), Math::max);
-    }
-
     /**
      * Reads every file, the metals first. A file that fails is refused with one line naming it and why, and the rest load.
      *

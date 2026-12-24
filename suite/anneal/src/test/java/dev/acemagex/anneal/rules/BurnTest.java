@@ -164,15 +164,29 @@ class BurnTest {
         assertEquals(rests, rests.step(FURNACE, IRON), "at rest nothing moves");
     }
 
-    /** Weighed on the wildest fuel there is: a furnace whose bellows are only just strong enough on steady fuel takes no ore while a wild one is about. */
+    /** Whatever a fuel's file says, a key held down at a furnace that takes the ore brings nothing of it: the flame drifts no lower than that needs. */
     @Test
-    void aFurnaceIsWeighedOnTheWildestFuel() {
-        assertEquals(WILD, Forge.DEFS.wildest(FURNACE));
-        final Bloomery barely = new Bloomery(880, 80, 0, 100, 385, 300, 12, 150, 4, 100, 1);
-        assertTrue(barely.suits(IRON, 0));
-        assertFalse(barely.suits(IRON, 300));
-        // a fuel file may be wilder than the furnace says of the rest
-        assertEquals(FAIR, Forge.DEFS.wildest(barely));
+    void noFuelIsTooWild() {
+        final Bloomery barely = new Bloomery(880, 0, 0, 100, 290, 600, 12, 150, 4, 100, 1);
+        // each layer that burns away leaves its flame far below the fire alone
+        final Bloomery sinks = new Bloomery(880, 80, 0, 50, 400, 800, 12, 1500, 4, 100, 1);
+        for (final Bloomery furnace : List.of(FURNACE, barely, sinks)) {
+            assertTrue(furnace.suits(IRON), furnace.toString());
+            for (final double drift : new double[] {0, STEADY, FAIR, WILD, 100, 300, 5000}) {
+                for (int seed = 0; seed < 200; seed++) assertEquals(0, held(furnace, Charge.of(4, seed), drift).made(), furnace + " on a drift of " + drift + ", seed " + seed);
+            }
+        }
+        // the shipped one has room for its own fuels: on the mean layer nothing holds them up
+        assertEquals(FURNACE.steady() - WILD, FURNACE.alone(IRON, 0, -WILD), 1e-9);
+        assertTrue(FURNACE.alone(IRON, 0, -5000) > FURNACE.steady() - 150);
+    }
+
+    /** What a key held down leaves of a charge. */
+    private static Charge held(final Bloomery furnace, final Charge charge, final double drift) {
+        Burn burn = Burn.lit(charge, PLENTY, drift);
+        for (int t = 0; t < 60_000 && !burn.charge().over(); t++) burn = (t % 4 == 0 ? burn.pulled(furnace, IRON, true).burn() : burn).step(furnace, IRON);
+        assertTrue(burn.charge().over(), furnace + " never came to an end: " + burn);
+        return burn.charge();
     }
 
     @Test
@@ -339,15 +353,16 @@ class BurnTest {
 
     @Test
     void aFurnaceThatNeverBurnsTheMetalDoesNotSuitIt() {
-        assertTrue(FURNACE.suits(IRON, Forge.DEFS.wildest(FURNACE)));
+        assertTrue(FURNACE.suits(IRON));
         for (final Bloomery weak : List.of(
                 new Bloomery(880, 80, 0, 100, 300, 300, 12, 150, 4, 100, 1),
                 new Bloomery(880, 80, 0, 0, 400, 300, 12, 150, 4, 100, 1),
                 new Bloomery(880, 80, 0, 10, 400, 300, 12, 150, 4, 100, 1),
                 new Bloomery(880, 80, 0, 30, 400, 100, 12, 150, 4, 100, 1),
                 new Bloomery(880, 80, 0, 100, 400, 120, 60, 150, 4, 100, 1),
-                new Bloomery(880, 80, 0, 4, 400, 5000, 12, 150, 4, 100, 1))) {
-            assertFalse(weak.suits(IRON, 0), "a key held down would bring good metal from " + weak);
+                new Bloomery(880, 80, 0, 4, 400, 5000, 12, 150, 4, 100, 1),
+                new Bloomery(880, 0, 0, 0, 400, 300, 12, 150, 4, 100, 1))) {
+            assertFalse(weak.suits(IRON), "a key held down would bring good metal from " + weak);
         }
     }
 
@@ -359,12 +374,12 @@ class BurnTest {
         for (int i = 0; i < 300; i++) {
             final Bloomery any = new Bloomery(600 + 500 * random.nextDouble(), 200 * random.nextDouble(), 0, 300 * random.nextDouble() * random.nextDouble(), 100 + 900 * random.nextDouble(),
                     20 + 3000 * random.nextDouble() * random.nextDouble(), random.nextInt(i % 2 == 0 ? 16 : 60), 300 * random.nextDouble(), 4, 100, 1);
-            final double drift = i % 3 == 0 ? 0 : 120 * random.nextDouble();
-            if (!any.suits(IRON, drift)) continue;
+            if (!any.suits(IRON)) continue;
             takes++;
-            Burn burn = Burn.lit(Charge.of(4, i), PLENTY, drift);
-            for (int t = 0; t < 60_000 && !burn.charge().over(); t++) burn = (t % 4 == 0 ? burn.pulled(any, IRON, true).burn() : burn).step(any, IRON);
-            assertTrue(burn.charge().over() && burn.charge().made() == 0, any + " gave " + burn);
+            for (int seed = 0; seed < 20; seed++) {
+                final double drift = seed % 4 == 0 ? 0 : 400 * random.nextDouble();
+                assertEquals(0, held(any, Charge.of(4, 1000L * i + seed), drift).made(), any + " on a drift of " + drift + " gave metal");
+            }
         }
         between(50, 250, takes, "how many of 300 take it");
     }

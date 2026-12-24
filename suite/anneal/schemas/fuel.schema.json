@@ -36,7 +36,7 @@
       "type": "number",
       "minimum": 0,
       "maximum": 5000,
-      "description": "How far the flame drifts up and down on it, at most, in degrees. 0 is as steady as a flame can be."
+      "description": "How far the flame drifts up and down on it, at most, in degrees. 0 is as steady as a flame can be. It never drifts so low that a key held down at the bellows would form metal."
     }
   }
 }

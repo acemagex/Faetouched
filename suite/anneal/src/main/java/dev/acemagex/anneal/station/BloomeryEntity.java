@@ -98,7 +98,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
             Codec.INT.fieldOf("burnt").forGetter(Burn::burnt),
             Codec.INT.fieldOf("told").forGetter(Burn::told),
             Codec.INT.fieldOf("fuel").forGetter(Burn::fuel),
-            Codec.DOUBLE.fieldOf("drift").forGetter(Burn::drift)
+            Codec.DOUBLE.optionalFieldOf("drift", 0.0).forGetter(Burn::drift)
     ).apply(i, Burn::new));
 
     final Presses<Key> keys = new Presses<>();
@@ -229,7 +229,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         final Rules rules = id == null ? null : rules(id).orElse(null);
         if (rules == null) return Laid.UNKNOWN;
         if (file != null && !file.equals(id)) return Laid.OTHER_ORE;
-        if (!rules.furnace().suits(rules.smelt(), defs.wildest(rules.furnace()))) return Laid.UNSUITED;
+        if (!rules.furnace().suits(rules.smelt())) return Laid.UNSUITED;
         if (ore.size() >= rules.furnace().layers()) return Laid.FULL;
         if (stack.getCount() < rules.file().count()) return Laid.TOO_FEW;
         if (embers + (long) worth(fuel) * fuel.getCount() < (ore.size() + 1L) * rules.file().forms()) return Laid.NO_BED;
@@ -247,7 +247,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         if (charge != null || !ore.isEmpty()) return Laid.CHARGED;
         final Rules rules = state == null || state.charge().over() ? null : rules(state.file()).orElse(null);
         if (rules == null) return Laid.UNKNOWN;
-        if (!rules.furnace().suits(rules.smelt(), AnnealData.of(level).wildest(rules.furnace()))) return Laid.UNSUITED;
+        if (!rules.furnace().suits(rules.smelt())) return Laid.UNSUITED;
         stack.shrink(1);
         file = state.file();
         charge = state.charge();

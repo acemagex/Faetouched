@@ -43,7 +43,7 @@ The colours and degrees are those of the metal's own file, so a colour means the
 | Figure | Placeholder |
 |---|---|
 | The fire alone | 880 degrees, and up to 80 more or less for each layer. This belongs to the charge and goes with it, so lighting it again draws nothing new |
-| The fuel | The flame drifts up and down by up to 10 degrees on charcoal, 35 on coal and 60 on anything else, slowly enough to answer |
+| The fuel | The flame drifts up and down by up to 10 degrees on charcoal, 35 on coal and 60 on anything else, slowly enough to answer. On no fuel does it drift so low that a key held down would smelt |
 | One pull | 100 degrees more, 400 at most together; it sinks by two thirds in 15 seconds |
 | A layer sinks | 150 degrees less, for a while |
 | A layer is done | After 20 seconds of yellow |
@@ -58,7 +58,7 @@ The colours and degrees are those of the metal's own file, so a colour means the
 | Watches, and pulls as orange shows | 89% | 86% | 83% | None |
 | Late and rough | 81% | 78% | 74% | None |
 | Pulls to a steady beat without looking, at the best beat (6 seconds) | 72% | 71% | 69% | Hardly any |
-| Holds the key down | 5% | 5% | 6% | Every layer, one in about 6 seconds |
+| Holds the key down | 5% | 5% | 5% | Every layer, one in about 6 seconds |
 
 Of a single layer the watchers get 1 to 3% more, and the steady beat 81 to 83%.
 

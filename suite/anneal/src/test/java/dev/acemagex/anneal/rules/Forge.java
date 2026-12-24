@@ -45,7 +45,7 @@ final class Forge {
     /** The lump is clean: the same metal is a blade's blank now. */
     void goOn() {
         shaping = SHAPING;
-        piece = piece.goingOn();
+        piece = piece.goingOn(SHAPING);
         finished = false;
     }
 

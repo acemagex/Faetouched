@@ -162,8 +162,8 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                 level.sendParticles(ParticleTypes.LAVA, x, y, z, 2 + (int) (6 * heat), 0.1, 0.02, 0.1, 0);
                 if (l.blow() == Blow.FINISHED) {
                     AnnealSounds.play(level, pos, AnnealSounds.FINISHED, 1, 1);
-                    // the next piece is warned of already: its danger is in this line
-                    StationBlock.say(smith, l.next().map(next -> next.withDanger(Component.translatable(next.band().works() ? "anneal.strike.goes_on" : "anneal.strike.goes_on.cold",
+                    // the next piece is warned of already: its dangers are in this line
+                    StationBlock.say(smith, l.next().map(next -> next.withDangers(Component.translatable(next.band().works() ? "anneal.strike.goes_on" : "anneal.strike.goes_on.cold",
                             next.work().blank().getDescription()))).orElseGet(() -> Component.translatable("anneal.strike.finished", r.work().result().item().getDescription(), l.after().forgingWord())));
                 } else if (l.blow() == Blow.FORGED) {
                     AnnealSounds.play(level, pos, AnnealSounds.FINISHED, 1, 1);

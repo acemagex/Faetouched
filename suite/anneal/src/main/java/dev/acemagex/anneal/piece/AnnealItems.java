@@ -122,7 +122,7 @@ public final class AnnealItems {
         if (next == null) return made;
         final ItemStack on = piece.copy();
         on.applyComponents(made.getComponentsPatch());
-        on.set(PIECE_STATE.get(), new PieceState(next, piece.get(PIECE_STATE.get()).piece().goingOn()));
+        on.set(PIECE_STATE.get(), new PieceState(next, piece.get(PIECE_STATE.get()).piece().goingOn(defs.works().get(next).shaping())));
         return on;
     }
 
