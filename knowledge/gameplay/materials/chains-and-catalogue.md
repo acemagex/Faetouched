@@ -55,7 +55,7 @@ The draft organizes **184 catalogued entries** (~`70` reusing or renaming existi
 ## Renewable Ore Supply & Heating Tiers
 
 - **Third-party `Ore Growth` mod DROPPED (author call, 2026-12-20):** `oregrowth` was never installed and is formally dropped from pack plans; Faetouched will build its own custom ore-growth system if needed alongside [Lode](../../technical/suite-bridges/suite-lode.md), [Stint](../../technical/suite-bridges/suite-stint.md), [AgriCraft](../../technical/mods/content-and-qol/agricraft.md), and [Trellis](../../technical/suite-bridges/suite-trellis.md).
-- **Create Ore Excavation (COE):** Default veins are removed (`faetouched_ore_excavation.js`); custom biome-tagged COE veins remain planned as infinite, **ordinary-grade** bulk supply for Stages 3–4 contrasting with finite, **Qualia-graded** hand-mined Lode veins ([Enchanting & Mining](../enchanting-and-mining.md)).
+- **Create Ore Excavation (COE):** Default veins are removed (`faetouched_ore_excavation.js`); custom biome-tagged COE veins remain planned as infinite bulk supply, **ordinary-grade** at first ([upgrades may lift that](../professions/reusable-patterns.md#machines-and-handwork-settled)), for Stages 3–4 contrasting with finite, **Qualia-graded** hand-mined Lode veins ([Enchanting & Mining](../enchanting-and-mining.md)).
 - **Heat tiers by stage (`Create Heat JS` `0.0.6`):** Installed (not yet scripted) to provide stage-unlocked custom heat sources before the Nether.
 
 ## Planned Scope & Open Questions

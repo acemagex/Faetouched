@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 333,
-  "total_kb": 2127.1,
+  "doc_count": 335,
+  "total_kb": 2148.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -629,6 +629,28 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/diegetic-ui/draw-in-front.md": {
+      "id": "knowledge/gameplay/diegetic-ui/draw-in-front.md",
+      "title": "Drawn in Front: What the Ring Needs From Heddle",
+      "summary": "Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 9299,
+      "kb": 9.1,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/diegetic-ui/fan.md",
+        "suite/heddle/docs/scenes-props-and-drawings.md"
+      ],
+      "relates_to": [
+        "suite/helve/docs/fans.md",
+        "reference/research/2026-12-24-in-world-interfaces.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/diegetic-ui/fan.md": {
       "id": "knowledge/gameplay/diegetic-ui/fan.md",
       "title": "Helve's Fan and One-Player Surfaces",
@@ -636,8 +658,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 7609,
-      "kb": 7.4,
+      "bytes": 7880,
+      "kb": 7.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -649,6 +671,7 @@
         "suite/trellis/docs/gameplay.md"
       ],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/draw-in-front.md",
         "knowledge/gameplay/diegetic-ui/garden-fan.md"
       ],
       "related_by": []
@@ -660,7 +683,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 7336,
+      "bytes": 7364,
       "kb": 7.2,
       "depth": 2,
       "covers": [],
@@ -679,8 +702,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 2950,
-      "kb": 2.9,
+      "bytes": 3203,
+      "kb": 3.1,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -792,8 +815,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 6343,
-      "kb": 6.2,
+      "bytes": 6497,
+      "kb": 6.3,
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -846,9 +869,9 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 7350,
-      "kb": 7.2,
+      "updated": "2026-12-24",
+      "bytes": 7553,
+      "kb": 7.4,
       "depth": 1,
       "covers": [
         "mbd2/README.md",
@@ -1050,8 +1073,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8461,
-      "kb": 8.3,
+      "bytes": 8427,
+      "kb": 8.2,
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1081,8 +1104,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5930,
-      "kb": 5.8,
+      "bytes": 6034,
+      "kb": 5.9,
       "depth": 2,
       "covers": [
         "reference/research/2026-10-24-materials-draft.md"
@@ -1310,9 +1333,9 @@
       "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 8149,
-      "kb": 8,
+      "updated": "2026-12-24",
+      "bytes": 8384,
+      "kb": 8.2,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1334,7 +1357,7 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5202,
+      "bytes": 5211,
       "kb": 5.1,
       "depth": 2,
       "covers": [],
@@ -1355,12 +1378,12 @@
     "knowledge/gameplay/professions/reusable-patterns.md": {
       "id": "knowledge/gameplay/professions/reusable-patterns.md",
       "title": "Reusable Profession Structural Patterns",
-      "summary": "Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and graph checks.",
+      "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards, checks.",
       "kind": "reference",
       "status": "draft",
-      "updated": "2026-12-20",
-      "bytes": 7113,
-      "kb": 6.9,
+      "updated": "2026-12-24",
+      "bytes": 8538,
+      "kb": 8.3,
       "depth": 2,
       "covers": [
         "prototypes/professions/palette.js",
@@ -1640,7 +1663,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6879,
+      "bytes": 6862,
       "kb": 6.7,
       "depth": 2,
       "covers": [],
@@ -4548,7 +4571,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.7.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.8.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
@@ -4911,7 +4934,32 @@
         "knowledge/world/creatures/leshy-design.md"
       ],
       "related_by": [
-        "knowledge/gameplay/professions/golem-assessment.md"
+        "knowledge/gameplay/professions/golem-assessment.md",
+        "knowledge/world/creatures/hunting-together.md"
+      ]
+    },
+    "knowledge/world/creatures/hunting-together.md": {
+      "id": "knowledge/world/creatures/hunting-together.md",
+      "title": "Hunting Together: Packs, Turns & the Hound",
+      "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.",
+      "kind": "spec",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 8031,
+      "kb": 7.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/world/creatures/leshy-design.md",
+        "suite/instinct/docs/index.md"
+      ],
+      "relates_to": [
+        "knowledge/world/creatures/guardians.md",
+        "knowledge/world/folklore/creatures-celtic-british.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/world/creatures/leshy-design.md"
       ]
     },
     "knowledge/world/creatures/index.md": {
@@ -4921,8 +4969,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3040,
-      "kb": 3,
+      "bytes": 3188,
+      "kb": 3.1,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4947,7 +4995,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7864,
+      "bytes": 7914,
       "kb": 7.7,
       "depth": 2,
       "covers": [
@@ -4966,10 +5014,13 @@
         "suite/instinct/docs/index.md"
       ],
       "relates_to": [
+        "knowledge/world/creatures/hunting-together.md",
         "knowledge/guides/cascadeur/index.md",
         "knowledge/guides/blockbench/index.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/world/creatures/hunting-together.md"
+      ],
       "related_by": [
         "knowledge/guides/blockbench/models-and-exports.md",
         "knowledge/guides/cascadeur/posing-physics-and-export.md",
@@ -5054,7 +5105,9 @@
         "knowledge/world/creatures/candidates.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/world/creatures/hunting-together.md"
+      ]
     },
     "knowledge/world/folklore/creatures-europe-and-world.md": {
       "id": "knowledge/world/folklore/creatures-europe-and-world.md",
@@ -5455,8 +5508,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8005,
-      "kb": 7.8,
+      "bytes": 8093,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -5476,12 +5529,12 @@
     "suite/cantrip/docs/data-formats-enemies.md": {
       "id": "suite/cantrip/docs/data-formats-enemies.md",
       "title": "Cantrip Data Formats: Enemies & Displays",
-      "summary": "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break displays, and resistance displays.",
+      "summary": "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break and resistance displays, and what Jade shows of a creature.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6555,
-      "kb": 6.4,
+      "bytes": 8316,
+      "kb": 8.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/kind.schema.json",
@@ -5575,8 +5628,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9618,
-      "kb": 9.4,
+      "bytes": 9682,
+      "kb": 9.5,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
@@ -5593,11 +5646,11 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.7.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.8.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 2451,
+      "bytes": 2458,
       "kb": 2.4,
       "depth": 3,
       "covers": [
@@ -5666,8 +5719,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 7654,
-      "kb": 7.5,
+      "bytes": 7734,
+      "kb": 7.6,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**"
@@ -5686,8 +5739,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3817,
-      "kb": 3.7,
+      "bytes": 3931,
+      "kb": 3.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -6178,6 +6231,7 @@
       ],
       "relates_to": [],
       "used_by": [
+        "knowledge/gameplay/diegetic-ui/draw-in-front.md",
         "suite/heddle/docs/scenes-picking-and-effects.md"
       ],
       "related_by": []

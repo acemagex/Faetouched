@@ -19,6 +19,7 @@
 
 ## Gameplay & Systems (v2)
 
+- [Drawn in Front: What the Ring Needs From Heddle](knowledge/gameplay/diegetic-ui/draw-in-front.md): Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does.
 - [Helve's Fan and One-Player Surfaces](knowledge/gameplay/diegetic-ui/fan.md): A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both.
 - [The Garden's Fans and Seed Sockets](knowledge/gameplay/diegetic-ui/garden-fan.md): What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold.
 - [Helve: The Diegetic UI Library](knowledge/gameplay/diegetic-ui/library.md): Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.
@@ -42,7 +43,7 @@
 - [Pack Craft Designs (Suite-Backed)](knowledge/gameplay/professions/craft-designs.md): Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.
 - [Felling by the Lean (Notch, Back Cut, Wedges)](knowledge/gameplay/professions/felling-by-the-lean.md): Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.
 - [Golems That Repeat a Stint (Assessment)](knowledge/gameplay/professions/golem-assessment.md): Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what "exactly" can mean, costs, and a proof plan.
-- [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and...
+- [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,...
 - [Smithing by Colour (Bloomery, Anvil, Quench, Tempering)](knowledge/gameplay/professions/smithing-by-colour.md): Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.
 - [Vein by Ear (Sounding, Plug and Feather)](knowledge/gameplay/professions/vein-by-ear.md): Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes.
 - [Contracts & Exclusive Choices](knowledge/gameplay/progression/contracts-and-choices.md): Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.
@@ -63,6 +64,7 @@
 - [Custom Creature Candidates](knowledge/world/creatures/candidates.md): Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature...
 - [Custom Mob Engineering](knowledge/world/creatures/custom-mob-engineering.md): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement...
 - [Territorial Boss Guardians](knowledge/world/creatures/guardians.md): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese...
+- [Hunting Together: Packs, Turns & the Hound](knowledge/world/creatures/hunting-together.md): How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 - [The Leshy: Design, Locomotion & Fight](knowledge/world/creatures/leshy-design.md): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and...
 - [The Leshy: Skeleton, Tendon IK & Tests](knowledge/world/creatures/leshy-rig-and-ik.md): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for...
 - [Mob Roster & Spawns](knowledge/world/creatures/roster-and-spawns.md): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).
@@ -124,7 +126,7 @@
 - [MBD2 KubeJS & Testing](knowledge/technical/mbd2/mbd2-kubejs-and-testing.md): Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.
 - [MBD2 Machine Design](knowledge/technical/mbd2/mbd2-machine-design.md): Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.
 - [MBD2 NBT Schema Reference](knowledge/technical/mbd2/mbd2-nbt-reference.md): Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and...
-- [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.7.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
+- [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.8.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
 - [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for.
 - [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.25.0), linking its canonical standalone docs under suite/heddle/docs/.
 - [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
@@ -144,7 +146,7 @@
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
 - [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.1.0), smithing by colour: a hot piece that keeps its own heat, a forge hearth and a smith's anvil.
-- [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.7.0), the carved-staff real-time magic and enemy-break mod.
+- [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.8.0), the carved-staff real-time magic and enemy-break mod.
 - [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.0.1): an empty shell that loads and registers nothing yet.
 - [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, data files, the engine and the saved gas table. Nothing runs the engine yet.
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.2.0): tools of parts that wear through named states, show it, and are mended by hand.

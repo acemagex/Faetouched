@@ -119,6 +119,7 @@ public final class Rows {
         StationRows.add(ROWS);
         WornRows.add(ROWS);
         MakeRows.add(ROWS);
+        ShownRows.add(ROWS);
     }
 
     private final Staves staves;
