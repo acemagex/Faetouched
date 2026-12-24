@@ -102,7 +102,7 @@
     },
     {
       "name": "a-stream-with-nowhere-to-land-costs-nothing",
-      "says": "a stream that needs a surface and has none is refused before it opens, and pays, and is held",
+      "says": "a stream that needs a surface and has none is refused before it opens, pays or is held",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
     },
     {

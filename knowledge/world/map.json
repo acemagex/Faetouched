@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 339,
-  "total_kb": 2178.7,
+  "total_kb": 2179,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -5668,9 +5668,9 @@
       "summary": "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 15319,
-      "kb": 15,
+      "updated": "2026-12-24",
+      "bytes": 15430,
+      "kb": 15.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5786,8 +5786,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11309,
-      "kb": 11,
+      "bytes": 11474,
+      "kb": 11.2,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
@@ -5808,8 +5808,8 @@
       "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 8107,
+      "updated": "2026-12-24",
+      "bytes": 8080,
       "kb": 7.9,
       "depth": 3,
       "covers": [
@@ -5830,8 +5830,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3931,
-      "kb": 3.8,
+      "bytes": 3995,
+      "kb": 3.9,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -6270,8 +6270,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11096,
-      "kb": 10.8,
+      "bytes": 11119,
+      "kb": 10.9,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"

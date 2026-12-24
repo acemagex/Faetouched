@@ -267,8 +267,8 @@ public final class Battle {
         actionListeners.add(l);
     }
 
-    /** Told when an action of a player's own was dropped, and why: the depth cap, the root's or the tick's budget, or the
-     *  queue [contract 2.9]. The core shows it as a small mark, at most once a second. */
+    /** Told when an action of a player's own was dropped, and why: the depth cap, the root's or the tick's budget, the
+     *  queue [contract 2.9], or a cap (summons, a volley's bolts). The core shows it as a small mark, at most once a second. */
     public void onDropped(final BiConsumer<UUID, Instruments.Drop> l) {
         dropListeners.add(l);
     }

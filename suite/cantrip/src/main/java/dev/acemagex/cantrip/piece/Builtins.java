@@ -181,9 +181,21 @@ public final class Builtins {
         }
     }
 
+    /** The most a piece may write for each. */
+    private static final double MOST_RANGE = 256, MOST_RADIUS = 32, MOST_SPEED = 10, MOST_KNOCKBACK = 16;
+
     static double either(final OptionalDouble setting, final PieceRun run, final ResourceLocation stat, final double fallback) {
         if (setting.isPresent()) return setting.getAsDouble();
-        return run.stat(stat).orElse(fallback);
+        return upTo(stat, run.stat(stat).orElse(fallback));
+    }
+
+    /** A stat goes no further than a piece's own setting may: a radius of millions stops the server where it looks for whom it reaches. */
+    public static double upTo(final ResourceLocation stat, final double value) {
+        if (stat.equals(StatDef.RANGE)) return Math.min(value, MOST_RANGE);
+        if (stat.equals(StatDef.RADIUS)) return Math.min(value, MOST_RADIUS);
+        if (stat.equals(StatDef.SPEED)) return Math.min(value, MOST_SPEED);
+        if (stat.equals(StatDef.KNOCKBACK)) return Math.min(value, MOST_KNOCKBACK);
+        return value;
     }
 
     static DeliveryRun delivery(final PieceRun run) {
@@ -204,7 +216,7 @@ public final class Builtins {
         @Override
         public DataResult<BoltSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("speed", "range", "gravity", "pierce", "spread"));
-            return in.done(new BoltSettings(in.number("speed", 0.01, 10), in.number("range", 1, 256), in.bool("gravity", false),
+            return in.done(new BoltSettings(in.number("speed", 0.01, MOST_SPEED), in.number("range", 1, MOST_RANGE), in.bool("gravity", false),
                     in.whole("pierce", 0, 16).orElse(0), in.number("spread", 0, 90).orElse(8)));
         }
 
@@ -227,7 +239,7 @@ public final class Builtins {
         @Override
         public DataResult<LineSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("range", "width", "max_targets", "who"));
-            return in.done(new LineSettings(in.number("range", 1, 256), in.number("width", 0, 8).orElse(0.5), in.whole("max_targets", 1, 256).orElse(256), in.who("who")));
+            return in.done(new LineSettings(in.number("range", 1, MOST_RANGE), in.number("width", 0, 8).orElse(0.5), in.whole("max_targets", 1, 256).orElse(256), in.who("who")));
         }
 
         @Override
@@ -247,7 +259,7 @@ public final class Builtins {
         @Override
         public DataResult<BurstSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("range", "radius", "needs_surface", "who"));
-            return in.done(new BurstSettings(in.number("range", 0, 256), in.number("radius", 0.5, 32), in.bool("needs_surface", false), in.who("who")));
+            return in.done(new BurstSettings(in.number("range", 0, MOST_RANGE), in.number("radius", 0.5, MOST_RADIUS), in.bool("needs_surface", false), in.who("who")));
         }
 
         @Override
@@ -290,7 +302,7 @@ public final class Builtins {
         @Override
         public DataResult<ZoneSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("range", "radius", "duration", "pulse", "who"));
-            return in.done(new ZoneSettings(in.number("range", 0, 256), in.number("radius", 0.5, 32), in.whole("duration", 1, 72000), in.whole("pulse", 1, 1200), in.who("who")));
+            return in.done(new ZoneSettings(in.number("range", 0, MOST_RANGE), in.number("radius", 0.5, MOST_RADIUS), in.whole("duration", 1, 72000), in.whole("pulse", 1, 1200), in.who("who")));
         }
 
         @Override
@@ -377,7 +389,7 @@ public final class Builtins {
             final Optional<ResourceLocation> el = in.id("element");
             el.ifPresent(e -> { if (!env.isElement(e)) in.fail("no element " + e); });
             return in.done(new DamageSettings(el, in.whole("amount", 0, 100000), in.bool("hits_caster", false), in.choice("to", To.class).orElse(To.TARGET),
-                    in.number("knockback", -16, 16), in.choice("from", PushFrom.class).orElse(PushFrom.IMPACT)));
+                    in.number("knockback", -MOST_KNOCKBACK, MOST_KNOCKBACK), in.choice("from", PushFrom.class).orElse(PushFrom.IMPACT)));
         }
 
         @Override
@@ -386,7 +398,7 @@ public final class Builtins {
             if (who.isEmpty()) return;
             final int amount = (s.amount().isPresent() ? s.amount().getAsInt() : (int) run.stat(StatDef.DAMAGE).orElse(0)) * delivery(run).stacks();
             // The spell's own stat is for its own cast: a pulse and a triggered hit push only by what their piece says (contract 2.12).
-            final double push = s.knockback().orElseGet(() -> run.paid() && !run.periodic() ? run.stat(StatDef.KNOCKBACK).orElse(0) : 0);
+            final double push = s.knockback().orElseGet(() -> run.paid() && !run.periodic() ? upTo(StatDef.KNOCKBACK, run.stat(StatDef.KNOCKBACK).orElse(0)) : 0);
             final Optional<net.minecraft.world.phys.Vec3> from = s.from() == PushFrom.CASTER ? delivery(run).casterAt() : run.point();
             if (s.element().isPresent()) {
                 run.hit(who.get(), s.element().get(), amount, s.hitsCaster(), push, from);
