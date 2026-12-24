@@ -1198,6 +1198,8 @@ final class Rows {
         Mob bear;
         StandIn p;
         int now;
+        Vec3 stood;
+        double pushed; // the farthest they were moved in one tick
 
         Hunt(final Plot plot) {
             this.plot = plot;
@@ -1220,6 +1222,8 @@ final class Rows {
             p.player.setHealth(p.player.getMaxHealth());
             check(STRUCK.size() - blows.size() <= 1, () -> "two blows in one tick; " + plot.say());
             if (STRUCK.size() > blows.size()) blows.add(now);
+            if (stood != null) pushed = Math.max(pushed, p.player.position().subtract(stood).horizontalDistance());
+            stood = p.player.position();
         }
     }
 
@@ -1306,8 +1310,8 @@ final class Rows {
             for (final Mob o : h.ocelots) check((Double) h.says(o, "answered") < 999, () -> "one never answered the call");
             check(h.ocelots.stream().anyMatch(o -> (Double) h.says(o, "growled") < 100), () -> "no bite was heard");
             check(h.ocelots.stream().anyMatch(o -> (Double) h.says(o, "barked") < 100), () -> "no clip was heard");
-            final Vec3 off = h.p.player.position().subtract(s.plot.at(24));
-            check(off.horizontalDistance() < 0.1, () -> "bites that push nobody drove them off by " + off);
+            // whoever runs into them shoves them a little; what the game's own blows do is 0.4 blocks in the next tick
+            check(h.pushed < 0.32, () -> "bites that push nobody move them by " + h.pushed + " in a tick");
             parts.clear();
             minds.tell(h.bear, "gore", true);
         }).when("the bear to gore", 200, () -> {
