@@ -228,6 +228,13 @@ const MUTANTS = [
     from: '        left.clear();\n', to: '', expect: 'CarvingTest' },
   { name: '0.12.2 drag: the pair chipped is remembered, not the one past it', file: JAVA + 'step/CarveFrames.java',
     from: 'if (take.test(at.get())) chipped(aim.get().map(pair).orElse(null));', to: 'if (take.test(at.get())) chipped(at.map(pair).orElse(null));', expect: 'CarveSweepTest' },
+  // 0.13.2: a frame drawn for a portal's view of another dimension changes nothing. Run them alone with --only "0.13.2".
+  { name: '0.13.2 portal: the carving frame runs in another dimension', file: JAVA + 'client/CarveClient.java',
+    from: 'if (!OwnView.drawn()) return;', to: 'if (mc.player == null) return;', expect: 'PortalFrameTest' },
+  { name: '0.13.2 portal: the editor\'s frame runs in another dimension', file: JAVA + 'client/pattern/EditorClient.java',
+    from: 'if (pos == null || !OwnView.drawn()) return;', to: 'if (pos == null || p == null) return;', expect: 'PortalFrameTest' },
+  { name: '0.13.2 portal: the editor\'s lines drawn in another dimension', file: JAVA + 'client/pattern/EditorDraw.java',
+    from: '!OwnView.drawn()) return;', to: 'Minecraft.getInstance().level == null) return;', expect: 'PortalFrameTest' },
   // 0.7.3 (B-194): the trace stroke is stamped, never put with the scene. Run it alone with --only "0.7.3".
   { name: '0.7.3 trace: the stroke put with the scene, as 0.7.2 did', file: JAVA + 'step/TraceStroke.java',
     from: '        c.put(drawings);',
@@ -549,7 +556,7 @@ function stintTests(jdk, dir, jars, mods = ['stint']) {
   const env = { ...process.env, JAVA_HOME: jdk.home };
   const r = withBuildSlot('stint mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[wrapper, ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { cwd: dir, env, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 1 << 26 })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }));
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 26 }), { keep: true });
   return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 

@@ -1,0 +1,80 @@
+# GitHub's side of a run that also runs on the maintainer's PC, to compare the two (tools/github-twin.js). It decides
+# nothing: no pull request needs it. Started by hand only, which takes write access to this repository, so never by a
+# fork's pull request or a comment. Nothing is uploaded: Minecraft's own files may not be given out, in a log neither.
+name: twin
+run-name: twin ${{ inputs.job }}${{ inputs.only && format(' [{0}]', inputs.only) || '' }} @ ${{ inputs.commit }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which job
+        type: choice
+        required: true
+        options:
+          - anneal-mutants
+      only:
+        description: Only the parts whose name starts with this
+        type: string
+        default: ""
+      commit:
+        description: The commit it must run (the branch's tip)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# A newer start of the same job on a branch cancels the older one.
+concurrency:
+  group: twin-${{ github.ref }}-${{ inputs.job }}-${{ inputs.only }}
+  cancel-in-progress: true
+
+jobs:
+  twin:
+    name: ${{ inputs.job }}
+    if: github.repository == 'acemagex/Faetouched'
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: The branch still stands at the commit asked for
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$COMMIT" ]; then
+            echo "::error::The branch has moved on since this run was asked for."
+            exit 1
+          fi
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      # The cache is main's (checks.yml): Gradle and the libraries, never the game. It is only read here.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+      - name: Restore Gradle and the libraries
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches/modules-2
+          key: gradle-libraries-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties', 'suite/gradle.properties', 'fixes/gradle.properties') }}
+          restore-keys: gradle-libraries-${{ runner.os }}-
+      - name: Run it
+        env:
+          JOB: ${{ inputs.job }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          only=()
+          if [ -n "$ONLY" ]; then only=(--only "$ONLY"); fi
+          case "$JOB" in
+            anneal-mutants) node tools/anneal-mutants.js "${only[@]}" ;;
+            *) echo "::error::No such job."; exit 1 ;;
+          esac
