@@ -4,7 +4,7 @@ summary: Design for tin veins worked by ear: tapping rock to find its flaws, the
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - suite/stint/docs/veins.md
 relates_to:

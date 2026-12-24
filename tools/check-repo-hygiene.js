@@ -35,16 +35,27 @@ const PORTABLE_PREFIXES = [
 
 const PERSONAL_PATH_RE = /(?:[A-Za-z]:[\\/]+Users[\\/]+Ace\b|[A-Za-z]:[\\/]+Modding[\\/]+claude-mods\b|AppData[\\/]+Roaming[\\/]+PrismLauncher[\\/]+instances[\\/]+Faetouched)/i;
 
-// Secret scanning patterns mirroring tools/secret-scan.ps1.
-const LABELLED_SECRET_RE = /["']?\b(auth|token|secret|passw(?:or)?d|api[_-]?key|webhook|client[_-]?secret|private[_-]?key)\b["']?\s*[:=]\s*["']?([^\s"',;]{6,})/i;
+// The secret rules of tools/secret-scan.ps1, which is the commit hook on Windows. This check runs on GitHub, so what it
+// lets through reaches main and then blocks every commit there: it must flag at least everything the script flags.
+// Change both together; tools/test-secret-scan-parity.js runs both over the same samples.
+// .NET's \b and \s, spelled out, because JavaScript's differ outside ASCII. The value is only looked at, not consumed,
+// so that a value too short to count doesn't hide a label inside it.
+const WORD = String.raw`[\p{L}\p{Mn}\p{Nd}\p{Pc}]`;
+const SPACE = String.raw`\f\n\r\t\v\x85\p{Z}`;
+const LABELS = 'auth|token|secret|passw(?:or)?d|api[_\\-]?key|webhook|client[_\\-]?secret|private[_\\-]?key';
+const LABELLED_SECRET_RE = new RegExp(`(?<!${WORD})(${LABELS})(?!${WORD})["']?[${SPACE}]*[:=][${SPACE}]*["']?(?=([^${SPACE}"',;]+))`, 'giu');
+const LABELLED_MIN = 6;
+const NO_SECRET_RE = /^(true|false|null|none|\$\{|<|\*+$)/i;
 const TOKEN_FORMATS = [
-  /gh[pousr]_[A-Za-z0-9]{36,}/,
-  /github_pat_[A-Za-z0-9_]{40,}/,
-  /sk-ant-[A-Za-z0-9_-]{20,}/,
-  /AKIA[0-9A-Z]{16}/,
-  /xox[abprs]-[A-Za-z0-9-]{10,}/,
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  /gh[pousr]_[A-Za-z0-9]{36,}/g,
+  /github_pat_[A-Za-z0-9_]{40,}/g,
+  /sk-ant-[A-Za-z0-9_-]{20,}/g,
+  /AKIA[0-9A-Z]{16}/g,
+  /xox[abprs]-[A-Za-z0-9-]{10,}/g,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----/g,
 ];
+const RANDOM_RE = /[A-Za-z0-9_+/=-]{24,}/g;
+const RANDOM_BITS = 4.5 - 1e-9; // the script asks for more than 4.5; a rounding difference must not let one through
 
 // Paths that should never be shipped into a clean-start public repository.
 const PRIVATE_ONLY_PATTERNS = [
@@ -68,8 +79,7 @@ function loadSecretIgnore(root) {
   const ignoreMatches = [];
   if (!fs.existsSync(p)) return { ignorePaths, ignoreMatches };
   for (const raw of stripBom(fs.readFileSync(p, 'utf8')).split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith('#')) continue;
+    const line = raw; // as the script reads it: a line with a space before "path:" is a comment
     if (line.startsWith('path:')) ignorePaths.push(globToRegExp(line.slice(5).trim()));
     else if (line.startsWith('match:')) ignoreMatches.push(new RegExp(line.slice(6).trim()));
   }
@@ -93,10 +103,37 @@ function mask(s) {
 
 function listTrackedFiles(root, staged) {
   const args = staged
-    ? ['-C', root, '-c', 'core.quotePath=false', 'diff', '--cached', '--name-only', '--diff-filter=ACMR']
-    : ['-C', root, '-c', 'core.quotePath=false', 'ls-files'];
-  const out = execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 26 });
-  return out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    ? ['-C', root, 'diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z']
+    : ['-C', root, 'ls-files', '-z'];
+  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(Boolean);
+}
+
+// A file's text, or null for a binary one. A byte-order mark decides the encoding, as it does for the script.
+function decode(buf) {
+  let text = null;
+  if (buf.length >= 4 && (buf.readUInt32LE(0) === 0xfeff || buf.readUInt32BE(0) === 0xfeff)) {
+    const read = buf.readUInt32LE(0) === 0xfeff ? 'readUInt32LE' : 'readUInt32BE';
+    text = '';
+    for (let i = 4; i + 4 <= buf.length; i += 4) {
+      const c = buf[read](i);
+      text += c <= 0x10ffff ? String.fromCodePoint(c) : '\ufffd';
+    }
+  } else if (buf.length >= 2 && buf.readUInt16LE(0) === 0xfeff) text = buf.toString('utf16le', 2);
+  else if (buf.length >= 2 && buf.readUInt16BE(0) === 0xfeff) text = Buffer.from(buf.subarray(2, buf.length - (buf.length % 2))).swap16().toString('utf16le');
+  if (text !== null) return text.includes('\0') ? null : text;
+  return buf.subarray(0, 8192).includes(0) ? null : buf.toString('utf8');
+}
+
+// What looks like a secret in one line: [{ kind, value }].
+function secretsIn(line) {
+  const found = [];
+  const lm = [...line.matchAll(LABELLED_SECRET_RE)].find((m) => m[2].length >= LABELLED_MIN);
+  if (lm && !NO_SECRET_RE.test(lm[2])) found.push({ kind: `labelled ${lm[1]} value`, value: lm[2] });
+  for (const format of TOKEN_FORMATS) for (const m of line.matchAll(format)) found.push({ kind: 'known token format', value: m[0] });
+  for (const [s] of line.matchAll(RANDOM_RE)) {
+    if (/[A-Z]/.test(s) && /[a-z]/.test(s) && /\d/.test(s) && !s.includes('/') && shannonEntropy(s) > RANDOM_BITS) found.push({ kind: 'random-looking string', value: s });
+  }
+  return found;
 }
 
 function scanSecrets(root, files, staged) {
@@ -108,46 +145,27 @@ function scanSecrets(root, files, staged) {
     let buf;
     try {
       if (staged) {
-        buf = execFileSync('git', ['-C', root, 'show', `:${rel}`], { maxBuffer: 12 * 1024 * 1024 });
+        buf = execFileSync('git', ['-C', root, 'show', `:${rel}`], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
       } else {
         const abs = path.join(root, rel);
-        if (!fs.existsSync(abs) || fs.statSync(abs).isDirectory()) continue;
-        if (fs.statSync(abs).size > 10 * 1024 * 1024) {
-          hits.push(`${rel}: over 10 MB; add path:${rel} to .secret-scan-ignore if intended`);
-          continue;
-        }
+        if (!fs.existsSync(abs)) continue; // tracked, but deleted here
         buf = fs.readFileSync(abs);
       }
     } catch {
+      hits.push(`${rel}: could not be read`); // fails closed, as the script does
       continue;
     }
-    // Skip binary files (NUL byte in first 8 KB).
-    if (buf.subarray(0, 8192).includes(0)) continue;
-    const text = buf.toString('utf8');
-    const lines = text.split(/\r?\n/);
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      for (const fmt of TOKEN_FORMATS) {
-        const m = fmt.exec(line);
-        if (m && !ignoreMatches.some((im) => im.test(m[0]))) {
-          hits.push(`${rel}:${i + 1}: known token format (${mask(m[0])})`);
-        }
-      }
-      const lm = LABELLED_SECRET_RE.exec(line);
-      if (lm) {
-        const val = lm[2];
-        const looksPlaceholder = /^(true|false|null|none|empty|changeme|example|placeholder|test|dummy|your_|<|\$|%|\{)/i.test(val)
-          || /^[a-z0-9_.-]+:[a-z0-9_./-]+$/i.test(val)
-          || val.startsWith('http://') || val.startsWith('https://');
-        if (!looksPlaceholder && !ignoreMatches.some((im) => im.test(val))) {
-          // Only flag labelled values with plausible secret entropy (>= 3.3) or length >= 16 mixed.
-          if (shannonEntropy(val) >= 3.6 && /[A-Za-z]/.test(val) && /\d/.test(val)) {
-            hits.push(`${rel}:${i + 1}: labelled ${lm[1]} value (${mask(val)})`);
-          }
-        }
-      }
+    if (buf.length > 10 * 1024 * 1024) {
+      hits.push(`${rel}: over 10 MB; add path:${rel} to .secret-scan-ignore if intended`);
+      continue;
     }
+    const text = decode(buf);
+    if (text === null) continue;
+    text.split(/\r?\n/).forEach((line, i) => {
+      for (const { kind, value } of secretsIn(line)) {
+        if (!ignoreMatches.some((im) => im.test(value))) hits.push(`${rel}:${i + 1}: ${kind} (${mask(value)})`);
+      }
+    });
   }
   return hits;
 }
@@ -248,5 +266,5 @@ function main() {
   process.exit(res.ok ? 0 : 1);
 }
 
-module.exports = { checkHygiene, scanSecrets };
+module.exports = { checkHygiene, scanSecrets, listTrackedFiles, TOKEN_FORMATS, LABELS };
 if (require.main === module) main();

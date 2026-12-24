@@ -47,7 +47,7 @@ import org.slf4j.Logger;
 final class CraftRows {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session");
+    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station");
     private static final ResourceLocation CRAFT = ResourceLocation.fromNamespaceAndPath("stint", "test/craft");
     private static final UUID SECOND = UUID.fromString("5717a7e5-0000-4000-8000-00000000c4e8");
     private static boolean listening;
@@ -86,6 +86,7 @@ final class CraftRows {
                 case "craft-side" -> side(level, pos);
                 case "craft-tall" -> tall(level, pos);
                 case "craft-reset" -> reset(level, pos);
+                case "craft-station" -> station(level, pos);
                 default -> session(level, pos);
             };
         } catch (final RuntimeException ex) {
@@ -344,6 +345,54 @@ final class CraftRows {
         final Optional<Rec> again = rec(level, other);
         if (again.isEmpty() || again.get().released || drawn(again.get()) != 4) return "a stint begun inside the made notice lost what it drew: " + again.map(CraftRows::drawn);
         return inHand(p);
+    }
+
+    /**
+     * A station is broken by hand: not under the player at it, by them even with nothing laid in, and by anyone once they
+     * left, when what was laid in lies there once. A break something stops leaves the stint. What is harvested stays shut.
+     */
+    private static String station(final ServerLevel level, final BlockPos pos) {
+        final Engine e = Stint.engine();
+        final BlockPos worked = pos.east(2);
+        final BlockPos taken = pos.west(2);
+        level.setBlock(pos, Blocks.LODESTONE.defaultBlockState(), 3);
+        level.setBlock(worked, Blocks.LODESTONE.defaultBlockState(), 3);
+        level.setBlock(taken, Blocks.TARGET.defaultBlockState(), 3);
+        final FakePlayer p = player(level, pos);
+        final FakePlayer q = second(level, pos);
+        final Rec empty = begin(level, p, pos);
+        if (drawn(empty) != 0) return "a player with nothing laid in " + drawn(empty) + " item(s)";
+        q.gameMode.destroyBlock(pos);
+        if (level.getBlockState(pos).isAir()) return "another player broke the station under the one at it";
+        cancelBreaking = true;
+        p.gameMode.destroyBlock(pos);
+        cancelBreaking = false;
+        if (level.getBlockState(pos).isAir()) return "the break went through, so this shows nothing";
+        CarveRows.later("craft-station", 2, () -> {
+            if (rec(level, pos).filter(x -> x == empty).isEmpty()) return "a break that was stopped ended the stint";
+            p.gameMode.destroyBlock(pos);
+            if (!level.getBlockState(pos).isAir()) return "the player at a station with nothing laid in could not break it";
+            p.getInventory().setItem(0, new ItemStack(Items.STICK));
+            begin(level, p, taken);
+            p.gameMode.destroyBlock(taken);
+            if (level.getBlockState(taken).isAir()) return "a target its stint harvests was broken by hand";
+            p.getInventory().clearContent();
+            supply(p);
+            final Rec r = begin(level, p, worked);
+            if (drawn(r) != 4) return "the step drew " + drawn(r) + " of 4 items";
+            Sessions.activity(p, r.identity().asKey()).ifPresent(Activity::end);
+            if (e.sessions().holds(p, r)) return "the player did not leave, so this shows nothing";
+            q.gameMode.destroyBlock(worked);
+            if (!level.getBlockState(worked).isAir()) return "a station nobody is at could not be broken";
+            CarveRows.later("craft-station", 2, () -> {
+                if (rec(level, pos).isPresent() || rec(level, worked).isPresent()) return "a broken station's stint stayed";
+                final int planks = lying(level, worked, Items.OAK_PLANKS) + lying(level, worked, Items.BIRCH_PLANKS);
+                final int sticks = lying(level, worked, Items.STICK);
+                return planks == 3 && sticks == 1 ? null : "the broken station left " + planks + " of 3 planks and " + sticks + " of 1 stick";
+            });
+            return CarveRows.GOING_ON;
+        });
+        return CarveRows.GOING_ON;
     }
 
     /** A target's own limits hold: two seconds with no act end its session and not another's, and ten blocks off end another's and not its. */

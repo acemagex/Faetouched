@@ -1,6 +1,6 @@
 # The Systems Suite
 
-A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods: eight with content and eight empty shells. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
+A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods; a mod that is still an empty shell says so below. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
 
 ## Mods in the Suite
 
@@ -20,7 +20,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Haft and Helm](haftandhelm/README.md) | `haftandhelm` | `0.2.0` | Heddle | [haftandhelm/docs/](haftandhelm/docs/index.md) | Tools made of parts: an item class nothing uses up, whose parts wear through named states from data, show it, and are mended by hand or at a bench. Armour and assembly are not built. |
 | [Helve](helve/README.md) | `helve` | `0.5.0` | Heddle | [helve/docs/](helve/docs/index.md) | Being built, and not used by any mod yet. Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. |
 | [Anneal](anneal/README.md) | `anneal` | `0.1.0` | Heddle, Stint (opt: Qualia) | [anneal/docs/](anneal/docs/index.md) | Smithing by colour: a hot piece that keeps its own heat, worked by hand at the forge hearth and the smith's anvil. One test blade |
-| [Pollard](pollard/README.md) | `pollard` | `0.0.1` | Heddle | [pollard/docs/](pollard/docs/index.md) | Empty shell. Felling and trimming Dynamic Trees by hand. |
+| [Pollard](pollard/README.md) | `pollard` | `0.1.0` | Heddle, Dynamic Trees | [pollard/docs/](pollard/docs/index.md) | Being built: a Dynamic Trees tree as a target, the lean of each tree, and an outcome that fells it one of four ways, breaking the branches it falls on. The felling by hand is not built. |
 | [Nock](nock/README.md) | `nock` | `0.0.1` | Heddle | [nock/docs/](nock/docs/index.md) | Empty shell. Bow making by hand, from the stave to the strung bow. |
 | [Cotter](cotter/README.md) | `cotter` | `0.0.1` | Heddle | [cotter/docs/](cotter/docs/index.md) | Empty shell. Compatibility between the suite and Create. |
 
@@ -43,7 +43,7 @@ node tools/suite.js staves [--data <dir>]                         # Run Cantrip'
 node tools/suite.js install           # Install stamped jars to main minecraft/mods/ and refresh modlist/mod-meta
 node tools/suite.js remove            # Recycle suite jars from main minecraft/mods/
 node tools/suite.js status            # Compare built jar stamps against current source stamp & installed jars
-node tools/suite-schemas.js           # Audit all 52 JSON Schemas, pack files, doc JSON examples, and negative fixtures
+node tools/suite-schemas.js           # Audit every JSON Schema, pack files, doc JSON examples, and negative fixtures
 node tools/suite-typings.js           # Verify KubeJS .d.ts typings against Java classes and tsc compilation
 ```
 
