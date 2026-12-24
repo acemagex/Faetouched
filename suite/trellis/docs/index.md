@@ -3,7 +3,7 @@ title: "Trellis Documentation"
 summary: "Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod."
 kind: router
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/trellis/gradle.properties
   - suite/trellis/src/main/java/dev/acemagex/trellis/**

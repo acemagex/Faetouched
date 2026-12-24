@@ -42,6 +42,17 @@ class TickTest {
     }
 
     @Test
+    void theTileAcrossTheBoardIsNoNeighbour() {
+        final Boards b = Boards.tier1();
+        final int last = b.s.width - 1;
+        final GardenSession.Plant pl = b.plant(last, 5, "hushmoss", false);
+        b.top(0, 6, new Top.Weed(TestData.id("thornrush"), 2));   // the next one, counted row by row
+        final long before = pl.water;
+        b.ticks(20);
+        assertEquals(20L, before - pl.water);
+    }
+
+    @Test
     void aDryPlantStopsGrowingWiltsAtItsTimeAndIsSavedASecondBefore() {
         final Boards b = Boards.tier1();
         final GardenSession.Plant pl = b.plant(5, 5, "dewcap", false);

@@ -89,7 +89,12 @@ public final class TileBlocks {
 
         @Override
         protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
-            return state.getValue(HELD) || level.getBlockState(pos.below()).is(GardeningTool.PLOT_GROUND);
+            return state.getValue(HELD) || carries(level.getBlockState(pos.below()));
+        }
+
+        /** What it may stand on afterwards: Trellis's own soil, whatever a pack makes of the tag, and all else a plot may be staked on. */
+        static boolean carries(final BlockState ground) {
+            return ground.getBlock() instanceof Soil || ground.is(GardeningTool.PLOT_GROUND);
         }
 
         @Override

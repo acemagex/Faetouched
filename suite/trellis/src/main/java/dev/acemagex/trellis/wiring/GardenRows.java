@@ -809,8 +809,8 @@ final class GardenRows {
             check(gone < 0.1, () -> "with nobody there its pest walked " + gone + " blocks");
             click(plot, b, Mode.FIST, new Tile(0, 0));
             check(plot.board().holds(b), () -> "a second gardener could not take it up");
-        }).after(40, () -> {
-            check(plot.session().now() >= at[0] + 35, () -> "taken up again it ticked " + (plot.session().now() - at[0]) + " times in 40");
+        }).after(60, () -> {   // longer than a pest may stand before it looks for a way again
+            check(plot.session().now() >= at[0] + 55, () -> "taken up again it ticked " + (plot.session().now() - at[0]) + " times in 60");
             final double gone = plot.pests().get(0).position().distanceTo(stood[0]);
             check(gone > 0.7, () -> "taken up again its pest walked " + gone + " blocks");
             plot.agrees();
