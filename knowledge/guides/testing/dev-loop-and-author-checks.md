@@ -55,6 +55,8 @@ Whenever handing in-game checks to the author (`prototypes/suite-plan/author-tes
 
 ### Builder Handoff Standard
 
+- **Any world will do:** a pass names a world only when it can't work in the one the author has open, and says why. The **Faetouched Test** world type is an empty void for the automatic tests, so it is never a pass's setting; what a pass needs, its setup command places.
+
 - **One setup line + max six checks:** Every feature requiring manual verification hands over one setup command (build the setup command if setup takes multiple steps), at most six checks, and any choices separated cleanly.
 - **No silent client misses:** Anything only visible on the client must expose a diagnostic command printing internal state so a visual miss comes back with data instead of guesswork.
 
