@@ -9,7 +9,7 @@ import type { Problem } from '@/components/editor/schema'
 import { EmptyState, ErrorState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { EDITED, ID, kindWord, textsOf } from './data'
+import { dataPath, EDITED, fromDataPath, kindWord, textsOf } from './data'
 import { add, diskFile, draftOf, drop, fromUid, isTaken, put, rebased, rename, staleDrafts } from './drafts'
 import { FileForm } from './form'
 import { freeId, slug } from './notes'
@@ -190,7 +190,7 @@ function IdField({ draft, taken, onRename }: { draft: Draft; taken(id: string): 
     )
   const typed = (text ?? draft.id).trim()
   const to = typed.includes(':') ? typed : `faetouched:${typed}`
-  const wrong = text === null || to === draft.id ? undefined : !ID.test(to) ? 'An ID holds small letters, digits, _ . - and /, with one colon after the namespace.' : taken(to) ? `There is ${kindWord(draft.kind)} ${to} already.` : undefined
+  const wrong = text === null || to === draft.id ? undefined : !fromDataPath(dataPath(draft.kind, to)) ? 'An ID holds small letters, digits, _ . - and /, with one colon after the namespace.' : taken(to) ? `There is ${kindWord(draft.kind)} ${to} already.` : undefined
   const done = () => {
     if (!wrong && to !== draft.id) onRename(to)
     if (!wrong) setText(null)

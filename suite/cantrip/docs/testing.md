@@ -3,7 +3,7 @@ title: "Cantrip Testing & Verification"
 summary: "Plain JUnit oracle and random-loadout tests, cantrip mutants, Rule 8 world faults, schema validation, and -Dcantrip.test=true."
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/cantrip/src/test/java/**
   - suite/cantrip/testing/**
@@ -27,7 +27,9 @@ Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`
 ## 2. Mutants, Schemas & Balance Audits
 
 - `node tools/cantrip-mutants.js` runs rule-engine mutants and confirms JUnit tests catch every breach.
-- `node tools/suite-schemas.js` validates all 21 Cantrip schemas (`suite/cantrip/schemas/`), every marked JSON block across `suite/cantrip/docs/data-formats-*.md`, and negative fixtures.
+- `node tools/suite-schemas.js` validates all Cantrip schemas (`suite/cantrip/schemas/`; `pieces.schema.json` lists the pieces, their settings and the stats, and is no kind of file), every marked JSON block across `suite/cantrip/docs/data-formats-*.md`, and negative fixtures.
+- `SchemasMatchTheCodeTest` holds the schemas to the loader, key by key and limit by limit: a rule changed in one alone fails.
+- `EditorVerdictsTest`, `EditorStavesTest` and `EditorFilesTest` read what the visualizer's Magic editor recorded in `src/test/resources/editor/`: which of thousands of altered files Cantrip refuses, what 86 staves come to, and the files a spell, a gem and a staff made in the editor are. After a change to a rule, run `node visualizer/src/magic-editor/record.ts` ([its README](../../../visualizer/src/magic-editor/README.md)), then these tests.
 - `node tools/suite.js staves [--data <folder>]` runs Cantrip's random-loadout balance audit over any pack's datapack folder and lists outlier staves worst-first.
 
 ## 3. Bare Dedicated Server & Rule 8 World Faults

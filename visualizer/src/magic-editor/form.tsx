@@ -132,7 +132,7 @@ function OpenSettings({ open, piece, help, ...place }: PlaceProps & { open?: Loc
   const name = keyWords(short(piece))
   if (!open)
     return (
-      <section id={placeId(place.path)} className={cn('scroll-mt-20', !place.bare && 'rounded-lg border p-3')}>
+      <section id={placeId(place.path)} className={cn('relative scroll-mt-20', !place.bare && 'rounded-lg border p-3')}>
         <h3 className={cn('text-sm font-medium', place.bare && 'sr-only')}>{place.label}</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">Cantrip lets nothing of {name} be changed from outside its spell.</p>
       </section>
@@ -166,7 +166,7 @@ function PieceCall({ path, from, value, label, name, required, bare, shape }: Pl
     onChange(path, { ...(isObject(start) ? start : {}), ...kept, piece: next }, `Piece: ${short(next)}`)
   }
   return (
-    <section id={placeId(path)} className={cn('min-w-0 scroll-mt-20', !bare && 'rounded-lg border p-3')}>
+    <section id={placeId(path)} className={cn('relative min-w-0 scroll-mt-20', !bare && 'rounded-lg border p-3')}>
       <h3 className={cn('text-sm font-medium', bare && 'sr-only')}>{label}</h3>
       {!bare && shape.description && <p className="mt-0.5 text-xs text-muted-foreground">{shape.description}</p>}
       <div id={placeId(here)} className={cn('flex flex-wrap items-center gap-2', !bare && 'mt-3')}>

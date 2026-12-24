@@ -124,8 +124,7 @@ function Editor() {
       </div>
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <FileList open={at} onOpen={show} onNew={make} className={cn('max-h-56 shrink-0 border-b md:max-h-none md:w-72 md:border-r md:border-b-0')} />
-        {/* `relative`: a label only for screen readers is placed against it, else it would stretch the whole page. */}
-        <div key={at ?? open} className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div key={at ?? open} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           {at ? (
             <FileView uid={at} onOpen={show} onNewPair={newPair} />
           ) : open === 'staff' ? (

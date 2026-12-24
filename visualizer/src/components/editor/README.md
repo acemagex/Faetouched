@@ -34,6 +34,7 @@ const problems = [...validate(files, at, file.value), ...whatOnlyThisEditorKnows
 
 - Read the schema files as they are (over the dev server); never copy a rule out of one.
 - A check that no schema holds is a `Problem` too: `{ path, rule: 'my-check', message }`. It then shows at its field and in the list.
+- `start` says what a new entry of a list holds at first, where the schema's own first choice would pass for the author's.
 - `words` gives a definition or a pattern better words than its code: `{ defs: { quantity: 'a Heddle quantity' } }`.
 - A value that no form can draw stays visible as JSON, and an unknown key stays with its error: nothing in a file is ever hidden or dropped.
 

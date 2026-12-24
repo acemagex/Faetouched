@@ -3,7 +3,7 @@
 import { isObject, sameJson, setAt, type Json, type JsonObject } from '../components/editor/pointer.ts'
 import { parseJsonText, toJsonText } from '../components/editor/json-text.ts'
 import type { SchemaFiles } from '../components/editor/schema.ts'
-import { ALL_KINDS, dataPath, EDITED, fromDataPath, ID, textsOf, type Kind, type World, short } from './data.ts'
+import { ALL_KINDS, dataPath, EDITED, fromDataPath, textsOf, type Kind, type World, short } from './data.ts'
 import type { FromNote } from './notes.ts'
 
 export const PACK_DATA = 'minecraft/kubejs/data'
@@ -190,7 +190,7 @@ export function writable(path: string): { kind: Kind; id: string } | 'lang' | 's
   if (path === STAVES_FILE) return 'staves'
   if (!path.startsWith(`${PACK_DATA}/`)) return null
   const at = fromDataPath(path.slice(PACK_DATA.length + 1))
-  return at && EDITED[at.kind] && ID.test(at.id) ? at : null
+  return at && EDITED[at.kind] ? at : null
 }
 
 // ---------- Kept staves ----------

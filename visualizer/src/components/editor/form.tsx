@@ -136,7 +136,7 @@ export function Place(props: PlaceProps) {
     const Inside = kind === 'object' ? Fields : kind === 'list' ? List : MapRows
     const empty = value === undefined
     return (
-      <section id={placeId(path)} className={cn('min-w-0 scroll-mt-20', !bare && 'rounded-lg border p-3')}>
+      <section id={placeId(path)} className={cn('relative min-w-0 scroll-mt-20', !bare && 'rounded-lg border p-3')}>
         {!bare && (
           <div className="flex min-h-5 items-center gap-2">
             <h3 className="text-sm font-medium">{label}</h3>
@@ -211,7 +211,7 @@ function Forms({ shape, help, problems, clear, ...place }: PlaceProps & { shape:
   const at = place.value === undefined ? -1 : formOf(setup.files, forms, place.value)
   const constant = at >= 0 && 'const' in Object(forms[at]!.schema)
   return (
-    <section id={placeId(place.path)} className="min-w-0 scroll-mt-20">
+    <section id={placeId(place.path)} className="relative min-w-0 scroll-mt-20">
       <div className="mb-1 flex min-h-5 items-center gap-2">
         <span className={cn('text-sm font-medium', place.bare && 'sr-only')}>{place.label}</span>
         {place.required && place.value === undefined && <span className="text-xs text-muted-foreground">needed</span>}

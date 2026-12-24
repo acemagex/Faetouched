@@ -90,10 +90,9 @@ export const dataPath = (kind: Kind, id: string): string => {
 }
 export function fromDataPath(path: string): { kind: Kind; id: string } | null {
   const [, ns, kind, rest] = /^([a-z0-9_.-]+)\/cantrip\/([a-z_]+)\/([a-z0-9_./-]+)\.json$/.exec(path) ?? []
-  return ns && rest && ALL_KINDS.includes(kind as Kind) && !rest.split('/').some((s) => s === '' || s === '.' || s === '..') ? { kind: kind as Kind, id: `${ns}:${rest}` } : null
+  return ns && rest && ALL_KINDS.includes(kind as Kind) && ![ns, ...rest.split('/')].some((s) => s === '' || s === '.' || s === '..') ? { kind: kind as Kind, id: `${ns}:${rest}` } : null
 }
 
-export const ID = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/
 /** An ID with Cantrip's own namespace where a piece leaves it off. */
 export const full = (name: string): string => (name.includes(':') ? name : `cantrip:${name}`)
 /** `cantrip:damage` as `damage`; another mod's stays whole. */

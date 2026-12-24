@@ -65,7 +65,8 @@ export function Field({ path, label, help, problems = [], required, aside, class
   const id = useId()
   const described = [help && `${id}-help`, problems.length > 0 && `${id}-errors`].filter(Boolean).join(' ')
   return (
-    <div id={placeId(path)} className={cn('min-w-0 scroll-mt-20', className)}>
+    // `relative`: a hidden label is placed against the field, else it would stretch the page outside its scrolling part.
+    <div id={placeId(path)} className={cn('relative min-w-0 scroll-mt-20', className)}>
       <div className="mb-1 flex min-h-5 items-center gap-2">
         <label htmlFor={id} className="text-sm font-medium" title={toPointer(path)}>
           {label}

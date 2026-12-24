@@ -332,7 +332,7 @@ async function pictures(browser: Browser, folder: string): Promise<void> {
     const page = await open(browser, theme, { width: 1360, height: 900 }, 2)
     const shot = async (name: string) => {
       await page.waitForTimeout(300)
-      await page.screenshot({ path: join(folder, `${name}-${theme}.png`) })
+      await page.screenshot({ path: join(folder, `${name}-${theme}.jpg`), type: 'jpeg', quality: 50 })
     }
     await page.getByRole('button', { name: 'Open the example: A whole staff' }).click()
     await page.getByRole('heading', { name: 'Staff bench' }).waitFor()
