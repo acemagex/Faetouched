@@ -58,7 +58,7 @@ All targeting resolves server-side from eye/look rays against block collision sh
 
 | Piece | Kind | Behaviour & Key Tuning |
 |---|---|---|
-| `cantrip:bolt` | Delivery | Non-saved projectile (`cantrip:spell_bolt`), `speed`, `range`, `num_projectiles`, `spread`, `pierce`, `gravity`, `on_hit` |
+| `cantrip:bolt` | Delivery | Non-saved projectile (`cantrip:spell_bolt`), `speed`, `range`, `num_projectiles`, `spread`, `pierce`, `gravity`, `on_hit`; one that leaves the simulation distance is over |
 | `cantrip:line` | Delivery | Instant raycast stopped by collision shapes; hits every entity along `width` in distance order (`range`, `num_targets`) |
 | `cantrip:burst` | Delivery | LoS-checked sphere (`radius`, `range`, `needs_surface`, `who`) |
 | `cantrip:zone` | Delivery | Non-saved ground entity (`cantrip:spell_zone`) pulsing `each_pulse` every `pulse` for `duration` (`radius`, `who`) |

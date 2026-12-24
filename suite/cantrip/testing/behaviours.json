@@ -251,6 +251,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
     },
     {
+      "name": "a-bolt-past-the-ticking-world-is-over",
+      "says": "a bolt that flies out of the chunks where creatures move is over, and does not hang there till somebody comes near",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java"
+    },
+    {
       "name": "a-species-turns-a-bolt-aside",
       "says": "a bolt a Species' cantrip:turn_aside answers does not strike it: it goes on another way, still its caster's, and strikes who is there",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java"
