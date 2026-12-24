@@ -294,7 +294,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     // ---------- 0.11.0: effect runs (api-sketch-0.11.md, section 4.4) ----------
 
     /** A run playing on this client: its ticks left, the ticks to its next replay, and a Photon handle if one plays it. */
-    private static final class Live {
+    static final class Live {
         final dev.acemagex.heddle.api.EffectRun run;
         int left;
         int untilRepeat;
@@ -386,19 +386,26 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
         if (mc.level != runsLevel) endAll();
         runsLevel = mc.level;
         if (isLayered(run.call())) {
-            final Live l = new Live(run, ticks);
-            l.count = new dev.acemagex.heddle.scene.RunCountdown(ticks, 100);
+            final Live l = keep(id, run, ticks, 100);
             l.ofLayers = true;
             l.layered = layered(run, ticks).orElse(null);
-            live.put(id, l);
             return;
         }
         final EffectFile file = file(run.call());
         if (file == null) return;
+        draw(id, keep(id, run, ticks, file.repeat()));
+    }
+
+    /** A run is live from here on, its count at the start. */
+    Live keep(final long id, final dev.acemagex.heddle.api.EffectRun run, final int ticks, final int repeat) {
         final Live l = new Live(run, ticks);
-        l.count = new dev.acemagex.heddle.scene.RunCountdown(ticks, file.repeat());
+        l.count = new dev.acemagex.heddle.scene.RunCountdown(ticks, repeat);
         live.put(id, l);
-        draw(id, l);
+        return l;
+    }
+
+    boolean isLive(final long id) {
+        return live.containsKey(id);
     }
 
     /** Another level: the runs end, and the particles are read again, since another world's registries may hold what these lacked. */
@@ -439,13 +446,17 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
             return;
         }
         // the client ticks on in a paused game, where particles wait to burst all at once, and layers and the server's count stand still
-        final boolean still = mc.isPaused() || !mc.level.tickRateManager().runsNormally();
+        runs(mc.level, mc.isPaused() || !mc.level.tickRateManager().runsNormally());
+    }
+
+    /** One tick of the runs of the level shown; {@code still} while the game is paused or frozen, when none of them counts. */
+    void runs(final ClientLevel level, final boolean still) {
         for (final Map.Entry<Long, Live> e : java.util.List.copyOf(live.entrySet())) {
             final Live l = e.getValue();
             if (l.ofLayers && still) continue;
             final EffectFile file = files.get(l.run.call().effect());
             final dev.acemagex.heddle.scene.RunCountdown.Step step = l.count.tick(file == null ? 5 : file.repeat(), still);
-            if (step == dev.acemagex.heddle.scene.RunCountdown.Step.END || !anchored(mc.level, l.run)) {
+            if (step == dev.acemagex.heddle.scene.RunCountdown.Step.END || !anchored(level, l.run)) {
                 end(e.getKey());
                 continue;
             }

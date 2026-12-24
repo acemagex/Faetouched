@@ -119,6 +119,26 @@ class PickerHoldTest {
     }
 
     @Test
+    void aSecondClickBetweenTwoTicksReleasesTheFirstAndIsAPressOfItsOwn() {
+        for (final PickButton button : PickButton.values()) {
+            heard.clear();
+            assertEquals(Picker.Press.OTHER, picker.event(button), button + ": held since before it came over a volume");
+            picker.down(button);
+            assertEquals(Picker.Press.NEW, picker.event(button));
+            press(button);
+            assertEquals(Picker.Press.REPEAT, picker.event(button), button + ": still held, the game says it again");
+            assertEquals(List.of(PickPhase.PRESS), heard, button + ": which ends nothing");
+            picker.down(button);   // up and down again, and no tick in between
+            assertEquals(Picker.Press.NEW, picker.event(button));
+            assertEquals(List.of(PickPhase.PRESS, PickPhase.RELEASE), heard, button + ": the first is let go before the second is taken");
+            press(button);
+            picker.onTick(false, true, true);
+            picker.onTick(false, false, false);
+            assertEquals(List.of(PickPhase.PRESS, PickPhase.RELEASE, PickPhase.PRESS, PickPhase.RELEASE), heard, button.toString());
+        }
+    }
+
+    @Test
     void aKeyThatComesUpReleases() {
         for (final PickButton button : PickButton.values()) {
             heard.clear();

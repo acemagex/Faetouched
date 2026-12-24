@@ -406,15 +406,15 @@ final class Picker implements Picks {
     void onMouse(final InputEvent.MouseButton.Pre e) {
         final Minecraft mc = Minecraft.getInstance();
         if (e.getAction() != InputConstants.PRESS || mc.screen != null) return;
-        if (mc.options.keyAttack.matchesMouse(e.getButton())) fresh[0] = true;
-        if (mc.options.keyUse.matchesMouse(e.getButton())) fresh[1] = true;
+        if (mc.options.keyAttack.matchesMouse(e.getButton())) down(PickButton.ATTACK);
+        if (mc.options.keyUse.matchesMouse(e.getButton())) down(PickButton.USE);
     }
 
     void onKey(final InputEvent.Key e) {
         final Minecraft mc = Minecraft.getInstance();
         if (e.getAction() != InputConstants.PRESS || mc.screen != null) return;
-        if (mc.options.keyAttack.matches(e.getKey(), e.getScanCode())) fresh[0] = true;
-        if (mc.options.keyUse.matches(e.getKey(), e.getScanCode())) fresh[1] = true;
+        if (mc.options.keyAttack.matches(e.getKey(), e.getScanCode())) down(PickButton.ATTACK);
+        if (mc.options.keyUse.matches(e.getKey(), e.getScanCode())) down(PickButton.USE);
     }
 
     /** What an event of a key is to the picker: a press, a repeat of the press a volume took, or none of a volume's. */
@@ -429,23 +429,34 @@ final class Picker implements Picks {
         return held ? Press.REPEAT : Press.OTHER;
     }
 
-    /** {@code InteractionKeyMappingTriggered}, at {@code HIGH}: a fresh press goes to the nearest volume under the crosshair taking that button; its repeats too. */
-    void onInteraction(final InputEvent.InteractionKeyMappingTriggered e) {
-        final PickButton button = e.isAttack() ? PickButton.ATTACK : e.isUseItem() ? PickButton.USE : null;
-        if (button == null) return;
+    /** What this event of a button's key is. A press that finds the last one still held ends it first: the key came up in between, and no tick saw it. */
+    Press event(final PickButton button) {
         final int b = button.ordinal();
         final boolean held = taken[b] || (stroke != null && stroke.button == button);
         final Press press = press(fresh[b], held);
         fresh[b] = false;
+        if (press == Press.NEW && held) up(button);
+        return press;
+    }
+
+    /** A button's key went down. */
+    void down(final PickButton button) {
+        fresh[button.ordinal()] = true;
+    }
+
+    /** {@code InteractionKeyMappingTriggered}, at {@code HIGH}: a fresh press goes to the nearest volume under the crosshair taking that button; its repeats too. */
+    void onInteraction(final InputEvent.InteractionKeyMappingTriggered e) {
+        final PickButton button = e.isAttack() ? PickButton.ATTACK : e.isUseItem() ? PickButton.USE : null;
+        if (button == null) return;
+        final Press press = event(button);
         final Minecraft mc = Minecraft.getInstance();
         if (press == Press.REPEAT) {
             cancelRepeat(e, mc);   // a repeat of a press a volume took: the volume's, wherever the crosshair is
             return;
         }
         if (press == Press.OTHER) return;
-        if (held) up(button);   // no tick saw it come up in between
         pick(1F);   // the tick re-picked the game's hit just before the key bindings; so do we
-        final Target t = pressable[b];
+        final Target t = pressable[button.ordinal()];
         if (t == null) return;
         if (button == PickButton.ATTACK && mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK && timed.claims(bh)) return;   // the beat first
         press(t, button, () -> {
