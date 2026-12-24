@@ -156,10 +156,11 @@ async function main() {
     }
   }
 
+  const notNeeded = results.filter((r) => r.output.startsWith('NOT NEEDED')).map((r) => r.name);
   if (json) {
     console.log(JSON.stringify({ ok: allOk, results }, null, 2));
   } else {
-    console.log(`\nverify: ${results.filter((r) => r.ok).length}/${results.length} checks passed${allOk ? ' — ALL OK' : ' — FAILED'}`);
+    console.log(`\nverify: ${results.filter((r) => r.ok).length}/${results.length} checks passed${notNeeded.length ? ` (${notNeeded.join(', ')} not needed)` : ''}${allOk ? ' — ALL OK' : ' — FAILED'}`);
   }
   process.exit(allOk ? 0 : 1);
 }

@@ -213,7 +213,7 @@ async function runTests() {
   });
 
   await test('test-editors: which paths call for the editor tests, and which files a branch changed', () => {
-    for (const p of ['visualizer/src/shared/magic.ts', 'suite/trellis/schemas/species.schema.json', 'suite/newmod/schemas/a/b.schema.json', 'suite/cantrip/gradle.properties', 'minecraft/kubejs/data', 'tools/test-editors.js']) assert(covered(p), `${p} should call for them`);
+    for (const p of ['visualizer/src/shared/magic.ts', 'suite/trellis/schemas/species.schema.json', 'suite/newmod/schemas/a/b.schema.json', 'suite/cantrip/gradle.properties', 'minecraft/kubejs/data', 'tools/test-editors.js', 'tools/editor-tests-trace.mjs']) assert(covered(p), `${p} should call for them`);
     for (const p of ['suite/', 'suite/trellis/build.gradle', 'suite/trellis/docs/schemas/x.md', 'suite/cantrip/gradle.properties.bak', 'knowledge/index.md', 'tools/verify.js', 'minecraft/kubejs/database.txt']) assert(!covered(p), `${p} should not`);
     const d = mkTmp();
     try {

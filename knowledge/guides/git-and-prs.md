@@ -41,7 +41,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/
    ```bash
    node tools/verify.js --changed
    ```
-   Its checks run up to four at a time, two when less than 3 GB of memory is free. A new check for it may only read files.
+   Its checks run side by side, so a new one may only read files.
    When modifying `suite/` or `fixes/`, also build and test with JDK 21:
    ```bash
    sh ./suite/gradlew -p suite build
@@ -105,7 +105,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 
 `tools/test-editors.js`, a check of `node tools/verify.js`, runs the tests of the visualizer's data editors ([shared pieces](../../visualizer/src/components/editor/README.md)) against the suite's schemas and samples. A changed schema that an editor can't follow fails it, on GitHub too.
 
-`verify.js --changed` runs them only if the branch changed something they look at: `COVERS` in that file. A full run and GitHub always run them. Each run records every file the tests open or import, and fails if one isn't in `COVERS`: add it there.
+`verify.js --changed` runs them only if the branch changed something in that file's `COVERS`. A run fails if the tests open or import a file that isn't listed there: add it.
 
 ## Safety, Hygiene & Worktree Gotchas
 
