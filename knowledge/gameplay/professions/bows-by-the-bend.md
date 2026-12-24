@@ -15,7 +15,7 @@ relates_to:
 
 # Bows by the Bend
 
-A bowyer reads wood by how it bends. Three acts make a bow ([issue 55](https://github.com/acemagex/Faetouched/issues/55)): **roughing out**, **tillering** and **stringing**. Arrows are a separate stint and wait for the author's look at the spinning-arrow trial.
+A bowyer reads wood by how it bends. Three acts make a bow ([issue 55](https://github.com/acemagex/Faetouched/issues/55)): **roughing out**, **tillering** and **stringing**. [Arrows](#arrows-one-act) are a stint of their own.
 
 **Every figure and sound here is a placeholder.** The mod is Nock; tillering is built ([Nock](../../../suite/nock/docs/index.md)).
 
@@ -45,6 +45,24 @@ Scraping the right places keeps a strong bow. Overshooting one place means bring
 - **Bad:** uneven limbs taken to the last notch: the arrow strays. A cracked bow leaves sticks.
 
 Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26 ticks, spread from a quarter to double. The game's bow stays as it is, a plain one-recipe tool.
+
+## Arrows: One Act
+
+**Settled by the author, 2026-12-23: the arrow shows what is wrong with it by spinning, without rings.** They judged a clip of the trial, not the game. Issue 55 settles the rest: one stint takes an arrowhead, a wood and feathers and settles all three in the one act, for a batch.
+
+1. **Right-click a fletching table** with the parts for a sheaf in your pack. One arrow for the whole sheaf lies on two rests over the table and turns, once in 1.6 seconds.
+2. **See which part swings.** The head swings before the front rest, the wood between the rests, the feathers behind the back one. All three can be out at once, each its own way round.
+3. **Left-click a part at the top of its swing.** The tap pushes it down by one pixel: true if it was up, further out if it was low. A part that comes close enough clicks into place and stands still.
+4. **The glue gives twelve taps.** When all three are true, or the taps are used up, the sheaf is done as it is.
+
+| Part | Decides |
+|---|---|
+| Head | How hard the arrow hits |
+| Wood | How fast it flies, and how often it can be picked up again |
+| Feathers | How far it strays |
+| How true the sheaf was made | Adds to how far it strays |
+
+**To be proven before it is built on:** a part only one pixel out must show without the rings, by day and night, at the distance it is worked from.
 
 ## What It Uses and What Is Missing
 
