@@ -34,7 +34,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
@@ -1218,7 +1217,6 @@ final class Rows {
             now++;
             p.player.invulnerableTime = 0;
             p.player.setHealth(p.player.getMaxHealth());
-            p.player.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1); // bitten from one side only it would be driven off the plot
             check(STRUCK.size() - blows.size() <= 1, () -> "two blows in one tick; " + plot.say());
             if (STRUCK.size() > blows.size()) blows.add(now);
         }
@@ -1306,6 +1304,9 @@ final class Rows {
             check(parts.containsAll(List.of("behind", "drive", "feint")), () -> "it had only the parts " + parts);
             for (final Mob o : h.ocelots) check((Double) h.says(o, "answered") < 999, () -> "one never answered the call");
             check(h.ocelots.stream().anyMatch(o -> (Double) h.says(o, "growled") < 100), () -> "no bite was heard");
+            check(h.ocelots.stream().anyMatch(o -> (Double) h.says(o, "barked") < 100), () -> "no clip was heard");
+            final Vec3 off = h.p.player.position().subtract(s.plot.at(24));
+            check(off.horizontalDistance() < 0.1, () -> "bites that push nobody drove them off by " + off);
             parts.clear();
             minds.tell(h.bear, "gore", true);
         }).when("the bear to gore", 200, () -> {

@@ -50,6 +50,10 @@
       "type": "since_call",
       "call": "bite"
     },
+    "barked": {
+      "type": "since_call",
+      "call": "feint"
+    },
     "going": {
       "type": "going"
     },
@@ -195,7 +199,8 @@
         },
         {
           "type": "play",
-          "clip": "bite"
+          "clip": "bite",
+          "call": "feint"
         },
         {
           "type": "hit",
@@ -204,6 +209,7 @@
           "at": "snap",
           "until": "snap_end",
           "damage": 1,
+          "knockback": 0,
           "then": [
             {
               "type": "instinct:test_struck"

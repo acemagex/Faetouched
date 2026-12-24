@@ -31,6 +31,8 @@
     "chase_within": { "value": 9, "says": "blocks off at the most for that" },
     "feint_rest": { "value": 40, "says": "ticks from one feint of its own to the next" },
     "rush_rest": { "value": 50, "says": "ticks from one rush to the next, while it drives them" },
+    "scatter_for": { "value": 100, "says": "ticks it runs once its leader is dead: as leshy.group.json says" },
+    "stand_most": { "value": 80, "says": "ticks it stands in one place at the most: then it runs about and comes to another" },
     "howl_beyond": { "value": 8, "says": "blocks off at the least for it to stop and howl" }
   },
 
@@ -51,6 +53,7 @@
     "leader": { "type": "leader" },
     "leader_gap": { "type": "distance", "to": "leader" },
     "size": { "type": "group_size" },
+    "lost": { "type": "leader_lost" },
     "called_hunt": { "type": "since_call", "call": "hunt" },
     "called_answer": { "type": "since_call", "call": "answer" },
     "since_bite": { "type": "since_state", "state": "bite" },
@@ -60,7 +63,8 @@
   },
 
   "memory": {
-    "linger": { "is": "number", "says": "ticks it stands before it strolls on" }
+    "linger": { "is": "number", "says": "ticks it stands before it strolls on" },
+    "chasing": { "is": "number", "says": "1 while it runs after them and was only sent aside: it goes on with that" }
   },
 
   "anytime": [
@@ -74,7 +78,7 @@
       "start": "calm.stand",
       "stays": true,
       "go": [
-        { "to": "scatter", "when": "part == 'scatter' and not told_calm" },
+        { "to": "scatter", "when": "lost < scatter_for and not told_calm" },
         { "to": "hunt", "when": "has(prey) and not told_calm and not (has(leader) and leader_gap > leash)" },
         { "to": "heel", "when": "has(leader) and leader_gap > heel_beyond and not told_calm" },
         { "to": "calm.home", "when": "has(home) and home_gap > area_radius" }
@@ -106,9 +110,9 @@
       "start": [{ "to": "hunt.place", "when": "has(place) and size > 1" }, { "to": "hunt.run" }],
       "go": [
         { "to": "calm", "when": "not has(prey)" },
-        { "to": "scatter", "when": "part == 'scatter'" },
+        { "to": "scatter", "when": "lost < scatter_for" },
         { "to": "heel", "when": "has(leader) and leader_gap > leash" },
-        { "to": "bite", "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and turn" }
+        { "to": "bite", "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and going == 'under_way' and part != 'feint' and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and turn" }
       ],
       "otherwise": "calm"
     },
@@ -124,6 +128,7 @@
     },
     "hunt.loose": {
       "says": "Runs about near them without biting, until it has room to come again.",
+      "set": { "chasing": "0" },
       "do": [{ "type": "wander", "round": "prey", "within": 8 }],
       "stays": true,
       "go": [
@@ -146,11 +151,12 @@
         { "to": "hunt.run", "when": "not (has(place) and size > 1)" },
         { "to": "hunt.howl", "when": "(called_hunt < 5 or called_answer < 5) and gap > howl_beyond" },
         { "to": "hunt.there", "when": "going == 'arrived' or going == 'no_way'" },
-        { "to": "hunt.chase", "when": "time_here > chase_after and gap < chase_within and part != 'cut_off' and part != 'aside'" }
+        { "to": "hunt.chase", "when": "(time_here > chase_after or chasing == 1) and gap < chase_within and part != 'cut_off' and part != 'aside'" }
       ]
     },
     "hunt.chase": {
       "says": "They run, and its place with them: runs straight at them.",
+      "set": { "chasing": "1" },
       "stays": true,
       "do": [{ "type": "go_to", "to": "prey", "within": 1 }],
       "go": [
@@ -160,6 +166,7 @@
     },
     "hunt.there": {
       "says": "Is in its place, faces them, and waits for its moment.",
+      "set": { "chasing": "0" },
       "stays": true,
       "while": { "pace": "still" },
       "do": [{ "type": "face", "to": "prey" }],
@@ -168,13 +175,14 @@
         { "to": "hunt.feint", "when": "part == 'feint' and since_feint >= feint_rest and off < 30 and gap < 5" },
         { "to": "bite", "when": "part != 'aside' and gap - (closing + spring) * bite_notice <= spring_range and gap - (closing + spring) * bite_notice >= bite_room and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and turn" },
         { "to": "hunt.rush", "when": "part == 'drive' and since_rush >= rush_rest and off < 15 and gap > 4 and ahead == 'open'" },
-        { "to": "hunt.place", "when": "place_gap > 1.5 and time_here >= 5" }
+        { "to": "hunt.place", "when": "place_gap > 1.5 and time_here >= 5" },
+        { "to": "hunt.loose", "when": "time_here >= stand_most and part != 'aside'" }
       ]
     },
     "hunt.feint": {
       "says": "Snaps at the air with its head high, and barks: no bite.",
       "while": { "pace": "still" },
-      "do": [{ "type": "play", "clip": "feint" }, { "type": "face", "to": "prey" }],
+      "do": [{ "type": "play", "clip": "feint", "call": "feint" }, { "type": "face", "to": "prey" }],
       "then": "hunt.loose"
     },
     "hunt.rush": {
@@ -191,7 +199,7 @@
       "while": { "pace": "run", "ways": ["walk"] },
       "do": [{ "type": "go_to", "to": "leader", "within": 5 }],
       "go": [
-        { "to": "scatter", "when": "part == 'scatter'" },
+        { "to": "scatter", "when": "lost < scatter_for" },
         { "to": "calm", "when": "not has(leader) or leader_gap < 8 or going == 'arrived' or going == 'no_way' and time_here >= 100" }
       ]
     },
@@ -200,7 +208,7 @@
       "stays": true,
       "while": { "pace": "run", "ways": ["walk"] },
       "start": "scatter.run",
-      "go": [{ "to": "calm", "when": "part != 'scatter'" }]
+      "go": [{ "to": "calm", "when": "lost >= scatter_for" }]
     },
     "scatter.run": {
       "says": "Runs.",
@@ -222,7 +230,7 @@
       "do": [
         { "type": "hold_turn", "attack": "bite" },
         { "type": "play", "clip": "bite" },
-        { "type": "hit", "who": "prey", "at": "snap", "until": "snap_end", "within": "bite_reach", "wide": "bite_wide", "damage": "bite_damage", "knockback": 0.3 }
+        { "type": "hit", "who": "prey", "at": "snap", "until": "snap_end", "within": "bite_reach", "wide": "bite_wide", "damage": "bite_damage", "knockback": 0 }
       ],
       "then": [{ "to": "hunt.loose", "when": "has(prey)" }, { "to": "calm" }],
       "otherwise": "calm"

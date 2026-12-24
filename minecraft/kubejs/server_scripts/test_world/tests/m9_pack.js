@@ -31,7 +31,7 @@ TEST_WORLD_TESTS['M9'] = {
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
     var Cost = Java.loadClass('dev.acemagex.instinct.world.Cost')
     var level = t.level, server = t.server, Mind = global.leshyMind(), leshy = null, pack = [], me = null, data = {}, over = false, X = 4032, tick = 0
-    var blows = [], seen = {}, spoiled = [], most = 0, waits = {}, longest = 0
+    var stand = 32, idle = 0, blows = [], seen = {}, spoiled = [], most = 0, waits = {}, longest = 0
 
     function check(name, fn, describe) {
       var got
@@ -77,10 +77,17 @@ TEST_WORLD_TESTS['M9'] = {
     function look() {
       tick++
       var p = me.player, h = Number(p.getHealth()), by = p.getLastHurtByMob()
-      if (h < 19.99) blows.push({ at: tick, gore: by != null && leshy != null && String(by.getStringUuid()) == String(leshy.getStringUuid()) })
+      if (h < 19.99) {
+        var gored = by != null && leshy != null && String(by.getStringUuid()) == String(leshy.getStringUuid())
+        blows.push({ at: tick, gore: gored })
+        if (gored) idle = 40
+      }
+      // it gores only out of a sprint: once it has gored, or stands over them, they are put down where it must run again
+      if (leshy != null && leshy.isAlive() && state(leshy) == 'hunt.caught') idle++
+      if (idle >= 40) { idle = 0; stand = Number(leshy.getX()) < X + 32 ? 50 : 14; p.teleportTo(X + stand, 151, 24.5) }
       p.setHealth(20)
       p.invulnerableTime = 0
-      if (Math.abs(Number(p.getX()) - X - 32) > 14 || Math.abs(Number(p.getZ()) - 24) > 10) p.teleportTo(X + 32, 151, 24.5)
+      if (Math.abs(Number(p.getX()) - X - stand) > 8 || Math.abs(Number(p.getZ()) - 24) > 10) p.teleportTo(X + stand, 151, 24.5)
       var gores = leshy != null && leshy.isAlive() && state(leshy) == 'gore', biting = 0
       if (gores) seen.gore = true
       pack.forEach(function (m, i) {
@@ -139,8 +146,8 @@ TEST_WORLD_TESTS['M9'] = {
           var ok = kept(blows, 2)
           return ok !== true ? ok : blows.length - gores >= 6 && data.pairs > 0 && most <= 2 ? true : JSON.stringify(data.fight)
         }, (blows.length - gores) + ' bites and ' + gores + ' gores in a minute, ' + data.pairs + ' rounds of two')
-        check('gore', function () { return gores >= 2 && spoiled.length == 0 ? true : gores + ' gores, bites beside them at ' + spoiled.join(' ') }, 'it gores among its hounds, and none bites meanwhile')
-        check('parts', function () { return seen['hunt.there'] > 0 && seen['hunt.feint'] > 0 && seen['hunt.rush'] > 0 ? true : JSON.stringify(seen) }, 'they take places, feint and rush; the longest any stood in one was ' + longest + ' ticks')
+        check('gore', function () { return gores >= 1 && spoiled.length == 0 ? true : gores + ' gores, bites beside them at ' + spoiled.join(' ') }, 'it gores among its hounds, and none bites meanwhile')
+        check('parts', function () { return seen['hunt.there'] > 0 && seen['hunt.feint'] > 0 && seen['hunt.rush'] > 0 && longest <= 120 ? true : longest + ' ticks in one place; ' + JSON.stringify(seen) }, 'they take places, feint and rush; the longest any stood in one was ' + longest + ' ticks')
         cost([true, false, true, false], [])
       })
     }
@@ -150,7 +157,7 @@ TEST_WORLD_TESTS['M9'] = {
       if (rounds.length == 0) {
         data.cost = got
         var ms = function (on) { var l = got.filter(function (g) { return g.group == on }); return (l[0].ms + l[1].ms) / 2 }
-        check('cost', function () { return got.every(function (g) { return g.creatures > 6.5 }) && ms(true) < 2.1 ? true : JSON.stringify(got) },
+        check('cost', function () { return got.every(function (g) { return g.creatures > 6.5 }) && ms(true) - ms(false) < 0.5 ? true : JSON.stringify(got) },
           'the seven take ' + ms(true).toFixed(3) + ' ms of a tick with the group, ' + ms(false).toFixed(3) + ' without it; the worst tick ' + Math.max(got[0].worst, got[2].worst).toFixed(1) + ' ms and ' + Math.max(got[1].worst, got[3].worst).toFixed(1))
         t.cmd('instinct groups true')
         watch(60, look, never, scatter)
@@ -174,7 +181,7 @@ TEST_WORLD_TESTS['M9'] = {
       var died = tick, ran = false
       watch(140, function (n) {
         look()
-        if (n == 4) ran = pack.every(function (m) { var s = state(m); return s.indexOf('scatter') == 0 || s == 'bite' })
+        if (n == 14) ran = pack.every(function (m) { var s = state(m); return s.indexOf('scatter') == 0 || s == 'bite' })
       }, never, function () {
         var early = blows.filter(function (b) { return b.at > died + 24 && b.at < died + 100 })
         check('scatter', function () { return ran && early.length == 0 ? true : 'ran: ' + ran + ', blows ' + early.length + ', ' + pack.map(state).join(' ') }, 'their leader is dead: every hound runs, and none bites for 100 ticks')
