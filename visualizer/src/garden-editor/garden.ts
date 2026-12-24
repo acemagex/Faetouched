@@ -7,6 +7,7 @@ import { diffValues } from '../components/editor/diff.ts'
 import { parseJsonText, toJsonText } from '../components/editor/json-text.ts'
 import type { History } from '../components/editor/history.ts'
 import { insertKey, isObject, sameJson, setAt, type Json, type JsonObject, type Path } from '../components/editor/pointer.ts'
+import type { FileChange } from '../components/editor/saves.ts'
 import { nameKey, spelled } from './looks.ts'
 import type { Files } from './readers.ts'
 
@@ -194,15 +195,6 @@ export function removePlant(place: Place, garden: Garden, file: string): Garden 
 export const edited = (garden: Garden, path: Path, next: Json | undefined): Garden => setAt(garden, path, next, SPECIES_KEYS) as Garden
 
 // ---- what a save writes ----------------------------------------------------------------------------------------------
-
-export interface FileChange {
-  /** From the repository's root. */
-  file: string
-  /** `null`: the file is new. */
-  before: string | null
-  /** `null`: the file goes. */
-  after: string | null
-}
 
 const KNOWN_AS = 'faetouched:ashblossom'
 

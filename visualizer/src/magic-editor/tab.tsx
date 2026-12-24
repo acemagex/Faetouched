@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { CircleHelp, FlaskConical, Save, StickyNote } from 'lucide-react'
 import { undoKeys, UndoButtons } from '@/components/editor/history-hook'
+import { LastSaves } from '@/components/editor/saves-view'
 import { EmptyState, ErrorState, Loading } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -77,7 +78,7 @@ function Editor() {
   const steps = { undo: () => step('undo'), redo: () => step('redo') }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return
+      if (document.querySelector('[role="dialog"]')) return
       undoKeys({ undo: () => step('undo'), redo: () => step('redo') })(e as unknown as React.KeyboardEvent)
     }
     window.addEventListener('keydown', onKey)
@@ -109,6 +110,13 @@ function Editor() {
           <span role="status" className="text-xs text-muted-foreground">
             {changed.length > 0 ? `${changed.length === 1 ? 'One file' : `${changed.length} files`} not saved` : savedAt ? `Saved · ${new Date(savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
           </span>
+          <LastSaves
+            at="/__magic-editor"
+            onBack={async () => {
+              await useEditor.getState().load()
+              useEditor.setState({ savedAt: undefined })
+            }}
+          />
           <UndoButtons history={history} {...steps} />
           <Button
             type="button"
