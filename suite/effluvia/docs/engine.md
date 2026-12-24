@@ -51,7 +51,7 @@ A cell that does none of these leaves the queue and costs nothing until somethin
 - A changed block takes its gas first and gives it back if the world refuses the block. `Surroundings.canPut` is asked before either.
 - A firing gives one vibration: 10 for a changed block, 11 for gas made, 12 for gas used up, 13 for a fluid put in the cell. An explosion is heard by itself.
 
-**Explosions:** two a tick from reactions, all worlds together; the rest wait a tick. What a blast reaches goes through `GasLevel.exploded`, which wakes the gas around and spares each cell of a gas that explodes. Such a cell goes off at its own next update, so a cloud burns through as a chain. A blast ignores what the rule asks for: partner, conditions, fewest layers.
+**Explosions:** two a tick from reactions, all worlds together; the rest wait a tick. What a blast reaches goes through `GasLevel.exploded`, which wakes the gas around and spares each cell of a gas that explodes. Such a cell goes off at its own next update, so a cloud burns through as a chain. A blast ignores what the rule asks for: partner, conditions, fewest layers. A product that belongs at the partner then stays in the cell.
 
 ## Limits
 
@@ -86,6 +86,8 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 - After half of a cell's gas has drifted sideways, the engine reads the cell ahead again, since a block told of the drift may have changed it. The script goes by what it read before.
 - Gas in a chunk that stops ticking keeps its place in the queue. The script drops it, and a random tick finds it again.
 - A chunk that is still being made, or has such a chunk beside it, is blocked. The script waits for it ([Architecture](architecture.md)).
+- A blast sets off a rule whose product belongs at the partner too. In the script such a cell never goes off.
+- A cell that a rule empties and fills with the same gas again is counted once when the room at the partner is. The script counts what was free in it twice, and loses the gas that then finds no room.
 - Another mod can hear and cancel a vibration through NeoForge's `VanillaGameEvent`. The script goes past that event.
 - A cell that a reaction turns into a fluid forgets how long it lay still. The script remembers it for the next gas there. No rule of the pack does this.
 
