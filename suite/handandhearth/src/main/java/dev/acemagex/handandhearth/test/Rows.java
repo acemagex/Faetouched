@@ -3,6 +3,7 @@ package dev.acemagex.handandhearth.test;
 import dev.acemagex.handandhearth.data.Definitions;
 import dev.acemagex.handandhearth.data.Definitions.Loaded;
 import dev.acemagex.handandhearth.data.HearthData;
+import dev.acemagex.handandhearth.data.ProcessFile;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Dose;
@@ -15,9 +16,11 @@ import dev.acemagex.handandhearth.rules.Stage;
 import dev.acemagex.handandhearth.rules.State;
 import dev.acemagex.handandhearth.rules.Station;
 import dev.acemagex.handandhearth.stack.StackRows;
+import dev.acemagex.handandhearth.surface.SurfaceRows;
 import dev.acemagex.handandhearth.world.Looks;
 import dev.acemagex.handandhearth.world.WorldClock;
 import dev.acemagex.heddle.api.Outcome;
+import dev.acemagex.heddle.api.PropModel;
 import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.TimeClock;
 import io.netty.buffer.Unpooled;
@@ -50,6 +53,7 @@ public final class Rows {
         ROWS.put("sees", Rows::sees);
         ROWS.put("alone", Rows::alone);
         StackRows.all(ROWS);
+        SurfaceRows.all(ROWS);
     }
 
     private Rows() {
@@ -82,7 +86,7 @@ public final class Rows {
 
     /** The shipped files are there, Heddle's rules in them included, and a client reads the same from what it is sent. */
     private static void loads(final Scene s) {
-        final Loaded<Item, Quantity, Outcome> now = HearthData.server();
+        final Loaded<Item, Quantity, Outcome, PropModel> now = HearthData.server();
         final Definitions<Item> data = now.definitions();
         s.check(now.refused() == 0, now.refused() + " file(s) refused");
         for (final ResourceLocation station : List.of(SHELF, VESSEL)) {
@@ -93,7 +97,12 @@ public final class Rows {
         final RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), s.level.registryAccess(), ConnectionType.NEOFORGE);
         HearthData.STREAM.encode(buffer, HearthData.sent());
         final Definitions<Item> sent = HearthData.STREAM.decode(buffer);
-        s.check(sent.processes().equals(data.processes()), "a client is sent other processes");
+        s.check(sent.processes().keySet().equals(data.processes().keySet()), "a client is sent other processes");
+        data.processes().forEach((id, p) -> {
+            final ProcessFile<Item> got = sent.processes().get(id);
+            s.check(got.at().equals(p.at()) && got.takes().equals(p.takes()) && got.process().equals(p.process()), "a client is sent another " + id);
+            s.check(got.looks().isEmpty(), "a client is sent what only the server hands out to be drawn");
+        });
         for (final ResourceLocation station : data.stations().keySet()) {
             s.check(sent.stations().get(station).station().equals(data.stations().get(station).station()), "a client is sent another " + station);
             s.check(sent.stations().get(station).clock() == data.stations().get(station).clock(), "a client is sent another clock for " + station);
@@ -111,8 +120,8 @@ public final class Rows {
         reloaded(s, HearthData.server(), 60);
     }
 
-    private static void reloaded(final Scene s, final Loaded<Item, Quantity, Outcome> before, final int tries) {
-        final Loaded<Item, Quantity, Outcome> now = HearthData.server();
+    private static void reloaded(final Scene s, final Loaded<Item, Quantity, Outcome, PropModel> before, final int tries) {
+        final Loaded<Item, Quantity, Outcome, PropModel> now = HearthData.server();
         if (now == before) {
             s.check(tries > 0, "a reload read nothing anew");
             s.later(WAIT, () -> reloaded(s, before, tries - 1));

@@ -8,6 +8,9 @@
     { "file": "hearth_station/bad-name.json", "kind": "hearth_station", "path": "$.pools.<key:Oak leaves>", "keyword": "pattern", "expect": "a name with a capital and a space" },
     { "file": "hearth_station/bad-level-without-aim.json", "kind": "hearth_station", "path": "$.levels.heat.towards", "keyword": "minItems", "expect": "a level that goes nowhere" },
     { "file": "hearth_station/bad-condition.json", "kind": "hearth_station", "path": "$.levels.heat.towards[0].when.leaves", "keyword": "oneOf", "expect": "a word that is neither any nor none" },
+    { "file": "hearth_station/bad-fill-gives-nothing.json", "kind": "hearth_station", "path": "$.pools.fuel.fills[0].gives", "keyword": "minimum", "expect": "a thing with nothing in it" },
+    { "file": "hearth_station/bad-fill-of-air.json", "kind": "hearth_station", "path": "$.pools.fuel.fills[0].item", "keyword": "not", "expect": "a pool filled with an empty hand" },
+    { "file": "hearth_station/bad-fill-leaves-a-tag.json", "kind": "hearth_station", "path": "$.pools.fuel.fills[0].leaves", "keyword": "pattern", "expect": "any one of a tag given back" },
     { "file": "hearth_process/bad-unknown-key.json", "kind": "hearth_process", "path": "$.slots", "keyword": "additionalProperties", "expect": "unknown key \"slots\"" },
     { "file": "hearth_process/bad-no-station.json", "kind": "hearth_process", "path": "$.at", "keyword": "minItems", "expect": "a process that runs nowhere" },
     { "file": "hearth_process/bad-takes-air.json", "kind": "hearth_process", "path": "$.takes", "keyword": "not", "expect": "work laid down with an empty hand" },
@@ -17,6 +20,8 @@
     { "file": "hearth_process/bad-empty-window.json", "kind": "hearth_process", "path": "$.stages[0].doses[0].right", "keyword": "minProperties", "expect": "a window with no edge" },
     { "file": "hearth_process/bad-gains-nothing.json", "kind": "hearth_process", "path": "$.stages[0].doses[0].gains", "keyword": "oneOf", "expect": "no line at all" },
     { "file": "hearth_process/bad-lift-too-many.json", "kind": "hearth_process", "path": "$.stages[1].lift.right", "keyword": "oneOf", "expect": "more than a stack" },
-    { "file": "hearth_process/bad-shows.json", "kind": "hearth_process", "path": "$.stages[0].shows", "keyword": "enum", "expect": "a look there is not" }
+    { "file": "hearth_process/bad-shows.json", "kind": "hearth_process", "path": "$.stages[0].shows", "keyword": "enum", "expect": "a look there is not" },
+    { "file": "hearth_process/bad-look-of-two.json", "kind": "hearth_process", "path": "$.stages[0].look", "keyword": "maxProperties", "expect": "two things drawn in one place" },
+    { "file": "hearth_process/bad-look-elsewhere.json", "kind": "hearth_process", "path": "$.stages[0].look.model", "keyword": "pattern", "expect": "a model from a folder Heddle does not load" }
   ]
 }

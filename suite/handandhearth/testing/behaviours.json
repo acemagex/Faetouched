@@ -28,7 +28,7 @@
     {
       "name": "stack-lifts",
       "says": "the top layer comes off first, as its stage and doses say: a half-worked piece remembers and goes on where it is laid again, a finished one is what the file gives, and one that is refused stays",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
     },
     {
       "name": "stack-shows",
@@ -38,12 +38,12 @@
     {
       "name": "stack-looks",
       "says": "a stack nobody touches shows what became of it at its next look, 100 ticks later at most, and as soon as something changes beside it",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java"
     },
     {
       "name": "stack-falls",
       "says": "whatever takes a stack away, each layer falls as it stands",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java"
     },
     {
       "name": "heap-on-the-ground",
@@ -53,32 +53,32 @@
     {
       "name": "stack-tool",
       "says": "where a stack takes a tool, only that takes a layer off, worn by one, and no machine does",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsBlock.java"
     },
     {
       "name": "stack-held-key",
       "says": "a use key held down never lays back what it lifted",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Presses.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/Presses.java"
     },
     {
       "name": "stack-gesture",
       "says": "sneaking with an empty main hand lifts a half-worked piece off any stack, whatever its tool and whatever the off hand holds; the key held on does not place it, and what is finished still wants the tool",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java"
     },
     {
       "name": "stack-machines",
       "says": "hoppers and pipes fill a stack from the bottom and take only what is finished from the top; what comes in parts leaves its rest",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackHandler.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java"
     },
     {
       "name": "stack-made-once",
       "says": "a finished thing is made once, for whoever asks first, and is the same for whoever takes it; what hears of it can neither lose nor double it",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
     },
     {
       "name": "stack-starts-over",
       "says": "a layer that starts over as it is lifted gives all it has or nothing",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackHandler.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java"
     },
     {
       "name": "stack-piles",
@@ -88,17 +88,67 @@
     {
       "name": "stack-door",
       "says": "every hand and every machine asks Heddle before it moves anything, and what lies there is still seen; a heap that is refused leaves its place as it was",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
     },
     {
       "name": "stack-without-files",
       "says": "a stack whose files are gone gives back what lies on it, with its work",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
     },
     {
       "name": "stack-unloaded",
       "says": "the time its chunk was unloaded has passed as soon as it is loaded again, and what waits then has all the time it was watched",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
+    },
+    {
+      "name": "surface-places",
+      "says": "each place on a surface is laid and lifted by itself, in any order, by a click on its part; a half-worked piece remembers at whichever place it is laid again, and a comparator reads how full it is",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/surface/SurfaceEntity.java"
+    },
+    {
+      "name": "surface-tells",
+      "says": "whoever looks at a place reads what lies there, how it stands and when that changes, and sees what would fit there; a stage is drawn as its file says",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/Telling.java"
+    },
+    {
+      "name": "pools-by-hand",
+      "says": "a click with what fills a pool fills it, on the block or on any place, before anything is laid down; what is left of it is the player's, and one that does not fit whole is not taken",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java"
+    },
+    {
+      "name": "surface-machines",
+      "says": "each place on a surface is a machine's own: it fills a gap, and takes what is finished from between what is not",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java"
+    },
+    {
+      "name": "pools-by-machines",
+      "says": "a machine has a slot for each pool that something fills, puts in as much as there is room for, and nothing that would leave something",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java"
+    },
+    {
+      "name": "surface-turns",
+      "says": "a surface that is turned keeps what lies on it, and its places turn along",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/surface/SurfaceEntity.java"
+    },
+    {
+      "name": "surface-breaks",
+      "says": "whatever takes a surface away, each thing falls as it stands, and its parts are gone with it",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
+    },
+    {
+      "name": "slots-gone",
+      "says": "what a save has in slots its block no longer has falls beside it",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
+    },
+    {
+      "name": "sends-on",
+      "says": "what is finished is offered to stations nearby, one click sends it to every free place that takes one, and what finds none is the player's; a full station says so",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java"
+    },
+    {
+      "name": "sends-door",
+      "says": "behind a guard nothing is laid, lifted, filled or sent",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java"
     }
   ]
 }

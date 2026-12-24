@@ -55,15 +55,19 @@ A stack offers NeoForge's item handler on every side: eight slots of one thing, 
 
 `Stacks.pile` lays things down for a machine with nothing behind it to take them, and begins a heap if need be.
 
+## Sending On
+
+While the top layer is finished and takes no tool, a small arrow lies in a corner of the top. A click on it sends the thing to a station nearby ([surfaces](surface.md)). What is sent to a stack goes on top, layer by layer as far as there is room, and the rest is the player's.
+
 ## Who May
 
-Each insert and each lift asks Heddle's `mayTouch` first, with the player, or as nobody for a machine. The one door is `StackEntity.mayTouch`. Where a heap begins, NeoForge's place event is asked too, before any neighbour hears of the block; if it is refused, the place is as it was.
+Each insert and each lift asks Heddle's `mayTouch` first, with the player, or as nobody for a machine. The one door is `HostEntity.mayTouch`. Where a heap begins, NeoForge's place event is asked too, before any neighbour hears of the block; if it is refused, the place is as it was.
 
 ## What Is Seen
 
 The blockstate has `layers` (0 to 8) and `stands` (`too_little`, `right`, `too_much`): how the top layer stands. A stage's `shows` puts another in its place, for a stage in which the work is spoilt. Lifting the top shows the next. A comparator reads the number of layers.
 
-Clients are sent nothing but the blockstate.
+Clients are sent the blockstate, and the arrow while something may be sent.
 
 ## Time
 

@@ -65,8 +65,8 @@
       "key": "handandhearth/nobody-there",
       "row": "handandhearth-alone",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/world/Looks.java",
-      "from": "clock(file.get(), level), level.getGameTime());",
-      "to": "clock(file.get(), level), state.looked());"
+      "from": "clock(file.get(), level), level.getGameTime(), taken);",
+      "to": "clock(file.get(), level), state.looked(), taken);"
     },
     {
       "name": "a new layer grows into whoever stands there",
@@ -88,15 +88,15 @@
       "name": "a stack takes anything",
       "key": "handandhearth/stack-lays",
       "row": "handandhearth-lays",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
-      "from": "if (here.takes(held)) {",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsBlock.java",
+      "from": "if (here.takes(slot, held)) {",
       "to": "if (!held.isEmpty()) {"
     },
     {
       "name": "in creative it is used up",
       "key": "handandhearth/stack-lays",
       "row": "handandhearth-lays",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsBlock.java",
       "from": "held.consume(1, player);",
       "to": "held.shrink(1);"
     },
@@ -112,15 +112,15 @@
       "name": "the lowest layer comes off first",
       "key": "handandhearth/stack-lifts",
       "row": "handandhearth-lifts",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "final Lifted<Yield<Item>> off = Hands.lift(engine(), state, top);",
-      "to": "final Lifted<Yield<Item>> off = Hands.lift(engine(), state, 0);"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
+      "from": "top ? layers - 1 : layers, held, act",
+      "to": "top ? 0 : layers, held, act"
     },
     {
       "name": "a lifted piece forgets",
       "key": "handandhearth/stack-lifts",
       "row": "handandhearth-lifts",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Pieces.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/Pieces.java",
       "from": "if (!untouched) out.set(WORK.get(), work);",
       "to": ""
     },
@@ -128,7 +128,7 @@
       "name": "a piece laid again begins anew",
       "key": "handandhearth/stack-lifts",
       "row": "handandhearth-lifts",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Pieces.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/Pieces.java",
       "from": "if (half != null) return",
       "to": "if (half != null && data.engine(station).isEmpty()) return"
     },
@@ -136,7 +136,7 @@
       "name": "what is refused comes off",
       "key": "handandhearth/stack-lifts",
       "row": "handandhearth-lifts",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
       "from": "n.refused() ? Optional.empty() :",
       "to": ""
     },
@@ -144,39 +144,39 @@
       "name": "it shows what lay on top before",
       "key": "handandhearth/stack-shows",
       "row": "handandhearth-lifts",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "    public void look() {\n        settle();\n        show();",
-      "to": "    public void look() {\n        settle();"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "    public final void look() {\n        settle();\n        show();",
+      "to": "    public final void look() {\n        settle();"
     },
     {
       "name": "it shows the doses of a spoilt stage",
       "key": "handandhearth/stack-shows",
       "row": "handandhearth-lifts",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "Stands.of(s.shown(s.fit(w)))",
-      "to": "Stands.of(s.fit(w))"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "s.shown(s.fit(w))",
+      "to": "s.fit(w)"
     },
     {
       "name": "it never looks by itself",
       "key": "handandhearth/stack-looks",
       "row": "handandhearth-looks",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
-      "from": "if (level.getBlockEntity(pos) instanceof StackEntity here) here.look();",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
+      "from": "if (level.getBlockEntity(pos) instanceof HostEntity here) here.look();",
       "to": ""
     },
     {
       "name": "it does not feel what changes beside it",
       "key": "handandhearth/stack-looks",
       "row": "handandhearth-looks",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
-      "from": "instanceof StackEntity here && here.layers() > 0) here.look();",
-      "to": "instanceof StackEntity here && here.layers() < 0) here.look();"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
+      "from": "instanceof HostEntity here && !here.isEmpty()) here.look();",
+      "to": "instanceof HostEntity here && here.isRemoved()) here.look();"
     },
     {
       "name": "what lies there is lost with the block",
       "key": "handandhearth/stack-falls",
       "row": "handandhearth-falls",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
       "from": "for (final ItemStack s : here.fall()) Containers",
       "to": "if (false) for (final ItemStack s : here.fall()) Containers"
     },
@@ -184,8 +184,8 @@
       "name": "what cannot be lifted yet is lost with the block",
       "key": "handandhearth/stack-falls",
       "row": "handandhearth-falls",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "out.add(Pieces.half(HearthData.of(level), layer.thing(), work));",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "out.add(Pieces.half(HearthData.of(level), slot.thing(), work));",
       "to": "continue;"
     },
     {
@@ -201,7 +201,7 @@
       "key": "handandhearth/heap-on-the-ground",
       "row": "handandhearth-heaps",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
-      "from": "if (!stays && !player.mayUseItemAt(here.getBlockPos(), Direction.UP, held)) return false;",
+      "from": "if (!mayWork(player, here.getBlockPos(), held)) return false;",
       "to": ""
     },
     {
@@ -217,7 +217,7 @@
       "key": "handandhearth/heap-on-the-ground",
       "row": "handandhearth-heaps",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "if (laid.isEmpty() && !block().stays()) {",
+      "from": "if (layers == 0 && !block().stays()) {",
       "to": "if (false) {"
     },
     {
@@ -232,7 +232,7 @@
       "name": "any hand takes a half-worked piece off",
       "key": "handandhearth/stack-gesture",
       "row": "handandhearth-sneaks",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsBlock.java",
       "from": "return tool == null || player.isSecondaryUseActive();",
       "to": "return true;"
     },
@@ -240,7 +240,7 @@
       "name": "the gesture wants the tool too",
       "key": "handandhearth/stack-gesture",
       "row": "handandhearth-sneaks",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsBlock.java",
       "from": "return tool == null || player.isSecondaryUseActive();",
       "to": "return tool == null;"
     },
@@ -248,7 +248,7 @@
       "name": "a torch in the off hand keeps the piece there",
       "key": "handandhearth/stack-gesture",
       "row": "handandhearth-sneaks",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
       "from": "e.setUseBlock(TriState.TRUE);",
       "to": "{ }"
     },
@@ -256,7 +256,7 @@
       "name": "the key held on places what it lifted",
       "key": "handandhearth/stack-gesture",
       "row": "handandhearth-sneaks",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
       "from": "            e.setCanceled(true);\n",
       "to": ""
     },
@@ -264,15 +264,15 @@
       "name": "the gesture takes what is finished",
       "key": "handandhearth/stack-gesture",
       "row": "handandhearth-sneaks",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
-      "from": "if (tool != null && held.isEmpty() && here.finished()) {",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsBlock.java",
+      "from": "if (tool != null && held.isEmpty() && here.finished(slot)) {",
       "to": "if (false) {"
     },
     {
       "name": "the tool is not worn",
       "key": "handandhearth/stack-tool",
       "row": "handandhearth-heaps",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsBlock.java",
       "from": "if (tool != null) held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);",
       "to": ""
     },
@@ -280,15 +280,15 @@
       "name": "a machine needs no tool",
       "key": "handandhearth/stack-tool",
       "row": "handandhearth-heaps",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "if (block().tool().isPresent() || state == null",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "if (tooled() || state == null",
       "to": "if (state == null"
     },
     {
       "name": "a held key does whatever it can",
       "key": "handandhearth/stack-held-key",
       "row": "handandhearth-held",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Presses.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/Presses.java",
       "from": "return before == null || before.act() == act;",
       "to": "return true;"
     },
@@ -296,39 +296,47 @@
       "name": "a machine takes half-worked pieces",
       "key": "handandhearth/stack-machines",
       "row": "handandhearth-machines",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "return work(top).isEmpty() || Hands.lift(engine(), state, top) instanceof Lifted.Thing;",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "return work(slot).isEmpty() || Hands.lift(engine(), state, slot) instanceof Lifted.Thing;",
       "to": "return true;"
     },
     {
       "name": "the rest of what a machine took is gone",
       "key": "handandhearth/stack-machines",
       "row": "handandhearth-machines",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "if (all.getCount() > count) {",
-      "to": "if (false) {"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "if (all.getCount() > count) acted(",
+      "to": "if (false) acted("
     },
     {
       "name": "a machine that asks moves it",
       "key": "handandhearth/stack-machines",
       "row": "handandhearth-machines",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackHandler.java",
-      "from": "if (!simulate) here.lay(stack);",
-      "to": "here.lay(stack);"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "from": "if (!simulate) here.lay(slot, stack);",
+      "to": "here.lay(slot, stack);"
     },
     {
       "name": "a machine lays into a full slot",
       "key": "handandhearth/stack-machines",
       "row": "handandhearth-machines",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackHandler.java",
-      "from": "slot != here.layers() || !here.takes(stack)",
-      "to": "slot != 0 || !here.takes(stack)"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "from": "!here.takes(slot, stack)",
+      "to": "!here.knows(stack)"
+    },
+    {
+      "name": "a machine leaves a gap in a stack",
+      "key": "handandhearth/stack-machines",
+      "row": "handandhearth-machines",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
+      "from": "return slot == layers();",
+      "to": "return true;"
     },
     {
       "name": "to look at it makes it",
       "key": "handandhearth/stack-made-once",
       "row": "handandhearth-made",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
       "from": "? here.made().stack() : plain(t);",
       "to": "? here.made().stack() : make(here.thing(), t, null);"
     },
@@ -336,7 +344,7 @@
       "name": "asking again makes another",
       "key": "handandhearth/stack-made-once",
       "row": "handandhearth-made",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
       "from": "if (here.made() != null && here.made().end().equals(end)) return Optional.of(here.made().stack());",
       "to": ""
     },
@@ -344,23 +352,23 @@
       "name": "what was made is not saved",
       "key": "handandhearth/stack-made-once",
       "row": "handandhearth-made",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "if (l.made() != null) {",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "if (s.made() != null) {",
       "to": "if (false) {"
     },
     {
       "name": "what falls is made again",
       "key": "handandhearth/stack-made-once",
       "row": "handandhearth-made",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "layer.made() != null && layer.made().end().equals(end(t)) ? layer.made().stack() : make(",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "slot.made() != null && slot.made().end().equals(end(t)) ? slot.made().stack() : make(",
       "to": "make("
     },
     {
       "name": "a listener that fails costs the thing",
       "key": "handandhearth/stack-made-once",
       "row": "handandhearth-made",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
       "from": "catch (final RuntimeException ex) {\n            LOG.error(\"Hand and Hearth: a listener",
       "to": "catch (final ArithmeticException ex) {\n            LOG.error(\"Hand and Hearth: a listener"
     },
@@ -368,16 +376,16 @@
       "name": "a listener that takes the block away is not noticed",
       "key": "handandhearth/stack-made-once",
       "row": "handandhearth-made",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "if (laid.size() != top + 1 || laid.get(top) != here) return Optional.empty();",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "if (slots.get(slot) != here || !reaches(slot)) return Optional.empty();",
       "to": ""
     },
     {
       "name": "a machine takes a part of what starts over",
       "key": "handandhearth/stack-starts-over",
       "row": "handandhearth-regrows",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackHandler.java",
-      "from": "if (count < offered.getCount() && here.whole()) return ItemStack.EMPTY;",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "from": "if (count < offered.getCount() && here.whole(slot)) return ItemStack.EMPTY;",
       "to": ""
     },
     {
@@ -400,8 +408,8 @@
       "name": "nobody is asked",
       "key": "handandhearth/stack-door",
       "row": "handandhearth-shut",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "return HeddleApi.actions().mayTouch(who, level, pos, kind, ASKER);",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "return HeddleApi.actions().mayTouch(who, level, pos, kind, asker);",
       "to": "return Verdict.yes();"
     },
     {
@@ -409,7 +417,7 @@
       "key": "handandhearth/stack-door",
       "row": "handandhearth-shut",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java",
-      "from": "|| !StackBlock.told(server, StackEntity.mayTouch(server.serverLevel(), pos, new TouchActor.Player(server), TouchKind.INSERT, 0))) return;",
+      "from": "|| !HostBlock.told(server, HostEntity.mayTouch(server.serverLevel(), pos, new TouchActor.Player(server), TouchKind.INSERT, StackEntity.ASKER))) return;",
       "to": ") return;"
     },
     {
@@ -424,7 +432,7 @@
       "name": "without its file nothing works it",
       "key": "handandhearth/stack-without-files",
       "row": "handandhearth-gone",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
       "from": ".engine(station()).orElse(NONE);",
       "to": ".engine(station()).orElseThrow();"
     },
@@ -432,17 +440,241 @@
       "name": "the last looks are lost as it unloads",
       "key": "handandhearth/stack-unloaded",
       "row": "handandhearth-unloads",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "if (be instanceof final StackEntity here && UNWRITTEN.remove(here)) chunk.setUnsaved(true);",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "if (be instanceof final HostEntity here && UNWRITTEN.remove(here)) chunk.setUnsaved(true);",
       "to": ""
     },
     {
       "name": "a stack that is back waits for its next look",
       "key": "handandhearth/stack-unloaded",
       "row": "handandhearth-unloads",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
       "from": "(int) Engine.LOOK);\n        look();",
       "to": "(int) Engine.LOOK);"
+    },
+    {
+      "name": "a surface fills up in order",
+      "key": "handandhearth/surface-places",
+      "row": "handandhearth-places",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/surface/SurfaceEntity.java",
+      "from": "protected boolean opens(final int slot) {\n        return true;",
+      "to": "protected boolean opens(final int slot) {\n        return slot == lying();"
+    },
+    {
+      "name": "only what lies last on a surface comes off",
+      "key": "handandhearth/surface-places",
+      "row": "handandhearth-places",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/surface/SurfaceEntity.java",
+      "from": "protected boolean reaches(final int slot) {\n        return true;",
+      "to": "protected boolean reaches(final int slot) {\n        return slot == lying() - 1;"
+    },
+    {
+      "name": "every click on a surface is for its first place",
+      "key": "handandhearth/surface-places",
+      "row": "handandhearth-places",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/surface/SurfaceEntity.java",
+      "from": "filter(k -> key(k).equals(part))",
+      "to": "filter(k -> part.startsWith(SLOT))"
+    },
+    {
+      "name": "its parts are never put into the world",
+      "key": "handandhearth/surface-places",
+      "row": "handandhearth-places",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "parts.put();\n        if (over.isEmpty()) return;",
+      "to": "if (over.isEmpty()) return;"
+    },
+    {
+      "name": "a comparator counts what lies on a surface",
+      "key": "handandhearth/surface-places",
+      "row": "handandhearth-places",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/surface/SurfaceBlock.java",
+      "from": "1 + 14 * here.lying() / here.count()",
+      "to": "here.lying()"
+    },
+    {
+      "name": "a stage is drawn as the thing it is",
+      "key": "handandhearth/surface-tells",
+      "row": "handandhearth-tells",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "        if (look.isPresent()) return look;\n",
+      "to": ""
+    },
+    {
+      "name": "nobody is told what comes next",
+      "key": "handandhearth/surface-tells",
+      "row": "handandhearth-tells",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/Telling.java",
+      "from": "if (next.isPresent() && when.isPresent()) {",
+      "to": "if (false) {"
+    },
+    {
+      "name": "what would fit is not shown",
+      "key": "handandhearth/surface-tells",
+      "row": "handandhearth-tells",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
+      "from": "here.takes(slot.getAsInt(), held) ? held.copyWithCount(1) : ItemStack.EMPTY",
+      "to": "ItemStack.EMPTY"
+    },
+    {
+      "name": "a place with something on it fills no pool",
+      "key": "handandhearth/pools-by-hand",
+      "row": "handandhearth-fills",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsBlock.java",
+      "from": "if (here.fills(held).isPresent()) return fill(",
+      "to": "if (here.free(slot) && here.fills(held).isPresent()) return fill("
+    },
+    {
+      "name": "the block itself takes nothing for its pools",
+      "key": "handandhearth/pools-by-hand",
+      "row": "handandhearth-fills",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/surface/SurfaceBlock.java",
+      "from": "!fuel(level, state, stack)",
+      "to": "fuel(level, state, stack)"
+    },
+    {
+      "name": "the empty bottle is gone",
+      "key": "handandhearth/pools-by-hand",
+      "row": "handandhearth-fills",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
+      "from": "if (!player.hasInfiniteMaterials()) f.fill()",
+      "to": "if (player.hasInfiniteMaterials()) f.fill()"
+    },
+    {
+      "name": "a pool takes what does not fit",
+      "key": "handandhearth/pools-by-hand",
+      "row": "handandhearth-fills",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "filter(f -> room(f) > 0)",
+      "to": "filter(f -> true)"
+    },
+    {
+      "name": "what fills a pool is laid down first",
+      "key": "handandhearth/pools-by-hand",
+      "row": "handandhearth-fills",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": " && knows(stack) && fills(stack).isEmpty();",
+      "to": " && knows(stack);"
+    },
+    {
+      "name": "machines do not find a surface",
+      "key": "handandhearth/surface-machines",
+      "row": "handandhearth-slots",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/HearthBlocks.java",
+      "from": "ItemHandler.BLOCK, SURFACE.get(),",
+      "to": "ItemHandler.BLOCK, STACK.get(),"
+    },
+    {
+      "name": "a machine loses what is left of a thing",
+      "key": "handandhearth/pools-by-machines",
+      "row": "handandhearth-feeds",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "from": " && f.fill().leaves().isEmpty();",
+      "to": ";"
+    },
+    {
+      "name": "a machine that asks fills a pool",
+      "key": "handandhearth/pools-by-machines",
+      "row": "handandhearth-feeds",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "from": "if (!simulate) here.fill(f, goes);",
+      "to": "here.fill(f, goes);"
+    },
+    {
+      "name": "a machine puts in more than there is room for",
+      "key": "handandhearth/pools-by-machines",
+      "row": "handandhearth-feeds",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "from": "Math.min(stack.getCount(), here.room(f))",
+      "to": "stack.getCount()"
+    },
+    {
+      "name": "its parts stay as they were when it is turned",
+      "key": "handandhearth/surface-turns",
+      "row": "handandhearth-turns",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/surface/SurfaceEntity.java",
+      "from": "        if (before != front()) moved();\n",
+      "to": ""
+    },
+    {
+      "name": "its parts stay when it is gone",
+      "key": "handandhearth/surface-breaks",
+      "row": "handandhearth-breaks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "        super.setRemoved();\n        parts.remove();\n",
+      "to": "        super.setRemoved();\n"
+    },
+    {
+      "name": "what has no slot any more is lost",
+      "key": "handandhearth/slots-gone",
+      "row": "handandhearth-shrinks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "            else over.add(thing);\n",
+      "to": ""
+    },
+    {
+      "name": "what is not finished is sent",
+      "key": "handandhearth/sends-on",
+      "row": "handandhearth-sends",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "!free(slot) && reaches(slot) && gives(slot);",
+      "to": "!free(slot) && reaches(slot);"
+    },
+    {
+      "name": "all that is sent is one thing",
+      "key": "handandhearth/sends-on",
+      "row": "handandhearth-sends",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
+      "from": "        for (int k = 0; k < here.count(); k++) lay(k, rest);\n",
+      "to": ""
+    },
+    {
+      "name": "what finds no place is lost",
+      "key": "handandhearth/sends-on",
+      "row": "handandhearth-sends",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
+      "from": "        if (!rest.isEmpty()) ItemHandlerHelper.giveItemToPlayer(player, rest);\n",
+      "to": ""
+    },
+    {
+      "name": "a full station does not say so",
+      "key": "handandhearth/sends-on",
+      "row": "handandhearth-sends",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
+      "from": "here.knows(thing) ? Places.none(",
+      "to": "here.knows(thing) && here.isEmpty() ? Places.none("
+    },
+    {
+      "name": "a send asks nobody whether it may leave",
+      "key": "handandhearth/sends-door",
+      "row": "handandhearth-guards",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
+      "from": "return answer(here.mayTouch(new TouchActor.Player(use.player()), TouchKind.EXTRACT));",
+      "to": "return Answer.YES;"
+    },
+    {
+      "name": "a send asks nobody whether it may arrive",
+      "key": "handandhearth/sends-door",
+      "row": "handandhearth-guards",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
+      "from": "return answer(here.mayTouch(new TouchActor.Player(player), TouchKind.INSERT));",
+      "to": "return Answer.YES;"
+    },
+    {
+      "name": "a hand fills a pool behind a guard",
+      "key": "handandhearth/sends-door",
+      "row": "handandhearth-guards",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
+      "from": "if (f == null || !may.test(Presses.Act.LAY) || !told(player, here.mayTouch(new TouchActor.Player(player), TouchKind.INSERT))) return false;",
+      "to": "if (f == null || !may.test(Presses.Act.LAY)) return false;"
+    },
+    {
+      "name": "a machine fills a pool behind a guard",
+      "key": "handandhearth/sends-door",
+      "row": "handandhearth-guards",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "from": "!feeds(pool, f) || !here.mayTouch(MACHINE, TouchKind.INSERT).passed()",
+      "to": "!feeds(pool, f)"
     }
   ]
 }

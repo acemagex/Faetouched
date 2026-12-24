@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import dev.acemagex.handandhearth.data.Definitions.End;
 import dev.acemagex.handandhearth.data.Definitions.Files;
+import dev.acemagex.handandhearth.data.Definitions.Seen;
 import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Lift;
@@ -18,6 +20,7 @@ import dev.acemagex.heddle.api.TimeClock;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -33,7 +36,7 @@ class DefinitionsTest {
             {
               "format": 1, "clock": "day",
               "readings": { "sun": { "is": { "type": "light" }, "only": "day" }, "rain": { "is": 0, "away": 0.5 } },
-              "pools": { "leaves": { "holds": 10 }, "fuel": { "holds": 8.125, "drains": 0.001 } },
+              "pools": { "leaves": { "holds": 10 }, "fuel": { "holds": 8.125, "drains": 0.001, "fills": [{ "item": "#test:logs", "gives": 0.5 }, { "item": "lava", "gives": 8, "leaves": "bucket" }] } },
               "levels": { "heat": { "starts": -5, "rises": 2, "falls": 0, "towards": [{ "to": "sun", "when": { "fuel": "any", "rain": "none" } }, { "to": 20 }] } }
             }""";
     private static final String USES = """
@@ -45,7 +48,7 @@ class DefinitionsTest {
                     { "name": "hunger", "gains": [{ "add": 1, "short_of": "leaves" }, { "add": -0.5 }], "carries": true } ],
                   "goes": { "right": "two", "too_much": "three" },
                   "lift": { "too_little": "refused", "right": { "item": "a", "count": 3, "then": "one", "run": { "type": "x" } }, "too_much": "piece" } },
-                { "name": "two" }, { "name": "three" } ]
+                { "name": "two", "look": { "item": "chick" } }, { "name": "three" } ]
             }""";
 
     private static String plain(final String stages) {
@@ -86,21 +89,23 @@ class DefinitionsTest {
         final Read read = new Read(Read.shipped());
         assertEquals(List.of(), read.errors);
         assertEquals(List.of(), read.warnings);
-        assertEquals(4, read.data().stations().size());
-        assertEquals(6, read.data().processes().size());
+        assertEquals(5, read.data().stations().size());
+        assertEquals(8, read.data().processes().size());
     }
 
     @Test
     void everyKeyIsRead() {
         final Read read = Read.of(FULL, USES);
         assertEquals(List.of(), read.errors);
-        final StationFile s = read.data().stations().get(STATION);
+        final StationFile<String> s = read.data().stations().get(STATION);
         assertEquals(TimeClock.DAY, s.clock());
         assertEquals(Reading.Only.DAY, s.station().readings().get("sun").only());
         assertTrue(s.station().readings().get("sun").away().isEmpty());
         assertEquals(500, s.station().readings().get("rain").away().orElseThrow());
         assertEquals(8125, s.station().pools().get("fuel").holds());
         assertEquals(1, s.station().pools().get("fuel").drains());
+        assertEquals(Map.of("fuel", List.of(new StationFile.Fill<>(new What<String>(Either.right(ResourceLocation.parse("test:logs"))), 500, Optional.empty()),
+                new StationFile.Fill<>(new What<>(Either.left("lava")), 8000, Optional.of("bucket")))), s.fills());
         final var heat = s.station().levels().get("heat");
         assertEquals(List.of(-5000L, 2000L, 0L), List.of(heat.starts(), heat.rises(), heat.falls()));
         assertEquals(Optional.of("sun"), heat.towards().get(0).reading());
@@ -124,6 +129,33 @@ class DefinitionsTest {
         assertEquals(3, ((Lift.Gives<ProcessFile.Yield<String>>) one.lift().get(Fit.RIGHT)).thing().count());
         assertEquals(JsonParser.parseString("{ \"type\": \"x\" }"), read.loaded.runs().get(new End(P0, "one", Fit.RIGHT)));
         assertEquals(JsonParser.parseString("0"), read.loaded.readings().get(STATION).get("rain"));
+        assertEquals(Map.of(new Seen(P0, "two"), JsonParser.parseString("{ \"item\": \"chick\" }")), read.loaded.looks());
+    }
+
+    /** The item itself goes before a tag of it, whichever pool comes first by name. */
+    @Test
+    void whatFillsAPoolIsFound() {
+        final Read read = Read.of("""
+                { "format": 1, "pools": { "ash": { "holds": 9, "fills": [{ "item": "#test:logs", "gives": 1 }] }, "fuel": { "holds": 9, "fills": [{ "item": "coal", "gives": 2 }, { "item": "log", "gives": 3 }] },
+                  "salt": { "holds": 9 } } }""");
+        assertEquals(List.of(), read.errors);
+        final Predicate<ResourceLocation> logs = tag -> tag.equals(ResourceLocation.parse("test:logs"));
+        assertEquals(List.of("fuel", "ash"), read.data().fillings(STATION, "log", logs).stream().map(Definitions.Filling::pool).toList());
+        assertEquals(List.of("ash"), read.data().fillings(STATION, "plank", logs).stream().map(Definitions.Filling::pool).toList());
+        assertEquals(List.of(2000L), read.data().fillings(STATION, "coal", tag -> false).stream().map(f -> f.fill().gives()).toList());
+        assertEquals(List.of(), read.data().fillings(P0, "coal", tag -> false));
+    }
+
+    @Test
+    void whatCannotFillAPoolIsRefused() {
+        station("\"gives\": 8,", "\"gives\": 8.126,", "pools: fuel: fills: one lava is more than the pool holds");
+        station("\"gives\": 8,", "\"gives\": 0,", "pools: fuel: fills: [1] gives: 0 is not from 0.001");
+        station("\"leaves\": { \"holds\": 10 }", "\"leaves\": { \"holds\": 10, \"fills\": [{ \"item\": \"lava\", \"gives\": 1 }] }", "pools: leaves: fills: lava fills fuel already");
+    }
+
+    @Test
+    void aLookThatCannotBeReadIsRefused() {
+        process("\"look\": { \"item\": \"chick\" }", "\"look\": { \"type\": \"bad\" }", "stage two: look: a look names an item");
     }
 
     @Test
@@ -155,7 +187,7 @@ class DefinitionsTest {
         final Codec<Definitions<String>> codec = Definitions.codec(Codec.STRING);
         final Definitions<String> sent = codec.parse(ops, codec.encodeStart(ops, data).getOrThrow()).getOrThrow();
         assertEquals(data.stations().keySet(), sent.stations().keySet());
-        data.stations().forEach((id, s) -> assertEquals(new StationFile(s.clock(), s.station(), Map.of()), sent.stations().get(id)));
+        data.stations().forEach((id, s) -> assertEquals(new StationFile<>(s.clock(), s.station(), s.fills(), Map.of()), sent.stations().get(id)));
         assertEquals(data.processes().keySet(), sent.processes().keySet());
         data.processes().forEach((id, p) -> {
             final ProcessFile<String> got = sent.processes().get(id);
@@ -242,8 +274,8 @@ class DefinitionsTest {
         station("\"rain\": \"none\"", "\"rain\": {}", "when: rain: neither min nor max is given");
         station("\"rain\": \"none\"", "\"rain\": { \"min\": 3, \"max\": 2 }", "when: rain: min is more than max");
         station(", \"when\": { \"fuel\": \"any\", \"rain\": \"none\" }", "", "levels: heat: towards: [1] is never reached");
-        station("\"leaves\"", "\"rain\"", "\"rain\" names two things");
-        station("\"leaves\"", "\"heat\"", "\"heat\" names two things");
+        station("\"leaves\": {", "\"rain\": {", "\"rain\" names two things");
+        station("\"leaves\": {", "\"heat\": {", "\"heat\" names two things");
         refused(Read.of(FULL.replace("\"clock\": \"day\"", "\"clock\": \"game\"")), "station file test:station", "readings: sun: only: the clock \"game\" knows no day or night");
         refused(Read.of("[]"), "station file test:station", "not a JSON object");
     }
@@ -273,7 +305,7 @@ class DefinitionsTest {
         process("\"count\": 3", "\"count\": 65", "lift: right: count: 65 is not from 1 to 64");
         process("\"count\": 3", "\"count\": 1.5", "lift: right: count: 1.5 is not a whole number");
         process("\"run\": { \"type\": \"x\" }", "\"run\": {}", "stage one: lift: right: run: an outcome has a type");
-        process("{ \"name\": \"two\" }", "{ \"name\": \"one\" }", "stage one: ");
+        process("\"name\": \"two\",", "\"name\": \"one\",", "stage one: ");
         process("\"name\": \"hunger\"", "\"name\": \"food\"", "dose food: there are two doses of this name");
     }
 

@@ -7,23 +7,23 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import com.mojang.serialization.JsonOps;
 import dev.acemagex.handandhearth.data.Saved;
 import dev.acemagex.handandhearth.rules.Hands.Lifted;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-/** A stack's slots are its layers: the state grows and shrinks at the top. */
-class LayersTest {
+/** Slots beside one another, with gaps between them: a stack's layers, a surface's places. */
+class SlotsTest {
 
-    private static final long NEVER = Amount.NEVER;
-    private static final Process<String> DRIES = new Process<>(NEVER, true, false, List.of(
+    private static final Process<String> DRIES = new Process<>(Amount.NEVER, true, false, List.of(
             new Stage<>("wet", List.of(new Dose("dry", List.of(new Gain(1000, List.of(), Optional.empty())), Optional.empty(), new Span(10_000, Amount.MOST), Amount.MOST, false)),
                     Map.of(Fit.RIGHT, "dry"), Map.of()),
             new Stage<>("dry", List.of(), Map.of(), Map.of(Fit.RIGHT, new Lift.Gives<>("hay", Optional.empty())))));
     private static final Engine<String> ENGINE = new Engine<>(new Station(Map.of(), Map.of(), Map.of()), Map.of("t:dries", DRIES));
 
-    private static State empty() {
-        return new State("game", 0, 0, 0, Map.of(), Map.of(), Map.of(), List.of());
+    private static State empty(final int slots) {
+        return new State("game", 0, 0, 0, Map.of(), Map.of(), Map.of(), Collections.nCopies(slots, Optional.empty()));
     }
 
     private static Work wet() {
@@ -35,42 +35,27 @@ class LayersTest {
     }
 
     @Test
-    void eachLayerHasItsOwnTime() {
-        State s = run(empty().more(wet()), 4);
-        s = run(s.more(wet()), 6);
+    void eachHasItsOwnTime() {
+        State s = run(Hands.put(empty(3), 0, wet()), 4);
+        s = run(Hands.put(s, 2, wet()), 6);
         assertEquals("dry", s.slots().get(0).orElseThrow().stage());
-        assertEquals(6000, s.slots().get(1).orElseThrow().dose("dry"));
-    }
-
-    @Test
-    void theTopIsTheLastSlot() {
-        State s = run(empty().more(wet()), 10).more(wet());
-        final Lifted.Piece<String> top = assertInstanceOf(Lifted.Piece.class, Hands.lift(ENGINE, s, 1));
-        s = top.after().fewer();
-        assertEquals(1, s.slots().size());
+        assertEquals(Optional.empty(), s.slots().get(1));
+        assertEquals(6000, s.slots().get(2).orElseThrow().dose("dry"));
         assertEquals("hay", assertInstanceOf(Lifted.Thing.class, Hands.lift(ENGINE, s, 0)).thing());
-    }
-
-    /** An act has somebody at it, whatever stood still before. */
-    @Test
-    void layingAndLiftingEndTheTimeAlone() {
-        final State alone = new State("game", 0, 0, 500, Map.of(), Map.of(), Map.of(), List.of(Optional.of(wet())));
-        assertEquals(0, alone.more(wet()).alone());
-        assertEquals(0, alone.fewer().alone());
-        assertEquals(500, alone.resized(3).alone());
+        assertInstanceOf(Lifted.Piece.class, Hands.lift(ENGINE, s, 2));
     }
 
     @Test
     void aSaveWhosePartsDoNotAgreeIsPutRight() {
-        final State s = empty().more(wet()).more(wet());
+        final State s = Hands.put(Hands.put(empty(2), 0, wet()), 1, wet());
         assertSame(s, s.resized(2));
         assertEquals(List.of(Optional.of(wet())), s.resized(1).slots());
         assertEquals(List.of(Optional.of(wet()), Optional.of(wet()), Optional.empty()), s.resized(3).slots());
     }
 
     @Test
-    void aStackOfNoLayersIsSavedToo() {
-        for (final State s : List.of(empty(), empty().more(wet()))) {
+    void whatIsEmptyIsSavedToo() {
+        for (final State s : List.of(empty(0), empty(8), Hands.put(empty(8), 5, wet()))) {
             assertEquals(s, Saved.STATE.parse(JsonOps.INSTANCE, Saved.STATE.encodeStart(JsonOps.INSTANCE, s).getOrThrow()).getOrThrow());
         }
     }

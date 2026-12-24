@@ -339,6 +339,12 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
     [[heddle, m('x', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['net/minecraft/client/'] } } })], /overlaps the suite's own or an always-allowed library/],
     [[heddle, m('x', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/'], clientPrefixes: ['com/other/thing/'] } } })], /the client prefix com\/other\/thing\/, outside its prefixes/],
   ];
+  // Helve is a library like Stint: a mod may require it, it requires libraries alone, and one that is installed needs it installed
+  const helve = m('helve', ['heddle']);
+  assert.deepStrictEqual(s.tableProblems([heddle, m('x', ['heddle', 'helve']), helve]), []);
+  assert.strictEqual(s.SUITE_LIBRARIES.helve, 'dev/acemagex/helve/api/');
+  cases.push([[heddle, m('qualia', ['heddle']), m('helve', ['heddle', 'qualia'])], /helve is a library and requires qualia, which is not one/]);
+  cases.push([[heddle, m('x', ['heddle', 'helve']), m('helve', ['heddle'], { notInstalled: 'being built' })], /is not installed, and x \(installed\) requires it/]);
   // the review of 7baf507e: Qualia and Knack may never require Stint, wherever Stint's entry stands in the table
   cases.push([[heddle, stint, m('knack', ['heddle', 'stint'])], /requires stint, which knack may never require/]);
   cases.push([[heddle, m('qualia', ['heddle', 'stint']), stint], /requires stint, which qualia may never require/]);

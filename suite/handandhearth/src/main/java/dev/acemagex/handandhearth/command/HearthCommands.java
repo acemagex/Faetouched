@@ -6,7 +6,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.acemagex.handandhearth.data.Definitions;
 import dev.acemagex.handandhearth.data.HearthData;
-import dev.acemagex.handandhearth.stack.Trial;
 import dev.acemagex.handandhearth.test.Rows;
 import dev.acemagex.heddle.api.TestSwitch;
 import java.util.List;
@@ -18,7 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
-/** {@code /handandhearth}: what the server holds, how a stack stands, and a place to try one. Operators only. */
+/** {@code /handandhearth}: what the server holds, how a station stands, and places to try one. Operators only. */
 public final class HearthCommands {
 
     private HearthCommands() {
@@ -38,7 +37,8 @@ public final class HearthCommands {
         }
         dispatcher.register(root.then(Commands.literal("list").executes(c -> list(c.getSource())))
                 .then(Commands.literal("look").executes(c -> look(c.getSource())))
-                .then(Commands.literal("trial").executes(c -> trial(c.getSource()))));
+                .then(Commands.literal("trial").executes(c -> trial(c.getSource()))
+                        .then(Commands.literal("surface").executes(c -> surface(c.getSource())))));
     }
 
     private static int look(final CommandSourceStack to) throws CommandSyntaxException {
@@ -58,6 +58,15 @@ public final class HearthCommands {
             return 0;
         }
         to.sendSuccess(() -> Component.translatable("handandhearth.command.trial"), false);
+        return 1;
+    }
+
+    private static int surface(final CommandSourceStack to) throws CommandSyntaxException {
+        if (!Trial.surface(to.getPlayerOrException())) {
+            to.sendFailure(Component.translatable("handandhearth.command.trial.surface.no_room"));
+            return 0;
+        }
+        to.sendSuccess(() -> Component.translatable("handandhearth.command.trial.surface"), false);
         return 1;
     }
 

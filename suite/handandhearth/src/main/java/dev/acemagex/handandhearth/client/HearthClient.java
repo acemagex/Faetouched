@@ -1,7 +1,7 @@
 package dev.acemagex.handandhearth.client;
 
 import dev.acemagex.handandhearth.HandAndHearth;
-import dev.acemagex.handandhearth.stack.Pieces;
+import dev.acemagex.handandhearth.host.Pieces;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;

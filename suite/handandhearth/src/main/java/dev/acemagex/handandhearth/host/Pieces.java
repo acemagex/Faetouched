@@ -1,4 +1,4 @@
-package dev.acemagex.handandhearth.stack;
+package dev.acemagex.handandhearth.host;
 
 import dev.acemagex.handandhearth.data.Definitions;
 import dev.acemagex.handandhearth.data.Saved;
@@ -32,7 +32,7 @@ public final class Pieces {
     }
 
     /** The work one of these would go on with at a station, or begin there; empty where it has nothing to do. */
-    static Optional<Work> work(final Definitions<Item> data, final ResourceLocation station, final ItemStack stack) {
+    public static Optional<Work> work(final Definitions<Item> data, final ResourceLocation station, final ItemStack stack) {
         if (stack.isEmpty()) return Optional.empty();
         final Work half = stack.get(WORK.get());
         if (half != null) return data.engine(station).flatMap(e -> e.stage(half)).map(s -> half);
@@ -41,14 +41,14 @@ public final class Pieces {
     }
 
     /** What is kept of it in a layer: the thing alone, its work being kept beside it. */
-    static ItemStack bare(final ItemStack stack) {
+    public static ItemStack bare(final ItemStack stack) {
         final ItemStack one = stack.copyWithCount(1);
         one.remove(WORK.get());
         return one;
     }
 
     /** The half-worked piece as an item. One that nothing has happened to yet is what it was, and stacks with the others. */
-    static ItemStack half(final Definitions<Item> data, final ItemStack bare, final Work work) {
+    public static ItemStack half(final Definitions<Item> data, final ItemStack bare, final Work work) {
         // the thing of a mod that is gone: the game has one empty stack for everybody, and nothing may be written on it
         if (bare.isEmpty()) return bare;
         final ItemStack out = bare.copy();

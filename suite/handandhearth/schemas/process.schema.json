@@ -112,6 +112,10 @@
           "enum": ["too_little", "right", "too_much"],
           "description": "As what its block shows it, however its doses stand: too_much for a stage in which it is spoilt. Default: as it stands."
         },
+        "look": {
+          "$ref": "#/$defs/look",
+          "description": "What is drawn in its place during this stage. Default: the thing a hand would get."
+        },
         "lift": {
           "type": "object",
           "additionalProperties": false,
@@ -123,6 +127,18 @@
           "description": "What a hand gets, by how the stage stands. Where nothing is said it is the half-worked piece, or nothing for a process that starts by itself."
         }
       }
+    },
+    "look": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "item": { "type": "object", "required": ["id"], "properties": { "id": { "$ref": "#/$defs/id" } } },
+        "block": { "type": "object", "required": ["Name"], "properties": { "Name": { "$ref": "#/$defs/id" }, "Properties": { "type": "object" } } },
+        "model": { "type": "string", "pattern": "^[a-z0-9_.-]+:heddle_prop/[a-z0-9_./-]+$" }
+      },
+      "description": "Heddle's prop model: exactly one of an item (vanilla's single-item form), a block state, or a model of a mod's own under models/heddle_prop/."
     },
     "dose": {
       "type": "object",

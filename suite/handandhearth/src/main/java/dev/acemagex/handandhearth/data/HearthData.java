@@ -6,12 +6,15 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
 import dev.acemagex.handandhearth.data.Definitions.End;
 import dev.acemagex.handandhearth.data.Definitions.Files;
 import dev.acemagex.handandhearth.data.Definitions.Loaded;
 import dev.acemagex.handandhearth.data.Definitions.Readers;
+import dev.acemagex.handandhearth.data.Definitions.Seen;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.Outcome;
+import dev.acemagex.heddle.api.PropModel;
 import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.SyncChannel;
@@ -22,6 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Predicate;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -49,7 +53,7 @@ public final class HearthData {
             .validate(item -> item == Items.AIR ? DataResult.error(() -> "minecraft:air is no item to work with") : DataResult.success(item));
     public static final StreamCodec<RegistryFriendlyByteBuf, Definitions<Item>> STREAM = ByteBufCodecs.fromCodecWithRegistries(Definitions.codec(ITEM));
 
-    private static volatile Loaded<Item, Quantity, Outcome> server = new Loaded<>(Definitions.empty(), Map.of(), Map.of(), 0);
+    private static volatile Loaded<Item, Quantity, Outcome, PropModel> server = new Loaded<>(Definitions.empty(), Map.of(), Map.of(), Map.of(), 0);
     private static volatile SyncChannel<Definitions<Item>> channel;
 
     private HearthData() {
@@ -76,18 +80,28 @@ public final class HearthData {
     }
 
     /** Everything the server holds, the rules only it runs included. */
-    public static Loaded<Item, Quantity, Outcome> server() {
+    public static Loaded<Item, Quantity, Outcome, PropModel> server() {
         return server;
     }
 
     /** Puts other files in the place of these until the next reload: for the server rows. */
-    public static void use(final Loaded<Item, Quantity, Outcome> loaded) {
+    public static void use(final Loaded<Item, Quantity, Outcome, PropModel> loaded) {
         server = loaded;
     }
 
     /** What Heddle does with a thing lifted at this end of a stage. */
     public static Optional<Outcome> run(final End end) {
         return Optional.ofNullable(server.runs().get(end));
+    }
+
+    /** How the work of this stage is drawn, if its file says; the server's alone. */
+    public static Optional<PropModel> look(final Seen stage) {
+        return Optional.ofNullable(server.looks().get(stage));
+    }
+
+    /** A prop model as a stage's file has it. */
+    public static DataResult<PropModel> look(final HolderLookup.Provider registries, final JsonElement json) {
+        return PropModel.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), json);
     }
 
     private static final class Loader extends SimplePreparableReloadListener<Files> {
@@ -119,7 +133,8 @@ public final class HearthData {
         @Override
         protected void apply(final Files files, final ResourceManager resources, final ProfilerFiller profiler) {
             final Predicate<JsonObject> holds = json -> ICondition.conditionsMatched(makeConditionalOps(), json);
-            server = Definitions.read(files, new Readers<>(ITEM, json -> HeddleApi.rules(registries).quantity(json), json -> HeddleApi.rules(registries).outcome(json), holds), LOG::error, LOG::warn);
+            server = Definitions.read(files, new Readers<>(ITEM, json -> HeddleApi.rules(registries).quantity(json), json -> HeddleApi.rules(registries).outcome(json),
+                    json -> look(registries, json), holds), LOG::error, LOG::warn);
             final Definitions<Item> d = server.definitions();
             LOG.info("Hand and Hearth: {} station(s) and {} process(es) loaded, {} file(s) refused", d.stations().size(), d.processes().size(), server.refused());
         }

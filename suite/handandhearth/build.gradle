@@ -1,4 +1,4 @@
-// Hand and Hearth: requires Heddle and may name only its api package (tools/suite.js check enforces it on the built classes).
+// Hand and Hearth: requires Heddle and Helve, and may name only their api packages (tools/suite.js check enforces it on the built classes).
 // Shared settings are in suite/build.gradle; this file holds only what is Hand and Hearth's own.
 
 // Plain Java tests (no game): run by every build. They get the mod's own classpath.
@@ -9,6 +9,7 @@ configurations {
 
 dependencies {
     implementation project(':heddle')
+    implementation project(':helve')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

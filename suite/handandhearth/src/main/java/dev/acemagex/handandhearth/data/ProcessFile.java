@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Dose;
@@ -15,11 +14,11 @@ import dev.acemagex.handandhearth.rules.Process;
 import dev.acemagex.handandhearth.rules.Span;
 import dev.acemagex.handandhearth.rules.Stage;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -28,28 +27,14 @@ import net.minecraft.resources.ResourceLocation;
  * @param <I>   an item: the game's own, or a name in the tests
  * @param at    the stations it runs on
  * @param takes what a hand lays down to start it; without it, it starts by itself in any empty slot
+ * @param looks how the work is drawn in each stage that says so, as the file has it: the server's alone, so empty on a client
  */
-public record ProcessFile<I>(List<ResourceLocation> at, Optional<Takes<I>> takes, Process<Yield<I>> process) {
+public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes, Process<Yield<I>> process, Map<String, JsonElement> looks) {
 
     /** What lifting gives. {@code run} is what Heddle does with it then: the server's alone, so empty on a client. */
     public record Yield<I>(I item, int count, Optional<JsonElement> run) { }
 
-    /** One item, or every item of a tag. */
-    public record Takes<I>(Either<I, ResourceLocation> what) {
-
-        boolean by(final I item, final Predicate<ResourceLocation> inTag) {
-            return what.map(item::equals, inTag::test);
-        }
-
-        boolean one() {
-            return what.left().isPresent();
-        }
-
-        @Override
-        public String toString() {
-            return what.map(String::valueOf, tag -> "#" + tag);
-        }
-    }
+    private record Told<I>(Stage<Yield<I>> stage, Optional<JsonElement> look) { }
 
     private static final int STAGES = 64;
     private static final int DOSES = 16;
@@ -110,38 +95,40 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<Takes<I>> takes
                 l -> l instanceof Lift.Gives<Yield<I>> g ? Either.right(g) : Either.left(l));
     }
 
-    private static <I> Codec<Stage<Yield<I>>> stage(final Codec<I> items) {
+    private static <I> Codec<Told<I>> stage(final Codec<I> items) {
         final Codec<Lift<Yield<I>>> lift = lift(items);
         final Codec<Map<Fit, Lift<Yield<I>>>> lifts = Strict.object(RecordCodecBuilder.create(i -> i.group(
                 Strict.optional("too_little", lift).forGetter(m -> Optional.ofNullable(m.get(Fit.TOO_LITTLE))),
                 Strict.optional("right", lift).forGetter(m -> Optional.ofNullable(m.get(Fit.RIGHT))),
                 Strict.optional("too_much", lift).forGetter(m -> Optional.ofNullable(m.get(Fit.TOO_MUCH)))
         ).apply(i, ProcessFile::fits)), "too_little", "right", "too_much");
-        return Strict.object(RecordCodecBuilder.create(i -> i.group(
-                Strict.field("name", Strict.NAMED).forGetter(Stage::name),
-                Strict.field("doses", Strict.list(DOSE, 0, DOSES), List.of()).forGetter(Stage::doses),
-                Strict.field("goes", GOES, Map.of()).forGetter(Stage::goes),
-                Strict.field("lift", lifts, Map.of()).forGetter(Stage::lift),
-                Strict.optional("shows", SHOWS).forGetter(Stage::shows)
-        ).apply(i, Stage::new)), "name", "doses", "goes", "lift", "shows");
-    }
-
-    private static <I> Codec<Takes<I>> takes(final Codec<I> items) {
-        final Codec<ResourceLocation> tag = Codec.STRING.comapFlatMap(s -> ResourceLocation.read(s.substring(1)), id -> "#" + id);
-        final Predicate<Dynamic<?>> hash = d -> d.asString().result().filter(s -> s.startsWith("#")).isPresent();
-        return Strict.either(hash, tag, items).xmap(e -> new Takes<>(e.swap()), t -> t.what().swap());
+        return Strict.object(RecordCodecBuilder.<Told<I>>create(i -> i.group(
+                Strict.field("name", Strict.NAMED).forGetter(t -> t.stage().name()),
+                Strict.field("doses", Strict.list(DOSE, 0, DOSES), List.of()).forGetter(t -> t.stage().doses()),
+                Strict.field("goes", GOES, Map.of()).forGetter(t -> t.stage().goes()),
+                Strict.field("lift", lifts, Map.of()).forGetter(t -> t.stage().lift()),
+                Strict.optional("shows", SHOWS).forGetter(t -> t.stage().shows()),
+                Strict.unsent("look", Strict.JSON).forGetter(Told::look)
+        ).apply(i, (name, doses, goes, lift, shows, look) -> new Told<>(new Stage<>(name, doses, goes, lift, shows), look))), "name", "doses", "goes", "lift", "shows", "look");
     }
 
     public static <I> Codec<ProcessFile<I>> codec(final Codec<I> items) {
         return Strict.object(RecordCodecBuilder.<ProcessFile<I>>create(i -> i.group(
                 Strict.field("at", Strict.list(ResourceLocation.CODEC, 1, STAGES)).forGetter(ProcessFile::at),
-                Strict.optional("takes", takes(items)).forGetter(ProcessFile::takes),
+                Strict.optional("takes", What.codec(items)).forGetter(ProcessFile::takes),
                 Strict.field("away", AWAY, Amount.NEVER).forGetter(p -> p.process().away()),
                 Strict.field("spoils_away", Codec.BOOL, false).forGetter(p -> p.process().spoils()),
-                Strict.field("stages", Strict.list(stage(items), 1, STAGES)).forGetter(p -> p.process().stages())
-        ).apply(i, (at, takes, away, spoils, stages) -> new ProcessFile<>(at, takes, new Process<>(away, spoils, takes.isEmpty(), takes.isPresent() ? stages : unlifted(stages))))),
+                Strict.field("stages", Strict.list(stage(items), 1, STAGES)).forGetter(p -> p.process().stages().stream().map(s -> new Told<>(s, Optional.empty())).toList())
+        ).apply(i, ProcessFile::of)),
                 "at", "takes", "away", "spoils_away", "stages")
                 .validate(p -> p.at().stream().distinct().count() == p.at().size() ? DataResult.success(p) : DataResult.error(() -> "at: a station is named twice"));
+    }
+
+    private static <I> ProcessFile<I> of(final List<ResourceLocation> at, final Optional<What<I>> takes, final long away, final boolean spoils, final List<Told<I>> told) {
+        final List<Stage<Yield<I>>> stages = told.stream().map(Told::stage).toList();
+        final Map<String, JsonElement> looks = new HashMap<>();
+        for (final Told<I> t : told) t.look().ifPresent(look -> looks.put(t.stage().name(), look));
+        return new ProcessFile<>(at, takes, new Process<>(away, spoils, takes.isEmpty(), takes.isPresent() ? stages : unlifted(stages)), looks);
     }
 
     /** What started by itself cannot be laid down again, so where the file says nothing of lifting it stays. */
@@ -160,5 +147,6 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<Takes<I>> takes
 
     public ProcessFile {
         at = List.copyOf(at);
+        looks = Map.copyOf(looks);
     }
 }

@@ -23,10 +23,10 @@ final class Read {
 
     final List<String> errors = new ArrayList<>();
     final List<String> warnings = new ArrayList<>();
-    final Loaded<String, JsonElement, JsonElement> loaded;
+    final Loaded<String, JsonElement, JsonElement, JsonElement> loaded;
 
     Read(final Files files) {
-        this.loaded = Definitions.read(files, new Readers<>(Codec.STRING, json -> rule(json, "a quantity"), json -> rule(json, "an outcome"), Read::holds), errors::add, warnings::add);
+        this.loaded = Definitions.read(files, new Readers<>(Codec.STRING, json -> rule(json, "a quantity"), json -> rule(json, "an outcome"), Read::look, Read::holds), errors::add, warnings::add);
     }
 
     Definitions<String> data() {
@@ -35,6 +35,10 @@ final class Read {
 
     private static DataResult<JsonElement> rule(final JsonElement json, final String what) {
         return json.isJsonObject() && !json.getAsJsonObject().has("type") ? DataResult.error(() -> what + " has a type") : DataResult.success(json);
+    }
+
+    private static DataResult<JsonElement> look(final JsonElement json) {
+        return json.isJsonObject() && json.getAsJsonObject().has("item") ? DataResult.success(json) : DataResult.error(() -> "a look names an item");
     }
 
     /** Stands in for the game's own conditions: "yes", "no", or one it cannot read. */

@@ -19,7 +19,7 @@ depends_on:
 | Station | `data/<namespace>/handandhearth/station/<path>.json` | What the slots of one block share. Its ID is the block's own |
 | Process | `data/<namespace>/handandhearth/process/<path>.json` | What happens to one kind of work, and at which stations |
 
-They load with the server's data packs and again at `/reload`, and Heddle sends them to every client, without the rules only the server runs (`is` and `run`). The log says how many loaded and how many were refused. A file that is wrong is left out alone, with one line that names it and why, for example `Hand and Hearth: process file mypack:moth refused: at: no station file mypack:frame has loaded`. A key that is not in these tables is refused, and so is a `null`. Write IDs with their namespace.
+They load with the server's data packs and again at `/reload`, and Heddle sends them to every client, without what only the server uses (`is`, `run` and `look`). The log says how many loaded and how many were refused. A file that is wrong is left out alone, with one line that names it and why, for example `Hand and Hearth: process file mypack:moth refused: at: no station file mypack:frame has loaded`. A key that is not in these tables is refused, and so is a `null`. Write IDs with their namespace.
 
 **Numbers** have up to three decimals and are at most 1,000,000,000 either way. Changes are per tick of the station's clock, 20 a second. What the words mean and the order of a tick are in [the core](core.md).
 
@@ -41,7 +41,7 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
   },
   "pools": {
     "leaves": { "holds": 96000 },
-    "fuel": { "holds": 8000, "drains": 1 }
+    "fuel": { "holds": 8000, "drains": 1, "fills": [{ "item": "#minecraft:coals", "gives": 1600 }, { "item": "minecraft:lava_bucket", "gives": 8000, "leaves": "minecraft:bucket" }] }
   },
   "levels": {
     "heat": {
@@ -68,6 +68,10 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 | `pools` | Stocks the slots share | Up to 16 |
 | `holds` | How much fits | Above 0; required |
 | `drains` | What it loses by itself, while there is any | Default 0 |
+| `fills` | What a hand or a machine fills it with | 1 to 16; default nothing |
+| `item` | An item, or `#` and a tag | Required |
+| `gives` | How much is in one. One goes in only where all of it fits | Above 0 and at most what the pool `holds`; required |
+| `leaves` | The item the player gets back for each one. A machine cannot fill with such a thing | Optional |
 | `levels` | Numbers that move by themselves | Up to 16 |
 | `starts` | Where a new station's level stands | Default 0 |
 | `rises`, `falls` | How far it moves a tick, each way | 0 or more, not both 0; required |
@@ -78,6 +82,8 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 **A `when`** names readings, levels or pools, up to 16, and says where each must stand: `any` is more than 0, `none` is exactly 0, and `{ "min": 3, "max": 9 }` is from the one to the other, both included; either may be left out. All of them must hold.
 
 A line after one with no `when` is never reached, and is refused.
+
+**What fills a pool** is tried before anything is laid down as work, so nothing that is both is ever worked. An item goes to the pool that names it, before one that names a tag it is in. Two pools of one station that name the same are refused. A half-worked piece fills nothing.
 
 ## A Process
 
@@ -104,7 +110,7 @@ A line after one with no `when` is never reached, and is refused.
       "lift": { "too_little": "refused" }
     },
     { "name": "cocoon", "lift": { "right": { "item": "minecraft:string", "count": 3 } } },
-    { "name": "dead", "lift": { "right": { "item": "minecraft:string" } } }
+    { "name": "dead", "shows": "too_much", "look": { "item": { "id": "minecraft:dead_bush" } }, "lift": { "right": { "item": "minecraft:string" } } }
   ]
 }
 ```
@@ -124,10 +130,11 @@ An item starts the process that names it, before one that names a tag it is in. 
 
 | Key | Meaning | Allowed |
 |---|---|---|
-| `name` | Its name | Required |
+| `name` | Its name. A player reads the text `handandhearth.stage.<namespace>.<path>.<name>`, with a dot for each slash, or without one the name itself | Required |
 | `doses` | What gathers in the slot during it | Up to 16; default none |
 | `goes` | The stage it enters by itself once its doses are `right`, or `too_much` | A later stage |
 | `shows` | As what its block shows it, however its doses stand: `too_much` for a stage in which it is spoilt | `too_little`, `right`, `too_much`; default: as it stands |
+| `look` | What is drawn in its place during this stage, where a station draws its work: exactly one of `{ "item": { "id": ... } }`, `{ "block": { "Name": ... } }` and `{ "model": "<namespace>:heddle_prop/<path>" }` | Default: what a hand would get |
 | `lift` | What a hand gets, by how the stage stands: `too_little`, `right`, `too_much` | Default `piece`; for a process that starts by itself, `refused`, and `piece` cannot be asked for |
 
 ### A Dose
@@ -158,4 +165,4 @@ A key of `lift` or `goes` for a way the stage can never stand is refused: `too_l
 
 **A station:** give the block's ID a station file. **A process:** write the file, name its stations in `at`, and use only the readings, levels and pools those stations have. Run `/reload` and read the log.
 
-The jar ships four stations and six processes, `trial_*`. The [stack](stack.md)'s rack and heap use two of the stations, and the server rows the others. All are placeholders.
+The jar ships five stations and eight processes, `trial_*`. The [stack](stack.md)'s rack and heap and the [surface](surface.md)'s table use three of the stations, and the server rows the others. All are placeholders.

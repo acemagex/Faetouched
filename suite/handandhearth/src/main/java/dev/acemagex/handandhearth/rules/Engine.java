@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntPredicate;
 
 /**
  * Works out what a station's slots have come to over any stretch of time. Between two events every number moves in a
@@ -31,6 +33,9 @@ public final class Engine<R> {
     private final Map<String, ProcessPlan<R>> processes = new HashMap<>();
     /** What an empty slot starts by itself. */
     private final Optional<Work> first;
+
+    /** What becomes of a slot next: in so many ticks it is in this stage, and stands like this. */
+    public record Next(long after, String stage, Fit fit) { }
 
     private record Watch(int place, Span in) { }
 
@@ -96,7 +101,13 @@ public final class Engine<R> {
 
     /** The station so many ticks later, {@link #LONGEST} at most; {@code alone} says that nobody was there. */
     public Ran run(final State state, final long ticks, final boolean alone) {
-        return new Run(state, alone).go(Math.min(ticks, LONGEST), false);
+        return run(state, ticks, alone, k -> false);
+    }
+
+    private Ran run(final State state, final long ticks, final boolean alone, final IntPredicate taken) {
+        final Run run = new Run(state, alone, taken);
+        run.go(Math.min(ticks, LONGEST), () -> false);
+        return run.ran();
     }
 
     /**
@@ -106,7 +117,16 @@ public final class Engine<R> {
      * @param game the game's own ticks, which say whether anybody was there
      */
     public Ran run(final State state, final Clock clock, final long game) {
-        return upTo(state, clock, game, game - state.looked() > 2 * LOOK);
+        return run(state, clock, game, k -> false);
+    }
+
+    /**
+     * The same for a station that holds things.
+     *
+     * @param taken the slots where something may lie that is no work: nothing begins there by itself
+     */
+    public Ran run(final State state, final Clock clock, final long game, final IntPredicate taken) {
+        return upTo(state, clock, game, game - state.looked() > 2 * LOOK, taken);
     }
 
     /**
@@ -114,19 +134,38 @@ public final class Engine<R> {
      * changed nothing was not sent.
      */
     public Ran ahead(final State state, final Clock clock) {
-        return upTo(state, clock, state.looked(), false);
+        return upTo(state, clock, state.looked(), false, k -> false);
     }
 
-    private Ran upTo(final State state, final Clock clock, final long game, final boolean alone) {
+    private Ran upTo(final State state, final Clock clock, final long game, final boolean alone, final IntPredicate taken) {
         final long passed = clock.name().equals(state.clock()) ? clock.since(state.at()) : 0;
-        final Ran ran = run(state, passed, alone);
+        final Ran ran = run(state, passed, alone, taken);
         return new Ran(ran.state().at(clock, game), ran.turns(), ran.looks());
     }
 
     /** In how many ticks a slot next goes on by itself, if it does within so many, with somebody there. */
     public OptionalLong firstTurn(final State state, final long within) {
-        final Ran ran = new Run(state, false).go(Math.min(within, LONGEST), true);
-        return ran.turns().isEmpty() ? OptionalLong.empty() : OptionalLong.of(ran.turns().getFirst().after());
+        final Run run = new Run(state, false, k -> false);
+        run.go(Math.min(within, LONGEST), () -> !run.turns.isEmpty());
+        return run.turns.isEmpty() ? OptionalLong.empty() : OptionalLong.of(run.turns.getFirst().after());
+    }
+
+    /**
+     * When a slot next goes on or comes to stand otherwise, if all around the station stays as it is and somebody is there.
+     *
+     * @param within in so many ticks at most
+     * @param looks  how far ahead it is worked out at most: a station full of other work takes more looks to get anywhere
+     */
+    public Optional<Next> next(final State state, final int slot, final long within, final int looks) {
+        final Run run = new Run(state, false, k -> false);
+        final Slot s = run.slots.get(slot);
+        if (s.stage == null) return Optional.empty();
+        run.watched = s;
+        final StagePlan<R> stage = s.stage;
+        final Fit fit = s.fit();
+        final BooleanSupplier other = () -> s.stage != stage || s.fit() != fit;
+        run.go(Math.min(within, LONGEST), () -> other.getAsBoolean() || run.looks >= looks);
+        return other.getAsBoolean() ? Optional.of(new Next(run.gone, s.stage.stage().name(), s.fit())) : Optional.empty();
     }
 
     /** One slot on its way; at rest where the data does not know its work. */
@@ -195,14 +234,19 @@ public final class Engine<R> {
         private final List<Turn> turns = new ArrayList<>();
         private long gone;
         private int looks;
+        /** The slot whose every change of standing is an event; null for none. */
+        private Slot watched;
 
-        Run(final State from, final boolean alone) {
+        Run(final State from, final boolean alone, final IntPredicate taken) {
             this.from = from;
             this.alone = alone;
             for (int i = 0; i < base.length; i++) base[i] = readings[i].base(from.seen().getOrDefault(readingNames[i], 0L), alone);
             for (int i = 0; i < levels.length; i++) value[level(i)] = from.levels().getOrDefault(levels[i].name(), levels[i].level().starts());
             for (int i = 0; i < pools.length; i++) value[pool(i)] = from.pools().getOrDefault(poolNames[i], 0L);
-            for (final Optional<Work> w : from.slots()) slots.add(new Slot(w.or(() -> first).orElse(null)));
+            for (int k = 0; k < from.slots().size(); k++) {
+                final Optional<Work> work = from.slots().get(k);
+                slots.add(new Slot((work.isPresent() || taken.test(k) ? work : first).orElse(null)));
+            }
         }
 
         private int level(final int i) {
@@ -213,8 +257,12 @@ public final class Engine<R> {
             return readings.length + levels.length + i;
         }
 
-        Ran go(final long ticks, final boolean toFirstTurn) {
-            while (gone < ticks && !(toFirstTurn && !turns.isEmpty())) {
+        Ran ran() {
+            return new Ran(state(), turns, looks);
+        }
+
+        void go(final long ticks, final BooleanSupplier enough) {
+            while (gone < ticks && !enough.getAsBoolean()) {
                 looks++;
                 look();
                 final long[] rest = drain();
@@ -225,7 +273,6 @@ public final class Engine<R> {
                 gone += jump;
                 turn();
             }
-            return new Ran(state(), turns, looks);
         }
 
         // ---- the steps of a tick, as rates that hold until the next event ----------------------------------------------
@@ -333,7 +380,7 @@ public final class Engine<R> {
             for (final Slot s : slots) {
                 if (!s.on) continue;
                 if (alone && s.process.process().away() != Amount.NEVER) next = Math.min(next, s.process.process().away() - from.alone() - gone);
-                final boolean goes = !s.stage.stage().goes().isEmpty();
+                final boolean goes = s == watched || !s.stage.stage().goes().isEmpty();
                 if (goes && s.due() != null) next = 1;
                 for (int i = 0; i < s.amounts.length; i++) {
                     final DosePlan d = s.stage.doses()[i];

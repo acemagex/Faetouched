@@ -1,6 +1,12 @@
-package dev.acemagex.handandhearth.stack;
+package dev.acemagex.handandhearth;
 
-import dev.acemagex.handandhearth.HandAndHearth;
+import dev.acemagex.handandhearth.host.HostEntity;
+import dev.acemagex.handandhearth.host.SlotsHandler;
+import dev.acemagex.handandhearth.stack.StackBlock;
+import dev.acemagex.handandhearth.stack.StackEntity;
+import dev.acemagex.handandhearth.surface.Grid;
+import dev.acemagex.handandhearth.surface.SurfaceBlock;
+import dev.acemagex.handandhearth.surface.SurfaceEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -22,7 +28,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** What every stack keeps, whichever mod or script made its block, and two placeholders to try: a rack and a heap. */
+/** What every stack and every surface keeps, whichever mod or script made its block, and three placeholders to try: a rack, a heap and a table. */
 public final class HearthBlocks {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(HandAndHearth.MOD_ID);
@@ -36,12 +42,18 @@ public final class HearthBlocks {
     public static final DeferredBlock<StackBlock> TRIAL_HEAP = BLOCKS.registerBlock("trial_heap", p -> new StackBlock(p, Tags.Items.TOOLS_SHEAR, false),
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(SoundType.WOOL).noLootTable());
 
+    /** Three places side by side and two deep, worked by hand. */
+    public static final DeferredBlock<SurfaceBlock> TRIAL_TABLE = BLOCKS.registerBlock("trial_table", p -> new SurfaceBlock(p, null, new Grid(3, 2, 0.5, 0.125)),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD));
+
     static {
         ITEMS.registerSimpleBlockItem(TRIAL_RACK);
+        ITEMS.registerSimpleBlockItem(TRIAL_TABLE);
     }
 
-    /** Knows its blocks only once every mod's are there. */
+    /** These two know their blocks only once every mod's are there. */
     public static final Supplier<BlockEntityType<StackEntity>> STACK = ENTITIES.register("stack", () -> BlockEntityType.Builder.of(StackEntity::new).build(null));
+    public static final Supplier<BlockEntityType<SurfaceEntity>> SURFACE = ENTITIES.register("surface", () -> BlockEntityType.Builder.of(SurfaceEntity::new).build(null));
 
     private HearthBlocks() {
     }
@@ -50,15 +62,24 @@ public final class HearthBlocks {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
-        NeoForge.EVENT_BUS.addListener(ChunkEvent.Unload.class, StackEntity::onUnload);
-        NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, StackEntity::onStop);
+        NeoForge.EVENT_BUS.addListener(ChunkEvent.Unload.class, HostEntity::onUnload);
+        NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, HostEntity::onStop);
         modBus.addListener(BlockEntityTypeAddBlocksEvent.class, e -> {
-            final Block[] all = BuiltInRegistries.BLOCK.stream().filter(b -> b instanceof StackBlock).toArray(Block[]::new);
-            e.modify(STACK.get(), all);
+            e.modify(STACK.get(), all(StackBlock.class));
+            e.modify(SURFACE.get(), all(SurfaceBlock.class));
         });
-        modBus.addListener(RegisterCapabilitiesEvent.class, e -> e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STACK.get(), (here, side) -> new StackHandler(here)));
+        modBus.addListener(RegisterCapabilitiesEvent.class, e -> {
+            e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STACK.get(), (here, side) -> new SlotsHandler(here));
+            e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SURFACE.get(), (here, side) -> new SlotsHandler(here));
+        });
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, e -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(TRIAL_RACK);
+            if (e.getTabKey() != CreativeModeTabs.FUNCTIONAL_BLOCKS) return;
+            e.accept(TRIAL_RACK);
+            e.accept(TRIAL_TABLE);
         });
+    }
+
+    private static Block[] all(final Class<? extends Block> kind) {
+        return BuiltInRegistries.BLOCK.stream().filter(kind::isInstance).toArray(Block[]::new);
     }
 }
