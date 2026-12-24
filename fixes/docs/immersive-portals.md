@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes: Immersive Portals"
-summary: "Six fixes that run Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and what they cannot mend."
+summary: "Seven fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and for mods that listen for a crossing."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/immersiveportals/**
@@ -16,7 +16,7 @@ relates_to:
 
 # Immersive Portals Fixes
 
-Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodium `0.8.15`. Five of these six fixes are client-only, the far land fix runs on both sides, and every one is gated on `immersive_portals_core 6.0.7`, so nothing changes in a game without the mod.
+Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodium `0.8.15`. Five of these seven fixes are client-only, the far land and crossing fixes run on both sides, and every one is gated on `immersive_portals_core 6.0.7`, so nothing changes in a game without the mod.
 
 **The common cause:** a portal draws the world several times in one frame, from different places and dimensions. Sodium, Flywheel, Entity Culling and BadOptimizations each keep one answer for the one view they expect.
 
@@ -60,6 +60,15 @@ Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodi
 - **Trees:** `unium_dt_preview` works with it unchanged.
 - **Both sides need it:** on a server without this fix (or with it switched off), a client that has it receives far land that nothing takes back until the player changes world.
 - **Limit:** Views into other dimensions show real chunks only. A portal within one dimension shares the store, so far land near the player may show through it.
+
+## `immersive_portals_crossing_events` (both sides)
+
+- **Problem:** Immersive Portals moves whoever walks through a portal itself (`ServerTeleportationManager`) and posts neither of NeoForge's events for a change of dimension. Mods that wait for them miss the crossing: Heddle, Stint and Trellis, KubeJS's stage sync, FTB Quests' dimension tasks, AStages' dimension locks and others. Advancements do count, since Immersive Portals fires those triggers.
+- **Fix, after:** `PlayerChangedDimensionEvent` is posted once, at the very end of the teleport, when the player's level is the new one. From and to are noted at the move, so a listener that moves the player on changes neither.
+- **Fix, before:** `EntityTravelToDimensionEvent`, which mods can refuse, is asked for players, mobs, items and empty vehicles. A refused player is put back by Immersive Portals' own check; anything else stays where it is.
+- **Never twice:** Immersive Portals leaves `ServerPlayer.changeDimension` alone, so commands and ordinary changes post their own events and never pass through this code.
+- **Limits:** The event before is not asked for a ridden vehicle, for the passengers of a mob, or for a teleport another mod starts through Immersive Portals' own code. A refused player who keeps walking is asked again, and Immersive Portals logs an error line each time.
+- **Not mended:** Immersive Portals sends no respawn, difficulty, ability or effect packets at a crossing, since the client keeps the same player. No fault from that is known.
 
 ## What Stays Broken
 
