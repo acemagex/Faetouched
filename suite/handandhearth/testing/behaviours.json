@@ -42,7 +42,7 @@
     },
     {
       "name": "stack-falls",
-      "says": "whatever takes a stack away, each layer falls as it stands",
+      "says": "whatever takes a stack away, each layer falls as it stands, and a comparator behind a solid block hears of it",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java"
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "name": "stack-piles",
-      "says": "a machine piles things up through the api, as many as fit and only where there is room and ground",
+      "says": "a machine piles things up through the api, as many as fit and only where there is room and ground, not in snow more than one layer deep; a block being placed just then stays the game's to ask about",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java"
     },
     {

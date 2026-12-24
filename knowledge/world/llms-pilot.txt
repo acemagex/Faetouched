@@ -1,8 +1,8 @@
 # Faetouched Knowledge v2 Fractal Map
-> 338 canonical v2 docs (2172.1 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 339 canonical v2 docs (2174.9 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
-- `knowledge/guides/testing/index.md` (router, 1.4 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
+- `knowledge/guides/testing/index.md` (router, 1.5 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
 - `knowledge/guides/structure-dev/index.md` (router, 1.1 KB): Authoring jigsaw structure pieces in the Structure Dev world, maintaining spec.json, wiring level pools, and verifying terrain placement.
 - `knowledge/guides/index.md` (router, 2.6 KB): Practical workflows for git and PRs, testing, Blockbench, Cascadeur, custom NPCs, jigsaw structures, visualizer, reference refreshes, and mod inspection.
 - `knowledge/guides/custom-npcs/index.md` (router, 1 KB): Choosing NPC bodies, authoring Easy Model Entities Blockbench models, writing SNBT presets in KubeJS data, and wiring dialogs, trades, and actions.

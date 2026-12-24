@@ -49,12 +49,12 @@ Anyone may go on with what another began: a layer knows no owner.
 
 A stack offers NeoForge's item handler on every side: eight slots of one thing, filled from the bottom and emptied from the top.
 
-- **In:** only into the first free slot, one thing at a time, and only what a hand could lay there.
+- **In:** only into the first free slot, one thing at a time, and only what a hand could lay there. A machine that only asks is answered for the slots above it too, as if those below were filled by then.
 - **Out:** only a finished top layer. A half-worked piece is never handed over, and a stack that takes a tool hands over nothing.
 - **In parts:** a layer that gives three things may be taken one by one. What is left lies there as a layer with no work, and a hand lifts it as it is. A stage with a `then` gives all or nothing, because its layer starts over.
 - **Asked every tick,** a stack that had nothing ready says so for 20 ticks without looking again. What a machine is offered is the very thing it is then handed.
 
-`Stacks.pile` lays things down for a machine with nothing behind it to take them, and begins a heap if need be.
+`Stacks.pile` lays things down for a machine with nothing behind it to take them, and begins a heap if need be, but not in snow more than one layer deep.
 
 ## Sending On
 
@@ -72,7 +72,7 @@ Clients are sent the blockstate, and the arrow while something may be sent.
 
 ## Time
 
-A stack has no ticker. It looks every 100 ticks through a scheduled block tick, and at every touch, neighbour change and load of its chunk. Its readings are taken at the place above it, because a full stack would shade itself. A look that found nothing new does not mark the chunk: it is written as the chunk unloads or the server stops, and every 1200 ticks for a server that is killed.
+A stack has no ticker. It looks every 100 ticks through a scheduled block tick, and at every touch, neighbour change and load of its chunk. Its readings are taken at the place above it, because a full stack would shade itself. A look that found nothing new does not mark the chunk: it is written as the chunk unloads or the server stops, and every 1200 ticks for a server that is killed. As its chunk loads a stack counts the time that passed, and shows it a tick later.
 
 ## Taken Away
 
@@ -84,7 +84,7 @@ A station whose file is gone lifts everything as it was laid, with its work on i
 
 1. Register a block made by `Stacks.block(properties, tool, stays)`, from a mod or a startup script. It needs no block entity of its own.
 2. Give it a [station file](data-formats.md) of the same ID, and process files that name it in `at`.
-3. Give it a blockstate file for `layers` and `stands`. The models `handandhearth:block/template_stack_1` to `_8` have the eight heights and take one texture.
+3. Give it a blockstate file for `layers` and `stands`. The models `handandhearth:block/template_stack_1` to `_8` have the eight heights and take two textures, `top` and `side`.
 4. A rack needs an item and a loot table that drops it. A heap needs neither.
 
 ## Trying One
