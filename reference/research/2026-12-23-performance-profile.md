@@ -75,7 +75,7 @@ So the cost depends on how many threads of the whole computer wait for a process
 - **On and off in turn within one flight** (2026-12-24): on a full computer the freezes went away without it. Beside 8 and 12 busy threads the picture didn't change, but the average tick took 1.5 and 3 times as long with it ([figures](2026-12-24-spark-and-thread-ranks.md)). Java's memory clearing stops the game in the same way, but about once a second, not 100 times.
 - **It is in every number of this report,** since it ran in every run up to 2026-12-24, 07:40.
 
-Found through the [audit of work done every tick and frame](https://github.com/acemagex/Faetouched/pull/229), which read in spark's code that it asks every 10 ms.
+Found through the [audit of work done every tick and frame](2026-12-24-tick-and-frame-audit.md), which read in spark's code that it asks every 10 ms.
 
 ## Flywheel's helpers
 
@@ -104,7 +104,7 @@ Windows knows five steps for Java's ten priorities, so 3 and 4 are the same to i
 | New land beside eight busy threads | 293.1 | 1.6 | 11.0 |
 | Create base of about 1,400 machines, no other load | 0 | 0 | 0 |
 
-14 of the 17 late frames that were left beside the load stood mostly in spark's stops. Without helpers a frame at the base takes about 6% longer. The other places, the known reports and the repairs are in [Flywheel's hitches](https://github.com/acemagex/Faetouched/pull/239).
+14 of the 17 late frames that were left beside the load stood mostly in spark's stops. Without helpers a frame at the base takes about 6% longer. The other places, the known reports and the repairs are in [Flywheel's hitches](2026-12-24-flywheel-hitches.md).
 
 With shaders on a quiet computer the numbers were small in every state (0 to 4.2 a minute), and none of those late frames was blocked at the lock. The reason: with a shader pack on, Flywheel turns itself off and starts no helpers (`fell back from 'flywheel:indirect' to 'flywheel:off'` in the log). Three more minutes over new land with shaders had one late frame, one of spark's stops. The author's shaders are off.
 

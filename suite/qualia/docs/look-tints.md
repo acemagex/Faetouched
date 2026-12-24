@@ -3,7 +3,7 @@ title: "Qualia Client Looks: File Format & Tint Modes"
 summary: "Schema-validated resource-pack format for Qualia look files and cached texture tint modes (multiply, colourise, hue_shift)."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/qualia/schemas/look.schema.json
   - suite/qualia/src/main/java/dev/acemagex/qualia/client/**
@@ -59,7 +59,7 @@ A **look file** sits in a **resource pack**, not a data pack: `assets/<namespace
 
 The American `color` and `"colorize"` are read as `colour` and `"colourise"` (since 0.9.2); a file that gives both spellings of one key is refused.
 
-A tint is drawn on the mob's **base model**, by two small client mixins on the calls that draw it. It does not reach the mob's layers: a sheep's wool, a saddle, armour, a spider's eyes, a mooshroom's mushrooms and a villager's clothes keep their own colours.
+A tint is drawn on the mob's **base model**, by one small client mixin, with two wraps on the calls that draw it. It does not reach the mob's layers: a sheep's wool, a saddle, armour, a spider's eyes, a mooshroom's mushrooms and a villager's clothes keep their own colours.
 
 **How a tint is drawn.** Qualia picks the route itself:
 

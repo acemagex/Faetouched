@@ -1,0 +1,290 @@
+#!/usr/bin/env node
+// jobs: one command for a build, a test run or a mutant set. It says where the job can run (this PC, GitHub's machines, a
+// cloud session), runs it there, and gives every result in one form.
+//
+//   node tools/jobs.js run <job> [--only <name prefix>] [--where pc]   runs it; the exit code is that of the result that counts
+//   node tools/jobs.js where <job>                                     where it could run now, where not, and why
+//   node tools/jobs.js status                                          the line here, GitHub's runs, the evidence, the switch
+//   node tools/jobs.js here <job> [--only <name prefix>]               just the job, on whatever machine this is, with its
+//                                                                      result lines (GitHub and a cloud session call this)
+//   node tools/jobs.js brief <job> [--only <name prefix>]              the text to start a cloud session with
+//
+// Whose result counts is one switch, "githubDecides" in tools/jobs.json. It is the author's, and false until they turn it on:
+//   false  this PC's result counts, always. A job that GitHub can run too runs there beside it, for the comparison
+//          (tools/github-twin.js), and never instead of it.
+//   true   for a kind of job with "pairsNeeded" compared pairs, all matching and some on code that must fail, GitHub's
+//          result counts too. It is taken when others wait in the line here; if GitHub gives no result, this PC runs the job.
+// A cloud session's result never counts by itself: nothing has compared one with this PC yet.
+// Test: node tools/test-jobs.js
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn, spawnSync } = require('child_process');
+const twin = require('./github-twin.js');
+const { GAVE_UP } = require('./headless-slots.js');
+
+const ROOT = path.resolve(__dirname, '..');
+const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
+const NO_RESULT = 3; // the job began, or tried to, and gave no verdict
+const { JOBS } = twin;
+
+const readSwitch = (file = path.join(__dirname, 'jobs.json')) => {
+  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (typeof j.githubDecides !== 'boolean' || !Number.isInteger(j.pairsNeeded) || j.pairsNeeded < 1) throw new Error(`${file}: githubDecides is true or false, pairsNeeded a whole number from 1`);
+  return j;
+};
+
+// ---------- where ----------
+
+// Whether a kind of job has shown that both sides agree: { ok, why }.
+function proven(job, pairs, needed) {
+  const last = [...new Map(pairs.filter((p) => p.job === job).map((p) => [p.run, p])).values()];
+  const differ = last.filter((p) => p.differ.length).length;
+  const failing = last.filter((p) => p.failing).length;
+  const why = `${last.length} of ${needed} pairs, ${last.length - differ} matching, ${failing} on code that must fail`;
+  return { ok: last.length >= needed && !differ && failing > 0, why };
+}
+
+/**
+ * Where a job runs. line: how many builds and turns wait here. github: why GitHub can't take it now, or null.
+ * Returns { counts: 'pc' | 'github', beside: whether GitHub runs it as well, why: [lines] }.
+ */
+function route({ job, where, line, github, evidence, githubDecides }) {
+  const mayDecide = githubDecides && evidence.ok;
+  const why = [];
+  if (JOBS[job].notOnGithub) why.push(`GitHub never runs it: ${JOBS[job].notOnGithub}`);
+  else if (github) why.push(`GitHub can't take it now: ${github}`);
+  const there = !JOBS[job].notOnGithub && !github;
+  if (there && mayDecide && where !== 'pc' && line > 0) {
+    return { counts: 'github', beside: false, why: [`${line} wait in the line here, and GitHub's results count for this job (${evidence.why})`] };
+  }
+  why.unshift(where === 'pc' ? 'this PC was asked for' : mayDecide ? 'nobody waits here, or GitHub is not free: this PC runs it' : `this PC's result counts (${githubDecides ? evidence.why : 'the switch in tools/jobs.json is off'})`);
+  const beside = there && where !== 'pc' && !mayDecide; // once both sides are known to agree, twice is waste
+  if (beside) why.push(`GitHub runs it beside, for the comparison (${evidence.why})`);
+  return { counts: 'pc', beside, why };
+}
+
+function pidAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
+}
+
+// The builds and whole turns that wait in this PC's line. Reads the tickets only: it takes no place and lists no process.
+function waitingHere(scratch = SCRATCH) {
+  const dir = path.join(scratch, 'slots', 'queue');
+  if (!fs.existsSync(dir)) return 0;
+  return fs.readdirSync(dir).filter((f) => {
+    if (!/^(build|whole)-.*\.json$/.test(f)) return false;
+    try {
+      return pidAlive(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).toolPid);
+    } catch (e) {
+      return false; // taken back, or being written
+    }
+  }).length;
+}
+
+// Everything `route` asks for. GitHub that can't be reached is only a reason, never an error: this PC can always run it.
+function look(opts, deps = twin) {
+  const { githubDecides, pairsNeeded } = readSwitch();
+  const evidence = proven(opts.job, deps.readPairs(), pairsNeeded);
+  let github = null;
+  if (!JOBS[opts.job].notOnGithub) {
+    try {
+      github = deps.whyNotNow(opts);
+    } catch (e) {
+      github = e.message.split('\n')[0].replace(/:$/, '');
+    }
+  }
+  return { job: opts.job, where: opts.where, line: waitingHere(), github, evidence, githubDecides };
+}
+
+// ---------- running ----------
+
+// The job on this machine, whichever it is: its own output, then its result lines.
+function here(opts) {
+  const job = JOBS[opts.job];
+  const from = Date.now();
+  let text = '';
+  const child = spawn(process.execPath, [...job.command, ...(opts.only ? ['--only', opts.only] : [])], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+  for (const [stream, to] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) {
+    stream.setEncoding('utf8');
+    stream.on('data', (d) => {
+      text += d;
+      to.write(d);
+    });
+  }
+  child.on('close', (code) => {
+    let result;
+    try {
+      result = job.read(text, { exit: code, root: ROOT, from });
+    } catch (e) {
+      result = { verdicts: new Map(), done: false, why: e.message };
+    }
+    console.log(twin.resultLines({ job: opts.job, only: opts.only || null, commit: headCommit(), exit: code, seconds: Math.round((Date.now() - from) / 1000) }, result).join('\n'));
+    process.exitCode = result.done ? code : code || NO_RESULT;
+  });
+}
+
+function headCommit() {
+  const r = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' });
+  return r.status === 0 ? r.stdout.trim() : null;
+}
+
+const command = (script, args) => new Promise((resolve) => {
+  const child = spawn(process.execPath, [path.join(__dirname, script), ...args], { cwd: ROOT, stdio: 'inherit' });
+  child.on('error', () => resolve(NO_RESULT));
+  child.on('close', (code) => resolve(code === null ? NO_RESULT : code));
+});
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function run(opts, deps = {}) {
+  const { github = twin, runHere, log = console.log, sleep = wait, look: ask = look } = deps;
+  const tail = [opts.job, ...(opts.only ? ['--only', opts.only] : [])];
+  settle(github, log);
+  const at = route(ask(opts, github));
+  for (const line of at.why) log(`jobs: ${line}`);
+  // This PC's side is logged for the comparison only if a commit holds exactly what runs.
+  const onPc = runHere || ((logged) => command(logged ? 'github-twin.js' : 'jobs.js', [logged ? 'local' : 'here', ...tail]));
+  if (at.counts === 'github') {
+    let result = null;
+    try {
+      github.start(opts);
+      result = await github.waitFor(opts, { sleep });
+    } catch (e) {
+      log(`jobs: GitHub: ${e.message}`);
+    }
+    if (result && result.done) {
+      for (const [name, v] of result.verdicts) if (twin.isFailure(v)) log(`FAILS ${name}: ${v}`);
+      log(`jobs: GitHub's result counts: ${result.verdicts.size} verdict(s), exit ${result.exit}`);
+      return result.exit;
+    }
+    log('jobs: GitHub gave no result, so this PC runs it');
+    return onPc(github.isClean());
+  }
+  let started = false;
+  const begin = () => {
+    try {
+      github.start(opts);
+      started = true;
+    } catch (e) {
+      if (/has its twin already/.test(e.message)) started = true;
+      else log(`jobs: GitHub's side has not started (this PC goes on): ${e.message}`);
+    }
+  };
+  if (at.beside) begin();
+  const code = await onPc(github.isClean());
+  if (at.beside && !started) begin(); // full, or the usual checks waited: once more, now that this PC's side is there
+  settle(github, log);
+  if (started) log('jobs: the two sides are compared by the next jobs run or status, once both have ended');
+  if (code === GAVE_UP) log('GAVE UP: no result from this PC, its wait in the line ran out (its own line above says after how long)');
+  return code;
+}
+
+// Compares every pair of which both sides have ended and that has not been compared.
+function settle(github = twin, log = console.log) {
+  let open;
+  try {
+    open = github.uncompared();
+  } catch (e) {
+    return log(`jobs: GitHub's side can't be read now, so nothing is compared: ${e.message}`);
+  }
+  for (const pair of open) {
+    try {
+      github.compare(pair);
+    } catch (e) {
+      log(`jobs: ${pair.job} at ${pair.commit.slice(0, 8)} can't be compared: ${e.message}`);
+    }
+  }
+}
+
+// ---------- words ----------
+
+function brief(opts) {
+  const tail = `${opts.job}${opts.only ? ` --only "${opts.only}"` : ''}`;
+  const commit = headCommit();
+  return `Run one test job and report its result. Change no file of the repository.
+1. Check out commit ${commit} of acemagex/Faetouched.
+2. Run: node tools/jobs.js here ${tail}
+   It takes minutes, so run it in the background. Run it once. Mend nothing, whatever it says.
+3. Answer with its last lines, from the first "JOB VERDICT" to "JOB END", unchanged. If there is no "JOB END", say what stopped it.
+Upload nothing, and print no file of Minecraft's own. If the network refuses a host, name the host and stop.
+A failing result is a result: the code may be broken on purpose.`;
+}
+
+function whereText(opts, state) {
+  const job = JOBS[opts.job];
+  const at = route(state);
+  return [
+    `${opts.job}: ${job.what}`,
+    `  this PC   yes, ${state.line} build(s) and whole turn(s) wait in its line`,
+    `  GitHub    ${job.notOnGithub ? `no: ${job.notOnGithub}` : state.github ? `not now: ${state.github}` : 'yes, at once'}`,
+    `  cloud     ${job.notOnGithub ? `no: ${job.notOnGithub}` : 'only as a session that someone starts (node tools/jobs.js brief): it costs plan usage, its result is not proven, and nobody has tried it yet'}`,
+    `  now: ${at.counts === 'github' ? 'GitHub' : at.beside ? 'this PC, and GitHub beside it' : 'this PC'}. ${at.why.join('; ')}`,
+  ].join('\n');
+}
+
+function statusText({ githubDecides, pairsNeeded }, pairs, line, active) {
+  return [
+    `whose result counts: ${githubDecides ? 'this PC\'s, and GitHub\'s for the jobs marked "proven"' : 'this PC\'s alone (githubDecides is off in tools/jobs.json)'}`,
+    `this PC: ${line} build(s) and whole turn(s) wait (node tools/headless-test.js slots)`,
+    `GitHub: ${active}`,
+    ...Object.entries(JOBS).map(([name, job]) => {
+      const p = proven(name, pairs, pairsNeeded);
+      return `  ${name.padEnd(16)} ${job.notOnGithub ? 'this PC only' : `${p.ok ? 'proven: ' : ''}${p.why}`}`;
+    }),
+  ].join('\n');
+}
+
+const USAGE = `usage: node tools/jobs.js run|where|here|brief <job> [--only <name prefix>] [--where pc], or status
+jobs: ${Object.keys(JOBS).join(', ')}`;
+
+function parseArgs(argv) {
+  const [verb, ...rest] = argv;
+  if (verb === 'status' && !rest.length) return { command: verb };
+  if (!['run', 'where', 'here', 'brief'].includes(verb)) throw new Error(USAGE);
+  const opts = { command: verb };
+  const kept = [];
+  while (rest.length) {
+    const a = rest.shift();
+    if (a === '--where' && verb === 'run') {
+      opts.where = rest.shift();
+      if (opts.where !== 'pc') throw new Error('--where takes pc only: GitHub\'s side starts by itself, and a cloud session is started by a session (brief)');
+    } else kept.push(a);
+  }
+  const { job, only } = twin.parseArgs(['local', ...kept]); // the same names and the same plain words
+  return { ...opts, job, ...(only ? { only } : {}) };
+}
+
+async function main() {
+  try {
+    const opts = parseArgs(process.argv.slice(2));
+    if (opts.command === 'here') here(opts);
+    else if (opts.command === 'run') process.exitCode = await run(opts);
+    else if (opts.command === 'where') console.log(whereText(opts, look(opts)));
+    else if (opts.command === 'brief') {
+      if (JOBS[opts.job].notOnGithub) throw new Error(`no cloud session can run it: ${JOBS[opts.job].notOnGithub}`);
+      console.log(brief(opts));
+    } else {
+      settle();
+      let active;
+      try {
+        active = `${twin.activeRuns()} of at most ${twin.MAX_ACTIVE} runs wait or run`;
+      } catch (e) {
+        active = `can't be asked now (${e.message})`;
+      }
+      console.log(statusText(readSwitch(), twin.readPairs(), waitingHere(), active));
+    }
+  } catch (e) {
+    console.error(`jobs: ${e.message}`);
+    process.exitCode = 2;
+  }
+}
+
+if (require.main === module) main();
+
+module.exports = { NO_RESULT, proven, route, run, settle, waitingHere, readSwitch, parseArgs, whereText, statusText, brief };

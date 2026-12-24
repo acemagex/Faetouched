@@ -3,12 +3,14 @@ title: Performance & Rendering Mods
 summary: Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Performance & Rendering Mods
 
 Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries. **Start with [What Makes the Pack Hitch](../../hitches.md)** for what costs smoothness and how to measure a change.
+
+Research: [every performance mod for 1.21.1](../../../../reference/research/2026-12-24-performance-mods.md) and [Java memory and collectors](../../../../reference/research/2026-12-24-java-memory.md) (2026-12-24, proposals only).
 
 | Mod | Summary |
 |---|---|
@@ -22,3 +24,5 @@ Worldgen acceleration, client rendering/shaders, threading diagnostics, and core
 | [Sodium](sodium.md) | Rendering engine replacement that improves frame rates and reduces lag spikes. |
 | [Structure Layout Optimizer](structure_layout_optimizer.md) | Speeds up vanilla jigsaw layout and the placing of big structure NBT pieces, meant to leave what generates unchanged. |
 | [Unium](unium.md) | Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false. |
+
+**What every mod does each tick and frame** (read, not measured), with the twenty worst: [the audit of 2026-12-24](../../../../reference/research/2026-12-24-tick-and-frame-audit.md).

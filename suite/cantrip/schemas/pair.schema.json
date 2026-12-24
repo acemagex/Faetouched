@@ -15,11 +15,11 @@
       "description": "The file format: 1."
     },
     "spell": {
-      "$ref": "common.schema.json#/$defs/id",
+      "$ref": "common.schema.json#/$defs/spellId",
       "description": "The spell file."
     },
     "glyph": {
-      "$ref": "common.schema.json#/$defs/id",
+      "$ref": "common.schema.json#/$defs/glyphId",
       "description": "The glyph file."
     },
     "stats": {
@@ -56,20 +56,21 @@
       "type": "object",
       "description": "\"<path>|<list>\" (or just \"<list>\" for the root) to piece calls appended to that child list; the piece must open the list.",
       "additionalProperties": {
-        "$ref": "common.schema.json#/$defs/pieceList"
+        "$ref": "common.schema.json#/$defs/pieceList",
+        "minItems": 1
       }
     },
     "add_tags": {
       "type": "array",
       "items": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/tagId"
       },
       "description": "Tags the spell gains."
     },
     "add_damage_types": {
       "type": "array",
       "items": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/elementId"
       },
       "description": "Element IDs the spell gains; the spell's damage types must still be among its tags."
     },
