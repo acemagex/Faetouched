@@ -10,9 +10,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleUnaryOperator;
+import java.util.function.IntToDoubleFunction;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 /**
  * The biped on its later model ({@code beast.json}), which runs on all fours: moved over blocks as {@link WalkTest} moves the
@@ -318,6 +320,49 @@ class RunTest {
         g.animate(2);
         g.fit(2, new Vector3d(1000, -50, 0.5), YAW, true, false, (x, z, highest, lowest) -> Double.NaN);
         assertTrue(!g.walker.working(), "50 blocks lower, in the air, it is drawn as it is animated");
+    }
+
+    /** {@code g} and one never hidden, side by side on flat ground, {@code bone} of the first scaled as given; every moment must be a place to draw at, and in the end both stand alike. */
+    private static void hidden(final String bone, final IntToDoubleFunction scale) {
+        final Giant g = Giant.beast("sprint", file(true));
+        final Giant never = Giant.beast("sprint", file(true));
+        for (int i = 0; i < 240; i++) {
+            final double time = i / 60.0;
+            final Vector3d at = new Vector3d(7.005 * time, 0, 0.5);
+            g.animate(time);
+            never.animate(time);
+            final float s = (float) scale.applyAsDouble(i);
+            g.bone(bone).updateScale(s, s, s);
+            g.fit(time, at, YAW, true, true, (x, z, highest, lowest) -> 0);
+            never.fit(time, at, YAW, true, true, (x, z, highest, lowest) -> 0);
+            for (final String name : g.rig.bones) {
+                final GeoBone b = g.bone(name);
+                assertTrue(Double.isFinite(b.getPosX() + b.getPosY() + b.getPosZ() + b.getRotX() + b.getRotY() + b.getRotZ()), bone + " scaled to nothing: in frame " + i + " " + name + " is drawn nowhere");
+            }
+        }
+        for (final String name : g.rig.bones) assertEquals(1, Math.abs(turn(g, name).dot(turn(never, name))), 1e-4, bone + " scaled to nothing once: " + name + " stands as if it never was");
+    }
+
+    @Test
+    void aBoneScaledToNothingHarmsNothingAfterIt() {
+        // a clip hides a part by scaling it to nothing; the next moment it is back
+        for (final String bone : new String[] {"left_hand", "left_forearm", "left_arm", "left_foot", "body", "leshy"}) hidden(bone, i -> i == 60 ? 0 : 1);
+        // and one that grows out of nothing is first seen with no size at all
+        hidden("leshy", i -> Math.min(1, i / 30.0));
+    }
+
+    @Test
+    void aSmallOneOnAllFoursDoesNotLeanUpABlockItCannotClimb() {
+        // a block's side right in front of it, four of its own blocks high: no slope to lean with
+        final Giant g = Giant.beast("sprint", file(true));
+        g.ownSize = 0.25;
+        double most = 0;
+        for (int i = 0; i < 180; i++) {
+            g.animate(i / 60.0);
+            g.fit(i / 60.0, new Vector3d(0, 0, 0.5), YAW, true, true, ground(x -> x < 0.15 ? 0 : 1));
+            most = Math.max(most, Math.toDegrees(Math.abs(g.walker.leaned())));
+        }
+        assertTrue(most < 5, "it leans " + most + " degrees");
     }
 
     private static Quaternionf turn(final Giant g, final String bone) {
