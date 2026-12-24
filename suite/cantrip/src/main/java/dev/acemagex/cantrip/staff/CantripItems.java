@@ -21,18 +21,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /** What Cantrip registers for items and players: its two components, the caster's data, the sync channel, the hooks behind its
- *  item classes. It registers no staff of its own but a test one: the pack's staves are the pack's. */
+ *  item classes, and the broken staff. It registers no staff of its own but a test one: the pack's staves are the pack's. */
 public final class CantripItems {
 
     private CantripItems() {
@@ -51,7 +54,9 @@ public final class CantripItems {
     /** {@code cantrip:statuses} on every living entity: statuses, wards and the break meter [contract 4]. */
     public static final Supplier<AttachmentType<Keeping>> KEEPING = ATTACHMENTS.register("statuses", () -> AttachmentType.builder(Keeping::of).serialize(Worlds.KEEPING).build());
 
-    private static final DeferredRegister.Items TEST_ITEMS = DeferredRegister.createItems(Cantrip.MOD_ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Cantrip.MOD_ID);
+    /** {@code cantrip:broken_staff}: what is left of a staff that broke. A plain item; the pack says what it burns for and is made into. */
+    public static final DeferredItem<Item> BROKEN_STAFF = ITEMS.registerSimpleItem("broken_staff");
     /** {@code cantrip:test_staff}, only under {@code -Dcantrip.test=true}. */
     public static final ResourceLocation TEST_STAFF = Cantrip.id("test_staff");
 
@@ -63,9 +68,12 @@ public final class CantripItems {
         COMPONENTS.register(modBus);
         ATTACHMENTS.register(modBus);
         if (Cantrip.TEST) {
-            TEST_ITEMS.registerItem(TEST_STAFF.getPath(), StaffItem::new, new Item.Properties());
-            TEST_ITEMS.register(modBus);
+            ITEMS.registerItem(TEST_STAFF.getPath(), StaffItem::new, new Item.Properties());
         }
+        ITEMS.register(modBus);
+        modBus.addListener(BuildCreativeModeTabContentsEvent.class, e -> {
+            if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) e.accept(BROKEN_STAFF);
+        });
         modBus.addListener(RegisterHeddleEvent.class, CantripItems::registerHeddle);
         ItemHooks.install(new Hooks());
     }
