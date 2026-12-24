@@ -90,7 +90,7 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 | `when` | What must hold for the line: see below | Readings and pools only |
 | `colour` | What the contents of a [vessel](vessel.md) are drawn in while no stage says otherwise | `#rrggbb`; default: the fluid's own |
 
-**A `when`** names readings, levels or pools, up to 16, and says where each must stand: `any` is more than 0, `none` is exactly 0, and `{ "min": 3, "max": 9 }` is from the one to the other, both included; either may be left out. All of them must hold.
+**A `when`** names readings, levels or pools, up to 16, and says where each must stand: `any` is more than 0, `none` is exactly 0, and `{ "min": 3, "max": 9 }` is from the one to the other, both included; either may be left out. All of them must hold. The rest of a pool that is too little for a bite is still `any`: for "there is enough to eat", give `min` the size of a bite.
 
 A line after one with no `when` is never reached, and is refused.
 
@@ -132,7 +132,7 @@ A line after one with no `when` is never reached, and is refused.
 | `at` | The stations it runs on | 1 to 64 IDs; required |
 | `takes` | What a hand lays down to start it: an item, or `#` and a tag; at a vessel, a batch (below). Without it, the process [grows](site.md) by itself in every empty place, and is the only one its stations have. Stacks and vessels grow nothing | Optional |
 | `away` | With nobody there it goes on, or stands still, or goes on for so many ticks | `goes_on` (default), `waits`, or 1 to 6,307,200,000 |
-| `spoils_away` | With nobody there a dose may go over its window. Otherwise it stops halfway through it | Default false |
+| `spoils_away` | With nobody there a dose may go over its window. Otherwise one that could go over stops halfway through it | Default false |
 | `stages` | What the work goes through; it starts in the first | 1 to 64; required |
 
 An item starts the process that names it, before one that names a tag it is in. Two tags may overlap: the first process by ID goes. Two processes that take the same at one station are refused.

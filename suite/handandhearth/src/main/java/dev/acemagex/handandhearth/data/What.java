@@ -2,6 +2,7 @@ package dev.acemagex.handandhearth.data;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import java.util.function.Predicate;
 import net.minecraft.resources.ResourceLocation;
@@ -10,7 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 public record What<I>(Either<I, ResourceLocation> is) {
 
     static <I> Codec<What<I>> codec(final Codec<I> items) {
-        final Codec<ResourceLocation> tag = Codec.STRING.comapFlatMap(s -> ResourceLocation.read(s.substring(1)), id -> "#" + id);
+        final Codec<ResourceLocation> tag = Codec.STRING.<ResourceLocation>comapFlatMap(s -> ResourceLocation.read(s.substring(1)), id -> "#" + id)
+                .validate(id -> id.getPath().isEmpty() ? DataResult.error(() -> "it names no tag") : DataResult.success(id));
         final Predicate<Dynamic<?>> hash = d -> d.asString().result().filter(s -> s.startsWith("#")).isPresent();
         return Strict.either(hash, tag, items).xmap(e -> new What<>(e.swap()), w -> w.is().swap());
     }

@@ -26,6 +26,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -465,6 +468,7 @@ class DefinitionsTest {
         process("\"at\": [\"test:station\"]", "\"at\": [\"test:other\"]", "at: no station file test:other has loaded");
         process("\"at\": [\"test:station\"]", "\"at\": [\"test:station\", \"test:station\"]", "at: a station is named twice");
         process("\"takes\": \"egg\"", "\"takes\": \"#Not a tag\"", "takes: ");
+        process("\"takes\": \"egg\"", "\"takes\": \"#\"", "takes: it names no tag");
         process("\"away\": 5000", "\"away\": \"sleeps\"", "away: \"sleeps\" is not one of goes_on, waits");
         process("\"away\": 5000", "\"away\": 0.5", "away: 0.5 is not from 1 to ");
         process("\"spoils_away\"", "\"spoils\"", "unknown key \"spoils\"");
@@ -484,7 +488,7 @@ class DefinitionsTest {
         process("\"count\": 3", "\"count\": 65", "lift: right: count: 65 is not from 1 to 64");
         process("\"count\": 3", "\"count\": 1.5", "lift: right: count: 1.5 is not a whole number");
         process("\"run\": { \"type\": \"x\" }", "\"run\": {}", "stage one: lift: right: run: an outcome has a type");
-        process("\"name\": \"two\",", "\"name\": \"one\",", "stage one: ");
+        process("{ \"name\": \"three\" }", "{ \"name\": \"three\" }, { \"name\": \"three\" }", "stage three: there are two stages of this name");
         process("\"name\": \"hunger\"", "\"name\": \"food\"", "dose food: there are two doses of this name");
     }
 
@@ -509,7 +513,17 @@ class DefinitionsTest {
         refusedStage("\"doses\": [{ \"name\": \"t\", \"gains\": 1, \"right\": { \"min\": -5, \"max\": -1 } }]", "right: a dose is never less than 0");
         refusedStage("\"doses\": [{ \"name\": \"t\", \"eats\": \"leaves\", \"gains\": [{ \"add\": 1, \"short_of\": \"leaves\" }] }]", "a dose that eats cannot gain by going short");
         refusedStage("\"doses\": [{ \"name\": \"t\", \"gains\": [] }]", "gains: 0 of them");
+        refusedStage("\"doses\": [{ \"name\": \"t\", \"gains\": 1, \"eats\": \"grass\" }]", "at test:station: stage one: dose t: eats: it has no pool \"grass\"");
         refused(Read.of(FULL, stage("\"lift\": { \"right\": \"piece\" }").replace("\"takes\": \"egg\", ", "")), "process file test:p0", "what starts by itself cannot be laid down again");
+    }
+
+    @Test
+    void aFileThatIsTooLongIsRefused() {
+        final UnaryOperator<String> all = one -> IntStream.range(0, 17).mapToObj(i -> one.replace("N", "n" + i)).collect(Collectors.joining(", "));
+        refused(Read.of("{ \"format\": 1, \"pools\": { " + all.apply("\"N\": { \"holds\": 1 }") + " } }"), "station file test:station", "pools: 17 of them, not up to 16");
+        refusedStage("\"doses\": [" + all.apply("{ \"name\": \"N\", \"gains\": 1 }") + "]", "doses: 17 of them, not from 0 to 16");
+        refusedStage("\"doses\": [{ \"name\": \"t\", \"gains\": [" + all.apply("{ \"add\": 1 }") + "] }]", "gains: 17 of them, not from 1 to 16");
+        refused(Read.of(FULL, plain(all.apply("{ \"name\": \"N\" }, { \"name\": \"Na\" }, { \"name\": \"Nb\" }, { \"name\": \"Nc\" }"))), "process file test:p0", "stages: 68 of them, not from 1 to 64");
     }
 
     @Test
