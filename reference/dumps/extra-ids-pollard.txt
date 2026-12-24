@@ -1,4 +1,4 @@
-# CR-8 and CR-10 (Pollard 0.2.0): what suite/pollard registers and ships; pollard is the mod ID of suite/pollard (gradle.properties),
+# CR-8, CR-10 and CR-11 (Pollard 0.3.0): what suite/pollard registers and ships; pollard is the mod ID of suite/pollard (gradle.properties),
 # not in reference/modlist.csv until it is installed.
 # the Heddle target kind (suite/pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java)
 pollard:tree
@@ -15,3 +15,10 @@ pollard:wedge
 pollard:notch
 pollard:saw
 pollard:wedges
+# the felled log: its entity (log/Logs.java); its target kind (log/LogKind.java), and the Stint target file and sequence of the same name
+# (data/pollard/stint/target/log.json, sequence/log.json); its step types (log/CutStep.java) and their Heddle scene (log/CutPicks.java)
+pollard:felled_log
+pollard:log
+pollard:limb
+pollard:buck
+pollard:cut
