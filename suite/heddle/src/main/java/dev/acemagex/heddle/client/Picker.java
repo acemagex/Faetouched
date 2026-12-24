@@ -201,7 +201,7 @@ final class Picker implements Picks {
      * the player's ray in the wrong world, and its answer would be the frame's last. What was found in the player's own
      * level stands meanwhile.
      */
-    private static boolean elsewhere() {
+    static boolean elsewhere() {
         final Minecraft mc = Minecraft.getInstance();
         return mc.player != null && mc.level != null && mc.level != mc.player.level();
     }
@@ -417,19 +417,33 @@ final class Picker implements Picks {
         if (mc.options.keyUse.matches(e.getKey(), e.getScanCode())) fresh[1] = true;
     }
 
+    /** What an event of a key is to the picker: a press, a repeat of the press a volume took, or none of a volume's. */
+    enum Press { NEW, REPEAT, OTHER }
+
+    /**
+     * Tells them apart. {@code fresh}: the key went down since its last event; {@code held}: a volume took its last press, and no
+     * tick has seen the key up since. A key that came up and went down again between two ticks is both, and is a press.
+     */
+    static Press press(final boolean fresh, final boolean held) {
+        if (fresh) return Press.NEW;
+        return held ? Press.REPEAT : Press.OTHER;
+    }
+
     /** {@code InteractionKeyMappingTriggered}, at {@code HIGH}: a fresh press goes to the nearest volume under the crosshair taking that button; its repeats too. */
     void onInteraction(final InputEvent.InteractionKeyMappingTriggered e) {
         final PickButton button = e.isAttack() ? PickButton.ATTACK : e.isUseItem() ? PickButton.USE : null;
         if (button == null) return;
         final int b = button.ordinal();
-        final boolean wasFresh = fresh[b];
+        final boolean held = taken[b] || (stroke != null && stroke.button == button);
+        final Press press = press(fresh[b], held);
         fresh[b] = false;
         final Minecraft mc = Minecraft.getInstance();
-        if (taken[b] || (stroke != null && stroke.button == button)) {
+        if (press == Press.REPEAT) {
             cancelRepeat(e, mc);   // a repeat of a press a volume took: the volume's, wherever the crosshair is
             return;
         }
-        if (!wasFresh) return;
+        if (press == Press.OTHER) return;
+        if (held) up(button);   // no tick saw it come up in between
         pick(1F);   // the tick re-picked the game's hit just before the key bindings; so do we
         final Target t = pressable[b];
         if (t == null) return;

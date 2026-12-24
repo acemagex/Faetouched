@@ -29,7 +29,7 @@ modBus.addListener(RegisterHeddleClientEvent.class, e -> e.scene(MY_SCENES, new 
 HeddleClientApi.scenes().put(MY_SCENES, scene);
 ```
 
-`put` refuses an ID nobody registered and a zone point in a scene whose target is not a zone. Putting a scene again replaces the last one for that target; a drawing whose key and form did not change keeps what this client did to it (points appended to a ribbon, marks, a meter's override). `SceneHandle.putDrawing` stamps a drawing on this client alone (a crack under the player's own hit, shown before the server's word) until the next `put`.
+`put` refuses an ID nobody registered and a zone point in a scene whose target is not a zone. Putting a scene again replaces the last one for that target; a drawing whose key and form did not change keeps what this client did to it (points appended to a ribbon, marks, a meter's override). `SceneHandle.putDrawing` stamps a drawing on this client alone (a crack under the player's own hit, shown before the server's word) until the next `put`; another drawing stamped under the same key replaces it, appended points included.
 
 ## Frames
 

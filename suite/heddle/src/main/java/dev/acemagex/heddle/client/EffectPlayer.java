@@ -47,7 +47,8 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     private final ClientEntities entities;
     private final Hooks hooks;
     private volatile Map<ResourceLocation, EffectFile> files = Map.of();
-    private final Map<JsonElement, ParticleOptions> particles = new HashMap<>();
+    /** Empty for one that cannot be read, so that it is not read again for every burst. */
+    private final Map<JsonElement, Optional<ParticleOptions>> particles = new HashMap<>();
     private final Set<String> logged = new HashSet<>();
     private final RandomSource random = RandomSource.create();
 
@@ -126,8 +127,8 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
         for (final EffectFile.Burst b : file.particles()) {
             ParticleOptions options = particles.computeIfAbsent(b.particle(), j -> {
                 final DataResult<ParticleOptions> r = ParticleTypes.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, level.registryAccess()), j);
-                return r.resultOrPartial(msg -> once("particle " + call.effect() + j, "Heddle: a particle of {} not read: {}", call.effect(), msg)).orElse(null);
-            });
+                return r.resultOrPartial(msg -> once("particle " + call.effect() + j, "Heddle: a particle of {} not read: {}", call.effect(), msg));
+            }).orElse(null);
             if (options == null) continue;
             if (b.tint() && call.argb() != 0 && options instanceof DustParticleOptions dust) {
                 final int c = call.argb();
@@ -242,8 +243,10 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
         draw(id, l);
     }
 
+    /** Another level: the runs end, and the particles are read again, since another world's registries may hold what these lacked. */
     private void endAll() {
         for (final Long id : java.util.List.copyOf(live.keySet())) end(id);
+        particles.clear();
     }
 
     private void end(final long id) {
@@ -266,10 +269,12 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
             runsLevel = mc.level;
             return;
         }
+        // the client ticks on in a paused game, where particles wait to burst all at once and the server's count stands still
+        final boolean still = mc.isPaused() || !mc.level.tickRateManager().runsNormally();
         for (final Map.Entry<Long, Live> e : java.util.List.copyOf(live.entrySet())) {
             final Live l = e.getValue();
             final EffectFile file = files.get(l.run.call().effect());
-            final dev.acemagex.heddle.scene.RunCountdown.Step step = l.count.tick(file == null ? 5 : file.repeat());
+            final dev.acemagex.heddle.scene.RunCountdown.Step step = l.count.tick(file == null ? 5 : file.repeat(), still);
             if (step == dev.acemagex.heddle.scene.RunCountdown.Step.END || !anchored(mc.level, l.run)) {
                 end(e.getKey());
                 continue;

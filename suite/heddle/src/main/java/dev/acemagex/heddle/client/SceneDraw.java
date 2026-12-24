@@ -136,7 +136,7 @@ final class SceneDraw {
         grains.trim();
         // 0.16.1 (B-192): first, before any prop, drawing or body: the world's depth for the x-ray guides, which a wall then
         // hides and their own body (not yet drawn, so not in the copy) does not; it catches its own failures
-        if (guides != null) guides.capture(scenes);
+        if (guides != null) guides.capture(scenes, new ClientFrames(mc.level, entities, 1F));
         if (outlines != null) outlines.captureWorld();
         final MultiBufferSource.BufferSource source;
         if (ClientConfig.cueDraw() == CueService.DrawPath.SHARED) {
@@ -199,7 +199,6 @@ final class SceneDraw {
             pose.popPose();
         }
         end(source, used);
-        hooks.geo().ifPresent(GeoHook::endFrame);
     }
 
     /**
