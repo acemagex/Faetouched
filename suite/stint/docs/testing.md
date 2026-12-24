@@ -33,6 +33,7 @@ A plain test that starts the registries (`Bootstrap.bootStrap()`) gives the game
 - `node tools/suite-schemas.js` validates `target.schema.json`, `sequence.schema.json`, and `pattern.schema.json` against every marked JSON block in `suite/stint/docs/`.
 - `node tools/suite-typings.js` verifies `suite/stint/typings/stint.d.ts` against Java KubeJS bindings.
 - `node tools/suite.js world-faults --mod stint` runs `suite/stint/testing/world.json` and `world-faults.json` (plus `behaviours.json`) on a bare server, proving every marked world behaviour is watched over ticks and caught when faulted.
+- **How long a row list takes:** on 2026-12-24 the 84 rows before `piece-place` took about seven minutes and the 18 `piece-` and `craft-` rows after them eight seconds. A fault is judged at its own row, so a set of faults for the late rows is quick on a command list that holds only `place-loaded` and those rows. It no longer shows whether an older row breaks first, as the full list does.
 
 ## 3. Bare Server & Test Switch
 

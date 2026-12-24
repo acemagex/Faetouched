@@ -228,6 +228,129 @@ const run = (e, id, opts = NOW, want = {}) => s.acquireSlot({ scratch: e.scratch
     assert.match(s.status(e.scratch, { ...e.deps }), /bare +series by pid 4001 .*\(faults\), now: fault 7/);
   });
 
+  // ---- giving way to a whole turn
+  const whole = (e, opts = NOW) => s.acquireAll({ scratch: e.scratch, ...opts }, { what: 'a timed run' }, e.deps);
+  const collects = (e, pid, but = []) => s.ALL_SLOTS.filter((n) => !but.includes(n)).forEach((n) => lock(e, n, pid, { command: 'whole', whole: `${pid}-x`, collecting: true, ...(/^build/.test(n) ? { build: true } : {}) }));
+  const clear = (e, pid) => s.ALL_SLOTS.filter((n) => (read(e, n) || {}).toolPid === pid).forEach((n) => fs.rmSync(s.lockFile(e.scratch, n)));
+
+  await test('a waiting series goes before a whole turn only if it queued before it; a run also if it waited when the last turn ended', async () => {
+    const e = setUp([node(4001)]);
+    const now = Date.now();
+    put(path.join(e.scratch, 'slots', 'whole-last.json'), { id: 'x', ended: now + 120000 }); // every ticket here waited at that moment
+    ticket(e, 'bare', 4001, now + 60000, { series: true });
+    (await whole(e)).release();
+    put(path.join(e.scratch, 'slots', 'whole-last.json'), { id: 'x', ended: now + 120000 });
+    for (const t of tickets(e)) fs.rmSync(path.join(e.scratch, 'slots', 'queue', t));
+    ticket(e, 'bare', 4001, now + 60000);
+    await assert.rejects(whole(e), /1 waiting run\(s\) or build\(s\) go first/, 'control: a run, or a series of an older copy');
+    for (const t of tickets(e)) fs.rmSync(path.join(e.scratch, 'slots', 'queue', t));
+    ticket(e, 'bare', 4001, 1, { series: true });
+    await assert.rejects(whole(e), /go first/, 'an older series');
+  });
+
+  await test('a waiting series says in its ticket that it is one', async () => {
+    const e = setUp([node(4001), node(4002), node(4003)]);
+    for (const [i, slot] of s.BARE_SLOTS.entries()) lock(e, slot, 4001 + i);
+    const waits = series(e, { wait: 1 });
+    await until('it waits', () => tickets(e).length === 1);
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(e.scratch, 'slots', 'queue', tickets(e)[0]), 'utf8')).series, true);
+    fs.rmSync(s.lockFile(e.scratch, 'bare'));
+    (await waits).release();
+  });
+
+  await test('a whole turn waits for nothing but the series: the next run starts no server, the series lets go and comes back, the run goes on in it', async () => {
+    const e = setUp([node(4100)]);
+    const h = await series(e);
+    collects(e, 4100, ['bare']);
+    const first = await run(e, h.lock.series, { wait: 1 }); // each time it has the slot one run goes first
+    assert.strictEqual(s.asksToGiveWay(h), false);
+    first.release();
+    let second = null;
+    const waits = run(e, h.lock.series, { wait: 0.02 }).then((x) => (second = x)); // 1.2 s, and the time away does not count
+    waits.catch(() => {});
+    await until('it asks', () => s.asksToGiveWay(h));
+    const back = s.giveWay(e.scratch, h);
+    assert.strictEqual(read(e, 'bare'), null);
+    await until('the run knows', () => e.said.some((x) => /gave way to a whole turn and comes back/.test(x)));
+    let looks = 0;
+    const list = e.list.slice.bind(e.list);
+    e.list.slice = () => { looks++; return list(); };
+    await pause(2000);
+    delete e.list.slice;
+    assert.deepStrictEqual([second, looks, tickets(e)], [null, 0, []], 'it waits without a ticket and without listing the processes');
+    clear(e, 4100);
+    const h2 = await series(e, NOW, { series: { minutes: 5, id: h.lock.series } });
+    back();
+    await waits;
+    assert.deepStrictEqual([second.slot, second.lock.series], ['bare', h.lock.series]);
+    second.release();
+    h2.release();
+    assert.strictEqual(fs.existsSync(s.awayFile(e.scratch, h.lock.series)), false);
+  });
+
+  await test('it does not give way while anything else keeps the turn waiting, nor for a turn that does not collect yet', async () => {
+    const cases = {
+      'a turn that only queues': (e) => ticket(e, 'whole', 4100, 1, { id: '4100-x' }),
+      'a build': (e) => { collects(e, 4100, ['bare', 'build-1']); lock(e, 'build-1', 4001, { build: true }); },
+      'a series of an older copy': (e) => { collects(e, 4100, ['bare', 'bare-2']); lock(e, 'bare-2', 4001, { command: 'series', series: 'old' }); },
+      'a server outside the slots': (e) => { collects(e, 4100, ['bare']); e.list.push({ pid: 7001, ppid: 1, name: 'java.exe', cmd: 'java @libraries/net/neoforged/neoforge/21.1.265/win_args.txt', memGb: 1 }); },
+      'control': (e) => { collects(e, 4100, ['bare', 'bare-2']); lock(e, 'bare-2', 4001, { command: 'series', series: 'new', yields: true }); },
+    };
+    for (const [name, scene] of Object.entries(cases)) {
+      const e = setUp([node(4100), node(4001)]);
+      const h = await series(e);
+      (await run(e, h.lock.series)).release();
+      scene(e);
+      let got = null;
+      run(e, h.lock.series, { wait: 1 }).then((x) => (got = x), () => {});
+      await until(name, () => got || s.asksToGiveWay(h));
+      assert.strictEqual(Boolean(got), name !== 'control', name);
+      if (got) got.release();
+      h.release();
+    }
+  });
+
+  await test('a series that gave way and was killed: its runs queue alone', async () => {
+    const e = setUp([node(4003)]);
+    put(s.awayFile(e.scratch, 'gone'), { toolPid: 4003 });
+    await assert.rejects(run(e, 'gone'), /gave way to a whole turn/);
+    let a = null;
+    run(e, 'gone', { wait: 1 }).then((x) => (a = x), () => {});
+    await pause(300);
+    assert.strictEqual(a, null);
+    e.list.pop();
+    await until('it goes on at its next look, not at the next full one', () => a, 5000);
+    assert.ok(a.slot === 'bare' && !a.lock.series);
+    a.release();
+  });
+
+  await test('one that gave way queues behind the turn it made way for, and slots says so', async () => {
+    const e = setUp();
+    e.deps.pollMs = 60;
+    const h = await series(e);
+    (await run(e, h.lock.series)).release();
+    let turn = null;
+    const turns = whole(e, { wait: 1 }).then((x) => (turn = x));
+    let next = null;
+    const runs = run(e, h.lock.series, { wait: 1 });
+    runs.then((x) => (next = x), () => {});
+    // The run may come before the turn collects: then it works, and the one after it asks.
+    await until('it asks', () => { if (next) next.release(); return s.asksToGiveWay(h) || turn; });
+    if (!s.asksToGiveWay(h) && !turn) await until('it asks', () => s.asksToGiveWay(h));
+    const back = s.giveWay(e.scratch, h);
+    let again = null;
+    const comes = series(e, { wait: 1 }, { series: { minutes: 5, id: h.lock.series } }).then((x) => (again = x));
+    await turns;
+    assert.strictEqual(again, null);
+    await until('its ticket', () => tickets(e).some((x) => x.startsWith('bare')));
+    assert.match(s.status(e.scratch, e.deps), /\(faults\), a series that gave way to a whole turn, gives up/);
+    turn.release();
+    await comes;
+    back();
+    if (!next) (await runs).release();
+    again.release();
+  });
+
   await test('no series or whole turn inside a series', async () => {
     const e = setUp();
     e.deps.env = { [s.SERIES_ENV]: 'a' };
@@ -285,6 +408,28 @@ const run = (e, id, opts = NOW, want = {}) => s.acquireSlot({ scratch: e.scratch
     fs.writeFileSync(path.join(e.scratch, 'slots', `series-${d.child.pid}.stop`), '');
     assert.strictEqual(await d.end, 1, d.text());
     assert.strictEqual(s.liveLocks(e.scratch, s.listProcesses(), () => {}).length, 0);
+  });
+
+  // A client that runs on this machine, in whoever's turn, would keep the test's own whole turn waiting.
+  const quiet = free && !s.clientsOutside(s.listProcesses(), []).length;
+  if (!quiet) console.log('SKIPPED: the test of both commands together needs 6.5 GB of free memory and no running Minecraft client');
+  if (quiet) await test('both commands: a whole turn starts between two runs of a series, which then goes on in it', async () => {
+    const e = setUp();
+    const c = command(e, 5, 3, 9000);
+    await until('it runs', () => /RUN 0/.test(c.text()));
+    const w = spawn(process.execPath, [path.join(__dirname, 'headless-test.js'), 'whole', '--scratch', e.scratch, '--what', 'a test', '--minutes', '1', '--wait', '2', '--', process.execPath, '-e', 'setTimeout(() => {}, 2000)']);
+    let said = '';
+    let heldAt = '';
+    for (const x of [w.stdout, w.stderr]) x.on('data', (d) => { said += d; if (!heldAt && /WHOLE COMPUTER HELD|HELD/.test(said)) heldAt = c.text(); });
+    const left = () => fs.readdirSync(path.join(e.scratch, 'slots')).filter((x) => /away/.test(x)).length;
+    await until('it gives way', () => /SERIES GIVES WAY/.test(c.text()), 60000);
+    assert.strictEqual(left(), 1);
+    await until('it goes on', () => /RUN 1/.test(c.text()), 60000);
+    assert.strictEqual(left(), 0, 'the word that it will be back is gone once it is');
+    assert.strictEqual(await c.end, 7, c.text() + said);
+    assert.deepStrictEqual(heldAt.match(/RUN.*/g), ['RUN 0 bare in the series'], `the turn began after the first run\n${c.text()}\n${said}`);
+    assert.match(c.text(), /RUN 0[\s\S]*SERIES GIVES WAY[\s\S]*SERIES GOES ON \(bare\)[\s\S]*RUN 1 bare in the series[\s\S]*RUN 2 bare in the series[\s\S]*SERIES LET GO/);
+    assert.deepStrictEqual(fs.readdirSync(path.join(e.scratch, 'slots')).filter((x) => /away|lock|build/.test(x)), []);
   });
 
   for (const r of roots) fs.rmSync(r, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

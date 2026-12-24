@@ -1132,6 +1132,11 @@ public final class Engine implements Stints, StintRecords {
         return act(player, target, step, new dev.acemagex.stint.step.TraceStep.Sample(stroke, at));
     }
 
+    @Override
+    public ActResult strike(final ServerPlayer player, final TargetIdentity target, final String step, final String prop) {
+        return act(player, target, step, new dev.acemagex.stint.step.HammerStep.Blow(prop));
+    }
+
     public ActResult act(final ServerPlayer player, final TargetIdentity target, final String step, final Object act, final ActSource source) {
         return act(player, target, step, act, source, false);
     }

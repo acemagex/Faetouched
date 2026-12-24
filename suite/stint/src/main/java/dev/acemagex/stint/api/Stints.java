@@ -31,6 +31,9 @@ public interface Stints {
      */
     ActResult trace(ServerPlayer player, TargetIdentity target, String step, int stroke, net.minecraft.world.phys.Vec3 at);
 
+    /** One blow of an open {@code stint:hammer} step on one of its props, from the server: as a player's own, their tool looked at (since 0.17.0). */
+    ActResult strike(ServerPlayer player, TargetIdentity target, String step, String prop);
+
     /**
      * An act on an open live step with no player, from the mechanic's own world side (an entity of its own reporting;
      * Stint 0.9.0): its source is {@link ActSource#WORLD}. Refused while nobody holds the session (its simulation stands

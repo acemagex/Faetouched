@@ -1,6 +1,6 @@
 ---
 title: "BetterNether: New Dawn"
-summary: Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations disabled while worldgen and items stay open.
+summary: Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations are to be disabled; worldgen and items stay open.
 kind: reference
 status: active
 updated: 2026-12-24
@@ -20,7 +20,7 @@ relates_to:
 
 Retained for Nether worldgen, atmosphere, and materials:
 
-- **Processing stations disabled (settled):** The Cincinnasite Forge (`betternether:cincinnasite_forge`) and Cincinnasite Anvil (`betternether:cincinnasite_anvil`) are to be disabled and hidden so they stay out of [Processing](../../../gameplay/processing/index.md) (in-game hiding/recipe stripping still pending).
+- **Processing stations to be disabled (settled, not applied yet):** The Cincinnasite Forge (`betternether:cincinnasite_forge`) and Cincinnasite Anvil (`betternether:cincinnasite_anvil`) are to be disabled and hidden so they stay out of [Processing](../../../gameplay/processing/index.md) (no pack script or config does it yet).
 - **Items, materials, crops, and mobs stay open (settled):** No final cut has been made on BetterNether metals, woods, plants, or mobs for pack chains yet ([Dimensions](../../../world/worldgen/dimensions.md)).
 - **Structures ([ADR 0016](../../../decisions/0016-structure-keep-list.md)):** Only `pillars` remains enabled in `structures_toggle.json` (plus `mega_lava_lake`, which has no config switch); cities, pyramids, ghast hives, jungle temples, altars, gardens, portals, respawn points, and spawn-altar ladders are toggled off.
 

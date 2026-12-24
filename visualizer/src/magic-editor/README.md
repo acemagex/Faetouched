@@ -8,7 +8,7 @@ It holds no rule of its own where Cantrip writes one down. The fields, their lim
 |---|---|
 | `data.ts`, `tree.ts` | The kinds of file and where they lie; the tree of pieces, with a pair laid over a spell |
 | `rules.ts` | Every problem Cantrip's loader would report, and who names whom |
-| `bench.ts`, `staff.ts` | What a staff's faces cast; the staff as the item component, the `/give` command, and the outcomes that make it (Cantrip 0.7.0) |
+| `bench.ts`, `staff.ts` | What a staff's faces cast; the staff as the item component and the `/give` command; the outcomes that make it, which are shown from Cantrip 0.7.0 on |
 | `state.ts`, `disk.ts`, `server.ts` | The files on disk and what a save writes; `/__magic-editor`, the dev server's part |
 | `drafts.ts`, `notes.ts`, `examples.ts` | Unsaved work and undo over a save; a note of the Magic tab as a draft; the three examples |
 | `store.ts`, `tab.tsx`, the other `.tsx` | The screens, on [the shared pieces](../components/editor/README.md) |
