@@ -65,6 +65,8 @@ const OWN = {
   trellis: 'own mod: suite/trellis/ in this repository',
   tendon: 'own mod: suite/tendon/ in this repository',
   instinct: 'own mod: suite/instinct/ in this repository',
+  haftandhelm: 'own mod: suite/haftandhelm/ in this repository',
+  anneal: 'own mod: suite/anneal/ in this repository',
 };
 
 // ---------- small helpers ----------
