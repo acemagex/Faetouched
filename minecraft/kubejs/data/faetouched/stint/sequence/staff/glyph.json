@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "harvest": false,
+  "steps": [
+    {
+      "id": "trace",
+      "type": "stint:trace",
+      "needs": {
+        "type": "heddle:all",
+        "conditions": [
+          {
+            "type": "cantrip:staff_takes",
+            "glyph": "faetouched:l1"
+          },
+          {
+            "type": "faetouched:carries_one",
+            "item": "faetouched:cantrip_staff",
+            "reason": "message.faetouched.staff_making.one_staff"
+          }
+        ]
+      },
+      "input": {
+        "item": "faetouched:cantrip_staff",
+        "count": 1,
+        "name": "staff"
+      },
+      "settings": {
+        "path": {
+          "type": "stint:points",
+          "paths": [
+            {
+              "points": [
+                [
+                  0.25,
+                  1.001,
+                  0.25
+                ],
+                [
+                  0.75,
+                  1.001,
+                  0.5
+                ],
+                [
+                  0.25,
+                  1.001,
+                  0.75
+                ]
+              ],
+              "face": "up"
+            }
+          ]
+        },
+        "tolerance": 0.12,
+        "complete": 0.85
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "faetouched:cantrip_staff",
+      "name": "carved"
+    }
+  ],
+  "yield": [
+    {
+      "run": {
+        "type": "cantrip:carve_glyph",
+        "glyph": "faetouched:l1",
+        "from": "staff",
+        "subject": "carved"
+      }
+    }
+  ]
+}

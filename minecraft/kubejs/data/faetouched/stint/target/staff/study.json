@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "kind": "heddle:block",
+  "blocks": "faetouched:cantrip_study",
+  "floor": "none",
+  "sequence": "faetouched:staff/study"
+}

@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "harvest": false,
+  "steps": [
+    {
+      "id": "follow",
+      "type": "stint:trace",
+      "needs": {
+        "type": "heddle:not",
+        "condition": {
+          "type": "cantrip:knows_spell",
+          "spell": "faetouched:s1"
+        },
+        "reason": "message.faetouched.staff_making.known"
+      },
+      "settings": {
+        "path": {
+          "type": "stint:points",
+          "paths": [
+            {
+              "points": [
+                [
+                  0.25,
+                  1.001,
+                  0.5
+                ],
+                [
+                  0.75,
+                  1.001,
+                  0.5
+                ]
+              ],
+              "face": "up"
+            }
+          ]
+        },
+        "tolerance": 0.12,
+        "complete": 0.85
+      }
+    }
+  ],
+  "yield": [
+    {
+      "run": {
+        "type": "cantrip:learn_spell",
+        "spell": "faetouched:s1"
+      }
+    }
+  ]
+}
