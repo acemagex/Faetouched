@@ -72,9 +72,9 @@ public final class KnackRows {
     private static final ResourceLocation TAGGED = ResourceLocation.fromNamespaceAndPath("knacktest", "tagged");
     /** Up a step every 10 ticks of mining, and down after 10 without. */
     private static final String RAMP_FILE = "{ 'format': 1, 'behaviour': 'knack:ramp', 'settings': { 'max_multiplier': 2, 'ramp_ticks': 40, 'step': 0.25, 'grace_ticks': 10 } }";
-    private static final String PICKS_FILE = "{ 'format': 1, 'stacks': { 'type': 'heddle:tool_can', 'ability': 'pickaxe_dig' }, 'slots': [ { 'id': 'active', 'kind': 'active',"
+    private static final String PICKS_FILE = "{ 'format': 1, 'stacks': { 'type': 'heddle:item_is', 'item': '#minecraft:pickaxes' }, 'slots': [ { 'id': 'active', 'kind': 'active',"
             + " 'source': 'innate', 'pick': [ { 'when': { 'type': 'heddle:item_is', 'item': 'minecraft:diamond_pickaxe' }, 'knack': 'knacktest:ramp' } ] } ] }";
-    private static final String TAGGED_FILE = "{ 'format': 1, 'stacks': { 'type': 'heddle:item_is', 'item': '#knacktest:tagged' }, 'slots': [ { 'id': 'active', 'kind': 'active',"
+    private static final String TAGGED_FILE = "{ 'format': 1, 'order': 1, 'stacks': { 'type': 'heddle:item_is', 'item': '#knacktest:tagged' }, 'slots': [ { 'id': 'active', 'kind': 'active',"
             + " 'source': 'conferred', 'knacks': [ 'knacktest:ramp' ] } ] }";
     private static final BlockPos BLOCK = new BlockPos(0, 101, 2);
     /** The most a player who holds no knack may cost a tick: one look in the cache, and no map or list. */
@@ -191,10 +191,13 @@ public final class KnackRows {
         return out;
     }
 
-    /** As ReloadableServerResources.updateRegistryTags does it. */
+    /**
+     * As ReloadableServerResources.updateRegistryTags does it, but with the event a client posts: at a server's own,
+     * NeoForge applies the data maps of the load it belongs to, and here there was none.
+     */
     private static void bind(final MinecraftServer server, final Map<TagKey<Item>, List<Holder<Item>>> tags) {
         BuiltInRegistries.ITEM.bindTags(tags);
-        NeoForge.EVENT_BUS.post(new TagsUpdatedEvent(server.registryAccess(), false, false));
+        NeoForge.EVENT_BUS.post(new TagsUpdatedEvent(server.registryAccess(), true, false));
     }
 
     /**
