@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 332,
-  "total_kb": 2118.4,
+  "total_kb": 2118.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2454,8 +2454,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 15713,
-      "kb": 15.3,
+      "bytes": 16249,
+      "kb": 15.9,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",

@@ -106,6 +106,7 @@ const { mainFolder, refuseIfGameRunning } = require('./game-guard.js');
 const { withBuildSlot } = require('./headless-slots.js');
 const { inSlot, rulesWatch, movedReason } = require('./build-in-slot.js');
 const world = require('./suite-world.js');
+const { GAVE_UP } = require('./headless-slots.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const rulesChanged = rulesWatch();
@@ -1426,6 +1427,7 @@ function runServer(opts, main, jars) {
   console.log(`suite: node ${args.slice(0).map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}`);
   const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
   process.stdout.write(r.stdout || '');
+  if (r.status === GAVE_UP) throw Object.assign(new Error('the server got no slot in time\nGAVE UP: this server never ran (its own line is above)'), { exit: GAVE_UP });
   const m = /console output: (.+)$/m.exec(r.stdout || '');
   if (!m) throw new Error(`headless-test.js wrote no console log (exit ${r.status})`);
   const log = fs.readFileSync(m[1].trim(), 'utf8');
