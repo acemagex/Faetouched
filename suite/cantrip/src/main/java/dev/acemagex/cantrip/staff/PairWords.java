@@ -4,6 +4,7 @@ import dev.acemagex.cantrip.data.Definitions;
 import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.engine.Amount;
 import dev.acemagex.cantrip.engine.Model;
+import dev.acemagex.cantrip.piece.Builtins;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -84,7 +85,7 @@ public record PairWords(Map<String, Pair> pairs) {
 
     /** What a piece and those in it are called: one that leaves a status by the status, any other by itself. */
     static void name(final Model.PieceCall c, final Set<ResourceLocation> statuses, final Set<ResourceLocation> pieces) {
-        if (c.settings().has("status")) statuses.add(ResourceLocation.parse(c.settings().get("status").getAsString()));
+        if (c.read() instanceof Builtins.StatusSettings s) statuses.add(s.status());
         else pieces.add(c.piece());
         new TreeMap<>(c.children()).values().forEach(l -> l.forEach(k -> name(k, statuses, pieces)));
     }

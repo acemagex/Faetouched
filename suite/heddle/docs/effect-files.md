@@ -114,6 +114,15 @@ The preview's line above the hotbar: sprites now and at most since the last save
 
 Layers are drawn in the game's own particle pass with its own shader, which Iris replaces with the pack's; Heddle brings no shader. How bright a glowing layer looks is then the pack's choice. A Photon layer goes by Photon's own Iris settings.
 
+**Complementary Reimagined (r5.6.1) knows some of the game's particles by their colour alone,** and takes a layer's sprites for them. What counts is the sprite's colour times the layer's, each part from 0 to 1:
+
+| Taken for | When | Then |
+|---|---|---|
+| Water | blue over 0.75 and well over red and green together, green under 0.425 and a quarter more than red | Grey, with more than half of its dots left out |
+| Smoke | any opacity below 1, and a colour that isn't bright (the squares of its parts sum to less than 1) | Half as opaque |
+
+So a turquoise sprite in a violet gem's colour loses that colour: the ring of `heddle:example_zone` in the preview's own violet is a faint grey at night, and can't be made out on grass at noon. White or grey sprites keep a violet, since it holds more red than green. **Look at an effect with the pack on, by night and by day, in more than one gem colour.** Other packs have rules of their own.
+
 ## For code
 
 `EffectCall` carries the gem's colour as `argb` and the wood's as `second` (0.26.0, `withSecond`). Play a moment that lasts (`charge`, `flight`, `linger`) as a timed `EffectRun` and stop its handle: what is in the air lives out its life, and a `linger` then fades. Play the others once. A plain effect file under the very ID of a moment (`x/heddle_effects/bolt/impact.json`) goes before the moment. The direction is the anchor's normal, and in `flight` the way it moves.

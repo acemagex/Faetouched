@@ -76,6 +76,16 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"
     },
     {
+      "name": "a-summon-stays-itself",
+      "says": "a summon turns into no other creature and does not split when it dies",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/GameHits.java"
+    },
+    {
+      "name": "inline-tag",
+      "says": "a tag named in a file's own predicate is known at a server's first start",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/Cantrip.java"
+    },
+    {
       "name": "presses-are-kept",
       "says": "presses in the recovery wait their turn",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
@@ -88,6 +98,11 @@
     {
       "name": "nowhere-to-land-costs-nothing",
       "says": "a spell with nowhere to land is refused before its charge is spent",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "a-stream-with-nowhere-to-land-costs-nothing",
+      "says": "a stream that needs a surface and has none is refused before it opens, and pays, and is held",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
     },
     {

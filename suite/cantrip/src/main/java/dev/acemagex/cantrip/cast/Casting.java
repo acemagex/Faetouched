@@ -278,6 +278,9 @@ public final class Casting {
     // ---- a spell that is held [contract 3.3; the sketch of 0.5.0, section 7] -------------------------------------------------
 
     private Tried begin(final ServerPlayer p, final Caster c, final Press press, final World w, final ResolvedSpell spell, final boolean spends) {
+        // A stream pays as it opens, so its place is asked for here; a windup's is asked for when it is cast.
+        final SpellShape shape = SpellShape.of(spell);
+        if (spell.held().get() == Defs.Channel.STREAM && shape.surface() && !lands(p, shape)) return new Tried(Answer.NO_PLACE, 0);
         if (!(HeddleApi.activities().begin(p, BeginRequest.of(CHANNEL, spell.spell().toString())) instanceof Begun.Started s)) return new Tried(Answer.CLAIMED, 0);
         final Held h = new Held(press, spell, staves.data(p).orElseThrow(), spends, HeddleApi.activities().clock(p));
         h.activity = s.activity();
