@@ -40,6 +40,7 @@
     "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
     "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java"] },
     "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
+    "handandhearth": { "src": ["suite/handandhearth/src/main/java/dev/acemagex/handandhearth/command/HearthCommands.java"] },
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
     "pollard": { "src": ["suite/pollard/src/main/java/dev/acemagex/pollard/command/PollardCommands.java"] },
     "cotter": { "src": ["suite/cotter/src/main/java/dev/acemagex/cotter/test/Rows.java"] },
@@ -296,6 +297,14 @@
       ]
     },
     {
+      "id": "handandhearth",
+      "title": "Hand and Hearth: stations",
+      "blurb": "Blocks worked by hand and left to go on alone. Being built: no block yet.",
+      "commands": [
+        { "cmd": "/handandhearth list", "does": "The stations and processes the server holds, how many files it left out, and what runs where.", "side": "server", "op": 2, "use": "check" }
+      ]
+    },
+    {
       "id": "pollard",
       "title": "Pollard: felling by the lean",
       "blurb": "Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.",
@@ -374,6 +383,7 @@
         { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/fttrees parity <label> <biome> <x> <z> [inner]", "does": "The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json.", "side": "server", "op": 2, "use": "harness", "switch": "fttrees" },
         { "cmd": "/anneal test row <name>", "does": "Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/handandhearth test row <name>", "does": "Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, and time with nobody there.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/pollard test row <name>", "does": "Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/cotter test row <name>", "does": "Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
