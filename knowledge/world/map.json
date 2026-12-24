@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 339,
-  "total_kb": 2183,
+  "doc_count": 340,
+  "total_kb": 2187.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4579,14 +4579,38 @@
         "knowledge/technical/scripting/kubejs-events-and-recipes.md"
       ]
     },
+    "knowledge/technical/suite-bridges/cantrip-log-to-cast.md": {
+      "id": "knowledge/technical/suite-bridges/cantrip-log-to-cast.md",
+      "title": "Cantrip: From a Log to a Cast (Placeholders)",
+      "summary": "The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 4205,
+      "kb": 4.1,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
+        "minecraft/kubejs/server_scripts/faetouched_staff_making.js",
+        "minecraft/kubejs/data/faetouched/stint/sequence/staff/**",
+        "minecraft/kubejs/data/faetouched/stint/target/staff/**",
+        "minecraft/kubejs/data/faetouched/stint/pattern/**"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/data-formats-making.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/technical/suite-bridges/index.md": {
       "id": "knowledge/technical/suite-bridges/index.md",
       "title": "Suite Pack Integration Bridges",
       "summary": "Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 1641,
+      "updated": "2026-12-24",
+      "bytes": 1689,
       "kb": 1.6,
       "depth": 2,
       "covers": [],
@@ -4601,9 +4625,9 @@
       "summary": "Faetouched pack integration notes for Cantrip (0.13.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 4670,
-      "kb": 4.6,
+      "updated": "2026-12-24",
+      "bytes": 4778,
+      "kb": 4.7,
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5597,7 +5621,9 @@
         "suite/cantrip/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/technical/suite-bridges/cantrip-log-to-cast.md"
+      ],
       "related_by": []
     },
     "suite/cantrip/docs/data-formats-spells.md": {

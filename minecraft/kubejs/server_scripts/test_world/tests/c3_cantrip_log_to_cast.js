@@ -1,0 +1,318 @@
+// From a log to a cast in survival (issue 125, Cantrip 0.13.0 and Stint 0.14.0), worked by a stand-in player through what a real one
+// does: server_scripts/faetouched_staff_making.js and the stints data/faetouched/stint/sequence/staff/. All placeholders.
+//   the recipes        the six are there; a broken staff burns
+//   refused            a log with no room above it stays a log
+//   the stave          the carving tool used on a stripped log makes a stave two blocks high, and a bare hand does not begin on it
+//   ruined             a chip out of the stave itself gives a broken staff and no staff (the control)
+//   carved             every chip around the stave taken gives a staff with the frame F1
+//   two staves         the tracing table does not begin while two are carried (the control)
+//   the glyph          the line followed: the same staff has L1
+//   the study          the line followed: S1 is known; a second time it does not begin
+//   the workstation    the raw gem cut into S1, set on face 1, the staff attuned
+//   the cast           face 1 pressed at a cow, which it hurts
+// Needs -Dcantrip.standin=true, as C1. In the lab, 256 blocks past the pens, so it runs beside C1 and C2.
+
+var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
+
+TEST_WORLD_TESTS['C3'] = {
+  id: 'C3',
+  title: 'Cantrip 0.13.0: one staff from a log to a cast, in survival',
+  from: 'systems suite, Cantrip 0.13.0 (issue 125)',
+  timeout: 20 * 180,
+  expect: 60,
+  run: function (t) {
+    if (!Item.exists('faetouched:cantrip_carving_tool')) { t.done('skipped', 'the pack\'s staff making is not there: it needs Cantrip 0.13.0 and Stint 0.14.0'); return }
+    var testRun = false
+    try { testRun = Java.loadClass('java.lang.Boolean').getBoolean('cantrip.standin') } catch (err) { testRun = false }
+    if (!testRun) { t.done('skipped', 'the server runs without -Dcantrip.standin=true'); return }
+    var StandIn = Java.loadClass('dev.acemagex.cantrip.test.StandIn')
+    var Items = Java.loadClass('dev.acemagex.cantrip.staff.CantripItems')
+    var Stations = Java.loadClass('dev.acemagex.cantrip.station.Stations')
+    var Request = Java.loadClass('dev.acemagex.cantrip.station.StationRequest')
+    var Act = Java.loadClass('dev.acemagex.cantrip.station.StationRequest$Act')
+    var Click = Java.loadClass('net.minecraft.world.inventory.ClickType')
+    var StintMod = Java.loadClass('dev.acemagex.stint.Stint')
+    var Workpiece = Java.loadClass('dev.acemagex.stint.work.Workpiece')
+    var Patterns = Java.loadClass('dev.acemagex.stint.pattern.Patterns')
+    var Carving = Java.loadClass('dev.acemagex.stint.step.Carving')
+    var Sample = Java.loadClass('dev.acemagex.stint.step.TraceStep$Sample')
+    var Face = Java.loadClass('dev.acemagex.heddle.api.Anchor$Face')
+    var CellChip = Java.loadClass('dev.acemagex.heddle.api.CellChip')
+    var PickSample = Java.loadClass('dev.acemagex.heddle.api.PickSample')
+    var Touched = Java.loadClass('dev.acemagex.heddle.api.Touched$Block')
+    var BlockPos = Java.loadClass('net.minecraft.core.BlockPos')
+    var Direction = Java.loadClass('net.minecraft.core.Direction')
+    var Vec3 = Java.loadClass('net.minecraft.world.phys.Vec3')
+    var HitResult = Java.loadClass('net.minecraft.world.phys.BlockHitResult')
+    var Hand = Java.loadClass('net.minecraft.world.InteractionHand')
+    var Opt = Java.loadClass('java.util.Optional')
+    var List = Java.loadClass('java.util.List')
+    var server = Java.loadClass('net.neoforged.neoforge.server.ServerLifecycleHooks').getCurrentServer()
+    var lab = twLevel(server, CP_LAB)
+
+    var name = 'c3_player'
+    var X = 0, Y = CP_Y, Z = CP_Z + 256                           // a chunk of its own; Y is the level one stands on
+    var STAFF = 'faetouched:cantrip_staff', TOOL = 'faetouched:cantrip_carving_tool', BROKEN = 'cantrip:broken_staff'
+    var me = null
+    var ticking = true
+    var run = function (c) { twCmd(server, CP_LAB, c) }
+    var finish = function (note) {
+      ticking = false
+      try { me.leave() } catch (err) { t.log('leave: ' + err) }
+      run('kill @e[type=minecraft:cow,tag=c3]')
+      run('fill ' + X + ' ' + Y + ' ' + Z + ' ' + (X + 15) + ' ' + (Y + 4) + ' ' + (Z + 15) + ' minecraft:air')
+      run('kill @e[type=minecraft:item,x=' + X + ',y=' + Y + ',z=' + Z + ',dx=15,dy=4,dz=15]')
+      run('forceload remove ' + X + ' ' + Z)
+      t.fromRows(note)
+    }
+    var at = 0                                                    // each step comes so many ticks after the last
+    var step = function (after, what, fn) {
+      at += after
+      t.after(at, function () {
+        if (!ticking) return
+        try { fn() } catch (err) {
+          t.row(what, 'error', String(err))
+          finish('from a log to a cast: stopped at ' + what)
+        }
+      })
+    }
+    var beat = function () {
+      if (!ticking) return
+      try { me.tick() } catch (err) { t.log('a tick of the stand-in: ' + err) }
+      t.after(1, beat)
+    }
+    var pos = function (x) { return new BlockPos(X + x, Y, Z + 4) }
+    var put = function (x, dy, block) { run('setblock ' + (X + x) + ' ' + (Y + dy) + ' ' + (Z + 4) + ' ' + block) }
+    // In front of a block, half a block up, so both blocks of a stave are in reach.
+    var stand = function (x) { run('tp ' + name + ' ' + (X + x + 0.5) + ' ' + (Y + 0.5) + ' ' + (Z + 6.5) + ' 180 20') }
+    var blockAt = function (x) { return twBlockId(lab.getBlockState(pos(x))) }
+    var inv = function () { return me.player.getInventory() }
+    var bag = function (id) {
+      for (var i = 0; i < 36; i++) if (twItemId(inv().getItem(i)) == id) return i
+      return -1
+    }
+    var count = function (id) {
+      var n = 0
+      for (var i = 0; i < 36; i++) if (twItemId(inv().getItem(i)) == id) n += Number(inv().getItem(i).getCount())
+      return n
+    }
+    var hold = function (id) {
+      var i = bag(id)
+      if (i < 0) throw new Error('no ' + id + ' to hold')
+      var stack = inv().getItem(i)
+      inv().setItem(i, inv().getItem(inv().selected))
+      inv().setItem(inv().selected, stack)
+    }
+    var emptyHand = function () {
+      for (var i = 0; i < 9; i++) if (inv().getItem(i).isEmpty()) { inv().selected = i; return }
+      throw new Error('no empty hand')
+    }
+    var use = function (x) {
+      var hit = new HitResult(new Vec3(X + x + 0.5, Y + 0.5, Z + 5), Direction.SOUTH, pos(x), false)
+      return String(me.player.gameMode.useItemOn(me.player, lab, me.player.getMainHandItem(), Hand.MAIN_HAND, hit))
+    }
+    var recordAt = function (x) { return StintMod.engine().at(lab.getDimensionKey(), pos(x)) }
+    var touch = function (x, face) { return String(StintMod.engine().touch(me.player, new Touched(pos(x), face, new Vec3(X + x + 0.5, Y + 0.5, Z + 4.5)))) }
+    // A staff's parts, as its component writes itself: a script cannot read Cantrip's holders (B-220).
+    var parts = function (stack) { return String(stack.getComponentsPatch()) }
+    var stroke = 7000
+    // One chip through the path a player's picks take.
+    var chip = function (x, cell, face, millis) {
+      var rec = recordAt(x)
+      if (!rec.isPresent()) return
+      var picked = new PickSample(Opt.of(new Face(pos(x), Direction.UP, 0.5, 0.5)), face, cell, millis, List.of(new CellChip(cell, face, Carving.tag(1, 0.5, 0.5))))
+      StintMod.CARVE_PICKS.replayForTest(me.player, rec.get(), picked, stroke)
+    }
+    // Follows a line of the block's top, corner to corner, in small steps.
+    var trace = function (x, id, points) {
+      stroke++
+      var last = 'nothing was asked'
+      for (var i = 0; i + 1 < points.length; i++) {
+        for (var k = 0; k <= 20; k++) {
+          var rec = recordAt(x)
+          if (!rec.isPresent()) return 'the stint ended'
+          var f = k / 20
+          var p = new Vec3(X + x + points[i][0] + (points[i + 1][0] - points[i][0]) * f, Y + 1.001, Z + 4 + points[i][1] + (points[i + 1][1] - points[i][1]) * f)
+          last = String(StintMod.engine().act(me.player, rec.get().identity(), id, new Sample(stroke, p)))
+        }
+      }
+      return last
+    }
+    var seen = {}
+
+    run('forceload add ' + X + ' ' + Z)
+    step(40, 'a stand-in', function () {
+      run('fill ' + X + ' ' + (Y - 1) + ' ' + Z + ' ' + (X + 15) + ' ' + (Y - 1) + ' ' + (Z + 15) + ' minecraft:stone')
+      run('fill ' + X + ' ' + Y + ' ' + Z + ' ' + (X + 15) + ' ' + (Y + 4) + ' ' + (Z + 15) + ' minecraft:air')
+      run('fill ' + X + ' ' + Y + ' ' + (Z + 6) + ' ' + (X + 15) + ' ' + Y + ' ' + (Z + 6) + ' minecraft:smooth_stone_slab[type=bottom]')
+      me = StandIn.join(lab, name, X + 1.5, Y + 0.5, Z + 6.5)
+      beat()
+      server.runCommandSilent('gamemode survival ' + name)
+      inv().clearContent()
+      Items.CASTER.update(me.player, function (c) { return c.withKnown(Java.loadClass('java.util.Set').of()) })
+    })
+
+    step(5, 'the recipes', function () {
+      var manager = server.getRecipeManager()
+      var missing = ['carving_tool', 'tracing_table', 'study', 'workstation', 'raw_gem', 'sticks_from_broken_staff'].filter(function (p) { return !manager.byKey(twRl('faetouched:' + 'staff_making/' + p)).isPresent() })
+      var burns = Number(Item.of(BROKEN).getBurnTime(null))
+      t.row('the recipes', missing.length == 0 && burns == 400 ? 'pass' : 'fail', 'missing: ' + (missing.join(', ') || 'none') + '; a broken staff burns ' + burns + ' ticks (wanted 400)')
+      server.runCommandSilent('give ' + name + ' ' + TOOL)
+    })
+
+    step(5, 'refused', function () {
+      put(1, 0, 'minecraft:stripped_oak_log')
+      put(1, 1, 'minecraft:stone')
+      stand(1)
+      hold(TOOL)
+      use(1)
+      t.row('refused', blockAt(1) == 'minecraft:stripped_oak_log' ? 'pass' : 'fail', 'with a stone above it the log is ' + blockAt(1))
+    })
+
+    step(5, 'the stave', function () {
+      put(3, 0, 'minecraft:stripped_oak_log')
+      stand(3)
+      use(3)
+      var tall = Workpiece.at(lab, pos(3)).isPresent() && Workpiece.at(lab, pos(3).above()).isPresent()
+      emptyHand()
+      touch(3, Direction.SOUTH)
+      var bare = recordAt(3).isPresent()
+      hold(TOOL)
+      var begun = touch(3, Direction.SOUTH)
+      t.row('the stave', tall && !bare && recordAt(3).isPresent() ? 'pass' : 'fail', 'two blocks of stave: ' + tall + '; begun with a bare hand: ' + bare + '; with the tool: ' + begun.slice(0, 60))
+    })
+
+    // Straight in from the south, through the wood and one cell into the shaft.
+    step(5, 'ruined', function () {
+      var grid = Workpiece.at(lab, pos(3)).get().grid()
+      stroke++
+      for (var z = 15; z >= 8; z--) chip(3, grid.index(8, 8, z), Direction.SOUTH, (16 - z) * 100)
+    })
+    step(5, 'ruined', function () {
+      t.row('ruined', count(BROKEN) == 1 && count(STAFF) == 0 && blockAt(3) == 'minecraft:air' ? 'pass' : 'fail', 'broken staves ' + count(BROKEN) + ', staves ' + count(STAFF) + ', what stands there: ' + blockAt(3))
+    })
+
+    step(5, 'carved', function () {
+      put(5, 0, 'minecraft:stripped_oak_log')
+      stand(5)
+      hold(TOOL)
+      use(5)
+      touch(5, Direction.SOUTH)
+      if (!recordAt(5).isPresent()) throw new Error('the carve did not begin')
+      seen.millis = 0
+      seen.rounds = 0
+      stroke++
+    })
+    // One layer of open cells a tick, as many ticks as the log is deep.
+    var directions = [Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST, Direction.UP, Direction.DOWN]
+    for (var r = 0; r < 24; r++) {
+      step(1, 'carved', function () {
+        if (!recordAt(5).isPresent()) return
+        seen.rounds++
+        var grid = Workpiece.at(lab, pos(5)).get().grid()
+        var stave = Patterns.get(twRl('faetouched:stave_1')).get().cells()
+        var chips = []
+        for (var i = 0; i < Number(grid.size()); i++) {
+          if (!grid.solid(i) || stave.has(i)) continue
+          for (var d = 0; d < 6; d++) if (grid.open(i, directions[d])) { chips.push([i, directions[d]]); break }
+        }
+        for (var c = 0; c < chips.length; c++) {
+          seen.millis += 10
+          chip(5, chips[c][0], chips[c][1], seen.millis)
+        }
+      })
+    }
+    step(5, 'carved', function () {
+      var i = bag(STAFF)
+      var what = i < 0 ? 'no staff' : parts(inv().getItem(i))
+      t.row('carved', count(STAFF) == 1 && count(BROKEN) == 1 && what.indexOf('faetouched:f1') >= 0 && blockAt(5) == 'minecraft:air' ? 'pass' : 'fail', 'after ' + seen.rounds + ' rounds: staves ' + count(STAFF) + '; ' + what.slice(0, 200))
+      if (i < 0) finish('from a log to a cast: no staff came of the carving')
+    })
+
+    step(5, 'two staves', function () {
+      put(8, 0, 'faetouched:cantrip_tracing_table')
+      stand(8)
+      server.runCommandSilent('give ' + name + ' ' + STAFF)
+    })
+    step(5, 'two staves', function () {
+      hold(STAFF)
+      var said = touch(8, Direction.UP)
+      if (recordAt(8).isPresent()) said += '; ' + trace(8, 'trace', [[0.25, 0.25], [0.75, 0.5], [0.25, 0.75]])
+      var glyphs = 0
+      for (var i = 0; i < 36; i++) if (parts(inv().getItem(i)).indexOf('faetouched:l1') >= 0) glyphs++
+      t.row('two staves', count(STAFF) == 2 && glyphs == 0 ? 'pass' : 'fail', 'staves ' + count(STAFF) + ', with a glyph ' + glyphs + '; ' + said.slice(0, 160))
+      // The plain one goes: the carved one names its frame.
+      for (var k = 0; k < 36; k++) {
+        var stack = inv().getItem(k)
+        if (twItemId(stack) == STAFF && parts(stack).indexOf('faetouched:f1') < 0) { inv().setItem(k, Item.of('minecraft:air')); break }
+      }
+    })
+    step(5, 'the glyph', function () {
+      hold(STAFF)
+      touch(8, Direction.UP)
+      seen.said = trace(8, 'trace', [[0.25, 0.25], [0.75, 0.5], [0.25, 0.75]])
+    })
+    step(5, 'the glyph', function () {
+      var i = bag(STAFF)
+      var what = i < 0 ? 'no staff' : parts(inv().getItem(i))
+      t.row('the glyph', count(STAFF) == 1 && what.indexOf('faetouched:l1') >= 0 && what.indexOf('faetouched:f1') >= 0 && blockAt(8) == 'faetouched:cantrip_tracing_table' ? 'pass' : 'fail', seen.said.slice(0, 80) + '; staves ' + count(STAFF) + '; ' + what.slice(0, 200))
+    })
+
+    var knows = function () { return Items.CASTER.get(me.player).known().contains(twRl('faetouched:s1')) }
+    step(5, 'the study', function () {
+      put(11, 0, 'faetouched:cantrip_study')
+      stand(11)
+      seen.before = knows()
+      emptyHand()
+      touch(11, Direction.UP)
+      seen.said = trace(11, 'follow', [[0.25, 0.5], [0.75, 0.5]])
+    })
+    step(5, 'the study', function () {
+      var learned = knows()
+      var again = touch(11, Direction.UP)
+      var stands = recordAt(11).isPresent()
+      if (stands) again += '; ' + trace(11, 'follow', [[0.25, 0.5], [0.75, 0.5]])
+      t.row('the study', !seen.before && learned && (!stands || recordAt(11).isPresent()) ? 'pass' : 'fail', 'S1 known before: ' + seen.before + ', after: ' + learned + '; ' + seen.said.slice(0, 60) + '; again: ' + again.slice(0, 160))
+    })
+
+    // A slot of the bag as the menu numbers it: the three rows first, then the hotbar.
+    var place = function (i) { return Number(Stations.SLOT_INVENTORY) + (i < 9 ? 27 + i : i - 9) }
+    step(5, 'the workstation', function () {
+      put(14, 0, 'faetouched:cantrip_workstation')
+      stand(14)
+      server.runCommandSilent('give ' + name + ' faetouched:cantrip_raw_j1')
+    })
+    step(5, 'the workstation', function () {
+      Java.loadClass('com.lowdragmc.lowdraglib2.gui.factory.BlockUIMenuType').openUI(me.player, pos(14))
+      var menu = me.player.containerMenu
+      var stacks = function () { return lab.getBlockEntity(pos(14)).stacks() }
+      menu.clicked(place(bag(STAFF)), 0, Click.PICKUP, me.player)
+      menu.clicked(Number(Stations.SLOT_BENCH), 0, Click.PICKUP, me.player)
+      menu.clicked(place(bag('faetouched:cantrip_raw_j1')), 0, Click.QUICK_MOVE, me.player)
+      Stations.request(me.player, new Request(menu.containerId, Act.CHOOSE, Opt.of(twRl('faetouched:s1'))))
+      menu.clicked(Number(Stations.SLOT_CUT), 0, Click.PICKUP, me.player)
+      menu.clicked(Number(Stations.SLOT_FACES), 0, Click.PICKUP, me.player)
+      Stations.request(me.player, new Request(menu.containerId, Act.ATTUNE, Opt.empty()))
+      var now = String(StandIn.spells(stacks().getItem(0)))
+      menu.clicked(Number(Stations.SLOT_BENCH), 0, Click.QUICK_MOVE, me.player)
+      me.player.closeMenu()
+      t.row('the workstation', now.split(',')[0] == 's1' && bag(STAFF) >= 0 ? 'pass' : 'fail', 'the staff then holds ' + now + '; taken up: ' + (bag(STAFF) >= 0))
+      hold(STAFF)
+      run('summon minecraft:cow ' + (X + 14.5) + ' ' + Y + ' ' + (Z + 11.5) + ' {NoAI:1b,Tags:["c3"]}')
+    })
+    step(20, 'the cast', function () {
+      me.aim(X + 14.5, Y + 0.7, Z + 11.5)
+      seen.cast = me.press(1)
+    })
+    step(20, 'the cast', function () {
+      var hurt = 0, cows = 0
+      lab.getAllEntities().forEach(function (e) {
+        if (!e.getTags().contains('c3')) return
+        cows++
+        hurt = Number(e.getMaxHealth()) - Number(e.getHealth())
+      })
+      t.row('the cast', seen.cast == 'CAST' && (cows == 0 || hurt > 0) ? 'pass' : 'fail', 'face 1 answered ' + seen.cast + '; the cow lost ' + (cows == 0 ? 'all its health' : hurt))
+      finish('from a log to a cast in survival, by a stand-in')
+    })
+  }
+}

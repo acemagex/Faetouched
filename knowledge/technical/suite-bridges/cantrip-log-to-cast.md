@@ -1,0 +1,64 @@
+---
+title: "Cantrip: From a Log to a Cast (Placeholders)"
+summary: "The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it."
+kind: reference
+status: active
+updated: 2026-12-24
+covers:
+  - minecraft/kubejs/startup_scripts/faetouched_staff_making.js
+  - minecraft/kubejs/server_scripts/faetouched_staff_making.js
+  - minecraft/kubejs/data/faetouched/stint/sequence/staff/**
+  - minecraft/kubejs/data/faetouched/stint/target/staff/**
+  - minecraft/kubejs/data/faetouched/stint/pattern/**
+depends_on:
+  - suite/cantrip/docs/data-formats-making.md
+---
+
+# Cantrip: From a Log to a Cast
+
+One staff can be made and cast in survival with nothing given by command. **Everything here is a placeholder:** the tool, the two stations, the shapes, the recipes, the glyph and the cut stand in until the author decides them. The systems under them (Cantrip's outcomes and conditions, Stint's carving and tracing) are the real ones.
+
+It needs Cantrip `0.13.0` and Stint `0.14.0`. Without either, nothing is registered and the scripts do nothing.
+
+## The way
+
+| Step | What the player does | What it gives | File |
+|---|---|---|---|
+| 1 | Uses the carving tool on a stripped log with room above it | The log becomes a stave to carve, two blocks high | `server_scripts/faetouched_staff_making.js` |
+| 2 | Carves the stave free | A staff with the frame `faetouched:f1`. A chip out of the stave itself gives a broken staff | `stint/sequence/staff/carve.json` |
+| 3 | Uses the staff on the tracing table and follows the line | The glyph `faetouched:l1` on the first free face, for good | `stint/sequence/staff/glyph.json` |
+| 4 | Follows the line on the study | The cut `faetouched:s1` is known | `stint/sequence/staff/study.json` |
+| 5 | At the workstation: cuts the raw gem, sets it, attunes the staff | A staff that casts | Cantrip's own station |
+
+A broken staff burns for 400 ticks, or crafts into four sticks.
+
+## What refuses, and when
+
+- The carving tool must be in the hand to carve.
+- The tracing table asks [`cantrip:staff_takes`](../../../suite/cantrip/docs/data-formats-making.md) before the line begins, so a staff with no free face costs nothing.
+- The tracing table wants exactly one staff carried (`faetouched:carries_one`, in the server script). Stint takes a step's input from the first stack that fits, not from the hand, so with two staves the wrong one could get the glyph.
+- The study does not begin for a player who knows the cut.
+- A log that a claim or another guard protects stays: the first step breaks it as the player would.
+
+## What it does not do yet
+
+- **The wood is always plain.** The sequence already names `placed_from` as the log, and Stint does not hand that name on yet.
+- **One shape, one glyph, one cut.** Choosing is the staff workshop's work. `stave_2` has a pattern and no way to be picked.
+- **No recharge site.** The tag `cantrip:recharge_sites` is empty. Attuning at the workstation fills a staff.
+
+## Art and sound to make
+
+The looks are the game's own textures, named in the models. No texture file is added. The files a finished version needs:
+
+- `minecraft/kubejs/assets/faetouched/textures/item/cantrip_carving_tool.png`
+- `minecraft/kubejs/assets/faetouched/textures/block/cantrip_tracing_table_top.png`, `_side.png`, `_bottom.png`
+- `minecraft/kubejs/assets/faetouched/textures/block/cantrip_study_top.png`, `_side.png`, `_bottom.png`
+
+## To replace or remove it
+
+- **Another shape:** save a pattern with Stint's editor and name it in the frame's file and in `SM_PATTERN`.
+- **All of it:** delete the two scripts named `faetouched_staff_making.js`, the folders `stint/sequence/staff/` and `stint/target/staff/`, the blockstates, models and loot tables of `cantrip_tracing_table` and `cantrip_study`, the model of `cantrip_carving_tool`, their lines in `en_us.json`, the axe tag and `extra-ids-cantrip.txt`, and test C3. The patterns stay: the two frames name them.
+
+## Test
+
+`C3` in the test world plays every step with a stand-in player in survival, with three controls: no room above the log, a chip out of the stave, two staves carried. It needs `-Dcantrip.standin=true`.
