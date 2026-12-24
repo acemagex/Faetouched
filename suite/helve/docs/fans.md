@@ -3,7 +3,7 @@ title: "Helve Fans: A Ring of Choices for One Player"
 summary: "How a mod opens a ring of up to nine choices for a player, how they pick from it, and what is checked before the owner hears of it."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/helve/src/main/java/dev/acemagex/helve/api/**
   - suite/helve/src/main/java/dev/acemagex/helve/surface/**
@@ -28,6 +28,7 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 - **`greyed`** leaves a choice in its place, pale and marked. Say why in its words.
 - **`inTheMiddle`** puts one choice where the fan opens, so a second click in the same place picks it.
 - **`held(ticks)`** is for what can't be taken back: the button stays down on it until the bar is full, and then letting go picks it.
+- **`tagged(component)`** puts a few letters under it that are always seen, such as a price or how many are left. The words stand beside the ring, and only for the choice looked at.
 - **`flattened()`** draws the ring flat on the screen. Picking is the same.
 - **One fan for each player.** Another one, from any mod, closes the first.
 
@@ -49,11 +50,13 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 
 ## Where It Stands
 
-1.5 blocks from the eye, around the crosshair if the player looks nearly at what the fan is about or far away from it, otherwise on the way there. A flat one is always around the crosshair. If a block stands before any part of the ring, plants included, the whole ring comes nearer and is made as much smaller, so it looks the same. It then stays where it is.
+1.5 blocks from the eye, around the crosshair if the player looks nearly at what the fan is about or far away from it, otherwise on the way there. A flat one is always around the crosshair. It then stays where it is.
+
+**Nothing in the world covers it,** neither a plant nor a wall nor a creature, and it is as bright at night as by day: it is one of [Heddle's scenes in front](../../heddle/docs/scenes-in-front.md). It can stand inside a wall or behind it, and is picked there all the same.
 
 **Straight down it is cramped:** looking lower than about 70 degrees, the bottom choice lies past straight down, and the player must turn round to reach it.
 
-**What another mod draws without a block can still hide it,** and so can a creature.
+**How a choice looks:** a dark sheet behind it (`assets/helve/models/heddle_prop/fan_sheet.json`), its tag at the sheet's lower edge, and a red ✖ on a grey one. The one looked at is larger. The sizes, the sheet and the ✖ are placeholders.
 
 ## What the Owner Hears
 

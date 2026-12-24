@@ -102,6 +102,9 @@ public final class HeddleClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Unload.class, e -> guard("a level unloading", () -> entities.onUnload(e)));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> guard("picking", () -> picker.onRenderStage(e)));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> guard("drawing scenes", () -> draw.render(e)));
+        // 0.27.0: last of all, since it clears the depth, which another mod may read at the same stage
+        final FrontDraw front = new FrontDraw(scenes, entities, draw);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, RenderLevelStageEvent.class, e -> guard("drawing scenes in front", () -> front.render(e)));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderHighlightEvent.Block.class, e -> guard("the pick's outline", () -> picker.onBlockHighlight(e)));
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Pre.class, e -> guard("a pick's key (mouse)", () -> picker.onMouse(e)));
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> guard("a pick's key (keyboard)", () -> picker.onKey(e)));
@@ -140,6 +143,13 @@ public final class HeddleClient {
         // 0.13.0: /heddle look, the carving settings set from the game (api-sketch-0.13.md, 10.1)
         final LookCommand look = new LookCommand();
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle look", () -> look.register(e.getDispatcher())));
+        // 0.26.0: /heddle effects, the tools of whoever makes them
+        final EffectsCommand effectsCommand = new EffectsCommand(effects);
+        // the game leaves the last particles' blending set, and with no clouds the rain would be drawn with it
+        NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> {
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        });
+        NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle effects", () -> effectsCommand.register(e.getDispatcher())));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, cues::render);
         // 0.13.0: one pass for every see-through drawing, in a fixed order: face outlines, block outlines
         // (0.12.0's, which listened itself), chip outlines, x-ray guides (api-sketch-0.13.md, section 6; 0.18.2)
@@ -173,7 +183,7 @@ public final class HeddleClient {
         });
         if (dev.acemagex.heddle.ServerConfig.testRun()) {
             // /heddle test draw and the watched round's client half, for the author's check (suite/heddle/docs/testing.md, 0.10.0)
-            final TestDraw test = new TestDraw(scenes, effects, hooks, outlines);
+            final TestDraw test = new TestDraw(scenes, effects, hooks, outlines, front.cost, draw.cost);
             scenes.register(TestDraw.LOCAL, test.listener());
             scenes.register(TestDraw.WATCHED, test.watchedListener());
             NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle test draw", () -> test.register(e.getDispatcher())));

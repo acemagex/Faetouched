@@ -9,7 +9,7 @@ covers:
 ---
 # Trellis Architecture & Stint Integration
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`) is the first system mod depending on **Heddle** (`[0.18.1,)`), **Stint** (`[0.9,)`) and **Helve** (`[0.5,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`) is the first system mod depending on **Heddle** (`[0.18.1,)`), **Stint** (`[0.9,)`) and **Helve** (`[0.6,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
 
 ## Layered Architecture
 
@@ -42,7 +42,7 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 | Staking outline | Heddle's client outlines (`PickOutline`), from the corner the server says is picked |
 | Tile bursts (rock crack, weed emerge, pollen, wilt) | `TileEffect`: vanilla particles and Trellis's own sound events, sent by the server as it places a tile |
 | HUD status | `HudRow` (what is said) drawn by `GardenHud` in Heddle's HUD row; the time left is Stint's own clock |
-| The rings of seeds and of purchases | `GardenRings` in `wiring`, drawn by Helve's fan; what they offer is `core.rules.Rings` |
+| The rings of seeds and of purchases | `GardenRings` in `wiring`, drawn by Helve's fan in front of the world; what they offer is `core.rules.Rings` |
 | Beginning a garden | `SeedSockets` in `wiring`, a surface of Helve's for one player; which marks it takes is `core.rules.SeedMarks` |
 | Seed property & tier tooltips | Heddle `Describer`, filled by Trellis (`SeedLines`) |
 

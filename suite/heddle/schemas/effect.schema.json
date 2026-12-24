@@ -1,67 +1,123 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Heddle effect file",
-  "description": "An effect file (Heddle 0.10.0, the effect slot): assets/<namespace>/heddle_effects/<path>.json names effect <namespace>:<path>. A Photon effect played when Photon is installed, and vanilla particles played otherwise (suite/heddle/docs/scenes.md, Effects). The particles' options are vanilla's own form (ParticleTypes.CODEC), checked only by the game.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["particles"],
-  "properties": {
-    "format": {
-      "description": "The file's format: 1. A missing format reads as 1.",
-      "const": 1
-    },
-    "photon": {
-      "description": "A Photon effect file's ID (assets/<namespace>/fx/<path>.fx), played when Photon is installed and has it.",
-      "type": "string",
-      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
-    },
-    "particles": {
-      "description": "One to eight bursts of vanilla particles, played when Photon is absent, its hook is off, or the file names no Photon effect; since 0.11.0 also for an effect run in a colour or kept for a while while the client switch photon_colour is off, and along the line of a run between two points while photon_beams is off (both on by default since 0.13.0).",
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 8,
-      "items": { "$ref": "#/$defs/burst" }
-    },
-    "line": {
-      "description": "Since 0.11.0: how an effect between two points is drawn with vanilla particles: a point every step blocks (0.1 to 4, default 0.5; at most 128 points a play, the step grows past that), each burst spawning count particles there (1 to 16, default 1).",
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "step": { "type": "number", "minimum": 0.1, "maximum": 4 },
-        "count": { "type": "integer", "minimum": 1, "maximum": 16 }
+  "description": "An effect file (Heddle 0.10.0, the effect slot): assets/<namespace>/heddle_effects/<path>.json names effect <namespace>:<path>. Format 2 is layers (0.26.0, layered_effect.schema.json). Format 1: a Photon effect played when Photon is installed, and vanilla particles played otherwise (suite/heddle/docs/scenes-picking-and-effects.md, Effects). The particles' options are vanilla's own form (ParticleTypes.CODEC), checked only by the game.",
+  "if": {
+    "type": "object",
+    "required": [
+      "format"
+    ],
+    "properties": {
+      "format": {
+        "const": 2
       }
-    },
-    "repeat": {
-      "description": "Since 0.11.0: a timed run replays its vanilla bursts every this many ticks, 1 to 100 (default 5).",
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 100
-    },
-    "beam_width": {
-      "description": "Since 0.11.0: the width of a Photon beam between two points, 0.02 to 2 (default 0.1). Drawn only when the client's photon_beams switch is on (on by default since 0.13.0).",
-      "type": "number",
-      "minimum": 0.02,
-      "maximum": 2
     }
   },
+  "then": {
+    "$ref": "layered_effect.schema.json"
+  },
+  "else": {
+    "$ref": "#/$defs/plain"
+  },
   "$defs": {
+    "plain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "particles"
+      ],
+      "properties": {
+        "format": {
+          "description": "The file's format: 1. A missing format reads as 1.",
+          "const": 1
+        },
+        "photon": {
+          "description": "A Photon effect file's ID (assets/<namespace>/fx/<path>.fx), played when Photon is installed and has it.",
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        },
+        "particles": {
+          "description": "One to eight bursts of vanilla particles, played when Photon is absent, its hook is off, or the file names no Photon effect; since 0.11.0 also for an effect run in a colour or kept for a while while the client switch photon_colour is off, and along the line of a run between two points while photon_beams is off (both on by default since 0.13.0).",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/burst"
+          }
+        },
+        "line": {
+          "description": "Since 0.11.0: how an effect between two points is drawn with vanilla particles: a point every step blocks (0.1 to 4, default 0.5; at most 128 points a play, the step grows past that), each burst spawning count particles there (1 to 16, default 1).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "step": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 4
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          }
+        },
+        "repeat": {
+          "description": "Since 0.11.0: a timed run replays its vanilla bursts every this many ticks, 1 to 100 (default 5).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "beam_width": {
+          "description": "Since 0.11.0: the width of a Photon beam between two points, 0.02 to 2 (default 0.1). Drawn only when the client's photon_beams switch is on (on by default since 0.13.0).",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 2
+        }
+      }
+    },
     "burst": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["particle"],
+      "required": [
+        "particle"
+      ],
       "properties": {
         "particle": {
           "description": "Vanilla's particle options: an object with a \"type\" (a particle type's ID) and that type's own settings.",
           "type": "object",
-          "required": ["type"],
+          "required": [
+            "type"
+          ],
           "properties": {
-            "type": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$" }
+            "type": {
+              "type": "string",
+              "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+            }
           }
         },
-        "count": { "description": "Particles in the burst, 1 to 64 (default 8).", "type": "integer", "minimum": 1, "maximum": 64 },
-        "spread": { "description": "How far from the point they start, in blocks, 0 to 4 (default 0.2); the call's scale multiplies it.", "type": "number", "minimum": 0, "maximum": 4 },
-        "speed": { "description": "How fast they leave, 0 to 4 (default 0.05).", "type": "number", "minimum": 0, "maximum": 4 },
-        "tint": { "description": "On a minecraft:dust burst: take the call's colour (default false).", "type": "boolean" }
+        "count": {
+          "description": "Particles in the burst, 1 to 64 (default 8).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "spread": {
+          "description": "How far from the point they start, in blocks, 0 to 4 (default 0.2); the call's scale multiplies it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "speed": {
+          "description": "How fast they leave, 0 to 4 (default 0.05).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "tint": {
+          "description": "On a minecraft:dust burst: take the call's colour (default false).",
+          "type": "boolean"
+        }
       }
     }
   }

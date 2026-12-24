@@ -151,11 +151,21 @@ final class GardenRings {
             final ItemStack icon = SeedItem.of(c.species(), 1);
             if (c.bred()) icon.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             final Component name = Names.species(c.species());
-            FanChoice out = c.bred() ? FanChoice.of(c.key(), icon, name, Component.translatable("trellis.ring.left", c.left()), Component.translatable("trellis.ring.bred")).held(SURE)
-                    : FanChoice.of(c.key(), icon, name, Component.translatable("trellis.ring.left", c.left()));
+            FanChoice out = (c.bred() ? FanChoice.of(c.key(), icon, name, Component.translatable("trellis.ring.left", c.left()), Component.translatable("trellis.ring.bred")).held(SURE)
+                    : FanChoice.of(c.key(), icon, name, Component.translatable("trellis.ring.left", c.left()))).tagged(count(c.left()));
             if (c.left() <= 0) out = out.greyed(name, Component.translatable("trellis.refuse.plant.seed"));
             return c.middle() ? out.inTheMiddle() : out;
         }
+    }
+
+    /** What stands under a seed: how many are left. */
+    static Component count(final int left) {
+        return Component.translatable("trellis.ring.tag.left", left);
+    }
+
+    /** What stands under a purchase. */
+    static Component cost(final int mana) {
+        return Component.translatable("trellis.ring.tag.price", mana);
     }
 
     static boolean empty(final TileState t) {
@@ -216,7 +226,7 @@ final class GardenRings {
             final Component name = o.mode() == null ? Component.translatable("trellis.ring." + o.key())
                     : Component.translatable("trellis.ring." + (o.what() == Purchase.RAISE ? "raise" : "spare"), Component.translatable("trellis.mode." + o.mode().key()));
             final Component price = Component.translatable("trellis.ring.price", o.price(), has);
-            final FanChoice out = FanChoice.of(o.key(), new ItemStack(icon(o)), name, price).held(o.what() == Purchase.RAISE ? SURE : 0);
+            final FanChoice out = FanChoice.of(o.key(), new ItemStack(icon(o)), name, price).held(o.what() == Purchase.RAISE ? SURE : 0).tagged(cost(o.price()));
             return o.why() == null ? out : out.greyed(name, price, Component.translatable(o.why()));
         }
 

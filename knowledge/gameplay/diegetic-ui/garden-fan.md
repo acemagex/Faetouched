@@ -41,7 +41,7 @@ With the gardening tool in hand, in a garden the player works:
 | Act | `Plant(tile, species, bred)` |
 | Order | brought kinds by name, then bred ones, so a kind has the same neighbours each time |
 | Middle | the kind this player planted last, if one is left and it isn't bred. Otherwise empty |
-| Looks | the seed and how many are left. A bred one glints and says "Bred here" |
+| Looks | the seed, and how many are left under it. A bred one glints and says "Bred here" |
 | Hold | bred kinds, about half a second |
 
 | News | What happens |

@@ -2,12 +2,11 @@ package dev.acemagex.helve.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.acemagex.heddle.api.Anchor;
-import dev.acemagex.heddle.api.PropLine;
-import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.heddle.api.Scene;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
+import dev.acemagex.heddle.api.client.SceneLook;
 import dev.acemagex.helve.Helve;
 import dev.acemagex.helve.surface.FanMessages;
 import dev.acemagex.helve.surface.FanMessages.Offered;
@@ -20,39 +19,26 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.joml.Vector3f;
 
 /** The fan this player has open: where it stands, which choice they look at, and what their buttons do to it. */
 final class ClientFan {
 
     private static final ResourceLocation KIND = ResourceLocation.fromNamespaceAndPath(Helve.MOD_ID, "fan");
-    private static final Vec3 MIDDLE = new Vec3(0.5, 0.5, 0.5);
     private static final int AWAY_TICKS = 10;
     private static final double WALK = 2;         // blocks
-    private static final double NEAREST = 0.2;    // blocks from the eye, however much stands in the way
     private static final double BESIDE = 0.94;    // the cosine of about 20 degrees: looking so near to what the fan is about, it opens around the crosshair
     private static final double OUT = 0.83;       // of about 34 degrees: looking so far from it, too, or the ring would open unseen
-    private static final double[] PARTS = {0.7, 1, 1.3};   // of the way out to a choice: where a block in the way is looked for
-    private static final double SIZE = 0.22;      // blocks, at the ring's full distance
-    private static final float LOOKED = 1.3F;
     private static final int FLAT = 110;          // GUI pixels to a block of the ring, on the screen
 
     /** One fan. {@code eye}, {@code ahead}, {@code right} and {@code up} are as they were when it opened. */
-    private record Open(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 ahead, Vec3 right, Vec3 up, double far, Vec3 feet, TargetIdentity target, FanHand hand) {
+    private record Open(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 ahead, Vec3 right, Vec3 up, Vec3 feet, TargetIdentity target, FanHand hand) {
 
         Vec3 middle() {
-            return eye.add(ahead.scale(far));
-        }
-
-        double scale() {
-            return far / FanRing.REACH;
+            return eye.add(ahead.scale(FanRing.REACH));
         }
     }
 
@@ -95,16 +81,8 @@ final class ClientFan {
         int middle = -1;
         for (int i = 0; i < choices.size(); i++) if (choices.get(i).choice().middle()) middle = i;
         final FanRing ring = new FanRing(choices.size(), middle);
-        double far = FanRing.REACH;
-        // Nothing may hide it: with a plant or a wall in the way, the whole ring comes nearer and is made as much smaller.
-        if (!m.flat()) for (final FanRing.Spot s : ring.spots()) for (final double part : PARTS) {
-            final Vec3 end = eye.add(ahead.scale(FanRing.REACH)).add(right.scale(s.right() * part)).add(up.scale(s.up() * part));
-            final HitResult hit = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
-            if (hit.getType() != HitResult.Type.MISS) far = Math.min(far, FanRing.REACH * 0.9 * hit.getLocation().distanceTo(eye) / end.distanceTo(eye));
-        }
-        far = Math.max(far, NEAREST);
-        final TargetIdentity target = TargetIdentity.of(KIND, mc.level.dimension(), new TargetId.AtBlock(BlockPos.containing(eye.add(ahead.scale(far)))));
-        open = new Open(m.number(), m.flat(), ring, eye, ahead, right, up, far, p.position(), target, new FanHand(mc.options.keyUse.isDown(), taken));
+        final TargetIdentity target = TargetIdentity.of(KIND, mc.level.dimension(), new TargetId.AtBlock(BlockPos.containing(eye.add(ahead.scale(FanRing.REACH)))));
+        open = new Open(m.number(), m.flat(), ring, eye, ahead, right, up, p.position(), target, new FanHand(mc.options.keyUse.isDown(), taken));
         away = 0;
         look(p);
     }
@@ -148,14 +126,20 @@ final class ClientFan {
             aim = null;
             return;
         }
-        final Vec3 at = view.scale(along / facing).subtract(to).scale(open.flat() ? 1 : 1 / open.scale());
+        final Vec3 at = view.scale(along / facing).subtract(to);
         aim = new Aim(at.dot(open.right()), at.dot(open.up()));
+    }
+
+    /** Which choice is under the crosshair, or -1. */
+    private int which(final Aim a) {
+        final int i = open == null || a == null ? -1 : open.ring().at(a.right(), a.up());
+        return i < choices.size() ? i : -1;
     }
 
     /** The choice under the crosshair, or null. */
     private Offered looked() {
-        final int i = open == null || aim == null ? -1 : open.ring().at(aim.right(), aim.up());
-        return i < 0 || i >= choices.size() ? null : choices.get(i);
+        final int i = which(aim);
+        return i < 0 ? null : choices.get(i);
     }
 
     private FanHand.Under under() {
@@ -211,22 +195,12 @@ final class ClientFan {
         if (open != null && !open.flat()) place();
     }
 
+    /** In front of the world and in full light: grass, walls and the night hide nothing of it. */
     private void place() {
-        final Offered at = looked();
-        final Vec3 back = open.ahead().reverse();
-        final Vector3f turn = new Vector3f((float) -Math.toDegrees(Math.asin(Mth.clamp(back.y, -1, 1))), (float) Math.toDegrees(Math.atan2(back.x, back.z)), 0);
-        if (back.horizontalDistance() < 0.1) turn.y = (float) Math.toDegrees(Math.atan2(open.up().x, open.up().z)) + (back.y > 0 ? 180 : 0);
-        final Anchor on = new Anchor.Point(Minecraft.getInstance().level.dimension(), open.middle());
-        final List<PropLine> props = new ArrayList<>();
-        for (int i = 0; i < choices.size(); i++) {
-            final Offered c = choices.get(i);
-            final FanRing.Spot s = open.ring().spots().get(i);
-            final Vec3 offset = open.right().scale(s.right() * open.scale()).add(open.up().scale(s.up() * open.scale()));
-            final float size = (float) (SIZE * open.scale()) * (c == at ? LOOKED : 1);
-            props.add(PropLine.of(c.choice().key(), c.choice().icon(), on, new PropPose(offset, turn, size, MIDDLE), "").withAlpha(c.choice().grey() ? 0.35F : 1));
-        }
-        final Scene scene = Scene.of(open.target()).withProps(props);
-        if (!scene.equals(placed) || HeddleClientApi.scenes().get(Helve.FAN, open.target()).isEmpty()) HeddleClientApi.scenes().put(Helve.FAN, scene);
+        final List<FanScene.Thing> things = choices.stream().map(c -> new FanScene.Thing(c.choice().icon(), c.choice().tag(), c.choice().grey())).toList();
+        final Scene scene = FanScene.of(open.target(), new Anchor.Point(Minecraft.getInstance().level.dimension(), open.middle()), new FanScene.Facing(open.ahead(), open.right(), open.up()),
+                open.ring(), things, which(aim));
+        if (!scene.equals(placed) || HeddleClientApi.scenes().get(Helve.FAN, open.target()).isEmpty()) HeddleClientApi.scenes().put(Helve.FAN, scene, SceneLook.FRONT);
         placed = scene;
     }
 
@@ -276,11 +250,13 @@ final class ClientFan {
             final int half = c == at ? 12 : 10;
             g.fill(cx - half, cy - half, cx + half, cy + half, c == at ? 0xD0505050 : 0x90000000);
             g.renderItem(c.choice().icon().stack(), cx - 8, cy - 8);
-            if (!c.choice().grey()) continue;
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);   // over the item
-            g.fill(cx - half, cy - half, cx + half, cy + half, 0x90303030);
-            g.drawCenteredString(Minecraft.getInstance().font, "✖", cx, cy - 4, 0xFFFF7070);
+            if (c.choice().grey()) {
+                g.fill(cx - half, cy - half, cx + half, cy + half, 0x90303030);
+                g.drawCenteredString(Minecraft.getInstance().font, "✖", cx, cy - 4, 0xFFFF7070);
+            }
+            g.drawCenteredString(Minecraft.getInstance().font, c.choice().tag(), cx, cy + half - 2, 0xFFFFFFFF);
             g.pose().popPose();
         }
         if (aim == null) return;

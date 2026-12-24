@@ -13,6 +13,7 @@ import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.client.RibbonHandle;
 import dev.acemagex.heddle.api.client.SceneHandle;
 import dev.acemagex.heddle.api.client.SceneListener;
+import dev.acemagex.heddle.api.client.SceneLook;
 import dev.acemagex.heddle.api.client.Scenes;
 import dev.acemagex.heddle.api.client.TextSize;
 import java.util.ArrayList;
@@ -62,15 +63,21 @@ final class SceneService implements Scenes {
 
     @Override
     public SceneHandle put(final ResourceLocation id, final Scene scene) {
+        return put(id, scene, SceneLook.USUAL);
+    }
+
+    @Override
+    public SceneHandle put(final ResourceLocation id, final Scene scene, final SceneLook look) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(scene, "scene");
+        Objects.requireNonNull(look, "look");
         if (!registered.containsKey(id)) throw new IllegalArgumentException("Heddle: scene " + id + " is not registered (RegisterHeddleClientEvent.scene)");
         if (!(scene.target().id() instanceof TargetId.Zone) && usesZonePoint(scene)) {
             throw new IllegalArgumentException("Heddle: scene " + id + " places a zone point on a target that is not a zone");
         }
         final Key key = new Key(id, scene.target());
         final Shown old = shown.get(key);
-        final Shown s = new Shown(id, scene);
+        final Shown s = new Shown(id, scene, look);
         // 0.13.0: bodies keep this client's cells when the put holds the same grid at the same version (api-sketch-0.13.md, 3.3)
         for (final Drawing d : scene.drawings()) {
             if (!(d instanceof Drawing.Body b)) continue;
@@ -138,6 +145,17 @@ final class SceneService implements Scenes {
         return out;
     }
 
+    /** The scenes to draw in front of the world now (0.27.0); asked every frame, so nothing is made while there are none. */
+    List<Shown> front() {
+        List<Shown> out = List.of();
+        for (final Shown s : shown.values()) {
+            if (s.failed || !s.look.front()) continue;
+            if (out.isEmpty()) out = new ArrayList<>();
+            out.add(s);
+        }
+        return out;
+    }
+
     /**
      * A scene's drawing, picking or listener failed: the scene at that target stops until it is removed, whatever is put
      * there meanwhile. Other targets of the same ID go on (0.24.1): one mod may show many mods' scenes under one ID.
@@ -173,6 +191,11 @@ final class SceneService implements Scenes {
         /** Whether its GeckoLib model is drawn now, rather than the model that stands in for it. */
         default boolean geo(final PropLine prop) {
             return false;
+        }
+
+        /** Whether it is drawn in this pass at all: a scene in front has props among the blocks too (0.27.0). */
+        default boolean takes(final PropLine prop) {
+            return true;
         }
     }
 
@@ -252,6 +275,8 @@ final class SceneService implements Scenes {
     final class Shown implements SceneHandle {
         final ResourceLocation id;
         final Scene scene;
+        /** 0.27.0: how it was asked to be drawn at this put. */
+        final SceneLook look;
         final Map<String, RibbonState> ribbons = new LinkedHashMap<>();
         final Map<String, Drawing.MeterFill> meters = new LinkedHashMap<>();
         final Map<String, Drawing> local = new LinkedHashMap<>();
@@ -263,9 +288,10 @@ final class SceneService implements Scenes {
         /** 0.24.1: the props drawn at least once, by key: one that threw is left out. */
         private final Map<String, Tried> tried = new HashMap<>();
 
-        Shown(final ResourceLocation id, final Scene scene) {
+        Shown(final ResourceLocation id, final Scene scene, final SceneLook look) {
             this.id = id;
             this.scene = scene;
+            this.look = look;
         }
 
         /** What failed in the scene this one replaces: a prop is tried anew once its model is another, or after a put without it. */
@@ -285,29 +311,32 @@ final class SceneService implements Scenes {
          * vertex would break the buffer it shares with others, and the game with it when that buffer ends.
          */
         void drawProps(final PoseStack pose, final MultiBufferSource to, final PropDraw draw) {
-            for (final PropLine p : scene.props()) {
-                final boolean geo = draw.geo(p);
-                final Tried last = tried.get(p.key());
-                final boolean known = last != null && last.geo == geo;
-                if (known && !last.well) continue;
-                final PoseStack.Pose outside = pose.last();
-                pose.pushPose();
-                try {
-                    if (!known) {
-                        if (!draw.draw(p, AlphaBuffers.NOWHERE)) continue;
-                        tried.put(p.key(), new Tried(geo, true));
-                        back(pose, outside);   // a renderer may push once too often without throwing
-                        pose.pushPose();
-                    }
-                    draw.draw(p, to);
-                } catch (final RuntimeException | LinkageError e) {
-                    tried.put(p.key(), new Tried(geo, false));
-                    if (firstTime(id + " " + p.model().describe(), e)) {
-                        LOG.error("Heddle: drawing the prop {} ({}) of scene {} at {} failed; it is left out until its model changes", p.key(), p.model().describe(), id, scene.target(), e);
-                    }
-                } finally {
-                    back(pose, outside);
+            for (final PropLine p : scene.props()) if (draw.takes(p)) drawProp(pose, to, draw, p);
+        }
+
+        /** Draws one prop as {@link #drawProps} does. */
+        void drawProp(final PoseStack pose, final MultiBufferSource to, final PropDraw draw, final PropLine p) {
+            final boolean geo = draw.geo(p);
+            final Tried last = tried.get(p.key());
+            final boolean known = last != null && last.geo == geo;
+            if (known && !last.well) return;
+            final PoseStack.Pose outside = pose.last();
+            pose.pushPose();
+            try {
+                if (!known) {
+                    if (!draw.draw(p, AlphaBuffers.NOWHERE)) return;
+                    tried.put(p.key(), new Tried(geo, true));
+                    back(pose, outside);   // a renderer may push once too often without throwing
+                    pose.pushPose();
                 }
+                draw.draw(p, to);
+            } catch (final RuntimeException | LinkageError e) {
+                tried.put(p.key(), new Tried(geo, false));
+                if (firstTime(id + " " + p.model().describe(), e)) {
+                    LOG.error("Heddle: drawing the prop {} ({}) of scene {} at {} failed; it is left out until its model changes", p.key(), p.model().describe(), id, scene.target(), e);
+                }
+            } finally {
+                back(pose, outside);
             }
         }
 

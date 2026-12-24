@@ -32,6 +32,7 @@ import dev.acemagex.trellis.core.rules.GardenState;
 import dev.acemagex.trellis.core.rules.GardenView;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.Kinds.Purchase;
+import dev.acemagex.trellis.core.rules.Rings;
 import dev.acemagex.trellis.core.rules.PestState;
 import dev.acemagex.trellis.core.rules.Tile;
 import dev.acemagex.trellis.core.rules.TileState;
@@ -1109,6 +1110,12 @@ final class GardenRows {
             return live && fan.kind().equals(kind);
         }
 
+        /** What stands under a choice now. */
+        Component tag(final String key) {
+            final FanChoice opened = fan.choices().stream().filter(c -> c.key().equals(key)).findFirst().orElseThrow(() -> new Failed("no choice " + key));
+            return changed.getOrDefault(key, drawn.getOrDefault(key, opened)).tag();
+        }
+
         Optional<String> middle() {
             return fan.choices().stream().filter(FanChoice::middle).map(FanChoice::key).findFirst();
         }
@@ -1148,6 +1155,9 @@ final class GardenRows {
             press(plot, a, Mode.MATTOCK, t.get(0), false);
             check(shown.shows(GardenRings.SEEDS) && shown.fan.choices().size() == 4, () -> "a press on an empty tilled tile opened no ring of the four seeds");
             check(shown.middle().isEmpty() && !grows(plot, t.get(0)), () -> "something was chosen before the player chose");
+            for (final Rings.SeedChoice c : Rings.seeds(plot.session().seeds(), null)) {
+                check(shown.tag(c.key()).equals(GardenRings.count(c.left())), () -> "under " + c.key() + " stands " + shown.tag(c.key()).getString() + ", and " + c.left() + " are left");
+            }
             press(plot, a, Mode.MATTOCK, t.get(0), false);
             check(shown.live && shown.opened == 1 && !grows(plot, t.get(0)), () -> "a second press with nothing in the middle did something");
             shown.pick(shown.fan.choices().get(0).key());
@@ -1247,6 +1257,9 @@ final class GardenRows {
             StintApi.stints().act(a, plot.board().identity(), TrellisWiring.STEP, new GardenAct.Buy(Purchase.RAISE, Mode.SCYTHE));
             accepted(plot, "the raise");
         }).after(2, () -> {
+            for (final Rings.Offer o : plot.session().offers()) {
+                check(shown.tag(o.key()).equals(GardenRings.cost(o.price())), () -> "under " + o.key() + " stands " + shown.tag(o.key()).getString() + ", and it costs " + o.price());
+            }
             check(shown.changed.keySet().equals(java.util.Set.of("raise_scythe")), () -> "the raise that costs more now was not made another offer: " + shown.changed.keySet());
             check(shown.drawn.containsKey("summon") && shown.drawn.get("summon").grey(), () -> "a seed is not grey with " + plot.session().mana() + " mana");
             a.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

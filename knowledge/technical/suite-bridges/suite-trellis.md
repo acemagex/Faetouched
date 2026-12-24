@@ -13,7 +13,7 @@ depends_on:
 
 # Trellis (Pack Integration)
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`, requiring Heddle `>= 0.18.1` and Stint `>= 0.9.0`) is the suite's live-session gardening mod.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`, requiring Heddle `>= 0.18.1`, Stint `>= 0.9.0` and Helve `>= 0.6.0`) is the suite's live-session gardening mod.
 
 > **Canonical standalone technical docs:** [suite/trellis/docs/index.md](../../../suite/trellis/docs/index.md) ([README](../../../suite/trellis/README.md)).
 > **Historical Phase 2b contract & build diary:** [archive/apis/suite-garden-legacy.md](../../archive/apis/suite-garden-legacy.md) and [archive/suite-v1-mods/trellis.md](../../archive/suite-v1-mods/trellis.md).

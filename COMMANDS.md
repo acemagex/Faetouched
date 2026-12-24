@@ -61,6 +61,11 @@ The `/heddle` probes answer in chat, log the same line, and return a number a sc
 | `/heddle medium emit <fluid> <amount> [simulate]` | Offers a fluid to the medium at the command's position. | op 2 |
 | `/heddle medium read\|simulating\|engine` | The stacks at the position, whether it simulates, and which engine answers. | op 2 |
 | `/heddle describe` | Prints the described lines of the item in your main hand. | client, anyone |
+| `/heddle effects preview <effect> [<gem> [<wood>]]` | Shows a layered effect over and over, six blocks ahead, in two colours of six hex digits; a saved file plays at once, with what it costs above the hotbar. Example: `/heddle effects preview heddle:example_bolt` | client, anyone |
+| `/heddle effects stop` | Ends the effect preview. | client, anyone |
+| `/heddle effects list` | The layered effects there are, with their moments. | client, anyone |
+| `/heddle effects cost <effect>` | What each moment of a layered effect costs at its most. Example: `/heddle effects cost heddle:example_bolt` | client, anyone |
+| `/heddle effects live on\|off` | Reads saved effect files at once, or only at a resource reload. | client, anyone |
 | `/heddle cue test [all] [<AARRGGBB>]` | Shows a test beat cue on the face you look at (`all`: every face). | client, anyone |
 | `/heddle cue miss\|clear` | `miss` flashes the cue red; `clear` removes it. | client, anyone |
 
@@ -80,13 +85,15 @@ The author's in-game checks of Heddle's drawing, carving and timed input. They e
 | `/heddle test draw hud [on\|off]` | The HUD row's test bar (off until asked for). | client, test switch: heddle, anyone |
 | `/heddle test draw dark` | Strips that darken the block face you look at, beside a plain tint. | client, test switch: heddle, anyone |
 | `/heddle test draw text` | Words on the block face you look at, on nothing above it, and as labels in the air in front of it. | client, test switch: heddle, anyone |
+| `/heddle test draw front [nine] [usual]` | A small ring of items ahead of you, drawn in front of the world; usual draws it among the blocks, nine is the larger one for the cost. | client, test switch: heddle, anyone |
+| `/heddle test draw front cost` | What scenes in front, and scenes among the blocks, took in the last frames. | client, test switch: heddle, anyone |
 | `/heddle test draw faces [near\|facing\|all]` | Outlines the faces of the blocks like the one you look at; the word picks which edges. | client, test switch: heddle, anyone |
 | `/heddle test draw faces grid [near\|facing\|all]` | The same outline drawn as a grid. | client, test switch: heddle, anyone |
 | `/heddle test draw faces over` | The same outline with a test spike, ribbon and block outline on it, which must lie over its lines. | client, test switch: heddle, anyone |
 | `/heddle test draw faces off` | Takes the face outline away. | client, test switch: heddle, anyone |
 | `/heddle test draw clear` | Clears every test scene. | client, test switch: heddle, anyone |
 | `/heddle test chip [<1-3>\|plane]` | Shows or sets the carving test chip size. | client, test switch: heddle, anyone |
-| `/heddle test scene here\|trace\|entity\|effect\|clear` | The same test scenes sent to every player watching, so two players can compare. | test switch: heddle, op 2 |
+| `/heddle test scene here\|trace\|entity\|effect [<effect> [<ticks>]]\|clear` | The same test scenes sent to every player watching, so two players can compare; `effect <effect>` plays any effect on the face you look at, by the way a spell's goes. | test switch: heddle, op 2 |
 | `/heddle test carve here\|ride [block\|log [rough]]` | Places the carving test workpiece here (or one you can ride) as a block or a log, rough or smooth. | test switch: heddle, op 2 |
 | `/heddle test carve block\|reset\|clear\|status` | Places the walkable carved test block; resets, clears, or reports the carving round. | test switch: heddle, op 2 |
 | `/heddle test timed start [<beats>]` | Starts the test timed input. | test switch: heddle, op 2 |
