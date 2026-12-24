@@ -1,6 +1,6 @@
 # Haft and Helm
 
-Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. NeoForge 1.21.1 (`haftandhelm`, package `dev.acemagex.haftandhelm`, version `0.2.0`, MIT).
+Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. NeoForge 1.21.1 (`haftandhelm`, package `dev.acemagex.haftandhelm`, version `0.2.1`, MIT).
 
 **Status:** the item class, wear by part, its symptoms, and mending by hand and at a bench, all from data. Armour and assembly are not built.
 

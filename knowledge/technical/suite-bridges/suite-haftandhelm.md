@@ -1,6 +1,6 @@
 ---
 title: "Haft and Helm (Faetouched Pack Integration)"
-summary: "How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for."
+summary: "How Faetouched uses Haft and Helm (0.2.1): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for."
 kind: reference
 status: active
 updated: 2026-12-23
@@ -67,3 +67,5 @@ The tools borrow `minecraft:item/iron_*`, a lost head shows `minecraft:item/stic
 - `haft_seam.png`: laid over the haft once it was filled with gold
 - `haft_pickaxe_head.png`, `haft_axe_head.png`: the head as it flies off
 - `haft_whetstone.png`, `haft_rag.png`
+
+A picture laid over the tool may reach its edge: the models that use one name the loader `haftandhelm:layers`, without which it would flicker there ([marks](../../../suite/haftandhelm/docs/mending.md#what-stays)).

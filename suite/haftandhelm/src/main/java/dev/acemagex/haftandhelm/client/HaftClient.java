@@ -15,9 +15,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** The client's half: how a bench and a flying head are drawn, and the numbers an item model may ask of a tool's wear. */
+/** The client's half: how a bench, a flying head and a tool's marks are drawn, and the numbers an item model may ask of a tool's wear. */
 public final class HaftClient {
 
     private HaftClient() {
@@ -29,6 +30,7 @@ public final class HaftClient {
             e.registerEntityRenderer(head.get(), ThrownItemRenderer::new);
             e.registerBlockEntityRenderer(bench.get(), BenchRenderer::new);
         });
+        modBus.addListener(ModelEvent.RegisterGeometryLoaders.class, e -> e.register(HaftAndHelm.id("layers"), LayeredItem.LOADER));
         final Catalog[] known = {Catalog.EMPTY};
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             final Catalog now = catalog.get();

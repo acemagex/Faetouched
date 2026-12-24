@@ -16,7 +16,7 @@ depends_on:
 
 | What | Command |
 |---|---|
-| Plain tests: the four kinds of file and each refusal, wear and its states, what causes and symptoms add up to, the rules of mending, the sync | `node tools/suite.js gradle :haftandhelm:test` |
+| Plain tests: the four kinds of file and each refusal, wear and its states, what causes and symptoms add up to, the rules of mending, the sync, where a layered item's sides are cut | `node tools/suite.js gradle :haftandhelm:test` |
 | Schemas: the examples in these pages, and the bad files that must be refused | `node tools/suite-schemas.js` |
 | The rows below, then each fault that must fail its row | `node tools/suite.js world-faults --mod haftandhelm` |
 

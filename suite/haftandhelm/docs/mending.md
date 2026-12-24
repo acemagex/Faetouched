@@ -61,6 +61,22 @@ A pack's item model may show both with the game's own `overrides`:
 
 They exist once the server has sent its files, so a model with them shows its plain form until then.
 
+**A model that lays a mark over the tool** needs the mod's own loader, or the mark flickers wherever it reaches the tool's edge:
+
+<!-- schema: none: an item model, the game's own format -->
+```json
+{
+  "parent": "minecraft:item/handheld",
+  "loader": "haftandhelm:layers",
+  "textures": {
+    "layer0": "mypack:item/pick",
+    "layer1": "mypack:item/pick_seam"
+  }
+}
+```
+
+The game cuts the thin sides of each layer by themselves, so a mark's short side lies in the plane of the tool's long one, and the two show through each other. `client/LayeredItem.java` draws the same flat item with sides that all its layers share, so a later layer covers an earlier one everywhere. The line must stand in the model's own file: the game does not take a loader from a parent, and says nothing.
+
 ## A tool is never lost
 
 **The bench only shows the tool.** The tool itself is in its owner's own save (the player attachment `haftandhelm:laid_tools`), beside the inventory, from the tick it leaves the hand to the tick it is back. The game saves a changed chunk within seconds and a player only every few minutes, so a tool that moved from the one file to the other could be in both after a crash, or in neither.

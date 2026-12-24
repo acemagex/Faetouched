@@ -1,6 +1,6 @@
 // `/haftandhelm kit`: Haft and Helm's test tools and all that mends them, from the loot table faetouched:haft_kit. The last
-// pickaxe is nearly due for every symptom: five blocks of stone bring all but the lost head, which takes some 25 more. The items
-// are startup_scripts/faetouched_haft.js.
+// pickaxe is nearly due for every symptom: its edge is dull after two blocks of stone, its head loose after three, its haft cracked
+// after four. From then on each block has 1 chance in 25 to send the head off. The items are startup_scripts/faetouched_haft.js.
 var HaftKitCommands = Java.loadClass('net.minecraft.commands.Commands')
 
 ServerEvents.commandRegistry(function (event) {
