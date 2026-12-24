@@ -104,6 +104,7 @@ public final class HeddleClient {
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> guard("drawing scenes", () -> draw.render(e)));
         // 0.27.0: last of all, since it clears the depth, which another mod may read at the same stage
         final FrontDraw front = new FrontDraw(scenes, entities, draw);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> guard("scenes in front, as a frame begins", front::frame));
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, RenderLevelStageEvent.class, e -> guard("drawing scenes in front", () -> front.render(e)));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderHighlightEvent.Block.class, e -> guard("the pick's outline", () -> picker.onBlockHighlight(e)));
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Pre.class, e -> guard("a pick's key (mouse)", () -> picker.onMouse(e)));

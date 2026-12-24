@@ -8,7 +8,6 @@ covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/client/SceneLook.java
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/FrontDraw.java
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/FrontPass.java
-  - suite/heddle/src/main/java/dev/acemagex/heddle/client/OwnView.java
 depends_on:
   - suite/heddle/docs/scenes-props-and-drawings.md
 ---
@@ -44,7 +43,7 @@ Everything in the world is behind it: blocks, water, creatures, particles, weath
 - **The player's own hand** is before it without a shader pack, and behind it with one, since Iris draws the hand within the level.
 - **The outline of a glowing creature** is laid over it by the game.
 
-**A wall is no obstacle** to seeing or picking such a scene. A mod that wants one to be has to ask the world itself.
+**A wall doesn't hide such a scene, but still stops [picking](scenes-picking-and-effects.md)**, as for any scene: a volume behind the nearest block or creature under the crosshair isn't hit. A menu that must answer through a wall has to test the player's look itself, or stand nearer. A mod that wants the wall to hide its scene has to ask the world.
 
 ## The order within
 
@@ -56,11 +55,11 @@ Things in front cover each other by their distance, those of several scenes too.
 
 ## Where it is not drawn
 
-A portal's view (Immersive Portals) is a world drawn within the player's own. A scene in front is drawn in the player's own view only: where the camera is at their eye or, from outside, straight back from it. A camera mod that moves the view more than a block off that line shows none.
+A portal's view (Immersive Portals) is a world drawn within the player's own. A scene in front is drawn in the player's own view only, first person or not: the one drawn by the camera the frame began with. A view from outside that itself crosses a portal is drawn by the portal mod, and shows none.
 
 ## When something fails
 
-As for [any scene](scenes-props-and-drawings.md#when-something-fails-0241): a prop that throws is left out by itself. If a buffer breaks while it is drawn, all scenes then in front stop until they are removed, since whose fault it was can't be told.
+As for [any scene](scenes-props-and-drawings.md#when-something-fails-0241): a prop that throws is left out by itself. If it drew well before and throws halfway, the scenes in front miss that one frame. Only if five frames in a row break with nobody to blame do all scenes then in front stop until they are removed.
 
 ## How it is drawn, and what it costs
 

@@ -25,7 +25,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,8 +32,6 @@ import org.junit.jupiter.api.Test;
 class SceneFrontTest {
 
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("heddle", "ring");
-    private static final Vec3 EYE = new Vec3(10, 65, -20);
-    private static final Vec3 SOUTH = new Vec3(0, 0, 1);
 
     private final SceneService scenes = new SceneService();
     /** Stands for the buffer source's own. */
@@ -118,27 +115,38 @@ class SceneFrontTest {
         assertEquals(List.of("geo false", "plain true"), drawn);
     }
 
-    // ---------- whose view it is ----------
-
     @Test
-    void theEyeIsThePlayersOwnView() {
-        assertTrue(OwnView.is(EYE, EYE, SOUTH, false));
-        assertTrue(OwnView.is(EYE, EYE.add(0, -0.35, 0), SOUTH, false), "while they crouch");
-        // straight back in third person, and in the mirrored one, where the camera looks the other way
-        assertTrue(OwnView.is(EYE, EYE.subtract(0, 0, 4), SOUTH, true));
-        assertTrue(OwnView.is(EYE, EYE.add(0, 0, 4), SOUTH.reverse(), true));
+    void entitiesAndGeckoLibModelsStayAmongTheBlocks() {
+        assertTrue(SceneDraw.goesInFront(SceneLook.FRONT, false, false));
+        assertFalse(SceneDraw.goesInFront(SceneLook.FRONT, true, false));
+        assertFalse(SceneDraw.goesInFront(SceneLook.FRONT, false, true));
+        assertFalse(SceneDraw.goesInFront(new SceneLook(false, true), false, false));
     }
 
+    // ---------- when a frame breaks ----------
+
     @Test
-    void aPortalsViewIsNot() {
-        assertFalse(OwnView.is(EYE, EYE.add(100, 0, 0), SOUTH, false));
-        assertFalse(OwnView.is(EYE, EYE.subtract(0, 0, 4), SOUTH, false), "a portal four blocks on, seen in first person");
-        assertFalse(OwnView.is(EYE, EYE.add(3, 0, -4), SOUTH, true), "beside the line");
-        assertFalse(OwnView.is(EYE, EYE.add(0, 0, 4), SOUTH, true), "before the eye");
-        assertFalse(OwnView.is(EYE, EYE.subtract(0, 0, 40), SOUTH, true), "too far back");
+    void onlyFramesThatBreakInARowStopTheScenes() {
+        final FrontDraw.Strikes s = new FrontDraw.Strikes();
+        for (int round = 0; round < 3; round++) {
+            for (int i = 1; i < FrontDraw.Strikes.MOST; i++) assertFalse(s.out());
+            s.clear();
+        }
+        for (int i = 1; i < FrontDraw.Strikes.MOST; i++) assertFalse(s.out());
+        assertTrue(s.out());
+        assertFalse(s.out(), "it begins anew");
     }
 
     // ---------- what is written when ----------
+
+    /** It goes where its item goes. */
+    @Test
+    void aGlintIsAGlintHoweverTheGameSortsIt() {
+        assertEquals(FrontPass.Kind.GLINT, FrontPass.Kind.of(true, true));
+        assertEquals(FrontPass.Kind.GLINT, FrontPass.Kind.of(true, false));
+        assertEquals(FrontPass.Kind.SEE_THROUGH, FrontPass.Kind.of(false, true));
+        assertEquals(FrontPass.Kind.SOLID, FrontPass.Kind.of(false, false));
+    }
 
     @Test
     void aSolidPropIsWrittenOnce() {

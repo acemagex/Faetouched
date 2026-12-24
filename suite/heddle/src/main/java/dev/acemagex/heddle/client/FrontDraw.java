@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
@@ -34,6 +33,11 @@ final class FrontDraw {
     /** What the scenes in front took of each frame. */
     final FrameCost cost = new FrameCost();
     private MultiBufferSource.BufferSource source;
+    /** The player's own camera, as the frame began. */
+    private Camera own;
+    /** Whether a prop threw in the middle of its vertices in this frame, so that what the buffers hold is lost. */
+    private boolean broken;
+    private final Strikes strikes = new Strikes();
 
     FrontDraw(final SceneService scenes, final ClientEntities entities, final SceneDraw draw) {
         this.scenes = scenes;
@@ -41,28 +45,32 @@ final class FrontDraw {
         this.draw = draw;
     }
 
+    /**
+     * As each frame begins: remembers whose camera is the player's own. Immersive Portals draws what is behind a portal as a
+     * whole level, to its end, in the middle of theirs, and gives the game another camera for as long. So this holds in any
+     * view, first person or not, and wherever the portal leads.
+     */
+    void frame() {
+        own = Minecraft.getInstance().gameRenderer.getMainCamera();
+    }
+
     void render(final RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         final List<SceneService.Shown> front = scenes.front();
         final Minecraft mc = Minecraft.getInstance();
-        if (front.isEmpty() || mc.level == null || !own(mc, event)) return;
+        if (front.isEmpty() || mc.level == null || own == null || event.getCamera() != own) return;
         final long start = System.nanoTime();
         try {
+            broken = false;
             inFront(mc, event, () -> drawAll(mc, event, front));
+            if (broken) source = null;   // the prop is left out from now on: the next frame is whole again
+            else strikes.clear();
         } catch (final RuntimeException e) {
-            // a buffer broke while it was drawn: whose vertices they were can't be told any more, and the next frame would break too
+            // a text broke its buffer, and its scene has stopped, or something nobody can be blamed for did
             source = null;
-            for (final SceneService.Shown s : front) scenes.fail(s.id, s.scene.target(), "drawing in front", e);
+            if (strikes.out()) for (final SceneService.Shown s : front) scenes.fail(s.id, s.scene.target(), "drawing in front", e);
         }
         cost.add(System.nanoTime() - start);
-    }
-
-    /** Whether this is the player's own view of their own level: a portal's view is a level drawn to its end too, in the middle of theirs. */
-    private static boolean own(final Minecraft mc, final RenderLevelStageEvent event) {
-        final Entity eye = mc.getCameraEntity();
-        if (eye == null || eye.level() != mc.level) return false;
-        final Camera camera = event.getCamera();
-        return OwnView.is(eye.getEyePosition(event.getPartialTick().getGameTimeDeltaPartialTick(true)), camera.getPosition(), new Vec3(camera.getLookVector()), camera.isDetached());
     }
 
     /**
@@ -116,7 +124,7 @@ final class FrontDraw {
                 public boolean draw(final PropLine p, final MultiBufferSource to) {
                     if (to == AlphaBuffers.NOWHERE) return props.draw(p, to);
                     final FrontPass pass = new FrontPass();
-                    final boolean drawn = props.draw(p, type -> pass.first(kind(type), () -> to.getBuffer(type)));
+                    final boolean drawn = whole(props, p, type -> pass.first(kind(type), () -> to.getBuffer(type)));
                     if (pass.again()) later.add(new Later(s, p, pass));
                     return drawn;
                 }
@@ -133,19 +141,51 @@ final class FrontDraw {
             });
             draw.words(mc, pose, frames, s, cam, words);
         }
+        if (broken) return;
         source.endBatch();
         later.sort(Comparator.comparingDouble((final Later l) -> l.pass.distance()).reversed());
         for (final Later l : later) {
             final SceneService.PropDraw props = draw.props(mc, pose, frames, l.scene, cam, frames.now(), reach, true);
-            l.scene.drawProp(pose, source, (p, to) -> props.draw(p, type -> l.pass.second(kind(type), () -> to.getBuffer(type))), l.prop);
+            l.scene.drawProp(pose, source, (p, to) -> whole(props, p, type -> l.pass.second(kind(type), () -> to.getBuffer(type))), l.prop);
+            if (broken) return;
             source.endBatch();   // each by itself: nothing else keeps an order between types, and a glint goes on what is there
         }
         draw.drawWords(mc, pose, new SceneDraw.Ordered(source), words, cam);
         source.endBatch();
     }
 
+    /**
+     * Draws a prop into the frame. One that throws may leave half a corner behind, and whoever wrote next would be blamed for
+     * it: nothing more is written in this frame then.
+     */
+    private boolean whole(final SceneService.PropDraw props, final PropLine p, final MultiBufferSource to) {
+        if (broken) return false;
+        try {
+            return props.draw(p, to);
+        } catch (final RuntimeException | LinkageError e) {
+            broken = true;
+            throw e;
+        }
+    }
+
     private static FrontPass.Kind kind(final RenderType type) {
-        if (SceneDraw.glints().contains(type)) return FrontPass.Kind.GLINT;
-        return type.sortOnUpload() ? FrontPass.Kind.SEE_THROUGH : FrontPass.Kind.SOLID;
+        return FrontPass.Kind.of(SceneDraw.glints().contains(type), type.sortOnUpload());
+    }
+
+    /** Counts the frames in a row that broke with nobody to blame: a few may pass, but not all of them for ever. */
+    static final class Strikes {
+        static final int MOST = 5;
+        private int inARow;
+
+        /** One more; true if it is one too many, and the count begins anew. */
+        boolean out() {
+            if (++inARow < MOST) return false;
+            inARow = 0;
+            return true;
+        }
+
+        void clear() {
+            inARow = 0;
+        }
     }
 }
