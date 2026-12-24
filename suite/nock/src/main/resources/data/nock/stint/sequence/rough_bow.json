@@ -1,0 +1,8 @@
+{ "format": 1,
+  "steps": [
+    { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint",
+      "needs": { "type": "heddle:item_is", "item": "#nock:scrapers", "reason": "nock.stave.knife" },
+      "settings": { "resolution": 16,
+                    "guide": { "boxes": [[7, 1, 7, 9, 31, 9], [7, 6, 6, 9, 26, 9], [6, 13, 6, 10, 19, 9]] } } } ],
+  "yield": [ { "run": { "type": "nock:rough_out" } } ],
+  "remains": { "items": [ { "id": "minecraft:stick", "count": 2 } ], "consume": true } }
