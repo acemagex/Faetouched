@@ -31,14 +31,14 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 ## Unbuilt Planned Mods & Roadmap Docs
 
-Empty: `handandhearth`, `pollard`, `nock`, `cotter`. Begun: `effluvia`, `instinct`, `helve`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). Only Anneal installs (`tools/suite.js`); `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
+Empty: `handandhearth`, `pollard`, `nock`, `cotter`. Begun: `effluvia`, `helve`. Begun, and installed by `tools/suite.js`: `instinct`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
 
 | Doc | Kind | Scope |
 |---|---|---|
 | [Effluvia (Phase 3a)](effluvia.md) | proposal | Planned Java gas engine (`effluvia`), per-cell gas Qualia, chunk-hold ticking, AgriCraft fluidlogging/under-soil decision, open host-block gaslogging |
 | [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Planned interactive & unloaded world-process host blocks (`handandhearth`), ADR 0013 MBD2 boundary, Tailor first client, hand stations |
 | [Station Contract](station-contract.md) | proposal | How a stint holds a station block: reserved and attended, shut slots, leaving, breaking, crash recovery; used by Hand and Hearth and Stint |
-| [Haft and Helm (Phase 5)](haft-and-helm.md) | proposal | Planned nested-stack equipment assembly, named wear symptoms, mending bench, cloth linings (`haftandhelm`), wear-slice-first rollout |
+| [Haft and Helm (Phase 5)](haft-and-helm.md) | proposal | Built: parts that wear, symptoms, a mending bench (`haftandhelm`). Planned: nested-stack assembly, cloth linings |
 | [Deferred Features, Compat Mods & Parked Work](deferred-and-compat.md) | proposal | Deferred work on the 8 built mods; Create/Dynamic Trees/AgriCraft compat mods; Woodcutting (`B-237`); parked `Instinct` (`#45`); shelved Phase 2 ideas |
 
 ## Surviving Suite Architecture Policies

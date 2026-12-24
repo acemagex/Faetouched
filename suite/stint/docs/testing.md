@@ -24,6 +24,8 @@ Run with `./suite/gradlew -p suite :stint:test` or `node tools/suite.js check`. 
 - **Vein mechanics:** `BeatAndDriveTest`, `RecallTest`, `SetPropsTest`, `ChiselTest` (click radius, progressive spread, cut grain), `ClockTest`, `FinishReadTest` (lit-web block-by-block completion), sphere layout & web wrapping.
 - **Carving, tracing & patterns:** `CarveDataTest`, `CarvingTest`, `CarvedIdentityTest`, `CarveDragPredictTest`, `CarveSweepTest` (walking drag face-skip regression), `CarveShownAndLoadTest`, `TraceStrokeTest`, `EditorInputTest` (box/push-pull/undo), `PortalFrameTest` (a portal's view of another dimension changes no stroke), and `SceneRegistrationTest` (source check ensuring every client scene Stint renders is registered).
 
+A plain test that starts the registries (`Bootstrap.bootStrap()`) gives the game an empty mod list first, `LoadingModList.of(...)`, or `FeatureFlagLoader` fails for want of one (`PortalFrameTest`).
+
 ## 2. Mutants, Schemas, Typings & Rule 8 World Faults
 
 - `node tools/stint-mutants.js` runs targeted rule mutants across Stint's step mechanics (0.2–0.11 features) and confirms unit tests catch each breach.
