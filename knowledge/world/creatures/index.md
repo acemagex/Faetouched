@@ -35,4 +35,5 @@ Covers all living mobs in Faetouched: curated third-party mob mods, territorial 
 | [Custom Mob Engineering](custom-mob-engineering.md) | reference | EntityJS 1.5.x API, flagged script goals, borrowable mod goals/navigators/projectiles, `createCustom` bases, and the 21-archetype mechanics menu |
 | [The Leshy: Design & Locomotion](leshy-design.md) | spec | `faetouched:leshy` gaits, speeds, pace transitions, pose-adaptive hitbox, leap plan, fight moves, sensing, and export pipeline |
 | [The Leshy: Rig, IK & Tests](leshy-rig-and-ik.md) | reference | Exact skeleton bone pivots, palm/sole gait windows, glowmask blending, Tendon IK contract, and `M1`–`M3` test suite |
+| [Hunting Together](hunting-together.md) | spec | Packs: who strikes and when, what the others do, howls and disorder, and the placeholder hound |
 | [Creature Candidates](candidates.md) | proposal | Priority shortlist by pack role, plotline cast folklore models, implementation costs, and open creature questions |

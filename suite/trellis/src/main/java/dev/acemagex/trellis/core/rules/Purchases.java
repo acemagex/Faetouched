@@ -15,8 +15,7 @@ final class Purchases {
         final Prices prices = s.settings.prices();
         switch (what) {
             case SUMMON -> {
-                if (s.mana < prices.summon()) return GardenAct.Outcome.no("trellis.refuse.mana");
-                s.mana -= prices.summon();
+                if (!s.pay(prices.summon())) return GardenAct.Outcome.no("trellis.refuse.mana");
                 s.hand.merge(new GardenSession.Seed(summonPick(s), false, 0), 1, Integer::sum);
                 return GardenAct.Outcome.OK;
             }
@@ -25,8 +24,7 @@ final class Purchases {
                 final GardenSession.Charge c = s.charges[mode.chargeIndex()];
                 if (c.cap >= s.settings.maxCap()) return GardenAct.Outcome.no("trellis.refuse.raise.max");
                 final int price = prices.raise() * (c.raises + 1);
-                if (s.mana < price) return GardenAct.Outcome.no("trellis.refuse.mana");
-                s.mana -= price;
+                if (!s.pay(price)) return GardenAct.Outcome.no("trellis.refuse.mana");
                 c.cap++;
                 c.raises++;
                 return GardenAct.Outcome.OK;
@@ -35,15 +33,13 @@ final class Purchases {
                 if (!s.data.mechanicsAt(s.tier).contains(Mechanic.SPARES)) return GardenAct.Outcome.no("trellis.refuse.tier");
                 if (mode == null || !mode.charged()) return GardenAct.Outcome.no("trellis.refuse.mode");
                 if (s.available(mode) > 0) return GardenAct.Outcome.no("trellis.refuse.spare.have");
-                if (s.mana < prices.spare()) return GardenAct.Outcome.no("trellis.refuse.mana");
-                s.mana -= prices.spare();
+                if (!s.pay(prices.spare())) return GardenAct.Outcome.no("trellis.refuse.mana");
                 s.charges[mode.chargeIndex()].spares++;
                 return GardenAct.Outcome.OK;
             }
             case TROWEL -> {
                 if (!s.data.mechanicsAt(s.tier).contains(Mechanic.TROWEL)) return GardenAct.Outcome.no("trellis.refuse.tier");
-                if (s.mana < prices.trowel()) return GardenAct.Outcome.no("trellis.refuse.mana");
-                s.mana -= prices.trowel();
+                if (!s.pay(prices.trowel())) return GardenAct.Outcome.no("trellis.refuse.mana");
                 s.trowelUses += prices.trowelUses();
                 return GardenAct.Outcome.OK;
             }
