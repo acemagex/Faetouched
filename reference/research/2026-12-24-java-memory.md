@@ -1,13 +1,13 @@
 # Java memory and garbage collectors on Java 25 (research, 2026-12-24)
 
-The author's point: "Java memory settings and garbage collectors for big packs on java 25". Nothing was changed. No game, server or build ran for this page. Written by claude-code/claude-sonnet-5-6.
+The author's point: "Java memory settings and garbage collectors for big packs on java 25". Nothing was changed. No game or server ran for this page, only `java -version` to see which flags start. Written by claude-code/claude-sonnet-5-6.
 
 ## In short
 
-1. **Garbage collection does not cause the long hitches.** It does cost frames: over new land the game pauses for 16 to 25 ms more than once a second.
-2. **ZGC is the one change that could remove those pauses.** It is untested here, and it needs more memory and processor time.
+1. **Garbage collection did not cause the late frames** (over 50 ms) of the scripted flights. It does cost time: over new land the game pauses for 16 to 25 ms more than once a second.
+2. **ZGC is the one change that could remove those pauses.** It is untested here, and it needs more memory and processor time. How much there is to gain can be read from recordings that exist.
 3. **Compact object headers, which the instance has on, have a known wrong-result bug on Java 25** that only Java 27 fixes.
-4. **The heap size is fine.** A bigger or pre-touched heap is more likely to hurt, because memory is tight.
+4. **Nothing shows 12,000 MB is too small.** Whether a lower limit would be smoother is open.
 
 ## Today
 
@@ -28,7 +28,7 @@ From the performance session's scripted runs of 2026-12-23 (hidden client, the a
 | Kept after a mixed collection | 3.5 GB |
 | Heap grows to | 6.1 to 7.4 GB |
 
-A frame at 60 fps lasts 16.7 ms, so each of these pauses very likely costs at least one frame. Frames between 20 and 50 ms have not been sorted by cause, so how much of the unevenness is Java's memory cleaning is not known. Frames over 50 ms are mostly Flywheel's helper threads and JourneyMap.
+A frame at 60 fps lasts 16.7 ms, so each of these pauses very likely costs at least one frame. Frames between 20 and 50 ms have not been sorted by cause, so how much of the unevenness is Java's memory cleaning is not known. The late frames of those flights were mostly Flywheel's helper threads and JourneyMap. **Not explained:** stalls of 28 and 58 seconds in the author's play on the morning of 2026-12-23 (the profile page, "Still open").
 
 ## The collectors
 
@@ -44,21 +44,21 @@ All three start on the installed Java, each with compact object headers. ZGC has
 
 **Mojang now picks ZGC.** The [26.4.1 version file](https://piston-meta.mojang.com/v1/packages/2e78ccd27d8b41f8450ba452a9d47689ee544578/26.4.1.json) (Java 25, released 2026-12-17) starts the game with ZGC, compact object headers, pre-touch and string deduplication. That is an unmodded game, not a pack of this size.
 
-**Generational Shenandoah has a crash open on exactly this Java** ([JDK-8400362](https://bugs.openjdk.org/browse/JDK-8400362), reported on Temurin 25.0.5.1, with compact object headers).
+**Shenandoah is not proposed.** Generational Shenandoah has a crash open on exactly this Java ([JDK-8400362](https://bugs.openjdk.org/browse/JDK-8400362), reported on Temurin 25.0.5.1, with compact object headers), and little experience with it in modded Minecraft was found. Its draw is short pauses with about G1's memory use, so look at it again if ZGC costs too much memory, on a Java release with the crash fixed.
 
 ## The two safety flags
 
-- **Compact object headers** save memory (live data typically 10 to 20% smaller, [JEP 450](https://openjdk.org/jeps/450)) and are off by default in Java 25 ([JEP 519](https://openjdk.org/jeps/519)). [JDK-8380060](https://bugs.openjdk.org/browse/JDK-8380060): with them on, Java's optimising compiler can give a wrong result when copying an array. It affects 25, was reproduced on Windows, and is fixed in 27 only; a comment of 2026-08-04 says the fix does not apply cleanly to 25. Nothing shows it has ever happened in this game. Sure that the bug exists; not sure how often code meets it. It was not reproduced here.
+- **Compact object headers** save memory (live data typically 10 to 20% smaller, [JEP 450](https://openjdk.org/jeps/450)) and are off by default in Java 25 ([JEP 519](https://openjdk.org/jeps/519)). [JDK-8380060](https://bugs.openjdk.org/browse/JDK-8380060): with them on, Java's optimising compiler can give a wrong result when copying an array. It affects 25, was reproduced on Windows, and is fixed in 27 only; a comment of 2026-08-04 says the fix does not apply cleanly to 25. The bug report gives two ways round it: turn the headers off, or keep them and add `-XX:DisableIntrinsic=_arraycopy` (it starts on the installed Java, after `-XX:+UnlockDiagnosticVMOptions`). Nothing shows the bug has ever happened in this game. Sure that it exists; not sure how often code meets it. It was not reproduced here.
 - **`-XX:-ReduceAllocationMerges`** stays. It avoids [JDK-8385993](https://bugs.openjdk.org/browse/JDK-8385993) (fixed in 28; the fix for 25 is not in yet), and a second bug in the same optimisation is open ([JDK-8400375](https://bugs.openjdk.org/browse/JDK-8400375)). Its cost is some extra allocation, not measured; Java 21 does not have the optimisation at all. It does **not** prevent Create's start crash ([why](../../fixes/docs/runtime-and-ui.md)).
 
 ## Heap size and memory
 
-- **12,000 MB is enough and not wasteful.** G1 stops growing at 6 to 7.5 GB in the runs. A 2026-11-19 session on Java 21 saw it grow to 10.7 GB in flight ([profile](2026-11-19-chunkgen-profile.md)).
+- **Whether 12,000 MB is the best limit is not known.** In the 2026-12-23 runs the heap grew to 6.1 to 7.4 GB, so the limit never bound. A 2026-11-19 session on Java 21 saw the committed heap grow from 8.2 to 10.7 GB in flight while Windows stood at 97.5% of its commit limit, counted that pressure among the causes of a 3.5 s stall, and said to consider `-Xmx10G` ([profile](2026-11-19-chunkgen-profile.md), recommendation 6). The profile of 2026-12-23 lists heap size as open.
 - **G1 rarely gives memory back** during play: it does so at full collections and at the end of a marking round, and only when much of the heap is free.
 - **Memory is tight.** The least free during an evening of play was 3.8 GB. At one moment on the night of 2026-12-24, with agent sessions running and no play, Windows had 1.2 GB of its 45.7 GB commit limit left.
 - **Pre-touch** (`-XX:+AlwaysPreTouch`) makes the whole starting heap occupy real memory at once ([java](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html)). It is meant for a start size equal to the limit ([G1 tuning](https://docs.oracle.com/en/java/javase/25/gctuning/garbage-first-garbage-collector-tuning.html)), which here would hold 10 to 12 GB from launch. Not worth it.
 - **Large pages** need the Windows right "Lock pages in memory", which the author's account does not hold, so the flag would only warn. Locked memory also can't be paged out ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/memory/large-page-support)). Not worth it.
-- **Code cache** (room for compiled code): 240 MB by default. If it fills, Java stops compiling and the game slows. Whether a pack this size gets near it has not been looked at (proposal 4).
+- **Code cache** (room for compiled code): 240 MB by default. If it fills, Java stops compiling until room is freed, and the game slows. Whether a pack this size gets near it has not been looked at (proposal 5).
 - **AOT cache** (Java 25's start-up cache) does not hold classes loaded by a mod loader's own class loaders ([JEP 483](https://openjdk.org/jeps/483)), which is how NeoForge loads the game and mods. No help with hitches.
 - **Popular flag lists** (such as [Aikar's](https://docs.papermc.io/paper/aikars-flags/)) are written for servers with a fixed heap, and use experimental options. Don't copy them. A lower `MaxGCPauseMillis` would likely make pauses more frequent without making these short ones shorter (inference; G1's default target is 200 ms).
 
@@ -71,9 +71,10 @@ Argument strings go in Prism's Java arguments for the instance; memory sizes sta
 `-XX:+UseZGC -XX:SoftMaxHeapSize=8g -XX:+UseCompactObjectHeaders -XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges`
 
 - **Gain:** the 16 to 25 ms pauses, 0.9 to 1.5 s a minute over new land, fall to near nothing. How many more frames arrive on time is what the test finds out.
-- **Risk:** more memory (the soft limit of 8 GB asks ZGC to stay near today's size, and it may pass it rather than stall). More work beside the game on an 8-core machine that already runs 10 to 12 threads over new land: that is the condition under which Flywheel's helpers block the drawing thread, so this could make the long hitches worse.
+- **Risk:** more memory (the soft limit of 8 GB asks ZGC to stay near today's size, and it may pass it rather than stall). More work beside the game on a computer with 16 threads where the game already takes 10 to 12 over new land: that is the condition under which Flywheel's helpers block the drawing thread, so this could make the long hitches worse.
 - **Effort:** one line, undone by removing it.
-- **Test:** the scripted flight, G1 and ZGC in turns, with Flywheel's helper priority raised or its helpers off in both arms so it does not hide the result. Compare frames of 20 to 50 ms and over 50 ms a minute, chunks a second, peak committed memory, and count `Allocation Stall` lines (add the log option below). Keep it only if frames of 20 to 50 ms drop clearly, late frames do not rise, and there are no stalls.
+- **Test, first without a new run:** the performance session's `analyze.js` already names a long frame "garbage collector" when pauses are over 40% of it, but its `hitches` report passes on only frames over 50 ms. Lowering that to 20 ms and rereading over the runs that exist shows how many uneven frames are pauses. If few are, ZGC is not worth its risk.
+- **Test, then in the game:** the scripted flight, G1 and ZGC in turns, **with Flywheel's helpers as the author has them**: the risk is in them, so the verdict has to include them. A second pair with `workerThreads=0` shows what the collector does alone. (The helpers' priority has no setting; a trial switch in Faetouched Fixes is on branch `feat/flywheel-helper-switch`, not on `main`.) Compare frames of 20 to 50 ms and over 50 ms a minute, chunks a second, peak committed memory, and count `Allocation Stall` lines. Keep it only if frames of 20 to 50 ms drop clearly, late frames do not rise, and there are no stalls.
 
 ### 2. Find what allocates 1.5 to 1.9 GB a second
 
@@ -84,34 +85,33 @@ Argument strings go in Prism's Java arguments for the instance; memory sizes sta
 
 ### 3. Decide on compact object headers
 
-Remove `-XX:+UseCompactObjectHeaders`. This is about wrong results, not speed.
+This is about wrong results, not speed. Either remove `-XX:+UseCompactObjectHeaders`, or keep it and add `-XX:DisableIntrinsic=_arraycopy` after `-XX:+UnlockDiagnosticVMOptions`. **I would remove it:** it is the plainer of the two.
 
 - **Gain:** the game can no longer meet JDK-8380060.
-- **Risk:** live data 0.4 to 0.9 GB larger if the 10 to 20% holds here (3.5 GB kept today), so somewhat more collecting on a machine short of memory. Mojang keeps them on.
+- **Risk:** without the headers, live data 0.4 to 0.9 GB larger if the 10 to 20% holds here (3.5 GB kept today), so somewhat more collecting on a machine short of memory. With the flag instead, Java likely copies arrays more slowly (not measured). Mojang keeps the headers on.
 - **Effort:** one flag.
 - **Test:** the same flight with and without: memory kept after mixed collections, collections and pause seconds a minute. Do it before or after proposal 1, never in the same pair.
 
-### 4. Look at the code cache once
+### 4. Try a 10,000 MB limit
+
+- **Gain:** the heap can't grow past 10 GB in a long session, which can leave Windows up to 2 GB more. In the scripted runs it stops at 7.4 GB, so nothing changes there. Not measured.
+- **Risk:** a long session or a large base collects more often, and a game that needs more than 10 GB of live data would run out.
+- **Effort:** one field in Prism.
+- **Test:** ordinary long sessions at each limit with the log below: committed heap at the end, collections a minute, any `Pause Full` or `Evacuation Failure`, and free memory in Windows.
+
+### 5. Look at the code cache once
 
 After an hour of ordinary play: `jcmd <process id> Compiler.codecache`.
 
-- **Gain:** rules a full cache in or out. A full one slows the game for the rest of the session.
+- **Gain:** rules a full cache in or out.
 - **Risk:** none; it only reads.
-- **Test:** if a segment is over about 85% full (my threshold), add `-XX:ReservedCodeCacheSize=400m` and look again. Also search `logs/latest.log` and the launcher's log for "CodeCache is full".
-
-### 5. Shenandoah, later, only if ZGC costs too much memory
-
-`-XX:+UseShenandoahGC -XX:ShenandoahGCMode=generational`, on a Java release where JDK-8400362 is fixed.
-
-- **Gain:** short pauses with about G1's memory use.
-- **Risk:** today, the open crash. Little experience with it in modded Minecraft was found.
-- **Test:** as for proposal 1.
+- **Test:** if a segment is over about 85% full (my threshold), add `-XX:ReservedCodeCacheSize=400m` and look again. Also search the launcher's log for `is full. Compiler has been disabled`.
 
 ## The log to add to every test
 
 `-Xlog:gc*,safepoint=info:file=logs/gc-%p.log:time,uptime,level,tags:filecount=5,filesize=20m`
 
-Each pause is a line with its length. `Pause Full`, `To-space exhausted`, `Allocation Stall` (ZGC) and `Degenerated` (Shenandoah) are the bad signs. The performance session's recorder already writes memory cleaning beside frame times, which is what ties a late frame to a pause.
+Each pause is a line with its length. `Pause Full`, `Evacuation Failure` (G1), `Allocation Stall` (ZGC) and `Degenerated` (Shenandoah) are the bad signs. The performance session's recorder already writes memory cleaning beside frame times, which is what ties a late frame to a pause.
 
 ## Not checked
 
