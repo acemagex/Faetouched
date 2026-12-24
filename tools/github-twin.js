@@ -42,7 +42,7 @@ const JOBS = {
   'knack-mutants': { what: "Knack's planted faults", command: ['tools/knack-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
   'stint-mutants': { what: "Stint's planted faults", command: ['tools/stint-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
   'trellis-mutants': { what: "Trellis's planted faults", command: ['tools/trellis-mutants.js'], only: true, read: mutantVerdicts, notOnGithub: LOCAL_JARS },
-  'suite-server': { what: 'one bare server per suite mod', command: ['tools/suite.js', 'server'], read: exitVerdict, notOnGithub: "a server there needs Minecraft's licence accepted there, which waits for the author's own word" },
+  'suite-server': { what: 'the suite on bare servers: all its mods, then each with only what it requires', command: ['tools/suite-server.js'], read: serverVerdicts },
 };
 
 // ---------- verdicts ----------
@@ -125,8 +125,39 @@ function junit(xml) {
     .map((m) => [`${read(m[2]).replace(/^.*\./, '')} > ${read(m[1])}`, /<(failure|error)\b/.test(m[4] || '') ? 'fails' : /<skipped\b/.test(m[4] || '') ? 'skipped' : 'passes']);
 }
 
-function exitVerdict(text, { exit }) {
-  return { verdicts: new Map([['(the run)', exit === 0 ? 'passes' : 'fails']]), done: true };
+// tools/suite-server.js's log: the rules, each outside mod's file, and one verdict per server, named after its suite mods.
+// It stops at the first server that fails, on both sides alike.
+function serverVerdicts(text, { exit }) {
+  const verdicts = new Map();
+  const no = (why) => ({ verdicts, done: false, why });
+  let server = null; // the one that has no verdict yet
+  let bad = [];
+  let all = false;
+  for (const line of plain(text)) {
+    let m;
+    if (line === 'suite-server: the jars keep the rules') verdicts.set('(the rules)', 'passes');
+    else if ((m = /^suite-server: outside mod (\w+): ([0-9a-f]{40})$/.exec(line))) verdicts.set(`(outside mod ${m[1]})`, m[2]);
+    else if (/^suite: node .*headless-test\.js/.test(line)) {
+      const mods = [...line.matchAll(/[\\/]([a-z0-9_]+)-\d[^\\/ "]*\.jar(?=["\s]|$)/g)].map((x) => x[1]);
+      server = `server with ${[...new Set(mods)].sort().join(', ')}`;
+      if (verdicts.has(server)) throw new Error(`two verdicts for "${server}" in one log`);
+      bad = [];
+    } else if (server && (m = /^FAIL +([^:]+): (.*)$/.exec(line))) {
+      if (/it was killed|did not stop within|time limit/.test(m[2])) return no(`${server}: ${m[2]}`); // too slow, or cut off
+      bad.push(m[1]);
+    } else if (server && /^suite: .*every check passed$/.test(line)) {
+      verdicts.set(server, 'passes');
+      server = null;
+    } else if (line === 'suite-server: every server passed') all = true;
+  }
+  const cause = exit !== 0 && NOT_THE_CODE.exec(text);
+  if (cause) return no(cause[0]);
+  if (exit === 0) return all && !server ? { verdicts, done: true } : no('it passed without showing every server');
+  if (exit !== 1) return no(`exit code ${exit}`);
+  if (!verdicts.has('(the rules)')) verdicts.set('(the rules)', 'fails');
+  else if (server && (bad.length || /not in the server log: /.test(text))) verdicts.set(server, `fails: ${bad.join(', ') || 'a mod did not say that it loaded'}`);
+  else return no('it stopped between two servers');
+  return { verdicts, done: true };
 }
 
 const isFailure = (v) => /^(MISSED|fails)/.test(v);
@@ -357,4 +388,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { JOBS, MAX_ACTIVE, start, whyNotNow, waitFor, uncompared, compare, readPairs, activeRuns, isClean, isFailure, resultLines, readResult, junit, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };
+module.exports = { JOBS, MAX_ACTIVE, start, whyNotNow, waitFor, uncompared, compare, readPairs, activeRuns, isClean, isFailure, resultLines, readResult, junit, serverVerdicts, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };
