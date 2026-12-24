@@ -57,7 +57,7 @@ public final class HaftAndHelm {
         final Catalogs catalogs = new Catalogs(value -> Catalog.read(value.files(), env(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)), line -> { }));
         final Wearing wearing = new Wearing(catalogs, HaftTypes.WEAR, HaftTypes.MADE_OF, HaftTypes.HEAD);
         ItemHooks.install(wearing);
-        final Making making = new Making(wearing, HaftTypes.BORE);
+        final Making making = new Making(wearing, HaftTypes.BORE, HaftTypes.GIVEN);
         final BenchWork benches = new BenchWork(wearing, making, HaftTypes.BENCH, HaftTypes.LAID);
         BenchHooks.install(benches);
 

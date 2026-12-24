@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,11 +33,16 @@ public final class Making {
 
     private final Wearing wearing;
     private final Supplier<DataComponentType<DataComponentPatch>> bore;
+    private final Supplier<DataComponentType<DataComponentPatch>> given;
 
-    /** @param bore the component a piece keeps the rest of its last tool in */
-    public Making(final Wearing wearing, final Supplier<DataComponentType<DataComponentPatch>> bore) {
+    /**
+     * @param bore the component a piece keeps the rest of its last tool in
+     * @param given the component a tool keeps in what its build gave it, so that what is otherwise by now is known for the player's doing
+     */
+    public Making(final Wearing wearing, final Supplier<DataComponentType<DataComponentPatch>> bore, final Supplier<DataComponentType<DataComponentPatch>> given) {
         this.wearing = wearing;
         this.bore = bore;
+        this.given = given;
     }
 
     // ---- what loose pieces are ----
@@ -105,6 +111,7 @@ public final class Making {
         final Map<String, ItemStack> at = new LinkedHashMap<>();
         for (final ItemStack stack : pieces) at.put(catalog.pieceOf(stack).orElseThrow().place(), stack.copy());
         tool.applyComponents(build.components());
+        if (!build.components().isEmpty()) tool.set(given.get(), build.components());
         build.places().stream().map(at::get).filter(s -> s != null && s.has(bore.get())).findFirst().ifPresent(s -> tool.applyComponents(s.remove(bore.get())));
 
         Wear wear = wearing.wearOf(tool);
@@ -163,11 +170,14 @@ public final class Making {
         wearing.setMadeOf(rest, MadeOf.NONE);
         wearing.setWear(rest, wear);
         final DataComponentPatch.Builder before = DataComponentPatch.builder();
-        for (final Build build : builds(catalog, out, Build.Fit.WHOLE)) build.components().entrySet().forEach(e -> {
+        // one from a loot table or a command does not say: then what is as its build has it now is the build's, and nothing was taken off
+        final DataComponentPatch gave = rest.remove(given.get());
+        final Stream<DataComponentPatch> its = gave != null ? Stream.of(gave) : builds(catalog, out, Build.Fit.WHOLE).stream().map(Build::components);
+        its.flatMap(c -> c.entrySet().stream()).forEach(e -> {
             // what was put in its stead since is the player's, and goes along
             if (Objects.equals(rest.get(e.getKey()), e.getValue().orElse(null))) asNew(rest, e.getKey());
             // and so does that it was taken off: a stack does not say so by itself, and the next tool would have it again
-            else if (rest.getComponentsPatch().get(e.getKey()) == null) put(before, e.getKey(), rest.get(e.getKey()));
+            else if (gave != null && rest.getComponentsPatch().get(e.getKey()) == null) put(before, e.getKey(), rest.get(e.getKey()));
         });
         rest.getComponentsPatch().entrySet().forEach(e -> put(before, e.getKey(), e.getValue().orElse(null)));
         final DataComponentPatch bears = before.build();

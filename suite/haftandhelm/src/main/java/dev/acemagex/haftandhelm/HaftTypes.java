@@ -42,6 +42,10 @@ final class HaftTypes {
     static final DeferredHolder<DataComponentType<?>, DataComponentType<DataComponentPatch>> BORE = COMPONENTS.registerComponentType("bore",
             b -> b.persistent(DataComponentPatch.CODEC.promotePartial(why -> { })).networkSynchronized(DataComponentPatch.STREAM_CODEC));
 
+    /** What a tool has of its build's components, as they were when it was put together: the file may say otherwise by now. */
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<DataComponentPatch>> GIVEN = COMPONENTS.registerComponentType("given",
+            b -> b.persistent(DataComponentPatch.CODEC.promotePartial(why -> { })).networkSynchronized(DataComponentPatch.STREAM_CODEC));
+
     /** Never saved: it holds nothing, and the tool knows by itself what is off it. One made by the game's own hand (a client) puts nothing back. */
     static final DeferredHolder<EntityType<?>, EntityType<FlyingHead>> HEAD = ENTITIES.register("flying_head", () -> EntityType.Builder
             .<FlyingHead>of((type, level) -> new FlyingHead(type, level, (owner, item, place) -> false), MobCategory.MISC)
