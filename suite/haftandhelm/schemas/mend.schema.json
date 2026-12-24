@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Haft and Helm mend file",
+  "description": "One way to mend a part: data/<namespace>/haftandhelm/mend/<path>.json, read at each data load (suite/haftandhelm/docs/data-files.md).",
+  "type": "object",
+  "required": ["format", "name", "where", "parts", "to", "takes"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The version of this kind of file." },
+    "name": { "$ref": "#/$defs/words", "description": "What a player reads at each stroke: a translation key, or the words themselves (Regrinding)." },
+    "where": { "enum": ["hand", "bench"], "description": "hand: the tool in the main hand, what mends it in the other, use held. bench: the tool lying on a mending bench, a use of the bench for each stroke." },
+    "parts": {
+      "description": "The part file it mends, or a list of them. Each has the states to and at_least (checked at load).",
+      "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }]
+    },
+    "with": {
+      "description": "What it is done with: an item, a #tag, or a list of either. Left out, only for a mend in the hand: nothing.",
+      "anyOf": [{ "$ref": "#/$defs/idOrTag" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/idOrTag" } }]
+    },
+    "to": { "$ref": "#/$defs/state", "description": "The state it brings the part back to the beginning of." },
+    "at_least": { "$ref": "#/$defs/state", "description": "The part must be in this state or past it. Left out: anything worse than the beginning of to." },
+    "takes": { "type": "integer", "minimum": 1, "maximum": 1200, "description": "In the hand: ticks use is held. At a bench: strokes." },
+    "uses": { "type": "integer", "minimum": 0, "maximum": 64, "default": 0, "description": "How many of with it uses up, once done." },
+    "dulls": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 0, "description": "How much durability it takes from with, once done." },
+    "grinds": { "type": "number", "minimum": 0, "maximum": 1, "default": 0, "description": "The share of the part's metal it costs for good, up to the part's can_lose." },
+    "mark": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "description": "What stays to be seen of it: a line in the tooltip, and a number an item model may ask for (haftandhelm:mark/<id>).",
+      "properties": {
+        "id": { "$ref": "#/$defs/state", "description": "Its name in stacks and models. Mends may share one." },
+        "name": { "$ref": "#/$defs/words", "description": "What a player reads: a gold seam." }
+      }
+    },
+    "sound": { "$ref": "#/$defs/id", "description": "A sound at each stroke." }
+  },
+  "allOf": [
+    { "if": { "properties": { "where": { "const": "bench" } } }, "then": { "required": ["with"] } }
+  ],
+  "$defs": {
+    "words": { "type": "string", "pattern": "[^ ]" },
+    "state": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+    "idOrTag": { "type": "string", "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$" }
+  }
+}

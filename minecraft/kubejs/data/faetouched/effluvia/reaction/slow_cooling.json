@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "order": 390,
+  "gas": "faetouched:scalding_steam",
+  "when": [
+    "always"
+  ],
+  "chance": 0.05,
+  "consume": "all",
+  "result": {
+    "gas": "faetouched:steam",
+    "layers": "same"
+  },
+  "skip_ultrawarm": true
+}

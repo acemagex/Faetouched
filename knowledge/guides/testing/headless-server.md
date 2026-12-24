@@ -21,10 +21,11 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 ## Slots, Queuing & Memory Budget (`tools/headless-slots.js`)
 
 - **Isolated folders & ports:** Three pack slots (`pack-1..3`, ports `25571..25573`) and two bare slots (`bare` and `bare-2`, ports `25574` and `25576`) each run in `<scratch>/slots/<slot>/server` so concurrent runs never collide. Check status with `node tools/headless-test.js slots`; cap concurrency with `slots --pack-slots <1-3>`.
-- **Queueing:** Use `--wait <min>` (default 60; `--no-wait` exits 2 immediately) rather than custom shell polling loops. Runs queue oldest-first until both a slot and memory are available. A run or bare run given `--wait` also waits, up to as long again, for an open Minecraft client to close (`suite.js server --wait <min>` passes it on).
-- **Memory rule:** Each server reserves `heap + 1.5 GB` (`hold` reserves `heap + 2 GB`). Combined reserves stay under `RAM - 8 GB`, and a new server requires `reserve + 4 GB` free after accounting for growth of active servers. Check free RAM before launching an 8 GB run (~13.5 GB needed).
-- **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to an hour. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
-- **Measured (2026-12-22):** a full `suite.js check` holds 2.2 to 3.0 GB at its peak (137 to 159 s); a full-pack server holds 3.3 GB at its peak and is up in 71 s; a bare server with the whole suite holds about 1.4 GB.
+- **Queueing:** Use `--wait <min>` (default 240; `--no-wait` exits 2 immediately) rather than custom shell polling loops. Runs queue oldest-first until both a slot and memory are available. A run or bare run given `--wait` also waits, up to as long again, for an open Minecraft client to close (`suite.js server --wait <min>` passes it on).
+- **Memory rule:** Each server reserves `heap + 1.5 GB`, a bare one `heap + 0.75 GB` (`hold` reserves `heap + 2 GB`). A bare server's heap is 1 GB: if one logs `OutOfMemoryError`, give it `--memory 2`. Combined reserves stay under `RAM - 8 GB`, and a new server requires `reserve + 4 GB` free after accounting for growth of active servers.
+- **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to 4 hours. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
+- **Measured (2026-12-22):** a full `suite.js check` holds 2.2 to 3.0 GB at its peak (137 to 159 s); a full-pack server holds 3.3 GB at its peak and is up in 71 s; a bare server with the whole suite holds about 1.4 GB, with one mod 0.7 to 1.0 GB (both with a 2 GB heap).
+- **Waiting is cheap:** a waiter that is behind another, finds every slot held, lacks free memory or sees a held `whole` turn lists the processes every 5 minutes only. Copies of the tool from before 2026-12-23 do so every 5 seconds, and 20 of them cost about 2 processors: merge `main` into such a branch.
 - **From a task worktree:** Pass `--pack <worktree> --mods <main-repo>/minecraft/mods` (or run the worktree's copy of `headless-test.js` with `--mods`).
 
 ## The Whole Computer (`headless-test.js whole`)
@@ -33,12 +34,21 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 
 `node tools/headless-test.js whole --what "<why>" --minutes <n> [--wait <min>|--no-wait] [-- <command>]`
 
-- **Order:** one taker collects at a time, oldest first. Runs and builds that queued before it, or were waiting when the last whole turn ended, go first, unless they would lack memory even on an empty machine. Running ones finish; later ones wait.
+- **Order:** one taker collects at a time, oldest first. Runs and builds that queued before it, or were waiting when the last whole turn ended, go first, so two turns never pass the same waiting run. The exception is a run that has lacked memory for 3 minutes even counting all that servers and builds hold. Running ones finish; later ones wait.
 - **Output:** one line, `WHOLE COMPUTER HELD since ...`, once it holds everything, and one, `WHOLE COMPUTER LET GO ...`, at the end. All eight locks carry that same time.
-- **It ends** with its command, after `--minutes` (at most 120), on Ctrl+C, or when the file `<scratch>/slots/whole-<pid>.stop` appears. All but the first also end the command and what it started, except a program cut loose with `start`. If the holder is killed, its slots are free at once, but its command may run on. Other runs give up after 60 minutes unless told otherwise, so keep turns short.
+- **It ends** with its command, after `--minutes` (at most 120), on Ctrl+C, or when the file `<scratch>/slots/whole-<pid>.stop` appears. All but the first also end the command and what it started, except a program cut loose with `start`. If the holder is killed, its slots are free at once, but its command may run on. Everything else waits meanwhile, so keep turns short.
+- **From a script:** `tools/whole-run.js` starts a script again inside a turn and tells "nothing ran" (exit 3) and "no verdict" (exit 4) from a result. The gas control uses it for more than 40 mutants. Heavy runs need no approval (the author, 2026-12-23). Tests: `node tools/test-whole-run.js`.
 - **Inside the turn,** the command's own `headless-test.js run`, `--bare` runs and builds work in the turn's slots, and keep them if they outlive it. A copy of the tool from before 2026-12-23 can't: its runs would wait for the very turn they are in, so merge `main` into that branch first.
 - **Clients:** it waits while a Minecraft client runs outside the slots (told by its command line: a client launch target, `--assetIndex` or Prism's launcher), or a `hold` is up, and holds nothing and nobody up meanwhile. `slots` lists such clients. A client that opens during a turn does not end it, and a `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
 - **Scripts:** start the script after `--`. Taking slots one by one jams, so a process that holds a slot can't wait for another. `acquireAll` in the module works only inside `headless-test.js`, because older copies of the tool remove the locks of any other program.
+
+## A Place for Another Program (`headless-test.js place`)
+
+`node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB> [--wait <min>|--no-wait]` keeps one pack slot for a program that isn't ours, and starts nothing.
+
+- It queues like a run. Builds and servers go on in the other slots as memory allows; a `whole` turn, and so a scripted client, waits for it to end. It never begins while a Minecraft client runs, the author's included.
+- It prints `PLACE HELD since ...` and `PLACE LET GO ...`, and ends after `--minutes` (at most 120), on Ctrl+C or at `<scratch>/slots/place-<pid>.stop`. It does not end the other program.
+- `--memory` is all that program may use. It counts in full throughout, so what the program already uses counts twice: give no more than it needs, and take the place before starting it.
 
 ## What a Run Copies (and Pinning Rules)
 
@@ -50,7 +60,7 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 | Flag / Command | Purpose |
 |---|---|
 | `--tier full \| test \| light` | Mod subset. **Always use `--tier full` for worldgen** — `test` drops C2ME (2–2.5× slower generation and shifts surface biome shares by ~9.64 points) and drops Paxi (hiding `config/paxi/datapacks/`). Use `test` / `light` for script/recipe/ID checks. |
-| `--bare` | Loads only NeoForge + named jars in the `bare` slot (`2 GB` heap); used by `node tools/suite.js server` to prove standalone suite mods load with only declared dependencies. |
+| `--bare` | Loads only NeoForge + named jars in the `bare` slot (`1 GB` heap); used by `node tools/suite.js server` to prove standalone suite mods load with only declared dependencies. |
 | `--test-world <ids\|all>` | Injects `faetouched:testlab` dimension, runs `/testworld start <ids>`, and waits for completion. Combine with `--flat`, `--extra-mod <jar>`, `--use-working`, and `--collect-dir <dir>` (keeps `latest.json`). **Always read the `finished: N pass, M error` summary line** — exit code `0` alone does not guarantee every row passed. |
 | `--drop-mod <id>` / `--jvm-prop k=v` / `--min-memory <GB>` | A/B mod testing and heap pinning (repeatable). Note dedicated-server mode differences (e.g., Unium requires `--jvm-prop unium.leadOnServer=false` to mirror single-player chunk scheduling beside C2ME). |
 | `hold` / `stop` | Starts a persistent `full`-tier server (`127.0.0.1:25565`, flat, peaceful, survival, auto-op on localhost login) alongside the game client for manual multiplayer/client checks. Restores `holdKeep` jars in `tools/headless-test.json` (e.g., Photon) so NeoForge channel handshakes succeed. |

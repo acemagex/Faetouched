@@ -14,7 +14,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
-| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...` and the six test tools |
+| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the seven test tools and the test bench |
 | Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...` and two test clouds, used by the headless tests |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
@@ -213,18 +213,20 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/haftandhelm list` | The parts, tools and causes loaded, and each refused file with its reason. | anyone |
-| `/haftandhelm held` | Each part of the held tool, its state and its wear. | anyone |
+| `/haftandhelm list` | The parts, tools, mends and causes loaded, and each refused file with its reason. | anyone |
+| `/haftandhelm held` | Each part of the held tool, its state, its wear, the metal it has lost and its marks. | anyone |
 | `/haftandhelm wear <part> <amount>` | Wears that part of the held tool; below 0 mends it. | op 2 |
+| `/haftandhelm kit` | Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia
 
-The Java gas engine being built beside the live one. Its commands need its test switch.
+The Java gas engine being built beside the live one. Its test commands need its test switch.
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia data` | What Effluvia read from the data packs, and each file it left out with why. | op 2 |
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
 | `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
 
 ## Anneal: smithing by colour
@@ -318,6 +320,7 @@ Typed in PowerShell in the project folder, not in the game. Test servers and bui
 |---|---|
 | `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
 | `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
+| `node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>` | Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears. |
 
 ## Old names
 

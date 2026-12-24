@@ -3,7 +3,7 @@ title: "Lessons: Node Tools & Scripts"
 summary: "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-22
 covers:
   - "tools/**/*.js"
   - "tools/**/*.mjs"
@@ -28,6 +28,6 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - Add entries to a hand-formatted JSON file (`tools/suite-schema-fixtures/manifest.json`, one object a line) as text, never by `JSON.parse` and `JSON.stringify`: re-serialising it rewrote all 468 lines of the manifest (B-142, put back from git before any commit). Parse the result afterwards to check it. (2026-12-11)
 - `tools/suite-typings.js`'s Java reader stops on a method named `record` (a contextual keyword: "expected type name after record") and reads only `get...` methods as bean properties (an `isX()` getter gives no `x`): name script-facing methods otherwise (Stint's `byKey`) and declare `isX()` as a method (B-142). (2026-12-11)
 - To test a tool that calls `gh` (or another program) with `spawnSync`, load a stand-in with `node --require` before the tool, as `tools/test-task-fake-gh.js` does: on Windows a fake `gh.cmd` on PATH is never found without `shell: true` (ENOENT). Don't pipe a test into `node -` to try a variant: `__dirname` becomes `.`, and every test failed for that reason, which looked like the failure being sought. (2026-12-22)
-- A tool that fetches while other sessions work uses `git fetch --refmap= --no-write-fetch-head` and goes by commit IDs from `git ls-remote`: a plain fetch moves `origin/*`, which all worktrees share, and two at once fail with `cannot lock ref` (75 of 100 in a reviewer's trial with four at a time). (2026-12-22)
+- A tool that fetches while other sessions work uses `git fetch --refmap= --no-write-fetch-head` and goes by commit IDs from `git ls-remote`: a plain fetch moves `origin/*`, which all worktrees share, and two at once fail with `cannot lock ref` (75 of 100 in a reviewer's trial with four at a time). Name the branch (`... origin refs/heads/main`): without one, git stops with "--refmap option is only meaningful with command-line refspec(s)", and a script that goes on reads an old `main`. (2026-12-22, 2026-12-23)
+- On Windows, killing a Node process also ends the children it started with `spawn` (not `detached`), at once and with no exit handler: a killed starter of the gas control took the holder of the whole-computer turn with it, and the holder's lock files stayed behind with dead owners. Judge a lock by whether its owner lives, as `tools/headless-slots.js` does, never by the file being there. (2026-12-23)
 - A script of its own that calls `acquireSlot` in `tools/headless-slots.js` passes `tool: '<its file name>'`. Without it the queue looks for `headless-test.js` in the process's command line, takes the ticket (or the lock) for a dead process's and drops it, while the script goes on printing "waiting for a pack slot": a client start lost 105 minutes that way. Look for its pid in `node tools/headless-test.js slots`. (2026-12-23)
-- "Bad control character in string literal in JSON" from `tools/headless-test.js` comes from its process list: PowerShell writes the list in the console's code page, and in 437 a `•` or `→` in any process's command line (another session's Bash command) turns into a raw control byte. Every waiting run that lists processes at that moment ends with exit 2. Run `chcp.com 65001` first in the same command; found by repeating it on both code pages. (2026-12-23)

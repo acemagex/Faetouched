@@ -9,7 +9,8 @@
     "minecraft:stonecutting",
     "minecraft:smithing",
     "chipped:workbench",
-    "create:item_application"
+    "create:item_application",
+    "createdieselgenerators:hammering"
   ],
   "min_runnable": 0.9,
   "tools": {
@@ -78,6 +79,11 @@
     "script_serializers": ["kubejs"]
   },
   "exceptions": [
-    { "match": "create:wrench", "check": "tools", "reason": "an engineer's tool, not a survival tool (proposed by Claude 2026-11-13, for the author to confirm)" }
+    { "match": "createdeco:brass_*", "check": "building", "reason": "Create Deco's brass blocks may stay behind a machine (the author, 2026-12-23)" },
+    { "match": "createdeco:*_brass_lamp", "check": "building", "reason": "Create Deco's brass blocks may stay behind a machine (the author, 2026-12-23)" },
+    { "match": "createdeco:locked_brass_door", "check": "building", "reason": "Create Deco's brass blocks may stay behind a machine (the author, 2026-12-23)" },
+    { "match": "createdeco:*_placard", "check": "building", "reason": "Create Deco's brass blocks may stay behind a machine (the author, 2026-12-23): a placard is made of a brass sheet" },
+    { "match": "dramaticdoors:*_brass_door", "check": "building", "reason": "short and tall forms of the brass doors, counted among the 41 brass blocks of the ruling of 2026-12-23" },
+    { "match": "create:brass_door", "check": "building", "reason": "made of brass casing, which stays behind a machine; counted among the 41 brass blocks of the ruling of 2026-12-23" }
   ]
 }

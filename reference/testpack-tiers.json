@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "description": "Authoritative test-pack tier assignments (light, test, full) for every enabled mod in Faetouched, consumed by tools/testpack-list.ps1.",
-  "updated": "2026-12-20",
+  "updated": "2026-12-23",
   "counts": {
     "light": 35,
-    "test": 124,
-    "full": 121
+    "test": 127,
+    "full": 119
   },
   "mods": {
     "addonslib": {
@@ -362,9 +362,9 @@
     },
     "cloth_config": {
       "title": "Cloth Config API",
-      "tier": "full",
+      "tier": "test",
       "integrates": [],
-      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+      "reason": "`test`: Immersive Portals, which is in `test`, stops the game without it, though its file does not declare it."
     },
     "clumps": {
       "title": "Clumps",
@@ -770,14 +770,6 @@
         "dynamictreesplus"
       ],
       "reason": "`test`: adds Dynamic Trees content."
-    },
-    "dynamic_fps": {
-      "title": "Dynamic FPS",
-      "tier": "full",
-      "integrates": [
-        "cloth_config"
-      ],
-      "reason": "`full`: client only, with no blocks, items, fluids, entities or worldgen."
     },
     "dynamictrees": {
       "title": "Dynamic Trees",
@@ -1206,6 +1198,19 @@
       ],
       "reason": "`test`: adds 4 items, 4 entity types, no recipe types."
     },
+    "immersive_portals_core": {
+      "title": "Immersive Portals for (Neo)Forge",
+      "tier": "test",
+      "integrates": [
+        "badoptimizations",
+        "create",
+        "entityculling",
+        "iris",
+        "sodium",
+        "unium"
+      ],
+      "reason": "`test`: adds blocks, items and entities."
+    },
     "incontrol": {
       "title": "InControl",
       "tier": "full",
@@ -1213,6 +1218,15 @@
         "kubejs"
       ],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: management, mobs, utility)."
+    },
+    "instinct": {
+      "title": "Instinct",
+      "tier": "test",
+      "integrates": [
+        "heddle",
+        "kubejs"
+      ],
+      "reason": "`test`: runs the behaviour of the pack's own creatures (the Leshy) from data files and scripts."
     },
     "inventoryessentials": {
       "title": "Inventory Essentials",

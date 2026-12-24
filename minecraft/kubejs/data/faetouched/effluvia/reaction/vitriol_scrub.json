@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "order": 80,
+  "gas": "faetouched:reek",
+  "with": [
+    {
+      "fluid": "#minecraft:water",
+      "source": true
+    }
+  ],
+  "min_layers": 8,
+  "consume": 8,
+  "result": {
+    "fluid": "faetouched:vitriol",
+    "at": "partner"
+  }
+}

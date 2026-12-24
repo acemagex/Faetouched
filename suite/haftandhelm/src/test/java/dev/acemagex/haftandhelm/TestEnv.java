@@ -30,7 +30,7 @@ import net.minecraft.world.level.Level;
 /** What the plain tests read files with: Heddle's real rule reader, holding its own types and ours, and a few made-up items. */
 public final class TestEnv {
 
-    private static final Set<String> ITEMS = Set.of("my:pick", "my:axe", "my:stick", "my:bow");
+    private static final Set<String> ITEMS = Set.of("my:pick", "my:axe", "my:stick", "my:bow", "my:stone");
     public static final ReadEnv ENV = new ReadEnv(rules(), id -> ITEMS.contains(id.toString()), id -> !id.getPath().equals("stick"), Set.of("axe_strip", "sword_sweep")::contains);
 
     private TestEnv() {
@@ -64,9 +64,9 @@ public final class TestEnv {
 
     /** The files of one load, each written {@code kind/name} and its JSON with single quotes; a name is in {@code my:}. */
     public static Catalog read(final Map<String, String> files, final Consumer<String> log) {
-        final Map<String, Map<ResourceLocation, JsonElement>> by = Map.of("part", new TreeMap<>(), "tool", new TreeMap<>(), "cause", new TreeMap<>());
+        final Map<String, Map<ResourceLocation, JsonElement>> by = Map.of("part", new TreeMap<>(), "tool", new TreeMap<>(), "mend", new TreeMap<>(), "cause", new TreeMap<>());
         files.forEach((name, text) -> by.get(name.split("/")[0]).put(ResourceLocation.fromNamespaceAndPath("my", name.split("/")[1]), json(text)));
-        return Catalog.read(new Catalog.Files(by.get("part"), by.get("tool"), by.get("cause"), Map.of()), ENV, log);
+        return Catalog.read(new Catalog.Files(by.get("part"), by.get("tool"), by.get("mend"), by.get("cause"), Map.of()), ENV, log);
     }
 
     public static JsonObject json(final String text) {
