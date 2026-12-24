@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -71,6 +72,15 @@ public final class HearthBlock extends StationBlock {
         if (!feeding && hearth.stillHeld(player) || !may(player, hearth.getBlockPos(), TouchKind.INSERT)) return true;
         hearth.feeds(player);
         fuelled(player, hearth, stack);
+        return true;
+    }
+
+    /** Without it, a stack of logs whose key is held on while the player begins to sneak would be built with beside the hearth. */
+    @Override
+    protected boolean fuels(final Player player, final StationEntity station) {
+        final ItemStack stack = player.getMainHandItem();
+        if (!(station instanceof HearthEntity hearth) || AnnealItems.workable(AnnealData.client(), stack) || !hearth.fuelByHand(stack)) return false;
+        hearth.feeds(player);
         return true;
     }
 

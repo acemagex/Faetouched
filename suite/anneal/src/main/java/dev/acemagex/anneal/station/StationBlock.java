@@ -65,6 +65,11 @@ public abstract class StationBlock extends FacingBlock {
         take(player, station);
     }
 
+    /** The same press on the player's own client, which only notes that the key lays fuel in. */
+    protected boolean fuels(final Player player, final StationEntity station) {
+        return false;
+    }
+
     /** A piece was laid down by this player (server). */
     protected void laid(final ServerPlayer player, final StationEntity station) {
     }
@@ -81,7 +86,7 @@ public abstract class StationBlock extends FacingBlock {
         if (level.isClientSide() || !(player instanceof ServerPlayer server)) {
             // the client knows a press that lifts or lays for as long as the server does, or the key held on would go over to a block in either hand
             final boolean moves = lifting(player) ? station.liftable() : station.held().isEmpty() && Hands.carrying(AnnealData.client(), player).isPresent();
-            if (!station.stillHeld(player) && moves) station.pressed(player);
+            if (!station.stillHeld(player) && !fuels(player, station) && moves) station.pressed(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         if (machine(server)) {
