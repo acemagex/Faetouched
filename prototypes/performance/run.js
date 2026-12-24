@@ -24,6 +24,7 @@
 // With FAETOUCHED_PERF_END (milliseconds since 1970) it starts no run that cannot be over by then, and ends one that is not.
 // It never writes into the author's game, starts nothing while another game client runs, and closes its own client at once when
 // the author starts theirs (Prism runs it as javaw.exe; ours is java.exe with -Dfaetouched.perf=<label>).
+// Exit code 6: the author's game or another client runs or was opened, 7: a program too big to measure beside. Then no further run starts.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -256,7 +257,9 @@ async function one(o) {
   console.log(`${clock()} ${o.label}: exit ${code} after ${Math.round((Date.now() - t0) / 1000)} s${why ? ', STOPPED: ' + why : ''}, ${failed.length} failed steps${fs.existsSync(path.join(out, 'crash-reports')) ? ', CRASH REPORT' : ''}`);
   failed.slice(0, 8).forEach((l) => console.log('   ' + l.slice(0, 260)));
   if (!why) took.set(o.scene, (Date.now() - begun) / 1000);
-  return !/author|opened beside/.test(why);
+  const cut = /author/.test(why) ? 6 : /opened beside/.test(why) ? 7 : 0; // the same codes as for a run that was not started
+  if (cut) process.exitCode = cut;
+  return !cut;
 }
 
 /** The author plays with perfrecord.jar in their mods: the state of the computer beside it, since the jar only sees the game. */

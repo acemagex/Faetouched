@@ -15,7 +15,7 @@ Measured with the scripts in [prototypes/performance](../../prototypes/performan
 
 | Cause | What it costs | How it was shown | How sure |
 |---|---|---|---|
-| Flywheel's helpers at priority 3, on a busy computer | 245 late frames a minute against 0.6 at priority 7 | One flight, five rounds in changing order, eight busy threads beside it; 406 of 412 late frames blocked at that lock | High for the cause. One flight, no shaders |
+| Flywheel's helpers at priority 3, on a busy computer | 245 late frames a minute against 0.6 at priority 7 | One flight, five rounds in changing order, eight busy threads beside it; 406 of 412 late frames blocked at that lock. A second flight with the trial switch: 293 against 1.6 | High |
 | The same, on a quiet computer | 5 a minute (10 with only four helpers) against 0 to 1 at the higher priorities | Two flights with the priorities in turn, and one restart run without helpers (5 late frames in two minutes against 21 and 41) | High |
 | spark's background profiler, on a full computer | 12 to 84% of all time spent in stops of the whole game | Java's own log of its stops, 54 stretches of 19 runs | High that the stops are there and grow with the load. How many late frames go away without it is not tested yet |
 | JourneyMap writing a map region on the drawing thread | Single frames of 51 to 254 ms | The drawing thread's stack in those frames, and the mod's code | High for the cause. How often is not settled |
@@ -95,6 +95,16 @@ And by the helpers' priority, beside eight busy threads:
 | 10 | 1.9 | 0.6 | 17.1 ms |
 
 Windows knows five steps for Java's ten priorities, so 3 and 4 are the same to it, as are 5 and 6, and 7 and 8. The 3 is a fixed number in Flywheel, with no setting. The server's long ticks were the same at every priority.
+
+**The trial switch in the full pack** (Faetouched Fixes 1.22.0, 2026-12-24, all states in turn within one flight), late frames a minute:
+
+| Place | As Flywheel has it | Helpers at priority 7 | No helpers |
+|---|---|---|---|
+| New land, no other load | 22.9 | not flown | 0 |
+| New land beside eight busy threads | 293.1 | 1.6 | 11.0 |
+| Create base of about 1,400 machines, no other load | 0 | 0 | 0 |
+
+14 of the 17 late frames that were left beside the load stood mostly in spark's stops. Without helpers a frame at the base takes about 6% longer. The other places, the known reports and the repairs are in [Flywheel's hitches](https://github.com/acemagex/Faetouched/pull/239).
 
 With shaders on a quiet computer the numbers were small in every state (0 to 4.2 a minute), and none of those late frames was blocked at the lock. The reason: with a shader pack on, Flywheel turns itself off and starts no helpers (`fell back from 'flywheel:indirect' to 'flywheel:off'` in the log). Three more minutes over new land with shaders had one late frame, one of spark's stops. The author's shaders are off.
 
@@ -178,7 +188,7 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 
 ## Kinds of solution worth looking into
 
-- **Flywheel's helpers:** another priority, no wake-up through a lock, or fewer helpers. A trial switch for Faetouched Fixes is written and not tested yet.
+- **Flywheel's helpers:** another priority, no wake-up through a lock, or fewer helpers. The trial switch is built and flown (see "Flywheel's helpers"). Which state stays is the author's choice, after comparing them by feel.
 - **The computer's load:** what runs beside the game, when, and at what priority. The game fills the processors by itself over new land, so world generation (C2ME's workers) belongs here too.
 - **spark:** its background profiler off. Profiles asked for by command still work.
 - **JourneyMap:** writing map regions on its own thread, or fewer map layers.
@@ -192,7 +202,7 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 - The second and third Nether pair, and the repeats of the restart runs.
 - The visible window, and the hitch on returning to it with and without Dynamic FPS.
 - New land with and without C2ME, Unium and Immersive Portals; world generation by mod.
-- Standing still, a big Create base, a dense forest, many creatures, gases, the inventory with EMI.
+- What takes the frame time while standing still, at the Create base, in a dense forest, beside many creatures and gases, and with EMI open.
 - Which mod makes the short-lived data, whether a smaller or larger heap is smoother, start-up.
 - How busy the computer is while the author flies into new land.
 - What Discord's clip recorder costs while Minecraft runs. The logs of the scripted runs don't show it, but they leave out programs this small.
