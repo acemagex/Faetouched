@@ -35,7 +35,7 @@ depends_on:
 | `inside` | A pig in a cloud is poisoned, and hurt no more often than the gas says |
 | `chain` | A blast clears a cloud and spares three that explode, and each goes off by itself |
 | `keep` | A data load gives the level new rules and keeps the cell that waits |
-| `throwing` | Gas is written beside a block that throws, and a listener throws at a vibration |
+| `throwing` | Gas is written beside a block that throws, also where some of it is taken first, and a listener throws at a vibration |
 | `between` | A cell woken between two ticks is saved before the next, and looking at resting gas saves nothing |
 | `blocks` | Reactions change real blocks: water to ice, a campfire goes out and keeps its facing, a cell becomes water or snow; the freezing is heard once |
 | `ticks` | Wheat grows by a reaction; full-grown wheat and lava are left alone |
