@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.LongConsumer;
 import org.junit.jupiter.api.Test;
 
 /** Grades stay with their gas. Here a grade is a number, two become their mean by layers, and plain gas counts as 0. */
@@ -28,6 +29,8 @@ class GradeTest {
     private boolean puts = true;
     /** What a block beside the next write does when it is told of it. */
     private Runnable told;
+    /** What the blocks beside every write do, but not beside those they cause themselves. */
+    private LongConsumer meddler;
 
     private static double value(final Object grade) {
         return grade == null ? 0 : (Double) grade;
@@ -80,6 +83,89 @@ class GradeTest {
         for (final long pos : level.gradesIn(0).keySet()) {
             assertTrue(cells.getOrDefault(pos, CellAccess.AIR) >= 0, "a grade without gas");
         }
+    }
+
+    /** The blocks beside each write put gas in and take it out at once, in the cells of the move and round them: that is all that changes. */
+    @Test
+    void nothingIsWonOrLostWhileOthersPutInAndTakeOut() {
+        othersPutInAndTakeOut();
+    }
+
+    /** Steam turns to smoke beside smoke, a layer at a time or a whole cell of it: both together stay as much, and carry as much. */
+    @Test
+    void aReactionWinsAndLosesNothingWhileOthersPutInAndTakeOut() {
+        othersPutInAndTakeOut(steamToSmoke(1, new Reaction.MakeGas("a:smoke", 0, 0, true, false)));
+        othersPutInAndTakeOut(steamToSmoke(1, new Reaction.MakeGas("a:smoke", 0, 0, true, true)));
+        othersPutInAndTakeOut(steamToSmoke(Reaction.ALL, new Reaction.MakeGas("a:smoke", 0, 0, false, false)));
+    }
+
+    private static Reaction steamToSmoke(final int consume, final Reaction.Result made) {
+        return new Reaction("a:rule", 1, "a:steam", List.of(new Reaction.OfGas("a:smoke")), List.of(), 1, 0.05, consume, 0, made, null, false, Reaction.SILENT, 0);
+    }
+
+    private void othersPutInAndTakeOut(final Reaction... reactions) {
+        int meddled = 0;
+        for (int seed = 0; seed < 15; seed++) {
+            final Random random = new Random(seed);
+            cells.clear();
+            walls.clear();
+            for (int i = 0; i < 60; i++) {
+                walls.add(Pos.of(random.nextInt(SIZE), random.nextInt(SIZE), random.nextInt(SIZE)));
+            }
+            final GasLevel level = level(reactions);
+            final double[] sum = new double[3];
+            final int[] layers = new int[3];
+            for (int i = 0; i < 100; i++) {
+                put(level, random, Pos.of(random.nextInt(SIZE), random.nextInt(SIZE), random.nextInt(SIZE)), sum, layers);
+            }
+            final int[] times = {0};
+            meddler = pos -> {
+                final long at = random.nextInt(3) == 0 ? pos : Pos.of(Pos.x(pos) + random.nextInt(3) - 1, Pos.y(pos) + random.nextInt(3) - 1, Pos.z(pos) + random.nextInt(3) - 1);
+                if (random.nextInt(4) > 0) {
+                    return;
+                }
+                times[0]++;
+                if (random.nextBoolean()) {
+                    put(level, random, at, sum, layers);
+                } else {
+                    final int cell = cells.getOrDefault(at, CellAccess.AIR);
+                    final double grade = value(level.gradeOf(at));
+                    final int taken = level.take(Pos.x(at), Pos.y(at), Pos.z(at), 1 + random.nextInt(8), 0);
+                    if (taken > 0) {
+                        layers[CellAccess.gasOf(cell)] -= taken;
+                        sum[CellAccess.gasOf(cell)] -= taken * grade;
+                    }
+                }
+            };
+            final GasEngine engine = new GasEngine(random::nextDouble);
+            for (int now = 1; now < 250; now++) {
+                engine.tick(List.of(level), now);
+            }
+            meddler = null;
+            meddled += times[0];
+            final double[] after = carried(level);
+            final int[] left = new int[3];
+            cells.values().stream().filter(c -> c >= 0).forEach(c -> left[CellAccess.gasOf(c)] += CellAccess.layersOf(c));
+            assertEquals(layers[0] + layers[1], left[0] + left[1], "layers, seed " + seed);
+            assertEquals(sum[0] + sum[1], after[0] + after[1], 1e-6, "what they carry, seed " + seed);
+            if (reactions.length == 0) {
+                assertEquals(layers[0], left[0], "layers of steam, seed " + seed);
+                assertEquals(sum[0], after[0], 1e-6, "what steam carries, seed " + seed);
+            } else {
+                assertTrue(left[1] > layers[1], "no reaction ran, seed " + seed);
+            }
+            level.gradesIn(0).keySet().forEach(pos -> assertTrue(cells.getOrDefault(pos, CellAccess.AIR) >= 0, "a grade without gas"));
+        }
+        assertTrue(meddled > 2000, "too little was put in and taken out: " + meddled);
+    }
+
+    private static void put(final GasLevel level, final Random random, final long at, final double[] sum, final int[] layers) {
+        final int gas = random.nextInt(2);
+        final int n = 1 + random.nextInt(8);
+        final double grade = random.nextInt(3) == 0 ? 0 : 1 + random.nextInt(99);
+        final int in = n - level.add(Pos.x(at), Pos.y(at), Pos.z(at), gas, n, grade == 0 ? null : (Object) grade, 0);
+        layers[gas] += in;
+        sum[gas] += in * grade;
     }
 
     private double[] carried(final GasLevel level) {
@@ -284,7 +370,14 @@ class GradeTest {
                 return false;
             }
             writes = Math.max(-1, writes - 1);
+            assertEquals(read(x, y, z), had, "written over what came there meanwhile");
             cells.put(Pos.of(x, y, z), cell);
+            if (meddler != null) {
+                final LongConsumer once = meddler;
+                meddler = null;
+                once.accept(Pos.of(x, y, z));
+                meddler = once;
+            }
             if (told != null) {
                 final Runnable once = told;
                 told = null;
