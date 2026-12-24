@@ -2,6 +2,13 @@
 
 New entries go at the top. Full October–December 2026 history is preserved in [archive/log-2026-q4.md](archive/log-2026-q4.md).
 
+## 2026-12-24
+
+- **Installed on 2026-12-24, about 05:41:** Faetouched Fixes 1.22.0 with `/flywheel_helpers`, off by default (pull request 228). Four hidden flights passed: over new land beside a busy PC, frames over 50 ms fell from 293 to 1.6 a minute with Flywheel's helpers at the higher priority, and to 11 without helpers ([figures](../fixes/docs/flywheel-helpers.md)). The author compares and chooses.
+- **Twenty points for the night (the author's list):** performance (Flywheel, performance mods, Java memory, a code audit of every mod, graphics-card terrain), known bugs, missing assets, newer Minecraft, creature movement, in-world interface, hand crafting, teaching without text, folklore, and seven tools. The research pages are merged; their proposals wait for the author.
+- **A cloud session's harmless line blocked every merge on this PC:** GitHub's secret check was more lenient than the local one. The line is mended (pull request 237), and pull request 238 makes both checks agree.
+- **One hung test held a build slot for three hours on 2026-12-23.** Builds now have a time limit and a hung holder is named (pull request 214).
+
 ## 2026-12-23
 
 - **Enchantment ledger accepted (the author's call):** all seven proposals stand. Enchanting is switched off only when knacks can be earned, Silk Touch has its knack, and armour and weapon bonuses have replacements.

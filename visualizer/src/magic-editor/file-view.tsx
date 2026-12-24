@@ -156,6 +156,7 @@ export function FileView({ uid, onOpen, onNewPair }: FileViewProps) {
             kind={kind}
             value={draft.value}
             problems={problems}
+            notes={verdict?.notes}
             onBroken={(path, text) => setBroken(uid, path, text)}
             broken={(path) => texts?.find((t) => samePath(t.path, path))}
             onChange={(path, next, what) => next !== undefined && change({ ...draft, value: next }, what, typeof getAt(next, path) === 'object' ? undefined : toPointer(path))}

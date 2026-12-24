@@ -207,6 +207,11 @@ const OWN: Partial<Record<Kind, (here: Here) => void>> = {
     const tags = texts(value.tags)
     texts(value.damage_types).forEach((t, i) => !tags.includes(t) && bad(['damage_types', i], `${t} must stand among the tags too.`))
     if (value.gem === undefined) note(['gem'], 'No gem can be cut into it: it exists only for a trigger’s free cast.')
+    else {
+      const charges = Object.entries(isObject(value.stats) ? value.stats : {}).findLast(([stat]) => full(stat) === 'cantrip:max_charges')
+      if (!charges) note(['stats'], 'It has no max charges, so its gem is always empty: outside creative it can’t be cast, unless the glyph beside it gives it some. Give it “max_charges”.')
+      else if (typeof charges[1] === 'number' && charges[1] <= 0) note(['stats', charges[0]], 'With no charges its gem is always empty: outside creative it can’t be cast, unless its glyph, the frame or the wood adds some.')
+    }
     if (isObject(value.cast) && value.cast.piece !== undefined && full(String(value.cast.piece)) === 'cantrip:chain') note(['cast', 'piece'], 'A chain starts at an event’s target, and a spell’s own cast has none.')
   },
 
