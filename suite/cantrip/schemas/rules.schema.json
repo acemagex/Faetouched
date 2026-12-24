@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Heddle Rule (with Cantrip Types)",
-  "description": "A Heddle rule extended with Cantrip's nine rule types: cantrip:broken and cantrip:break_step (suite/cantrip/docs/data-formats-enemies.md), cantrip:give_status and cantrip:restore_charges, and the five that make magic things, cantrip:make_staff, cantrip:carve_glyph, cantrip:enchant_staff, cantrip:cut_gem and cantrip:learn_spell (suite/cantrip/docs/data-formats-making.md); checked wherever they are nested. Built as Qualia's rules schema is.",
+  "description": "A Heddle rule extended with Cantrip's ten rule types: cantrip:broken, cantrip:break_step and cantrip:resistance (suite/cantrip/docs/data-formats-enemies.md), cantrip:give_status and cantrip:restore_charges, and the five that make magic things, cantrip:make_staff, cantrip:carve_glyph, cantrip:enchant_staff, cantrip:cut_gem and cantrip:learn_spell (suite/cantrip/docs/data-formats-making.md); checked wherever they are nested. Built as Qualia's rules schema is.",
   "allOf": [
     {
       "$ref": "../../heddle/schemas/rule.schema.json"
@@ -92,6 +92,22 @@
       },
       "then": {
         "$ref": "#/$defs/cantripBreakStep"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:resistance"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripResistance"
       }
     },
     {
@@ -237,6 +253,19 @@
     "cantripBreakStep": {
       "type": "object",
       "description": "The step the creature's meter display stands at.",
+      "properties": {
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false
+    },
+    "cantripResistance": {
+      "type": "object",
+      "description": "Inside a resistance display: the resistance it is being run to show. 0 anywhere else.",
       "properties": {
         "type": true,
         "subject": true,
@@ -910,6 +939,22 @@
             "type": "object",
             "properties": {
               "type": {
+                "const": "cantrip:resistance"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripResistance"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
                 "const": "cantrip:give_status"
               }
             },
@@ -1008,6 +1053,22 @@
           },
           "then": {
             "$ref": "#/$defs/cantripBreakStep"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:resistance"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripResistance"
           }
         },
         {
@@ -1123,6 +1184,22 @@
           },
           "then": {
             "$ref": "#/$defs/cantripBreakStep"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "cantrip:resistance"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/cantripResistance"
           }
         },
         {

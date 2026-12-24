@@ -184,6 +184,31 @@
       "name": "rule-learn-spell",
       "says": "cantrip:learn_spell teaches the acting player a cut, once",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
+    },
+    {
+      "name": "rule-resistance",
+      "says": "cantrip:resistance is the number a resistance display is being run for",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"
+    },
+    {
+      "name": "a-creature-is-shown-as-it-comes",
+      "says": "a creature that comes into a level has its resistances shown, one that is at 0 not",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java"
+    },
+    {
+      "name": "another-staff-is-shown",
+      "says": "a player whose staff changes a resistance has it shown again",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/World.java"
+    },
+    {
+      "name": "a-reload-shows-again",
+      "says": "after a reload every creature in the level is shown again",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/World.java"
+    },
+    {
+      "name": "what-is-seen-of-a-creature",
+      "says": "looking at a creature shows its Kind, what it resists now and its break meter",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/CreatureView.java"
     }
   ]
 }

@@ -3,6 +3,7 @@
     { "file": "rule/bad-cantrip-give-status-none.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "required", "expect": "cantrip:give_status with no \"status\"" },
     { "file": "rule/bad-cantrip-give-status-name.json", "kind": "rule", "schema": "cantrip", "path": "$.status", "keyword": "pattern", "expect": "a status that is no ID" },
     { "file": "rule/bad-cantrip-broken-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.conditions[0].by", "keyword": "additionalProperties", "expect": "cantrip:broken with a setting, nested inside \"all\"" },
+    { "file": "rule/bad-cantrip-resistance-element.json", "kind": "rule", "schema": "cantrip", "path": "$.left.element", "keyword": "additionalProperties", "expect": "cantrip:resistance of a named element, nested inside \"compare\"" },
     { "file": "rule/bad-cantrip-make-staff-none.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "required", "expect": "cantrip:make_staff with no \"frame\"" },
     { "file": "rule/bad-cantrip-make-staff-both.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "not", "expect": "a wood named and read from a log" },
     { "file": "rule/bad-cantrip-carve-glyph-face.json", "kind": "rule", "schema": "cantrip", "path": "$.face", "keyword": "maximum", "expect": "a fifth face" },
