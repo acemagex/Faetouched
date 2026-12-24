@@ -96,13 +96,15 @@ public record Burn(Charge charge, double extra, int stroke, int idle, int burnt,
     /**
      * A pull of the bellows. Only here can metal be lost: with the flame white already, the metal burnt to its limit, and its smith told
      * so long enough before in this same burning ({@link Smelt#grace}).
+     *
+     * @param heard whether whoever pulls was there for that word: if not they hear it now, and the time after it begins again
      */
-    public Pulled pulled(final Bloomery furnace, final Smelt smelt) {
+    public Pulled pulled(final Bloomery furnace, final Smelt smelt, final boolean heard) {
         if (charge.over() || stroke > 0) return new Pulled(this, Pull.NOTHING);
         if (starved()) return new Pulled(this, Pull.STARVED);
         final Burn next = new Burn(charge, Math.min(furnace.most(), extra + furnace.pull()), furnace.stroke(), 0, burnt, told, fuel);
         if (zone(furnace, smelt) != Zone.WHITE || burnt < smelt.burn().most()) return new Pulled(next, Pull.PULLED);
-        if (told == UNTOLD) return new Pulled(next.with(charge, 0, burnt, 0, fuel), Pull.TOLD);
+        if (told == UNTOLD || !heard) return new Pulled(next.with(charge, 0, burnt, 0, fuel), Pull.TOLD);
         if (told < smelt.grace()) return new Pulled(next, Pull.PULLED);
         return new Pulled(next.with(charge.burnt(), 0, 0, UNTOLD, fuel).sunk(furnace), Pull.BURNT_AWAY);
     }
@@ -111,8 +113,8 @@ public record Burn(Charge charge, double extra, int stroke, int idle, int burnt,
         return new Burn(charge, extra, stroke, idle, burnt, told, fuel);
     }
 
-    /** A layer has gone: the charge sinks, and the flame with it. */
+    /** A layer has gone: the charge sinks, and the flame with it. The last one leaves the flame as it was, and its metal is as hot. */
     private Burn sunk(final Bloomery furnace) {
-        return new Burn(charge, extra - furnace.sink(), stroke, idle, burnt, told, fuel);
+        return charge.over() ? this : new Burn(charge, extra - furnace.sink(), stroke, idle, burnt, told, fuel);
     }
 }

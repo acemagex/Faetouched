@@ -34,9 +34,9 @@ public record Charge(int ore, int made, int gone, int formed, int right, int dul
         return all == 0 ? 0 : (int) Math.round(100.0 * right / all);
     }
 
-    /** How the layer in the flame draws, from -1 to 1: the same for the same charge, wherever it burns. */
+    /** How the layer in the flame draws, from -1 to 1, or the last one once none is left: the same for the same charge, wherever it burns. */
     public double draught() {
-        long z = seed + (gone + 1) * 0x9E3779B97F4A7C15L;
+        long z = seed + (over() ? gone : gone + 1) * 0x9E3779B97F4A7C15L;
         z = (z ^ z >>> 30) * 0xBF58476D1CE4E5B9L;
         z = (z ^ z >>> 27) * 0x94D049BB133111EBL;
         return ((z ^ z >>> 31) >>> 11) * 0x1.0p-52 - 1;

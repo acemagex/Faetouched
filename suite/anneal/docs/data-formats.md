@@ -165,13 +165,15 @@ The Purity a piece brought from the bloomery is the quantity `{ "type": "anneal:
 | `steady` | The degrees the fire stands at by itself. It never forms metal by itself, whatever this says | 0 to 10000; required |
 | `wander` | How far each layer of a charge draws above or below that, at most | 0 to 5000; default 0 |
 | `pull` | The degrees one pull of the bellows adds | 0 to 5000; required |
-| `most` | The most the pulls can add together. It must take the layer that draws worst past where the metal burns, or the furnace refuses that ore: with less, a key held down would bring a perfect charge | 0 to 5000; required |
+| `most` | The most the pulls can add together. | 0 to 5000; required |
 | `fade` | The ticks in which about two thirds of what the pulls added is gone | 1 to 72000; required |
 | `stroke` | The ticks one pull takes; another before that does nothing | 0 to 1200; default 12 |
 | `sink` | The degrees the flame loses as a layer sinks or burns away | 0 to 5000; default 0 |
 | `layers` | How many layers of ore it holds | 1 to 16; required |
 | `rest` | The ticks too dull after which a charge nobody works at rests | 0 to 72000; required |
 | `fuel` | How long a fuel burns here for each tick it burns in the game's furnace | 0.001 to 100; default 1 |
+
+**The bellows must be able to burn the metal.** A furnace takes an ore only if a key held down at it, for up to ten minutes, burns a layer away and forms none, in the layer that draws worst (`Bloomery.suits`). In any other, nobody would have to watch the flame. So `pull`, `most`, `fade` and `stroke` together must carry the flame through the last colour in less than the charge's `forms`. Otherwise the ore stays in the hand, with the line "This furnace cannot smelt it".
 
 The file's ID is the block's ID, as with a fire: `data/anneal/anneal/bloomery/bloomery.json` is the shipped one's.
 

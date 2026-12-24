@@ -649,8 +649,8 @@
       "key": "anneal/made-as-it-is-lifted",
       "row": "anneal-bloom-smelts",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
-      "from": "final List<ItemStack> given = made(player, out);",
-      "to": "final List<ItemStack> given = out;"
+      "from": "final List<ItemStack> given = made(player, next());",
+      "to": "final List<ItemStack> given = next();"
     },
     {
       "name": "a layer goes at the first pull after the word",
@@ -746,6 +746,46 @@
       "row": "anneal-bloom-copied",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
       "from": "        at = level.getGameTime();\n        changed();\n",
+      "to": ""
+    },
+    {
+      "name": "the word to one smith counts for the next",
+      "key": "anneal/the-word-is-for-each-smith",
+      "row": "anneal-bloom-two-smiths",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "heard.contains(who)",
+      "to": "true"
+    },
+    {
+      "name": "the word that a layer can go is never shown",
+      "key": "anneal_charge.burn",
+      "row": "anneal-bloom-loses",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java",
+      "from": "        if (burn.told() != Burn.UNTOLD) return Component.translatable(\"anneal.bloomery.limit\", colour).withStyle(ChatFormatting.RED);\n",
+      "to": ""
+    },
+    {
+      "name": "every piece lifted by itself is told as a charge of its own",
+      "key": "anneal/made-as-it-is-lifted",
+      "row": "anneal-bloom-lifted",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "if (!announced) {",
+      "to": "if (true) {"
+    },
+    {
+      "name": "ore of a file that is gone is lit",
+      "key": "anneal/a-charge-nobody-can-read",
+      "row": "anneal-bloom-gone",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (rules().isEmpty()) return Laid.UNKNOWN;\n",
+      "to": ""
+    },
+    {
+      "name": "with its ore gone the fuel passes for a charge",
+      "key": "anneal/a-charge-nobody-can-read",
+      "row": "anneal-bloom-gone",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (burn == null && ore.isEmpty() && pieces.isEmpty() && (charge == null || charge.over())) empty();\n",
       "to": ""
     }
   ]

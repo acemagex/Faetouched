@@ -1,10 +1,13 @@
 package dev.acemagex.anneal.piece;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import dev.acemagex.anneal.rules.Charge;
 import io.netty.buffer.Unpooled;
+import java.util.List;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +21,16 @@ class ChargeStateTest {
     @Test
     void savedAndReadBack() {
         assertEquals(HALF, ChargeState.CODEC.parse(JsonOps.INSTANCE, ChargeState.CODEC.encodeStart(JsonOps.INSTANCE, HALF).getOrThrow()).getOrThrow());
+    }
+
+    /** A charge with less than no time in a colour would have a Purity over 100, which no piece can carry. */
+    @Test
+    void countsBelowZeroAreRefused() {
+        for (final String key : List.of("gone", "formed", "right", "dull", "white")) {
+            final JsonObject charge = ChargeState.CHARGE.encodeStart(JsonOps.INSTANCE, HALF.charge()).getOrThrow().getAsJsonObject();
+            charge.addProperty(key, -1);
+            assertTrue(ChargeState.CHARGE.parse(JsonOps.INSTANCE, charge).isError(), key);
+        }
     }
 
     @Test

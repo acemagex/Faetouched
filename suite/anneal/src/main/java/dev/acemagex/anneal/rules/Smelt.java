@@ -30,6 +30,11 @@ public record Smelt(double from, double white, int forms, Shaping.Limit burn) {
         return -1;
     }
 
+    /** A heat kept inside the colour that forms metal, a degree short of burning. */
+    public double kept(final double degrees) {
+        return Math.max(from, Math.min(degrees, white - 1));
+    }
+
     /** From the word that a layer can be lost to the first pull that can take it. */
     public int grace() {
         return burn.most() - burn.warn();

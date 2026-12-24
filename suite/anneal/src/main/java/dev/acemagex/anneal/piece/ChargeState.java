@@ -10,14 +10,16 @@ import net.minecraft.resources.ResourceLocation;
 /** The {@code anneal:charge} component: which charge file a half-smelted charge is of, and how far it has come. */
 public record ChargeState(ResourceLocation file, Charge charge) {
 
+    private static final Codec<Integer> COUNT = Codec.intRange(0, Integer.MAX_VALUE);
+
     public static final Codec<Charge> CHARGE = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(0, 64).fieldOf("ore").forGetter(Charge::ore),
             Codec.intRange(0, 64).optionalFieldOf("made", 0).forGetter(Charge::made),
-            Codec.INT.optionalFieldOf("gone", 0).forGetter(Charge::gone),
-            Codec.INT.optionalFieldOf("formed", 0).forGetter(Charge::formed),
-            Codec.INT.optionalFieldOf("right", 0).forGetter(Charge::right),
-            Codec.INT.optionalFieldOf("dull", 0).forGetter(Charge::dull),
-            Codec.INT.optionalFieldOf("white", 0).forGetter(Charge::white),
+            COUNT.optionalFieldOf("gone", 0).forGetter(Charge::gone),
+            COUNT.optionalFieldOf("formed", 0).forGetter(Charge::formed),
+            COUNT.optionalFieldOf("right", 0).forGetter(Charge::right),
+            COUNT.optionalFieldOf("dull", 0).forGetter(Charge::dull),
+            COUNT.optionalFieldOf("white", 0).forGetter(Charge::white),
             Codec.LONG.optionalFieldOf("seed", 0L).forGetter(Charge::seed)
     ).apply(i, Charge::new));
 

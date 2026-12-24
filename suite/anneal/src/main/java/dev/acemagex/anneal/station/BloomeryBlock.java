@@ -139,20 +139,23 @@ public final class BloomeryBlock extends FacingBlock {
     }
 
     private static void light(final ServerPlayer player, final BloomeryEntity furnace, final ItemStack stack) {
-        if (!furnace.light(player.getRandom().nextLong())) {
-            StationBlock.say(player, Component.translatable(Laid.NO_BED.key));
+        final Laid came = furnace.light(player.getRandom().nextLong());
+        if (came != Laid.LAID) {
+            StationBlock.say(player, Component.translatable(came.key));
             return;
         }
-        if (stack.isDamageableItem()) stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(InteractionHand.MAIN_HAND));
-        else stack.consume(1, player);
+        // a fire charge is used up; a tool wears, and one that cannot wear stays as it is
+        if (stack.getMaxStackSize() > 1) stack.consume(1, player);
+        else stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(InteractionHand.MAIN_HAND));
         AnnealSounds.play(player.level(), furnace.getBlockPos(), AnnealSounds.BLOOMERY_LIT, 1, 1);
-        StationBlock.say(player, Component.translatable("anneal.bloomery.lit"));
+        furnace.rules().ifPresent(rules -> StationBlock.say(player,
+                Component.translatable("anneal.bloomery.lit", Reading.name(rules.metal().band(rules.smelt().from())))));
     }
 
     private static void pull(final ServerPlayer player, final BloomeryEntity furnace) {
         final ServerLevel level = player.serverLevel();
         final BlockPos pos = furnace.getBlockPos();
-        final Optional<Pull> came = furnace.pull();
+        final Optional<Pull> came = furnace.pull(player.getUUID());
         if (came.isEmpty()) {
             StationBlock.say(player, Component.translatable(Laid.UNKNOWN.key).withStyle(ChatFormatting.RED));
             return;
@@ -207,7 +210,6 @@ public final class BloomeryBlock extends FacingBlock {
             else if (purity != null) StationBlock.say(player, Component.translatable("anneal.bloomery.lifted", purity));
         }
         for (final ItemStack stack : out) {
-            // a listener may hand over more than was lifted
             if (Hands.room(player)) Hands.give(player, stack);
             else player.drop(stack, false);
         }

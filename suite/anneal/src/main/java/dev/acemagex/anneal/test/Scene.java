@@ -198,7 +198,15 @@ final class Scene {
 
     /** A stand-in in survival, two blocks before both stations, with a hammer in the main hand and nothing else. */
     FakePlayer smith(final String name) {
-        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
+        return ready(FakePlayerFactory.get(level, profile(name)));
+    }
+
+    static GameProfile profile(final String name) {
+        return new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
+    }
+
+    /** A stand-in of any kind, made ready as {@link #smith} says. */
+    <P extends FakePlayer> P ready(final P p) {
         p.setGameMode(GameType.SURVIVAL);
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0);
         p.getInventory().clearContent();

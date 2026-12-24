@@ -53,7 +53,7 @@ What the main hand holds decides. The off hand is not asked.
 When the last layer has formed or burnt away the fire goes out, and what fuel was still burning is kept for the next one. Where the charge's `result` is the blank of a work, each is a **hot piece**, as hot as the flame was. That heat is not counted among the piece's heats (`Piece.smelted`). Any other item comes out as itself. In the furnace pieces cool in air by the clock.
 
 - Each carries its Purity as the component `anneal:purity`. It stays through every station, on the blank that an unworked piece is again once cold, and shows in the tooltip.
-- `MadeEvent` is posted as a player lifts pieces out, with the charge file's ID and the Purity as its score, 0 to 1.
+- `MadeEvent` is posted once for a charge, as a player lifts the first of its pieces out, with all of them, the charge file's ID and the Purity as its score, 0 to 1. Pieces that fall because the furnace is broken give none.
 - The Heddle quantity `{ "type": "anneal:purity" }` reads it from an item. The shipped blade's `finish` hands it to the quale `anneal:purity`.
 
 **A half-smelted charge** (`anneal:half_smelted_charge`) holds its file's ID, its layers, its time and its slips, and goes on in any bloomery that can burn its metal.
@@ -65,16 +65,18 @@ Only a pull takes one, by the [rule of every station](architecture.md#when-metal
 1. While the flame is too hot the metal burns; it recovers as fast. From `burn.warn` ticks the furnace smokes, and the line at each pull is red.
 2. At `burn.limit` the next pull in that colour takes nothing and gives the word that a layer can go.
 3. From that word the ticks between `warn` and `limit` must pass before a pull takes the layer in the flame. A flame that has left the colour takes the word back.
+4. The word is for the smith who pulls. Another one at the same bellows hears it first at their own pull, and the time after it begins again for everybody.
 
 The layers that are metal have sunk out of the flame, and nothing takes them. What is left of a lost one (`burn.leaves`) falls on top.
 
-Time takes nothing: not a logout, a crash, an unloaded chunk or a full pack. A furnace that is taken away, however it is done, drops everything in it once and as it was. With a file missing from the data the charge waits, and can be lifted out.
+Time takes nothing: not a logout, a crash, an unloaded chunk or a full pack. A furnace that is broken, blown up or replaced drops everything in it once and as it was; `/setblock`, `/clone` and structures empty it first, as they do a chest. With a file missing from the data the charge waits, lit or not, and can be lifted out.
 
 ## Fuel and Machines
 
 - Whatever burns in the game's furnace burns here, for `fuel` times as long.
 - Hoppers and pipes reach the fuel slot from every side, at any time (`FuelSlot`). They get out only what a fuel left behind, such as an empty bucket, and reach neither ore nor pieces.
 - Out of fuel the charge waits, and goes on by itself with the next.
+- **A machine that clicks as a player does**, such as Create's deployer, works the furnace as a hand would. A steady beat brings about 73% Purity, and one that is too fast burns layers with nobody to read the word.
 
 ## Never by Colour Alone
 
@@ -85,7 +87,7 @@ Time takes nothing: not a logout, a crash, an unloaded chunk or a full pack. A f
 | A roar and flames on top | Metal forms |
 | Sparks and a crackle; large smoke from `burn.warn` | It burns |
 | Dark puffs on top | Slag gets in |
-| Only a faint glow at the mouth | It rests, or has no fuel |
+| Nothing on top, and a glow at the mouth only now and then. The block stays lit | It rests, or has no fuel |
 | A rumble, and the heap sinks | A layer is done |
 | A bell, and the fire goes out | The pieces are ready |
 

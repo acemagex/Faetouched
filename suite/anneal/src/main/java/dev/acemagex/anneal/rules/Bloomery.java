@@ -18,6 +18,8 @@ public record Bloomery(double steady, double wander, double pull, double most, d
 
     /** How far below the colour that forms metal the fire alone stays, however hot a file makes it: metal forms only by hand. */
     public static final double SHORT_OF_FORMING = 20;
+    /** For how many ticks {@link #suits} holds the key down. */
+    private static final int HELD = 12_000;
 
     /** What the fire comes to alone in a layer that draws like this, from -1 to 1. */
     public double alone(final Smelt smelt, final double draught) {
@@ -25,11 +27,14 @@ public record Bloomery(double steady, double wander, double pull, double most, d
     }
 
     /**
-     * Whether the bellows can burn this metal in the layer that draws worst. A furnace that cannot does not suit it: there a key held
-     * down would bring a perfect charge.
+     * Whether a key held down at these bellows loses this metal, even in the layer that draws worst. Where it does not, nobody would
+     * have to watch the flame. All its numbers count in that, so it is tried rather than worked out.
      */
     public boolean suits(final Smelt smelt) {
-        return alone(smelt, -1) + most > smelt.white();
+        final Bloomery worst = new Bloomery(steady - wander, 0, pull, most, fade, stroke, sink, 1, rest, fuel);
+        Burn burn = Burn.lit(Charge.of(1, 0), HELD);
+        for (int t = 0; t < HELD && !burn.charge().over(); t++) burn = burn.pulled(worst, smelt, true).burn().step(worst, smelt);
+        return burn.charge().over() && burn.charge().made() == 0;
     }
 
     /** How long a fuel burns here that burns this long in the game's furnace; 0 for what does not burn. */

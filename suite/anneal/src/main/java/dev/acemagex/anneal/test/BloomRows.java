@@ -27,13 +27,19 @@ import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.fml.ModList;
@@ -201,23 +207,26 @@ final class BloomRows {
                     s.check(furnace.fuel().getCount() == 1 && is(s, furnace).fuel() == CHARCOAL, "a charcoal does not burn for its " + CHARCOAL + " ticks: " + Describe.bloomery(furnace));
                     hold(p, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
                     notices = 0;
-                    s.later(8, () -> watch(s, p, furnace, s.level.getGameTime(), 0));
+                    s.later(8, () -> watch(s, p, furnace, s.level.getGameTime(), 0, 0));
                 });
             });
         });
     }
 
-    private static void watch(final Scene s, final FakePlayer p, final BloomeryEntity furnace, final long from, final long last) {
+    private static void watch(final Scene s, final FakePlayer p, final BloomeryEntity furnace, final long from, final long last, final double seen) {
         final long now = s.level.getGameTime();
         if (furnace.pieces().isEmpty()) {
             s.check(now - from < 1200, "a minute gave no metal: " + Describe.bloomery(furnace));
             final boolean pulls = flame(furnace) < 1040 && now - last >= 12;
             if (pulls) press(s, p, furnace);
-            s.later(1, () -> watch(s, p, furnace, from, pulls ? now : last));
+            final double flame = furnace.burn().isPresent() ? flame(furnace) : seen;
+            s.later(1, () -> watch(s, p, furnace, from, pulls ? now : last, flame));
             return;
         }
         s.check(!s.level.getBlockState(s.at).getValue(BloomeryBlock.LIT) && furnace.burn().isEmpty(), "done, the fire did not go out: " + Describe.bloomery(furnace));
         s.check(notices == 0, "it was said to be made before it was lifted out");
+        final double made = furnace.pieces().getFirst().get(AnnealItems.PIECE_STATE.get()).piece().degrees();
+        s.check(seen > 1000 && Math.abs(made - seen) < 3, "the last flame stood at " + seen + ", and the piece came out at " + made);
         s.later(8, () -> {
             press(s, p, furnace);
             final ItemStack out = p.getOffhandItem();
@@ -232,20 +241,35 @@ final class BloomRows {
         });
     }
 
-    /** A bellows key held down for good: a layer burns away, but not before its smith had two seconds after the word; the layers that are metal stay. */
+    /** A smith who keeps the last line they were told. */
+    private static final class Hearing extends FakePlayer {
+        private String last = "";
+
+        Hearing(final ServerLevel level, final String name) {
+            super(level, Scene.profile(name));
+        }
+
+        @Override
+        public void displayClientMessage(final Component line, final boolean aboveTheHotbar) {
+            if (line.getContents() instanceof TranslatableContents words) last = words.getKey();
+        }
+    }
+
+    /** A bellows key held down for good: a layer burns away, but not before its smith was told in so many words and had two seconds after that; the layers that are metal stay. */
     private static void loses(final Scene s) {
-        final FakePlayer p = s.smith("anneal_a");
+        final Hearing p = s.ready(new Hearing(s.level, "anneal_hears"));
         final BloomeryEntity furnace = lit(s, s.at, burn(new Charge(2, 2, 2, 50, 850, 0, 0, SEED), 400));
         holds(s, p, furnace, -1, 0);
     }
 
-    private static void holds(final Scene s, final FakePlayer p, final BloomeryEntity furnace, final long told, final int presses) {
+    private static void holds(final Scene s, final Hearing p, final BloomeryEntity furnace, final long told, final int presses) {
         s.check(presses < 100, "a key held down burns nothing away: " + Describe.bloomery(furnace));
         press(s, p, furnace);
         final Burn burn = is(s, furnace);
         final long now = s.level.getGameTime();
         if (burn.charge().ore() == 2) {
             s.check(told >= 0 || burn.burnt() <= 60, "it burnt past its limit");
+            s.check(burn.told() == Burn.UNTOLD || p.last.equals("anneal.bloomery.limit"), "the word that a layer can go never reached the smith; they read " + p.last);
             s.later(4, () -> holds(s, p, furnace, told < 0 && burn.told() != Burn.UNTOLD ? now : told, presses + 1));
             return;
         }
@@ -296,11 +320,11 @@ final class BloomRows {
                 () -> {
                     press(s, p, furnace);
                     s.check(furnace.fuel().is(Items.CHARCOAL) && p.getMainHandItem().is(Items.COAL), "coal went in on the charcoal");
-                    hold(p, new ItemStack(Items.FLINT_AND_STEEL));
+                    hold(p, new ItemStack(Items.FIRE_CHARGE));
                 },
                 () -> {
                     press(s, p, furnace);
-                    s.check(furnace.burn().isPresent() && furnace.fuel().getCount() == 9, "it was not lit: " + Describe.bloomery(furnace));
+                    s.check(furnace.burn().isPresent() && furnace.fuel().getCount() == 9 && p.getMainHandItem().isEmpty(), "a fire charge did not light it, or was not used up: " + Describe.bloomery(furnace));
                     hold(p, ore);
                 },
                 () -> {
@@ -424,11 +448,23 @@ final class BloomRows {
         press(s, a, furnace);
         press(s, b, furnace);
         s.check(is(s, furnace).extra() == 100, "two smiths at one bellows pulled twice: " + Describe.bloomery(furnace));
+        // somebody was told long ago that a layer can go, but neither of these two
+        final BloomeryEntity white = lit(s, s.at.west(2), new Burn(Charge.of(2, SEED), 400, 0, 0, 60, 500, 100_000));
+        press(s, a, white);
+        s.check(is(s, white).charge().ore() == 2 && is(s, white).told() == 0, "a smith lost a layer to a word they never had: " + Describe.bloomery(white));
         s.later(8, () -> {
             press(s, a, done);
             press(s, b, done);
             s.check(a.getOffhandItem().is(AnnealItems.PIECE.get()) && b.getOffhandItem().isEmpty() && done.pieces().isEmpty(), "one piece came out for " + a.getOffhandItem() + " and " + b.getOffhandItem());
-            s.ok("");
+            s.later(44, () -> {
+                press(s, b, white);
+                s.check(is(s, white).charge().ore() == 2 && is(s, white).told() == 0, "the word to one smith counted for the other: " + Describe.bloomery(white));
+                s.later(44, () -> {
+                    press(s, a, white);
+                    s.check(is(s, white).charge().ore() == 1, "both told, and two seconds on, nothing went: " + Describe.bloomery(white));
+                    s.ok("");
+                });
+            });
         });
     }
 
@@ -445,12 +481,17 @@ final class BloomRows {
         clicks(s, 8, List.of(() -> { }, () -> {
             press(s, p, second);
             s.check(p.getMainHandItem().isEmpty() && second.unformed() == 2 && second.burn().isEmpty(), "it did not go into the second: " + Describe.bloomery(second));
-            s.check(!second.light(99), "it was lit with no fuel");
+            second.light(99);
+            s.check(second.burn().isEmpty() && second.unformed() == 2, "it was lit with no fuel");
             second.setFuel(new ItemStack(Items.CHARCOAL, 2));
-            hold(p, new ItemStack(Items.FLINT_AND_STEEL));
+            final ItemStack lasting = new ItemStack(Items.FLINT_AND_STEEL);
+            lasting.set(DataComponents.UNBREAKABLE, new Unbreakable(true));
+            hold(p, lasting);
         }, () -> {
             press(s, p, second);
             s.check(is(s, second).charge().equals(half), "lit again it is not the charge it was: " + Describe.bloomery(second));
+            s.check(p.getMainHandItem().is(Items.FLINT_AND_STEEL), "a flint and steel that cannot wear was used up");
+            notices = 0;
             // two pieces, and only the off hand is free
             second.set(BOG, burn(new Charge(1, 1, 1, 399, 799, 0, 0, SEED), 1080 - alone(new Charge(1, 1, 1, 399, 799, 0, 0, SEED))), s.level.getGameTime());
             for (int slot = 0; slot < p.getInventory().items.size(); slot++) p.getInventory().items.set(slot, new ItemStack(Items.DIRT, 64));
@@ -460,9 +501,13 @@ final class BloomRows {
         }, () -> {
             press(s, p, second);
             s.check(second.pieces().size() == 1 && s.dropped(AnnealItems.PIECE.get()) == 0, "with no room the piece did not stay: " + Describe.bloomery(second));
+            p.getInventory().clearContent();
+            hold(p, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
+        }, () -> {
+            press(s, p, second);
+            s.check(second.pieces().isEmpty() && p.getOffhandItem().is(AnnealItems.PIECE.get()) && notices == 1, "lifted one by one, two pieces of a charge gave " + notices + " notices: " + Describe.bloomery(second));
             // the ore of an unlit furnace comes out together
             first.setFuel(new ItemStack(Items.CHARCOAL, 8));
-            p.getInventory().clearContent();
             hold(p, new ItemStack(Items.RAW_IRON, 3));
         }, () -> press(s, p, first), () -> press(s, p, first), () -> press(s, p, first), () -> {
             s.check(first.ore().size() == 3, "three layers did not go in: " + Describe.bloomery(first));
@@ -502,7 +547,7 @@ final class BloomRows {
         });
     }
 
-    /** Hoppers on every side: fuel goes in at any time, and out comes only what a fuel left behind. */
+    /** A hopper above and one below: fuel goes in at any time, and out comes only what a fuel left behind. */
     private static void fed(final Scene s) {
         final BloomeryEntity furnace = bloomery(s, s.at);
         for (final BlockPos pos : new BlockPos[] {s.at.above(), s.at.below()}) s.level.setBlock(pos, Blocks.HOPPER.defaultBlockState(), 3);
@@ -668,10 +713,28 @@ final class BloomRows {
                 s.later(8, () -> {
                     press(s, p, furnace);
                     s.check(!p.getMainHandItem().isEmpty() && furnace.file().isEmpty(), "a furnace took a charge that nobody can read: " + Describe.bloomery(furnace));
-                    s.ok("");
+                    oreOfNoFile(s, p, bloomery(s, s.at.east(2)));
                 });
             });
         });
+    }
+
+    /** Ore laid in, and then its file goes: nobody can light it. The ore itself goes with its mod: the furnace has its fuel in it, once. */
+    private static void oreOfNoFile(final Scene s, final FakePlayer p, final BloomeryEntity furnace) {
+        furnace.setFuel(new ItemStack(Items.CHARCOAL, 3));
+        hold(p, new ItemStack(Items.RAW_IRON));
+        press(s, p, furnace);
+        clicks(s, 8, List.of(() -> hold(p, new ItemStack(Items.FLINT_AND_STEEL)), () -> {
+            AnnealData.tried(d -> with(d, d.metals(), Map.of()), () -> press(s, p, furnace));
+            s.check(furnace.ore().size() == 1 && furnace.burn().isEmpty() && p.getMainHandItem().getDamageValue() == 0, "ore of no file was lit: " + Describe.bloomery(furnace));
+            final CompoundTag saved = furnace.saveWithFullMetadata(s.level.registryAccess());
+            saved.put("ore", new ListTag());
+            furnace.loadWithComponents(saved, s.level.registryAccess());
+        }, () -> {
+            sneak(s, p, furnace);
+            s.check(p.getMainHandItem().is(Items.CHARCOAL) && p.getMainHandItem().getCount() == 3 && furnace.fuel().isEmpty() && !furnace.liftable(), "the fuel came out as " + p.getMainHandItem() + ", and there is still " + Describe.bloomery(furnace));
+            s.ok("");
+        }));
     }
 
     /** Whom a guard keeps out neither feeds, charges, lights, pulls nor lifts. */

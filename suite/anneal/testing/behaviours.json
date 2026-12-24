@@ -157,7 +157,7 @@
     },
     {
       "name": "made-as-it-is-lifted",
-      "says": "the made notice, with the Purity as its score, is told once, as the pieces are lifted out by a player",
+      "says": "the made notice, with the Purity as its score, is told once for a charge, as a player lifts the first of its pieces out",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
     },
     {
@@ -213,6 +213,11 @@
     {
       "name": "a-furnace-from-another-world",
       "says": "a lit furnace copied from a world whose clock is ahead burns on from the moment it is placed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "the-word-is-for-each-smith",
+      "says": "a smith who was not there for the word that a layer can go hears it before a pull of theirs can take one",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
     }
   ]
