@@ -123,6 +123,7 @@ function writeLock(scratch, slot, lock) {
     const scratch = tmp();
     writeLock(scratch, 'bare', { toolPid: 4242, what: 'run --bare heddle.jar' });
     writeLock(scratch, 'bare-2', { toolPid: 4242, what: 'run --bare qualia.jar' });
+    writeLock(scratch, 'bare-3', { toolPid: 4242, what: 'run --bare knack.jar' });
     const procs = () => [me, { pid: 4242, name: 'node.exe', cmd: TOOL }];
     const c = fakeClock();
     const deps = Object.assign({ processes: procs, now: c.now, sleep: c.sleep, log: quiet }, roomy);
@@ -208,20 +209,23 @@ function writeLock(scratch, slot, lock) {
     await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'bare', command: 'run', heapGb: 2 }, Object.assign({}, deps, { processes: () => { throw new Error('Get-CimInstance failed'); } })), /Get-CimInstance failed/);
   });
 
-  await test('two bare runs hold two slots with ports of their own; a third waits', async () => {
+  await test('three bare runs hold three slots with ports of their own; a fourth waits', async () => {
     const scratch = tmp();
     const deps = Object.assign({ processes: () => [me], log: quiet }, roomy);
     const want = { kind: 'bare', command: 'run', heapGb: 2 };
     const a = await s.acquireSlot({ scratch, noWait: true }, want, deps);
     const b = await s.acquireSlot({ scratch, noWait: true }, want, deps);
-    assert.deepStrictEqual([a.slot, b.slot], ['bare', 'bare-2']);
-    assert.notStrictEqual(a.server, b.server);
+    const d = await s.acquireSlot({ scratch, noWait: true }, want, deps);
+    assert.deepStrictEqual([a.slot, b.slot, d.slot], ['bare', 'bare-2', 'bare-3']);
+    assert.strictEqual(new Set([a.server, b.server, d.server]).size, 3);
+    assert.ok(s.BARE_SLOTS.every((n) => s.SLOT_PORTS[n]));
     const ports = Object.values(s.SLOT_PORTS);
     assert.strictEqual(new Set(ports).size, ports.length);
     assert.ok(!ports.includes(25565) && !ports.includes(25575), 'not the game\'s own port or its rcon port');
     await assert.rejects(s.acquireSlot({ scratch, noWait: true }, want, deps), /every bare slot is taken/);
     a.release();
     b.release();
+    d.release();
   });
 
   // ---- build slots (INF-4)
@@ -275,6 +279,32 @@ function writeLock(scratch, slot, lock) {
     const h = s.acquireSlotSync({ scratch, noWait: true }, bare, deps);
     assert.strictEqual(h.slot, 'bare-2');
     h.release();
+  });
+
+  await test('a queued run that knows two bare slots holds nobody back while both are taken; one that knows all three does', () => {
+    const scratch = tmp();
+    const q = path.join(scratch, 'slots', 'queue');
+    fs.mkdirSync(q, { recursive: true });
+    const older = path.join(q, `bare-${String(Date.now() - 60000).padStart(15, '0')}-4242-aaaaaa.json`);
+    const deps = Object.assign({}, roomy, { processes: () => [me, { ...me, pid: 4242 }], log: quiet });
+    const take = (d = deps) => s.acquireSlotSync({ scratch, noWait: true }, { kind: 'bare', reserveGb: 1.75, command: 'run', what: 'x' }, d);
+    fs.writeFileSync(older, JSON.stringify({ toolPid: 4242, needGb: 5.75 }));
+    writeLock(scratch, 'bare', { toolPid: 4242, reserveGb: 0 });
+    assert.throws(() => take(), /1 run\(s\) ahead/, 'it can take the free second slot');
+    writeLock(scratch, 'bare-2', { toolPid: 4242, reserveGb: 0 });
+    const h = take();
+    assert.strictEqual(h.slot, 'bare-3');
+    h.release();
+    fs.writeFileSync(older, JSON.stringify({ toolPid: 4242, needGb: 5.75, slots: 3 }));
+    assert.throws(() => take(), /1 run\(s\) ahead/, 'it can take the free third slot');
+    fs.rmSync(older);
+    let ticket = null;
+    const looking = () => {
+      ticket = JSON.parse(fs.readFileSync(path.join(q, fs.readdirSync(q)[0]), 'utf8'));
+      return deps.processes();
+    };
+    take({ ...deps, processes: looking }).release();
+    assert.strictEqual(ticket.slots, 3, 'a ticket says how many slots its copy knows');
   });
 
   await test('a build whose tool was killed keeps its slot while its Gradle runs', () => {
@@ -340,7 +370,7 @@ function writeLock(scratch, slot, lock) {
     let t = 1e12;
     let lists = 0;
     const self = { ...builder, cmd: 'node C:/x/tools/test-headless-slots.js' };
-    const deps = { scratch, env, keep: true, now: () => t, processes: () => { lists++; return [self]; }, log: quiet, totalmem: () => 31, freemem: () => 20, sleepSync: () => {} };
+    const deps = { scratch, env, keep: true, javaw: () => [], now: () => t, processes: () => { lists++; return [self]; }, log: quiet, totalmem: () => 31, freemem: () => 20, sleepSync: () => {} };
     s.withBuildSlot('x', () => {}, deps);
     const asked = lists;
     assert.deepStrictEqual([locks(), env], [['build-1.build.json'], {}], 'kept between two builds, and a child started then is told of no slot');
@@ -568,7 +598,7 @@ function writeLock(scratch, slot, lock) {
       (await take(m)).release();
       assert.strictEqual(m.clock.sleeps, 7);
     };
-    // One of two slots comes free, the other stays held.
+    // One slot comes free, the others stay held.
     const one = machine([other(4242)]);
     s.BARE_SLOTS.forEach((n) => writeLock(one.scratch, n, { toolPid: 4242, reserveGb: 0 }));
     one.steps[7] = (m) => fs.rmSync(s.lockFile(m.scratch, s.BARE_SLOTS[1]));
@@ -645,8 +675,8 @@ function writeLock(scratch, slot, lock) {
     const tickets = () => fs.readdirSync(path.join(m.scratch, 'slots', 'queue')).length;
     m.steps[3] = (x) => { assert.strictEqual(tickets(), 0); x.end(4343); };
     m.steps[4] = () => assert.strictEqual(tickets(), 1);
-    m.steps[20] = (x) => { assert.strictEqual(x.lists, 4, 'quiet again once it is in the queue'); x.end(4242); };
-    const h = await s.acquireSlot({ scratch: m.scratch, wait: 3 }, { kind: 'pack', command: 'hold', reserveGb: 1, place: { minutes: 5 } }, m.deps);
+    m.steps[20] = (x) => { assert.strictEqual(x.lists, 2, 'quiet while the game is open, and again once it is in the queue'); x.end(4242); };
+    const h = await s.acquireSlot({ scratch: m.scratch, wait: 3 }, { kind: 'pack', command: 'hold', reserveGb: 1, place: { minutes: 5 } }, { ...m.deps, quietMs: 0 });
     h.release();
     assert.strictEqual(m.clock.sleeps, 20);
   });
@@ -737,7 +767,7 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
       m.held = () => fs.readdirSync(path.join(m.scratch, 'slots')).some((f) => /\.lock\.json$/.test(f));
       return m;
     };
-    const take = (m, wait = 30) => s.acquireAll({ scratch: m.scratch, wait }, { what: 'x' }, { ...m.deps, commandLine: 'node headless-test.js whole', env: {} });
+    const take = (m, wait = 30) => s.acquireAll({ scratch: m.scratch, wait }, { what: 'x' }, { ...m.deps, quietMs: 0, commandLine: 'node headless-test.js whole', env: {} });
     const looks = s.SHORT_MS / s.POLL_MS;
     const closing = make(7.5);
     closing.steps[4] = (m) => { m.free = 12; };
@@ -818,10 +848,10 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
     });
   }
 
-  await test('the race for the two bare slots: never two processes in one (three rounds)', async () => {
+  await test('the race for the three bare slots: never two processes in one (three rounds)', async () => {
     for (let round = 0; round < 3; round++) {
-      const got = (await race(tmp(), 'none', ['bare', 'bare', 'bare'])).filter((x) => x.got).map((x) => x.got);
-      assert.ok(got.length >= 1 && got.length <= 2 && new Set(got).size === got.length, `round ${round}: ${got}`);
+      const got = (await race(tmp(), 'none', ['bare', 'bare', 'bare', 'bare'])).filter((x) => x.got).map((x) => x.got);
+      assert.ok(got.length >= 1 && got.length <= 3 && new Set(got).size === got.length, `round ${round}: ${got}`);
     }
   });
 
