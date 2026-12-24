@@ -8,22 +8,26 @@ import dev.acemagex.helve.api.Surfaces;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-/** What Helve's two halves tell each other. */
+/** What Helve's two halves tell each other. News of a surface names its level: with Immersive Portals a player sees into levels they are not in. */
 public final class SurfaceMessages {
 
     private static final StreamCodec<io.netty.buffer.ByteBuf, String> KEY = ByteBufCodecs.stringUtf8(Part.MAX_KEY);
+    private static final StreamCodec<io.netty.buffer.ByteBuf, ResourceKey<Level>> LEVEL = ResourceKey.streamCodec(Registries.DIMENSION);
 
     private SurfaceMessages() {
     }
@@ -38,13 +42,14 @@ public final class SurfaceMessages {
     }
 
     /** A surface as it is now, whole. */
-    public record Show(SurfaceId id, Vec3 origin, List<Seen> parts) implements CustomPacketPayload {
+    public record Show(ResourceKey<Level> level, SurfaceId id, Vec3 origin, List<Seen> parts) implements CustomPacketPayload {
         public static final Type<Show> TYPE = SurfaceMessages.type("show");
         static final StreamCodec<RegistryFriendlyByteBuf, Show> CODEC = StreamCodec.of((b, m) -> {
+            LEVEL.encode(b, m.level());
             SurfaceId.STREAM_CODEC.encode(b, m.id());
             b.writeVec3(m.origin());
             Seen.CODEC.apply(ByteBufCodecs.list(Surfaces.MAX_PARTS)).encode(b, m.parts());
-        }, b -> new Show(SurfaceId.STREAM_CODEC.decode(b), b.readVec3(), Seen.CODEC.apply(ByteBufCodecs.list(Surfaces.MAX_PARTS)).decode(b)));
+        }, b -> new Show(LEVEL.decode(b), SurfaceId.STREAM_CODEC.decode(b), b.readVec3(), Seen.CODEC.apply(ByteBufCodecs.list(Surfaces.MAX_PARTS)).decode(b)));
 
         @Override
         public Type<Show> type() {
@@ -53,9 +58,9 @@ public final class SurfaceMessages {
     }
 
     /** A surface that is gone. */
-    public record Gone(SurfaceId id) implements CustomPacketPayload {
+    public record Gone(ResourceKey<Level> level, SurfaceId id) implements CustomPacketPayload {
         public static final Type<Gone> TYPE = SurfaceMessages.type("gone");
-        static final StreamCodec<RegistryFriendlyByteBuf, Gone> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Gone::id, Gone::new);
+        static final StreamCodec<RegistryFriendlyByteBuf, Gone> CODEC = StreamCodec.composite(LEVEL, Gone::level, SurfaceId.STREAM_CODEC, Gone::id, Gone::new);
 
         @Override
         public Type<Gone> type() {
@@ -174,14 +179,15 @@ public final class SurfaceMessages {
     }
 
     /** Something came to this part from there, at that game tick. Only for the eye: it has arrived already. */
-    public record Flew(Vec3 from, SurfaceId to, String part, long tick) implements CustomPacketPayload {
+    public record Flew(ResourceKey<Level> level, Vec3 from, SurfaceId to, String part, long tick) implements CustomPacketPayload {
         public static final Type<Flew> TYPE = SurfaceMessages.type("flew");
         static final StreamCodec<RegistryFriendlyByteBuf, Flew> CODEC = StreamCodec.of((b, m) -> {
+            LEVEL.encode(b, m.level());
             b.writeVec3(m.from());
             SurfaceId.STREAM_CODEC.encode(b, m.to());
             KEY.encode(b, m.part());
             b.writeVarLong(m.tick());
-        }, b -> new Flew(b.readVec3(), SurfaceId.STREAM_CODEC.decode(b), KEY.decode(b), b.readVarLong()));
+        }, b -> new Flew(LEVEL.decode(b), b.readVec3(), SurfaceId.STREAM_CODEC.decode(b), KEY.decode(b), b.readVarLong()));
 
         @Override
         public Type<Flew> type() {
@@ -198,7 +204,7 @@ public final class SurfaceMessages {
     public static volatile Consumer<Flew> onFlew = m -> { };
 
     public static void register(final RegisterPayloadHandlersEvent e) {
-        final PayloadRegistrar r = e.registrar("1");
+        final PayloadRegistrar r = e.registrar("2");
         final SurfaceService s = SurfaceService.INSTANCE;
         r.playToServer(AskLook.TYPE, AskLook.CODEC, (m, c) -> {
             if (c.player() instanceof ServerPlayer p) s.asked(p, m);

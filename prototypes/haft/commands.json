@@ -1,0 +1,11 @@
+[
+  { "id": "haft-pack-files", "cmd": "haftandhelm list", "waitFor": "causes of damage: \\[faetouched:damage\\]", "failOn": "refused ", "timeoutMin": 2 },
+  { "id": "haft-pack-tools", "cmd": "haftandhelm list", "waitFor": "tool faetouched:sword: \\[faetouched:haft_sword\\], parts \\[edge, hilt, finish\\]", "failOn": "refused ", "timeoutMin": 2 },
+  { "id": "haft-pack-mends", "cmd": "haftandhelm list", "waitFor": "mend faetouched:seam \\(bench\\)", "failOn": "refused ", "timeoutMin": 2 },
+  { "id": "haft-pack-chunk", "cmd": "forceload add 0 0", "waitFor": "(Marked|already)", "timeoutMin": 2 },
+  { "id": "haft-pack-bench", "cmd": "setblock 0 200 0 faetouched:haft_mending_bench", "waitFor": "Changed the block at 0, 200, 0", "failOn": "Unknown block|not loaded", "timeoutMin": 2 },
+  { "id": "haft-pack-bench-entity", "cmd": "data get block 0 200 0 id", "waitFor": "haftandhelm:mending_bench", "failOn": "is not a block entity", "timeoutMin": 2 },
+  { "id": "haft-pack-chest", "cmd": "setblock 0 201 0 minecraft:chest", "waitFor": "Changed the block at 0, 201, 0", "failOn": "not loaded", "timeoutMin": 2 },
+  { "id": "haft-pack-kit", "cmd": "loot insert 0 201 0 loot faetouched:haft_kit", "waitFor": "Dropped 9 items", "failOn": "Failed to parse|Dropped [0-8] items", "timeoutMin": 2 },
+  { "id": "haft-pack-worn", "cmd": "data get block 0 201 0 Items[3].components.\"haftandhelm:wear\".edge.wear", "waitFor": "block data: 158", "failOn": "Found no elements", "timeoutMin": 2 }
+]
