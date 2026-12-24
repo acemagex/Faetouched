@@ -166,8 +166,8 @@ const SUITE_MODS = [
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: blocks worked by hand; requires Helve, which its surfaces and vessels are worked through.
   { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle', 'helve'], optional: {}, compileAgainst: [] },
-  // Haft and Helm: tools of parts that wear and are mended by hand. Held out of the game until the author tries its test tools.
-  { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its test tools first' },
+  // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
+  { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Helve: things in the world worked by hand; a library other suite mods may require (SUITE_LIBRARIES). Requires only Heddle.
   { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
