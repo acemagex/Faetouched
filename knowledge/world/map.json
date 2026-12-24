@@ -5668,7 +5668,7 @@
       "summary": "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-20",
       "bytes": 15430,
       "kb": 15.1,
       "depth": 3,

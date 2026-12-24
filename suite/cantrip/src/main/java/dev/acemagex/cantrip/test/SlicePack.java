@@ -10,8 +10,7 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 /**
  * The vertical slice's built-in datapack (sketch 8): the folder {@code cantrip_slice/} in Cantrip's jar (with its
  * pack.mcmeta), added as server data, always active and on top, so its Poison override replaces Cantrip's own file. Only
- * under {@code -Dcantrip.test=true}: without it no pack ever sees the slice's placeholder spells. The rows' own folder,
- * {@code cantrip_rows/}, comes the same way.
+ * under {@code -Dcantrip.test=true}: without it no pack ever sees the slice's placeholder spells.
  */
 public final class SlicePack {
 

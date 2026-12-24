@@ -3,7 +3,7 @@ title: "Cantrip Data Formats: Elements, Gems, Spells & Glyphs"
 summary: "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-20
 covers:
   - suite/cantrip/schemas/element.schema.json
   - suite/cantrip/schemas/tag.schema.json
