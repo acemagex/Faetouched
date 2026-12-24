@@ -80,7 +80,7 @@ final class Handling {
         tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         final double holds = HOLDS * Arrays.stream(timber.voxels(b -> true)).sum() / WoodShare.LOG;
         if (!log.chopped(blow / holds)) return;
-        Logs.drop(player.serverLevel(), timber, b -> true, middle(log, timber), with);
+        Logs.drop(player.serverLevel(), timber, timber.wood(), middle(log, timber), with);
         log.discard();
     }
 

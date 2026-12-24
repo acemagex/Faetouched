@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SplittableRandom;
 import java.util.function.IntUnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -169,6 +170,38 @@ class TimberTest {
             assertEquals(0, butt.blocks().get(up - 1).joined(Direction.UP), "the butt still grows on");
             assertTrue(top.blocks().get(0).joined(Direction.DOWN) > 0, "the other piece shows no cut");
         }
+    }
+
+    /** Limbed and cut up in any order, every piece chopped by itself, a log gives as much wood as when it is chopped whole. */
+    @Test
+    void howeverItIsCutUpItGivesTheSame() {
+        final SplittableRandom random = new SplittableRandom(334);
+        for (int i = 0; i < 2000; i++) {
+            final int thick = random.nextInt(1, 9);
+            Timber log = Timber.felled(OAK, Direction.NORTH, tree(up -> thick), Limbs.of(tree(up -> thick)), new BitSet());
+            final int whole = sticks(log.wood());
+            int given = 0;
+            for (final int limb : log.limbs()) {
+                final int[] off = log.off(limb);
+                given += sticks(off);
+                log = log.without(limb).sparing(WoodShare.left(off, off, WoodShare.STICK));
+            }
+            final List<Timber> pieces = new ArrayList<>(List.of(log));
+            for (int cuts = random.nextInt(12); cuts > 0; cuts--) {
+                final Timber piece = pieces.remove(random.nextInt(pieces.size()));
+                pieces.addAll(piece.length() < 2 ? List.of(piece) : piece.cut(random.nextInt(1, piece.length()), WoodShare.STICK));
+            }
+            for (final Timber piece : pieces) {
+                for (final int kind : piece.wood()) assertTrue(kind >= 0, "a piece owes wood");
+                given += sticks(Timber.read(piece.write()).orElseThrow().wood());
+            }
+            assertEquals(whole, given, "a stem of radius " + thick + " in " + pieces.size() + " pieces");
+        }
+    }
+
+    /** What Dynamic Trees gives for some wood, in sticks, a log counting as eight. */
+    private static int sticks(final int[] wood) {
+        return Arrays.stream(wood).map(v -> v / WoodShare.STICK).sum();
     }
 
     @Test

@@ -86,12 +86,23 @@ public final class Felling {
         return !state.is(BlockTags.LEAVES) && state.isCollisionShapeFullBlock(level, pos);
     }
 
+    /** What some wood gave, and how much of it was too little for one more stick, in voxels by kind of branch. */
+    public record Given(List<ItemStack> stacks, int[] left) {
+    }
+
     /** What so much wood of a tree gives, in voxels by kind of branch, as Dynamic Trees gives it for this tool. */
-    public static List<ItemStack> wood(final ServerLevel level, final Species species, final int[] voxels, final ItemStack tool) {
+    public static Given wood(final ServerLevel level, final Species species, final int[] voxels, final ItemStack tool) {
         final NetVolumeNode.Volume volume = new NetVolumeNode.Volume();
         for (int i = 0; i < voxels.length; i++) volume.addVolume(voxels[i], i);
         volume.multiplyVolume(luck(fortune(level, tool)));
-        return species.getBranchesDrops(level, volume, tool);
+        // Dynamic Trees works the volume by its own factors in place
+        final List<ItemStack> stacks = species.getBranchesDrops(level, volume, tool);
+        return new Given(stacks, WoodShare.left(voxels, volume.getRawVolumesArray(), least(species)));
+    }
+
+    /** The voxels in the smallest thing a tree's wood gives. */
+    public static int least(final Species species) {
+        return species.getFamily().getStick(1).isEmpty() ? WoodShare.LOG : WoodShare.STICK;
     }
 
     /** The level of Fortune a tool cuts wood with. */
