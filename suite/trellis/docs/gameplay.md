@@ -18,16 +18,16 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`) runs a real
 - **Staking:** Right-clicking two opposite ground corners at the same Y height with `trellis:gardening_tool` stakes a rectangular `heddle:zone` (`trellis:plot`, `max_size: [26, 3, 26]`, survival mode only).
   - **Interior size:** `4×4` to `24×24` tiles, surrounded by a 1-tile **outermost edge** ring (max board `26×26`).
   - **Ground requirement:** Every layer-0 block must match `#trellis:plot_ground` (`#minecraft:dirt` or `trellis:soil` left by a prior garden) with air or `#minecraft:replaceable` above (layers 1–2).
-  - **No hard plot-size rule yet:** The begin screen displays summed seed plot-size requirements beside interior area; the generator reduces rocks/obstacles as needed (or omits them entirely on interiors smaller than the sum).
+  - **No hard plot-size rule yet:** The tool that begins a garden says how many tiles the seeds want and how many there are; the generator reduces rocks/obstacles as needed (or omits them entirely on interiors smaller than the sum).
 - **Two-layer board:** Layer 0 is `trellis:soil`; layer 1 holds rocks, grass, weeds, plants, obstacles, or air; layer 2 is cleared air headroom. Starting a stint replaces layer 0/1 permanently — plots do not revert afterward.
 - **Outer edge rules:** Reserved for pest and weed spawning. Players **cannot till, plant, or trowel onto the edge**, but **may cut weeds and attack pests on the edge** normally.
 
 ## Beginning a Session & Shared Party
 
-- **Four distinct seeds:** Opening the begin screen on a staked plot consumes **exactly 4 `trellis:seed` items of 4 different species** from the player who begins (never returned, win or fail).
+- **Four distinct seeds:** Beginning on a staked plot consumes **exactly 4 `trellis:seed` items of 4 different species** from the player who begins (never returned, win or fail).
 - **Validation (`GardenBegins`):** Refuses players `> 8` blocks away, invalid plots, crossbreed species the player has not yet unlocked, missing inventory seeds, or seed sets that cannot reach the tier's required crossbreeding round through the pair table (without revealing pairs).
 - **Tier & starting pool:** Session **tier (`1`–`11`) equals the highest-tier seed brought** (combined difficulty is passed into generation for future tuning but sets nothing today). The session starts with **2 seeds of each of the 4 species** in its shared seed hand and **10 mana**.
-- **Shared party (`party` setting, default up to 4):** Survival-mode players join by using `trellis:gardening_tool` on a held plot (within 8 blocks). **Charges, mana, and the seed hand are shared by the whole plot**; each player keeps their own active mode, radial menu, and seed picker. When the last holder leaves, simulation pauses while the tier's world-clock deadline keeps running.
+- **Shared party (`party` setting, default up to 4):** Survival-mode players join by using `trellis:gardening_tool` on a held plot (within 8 blocks). **Charges, mana, and the seed hand are shared by the whole plot**; each player keeps their own mode and their own rings of choices. When the last holder leaves, simulation pauses while the tier's world-clock deadline keeps running.
 
 ## Tile Blocks & States
 
