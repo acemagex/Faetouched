@@ -1,10 +1,12 @@
 package dev.acemagex.handandhearth;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.handandhearth.api.StackHooks;
 import dev.acemagex.handandhearth.command.HearthCommands;
 import dev.acemagex.handandhearth.data.HearthData;
 import dev.acemagex.handandhearth.stack.Heaps;
 import dev.acemagex.handandhearth.stack.HearthBlocks;
+import dev.acemagex.handandhearth.stack.OpenStacks;
 import dev.acemagex.handandhearth.stack.Pieces;
 import dev.acemagex.handandhearth.stack.StackBlock;
 import dev.acemagex.handandhearth.stack.StackRows;
@@ -28,6 +30,7 @@ public final class HandAndHearth {
     private static final Logger LOG = LogUtils.getLogger();
 
     public HandAndHearth(final IEventBus modBus, final ModContainer container) {
+        StackHooks.install(new OpenStacks());
         modBus.addListener(RegisterHeddleEvent.class, HearthData::register);
         Pieces.register(modBus);
         HearthBlocks.register(modBus);

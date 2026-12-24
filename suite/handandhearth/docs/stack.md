@@ -7,6 +7,7 @@ updated: 2026-12-23
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/stack/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/api/Stacks.java
+  - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/api/StackHooks.java
 depends_on:
   - suite/handandhearth/docs/core.md
   - suite/handandhearth/docs/data-formats.md

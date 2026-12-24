@@ -1,7 +1,5 @@
 package dev.acemagex.handandhearth.api;
 
-import dev.acemagex.handandhearth.stack.Heaps;
-import dev.acemagex.handandhearth.stack.StackBlock;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +26,7 @@ public final class Stacks {
      *              thing is laid on the ground and is gone with its last layer
      */
     public static Block block(final BlockBehaviour.Properties properties, @Nullable final TagKey<Item> tool, final boolean stays) {
-        return new StackBlock(properties, tool, stays);
+        return StackHooks.get().block(properties, tool, stays);
     }
 
     /**
@@ -41,7 +39,6 @@ public final class Stacks {
      * @throws IllegalArgumentException for any other block
      */
     public static ItemStack pile(final ServerLevel level, final BlockPos pos, final Block stack, final ItemStack things, final boolean simulate) {
-        if (!(stack instanceof StackBlock s)) throw new IllegalArgumentException(stack + " is no stack of Hand and Hearth's");
-        return Heaps.pile(level, pos, s, things, simulate);
+        return StackHooks.get().pile(level, pos, stack, things, simulate);
     }
 }
