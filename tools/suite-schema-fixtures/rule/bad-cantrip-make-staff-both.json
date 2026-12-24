@@ -1,0 +1,6 @@
+{
+  "type": "cantrip:make_staff",
+  "frame": "x:f",
+  "wood": "x:w",
+  "log": "log"
+}

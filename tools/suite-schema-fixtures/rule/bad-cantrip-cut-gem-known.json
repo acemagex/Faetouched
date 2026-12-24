@@ -1,0 +1,10 @@
+{
+  "type": "sequence",
+  "outcomes": [
+    {
+      "type": "cantrip:cut_gem",
+      "spell": "x:s",
+      "known": "no"
+    }
+  ]
+}
