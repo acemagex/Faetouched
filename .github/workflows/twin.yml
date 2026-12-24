@@ -13,6 +13,10 @@ on:
         required: true
         options:
           - anneal-mutants
+          - effluvia-mutants
+          - suite-tests
+          - fixes-tests
+          - suite-server
       only:
         description: Only the parts whose name starts with this
         type: string
@@ -67,6 +71,14 @@ jobs:
             ~/.gradle/caches/modules-2
           key: gradle-libraries-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties', 'suite/gradle.properties', 'fixes/gradle.properties') }}
           restore-keys: gradle-libraries-${{ runner.os }}-
+      # The one place where Minecraft's licence is accepted: the author said yes to it (https://aka.ms/MinecraftEULA) on
+      # 2026-12-24, for this repository's bare test servers on GitHub's machines and nothing else. The server comes from
+      # Mojang onto this machine, which is thrown away with the run.
+      - name: A bare server, with Minecraft's licence accepted
+        if: inputs.job == 'suite-server'
+        run: |
+          node tools/headless-test.js setup
+          echo "eula=true" > "$HOME/faetouched-headless/server/eula.txt"
       - name: Run it
         env:
           JOB: ${{ inputs.job }}
@@ -74,7 +86,4 @@ jobs:
         run: |
           only=()
           if [ -n "$ONLY" ]; then only=(--only "$ONLY"); fi
-          case "$JOB" in
-            anneal-mutants) node tools/anneal-mutants.js "${only[@]}" ;;
-            *) echo "::error::No such job."; exit 1 ;;
-          esac
+          node tools/jobs.js here "$JOB" "${only[@]}"

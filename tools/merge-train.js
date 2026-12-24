@@ -51,6 +51,10 @@ class Stop extends Error {} // the main folder needs a person: no more merges
 const short = (sha) => String(sha).slice(0, 8);
 const lines = (s) => s.split('\n').filter(Boolean);
 const nul = (s) => s.split('\0').filter(Boolean);
+// All a program said, both streams: a hook's reason can stand in either. Never empty.
+const said = (r) => [r.err, r.out].map((s) => s.trim()).filter(Boolean).join('\n') || `no message, exit code ${r.code}`;
+// A reason can have several lines, a hook's for one. Each gets the same start, so a filter on it keeps them all.
+const reason = (first, rest, why) => String(why || 'no reason given').split(/\r?\n/).filter((l) => l.trim()).map((l, i) => `${i ? rest : first}: ${l}`).join('\n');
 const say = (list, max = 6) => list.slice(0, max).join(', ') + (list.length > max ? ` and ${list.length - max} more` : '');
 
 // ---------------------------------------------------------------- git and gh
@@ -87,7 +91,7 @@ function tools(deps) {
   const gitRaw = (cwd, ...args) => { guardPush(args); return deps.run('git', args, cwd); };
   const git = (cwd, ...args) => {
     const r = gitRaw(cwd, ...args);
-    if (r.code !== 0) throw new Error(`git ${args.slice(0, 3).join(' ')} failed: ${(r.err || r.out).trim()}`);
+    if (r.code !== 0) throw new Error(`git ${args.slice(0, 3).join(' ')} failed: ${said(r)}`);
     return r.out.replace(/\s+$/, '');
   };
   // Reads only: a failure (network, rate limit) is tried again.
@@ -400,13 +404,13 @@ function bringUpToDate(t, deps, cwd, branch, headSha, mainSha, temp) {
   t.git(cwd, 'worktree', 'add', '--quiet', '--detach', temp, headSha);
   const m = t.gitRaw(temp, 'merge', '--no-ff', '--no-commit', mainSha);
   const conflicts = nul(t.git(temp, 'diff', '--name-only', '--diff-filter=U', '-z'));
-  if (m.code !== 0 && !conflicts.length) throw new Aside(`git could not merge ${MAIN} into it: ${(m.err || m.out).trim()}`);
+  if (m.code !== 0 && !conflicts.length) throw new Aside(`git could not merge ${MAIN} into it: ${said(m)}`);
   const other = conflicts.filter((f) => !GENERATED.includes(f));
   if (other.length) throw new Aside(`it conflicts with ${MAIN} in ${say(other)}`);
   if (conflicts.length) t.git(temp, 'checkout', '--theirs', '--', ...conflicts); // only so that no conflict marks remain
   for (const g of GENERATORS) {
     const r = deps.run(process.execPath, [path.join(temp, g), '--write'], temp);
-    if (r.code !== 0) throw new Aside(`${g} failed after merging ${MAIN} in: ${(r.err || r.out).trim().slice(0, 400)}`);
+    if (r.code !== 0) throw new Aside(`${g} failed after merging ${MAIN} in: ${said(r).slice(0, 2000)}`);
   }
   t.git(temp, 'add', '--', ...GENERATED);
   const stray = [...nul(t.git(temp, 'diff', '--name-only', '-z')), ...nul(t.git(temp, 'ls-files', '--others', '--exclude-standard', '-z'))];
@@ -474,7 +478,7 @@ async function mergeOne(t, deps, ctx, n) {
         checkSessions(t, folder, branch, headSha); // again: making the merge took time
         const p = t.gitRaw(temp, 'push', 'origin', `${sha}:refs/heads/${branch}`);
         const landed = p.code === 0 || (await fetchTips(t, deps, folder, branch)).headSha === sha; // the answer can get lost
-        if (!landed) throw new Aside(`the push was refused (did its session push at the same time?): ${p.err.trim()}`);
+        if (!landed) throw new Aside(`the push was refused (did its session push at the same time?): ${said(p)}`);
       } finally {
         removeTemp(t, deps, folder, temp);
         ctx.temp = null;
@@ -503,7 +507,7 @@ async function mergeOne(t, deps, ctx, n) {
     try { after = await mergedView(t, deps, n, m.code === 0); } catch (e) { throw new Stop(`it is not known whether ${n} was merged: ${e.message}`); }
     if (after.state !== 'MERGED') {
       if (m.code === 0) throw new Stop(`GitHub took the merge of ${n} but still shows it as ${after.state}: look at it there`);
-      again = `GitHub refused the merge: ${(m.err || m.out).trim()}`; // it can be for a moment only
+      again = `GitHub refused the merge: ${said(m)}`; // it can be for a moment only
       continue;
     }
     res.merged = true;
@@ -604,7 +608,7 @@ async function train(argv, deps) {
         const res = ctx.results[ctx.results.length - 1];
         res.why = e.message;
         if (e instanceof Stop) { stopped = e.message; deps.log(`   STOPPED: ${e.message}`); break; }
-        deps.log(`   set aside: ${e.message}`);
+        deps.log(reason('   set aside', '   set aside', e.message));
       }
     }
   } finally {
@@ -620,7 +624,7 @@ function report(deps, opts, ctx, stopped) {
   const aside = ctx.results.filter((r) => !r.merged);
   const left = opts.numbers.filter((n) => !ctx.results.some((r) => r.number === n));
   deps.log(`\n${opts.dryRun ? 'Dry run, nothing changed. Would merge' : 'Merged'}: ${done.map((r) => r.number).join(', ') || 'none'}`);
-  for (const r of aside) deps.log(`Set aside: ${r.number} ${r.title}: ${r.why}`);
+  for (const r of aside) deps.log(reason(`Set aside: ${r.number} ${r.title}`, `Set aside: ${r.number}`, r.why));
   for (const r of done.filter((x) => x.why && x.why !== stopped)) deps.log(`Problem after merging ${r.number}: ${r.why}`);
   if (stopped) deps.log(`STOPPED, a person must look: ${stopped}`);
   if (left.length) deps.log(`Not tried: ${left.join(', ')}`);

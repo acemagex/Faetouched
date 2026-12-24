@@ -41,11 +41,16 @@ The sun and moon button in the header switches light, dark and the system's choi
 | `scripts/lib/adapters.ts` | One adapter per recipe format, and the generic fallback |
 | `scripts/lib/biomes.ts` | `biomes.json`: biomes with base spawns, natural materials (ore and disk features with heights) and Ore Excavation veins; mobs with their drops |
 | `scripts/lib/links.ts` | The cross-link index (`links.json`): for each key, where it appears, as counts; one contributor per family of links |
+| `src/components/editor/` | The shared pieces of the data editors: forms drawn from the suite's own schemas, errors at the field, undo, the comparison before saving ([its README](src/components/editor/README.md)) |
+| `src/magic-editor/` | The Magic editor tab (`/magic-editor`): Cantrip's spells, gems, glyphs, pairs, staff parts and curios as forms, and a staff bench ([its README](src/magic-editor/README.md)). The Magic tab beside it stays free text |
+| `magic-staves.json` | The staves kept on the editor's bench (made by the first one kept; in git; the game doesn't read it) |
+| `scripts/try-magic-editor.ts` | Tries the Magic editor in a real browser and takes its pictures |
+| `src/garden-editor/` | The Garden tab (`/garden`): an editor for Trellis's plants with a plot to try them on ([its guide](../knowledge/guides/garden-editor.md)). `rules.ts`, `readers.ts` and `looks.ts` are the mod's own rules a second time, held to cases that the mod recorded; `garden.ts` is what a save writes, `problems.ts` what is wrong in plain words, `plot.ts` and `why.ts` the preview, `disk.ts` and `server.ts` the dev server's part (`/__garden`) |
 | `src/shared/data.ts` | Zod schemas for the data files, shared by the build and the app |
 | `src/shared/keys.ts` | The global keys (`item:`, `tag:`, `recipe:`, `type:`, `mod:`, …), one per entry in every tab |
 | `src/shared/biome-index.ts` | Which biomes contain a key (a biome, mob, item or block), and how: the one rule for the index and the biomes tab |
 | `src/shared/recipe-index.ts` | Which recipes contain a key, and how: the one rule the index counts by and the tabs list by |
-| `src/tabs/` | One file per tab: machines, the recipe tree, mods, biomes, ratios, professions, mobs, cast and places, magic, commands, board |
+| `src/tabs/` | One file per tab: machines, the recipe tree, mods, biomes, ratios, professions, mobs, cast and places, magic, commands, board (the garden's is in its own folder) |
 | `commands.json` | The pack's command reference, hand-kept (B-201): the source of the Commands tab (`src/tabs/commands.tsx`, `/commands`) and of `COMMANDS.md` at the repository's root; `node tools/commands.js` writes that file and `--check` compares both with the code that registers commands (it runs in `node tools/verify.js`) |
 | `src/tabs/cast.tsx` | The Cast & places tab (`/cast`): structured planning sheets per faction, rule, boss, mob, NPC, structure, biome and feature |
 | `src/tabs/board.tsx`, `src/shared/board.ts` | The Board tab (`/board`, B-215): the jobs that the author, Claude and Antigravity give each other. Data and actions come from `tools/board-page.js` at `/__board`; what is done there is the author's word, so agents only look ([job board guide](../knowledge/maintainer/job-board.md)) |

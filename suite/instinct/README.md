@@ -19,14 +19,14 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | Page | For |
 |---|---|
 | [docs/writing-a-creature.md](docs/writing-a-creature.md) | **the guide**: everything an agent needs to write a creature, with a whole one |
-| [docs/data-formats.md](docs/data-formats.md) | the body, declarations, stories and the log |
+| [docs/data-formats.md](docs/data-formats.md) | the body, declarations, groups, stories and the log |
 | [docs/in-the-game.md](docs/in-the-game.md) | where files go in a data pack, what is done in the game so far, the commands, the cost |
 | [docs/engine.md](docs/engine.md) | how the mind runs: the tick's order, saving and reloading, its seams to a host, what each package may name |
-| [schemas/](schemas/) | the JSON Schemas of the four kinds of file (in the jar too, under `META-INF/instinct/schemas/`) |
+| [schemas/](schemas/) | the JSON Schemas of the five kinds of file (in the jar too, under `META-INF/instinct/schemas/`) |
 
 ## The command line
 
-    node tools/instinct.js check <tree> [--declares <file>]...   everything wrong, each with its place and its cure
+    node tools/instinct.js check <tree> [--declares <file>]...   everything wrong, each with its place and its cure; also of a <name>.group.json
     node tools/instinct.js picture <tree>                        the tree in plain words
     node tools/instinct.js play <story> [--log <file>]           a story, with what is expected when
     node tools/instinct.js stories <folder>                      every story in a folder
@@ -45,7 +45,7 @@ What each package holds and what it may name: [How the mind works](docs/engine.m
 
 ## Tests and mutants
 
-Plain JUnit, run by every build: `AgreementTest` (the trial's logs and random runs), `CheckerTest` (every fault of the trial's tests with its words, and 0.1.0's own), `MindTest` (the engine's rules, the dice, reload, death), `SourceTest` (facts read as they are asked for, ticks left out, a log begun in mid-life), `StoriesTest` (every story, replayed from its log, with controls), `WildTest` (random fights on both creatures: nothing stuck), `TroubleTest` (a host that throws or calls the mind from inside its own calls, files that change under a creature), `LineTest` (a straight way walked in thought), `ExprTest`, `DocsTest` (the examples in `docs/`), `ArchitectureTest`.
+Plain JUnit, run by every build: `AgreementTest` (the trial's logs and random runs), `CheckerTest` (every fault of the trial's tests with its words, and 0.1.0's own), `MindTest` (the engine's rules, the dice, reload, death), `SourceTest` (facts read as they are asked for, ticks left out, a log begun in mid-life), `StoriesTest` (every story, replayed from its log, with controls), `WildTest` (random fights on both creatures: nothing stuck), `TroubleTest` (a host that throws or calls the mind from inside its own calls, files that change under a creature), `LineTest` (a straight way walked in thought), `GroupTest` (creatures that hunt together: the file, turns, parts, and 200 whole fights held to the rules), `ExprTest`, `DocsTest` (the examples in `docs/`), `ArchitectureTest`.
 
     node tools/instinct-mutants.js --clean                  the plain tests alone, in seconds, without Gradle
     node tools/instinct-mutants.js [--only <name prefix>]   each mutant one planted fault that a named test class must catch

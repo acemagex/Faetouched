@@ -1,6 +1,6 @@
 ---
 title: "Cantrip Data Formats: Enemies & Displays"
-summary: "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break displays, and resistance displays."
+summary: "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break and resistance displays, and what Jade shows of a creature."
 kind: reference
 status: active
 updated: 2026-12-24
@@ -99,12 +99,29 @@ Cantrip gives Heddle these words, so any mod's or pack's rules can use them (0.6
 
 ## A resistance display: `data/<namespace>/cantrip/resistance_display/<path>.json`
 
-How a creature's resistance to an element is shown to the player. The files are read and checked at load; nothing runs them yet.
+How a creature's or a player's own resistance to an element is shown: Cantrip runs the pack's outcome with the number, and the pack writes it where players see it. One file for each element at most.
 
 <!-- schema: cantrip_resistance_display -->
 ```json
-{ "format": 1, "element": "cantrip:fire", "show": [] }
+{ "format": 1, "element": "cantrip:fire",
+  "show": { "type": "qualia:set_quale_from_number", "quale": "my_pack:fire_resistance", "carrier": "entity", "number": { "type": "cantrip:resistance" } } }
 ```
 
 - `element`: the element file.
-- `show`: a Heddle outcome run to show the resistance (here an empty sequence; a pack writes its own).
+- `show`: a Heddle outcome, run on the creature. Inside it the quantity `cantrip:resistance` (no settings) is the resistance; anywhere else it is 0.
+
+**The number is the creature's own:** the element's default, its Types' and Species' values, its Kind's immunity, and what a player's staff gives, held at the player ceiling. Its statuses are left out, since each shows itself and ends, and a break changes nothing.
+
+**When it runs:**
+- As a creature comes into a level: for each resistance that is not 0, and at 0 for one last shown as something else. Most creatures resist nothing and cost nothing.
+- As a player comes into a level: for every element with a file.
+- When another staff, or another frame or wood, makes a player's resistance another number: for that element.
+- After a reload: for every creature in a loaded level, as when it came.
+
+What was last shown is kept with the creature (`shown` in its `cantrip:statuses`), so a file that takes a resistance away also clears it on creatures saved before.
+
+## What Jade shows
+
+With Jade installed (optional, 0.8.0), looking at a creature shows its Kind, what it resists and is weak to **at this moment**, its statuses and a break counted, and its break meter in percent or the seconds it is still broken. The server works it out each time Jade asks. It is one switch in Jade's plugin settings (`cantrip:creature`). A pack that also shows resistances through displays says the same thing twice for a creature nothing has touched: leave one of the two out.
+
+A name is the translation of `cantrip.kind.<namespace>.<path>` or `cantrip.tag.<namespace>.<path>`, else the ID.

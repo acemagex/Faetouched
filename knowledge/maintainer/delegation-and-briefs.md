@@ -3,7 +3,7 @@ title: Delegation, Budgets & Briefs
 summary: Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - tools/out-file.js
   - tools/test-out-file.js
@@ -29,6 +29,10 @@ Operational practices for delegating work across nested sessions, subagents, hea
   - To pause a subagent cleanly, message it to flush findings to disk first, verify the file exists, and only then stop it (`TaskStop` immediately discards unflushed in-context findings). Subagents stopped by usage limits can be resumed via `SendMessage` after reset from the same host session.
   - Never wait across a multi-hour usage reset inside a session's background shell — use a scheduled task instead.
   - A limit in a brief is a number, not "small". Told to keep `-Xmx` small for flag checks, a subagent ran `java -version` with a pre-touched 12 GB heap while other sessions were measuring (2026-12-24). While others time runs, say in the brief that no load test runs at all: a second subagent's 25-thread Java test ran the same night.
+
+- **An open question menu holds the delegating session:** no session note arrives and nobody watches the run queue until it is answered. One stood open from 22:37 to 01:50 while a hung test had stopped every other run (2026-12-23). While sessions work and the author may walk away, ask in the closing message.
+- **Over Remote Control the app starts no new session,** local or cloud, in a turn that did not begin with the author's own message; a menu answer does not count as one. Existing sessions can still be given work (2026-12-24).
+- **Stopping a session frees no memory:** it ends the turn only, and its program stays. About twenty open sessions held 10 GB, so runs with the full pack could not start (2026-12-24).
 
 ## Scheduled Tasks
 

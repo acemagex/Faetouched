@@ -12,6 +12,7 @@ covers:
 relates_to:
   - knowledge/decisions/0010-pack-visualizer.md
   - knowledge/maintainer/job-board.md
+  - knowledge/guides/garden-editor.md
 ---
 
 # Pack Visualizer Guide
@@ -47,8 +48,18 @@ In dev mode, the header's data-age indicator turns brass whenever the game has e
 | Mobs | `/mobs` | Local mob catalog and baked 3D geometry (local-only, git-ignored) |
 | Cast & Places | `/cast` | `visualizer/cast-and-places.json` (open-book worldbuilding/NPC sheets; saved atomically via `/__cast/mutate`) |
 | Magic | `/magic` | `visualizer/magic-system.json`, the author's form for the parts of Cantrip, saved through the dev server (`src/tabs/magic.tsx`) |
+| Magic editor | `/magic-editor` | `src/magic-editor/` ([README](../../visualizer/src/magic-editor/README.md)): edits Cantrip's data in `minecraft/kubejs/data/*/cantrip/` and the names in the pack's `en_us.json`, by Cantrip's own schemas |
+| Garden | `/garden` | `minecraft/kubejs/data/faetouched/trellis/` (Trellis's plants: a form, a plot preview by the mod's own rules, saves after a comparison through `/__garden/save`; see [Garden Plant Editor](garden-editor.md)) |
 | Commands | `/commands` | `visualizer/commands.json` (single source shared with root `COMMANDS.md`) |
 | Board | `/board` | Maintainer-only local `.board/` viewer (`tools/board-page.js` at `/__board`; see [Job Board](../maintainer/job-board.md)) |
+
+## Saving in the Magic Editor
+
+**How this works** in the tab is its help. It reads the repository's files itself, so it needs no `run data`, and it writes into the checkout whose dev server is running.
+
+- **Before a save** it checks Cantrip's schemas and loader rules and shows every line that changes. A save writes all its files or none.
+- **Last saves** takes a whole save back, as long as nothing has changed those files since ([how](../../visualizer/src/components/editor/README.md#saving)).
+- **In a running game** `/reload` reads the data again. Names need a restart: F3+T hangs this pack with a world open ([Dev Loop](testing/dev-loop-and-author-checks.md)).
 
 ## Maintenance Rules
 

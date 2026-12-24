@@ -118,6 +118,8 @@ public final class Rows {
         ChannelRows.add(ROWS);
         StationRows.add(ROWS);
         WornRows.add(ROWS);
+        MakeRows.add(ROWS);
+        ShownRows.add(ROWS);
     }
 
     private final Staves staves;

@@ -13,6 +13,7 @@ node tools/suite-schemas.js          # Required if editing suite mod data under 
 
 ## Key Rules
 
+- **Scripts and data are live once merged; a suite jar only once installed.** A script or file that needs something new of a suite mod raises that mod's version in the same pull request, says so there, and wraps the new call in `try`: with an older jar the missing method stops the whole script. A file an older jar would refuse has no such guard: ask that merge and install go together. (2026-12-24)
 - **KubeJS 7 (NeoForge 1.21.1), not KubeJS 6:** Most examples online are outdated. Check installed APIs via `reference/kubejs-remaps.json`, `suite/*/typings/*.d.ts`, or `node tools/jar.js class kubejs <Class>`.
 - **Explicit `faetouched:` recipe IDs:** Every recipe added or replaced by the pack must call `.id('faetouched:...')`.
 - **Confirm all IDs:** Never guess an item, block, fluid, tag, or entity ID. Verify against `reference/dumps/` or `reference/modlist.csv`. Add newly confirmed IDs with a source comment to `reference/dumps/extra-ids-<mod or system>.txt` (`extra-ids.txt` holds the shared ones).
