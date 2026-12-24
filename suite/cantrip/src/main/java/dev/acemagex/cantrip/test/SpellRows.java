@@ -31,6 +31,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -55,6 +57,7 @@ final class SpellRows {
         rows.put("summon-cap", SpellRows::summonCap);
         rows.put("summon-owner-gone", SpellRows::summonOwnerGone);
         rows.put("summon-from-save", SpellRows::summonFromSave);
+        rows.put("summon-stays-itself", SpellRows::summonStaysItself);
         rows.put("bearer-away", SpellRows::bearerAway);
     }
 
@@ -305,6 +308,55 @@ final class SpellRows {
             r.equal(0, summons(r).size(), "summons of one who left");
             r.equal(1L, lost.stream().filter(e -> e.record().caster().equals(p.getUUID())).count(), "told lost");
         });
+    }
+
+    /** One that would turn into another creature stays what it is, and one that would split when it dies does not: what came of it
+     *  would be wild, and stay for good. Creatures nobody summoned do both. */
+    private static void summonStaysItself(final Row r) {
+        final ServerPlayer p = r.player("itself").player;
+        final Slime[] wild = new Slime[1];
+        r.then(5, () -> {
+            give(r, p, data("cantrip_rows:zombie", "cantrip_rows:slime"));
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(0, 1, 5)));
+            cast(r, p, 0);
+        }).then(12, () -> {
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(5, 1, 0)));
+            cast(r, p, 1);
+            r.equal(1, near(r, EntityType.ZOMBIE).size(), "zombies summoned");
+            r.equal(1, near(r, EntityType.SLIME).size(), "slimes summoned");
+            turns((Zombie) near(r, EntityType.ZOMBIE).get(0));
+            splits((Slime) near(r, EntityType.SLIME).get(0));
+        }).then(30, () -> {
+            r.equal(0, near(r, EntityType.DROWNED).size(), "what a summoned zombie turned into");
+            r.equal(1, near(r, EntityType.ZOMBIE).size(), "the summoned zombie, still itself");
+            r.equal(0, near(r, EntityType.SLIME).size(), "what a summoned slime split into");
+            final Zombie z = mob(r, EntityType.ZOMBIE, 0, 8);
+            z.setNoAi(false);
+            turns(z);
+            wild[0] = mob(r, EntityType.SLIME, 8, 0);
+            splits(wild[0]);
+        }).then(30, () -> {
+            final List<? extends Entity> drowned = near(r, EntityType.DROWNED);
+            final List<? extends Entity> slimes = near(r, EntityType.SLIME);
+            drowned.forEach(r::keep);
+            slimes.forEach(r::keep);
+            r.equal(1, drowned.size(), "a control: what a wild zombie turned into");
+            r.check(!slimes.isEmpty(), "a control: a wild slime does not split");
+        });
+    }
+
+    /** As one that has stood in water long enough: it turns at its next tick. */
+    private static void turns(final Zombie z) {
+        final CompoundTag t = new CompoundTag();
+        z.addAdditionalSaveData(t);
+        t.putInt("DrownedConversionTime", 0);
+        z.readAdditionalSaveData(t);
+    }
+
+    /** One of the size that splits, killed: it splits when its body goes, a second later. */
+    private static void splits(final Slime s) {
+        s.setSize(2, true);
+        s.kill();
     }
 
     /** One that comes back from a save is known by no battle, and goes. */

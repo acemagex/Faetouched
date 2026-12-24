@@ -104,14 +104,14 @@ Both answer on the server only.
 
 ## A whole staff, from a stave to a glyph
 
-Two [Stint](../../stint/docs/index.md) sequences as a pack may write them. The first carves a workpiece free and makes the staff; `placed` is the log it was placed from, which Stint names since its `0.19.0` (before, the staff is of plain wood).
+Two [Stint](../../stint/docs/index.md) sequences as a pack may write them. The first carves a workpiece free and makes the staff; `placed_from` is the log it was placed from, which Stint names since its `0.19.0` (before, the staff is of plain wood).
 
 <!-- schema: stint_sequence -->
 ```json
 { "format": 1,
   "steps": [ { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint", "settings": { "resolution": 16, "guide": { "workpiece": true } } } ],
   "results": [ { "id": "mypack:staff", "name": "staff" } ],
-  "yield": [ { "run": { "type": "cantrip:make_staff", "frame": "mypack:tall", "log": "placed", "subject": "staff" } } ],
+  "yield": [ { "run": { "type": "cantrip:make_staff", "frame": "mypack:tall", "log": "placed_from", "subject": "staff" } } ],
   "remains": { "items": [ { "id": "cantrip:broken_staff" } ], "consume": true } }
 ```
 

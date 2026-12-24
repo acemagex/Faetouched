@@ -193,7 +193,7 @@ public final class HandCount {
     public void lapse(final long now) {
         for (final Map.Entry<Integer, Sent> e : List.copyOf(sent.entrySet())) {
             // While it is held its answer is still to come; past its end it is let go like any other.
-            if (bar != null && bar.press() == e.getKey() && now - bar.since() <= bar.hold().ticks() + LOST) continue;
+            if (bar != null && bar.press() == e.getKey() && now - bar.since() <= (long) bar.hold().ticks() + LOST) continue;
             if (now - e.getValue().at > (e.getValue().kept ? KEPT_LOST : LOST)) answer(e.getKey(), Answer.DROPPED, now);
         }
     }

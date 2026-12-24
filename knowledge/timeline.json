@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 109,
+  "count": 110,
   "entries": [
     {
       "id": "draw-in-front",
@@ -110,6 +110,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
       "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions."
+    },
+    {
+      "id": "bloomery",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "The Bloomery (First Act of Smithing)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/bloomery.md",
+      "summary": "Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests."
     },
     {
       "id": "craft-designs",
@@ -376,6 +388,18 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
+      "id": "hand-and-hearth",
+      "category": "gameplay",
+      "date": "2026-12-23",
+      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand..."
+    },
+    {
       "id": "builder-guidelines",
       "category": "vision",
       "date": "2026-12-23",
@@ -602,18 +626,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/effluvia.md",
       "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching."
-    },
-    {
-      "id": "hand-and-hearth",
-      "category": "gameplay",
-      "date": "2026-12-22",
-      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-      "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand..."
     },
     {
       "id": "station-contract",

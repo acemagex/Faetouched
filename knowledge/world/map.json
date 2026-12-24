@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 343,
-  "total_kb": 2215.4,
+  "doc_count": 344,
+  "total_kb": 2232.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1253,6 +1253,30 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/bloomery.md": {
+      "id": "knowledge/gameplay/professions/bloomery.md",
+      "title": "The Bloomery (First Act of Smithing)",
+      "summary": "Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 12027,
+      "kb": 11.7,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "suite/anneal/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
+    },
     "knowledge/gameplay/professions/bows-by-the-bend.md": {
       "id": "knowledge/gameplay/professions/bows-by-the-bend.md",
       "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
@@ -1415,8 +1439,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5478,
-      "kb": 5.3,
+      "bytes": 5636,
+      "kb": 5.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1459,6 +1483,7 @@
         "knowledge/gameplay/professions/grades-by-craft.md"
       ],
       "related_by": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/grades-in-use.md"
       ]
     },
@@ -1469,8 +1494,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 8568,
-      "kb": 8.4,
+      "bytes": 8693,
+      "kb": 8.5,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1478,13 +1503,16 @@
         "suite/anneal/docs/architecture.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/gameplay/suite-roadmap/station-contract.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/bloomery.md"
+      ],
       "related_by": [
         "knowledge/gameplay/professions/bows-by-the-bend.md",
         "knowledge/gameplay/professions/grades-by-craft.md"
@@ -1810,17 +1838,18 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 5726,
-      "kb": 5.6,
+      "updated": "2026-12-23",
+      "bytes": 5878,
+      "kb": 5.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
-        "knowledge/gameplay/suite-roadmap/index.md"
+        "knowledge/gameplay/suite-roadmap/index.md",
+        "suite/handandhearth/docs/core.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -1888,6 +1917,7 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -2518,8 +2548,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 5392,
-      "kb": 5.3,
+      "bytes": 6131,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -2693,8 +2723,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8013,
-      "kb": 7.8,
+      "bytes": 8096,
+      "kb": 7.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4649,8 +4679,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 5227,
-      "kb": 5.1,
+      "bytes": 5479,
+      "kb": 5.4,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
@@ -4756,7 +4786,7 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4806,7 +4836,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.11.1), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
@@ -5671,7 +5701,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8047,
+      "bytes": 8057,
       "kb": 7.9,
       "depth": 3,
       "covers": [
@@ -5696,8 +5726,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 15919,
-      "kb": 15.5,
+      "bytes": 16164,
+      "kb": 15.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5817,8 +5847,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 10371,
-      "kb": 10.1,
+      "bytes": 10421,
+      "kb": 10.2,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -5863,8 +5893,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11246,
-      "kb": 11,
+      "bytes": 11474,
+      "kb": 11.2,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
@@ -5886,11 +5916,12 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8433,
-      "kb": 8.2,
+      "bytes": 8779,
+      "kb": 8.6,
       "depth": 3,
       "covers": [
-        "suite/cantrip/src/main/resources/cantrip_slice/**"
+        "suite/cantrip/src/main/resources/cantrip_slice/**",
+        "suite/cantrip/src/main/resources/cantrip_rows/**"
       ],
       "depends_on": [
         "suite/cantrip/docs/architecture.md"
@@ -5906,7 +5937,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4675,
+      "bytes": 4746,
       "kb": 4.6,
       "depth": 3,
       "covers": [
@@ -6177,8 +6208,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8946,
-      "kb": 8.7,
+      "bytes": 10105,
+      "kb": 9.9,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
@@ -6325,9 +6356,9 @@
       "summary": "Late binding, unknown-type fallbacks, client-safety declarations, reading rules in Java, and registering custom rule types.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 9215,
-      "kb": 9,
+      "updated": "2026-12-24",
+      "bytes": 9479,
+      "kb": 9.3,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -6345,9 +6376,9 @@
       "summary": "Using vanilla predicates and number providers inside Heddle rules, plus heddle:rule and heddle:outcome in loot tables.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 10330,
-      "kb": 10.1,
+      "updated": "2026-12-24",
+      "bytes": 11119,
+      "kb": 10.9,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -6728,7 +6759,7 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.2), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -6753,7 +6784,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7850,
+      "bytes": 7896,
       "kb": 7.7,
       "depth": 3,
       "covers": [
@@ -6794,9 +6825,9 @@
       "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3906,
-      "kb": 3.8,
+      "updated": "2026-12-23",
+      "bytes": 4034,
+      "kb": 3.9,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/rules.schema.json"
@@ -6837,8 +6868,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2410,
-      "kb": 2.4,
+      "bytes": 2570,
+      "kb": 2.5,
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
@@ -7179,7 +7210,7 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.11.0), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.11.1), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
@@ -7393,8 +7424,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3527,
-      "kb": 3.4,
+      "bytes": 3540,
+      "kb": 3.5,
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",

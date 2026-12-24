@@ -39,13 +39,14 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 - The tracing table asks [`cantrip:staff_takes`](../../../suite/cantrip/docs/data-formats-making.md) before the line begins, so a staff with no free face costs nothing.
 - The tracing table wants exactly one staff carried (`faetouched:carries_one`, in the server script). Stint takes a step's input from the first stack that fits, not from the hand, so with two staves the wrong one could get the glyph.
 - The study does not begin for a player who knows the cut.
+- Nothing is graded on the way ([the author's call](../../gameplay/professions/grades-by-craft.md#staff)): a stave comes free or breaks, a glyph is traced or not. `tolerance` and `complete` in `glyph.json` only say when a line counts as followed.
 - **A refused player still holds the station.** Stint opens its session before it asks, so nobody else can use the table or the study until the refused player walks away, touches something else or has done nothing for 30 seconds.
 - A log that a claim or another guard protects stays: the first step breaks it as the player would.
 
 ## What it does not do yet
 
 - **A staff left in the tracing table is anyone's.** A line begun and left keeps the staff in the table. The next player can finish the line and is given the staff, or breaks the table and picks it up.
-- **The wood is plain before Stint `0.19.0`.** The sequence reads the log by the name `placed`, which older versions do not know: Cantrip then makes a plain staff and says so once in the server's log.
+- **The wood is plain before Stint `0.19.0`.** The sequence reads the log by the name `placed_from`, which older versions do not know: Cantrip then makes a plain staff and says so once in the server's log.
 - **One shape, one glyph, one cut.** Choosing is the staff workshop's work. `stave_2` has a pattern and no way to be picked.
 - **No recharge site.** The tag `cantrip:recharge_sites` is empty. Attuning at the workstation fills a staff.
 

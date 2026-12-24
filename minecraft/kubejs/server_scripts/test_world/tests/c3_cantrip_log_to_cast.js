@@ -118,7 +118,7 @@ TEST_WORLD_TESTS['C3'] = {
     var parts = function (stack) { return String(stack.getComponentsPatch()) }
     // Since Stint 0.19.0 a rule can read what a workpiece was placed from, and the staff is of its log's wood; before that it is plain.
     var namesLog = false
-    try { namesLog = String(Java.loadClass('dev.acemagex.stint.api.Workpieces').PLACED) == 'placed' } catch (err) { namesLog = false }
+    try { namesLog = String(Java.loadClass('dev.acemagex.stint.api.Workpieces').PLACED_FROM) == 'placed_from' } catch (err) { namesLog = false }
     var stroke = 7000
     // One chip through the path a player's picks take.
     var chip = function (x, cell, face, millis) {

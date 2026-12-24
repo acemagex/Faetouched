@@ -267,8 +267,8 @@ public final class Battle {
         actionListeners.add(l);
     }
 
-    /** Told when an action of a player's own was dropped, and why: the depth cap, the root's or the tick's budget, or the
-     *  queue [contract 2.9]. The core shows it as a small mark, at most once a second. */
+    /** Told when an action of a player's own was dropped, and why: the depth cap, the root's or the tick's budget, the
+     *  queue [contract 2.9], or a cap (summons, a volley's bolts). The core shows it as a small mark, at most once a second. */
     public void onDropped(final BiConsumer<UUID, Instruments.Drop> l) {
         dropListeners.add(l);
     }
@@ -490,8 +490,13 @@ public final class Battle {
     private void waits(final Stream s, final int more) {
         final UUID who = s.record.caster();
         final long t = clocks.of(who).now();
-        casters.tempo(who).recover(t, more + s.spell.whole(StatDef.RECOVERY, 0));
-        if (loadouts.of(who).filter(l -> l.slotOf(s.spell.spell()) >= 0).isPresent()) casters.of(who).cool(s.spell.spell(), more + s.spell.whole(StatDef.COOLDOWN, 0), t);
+        casters.tempo(who).recover(t, sum(more, s.spell.whole(StatDef.RECOVERY, 0)));
+        if (loadouts.of(who).filter(l -> l.slotOf(s.spell.spell()) >= 0).isPresent()) casters.of(who).cool(s.spell.spell(), sum(more, s.spell.whole(StatDef.COOLDOWN, 0)), t);
+    }
+
+    /** Two waits after each other. Each may be as long as an int holds, and their sum is no shorter. */
+    private static int sum(final int a, final int b) {
+        return (int) Math.min(Integer.MAX_VALUE, (long) a + b);
     }
 
     /** A free cast (a trigger's): resolved through the bearer's loadout when the spell is in it (sketch 6.3); no checks
@@ -2002,6 +2007,13 @@ public final class Battle {
         }
 
         @Override
+        public int volley(final int asked) {
+            final int most = s().boltCap();
+            if (asked > most) refuse(record.caster(), Instruments.Drop.BOLT_CAP);
+            return Math.clamp(asked, 1, most);
+        }
+
+        @Override
         public void zone(final double range, final double radius, final int duration, final int pulse, final Who who, final String child, final String onEnd) {
             if (record.depth() > s().maxDepth()) {
                 refuse(record.caster(), Instruments.Drop.DEPTH);
@@ -2023,7 +2035,8 @@ public final class Battle {
             }
             final UUID owner = record.caster();
             final int most = maxActive.orElse(Integer.MAX_VALUE);
-            for (int i = 0; i < Math.min(count, most); i++) {
+            // One more than may stand is refused below. More tries than that would each look for a place in this one tick.
+            for (int i = 0; i < Math.min(Math.min(count, most), s().summonCap() + 1); i++) {
                 if (!mayStand(owner, entity, maxActive)) {
                     refuse(owner, Instruments.Drop.SUMMON_CAP);
                     return;
