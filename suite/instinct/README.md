@@ -39,21 +39,13 @@ It runs the built jar (`node tools/suite.js build` first), with Heddle's beside 
 
 ## Packages
 
-| Package | What | Names |
-|---|---|---|
-| `dev.acemagex.instinct` | the mod's entry | NeoForge |
-| `dev.acemagex.instinct.world` | the mind's host in the game: files, facts, tasks, aspects, saving, commands, the test rows | the game, NeoForge, Heddle's `api` |
-| `dev.acemagex.instinct.api` | what a script or another mod may ask and tell | the game |
-| `dev.acemagex.instinct.way` | a straight way walked in thought | the JDK alone |
-| `dev.acemagex.instinct.core` | the language (`Expr`), the vocabulary (`Vocabulary`, the jar's `shelf.json`), the checker (`Checker`, `Interval`), the tree as checked (`Tree`), the engine (`Mind`) | the JDK alone |
-| `dev.acemagex.instinct.core.json` | a JSON reader of its own: key order, keys written twice with their place, line and column | the JDK alone |
-| `dev.acemagex.instinct.tool` | the command line, stories and their logs, the random run, the picture | `core`, the JDK |
+What each package holds and what it may name: [How the mind works](docs/engine.md).
 
 `ArchitectureTest` holds `core` and `tool` to the JDK (so the command line runs on the bare jar) and every class to no other suite mod, but for Heddle's `api` in `world`.
 
 ## Tests and mutants
 
-Plain JUnit, run by every build: `AgreementTest` (the trial's logs and random runs), `CheckerTest` (every fault of the trial's tests with its words, and 0.1.0's own), `MindTest` (the engine's rules, the dice, reload, death), `SourceTest` (facts read as they are asked for, ticks left out, a log begun in mid-life), `StoriesTest` (every story, replayed from its log, with controls), `WildTest` (random fights on both creatures: nothing stuck), `ExprTest`, `DocsTest` (the examples in `docs/`), `ArchitectureTest`.
+Plain JUnit, run by every build: `AgreementTest` (the trial's logs and random runs), `CheckerTest` (every fault of the trial's tests with its words, and 0.1.0's own), `MindTest` (the engine's rules, the dice, reload, death), `SourceTest` (facts read as they are asked for, ticks left out, a log begun in mid-life), `StoriesTest` (every story, replayed from its log, with controls), `WildTest` (random fights on both creatures: nothing stuck), `TroubleTest` (a host that throws or calls the mind from inside its own calls, files that change under a creature), `LineTest` (a straight way walked in thought), `ExprTest`, `DocsTest` (the examples in `docs/`), `ArchitectureTest`.
 
     node tools/instinct-mutants.js --clean                  the plain tests alone, in seconds, without Gradle
     node tools/instinct-mutants.js [--only <name prefix>]   each mutant one planted fault that a named test class must catch

@@ -2123,9 +2123,9 @@
       "id": "faetouched_fixes",
       "dir": "faetouched_fixes",
       "name": "Faetouched Fixes",
-      "version": "1.20.0",
-      "file": "faetouched_fixes-1.20.0.jar",
-      "resolved_at": "2026-12-23T18:38:08Z",
+      "version": "1.22.0",
+      "file": "faetouched_fixes-1.22.0.jar",
+      "resolved_at": "2026-12-24T12:42:22Z",
       "repo": null,
       "match": "own",
       "how": "own mod: fixes/ in this repository"

@@ -98,7 +98,7 @@ function isFixesJar(name) {
 function readProps(file) {
   const out = {};
   for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const m = /^\s*([\w.]+)\s*=\s*(.*?)\s*$/.exec(line);
+    const m = /^\s*([\w.-]+)\s*=\s*(.*?)\s*$/.exec(line);
     if (m && !line.trim().startsWith('#')) out[m[1]] = m[2];
   }
   return out;
@@ -281,11 +281,12 @@ function install() {
 
 function parseArgs(argv) {
   const opts = { command: argv[0] };
+  if (opts.command === 'gradle' && argv.length > 1) return { ...opts, args: argv.slice(1) };
   for (let i = 1; i < argv.length; i++) {
     if (argv[i] === '--java' && i + 1 < argv.length) opts.java = argv[++i];
     else throw new Error(`unknown option ${argv[i]}`);
   }
-  if (!['build', 'check', 'install', 'stamp'].includes(opts.command)) throw new Error('usage: node tools/fixes.js build|check|install|stamp [--java <JDK folder>]');
+  if (!['build', 'check', 'install', 'stamp'].includes(opts.command)) throw new Error('usage: node tools/fixes.js build|check|install|stamp [--java <JDK folder>], or gradle <arguments for gradlew>');
   return opts;
 }
 
@@ -301,6 +302,7 @@ function main() {
     if (opts.command === 'build') build(opts);
     else if (opts.command === 'check') check(opts);
     else if (opts.command === 'install') install();
+    else if (opts.command === 'gradle') gradle(findJdk(), opts.args);
     else console.log(sourceTree());
   } catch (e) {
     console.error(`fixes: ${e.message}`);
@@ -310,4 +312,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { sourceTree, parseManifest, jarStamp, isFixesJar, checkJar, findJdk, parseArgs, indexModrinthVersion, STAMP_KEY, MOD_ID };
+module.exports = { sourceTree, parseManifest, jarStamp, isFixesJar, checkJar, findJdk, parseArgs, readProps, indexModrinthVersion, STAMP_KEY, MOD_ID };

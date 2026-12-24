@@ -14,7 +14,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
-const { WHOLE_ENV, gameLook } = require('./headless-slots.js');
+const { WHOLE_ENV, GAVE_UP, gameLook } = require('./headless-slots.js');
 const { LOOK_MS } = require('./game-pause.js');
 
 const STARTER_ENV = 'FAETOUCHED_TURN_STARTER'; // the pid of the script that asked for the turn, set for its own second start
@@ -27,7 +27,7 @@ const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
 /** Returns at once, or when the author's game has been closed for a few minutes. To be awaited before each piece of a long run. */
 async function whileGame(scratch = SCRATCH, { look = gameLook, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log } = {}) {
   for (let said = false; ; said = true) {
-    const s = look(scratch);
+    const s = look(scratch, { small: true }); // beside another heavy game the pieces go on, at the lowest priority
     if (!s) return;
     if (!said) log(`paused: ${s.why}`);
     await sleep(Math.min(5000, LOOK_MS));
@@ -68,7 +68,7 @@ function runInTurn({ script, args = [], what, minutes, wait, scratch = SCRATCH, 
     child.on('close', (code) => {
       for (const s of signals) process.removeListener(s, stop);
       if (!/^WHOLE COMPUTER HELD /m.test(text)) {
-        console.log(`NOTHING RAN: ${what}: the turn never came${failed ? ` (${failed.message})` : ' (the reason is above)'}`);
+        console.log(`NOTHING RAN: ${what}: the turn never came${failed ? ` (${failed.message})` : code === GAVE_UP ? ' (GAVE UP: the line above says after how long)' : ' (the reason is above)'}`);
         resolve(NOTHING_RAN);
       } else if (code === null || !verdict.test(text)) {
         console.log(`NO VERDICT: ${what}: the run began and did not finish`);
