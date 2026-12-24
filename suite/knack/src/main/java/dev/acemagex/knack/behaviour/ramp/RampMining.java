@@ -254,9 +254,12 @@ public final class RampMining {
         final List<KnackContext<Ramp.Settings>> held = KnackApi.knacks().held(p, Ramp.INSTANCE);
         if (held.isEmpty()) return;
         final long clock = HeddleApi.activities().clock(p);
+        final boolean start = e.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START;
+        // the event comes before the server looks at the reach: a block too far off is refused, and its chunk not asked for
+        if (start && !p.canInteractWithBlock(e.getPos(), 1)) return;
         // a block that cannot be broken (bedrock) is not mined, however long the button is held on it
-        final BlockState block = e.getLevel().getBlockState(e.getPos());
-        final boolean breakable = block.getDestroySpeed(e.getLevel(), e.getPos()) >= 0;
+        final BlockState block = start ? e.getLevel().getBlockState(e.getPos()) : null;
+        final boolean breakable = start && block.getDestroySpeed(e.getLevel(), e.getPos()) >= 0;
         for (final KnackContext<Ramp.Settings> k : held) {
             switch (e.getAction()) {
                 case START -> {
