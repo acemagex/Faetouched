@@ -2,56 +2,26 @@
 //   node prototypes/performance/stopped.js <run> [run ...] [--phase start-of-name] [--frame 50] [--tick 100]
 // A stop has two parts. "Reaching": Java waits until each running thread has come to a halt; one that Windows gives no processor keeps all others
 // waiting. "At": the work itself. A stop isn't always the cause: on a full computer both have the same reason. States in turn settle that (scenes/spark.txt).
-// The log's clock and the recorder's differ by some tens of milliseconds. The script finds the shift at which the memory pauses fall into the longest frames.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const env = require('./env.js');
+const safepoints = require('./safepoints.js');
 
 const argv = process.argv.slice(2);
 const opt = (name, other) => { const i = argv.indexOf('--' + name); return i < 0 ? other : argv.splice(i, 2)[1]; };
 const only = opt('phase', ''), overFrame = Number(opt('frame', 50)), overTick = Number(opt('tick', 100));
 if (!argv.length) env.fail('stopped.js <run> [run ...] [--phase start-of-name] [--frame 50] [--tick 100]');
 
-/** Starts in ms of nanoTime. */
-function starts(dir, row, file) {
-  const names = fs.readFileSync(path.join(dir, 'columns.txt'), 'utf8').split(/\r?\n/)[row].split(' ')[1].split(',');
-  const buf = fs.readFileSync(path.join(dir, file)), w = names.length * 8, at = names.indexOf('start') * 8, out = [];
-  if (buf.length < w) return out;
-  const little = buf.readBigInt64LE(0) > 0n && buf.readBigInt64LE(0) < 1n << 60n;
-  for (let i = 0; i < Math.floor(buf.length / w); i++) out.push(Number(little ? buf.readBigInt64LE(i * w + at) : buf.readBigInt64BE(i * w + at)) / 1e6);
-  return out;
-}
-
-/** The last start at or before t. */
-function find(s, t) {
-  let a = 0, b = s.length - 1;
-  while (a < b) { const m = (a + b + 1) >> 1; if (s[m] <= t) a = m; else b = m - 1; }
-  return a;
-}
-
 for (const run of argv) {
   const dir = path.join(env.work(), 'runs', run);
-  const clock = /^clock (\d+),(\d+)/m.exec(fs.readFileSync(path.join(dir, 'columns.txt'), 'utf8'));
-  if (!clock) env.fail(`${run}: no clock line`);
-  const zero = Number(clock[1]) / 1e6 - Number(clock[2]);
-  const stops = [];
-  for (const l of fs.readFileSync(path.join(dir, 'perf-gc.log'), 'utf8').split(/\r?\n/)) {
-    const m = /^\[(\d+)ns\].*Safepoint "(\w+)".*Reaching safepoint: (\d+) ns.* Total: (\d+) ns/.exec(l);
-    if (m) stops.push({ kind: m[2] === 'ThreadDump' ? 'spark' : /^(G1|Collect)/.test(m[2]) ? 'memory' : 'other', to: zero + Number(m[1]) / 1e6, ms: Number(m[4]) / 1e6, reach: Number(m[3]) / 1e6 });
-  }
-  const frames = starts(dir, 0, 'frames.bin'), ticks = starts(dir, 1, 'ticks.bin');
-  const pauses = stops.filter((s) => s.kind === 'memory' && s.ms > 10 && s.to > frames[0] && s.to < frames[frames.length - 1]);
-  let shift = 0, best = -1;
-  for (let d = -100; d <= 100; d += 1) {
-    let sum = 0;
-    for (const p of pauses) { const i = find(frames, p.to + d - p.ms / 2); if (i + 1 < frames.length) sum += Math.min(60, frames[i + 1] - frames[i]); }
-    if (sum > best) { best = sum; shift = d; }
-  }
-  for (const s of stops) { s.to += shift; s.from = s.to - s.ms; }
+  const frames = safepoints.starts(dir, 0, 'frames.bin'), ticks = safepoints.starts(dir, 1, 'ticks.bin');
+  const log = safepoints.read(dir, frames);
+  if (!log) env.fail(`${run}: no clock line`);
+  const { stops, shift, pauses } = log;
   const marks = fs.readFileSync(path.join(dir, 'phases.csv'), 'utf8').split(/\r?\n/).slice(1).filter(Boolean).map((l) => l.split(',')).map((p) => ({ name: p[1], from: Number(p[2]) / 1e6 }));
   marks.forEach((m, i) => { m.to = i + 1 < marks.length ? marks[i + 1].from : Infinity; });
-  console.log(`\n${run} (log's clock moved by ${shift} ms, from ${pauses.length} pauses)`);
+  console.log(`\n${run} (log's clock moved by ${shift} ms, from ${pauses} pauses)`);
   for (const name of new Set(marks.map((m) => m.name))) {
     if (name === '-' || name === 'start' || !name.startsWith(only)) continue;
     const spans = marks.filter((m) => m.name === name);

@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const env = require('./env.js');
+const safepoints = require('./safepoints.js');
 
 const runs = process.argv.slice(2);
 if (!runs.length) env.fail('snag.js <run> [run ...]');
@@ -23,8 +24,8 @@ const median = (a) => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : N
 for (const run of runs) {
   const dir = fs.existsSync(path.join(run, 'columns.txt')) ? run : path.join(env.work(), 'runs', run);
   const log = fs.readFileSync(path.join(dir, 'debug.log'), 'utf8').split(/\r?\n/);
-  const found = log.map((l) => /HITCH (\w+) at (\d+) for (\d+) ms: (\w+) (\S+) \((\d+)% of (\d+) looks\)( loading)?/.exec(l)).filter(Boolean)
-    .map((m) => ({ kind: m[1], at: Number(m[2]), ms: Number(m[3]), why: m[4], mod: m[5], shows: Number(m[6]), looks: Number(m[7]), loading: !!m[8] }));
+  const found = log.map((l) => /HITCH (\w+) at (\d+) for (\d+) ms: (\w+) (\S+) \((\d+)% of (\d+) looks\)( loading)?(?: stopped (-?\d+) ms)?/.exec(l)).filter(Boolean)
+    .map((m) => ({ kind: m[1], at: Number(m[2]), ms: Number(m[3]), why: m[4], mod: m[5], shows: Number(m[6]), looks: Number(m[7]), loading: !!m[8], stopped: m[9] === undefined ? -1 : Number(m[9]) }));
   const planted = log.map((l) => /PLANTED (\w+) (\d+) (\d+)/.exec(l)).filter(Boolean).map((m) => ({ what: m[1], at: Number(m[2]), ms: Number(m[3]) }));
   console.log(`\n${run}: ${found.length} hitches found by Snag, ${planted.length} planted`);
 
@@ -64,6 +65,19 @@ for (const run of runs) {
   for (const [name, o] of by) {
     console.log(`  ${name.padEnd(12)} ${o.seconds.toFixed(0).padStart(6)} ${String(o.late).padStart(12)} ${String(o.mine).padStart(12)} ${String(o.missed).padStart(12)}     ${o.medians.map((m) => m.toFixed(2)).join(' ')}`);
     if (o.why.size) console.log('      ' + [...o.why].sort((a, b) => b[1] - a[1]).map((e) => `${e[1]} x ${e[0]}`).join(', '));
+  }
+  // Snag's time in stops of the whole game beside the one in Java's own log
+  const told = found.filter((f) => f.stopped >= 0);
+  const java = told.length && fs.existsSync(path.join(dir, 'perf-gc.log')) ? safepoints.read(dir, s.map((x) => x / 1e6)) : null;
+  if (java && phases.length) {
+    let mine = 0, its = 0, far = 0;
+    for (const f of told) {
+      const from = phases[0].from / 1e6 + f.at - phases[0].clock, to = from + f.ms;
+      const sum = java.stops.reduce((a, x) => a + Math.max(0, Math.min(to, x.to) - Math.max(from, x.from)), 0);
+      mine += f.stopped; its += sum;
+      if (Math.abs(sum - f.stopped) > 5 + 0.1 * f.ms) far++;
+    }
+    console.log(`  stops of the whole game inside its ${told.length} hitches: Snag ${(mine / 1000).toFixed(2)} s, Java's log ${(its / 1000).toFixed(2)} s; ${far} hitch(es) differ by more than 5 ms and a tenth of their length`);
   }
   const threads = log.filter((l) => l.includes('Snag watcher') && l.includes('CPU'));
   for (const l of threads) console.log('  ' + l.slice(0, 200));

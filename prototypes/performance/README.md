@@ -19,11 +19,12 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `threads.js` | Which kinds of thread took the processor, phase by phase. |
 | `alternate.js` | Two states that take turns within one run (scenes with `repeat`), with the range of the difference. |
 | `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. |
-| `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. |
+| `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. It also lays the stops of the whole game that Snag counted beside Java's own log. |
 | `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
 | `find.js` | Where a class, a method or a mod stands in the stacks of late frames and ticks, over all runs at once. |
 | `stops.js` | Every kind of stop of the whole game by phase: how many a second, how long, their share of the time. From Java's own log. |
 | `stopped.js` | How much of the late frames and ticks lies inside such stops. The recorder's stacks can't show that: it stands still too. |
+| `safepoints.js` | Reads the stops from a run's log and lays them on the recorder's clock, for `stopped.js` and `snag.js`. |
 | `costs.js` | The tables of Snag's `/snag costs` from several runs side by side, by place. |
 | `programs.js` | Which other programs took processors in one phase of a run. |
 | `others.js` | Names any other program that holds more than 2 GB or draws with more than 20% of the graphics card. No run starts beside one, and a run ends when one opens. |

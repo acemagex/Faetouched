@@ -19,11 +19,11 @@ for (const run of runs) {
   const dir = fs.existsSync(path.join(run, 'debug.log')) ? run : path.join(env.work(), 'runs', run);
   let now = null;
   for (const l of fs.readFileSync(path.join(dir, 'debug.log'), 'utf8').split(/\r?\n/)) {
-    let m = /COSTS at \d+ \d+ s place=(.*) frame=([\d.]+) tick=([\d.]+) looks=(\d+)/.exec(l);
+    let m = /COSTS at \d+ \d+ s place=(.*) frame=([\d.]+) tick=([\d.]+) looks=(\d+)(?: stopped=(-?[\d.]+) stops=([\d.]+))?/.exec(l);
     if (m) {
-      now = places.get(m[1]) || { runs: 0, frame: [], tick: [], looks: [], mods: new Map(), threads: new Map() };
+      now = places.get(m[1]) || { runs: 0, frame: [], tick: [], looks: [], stopped: [], mods: new Map(), threads: new Map() };
       places.set(m[1], now);
-      now.runs++; now.frame.push(Number(m[2])); now.tick.push(Number(m[3])); now.looks.push(Number(m[4]));
+      now.runs++; now.frame.push(Number(m[2])); now.tick.push(Number(m[3])); now.looks.push(Number(m[4])); if (Number(m[5]) >= 0) now.stopped.push(100 * Number(m[5]));
       continue;
     }
     if (!now) continue;
@@ -45,7 +45,7 @@ const cell = (values, n) => {
 const line = (cells, widths) => (md ? `| ${cells.join(' | ')} |` : cells.map((c, i) => (i ? String(c).padStart(widths[i]) : String(c).padEnd(widths[i]))).join('  '));
 
 for (const [place, p] of places) {
-  console.log(`\n${md ? '### ' : ''}${place}: a frame ${cell(p.frame, p.runs)} ms, a tick ${cell(p.tick, p.runs)} ms (${p.runs} run(s), ${p.looks.join(' and ')} looks)\n`);
+  console.log(`\n${md ? '### ' : ''}${place}: a frame ${cell(p.frame, p.runs)} ms, a tick ${cell(p.tick, p.runs)} ms (${p.runs} run(s), ${p.looks.join(' and ')} looks)${p.stopped.length ? `; the whole game stood still for ${cell(p.stopped, p.stopped.length)}% of the time` : ''}\n`);
   const w = [34, 24, 24];
   console.log(line(['Mod', 'ms a frame', 'ms a tick'], w));
   if (md) console.log('|---|---|---|');
