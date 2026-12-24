@@ -103,17 +103,37 @@ const run = (e, id, opts = NOW, want = {}) => s.acquireSlot({ scratch: e.scratch
     const waits = series(e, { wait: 1 }).then((x) => (third = x));
     await until('it waits', () => e.said.some((x) => /2 series run already/.test(x)));
     assert.deepStrictEqual(tickets(e), []);
+    let looks = 0;
+    const list = e.list.slice.bind(e.list);
+    e.list.slice = () => { looks++; return list(); };
+    await pause(120);
+    delete e.list.slice;
+    assert.strictEqual(looks, 0, 'it waits without listing the processes');
     const single = await run(e, null);
     assert.strictEqual(single.slot, 'bare-3');
-    let looks = 0;
-    e.deps.processes = () => { looks++; return e.list.slice(); };
-    await pause(120);
-    assert.strictEqual(looks, 0, 'it waits without listing the processes');
     e.list.splice(e.list.findIndex((p) => p.pid === 4001), 1); // the first series ends
     await waits;
     assert.strictEqual(third.slot, 'bare');
     third.release();
     single.release();
+  });
+
+  await test('a waiting series has its place in the queue; one that stood aside takes its old place again', async () => {
+    const e = setUp([node(4001), node(4002), node(4003)]);
+    for (const [i, slot] of s.BARE_SLOTS.entries()) lock(e, slot, 4001 + i);
+    let got = null;
+    const waits = series(e, { wait: 1 }).then((x) => (got = x));
+    await until('it waits', () => e.said.some((x) => /every bare slot is taken/.test(x)));
+    assert.strictEqual(tickets(e).length, 1);
+    const at = tickets(e)[0];
+    for (const pid of [4001, 4002]) lock(e, s.BARE_SLOTS[pid - 4001], pid, { command: 'series', series: String(pid) });
+    await until('it stands aside', () => !tickets(e).length);
+    lock(e, 'bare', 4001); // one series ended and a single run took its slot: every slot is taken again
+    await until('it is back', () => tickets(e).length === 1, 3000);
+    assert.strictEqual(tickets(e)[0], at);
+    fs.rmSync(s.lockFile(e.scratch, 'bare'));
+    await waits;
+    got.release();
   });
 
   await test('a series waits its turn: behind an older bare run and a whole turn, and holds an unlocked one up', async () => {
@@ -184,6 +204,7 @@ const run = (e, id, opts = NOW, want = {}) => s.acquireSlot({ scratch: e.scratch
     (await run(e, h.lock.series, NOW, { besideGame: true })).release();
     let got = null;
     const waits = run(e, h.lock.series, { wait: 0.002 }).then((x) => (got = x)); // the wait stands still meanwhile
+    waits.catch(() => {}); // told by the await below
     await pause(400);
     assert.strictEqual(got, null);
     e.list.pop();
