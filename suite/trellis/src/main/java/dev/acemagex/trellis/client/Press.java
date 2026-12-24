@@ -14,8 +14,6 @@ import java.util.Optional;
 final class Press<T> {
 
     static final int LONG = 6;
-    /** The game repeats a click no sooner than this many ticks after the last: one that comes sooner is a new press. */
-    private static final int REPEATS = 4;
 
     /** What a press turned out to be. */
     record Done<T>(T at, boolean held) {
@@ -30,7 +28,7 @@ final class Press<T> {
 
     /** The button went down on a tile, or the game says so again. Two quick clicks may come within one tick: the first is then done. */
     Optional<Done<T>> clicked(final T on) {
-        final boolean anew = at == null || sinceClick < REPEATS;
+        final boolean anew = at == null || sinceClick < Repeats.EVERY;
         sinceClick = 0;
         if (!anew) return Optional.empty();
         final Optional<Done<T>> before = at == null || spent ? Optional.empty() : Optional.of(new Done<>(at, false));

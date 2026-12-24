@@ -29,7 +29,8 @@ With the gardening tool in hand, in a garden the player works:
 - **The trowel is left out** because an empty tilled tile is where it puts a plant.
 - **The act waits for the release.** The game sends a click as the button goes down and repeats it while it stays down. Trellis takes that press away and sends its own message when it knows which of the two it was.
 - **While a fan is open the right button belongs to it.** The garden opens nothing and works nothing until it is closed. A press that began before the fan was seen is the fan's too: once it has picked or closed there, the garden forgets it, and held on it opens no purchase fan.
-- **Only a gardener's presses are sent.** Anybody else's click is the game's own, so a claim can refuse it.
+- **Only a gardener's presses are sent.** Anybody else's click is the game's own, so a claim can refuse it. One who has just lost their place is told so.
+- **One press is one click,** also where it is the game's own: joining, staking, and the tool in the other hand. The game's repeats of a held button do nothing there.
 - **The fans are for the main hand.** A tool in the other hand plants the first seed there is.
 
 ## The Seed Fan

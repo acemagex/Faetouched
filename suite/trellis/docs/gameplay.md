@@ -58,6 +58,7 @@ One item (`trellis:gardening_tool`) performs every action, in modes switched by 
 - **Held for `6` ticks,** it opens the **ring of what mana buys**, and the tile isn't worked; over an open ring of seeds it does nothing. Nobody pays more than they were shown: a price another gardener has just raised is said instead. What the tier doesn't sell isn't shown; what can't be bought now is grey and says why.
 - A ring closes when the garden ends, its player is no gardener there any more, the tool leaves their hand, or the tile is taken.
 - **Rings are for the main hand.** A tool in the other hand plants the first seed there is, bred ones first.
+- **One press is one click** of the tool, in either hand and wherever it works: held down it doesn't stake a second corner, answer the ring that a joining click opened, or work the plant it has just set.
 
 | Mode | Target | Effect | Cost |
 |---|---|---|---|

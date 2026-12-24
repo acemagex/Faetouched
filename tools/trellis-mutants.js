@@ -177,7 +177,10 @@ const MUTANTS = [
   { name: 'ring: a raise is shown at its first price', file: R + 'Purchases.java', from: '.raises + 1)', to: '.raises * 0 + 1)', expect: 'RingsTest' },
   { name: 'press: a hold is told as a tap too', file: C + 'client/Press.java', from: 'if (!spent) out.add(new Done<>(at, false));', to: 'out.add(new Done<>(at, false));', expect: 'PressTest' },
   { name: 'press: a long hold is told again and again', file: C + 'client/Press.java', from: '            spent = true;\n', to: '', expect: 'PressTest' },
-  { name: "press: the game's own repeat is a new press", file: C + 'client/Press.java', from: 'at == null || sinceClick < REPEATS', to: 'true', expect: 'PressTest' },
+  { name: "press: the game's own repeat is a new press", file: C + 'client/Press.java', from: 'at == null || sinceClick < Repeats.EVERY', to: 'true', expect: 'PressTest' },
+  { name: 'press: held down, the tool clicks again and again', file: C + 'client/Repeats.java', from: '!down || sinceClick < EVERY', to: 'true', expect: 'RepeatsTest' },
+  { name: 'press: a button let go stays down', file: C + 'client/Repeats.java', from: 'if (!stillDown) down = false;', to: '', expect: 'RepeatsTest' },
+  { name: 'press: a second quick click is a repeat', file: C + 'client/Repeats.java', from: '!down || sinceClick < EVERY', to: '!down', expect: 'RepeatsTest' },
   // what is looked at only when it may have changed
   { name: 'cost: a plant that runs dry is not shown', file: C + 'core/rules/GardenSession.java', from: '                    shows = true;', to: '', expect: 'TickTest' },
   { name: 'cost: a step of growth is not shown', file: C + 'core/rules/GardenSession.java', from: 'shows |= pl.prog / step != was / step;', to: '', expect: 'TickTest' },

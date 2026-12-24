@@ -122,6 +122,11 @@ public final class GardeningTool extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    /** Whether a click with the tool may do something to a block: a garden's tile, or where a plot's corner may go. */
+    public static boolean works(final BlockState s) {
+        return TrellisRegistry.isTile(s.getBlock()) || s.is(PLOT_GROUND) || s.canBeReplaced();
+    }
+
     /** The tool is in the player's main hand; either side. */
     public static boolean inHand(final Player player) {
         return player.getMainHandItem().getItem() instanceof GardeningTool;
@@ -135,9 +140,10 @@ public final class GardeningTool extends Item {
         final Optional<Board> board = Boards.at(level, p.pos());
         if (board.isEmpty()) return;
         final Board h = board.get();
-        if (!h.holds(player)) return; // anybody else's click is the game's own, which a claim may refuse
-        if (!p.held()) work(h, player, mode(player.getMainHandItem()), p.pos());
-        else h.offerPurchases(player, h.world().tile(p.pos()));
+        // anybody else's click is the game's own, which a claim may refuse: they lost their place while this one came
+        if (!h.holds(player)) player.displayClientMessage(Component.translatable("trellis.refuse.left"), true);
+        else if (!p.held()) work(h, player, mode(player.getMainHandItem()), p.pos());
+        else if (playing(h, player).isPresent()) h.offerPurchases(player, h.world().tile(p.pos()));
     }
 
     /** A click on a garden: joins it, chooses a seed, or does what the mode does there. A tool in the other hand plants the first seed there is: a ring is closed as soon as the main hand holds no tool. */
@@ -148,15 +154,19 @@ public final class GardeningTool extends Item {
             return;
         }
         // taking a garden up may end it: its timer had run out, or it was won and waited for a holder
-        final Optional<GardenSession> s = h.play();
-        if (s.isEmpty()) {
-            if (!h.gone()) player.displayClientMessage(Component.translatable("trellis.refuse.data"), true);
-            return;
-        }
+        final Optional<GardenSession> s = playing(h, player);
+        if (s.isEmpty()) return;
         final Tile t = h.world().tile(pos);
         if (inHand(player) && takesSeed(s.get().tile(t), mode) && h.offerSeeds(player, t)) return;
         final GardenAct act = act(h.world(), s.get(), player, mode, t);
         if (act != null) h.act(player, act);
+    }
+
+    /** The garden to be worked; empty, and its player told so, when the data loaded now can't carry it. */
+    private static Optional<GardenSession> playing(final Board h, final ServerPlayer player) {
+        final Optional<GardenSession> s = h.play();
+        if (s.isEmpty() && !h.gone()) player.displayClientMessage(Component.translatable("trellis.refuse.data"), true);
+        return s;
     }
 
     /** Any mode on an empty tilled tile plants, but the trowel's: it puts a plant there. */

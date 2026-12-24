@@ -22,11 +22,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * A gardener's right button on their own garden, the gardening tool in hand: the game's click is taken away, and the
  * server is told what the press was once that is known ({@link Press}). Anywhere else the click goes its usual way, one
- * that joins a garden included. While a ring of choices is open Helve takes the button first, and nothing comes here.
+ * that joins a garden included, but once for each press: the game's repeats would answer the ring that click opened, work
+ * the plant it set, or stake a plot of one block. While a ring of choices is open Helve takes the button first, and
+ * nothing comes here.
  */
 final class PressInput {
 
     private final Press<BlockPos> press = new Press<>();
+    private final Repeats repeats = new Repeats();
+    /** The click the game is making began a press. It asks for the main hand first, then for the other. */
+    private boolean anew;
     /** The button came down on something else and is still down: moved onto the garden it does nothing there. */
     private boolean elsewhere;
 
@@ -38,15 +43,30 @@ final class PressInput {
     }
 
     private void clicked(final InputEvent.InteractionKeyMappingTriggered e) {
-        if (!e.isUseItem() || e.getHand() != InteractionHand.MAIN_HAND) return;
-        final BlockPos at = aimed(Minecraft.getInstance());
-        if (at == null && !press.down()) {
+        if (!e.isUseItem()) return;
+        final Minecraft mc = Minecraft.getInstance();
+        if (e.getHand() == InteractionHand.MAIN_HAND) {
+            anew = repeats.anew();
+            final BlockPos at = aimed(mc);
+            if (at != null || press.down()) {
+                nothing(e);
+                if (at != null && !elsewhere) press.clicked(at).ifPresent(PressInput::send);
+                return;
+            }
             elsewhere = true;
-            return;
         }
+        if (!anew && works(mc, e.getHand())) nothing(e);
+    }
+
+    private static void nothing(final InputEvent.InteractionKeyMappingTriggered e) {
         e.setCanceled(true);
         e.setSwingHand(false);
-        if (at != null && !elsewhere) press.clicked(at).ifPresent(PressInput::send);
+    }
+
+    /** The tool in this hand would do something to the block in sight. */
+    private static boolean works(final Minecraft mc, final InteractionHand hand) {
+        return mc.player != null && mc.level != null && mc.player.getItemInHand(hand).getItem() instanceof GardeningTool
+                && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && GardeningTool.works(mc.level.getBlockState(hit.getBlockPos()));
     }
 
     /** The tile of the player's own garden in sight, the tool in hand; null for anything else. */
@@ -64,6 +84,7 @@ final class PressInput {
         final Minecraft mc = Minecraft.getInstance();
         final boolean down = mc.options.keyUse.isDown();
         if (!down) elsewhere = false;
+        repeats.tick(down);
         if (!press.down()) return;
         if (mc.player == null || mc.screen != null || !GardeningTool.inHand(mc.player) || RingPress.taken()) {
             press.forget();

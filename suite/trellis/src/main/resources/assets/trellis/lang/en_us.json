@@ -56,6 +56,7 @@
   "trellis.refuse.edge": "The edge can't be tilled or planted",
   "trellis.refuse.far": "That tile is out of reach",
   "trellis.refuse.harvest": "Only a fully grown, watered plant can be harvested",
+  "trellis.refuse.left": "You lost your place here: click again to take it up",
   "trellis.refuse.mana": "Not enough mana",
   "trellis.refuse.mattock": "Nothing here for the mattock",
   "trellis.refuse.mode": "That can't be done in this mode",
