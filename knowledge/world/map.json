@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 340,
-  "total_kb": 2185.6,
+  "total_kb": 2190.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2672,14 +2672,15 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4733,
-      "kb": 4.6,
+      "bytes": 7375,
+      "kb": 7.2,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
         "tools/jobs.json",
         "tools/github-twin.js",
         "tools/suite-server.js",
+        "tools/parts.js",
         ".github/workflows/twin.yml"
       ],
       "depends_on": [],
@@ -2963,7 +2964,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 16381,
+      "bytes": 16335,
       "kb": 16,
       "depth": 1,
       "covers": [
@@ -4810,7 +4811,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.11.1), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
@@ -6128,8 +6129,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8946,
-      "kb": 8.7,
+      "bytes": 9883,
+      "kb": 9.7,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
@@ -6276,9 +6277,9 @@
       "summary": "Late binding, unknown-type fallbacks, client-safety declarations, reading rules in Java, and registering custom rule types.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 9215,
-      "kb": 9,
+      "updated": "2026-12-24",
+      "bytes": 9479,
+      "kb": 9.3,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -6296,9 +6297,9 @@
       "summary": "Using vanilla predicates and number providers inside Heddle rules, plus heddle:rule and heddle:outcome in loot tables.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 10330,
-      "kb": 10.1,
+      "updated": "2026-12-24",
+      "bytes": 11096,
+      "kb": 10.8,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -7130,7 +7131,7 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.11.0), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.11.1), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
@@ -7344,8 +7345,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3527,
-      "kb": 3.4,
+      "bytes": 3540,
+      "kb": 3.5,
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",
