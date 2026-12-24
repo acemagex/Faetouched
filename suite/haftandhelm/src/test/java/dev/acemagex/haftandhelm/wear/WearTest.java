@@ -44,6 +44,15 @@ class WearTest {
         assertEquals(3, edge(3, Double.NaN));
     }
 
+    /** So a part mended to new, or taken off, leaves no trace that would keep two like stacks apart. */
+    @Test
+    void aPartAsNewIsNotKept() {
+        final Wear worn = Wear.NONE.with("edge", worn(3)).with("haft", worn(0));
+        assertEquals(Map.of("edge", worn(3)), worn.parts());
+        assertEquals(Wear.NONE, worn.without("edge"));
+        assertEquals(Wear.NONE, worn.without("edge").without("gone"));
+    }
+
     @Test
     void aStateBeginsAtItsWear() {
         assertEquals("keen", Wear.NONE.state(PICK, "edge").id());

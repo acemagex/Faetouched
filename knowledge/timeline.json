@@ -181,7 +181,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-      "summary": "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings."
+      "summary": "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench, assembly from nested pieces. Planned: armour, cloth linings."
     },
     {
       "id": "textiles",

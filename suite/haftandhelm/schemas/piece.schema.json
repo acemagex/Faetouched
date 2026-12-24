@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Haft and Helm piece file",
+  "description": "What an item is as a piece of a tool: data/<namespace>/haftandhelm/piece/<path>.json, read at each data load (suite/haftandhelm/docs/making.md).",
+  "type": "object",
+  "required": ["format", "items", "place", "shape"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The version of this kind of file." },
+    "items": {
+      "description": "The items that are this piece: an ID, a #tag, or a list of either. A second file naming the same item is refused at load; an item named by its ID in one file and by a tag in another is the first's.",
+      "anyOf": [{ "$ref": "#/$defs/idOrTag" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/idOrTag" } }]
+    },
+    "place": { "$ref": "#/$defs/name", "description": "Where in a tool it goes: head, haft, joint. A tool has one piece at each place." },
+    "shape": { "$ref": "#/$defs/name", "description": "What build files ask for at that place: a pick, a long haft, a wedge." },
+    "parts": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 16,
+      "description": "The parts it brings to the tool, by their place there, and the part file each is of. They stand in the stead of the tool file's own.",
+      "propertyNames": { "pattern": "^[a-z0-9_]{1,32}$" },
+      "additionalProperties": { "$ref": "#/$defs/id" }
+    },
+    "mining_speed": { "type": "number", "minimum": 0, "maximum": 100, "default": 1, "description": "How fast the tool digs with it, against the item's own speed. The numbers of all its pieces multiply." },
+    "too_hard": { "type": "string", "pattern": "^#[a-z0-9_.-]+:[a-z0-9_./-]+$", "description": "A #tag of blocks that give nothing to a tool with this piece." },
+    "attributes": {
+      "type": "object",
+      "description": "What it adds to the attributes of whoever holds the tool, by the attribute's ID.",
+      "propertyNames": { "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+      "additionalProperties": { "type": "number", "minimum": -1024, "maximum": 1024 }
+    },
+    "out_with": {
+      "description": "What knocks it out of a tool on a mending bench: an item, a #tag, or a list of either. Left out: nothing does.",
+      "anyOf": [{ "$ref": "#/$defs/idOrTag" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/idOrTag" } }]
+    },
+    "sound": { "$ref": "#/$defs/id", "description": "A sound as it goes in or comes out. Left out: a knock on wood." }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+    "idOrTag": { "type": "string", "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$" }
+  }
+}

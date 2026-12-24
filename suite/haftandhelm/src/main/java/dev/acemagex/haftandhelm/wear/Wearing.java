@@ -7,13 +7,19 @@ import dev.acemagex.haftandhelm.data.Catalog;
 import dev.acemagex.haftandhelm.data.Catalogs;
 import dev.acemagex.haftandhelm.data.Cause;
 import dev.acemagex.haftandhelm.data.Part;
+import dev.acemagex.haftandhelm.data.Piece;
 import dev.acemagex.haftandhelm.data.Symptoms;
 import dev.acemagex.haftandhelm.data.Tool;
+import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.mend.HandWork;
 import dev.acemagex.haftandhelm.rule.HaftRules;
 import dev.acemagex.heddle.api.RuleContext;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -22,6 +28,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -38,8 +45,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -60,20 +69,38 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
 
     private final Catalogs catalogs;
     private final Supplier<DataComponentType<Wear>> component;
+    private final Supplier<DataComponentType<MadeOf>> madeOf;
     private final Effects effects;
     private final HandWork hands = new HandWork(this);
 
-    public Wearing(final Catalogs catalogs, final Supplier<DataComponentType<Wear>> component, final Supplier<EntityType<FlyingHead>> head) {
+    public Wearing(final Catalogs catalogs, final Supplier<DataComponentType<Wear>> component, final Supplier<DataComponentType<MadeOf>> madeOf,
+            final Supplier<EntityType<FlyingHead>> head) {
         this.catalogs = catalogs;
         this.component = component;
-        this.effects = new Effects(head, this::refit);
+        this.madeOf = madeOf;
+        this.effects = new Effects(head, this::refit, this::flying);
     }
 
     // ---- what a stack is ----
 
     @Override
     public Optional<Tool> toolOf(final ItemStack stack, final Level level) {
-        return catalog(level).toolOf(stack);
+        return toolOf(stack, catalog(level));
+    }
+
+    /** The tool a stack is: as its item's tool file says, with what the pieces it was put together from bring over it. */
+    public Optional<Tool> toolOf(final ItemStack stack, final Catalog catalog) {
+        return file(stack, catalog).map(file -> madeOf(stack).on(file, catalog));
+    }
+
+    private static Optional<Tool> file(final ItemStack stack, final Catalog catalog) {
+        return catalog.toolOf(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+    }
+
+    /** The files of the pieces it was put together from; none for a tool that never was. */
+    private List<Piece> pieces(final ItemStack stack, final Catalog catalog) {
+        final MadeOf made = madeOf(stack);
+        return made.isEmpty() ? List.of() : file(stack, catalog).map(file -> made.files(file, catalog)).orElse(List.of());
     }
 
     public Catalog catalog(final Level level) {
@@ -81,7 +108,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
     }
 
     /** For the calls that bring no level: a client asks what the server sent it. */
-    private Catalog here() {
+    public Catalog here() {
         return FMLEnvironment.dist.isDedicatedServer() || EffectiveSide.get().isServer() ? catalogs.server() : catalogs.client();
     }
 
@@ -91,7 +118,15 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
     }
 
     public void setWear(final ItemStack stack, final Wear wear) {
-        stack.set(component.get(), wear);
+        stack.set(component.get(), wear.equals(Wear.NONE) ? null : wear);
+    }
+
+    public MadeOf madeOf(final ItemStack stack) {
+        return stack.getOrDefault(madeOf.get(), MadeOf.NONE);
+    }
+
+    public void setMadeOf(final ItemStack stack, final MadeOf made) {
+        stack.set(madeOf.get(), made.isEmpty() ? null : made);
     }
 
     // ---- what wears it ----
@@ -125,7 +160,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
     /** Asks every cause of this event, wears the stack by the sum, and lets what that brings be heard and seen. */
     private void wear(final ItemStack stack, final Cause.On on, final double times, @Nullable final LivingEntity who, final RuleContext.Builder about) {
         if (stack.has(DataComponents.UNBREAKABLE) || who != null && who.hasInfiniteMaterials()) return;
-        final Tool tool = catalogs.server().toolOf(stack).orElse(null);
+        final Tool tool = toolOf(stack, catalogs.server()).orElse(null);
         if (tool == null) return;
         final Wear before = wearOf(stack);
         if (!Symptoms.of(tool, before).works()) return;                                  // without its head it is no tool, and nothing wears it
@@ -144,6 +179,11 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
 
     // ---- what its wear does ----
 
+    private ItemStack flying(final ItemStack stack, final Symptoms.Flight flight) {
+        return madeOf(stack).pieces().stream().filter(in -> flight.piece().filter(in.place()::equals).isPresent()).findFirst().map(in -> in.stack().copy())
+                .orElseGet(() -> new ItemStack(BuiltInRegistries.ITEM.get(flight.shows())));
+    }
+
     /** The place's part back on: on the tool it flew off, or where that has changed since, on another such tool that is without one. */
     private boolean refit(final Player owner, final ItemStack lost, final String place) {
         ItemStack found = ItemStack.EMPTY;
@@ -155,7 +195,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
             if (same) break;
         }
         if (found.isEmpty()) return false;
-        final Tool tool = catalogs.server().toolOf(found).orElseThrow();
+        final Tool tool = toolOf(found, catalogs.server()).orElseThrow();
         final Wear wear = wearOf(found);
         final PartWear own = wear.part(place);
         final Wear now = wear.with(place, own.wornTo(own.of(tool.parts().get(place).from(flown(found, place).orElseThrow().backTo()))));
@@ -166,16 +206,27 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
 
     /** How that part came off, while it is off. */
     private Optional<Symptoms.Flight> flown(final ItemStack stack, final String place) {
-        return catalogs.server().toolOf(stack).filter(t -> t.parts().containsKey(place)).flatMap(t -> wearOf(stack).state(t, place).symptoms().flies());
+        return toolOf(stack, catalogs.server()).filter(t -> t.parts().containsKey(place)).flatMap(t -> wearOf(stack).state(t, place).symptoms().flies());
     }
 
     private Symptoms.Whole symptoms(final ItemStack stack) {
-        return here().toolOf(stack).map(t -> Symptoms.of(t, wearOf(stack))).orElse(Symptoms.Whole.SOUND);
+        return toolOf(stack, here()).map(t -> Symptoms.of(t, wearOf(stack))).orElse(Symptoms.Whole.SOUND);
+    }
+
+    // ---- what it digs and how it hits, by its pieces and its wear ----
+
+    @Override
+    public float digSpeed(final ItemStack stack, final float own) {
+        if (!symptoms(stack).works()) return 1;
+        if (own <= 1) return own;                                                        // a block it is no tool for
+        double speed = own;
+        for (final Piece piece : pieces(stack, here())) speed *= piece.miningSpeed();
+        return (float) Math.max(1, speed);
     }
 
     @Override
-    public boolean works(final ItemStack stack) {
-        return symptoms(stack).works();
+    public boolean takes(final ItemStack stack, final BlockState state) {
+        return symptoms(stack).works() && pieces(stack, here()).stream().noneMatch(p -> p.tooHard().isPresent() && state.is(p.tooHard().get()));
     }
 
     /**
@@ -195,11 +246,27 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
      */
     public void attributes(final ItemAttributeModifierEvent e) {
         if (!(e.getItemStack().getItem() instanceof WearingItem)) return;
+        given(e);
         final Symptoms.Whole now = symptoms(e.getItemStack());
         if (!now.works()) e.removeAllModifiersFor(Attributes.ATTACK_DAMAGE);
         e.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(HaftAndHelm.id("wear"), now.works() ? now.damage() - 1 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
                 EquipmentSlotGroup.MAINHAND);
     }
+
+    /** What its pieces add: to the item's own number where it has one, so that it reads as one, else as a modifier of ours. */
+    private void given(final ItemAttributeModifierEvent e) {
+        final Map<ResourceLocation, Double> sums = new TreeMap<>();
+        for (final Piece piece : pieces(e.getItemStack(), here())) piece.attributes().forEach((attribute, amount) -> sums.merge(attribute, amount, Double::sum));
+        sums.forEach((id, sum) -> BuiltInRegistries.ATTRIBUTE.getHolder(id).ifPresent(attribute -> {
+            final AttributeModifier own = e.getModifiers().stream().filter(m -> m.attribute().equals(attribute)).map(ItemAttributeModifiers.Entry::modifier)
+                    .filter(m -> OWN.contains(m.id()) && m.operation() == AttributeModifier.Operation.ADD_VALUE).findFirst()
+                    .orElse(new AttributeModifier(HaftAndHelm.id("pieces"), 0, AttributeModifier.Operation.ADD_VALUE));
+            e.replaceModifier(attribute, new AttributeModifier(own.id(), own.amount() + sum, own.operation()), EquipmentSlotGroup.MAINHAND);
+        }));
+    }
+
+    /** The modifiers that a tooltip shows as the item's own numbers. */
+    private static final Set<ResourceLocation> OWN = Set.of(Item.BASE_ATTACK_DAMAGE_ID, Item.BASE_ATTACK_SPEED_ID);
 
     // ---- mending it in the hand ----
 
@@ -227,7 +294,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
 
     @Override
     public boolean can(final ItemStack stack, final ItemAbility ability) {
-        return here().toolOf(stack).filter(t -> t.abilities().contains(ability.name()) && Symptoms.of(t, wearOf(stack)).works()).isPresent();
+        return toolOf(stack, here()).filter(t -> t.abilities().contains(ability.name()) && Symptoms.of(t, wearOf(stack)).works()).isPresent();
     }
 
     /** What an axe does to a block it is used on: the ability asked, its sound, and its puff of particles or 0. */
@@ -269,26 +336,37 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
 
     // ---- how it reads ----
 
-    /** One line for each part, in words: {@code Edge: dull}. */
+    /** One line for each part, in words: {@code Edge: dull}. Before them, what it was put together from. */
     @Override
     public List<Component> lines(final ItemStack stack) {
         final Catalog catalog = here();
-        final Wear wear = wearOf(stack);
-        return catalog.toolOf(stack).map(t -> t.parts().keySet().stream().map(place -> line(catalog, t, wear, place)).toList()).orElse(List.of());
+        final List<Component> out = new ArrayList<>();
+        final List<Component> names = madeOf(stack).pieces().stream().map(in -> in.stack().getHoverName()).toList();
+        if (!names.isEmpty()) out.add(listed(names).withStyle(ChatFormatting.GRAY));
+        toolOf(stack, catalog).ifPresent(t -> t.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place)))));
+        return out;
+    }
+
+    /** The lines of a loose piece: each part it brings, as worn as it came out of its last tool. */
+    public List<Component> pieceLines(final ItemStack stack) {
+        final Catalog catalog = here();
+        final List<Component> out = new ArrayList<>();
+        catalog.pieceOf(stack).ifPresent(p -> p.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place)))));
+        return out;
     }
 
     /** The same line of one part, on the server. */
     public Component line(final Tool tool, final Wear wear, final String place) {
-        return line(catalogs.server(), tool, wear, place);
+        return line(catalogs.server(), tool.parts().get(place), wear.part(place));
     }
 
-    private static Component line(final Catalog catalog, final Tool tool, final Wear wear, final String place) {
-        final Part.State state = wear.state(tool, place);
-        final MutableComponent out = Component.translatable("haftandhelm.part_line", words(tool.parts().get(place).name()),
+    private static Component line(final Catalog catalog, final Part part, final PartWear own) {
+        final Part.State state = part.states().get(own.index(part));
+        final MutableComponent out = Component.translatable("haftandhelm.part_line", words(part.name()),
                 words(state.name()).withStyle(state.fault() ? ChatFormatting.GOLD : ChatFormatting.GRAY)).withStyle(ChatFormatting.DARK_GRAY);
-        final long ground = Math.round(wear.part(place).lost() * 100);
+        final long ground = Math.round(own.lost() * 100);
         if (ground > 0) out.append(Component.translatable("haftandhelm.part_ground", ground));
-        wear.part(place).marks().forEach((mark, n) -> out.append(Component.translatable(n == 1 ? "haftandhelm.part_mark" : "haftandhelm.part_marks", words(catalog.markName(mark)), n)));
+        own.marks().forEach((mark, n) -> out.append(Component.translatable(n == 1 ? "haftandhelm.part_mark" : "haftandhelm.part_marks", words(catalog.markName(mark)), n)));
         return out;
     }
 
@@ -299,6 +377,11 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
     /** A name from a data file: a translation where there is one, else the words themselves. */
     public static MutableComponent words(final String name) {
         return Component.translatableWithFallback(name, name);
+    }
+
+    /** {@code one, two, three}. */
+    public static MutableComponent listed(final List<Component> all) {
+        return ComponentUtils.formatList(all, Component.literal(", "), c -> c);
     }
 
     @Override

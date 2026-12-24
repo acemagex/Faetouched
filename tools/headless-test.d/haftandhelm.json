@@ -5,7 +5,9 @@
     "faetouched:axe_head": "as faetouched:edge",
     "faetouched:haft": "as faetouched:edge",
     "faetouched:hilt": "as faetouched:edge",
-    "faetouched:finish": "as faetouched:edge"
+    "faetouched:finish": "as faetouched:edge",
+    "faetouched:wedge": "as faetouched:edge",
+    "faetouched:glue": "as faetouched:edge"
   },
   "modNames": {
     "haftandhelm": {

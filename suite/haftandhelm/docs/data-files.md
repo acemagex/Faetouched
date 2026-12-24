@@ -3,7 +3,7 @@ title: "Haft and Helm Data Files: Parts, Tools, Mends & Causes"
 summary: "The JSON files that name a tool's parts, their states and symptoms, what mends them and what wears them; with the mod's rule types."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/haftandhelm/schemas/**
   - suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/data/**
@@ -14,9 +14,9 @@ depends_on:
 
 # Parts, tools, mends and causes
 
-A pack says in four kinds of file what its tools are made of, what wears them and what mends them, in its own namespace (`mypack` below). They are read at every data load, `/reload` included, in this order: parts, tools, mends, causes.
+A pack says in four kinds of file which parts its tools have, what wears them and what mends them, in its own namespace (`mypack` below). Two more, for tools put together from pieces, are in [Putting tools together](making.md). All are read at every data load, `/reload` included, in this order: parts, tools, pieces, builds, mends, causes.
 
-A file that cannot be used is refused whole, with one line in the log that names it and says why; the rest load. A refused part takes with it the tool files that name it. A cause that lists several tools, or a mend that lists several parts, goes on for those that were read, with a warning; it is refused only if none was. A key no such file has is refused, so a typo is caught at once. What only looks wrong (a cause about a part no tool has) is warned of and kept. `/haftandhelm list` shows what was read and what was refused.
+A file that cannot be used is refused whole, with one line in the log that names it and says why; the rest load. A refused part takes with it the tool and piece files that name it. A cause that lists several tools, or a mend that lists several parts, goes on for those that were read, with a warning; it is refused only if none was. A key no such file has is refused, so a typo is caught at once. What only looks wrong (a cause about a part no tool has) is warned of and kept. `/haftandhelm list` shows what was read and what was refused.
 
 Every file carries `"format": 1`. Names a player reads are translation keys, or the words themselves where no translation has them. Schemas for editors: `suite/haftandhelm/schemas/`.
 
@@ -70,7 +70,7 @@ What a part does to its tool while it is in a state. A state without them does n
 | `works` | `false`: it digs and hits as an empty hand (its swing keeps its own speed, and a hit what enchantments add), has no abilities, and nothing wears it until it is mended |
 | `rattle` | A sound at each block, hit and use |
 | `slips` | At each block, hit and use, the `chance` (0 to 1) that it goes at once `to` a later state |
-| `flies` | As the state begins, the item it `shows` is seen to fly off. The part goes `back_to` an earlier state when its owner walks into it. The tool stays in the hand, and what flies holds nothing, so nothing is lost with it. It lies for a minute |
+| `flies` | As the state begins, the item it `shows` is seen to fly off, or of a tool put together from pieces the one at the place that `piece` names. The part goes `back_to` an earlier state when its owner walks into it. The tool stays in the hand, and what flies holds nothing, so nothing is lost with it. It lies for a minute |
 | `sound` | A sound as the state begins |
 
 Damage that a machine or a mod takes (`"on": "damage"`) neither rattles a part nor makes it slip.
@@ -90,7 +90,7 @@ Damage that a machine or a mod takes (`"on": "damage"`) neither rattles a part n
 | Key | What |
 |---|---|
 | `items` | One item ID or a list. An item belongs to one tool file: a second file that names it is refused. An item that is not of the mod's class ([The item class](item-class.md)) never wears, and is warned of |
-| `parts` | Each part's place on the tool, 1 to 16 of them, and the part file it is of. The tooltip lists them in this order |
+| `parts` | Each part's place on the tool, 1 to 16 of them, and the part file it is of. The tooltip lists them in this order. The [pieces](making.md) of a made tool may bring others |
 | `abilities` | NeoForge's item abilities it has, by name. `axe_strip`, `axe_scrape` and `axe_wax_off` work on a click as an axe's do. `sword_sweep` sweeps. A shovel's and a hoe's uses on a block are not built |
 
 ## A mend: `data/<namespace>/haftandhelm/mend/<path>.json`
@@ -173,4 +173,4 @@ They work in any rule Heddle reads, not only in a cause. Each answers on a clien
 
 ## On a client
 
-The server sends the parts, tools and mends it accepted through Heddle's sync when a player joins and after `/reload`. Causes stay on the server.
+The server sends the parts, tools, pieces and mends it accepted through Heddle's sync when a player joins and after `/reload`. Builds and causes stay on the server.

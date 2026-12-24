@@ -17,6 +17,12 @@
     {"file":"haft_mend/bad-where.json","kind":"haft_mend","path":"$.where","keyword":"enum","expect":"a place mending is not done at"},
     {"file":"haft_mend/bad-bench-bare.json","kind":"haft_mend","path":"$","keyword":"required","expect":"a mend at a bench with nothing to do it with"},
     {"file":"haft_mend/bad-takes-nothing.json","kind":"haft_mend","path":"$.takes","keyword":"minimum","expect":"a mend that takes no time"},
-    {"file":"haft_mend/bad-mark.json","kind":"haft_mend","path":"$.mark","keyword":"required","expect":"a mark with no words"}
+    {"file":"haft_mend/bad-mark.json","kind":"haft_mend","path":"$.mark","keyword":"required","expect":"a mark with no words"},
+    {"file":"haft_piece/bad-no-place.json","kind":"haft_piece","path":"$","keyword":"required","expect":"a piece that goes nowhere"},
+    {"file":"haft_piece/bad-too-hard-no-tag.json","kind":"haft_piece","path":"$.too_hard","keyword":"pattern","expect":"a block where a tag of blocks belongs"},
+    {"file":"haft_piece/bad-speed.json","kind":"haft_piece","path":"$.mining_speed","keyword":"minimum","expect":"a speed below 0"},
+    {"file":"haft_build/bad-of-nothing.json","kind":"haft_build","path":"$.of","keyword":"minProperties","expect":"a tool of no pieces"},
+    {"file":"haft_build/bad-no-shape.json","kind":"haft_build","path":"$.of.head","keyword":"anyOf","expect":"a place that nothing fits"},
+    {"file":"haft_build/bad-makes-tag.json","kind":"haft_build","path":"$.makes","keyword":"pattern","expect":"a tag where one item belongs"}
   ]
 }

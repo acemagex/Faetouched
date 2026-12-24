@@ -11,6 +11,7 @@ import dev.acemagex.haftandhelm.data.CatalogLoader;
 import dev.acemagex.haftandhelm.data.CatalogValue;
 import dev.acemagex.haftandhelm.data.Catalogs;
 import dev.acemagex.haftandhelm.data.ReadEnv;
+import dev.acemagex.haftandhelm.make.Making;
 import dev.acemagex.haftandhelm.mend.BenchWork;
 import dev.acemagex.haftandhelm.rule.HaftRules;
 import dev.acemagex.haftandhelm.test.TestMode;
@@ -35,8 +36,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.slf4j.Logger;
 
 /**
- * Haft and Helm's entry on both sides: the component {@code haftandhelm:wear}, the item and block classes' hooks, the part,
- * tool, mend and cause files read at each data load and sent to clients, the rule types, and {@code /haftandhelm}. It
+ * Haft and Helm's entry on both sides: the components, the item and block classes' hooks, the part, tool, piece, build, mend and
+ * cause files read at each data load and sent to clients, the rule types, the parts of a made tool as Heddle asks for them, and
+ * {@code /haftandhelm}. It
  * registers no item and no block: a pack does, with {@link WearingItem} and
  * {@link dev.acemagex.haftandhelm.api.block.MendingBenchBlock}.
  */
@@ -51,13 +53,15 @@ public final class HaftAndHelm {
 
         // a client reads again what the server accepted; what there is to say about the files, the server's log has said
         final Catalogs catalogs = new Catalogs(value -> Catalog.read(value.files(), env(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)), line -> { }));
-        final Wearing wearing = new Wearing(catalogs, HaftTypes.WEAR, HaftTypes.HEAD);
+        final Wearing wearing = new Wearing(catalogs, HaftTypes.WEAR, HaftTypes.MADE_OF, HaftTypes.HEAD);
         ItemHooks.install(wearing);
-        final BenchWork benches = new BenchWork(wearing, HaftTypes.BENCH, HaftTypes.LAID);
+        final Making making = new Making(wearing, HaftTypes.BORE);
+        final BenchWork benches = new BenchWork(wearing, making, HaftTypes.BENCH, HaftTypes.LAID);
         BenchHooks.install(benches);
 
         modBus.addListener(RegisterHeddleEvent.class, e -> {
             HaftRules.register(e, wearing);
+            BuiltInRegistries.ITEM.stream().filter(i -> i instanceof WearingItem).forEach(i -> e.parts(i, making::parts));
             catalogs.channel(e.syncChannel(id("catalog"), CatalogValue.STREAM_CODEC, server -> CatalogValue.of(catalogs.server())));
         });
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new CatalogLoader(() -> env(e.getRegistryAccess()), catalogs::server)));
@@ -65,7 +69,7 @@ public final class HaftAndHelm {
         NeoForge.EVENT_BUS.addListener(ItemAttributeModifierEvent.class, wearing::attributes);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.BreakSpeed.class, wearing::digs);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, benches::tick);
-        if (FMLEnvironment.dist.isClient()) HaftClient.start(modBus, wearing, catalogs::client, HaftTypes.HEAD, HaftTypes.BENCH);
+        if (FMLEnvironment.dist.isClient()) HaftClient.start(modBus, wearing, making, catalogs::client, HaftTypes.HEAD, HaftTypes.BENCH);
         if (TestMode.ON) TestMode.start(modBus, wearing);
         LOG.info("Haft and Helm {} loaded", container.getModInfo().getVersion());
     }
@@ -73,7 +77,7 @@ public final class HaftAndHelm {
     private static ReadEnv env(final HolderLookup.Provider registries) {
         return new ReadEnv(HeddleApi.rules(registries), BuiltInRegistries.ITEM::containsKey,
                 item -> BuiltInRegistries.ITEM.get(item) instanceof WearingItem,
-                ability -> ItemAbility.getActions().stream().anyMatch(a -> a.name().equals(ability)));
+                ability -> ItemAbility.getActions().stream().anyMatch(a -> a.name().equals(ability)), BuiltInRegistries.ATTRIBUTE::containsKey);
     }
 
     public static ResourceLocation id(final String path) {

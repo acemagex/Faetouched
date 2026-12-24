@@ -1,12 +1,12 @@
 # Haft and Helm
 
-Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. NeoForge 1.21.1 (`haftandhelm`, package `dev.acemagex.haftandhelm`, version `0.2.1`, MIT).
+Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. NeoForge 1.21.1 (`haftandhelm`, package `dev.acemagex.haftandhelm`, version `0.3.0`, MIT).
 
-**Status:** the item class, wear by part, its symptoms, and mending by hand and at a bench, all from data. Armour and assembly are not built.
+**Status:** the item class, wear by part, its symptoms, and mending by hand and at a bench, all from data; tools put together from pieces and taken apart. Armour is not built.
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.20.0`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.24.0`
 - **Optional:** None
 
 ## Documentation (`docs/`)

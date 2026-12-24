@@ -3,9 +3,10 @@ package dev.acemagex.haftandhelm.wear;
 import dev.acemagex.haftandhelm.data.Part;
 import dev.acemagex.haftandhelm.data.Symptoms;
 import dev.acemagex.haftandhelm.data.Tool;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.core.registries.BuiltInRegistries;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -22,10 +23,13 @@ final class Effects {
 
     private final Supplier<EntityType<FlyingHead>> head;
     private final FlyingHead.Refit refit;
+    private final BiFunction<ItemStack, Symptoms.Flight, ItemStack> flying;
 
-    Effects(final Supplier<EntityType<FlyingHead>> head, final FlyingHead.Refit refit) {
+    /** @param flying what is seen to fly off this tool: a picture, never the piece itself */
+    Effects(final Supplier<EntityType<FlyingHead>> head, final FlyingHead.Refit refit, final BiFunction<ItemStack, Symptoms.Flight, ItemStack> flying) {
         this.head = head;
         this.refit = refit;
+        this.flying = flying;
     }
 
     /** The wear after a use, with each part that slipped at it: one that could, by the state it was used in. */
@@ -53,9 +57,9 @@ final class Effects {
             now.symptoms().sound().ifPresent(s -> play(s, who, 1));
             if (now.fault() && who instanceof Player player) player.displayClientMessage(line.apply(place), true);
             now.symptoms().flies().ifPresent(flight -> {
-                final FlyingHead flying = new FlyingHead(head.get(), who.level(), refit);
-                flying.thrownBy(who, new ItemStack(BuiltInRegistries.ITEM.get(flight.shows())), stack.copy(), place);
-                who.level().addFreshEntity(flying);
+                final FlyingHead lost = new FlyingHead(head.get(), who.level(), refit);
+                lost.thrownBy(who, flying.apply(stack, flight), stack.copy(), place);
+                who.level().addFreshEntity(lost);
             });
         }
     }

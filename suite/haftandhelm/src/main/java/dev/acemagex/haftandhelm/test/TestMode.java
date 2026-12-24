@@ -35,7 +35,7 @@ public final class TestMode {
     public static final boolean ON = Boolean.getBoolean("haftandhelm.test");
 
     /** Each a pickaxe by its speeds; what sets them apart is their tool files. {@code test_plain} has none. */
-    private static final List<String> ITEMS = List.of("test_pick", "test_pick_too", "test_axe", "test_blade", "test_cudgel", "test_plain", "test_maul");
+    private static final List<String> ITEMS = List.of("test_pick", "test_pick_too", "test_axe", "test_blade", "test_cudgel", "test_plain", "test_maul", "test_made", "test_made_long");
 
     /** Four more than an empty hand's 1. */
     private static final ItemAttributeModifiers HITS = ItemAttributeModifiers.builder().add(Attributes.ATTACK_DAMAGE,

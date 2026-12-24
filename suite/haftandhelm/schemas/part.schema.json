@@ -57,7 +57,8 @@
           "additionalProperties": false,
           "description": "As the state begins, the part is seen to fly off. Its owner has it back on by walking into it. Nothing is lost if they never do: a mend puts it back too.",
           "properties": {
-            "shows": { "$ref": "#/$defs/id", "description": "The item that is seen to fly." },
+            "piece": { "$ref": "#/$defs/state", "description": "Where the tool was put together from pieces, the piece at this place is what is seen to fly." },
+            "shows": { "$ref": "#/$defs/id", "description": "The item that is seen to fly from any other tool." },
             "back_to": { "$ref": "#/$defs/state", "description": "The earlier state it is in once it is back on (checked at load)." }
           }
         },

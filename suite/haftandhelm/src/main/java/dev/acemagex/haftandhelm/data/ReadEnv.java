@@ -9,4 +9,5 @@ import net.minecraft.resources.ResourceLocation;
  *
  * @param itemWears whether an item is of the mod's own item class, so that it can wear at all
  */
-public record ReadEnv(RuleReader rules, Predicate<ResourceLocation> itemExists, Predicate<ResourceLocation> itemWears, Predicate<String> abilityExists) { }
+public record ReadEnv(RuleReader rules, Predicate<ResourceLocation> itemExists, Predicate<ResourceLocation> itemWears, Predicate<String> abilityExists,
+        Predicate<ResourceLocation> attributeExists) { }

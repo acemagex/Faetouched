@@ -1,6 +1,7 @@
 // Haft and Helm's first three tools (issue 122; suite/haftandhelm/docs/index.md): a pickaxe, an axe and a sword of parts that
 // borrow the game's iron looks, the mending bench, a whetstone and a rag. All placeholders with plain names. No recipe makes them:
-// `/haftandhelm kit` gives them. Their parts, wear and mends are data/faetouched/haftandhelm/.
+// `/haftandhelm kit` gives them, and `/haftandhelm kit pieces` what they are put together from. Their parts, pieces, wear and mends
+// are data/faetouched/haftandhelm/.
 
 // Without Haft and Helm 0.2.0 or later (the first with a bench) nothing is registered. Without the mod nothing is logged either.
 var HaftBench = null
@@ -31,8 +32,9 @@ if (HaftBench != null) {
     event.createCustom('faetouched:haft_sword', function () {
       return new WearingItem(new Properties().component(Components.TOOL, Sword.createToolProperties()).attributes(Sword.createAttributes(Tiers.IRON, 3, -2.4)))
     })
-    // The two heads are only seen as they fly off: nothing gives one.
-    ;['faetouched:haft_pickaxe_head', 'faetouched:haft_axe_head', 'faetouched:haft_rag'].forEach(function (id) {
+    // What the tools are put together from, each by its piece file, and the rag.
+    ;['faetouched:haft_pickaxe_head', 'faetouched:haft_soft_pickaxe_head', 'faetouched:haft_axe_head', 'faetouched:haft_sword_blade', 'faetouched:haft_sword_hilt',
+      'faetouched:haft_handle', 'faetouched:haft_long_handle', 'faetouched:haft_wedge', 'faetouched:haft_rag'].forEach(function (id) {
       event.createCustom(id, function () { return new VanillaItem(new Properties()) })
     })
     event.createCustom('faetouched:haft_whetstone', function () { return new VanillaItem(new Properties().durability(64)) })

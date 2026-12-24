@@ -42,8 +42,8 @@ In the stack's component `haftandhelm:wear`, by the part's place: `{"edge": {"we
 
 | Command | Level | Returns | What |
 |---|---|---|---|
-| `/haftandhelm list` | 0 | tool files | The parts, tools, mends and causes loaded, and each refused file with its reason |
-| `/haftandhelm held` | 0 | parts | Each part of the held tool, its state, its wear, the metal it has lost and its marks |
+| `/haftandhelm list` | 0 | tool files | The parts, tools, pieces, builds, mends and causes loaded, and each refused file with its reason |
+| `/haftandhelm held` | 0 | parts | Each part of the held tool, its state, its wear, the metal it has lost and its marks, and the pieces it is made of |
 | `/haftandhelm wear <part> <amount>` | 2 | 1 if it has that part | Wears that part of the held tool; below 0 mends it |
 
 ## What other mods make of it

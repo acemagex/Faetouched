@@ -11,6 +11,7 @@ import dev.acemagex.heddle.api.DataFormat;
 import dev.acemagex.heddle.api.Quantity;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -20,10 +21,12 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.Nullable;
 
 /** Reads one file of each kind, or refuses it. What only looks wrong is told to {@code warn}, and the file is kept. */
 final class Readers {
@@ -34,6 +37,8 @@ final class Readers {
     private static final DataFormat TOOL = format("tool");
     private static final DataFormat CAUSE = format("cause");
     private static final DataFormat MEND = format("mend");
+    static final DataFormat PIECE = format("piece");
+    static final DataFormat BUILD = format("build");
 
     /** What a part may lose to grinding where its file does not say. */
     private static final double CAN_LOSE = 0.5;
@@ -98,17 +103,18 @@ final class Readers {
         Optional<Symptoms.Flight> flies = Optional.empty();
         if (s.has("flies")) {
             final JsonObject flight = Json.object(s.get("flies"), at + ".flies");
-            Json.onlyKeys(flight, at + ".flies", List.of("shows", "back_to"));
+            Json.onlyKeys(flight, at + ".flies", List.of("piece", "shows", "back_to"));
             final ResourceLocation shows = Json.id(flight.get("shows"), at + ".flies.shows");
             if (!env.itemExists().test(shows)) throw new Json.Refusal(at + ".flies.shows: no item " + shows + " exists");
-            flies = Optional.of(new Symptoms.Flight(shows, Json.text(flight.get("back_to"), at + ".flies.back_to")));
+            final Optional<String> piece = !flight.has("piece") ? Optional.empty() : Optional.of(Json.name(Json.text(flight.get("piece"), at + ".flies.piece"), at + ".flies.piece"));
+            flies = Optional.of(new Symptoms.Flight(piece, shows, Json.text(flight.get("back_to"), at + ".flies.back_to")));
         }
         return new Symptoms(s.has("mining_speed") ? Json.within(s.get("mining_speed"), at + ".mining_speed", 0, 10) : 1,
                 s.has("damage") ? Json.within(s.get("damage"), at + ".damage", 0, 10) : 1, Json.yes(s.get("works"), at + ".works", true),
                 sound(s, "rattle", at), slips, flies, sound(s, "sound", at));
     }
 
-    private static Optional<ResourceLocation> sound(final JsonObject o, final String key, final String at) {
+    static Optional<ResourceLocation> sound(final JsonObject o, final String key, final String at) {
         return o.has(key) ? Optional.of(Json.id(o.get(key), at.isEmpty() ? key : at + "." + key)) : Optional.empty();
     }
 
@@ -125,15 +131,7 @@ final class Readers {
         }
         if (items.isEmpty()) throw new Json.Refusal("items: at least one item");
 
-        final Map<String, Part> own = new LinkedHashMap<>();
-        for (final Map.Entry<String, JsonElement> e : Json.object(o.get("parts"), "parts").entrySet()) {
-            final String place = Json.name(e.getKey(), "parts");
-            final ResourceLocation part = Json.id(e.getValue(), "parts." + place);
-            if (!parts.containsKey(part)) throw new Json.Refusal("parts." + place + ": no part file " + part + " was loaded");
-            own.put(place, parts.get(part));
-        }
-        if (own.isEmpty() || own.size() > MOST_PARTS) throw new Json.Refusal("parts: 1 to " + MOST_PARTS + " parts, not " + own.size());
-
+        final Map<String, Part> own = places(o, parts);
         final Set<String> abilities = new LinkedHashSet<>();
         for (final JsonElement e : Json.several(o.get("abilities"))) {
             final String ability = Json.text(e, "abilities");
@@ -141,6 +139,33 @@ final class Readers {
             abilities.add(ability);
         }
         return new Tool(id, items, own, abilities, o);
+    }
+
+    /** The key {@code parts} of a tool or a piece: each part file by the place it has. */
+    static Map<String, Part> places(final JsonObject o, final Map<ResourceLocation, Part> parts) {
+        final Map<String, Part> out = new LinkedHashMap<>();
+        for (final Map.Entry<String, JsonElement> e : Json.object(o.get("parts"), "parts").entrySet()) {
+            final String place = Json.name(e.getKey(), "parts");
+            final ResourceLocation part = Json.id(e.getValue(), "parts." + place);
+            if (!parts.containsKey(part)) throw new Json.Refusal("parts." + place + ": no part file " + part + " was loaded");
+            out.put(place, parts.get(part));
+        }
+        if (out.isEmpty() || out.size() > MOST_PARTS) throw new Json.Refusal("parts: 1 to " + MOST_PARTS + " parts, not " + out.size());
+        return out;
+    }
+
+    /** Item IDs and {@code #tags}, one or a list; empty when the key is absent. */
+    static ItemMatch match(@Nullable final JsonElement json, final String where, final ReadEnv env) {
+        final Set<ResourceLocation> items = new LinkedHashSet<>();
+        final Set<TagKey<Item>> tags = new LinkedHashSet<>();
+        for (final JsonElement e : Json.several(json)) {
+            final String text = Json.text(e, where);
+            final ResourceLocation item = Json.id(new JsonPrimitive(text.startsWith("#") ? text.substring(1) : text), where);
+            if (text.startsWith("#")) tags.add(TagKey.create(Registries.ITEM, item));
+            else if (!env.itemExists().test(item)) throw new Json.Refusal(where + ": no item " + item + " exists");
+            else items.add(item);
+        }
+        return new ItemMatch(items, tags);
     }
 
     static Mend mend(final ResourceLocation id, final JsonElement json, final Map<ResourceLocation, Part> parts, final ReadEnv env, final Consumer<String> warn) {
@@ -168,16 +193,8 @@ final class Readers {
         }
         if (mends.isEmpty()) throw new Json.Refusal("parts: at least one part file that was loaded");
 
-        final Set<ResourceLocation> items = new LinkedHashSet<>();
-        final Set<TagKey<Item>> tags = new LinkedHashSet<>();
-        for (final JsonElement e : Json.several(o.get("with"))) {
-            final String text = Json.text(e, "with");
-            final ResourceLocation item = Json.id(new JsonPrimitive(text.startsWith("#") ? text.substring(1) : text), "with");
-            if (text.startsWith("#")) tags.add(TagKey.create(Registries.ITEM, item));
-            else if (!env.itemExists().test(item)) throw new Json.Refusal("with: no item " + item + " exists");
-            else items.add(item);
-        }
-        final boolean bare = items.isEmpty() && tags.isEmpty();
+        final ItemMatch with = match(o.get("with"), "with", env);
+        final boolean bare = with.isEmpty();
         if (bare && where == Mend.Where.BENCH) throw new Json.Refusal("with: a mend at a bench is done with something: an empty hand takes the tool back");
         final int uses = o.has("uses") ? Json.whole(o.get("uses"), "uses", 0, 64) : 0;
         final int dulls = o.has("dulls") ? Json.whole(o.get("dulls"), "dulls", 0, 10_000) : 0;
@@ -189,11 +206,12 @@ final class Readers {
             Json.onlyKeys(m, "mark", List.of("id", "name"));
             mark = Optional.of(new Mend.Mark(Json.name(Json.text(m.get("id"), "mark.id"), "mark.id"), Json.text(m.get("name"), "mark.name")));
         }
-        return new Mend(id, Json.text(o.get("name"), "name"), where, mends, bare ? Optional.empty() : Optional.of(new ItemMatch(items, tags)), to, atLeast,
+        return new Mend(id, Json.text(o.get("name"), "name"), where, mends, bare ? Optional.empty() : Optional.of(with), to, atLeast,
                 Json.whole(o.get("takes"), "takes", 1, MOST_TAKEN), uses, dulls, o.has("grinds") ? Json.within(o.get("grinds"), "grinds", 0, 1) : 0, mark, sound(o, "sound", ""), o);
     }
 
-    static Cause cause(final ResourceLocation id, final JsonElement json, final Map<ResourceLocation, Tool> tools, final ReadEnv env, final Consumer<String> warn) {
+    static Cause cause(final ResourceLocation id, final JsonElement json, final Map<ResourceLocation, Tool> tools, final Collection<Piece> pieces, final ReadEnv env,
+            final Consumer<String> warn) {
         final JsonObject o = Json.file(json, id, CAUSE, List.of("format", "on", "tools", "when", "wear"));
         final Map<String, Cause.On> events = Arrays.stream(Cause.On.values()).collect(Collectors.toMap(Cause.On::key, x -> x));
         final String on = Json.text(o.get("on"), "on");
@@ -208,12 +226,13 @@ final class Readers {
         if (o.has("tools") && about.isEmpty()) throw new Json.Refusal("tools: at least one tool file that was loaded; leave the key out for every tool");
 
         final Optional<Condition> when = o.has("when") ? Optional.of(Json.ok(env.rules().condition(o.get("when")), "when: ")) : Optional.empty();
-        final List<Tool> its = tools.values().stream().filter(t -> about.isEmpty() || about.contains(t.id())).toList();
+        // a piece may bring any tool a part, so what one brings is never told as missing
+        final List<Map<String, Part>> its = Stream.concat(tools.values().stream().filter(t -> about.isEmpty() || about.contains(t.id())).map(Tool::parts), pieces.stream().map(Piece::parts)).toList();
         final Map<String, Quantity> wear = new LinkedHashMap<>();
         for (final Map.Entry<String, JsonElement> e : Json.object(o.get("wear"), "wear").entrySet()) {
             final String place = Json.name(e.getKey(), "wear");
             wear.put(place, Json.ok(env.rules().quantity(e.getValue()), "wear." + place + ": "));
-            if (its.stream().noneMatch(t -> t.parts().containsKey(place))) warn.accept("wear." + place + ": no tool it is about has a part there");
+            if (its.stream().noneMatch(parts -> parts.containsKey(place))) warn.accept("wear." + place + ": no tool it is about has a part there");
         }
         if (wear.isEmpty()) throw new Json.Refusal("wear: at least one part to wear");
         askedStates(o.get("when"), its, warn);
@@ -222,12 +241,12 @@ final class Readers {
     }
 
     /** Warns of each {@code haftandhelm:part_state} anywhere in these rules that none of these tools could ever answer yes to. */
-    private static void askedStates(final JsonElement rule, final List<Tool> tools, final Consumer<String> warn) {
+    private static void askedStates(final JsonElement rule, final List<Map<String, Part>> tools, final Consumer<String> warn) {
         if (rule instanceof JsonArray list) list.forEach(e -> askedStates(e, tools, warn));
         if (!(rule instanceof JsonObject o)) return;
         if (o.get("type") instanceof JsonPrimitive type && type.getAsString().equals(HaftRules.PART_STATE.toString())
                 && o.get("part") instanceof JsonPrimitive place && o.get("at_least") instanceof JsonPrimitive state
-                && tools.stream().map(t -> t.parts().get(place.getAsString())).noneMatch(p -> p != null && p.indexOf(state.getAsString()).isPresent())) {
+                && tools.stream().map(parts -> parts.get(place.getAsString())).noneMatch(p -> p != null && p.indexOf(state.getAsString()).isPresent())) {
             warn.accept("part_state: no tool it is about has a part " + place + " with a state " + state + ", so it never holds");
         }
         o.entrySet().forEach(e -> askedStates(e.getValue(), tools, warn));

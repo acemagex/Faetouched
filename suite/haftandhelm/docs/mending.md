@@ -41,6 +41,8 @@ It has no screen:
 | An empty hand | The tool comes back into that hand, for the player who laid it. Another is told whose it is |
 | Anything else | A line that says to take it with an empty hand, or whose it is. The click is used up, so nothing is placed on the bench unless the player sneaks |
 
+The same bench puts tools together from pieces and knocks them apart: [Putting tools together](making.md#at-the-bench).
+
 A stroke for another mend than the one begun starts that one from its first stroke. A stroke that mends nothing on this tool, or with fewer than the mend uses, costs nothing, and says so. Another player may do the strokes while the owner is in the game. Hoppers and pipes do not reach the tool.
 
 **Use held down** goes on with the strokes, and otherwise does one thing: a tool laid down is not taken up again, and a finished mend is not followed by the next, in the hand as at a bench. After a mend in the hand the other hand does nothing either: a block that mends is not placed. The key counts as let go once no use has come for 8 ticks, and as many more as the player's ping lasts.
@@ -85,14 +87,14 @@ The `loader` line must stand in the model's own file: the game does not take it 
 
 ## A tool is never lost
 
-**The bench only shows the tool.** The tool itself is in its owner's own save (the player attachment `haftandhelm:laid_tools`), beside the inventory, from the tick it leaves the hand to the tick it is back. The game saves a changed chunk within seconds and a player only every few minutes, so a tool that moved from the one file to the other could be in both after a crash, or in neither.
+**The bench only shows the tool.** The tool itself, or each loose piece, is in its owner's own save (the player attachment `haftandhelm:laid_tools`), beside the inventory, from the tick it leaves the hand to the tick it is back. The game saves a changed chunk within seconds and a player only every few minutes, so a tool that moved from the one file to the other could be in both after a crash, or in neither.
 
 | What happens | Where the tool is |
 |---|---|
 | A crash or a logout, at any moment | Wherever the owner's file has it: in the pack, or lying there. The bench's picture is put right when the bench is used with the owner in the game, and a bench that forgot its tool shows it again by itself |
 | The bench is broken or blown up | Back in the owner's pack within half a second, or once they are in the game with that place loaded. Nothing falls to the ground |
 | The bench is moved by a machine | The same. The moved bench goes on showing it, until it is used with the owner in the game |
-| The bench is gone, with no room in the pack | Still in the save, until there is room. Its owner is told every 5 seconds |
+| The bench is gone, with no room in the pack | Still in the save, until there is room. Its owner is told every 5 seconds. Loose pieces come back one by one |
 | The owner dies | Still lying there, still theirs. A last click that comes in after their death does nothing, and nothing is brought back until they live again |
 | The bench is copied by a command or a schematic | One tool. The copy's picture goes when it is used with the owner in the game; until then nobody can use the copy, but it can be broken |
 

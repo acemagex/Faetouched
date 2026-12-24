@@ -1,0 +1,187 @@
+package dev.acemagex.haftandhelm.make;
+
+import dev.acemagex.haftandhelm.data.Build;
+import dev.acemagex.haftandhelm.data.Catalog;
+import dev.acemagex.haftandhelm.data.Piece;
+import dev.acemagex.haftandhelm.wear.Wear;
+import dev.acemagex.haftandhelm.wear.Wearing;
+import dev.acemagex.heddle.api.StackPart;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * What becomes of stacks as pieces are put together and taken apart. It knows no bench and no player, and loses nothing: each
+ * piece's wear goes with it, and all else the tool bore (its name, its enchantments) goes with the piece at the build's first
+ * place, to be the tool's again when that piece is next in one.
+ */
+public final class Making {
+
+    private final Wearing wearing;
+    private final Supplier<DataComponentType<DataComponentPatch>> bore;
+
+    /** @param bore the component a piece keeps the rest of its last tool in */
+    public Making(final Wearing wearing, final Supplier<DataComponentType<DataComponentPatch>> bore) {
+        this.wearing = wearing;
+        this.bore = bore;
+    }
+
+    // ---- what loose pieces are ----
+
+    /** What putting one more piece to some would come to. */
+    public sealed interface Join {
+        /** @param pieces all of them, loose or as the tool they are now */
+        record Fits(List<ItemStack> pieces) implements Join { }
+
+        /** There is a piece at its place already. */
+        record Taken(String place) implements Join { }
+
+        /** No build has it together with the others, or it is no piece. */
+        record Nothing() implements Join { }
+    }
+
+    /** The shape at each place, or nothing where one is no piece or two are of one place. */
+    private static Optional<Map<String, String>> shapes(final Catalog catalog, final List<ItemStack> pieces) {
+        final Map<String, String> out = new LinkedHashMap<>();
+        for (final ItemStack stack : pieces) {
+            final Piece piece = catalog.pieceOf(stack).orElse(null);
+            if (piece == null || out.put(piece.place(), piece.shape()) != null) return Optional.empty();
+        }
+        return Optional.of(out);
+    }
+
+    /** What these could still become, or are: the builds that have a place for all of them. */
+    public static List<Build> builds(final Catalog catalog, final List<ItemStack> pieces, final Build.Fit fit) {
+        return shapes(catalog, pieces).map(now -> catalog.builds().values().stream().filter(b -> b.fit(now) == fit).toList()).orElse(List.of());
+    }
+
+    /** What the loose pieces lack to be that build, by place. */
+    public static List<String> lacks(final Catalog catalog, final List<ItemStack> pieces, final Build build) {
+        return shapes(catalog, pieces).map(build::lacks).orElse(List.of());
+    }
+
+    // ---- together ----
+
+    /**
+     * @param lying a tool, or loose pieces; neither is changed
+     * @param piece one of what is held; a copy of it goes in
+     */
+    public Join join(final Catalog catalog, final List<ItemStack> lying, final ItemStack piece) {
+        final Piece file = catalog.pieceOf(piece).orElse(null);
+        if (file == null || lying.stream().anyMatch(s -> wearing.madeOf(s).unread())) return new Join.Nothing();
+        final List<ItemStack> all = new ArrayList<>(loose(catalog, lying));
+        if (all.stream().anyMatch(s -> catalog.pieceOf(s).filter(p -> p.place().equals(file.place())).isPresent())) return new Join.Taken(file.place());
+        all.add(piece.copyWithCount(1));
+        if (builds(catalog, all, Build.Fit.WHOLE).isEmpty() && builds(catalog, all, Build.Fit.BEGUN).isEmpty()) return new Join.Nothing();
+        return new Join.Fits(settled(catalog, all));
+    }
+
+    /** These loose pieces as they lie: the tool that they are now, or themselves. */
+    public List<ItemStack> settled(final Catalog catalog, final List<ItemStack> pieces) {
+        final List<Build> whole = builds(catalog, pieces, Build.Fit.WHOLE);
+        return whole.isEmpty() ? pieces : List.of(together(catalog, whole.getFirst(), pieces));
+    }
+
+    private ItemStack together(final Catalog catalog, final Build build, final List<ItemStack> pieces) {
+        final ItemStack tool = new ItemStack(BuiltInRegistries.ITEM.get(build.makes()));
+        final Map<String, ItemStack> at = new LinkedHashMap<>();
+        for (final ItemStack stack : pieces) at.put(catalog.pieceOf(stack).orElseThrow().place(), stack.copy());
+        final ItemStack first = at.get(build.of().keySet().iterator().next());
+        final DataComponentPatch before = first.remove(bore.get());
+        if (before != null) tool.applyComponents(before);
+        tool.applyComponents(build.components());
+
+        Wear wear = wearing.wearOf(tool);
+        final Set<String> had = new HashSet<>();
+        final List<MadeOf.In> in = new ArrayList<>();
+        for (final String place : build.places()) {
+            final ItemStack stack = at.get(place);
+            if (stack == null) continue;
+            Wear own = wearing.wearOf(stack);
+            for (final String part : catalog.pieceOf(stack).orElseThrow().parts().keySet()) {
+                if (!had.add(part)) continue;                                           // the first piece's: this one's stays on it
+                wear = wear.with(part, own.part(part));
+                own = own.without(part);
+            }
+            wearing.setWear(stack, own);
+            in.add(new MadeOf.In(place, stack));
+        }
+        wearing.setWear(tool, wear);
+        wearing.setMadeOf(tool, MadeOf.of(in));
+        return tool;
+    }
+
+    // ---- apart ----
+
+    private List<ItemStack> loose(final Catalog catalog, final List<ItemStack> lying) {
+        return lying.size() == 1 ? apart(catalog, lying.getFirst()) : lying;
+    }
+
+    /** A tool's pieces, in its build's order, each as it is now; a stack that was never put together, by itself. */
+    public List<ItemStack> apart(final Catalog catalog, final ItemStack tool) {
+        final MadeOf made = wearing.madeOf(tool);
+        if (made.isEmpty() || made.unread()) return List.of(tool);
+        Wear wear = wearing.wearOf(tool);
+        final List<ItemStack> out = new ArrayList<>();
+        final Set<String> had = new HashSet<>();
+        for (final MadeOf.In in : made.pieces()) {
+            final ItemStack stack = in.stack().copy();
+            Wear own = wearing.wearOf(stack);
+            for (final String part : catalog.pieceOf(stack).map(p -> p.parts().keySet()).orElse(Set.of())) {
+                if (!had.add(part)) continue;
+                own = own.with(part, wear.part(part));
+                wear = wear.without(part);
+            }
+            wearing.setWear(stack, own);
+            out.add(stack);
+        }
+        final ItemStack rest = tool.copy();
+        wearing.setMadeOf(rest, MadeOf.NONE);
+        wearing.setWear(rest, wear);
+        for (final Build build : builds(catalog, out, Build.Fit.WHOLE)) build.components().entrySet().forEach(e -> asNew(rest, e.getKey()));
+        final DataComponentPatch before = rest.getComponentsPatch();
+        if (!before.isEmpty()) out.getFirst().set(bore.get(), before);
+        return out;
+    }
+
+    /** As Heddle asks for them: the place each has, and the piece as it would come out. */
+    public List<StackPart> parts(final ItemStack tool) {
+        final MadeOf made = wearing.madeOf(tool);
+        if (made.isEmpty() || made.unread()) return List.of();
+        final List<ItemStack> out = apart(wearing.here(), tool);
+        return IntStream.range(0, out.size()).mapToObj(i -> new StackPart(made.pieces().get(i).place(), out.get(i))).toList();
+    }
+
+    private static <T> void asNew(final ItemStack stack, final DataComponentType<T> type) {
+        stack.set(type, stack.getPrototype().get(type));
+    }
+
+    /** What that would knock out of a tool, and what would be left of it: nothing out when it is no such tool, or all in it holds. */
+    public record Knocked(List<ItemStack> out, List<ItemStack> left) { }
+
+    public Knocked knocked(final Catalog catalog, final List<ItemStack> lying, final ItemStack with) {
+        final List<ItemStack> out = new ArrayList<>();
+        final List<ItemStack> left = new ArrayList<>();
+        if (lying.size() == 1 && !wearing.madeOf(lying.getFirst()).isEmpty()) {
+            for (final ItemStack piece : apart(catalog, lying.getFirst())) {
+                (catalog.pieceOf(piece).flatMap(Piece::outWith).filter(m -> m.test(with)).isPresent() ? out : left).add(piece);
+            }
+        }
+        return new Knocked(out, settled(catalog, left));
+    }
+
+    /** Whether a loose piece still bears what its last tool did. */
+    public boolean bears(final ItemStack piece) {
+        return piece.has(bore.get());
+    }
+}

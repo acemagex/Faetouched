@@ -1,9 +1,9 @@
 ---
 title: "Haft and Helm (Faetouched Pack Integration)"
-summary: "How Faetouched uses Haft and Helm (0.2.1): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for."
+summary: "How Faetouched uses Haft and Helm (0.3.0): three test tools, the pieces they are made of, the mending bench, what wears and mends them, and the art to come."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_haft.js
   - minecraft/kubejs/server_scripts/faetouched_haft.js
@@ -17,7 +17,7 @@ depends_on:
 
 Haft and Helm (`haftandhelm`) gives tools parts that wear one by one, faults that show, and mending by hand. How it works is in [suite/haftandhelm/docs/index.md](../../../suite/haftandhelm/docs/index.md); this page holds only what the pack adds. The design is [Haft and Helm](../../gameplay/suite-roadmap/haft-and-helm.md).
 
-Everything here is a placeholder: names, numbers, sounds and looks. No recipe makes these items and no other tool changes. `/haftandhelm kit` gives them.
+Everything here is a placeholder: names, numbers, sounds, looks, and which piece goes where. No recipe makes these items and no other tool changes. `/haftandhelm kit` gives the tools and what mends them, `/haftandhelm kit pieces` what they are put together from.
 
 ## The Items
 
@@ -32,6 +32,25 @@ Breaking a block and hitting wear every part, the wrong block for the tool wears
 
 Sound, each tool mines and hits as the game's iron one does. Without the mod's jar the scripts register nothing, and the tag entries are optional.
 
+## The Pieces
+
+Laid on the mending bench in any order they become the tool, and flint or shears take it apart again ([how](../../../suite/haftandhelm/docs/making.md)). The kit's tools are made of the first of each.
+
+| Tool | Needs | Can have |
+|---|---|---|
+| Pickaxe | `haft_pickaxe_head` or `haft_soft_pickaxe_head`; a handle; a wedge or glue | a wrap |
+| Axe | `haft_axe_head`; a handle; a wedge or glue | a wrap |
+| Sword | `haft_sword_blade`, `haft_sword_hilt` | a wrap |
+
+| Piece | Brings | Out with |
+|---|---|---|
+| heads and blade | the edge. The soft head digs slower, hits one weaker and gets nothing from what needs iron | |
+| `haft_handle`, `haft_long_handle` | the haft. The long one reaches a block farther and swings a little slower | |
+| `haft_wedge` | a head that works loose and flies off | flint |
+| slime ball | a glued head: it never flies off, only works loose late, and more slime mends it | nothing: for good |
+| `haft_sword_hilt` | the hilt | flint |
+| leather or a carpet | a slightly quicker swing | shears |
+
 ## Mending
 
 | Where | With | What it does |
@@ -41,6 +60,7 @@ Sound, each tool mines and hits as the game's iron one does. Without the mod's j
 | in the hand | nothing | knocks a lost head back on, still loose |
 | at the bench | whetstone | grinds the edge keen, and takes a little metal for good |
 | at the bench | stick | wedges a head or a hilt tight |
+| at the bench | slime ball | glues a head again |
 | at the bench | gold nugget | fills a cracked haft and leaves a gold seam |
 
 ## Testing
@@ -67,5 +87,6 @@ The tools borrow `minecraft:item/iron_*`, a lost head shows `minecraft:item/stic
 - `haft_seam.png`: laid over the haft once it was filled with gold
 - `haft_pickaxe_head.png`, `haft_axe_head.png`: the head as it flies off
 - `haft_whetstone.png`, `haft_rag.png`
+- `haft_soft_pickaxe_head.png`, `haft_sword_blade.png`, `haft_sword_hilt.png`, `haft_handle.png`, `haft_long_handle.png`, `haft_wedge.png`: the other pieces, each lying alone
 
 A picture laid over the tool may reach its edge: the models that use one name the loader `haftandhelm:layers`, without which it would flicker there ([marks](../../../suite/haftandhelm/docs/mending.md#what-stays)).

@@ -15,6 +15,10 @@ public record ItemMatch(Set<ResourceLocation> items, Set<TagKey<Item>> tags) {
         tags = Set.copyOf(tags);
     }
 
+    boolean isEmpty() {
+        return items.isEmpty() && tags.isEmpty();
+    }
+
     public boolean test(final ItemStack stack) {
         return !stack.isEmpty() && (items.contains(BuiltInRegistries.ITEM.getKey(stack.getItem())) || tags.stream().anyMatch(stack::is));
     }

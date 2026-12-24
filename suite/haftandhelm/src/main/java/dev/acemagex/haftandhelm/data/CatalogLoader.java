@@ -17,7 +17,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
-/** Reads the four folders at each data load, {@code /reload} included. One bad file costs that file and one line in the log. */
+/** Reads the six folders at each data load, {@code /reload} included. One bad file costs that file and one line in the log. */
 public final class CatalogLoader extends SimplePreparableReloadListener<Catalog.Files> {
 
     private static final Logger LOG = LogUtils.getLogger();
@@ -34,8 +34,8 @@ public final class CatalogLoader extends SimplePreparableReloadListener<Catalog.
     @Override
     protected Catalog.Files prepare(final ResourceManager resources, final ProfilerFiller profiler) {
         final Map<String, String> unread = new TreeMap<>();
-        return new Catalog.Files(scan(resources, "part", unread), scan(resources, "tool", unread), scan(resources, "mend", unread),
-                scan(resources, "cause", unread), unread);
+        return new Catalog.Files(scan(resources, "part", unread), scan(resources, "tool", unread), scan(resources, "piece", unread),
+                scan(resources, "build", unread), scan(resources, "mend", unread), scan(resources, "cause", unread), unread);
     }
 
     private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String kind, final Map<String, String> unread) {
@@ -58,7 +58,7 @@ public final class CatalogLoader extends SimplePreparableReloadListener<Catalog.
             else LOG.warn("Haft and Helm: {}", line);
         });
         done.accept(catalog);
-        LOG.info("Haft and Helm: {} part(s), {} tool(s), {} mend(s) and {} cause file(s) read, {} refused",
-                catalog.parts().size(), catalog.tools().size(), catalog.mends().size(), catalog.causes(), catalog.refused().size());
+        LOG.info("Haft and Helm: {} part(s), {} tool(s), {} piece(s), {} build(s), {} mend(s) and {} cause file(s) read, {} refused", catalog.parts().size(),
+                catalog.tools().size(), catalog.pieces().size(), catalog.builds().size(), catalog.mends().size(), catalog.causes(), catalog.refused().size());
     }
 }

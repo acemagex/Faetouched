@@ -1,11 +1,13 @@
 package dev.acemagex.haftandhelm;
 
 import dev.acemagex.haftandhelm.api.block.MendingBenchBlock;
+import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.mend.LaidTools;
 import dev.acemagex.haftandhelm.mend.MendingBenchEntity;
 import dev.acemagex.haftandhelm.wear.FlyingHead;
 import dev.acemagex.haftandhelm.wear.Wear;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -32,6 +34,13 @@ final class HaftTypes {
 
     static final DeferredHolder<DataComponentType<?>, DataComponentType<Wear>> WEAR = COMPONENTS.registerComponentType("wear",
             b -> b.persistent(Wear.CODEC).networkSynchronized(Wear.STREAM_CODEC));
+
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<MadeOf>> MADE_OF = COMPONENTS.registerComponentType("made_of",
+            b -> b.persistent(MadeOf.CODEC).networkSynchronized(MadeOf.STREAM_CODEC));
+
+    /** What a piece keeps of its last tool beside its own wear: what it can no longer read of that is left out, and the piece stays. */
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<DataComponentPatch>> BORE = COMPONENTS.registerComponentType("bore",
+            b -> b.persistent(DataComponentPatch.CODEC.promotePartial(why -> { })).networkSynchronized(DataComponentPatch.STREAM_CODEC));
 
     /** Never saved: it holds nothing, and the tool knows by itself what is off it. One made by the game's own hand (a client) puts nothing back. */
     static final DeferredHolder<EntityType<?>, EntityType<FlyingHead>> HEAD = ENTITIES.register("flying_head", () -> EntityType.Builder

@@ -8,7 +8,7 @@
     { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
     { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
-    { "id": "haftandhelm", "name": "Haft and Helm test switch", "how": "`-Dhaftandhelm.test=true` (Java argument only).", "gates": "`/haftandhelm test ...`, the seven test tools and the test bench" },
+    { "id": "haftandhelm", "name": "Haft and Helm test switch", "how": "`-Dhaftandhelm.test=true` (Java argument only).", "gates": "`/haftandhelm test ...`, the nine test tools and the test bench" },
     { "id": "effluvia", "name": "Effluvia test switch", "how": "`-Deffluvia.test=true` (Java argument only).", "gates": "`/effluvia test ...` and two test clouds, used by the headless tests" },
     { "id": "instinct", "name": "Instinct test switch", "how": "`-Dinstinct.test=true` (Java argument only).", "gates": "`/instinct test ...` and the minds of its three test creatures (husk, cow, villager)" },
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
@@ -258,10 +258,11 @@
       "title": "Check Haft and Helm",
       "blurb": "What wears tools made of parts, and how worn the held one is. Full page: suite/haftandhelm/docs/item-class.md.",
       "commands": [
-        { "cmd": "/haftandhelm list", "does": "The parts, tools, mends and causes loaded, and each refused file with its reason.", "side": "server", "op": 0, "use": "check" },
-        { "cmd": "/haftandhelm held", "does": "Each part of the held tool, its state, its wear, the metal it has lost and its marks.", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/haftandhelm list", "does": "The parts, tools, pieces, builds, mends and causes loaded, and each refused file with its reason.", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/haftandhelm held", "does": "Each part of the held tool, its state, its wear, the metal it has lost and its marks, and the pieces it is made of.", "side": "server", "op": 0, "use": "check" },
         { "cmd": "/haftandhelm wear <part> <amount>", "does": "Wears that part of the held tool; below 0 mends it.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm kit", "does": "Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/haftandhelm kit pieces", "does": "Gives what the test tools are put together from, a mending bench, and what takes them apart.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm test <row>", "does": "Runs one of the server rows with a test tool and prints whether it held.", "side": "server", "op": 2, "use": "check", "switch": "haftandhelm" }
       ]
     },

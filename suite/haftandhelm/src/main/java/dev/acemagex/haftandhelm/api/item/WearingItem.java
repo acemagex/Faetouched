@@ -93,12 +93,12 @@ public class WearingItem extends Item {
 
     @Override
     public float getDestroySpeed(final ItemStack stack, final BlockState state) {
-        return ItemHooks.get().works(stack) ? super.getDestroySpeed(stack, state) : 1;
+        return ItemHooks.get().digSpeed(stack, super.getDestroySpeed(stack, state));
     }
 
     @Override
     public boolean isCorrectToolForDrops(final ItemStack stack, final BlockState state) {
-        return super.isCorrectToolForDrops(stack, state) && ItemHooks.get().works(stack);
+        return super.isCorrectToolForDrops(stack, state) && ItemHooks.get().takes(stack, state);
     }
 
     // ---- what no wear does ----

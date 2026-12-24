@@ -23,9 +23,10 @@ public record Symptoms(double miningSpeed, double damage, boolean works, Optiona
      * @param to the later state it goes to at once */
     public record Slip(double chance, String to) { }
 
-    /** @param shows the item that is seen to fly
+    /** @param piece the place whose piece is seen to fly, where the tool was put together from pieces and has one there
+     * @param shows the item that is seen to fly from any other tool
      * @param backTo the earlier state the part is in once its owner has it back */
-    public record Flight(ResourceLocation shows, String backTo) { }
+    public record Flight(Optional<String> piece, ResourceLocation shows, String backTo) { }
 
     public static final Symptoms NONE = new Symptoms(1, 1, true, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 

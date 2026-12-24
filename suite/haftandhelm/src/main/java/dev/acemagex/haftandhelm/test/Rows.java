@@ -110,7 +110,9 @@ final class Rows {
                 Map.entry("whole", Rows::whole),
                 Map.entry("deployer-breaks", r -> deployer(r, "test_pick", true)),
                 Map.entry("deployer-hits", r -> deployer(r, "test_pick", false))));
-        rows.putAll(new MendRows().rows());
+        final MendRows mends = new MendRows();
+        rows.putAll(mends.rows());
+        rows.putAll(new MakeRows(mends.sounds).rows());
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> {
             if (going.getAsBoolean()) going = () -> true;
         });

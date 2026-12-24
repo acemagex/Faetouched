@@ -3,13 +3,20 @@ package dev.acemagex.haftandhelm.client;
 import dev.acemagex.haftandhelm.HaftAndHelm;
 import dev.acemagex.haftandhelm.data.Catalog;
 import dev.acemagex.haftandhelm.data.Mend;
+import dev.acemagex.haftandhelm.data.Piece;
 import dev.acemagex.haftandhelm.data.Tool;
+import dev.acemagex.haftandhelm.make.Making;
 import dev.acemagex.haftandhelm.mend.MendingBenchEntity;
 import dev.acemagex.haftandhelm.wear.FlyingHead;
 import dev.acemagex.haftandhelm.wear.Wearing;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -17,6 +24,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** The client's half: how a bench, a flying head and a tool's marks are drawn, and the numbers an item model may ask of a tool's wear. */
 public final class HaftClient {
@@ -24,8 +32,13 @@ public final class HaftClient {
     private HaftClient() {
     }
 
-    public static void start(final IEventBus modBus, final Wearing wearing, final Supplier<Catalog> catalog, final Supplier<EntityType<FlyingHead>> head,
+    public static void start(final IEventBus modBus, final Wearing wearing, final Making making, final Supplier<Catalog> catalog, final Supplier<EntityType<FlyingHead>> head,
             final Supplier<BlockEntityType<MendingBenchEntity>> bench) {
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
+            final List<Component> lines = new ArrayList<>(wearing.pieceLines(e.getItemStack()));
+            if (making.bears(e.getItemStack())) lines.add(Component.translatable("haftandhelm.make.bears").withStyle(ChatFormatting.DARK_GRAY));
+            e.getToolTip().addAll(1, lines);
+        });
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(head.get(), ThrownItemRenderer::new);
             e.registerBlockEntityRenderer(bench.get(), BenchRenderer::new);
@@ -46,9 +59,9 @@ public final class HaftClient {
      * picks a model, so they may be named as late as this, once the server has said which there are.
      */
     private static void properties(final Catalog catalog, final Wearing wearing) {
-        catalog.tools().values().stream().flatMap(t -> t.parts().keySet().stream()).distinct().forEach(place ->
+        Stream.concat(catalog.tools().values().stream().map(Tool::parts), catalog.pieces().values().stream().map(Piece::parts)).flatMap(parts -> parts.keySet().stream()).distinct().forEach(place ->
                 ItemProperties.registerGeneric(HaftAndHelm.id("state/" + place), (stack, level, who, seed) -> {
-                    final Tool tool = catalog.toolOf(stack).orElse(null);
+                    final Tool tool = wearing.toolOf(stack, catalog).orElse(null);
                     return tool == null || !tool.parts().containsKey(place) ? -1 : wearing.wearOf(stack).index(tool, place);
                 }));
         catalog.mends().values().stream().flatMap(m -> m.mark().stream()).map(Mend.Mark::id).distinct().forEach(mark ->

@@ -12,7 +12,38 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "faetouched:haft_pickaxe"
+          "name": "faetouched:haft_pickaxe",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "haftandhelm:made_of": [
+                  {
+                    "place": "head",
+                    "item": {
+                      "id": "faetouched:haft_pickaxe_head",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "place": "haft",
+                    "item": {
+                      "id": "faetouched:haft_handle",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "place": "joint",
+                    "item": {
+                      "id": "faetouched:haft_wedge",
+                      "count": 1
+                    }
+                  }
+                ],
+                "minecraft:rarity": "uncommon"
+              }
+            }
+          ]
         }
       ]
     },
@@ -21,7 +52,37 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "faetouched:haft_axe"
+          "name": "faetouched:haft_axe",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "haftandhelm:made_of": [
+                  {
+                    "place": "head",
+                    "item": {
+                      "id": "faetouched:haft_axe_head",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "place": "haft",
+                    "item": {
+                      "id": "faetouched:haft_handle",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "place": "joint",
+                    "item": {
+                      "id": "faetouched:haft_wedge",
+                      "count": 1
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -30,7 +91,30 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "faetouched:haft_sword"
+          "name": "faetouched:haft_sword",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "haftandhelm:made_of": [
+                  {
+                    "place": "blade",
+                    "item": {
+                      "id": "faetouched:haft_sword_blade",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "place": "hilt",
+                    "item": {
+                      "id": "faetouched:haft_sword_hilt",
+                      "count": 1
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -44,6 +128,30 @@
             {
               "function": "minecraft:set_components",
               "components": {
+                "haftandhelm:made_of": [
+                  {
+                    "place": "head",
+                    "item": {
+                      "id": "faetouched:haft_pickaxe_head",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "place": "haft",
+                    "item": {
+                      "id": "faetouched:haft_handle",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "place": "joint",
+                    "item": {
+                      "id": "faetouched:haft_wedge",
+                      "count": 1
+                    }
+                  }
+                ],
+                "minecraft:rarity": "uncommon",
                 "haftandhelm:wear": {
                   "edge": {
                     "wear": 158

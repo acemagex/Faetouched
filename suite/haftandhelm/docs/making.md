@@ -1,0 +1,104 @@
+---
+title: "Haft and Helm: Putting Tools Together & Taking Them Apart"
+summary: "Piece and build files, how a mending bench puts a tool together and knocks it apart, what stays with each piece, and what other mods can ask."
+kind: reference
+status: active
+updated: 2026-12-24
+covers:
+  - suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/**
+  - suite/haftandhelm/schemas/piece.schema.json
+  - suite/haftandhelm/schemas/build.schema.json
+depends_on:
+  - suite/haftandhelm/docs/data-files.md
+  - suite/haftandhelm/docs/mending.md
+---
+
+# Putting tools together
+
+A tool may be put together from pieces: any items, each a real stack that stays in the tool and comes out of it again. Two kinds of file say what fits. They are read with the others ([Parts, tools, mends and causes](data-files.md)), after the tools, and refused by the same rules. `make/Making.java` holds what becomes of the stacks. It knows no block, player or click.
+
+## A piece: `data/<namespace>/haftandhelm/piece/<path>.json`
+
+What an item is to a tool. Any item will do, the game's own included.
+
+<!-- schema: haft_piece -->
+```json
+{
+  "format": 1,
+  "items": "mypack:bronze_pick_head",
+  "place": "head",
+  "shape": "pick",
+  "parts": { "edge": "mypack:bronze_edge" },
+  "mining_speed": 1.2,
+  "too_hard": "#minecraft:needs_diamond_tool",
+  "attributes": { "minecraft:generic.attack_damage": 1 },
+  "sound": "minecraft:block.anvil.hit"
+}
+```
+
+| Key | What |
+|---|---|
+| `items` | An item, a `#tag` or a list. Two files may not name the same item: the second is refused. An ID counts before a tag |
+| `place` | Where in a tool it goes. A tool has one piece at each place |
+| `shape` | What build files ask for at that place |
+| `parts` | The parts it brings, by their place on the tool, and the part file of each. They stand in the stead of the tool file's own. Of two pieces that bring the same one, the first in the build counts |
+| `mining_speed` | How fast the tool digs with it, against its item's own speed; those of all its pieces multiply. Left out, 1 |
+| `too_hard` | A `#tag` of blocks that give nothing to a tool with this piece |
+| `attributes` | What it adds to the holder's attributes. Added to the item's own attack damage or speed where it has one, so the tooltip shows one number |
+| `out_with` | What knocks it out: an item, a `#tag` or a list. Left out, nothing does, as with glue |
+| `sound` | A sound as it goes in or comes out. Left out, a knock on wood |
+
+A piece whose item is worn, named or enchanted keeps all that. One with a joint that brings a part can work loose: the joint's part file has the symptoms, and in its `flies`, `"piece": "head"` shows this tool's own head as it goes ([Symptoms](data-files.md#symptoms)).
+
+## A build: `data/<namespace>/haftandhelm/build/<path>.json`
+
+Which pieces together are which tool.
+
+<!-- schema: haft_build -->
+```json
+{
+  "format": 1,
+  "of": { "head": "pick", "haft": ["short", "long"], "joint": ["wedge", "glue"] },
+  "may_have": { "wrap": "cloth" },
+  "makes": "mypack:pickaxe",
+  "components": { "minecraft:rarity": "uncommon" }
+}
+```
+
+| Key | What |
+|---|---|
+| `of` | The places it needs a piece at, and the shape or shapes that fit there. The piece at the first keeps the tool's name (below) |
+| `may_have` | The same for places it can do without |
+| `makes` | The item it is then: of the mod's class, and named by a [tool file](data-files.md). The item decides its look, its abilities and what it may be enchanted with, so a pack that wants a long axe to be another weapon gives it another item and another build |
+| `components` | Components the made tool has, another mod's too. They go when it is taken apart |
+
+Two builds that one set of pieces could both be are refused, the later by its ID. A shape that no piece file has is warned of. Builds stay on the server.
+
+## At the bench
+
+The [mending bench](mending.md#at-a-mending-bench) does both, with no screen. Any order will do.
+
+| Use it with | What happens |
+|---|---|
+| A piece, on a bare bench | It lies there. A line says what it can become |
+| A piece that fits with what lies there | It goes in. As soon as the pieces are all a build needs, they are that tool. A piece from `may_have` goes on a finished tool the same way. A line says which tool it is, or what is still lacking |
+| What knocks a piece of the tool out | Every such piece goes to its owner's pack. What is left is still a tool, if that is a build, or loose pieces. Without room in the pack for all of them nothing happens |
+| An empty hand | The tool, or the loose piece laid last |
+
+Where a click could do several of these, the first in this order is done: the held piece goes in, it knocks a piece out, it is a stroke of a [mend](mending.md). Only the player whose pieces lie there adds to them, knocks them apart or takes them. Loose pieces are not mended. They are as safe on the bench as a tool is ([A tool is never lost](mending.md#a-tool-is-never-lost)).
+
+The names of places in those lines are the words of the files (`joint`), or the translations `haftandhelm.place.<place>` where a pack has them.
+
+## What stays with a piece
+
+- **Wear, lost metal and marks** go with the piece that brings the part, into the tool and out of it. So a head keeps its dull edge on a new haft, and a new wedge is a tight one.
+- **All else** (the tool's name, its enchantments, the wear of parts that no piece brings) stays with the piece at the first place of `of`, and is the next tool's that this piece is in. Its tooltip says so. The component is `haftandhelm:bore`.
+- **The stack itself:** a piece with a name of its own has it still when it comes out.
+
+A made tool has the component `haftandhelm:made_of`, a list of `{"place": "head", "item": {"id": ..., "count": 1}}`, and a loot table or a command may give one: that is all it takes to make a tool that can be taken apart. A tool without it is whole, and nothing comes out of it. What the pieces do is read from their files each time, so a changed file changes the tools that are there already.
+
+**A piece that the game cannot read** (its mod was taken out) stays in the tool as it was written. The tool works on without what that piece did, and is not taken apart until the piece can be read again. A piece that no file names any more does nothing and comes out as it went in, when another is knocked out.
+
+## For other mods
+
+[Heddle](../../heddle/docs/stack-parts.md) answers what a tool is made of: `HeddleApi.parts().of(stack)` gives each piece by its place, as worn as it is. The stacks are copies. `/haftandhelm list` shows the piece and build files, and `/haftandhelm held` what the held tool is made of.

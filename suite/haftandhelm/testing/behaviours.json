@@ -99,6 +99,61 @@
       "name": "bench-kept",
       "says": "The strokes a tool has had are saved with the bench.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/MendingBenchEntity.java"
+    },
+    {
+      "name": "loose-one-by-one",
+      "says": "An empty hand takes loose pieces up one by one, the last laid first, and the rest are what they are without it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "make-said",
+      "says": "Whoever lays a piece reads what the pieces are now, could become, or still lack.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "make-kept",
+      "says": "The pieces are saved and sent in the tool as the stacks they are, and read again the same.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/MadeOf.java"
+    },
+    {
+      "name": "knock-room",
+      "says": "Nothing is knocked out of a tool while its owner's pack has no room for it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "piece-itself",
+      "says": "What comes out of a tool is the very stack that went in.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "bears",
+      "says": "A tool's name and enchantments wait on the first piece of its build, and are the next tool's that this piece is in.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "wear-travels",
+      "says": "The wear, the lost metal and the marks of a part go with the piece that brings it, out of a tool and into the next.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "loose-kept",
+      "says": "All the loose pieces of a bench are in their owner's own save, and come back one by one as there is room when the bench is gone.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/LaidTools.java"
+    },
+    {
+      "name": "make-owner",
+      "says": "Only the one whose pieces lie there adds to them or knocks them apart.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "made-unread",
+      "says": "A piece whose mod is away stays in its tool as it was written, and that tool works on and is not taken apart.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/MadeOf.java"
+    },
+    {
+      "name": "made-heddle",
+      "says": "Every mod can ask Heddle for the pieces of a tool, each by its place and as worn as it is.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/HaftAndHelm.java"
     }
   ]
 }

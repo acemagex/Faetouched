@@ -227,6 +227,18 @@
    "#7a7a7a",
    "#b8b8b8",
    "#ececec"
+  ],
+  "haft_wood": [
+   "#3b2a14",
+   "#6b4f2a",
+   "#8f6d3c",
+   "#b08a52"
+  ],
+  "haft_copper": [
+   "#5a2a18",
+   "#a04f30",
+   "#cf7350",
+   "#f0a580"
   ]
  },
  "textures": [
@@ -799,6 +811,36 @@
    "id": "faetouched:item/haft_axe_head",
    "template": "haft_axe_head",
    "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_soft_pickaxe_head",
+   "template": "haft_pickaxe_head",
+   "palette": "haft_copper"
+  },
+  {
+   "id": "faetouched:item/haft_sword_blade",
+   "template": "haft_sword_blade",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_sword_hilt",
+   "template": "haft_sword_hilt",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_handle",
+   "template": "haft_handle",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_long_handle",
+   "template": "rod",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_wedge",
+   "template": "haft_wedge",
+   "palette": "haft_wood"
   },
   {
    "id": "faetouched:item/haft_whetstone",

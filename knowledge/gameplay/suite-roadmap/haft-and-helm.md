@@ -1,6 +1,6 @@
 ---
 title: Haft and Helm (Phase 5 Equipment Mod)
-summary: "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings."
+summary: "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench, assembly from nested pieces. Planned: armour, cloth linings."
 kind: proposal
 status: draft
 updated: 2026-12-24
@@ -15,7 +15,7 @@ relates_to:
 
 # Haft and Helm (Phase 5 Equipment Mod)
 
-**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, and mending by hand and at a bench; **only three test tools use it** ([in the pack](../../technical/suite-bridges/suite-haftandhelm.md)), and assembly and armour are not built.
+**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, mending by hand and at a bench, and [tools put together from pieces](../../../suite/haftandhelm/docs/making.md); **only three test tools use it** ([in the pack](../../technical/suite-bridges/suite-haftandhelm.md)), and armour is not built.
 
 ## Goal & Scope
 
@@ -41,12 +41,12 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
 Composite item rendering is the highest-cost piece (4–6 weeks, mostly rendering/art) and must **not** gate gameplay validation:
 
 1. **Wear slice (built, [three test tools and the bench](../../technical/suite-bridges/suite-haftandhelm.md)):** physical wear states, symptoms, and the mending bench on fixed tools first: new pack items that borrow vanilla looks, so no live tool or recipe changes. **Author play stop:** *"Is physical upkeep a pleasure or a nag?"*
-2. **Phase 5 full assembly & composite drawing:** Roll out the parts' storage in its own components (read through Heddle's stack parts), the in-world assembly loop (exact crafting ritual deferred until Phase 5 per author call, 2026-11-30), linings, and multi-layer tinted item rendering (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
+2. **Phase 5 full assembly & composite drawing:** Built: the pieces' storage in the tool's own components (read through Heddle's stack parts), and the in-world loop on the mending bench: pieces are laid down one by one, and the right item knocks one out again. To come: linings, and multi-layer tinted item rendering (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
 3. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
 
 ## Pending Spikes & Open Questions
 
-- **Assembly loop & open craft calls:** Exact in-world assembly interaction; and plain item renaming's new home once anvil screens retire.
+- **Open craft calls:** plain item renaming's new home once anvil screens retire.
 
 ## Sources
 
