@@ -141,7 +141,7 @@ const MUTANTS = [
   { name: 'reveal: the beat face left tinted', file: JAVA + 'step/Reveal.java',
     from: '        less.remove(face);', to: '', expect: 'Vein05Test' },
   { name: 'reveal: the key handed to the target kind', file: JAVA + 'data/Readers.java',
-    from: '\"watch\", \"reveal\", \"session\");', to: '\"watch\", \"session\");', expect: 'Vein05Test' },
+    from: '"watch", "reveal", "session", "placed_from", "pattern");', to: '"watch", "session", "placed_from", "pattern");', expect: 'Vein05Test' },
   { name: 'reveal: the colour pinned to the pack teal', file: JAVA + 'data/Readers.java',
     from: 'return DataResult.success(Reveal.Look.tint(colour));', to: 'return DataResult.success(Reveal.Look.tint(0x3840D8C8));', expect: 'Vein05Test' },
   { name: 'reveal: dropped from the summary', file: JAVA + 'net/Summary.java',

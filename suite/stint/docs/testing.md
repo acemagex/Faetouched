@@ -18,9 +18,9 @@ Stint is verified across JUnit tests, dedicated mechanic mutants, schema/typing 
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :stint:test` or `node tools/suite.js check`. Fifty-eight test classes verify:
+Run with `./suite/gradlew -p suite :stint:test` or `node tools/suite.js check`. Fifty-nine test classes verify:
 
-- **Core library & persistence:** Target/sequence readers (`StintLoaderTest`: a file that is not JSON is refused by name), builder's floor validation, `stint_records.dat` serialization & forward-version freeze, sync summary size caps (`≤ 8 KiB`), world clock deadlines, input draw/return, held-zone failure rules, and live-session `ActBucketsTest`.
+- **Core library & persistence:** Target/sequence readers (`StintLoaderTest`: a file that is not JSON is refused by name), builder's floor validation, `stint_records.dat` serialization & forward-version freeze, sync summary size caps (`≤ 8 KiB`), world clock deadlines, input draw/return, held-zone failure rules, whether a stint begins at all (`BeginsTest`), which target file a workpiece goes by (`CraftReadTest`), and live-session `ActBucketsTest`.
 - **Vein mechanics:** `BeatAndDriveTest`, `RecallTest`, `SetPropsTest`, `ChiselTest` (click radius, progressive spread, cut grain), `ClockTest`, `FinishReadTest` (lit-web block-by-block completion), sphere layout & web wrapping.
 - **Carving, tracing & patterns:** `CarveDataTest`, `CarvingTest`, `CarvedIdentityTest`, `CarveDragPredictTest`, `CarveSweepTest` (walking drag face-skip regression), `CarveShownAndLoadTest`, `TraceStrokeTest`, `StrokeTest` (a trace of one stroke), `OptionalTraceTest`, `EditorInputTest` (box/push-pull/undo), `PortalFrameTest` (a portal's view of another dimension changes no stroke), `TurnTest` and `ReplayTest` (a recorded carving played at a turned piece), and `SceneRegistrationTest` (source check ensuring every client scene Stint renders is registered).
 

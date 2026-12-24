@@ -30,8 +30,9 @@ A craft is a stint that takes things from the player and gives something new (0.
 
 ## Inputs
 
-A step's `input` is one input or a list of 1 to 8. All of a list is drawn at once as the step begins, or none of it: a player who lacks one is told which, and the step waits for the next touch.
+A step's `input` is one input or a list of 1 to 8. All of a list is drawn at once as the step begins, or none of it: a player who lacks one is told which, and the step waits for the next touch (as a stint's first step: [below](#a-first-step-that-refuses)).
 
+- **The held stack is drawn from first** (0.21.0), then the first slot that fits, the off hand last. Of two woods that would both do, the player takes the one in hand.
 - **One item never counts twice.** Inputs that name an item choose before those that name a tag; otherwise the first in the file does. Two overlapping tags can therefore fall short where the other order would do, so put the narrower one first.
 - **`name`** (1 to 64 lower-case letters, digits and underscores) lets every later rule of the stint read what was drawn: a rule with `"subject": "metal"` is asked about that stack. It works in `yield` and `remains.run`, and in the `needs`, `length` and counts of **later** steps. A step's own are worked out before it draws, when its names mean nothing yet and a number read by one is 0. Where an input came from several stacks, the name means the first.
 - **A `stint:set_props` step takes one input**, since its count is the number of props. So does any step type that draws for itself.
@@ -56,6 +57,34 @@ On a [workpiece](carving-and-tracing.md) a player placed from an item, every rul
   "yield": [ { "run": { "type": "mypack:name_after_wood", "wood": "placed_from", "subject": "bow" } } ],
   "remains": { "items": [ { "id": "minecraft:stick", "count": 2 } ], "consume": true } }
 ```
+
+## A first step that refuses
+
+A stint's open steps are asked before it begins (0.21.0). When each refuses (its `needs`, its type, a missing input), nothing begins: the player reads why, holds nothing and keeps the target they held elsewhere, no begin is told, and anyone may try next.
+
+- **Its numbers stay.** What the target file's `numbers` drew is kept for the next begin, so asking again draws no better ones. A zone and a workpiece draw anew, since they are staked or placed anew.
+- **One step is enough.** Of several open from the start, the stint begins with those that can.
+- **A mark has begun.** After `stint:mark` the stint is under way, so a second step that refuses waits for the next touch, and the player holds the target. Where a craft must not be held without its tool or its material, let that step be the first.
+
+## Which workpieces a target file is for
+
+Every workpiece is the same block, so by `blocks` alone the first file by ID takes them all. Since 0.21.0 a file can say which it is for:
+
+<!-- schema: stint_target -->
+```json
+{ "format": 1, "kind": "heddle:block_blob", "blocks": "stint:workpiece", "max_size": 2, "floor": "none",
+  "placed_from": ["#minecraft:birch_logs", "minecraft:jungle_log"], "pattern": "mypack:longbow", "sequence": "mypack:carve/longbow" }
+```
+
+| Key | Meaning |
+|---|---|
+| `placed_from` | The item the piece was [placed from](#the-item-a-workpiece-was-placed-from): an ID, a `#tag`, or a list of 1 to 64, any of which will do. An item that does not exist refuses the file. A piece placed by code has none |
+| `pattern` | The pattern the piece was placed to be carved into: an ID, or a list of 1 to 64 |
+
+- **A file that asks for both is asked first,** then one that asks for either, then the rest; equal ones by ID. So one file without either key can stand for every other wood.
+- **Every piece of the target must fit.** A file they do not all fit is passed over as if it were not there, also when a mod names it outright (`StintApi.stints().begin` answers `NotThis`).
+- **What is under way stays.** A stint in play goes on under its own file, and so does a piece put down half worked, or one reset by an operator.
+- Both keys are refused on `heddle:zone` and `heddle:entity`, which are made of no blocks.
 
 ## Results
 
