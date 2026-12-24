@@ -268,7 +268,7 @@
       "from": "if (Objects.equals(rest.get(e.getKey()), e.getValue().orElse(null))) asNew(rest, e.getKey());", "to": "if (e.getValue().isPresent()) asNew(rest, e.getKey());" },
     { "name": "a build bakes on again what was taken off", "key": "haftandhelm/components-off", "row": "haft-components-off",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java",
-      "from": "else if (rest.getComponentsPatch().get(e.getKey()) == null) put(", "to": "else if (false) put(" },
+      "from": "else if (gave != null && rest.getComponentsPatch().get(e.getKey()) == null) put(", "to": "else if (false) put(" },
     { "name": "nothing waits under a piece", "key": "haftandhelm/wear-waits", "row": "haft-wear-waits",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java",
       "from": "            in.add(new MadeOf.In(place, stack));", "to": "            wearing.setWear(stack, Wear.NONE); in.add(new MadeOf.In(place, stack));" },

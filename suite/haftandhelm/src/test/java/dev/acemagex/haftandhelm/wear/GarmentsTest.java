@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.common.collect.ImmutableMultimap;
-import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
@@ -87,13 +86,34 @@ class GarmentsTest {
         final AttributeMap body = new AttributeMap(AttributeSupplier.builder().add(Attributes.ARMOR).add(Attributes.MOVEMENT_SPEED, 1).add(Attributes.LUCK).build());
         body.addTransientAttributeModifiers(ImmutableMultimap.of(Attributes.MOVEMENT_SPEED, adds(OURS, -0.5), Attributes.ARMOR, adds(OWN, 6), Attributes.ARMOR, adds(OTHER, 2)));
 
-        Bodies.anew(body, Set.of(OURS, OWN), ImmutableMultimap.of(Attributes.ARMOR, adds(OWN, 3), Attributes.LUCK, adds(OURS, 1)));
+        Bodies.anew(body, ImmutableMultimap.of(Attributes.ARMOR, OWN), ImmutableMultimap.of(Attributes.ARMOR, adds(OWN, 3), Attributes.LUCK, adds(OURS, 1)));
         assertEquals(1, body.getValue(Attributes.MOVEMENT_SPEED), "what no file gives any more is gone");
         assertEquals(5, body.getValue(Attributes.ARMOR), "the coat's own counts once, and the helmet's stays");
         assertEquals(1, body.getValue(Attributes.LUCK));
 
-        Bodies.anew(body, Set.of(OURS, OWN), ImmutableMultimap.of());
+        Bodies.anew(body, ImmutableMultimap.of(Attributes.ARMOR, OWN), ImmutableMultimap.of());
         assertFalse(body.hasModifier(Attributes.ARMOR, OWN));
         assertTrue(body.hasModifier(Attributes.ARMOR, OTHER));
+    }
+
+    /** A coat laid off in the very tick of the reload is in no slot any more, and the game has yet to take off what it gave. */
+    @Test
+    void whatIsOursGoesFromABodyThatWearsNothingNow() {
+        final AttributeMap body = new AttributeMap(AttributeSupplier.builder().add(Attributes.ARMOR).add(Attributes.MOVEMENT_SPEED, 1).build());
+        body.addTransientAttributeModifiers(ImmutableMultimap.of(Attributes.MOVEMENT_SPEED, adds(OURS, -0.5), Attributes.ARMOR, adds(OTHER, 2)));
+        Bodies.anew(body, ImmutableMultimap.of(), ImmutableMultimap.of());
+        assertEquals(1, body.getValue(Attributes.MOVEMENT_SPEED));
+        assertEquals(2, body.getValue(Attributes.ARMOR), "another's stays");
+    }
+
+    /** A name that a coat's own armour has may be another's on another attribute. */
+    @Test
+    void aStacksOwnNameIsTakenOffItsOwnAttributeAlone() {
+        final AttributeMap body = new AttributeMap(AttributeSupplier.builder().add(Attributes.ARMOR).add(Attributes.LUCK).build());
+        body.getInstance(Attributes.LUCK).addPermanentModifier(adds(OWN, 4));
+        body.addTransientAttributeModifiers(ImmutableMultimap.of(Attributes.ARMOR, adds(OWN, 6)));
+        Bodies.anew(body, ImmutableMultimap.of(Attributes.ARMOR, OWN), ImmutableMultimap.of(Attributes.ARMOR, adds(OWN, 3)));
+        assertEquals(3, body.getValue(Attributes.ARMOR));
+        assertEquals(4, body.getValue(Attributes.LUCK));
     }
 }
