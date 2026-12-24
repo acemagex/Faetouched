@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 337,
-  "total_kb": 2164.7,
+  "doc_count": 338,
+  "total_kb": 2168.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1168,7 +1168,9 @@
         "knowledge/technical/suite-bridges/suite-qualia.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ],
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md"
@@ -1350,6 +1352,28 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/grades-in-use.md": {
+      "id": "knowledge/gameplay/professions/grades-in-use.md",
+      "title": "Grades in Use",
+      "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 3934,
+      "kb": 3.8,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/materials/metals-and-ores.md",
+        "suite/qualia/docs/recipes.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/vein-by-ear.md",
+        "knowledge/gameplay/professions/reusable-patterns.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/gameplay/professions/index.md": {
       "id": "knowledge/gameplay/professions/index.md",
       "title": "Professions",
@@ -1357,8 +1381,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5211,
-      "kb": 5.1,
+      "bytes": 5328,
+      "kb": 5.2,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1398,7 +1422,9 @@
         "knowledge/gameplay/progression/contracts-and-choices.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ]
     },
     "knowledge/gameplay/professions/smithing-by-colour.md": {
       "id": "knowledge/gameplay/professions/smithing-by-colour.md",
@@ -1448,6 +1474,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/professions/grades-in-use.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -7137,7 +7164,9 @@
         "suite/qualia/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ],
       "related_by": []
     },
     "suite/qualia/docs/rules.md": {
