@@ -88,7 +88,7 @@ Read by me, all 57. Their texts are untouched.
 
 ## Left for Open Pull Requests
 
-A mend here would have clashed with a request that is open, so these wait for it. I tried all mends against each of the 13 open requests: none gets a new conflict.
+A mend here would have clashed with a request that is open, so these wait for it. I tried all mends against each of the 22 requests open on 2026-12-24: no page gets a new conflict. Requests 192 and 219 get one in a generated file, which `tools/merge-train.js` writes anew.
 
 | Pull request | What it should still mend |
 |---|---|
@@ -99,7 +99,7 @@ A mend here would have clashed with a request that is open, so these wait for it
 
 ## False Alarms
 
-- **The machine part:** I judged all 127 findings against the pages and the code. 5 were right as they stood (3.9%), two of them among the 79 "sure" ones. That flatters the tool, because its rules were tuned on these same pages. On pages it had not seen, the 13 open pull requests, it raised seven new findings, and two were wrong. Both came from the rule `twice`, which has been narrowed since.
+- **The machine part:** I judged all 127 findings against the pages and the code. 5 were right as they stood (3.9%), two of them among the 79 "sure" ones. That flatters the tool, because its rules were tuned on these same pages. On pages it had not seen, the 13 pull requests then open, it raised seven new findings, and two were wrong. Both came from the rule `twice`, which has been narrowed since. Ten requests opened after that (215 to 224, 39 changed pages): nothing new, so no false alarm.
 - **The reading pass:** the task asked for a sample; I judged all 195 findings. 5 are doubtful (2.6%), none is plainly false: A19 (read together the two pages agree: the routing page itself leaves a Gemini run to the author); B25 (the list may be meant as examples); B27 (it rests on a pull request that is still open); C25 (the sentence can be read as a rule for values to come); G11 (the 36 counted the six cast spells; the two held ones were added to the list above later. Mended all the same, since the page no longer says so). The program that checks quotes struck out none in the end; the readers had mended their quotes with it before.
 - **How far to trust that:** the judge and the readers are the same kind of model, so a shared blind spot would not show. 8 findings tell what another one tells.
 
