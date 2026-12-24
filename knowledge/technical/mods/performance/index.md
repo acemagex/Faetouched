@@ -10,6 +10,8 @@ updated: 2026-12-24
 
 Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries.
 
+Research: [every performance mod for 1.21.1](../../../../reference/research/2026-12-24-performance-mods.md) and [Java memory and collectors](../../../../reference/research/2026-12-24-java-memory.md) (2026-12-24, proposals only).
+
 | Mod | Summary |
 |---|---|
 | [Azimuth API](azimuth.md) | Create addon API library that extends the capability and accessibility of Create's systems. |
