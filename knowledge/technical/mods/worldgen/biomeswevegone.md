@@ -3,7 +3,7 @@ title: "Oh The Biomes We've Gone"
 summary: "Sequel to Oh The Biomes You'll Go, with 50+ new biomes."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/biomeswevegone/misc.json
   - minecraft/config/biomeswevegone/mob_spawn.json
@@ -22,7 +22,7 @@ covers:
 
 ## Role in the pack
 
-No pack-specific role decided yet. It shares the overworld with Biomes O' Plenty and Regions Unexplored through TerraBlender regions, with RU replacing parts of vanilla's slots by Lithostitched injectors ([decision 0012](../../../decisions/0012-disabling-biomes.md), "Context"; [worldgen](../../../world/worldgen/index.md)). In the `/biome share` run of 2026-11-20 (radius 50,000, Y 64, all samples, oceans included: `minecraft:ocean` alone 7.4%) the shares were vanilla 35.9%, Regions Unexplored 19.1%, Oh The Biomes We've Gone 18.6% and Biomes O' Plenty 12.7%; `biome-share.json` is rewritten by every `/biome share` run, so rerun before citing.
+No pack-specific role decided yet. It shares the overworld with Biomes O' Plenty and Regions Unexplored through TerraBlender regions, with RU replacing parts of vanilla's slots by Lithostitched injectors ([decision 0012](../../../decisions/0012-disabling-biomes.md), "Context"; [worldgen](../../../world/worldgen/index.md)). The measured shares: [Biomes and injectors](../../../world/worldgen/biomes-and-injectors.md).
 
 ## Dependencies
 

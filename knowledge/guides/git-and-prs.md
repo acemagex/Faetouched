@@ -3,7 +3,7 @@ title: Git, Branches & Pull Requests
 summary: Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - tools/task.js
   - tools/merge-train.js
@@ -25,7 +25,7 @@ Faetouched is a public repository at [github.com/acemagex/Faetouched](https://gi
 
 ## What Is Tracked
 
-Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minecraft/kubejs/`, `minecraft/config/`, `minecraft/defaultconfigs/`, `minecraft/mods/.index/*.pw.toml`, `reference/modlist.csv`, `reference/dumps/`, `reference/sources.json`, `reference/testpack-tiers.json`, `structures/`, `art/`, `tools/`, and `visualizer/` source. Saves, logs, caches, third-party mod jars, `reference/source/`, and `node_modules/` are ignored (`.gitignore`).
+Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/`, `prototypes/`, `minecraft/kubejs/`, `minecraft/config/`, `minecraft/ldlib2/assets/mbd2/`, `minecraft/trees/`, `minecraft/mods/.index/*.pw.toml`, `reference/research/`, `reference/modlist.csv`, `reference/dumps/`, `reference/sources.json`, `reference/testpack-tiers.json`, `structures/`, `art/`, `tools/`, and `visualizer/` source. Saves, logs, caches, third-party mod jars, `reference/source/`, and `node_modules/` are ignored (`.gitignore`).
 
 ## Task & Pull Request Workflow
 
@@ -52,7 +52,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `minec
    ```
    Checks for a clean working tree, runs `tools/verify.js --changed`, pushes the branch, and opens a PR containing `Closes #<issue#>`. (For non-issue branches, push with `git -C "<worktree>" push -u origin <branch>` and open a PR with `gh pr create`.)
 5. **CI & merge:**
-   - GitHub Actions runs both required status checks on every PR: **Verify docs, IDs, lint, schemas & hygiene** (`verify.js --ci --public`) and **Build & test suite + fixes (JDK 21)**, which also checks the built suite jars against the jar rules (`suite.js check --no-build`). A job that hangs fails by itself, after 10 and 30 minutes. A build far slower than its usual 3 to 4 minutes is most likely a slow GitHub runner: cancel it and run it again.
+   - GitHub Actions runs both required status checks on every PR: **Verify docs, IDs, lint, schemas & hygiene** (`verify.js --ci`) and **Build & test suite + fixes (JDK 21)**, which also checks the built suite jars against the jar rules (`suite.js check --no-build`). A job that hangs fails by itself, after 10 and 30 minutes. A build far slower than its usual 3 to 4 minutes is most likely a slow GitHub runner: cancel it and run it again.
    - GitHub's cache holds only Gradle and the libraries (key: the build files), saved by `main` alone. Minecraft's own files may not be given out and pull requests can read the cache, so each run fetches the game from Mojang, and a step fails if a game file is among the cached ones.
    - `main` uses `required_approving_review_count: 0` so the solo maintainer can merge verified agent PRs without self-approval deadlock; external fork PRs still require maintainer merge.
    - Always check CI results after pushing (`gh pr checks <pr#>` or `gh run list --limit 3`, `gh run view <id> --log-failed`).
@@ -98,6 +98,10 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 
 - Runs automatically in `.githooks/pre-commit` on staged scripts and inside `node tools/verify.js`.
 - Silence a verified false positive inline with `// kubejs-lint-ignore <name>: <reason>`.
+
+## Editor Tests
+
+`tools/test-editors.js`, a check of `node tools/verify.js`, runs the tests of the visualizer's data editors ([shared pieces](../../visualizer/src/components/editor/README.md)) against the suite's schemas and samples. A changed schema that an editor can't follow fails it, on GitHub too.
 
 ## Safety, Hygiene & Worktree Gotchas
 

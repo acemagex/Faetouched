@@ -16,20 +16,20 @@
       "description": "The file format: 1."
     },
     "gem": {
-      "$ref": "common.schema.json#/$defs/id",
+      "$ref": "common.schema.json#/$defs/gemId",
       "description": "The gem type this spell is a cut of; left out for a spell only a trigger casts."
     },
     "tags": {
       "type": "array",
       "items": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/tagId"
       },
       "description": "Tag IDs, each a tag file. The damage types must be among them."
     },
     "damage_types": {
       "type": "array",
       "items": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/elementId"
       },
       "description": "Element IDs the spell deals; each must also be in \"tags\". A damage piece with no element hits once per entry."
     },
@@ -50,7 +50,7 @@
       }
     },
     "recharge": {
-      "$ref": "common.schema.json#/$defs/id",
+      "$ref": "common.schema.json#/$defs/rechargeId",
       "description": "A recharge profile file."
     },
     "channel": {
@@ -64,5 +64,71 @@
       "$ref": "common.schema.json#/$defs/pieceCall",
       "description": "The root of the spell's tree: a delivery piece with its child lists."
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "channel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "stats": {
+            "anyOf": [
+              {
+                "required": [
+                  "cast_time"
+                ]
+              },
+              {
+                "required": [
+                  "cantrip:cast_time"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "stats"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "channel": {
+            "const": "stream"
+          }
+        },
+        "required": [
+          "channel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "stats": {
+            "anyOf": [
+              {
+                "required": [
+                  "pulse"
+                ]
+              },
+              {
+                "required": [
+                  "cantrip:pulse"
+                ]
+              }
+            ]
+          },
+          "cast": {
+            "$ref": "pieces.schema.json#/$defs/pulseCall"
+          }
+        },
+        "required": [
+          "stats"
+        ]
+      }
+    }
+  ]
 }

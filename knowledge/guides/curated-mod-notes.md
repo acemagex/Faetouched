@@ -3,7 +3,7 @@ title: Curated Mod Notes
 summary: When and how to write or update curated third-party mod docs under knowledge/technical/mods/ alongside the auto-generated Mod Catalog.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - knowledge/technical/mods/index.md
   - tools/gen-docs-index.js
@@ -17,7 +17,7 @@ relates_to:
 Faetouched tracks third-party mods across two clean tiers ([ADR 0018](../decisions/0018-knowledge-v2-fractal-architecture.md)):
 
 1. **Auto-generated [Mod Catalog](../generated/mod-catalog.md):** Lists every enabled and disabled mod in `reference/modlist.csv` automatically (name, IDs, version, loader, side, status, and links to docs). Regenerated via `node tools/gen-docs-index.js --write` — never edit by hand, and never create stub markdown pages just to mirror `modlist.csv`.
-2. **Curated technical notes ([Curated Third-Party Mods](../technical/mods/index.md)):** Dedicated v2 `reference` docs exist **only** for pillar mods, mods with custom pack configs/overrides, or mods with active compatibility/performance diagnostics (**51 mods** across 5 depth-3 groups).
+2. **Curated technical notes ([Curated Third-Party Mods](../technical/mods/index.md)):** Dedicated v2 `reference` docs exist **only** for pillar mods, mods with custom pack configs/overrides, or mods with active compatibility/performance diagnostics, in depth-3 groups.
 
 Custom first-party mods live outside this folder: suite mods live in `suite/<mod>/docs/` ([Suite Pack Bridges](../technical/suite-bridges/index.md)) and compatibility patches live in [fixes/docs/](../../fixes/docs/index.md).
 

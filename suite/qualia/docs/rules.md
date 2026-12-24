@@ -26,7 +26,7 @@ Every rule below takes an optional `"carrier": "item"`, `"fluid"` or `"entity"` 
 - **The outcomes**, with `carrier` left out, write the outputs of every stack kind the quale lists, **and also the context's entity** when the context has one and the quale lists `entity`. Focused on an entity, an outcome has no stack outputs and writes the entity alone. `"carrier": "entity"` writes the entity alone.
 - **`outputs`** (a list of positions: `[0]`) picks which stack outputs; for a quale on both items and fluids it needs `carrier` named. **It names stack outputs only:** it is refused together with `"carrier": "entity"`.
 
-**A loot table is the case to watch.** In a loot table the context holds whatever entity the table hands over as `this_entity` (a dying mob, a player breaking a block, and so on) as well as the drops. An unfocused outcome on a quale that lists both items and entities writes **both**; name `"carrier": "item"` to write only the drops (Heddle 0.5.0's `heddle:outcome` loot function, [Heddle's rules](../../heddle/docs/rules-writing.md#a-loot-table-uses-a-rule-heddlerule-and-heddleoutcome)):
+**A loot table is the case to watch.** In a loot table the context holds whatever entity the table hands over as `this_entity` (a dying mob, a player breaking a block, and so on) as well as the drops. An unfocused outcome on a quale that lists both items and entities writes **both**; name `"carrier": "item"` to write only the drops (Heddle 0.5.0's `heddle:outcome` loot function, [Heddle's rules](../../heddle/docs/rules-vanilla-bridge.md#a-loot-table-uses-a-rule-heddlerule-and-heddleoutcome)):
 
 <!-- schema: rule#/$defs/outcome at /outcome -->
 ```json
@@ -60,7 +60,7 @@ One test, written as the rule's one key besides `quale`, `carrier` and Heddle's 
 { "type": "qualia:quale_is", "quale": "mypack:vein", "has": ["iron", "blessed"] }
 ```
 
-Compared exactly, on stored values. A no says which quale, what was wanted and what was found (or carries the rule's own Heddle `reason`). A context with no stack (or entity) of the kind says no. On a missing subject it says no too, which is what an `if` on it relies on ([carry rules](carry-rules.md#a-named-input-that-matched-nothing-reads-0)). Answers on a client from the carrier's synced values and synced definitions.
+Compared exactly, on stored values. A no says which quale, what was wanted and what was found (or carries the rule's own Heddle `reason`). A context with no stack (or entity) of the kind says no. On a missing subject it says no too, which is what an `if` on it relies on ([carry rules](carry-formulas-and-hooks.md#a-named-input-that-matched-nothing-reads-0)). Answers on a client from the carrier's synced values and synced definitions.
 
 ## `qualia:set_quale_from_score`, an outcome
 
