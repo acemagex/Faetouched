@@ -59,8 +59,8 @@ All 10 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix
 |---|---|---|
 | Create and Create Deco | 3 | 3 (616, 598 and 1 of 699 items; two starts crashed) |
 | Create alone | 3 | 0 |
-| Create, Create Deco and the lock | 3 | 0, with 109 entries written by Create Deco's thread |
-| The same with the lock switched off | 3 | 3 |
+| Create, Create Deco and the lock | 6 | 0, with 109 entries written by Create Deco's thread |
+| The same with the lock switched off | 6 | 6 |
 
 Left to chance (no pause, no Fixes, starts taken in turn), 60 starts with Create Deco lost entries four times and 60 without it never did. Two of the four lost about 590 items and crashed in `Registry initialization` (`Index 0 out of bounds for length 0`); two lost one item (`schematicannon`, `tree_fertilizer`) and **came up as if nothing were wrong**.
 
@@ -68,7 +68,7 @@ Left to chance (no pause, no Fixes, starts taken in turn), 60 starts with Create
 
 `create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (2026-12-22), `create:wrench` and `create:potato_cannon` (2026-12-23), all on Java 25. **This cause is very likely, not proven, for them:** the forced loss gives the same error from the same place, `create:wrench` among them, and Create Deco 2.1.3 was loaded in the last four (the first one's log is gone). None of their logs records which items were registered.
 
-**The silent loss happened here too.** Of 257 kept logs, two show a session with exactly one Create item missing: `create:steam_engine` (2026-12-18) and `create:mechanical_mixer` (2026-12-22, a world open for two seconds). Both sessions ended in a crash of another cause. 
+**The silent loss happened here too.** Of 257 kept logs, two show a session with exactly one Create item missing: `create:steam_engine` (2026-12-18) and `create:mechanical_mixer` (2026-12-22, a world open for two seconds). Both sessions ended in a crash of another cause.
 
 **Looking for a loss by hand, without this fix:** the mark is `Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: create:<item>`. It is written while a world's data loads, so in a world just opened it comes too late, and nothing shows earlier (both logs compared with 19 healthy ones). The "Create New World" screen loads the same data before any world exists: open it, search `latest.log`, cancel, and restart the game on a hit. An item with neither recipe nor loot table leaves no mark.
 
@@ -91,6 +91,7 @@ An early check then compared the registry with `Registrate.getAll`, which reads 
 - **In the log:** a healthy start has two lines: `0 of 700 Create items and 0 of 643 Create blocks missing from their registries`, with who wrote how many entries, and one for every kind of entry (`all … Create entries of … kinds are in their registries`). A loss gives one `LOST` line for each entry: its kind and name, the mod and thread that asked for it, and the other thread's write closest in time. Keep such a log: with the lock on it shows another cause.
 - **At the throw:** if a Create entry is unbound all the same, the log says whether it was ever asked for and by whom, what the registry finds by key and by name, and which threads are in registry code. Nothing is repaired there: a lost entry was never registered under any name.
 - **Limits:** a repaired item gets its number at the end of the registry, and can lack its Create tooltip. Worlds store item names, and a server sends its numbers to each client that joins. Only Create's registrate is checked.
+- **Proved by:** bare servers on Java 25 and 21 with planted faults ([development.md](development.md)). A lost item is repaired (`absent`); a loss that nothing notices stops the start before a world (`quiet`). With the fix off, both open a world without the item.
 - **Remove when:** the lock is retired.
 
 ## `emi_search_order` (client)

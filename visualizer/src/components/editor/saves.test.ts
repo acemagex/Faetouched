@@ -275,3 +275,54 @@ test('only the page itself may save or take back; the rest of the server is left
       server.close()
     }
   }))
+
+test('a file held open for a moment is tried again; any other failure is not', () =>
+  inFolder((desk, at) => {
+    const rename = fs.renameSync
+    let tries = 0
+    const held = (n: number, code: string) => ((from: string, to: string) => {
+      if (++tries <= n) throw Object.assign(new Error('held'), { code })
+      rename(from, to)
+    }) as typeof fs.renameSync
+    failing({ renameSync: held(3, 'EBUSY') }, () => assert.deepEqual(saveFiles(desk, [{ file: B, before: '{"b":1}', after: '{"b":2}' }]), { ok: true }))
+    assert.equal(tries, 4)
+    tries = 0
+    failing({ renameSync: held(1, 'ENOSPC') }, () => refused(saveFiles(desk, [{ file: B, before: '{"b":2}', after: '{"b":3}' }]), 500))
+    assert.deepEqual([tries, at.read(B)], [1, '{"b":2}'])
+  }))
+
+test('live saves of the same files are kept as one, which leads back to where they began', () =>
+  inFolder((desk, at) => {
+    const save = (before: string | null, after: string, live = true, file = C) => assert.deepEqual(saveFiles(desk, [{ file, before, after }], live), { ok: true })
+    const kept = () => keptSaves(desk).map((s) => s.back.map((c) => [c.before, c.after]))
+    save(null, '1', false)
+    save('1', '2')
+    save('2', '3')
+    save('3', '4')
+    assert.deepEqual(kept(), [[['4', '1']], []], 'the save by hand stays one of its own')
+    // Another file, or a save by hand, ends the run.
+    save('{"b":1}', '{"b":2}', true, B)
+    save('4', '5')
+    assert.equal(kept().length, 4)
+    save('5', '6', false)
+    save('6', '7')
+    assert.equal(kept().length, 6)
+    // Back where it began: nothing to take back.
+    save('7', '6')
+    assert.deepEqual(kept()[0], [['6', '5']])
+    assert.equal(kept().length, 5)
+    assert.deepEqual(takeBack(desk, keptSaves(desk)[0]!.id), { ok: true })
+    assert.equal(at.read(C), '5')
+
+    // What a hand wrote between two live saves stays the way back of the second.
+    save('5', '8')
+    at.write(C, 'by hand')
+    save('by hand', '9')
+    assert.deepEqual(kept()[0], [['9', 'by hand']])
+    // So does work of long ago.
+    const folder = join(desk.root, 'visualizer/.saves/test')
+    const last = join(folder, readdirSync(folder).toSorted().at(-1)!)
+    writeFileSync(last, readFileSync(last, 'utf8').replace(/"time": "[^"]*"/, `"time": "${new Date(Date.now() - 11 * 60_000).toISOString()}"`))
+    save('9', '10')
+    assert.deepEqual(kept()[0], [['10', '9']])
+  }))

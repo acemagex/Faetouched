@@ -19,6 +19,7 @@
 
 ## Gameplay & Systems (v2)
 
+- [Drawn in Front: What the Ring Needs From Heddle](knowledge/gameplay/diegetic-ui/draw-in-front.md): Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does.
 - [Helve's Fan and One-Player Surfaces](knowledge/gameplay/diegetic-ui/fan.md): A ring of up to nine choices in the air that one player sees, picked by letting go or by a click, and surfaces for one player. The garden needs both.
 - [The Garden's Fans and Seed Sockets](knowledge/gameplay/diegetic-ui/garden-fan.md): What Trellis puts into Helve's fan and one-player surface: each choice's act, when it is grey and in which words, what redraws it, and what asks for a hold.
 - [Helve: The Diegetic UI Library](knowledge/gameplay/diegetic-ui/library.md): Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.
@@ -38,11 +39,14 @@
 - [Metals, Ores & Live Veins](knowledge/gameplay/materials/metals-and-ores.md): Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
 - [Processing — Extraction, Binding & Thermal (24)](knowledge/gameplay/processing/techniques-extraction-and-thermal.md): First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques.
 - [Processing — Shaping, Surfaces, Growth & Attunement (19)](knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md): Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.
+- [The Bloomery (First Act of Smithing)](knowledge/gameplay/professions/bloomery.md): Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.
 - [Bows by the Bend (Roughing, Tillering, Stringing)](knowledge/gameplay/professions/bows-by-the-bend.md): Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.
 - [Pack Craft Designs (Suite-Backed)](knowledge/gameplay/professions/craft-designs.md): Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.
 - [Felling by the Lean (Notch, Back Cut, Wedges)](knowledge/gameplay/professions/felling-by-the-lean.md): Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.
 - [Golems That Repeat a Stint (Assessment)](knowledge/gameplay/professions/golem-assessment.md): Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what "exactly" can mean, costs, and a proof plan.
-- [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and...
+- [Grades by Craft](knowledge/gameplay/professions/grades-by-craft.md): Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff.
+- [Grades in Use](knowledge/gameplay/professions/grades-in-use.md): Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed.
+- [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,...
 - [Smithing by Colour (Bloomery, Anvil, Quench, Tempering)](knowledge/gameplay/professions/smithing-by-colour.md): Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.
 - [Vein by Ear (Sounding, Plug and Feather)](knowledge/gameplay/professions/vein-by-ear.md): Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes.
 - [Contracts & Exclusive Choices](knowledge/gameplay/progression/contracts-and-choices.md): Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.
@@ -63,6 +67,7 @@
 - [Custom Creature Candidates](knowledge/world/creatures/candidates.md): Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature...
 - [Custom Mob Engineering](knowledge/world/creatures/custom-mob-engineering.md): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement...
 - [Territorial Boss Guardians](knowledge/world/creatures/guardians.md): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese...
+- [Hunting Together: Packs, Turns & the Hound](knowledge/world/creatures/hunting-together.md): How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 - [The Leshy: Design, Locomotion & Fight](knowledge/world/creatures/leshy-design.md): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and...
 - [The Leshy: Skeleton, Tendon IK & Tests](knowledge/world/creatures/leshy-rig-and-ik.md): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for...
 - [Mob Roster & Spawns](knowledge/world/creatures/roster-and-spawns.md): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).
@@ -124,15 +129,15 @@
 - [MBD2 KubeJS & Testing](knowledge/technical/mbd2/mbd2-kubejs-and-testing.md): Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.
 - [MBD2 Machine Design](knowledge/technical/mbd2/mbd2-machine-design.md): Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.
 - [MBD2 NBT Schema Reference](knowledge/technical/mbd2/mbd2-nbt-reference.md): Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and...
-- [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.6.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
+- [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.8.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
 - [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for.
-- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.25.0), linking its canonical standalone docs under suite/heddle/docs/.
-- [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
+- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.26.0), linking its canonical standalone docs under suite/heddle/docs/.
+- [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
 - [Lode (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-lode.md): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.
-- [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/.
+- [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.11.1), linking its canonical standalone docs under suite/qualia/docs/.
 - [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.13.2): tin vein sequences, block protection checks, and Cantrip broken staff hook.
 - [Tendon (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-tendon.md): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.
-- [Trellis (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-trellis.md): Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.
+- [Trellis (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-trellis.md): Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.
 - [Curated Third-Party Mods](knowledge/technical/mods/index.md): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
 - [Core & Tooling Mods](knowledge/technical/mods/core-and-tooling/index.md): Pillar tech, scripting, factory, recipe-viewer, quest, staging, NPC, and animation mods (14 curated docs).
 - [Worldgen Mods](knowledge/technical/mods/worldgen/index.md): Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
@@ -144,22 +149,22 @@
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
 - [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.1.0), smithing by colour: a hot piece that keeps its own heat, a forge hearth and a smith's anvil.
-- [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.6.0), the carved-staff real-time magic and enemy-break mod.
+- [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.8.0), the carved-staff real-time magic and enemy-break mod.
 - [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.0.1): an empty shell that loads and registers nothing yet.
-- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, data files, the engine core and the saved gas table. Nothing runs the engine yet.
+- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, data files, the engine and the saved gas table. Nothing runs the engine yet.
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.2.0): tools of parts that wear through named states, show it, and are mended by hand.
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Standalone technical documentation for Hand and Hearth (0.0.1): an empty shell that loads and registers nothing yet.
-- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.25.0), the shared library beneath the systems suite.
+- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.26.0), the shared library beneath the systems suite.
 - [Helve Documentation](suite/helve/docs/index.md): Router for Helve: parts in the world that a player looks at and works by hand, with every use checked by the server.
 - [Instinct](suite/instinct/docs/index.md): Router for Instinct: a creature's behaviour as one checked file of states, with a reason in words for every change.
-- [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.
+- [Knack Documentation](suite/knack/docs/index.md): Canonical standalone technical documentation for Knack (0.4.2), data-driven tool abilities with unused-right-click activation.
 - [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.
 - [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.0.1): an empty shell that loads and registers nothing yet.
 - [Pollard Documentation](suite/pollard/docs/index.md): Standalone technical documentation for Pollard (0.1.0): a Dynamic Trees tree as a target, its lean, and an outcome that fells it one of four ways.
-- [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.0), data-driven properties on items, fluids, gases, and entities.
+- [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.1), data-driven properties on items, fluids, gases, and entities.
 - [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.13.2), the library for in-world physical crafting and gathering stints.
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
-- [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.5.0), the Stint-based live-session gardening mod.
+- [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod.
 - [Faetouched Fixes](fixes/docs/index.md): Router and status matrix for Faetouched Fixes (1.25.1): 14 active fixes, a Flywheel trial switch, 6 for Immersive Portals, 1 dormant and 3 parked.
 
 ## Contributor & Workflow Guides (v2)
@@ -183,6 +188,7 @@
 - [Dev Loop & Author Playtest Rules](knowledge/guides/testing/dev-loop-and-author-checks.md): Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
 - [Headless Server & Slots](knowledge/guides/testing/headless-server.md): Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and...
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
+- [Waiting in Line](knowledge/guides/testing/waiting-in-line.md): A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.
 - [Where Jobs Run](knowledge/guides/testing/where-jobs-run.md): One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.
 - [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 

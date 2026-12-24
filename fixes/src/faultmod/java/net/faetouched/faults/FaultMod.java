@@ -27,7 +27,8 @@ import org.slf4j.LoggerFactory;
  * {@code -Dfaetouched.fault} names. "race" brings two threads together before Create's list is written, and leaves the
  * write alone (see {@link Race}). "absent", "tail" and "broken" have Registrate pass over an item, or every item from
  * there on, "broken" with a repair that fails; {@code -Dfaetouched.fault.kind} names another kind than
- * items. "lost" takes the item from the registry after the early check. Whatever the fault, what the registry lacks is
+ * items. "lost" takes the item from the registry after the early check, when Create next asks its holder for it;
+ * "quiet" takes it right after that check, asked for or not. Whatever the fault, what the registry lacks is
  * counted; {@code -Dfaetouched.fault.stop=true} ends the game right after that, for many starts in a row. For tests
  * only.
  */
@@ -48,6 +49,7 @@ public final class FaultMod {
 
     public FaultMod(IEventBus bus) {
         bus.addListener(EventPriority.HIGHEST, FaultMod::beforeAdvancements);
+        bus.addListener(EventPriority.LOWEST, FaultMod::afterAdvancements);
         bus.addListener(FaultMod::afterRegistration);
         if (!Losses.ASKED.isEmpty()) {
             NeoForge.EVENT_BUS.addListener(Losses::run);
@@ -79,12 +81,16 @@ public final class FaultMod {
             return false;
         }
         armed = false;
+        unfindItem();
+        return true;
+    }
+
+    private static void unfindItem() {
         try {
             Faults.unfind((MappedRegistry<Item>) BuiltInRegistries.ITEM, ResourceKey.create(Registries.ITEM, ITEM));
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("the fault could not be made", e);
         }
-        return true;
     }
 
     /** Just before a Registrate table takes an entry. */
@@ -102,6 +108,14 @@ public final class FaultMod {
         armed = FAULT.equals("lost");
         LOG.info("fault {} on {}: in the registry {}, skipped {}", FAULT, ITEM, BuiltInRegistries.ITEM.containsKey(ITEM),
                 SKIPPED.size());
+    }
+
+    /** The last to hear of it, so Create and its check are done. */
+    private static void afterAdvancements(RegisterEvent event) {
+        if (event.getRegistry() == BuiltInRegistries.TRIGGER_TYPES && FAULT.equals("quiet")) {
+            unfindItem();
+            LOG.info("fault {} on {}: after the early check, in the registry {}", FAULT, ITEM, BuiltInRegistries.ITEM.containsKey(ITEM));
+        }
     }
 
     /** A block that was asked for its item before it had one hands out air for good. */
