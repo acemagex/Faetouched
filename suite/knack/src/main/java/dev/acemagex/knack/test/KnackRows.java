@@ -15,12 +15,14 @@ import dev.acemagex.knack.data.Definitions;
 import dev.acemagex.knack.data.KnackSet;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.management.ManagementFactory;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.LongSupplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -218,16 +220,21 @@ public final class KnackRows {
         named.set(DataComponents.CUSTOM_NAME, Component.literal("named"));
         hands.put(NAMED, named);
         hands.put("a pickaxe with a ramp, not mining", new ItemStack(Items.DIAMOND_PICKAXE));
-        final com.sun.management.ThreadMXBean threads = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        final LongSupplier allocated;
+        try {
+            allocated = allocated();
+        } catch (final ReflectiveOperationException e) {
+            return "this Java does not count what a thread allocates: " + e;
+        }
         for (int round = 0; round < 2; round++) {
             for (final Map.Entry<String, ItemStack> e : hands.entrySet()) {
                 final FakePlayer p = player(server, e.getValue());
                 for (int i = 0; i < 50_000; i++) SpeedModifiers.tick(p);
-                final long bytes = threads.getCurrentThreadAllocatedBytes();
+                final long bytes = allocated.getAsLong();
                 final long nanos = System.nanoTime();
                 for (int i = 0; i < 50_000; i++) SpeedModifiers.tick(p);
                 final long took = System.nanoTime() - nanos;
-                final long made = threads.getCurrentThreadAllocatedBytes() - bytes;
+                final long made = allocated.getAsLong() - bytes;
                 if (round == 1) LOG.info("[knack-test] idle-cost: {}: {} ns and {} bytes a tick", e.getKey(), took / 50_000, made / 50_000);
                 // a name is hashed at each look, by the game's own code: logged, not judged
                 if (round == 1 && !e.getKey().equals(NAMED) && !e.getValue().is(Items.DIAMOND_PICKAXE) && made / 50_000 > IDLE_BYTES) why = e.getKey() + " costs " + made / 50_000 + " bytes a tick, over " + IDLE_BYTES;
@@ -235,6 +242,19 @@ public final class KnackRows {
             }
         }
         return why;
+    }
+
+    /** What this thread has allocated so far, in bytes. The counter is an extension not every Java has, so it is looked up by name. */
+    private static LongSupplier allocated() throws ReflectiveOperationException {
+        final Method count = Class.forName("com.sun.management.ThreadMXBean").getMethod("getCurrentThreadAllocatedBytes");
+        final Object threads = ManagementFactory.getThreadMXBean();
+        return () -> {
+            try {
+                return (long) count.invoke(threads);
+            } catch (final ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        };
     }
 
     // ---------- the stand-in ----------
