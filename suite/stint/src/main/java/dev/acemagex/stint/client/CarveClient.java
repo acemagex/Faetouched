@@ -480,7 +480,8 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
      */
     public void frame(final float partial) {
         final Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
+        // 0.13.2: another dimension drawn through a portal has no workpiece here, and the stroke would forget the face it is on
+        if (!OwnView.drawn()) return;
         final Vec3 eye = mc.player.getEyePosition(partial);
         final Vec3 look = mc.player.getViewVector(partial);
         final boolean moved = lastEye != null && (eye.distanceTo(lastEye) > SHIFT || Math.acos(Math.max(-1, Math.min(1, look.dot(lastLook)))) > TURN);
