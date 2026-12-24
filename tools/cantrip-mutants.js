@@ -803,7 +803,7 @@ function cantripTests(jdk, dir, jars) {
   const opts = { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 28 };
   const r = withBuildSlot('cantrip mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(dir, 'gradlew.bat'), ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { ...opts, windowsVerbatimArguments: true })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], opts));
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], opts), { keep: true });
   return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 

@@ -1,9 +1,12 @@
 package dev.acemagex.heddle.client;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.heddle.api.GeoRef;
 import java.io.InputStream;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.slf4j.Logger;
 
@@ -75,17 +78,30 @@ final class Hooks {
         return on && !geoFailed ? geo : Optional.empty();
     }
 
+    /** The GeckoLib hook for one model: none for a model it failed on (0.24.1). */
+    Optional<GeoHook> geo(final GeoRef ref) {
+        return failedGeo.contains(ref) ? Optional.empty() : geo();
+    }
+
     /** Whether each hook is loaded at all (for the test command). */
     String describe() {
         return "Photon " + (effects.isPresent() ? "loaded" : "absent") + ", GeckoLib " + (geo.isPresent() ? "loaded" : "absent") + (on ? "" : " (both off)");
     }
 
     private boolean geoFailed;
+    private final Set<GeoRef> failedGeo = new HashSet<>();
 
-    /** The GeckoLib hook threw while drawing: logged once, and it is not asked again this session (the block model stands in). */
-    void geoFailed(final Throwable e) {
-        if (!geoFailed) LOG.error("Heddle: the GeckoLib hook failed; props are drawn with their block models from now on", e);
-        geoFailed = true;
+    /**
+     * The GeckoLib hook threw while drawing a model: that model's block model stands in for the session, logged once. When
+     * GeckoLib itself is another than the hook was built for, the block models stand in for all.
+     */
+    void geoFailed(final GeoRef ref, final Throwable e) {
+        if (e instanceof LinkageError) {
+            if (!geoFailed) LOG.error("Heddle: the GeckoLib hook failed; props are drawn with their block models from now on", e);
+            geoFailed = true;
+        } else if (failedGeo.add(ref)) {
+            LOG.error("Heddle: GeckoLib failed to draw {}; its props are drawn with their block models from now on", ref.model(), e);
+        }
     }
 
     void setOn(final boolean value) {
