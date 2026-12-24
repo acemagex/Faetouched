@@ -1,6 +1,6 @@
 ---
 title: Metals, Ores & Live Veins
-summary: Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
+summary: Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
 kind: spec
 status: active
 updated: 2026-12-24
@@ -26,7 +26,7 @@ depends_on:
 
 # Metals, Ores & Live Veins
 
-Live barebones metal and ore slice (`B-017`, `B-146`, `B-166`) running in `minecraft/kubejs/` with **0 script errors**, **105** explicit `faetouched:` recipes, and live tin veins (Lode, Stint and Qualia).
+Live barebones metal and ore slice (`B-017`, `B-146`, `B-166`) running in `minecraft/kubejs/` with **0 script errors**, **112** explicit `faetouched:` recipes, and live tin veins (Lode, Stint and Qualia).
 
 ## Registered Metals, Ores & Fluid (`faetouched_metals.js`)
 

@@ -1,8 +1,10 @@
 // What a cut of tin does (server_scripts/faetouched_ore_cut.js; knowledge/gameplay/professions/grades-in-use.md).
 // The numbers are placeholders the author may change, so the rows ask for the order (a cleaner cut is never worse), and
 // for rough being what tin gave before, not for the figures of fair and clean.
-//   N12 one recipe     plain, rough, fair and clean raw tin each match exactly one recipe to smelt, to blast, to crush
-//   N12 plain is rough plain tin takes the rough recipes, which give what tin always gave
+//   N12 one recipe     plain, rough, fair and clean raw tin each match exactly one recipe to smelt, to blast, to crush,
+//                      also with a Richness on it, as tin from a vein has
+//   N12 plain is rough plain tin takes the rough recipes, which give what tin always gave: items, time, experience
+//   N12 one ingot      every cut cooks to one tin ingot, for the same experience
 //   N12 never worse    each cut is as quick as the one below it or quicker, and clean is quicker than rough
 //   N12 crushed tin    2,000 seeded rolls of each crushing recipe: never fewer than one, clean more than rough
 //   N12 furnaces       two real furnaces: clean tin is an ingot before rough tin is, and neither ingot carries a Cut
@@ -27,14 +29,16 @@ TEST_WORLD_TESTS['N12'] = {
       { name: 'blasting', type: RecipeType.BLASTING, rough: 'faetouched:metals/tin/tin_ingot_from_raw_blasting' },
       { name: 'crushing', type: TwRegistries.RECIPE_TYPE.get(twRl('create:crushing')), rough: 'faetouched:metals/tin/crushed_raw_tin_from_raw_crushing' }
     ]
-    function tin(cut) {
+    // Rough is the Cut's default, so Qualia stores nothing for it: a rough stack is a plain one until it has a Richness.
+    function tin(cut, richness) {
       var s = t.stack('faetouched:raw_tin', 1, null)
       if (cut) Qualia.set(s, CUT, cut)
+      if (richness) Qualia.set(s, 'faetouched:richness', richness)
       return s
     }
     // The one recipe of a kind that takes a cut of tin (null: plain tin).
-    function only(kind, cut) {
-      var list = level.getRecipeManager().getRecipesFor(kind.type, new SingleRecipeInput(tin(cut)), level)
+    function only(kind, cut, richness) {
+      var list = level.getRecipeManager().getRecipesFor(kind.type, new SingleRecipeInput(tin(cut, richness)), level)
       var ids = []
       for (var i = 0; i < list.size(); i++) ids.push(String(list.get(i).id()))
       if (ids.length != 1) throw new Error((cut || 'plain') + ' tin matches ' + ids.length + ' ' + kind.name + ' recipes: ' + ids.join(', '))
@@ -49,16 +53,38 @@ TEST_WORLD_TESTS['N12'] = {
 
     check('one recipe', function () {
       var ids = {}
-      KINDS.forEach(function (k) { CUTS.concat([null]).forEach(function (c) { ids[String(only(k, c).id())] = true }) })
+      KINDS.forEach(function (k) {
+        CUTS.concat([null]).forEach(function (c) {
+          var id = String(only(k, c).id()), rich = String(only(k, c, 50).id())
+          if (id != rich) throw new Error((c || 'plain') + ' tin takes ' + id + ', and with a Richness ' + rich)
+          ids[id] = true
+        })
+      })
       return Object.keys(ids).length == 9 ? true : Object.keys(ids).join(', ')
-    }, 'every cut, and plain tin, matches one recipe of each kind, nine in all')
+    }, 'every cut, and plain tin, matches one recipe of each kind, nine in all, with a Richness or without')
 
     check('plain is rough', function () {
       var bad = KINDS.filter(function (k) { return String(only(k, null).id()) != k.rough || String(only(k, 'rough').id()) != k.rough })
       if (bad.length) return bad.map(function (k) { return k.name + ' takes ' + only(k, null).id() }).join(', ')
       var smelt = ticks(KINDS[0], null), blast = ticks(KINDS[1], null)
-      return smelt == 200 && blast == 100 ? true : smelt + ' and ' + blast + ' ticks'
-    }, 'plain tin takes the rough recipes, 200 ticks in a furnace and 100 in a blast furnace')
+      if (smelt != 200 || blast != 100) return smelt + ' and ' + blast + ' ticks'
+      // Create's own recipe, which the pack takes out: one crushed tin, a nugget three times in four, 400 ticks.
+      var crush = only(KINDS[2], null).value(), outs = crush.getRollableResults(), gives = []
+      for (var i = 0; i < outs.size(); i++) gives.push(outs.get(i).getStack().getCount() + ' ' + twItemId(outs.get(i).getStack()) + ' ' + Number(outs.get(i).getChance()).toFixed(2))
+      var crushed = gives.join(', ') + ', ' + crush.getProcessingDuration() + ' ticks'
+      return crushed == '1 create:crushed_raw_tin 1.00, 1 create:experience_nugget 0.75, 400 ticks' ? true : crushed
+    }, 'plain tin takes the rough recipes: 200 ticks in a furnace, 100 in a blast furnace, and crushed as by Create\'s own recipe')
+
+    check('one ingot', function () {
+      for (var k = 0; k < 2; k++) {
+        for (var i = 0; i < CUTS.length; i++) {
+          var r = only(KINDS[k], CUTS[i]).value(), out = r.getResultItem(level.registryAccess())
+          var got = out.getCount() + ' ' + twItemId(out) + ' for ' + Number(r.getExperience()).toFixed(2)
+          if (got != '1 faetouched:tin_ingot for 0.70') return CUTS[i] + ' ' + KINDS[k].name + ': ' + got
+        }
+      }
+      return true
+    }, 'every cut cooks to one tin ingot, for the 0.7 experience tin always gave')
 
     check('never worse', function () {
       for (var i = 1; i < CUTS.length; i++) {

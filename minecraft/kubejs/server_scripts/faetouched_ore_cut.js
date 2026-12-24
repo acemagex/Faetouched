@@ -5,6 +5,8 @@
 //
 // Each kind of recipe is written once for each cut, with the test "exactly", so every stack matches one recipe and
 // only one. A cut left out would be stock that no recipe takes, and Create's crushing wheels destroy such an item.
+// The same goes for all tin, plain too, if data/faetouched/qualia/quale/cut.json is renamed or fails to load: then no
+// test passes. Qualia says so in the log, and N12 fails.
 // The recipe IDs are listed in reference/dumps/extra-ids-ore-cut.txt.
 var ORE_CUT = 'faetouched:cut'
 var ORE_CUTS = [

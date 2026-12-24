@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 336,
-  "total_kb": 2153.8,
+  "total_kb": 2154.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1141,7 +1141,7 @@
     "knowledge/gameplay/materials/metals-and-ores.md": {
       "id": "knowledge/gameplay/materials/metals-and-ores.md",
       "title": "Metals, Ores & Live Veins",
-      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
+      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
@@ -1360,8 +1360,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 4038,
-      "kb": 3.9,
+      "bytes": 4146,
+      "kb": 4,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/server_scripts/faetouched_ore_cut.js"
@@ -2769,8 +2769,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11896,
-      "kb": 11.6,
+      "bytes": 12067,
+      "kb": 11.8,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
