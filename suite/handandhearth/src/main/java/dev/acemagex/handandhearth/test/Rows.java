@@ -107,8 +107,10 @@ public final class Rows {
     /** {@code /reload} reads the files anew, and finds the same in them. */
     private static void reloads(final Scene s) {
         final MinecraftServer server = s.level.getServer();
+        // on this thread the reload is done once the call comes back
+        final Loaded<Item, Quantity, Outcome> before = HearthData.server();
         server.reloadResources(server.getPackRepository().getSelectedIds());
-        reloaded(s, HearthData.server(), 60);
+        reloaded(s, before, 60);
     }
 
     private static void reloaded(final Scene s, final Loaded<Item, Quantity, Outcome> before, final int tries) {
