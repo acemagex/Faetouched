@@ -69,6 +69,14 @@ public final class Fixes {
             "A Bulk Fermenter takes every stack of a package, whichever of its blocks the packager faces (all but the "
                     + "first stack of an item were deleted)");
 
+    public static final Fix DEPLOYER_HELD_ITEM = new Fix(
+            "deployer_held_item",
+            Fix.Side.BOTH,
+            Map.of("create", List.of("6.0.10")),
+            List.of("create.DeployerHeldItemMixin"),
+            "A Deployer on a contraption still has the item in its hand when it is clicked after a reload before it "
+                    + "moved (the click deleted it)");
+
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",
             Fix.Side.CLIENT,
@@ -278,7 +286,8 @@ public final class Fixes {
                     + "higher priority, or not woken, so the drawing thread does their work");
 
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
-            REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, FERMENTER_PACKAGES, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
+            REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, FERMENTER_PACKAGES, DEPLOYER_HELD_ITEM,
+            EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             FLYWHEEL_HELPERS,

@@ -31,9 +31,10 @@ final class Losses {
                 switch (loss) {
                     case "chest_boat" -> chestBoat(event.getServer());
                     case "fermenter" -> FermenterLoss.run(event.getServer().overworld());
+                    case "deployer" -> DeployerLoss.run(event.getServer().overworld());
                     default -> LOG.error("LOSS {}: no such test", loss);
                 }
-            } catch (RuntimeException | LinkageError e) {
+            } catch (Exception | LinkageError e) {
                 LOG.error("LOSS {}: the test itself failed", loss, e);
             }
         }
