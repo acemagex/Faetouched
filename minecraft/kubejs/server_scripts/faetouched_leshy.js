@@ -316,7 +316,13 @@ function leshyCross(mob, leg) {
   mob.persistentData.putString('leshy_leapt', 'landed on its ' + p.land)
   leg.done(String(p.land))
 }
-if (global.leshyMind() != null) global.leshyMind().crosses('faetouched:leshy', leshyAsk, leshyCross)
+if (global.leshyMind() != null) {
+  try {
+    global.leshyMind().crosses('faetouched:leshy', leshyAsk, leshyCross)
+  } catch (e) { // an older Instinct has no crosses; it refuses the tree as well, and says so itself
+    console.warn('The Leshy cannot leap by itself: that takes Instinct 0.3.0 or newer (' + e + ')')
+  }
+}
 
 // To the place /leshy jump named: at a sprint while the way there is clear, and over what is not by leshyLeap. This shows the
 // move; what decides when it leaps in earnest is its tree.
