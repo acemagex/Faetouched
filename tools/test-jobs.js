@@ -148,10 +148,13 @@ const ON = { gradle: true, servers: false };
     const full = '8 machine(s) are busy with twin runs: try again when a run has ended';
     const soon = on({ refuse: [full, full], result: verdicts(true) });
     assert.strictEqual(await soon.run(), 0);
-    assert.deepStrictEqual([soon.did, soon.slept], [['start', 'start', 'start', 'wait 7'], 240000]);
+    assert.deepStrictEqual([soon.did, soon.slept], [['start', 'start', 'start', 'wait 7'], 600000]);
+    const limited = on({ refuse: ['gh api x failed: gh: API rate limit exceeded for user ID 1 (HTTP 403)'], result: verdicts(true) });
+    assert.strictEqual(await limited.run(), 0);
+    assert.deepStrictEqual([limited.did, limited.slept], [['start', 'start', 'wait 7'], 300000], 'the hour\'s questions are used up: that passes');
     const never = on({ refuse: full });
     await never.run();
-    assert.deepStrictEqual([never.did.filter((x) => x === 'start').length, never.did[never.did.length - 1], never.slept], [31, 'pc', 60 * 60000]);
+    assert.deepStrictEqual([never.did.filter((x) => x === 'start').length, never.did[never.did.length - 1], never.slept], [13, 'pc', 60 * 60000]);
     const refused = on({ refuse: 'gh failed' });
     await refused.run();
     assert.deepStrictEqual(refused.did, ['start', 'pc']);
@@ -177,6 +180,24 @@ const ON = { gradle: true, servers: false };
     full.refuse = '8 machine(s) are busy with twin runs: try again when a run has ended';
     assert.strictEqual(await go(full), j.NO_RESULT);
     assert.strictEqual(full.slept, 240 * 60000);
+  });
+
+  await test('a wait outlasts the hour\'s limit, but not a GitHub that stays out of reach', async () => {
+    const lines = t.resultLines({ job: 'suite-tests', only: null, commit: 'c', exit: 0 }, { verdicts: new Map([['a', 'passes']]), done: true }).join('\n');
+    const after = (times, why) => {
+      let n = 0;
+      const gh = ([, url]) => {
+        if (n++ < times) throw new Error(why);
+        if (/runs\?per_page/.test(url)) return JSON.stringify({ workflow_runs: [{ id: 9, display_title: t.titleOf('suite-tests', undefined, 'c'), status: 'completed', conclusion: 'success', html_url: 'u' }] });
+        return /\/jobs\?/.test(url) ? '{"jobs":[{"id":1}]}' : lines;
+      };
+      return t.waitFor({ job: 'suite-tests' }, { sleep: async () => {}, gh: (args) => gh(args[1].startsWith('--') ? args.slice(1) : args), commit: 'c' });
+    };
+    assert.strictEqual((await after(55, 'gh: API rate limit exceeded for user ID 1')).done, true);
+    assert.strictEqual((await after(9, 'no such host')).done, true);
+    const lost = await after(500, 'no such host');
+    assert.deepStrictEqual([lost.done, lost.final], [false, true]);
+    assert.match(lost.why, /can't be reached: no such host/);
   });
 
   await test('a mod\'s name stands for its rows and its faults; with --only for those faults', () => {

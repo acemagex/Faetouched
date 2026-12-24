@@ -35,6 +35,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
 const NO_RESULT = 3; // the job began, or tried to, and gave no verdict
 const FULL_MINUTES = 60; // the longest wait for GitHub's machines before this PC takes the job
+const ASK_MINUTES = 5; // between two questions to a full GitHub
 const LONG_MINUTES = 240; // the same for `github`, which has no other place to go
 const SOON = /try again/; // what tools/github-twin.js says when GitHub is only busy
 const THERE = /has its twin already/;
@@ -169,17 +170,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function viaGithub(opts, github, sleep, log, fullMinutes = FULL_MINUTES) {
   for (const again of [false, true]) {
     let after = null;
-    for (let waited = 0; after === null; waited += 2) {
+    for (let waited = 0; after === null; waited += ASK_MINUTES) {
       try {
         after = github.start({ ...opts, again });
       } catch (e) {
         if (THERE.test(e.message)) after = 0; // that run's result is as good
-        else if (!SOON.test(e.message) || waited >= fullMinutes) {
+        else if (!(SOON.test(e.message) || twin.LIMITED.test(e.message)) || waited >= fullMinutes) {
           log(`jobs: GitHub: ${e.message}`);
           return null;
         } else {
           if (!waited) log(`jobs: GitHub is busy, waiting up to ${fullMinutes} minutes: ${e.message}`);
-          await sleep(120000);
+          await sleep(ASK_MINUTES * 60000);
         }
       }
     }
