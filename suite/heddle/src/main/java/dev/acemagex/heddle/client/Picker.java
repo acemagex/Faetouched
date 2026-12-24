@@ -233,7 +233,7 @@ final class Picker implements Picks {
                         if (t != null) near.offer(t.withBody(b), t.distance, t.input);
                     }
                 } catch (final RuntimeException ex) {
-                    scenes.fail(s.id, "picking", ex);
+                    scenes.fail(s.id, s.scene.target(), "picking", ex);
                 }
             }
         }
@@ -376,12 +376,17 @@ final class Picker implements Picks {
     }
 
     private void listen(final SceneService.Shown s, final Consumer<SceneListener> call) {
-        final Optional<SceneListener> l = scenes.listener(s.id);
+        listen(s.id, s.scene.target(), call);
+    }
+
+    /** Tells the ID's listener; if it throws, the scene at {@code target} stops. */
+    private void listen(final ResourceLocation id, final TargetIdentity target, final Consumer<SceneListener> call) {
+        final Optional<SceneListener> l = scenes.listener(id);
         if (l.isEmpty()) return;
         try {
             call.accept(l.get());
         } catch (final RuntimeException e) {
-            scenes.fail(s.id, "its listener", e);
+            scenes.fail(id, target, "the listener", e);
         }
     }
 
@@ -425,7 +430,10 @@ final class Picker implements Picks {
         final long now = System.nanoTime();
         final PickSample first = sample(t, 0);
         final int number = ++strokes;
-        if (t.input.mode() == PickMode.HOLD) stroke = new Stroke(number, button, t, first, now);
+        if (t.input.mode() == PickMode.HOLD) {
+            endStroke(PickPhase.CANCEL);   // one held with the other button, if any: two are never open at once
+            stroke = new Stroke(number, button, t, first, now);
+        }
         final PickPhase phase = t.input.mode() == PickMode.HOLD ? PickPhase.PRESS : PickPhase.CLICK;   // a click opens no stroke
         send(t.scene.id, t.scene.scene.target(), t.key, button, phase, number, List.of(first), List.of(t.hit.point()));
     }
@@ -637,7 +645,7 @@ final class Picker implements Picks {
             if (sendFailed.add(scene)) LOG.error("Heddle: sending a pick of scene {} failed", scene, e);
         }
         final ClientPick pick = new ClientPick(scene, target, volume, button, phase, number, samples, locals);
-        scenes.live().stream().filter(x -> x.id.equals(scene)).findFirst().ifPresent(s -> listen(s, l -> l.picked(pick)));
+        listen(scene, target, l -> l.picked(pick));   // whatever has become of the scene: a stroke that began must be heard to end
     }
 
     // ---------------------------------------------------------------- the outline
