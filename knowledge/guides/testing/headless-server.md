@@ -42,6 +42,18 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 - **Clients:** it waits while a Minecraft client runs outside the slots (told by its command line: a client launch target, `--assetIndex` or Prism's launcher), or a `hold` is up, and holds nothing and nobody up meanwhile. `slots` lists such clients. A client that opens during a turn does not end it, and a `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
 - **Scripts:** start the script after `--`. Taking slots one by one jams, so a process that holds a slot can't wait for another. `acquireAll` in the module works only inside `headless-test.js`, because older copies of the tool remove the locks of any other program.
 
+## GitHub's Side of a Run (`tools/github-twin.js`)
+
+The same job for the same commit runs here and on GitHub, and the tool compares the two by name. This PC's result alone decides; nothing here is left out for it, and no pull request needs it.
+
+1. `node tools/github-twin.js start anneal-mutants` starts GitHub's side: a clean checkout, its commit pushed.
+2. `node tools/github-twin.js local anneal-mutants` runs this PC's side and logs it.
+3. `node tools/github-twin.js compare anneal-mutants` names every verdict that differs (exit 0: none, 1: some, 3: a side isn't done). `pairs` counts the comparisons per job.
+
+- **Limits:** at most 8 of these runs at once over all sessions, one per commit and job, none while a pull request's checks wait for a runner, 60 minutes each. A new start on the same branch cancels the older one. No schedule.
+- **Never there:** the full pack, clients, timings, secrets, and Minecraft's own files in a log, an artifact or the cache.
+- **A new job** needs a line in `JOBS` and one in `.github/workflows/twin.yml` (the test compares them): `node tools/test-github-twin.js`.
+
 ## A Place for Another Program (`headless-test.js place`)
 
 `node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB> [--wait <min>|--no-wait]` keeps one pack slot for a program that isn't ours, and starts nothing.
