@@ -11,6 +11,8 @@ depends_on:
 ---
 # Debug and test commands
 
+The tools of whoever makes effects, `/heddle effects`, are in [effect-files.md](effect-files.md).
+
 All under `/heddle`, operator permission (level 2). Each answers in chat, writes the same line to the log as `[heddle] <command> -> <answer>`, and **returns a number** a script can read, so a test needs no chat parsing. KubeJS 7's `server.runCommandSilent` gives nothing back (it is `void`), so a script calls Brigadier itself:
 
 ```js

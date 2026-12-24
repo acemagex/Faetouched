@@ -1,0 +1,10 @@
+{
+  "format": 2,
+  "moments": {
+    "explode": [
+      {
+        "burst": 1
+      }
+    ]
+  }
+}
