@@ -179,7 +179,8 @@ final class Reactions {
             room += Math.max(0, GasLevel.room(level.read(cells.getLong(i)), r.product()));
         }
         if (taken == s.layers && cells.contains(s.cell)) {
-            room += MAX_LAYERS;
+            // Holding the product itself, it was counted above with what is free in it now.
+            room += r.product() == r.gas() ? s.layers : MAX_LAYERS;
         }
         return room >= r.made(taken);
     }
@@ -196,12 +197,10 @@ final class Reactions {
         final int taken = r.taken(s.layers);
         final int left = s.layers - taken;
         int made = r.made(taken);
-        final boolean atPartner = made > 0 && def.result() instanceof final Reaction.MakeGas g && g.atPartner();
+        // Set off by a blast there may be no partner: then the product stays where the gas was.
+        final boolean atPartner = made > 0 && s.partnerCell >= 0 && def.result() instanceof final Reaction.MakeGas g && g.atPartner();
         final long due = now + GasEngine.pace(level.gases.get(r.gas()));
         if (atPartner) {
-            if (s.partnerCell < 0) {
-                return Outcome.NOTHING;
-            }
             if (!hasRoomAtPartner(level, r, s)) {
                 if (!((Reaction.MakeGas) def.result()).flip() || !level.write(s.cell, r.product(), s.layers, had)) {
                     return Outcome.NOTHING;
