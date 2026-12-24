@@ -161,11 +161,12 @@ final class SceneDraw {
         for (final SceneService.Shown s : scenes.live()) if (frames.inLevel(s.scene.target())) here.add(s);
         final List<Laid> laid = new ArrayList<>();
         final List<Words> words = new ArrayList<>();
+        final SceneService.FontBasis font = scenes.fontBasis();
         for (final SceneService.Shown s : here) {
             s.drawProps(pose, base, props(mc, pose, frames, s, cam, now, propReach));
             for (final Drawing d : s.drawingsNow()) {
                 if (d instanceof Drawing.Text t) {
-                    guarded(pose, s, () -> words(mc, frames, s, t, cam, reach).ifPresent(words::add));
+                    guarded(pose, s, () -> words(font, frames, s, t, cam, reach).ifPresent(words::add));
                 } else {
                     laid.add(new Laid(s, d));
                 }
@@ -187,7 +188,7 @@ final class SceneDraw {
             guarded(pose, l.scene, () -> drawDrawing(pose, to, frames, l.scene, l.drawing, cam, now, reach));
         }
         // 0.25.0: over all layers, and the far ones first, since a sheet may be seen through
-        words.sort(Comparator.comparingDouble((final Words w) -> TextDraw.middle(w.at, w.text, w.laid).distanceToSqr(cam)).reversed());
+        words.sort(Comparator.comparingDouble(Words::far).reversed());
         for (final Words w : words) guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, ordered, w.at, w.text, w.laid, cam));
         own().endBatch();
         pose.pushPose();
@@ -218,13 +219,16 @@ final class SceneDraw {
     /** One drawing of a shown scene. */
     private record Laid(SceneService.Shown scene, Drawing drawing) { }
 
-    /** One text of a shown scene, where it is, and its rows (0.25.0). */
-    private record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at, TextLayout<FormattedCharSequence> laid) { }
+    /** One text of a shown scene, where it is, its rows, and how far its middle is, squared (0.25.0). */
+    private record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at, TextLayout<FormattedCharSequence> laid, double far) { }
 
     /** A text and its place, unless its anchor is gone, it is too far off or it is seen from behind. */
-    private static Optional<Words> words(final Minecraft mc, final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
+    private static Optional<Words> words(final SceneService.FontBasis font, final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
         return frames.frame(s.scene.target(), t.at()).map(f -> TextDraw.posed(f, t))
-                .filter(at -> at.origin().distanceToSqr(cam) <= reach * reach && TextDraw.faces(at, cam)).map(at -> new Words(s, t, at, TextDraw.layout(mc.font, t)));
+                .filter(at -> at.origin().distanceToSqr(cam) <= reach * reach && TextDraw.faces(at, cam)).map(at -> {
+                    final TextLayout<FormattedCharSequence> laid = s.laid(t, font);
+                    return new Words(s, t, at, laid, TextDraw.middle(at, t, laid).distanceToSqr(cam));
+                });
     }
 
     /**
@@ -310,6 +314,7 @@ final class SceneDraw {
         final double reach = ClientConfig.drawingDistance();
         final double propReach = mc.options.getEffectiveRenderDistance() * 16.0;
         final PoseStack pose = event.getPoseStack();
+        final SceneService.FontBasis font = scenes.fontBasis();
         for (final SceneService.Shown s : scenes.live()) {
             if (!frames.inLevel(s.scene.target())) continue;
             final PoseStack.Pose outside = pose.last();
@@ -319,7 +324,7 @@ final class SceneDraw {
                 for (final Drawing d : s.drawingsNow()) {
                     drawDrawing(pose, out, frames, s, d, cam, now, reach);
                     if (d instanceof Drawing.Text t) {
-                        words(mc, frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(pose, out.getBuffer(CueService.CUE), w.at, t, w.laid, cam));
+                        words(font, frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(pose, out.getBuffer(CueService.CUE), w.at, t, w.laid, cam));
                     }
                 }
                 for (final BodyState b : s.bodies.values()) {

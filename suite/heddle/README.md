@@ -1,6 +1,6 @@
 # Heddle
 
-Shared foundation library for the NeoForge 1.21.1 systems suite (`heddle`, package `dev.acemagex.heddle`, version `0.25.0`, network version `"10"`, MIT).
+Shared foundation library for the NeoForge 1.21.1 systems suite (`heddle`, package `dev.acemagex.heddle`, version `0.26.3`, network version `"11"`, MIT).
 
 Heddle defines cross-mod registries, hooks, and shared services so feature mods interoperate without depending on each other's internals and without embedding pack-specific content.
 

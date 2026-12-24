@@ -1,9 +1,9 @@
 ---
 title: "Heddle (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Heddle (0.25.0), linking its canonical standalone docs under suite/heddle/docs/."
+summary: "Faetouched pack integration notes for Heddle (0.26.3), linking its canonical standalone docs under suite/heddle/docs/."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/heddle/gradle.properties
   - suite/heddle/docs/index.md
@@ -13,7 +13,7 @@ depends_on:
 
 # Heddle (Pack Integration)
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, version `0.25.0`, network version `"10"`) is the shared foundation library for the systems suite.
+Heddle (`heddle`, package `dev.acemagex.heddle`, version `0.26.3`, network version `"11"`) is the shared foundation library for the systems suite.
 
 > **Canonical standalone technical docs:** [suite/heddle/docs/index.md](../../../suite/heddle/docs/index.md) ([README](../../../suite/heddle/README.md)).
 > **Historical Phase 0 contract & build diary:** [archive/apis/suite-heddle-legacy.md](../../archive/apis/suite-heddle-legacy.md) and [archive/suite-v1-mods/heddle.md](../../archive/suite-v1-mods/heddle.md).

@@ -9,6 +9,12 @@ import dev.acemagex.heddle.api.AnchorFrame;
 import dev.acemagex.heddle.api.AnchorFrames;
 import dev.acemagex.heddle.api.EffectCall;
 import dev.acemagex.heddle.api.client.ClientEffects;
+import dev.acemagex.heddle.client.effect.LayeredEffects;
+import dev.acemagex.heddle.client.effect.LiveEffects;
+import dev.acemagex.heddle.client.effect.MomentRun;
+import dev.acemagex.heddle.client.effect.Preview;
+import dev.acemagex.heddle.effect.LayeredEffect;
+import dev.acemagex.heddle.effect.LiveFolder;
 import dev.acemagex.heddle.scene.EffectFile;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -51,6 +57,16 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     private final Map<JsonElement, Optional<ParticleOptions>> particles = new HashMap<>();
     private final Set<String> logged = new HashSet<>();
     private final RandomSource random = RandomSource.create();
+    // 0.26.0: the layered files (format 2), read beside the plain ones, and live from disk while somebody makes them
+    private final LayeredEffects layered = new LayeredEffects(ClientConfig::effectSprites, new Handles());
+    private final LiveEffects fromDisk = new LiveEffects(this::changed);
+    private final Preview preview = new Preview(layered, (at, scale) -> (fx, argb) -> photonAt(at, scale, fx, argb));
+    private boolean liveBegun;
+    /** Why files were refused at the last live change: told again only for a file saved again, or for another reason. */
+    private Map<ResourceLocation, String> whyBefore = Map.of();
+    private Map<ResourceLocation, JsonElement> packFiles = Map.of();
+    private Map<ResourceLocation, JsonElement> packLayers = Map.of();
+    private volatile Map<ResourceLocation, JsonElement> layersRead = Map.of();
 
     EffectPlayer(final ClientEntities entities, final Hooks hooks) {
         super(new com.google.gson.Gson(), FOLDER);
@@ -59,19 +75,141 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     }
 
     @Override
+    protected Map<ResourceLocation, JsonElement> prepare(final ResourceManager manager, final ProfilerFiller profiler) {
+        final Map<ResourceLocation, JsonElement> layers = new HashMap<>();
+        scanDirectory(manager, LiveFolder.LAYERS, new com.google.gson.Gson(), layers);
+        layersRead = layers;
+        return super.prepare(manager, profiler);
+    }
+
+    @Override
     protected void apply(final Map<ResourceLocation, JsonElement> read, final ResourceManager manager, final ProfilerFiller profiler) {
+        packFiles = read;
+        packLayers = layersRead;
+        fromDisk.reloaded();
+        settle(false);
+        anew();
+        LOG.info("Heddle: {} effect files, {} of them layered", files.size() + layered.files().size(), layered.files().size());
+    }
+
+    /** Reads every file as it is now, the packs' with what is live over them; the layered ones refused, with why. */
+    private Map<ResourceLocation, String> settle(final boolean keep) {
+        final Map<ResourceLocation, JsonElement> two = new HashMap<>();
         final Map<ResourceLocation, EffectFile> out = new HashMap<>();
-        read.forEach((id, json) -> {
+        final Map<ResourceLocation, String> refused = new java.util.TreeMap<>();
+        fromDisk.effectsOver(packFiles).forEach((id, json) -> {
+            if (LayeredEffect.meant(json)) {
+                two.put(id, json);
+                return;
+            }
             try {   // one bad file is left out, never the whole resource reload
                 final DataResult<EffectFile> f = EffectFile.read(json);
-                f.resultOrPartial(msg -> LOG.error("Heddle: effect file {} not read: {}", id, msg)).ifPresent(e -> out.put(id, e));
+                f.resultOrPartial(msg -> {
+                    LOG.error("Heddle: effect file {} not read: {}", id, msg);
+                    refused.put(id, msg);
+                    if (keep && files.containsKey(id)) out.put(id, files.get(id));
+                }).ifPresent(e -> out.put(id, e));
             } catch (final RuntimeException e) {
                 LOG.error("Heddle: effect file {} not read", id, e);
             }
         });
         files = Map.copyOf(out);
         particles.clear();
-        LOG.info("Heddle: {} effect files", out.size());
+        refused.putAll(layered.read(two, fromDisk.layersOver(packLayers), keep).refused());
+        return refused;
+    }
+
+    /** What is held, or shown in the preview, begun again from the files as they are now. */
+    private void anew() {
+        for (final Live l : live.values()) if (l.layered != null) l.layered = layered.again(l.layered).orElse(l.layered);
+        preview.again();
+    }
+
+    /** Whether a call is for a layered effect. A plain file under the very ID goes before a moment of another. */
+    private boolean isLayered(final EffectCall call) {
+        return !files.containsKey(call.effect()) && layered.has(call.effect());
+    }
+
+    /** Files saved while the game runs: read, and what is held or shown in the preview begun anew with them. */
+    private void changed(final LiveFolder.Change c) {
+        final Map<ResourceLocation, String> refused = settle(true);
+        LOG.info("Heddle: read live: effects {}, layers {}, not read: {}", c.effects().keySet(), c.layers().keySet(), c.broken().size() + refused.size());
+        anew();
+        refused.forEach(preview::refused);
+        final String whys = java.util.stream.Stream.concat(c.broken().entrySet().stream().map(e -> e.getKey() + ": " + e.getValue()),
+                refused.entrySet().stream().filter(e -> c.effects().containsKey(e.getKey()) || !e.getValue().equals(whyBefore.get(e.getKey()))).map(e -> e.getKey() + ": " + e.getValue()))
+                .collect(java.util.stream.Collectors.joining("; "));
+        whyBefore = refused;
+        if (whys.isEmpty()) return;
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("[heddle] Not read, so the last good form plays on: " + whys), false);
+    }
+
+    LayeredEffects layered() {
+        return layered;
+    }
+
+    Preview preview() {
+        return preview;
+    }
+
+    void readLive(final boolean on) {
+        if (!on) {
+            fromDisk.stop();
+            return;
+        }
+        final java.nio.file.Path game = Minecraft.getInstance().gameDirectory.toPath();
+        fromDisk.start(ClientConfig.liveEffectFolders().stream().map(game::resolve).toList());
+    }
+
+    /** What Photon does for the layered effects, whose layers may be Photon's. */
+    private final class Handles implements LayeredEffects.PhotonHandles {
+        @Override
+        public void move(final Object handle, final Vec3 to) {
+            guardedPhoton(() -> {
+                hooks.effects().ifPresent(h -> h.move(handle, to));
+                return null;
+            });
+        }
+
+        @Override
+        public void finish(final Object handle) {
+            guardedPhoton(() -> {
+                hooks.effects().ifPresent(h -> h.finish(handle));
+                return null;
+            });
+        }
+    }
+
+    /** A Photon layer is moved, coloured and let go through Photon's handle calls, so it goes by their switch. */
+    private boolean photonLayers() {
+        return hooks.effects().isPresent() && ClientConfig.photonTint();
+    }
+
+    /** A layered effect begun where a run is; empty when it has nothing to show. */
+    private Optional<MomentRun> layered(final dev.acemagex.heddle.api.EffectRun run, final int ticks) {
+        final EffectCall c = run.call();
+        return layered.begin(c.effect(), ticks, c.scale(), c.argb(), c.second(), () -> place(run),
+                (fx, argb) -> {
+                    final ClientLevel level = Minecraft.getInstance().level;
+                    return level == null || !photonLayers() ? null : startPhoton(level, run, fx, argb);
+                });
+    }
+
+    private Optional<MomentRun.Place> place(final dev.acemagex.heddle.api.EffectRun run) {
+        final ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return Optional.empty();
+        final ClientFrames frames = new ClientFrames(level, entities, 1F);
+        final Optional<Vec3> to = run.to().flatMap(t -> frames.frame(run.call().target(), t)).map(AnchorFrame.Frame::origin);
+        return frames.frame(run.call().target(), run.call().at())
+                .map(f -> new MomentRun.Place(f.origin(), AnchorFrames.directionToWorld(f, new Vec3(0, 1, 0)).toVector3f().normalize(), to));
+    }
+
+    private Object photonAt(final Vec3 at, final float scale, final ResourceLocation fx, final int argb) {
+        final ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || !photonLayers()) return null;
+        final BlockPos block = BlockPos.containing(at);
+        return guardedPhoton(() -> hooks.effects().get().startAt(level, block, at.subtract(Vec3.atCenterOf(block)), new org.joml.Quaternionf(), scale, fx, argb));
     }
 
     /** The effect files read (for the test command). */
@@ -84,6 +222,10 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
         final Minecraft mc = Minecraft.getInstance();
         final ClientLevel level = mc.level;
         if (level == null) return;
+        if (isLayered(call)) {
+            layered(dev.acemagex.heddle.api.EffectRun.once(call), 0);
+            return;
+        }
         final EffectFile file = files.get(call.effect());
         if (file == null) {
             once("unknown " + call.effect(), "Heddle: no effect file {} ({}/{}.json); nothing played", call.effect(), FOLDER, call.effect().getPath());
@@ -157,6 +299,8 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
         int left;
         int untilRepeat;
         Object photon;
+        MomentRun layered;
+        boolean ofLayers;
         boolean beam;
         dev.acemagex.heddle.scene.RunCountdown count;
 
@@ -211,6 +355,10 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
 
     private void playOnce(final dev.acemagex.heddle.api.EffectRun run) {
         final EffectCall call = run.call();
+        if (isLayered(call)) {
+            layered(run, 0);
+            return;
+        }
         if (run.to().isEmpty() && call.argb() == 0) {   // as 0.10.0 draws it
             play(call);
             return;
@@ -225,16 +373,26 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
             return;
         }
         // a colour: Photon tinted when its switch is on (unseen), else, or when it could not start, vanilla in the colour
-        if (run.to().isEmpty() && tintOn(file) && startPhoton(mc.level, run, file) != null) return;
+        if (run.to().isEmpty() && tintOn(file) && startPhoton(mc.level, run, file.photon().get(), call.argb()) != null) return;
         drawVanilla(mc.level, run, file);
     }
 
     private void begin(final long id, final dev.acemagex.heddle.api.EffectRun run, final int ticks) {
+        final Live was = live.get(id);
+        if (was != null && was.layered != null) was.layered.replace();   // the server sends a run again when its chunk comes again: no fade between
         end(id);
         final Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         if (mc.level != runsLevel) endAll();
         runsLevel = mc.level;
+        if (isLayered(run.call())) {
+            final Live l = new Live(run, ticks);
+            l.count = new dev.acemagex.heddle.scene.RunCountdown(ticks, 100);
+            l.ofLayers = true;
+            l.layered = layered(run, ticks).orElse(null);
+            live.put(id, l);
+            return;
+        }
         final EffectFile file = file(run.call());
         if (file == null) return;
         final Live l = new Live(run, ticks);
@@ -251,6 +409,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
 
     private void end(final long id) {
         final Live l = live.remove(id);
+        if (l != null && l.layered != null) l.layered.stop();
         if (l != null && l.photon != null && hooks.effects().isPresent()) {
             try {
                 hooks.effects().get().stop(l.photon);
@@ -262,6 +421,16 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
 
     /** Each client tick: runs count down, end when over or when an anchor's entity is gone, replay their vanilla bursts. */
     void tick() {
+        if (!liveBegun && Minecraft.getInstance().level != null) {   // once: /heddle effects live off holds until the game is closed
+            liveBegun = true;
+            if (ClientConfig.liveEffects()) readLive(true);
+        }
+        runs();
+        layered.tick();
+        preview.tick();
+    }
+
+    private void runs() {
         final Minecraft mc = Minecraft.getInstance();
         // a new level (a change of dimension swaps levels without passing through none): the old level's runs end
         if (mc.level == null || mc.level != runsLevel) {
@@ -269,16 +438,18 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
             runsLevel = mc.level;
             return;
         }
-        // the client ticks on in a paused game, where particles wait to burst all at once and the server's count stands still
+        // the client ticks on in a paused game, where particles wait to burst all at once, and layers and the server's count stand still
         final boolean still = mc.isPaused() || !mc.level.tickRateManager().runsNormally();
         for (final Map.Entry<Long, Live> e : java.util.List.copyOf(live.entrySet())) {
             final Live l = e.getValue();
+            if (l.ofLayers && still) continue;
             final EffectFile file = files.get(l.run.call().effect());
             final dev.acemagex.heddle.scene.RunCountdown.Step step = l.count.tick(file == null ? 5 : file.repeat(), still);
             if (step == dev.acemagex.heddle.scene.RunCountdown.Step.END || !anchored(mc.level, l.run)) {
                 end(e.getKey());
                 continue;
             }
+            if (l.ofLayers) continue;
             if (l.photon != null && !photonAlive(l.photon)) l.photon = null;   // restarted at the next draw
             if (step == dev.acemagex.heddle.scene.RunCountdown.Step.DRAW) draw(e.getKey(), l);
         }
@@ -297,6 +468,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
 
     /** Each frame: beams aimed between their anchors as they move. */
     void frame() {
+        preview.frame();
         final Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || hooks.effects().isEmpty()) return;
         for (final Live l : live.values()) {
@@ -328,7 +500,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
                 }
             } else if (l.run.to().isEmpty() && tintOn(file)) {
                 // a run kept for a while needs Photon's handle calls (alive, stop), like its colour: behind photon_colour
-                l.photon = startPhoton(mc.level, l.run, file);
+                l.photon = startPhoton(mc.level, l.run, file.photon().get(), l.run.call().argb());
             }
         }
         if (l.photon == null) drawVanilla(mc.level, l.run, file);
@@ -352,22 +524,25 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     }
 
     /** A Photon effect at the run's one anchor, coloured when the run asks; a handle, or null. Unseen with a colour. */
-    private Object startPhoton(final ClientLevel level, final dev.acemagex.heddle.api.EffectRun run, final EffectFile file) {
+    private Object startPhoton(final ClientLevel level, final dev.acemagex.heddle.api.EffectRun run, final ResourceLocation fx, final int argb) {
         final EffectCall call = run.call();
         final ClientFrames frames = new ClientFrames(level, entities, 1F);
         final Optional<AnchorFrame.Frame> f = frames.frame(call.target(), call.at());
-        if (f.isEmpty() || file.photon().isEmpty()) return null;
+        if (f.isEmpty()) return null;
         final EffectHook hook = hooks.effects().get();
         final Vec3 at = f.get().origin();
         final Vec3 normal = AnchorFrames.directionToWorld(f.get(), new Vec3(0, 1, 0));
         return guardedPhoton(() -> {
-            if (!hook.has(file.photon().get())) return null;
+            if (!hook.has(fx)) {
+                once("photon " + fx, "Heddle: Photon has no effect {}, which {} names", fx, call.effect());
+                return null;
+            }
             if (call.at() instanceof Anchor.EntityPoint p) {
                 final Entity e = frames.entity(p.uuid());
-                return e == null ? null : hook.startOn(level, e, at.subtract(e.getEyePosition()), f.get().rotation(), call.scale(), file.photon().get(), call.argb());
+                return e == null ? null : hook.startOn(level, e, at.subtract(e.getEyePosition()), f.get().rotation(), call.scale(), fx, argb);
             }
             final BlockPos block = BlockPos.containing(at.add(normal.scale(0.5)));
-            return hook.startAt(level, block, at.subtract(Vec3.atCenterOf(block)), f.get().rotation(), call.scale(), file.photon().get(), call.argb());
+            return hook.startAt(level, block, at.subtract(Vec3.atCenterOf(block)), f.get().rotation(), call.scale(), fx, argb);
         });
     }
 

@@ -25,8 +25,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import org.slf4j.Logger;
 
 /**
@@ -44,6 +47,21 @@ final class SceneService implements Scenes {
     private final Set<String> said = new HashSet<>();
     /** 0.13.0: the bodies whose drawing failed, by scene ID, target and key: stopped for the session. */
     private final Set<String> failedBodies = new HashSet<>();
+
+    /** 0.26.1: how often the resources, the fonts among them, were loaded anew. */
+    private int reloads;
+
+    /** What every width of the font is read with, besides the words: a kept layout stands while this is the same. */
+    record FontBasis(Language language, boolean unicode, boolean japanese, int reloads) { }
+
+    void resourcesReloaded() {
+        reloads++;
+    }
+
+    FontBasis fontBasis() {
+        final Options o = Minecraft.getInstance().options;
+        return new FontBasis(Language.getInstance(), o.forceUnicodeFont().get(), o.japaneseGlyphVariants().get(), reloads);
+    }
 
     private static String bodyKey(final Key scene, final String body) {
         return scene.id() + "|" + scene.target() + "|" + body;
@@ -84,6 +102,7 @@ final class SceneService implements Scenes {
             old.bodies.clear();
             old.live = false;
             s.keepFailures(old);
+            s.keepTexts(old);
             for (final Drawing d : scene.drawings()) {
                 final Optional<Drawing> was = old.scene.drawing(d.key());
                 if (was.isPresent() && was.get().equals(d)) {
@@ -260,6 +279,8 @@ final class SceneService implements Scenes {
         boolean live = true;
         /** Its drawing, picking or listener failed: neither drawn nor picked until it is removed. */
         boolean failed;
+        /** 0.26.1: the texts as laid out, handed on by a put. */
+        KeptLayouts<FormattedCharSequence> texts = new KeptLayouts<>();
         /** 0.24.1: the props drawn at least once, by key: one that threw is left out. */
         private final Map<String, Tried> tried = new HashMap<>();
 
@@ -277,6 +298,16 @@ final class SceneService implements Scenes {
                 final Optional<PropLine> was = old.scene.prop(p.key());
                 if (was.isPresent() && was.get().model().equals(p.model()) && was.get().geo().equals(p.geo())) tried.put(p.key(), went);
             }
+        }
+
+        /** The layouts of the texts that this put still has: a scene is put again for every small change. */
+        private void keepTexts(final Shown old) {
+            texts = old.texts;
+            texts.put(key -> scene.drawing(key).isPresent());
+        }
+
+        TextLayout<FormattedCharSequence> laid(final Drawing.Text t, final FontBasis basis) {
+            return texts.of(t, basis, x -> TextDraw.layout(Minecraft.getInstance().font, x));
         }
 
         /**
@@ -368,12 +399,14 @@ final class SceneService implements Scenes {
             }
             if (scene.drawings().size() + local.size() >= Scene.MAX_DRAWINGS) throw new IllegalArgumentException("the scene is full of drawings");
             local.put(drawing.key(), drawing);
+            texts.readAgain(drawing.key());
         }
 
         @Override
         public void removeDrawing(final String key) {
             if (!live) return;
             local.remove(key);
+            texts.forget(key);
             ribbons.remove(key);
             meters.remove(key);
         }
