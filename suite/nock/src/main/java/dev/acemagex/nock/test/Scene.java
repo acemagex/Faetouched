@@ -194,9 +194,13 @@ final class Scene {
 
     // ---- the players ----------------------------------------------------------------------------------------------
 
-    /** A stand-in in survival, two blocks before the stick, with a knife in the main hand and nothing else. */
+    /**
+     * A stand-in in survival, two blocks before the stick, with a knife in the main hand and nothing else. The game sends no player's name of more than
+     * 16 letters: a bare server never asks for it, a pack's other mods do. So a longer one is cut, and the whole of it tells two players apart.
+     */
     FakePlayer bowyer(final String name) {
-        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
+        final String shown = name.substring(0, Math.min(16, name.length()));
+        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), shown));
         p.setGameMode(GameType.SURVIVAL);
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0);
         p.getInventory().clearContent();
