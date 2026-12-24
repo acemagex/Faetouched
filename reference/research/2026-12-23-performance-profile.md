@@ -1,0 +1,86 @@
+# Where Faetouched loses its smoothness (measured, 2026-12-23)
+
+**Draft: the measuring goes on.** What is still open stands at the end. This page measures and names causes. It chooses no solution.
+
+Measured with the scripts in [prototypes/performance](../../prototypes/performance/README.md): a hidden client with the full pack and the author's settings, on copies, the same seed and the same path each time. The computer has 8 cores (16 threads) and 31 GB of memory. A "late frame" took more than 50 ms.
+
+## In short
+
+1. **Over new land, most late frames are the drawing thread waiting for Flywheel's helper threads.** Flywheel is the part of Create that draws its machines. The helpers have a low priority. When the processors are busy, one of them gets no turn while it holds a lock the drawing thread needs.
+2. **How busy the computer is decides how bad it gets.** The same flight had 6 late frames a minute on a quiet computer and 237 beside eight busy threads. In the author's day, builds, test servers and the virus scanner make that load.
+3. **The rest is smaller:** map images written on the drawing thread (JourneyMap), long server ticks that wait for chunks, and one processor KubeJS's web server keeps busy for nothing.
+
+## The causes, by size
+
+| Cause | What it costs | How it was shown | How sure |
+|---|---|---|---|
+| Flywheel's helpers at priority 3, on a busy computer | 245 late frames a minute against 0.6 at priority 7 | One flight, five rounds in changing order, eight busy threads beside it; 406 of 412 late frames blocked at that lock | High for the cause. One flight, no shaders |
+| The same, on a quiet computer | 4 to 8 a minute against 0 to 1 | Three flights with states in turn, and one restart run without helpers (5 late frames in two minutes against 21 and 41) | High |
+| JourneyMap writing a map region on the drawing thread | Single frames of 51 to 254 ms | The drawing thread's stack in those frames, and the mod's code | High for the cause. How often is not settled |
+| The gas script waiting for chunks | Server ticks of 2.3 to 3.7 s | The server thread's stack. Pull request 161 mends it; all runs here are without it | High |
+| A new Nether portal looking for its place | One server tick of 2.1 s | The server thread's stack in one run: Minecraft's own search for a portal's place | Seen once |
+| KubeJS's web server | One of 16 processors, all the time | 0.92 to 0.99 processors in all nine runs with it, 0 without | High for the load. No effect on late frames shown yet |
+
+## Flywheel's helpers
+
+Late frames a minute over new land, by the load made beside the game:
+
+| Busy threads beside the game | 0 | 2 | 4 | 8 |
+|---|---|---|---|---|
+| Late frames a minute | 7.9 | 6.3 | 29.2 | 236.8 |
+
+And by the helpers' priority, beside eight busy threads:
+
+| Priority | Over 50 ms a minute | Over 100 ms | Mean frame |
+|---|---|---|---|
+| 3 (Flywheel's own) | 244.9 | 138.5 | 36.9 ms |
+| 5 | 6.9 | 1.9 | 17.2 ms |
+| 7 | 0.6 | 0 | 17.0 ms |
+| 10 | 1.9 | 0.6 | 17.1 ms |
+
+Windows knows five steps for Java's ten priorities, so 3 and 4 are the same to it, as are 5 and 6, and 7 and 8. The 3 is a fixed number in Flywheel, with no setting. The server's long ticks were the same at every priority.
+
+With shaders on a quiet computer the numbers were small in every state (0 to 4.2 a minute), and none of those late frames was blocked at the lock.
+
+## The Nether
+
+One pair on a quiet computer, through a portal the player built, over the minute after:
+
+| | Late frames | Longest | Blocked at Flywheel's lock |
+|---|---|---|---|
+| With Immersive Portals | 4 | 155 ms | 0 |
+| Without | 19 | 470 ms | 12 |
+
+Teleporting there gave 0 and 1. The frames of several seconds from midday, when the computer was busy, didn't come back.
+
+## What is not the cause
+
+- **Garbage collection:** the longest pause was 44 ms.
+- **Immersive Portals on entering the Nether**, on a quiet computer: the run with it was the smoother one. One pair.
+- **The server thread's priority:** six rounds within one flight showed no difference.
+- **The recorder:** it adds about 3.4% to the mean frame over new land.
+
+## How far the numbers reach
+
+- Two restarts of the same flight gave 21 and 41 late frames in two minutes. Small effects can't be read from separate runs, only from states in turn within one flight.
+- The window was hidden. Whether that changes the numbers is not tested yet.
+- The runs up to 20:36 had sound, the later ones are silent. They are not compared with each other.
+- A part of a run counts only if the other programs stayed under the limit and more than 3 GB of memory was free.
+
+## Kinds of solution worth looking into
+
+- **Flywheel's helpers:** another priority, no wake-up through a lock, or fewer helpers. A trial switch for Faetouched Fixes is written and not tested yet.
+- **The computer's load:** what runs beside the game, when, and at what priority.
+- **JourneyMap:** writing map regions on its own thread, or fewer map layers.
+- **KubeJS's web server:** switched off, or waiting properly for its next visitor.
+- **Chunk waits on the server thread:** scripts and searches that ask only for chunks already there.
+
+## Still open
+
+- The stalls of 28 and 58 seconds from the morning, on a quiet computer and with tight memory.
+- The second and third Nether pair, and the repeats of the restart runs.
+- The visible window, and the hitch on returning to it with and without Dynamic FPS.
+- New land with and without C2ME, Unium and Immersive Portals; world generation by mod.
+- Standing still, a big Create base, a dense forest, many creatures, gases, the inventory with EMI.
+- Memory by mod, the heap the pack needs, start-up.
+- How busy the computer is while the author plays: the first count runs on the evening of 2026-12-23.
