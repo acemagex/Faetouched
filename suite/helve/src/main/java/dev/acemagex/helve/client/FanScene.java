@@ -38,6 +38,11 @@ final class FanScene {
     private FanScene() {
     }
 
+    /** How much smaller a thing nearer the eye must be to look as large as it would on the ring. */
+    static double size(final double nearer) {
+        return (FanRing.REACH - nearer) / FanRing.REACH;
+    }
+
     /** What is drawn of a choice. {@code tag} is nothing for none. */
     record Thing(PropModel icon, Component tag, boolean grey) {
     }
@@ -53,8 +58,9 @@ final class FanScene {
             return turn;
         }
 
+        /** {@code nearer} the eye than the ring, and seen in the same place on it. */
         Vec3 at(final double r, final double u, final double nearer) {
-            return right.scale(r).add(up.scale(u)).subtract(ahead.scale(nearer));
+            return right.scale(r * size(nearer)).add(up.scale(u * size(nearer))).subtract(ahead.scale(nearer));
         }
     }
 
@@ -69,7 +75,7 @@ final class FanScene {
             final FanRing.Spot s = ring.spots().get(i);
             final double sheet = ring.sheet();
             // keys by place, since a choice may be named anything: the order never changes while a fan is open
-            props.add(PropLine.of("sheet" + i, new PropModel.Model(SHEET), middle, new PropPose(facing.at(s.right(), s.up(), -CLEAR), turn, (float) sheet, MIDDLE), "").withAlpha(SHEET_SEEN));
+            props.add(PropLine.of("sheet" + i, new PropModel.Model(SHEET), middle, new PropPose(facing.at(s.right(), s.up(), -CLEAR), turn, (float) (sheet * size(-CLEAR)), MIDDLE), "").withAlpha(SHEET_SEEN));
             props.add(PropLine.of("choice" + i, t.icon(), middle, new PropPose(facing.at(s.right(), s.up(), 0), turn, (float) (ICON * (i == looked ? LOOKED : 1)), MIDDLE), "")
                     .withAlpha(t.grey() ? GREY_SEEN : 1));
             if (t.grey()) words.add(word("mark" + i, middle, facing.at(s.right(), s.up() + MARK / 2, CLEAR), upright, Component.literal("✖"), sheet, MARK).withArgb(RED));
@@ -81,6 +87,6 @@ final class FanScene {
     }
 
     private static Drawing.Text word(final String key, final Anchor middle, final Vec3 top, final Vector3f turn, final Component what, final double wide, final float row) {
-        return Drawing.Text.of(key, middle, List.of(what), (float) wide, row).withPose(PropPose.DEFAULT.withOffset(top).withTurn(turn)).withCentred(true);
+        return Drawing.Text.of(key, middle, List.of(what), (float) (wide * size(CLEAR)), (float) (row * size(CLEAR))).withPose(PropPose.DEFAULT.withOffset(top).withTurn(turn)).withCentred(true);
     }
 }

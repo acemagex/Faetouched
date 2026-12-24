@@ -1,0 +1,35 @@
+package dev.acemagex.helve.api.client;
+
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+import org.jetbrains.annotations.ApiStatus;
+
+/** What another mod may ask Helve on a player's own computer. Client thread only. */
+public final class HelveClientApi {
+
+    private static volatile BooleanSupplier pressTaken;
+
+    private HelveClientApi() {
+    }
+
+    /**
+     * True while the right button's present press has already picked from a fan or closed one, and until the end of the client
+     * tick in which it comes up. A press may begin before the fan of an earlier one has come: a mod that counts presses of its
+     * own asks this at the end of each tick, after Helve (a listener of low priority), and forgets a press that is taken.
+     */
+    public static boolean pressTaken() {
+        final BooleanSupplier now = pressTaken;
+        return now != null && now.getAsBoolean();
+    }
+
+    /** Called once by Helve itself. Refuses any other caller, and a second call. */
+    @ApiStatus.Internal
+    public static synchronized void install(final BooleanSupplier taken) {
+        final Class<?> caller = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).getCallerClass();
+        if (caller.getModule() != HelveClientApi.class.getModule() || !caller.getPackageName().equals("dev.acemagex.helve.client")) {
+            throw new IllegalStateException("HelveClientApi.install is Helve's own");
+        }
+        if (pressTaken != null) throw new IllegalStateException("Helve's client is already installed");
+        pressTaken = Objects.requireNonNull(taken, "taken");
+    }
+}

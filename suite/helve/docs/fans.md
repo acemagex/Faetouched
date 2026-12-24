@@ -42,10 +42,11 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 | with the button up | a right click on a choice | a right click on nothing |
 
 - **A tap only opens it:** let go within a quarter of a second, and where the fan opened, the fan stays for a click. So two clicks in one place pick the choice in the middle, on a fast server and on a slow one.
+- **A second click in the same place counts even while walking.** For half a second after it opened, a player whose view has hardly turned (3 degrees) still points at what they pointed at, though the ring stays where it is.
 - **A press works one fan.** If a pick opens another fan, letting go does nothing in it.
 - **A full bar only makes a choice ready.** Letting go picks it, and looking away empties the bar, so reading a price with the button down never buys.
 - **A pick that fails to happen leaves the fan open:** on a grey choice, or let go too early. From then on a click picks.
-- **The left button closes it** and still strikes what it was aimed at. No right click reaches the world until the button has come up again.
+- **The left button closes it** and still strikes what it was aimed at. No right click reaches the world until the button has come up again. A mod that counts presses of its own asks `HelveClientApi.pressTaken()`: a press may have begun before the fan came, and picked from it.
 - **It also closes** after half a second of looking well away, 2 blocks of walking, or when a screen opens.
 
 ## Where It Stands
