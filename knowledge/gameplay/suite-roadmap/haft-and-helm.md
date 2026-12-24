@@ -15,7 +15,7 @@ relates_to:
 
 # Haft and Helm (Planned Phase 5 Equipment Mod)
 
-**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, and mending by hand and at a bench; **no pack tool uses it yet**, and assembly and armour are not built.
+**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, and mending by hand and at a bench; **only three test tools use it** ([in the pack](../../technical/suite-bridges/suite-haftandhelm.md)), and assembly and armour are not built.
 
 ## Goal & Scope
 

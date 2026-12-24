@@ -32,7 +32,7 @@
     "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
-    "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java"] },
+    "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java", "minecraft/kubejs/server_scripts/faetouched_haft.js"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
     "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java"] },
     "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
@@ -251,6 +251,7 @@
         { "cmd": "/haftandhelm list", "does": "The parts, tools, mends and causes loaded, and each refused file with its reason.", "side": "server", "op": 0, "use": "check" },
         { "cmd": "/haftandhelm held", "does": "Each part of the held tool, its state, its wear, the metal it has lost and its marks.", "side": "server", "op": 0, "use": "check" },
         { "cmd": "/haftandhelm wear <part> <amount>", "does": "Wears that part of the held tool; below 0 mends it.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/haftandhelm kit", "does": "Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm test <row>", "does": "Runs one of the server rows with a test tool and prints whether it held.", "side": "server", "op": 2, "use": "check", "switch": "haftandhelm" }
       ]
     },

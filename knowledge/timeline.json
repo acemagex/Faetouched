@@ -337,7 +337,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-world.md",
-      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions."
+      "summary": "A walkable fae castle in place of the title menu, running beside the world that loads."
     },
     {
       "id": "magic",
