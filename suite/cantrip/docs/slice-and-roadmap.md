@@ -54,7 +54,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.9.0`: A spell's and an element's own `look`: a sound and an effect for each moment; network v3.
 - `0.10.0`: The caster's own bolts are drawn at the press and handed over to the server's; network v4.
 - `0.11.0`: A Species' behaviours answer spells and blows: `cantrip:turn_aside`, `cantrip:blink_away`, and other mods' own.
-- `0.11.1`: Tests of held spells, known answers for the two held test spells, and a message's wording.
+- `0.11.1`: Tests of held spells, known answers for the two held test spells, a message's wording, a free cast's `from` and `at_target`, and a ward's `amount` as a whole number.
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
