@@ -12,10 +12,18 @@ final class FanButton {
     private boolean used;
     /** The press that is down has been told of, or was down as a tick ended. One that has not is a click still to come. */
     private boolean told;
+    /** A press came up in this tick. */
+    private boolean ended;
 
     /** A fan came. A click still to come is one on it, unless it was made on the fan before. */
     FanHand hand(final boolean down) {
         return new FanHand(down && (told || taken), taken);
+    }
+
+    /** The button went down: the press before it is over, even if no tick has seen it up. */
+    void pressed() {
+        taken = false;
+        told = false;
     }
 
     /** The game tells of a click, and again every few ticks while the button stays down. */
@@ -28,6 +36,7 @@ final class FanButton {
     void tick(final boolean down) {
         if (!down) taken = false;
         if (!told) used = taken;
+        ended = told && !down;
         told = down;
     }
 
@@ -36,15 +45,16 @@ final class FanButton {
         used = true;
     }
 
-    /** A fan went, for whatever reason: a press that is down was on it. */
+    /** A fan went, for whatever reason: a press that is down was on it, and so was one that a screen ended as it opened. */
     void over(final boolean down) {
         taken = down;
-        used |= down;
+        used |= down || ended;
     }
 
     void clear() {
         taken = false;
         used = false;
+        ended = false;
     }
 
     boolean taken() {

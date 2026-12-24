@@ -88,6 +88,7 @@ final class ClientFan {
     }
 
     void clear() {
+        if (placed != null) HeddleClientApi.scenes().removeAll(Helve.FAN);   // another server behind the same connection may have a level of that name
         open = null;
         aim = null;
         placed = null;
@@ -134,6 +135,13 @@ final class ClientFan {
         if (action == InputConstants.PRESS && open != null && Minecraft.getInstance().screen == null) close();   // and the blow lands where it was aimed
     }
 
+    /** The right button went down, maybe before a tick has seen it up. */
+    void pressed(final int action) {
+        if (action != InputConstants.PRESS) return;
+        button.pressed();
+        if (open != null) open.hand().again();
+    }
+
     /** Before anything else hears of a click. */
     void clicked(final InputEvent.InteractionKeyMappingTriggered e) {
         final LocalPlayer p = Minecraft.getInstance().player;
@@ -144,7 +152,7 @@ final class ClientFan {
         e.setSwingHand(false);
         if (open == null) return;
         look(p);
-        act(open.hand().press(under()), p);
+        act(open.hand().press(under(), OpenFan.early(age)), p);
     }
 
     void tick() {

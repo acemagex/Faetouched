@@ -27,13 +27,13 @@ class FanButtonTest {
         b.tick(false);
         final FanHand h = b.hand(true);   // the button went down, the fan came, and only now the game tells of the click
         b.clicked();
-        assertEquals(Act.PICK, h.press(SEED));
+        assertEquals(Act.PICK, h.press(SEED, false));
     }
 
     @Test
     void aPressToldOfBeforeTheFanCameIsNoClickOnIt() {
         final FanHand h = down().hand(true);
-        assertEquals(Act.NONE, h.press(SEED), "the game says it again while the button stays down");
+        assertEquals(Act.NONE, h.press(SEED, false), "the game says it again while the button stays down");
         for (int i = 0; i < 6; i++) h.tick(true, SEED);
         assertEquals(Act.PICK, h.tick(false, SEED), "but it is picked from by letting go");
     }
@@ -48,7 +48,7 @@ class FanButtonTest {
             assertTrue(b.used(), "whoever closed it: the server, the left button, or a step too far");
             final FanHand next = b.hand(true);
             b.clicked();
-            assertEquals(Act.NONE, next.press(SEED));
+            assertEquals(Act.NONE, next.press(SEED, false));
             b.tick(true);
             assertTrue(b.used(), "for as long as it is down");
             assertEquals(Act.NONE, next.tick(true, SEED));
@@ -93,11 +93,53 @@ class FanButtonTest {
         final FanButton b = new FanButton();
         final FanHand h = b.hand(false);
         b.clicked();
-        assertEquals(Act.PICK, h.press(SEED));
+        assertEquals(Act.PICK, h.press(SEED, false));
         b.use();
         b.over(false);
         b.tick(false);
         assertTrue(b.used());
+        b.tick(false);
+        assertFalse(b.used());
+    }
+
+    /** As above, and the one before it picked or closed a fan by the click itself. */
+    @Test
+    void aPressSoonerThanATickIsNotTakenWithTheOneBeforeIt() {
+        final FanButton b = down();
+        b.use();
+        b.over(true);
+        assertTrue(b.taken());
+        b.pressed();
+        assertFalse(b.taken());
+        final FanHand h = b.hand(true);
+        b.clicked();
+        assertFalse(b.used());
+        assertEquals(Act.PICK, h.press(SEED, false), "a click still to come");
+        b.tick(true);
+        assertFalse(b.used());
+    }
+
+    @Test
+    void aPressUsedUpPicksNothingFromTheNextFanHoweverLongItIsHeld() {
+        final FanButton b = down();
+        b.over(true);
+        final FanHand next = b.hand(true);
+        for (int i = 0; i < 12; i++) {
+            b.tick(true);
+            assertEquals(Act.NONE, next.tick(true, SEED));
+        }
+        b.tick(false);
+        assertEquals(Act.NONE, next.tick(false, SEED));
+    }
+
+    /** A screen that opens lets go of every key, so the fan closes in the tick the button comes up. */
+    @Test
+    void aPressThatAScreenEndedWasOnTheFanItClosed() {
+        final FanButton b = down();
+        b.tick(false);
+        b.over(false);
+        assertTrue(b.used());
+        assertFalse(b.taken());
         b.tick(false);
         assertFalse(b.used());
     }
