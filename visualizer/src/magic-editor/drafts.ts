@@ -8,7 +8,7 @@ import { ALL_KINDS, textsOf, type Kind } from './data.ts'
 import type { Example } from './examples.ts'
 import type { FromNote } from './notes.ts'
 import type { Reading } from './rules.ts'
-import { isChanged, langOf, parsedOnce, type DiskFile, type DiskState, type Draft } from './state.ts'
+import { changedTexts, isChanged, langOf, parsedOnce, type DiskFile, type DiskState, type Draft } from './state.ts'
 
 export interface Work {
   drafts: readonly Draft[]
@@ -30,7 +30,8 @@ export const isTaken = (state: DiskState, work: Work, kind: Kind) => (id: string
 
 /** A file as a draft, changed or not; undefined where there is none, or where its text is no JSON. */
 export function draftOf(state: DiskState, work: Work, uid: string): Draft | undefined {
-  const mine = work.drafts.find((d) => d.uid === uid)
+  // A new file has a uid of its own, so that its ID can change; it answers to its kind and ID as well.
+  const mine = work.drafts.find((d) => d.uid === uid || uidOf(d.kind, d.id) === uid)
   if (mine) return mine
   const is = fromUid(uid)
   const file = is && diskFile(state, is.kind, is.id)
@@ -103,6 +104,17 @@ export function addExample(state: DiskState, work: Work, example: Example): { wo
 /** The drafts that would change something on disk. */
 export const changedDrafts = (state: DiskState, work: Work): Draft[] => work.drafts.filter((d) => isChanged(state, d))
 
+/** What a step of undo or redo changed: a draft's uid, or `staff`. The page follows it there. */
+export function touched(state: DiskState, was: Work, now: Work): string | undefined {
+  // By what the files would hold: a save turns drafts into files, and changes nothing by that.
+  const look = (work: Work, d: Draft) => {
+    const at = draftOf(state, work, uidOf(d.kind, d.id))
+    return at && JSON.stringify([at.gone ?? false, at.value, changedTexts(state, at)])
+  }
+  const changed = [...now.drafts, ...was.drafts].find((d) => look(was, d) !== look(now, d))
+  return changed ? changed.uid : JSON.stringify(was.staff) !== JSON.stringify(now.staff) ? 'staff' : undefined
+}
+
 /** The drafts whose file is no longer as it was when they were begun. */
 export const staleDrafts = (state: DiskState, work: Work): Draft[] =>
   work.drafts.filter((d) => {
@@ -138,13 +150,8 @@ export function afterSave(h: History<Work>, before: DiskState, after: DiskState,
     return out
   }
   const done = saved.reduce((w, s) => drop(w, s.uid), h.now)
-  return {
-    past: [...h.past.map((p) => ({ ...p, value: then(p.value) })), { value: then(h.now), what: 'Save' }],
-    now: done,
-    what: 'Save',
-    future: [],
-    group: null,
-  }
+  // The save is no step of its own: before and after it the files hold the same.
+  return { ...h, past: h.past.map((p) => ({ ...p, value: then(p.value) })), now: done, future: [], group: null }
 }
 
 /** Work kept by the browser, if it still has the form this version writes. */

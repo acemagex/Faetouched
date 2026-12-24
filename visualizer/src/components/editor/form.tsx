@@ -26,6 +26,8 @@ export interface FormSetup {
   help?(path: Path, shape: Shape): ReactNode
   /** Draws a place itself; `undefined` leaves it to the form. */
   draw?(place: PlaceProps, shape: Shape): ReactNode | undefined
+  /** What a new entry of a list holds at first; `undefined` leaves it to the schema's own start. */
+  start?(path: Path, shape: Shape): Json | undefined
   disabled?: boolean
 }
 
@@ -267,7 +269,7 @@ function List({ path, from, value }: { path: Path; from: readonly Located[]; val
         </div>
       ))}
       {!setup.disabled && (
-        <Button type="button" size="xs" variant="outline" onClick={() => setup.onChange(path, [...list, startValue(setup.files, items)], `Add to ${name.toLowerCase()}`)}>
+        <Button type="button" size="xs" variant="outline" onClick={() => setup.onChange(path, [...list, setup.start?.([...path, list.length], shapeAt(setup.files, items, undefined)) ?? startValue(setup.files, items)], `Add to ${name.toLowerCase()}`)}>
           <Plus />
           Add {list.length === 0 ? 'one' : 'another'}
         </Button>

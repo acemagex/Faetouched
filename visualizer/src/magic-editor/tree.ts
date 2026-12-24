@@ -26,7 +26,7 @@ export function pieceFields(schemas: SchemaFiles, piece: string): { settings: st
   return { settings: [...fields.keys()].filter((k) => k !== 'piece' && !lists.includes(k)), lists, open: names(`${name}_open`), adds: names(`${name}_adds`), says: def.schema.description as string | undefined }
 }
 
-const LISTS = ['on_hit', 'each_pulse', 'on_end', 'do']
+export const LISTS = ['on_hit', 'each_pulse', 'on_end', 'do']
 export const listsOf = (call: JsonObject): [string, Json[]][] => LISTS.flatMap((l) => (Array.isArray(call[l]) ? [[l, call[l]] as [string, Json[]]] : []))
 export const isPulse = (piece: string, list: string): boolean => full(piece) === 'cantrip:zone' && list === 'each_pulse'
 

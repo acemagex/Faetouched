@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formOf, inWords, locate, nearest, shapeAt, startValue, unsupported, validate, type SchemaFiles } from './schema.ts'
+import { formOf, inWords, locate, nearest, patternChoices, shapeAt, startValue, unsupported, validate, type SchemaFiles } from './schema.ts'
 import { parseJsonText } from './json-text.ts'
 import type { JsonObject, Path } from './pointer.ts'
 
@@ -148,6 +148,7 @@ test('a shape gathers what the schemas say about one place', () => {
   assert.deepEqual([...bonus.banned], ['spell'], 'and what it shuts out')
   // A pattern that only lists words is a list of choices.
   assert.deepEqual(shapeAt(sample, shape.fields.get('on')!, undefined).choices, ['cast', 'hit'])
+  assert.deepEqual(patternChoices('^(mod:)?(cast|hit)$', 'mod:hit'), ['mod:cast', 'mod:hit'], 'as the value is written')
 })
 
 test('a new value starts with what must be there', () => {

@@ -7,7 +7,7 @@
     {
       "scope": "tag",
       "tag": "cantrip:ice",
-      "stat": "cantrip:damage",
+      "stat": "damage",
       "percent": 50
     }
   ],

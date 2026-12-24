@@ -129,9 +129,11 @@ function matches(pattern: string, text: string): boolean {
 }
 
 /** The words a pattern allows, when it is only a list of them: `^(cantrip:)?(cast|hit)$`. */
-export function patternChoices(pattern: string): string[] | null {
-  const list = /^\^(?:\([a-z0-9_.-]+:\)\?)?\(([a-z0-9_|]+)\)\$$/.exec(pattern)?.[1]
-  return list ? list.split('|') : null
+export function patternChoices(pattern: string, value?: Json): string[] | null {
+  const [, before, list] = /^\^(?:\(([a-z0-9_.-]+:)\)\?)?\(([a-z0-9_|]+)\)\$$/.exec(pattern) ?? []
+  // Where the words may carry a namespace, they are offered as the value there now has them.
+  const as = before && typeof value === 'string' && value.startsWith(before) ? before : ''
+  return list ? list.split('|').map((w) => as + w) : null
 }
 
 function patternWords(pattern: string, words?: Words): string {
@@ -391,7 +393,7 @@ export function shapeAt(files: SchemaFiles, from: readonly Located[], value: Jso
     if (Array.isArray(s.enum)) shape.choices = shape.choices ? shape.choices.filter((c) => (s.enum as Json[]).some((e) => sameJson(e, c))) : (s.enum as Json[])
     if (typeof s.pattern === 'string') {
       shape.pattern ??= s.pattern
-      shape.choices ??= patternChoices(s.pattern) ?? undefined
+      shape.choices ??= patternChoices(s.pattern, value) ?? undefined
     }
     const words = rangeWords(s)
     if (words) shape.range = { min: (s.minimum ?? s.exclusiveMinimum) as number | undefined, max: (s.maximum ?? s.exclusiveMaximum) as number | undefined, words }

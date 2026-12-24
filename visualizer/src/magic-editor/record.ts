@@ -109,7 +109,7 @@ function staves(): string {
 /** A repository with Cantrip's schemas and own data and a pack that holds nothing yet, to save into. */
 export function sampleRoot(from = ROOT): string {
   const root = mkdtempSync(join(tmpdir(), 'magic-editor-'))
-  for (const f of ['suite/cantrip/schemas', 'suite/heddle/schemas', 'suite/cantrip/gradle.properties', 'suite/cantrip/src/main/resources/data']) cpSync(join(from, f), join(root, f), { recursive: true })
+  for (const f of ['suite/cantrip/schemas', 'suite/heddle/schemas', 'suite/cantrip/gradle.properties', 'suite/cantrip/src/main/resources/data', 'suite/cantrip/src/main/resources/assets/cantrip/lang']) cpSync(join(from, f), join(root, f), { recursive: true })
   const write = (file: string, text: string) => {
     mkdirSync(dirname(join(root, file)), { recursive: true })
     writeFileSync(join(root, file), text)
@@ -141,8 +141,8 @@ export const MADE: { kind: Kind; id: string; name?: string; fields: [Path, Json]
   },
   { kind: 'glyph', id: 'cantrip_made:fork', name: 'Made glyph', fields: [[['paths'], 'cantrip_made:fork']] },
   { kind: 'pair', id: 'cantrip_made:fork_lance', name: 'three weaker ones', fields: [[['spell'], 'cantrip_made:lance'], [['glyph'], 'cantrip_made:fork'], [['stats'], { num_projectiles: { flat: 2 }, damage: { percent: -40 } }], [['settings'], { spread: 10 }]] },
-  { kind: 'frame', id: 'cantrip_made:stave', name: 'Made frame', fields: [[['pattern'], 'cantrip_made:stave'], [['bonuses'], [{ scope: 'global', stat: 'cantrip:range', percent: 25 }]]] },
-  { kind: 'wood', id: 'cantrip_made:cherry', name: 'Made wood', fields: [[['logs'], ['minecraft:cherry_log']], [['bonuses'], [{ scope: 'tag', tag: 'cantrip:ice', stat: 'cantrip:damage', percent: 50 }]], [['resistances'], { 'cantrip:ice': 10 }]] },
+  { kind: 'frame', id: 'cantrip_made:stave', name: 'Made frame', fields: [[['pattern'], 'cantrip_made:stave'], [['bonuses'], [{ scope: 'global', stat: 'range', percent: 25 }]]] },
+  { kind: 'wood', id: 'cantrip_made:cherry', name: 'Made wood', fields: [[['logs'], ['minecraft:cherry_log']], [['bonuses'], [{ scope: 'tag', tag: 'cantrip:ice', stat: 'damage', percent: 50 }]], [['resistances'], { 'cantrip:ice': 10 }]] },
 ]
 export const MADE_STAFF: Staff = { frame: 'cantrip_made:stave', wood: 'cantrip_made:cherry', faces: [{ spell: 'cantrip_made:lance', glyph: 'cantrip_made:fork' }, {}, {}, {}] }
 

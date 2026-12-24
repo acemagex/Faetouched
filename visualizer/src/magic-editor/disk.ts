@@ -11,6 +11,7 @@ import { keyOf, readWorld } from './rules.ts'
 import { LANG_FILE, PACK_DATA, parsed, STAVES_FILE, stavesOf, worldOf, writable, type Change, type DiskFile, type DiskState } from './state.ts'
 
 const CANTRIP_DATA = 'suite/cantrip/src/main/resources/data'
+const OWN_LANG = 'suite/cantrip/src/main/resources/assets/cantrip/lang/en_us.json'
 const read = (path: string): string => readFileSync(path, 'utf8')
 const slashes = (path: string): string => path.replaceAll('\\', '/')
 
@@ -64,6 +65,7 @@ export function readDisk(root: string): DiskState {
     schemas: readSchemas(root),
     files: [...dataFiles(root, CANTRIP_DATA, true), ...dataFiles(root, PACK_DATA, false)],
     lang: read(join(root, LANG_FILE)),
+    ownLang: read(join(root, OWN_LANG)),
     staves: existsSync(staves) ? read(staves) : null,
     lists: readLists(root),
   }

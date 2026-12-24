@@ -3,7 +3,7 @@
 import { isObject, sameJson, setAt, type Json, type JsonObject } from '../components/editor/pointer.ts'
 import { parseJsonText, toJsonText } from '../components/editor/json-text.ts'
 import type { SchemaFiles } from '../components/editor/schema.ts'
-import { ALL_KINDS, dataPath, EDITED, fromDataPath, ID, textsOf, type Kind, type World } from './data.ts'
+import { ALL_KINDS, dataPath, EDITED, fromDataPath, ID, textsOf, type Kind, type World, short } from './data.ts'
 import type { FromNote } from './notes.ts'
 
 export const PACK_DATA = 'minecraft/kubejs/data'
@@ -25,6 +25,8 @@ export interface DiskState {
   schemas: SchemaFiles
   files: DiskFile[]
   lang: string
+  /** Cantrip's own language file, for the names of its stats, tags and elements. */
+  ownLang: string
   /** null: no staff has been kept yet. */
   staves: string | null
   /** The game's things, from the last export (reference/dumps/); a missing list is null. */
@@ -103,15 +105,15 @@ export function langOf(text: string): JsonObject {
   if (!at) {
     const p = parsed(text)
     at = 'value' in p && isObject(p.value) ? p.value : {}
-    langOnce.clear()
+    if (langOnce.size > 3) langOnce.clear()
     langOnce.set(text, at)
   }
   return at
 }
 
-/** The names of all files by `<kind> <id>`, with the drafts' own. */
+/** The names of all files by `<kind> <id>`, with the drafts' own. A pair is called after what it joins, an element after its tag. */
 export function namesOf(state: DiskState, drafts: Iterable<Draft> = []): Map<string, string> {
-  const lang = langOf(state.lang)
+  const lang = { ...langOf(state.ownLang), ...langOf(state.lang) }
   const out = new Map<string, string>()
   const put = (kind: Kind, id: string, texts: Record<string, string>) => {
     const key = kind === 'pair' ? undefined : textsOf(kind, id)[0]?.key
@@ -120,6 +122,11 @@ export function namesOf(state: DiskState, drafts: Iterable<Draft> = []): Map<str
   }
   for (const f of state.files) put(f.kind, f.id, {})
   for (const d of drafts) put(d.kind, d.id, d.texts)
+  for (const [id, f] of filesOf(state, drafts).get('pair') ?? []) {
+    const name = (kind: Kind, of: Json | undefined) => out.get(`${kind} ${String(of)}`) ?? short(String(of)).replace(/^faetouched:/, '')
+    if (isObject(f) && f.glyph && f.spell) out.set(`pair ${id}`, `${name('glyph', f.glyph)} on ${name('spell', f.spell)}`)
+  }
+  for (const f of state.files) if (f.kind === 'element' && !out.has(`element ${f.id}`) && out.has(`tag ${f.id}`)) out.set(`element ${f.id}`, out.get(`tag ${f.id}`)!)
   return out
 }
 

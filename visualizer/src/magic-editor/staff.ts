@@ -5,7 +5,8 @@
 // that gives the item in the game.
 import { isObject, type Json, type JsonObject } from '../components/editor/pointer.ts'
 import { FACES, type Staff } from './bench.ts'
-import { fileOf, type World } from './data.ts'
+import type { SchemaFiles } from '../components/editor/schema.ts'
+import { fileOf, schemaPath, type World } from './data.ts'
 
 /** The pack's staff item (kubejs/startup_scripts/faetouched_cantrip.js). */
 export const STAFF_ITEM = 'faetouched:cantrip_staff'
@@ -47,3 +48,20 @@ export function staffOf(component: Json): Staff {
 
 /** `/give` for the staff; the game reads a component as SNBT, which takes JSON's own form. */
 export const giveCommand = (component: JsonObject): string => `/give @s ${STAFF_ITEM}[cantrip:staff=${JSON.stringify(component)}]`
+
+/**
+ * The Heddle outcomes that make this staff in the game, in the order they can run; undefined where this Cantrip has
+ * none (they come with 0.7.0). What runs them, and what it costs, is the pack's: a sequence, a loot table, a machine.
+ */
+export function makingOf(schemas: SchemaFiles, staff: Staff): JsonObject[] | undefined {
+  const rules = schemas[schemaPath('rules')]
+  const defs = isObject(rules) && isObject(rules.$defs) ? rules.$defs : {}
+  if (!('cantripMakeStaff' in defs)) return undefined
+  const { frame, wood, enchantment, faces } = staff
+  return [
+    ...(frame ? [{ type: 'cantrip:make_staff', frame, ...(wood && { wood }) }] : []),
+    ...faces.flatMap(({ glyph }, i) => (glyph ? [{ type: 'cantrip:carve_glyph', glyph, face: i + 1 }] : [])),
+    ...(enchantment ? [{ type: 'cantrip:enchant_staff', enchantment }] : []),
+    ...faces.flatMap(({ spell }) => (spell ? [{ type: 'cantrip:cut_gem', spell }] : [])),
+  ]
+}
