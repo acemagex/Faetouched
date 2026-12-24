@@ -22,10 +22,10 @@ var CP_PITCH = 12              // a pen's 9 inside, its two walls and the space 
 var CP_KEY = 'faetouched_cantrip_pens'
 var CP_REFILL = 100            // ticks an emptied pen stays empty
 var CP_PENS = [
-  { id: 'faetouched:cantrip_e1', count: 1, says: 'E1, quick' },
+  { id: 'faetouched:cantrip_e1', count: 1, says: 'E1, quick, and it blinks away from a blow' },
   { id: 'faetouched:cantrip_e2', count: 1, says: 'E2, heavy' },
   { id: 'faetouched:cantrip_e3', count: 6, says: 'E3, a swarm' },
-  { id: 'faetouched:cantrip_e4', count: 1, says: 'E4, large' }
+  { id: 'faetouched:cantrip_e4', count: 1, says: 'E4, large, and it turns bolts of fire aside' }
 ]
 var CP_STAVES = {
   '1': { frame: 'faetouched:f1', wood: 'faetouched:w1', enchantment: 'faetouched:n1',

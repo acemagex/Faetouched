@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 338,
-  "total_kb": 2168.6,
+  "total_kb": 2169.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4602,8 +4602,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4389,
-      "kb": 4.3,
+      "bytes": 4670,
+      "kb": 4.6,
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5749,8 +5749,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3787,
-      "kb": 3.7,
+      "bytes": 4104,
+      "kb": 4,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/compat/emi/**",

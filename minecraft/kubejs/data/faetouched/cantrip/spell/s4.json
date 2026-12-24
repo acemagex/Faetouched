@@ -28,5 +28,14 @@
         "piece": "cantrip:damage"
       }
     ]
+  },
+  "look": {
+    "cast": {
+      "sound": "cantrip:none"
+    },
+    "zone": {
+      "sound": "minecraft:block.brewing_stand.brew",
+      "effect": "faetouched:cantrip_mire"
+    }
   }
 }
