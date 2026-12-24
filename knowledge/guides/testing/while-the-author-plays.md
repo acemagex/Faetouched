@@ -1,6 +1,6 @@
 ---
 title: While the Author Plays
-summary: Our builds, servers and tests stand still beside the author's Minecraft; another heavy game is recognised, and what it does is the author's choice (off, gentle, still).
+summary: Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 kind: guide
 status: active
 updated: 2026-12-24
