@@ -499,7 +499,7 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
      * (carved material is consumed); a block that will not break stays. Broken members leave the record's target, so its
      * still-there check and harvest see only what is left (the analyst's check, 7b).
      */
-    private static long breakBlocks(final StepContext<Settings, State> ctx, final Piece piece, final IntList cells, final long removedBefore) {
+    static long breakBlocks(final StepContext<Settings, State> ctx, final Piece piece, final IntList cells, final long removedBefore) {
         long removed = removedBefore;
         final CellGrid g = piece.grid();
         final ServerPlayer player = ctx.player().orElse(null);
@@ -509,13 +509,15 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
             final BlockPos pos = piece.origin().offset(g.x(cell), g.y(cell), g.z(cell));
             final int m = piece.members().indexOf(pos);
             if (m < 0) continue;
+            final BlockState was = ctx.level().getBlockState(pos);
             if (player != null) {
                 final BreakResult r = HeddleApi.actions().breakBlock(player, pos, BreakRequest.of(BREAK_CAUSE).noTool().anyDistance().collectDrops());
-                if (!ctx.level().getBlockState(pos).isAir()) LOG.debug("Stint: carve could not break {} ({})", pos, r);
+                if (ctx.level().getBlockState(pos).is(was.getBlock())) LOG.debug("Stint: carve could not break {} ({})", pos, r);
             } else {
                 ctx.level().destroyBlock(pos, false);
             }
-            if (ctx.level().getBlockState(pos).isAir()) {
+            // carved away once its own block no longer stands there, as standing() has it: a waterlogged one leaves its water, not air
+            if (!ctx.level().getBlockState(pos).is(was.getBlock())) {
                 if (m < 64) removed |= 1L << m;
                 gone.add(pos);
             }
