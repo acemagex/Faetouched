@@ -8,9 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.effluvia.engine.Pos;
 import dev.acemagex.effluvia.world.GasTable;
+import it.unimi.dsi.fastutil.longs.Long2LongLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.Random;
 import java.util.Set;
+import java.util.TreeMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -85,6 +89,32 @@ class GasTableTest {
             assertEquals(waiting, out);
         }
         assertSame(GasTable.EMPTY, GasTable.of(new Long2LongOpenHashMap()));
+    }
+
+    /** The saved form is searched by halves, and a chunk is saved again only if its table differs: so the order is one. */
+    @Test
+    void putsCellsInOneOrderHoweverTheyCame() {
+        final Random random = new Random(275);
+        for (final int size : new int[] {1, 2, 64, 65, 700, 5000}) {
+            final Long2LongLinkedOpenHashMap waiting = new Long2LongLinkedOpenHashMap();
+            final TreeMap<Integer, Long> sorted = new TreeMap<>();
+            while (waiting.size() < size) {
+                // The lowest and the highest cell a place can name are among them.
+                final int y = waiting.isEmpty() ? -2048 : waiting.size() == 1 ? 2047 : random.nextInt(-64, 320);
+                final int x = waiting.isEmpty() ? 0 : waiting.size() == 1 ? 15 : random.nextInt(16);
+                final int z = waiting.isEmpty() ? 0 : waiting.size() == 1 ? 15 : random.nextInt(16);
+                final long due = random.nextInt(100);
+                waiting.put(Pos.of(-32 + x, y, 48 + z), due);
+                sorted.put(GasTable.cell(x, y, z), due);
+            }
+            final GasTable table = GasTable.of(waiting);
+            int i = 0;
+            for (final Map.Entry<Integer, Long> e : sorted.entrySet()) {
+                assertEquals(e.getKey(), table.cellAt(i));
+                assertEquals(e.getValue(), table.dueAt(i++));
+            }
+            assertEquals(size, table.size());
+        }
     }
 
     @Test
