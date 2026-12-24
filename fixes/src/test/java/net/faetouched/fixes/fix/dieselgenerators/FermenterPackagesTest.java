@@ -49,12 +49,13 @@ class FermenterPackagesTest {
     void theMixinHandsItTheControllerAtTheOnePlaceItLooksForABlock() throws IOException {
         MethodNode handler = read("net/faetouched/fixes/mixin/dieselgenerators/FermenterPackagesMixin").methods.stream()
                 .filter(method -> method.name.startsWith("faetouched_fixes$")).findFirst().orElseThrow();
-        AnnotationNode at = (AnnotationNode) handler.visibleAnnotations.stream()
-                .map(injector -> value(injector, "at"))
-                .map(value -> value instanceof List<?> list ? list.get(0) : value).findFirst().orElseThrow();
+        AnnotationNode injector = handler.visibleAnnotations.get(0);
+        assertEquals(List.of("unpack"), value(injector, "method"));
+        AnnotationNode at = (AnnotationNode) (value(injector, "at") instanceof List<?> list ? list.get(0) : value(injector, "at"));
         assertEquals(1, calls(method(FERMENTER + "UnpackingHandler", "unpack"))
                 .filter(call -> value(at, "target").equals("L" + call.owner + ";" + call.name + call.desc)).count());
-        assertTrue(calls(handler).anyMatch(call -> call.name.equals("controllerOf")));
+        assertTrue(instructions(handler).filter(node -> node.getOpcode() == Opcodes.ARETURN)
+                .allMatch(end -> end.getPrevious() instanceof MethodInsnNode call && call.name.equals("controllerOf")));
         assertTrue(calls(method("net/faetouched/fixes/fix/dieselgenerators/FermenterPart", "controllerOf"))
                 .anyMatch(call -> call.owner.equals(BLOCK) && call.name.equals("getControllerBE")));
     }

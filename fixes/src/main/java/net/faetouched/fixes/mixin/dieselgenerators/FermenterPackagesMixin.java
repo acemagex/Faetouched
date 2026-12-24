@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * Fix {@code fermenter_packages}: while a package is unpacked, the handler sets {@code packagerMode} on the block the
  * packager faces, but the shared inventory asks its controller. Without it, the inventory takes no more of an item once
- * it has one full stack, and Create throws away what is left. The handler gets the controller instead; where the package
- * goes in doesn't change.
+ * it has one full stack, and Create throws away what is left. The handler gets the controller instead, or nothing if
+ * a block of the fermenter is gone: then it refuses the package. Where the package goes in doesn't change.
  */
 @Mixin(value = BulkFermenterUnpackingHandler.class, remap = false)
 public abstract class FermenterPackagesMixin {

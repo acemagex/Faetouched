@@ -96,6 +96,7 @@ dependencies {
             }.files
         }))
     }
+    faultmodCompileOnly "maven.modrinth:create-diesel-generators:${project.property('create-diesel-generators_modrinth_version')}"
     compileOnly "maven.modrinth:create-diesel-generators:${project.property('create-diesel-generators_modrinth_version')}"
     testRuntimeOnly "maven.modrinth:create-diesel-generators:${project.property('create-diesel-generators_modrinth_version')}"
     // Create is also opened for the Flywheel and Registrate nested in it. The helper switch is tested on Flywheel's own
