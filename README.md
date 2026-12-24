@@ -15,7 +15,7 @@
 
 | Folder | What lives here | Licence |
 |---|---|---|
-| `suite/` | Eight standalone NeoForge 1.21.1 mods (**Heddle**, **Qualia**, **Knack**, **Stint**, **Cantrip**, **Lode**, **Trellis**, **Tendon**) — one multi-project Gradle build | [MIT](LICENSE) |
+| `suite/` | Our own standalone NeoForge 1.21.1 mods (**Heddle**, **Qualia**, **Knack**, **Stint**, **Cantrip**, **Lode**, **Trellis**, **Tendon**, **Instinct**, **Haft and Helm**, **Anneal**, and more [being built](suite/README.md)) — one multi-project Gradle build | [MIT](LICENSE) |
 | `fixes/` | **Faetouched Fixes** — targeted runtime compatibility patches for installed mods | [MIT](LICENSE) |
 | `minecraft/` | Pack configs, KubeJS 7 scripts, datapacks, global resource overrides, and Prism `.pw.toml` mod metadata (no mod `.jar` files are stored in git) | [MIT](LICENSE) (scripts/data) / [ARR](LICENSE-ASSETS) (custom art) |
 | `knowledge/` | Open-book design docs, pack systems, architectural decisions (ADRs), contributor guides, and structured change history (`timeline.json`) | Open-book reference |
@@ -32,7 +32,7 @@
 Requires **JDK 21** and **Node.js 24+**. All optional mod dependencies (KubeJS, Rhino, Curios, GeckoLib, LDLib2, Photon, Jade, EMI) resolve automatically from Modrinth Maven:
 
 ```bash
-sh ./suite/gradlew -p suite build    # Compile all 8 suite mods + run JUnit tests
+sh ./suite/gradlew -p suite build    # Compile every suite mod + run JUnit tests
 sh ./fixes/gradlew -p fixes build    # Compile Faetouched Fixes + run JUnit tests
 node tools/verify.js              # Run all fast repo checks (docs, IDs, schemas, typings, lint, secrets)
 ```
@@ -41,7 +41,7 @@ node tools/verify.js              # Run all fast repo checks (docs, IDs, schemas
 
 ### 2. Full Dev Instance (Play + Contribute Pack Scripts, Configs, or Custom Mods)
 
-Requires **Prism Launcher**, **JDK 21**, and **Node.js 24+**. One command turns a clean clone of this repository into a complete, launchable Prism instance with all 280 enabled mods (all 271 third-party jars + locally built `Faetouched Fixes` and all 8 `suite/` jars) — with **no** auto-updater overwriting your local `kubejs/` or `config/` edits:
+Requires **Prism Launcher**, **JDK 21**, and **Node.js 24+**. One command turns a clean clone of this repository into a complete, launchable Prism instance with every enabled mod (all third-party jars + locally built `Faetouched Fixes` and the `suite/` jars) — with **no** auto-updater overwriting your local `kubejs/` or `config/` edits:
 
 1. Clone this repository directly into your Prism Launcher `instances/` directory:
    - **Windows:** `git clone -c core.longpaths=true https://github.com/acemagex/Faetouched.git "%APPDATA%\PrismLauncher\instances\Faetouched-dev"`
@@ -51,7 +51,7 @@ Requires **Prism Launcher**, **JDK 21**, and **Node.js 24+**. One command turns 
    ```bash
    node tools/dev-setup.js
    ```
-   *(Downloads all enabled third-party mods in mods-only mode via `packwiz-installer-bootstrap`, builds and installs `Faetouched Fixes` + all 8 `suite/` jars, writes a starter `instance.cfg`, and verifies all 280 mods are installed. After editing Java mods, run `node tools/dev-setup.js --skip-mods` to rebuild & reinstall just the custom jars; after `git pull`, re-run `node tools/dev-setup.js` to sync any mod updates.)*
+   *(Downloads all enabled third-party mods in mods-only mode via `packwiz-installer-bootstrap`, builds and installs `Faetouched Fixes` + the `suite/` jars, writes a starter `instance.cfg`, and verifies every enabled mod is installed. After editing Java mods, run `node tools/dev-setup.js --skip-mods` to rebuild & reinstall just the custom jars; after `git pull`, re-run `node tools/dev-setup.js` to sync any mod updates.)*
 3. Restart Prism Launcher and launch **Faetouched (dev)**.
 4. Validate changes before opening a Pull Request:
    ```bash

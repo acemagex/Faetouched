@@ -4,7 +4,7 @@ summary: "A walkable fae castle in place of the title menu, running beside the w
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-23
+updated: 2026-12-24
 relates_to:
   - knowledge/ideas.md
 ---
@@ -149,7 +149,7 @@ Objects are examples; the castle is the author's to design.
 
 **A key always opens the plain menu.** It is needed if the castle fails to draw, for accessibility, and on slow computers.
 
-**The lobby's world is not a save in the list.** It is put back to its clean state at every launch. The HUD and inventory can be hidden without a patch. FancyMenu and Drippy Loading Screen must stand aside. Heddle's captions, pages and controls work in it unchanged, because it is a real server.
+**The lobby's world is not a save in the list.** It is put back to its clean state at every launch. The HUD and inventory can be hidden without a patch. FancyMenu and Drippy Loading Screen must stand aside. Helve's captions, pages and controls work in it unchanged, because it is a real server.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # The Systems Suite
 
-A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods: eight with content and eight empty shells. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
+A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods; a mod that is still an empty shell says so below. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
 
 ## Mods in the Suite
 
@@ -43,7 +43,7 @@ node tools/suite.js staves [--data <dir>]                         # Run Cantrip'
 node tools/suite.js install           # Install stamped jars to main minecraft/mods/ and refresh modlist/mod-meta
 node tools/suite.js remove            # Recycle suite jars from main minecraft/mods/
 node tools/suite.js status            # Compare built jar stamps against current source stamp & installed jars
-node tools/suite-schemas.js           # Audit all 52 JSON Schemas, pack files, doc JSON examples, and negative fixtures
+node tools/suite-schemas.js           # Audit every JSON Schema, pack files, doc JSON examples, and negative fixtures
 node tools/suite-typings.js           # Verify KubeJS .d.ts typings against Java classes and tsc compilation
 ```
 

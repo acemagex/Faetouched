@@ -3,7 +3,7 @@ title: Backbone Chains & Material Catalogue
 summary: Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - reference/research/2026-10-24-materials-draft.md
 relates_to:
@@ -27,7 +27,7 @@ Folklore holds that cold iron burns and wards the fae. Faetouched builds its mat
 
 ### Proposed 7-Step Tool Ladder
 
-Keeps survival tools simple (Pillar 1 anti-GregTech rule) while tying higher equipment into factory metals and future [Haft and Helm](../suite-roadmap/haft-and-helm.md) assembly:
+Keeps survival tools simple (Pillar 1 anti-GregTech rule) while tying higher equipment into factory metals and [Haft and Helm](../suite-roadmap/haft-and-helm.md) assembly (not built yet):
 
 1. Wood / Flint / Stone
 2. **Bog Iron** (vanilla iron tier renamed; `3` nodules for a pickaxe)
