@@ -50,7 +50,7 @@ final class Drawn {
         for (int k = random.nextInt(6); k >= 0; k--) slots.add(random.nextInt(8) == 0 ? Optional.empty() : Optional.of(work()));
         // two names no file here knows, as after a reload
         stock.put("forgotten", amount(9));
-        this.state = new State("drawn", random.nextInt(60_000), 0, alone ? random.nextInt(400) : 0, readings(), Map.of("heat", amount(40), "lost", amount(9)), stock, slots);
+        this.state = new State("drawn", random.nextInt(60_000), random.nextInt(60_000), alone ? random.nextInt(400) : 0, readings(), Map.of("heat", amount(40), "lost", amount(9)), stock, slots);
     }
 
     /** Something somebody might do at it, or see change around it. */

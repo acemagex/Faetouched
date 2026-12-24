@@ -39,12 +39,17 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** The stack's server rows (docs/testing.md). Under Heddle's test switch only. */
 public final class StackRows {
@@ -343,6 +348,7 @@ public final class StackRows {
                 final IItemHandler h = handler(s, beside);
                 s.check(h.insertItem(1, new ItemStack(Items.CLAY_BALL, 2), false).getCount() == 2, "a layer was laid over nothing");
                 s.check(h.insertItem(0, new ItemStack(Items.CLAY_BALL, 2), true).getCount() == 1 && clay.layers() == 0, "asking alone laid a layer");
+                s.check(ItemHandlerHelper.insertItem(h, new ItemStack(Items.CLAY_BALL, 10), true).getCount() == 2, "asked for ten it does not say that eight would fit");
                 s.check(h.insertItem(0, new ItemStack(Items.CLAY_BALL, 2), false).getCount() == 1, "a machine laid nothing");
                 s.check(h.insertItem(0, new ItemStack(Items.CLAY_BALL, 2), false).getCount() == 2 && clay.layers() == 1, "a machine laid a second into the first slot");
                 pass(clay, 600);
@@ -456,7 +462,27 @@ public final class StackRows {
         s.check(Stacks.pile(s.level, s.at.offset(2, 1, 0), heap, ten, false).getCount() == 10, "a heap began in the air");
         s.check(Stacks.pile(s.level, s.at.offset(2, 0, 0), heap, new ItemStack(Items.DIRT), false).getCount() == 1, "dirt was piled up");
         s.check(Stacks.pile(s.level, s.at.offset(2, 0, 0), HearthBlocks.TRIAL_RACK.get(), new ItemStack(Items.RABBIT_HIDE), false).getCount() == 1, "a rack came from nothing");
+        final BlockPos snowed = s.at.offset(2, 0, 2);
+        s.level.setBlock(snowed, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 5), 3);
+        s.check(Stacks.pile(s.level, snowed, heap, ten, false).getCount() == 10 && s.level.getBlockState(snowed).is(Blocks.SNOW), "a heap began in deep snow");
+        s.level.setBlock(snowed, Blocks.SNOW.defaultBlockState(), 3);
+        s.check(Stacks.pile(s.level, snowed, heap, ten, false).getCount() == 2, "none began on a dusting of snow");
+        amidst(s, heap, ten);
         s.ok("");
+    }
+
+    /** Piled up by an item that is placing a block of its own: that one stays the game's to ask about. */
+    private static void amidst(final Scene s, final Block heap, final ItemStack ten) {
+        final BlockSnapshot own = BlockSnapshot.create(s.level.dimension(), s.level, s.at.offset(-2, 0, 0));
+        s.level.captureBlockSnapshots = true;
+        s.level.capturedBlockSnapshots.add(own);
+        try {
+            s.check(Stacks.pile(s.level, s.at.offset(-2, 0, 2), heap, ten, false).getCount() == 2, "none began while a block was being placed");
+            s.check(s.level.captureBlockSnapshots && !s.level.capturedBlockSnapshots.isEmpty() && s.level.capturedBlockSnapshots.getFirst() == own, "the block being placed was forgotten");
+        } finally {
+            s.level.captureBlockSnapshots = false;
+            s.level.capturedBlockSnapshots.clear();
+        }
     }
 
     // ---- what else can happen to it ------------------------------------------------------------------------------------
@@ -475,7 +501,25 @@ public final class StackRows {
         s.check(fallen(s, i -> half(i, Items.RABBIT_HIDE, "curing", 300, "dryness")) == 1, "the half-worked one did not fall as it was");
         s.check(fallen(s, i -> half(i, Items.CLAY_BALL, "setting", 300, "time")) == 1, "the clay that had not set is lost");
         s.check(fallen(s, i -> true) == 3, "more fell than lay there");
-        s.ok("");
+
+        final BlockPos other = s.at.north(2);
+        final BlockPos reads = other.east(2);
+        s.level.setBlock(other.east(), Blocks.STONE.defaultBlockState(), 3);
+        s.level.setBlock(reads, Blocks.COMPARATOR.defaultBlockState().setValue(ComparatorBlock.FACING, Direction.WEST), 3);
+        rack(s, other);
+        use(s, hand(s, of(Items.RABBIT_HIDE)), other);
+        s.later(5, () -> {
+            s.check(signal(s, reads) == 1, "behind a stone a comparator reads " + signal(s, reads) + " of one layer");
+            s.level.setBlock(other, Blocks.AIR.defaultBlockState(), 3);
+            s.later(5, () -> {
+                s.check(signal(s, reads) == 0, "behind a stone a comparator still reads " + signal(s, reads) + " with the stack gone");
+                s.ok("");
+            });
+        });
+    }
+
+    private static int signal(final Scene s, final BlockPos pos) {
+        return s.level.getBlockEntity(pos) instanceof ComparatorBlockEntity c ? c.getOutputSignal() : -1;
     }
 
     /** Where somebody guards the place, no hand and no machine moves anything, and what lies there is still to be seen. */

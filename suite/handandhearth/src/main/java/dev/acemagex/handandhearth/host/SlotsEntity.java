@@ -152,7 +152,12 @@ public abstract class SlotsEntity extends HostEntity {
 
     /** Whether one of this would be laid into the slot (server). What a pool has room for goes there first. */
     public final boolean takes(final int slot, final ItemStack stack) {
-        return slot >= 0 && slot < count() && free(slot) && opens(slot) && knows(stack) && fills(stack).isEmpty();
+        return opens(slot) && wouldTake(slot, stack);
+    }
+
+    /** The same once the slots before it are filled: who asks ahead for several things asks slot after slot. */
+    final boolean wouldTake(final int slot, final ItemStack stack) {
+        return slot >= 0 && slot < count() && free(slot) && knows(stack) && fills(stack).isEmpty();
     }
 
     /** How the thing in a slot stands, as it is shown; right for what only lies there. */

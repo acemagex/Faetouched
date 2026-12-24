@@ -24,6 +24,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
@@ -71,11 +73,24 @@ public final class Heaps {
     }
 
     private static boolean fits(final Level level, final BlockPos pos, final StackBlock heap) {
-        return level.isInWorldBounds(pos) && level.getBlockState(pos).canBeReplaced() && low(heap).canSurvive(level, pos);
+        final BlockState there = level.getBlockState(pos);
+        // the game calls snow of any height replaceable, and lets a hand replace one layer of it
+        final boolean deep = there.is(Blocks.SNOW) && there.getValue(SnowLayerBlock.LAYERS) > 1;
+        return level.isInWorldBounds(pos) && there.canBeReplaced() && !deep && low(heap).canSurvive(level, pos);
     }
 
     /** Sets a heap down, unless somebody who guards the place says no. Nothing lies there yet, and the first look would take it away: lay something at once. */
     private static Optional<StackEntity> begin(final ServerLevel level, final BlockPos pos, final StackBlock heap, @Nullable final Player by, final Direction face) {
+        // an item's own use may be placing something just now: what was captured before is not this heap's
+        final boolean placing = level.captureBlockSnapshots;
+        try {
+            return begin(level, pos, heap, by, face, level.capturedBlockSnapshots.size());
+        } finally {
+            level.captureBlockSnapshots = placing;
+        }
+    }
+
+    private static Optional<StackEntity> begin(final ServerLevel level, final BlockPos pos, final StackBlock heap, @Nullable final Player by, final Direction face, final int others) {
         // as the game places an item's block: its neighbours hear of it only once everybody has agreed
         level.captureBlockSnapshots = true;
         final List<BlockSnapshot> taken;
@@ -83,8 +98,9 @@ public final class Heaps {
             level.setBlock(pos, low(heap), Block.UPDATE_ALL);
         } finally {
             level.captureBlockSnapshots = false;
-            taken = List.copyOf(level.capturedBlockSnapshots);
-            level.capturedBlockSnapshots.clear();
+            final List<BlockSnapshot> own = level.capturedBlockSnapshots.subList(others, level.capturedBlockSnapshots.size());
+            taken = List.copyOf(own);
+            own.clear();
         }
         if (taken.isEmpty()) return Optional.empty();
         final BlockSnapshot before = taken.getFirst();

@@ -22,17 +22,23 @@ class EngineTest {
         long looks = 0;
         for (int seed = 0; seed < DRAWN; seed++) {
             final Drawn d = new Drawn(seed);
-            final int ticks = d.upTo(TICKS);
-            final Ran fast = new Engine<>(d.station, d.processes).run(d.state, ticks, d.alone);
-            final Ran slow = new SlowTwin(d.station, d.processes).run(d.state, ticks, d.alone);
-            assertEquals(slow.state(), fast.state(), "seed " + seed + ", " + ticks + " ticks");
-            assertEquals(slow.turns(), fast.turns(), "seed " + seed + ", " + ticks + " ticks");
-            turns += fast.turns().size();
-            looks += fast.looks();
+            final Engine<String> engine = new Engine<>(d.station, d.processes);
+            final SlowTwin twin = new SlowTwin(d.station, d.processes);
+            State now = d.state;
+            for (int act = 0; act < 2; act++) {
+                final int ticks = d.upTo(TICKS);
+                final Ran fast = engine.run(now, ticks, d.alone);
+                final Ran slow = twin.run(now, ticks, d.alone);
+                assertEquals(slow.state(), fast.state(), "seed " + seed + ", act " + act + ", " + ticks + " ticks");
+                assertEquals(slow.turns(), fast.turns(), "seed " + seed + ", act " + act + ", " + ticks + " ticks");
+                turns += fast.turns().size();
+                looks += fast.looks();
+                now = d.disturbed(engine, fast.state());
+            }
         }
         // else the drawn stations show nothing, or the engine does not jump
         assertTrue(turns > DRAWN / 2, "only " + turns + " turns in all");
-        assertTrue(looks < DRAWN * (long) TICKS / 2 / 4, looks + " looks in all");
+        assertTrue(looks < DRAWN * (long) TICKS / 4, looks + " looks in all");
     }
 
     @Test
@@ -230,7 +236,21 @@ class EngineTest {
         assertEquals(5_000 * Amount.ONE, ahead.slots().getFirst().orElseThrow().dose("time"));
         assertEquals(looked.slots(), ahead.slots());
         assertEquals(looked.at(), ahead.at());
-        assertEquals(ahead, engine.ahead(engine.ahead(sent, new Set("game", 1_234)).state(), new Set("game", 5_000)).state());
+        // its clock is put back now and then, and it starts from what it was sent each time
+        assertEquals(4_995 * Amount.ONE, engine.ahead(sent, new Set("game", 4_995)).state().slots().getFirst().orElseThrow().dose("time"));
+        assertEquals(sent.looked(), ahead.looked());
+    }
+
+    /** Nobody waits for ever to hear when a thing turns: what lies beyond the longest look is not found. */
+    @Test
+    void theFirstTurnIsLookedForNoLongerThanTheLongestLook() {
+        for (final long late : new long[] {0, 1}) {
+            final Dose slow = new Dose("time", List.of(new Gain(Amount.ONE, List.of(), Optional.empty())), Optional.empty(), new Span((Engine.LONGEST + late) * Amount.ONE, Amount.MOST), Amount.MOST, false);
+            final Process<String> p = new Process<>(Amount.NEVER, false, false, List.of(new Stage<>("on", List.of(slow), Map.of(Fit.RIGHT, "done"), Map.of()), new Stage<>("done", List.of(), Map.of(), Map.of())));
+            final Engine<String> engine = new Engine<>(new Station(Map.of(), Map.of(), Map.of()), Map.of("test:p", p));
+            final State s = Hands.put(State.empty(new Set("game", 0), 0, 1), 0, "test:p", p);
+            assertEquals(late == 0 ? OptionalLong.of(Engine.LONGEST) : OptionalLong.empty(), engine.firstTurn(s, Long.MAX_VALUE));
+        }
     }
 
     /** Two that eat in one slot do so in the file's order; short of one pool is not short of the other. */

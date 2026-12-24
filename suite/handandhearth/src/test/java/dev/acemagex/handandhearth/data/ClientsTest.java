@@ -334,7 +334,7 @@ class ClientsTest {
                 { "format": 1, "at": ["test:station"], "takes": "yeast", "stages": [
                   { "name": "alive", "doses": [
                       { "name": "growth", "gains": 1, "eats": "mash" },
-                      { "name": "hunger", "gains": [{ "add": 1, "short_of": "mash" }, { "add": -1, "when": { "mash": "any" } }], "right": { "max": 1000 } },
+                      { "name": "hunger", "gains": [{ "add": 1, "short_of": "mash" }, { "add": -1, "when": { "mash": { "min": 1 } } }], "right": { "max": 1000 } },
                       { "name": "blight", "gains": [{ "add": 1, "when": { "mash": { "min": 6000 } } }], "right": { "max": 500 } } ],
                     "goes": { "too_much": "spent" } },
                   { "name": "spent" } ] }""");
@@ -353,5 +353,11 @@ class ClientsTest {
         assertEquals(400, dose(0, "hunger"));
         // the mash lasts another 100, hunger falls to 300 in them, and then has 701 to go
         assertEquals(List.of(100 + 701L), go(1200).stream().map(Turn::after).toList());
+
+        // what is less than a bite feeds nobody
+        now = State.empty(new At(0), 0, 1);
+        put(0, "alive");
+        fill("mash", 300.5);
+        assertEquals(List.of(300 + 1001L), go(1400).stream().map(Turn::after).toList());
     }
 }
