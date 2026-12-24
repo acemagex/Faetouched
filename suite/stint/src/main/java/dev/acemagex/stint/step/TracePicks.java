@@ -9,6 +9,7 @@ import dev.acemagex.heddle.api.PickHandler;
 import dev.acemagex.heddle.api.PickPhase;
 import dev.acemagex.heddle.api.PickReport;
 import dev.acemagex.heddle.api.PickSample;
+import dev.acemagex.heddle.api.ReachQuery;
 import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepState;
@@ -16,6 +17,7 @@ import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,7 +48,7 @@ public final class TracePicks implements PickHandler {
         final ServerPlayer player = event.player();
         final Optional<RecordView> rec = StintApi.records(player.server).get(r.target());
         if (rec.isEmpty()) return;
-        final Optional<String> step = openStep(rec.get());
+        final Optional<String> step = openStep(rec.get()).map(StepView::id);
         if (step.isEmpty()) return;
         for (final PickSample s : r.samples()) {
             final Optional<TraceStep.Sample> sample = r.volume().equals(SurfaceGrid.KEY)
@@ -73,10 +75,18 @@ public final class TracePicks implements PickHandler {
         return Optional.empty();
     }
 
-    static Optional<String> openStep(final RecordView r) {
-        for (final StepView s : r.steps()) {
-            if (s.type().equals(TraceStep.ID) && s.state() == StepState.PENDING) return Optional.of(s.id());
-        }
-        return Optional.empty();
+    /** 0.17.0: a sample on a source's surface is measured to the block face its middle is on, wherever on it the sample is; {@link TraceStep} measures to the cell. */
+    @Override
+    public double reach(final ReachQuery query) {
+        return PickHandler.super.reach(query) + StintApi.records(query.player().server).get(query.target()).flatMap(TracePicks::openStep).map(s -> past(s.numbers())).orElse(0.0);
+    }
+
+    /** How far a surface goes past its middle; 0 for a trace on block faces. */
+    static double past(final Map<String, Double> numbers) {
+        return Math.hypot(numbers.getOrDefault(TraceStep.WIDE, 0.0), numbers.getOrDefault(TraceStep.HIGH, 0.0)) / 2;
+    }
+
+    static Optional<StepView> openStep(final RecordView r) {
+        return r.steps().stream().filter(s -> s.type().equals(TraceStep.ID) && s.state() == StepState.PENDING).findFirst();
     }
 }

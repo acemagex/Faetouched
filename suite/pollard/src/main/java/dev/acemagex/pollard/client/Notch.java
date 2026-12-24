@@ -31,7 +31,8 @@ record Notch(Direction side, double trueness, boolean cut, int strokes) {
             final Optional<TraceSurface> on = shown.contains("surface") ? TraceSurface.CODEC.parse(NbtOps.INSTANCE, shown.get("surface")).result() : Optional.empty();
             if (on.isEmpty() || on.get().side().getAxis().isVertical()) continue;
             final boolean cut = step.state() == StepState.PASSED;
-            return Optional.of(new Notch(on.get().side(), Math.clamp(cut ? step.score().orElse(0) : shown.getDouble("so_far"), 0, 1), cut, shown.getInt("samples")));
+            final int strokes = shown.getInt("samples");
+            return Optional.of(new Notch(on.get().side(), strokes == 0 ? 0 : Math.clamp(shown.getInt("on") / (double) strokes, 0, 1), cut, strokes));
         }
         return Optional.empty();
     }

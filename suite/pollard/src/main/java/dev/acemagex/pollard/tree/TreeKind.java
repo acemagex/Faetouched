@@ -30,6 +30,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -52,6 +53,11 @@ public final class TreeKind implements TargetKind {
         return TreeRules.read(settings.json()).map(rules -> new Standing(settings.kind(), rules));
     }
 
+    /** The tree of this kind whose lowest trunk block is here. */
+    static TargetIdentity identity(final Level level, final BlockPos base) {
+        return TargetIdentity.of(ID, level.dimension(), new TargetId.AtBlock(base.immutable()));
+    }
+
     record Standing(ResourceLocation kind, TreeRules rules) implements TargetSpec {
 
         @Override
@@ -63,7 +69,7 @@ public final class TreeKind implements TargetKind {
             if (!rules.species().isEmpty() && !rules.species().contains(tree.species().getRegistryName())) return new TargetFound.NotThis();
             if (tree.radius() < rules.minRadius()) return new TargetFound.Refused(Component.translatable("pollard.tree.too_thin"));
             if (tree.height() < rules.minHeight()) return new TargetFound.Refused(Component.translatable("pollard.tree.too_short"));
-            final TargetIdentity identity = TargetIdentity.of(kind, ctx.level().dimension(), new TargetId.AtBlock(tree.base()));
+            final TargetIdentity identity = identity(ctx.level(), tree.base());
             final Optional<Component> no = ctx.player().flatMap(player -> refusal(tree, identity, player));
             if (no.isPresent()) return new TargetFound.Refused(no.get());
             final CompoundTag data = new CompoundTag();

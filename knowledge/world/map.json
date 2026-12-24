@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 340,
-  "total_kb": 2191.2,
+  "total_kb": 2191.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1727,7 +1727,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6862,
+      "bytes": 6869,
       "kb": 6.7,
       "depth": 2,
       "covers": [],
@@ -7333,8 +7333,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 12668,
-      "kb": 12.4,
+      "bytes": 12938,
+      "kb": 12.6,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -7387,8 +7387,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 14444,
-      "kb": 14.1,
+      "bytes": 14726,
+      "kb": 14.4,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/pattern.schema.json",
@@ -7429,8 +7429,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15679,
-      "kb": 15.3,
+      "bytes": 15781,
+      "kb": 15.4,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -7498,7 +7498,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9594,
+      "bytes": 9618,
       "kb": 9.4,
       "depth": 3,
       "covers": [
@@ -7562,7 +7562,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3556,
+      "bytes": 3599,
       "kb": 3.5,
       "depth": 3,
       "covers": [
@@ -7628,7 +7628,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5543,
+      "bytes": 5545,
       "kb": 5.4,
       "depth": 3,
       "covers": [

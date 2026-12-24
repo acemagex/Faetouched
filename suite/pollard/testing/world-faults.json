@@ -9,8 +9,8 @@
       "key": "pollard/known-by-its-foot",
       "row": "pollard-finds",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Trunk.java",
-      "from": "up <= REACH",
-      "to": "up <= TreeRules.TALLEST"
+      "from": "foot(level, touched, REACH)",
+      "to": "foot(level, touched, TreeRules.TALLEST)"
     },
     {
       "name": "the thickness a file asks is not looked at",
@@ -209,7 +209,7 @@
       "key": "pollard/true-notch-holds",
       "row": "pollard-pulled",
       "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Worked.java",
-      "from": "trueness = Math.clamp(step.score().orElse(0), 0, 1);",
+      "from": "trueness = Math.clamp(step.numbers().getOrDefault(ACCURACY, 0.0), 0, 1);",
       "to": "trueness = 1;"
     },
     {
@@ -217,7 +217,7 @@
       "key": "pollard/true-notch-holds",
       "row": "pollard-pulled",
       "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Worked.java",
-      "from": "trueness = Math.clamp(step.score().orElse(0), 0, 1);",
+      "from": "trueness = Math.clamp(step.numbers().getOrDefault(ACCURACY, 0.0), 0, 1);",
       "to": "trueness = 0;"
     },
     {
@@ -233,7 +233,7 @@
       "key": "pollard/wedged-against-its-lean",
       "row": "pollard-wedged",
       "file": "pollard/src/main/java/dev/acemagex/pollard/fell/WedgesStep.java",
-      "from": "if (ctx.draw(1) instanceof DrawResult.Lacking) {",
+      "from": "if (ctx.inputsWanted() > 0 && ctx.draw(1) instanceof DrawResult.Lacking) {",
       "to": "if (false) {"
     },
     {
@@ -273,8 +273,24 @@
       "key": "pollard/half-done-stands",
       "row": "pollard-later",
       "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
-      "from": "state.still(Math.min(state.whole() - 1, state.saw().done(ctx.now())))",
+      "from": "state.still(Math.min(state.whole() - Saw.CREAKS, state.saw().done(ctx.now())))",
       "to": "state.still(0)"
+    },
+    {
+      "name": "by hand: left in the creak the hinge is all but gone",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-later",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "state.whole() - Saw.CREAKS, state.saw()",
+      "to": "state.whole() - 1, state.saw()"
+    },
+    {
+      "name": "by hand: the axe may leave the hand",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-switched",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "} else if (!armed(ctx)) {",
+      "to": "} else if (false) {"
     },
     {
       "name": "by hand: the bark of a thick trunk is inside it",
@@ -283,6 +299,22 @@
       "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Bark.java",
       "from": "return radius / PIXELS;",
       "to": "return Math.min(radius, 8) / PIXELS;"
+    },
+    {
+      "name": "by hand: anybody may chop what another works on",
+      "key": "pollard/given-up-is-over",
+      "row": "pollard-given",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Chopped.java",
+      "from": "return HeddleApi.actions().mayTouch(query.actor(), query.level(), foot.get(), query.kind(), query.asker());",
+      "to": "return Verdict.yes();"
+    },
+    {
+      "name": "by hand: cut down by nobody it is worked on",
+      "key": "pollard/given-up-is-over",
+      "row": "pollard-given",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Chopped.java",
+      "from": "StintApi.stints().recheck(foot);",
+      "to": ""
     },
     {
       "name": "by hand: cut off higher up it is worked on",

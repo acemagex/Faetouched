@@ -76,10 +76,6 @@ class AimTest {
         assertEquals(Direction.EAST, north(1, 3, 1).fallsLoose());
     }
 
-    /**
-     * The two fellers of the design page, over many trees and any of the four ways: a rough notch and no wedges lands the tree
-     * where it was meant 59 times in 100, a true notch and wedges 98 times.
-     */
     /** The second strip on the ground: as strong as can be with a rough notch, and gone in the moment the notch holds. */
     @Test
     void theBetterTheNotchTheLessTheLeanPulls() {
@@ -94,6 +90,10 @@ class AimTest {
         }
     }
 
+    /**
+     * The two fellers of the design page, over many trees and any of the four ways: a rough notch and no wedges lands the tree
+     * where it was meant 59 times in 100, a true notch and wedges 98 times.
+     */
     @Test
     void whoReadsTheTreeLandsIt() {
         final SplittableRandom random = new SplittableRandom(52);

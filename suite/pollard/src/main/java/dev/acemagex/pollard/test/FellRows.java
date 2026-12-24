@@ -36,6 +36,7 @@ final class FellRows {
         rows.put("loose", FellRows::loose);
         rows.put("pulled", FellRows::pulled);
         rows.put("wedged", FellRows::wedged);
+        rows.put("switched", FellRows::switched);
         rows.put("later", FellRows::later);
         rows.put("stout", FellRows::stout);
         rows.put("given", FellRows::given);
@@ -207,10 +208,35 @@ final class FellRows {
 
     // ---- half done -------------------------------------------------------------------------------------------------------
 
-    /** What one began another may go on with, once the first is gone: let go too early it stands, and so it does when whoever saws walks off; what is sawn stays sawn. */
+    /** Upright, and leaning whichever way but north: a tree notched in the north that falls there was steered. */
+    private static boolean notNorth(final Lean lean) {
+        return upright(lean) && lean.toward() != Direction.NORTH;
+    }
+
+    /** The axe goes out of the hand while the button is still down: the cut goes no further than the creak, and what is in the hand is not worn. With the axe back it is made. */
+    private static void switched(final Scene s) {
+        oak(s, FellRows::notNorth, () -> {
+            final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
+            a.begin();
+            a.notch(Direction.NORTH, true);
+            a.goTo(Direction.SOUTH);
+            a.press();
+            final ItemStack axe = a.player.getMainHandItem();
+            final ItemStack sword = new ItemStack(Items.IRON_SWORD);
+            a.player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+            s.later(Saw.whole(RADIUS) + 5, () -> {
+                s.check(s.falling().isEmpty() && a.step(Feller.BACK_CUT).state() == StepState.PENDING, "it was sawn through with a sword");
+                s.check(sword.getDamageValue() == 0, "the sword is worn by " + sword.getDamageValue());
+                a.player.setItemInHand(InteractionHand.MAIN_HAND, axe);
+                a.sawToTheCreak(Saw.whole(RADIUS) - Saw.CREAKS, () -> falls(s, Direction.NORTH, "sawn on with the axe", s::ok));
+            });
+        });
+    }
+
+    /** What one began another may go on with, once the first is gone: let go too early it stands, and so it does when whoever saws walks off, in the creak too; what is sawn stays sawn. */
     private static void later(final Scene s) {
         final int once = 10;
-        oak(s, FellRows::upright, () -> {
+        oak(s, FellRows::notNorth, () -> {
             final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
             final Feller b = new Feller(s, "pollard_b", Direction.SOUTH);
             a.begin();
@@ -228,12 +254,24 @@ final class FellRows {
                         s.check(s.falling().isEmpty(), "it fell with nobody at it");
                         final StintStart taken = b.touch();
                         s.check(taken instanceof StintStart.Resumed, "nobody else can go on with it: " + taken);
-                        // had anything been forgotten, it would not creak yet and stand on
-                        b.sawToTheCreak(2 * once, () -> falls(s, Direction.NORTH, "one notched it and another sawed", s::ok));
+                        // had anything been forgotten, it would not creak yet when they go
+                        b.press();
+                        s.later(Saw.whole(RADIUS) - 2 * once - Saw.CREAKS / 2, () -> {
+                            b.walkOff();
+                            s.later(Saw.CREAKS, () -> goesOn(s, a));
+                        });
                     });
                 });
             });
         });
+    }
+
+    /** Left in the creak it still stands, and the next one has all of the creak to let go in. */
+    private static void goesOn(final Scene s, final Feller a) {
+        s.check(s.falling().isEmpty(), "it fell with nobody at it, left in the creak");
+        a.goTo(Direction.SOUTH);
+        s.check(a.touch() instanceof StintStart.Resumed, "the one who began it cannot go on with it");
+        a.sawToTheCreak(Saw.whole(RADIUS) - Saw.CREAKS, () -> falls(s, Direction.NORTH, "one notched it and two sawed", s::ok));
     }
 
     /** The thickest trunk there is, three blocks across, is notched and sawn on its bark, a block and a half from the middle of the one it is known by. */
@@ -257,7 +295,7 @@ final class FellRows {
         });
     }
 
-    /** Chopped the ordinary way a half-cut tree falls as today, and the work on it is over; so it is when it is cut off higher up, or another tree stands there. */
+    /** Chopped the ordinary way a half-cut tree falls as today, and the work on it is over by itself; so it is when it is cut off higher up, by hand or by nobody, or through the bark of a thick one, which only whoever works on it may do; and when another tree stands there. */
     private static void given(final Scene s) {
         oak(s, FellRows::upright, () -> {
             final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
@@ -266,11 +304,10 @@ final class FellRows {
             s.check(a.player.gameMode.destroyBlock(s.base), "whoever fells it may not chop it");
             s.until(20, () -> !s.falling().isEmpty(), "the chopped tree to fall", () -> {
                 s.check(s.falling().size() == 1, s.falling().size() + " trees fall, not one");
-                over(s, a, "chopped");
-                s.fallen(() -> {
+                over(s, "chopped", () -> s.fallen(() -> {
                     s.gave(Items.OAK_LOG, LOGS, 0);
                     planted(s, () -> cutOff(s));
-                });
+                }));
             });
         });
     }
@@ -280,21 +317,42 @@ final class FellRows {
         a.begin();
         a.notch(Direction.NORTH, true);
         s.check(a.player.gameMode.destroyBlock(s.base.above(4)), "a trunk under the axe may not be chopped higher up");
+        over(s, "cut off higher up", () -> planted(s, () -> {
+            final Feller b = new Feller(s, "pollard_a", Direction.NORTH);
+            b.begin();
+            b.notch(Direction.NORTH, true);
+            s.level.removeBlock(s.base.above(4), false);
+            over(s, "cut off higher up by nobody", () -> s.lay(() -> throughItsBark(s)));
+        }));
+    }
+
+    private static void throughItsBark(final Scene s) {
+        s.trunk("dark_oak", TreeRules.THICKEST, 6);
+        final BlockPos bark = s.base.offset(1, 1, 0);
+        final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
+        a.begin();
+        a.notch(Direction.NORTH, true);
+        new Feller(s, "pollard_b", Direction.EAST).player.gameMode.destroyBlock(bark);
         s.later(5, () -> {
-            over(s, a, "cut off higher up");
-            planted(s, () -> {
-                final Feller b = new Feller(s, "pollard_a", Direction.NORTH);
-                b.begin();
-                b.notch(Direction.NORTH, true);
-                s.trunk("birch", RADIUS, LOGS);
-                over(s, b, "another tree in its place");
-                s.ok();
-            });
+            s.check(s.falling().isEmpty(), "somebody chopped down through its bark what another works on");
+            a.player.gameMode.destroyBlock(bark);
+            s.until(20, () -> !s.falling().isEmpty(), "the tree chopped through its bark to fall", () -> over(s, "chopped through its bark", () -> planted(s, () -> replaced(s))));
         });
     }
 
-    private static void over(final Scene s, final Feller a, final String how) {
+    private static void replaced(final Scene s) {
+        final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
+        a.begin();
+        a.notch(Direction.NORTH, true);
+        s.trunk("birch", RADIUS, LOGS);
         a.touch();
-        s.check(Feller.stint(s).filter(stint -> stint.steps().stream().anyMatch(step -> step.id().equals(Feller.NOTCH) && step.state() == StepState.PASSED)).isEmpty(), how + ", and the work on it goes on");
+        s.check(Feller.stint(s).filter(stint -> stint.steps().stream().anyMatch(step -> step.id().equals(Feller.NOTCH) && step.state() == StepState.PASSED)).isEmpty(),
+                "another tree stands in its place, and the work on it goes on");
+        s.ok();
+    }
+
+    /** The work ends within a few ticks, with nobody touching anything. */
+    private static void over(final Scene s, final String how, final Runnable then) {
+        s.until(5, () -> Feller.stint(s).isEmpty(), "the work on a tree to be over that was " + how, then);
     }
 }

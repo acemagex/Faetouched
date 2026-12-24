@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
  * is left. Which way the tree falls follows from this and from how it leans, and from nothing else.
  *
  * @param notch    the side the notch is on; none when no step has cut one
- * @param trueness how well its cuts kept to their lines, 0 to 1
+ * @param trueness the share of its strokes that kept to their lines, 0 to 1
  * @param hinge    the share of the hinge that is left, 1 to 0
  */
 public record Worked(Optional<Direction> notch, double trueness, double hinge) {
@@ -23,6 +23,7 @@ public record Worked(Optional<Direction> notch, double trueness, double hinge) {
 
     private static final ResourceLocation TRACE = ResourceLocation.fromNamespaceAndPath("stint", "trace");
     private static final String FACE = "face";
+    private static final String ACCURACY = "accuracy";
 
     public static Worked of(final RecordView stint) {
         Optional<Direction> notch = Optional.empty();
@@ -31,7 +32,7 @@ public record Worked(Optional<Direction> notch, double trueness, double hinge) {
         for (final StepView step : stint.steps()) {
             if (step.type().equals(TRACE) && step.numbers().containsKey(FACE)) {
                 notch = Optional.of(Direction.from3DDataValue(step.numbers().get(FACE).intValue())).filter(d -> d.getAxis().isHorizontal());
-                trueness = Math.clamp(step.score().orElse(0), 0, 1);
+                trueness = Math.clamp(step.numbers().getOrDefault(ACCURACY, 0.0), 0, 1);
             } else if (step.type().equals(SAW)) {
                 hinge = step.numbers().getOrDefault(HINGE, 1.0);
             }

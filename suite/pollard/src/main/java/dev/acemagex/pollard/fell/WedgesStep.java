@@ -93,6 +93,12 @@ public final class WedgesStep implements StepType<WedgesStep.Settings, WedgesSte
         return true;
     }
 
+    /** Only a tree is wedged over. */
+    @Override
+    public Optional<Component> ready(final StepContext<Settings, State> ctx) {
+        return Trunk.missing(ctx.level(), ctx.record());
+    }
+
     @Override
     public void begin(final StepContext<Settings, State> ctx) {
         final Optional<Trunk> tree = Trunk.of(ctx.level(), ctx.record());
@@ -120,12 +126,13 @@ public final class WedgesStep implements StepType<WedgesStep.Settings, WedgesSte
         final int n = act.act().n();
         final Optional<Trunk> tree = Trunk.of(ctx.level(), ctx.record());
         if (tree.isEmpty() || n < 0 || n >= state.places() || ctx.props(ctx.step()).stream().anyMatch(w -> w.key().equals(key(n)))) return;
-        if (ctx.draw(1) instanceof DrawResult.Lacking) {
+        // a sequence that asks for no item gives its wedges for nothing
+        if (ctx.inputsWanted() > 0 && ctx.draw(1) instanceof DrawResult.Lacking) {
             ctx.refuse(Component.translatable("pollard.wedges.none"));
             return;
         }
         final Bark bark = tree.get().bark();
-        ctx.setProp(wedge(bark, state.side(), n, state.places()).withPick(new PickSpec(around(bark, state.side(), n, state.places()), PickInput.click(PickButton.ATTACK))));
+        ctx.setProp(wedge(bark, state.side(), n, state.places()).withPick(new PickSpec(around(bark, state.places()), PickInput.click(PickButton.ATTACK))));
         ctx.touch();
         final Vec3 at = bark.at(state.side(), right(bark, n, state.places()), Bark.BACK, 0);
         ctx.level().playSound(null, at.x, at.y, at.z, PollardSounds.WEDGE.get(), SoundSource.BLOCKS, 1F, 0.6F);
@@ -166,19 +173,24 @@ public final class WedgesStep implements StepType<WedgesStep.Settings, WedgesSte
     /** The n-th wedge as it stands in the cut before the first blow. */
     public static PropLine wedge(final Bark bark, final Direction side, final int n, final int of) {
         final Bark.Place at = at(bark, side, n, of);
-        return PropLine.of(key(n), WEDGE, at.on(), PropPose.DEFAULT.withOffset(new Vec3(0, -at.behind(), 0)), "set");
+        return PropLine.of(key(n), WEDGE, at.on(), pose(at), "set");
     }
 
     /** The n-th place, to click a wedge into. */
     public static PickVolume place(final Bark bark, final Direction side, final int n, final int of) {
-        return new PickVolume(key(n), at(bark, side, n, of).on(), PropPose.DEFAULT, around(bark, side, n, of), PickInput.click(PickButton.USE));
+        final Bark.Place at = at(bark, side, n, of);
+        return new PickVolume(key(n), at.on(), pose(at), around(bark, of), PickInput.click(PickButton.USE));
     }
 
-    /** The room round a wedge or its place, in the frame of the face it is anchored on: x and z across it from 0 to 1, y out of it. */
-    private static PickShape around(final Bark bark, final Direction side, final int n, final int of) {
-        final double behind = at(bark, side, n, of).behind();
+    /** On the bark, which lies behind the face it is anchored on. */
+    private static PropPose pose(final Bark.Place at) {
+        return PropPose.DEFAULT.withOffset(new Vec3(0, -at.behind(), 0));
+    }
+
+    /** The room round a wedge or its place, as it is posed: x and z across the bark from 0 to 1, y out of it. */
+    private static PickShape around(final Bark bark, final int of) {
         final double wide = Math.min(AROUND, bark.wide() / (of + 1) / 2);
-        return new PickShape.Box(new AABB(0.5 - wide, -behind, 0.5 - AROUND, 0.5 + wide, LONG - behind, 0.5 + AROUND));
+        return new PickShape.Box(new AABB(0.5 - wide, 0, 0.5 - AROUND, 0.5 + wide, LONG, 0.5 + AROUND));
     }
 
     /** What a client holds of a tree's wedges, read back. */
