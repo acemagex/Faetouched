@@ -24,33 +24,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * A garden of Stint's: a handle that asks Stint, and keeps a garden in play for the rest of the tick, for its pests ask
- * several times in each. What it keeps is Stint's own, not a copy, so an act of the same tick is seen.
- */
-final class StintBoard implements Board {
+/** A garden of Stint's: a handle that asks Stint each time, so it is never out of date. */
+record StintBoard(TargetIdentity identity, BoardWorld world) implements Board {
 
     /** A tick is missed by what runs before Stint in a server tick: the entities. */
     private static final int STILL_AFTER = 2;
-
-    private final TargetIdentity identity;
-    private final BoardWorld world;
-    private GardenRun kept;
-    private long keptAt;
-
-    StintBoard(final TargetIdentity identity, final BoardWorld world) {
-        this.identity = identity;
-        this.world = world;
-    }
-
-    TargetIdentity identity() {
-        return identity;
-    }
-
-    @Override
-    public BoardWorld world() {
-        return world;
-    }
 
     /** The garden a position lies in, in play or waiting to be finished. */
     static Optional<Board> at(final ServerLevel level, final BlockPos pos) {
@@ -76,13 +54,7 @@ final class StintBoard implements Board {
     }
 
     Optional<GardenRun> run() {
-        final long now = world.level().getGameTime();
-        // one that is over is asked for anew: another garden may have begun on its place
-        if (kept != null && keptAt == now && kept.session().filter(s -> !s.over()).isPresent()) return Optional.of(kept);
-        final Optional<GardenRun> run = records(world.level()).flatMap(r -> r.live(identity, GardenRun.class));
-        kept = run.orElse(null);
-        keptAt = now;
-        return run;
+        return records(world.level()).flatMap(r -> r.live(identity, GardenRun.class));
     }
 
     @Override
