@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 339,
-  "total_kb": 2175.5,
+  "total_kb": 2178,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2644,14 +2644,15 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 5119,
-      "kb": 5,
+      "bytes": 7761,
+      "kb": 7.6,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
         "tools/jobs.json",
         "tools/github-twin.js",
         "tools/suite-server.js",
+        "tools/parts.js",
         ".github/workflows/twin.yml"
       ],
       "depends_on": [],
@@ -2935,7 +2936,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 16381,
+      "bytes": 16335,
       "kb": 16,
       "depth": 1,
       "covers": [
