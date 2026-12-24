@@ -9,22 +9,28 @@ import static dev.acemagex.handandhearth.test.Acts.pass;
 import static dev.acemagex.handandhearth.test.Acts.sweep;
 import static dev.acemagex.handandhearth.test.Acts.use;
 
+import com.google.gson.JsonElement;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.handandhearth.HearthBlocks;
 import dev.acemagex.handandhearth.host.SlotsParts;
 import dev.acemagex.handandhearth.test.Acts;
 import dev.acemagex.handandhearth.test.Scene;
+import dev.acemagex.heddle.api.Outcome;
+import dev.acemagex.heddle.api.Outputs;
+import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.helve.api.HelveApi;
 import dev.acemagex.helve.api.Hold;
 import dev.acemagex.helve.api.Look;
 import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.api.Use;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -40,6 +46,9 @@ import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -60,6 +69,28 @@ public final class SiteRows {
             { "format": 1, "at": ["handandhearth:trial_wheel"], "takes": "minecraft:brick", "stages": [{ "name": "beaten",
               "doses": [{ "name": "blows", "gains": 1, "eats": "strokes", "right": { "min": 3 }, "most": 3 }], "lift": { "right": { "item": "minecraft:flower_pot" } } }] }""";
 
+    /** Clay in a clam after 100 ticks, by itself; the same by another file; and a brick that is laid there. */
+    private static final ResourceLocation GROWS = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_grows");
+    private static final String GROWS_FILE = """
+            { "format": 1, "at": ["handandhearth:trial_clam"], "stages": [{ "name": "growing", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }],
+              "lift": { "right": { "item": "minecraft:clay_ball", "count": 2, "run": { "type": "row" } } } }] }""";
+    private static final ResourceLocation RENAMED = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_renamed");
+    private static final ResourceLocation LAID = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_laid");
+    private static final String LAID_FILE = """
+            { "format": 1, "at": ["handandhearth:trial_clam"], "takes": "minecraft:brick", "stages": [{ "name": "lying", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }],
+              "lift": { "right": { "item": "minecraft:flower_pot" } } }] }""";
+    /** What whoever hears of the clay does; each once. */
+    private static Runnable heard = () -> { };
+
+    private record Hears(JsonElement source) implements Outcome {
+        @Override
+        public void apply(final RuleContext ctx, final Outputs outputs) {
+            final Runnable now = heard;
+            heard = () -> { };
+            now.run();
+        }
+    }
+
     private SiteRows() {
     }
 
@@ -70,6 +101,7 @@ public final class SiteRows {
         rows.put("floods", SiteRows::floods);
         rows.put("grows", SiteRows::grows);
         rows.put("anchors", SiteRows::anchors);
+        rows.put("reaps", SiteRows::reaps);
     }
 
     // ---- the place -----------------------------------------------------------------------------------------------------
@@ -158,11 +190,20 @@ public final class SiteRows {
             final ItemStack thread = press(here, hand(s, ItemStack.EMPTY));
             s.check(thread.is(Items.STRING) && thread.getCount() == 4, "spun it came off as " + thread);
 
+            for (int n = 0; n < 12; n++) here.turned(here.handle("wheel").orElseThrow());
+            s.check(use(s, hand(s, of(Items.DIRT)), s.at).getCount() == 1 && s.level.getBlockState(s.at.above()).isAir(), "a machine at a full wheel placed what it held");
+            pass(here, 400);
+
             // turned about, its handle is on the other side
             final Vec3 before = here.handles().get("wheel").box().getCenter();
             s.level.setBlock(s.at, s.level.getBlockState(s.at).setValue(SiteBlock.FACING, Direction.NORTH), 3);
             s.check(here.handles().get("wheel").box().getCenter().distanceTo(before) > 0.4 && here.parts().there(), "turned about, its handle is where it was");
-            s.ok("");
+
+            s.check(held(here, p, WHEEL, 1) == 1 && working(s), "after one more turn it stands still");
+            s.later(45, () -> {
+                s.check(!working(s), "25 ticks after it ran dry it still turns");
+                s.ok("");
+            });
         });
     }
 
@@ -223,11 +264,15 @@ public final class SiteRows {
         s.level.setBlock(s.at, Blocks.WATER.defaultBlockState(), 3);
         final BlockState wet = block.getStateForPlacement(here);
         s.check(wet.getValue(SiteBlock.WATERLOGGED) && wet.getValue(SiteBlock.FACING) == p.getDirection().getOpposite(), "in water it is placed as " + wet);
-        s.level.setBlock(s.at, wet, 3);
-        s.check(s.level.getFluidState(s.at).isSource(), "it stands in no water");
-        // a block set beside it, as anything might be: only then is the water asked to flow
-        s.level.setBlock(s.at.west(), Blocks.STONE.defaultBlockState(), 3);
-        s.until(40, () -> s.level.getFluidState(s.at.east()).is(FluidTags.WATER), "its water to flow on", () -> s.ok(""));
+        // set into air: real water that stood there would leave a tick behind, and with it flow on by itself
+        s.level.setBlock(s.at, Blocks.AIR.defaultBlockState(), 3);
+        s.until(40, () -> !s.level.getFluidTicks().hasScheduledTick(s.at, Fluids.WATER), "the real water to be done", () -> {
+            s.level.setBlock(s.at, wet, 3);
+            s.check(s.level.getFluidState(s.at).isSource() && !s.level.getFluidTicks().hasScheduledTick(s.at, Fluids.WATER), "it stands in no water, or that flows already");
+            // a block set beside it, as anything might be: only then is the water asked to flow
+            s.level.setBlock(s.at.west(), Blocks.STONE.defaultBlockState(), 3);
+            s.until(40, () -> s.level.getFluidState(s.at.east()).is(FluidTags.WATER), "its water to flow on", () -> s.ok(""));
+        });
     }
 
     // ---- what grows ----------------------------------------------------------------------------------------------------
@@ -247,14 +292,12 @@ public final class SiteRows {
             s.check(words.equals(List.of("handandhearth.telling.stands.too_little", "handandhearth.telling.next.right")), "half grown it says " + words);
             s.check(here.part(0).model().isEmpty(), "half grown it is drawn as " + here.part(0).model());
 
-            // the first look sees that it is dry, and goes by it from then on
+            // it goes by that from the very tick on
             s.level.setBlock(s.at, s.level.getBlockState(s.at).setValue(SiteBlock.WATERLOGGED, false), 3);
-            pass(here, 1);
             final long dry = here.work(0).orElseThrow().dose("nacre");
             pass(here, 2000);
             s.check(here.work(0).orElseThrow().dose("nacre") == dry && dry >= 600_000, "in the dry it grew from " + dry + " to " + here.work(0));
             s.level.setBlock(s.at, s.level.getBlockState(s.at).setValue(SiteBlock.WATERLOGGED, true), 3);
-            pass(here, 1);
             pass(here, 600);
             s.check(here.finished(0) && here.lying() == 1 && compared(s) == 15, "grown it counts as " + here.lying() + ": " + here.work(0));
             s.check(words(here.parts().look(hand(s, ItemStack.EMPTY), "slot_0")).getFirst().equals("item.minecraft.prismarine_crystals") && here.part(0).model().isPresent(), "grown it is not shown");
@@ -296,6 +339,66 @@ public final class SiteRows {
         chunk.setBlockEntityNbt(note);
         s.check(!s.level.getBlockTicks().hasScheduledTick(at, clam.getBlock()), "it was told that it was placed, so this shows nothing");
         at(s);
-        s.until(20, () -> s.level.getBlockTicks().hasScheduledTick(at, clam.getBlock()), "its first tick", () -> s.until(250, () -> at(s).work(0).isPresent(), "it to begin by itself", () -> s.ok("")));
+        s.until(20, () -> s.level.getBlockTicks().hasScheduledTick(at, clam.getBlock()), "its first tick", () -> s.until(250, () -> at(s).work(0).isPresent(), "it to begin by itself", () -> copied(s))));
+    }
+
+    /** In a structure it is as it was when that was saved, whenever and wherever it is set: the time since is not its own. */
+    private static void copied(final Scene s) {
+        final SiteEntity here = at(s);
+        here.older(5000);
+        final StructureTemplate saved = new StructureTemplate();
+        saved.fillFromWorld(s.level, s.at, new Vec3i(1, 1, 1), false, null);
+        final BlockPos other = s.at.offset(2, 0, 0);
+        saved.placeInWorld(s.level, other, other, new StructurePlaceSettings(), s.level.random, 2);
+        here.look();
+        s.check(here.finished(0), "after 5000 ticks it has " + here.work(0));
+        s.check(s.level.getBlockEntity(other) instanceof SiteEntity, "in the place of its copy there is " + s.level.getBlockState(other));
+        final SiteEntity copy = (SiteEntity) s.level.getBlockEntity(other);
+        copy.look();
+        final long grown = copy.work(0).orElseThrow().dose("nacre");
+        pass(copy, 100);
+        s.check(grown < 300_000 && copy.work(0).orElseThrow().dose("nacre") == grown + 100_000, "its copy had grown for " + grown + ", and 100 ticks later has " + copy.work(0));
+        s.ok("");
+    }
+
+    /** Whoever hears that something grown is made may take the block, or the thing itself: nothing fails, and nobody has it twice. What no file knows any more makes room. */
+    private static void reaps(final Scene s) {
+        s.afterwards(() -> heard = () -> { });
+        grown(s, Map.of(GROWS, GROWS_FILE));
+        final BlockState clam = HearthBlocks.TRIAL_CLAM.get().defaultBlockState();
+        set(s, clam, first -> {
+            pass(first, 100);
+            sweep(s);
+            heard = () -> s.level.setBlock(s.at, Blocks.AIR.defaultBlockState(), 3);
+            final int got = handler(s, s.at).extractItem(0, 1, true).getCount();
+            s.check(got == 0 && fallen(s, i -> i.is(Items.CLAY_BALL)) == 2, "from a clam that was taken away a machine was offered " + got + ", and " + fallen(s, i -> i.is(Items.CLAY_BALL)) + " fell");
+            sweep(s);
+            set(s, clam, second -> {
+                pass(second, 100);
+                final List<ItemStack> inner = new ArrayList<>();
+                heard = () -> second.lift(0, null).ifPresent(inner::add);
+                final ItemStack outer = handler(s, s.at).extractItem(0, 64, false);
+                s.check(inner.size() == 1 && inner.getFirst().getCount() == 2 && outer.isEmpty(), "whoever heard of it took " + inner + ", and the machine " + outer);
+                pass(second, 50);
+                forgets(s, second);
+            });
+        });
+    }
+
+    private static void forgets(final Scene s, final SiteEntity here) {
+        s.check(!here.free(0) && here.work(0).orElseThrow().process().equals(GROWS.toString()), "nothing grows anew: " + here.work(0));
+        grown(s, Map.of(RENAMED, GROWS_FILE));
+        pass(here, 1);
+        s.check(here.work(0).orElseThrow().process().equals(RENAMED.toString()), "by a file with another name nothing grows but " + here.work(0));
+        grown(s, Map.of(LAID, LAID_FILE));
+        s.check(here.free(0) && here.telling(0).isEmpty() && here.lying() == 0, "what no file knows is still there: " + here.telling(0));
+        press(here, hand(s, of(Items.BRICK)));
+        s.check(!here.free(0) && here.work(0).orElseThrow().process().equals(LAID.toString()), "a brick was not laid where it grew: " + here.work(0));
+        s.check(press(here, hand(s, ItemStack.EMPTY)).is(Items.BRICK), "the brick does not come off");
+        s.ok("");
+    }
+
+    private static void grown(final Scene s, final Map<ResourceLocation, String> processes) {
+        Acts.files(s, Map.of(), processes, json -> DataResult.success(new Hears(json)));
     }
 }

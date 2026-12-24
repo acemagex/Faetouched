@@ -55,6 +55,8 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
     private record Stock<I>(Pool pool, List<Fill<I>> fills) { }
 
     private static final int NAMES = 16;
+    /** As many as a hand tells apart on one block. */
+    public static final int HANDLES = 8;
     /** A turn takes half a second unless the file says, and ten at most. */
     private static final long TURN = 10;
     private static final long LONGEST_TURN = 200;
@@ -133,7 +135,7 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
                 Strict.field("readings", Strict.named(READ, NAMES), Map.of()).forGetter(StationFile::written),
                 Strict.field("levels", Strict.named(LEVEL, NAMES), Map.of()).forGetter(f -> f.station().levels()),
                 Strict.field("pools", Strict.named(stock(items), NAMES), Map.of()).forGetter(StationFile::stocks),
-                Strict.field("handles", Strict.named(handle(items), NAMES), Map.of()).forGetter(StationFile::handles),
+                Strict.field("handles", Strict.named(handle(items), HANDLES), Map.of()).forGetter(StationFile::handles),
                 Strict.unsent("colour", Strict.COLOUR).forGetter(StationFile::colour)
         ).apply(i, StationFile::of)), "clock", "readings", "levels", "pools", "handles", "colour");
     }

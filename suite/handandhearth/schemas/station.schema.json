@@ -44,7 +44,7 @@
     "handles": {
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/name" },
-      "maxProperties": 16,
+      "maxProperties": 8,
       "additionalProperties": { "$ref": "#/$defs/handle" },
       "default": {},
       "description": "What a hand does at each handle of a site, by the names its block has for them (checked at load)."

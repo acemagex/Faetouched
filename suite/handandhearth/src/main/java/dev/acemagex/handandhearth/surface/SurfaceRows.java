@@ -307,6 +307,12 @@ public final class SurfaceRows {
             here.parts().receive(p, "slot_4", given);
             lies(s, here, "with three sent to two places", 0, 1, 2, 3, 4, 5);
             s.check(p.getInventory().countItem(Items.BRICK) == 1, "of three bricks the player got " + p.getInventory().countItem(Items.BRICK));
+            final FakePlayer laden = hand(s, ItemStack.EMPTY);
+            for (int k = 0; k < laden.getInventory().items.size(); k++) laden.getInventory().items.set(k, of(Items.DIRT));
+            sweep(s);
+            here.parts().receive(laden, "slot_4", new ItemStack(Items.BRICK, 200));
+            s.check(fallen(s, i -> i.is(Items.BRICK)) == 200 && fallen(s, i -> i.getCount() > i.getMaxStackSize()) == 0, "of 200 for a full table and a full pack " + fallen(s, i -> i.is(Items.BRICK)) + " fell, " + fallen(s, i -> i.getCount() > i.getMaxStackSize()) + " of them in stacks too large to save");
+            sweep(s);
             final Places full = here.parts().places(p, offer.thing());
             s.check(full.places().isEmpty() && full.why().isPresent(), "a full table names " + full);
             s.check(here.parts().offers(p, SlotsParts.SEND).isEmpty(), "the table offers what is not finished");

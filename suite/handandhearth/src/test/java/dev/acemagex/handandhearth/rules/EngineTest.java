@@ -130,6 +130,28 @@ class EngineTest {
         assertEquals(List.of(true, false, true), ran.slots().stream().map(Optional::isPresent).toList());
     }
 
+    /** Work of a file that is gone is kept under a thing, and where nothing begins by itself; elsewhere it would keep its slot for ever. */
+    @Test
+    void whatNoFileKnowsMakesRoomForWhatBegins() {
+        final Work gone = new Work("test:gone", "on", Map.of("t", 5L));
+        final State s = Hands.put(Hands.put(State.empty(new Set("game", 0), 0, 2), 0, gone), 1, gone);
+        final Stage<String> on = new Stage<>("on", List.of(), Map.of(), Map.of());
+        for (final boolean byItself : new boolean[] {true, false}) {
+            final Engine<String> engine = new Engine<>(new Station(Map.of(), Map.of(), Map.of()), Map.of("test:p", new Process<>(Amount.NEVER, true, byItself, List.of(on))));
+            final State ran = engine.run(s, new Set("game", 5), 5, k -> k == 1).state();
+            assertEquals(List.of(byItself ? "test:p" : "test:gone", "test:gone"), ran.slots().stream().map(w -> w.orElseThrow().process()).toList());
+        }
+    }
+
+    /** What lies there under work of a file that is gone goes nowhere, whatever begins beside it. */
+    @Test
+    void whatNoFileKnowsHasNoNextChange() {
+        final Dose t = new Dose("t", List.of(new Gain(Amount.ONE, List.of(), Optional.empty())), Optional.empty(), new Span(10 * Amount.ONE, Long.MAX_VALUE), Amount.MOST, false);
+        final Engine<String> engine = new Engine<>(new Station(Map.of(), Map.of(), Map.of()), Map.of("test:p", new Process<>(Amount.NEVER, true, true, List.of(new Stage<>("on", List.of(t), Map.of(), Map.of())))));
+        final State s = Hands.put(State.empty(new Set("game", 0), 0, 1), 0, new Work("test:gone", "on", Map.of()));
+        assertEquals(Optional.empty(), engine.next(s, 0, Engine.LONGEST, 100));
+    }
+
     @Test
     void noTimeChangesNothing() {
         for (int seed = 0; seed < 100; seed++) {

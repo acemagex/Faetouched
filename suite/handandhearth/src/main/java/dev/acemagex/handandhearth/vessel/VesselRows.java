@@ -470,6 +470,11 @@ public final class VesselRows {
             s.check(Can.in(press(here, hand(s, Can.of(8000)))) == 5000 && here.poured().getAmount() == 4000, "a can that is half full made it " + here.poured());
             s.check(Can.in(press(here, hand(s, Can.of(0)))) == 4000 && here.isEmpty(), "an empty can left " + here.poured());
 
+            water(s, here, 3000);
+            final FakePlayer draws = hand(s, new ItemStack(Items.BUCKET, 4));
+            for (int n = 0; n < 3; n++) use(s, draws, s.at);
+            s.check(draws.getInventory().countItem(Items.WATER_BUCKET) == 3 && draws.getMainHandItem().is(Items.BUCKET) && here.isEmpty(), "the key held on with empty buckets drew " + draws.getInventory().countItem(Items.WATER_BUCKET) + " and left " + here.poured());
+
             potatoes(s, here);
             pass(here, 2400);
             final FakePlayer eats = hand(s, ItemStack.EMPTY);

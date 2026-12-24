@@ -85,6 +85,10 @@ class LayoutTest {
         final Map<String, Spot> nine = new HashMap<>();
         for (int k = 0; k < 9; k++) nine.put("h" + k, WHEEL);
         assertThrows(IllegalArgumentException.class, () -> new Layout(BODY, List.of(PLACE), nine, ARROW));
+        // with the arrow they are one more than Helve has room for
+        nine.remove("h0");
+        assertThrows(IllegalArgumentException.class, () -> new Layout(BODY, Collections.nCopies(40, PLACE), nine, ARROW));
+        assertEquals(39, new Layout(BODY, Collections.nCopies(39, PLACE), nine, ARROW).count());
     }
 
     /** A handle's part has its name after a few letters more, and no longer a key than Helve takes. */

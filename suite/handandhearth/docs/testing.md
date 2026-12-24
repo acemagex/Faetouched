@@ -76,7 +76,7 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `turns` | A table turned round keeps its things, and its parts are put anew |
 | `breaks` | A table taken away drops each thing as it stands, and its parts are gone |
 | `shrinks` | What a save has at a place the block no longer has falls beside it |
-| `sends` | What a rack offers, which place a table names, three bricks to two places and one to the player, and a full table's word |
+| `sends` | What a rack offers, which place a table names, three bricks to two places and one to the player, 200 to a full table and a full pack, and a full table's word |
 | `guards` | Behind a touch guard nothing is laid, lifted, filled or sent |
 | `mixes` | Things and a bucket go into a vessel one click at a time; work begins once it is a batch and is off again with one too many; the words, the ghost and a comparator |
 | `thins` | What is added to young work thins it; what is done takes nothing raw |
@@ -93,14 +93,15 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `steeps` | A fluid with nothing in it: more of it, a brick before and after it is well on, a save, and more made of it than there is room for |
 | `spoils` | Beside a piece that is spoilt in one way goes another like it, and neither one spoilt in another way nor a good one nor a new one |
 | `empties` | An outcome that leaves nothing, asked by a machine and by a hand; a listener that takes from the vessel as it breaks |
-| `cans` | Two buckets in one stack, with room for one and for half a one; a part-full can and an empty one; the key held on after a lift |
+| `cans` | Two buckets in one stack, with room for one and for half a one; a part-full can and an empty one; the key held on with empty buckets, and after a lift |
 | `alters` | An outcome that leaves nothing frees the layer; one that leaves 200 loses none of them, saved whole and in part, to a machine and to a hand |
-| `cranks` | A wheel held for some turns, tapped, and filled to the brim; wool spun for as long as it runs, half spun and done; its words and its state; the block turned round |
+| `cranks` | A wheel held for some turns, tapped, and filled to the brim, a machine at it then too; wool spun for as long as it runs, half spun and done; its words and its state, which stops with it; the block turned round |
 | `strokes` | A handle that wants shears: refused without, worn with, as far as there is room; a machine's click |
 | `wards` | A guard who is there before a handle is turned, and one who comes meanwhile |
 | `floods` | A wheel placed in the dry and in water, and the water flowing on from it |
 | `grows` | A clam half grown, in the dry, and done: what is read, drawn, counted and taken, by hand, by machine and as it breaks |
-| `anchors` | A clam the world set, with no word to the block that it was placed |
+| `anchors` | A clam the world set, with no word to the block that it was placed; one copied in a structure long after it was saved |
+| `reaps` | A listener that takes the clam away as its clay is made, and one that takes the clay; what grows by a file with another name, and a brick laid where the file is gone |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. No planted fault runs these two |
 

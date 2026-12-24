@@ -568,7 +568,7 @@ public final class StackRows {
 
     /** A place of their own, far from the others: each row's floor is where its name stands in the list. */
     private static BlockPos kept(final Scene s) {
-        return Scene.place(s.level, 40);
+        return Scene.place(s.level, 200);
     }
 
     private static void before(final Scene s) {

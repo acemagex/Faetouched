@@ -6,6 +6,7 @@ import dev.acemagex.handandhearth.rules.Engine;
 import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.heddle.api.Verdict;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -95,10 +96,20 @@ public abstract class HostBlock extends BaseEntityBlock {
         player.displayClientMessage(line, true);
     }
 
-    /** Into the hand if it is free, else the pack, else at their feet; never more than the game's own stacks hold, or the rest would be lost as it is saved. */
+    /** Into the hand if it is free, else the pack, else at their feet. */
     protected static void give(final ServerPlayer player, final ItemStack what) {
+        stacks(what, s -> ItemHandlerHelper.giveItemToPlayer(player, s, player.getInventory().selected));
+    }
+
+    /** Into the pack, else at their feet: what was sent on and found no room was in nobody's hand. */
+    public static void stow(final ServerPlayer player, final ItemStack what) {
+        stacks(what, s -> ItemHandlerHelper.giveItemToPlayer(player, s));
+    }
+
+    /** Never more than the game's own stacks hold, or the rest would be lost as it is saved. */
+    private static void stacks(final ItemStack what, final Consumer<ItemStack> to) {
         final ItemStack left = what.copy();
-        while (!left.isEmpty()) ItemHandlerHelper.giveItemToPlayer(player, left.split(left.getMaxStackSize()), player.getInventory().selected);
+        while (!left.isEmpty()) to.accept(left.split(left.getMaxStackSize()));
     }
 
     protected static void sound(final HostEntity here, final SoundType type, final SoundEvent sound) {
@@ -136,8 +147,12 @@ public abstract class HostBlock extends BaseEntityBlock {
 
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof HostEntity here) here.look();
-        if (level.getBlockState(pos).is(this)) level.scheduleTick(pos, this, (int) Engine.LOOK);
+        int next = (int) Engine.LOOK;
+        if (level.getBlockEntity(pos) instanceof HostEntity here) {
+            here.look();
+            next = here.pace();
+        }
+        if (level.getBlockState(pos).is(this)) level.scheduleTick(pos, this, next);
     }
 
     @Override

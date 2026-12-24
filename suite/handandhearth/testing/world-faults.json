@@ -161,8 +161,8 @@
       "key": "handandhearth/stack-looks",
       "row": "handandhearth-looks",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
-      "from": "if (level.getBlockEntity(pos) instanceof HostEntity here) here.look();",
-      "to": ""
+      "from": "            here.look();\n            next = here.pace();\n",
+      "to": "            next = here.pace();\n"
     },
     {
       "name": "it does not feel what changes beside it",
@@ -377,7 +377,7 @@
       "key": "handandhearth/stack-made-once",
       "row": "handandhearth-made",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
-      "from": "if (slots.get(slot) != here || !reaches(slot)) return Optional.empty();",
+      "from": "if (slots.get(slot) != here || !work(slot).equals(work) || !reaches(slot)) return Optional.empty();",
       "to": ""
     },
     {
@@ -657,8 +657,16 @@
       "key": "handandhearth/sends-on",
       "row": "handandhearth-sends",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
-      "from": "        if (!rest.isEmpty()) ItemHandlerHelper.giveItemToPlayer(player, rest);\n",
+      "from": "        HostBlock.stow(player, rest);\n",
       "to": ""
+    },
+    {
+      "name": "what finds no place is given as one stack, whatever its size",
+      "key": "handandhearth/sends-on",
+      "row": "handandhearth-sends",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java",
+      "from": "HostBlock.stow(player, rest);",
+      "to": "net.neoforged.neoforge.items.ItemHandlerHelper.giveItemToPlayer(player, rest);"
     },
     {
       "name": "a full station does not say so",
@@ -953,8 +961,8 @@
       "key": "handandhearth/vessel-sends",
       "row": "handandhearth-passes",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselParts.java",
-      "from": "if (goes < thing.getCount()) ItemHandlerHelper",
-      "to": "if (false) ItemHandlerHelper"
+      "from": "        HostBlock.stow(player, thing.copyWithCount(thing.getCount() - goes));\n",
+      "to": ""
     },
     {
       "name": "a shut vessel says that it is full",
@@ -1113,8 +1121,16 @@
       "key": "handandhearth/vessel-hand",
       "row": "handandhearth-cans",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
-      "from": "if (lifting(player)) return ItemInteractionResult.CONSUME;",
-      "to": ""
+      "from": "return lifting(player) ? ItemInteractionResult.CONSUME : ",
+      "to": "return "
+    },
+    {
+      "name": "a key held down draws one bucket alone",
+      "key": "handandhearth/vessel-hand",
+      "row": "handandhearth-cans",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java",
+      "from": "if (!works(level, state, stack)) return lifting",
+      "to": "if (lifting(player) || !works(level, state, stack)) return lifting"
     },
     {
       "name": "a tap turns a handle",
@@ -1149,6 +1165,14 @@
       "to": "if (!is.getValue(SiteBlock.WORKING) && working())"
     },
     {
+      "name": "a wheel that runs dry turns on until the next look",
+      "key": "handandhearth/site-handles",
+      "row": "handandhearth-cranks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/site/SiteEntity.java",
+      "from": "return working() ? GLANCE : super.pace();",
+      "to": "return super.pace();"
+    },
+    {
       "name": "a handle says nothing of its pool",
       "key": "handandhearth/site-handles",
       "row": "handandhearth-cranks",
@@ -1163,6 +1187,14 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/site/SiteEntity.java",
       "from": "final Direction front = getBlockState().getValue(SiteBlock.FACING);",
       "to": "final Direction front = Direction.SOUTH;"
+    },
+    {
+      "name": "a machine at a full handle places what it holds",
+      "key": "handandhearth/site-handles",
+      "row": "handandhearth-cranks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/site/SiteEntity.java",
+      "from": "return !its.isEmpty();",
+      "to": "return false;"
     },
     {
       "name": "any hand works a handle that takes a tool",
@@ -1217,8 +1249,8 @@
       "key": "handandhearth/site-door",
       "row": "handandhearth-wards",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/site/SiteEntity.java",
-      "from": ".filter(name -> mayTurn(machine, name).yes()).findFirst()",
-      "to": ".findFirst()"
+      "from": ".filter(name -> mayTurn(machine, name).yes()).toList()",
+      "to": ".toList()"
     },
     {
       "name": "a site placed in water is dry",
@@ -1269,6 +1301,14 @@
       "to": "return worldPosition.above();"
     },
     {
+      "name": "a site that dries out goes by its water until the next look",
+      "key": "handandhearth/site-grows",
+      "row": "handandhearth-grows",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/site/SiteEntity.java",
+      "from": "        settle();\n        reread();\n        write();\n",
+      "to": ""
+    },
+    {
       "name": "no comparator hears of what has grown",
       "key": "handandhearth/site-grows",
       "row": "handandhearth-grows",
@@ -1299,6 +1339,38 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
       "from": "if (!level.getBlockTicks().hasScheduledTick(worldPosition, getBlockState().getBlock())) level.scheduleTick(",
       "to": "if (false) level.scheduleTick("
+    },
+    {
+      "name": "the time since a structure was saved goes by in it",
+      "key": "handandhearth/site-anchor",
+      "row": "handandhearth-anchors",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "if (stood != worldPosition.asLong()) {",
+      "to": "if (false) {"
+    },
+    {
+      "name": "what has grown is given to two",
+      "key": "handandhearth/site-reaps",
+      "row": "handandhearth-reaps",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": " || !work(slot).equals(work)",
+      "to": ""
+    },
+    {
+      "name": "what grew by a file that is gone keeps its place from what begins",
+      "key": "handandhearth/site-reaps",
+      "row": "handandhearth-reaps",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/rules/Engine.java",
+      "from": "work.filter(this::goesOn).isPresent()",
+      "to": "work.isPresent()"
+    },
+    {
+      "name": "what grew by a file that is gone keeps its place from what is laid",
+      "key": "handandhearth/site-reaps",
+      "row": "handandhearth-reaps",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "work(slot).filter(w -> engine().stage(w).isPresent()).isEmpty();",
+      "to": "work(slot).isEmpty();"
     },
     {
       "name": "who asks for the fire is told of the last look",

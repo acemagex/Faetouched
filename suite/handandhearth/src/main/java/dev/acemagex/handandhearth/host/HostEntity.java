@@ -90,11 +90,14 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     /** Null before the first look, and while no file of its station is loaded. */
     @Nullable
     protected State state;
+    /** Where it stood at its last look. */
+    private long stood;
     private long written;
 
     protected HostEntity(final BlockEntityType<?> type, final BlockPos pos, final BlockState is, final ResourceLocation asker) {
         super(type, pos, is);
         this.asker = asker;
+        this.stood = pos.asLong();
     }
 
     // ---- what each kind says -------------------------------------------------------------------------------------------
@@ -330,11 +333,16 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         final Component called = Telling.handle(name);
         final Handle<Item> handle = handle(name).orElse(null);
         if (handle == null) return List.of(called);
-        final Component full = Component.translatable("handandhearth.turning.full", 100 * in(handle.fills()) / pool(handle.fills()).holds()).withStyle(ChatFormatting.GRAY);
+        final Component full = Component.translatable("handandhearth.turning.full", Math.min(100, 100 * in(handle.fills()) / pool(handle.fills()).holds())).withStyle(ChatFormatting.GRAY);
         return takes(handle, held) ? List.of(called, full) : List.of(called, full, WANTS.copy().withStyle(ChatFormatting.DARK_GRAY));
     }
 
     // ---- time ----------------------------------------------------------------------------------------------------------
+
+    /** How soon it is looked at again if nobody does, in ticks. */
+    protected int pace() {
+        return (int) Engine.LOOK;
+    }
 
     /** Works out all that went on since the last look, and shows it. */
     public final void look() {
@@ -352,6 +360,14 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         final long game = level.getGameTime();
         if (state == null) {
             state = Looks.fresh(server(), from(), station(), count()).orElse(null);
+            return;
+        }
+        if (stood != worldPosition.asLong()) {
+            Looks.elsewhere(server(), from(), station(), state).ifPresent(here -> {
+                state = here;
+                stood = worldPosition.asLong();
+                write();
+            });
             return;
         }
         if (state.looked() == game) return;
@@ -411,6 +427,7 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     @Override
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putLong("stood", stood);
         if (state != null) Saved.STATE.encodeStart(NbtOps.INSTANCE, state).resultOrPartial(why -> LOG.error("Hand and Hearth: the station at {} could not be written: {}", worldPosition, why)).ifPresent(t -> tag.put("state", t));
     }
 
@@ -419,5 +436,6 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         super.loadAdditional(tag, registries);
         state = tag.contains("state") ? Saved.STATE.parse(NbtOps.INSTANCE, tag.get("state"))
                 .resultOrPartial(why -> LOG.error("Hand and Hearth: the station at {} could not be read: {}", worldPosition, why)).map(s -> s.resized(count())).orElse(null) : null;
+        stood = state != null && tag.contains("stood") ? tag.getLong("stood") : worldPosition.asLong();
     }
 }

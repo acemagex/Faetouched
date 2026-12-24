@@ -39,7 +39,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** What every stack, every surface and every vessel keeps, whichever mod or script made its block, and four placeholders to try: a rack, a heap, a table and a pot. */
+/** What every stack, surface, vessel and site keeps, whichever mod or script made its block, and six placeholders to try: a rack, a heap, a table, a pot, a wheel and a clam. */
 public final class HearthBlocks {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(HandAndHearth.MOD_ID);
