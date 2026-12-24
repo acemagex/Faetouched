@@ -3,7 +3,7 @@ title: Decorative & Builder Guidelines
 summary: Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes.
 kind: proposal
 status: draft
-updated: 2026-12-20
+updated: 2026-12-23
 relates_to:
   - knowledge/vision/pack-vision.md
   - knowledge/gameplay/progression/stage-gating.md
@@ -22,11 +22,18 @@ When replacing mod recipes, decorative mods can be triaged into three lightweigh
 | Class | Test | Candidate Live Defaults |
 |---|---|---|
 | **Free** | No technical use; standard crafting/trading/finding | `FramedBlocks`, the seven `Macaw's` mods, `Beautify`, `Fairy Lights`, `Dramatic Doors`, `MultiBeds`, `Joy of Painting`, `Chimes` *(note: `Chipped` and `Handcrafted` were removed in the 2026-12-17 mod revamp)* |
-| **Machine-gated** | Having the block without its automation makes no material sense | Create `brass_casing`; per-block review in `Create Deco`, `Bells & Whistles`, and `Bits 'n' Bobs` |
+| **Machine-gated** | Having the block without its automation makes no material sense | Create `brass_casing`; `Create Deco`'s brass blocks (settled, see below); per-block review in the rest of `Create Deco`, `Bells & Whistles`, and `Bits 'n' Bobs` |
 | **Merchant-gated** | Crafted from human-world imports or realm metals only the Merchant supplies | Cold-iron or steel architectural trim, if any |
 
 - **Mixed-content exception:** `Supplementaries` mixes purely decorative blocks (jars, sconces) with functional mechanisms (faucets, spring launchers) and requires per-item carve-outs rather than one mod-wide rule.
 - **Stock Create casing & copycat baseline (verified in Create `6.0.10`):** `andesite_casing` and `copper_casing` are applied by hand to stripped logs, and Create's `copycat_step` / `copycat_panel` are stonecut from zinc ingots. Only `brass_casing` waits on heated mixing. No pack script alters these yet.
+
+## Settled: Hammered Sheets & Brass (the author, 2026-12-23)
+
+- **The hand hammer counts as making something by hand.** Create Diesel Generators' hammer (`createdieselgenerators:hammer`, made at a crafting table) beats iron, copper, gold and brass ingots into sheets (`createdieselgenerators:hammering`). A block that needs one of those sheets has a hand route if the rest of it does.
+- **`Create Deco`'s brass blocks may stay behind a machine,** because brass itself needs a mixer. This covers its placards, which are made of brass sheets, and the brass doors that Create and `Dramatic Doors` make of the same metal: 41 blocks.
+- **`node tools/pillar-check.js` holds both:** the hammer as a hand type, the brass blocks as exceptions.
+- **27 building blocks still have no hand route:** 15 of zinc, andesite alloy and industrial iron (sheet metal and lamps), 6 coin stacks, 3 chip wood blocks and 3 train doors. Their routes belong to the later task on progression and recipes.
 
 ## Open Building-Mod Overlaps (Author Review)
 

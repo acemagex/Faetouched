@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -48,17 +49,22 @@ public final class SurfaceService implements Surfaces {
     private static final Logger LOG = LogUtils.getLogger();
     /** Messages a second from one player: a look is asked about 4 times, and nobody clicks 30 times. */
     private static final int MOST_MESSAGES = 40;
+    /** Of these, questions about an arrow: each asks every surface nearby. The client asks 4 times a second, and once for each click. */
+    private static final int MOST_ARROWS = 10;
 
     private final Map<ServerLevel, Map<SurfaceId, Surface>> levels = new HashMap<>();
     private final Map<UUID, Pressing> presses = new LinkedHashMap<>();
     private final Map<UUID, PressGate.Rate> rates = new HashMap<>();
+    private final Map<UUID, PressGate.Rate> arrows = new HashMap<>();
     /** Which owners failed in which call: each is logged once, since words are asked for four times a second. */
     private final Set<String> failed = new HashSet<>();
+
+    private final Sending sending = new Sending(this);
 
     /** The last revision given to any part. It starts over only with the game. */
     private int revision;
 
-    private static final Component CHANGED = Component.translatable("helve.refused.changed");
+    static final Component CHANGED = Component.translatable("helve.refused.changed");
 
     private SurfaceService() {
     }
@@ -74,6 +80,7 @@ public final class SurfaceService implements Surfaces {
             if (e.getEntity() instanceof ServerPlayer p) {
                 end(p);
                 rates.remove(p.getUUID());
+                arrows.remove(p.getUUID());
             }
         });
         bus.addListener(LevelEvent.Unload.class, e -> {
@@ -89,6 +96,7 @@ public final class SurfaceService implements Surfaces {
             levels.clear();
             presses.clear();
             rates.clear();
+            arrows.clear();
         });
     }
 
@@ -96,12 +104,23 @@ public final class SurfaceService implements Surfaces {
 
     @Override
     public SurfaceHandle put(final ServerLevel level, final SurfaceId id, final Vec3 origin, final Collection<Part> parts, final SurfaceOwner owner) {
-        final Surface s = new Surface(level, id, origin, owner);
+        return put(level, null, id, origin, parts, owner);
+    }
+
+    @Override
+    public SurfaceHandle put(final ServerPlayer only, final SurfaceId id, final Vec3 origin, final Collection<Part> parts, final SurfaceOwner owner) {
+        return put(only.serverLevel(), only.getUUID(), id, origin, parts, owner);
+    }
+
+    private SurfaceHandle put(final ServerLevel level, final UUID only, final SurfaceId id, final Vec3 origin, final Collection<Part> parts, final SurfaceOwner owner) {
+        if (!(origin.distanceTo(Vec3.atCenterOf(id.pos())) <= MAX_OFFSET)) throw new IllegalArgumentException("a surface's origin is at most " + MAX_OFFSET + " blocks from its position: " + origin + ", " + id);
+        final Surface s = new Surface(level, only, id, origin, owner);
         parts.forEach(s::draw);
         final Map<SurfaceId, Surface> here = levels.computeIfAbsent(level, l -> new LinkedHashMap<>());
         final Surface was = here.get(id);
         if (was != null) was.live = false;
         here.put(id, s);   // first: an owner may put yet another as its press ends
+        if (was != null && !Objects.equals(was.only, only)) was.tell(new SurfaceMessages.Gone(level.dimension(), id));   // those who see the new one are told of it after this
         if (was != null) endAll(was, null);
         return s;
     }
@@ -111,23 +130,75 @@ public final class SurfaceService implements Surfaces {
         return Optional.ofNullable(find(level, id));
     }
 
-    private Surface find(final ServerLevel level, final SurfaceId id) {
+    /** Those that are there for this player, in a copy: an owner may put or remove a surface while it is asked. */
+    List<Surface> all(final ServerPlayer p) {
+        return levels.getOrDefault(p.serverLevel(), Map.of()).values().stream().filter(s -> s.isFor(p)).toList();
+    }
+
+    static boolean loaded(final Surface s) {
+        return s.live && s.level.hasChunk(s.id.pos().getX() >> 4, s.id.pos().getZ() >> 4);
+    }
+
+    Surface find(final ServerLevel level, final SurfaceId id) {
         return levels.getOrDefault(level, Map.of()).get(id);
     }
 
-    private final class Surface implements SurfaceHandle {
+    /** The surface, if it is there for this player. */
+    Surface find(final ServerPlayer p, final SurfaceId id) {
+        final Surface s = find(p.serverLevel(), id);
+        return s != null && s.isFor(p) ? s : null;
+    }
+
+    final class Surface implements SurfaceHandle {
         private final ServerLevel level;
+        /** The one player it is there for, or null: for everybody. */
+        private final UUID only;
         private final SurfaceId id;
         private final Vec3 origin;
         private final SurfaceOwner owner;
         private final PartBook<Part> parts = new PartBook<>(MAX_PARTS, () -> ++revision);
         private boolean live = true;
 
-        Surface(final ServerLevel level, final SurfaceId id, final Vec3 origin, final SurfaceOwner owner) {
+        Surface(final ServerLevel level, final UUID only, final SurfaceId id, final Vec3 origin, final SurfaceOwner owner) {
             this.level = Objects.requireNonNull(level, "level");
+            this.only = only;
             this.id = Objects.requireNonNull(id, "id");
             this.origin = Objects.requireNonNull(origin, "origin");
             this.owner = Objects.requireNonNull(owner, "owner");
+        }
+
+        Vec3 origin() {
+            return origin;
+        }
+
+        boolean isPrivate() {
+            return only != null;
+        }
+
+        boolean isFor(final ServerPlayer p) {
+            return only == null || only.equals(p.getUUID());
+        }
+
+        /** Every message about a surface that nobody asked for goes this way. */
+        void tell(final CustomPacketPayload m) {
+            final ChunkPos chunk = new ChunkPos(id.pos());
+            if (only == null) PacketDistributor.sendToPlayersTrackingChunk(level, chunk, m);
+            else level.getChunkSource().chunkMap.getPlayers(chunk, false).stream().filter(this::isFor).forEach(p -> PacketDistributor.sendToPlayer(p, m));
+        }
+
+        /** Whether it is one player's, and they are no longer in its level. */
+        boolean left() {
+            if (only == null) return false;
+            final ServerPlayer p = level.getServer().getPlayerList().getPlayer(only);
+            return p == null || p.serverLevel() != level;
+        }
+
+        SurfaceOwner owner() {
+            return owner;
+        }
+
+        PartBook<Part> parts() {
+            return parts;
         }
 
         @Override
@@ -160,7 +231,7 @@ public final class SurfaceService implements Surfaces {
             if (!live) return;
             live = false;
             levels.getOrDefault(level, new HashMap<>()).remove(id, this);
-            PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(id.pos()), new SurfaceMessages.Gone(id));
+            tell(new SurfaceMessages.Gone(level.dimension(), id));
             endAll(this, null);
         }
 
@@ -170,13 +241,13 @@ public final class SurfaceService implements Surfaces {
         }
 
         SurfaceMessages.Show shown() {
-            return new SurfaceMessages.Show(id, origin, parts.all().stream().map(e -> new SurfaceMessages.Seen(e.part(), e.revision())).toList());
+            return new SurfaceMessages.Show(level.dimension(), id, origin, parts.all().stream().map(e -> new SurfaceMessages.Seen(e.part(), e.revision())).toList());
         }
     }
 
     private void showAll(final ServerPlayer p, final ServerLevel level, final ChunkPos chunk) {
         for (final Surface s : levels.getOrDefault(level, Map.of()).values()) {
-            if (new ChunkPos(s.id.pos()).equals(chunk)) PacketDistributor.sendToPlayer(p, s.shown());
+            if (s.isFor(p) && new ChunkPos(s.id.pos()).equals(chunk)) PacketDistributor.sendToPlayer(p, s.shown());
         }
     }
 
@@ -187,10 +258,10 @@ public final class SurfaceService implements Surfaces {
     }
 
     /** The surface, if this player can work that part of it now. */
-    private Surface within(final ServerPlayer p, final SurfaceId id, final String part) {
-        final Surface s = find(p.serverLevel(), id);
+    Surface within(final ServerPlayer p, final SurfaceId id, final String part) {
+        final Surface s = find(p, id);
         final AABB box = s == null ? null : s.box(part);
-        return box != null && near(p, box) && p.serverLevel().hasChunk(id.pos().getX() >> 4, id.pos().getZ() >> 4) ? s : null;
+        return box != null && near(p, box) && loaded(s) ? s : null;
     }
 
     private static boolean near(final ServerPlayer p, final AABB box) {
@@ -207,13 +278,17 @@ public final class SurfaceService implements Surfaces {
      * Every question to an owner goes through here. An owner that throws must not stop the server's tick or a player's saving, nor keep
      * another owner from hearing of an end.
      */
-    private <T> T ask(final Surface s, final String call, final Supplier<T> question, final T otherwise) {
+    <T> T ask(final Surface s, final String call, final Supplier<T> question, final T otherwise) {
         try {
             return Objects.requireNonNull(question.get(), call);
-        } catch (final RuntimeException e) {
-            if (failed.add(s.id.kind() + " " + call)) LOG.error("Helve: the owner of {} at {} failed in {}. Said once for each kind and call", s.id.kind(), s.id.pos().toShortString(), call, e);
+        } catch (final RuntimeException | LinkageError | AssertionError | StackOverflowError e) {
+            fault(s, call, e);
             return otherwise;
         }
+    }
+
+    void fault(final Surface s, final String call, final Throwable e) {
+        if (failed.add(s.id.kind() + " " + call)) LOG.error("Helve: the owner of {} at {} failed in {}. Said once for each kind and call", s.id.kind(), s.id.pos().toShortString(), call, e);
     }
 
     private void used(final Surface s, final Use use) {
@@ -224,16 +299,24 @@ public final class SurfaceService implements Surfaces {
     }
 
     /** Whether the part is still what was seen. An owner may change its surface in any call, so this is asked again after each. */
-    private static boolean still(final Surface s, final String part, final int seen) {
+    static boolean still(final Surface s, final String part, final int seen) {
         final OptionalInt now = s.parts.revision(part);
         return s.live && now.isPresent() && now.getAsInt() == seen;
+    }
+
+    void askedSend(final ServerPlayer p, final SurfaceMessages.AskSend m) {
+        if (!tooMany(p) && arrows.computeIfAbsent(p.getUUID(), u -> new PressGate.Rate(MOST_ARROWS)).take(p.server.getTickCount())) sending.asked(p, m);
+    }
+
+    void send(final ServerPlayer p, final SurfaceMessages.Send m) {
+        if (!tooMany(p)) sending.send(p, m);
     }
 
     void pressed(final ServerPlayer p, final SurfaceMessages.PressPart m) {
         end(p);   // a press whose end got no message of its own
         if (tooMany(p)) return;
         final Surface s = within(p, m.id(), m.part());
-        if (s == null) return;
+        if (s == null || s.parts.part(m.part()).arrow()) return;   // an arrow is clicked, never pressed
         final Use use = new Use(p, m.id(), m.part(), Use.Phase.PRESS);
         final boolean ready = ask(s, "beforeUse", () -> {
             s.owner.beforeUse(use);
@@ -257,13 +340,13 @@ public final class SurfaceService implements Surfaces {
         if (presses.get(p.getUUID()) == now && now.press().counting()) PacketDistributor.sendToPlayer(p, new SurfaceMessages.Holding(hold.ticks()));
     }
 
-    private boolean refused(final Surface s, final Use use) {
+    boolean refused(final Surface s, final Use use) {
         final Answer a = ask(s, "mayUse", () -> s.owner.mayUse(use), Answer.NO);
         a.reason().ifPresent(r -> tell(use.player(), r));
         return !a.yes();
     }
 
-    private static void tell(final ServerPlayer p, final Component why) {
+    static void tell(final ServerPlayer p, final Component why) {
         p.displayClientMessage(why, true);
     }
 
@@ -294,11 +377,8 @@ public final class SurfaceService implements Surfaces {
 
     private void tick() {
         for (final Pressing now : List.copyOf(presses.values())) if (presses.get(now.player().getUUID()) == now) hold(now);
-        for (final Map.Entry<ServerLevel, Map<SurfaceId, Surface>> l : levels.entrySet()) {
-            for (final Surface s : l.getValue().values()) {
-                if (s.parts.takeDirty()) PacketDistributor.sendToPlayersTrackingChunk(l.getKey(), new ChunkPos(s.id.pos()), s.shown());
-            }
-        }
+        levels.values().stream().flatMap(l -> l.values().stream()).filter(Surface::left).toList().forEach(Surface::remove);
+        for (final Map<SurfaceId, Surface> l : levels.values()) for (final Surface s : l.values()) if (s.parts.takeDirty()) s.tell(s.shown());
     }
 
     private void hold(final Pressing now) {

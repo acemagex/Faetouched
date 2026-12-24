@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "Whetting",
+  "where": "hand",
+  "parts": "my:edge",
+  "with": "minecraft:flint",
+  "to": "worn",
+  "takes": 0
+}

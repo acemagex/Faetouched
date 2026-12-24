@@ -1,0 +1,1 @@
+{ "format": 1, "on": "hit", "tools": ["haftandhelm_test:blade"], "wear": { "edge": 3 } }

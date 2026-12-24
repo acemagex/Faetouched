@@ -79,6 +79,25 @@ test('a gore plays the copy in step with the stride, at any moment of it: the le
   console.log(`        at worst ${worst.toFixed(1)} degrees off (a tick of the sprint is up to 36), ${blent.toFixed(1)} in a blend, ${wrong.toFixed(0)} with the wrong copy; ${copies.size} copies came up`);
 });
 
+test("its tree's body file says the paces, clips and boxes that are drawn", () => {
+  const body = JSON.parse(text('data/faetouched/instinct/leshy.body.json'));
+  for (const p of ['walk', 'jog', 'sprint']) assert.strictEqual(body.paces[p], gait.paces[p].blocksPerTick, p);
+  for (const [n, c] of Object.entries(body.clips)) {
+    assert.ok(gait.moves[n], `the gait file has no move ${n}`);
+    assert.strictEqual(c.ticks, Math.ceil(gait.moves[n].ticks), n);
+  }
+  const high = /LESHY_HIGH = ([\d.]+), LESHY_JOG_HIGH = ([\d.]+), LESHY_LOW = ([\d.]+)/.exec(START).slice(1).map(Number);
+  assert.deepStrictEqual([body.boxes.upright[1], body.boxes.hunched[1], body.boxes.all_fours[1]], high);
+});
+
+test("a clip its tree plays is shown once, from when it is told until it is over", () => {
+  const s = startup(), mob = { tickCount: 1, xo: 0, yo: 0, zo: 0, yBodyRot: 0, yBodyRotO: 0, getX: () => 0, getY: () => 0, getZ: () => 0, getStringUuid: () => 'lands', getSyncedData: () => null, level: { getTime: () => mob.tickCount, getEntity: () => null } };
+  s.global.leshyMind = () => ({ clip: () => (mob.tickCount >= 20 && mob.tickCount < 52 ? '3 20 land_feet' : ''), boxed: () => true });
+  const c = new Controller(s.controller, mob);
+  for (let n = 1; n < 80; n++) { mob.tickCount = n; for (let f = 0; f < 1; f += 0.25) c.frame(n + f, f); }
+  assert.deepStrictEqual(c.log.map((l) => [short(l.name), Math.round(l.now)]), [['idle', 1], ['land_feet', 20], ['idle', 52]]);
+});
+
 const G = startup().global.leshyShow, W = gait.paces.walk.blocksPerTick, way = (t) => (t >= G.grab && t < G.grab + G.carry ? W : 0);
 const inHand = (f) => { const s = overlay.stand(model, f.pose).right_hand, p = s.at.map((v, i) => v + s.turn[i].reduce((q, r, j) => q + r * spec.hold.at[j], 0)); return [-p[0] / 16, p[1] / 16 - 0.95, -p[2] / 16 + f.z]; };
 const apart = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));

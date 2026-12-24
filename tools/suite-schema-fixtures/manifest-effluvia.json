@@ -1,0 +1,27 @@
+{
+  "fixtures": [
+    {"file":"effluvia_gas/bad-still.json","kind":"effluvia_gas","path":"$.density","keyword":"not","expect":"a gas that neither rises nor sinks"},
+    {"file":"effluvia_gas/bad-drift.json","kind":"effluvia_gas","path":"$.drift","keyword":"maximum","expect":"a chance above 1"},
+    {"file":"effluvia_gas/bad-effect-both.json","kind":"effluvia_gas","path":"$.effects[0]","keyword":"oneOf","expect":"an effect that is also damage"},
+    {"file":"effluvia_gas/bad-tint.json","kind":"effluvia_gas","path":"$.tint","keyword":"additionalProperties","expect":"a colour, which belongs to the block"},
+    {"file":"effluvia_reaction/bad-no-partner.json","kind":"effluvia_reaction","path":"$","keyword":"anyOf","expect":"neither with nor when"},
+    {"file":"effluvia_reaction/bad-consume.json","kind":"effluvia_reaction","path":"$.consume","keyword":"anyOf","expect":"more layers than a cell holds"},
+    {"file":"effluvia_reaction/bad-two-results.json","kind":"effluvia_reaction","path":"$.result","keyword":"oneOf","expect":"a block and a fluid at once"},
+    {"file":"effluvia_reaction/bad-night.json","kind":"effluvia_reaction","path":"$.when[0]","keyword":"enum","expect":"a condition there is not"},
+    {"file":"effluvia_intake/bad-every.json","kind":"effluvia_intake","path":"$.every","keyword":"minimum","expect":"no time between layers"},
+    {"file":"effluvia_intake/bad-block.json","kind":"effluvia_intake","path":"$.block","keyword":"pattern","expect":"a block with no namespace"},
+    {"file":"effluvia_intake/bad-no-gas.json","kind":"effluvia_intake","path":"$","keyword":"required","expect":"no gas"},
+    {"file":"effluvia_sensor/bad-face.json","kind":"effluvia_sensor","path":"$.faces[0]","keyword":"enum","expect":"a face there is not"},
+    {"file":"effluvia_sensor/bad-often.json","kind":"effluvia_sensor","path":"$.every","keyword":"minimum","expect":"read more often than once a second"},
+    {"file":"effluvia_sensor/bad-no-gases.json","kind":"effluvia_sensor","path":"$.gases","keyword":"minItems","expect":"no gas to read"},
+    {"file":"effluvia_mask/bad-twice.json","kind":"effluvia_mask","path":"$.gases","keyword":"uniqueItems","expect":"a gas named twice"},
+    {"file":"effluvia_mask/bad-tag.json","kind":"effluvia_mask","path":"$.item","keyword":"pattern","expect":"a tag for an item"},
+    {"file":"effluvia_mask/bad-format.json","kind":"effluvia_mask","path":"$.format","keyword":"const","expect":"a format that is not 1"},
+    {"file":"effluvia_detector/bad-empty.json","kind":"effluvia_detector","path":"$.signals","keyword":"minProperties","expect":"no signal"},
+    {"file":"effluvia_detector/bad-signal.json","kind":"effluvia_detector","path":"$.signals.a:g","keyword":"pattern","expect":"a signal that is no plain name"},
+    {"file":"effluvia_detector/bad-range.json","kind":"effluvia_detector","path":"$.range","keyword":"additionalProperties","expect":"a key it does not have"},
+    {"file":"effluvia_bleach/bad-no-order.json","kind":"effluvia_bleach","path":"$","keyword":"required","expect":"no order"},
+    {"file":"effluvia_bleach/bad-to-tag.json","kind":"effluvia_bleach","path":"$.to","keyword":"pattern","expect":"bleached into a tag"},
+    {"file":"effluvia_bleach/bad-except.json","kind":"effluvia_bleach","path":"$.except","keyword":"minItems","expect":"an empty list of exceptions"}
+  ]
+}

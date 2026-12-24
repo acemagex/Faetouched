@@ -1,6 +1,8 @@
 package dev.acemagex.helve.api;
 
+import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * What a mod answers about its surface. The mod keeps and saves everything that lies there and moves every item itself; Helve
@@ -33,4 +35,40 @@ public interface SurfaceOwner {
 
     /** The player did it. {@link Use.Phase#END} comes once for every PRESS and needs no answer. */
     void used(Use use);
+
+    // ---- sending: the giver --------------------------------------------------------------------------------------------------
+
+    /** What this arrow would send now; empty when there is nothing. A right click also asks {@link #mayUse} about the arrow. */
+    default Optional<Offer> offers(final ServerPlayer player, final String arrow) {
+        return Optional.empty();
+    }
+
+    /**
+     * Both sides have agreed: take the offered thing off your surface, call its part changed (or drop it), and return the thing. Return
+     * nothing if it can't be done after all, and nothing is sent. Do what may fail first: if this throws, a changed part tells Helve that the
+     * thing was taken off already, and the player gets it.
+     */
+    default ItemStack give(final ServerPlayer player, final String arrow) {
+        return ItemStack.EMPTY;
+    }
+
+    // ---- sending: the taker --------------------------------------------------------------------------------------------------
+
+    /** Where on this surface the thing could go. Asked while a player looks at an arrow nearby, and again as they send. */
+    default Places places(final ServerPlayer player, final ItemStack thing) {
+        return Places.NONE;
+    }
+
+    /** Whether this player may put something here. The place itself was named by {@link #places} a moment ago. */
+    default Answer mayReceive(final ServerPlayer player, final String part, final ItemStack thing) {
+        return Answer.YES;
+    }
+
+    /**
+     * The thing is yours now: put it on that part, call the part changed, and then give the player whatever it replaced. If this throws, a
+     * changed part tells Helve that you have the thing; otherwise the player gets it back.
+     */
+    default void receive(final ServerPlayer player, final String part, final ItemStack thing) {
+        throw new UnsupportedOperationException("a surface that names places must take what is sent to them");
+    }
 }

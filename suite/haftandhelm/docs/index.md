@@ -1,16 +1,23 @@
 ---
 title: "Haft and Helm Documentation"
-summary: "Standalone technical documentation for Haft and Helm (0.0.1): an empty shell that loads and registers nothing yet."
+summary: "Standalone technical documentation for Haft and Helm (0.2.0): tools of parts that wear through named states, show it, and are mended by hand."
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - suite/haftandhelm/gradle.properties
-  - suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/**
+  - suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/HaftAndHelm.java
 ---
 
-# Haft and Helm (`0.0.1`)
+# Haft and Helm (`0.2.0`)
 
-Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced.
+Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. A standalone NeoForge 1.21.1 mod (`haftandhelm`, `dev.acemagex.haftandhelm`, MIT) that needs Heddle `>= 0.20.0` on both sides.
 
-The mod is an empty shell: it requires Heddle `>= 0.20.0`, loads on both sides and registers nothing.
+The mod supplies the item class, a mending bench's block class, the wear and its rules. A pack registers the items and the bench, and writes their parts, symptoms, mends and causes as data. Armour, and tools put together from parts by a player, are not built.
+
+| Doc | Kind | Scope |
+|---|---|---|
+| [item-class.md](item-class.md) | reference | Registering an item, why nothing uses it up, where wear is kept, commands, what other mods make of it |
+| [data-files.md](data-files.md) | reference | The part, tool, mend and cause files, symptoms, and the mod's rule types |
+| [mending.md](mending.md) | reference | Mending in the hand and at a bench, what it leaves behind, model properties, why no tool is lost |
+| [testing.md](testing.md) | guide | Plain tests, server rows, faults, the Deployer rows, the test switch |

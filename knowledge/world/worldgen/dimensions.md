@@ -23,7 +23,7 @@ relates_to:
 
 - **Overworld = Faerie:** Curated 151-biome pool across Terralith, BOP, BWG, RU, vanilla, and 12 rebuilt Twilight Forest biomes (with Twilight progression locks dropped on swamp, dark forest, and fire swamp).
 - **Twilight Forest dimension = closed (author, 2026-12-23):** no new portal can be made (`disablePortalCreation = true`; portals made before still work), bosses are unused, items with no source left that no design names are hidden in EMI, and the Uncrafting Table is disabled. How it is done: [The Twilight Forest](../../technical/mods/mobs-and-combat/twilightforest.md).
-- **BetterNether & BetterEnd crafting stations = disabled and hidden:** End Stone Smelter, Infusion Pedestal, BCLib anvils, and Cincinnasite Forge are disabled and hidden (author call, 2026-11-18).
+- **BetterNether & BetterEnd crafting stations = to be disabled and hidden:** End Stone Smelter, Infusion Pedestal, BCLib anvils, and Cincinnasite Forge (author call, 2026-11-18). Not applied yet: no pack script or config does it (pending cuts below).
 - **BetterNether & BetterEnd items/materials remain open for pack chains (author call, 2026-12-19):** Do not bulk-hide their materials, crops, or foods yet; final per-mod item curation happens later once pack chains settle.
 - **Twilight Drying Rack = early hand route only:** Optional Stage 1 standalone route, never a mandatory step in processing chains (2026-11-18).
 - **No End strongholds or vanilla End portals:** Strongholds are disabled ([ADR 0016](../../decisions/0016-structure-keep-list.md)); End access will be player-earned.
@@ -44,7 +44,7 @@ Candidate inputs from BetterNether, BetterEnd, and Twilight Forest kept open for
 
 - **Metals & gems:** `betternether:nether_ruby` (clockwork bearings), `betternether:cincinnasite_ingot` (orichalcum), `betterend:amber_gem` / `aurora_crystal` / `crystal_shards` (lenses/jewellery), `betterend:crystalline_sulphur` (chemistry/powder), `betterend:thallasium`/`terminite`/`aeternium` (late Veil metals), `twilightforest:ironwood_ingot` (candidate realm-tolerated iron alongside bog iron).
 - **Organics & medicine:** `betterend:silk_fiber`, `betternether:agave_leaf`, `twilightforest:raven_feather`, `twilightforest:tannin` / `tanned_leather`, `betternether:agave_medicine` / `herbal_medicine` / `black_apple`, `betterend:gelatine`, Twilight stacking-effect berries, and BetterEnd jellies (`sweet_berry`, `blossom_berry`, `shadow_berry`).
-- **Noble-exclusive payments (stranded by closed Twilight dimension):** `steeleaf_ingot`, `knightmetal_ingot`, `fiery_ingot`, `carminite`, `naga_scale`, `arctic_fur`, `eternal_crystal`. The Twilight ones need a new source; EMI still lists them.
+- **Noble-exclusive payments (stranded by closed Twilight dimension):** `steeleaf_ingot`, `knightmetal_ingot`, `fiery_ingot`, `carminite`, `naga_scale`, `arctic_fur`, `eternal_crystal`. EMI still lists the Twilight ones. Where they come from is left for later (the author, 2026-12-23): progression, materials, how they are obtained and processing recipes are a separate later task, and until then the pack runs on placeholder content.
 - **Create & utility hooks:** `create:haunting` (Unseelie corruption) / `splashing` (cleansing), `create:crushing` (cincinnasite/BetterEnd ores), `create:milling` (dye plants), `twilightforest:fiery_block` passive boiler heater, Create Ore Excavation dimensional veins, and `twilightforest:transformation_powder` as a Merchant gift (trimmed entity data map).
 
 ## Confirmed Technical Hooks (Read in Jars, Untested in Game)

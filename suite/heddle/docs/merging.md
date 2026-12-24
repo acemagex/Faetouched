@@ -11,7 +11,7 @@ depends_on:
 ---
 # Merging carriers' data
 
-When a suite mod is about to put together amounts of the same item, fluid or gas whose data differ (a tank taking a second fluid, a vessel blending, two gas cells evening out), it asks Heddle. Heddle walks the components; each mod that owns a component type registers the **merger** that knows how that component's values become one. So a mod can blend without depending on the mod that owns the data. A merge carries no random source.
+When a suite mod is about to put together amounts of the same item, fluid or gas whose data differ (a tank taking a second fluid, a vessel blending, gas let into a tank), it asks Heddle. Heddle walks the components; each mod that owns a component type registers the **merger** that knows how that component's values become one. So a mod can blend without depending on the mod that owns the data. A merge carries no random source.
 
 ## The walk
 
@@ -45,7 +45,7 @@ if (r instanceof MergeResult.Refused f) {
 
 ### What a remainder is, and a holder's duties
 
-A blend that rounds at every step drifts over many small pours. The pack's rule is that **whatever holds a blend** (a vessel, a tank, a gas cell) keeps the exact running figure inside itself as remainder `Tag`s, one per component type, while **a stack taken out carries only the rounded patch and no remainder**. Heddle neither reads nor saves a remainder: it only carries copies between a holder and a merger, and each merger defines its own tag format.
+A blend that rounds at every step drifts over many small pours. The pack's rule is that **whatever holds a blend** (a vessel, a tank) keeps the exact running figure inside itself as remainder `Tag`s, one per component type, while **a stack taken out carries only the rounded patch and no remainder**. Heddle neither reads nor saves a remainder: it only carries copies between a holder and a merger, and each merger defines its own tag format.
 
 A holder must:
 

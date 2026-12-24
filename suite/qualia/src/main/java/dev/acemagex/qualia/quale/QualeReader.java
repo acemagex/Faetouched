@@ -167,7 +167,7 @@ public final class QualeReader {
             return DataResult.error(() -> "\"combine\" is required for a quale on fluids or gas (two amounts with different values must become one)");
         }
         if (carriers.contains(Carrier.GAS) && !combine.get().rule().equals(Combines.WEIGHTED) && !combine.get().hasShare()) {
-            return DataResult.error(() -> "\"combine\": a quale on gas combines by \"weighted\" or by a rule with a \"min_share\" (without one, a stray layer would change a whole cloud)");
+            return DataResult.error(() -> "\"combine\": a quale on gas combines by \"weighted\" or by a rule with a \"min_share\" (without one, any trace in a tank or a cell would count in full)");
         }
 
         // default
