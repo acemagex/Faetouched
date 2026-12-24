@@ -58,6 +58,8 @@ public final class Life {
     int airborne;
     double fell;
     double speed;
+    /** The way it went in the last tick. */
+    Vec3 moved = Vec3.ZERO;
     private double top;
     private Vec3 last;
     private int hurtAt = -999;
@@ -175,7 +177,8 @@ public final class Life {
 
     private void feel() {
         final Vec3 now = mob.position();
-        speed = now.distanceTo(last);
+        moved = now.subtract(last);
+        speed = moved.length();
         overGround = Math.hypot(now.x - last.x, now.z - last.z);
         last = now;
         if (mob.onGround() || mob.isPassenger()) {

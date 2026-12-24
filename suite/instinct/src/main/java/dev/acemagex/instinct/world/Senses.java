@@ -29,9 +29,8 @@ import net.minecraft.world.phys.Vec3;
 final class Senses implements Mind.Source {
     /** What nobody is far as; the shelf's own number. */
     private static final double NOBODY = 999;
-    /** Ticks over which it sees how fast someone comes nearer: at most, before it says anything, and that may pass unseen. */
-    private static final int WATCHED_MOST = 10;
-    private static final int WATCHED_LEAST = 5;
+    /** Ticks over which it sees how fast someone goes, and that may pass unseen. */
+    private static final int WATCHED = 5;
     private static final int WATCHED_MISS = 2;
 
     private interface Reader {
@@ -91,14 +90,14 @@ final class Senses implements Mind.Source {
     private record Was(Object value, int at) {
     }
 
-    /** How far off someone was. */
-    private record Gap(UUID who, int at, double far) {
+    /** Where someone was. */
+    private record Spot(UUID who, int at, Vec3 place) {
     }
 
     private final Life life;
     private final Map<String, Was> was = new HashMap<>();
     private final Map<Json.Obj, Object> rules = new HashMap<>();
-    private final Map<Json.Obj, Deque<Gap>> gaps = new HashMap<>();
+    private final Map<Json.Obj, Deque<Spot>> gaps = new HashMap<>();
     /** Every reading of the world it made, for the count a test asks for. */
     int readings;
 
@@ -125,18 +124,22 @@ final class Senses implements Mind.Source {
         return v;
     }
 
-    /** From places, not speeds: the server knows no speed of a player's own walking. */
+    /**
+     * Its own last step and what they did over a few ticks, each along the line between them. Theirs is from places: the
+     * server knows no speed of a player's own walking, and a player's places come unevenly. Its own is known at once.
+     */
     private double closing(final Life l, final Json.Obj f) {
-        final Deque<Gap> seen = gaps.computeIfAbsent(f, k -> new ArrayDeque<>());
+        final Deque<Spot> seen = gaps.computeIfAbsent(f, k -> new ArrayDeque<>());
         final LivingEntity to = l.whom(f.get("to"));
         // another one, or a while in which nobody asked: what it saw says nothing of now
         if (to == null || !seen.isEmpty() && (!seen.getLast().who().equals(to.getUUID()) || l.age - seen.getLast().at() > WATCHED_MISS)) seen.clear();
         if (to == null) return 0;
-        final double far = to.position().distanceTo(l.mob.position());
-        seen.addLast(new Gap(to.getUUID(), l.age, far));
-        while (l.age - seen.getFirst().at() > WATCHED_MOST) seen.removeFirst();
-        final int over = l.age - seen.getFirst().at();
-        return over < WATCHED_LEAST ? 0 : Mth.clamp((seen.getFirst().far() - far) / over, -1, 1);
+        seen.addLast(new Spot(to.getUUID(), l.age, to.position()));
+        while (l.age - seen.getFirst().at() > WATCHED) seen.removeFirst();
+        final int over = Math.max(1, l.age - seen.getFirst().at());
+        final Vec3 theirs = to.position().subtract(seen.getFirst().place()).scale(1.0 / over);
+        final Vec3 line = to.position().subtract(l.mob.position()).normalize();
+        return Mth.clamp(l.moved.subtract(theirs).dot(line), -1, 1);
     }
 
     /** Degrees between a creature's heading and a point, 0 to 180. */

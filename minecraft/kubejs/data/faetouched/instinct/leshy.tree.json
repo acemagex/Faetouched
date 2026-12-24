@@ -23,7 +23,7 @@
     "reach": { "value": 3.5, "says": "blocks off at which it has caught them" },
     "gore_range": { "value": 5, "says": "blocks off at which its blow begins, out of its sprint (the author)" },
     "gore_notice": { "value": 12, "says": "ticks its head goes down before that. The antlers hook 6 ticks into the blow: 18 in all, about 0.9 seconds (the author)" },
-    "gore_room": { "value": 3.5, "says": "blocks off nearer than which its blow would begin too late to reach them, so it does not gore (placeholder)" },
+    "gore_room": { "value": 1.4, "says": "blocks off at the least as its blow begins: nearer, it would have run past them before its antlers hook (placeholder)" },
     "gore_reach": { "value": 4.5, "says": "blocks from its middle that its antlers reach (placeholder)" },
     "gore_wide": { "value": 2.8, "says": "blocks to either side that they reach (placeholder)" },
     "gore_damage": { "value": 8, "says": "what a gore does before armour (placeholder)" },

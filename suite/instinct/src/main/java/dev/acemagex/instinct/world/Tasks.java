@@ -475,7 +475,7 @@ final class Tasks {
             return null;
         }
 
-        /** Whether they are in reach of it standing there: near enough, on its level, ahead of it if it says how wide, and nothing solid between. */
+        /** Whether they are in reach of it standing there: near enough, on its level, not behind its body if it says how wide, and nothing solid between. */
         private boolean reaches(final Vec3 at, final LivingEntity who) {
             final Mob mob = life.mob;
             final double x = who.getX() - at.x;
@@ -487,7 +487,7 @@ final class Tasks {
                 final double yaw = Math.toRadians(mob.getYRot());
                 final double ahead = -Math.sin(yaw) * x + Math.cos(yaw) * z;
                 final double aside = Math.abs(Math.cos(yaw) * x + Math.sin(yaw) * z);
-                if (ahead < 0 || aside > life.number(settings.get("wide"), 0)) return false;
+                if (ahead < -mob.getBbWidth() / 2 || aside > life.number(settings.get("wide"), 0)) return false;
             }
             final ClipContext line = new ClipContext(at.add(0, high / 2, 0), who.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob);
             return mob.level().clip(line).getType() == HitResult.Type.MISS;

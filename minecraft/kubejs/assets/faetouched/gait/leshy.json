@@ -316,7 +316,7 @@
 				"hook": 16,
 				"hook_end": 20
 			},
-			"pulledPx": 0.49,
+			"pulledPx": 0.5,
 			"trunkShare": 0.1
 		},
 		"grab": {

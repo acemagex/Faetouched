@@ -167,7 +167,7 @@ function leshyPacing(mob) {
     var l = String(m.persistentData.getString('leshy_lane')).split(' ').map(Number), i = mind.end * 3
     if (l.length != 6) return
     var dx = l[i] - Number(m.getX()), dz = l[i + 2] - Number(m.getZ()), there = Math.sqrt(dx * dx + dz * dz) < 2.5 // its path can end two blocks short
-    if (there) { mind.end = 1 - mind.end; i = mind.end * 3 }
+    if (there) { mind.end = 1 - mind.end; mind.gored = false; i = mind.end * 3 }
     if (leshyLook(m, mind) || there) mind.way = leshyGo(m, l[i], l[i + 1], l[i + 2], mind.way)
     var asked = leshyAsked(m), off = leshyOff(m, mind.way.x, mind.way.z)
     var want = off > 45 ? 'walk' : off < LESHY_FACING && asked != '' ? asked : mind.pace

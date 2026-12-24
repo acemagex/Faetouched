@@ -1,7 +1,8 @@
-// The Leshy gores by itself on a server: out of its sprint, within its state tree's gore_range of the player it hunts.
+// The Leshy gores by itself on a server: out of its sprint, at the player it hunts.
 //   gores      one blow between its hook marks, without slowing, and it runs on past them and turns back
 //   notice     its head goes down 18 ticks before the blow: about 0.9 seconds (the author's), for one who stands and one who runs
 //   flees      one who runs from it at a player's sprint is struck too
+//   near       and one ten blocks off, for whom its sprint begins just before
 //   aside      one who walks aside once the head goes down is not
 //   held       whom it hit cannot walk, for as long as faetouched:gored lasts, and then can (needs Cantrip with cantrip:give_status)
 //   edge       with a drop behind the player it stops before it, and falls nowhere
@@ -128,19 +129,20 @@ TEST_WORLD_TESTS['M7'] = {
     // The player runs from it, or walks out of its way once it shows the gore.
     var notices = []
     function moving(what, then) {
-      var flee = what == 'flees'
-      begin(24.5, 63)
-      var told = -1, was = -1, seen = null, px = X + 24.5, pz = 16.5, goes = false, gap = -1
+      var flee = what == 'flees', far0 = what == 'near' ? 16.5 : 24.5
+      begin(far0, 63)
+      var told = -1, was = -1, seen = null, px = X + far0, pz = 16.5, goes = false, gap = -1
       watch(500, function () {
         var h = hearts(), far = Number(mob.distanceToEntity(me.player))
         if (told < 0) { told = shows(); if (told >= 0) gap = far }
         if (seen == null && was >= 0 && h < was - 0.01) seen = { notice: now() - told, gap: far }
         was = h
-        if (flee ? state() == 'hunt.sprint' && far < 10 : told >= 0) goes = true
+        if (!goes && what != 'near' && (flee ? state() == 'hunt.sprint' && far < 10 : told >= 0)) { goes = true; px = Number(me.player.getX()); pz = Number(me.player.getZ()) }
         if (goes && seen == null) { if (flee) px += 0.28; else pz += 0.21; me.player.teleportTo(px, 151, pz) }
       }, function () { return seen != null || told >= 0 && state() != 'gore' }, function (there) {
-        data[what] = { from: gap, struck: seen, ran: px - X - 24.5, aside: pz - 16.5 }
+        data[what] = { from: gap, struck: seen, ran: px - X - far0, aside: pz - 16.5 }
         if (flee) check('flees', function () { return seen != null && gap > 0 ? true : JSON.stringify(data.flees) }, 'one who runs from it at a player\'s sprint is struck, its head down from ' + gap.toFixed(1) + ' blocks off')
+        else if (what == 'near') check('near', function () { return seen != null && seen.notice >= 18 && seen.notice <= 20 ? true : JSON.stringify(data.near) }, 'one it finds ten blocks off is struck too, its head down from ' + gap.toFixed(1) + ' blocks off')
         else check('aside', function () { return there && told >= 0 && seen == null ? true : JSON.stringify(data.aside) }, 'one who walks aside once its head goes down is not struck')
         then()
       })
@@ -149,7 +151,7 @@ TEST_WORLD_TESTS['M7'] = {
       notices = [first, data.flees.struck == null ? -1 : data.flees.struck.notice]
       data.notice = notices
       check('notice', function () { return notices.every(function (n) { return n >= 18 && n <= 20 }) ? true : JSON.stringify(notices) }, 'its head goes down ' + notices.join(' and ') + ' ticks before the blow, for one who stands and one who runs')
-      moving('aside', held1)
+      moving('near', function () { moving('aside', held1) })
     }
 
     // The status by Cantrip's own word for it: a creature it holds cannot walk, and it ends by itself.

@@ -989,7 +989,7 @@ final class Rows {
         });
     }
 
-    /** It sees how fast someone comes nearer or goes off, by their places, and says nothing of whom it has only just seen. */
+    /** It sees how fast someone comes nearer or goes off, whichever of the two moves, and says nothing of whom it has only just seen. */
     private void closing(final Script s) {
         final Plot plot = s.plot;
         final Mob[] golem = new Mob[1];
@@ -1016,7 +1016,13 @@ final class Rows {
                 }).when("them to go off", 20, walks.apply(0.25), () -> {
                     check(Math.abs(said[0] + 0.25) < 0.03, () -> "they go 0.25 blocks a tick off, and it says " + said[0]);
                     n[0] = 0;
-                }).when("them to stand", 20, walks.apply(0), () -> check(Math.abs(said[0]) < 0.03, () -> "they stand, and it says " + said[0]));
+                }).when("them to stand", 20, walks.apply(0), () -> check(Math.abs(said[0]) < 0.03, () -> "they stand, and it says " + said[0]))
+                .run(() -> {
+                    minds.tell(golem[0], "low", false); // now it goes to them
+                }).when("it to run", 60, () -> {
+                    said[0] = (Double) life(golem[0]).senses.read("nearing");
+                    return life(golem[0]).speed > 0.1 && golem[0].distanceTo(p[0].player) < 16;
+                }, () -> check(Math.abs(said[0] - life(golem[0]).speed) < 0.05, () -> "it runs at them at " + life(golem[0]).speed + ", and it says " + said[0]));
     }
 
     /** Whom the test creature's blow ran its outcome on, as often as it did. */
