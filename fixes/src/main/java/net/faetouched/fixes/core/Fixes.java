@@ -246,10 +246,20 @@ public final class Fixes {
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
     public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
 
+    /** A trial (author, 2026-12-23): armed, it changes nothing until {@code /flywheel_helpers} is used. */
+    public static final Fix FLYWHEEL_HELPERS = new Fix(
+            "flywheel_helpers",
+            Fix.Side.CLIENT,
+            Map.of("flywheel", List.of("1.0.6")),
+            List.of("flywheel.ParallelTaskExecutorMixin"),
+            "/flywheel_helpers changes Flywheel's helper threads while playing: as Flywheel has them (every start), at a "
+                    + "higher priority, or not woken, so the drawing thread does their work");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
+            FLYWHEEL_HELPERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
             IMMERSIVE_PORTALS_FAR_LAND);

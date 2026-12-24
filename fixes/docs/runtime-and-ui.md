@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Runtime, Startup & UI Patches"
 summary: "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**
   - fixes/src/main/java/net/faetouched/fixes/fix/caelus/**
@@ -20,7 +20,7 @@ depends_on:
 
 # Runtime, Startup & UI Fixes
 
-All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix ID (`<id>=false` in `config/faetouched_fixes.properties` or `-Dfaetouched.fixes.<id>=false`).
+All 10 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix ID (`<id>=false` in `config/faetouched_fixes.properties` or `-Dfaetouched.fixes.<id>=false`).
 
 ## `caelus_flight_gate` (client)
 
@@ -35,48 +35,55 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 - **Problem:** Azimuth's `RegistrateOTERFix` flushes Registrate's queued mod listeners per registrate using an unlocked `HashSet` without emptying the queue, occasionally re-adding the same listener objects and crashing launch with duplicate `create:cardboard_helmet` client extensions.
 - **Fix:** Cancelling head inject on `OneTimeEventReceiver.addListener(IEventBus, EventPriority, Class, Consumer)` tracks `(bus, eventClass, priority, listener)` by identity, drops repeats, and logs `registrate_listener_dedupe: dropped a Registrate listener added twice for <event>`.
 - **Remove when:** Azimuth fixes its flush (draft upstream patch lives in `prototypes/azimuth-oter-fix/`).
-- **Not covered:** the unbound-item launch crash below, which happened twice with this fix armed and no listener dropped.
+- **Not covered:** the unbound-item launch crash below. That is another fault of the same start: entries lost from a registrate's table.
+
+## `registrate_table_lock` (both sides)
+
+- **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`).
+- **Problem:** the rare launch crash "Trying to access unbound value: … `create:<item>`". NeoForge constructs mods on several threads, and one waits for another only if its `neoforge.mods.toml` says `ordering = "AFTER"`. Create Deco 2.1.3 says `"NONE"` for Create, yet its constructor reads `AllItems.ANDESITE_ALLOY` (`registerCageLamps`). So Create's item list loads on Create Deco's thread while Create's own thread adds to the same registrate. That keeps its entries in a plain `HashBasedTable`; two writes at once can lose an entry from it, and a lost entry is never registered.
+- **What a loss does:** the game crashes only if one of Create's advancements shows the lost item (`Create.onRegister` builds `AllAdvancements`; the report names Photon, the first `ExceptionInInitializerError` in `latest.log` is the real one). Any other loss passes in silence, and a world opened then drops every one of that entry.
+- **Fix:** every read and write of a registrate's tables while mods are constructed holds one lock, the table itself (`TableLockMixin`), and so does the static list of mod listeners that wait for their bus (`WaitingListenersLockMixin`). Only the maps' own steps run inside, never another mod's code, so two mods can't wait for each other there. Guava's synchronized wrappers would hold the lock while `forEach` runs callbacks. A callback left for an entry while it is being added is handed over with it. `TableUsersTest` reads Registrate's bytecode and fails on a way into the tables that is neither locked nor known to come after construction.
+- **Not covered:** a registrate's `currentName`, `currentTab` and tooltip fields can still be changed by the other thread, so an entry could land in the wrong creative tab or lack its tooltip. Only the load order mends that.
+- **In reserve, not in use:** make Create Deco wait for Create, in `minecraft/config/fml.toml`:
+
+  ```toml
+  [dependencyOverrides]
+  createdeco = ["+create"]
+  ```
+
+  It ends this one overlap, fields included, but not that of another mod with the same fault. Untested here.
+- **Remove when:** every addon in the pack that loads Create's classes is constructed after Create. Create Deco 2.2.0 is (`ordering = "AFTER"`), but asks for NeoForge 21.1.268; we run 21.1.265. 18 more jars touch Create without being ordered after it; none was seen to read its lists while it is built ([known bugs](../../reference/research/2026-12-24-known-bugs.md)).
+- **Proved by:** bare servers with only Create, on Java 25, with the two threads made to meet before each write (fault `race`, [development.md](development.md)). Items are counted in the registry:
+
+| Started with | Starts | With entries lost |
+|---|---|---|
+| Create and Create Deco | 3 | 3 (617, 599 and 1 of 700 items; two starts crashed) |
+| Create alone | 3 | 0 |
+| Create, Create Deco and the lock | 3 | 0, with 109 entries written by Create Deco's thread |
+| The same with the lock switched off | 2 | 2 |
+
+### The crashes seen in this pack
+
+`create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (2026-12-22), `create:wrench` and `create:potato_cannon` (2026-12-23), all on Java 25. **This cause is very likely, not proven, for them:** the forced loss gives the same error from the same place, `create:wrench` among them, and Create Deco 2.1.3 was loaded in the last four (the first one's log is gone). None of their logs records which items were registered. An early check then compared the registry with `Registrate.getAll`, which reads the damaged table, so its silence proved nothing.
+
+- **Ruled out: [JDK-8385993](https://bugs.openjdk.org/browse/JDK-8385993).** Java's C2 compiler, from JDK 23 on, can read null or 0 from an object it wrongly optimised away (`ReduceAllocationMerges`). The fourth crash came with `-XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges` set. These arguments still avoid that bug elsewhere: its test program gives wrong values on this Java every time without them. The fix is in JDK 28; the backport to 25 is open (2026-12-22).
+- **Not needed for it:** `-XX:+UseCompactObjectHeaders`; the first crash came without it.
 
 ## `create_item_rescue` (both sides)
 
-- **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`, read by reflection), `neoforge 21.1.265`.
-- **Problem:** a rare launch crash, "Trying to access unbound value", seen five times on Java 25: `create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (both 2026-12-22), `create:wrench` (2026-12-23, a scripted test client with Fixes 1.18.0, so without this fix) and `create:potato_cannon` (2026-12-23, 19:54, a scripted test client with this fix armed, from Fixes 1.20.0). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and one icon's `DeferredHolder` has no item. The crash report names Photon; the first `ExceptionInInitializerError` in `latest.log` is the real one. **The cause is unknown.**
-- **Evidence, third crash:** a check like the one below had just run and logged no missing item (nor its list's length).
-- **Evidence, fifth crash:** the early check logged nothing, and the rescue at the throw, which then asked by key only, gave up without a line. So the item was not found by its key twice in a row at the throw. Either the check had found it just before, or its list was empty: that version's log can't tell. The log also doesn't say whether the item could still be found by its name.
-- **Fix, at the crash itself (`HOLDER`):** where a Create holder is about to throw, the log always gets a record (below). The registry is asked by key, then by name, which uses another map and not the key's identity hash; if both fail, both are asked again for 50 ms after the record is written. An entry with a value and this exact name goes to the holder, with one `REPAIRED` warning. If none turns up, the log says `NOT REPAIRED` and it throws as before. After two records of one entry, or 20 in all, a failure gets one short line (ten for one entry) and no waiting.
-- **Limit of that repair:** it fills this one holder and leaves the registry as it is, because refiling a map that another thread may be writing could lose more. If the item was found by its name only, lookups by key still miss it: recipe and predicate items fail with "Failed to get element", and if the key is gone from the map altogether, loading a tag that holds the item throws a `NullPointerException`. The `REPAIRED` line then warns of it.
-- **Fix, before it:** just before `AllAdvancements` is built, every item on Registrate's Create list is looked up. Every start logs one line, `0 of N Create items missing from the item registry`, and a warning if the list was empty. With items missing the log gets a full record, then a repair and one `REPAIRED` warning, or `not repaired` with the reason:
+- **Targets:** `create 6.0.10`, `neoforge 21.1.265`.
+- **Problem:** if the lock above is off, or something else loses entries, the game may start without them.
+- **Fix:** each entry a registrate is asked to take is noted before the table sees it, with the mod and thread that asked (`RegistrateWrites`). Create's are compared with the registries themselves:
 
-| State | Repair | Why it is safe |
+| When | What is checked | On a loss |
 |---|---|---|
-| `HASH`: name there, same key object, lookup by its hash fails | The registry's two maps by key are emptied and filled again | Same items, keys and ids; only their places in the maps change |
-| `SECOND_KEY`: name there under another key object | The held key is added beside it, for the same item | Same item and id. The two keys stay unequal: code that walks the registry's keys meets the item twice, `is(key)` on the registry's own holder knows only its own key, and data stored by the other key can be missed |
-| `ABSENT`: one item, or all from one place to the end | Registrate's own registration of them runs now, callbacks included. Blocks that already remember air as their item (`Block.asItem` caches its first answer, and Create asks some early) look it up again | Registries stay open until all register events are over. Worlds store item names; ids move to the end, and a server sends its item ids to each client that joins. The late items can lack their Create tooltip |
-| Anything else, or a mix | None: the start goes on as without the fix | Unknown state |
+| Just before `AllAdvancements` | Items and blocks | A lost item is registered after all, by Registrate's own code, and blocks that already took air for their item look again. A lost block, or a repair that fails, stops the start |
+| At common setup, before a world can be opened | Every entry of every kind | The start stops and says to start the game again |
 
-- **A repair that fails** once it has begun stops the start, since a world opened without some items would lose them.
-- **Ruled out: [JDK-8385993](https://bugs.openjdk.org/browse/JDK-8385993).** Java's C2 compiler, from JDK 23 on, can read null or 0 from an object it wrongly optimised away (`ReduceAllocationMerges`), and `DeferredHolder.bind` has that shape. But the fourth crash came on Temurin 25.0.5.1 with `-XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges` in its crash report's flags, so the arguments do not prevent it. They still avoid that bug elsewhere: its test program gives wrong values on this Java every time without them. The fix is in JDK 28; the backport to 25 is open (2026-12-22). Another compiler fault is possible; nothing points to one.
-- **Reading the record at the throw:**
-
-| The record says | It means |
-|---|---|
-| By key nothing, by name an entry; a walk meets the same key object; asked again nothing; a fresh copy finds it | The key sits under a wrong hash or in a wrong place of the registry's map |
-| The same, but asked again the map finds it, or the copy misses it too | The lookup went wrong, not the data: compiled code, or a race that is over |
-| By key nothing, by name an entry; a walk meets none | The map of keys lost the entry, as an unlocked write by two threads can |
-| By name an entry under another key object | Two key objects for one name; with another name after it, an alias |
-| Found at a later try, or `ConcurrentModificationException` in the maps' line | Another thread was changing the registry; the thread lines may name it |
-| Nothing at any try, "ids of this name" 1 | It was registered, then lost from both maps |
-| Nothing at any try, "ids of this name" 0 | It was never registered. The check's line counts only for an entry on its list |
-| Both find it at once | Only the holder was empty, or the fault lasted less than a moment |
-
-The counts of keys by a walk, names and ids should agree. If they don't, entries were lost.
-
-- **Possible:** another thread that looked the item up before it was registered and wrote its empty answer late. No installed mod was found that touches this code, and only one thread logged at the time (in the fourth crash too, for the second before it).
-- **Unlikely for the fifth crash: the garbage collector moving the key.** Its log shows no pause in the 1.3 s before the throw, with the two clocks tied to within some milliseconds. The record counts the runs of each collector since the check; under G1 only the young and old ones move objects.
-- **Ruled out for 2026-12-22:** a missing Registrate listener (it was on Create's bus, first in line). No registration error was logged.
-- **Not needed for the crash: `-XX:+UseCompactObjectHeaders`.** Prism's launch log shows the first crash's launch without the flag; the other two had it on. A stress of over 100 million registry-style keys lost none, with or without it.
-- **Proved by:** fault injection on a server with only Create and this mod, on Java 21 and 25 ([development.md](development.md), "Fault injection"). In the full pack on Java 25 with compact object headers, a start with an emptied holder is repaired. Untested: a repaired client start, and a client joining a repaired server.
-- **Remove when:** the cause is found and mended.
+- **In the log:** a healthy start has two lines: `0 of 700 Create items and 0 of 643 Create blocks missing from their registries`, with who wrote how many entries, and `all 1532 Create entries of <n> kinds are in their registries`. A loss gives one `LOST` line for each entry: its kind and name, the mod and thread that asked for it, and the other thread's write closest in time. Keep such a log: with the lock on it shows another cause.
+- **At the throw:** if a Create entry is unbound all the same, the log says whether it was ever asked for and by whom, what the registry finds by key and by name, and which threads are in registry code. Nothing is repaired there: a lost entry was never registered under any name.
+- **Limits:** a repaired item gets its number at the end of the registry, and can lack its Create tooltip. Worlds store item names, and a server sends its numbers to each client that joins. Only Create's registrate is checked.
+- **Remove when:** the lock is retired.
 
 ## `emi_search_order` (client)
 

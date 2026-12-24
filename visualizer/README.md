@@ -41,17 +41,20 @@ The sun and moon button in the header switches light, dark and the system's choi
 | `scripts/lib/adapters.ts` | One adapter per recipe format, and the generic fallback |
 | `scripts/lib/biomes.ts` | `biomes.json`: biomes with base spawns, natural materials (ore and disk features with heights) and Ore Excavation veins; mobs with their drops |
 | `scripts/lib/links.ts` | The cross-link index (`links.json`): for each key, where it appears, as counts; one contributor per family of links |
+| `src/components/editor/` | The shared pieces of the data editors: forms drawn from the suite's own schemas, errors at the field, undo, the comparison before saving ([its README](src/components/editor/README.md)) |
+| `src/garden-editor/` | The Garden tab (`/garden`): an editor for Trellis's plants with a plot to try them on ([its guide](../knowledge/guides/garden-editor.md)). `rules.ts`, `readers.ts` and `looks.ts` are the mod's own rules a second time, held to cases that the mod recorded; `garden.ts` is what a save writes, `problems.ts` what is wrong in plain words, `plot.ts` and `why.ts` the preview, `disk.ts` and `server.ts` the dev server's part (`/__garden`) |
 | `src/shared/data.ts` | Zod schemas for the data files, shared by the build and the app |
 | `src/shared/keys.ts` | The global keys (`item:`, `tag:`, `recipe:`, `type:`, `mod:`, …), one per entry in every tab |
 | `src/shared/biome-index.ts` | Which biomes contain a key (a biome, mob, item or block), and how: the one rule for the index and the biomes tab |
 | `src/shared/recipe-index.ts` | Which recipes contain a key, and how: the one rule the index counts by and the tabs list by |
-| `src/tabs/` | One file per tab: machines, the recipe tree, mods, biomes, ratios, professions, mobs, cast and places, commands |
-| `commands.json` | The pack's command reference, hand-kept (B-201): the source of the Commands tab (`src/tabs/commands.tsx`, `/commands`) and of `COMMANDS.md` at the repository's root; `node tools/commands.js` writes that file and `--check` compares both with the code that registers commands (it runs in `tools/check-knowledge.ps1`) |
+| `src/tabs/` | One file per tab: machines, the recipe tree, mods, biomes, ratios, professions, mobs, cast and places, magic, commands, board (the garden's is in its own folder) |
+| `commands.json` | The pack's command reference, hand-kept (B-201): the source of the Commands tab (`src/tabs/commands.tsx`, `/commands`) and of `COMMANDS.md` at the repository's root; `node tools/commands.js` writes that file and `--check` compares both with the code that registers commands (it runs in `node tools/verify.js`) |
 | `src/tabs/cast.tsx` | The Cast & places tab (`/cast`): structured planning sheets per faction, rule, boss, mob, NPC, structure, biome and feature |
 | `src/tabs/board.tsx`, `src/shared/board.ts` | The Board tab (`/board`, B-215): the jobs that the author, Claude and Antigravity give each other. Data and actions come from `tools/board-page.js` at `/__board`; what is done there is the author's word, so agents only look ([job board guide](../knowledge/maintainer/job-board.md)) |
 | `src/shared/cast.ts` | Entry kinds, stable field definitions, Zod schemas, progress rules and mutation helpers for Cast & places |
 | `src/lib/cast-store.ts` | Per-entry serialized auto-save queue, conflict detection and unload flush for Cast & places |
 | `cast-and-places.json` | The author's cast and places entries and answers (in git; saved atomically by the dev server) |
+| `magic-system.json` | The author's form for the parts of Cantrip, filled in on the Magic tab (in git; saved by the dev server) |
 | `src/tabs/biome-shots.tsx` | The biome shots review page (`/biome-shots`): the pick flow and the list |
 | `src/tabs/biome-balance.tsx` | Its Overworld balance chart |
 | `src/shared/biome-shots.ts` | The shots' run log and the picks: schemas, file names, the crop |
@@ -87,11 +90,11 @@ One item starts a web that grows either way. Hover a node for its arrows: ‹ wh
 
 ## The mods tab
 
-Content mods (they register blocks or items; the pack's own `faetouched:` content and Minecraft first) and functional ones, grouped by their Mod concept's first tag; mods in `scope.json5`'s `mods.variants` (Every Compat, Stone Zone) are listed as functional but their grid still opens. A mod shows its concept's description, version, test-pack tier and a link to the concept on GitHub (as last pushed), the recipe types it adds, and a grid of its blocks and items: those in an in-scope recipe, or all with "Show everything". Each mod's grid is `public/data/mods/<namespace>.json`, loaded when opened. Click or right-click a tile for its links; "Open its mod" on any entry opens here with the tile outlined.
+Content mods (they register blocks or items; the pack's own `faetouched:` content and Minecraft first) and functional ones, grouped by their Mod concept's first tag; mods in `scope.json5`'s `mods.variants` are listed as functional but their grid still opens (it names Every Compat and Stone Zone, neither of them installed). A mod shows its concept's description, version, test-pack tier and a link to the concept on GitHub (as last pushed), the recipe types it adds, and a grid of its blocks and items: those in an in-scope recipe, or all with "Show everything". Each mod's grid is `public/data/mods/<namespace>.json`, loaded when opened. Click or right-click a tile for its links; "Open its mod" on any entry opens here with the tile outlined.
 
 ## The biomes tab
 
-A bubble per biome, nested by dimension and biome mod (`d3-hierarchy` circle packing, `d3-zoom`), sized by how much data it has. The biomes the author disabled (a "disable" pick in `biome-picks.json`, decision 0012) sit in a Disabled zone of their own, always shown; a dashed outline marks one that still generates because its pick isn't applied yet (`tools/apply-biome-picks.js`). Other biomes no dimension generates are hidden until "Show everything". Click a bubble to zoom to it and open its panel: base spawns by category with weight, share and group size (click a mob for its loot-table drops), natural materials with height range and frequency, and the Ore Excavation veins whose biome filter lets them generate there. Spawns are the biome's own lists after biome modifiers; In Control's runtime rules are not shown. The search box dims biomes whose name, mobs, materials or veins don't match; "Show biomes where it occurs" on an item or block, and "Spawns in" on a mob, light up the biomes that have it (`/biomes?hl=<key>`).
+A bubble per biome, nested by dimension and biome mod (`d3-hierarchy` circle packing, `d3-zoom`), sized by how much data it has. The biomes the author disabled (a "disable" pick in `biome-picks.json`, decision 0012) sit in a Disabled zone of their own, always shown; a dashed outline marks one that still generates because its pick isn't applied yet (by hand: [biomes and injectors](../knowledge/world/worldgen/biomes-and-injectors.md); `tools/apply-biome-picks.js` only checks). Other biomes no dimension generates are hidden until "Show everything". Click a bubble to zoom to it and open its panel: base spawns by category with weight, share and group size (click a mob for its loot-table drops), natural materials with height range and frequency, and the Ore Excavation veins whose biome filter lets them generate there. Spawns are the biome's own lists after biome modifiers; In Control's runtime rules are not shown. The search box dims biomes whose name, mobs, materials or veins don't match; "Show biomes where it occurs" on an item or block, and "Spawns in" on a mob, light up the biomes that have it (`/biomes?hl=<key>`).
 
 ## Biome pictures
 
@@ -115,7 +118,7 @@ The Overworld balance chart counts each condition by what the review decided; cl
 
 ## The ratios tab
 
-Pick an item, a rate and a rotation speed; it sizes every step of the item's recipe chain: machines, cycle time, slowest sufficient RPM and stress. Timing is in `src/shared/create-rates.ts` (Create 6.0.10, from its code), the chain arithmetic in `src/shared/ratio-plan.ts`; the tab builds its own graph from the recipes, with everything no recipe makes as a raw material. Limits and how to check it: the root README's "Planning ratios".
+Pick an item, a rate and a rotation speed; it sizes every step of the item's recipe chain: machines, cycle time, slowest sufficient RPM and stress. Timing is in `src/shared/create-rates.ts` (Create 6.0.10, from its code), the chain arithmetic in `src/shared/ratio-plan.ts`; the tab builds its own graph from the recipes, with everything no recipe makes as a raw material. Its limits stand at the top of `src/shared/create-rates.ts`; check it with `node tools/test-create-rates.js`.
 
 ## The professions tab
 

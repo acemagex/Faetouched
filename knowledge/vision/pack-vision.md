@@ -3,7 +3,7 @@ title: Faetouched Vision
 summary: Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions.
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 relates_to:
   - knowledge/vision/builder-guidelines.md
   - knowledge/gameplay/index.md
@@ -51,8 +51,8 @@ See [Story & Cast](../gameplay/story/index.md) and [Stage Gating](../gameplay/pr
 
 - **Platform:** Minecraft `1.21.1` on NeoForge `21.1.265`.
 - **Art & audio:** Author-owned final art and sound assets. Agents may edit model/blockstate JSON or scripted placeholders and must list required art paths.
-- **Custom Java mods:** Pack content uses configs, KubeJS 7 scripts, datapacks, and MBD2 JSON specs, paired with the custom standalone **Systems Suite** (`suite/`: 8 built mods — `heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon` — plus planned `handandhearth`, `haftandhelm`, `effluvia`, and parked `instinct`; see [Suite Roadmap](../gameplay/suite-roadmap/index.md)). Compatibility patches stay minimal and pinned inside `fixes/` ([ADR 0017](../decisions/0017-faetouched-fixes.md)).
-- **Worldgen & dimensions:** Settled in [ADR 0012](../decisions/0012-disabling-biomes.md) (`151` active Overworld biomes across Terralith, BOP, BWG, RU, and 12 rebuilt Twilight biomes via Lithostitched; `165` disabled). The Twilight Forest dimension is closed; BetterNether and BetterEnd crafting stations/rituals are disabled while **all items, materials, crops, and mobs remain open** for pack chains ([Dimensions](../world/worldgen/dimensions.md)).
+- **Custom Java mods:** Pack content uses configs, KubeJS 7 scripts, datapacks, and MBD2 JSON specs, paired with the custom standalone **Systems Suite** (`suite/`; what is built and what is planned: [Suite Roadmap](../gameplay/suite-roadmap/index.md)). Compatibility patches stay minimal and pinned inside `fixes/` ([ADR 0017](../decisions/0017-faetouched-fixes.md)).
+- **Worldgen & dimensions:** Settled in [ADR 0012](../decisions/0012-disabling-biomes.md) (`151` active Overworld biomes across Terralith, BOP, BWG, RU, and 12 rebuilt Twilight biomes via Lithostitched; `165` disabled). The Twilight Forest dimension is closed; BetterNether and BetterEnd crafting stations/rituals are to be disabled (not applied yet) while **all items, materials, crops, and mobs remain open** for pack chains ([Dimensions](../world/worldgen/dimensions.md)).
 - **Vanilla rework baseline (settled so far):** Coal-less overworld; bog iron + 15-metal / 13-ore pack slice ([Metals & Ores](../gameplay/materials/metals-and-ores.md)); existing items keep vanilla names for now; steel starts as a plain blast-furnace step; vanilla enchanting will be replaced by [Knack](../technical/suite-bridges/suite-knack.md) & [Cantrip](../gameplay/magic.md); ore veins are unbreakable except via Lode/Stint mining stints ([Enchanting & Mining](../gameplay/enchanting-and-mining.md)); loose tin ore is deprecated.
 - **Story & NPC tooling:** [FTB Quests](../technical/mods/core-and-tooling/ftbquests.md) (`2101.1.41`), [AStages](../technical/mods/core-and-tooling/astages.md) (`2.5.3`), and [Easy NPC](../technical/mods/core-and-tooling/easy_npc.md) (`7.22.2` + `easy_model_entities 2.7.0`) text presets are installed; custom creatures use EntityJS + scripts + suite mods ([Custom Mob Engineering](../world/creatures/custom-mob-engineering.md)).
 

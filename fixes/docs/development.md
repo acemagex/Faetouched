@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Development, Building & Testing"
 summary: "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/."
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - fixes/build.gradle
   - fixes/gradle.properties
@@ -32,7 +32,7 @@ relates_to:
    - Prefix handler methods with `faetouched_fixes$`; keep lambdas out of mixin classes (delegate to static helpers in `fix/<target>/`).
    - For mixin-free Mixin extensions, pass `List.of()`, register in `Fixes.WITHOUT_MIXINS`, and install from `FixesMixinPlugin.onLoad`.
    - For exactness-critical speed fixes, add a verify mode (`FixSwitches.verify`, `VerifyCounter`, optional `*VerifyMixin` class) and bit-for-bit unit tests against a copy of the original logic.
-5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md), [worldgen-and-c2me.md](worldgen-and-c2me.md) or [immersive-portals.md](immersive-portals.md) and update the status matrix in [index.md](index.md).
+5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md), [worldgen-and-c2me.md](worldgen-and-c2me.md), [immersive-portals.md](immersive-portals.md) or [flywheel-helpers.md](flywheel-helpers.md) and update the status matrix in [index.md](index.md).
 
 ## Building & Checking
 
@@ -52,8 +52,9 @@ node tools/test-fixes.js      # Unit tests for tools/fixes.js
 - **Headless server:** Run from a worktree against the main mods folder with `--drop-mod faetouched_fixes --extra-mod fixes/build/libs/faetouched_fixes-<ver>.jar` and inspect `logs/latest.log` for `Fix <id> armed` and `Applied <mixin> to <class>`. Toggle A/B runs with `-Dfaetouched.fixes.<id>=false` or `-Dfaetouched.fixes.<id>.verify=true`.
 - **Mixin bytecode export:** Pass `--jvm-prop mixin.debug.export=true` to inspect Mixin's transformed classes in `.mixin.out/class/` with `javap`.
 - **Unit tests vs. Minecraft bootstrap:** Plain helpers using `WorldgenRandom`/`Mth` unit-test cleanly, while loading density functions or registry-backed classes crashes without FML bootstrap (`LoadingModList.get() == null`). Test against standalone copies or generic interfaces (`IdentityMemo<K>`, `CellularCellsTest`, `CellularOpenClTest`).
-- **Fault injection:** `gradlew faultJar` builds `build/faultmod/faetouched_faults.jar` (`src/faultmod/`), a mod for test servers only that gives one Create item the fault named by `-Dfaetouched.fault`: `hash`, `key`, `absent`, `tail`, `broken` (a tail whose repair fails), `half` or `holder`; or, after the early check has passed, `late` (lost by its key only), `gone` (lost for a moment) or `lost` (for good: the start must stop, with `NOT REPAIRED` in the log). `-Dfaetouched.fault.item` picks the item: try `create:brown_toolbox` too, whose block asks for its item early. Run it with `headless-test.js run --bare --extra-mod <create> --extra-mod <fixes> --extra-mod <faults> --jvm-prop faetouched.fault=<fault>`. With `--jvm-prop faetouched.fixes.create_item_rescue=false` the same fault must stop the server with the original crash (except `absent` on an item no advancement shows, such as the toolbox: that starts, with the item missing). Use `hash` only without ModernFix, which replaces one of the maps it breaks; `late` works beside it. Never install it.
+- **Fault injection:** `gradlew faultJar` builds `build/faultmod/faetouched_faults.jar` (`src/faultmod/`), a mod for test servers only. It counts what the registries hold of what Create's list was asked to take (`RACE` lines, no use of that list or of Fixes), and `-Dfaetouched.fault` names a fault: `race` (two threads about to write to the list wait up to 1 ms for each other, so the loss that is rare by chance comes in nearly every start), `absent` (one entry is never registered), `tail` (all from one on), `broken` (a tail whose repair fails) or `lost` (an item vanishes after the early check: the game must crash, with a record). `-Dfaetouched.fault.item` and `-Dfaetouched.fault.kind` pick the entry: try `create:brown_toolbox`, whose block asks for its item early, and a kind that crashes nothing, such as `minecraft:menu`. `-Dfaetouched.fault.stop=true` ends the game after the count, for many starts in a row. Run it with `headless-test.js run --bare --extra-mod <create> --extra-mod <createdeco> --extra-mod <faults> --jvm-prop faetouched.fault=race`, with and without Fixes, and with `--jvm-prop faetouched.fixes.registrate_table_lock=false`. Never install it.
 - **Thread races:** Prove via multi-threaded JUnit tests with a failing unlocked control and a manual mutant check (`PersistentDataLockTest`, `PacketQueueTest`). Keep raced `HashMap` sizes small (~200 keys/thread) so unlocked controls drop entries instead of spinning indefinitely in tree buckets.
+- **A mixin's place without a game:** `HelperThreadsTest` loads the target class anew with ASM, puts the mixin's calls where its annotations name them, and runs the target's own threads; one test holds those names against the jar.
 - **Java 25 & Rhino scripts:** C2ME OpenCL tests require `--java <java25>`. In KubeJS test scripts catching Java exceptions raised inside Rhino reflection, use `try`/`finally` with a completion flag and `return` in `finally` (Rhino's `catch` only sees JS/ECMA/evaluator errors).
 - **Client checks:** Confirm `Applied <mixin> to <class>` in `latest.log` with zero mixin warnings once the target loads.
 
