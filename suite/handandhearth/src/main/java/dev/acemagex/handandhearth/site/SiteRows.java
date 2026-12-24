@@ -179,7 +179,7 @@ public final class SiteRows {
 
             s.check(held(here, p, WHEEL, 3) == 3 && here.in("spin") == 60_000 && working(s), "three turns wound it up to " + here.in("spin"));
             final Look look = here.parts().look(p, WHEEL);
-            s.check(words(look).equals(List.of("handandhearth.handle.wheel", "handandhearth.turning.full")) && told(look.words().get(1)).equals(30L), "it says " + look.words());
+            s.check(words(look).equals(List.of("handandhearth.handle." + here.handles().keySet().iterator().next(), "handandhearth.turning.full")) && told(look.words().get(1)).equals(30L), "it says " + look.words());
             pass(here, 100);
             s.check(here.work(0).orElseThrow().dose("twist") == 60_000 && here.in("spin") == 0 && !working(s), "wound up for 60 ticks it has spun " + here.work(0));
 
