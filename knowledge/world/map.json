@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
-  "generated_at": "2026-12-23",
-  "doc_count": 327,
-  "total_kb": 2057.7,
+  "generated_at": "2026-12-24",
+  "doc_count": 328,
+  "total_kb": 2069.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -614,13 +614,14 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 7212,
-      "kb": 7,
+      "bytes": 7589,
+      "kb": 7.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
         "knowledge/gameplay/diegetic-ui/library.md",
-        "suite/helve/docs/surfaces.md"
+        "suite/helve/docs/surfaces.md",
+        "suite/helve/docs/fans.md"
       ],
       "relates_to": [
         "suite/trellis/docs/gameplay.md"
@@ -656,8 +657,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 2555,
-      "kb": 2.5,
+      "bytes": 2753,
+      "kb": 2.7,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -675,8 +676,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 11094,
-      "kb": 10.8,
+      "bytes": 11169,
+      "kb": 10.9,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -701,8 +702,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 4448,
-      "kb": 4.3,
+      "bytes": 4545,
+      "kb": 4.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -720,8 +721,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 14485,
-      "kb": 14.1,
+      "bytes": 14798,
+      "kb": 14.5,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1005,12 +1006,12 @@
     "knowledge/gameplay/lobby-world.md": {
       "id": "knowledge/gameplay/lobby-world.md",
       "title": "The Lobby World",
-      "summary": "Research and short design for a walkable fae castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, decisions.",
+      "summary": "A walkable fae castle in place of the title menu, running beside the world that loads. Chosen: the lobby's server in a process of its own, with an off switch.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 12820,
-      "kb": 12.5,
+      "bytes": 15847,
+      "kb": 15.5,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1674,8 +1675,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 5526,
-      "kb": 5.4,
+      "bytes": 5598,
+      "kb": 5.5,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1737,7 +1738,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6144,
+      "bytes": 6125,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -1835,8 +1836,8 @@
       "kind": "generated",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 20606,
-      "kb": 20.1,
+      "bytes": 20773,
+      "kb": 20.3,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2146,8 +2147,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 11163,
-      "kb": 10.9,
+      "bytes": 11365,
+      "kb": 11.1,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2402,8 +2403,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 12789,
-      "kb": 12.5,
+      "bytes": 13895,
+      "kb": 13.6,
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2675,8 +2676,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2606,
-      "kb": 2.5,
+      "bytes": 2984,
+      "kb": 2.9,
       "depth": 1,
       "covers": [
         "**/*.ps1",
@@ -2696,8 +2697,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 9641,
-      "kb": 9.4,
+      "bytes": 10210,
+      "kb": 10,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2717,8 +2718,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 15011,
-      "kb": 14.7,
+      "bytes": 16272,
+      "kb": 15.9,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -4428,8 +4429,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1498,
-      "kb": 1.5,
+      "bytes": 1641,
+      "kb": 1.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -4458,6 +4459,29 @@
       "used_by": [
         "knowledge/gameplay/magic.md"
       ],
+      "related_by": []
+    },
+    "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
+      "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
+      "title": "Haft and Helm (Faetouched Pack Integration)",
+      "summary": "How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 3923,
+      "kb": 3.8,
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_haft.js",
+        "minecraft/kubejs/server_scripts/faetouched_haft.js",
+        "minecraft/kubejs/data/faetouched/haftandhelm/**",
+        "prototypes/haft/commands.json"
+      ],
+      "depends_on": [
+        "suite/haftandhelm/docs/index.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
       "related_by": []
     },
     "knowledge/technical/suite-bridges/suite-heddle.md": {
