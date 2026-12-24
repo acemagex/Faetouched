@@ -109,9 +109,10 @@ All 10 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix
 ## `neoforge_cancelled_hits` (both sides)
 
 - **Targets:** `neoforge 21.1.265` and `21.1.268` (the same `LivingEntity.hurt` in both).
-- **Problem:** `LivingEntity.hurt` puts a `DamageContainer` on the creature's `damageContainers` stack and returns without taking it off when a mod cancels `LivingIncomingDamageEvent`. Each cancelled hit then stays, attacker included, until the creature unloads. Instinct (a creature stuck under a low roof) and Cantrip cancel hits; [NeoForge's issue 3793](https://github.com/neoforged/NeoForge/issues/3793) reports 5.9 GB after 62 hours on a server with another mod's cancels. NeoForge mended it for 26.1 only.
-- **Fix:** `CancelledHitMixin` wraps the call that posts the event in `hurt`. If the hit was cancelled and its container is still the newest, it comes off. Hits that go on, and hits around a cancelled one, are untouched.
-- **Tests:** `CancelledHitTest` covers hits inside hits and a stack somebody else already mended, and holds the place and the fault against NeoForge's own class.
+- **Problem:** `LivingEntity.hurt` puts a `DamageContainer` on the creature's `damageContainers` stack and returns without taking it off when a mod cancels `LivingIncomingDamageEvent`. Each cancelled hit then stays, attacker included, until the creature unloads. Instinct (a creature stuck under a low roof), Cantrip, Apothic Attributes (dodges), Twilight Forest and Alex's Caves cancel hits; [NeoForge's issue 3793](https://github.com/neoforged/NeoForge/issues/3793) reports 5.9 GB after 62 hours on a server with another mod's cancels. NeoForge mended it for 26.1 only.
+- **Fix:** `CancelledHitMixin` wraps the call that posts the event in `hurt`. If the hit was cancelled and its container is still the newest, it comes off. Hits that go on keep theirs.
+- **Also changes:** when a listener of one hit deals the same creature a second hit that is cancelled, the first now goes on with its own damage; before, it read the second one's record.
+- **Tests:** `CancelledHitTest` runs the mixin's own handler, covers hits inside hits and a stack somebody else already mended, and holds the mixin's target and the fault against NeoForge's own class.
 - **Remove when:** NeoForge takes it off itself (`neoForgeStillLeavesACancelledHitOnTheStack` fails then).
 
 ## Sources

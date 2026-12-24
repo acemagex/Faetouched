@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Fix {@code neoforge_cancelled_hits}: when {@code LivingEntity.hurt} learns that a mod cancelled the hit, the hit's
- * record comes off the creature's stack before it returns (see {@link CancelledHit}). A hit that goes on is untouched.
+ * record comes off the creature's stack before it returns (see {@link CancelledHit}). A hit that goes on keeps its record.
  */
 @Mixin(LivingEntity.class)
 public abstract class CancelledHitMixin {
