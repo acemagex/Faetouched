@@ -8,6 +8,62 @@
       "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
       "description": "An ID with its namespace (namespace:path)."
     },
+    "tagId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a tag file."
+    },
+    "elementId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a element file."
+    },
+    "spellId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a spell file."
+    },
+    "gemId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a gem file."
+    },
+    "glyphId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a glyph file."
+    },
+    "statusId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a status file."
+    },
+    "controlGroupId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a control group file."
+    },
+    "rechargeId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a recharge profile file."
+    },
+    "namedEffectId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a named effect file."
+    },
+    "kindId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a Kind file."
+    },
+    "typeId": {
+      "$ref": "#/$defs/id",
+      "description": "The ID of a Type file."
+    },
+    "itemId": {
+      "$ref": "#/$defs/id",
+      "description": "An item of the game."
+    },
+    "creatureId": {
+      "$ref": "#/$defs/id",
+      "description": "An entity type of the game."
+    },
+    "mobEffectId": {
+      "$ref": "#/$defs/id",
+      "description": "A mob effect of the game."
+    },
     "pieceId": {
       "type": "string",
       "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
@@ -15,8 +71,8 @@
     },
     "statId": {
       "type": "string",
-      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$",
-      "description": "A stat ID; one with no namespace is Cantrip's (damage means cantrip:damage). It must be a stat Cantrip has."
+      "pattern": "^(cantrip:)?(damage|range|radius|duration|max_charges|cooldown|recovery|num_targets|num_projectiles|num_summons|minion_health|minion_damage|minion_duration|pulse|speed|knockback|cast_time|heal|ward)$",
+      "description": "A stat Cantrip has; one with no namespace is the same (damage means cantrip:damage)."
     },
     "entityId": {
       "type": "string",
@@ -39,7 +95,7 @@
       "required": [
         "piece"
       ],
-      "description": "One piece in a spell's tree: its ID, its settings (any other key; the piece checks them) and its child lists (on_hit, each_pulse, on_end, do: lists of piece calls).",
+      "description": "One piece in a spell's tree: its ID, its settings (any other key; Cantrip's own pieces are checked here, another mod's by that mod) and its child lists (on_hit, each_pulse, on_end, do: lists of piece calls).",
       "properties": {
         "piece": {
           "$ref": "#/$defs/pieceId",
@@ -57,7 +113,12 @@
         "do": {
           "$ref": "#/$defs/pieceList"
         }
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "pieces.schema.json#/$defs/own"
+        }
+      ]
     },
     "pieceList": {
       "type": "array",
@@ -84,11 +145,11 @@
           "description": "Which spells it applies to."
         },
         "spell": {
-          "$ref": "#/$defs/id",
+          "$ref": "#/$defs/spellId",
           "description": "The spell (scope spell)."
         },
         "tag": {
-          "$ref": "#/$defs/id",
+          "$ref": "#/$defs/tagId",
           "description": "The tag (scope tag)."
         },
         "stat": {
@@ -204,7 +265,8 @@
             "properties": {
               "floor": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 100000
               }
             }
           },
@@ -216,7 +278,7 @@
             "additionalProperties": false,
             "properties": {
               "blocks": {
-                "$ref": "#/$defs/id"
+                "$ref": "#/$defs/controlGroupId"
               }
             }
           }
@@ -229,29 +291,29 @@
       "description": "Cantrip's own filter of an event, checked before \"when\".",
       "properties": {
         "spell": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/spellId"
         },
         "tag": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/tagId"
         },
         "element": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/elementId"
         },
         "status": {
-          "$ref": "#/$defs/id",
+          "$ref": "#/$defs/statusId",
           "description": "For status events: which status."
         },
         "target_status": {
           "description": "A status the target holds, whoever put it there: one, or a list of which any will do.",
           "anyOf": [
             {
-              "$ref": "#/$defs/id"
+              "$ref": "#/$defs/statusId"
             },
             {
               "type": "array",
               "minItems": 1,
               "items": {
-                "$ref": "#/$defs/id"
+                "$ref": "#/$defs/statusId"
               }
             }
           ]
@@ -313,6 +375,232 @@
         }
       }
     },
+    "reasons": {
+      "description": "The reasons each event can have: the only words its match may ask for.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "on": {
+                "enum": [
+                  "summon_lost",
+                  "cantrip:summon_lost"
+                ]
+              }
+            },
+            "required": [
+              "on"
+            ]
+          },
+          "then": {
+            "properties": {
+              "match": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "killed",
+                      "expired",
+                      "dismissed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "on": {
+                "enum": [
+                  "healed",
+                  "cantrip:healed"
+                ]
+              }
+            },
+            "required": [
+              "on"
+            ]
+          },
+          "then": {
+            "properties": {
+              "match": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "resistance",
+                      "piece",
+                      "game"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "on": {
+                "enum": [
+                  "break_ended",
+                  "cantrip:break_ended"
+                ]
+              }
+            },
+            "required": [
+              "on"
+            ]
+          },
+          "then": {
+            "properties": {
+              "match": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "window",
+                      "death"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "on": {
+                "enum": [
+                  "status_ended",
+                  "cantrip:status_ended"
+                ]
+              }
+            },
+            "required": [
+              "on"
+            ]
+          },
+          "then": {
+            "properties": {
+              "match": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "ran_out",
+                      "removed",
+                      "death",
+                      "replaced"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "on": {
+                "enum": [
+                  "resisted",
+                  "cantrip:resisted"
+                ]
+              }
+            },
+            "required": [
+              "on"
+            ]
+          },
+          "then": {
+            "properties": {
+              "match": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "resistance",
+                      "hit_pre",
+                      "cancelled"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "on": {
+                "enum": [
+                  "charges",
+                  "cantrip:charges"
+                ]
+              }
+            },
+            "required": [
+              "on"
+            ]
+          },
+          "then": {
+            "properties": {
+              "match": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "spent",
+                      "recharge",
+                      "rest",
+                      "site",
+                      "items",
+                      "triggers"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "on": {
+                "not": {
+                  "enum": [
+                    "summon_lost",
+                    "cantrip:summon_lost",
+                    "healed",
+                    "cantrip:healed",
+                    "break_ended",
+                    "cantrip:break_ended",
+                    "status_ended",
+                    "cantrip:status_ended",
+                    "resisted",
+                    "cantrip:resisted",
+                    "charges",
+                    "cantrip:charges"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "on"
+            ]
+          },
+          "then": {
+            "properties": {
+              "match": {
+                "not": {
+                  "required": [
+                    "reason"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "trigger": {
       "type": "object",
       "required": [
@@ -372,7 +660,8 @@
         "cooldown": {
           "type": "integer",
           "minimum": 0,
-          "description": "Ticks before it acts again for one bearer; default 0. Spent only when the action is admitted."
+          "description": "Ticks before it acts again for one bearer; default 0. Spent only when the action is admitted.",
+          "maximum": 10000000
         },
         "any_spell": {
           "type": "boolean",
@@ -386,7 +675,43 @@
           },
           "description": "The pieces to run. A hit_pre trigger holds only cantrip:modify_hit."
         }
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/reasons"
+        },
+        {
+          "if": {
+            "properties": {
+              "on": {
+                "enum": [
+                  "hit_pre",
+                  "cantrip:hit_pre"
+                ]
+              }
+            },
+            "required": [
+              "on"
+            ]
+          },
+          "then": {
+            "properties": {
+              "do": {
+                "items": {
+                  "properties": {
+                    "piece": {
+                      "enum": [
+                        "modify_hit",
+                        "cantrip:modify_hit"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "boon": {
       "type": "object",
@@ -413,7 +738,7 @@
           "additionalProperties": false,
           "properties": {
             "status": {
-              "$ref": "#/$defs/id"
+              "$ref": "#/$defs/statusId"
             }
           },
           "description": "A hit passes to the applier of one of the bearer's statuses."
@@ -430,13 +755,30 @@
         "type": "string",
         "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
       },
-      "description": "IDs of the game, or one tag of the game with a leading # (then nothing else; the loader checks that)."
+      "description": "IDs of the game, or one tag of the game with a leading # (then nothing else).",
+      "if": {
+        "contains": {
+          "type": "string",
+          "pattern": "^#"
+        }
+      },
+      "then": {
+        "maxItems": 1
+      }
+    },
+    "items": {
+      "$ref": "#/$defs/things",
+      "description": "Item IDs, or one item tag with a leading #."
+    },
+    "blocks": {
+      "$ref": "#/$defs/things",
+      "description": "Block IDs, or one block tag with a leading #."
     },
     "resistances": {
       "type": "object",
       "description": "Element ID to a whole percentage added to the bearer's resistance.",
       "propertyNames": {
-        "$ref": "#/$defs/id"
+        "$ref": "#/$defs/elementId"
       },
       "additionalProperties": {
         "type": "integer",

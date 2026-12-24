@@ -3,7 +3,7 @@ title: Pack Craft Designs (Suite-Backed)
 summary: Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.
 kind: proposal
 status: draft
-updated: 2026-12-23
+updated: 2026-12-24
 relates_to:
   - knowledge/gameplay/professions/index.md
   - knowledge/gameplay/textiles.md
@@ -30,7 +30,7 @@ Faetouched-specific gameplay designs for Metallurgy/Smithing, Equipment Care & C
 
 ## 2. Equipment Care, Wear & Tailor Cloth Lining
 
-Implemented on planned [Haft and Helm](../suite-roadmap/haft-and-helm.md) (Phase 5):
+Implemented on [Haft and Helm](../suite-roadmap/haft-and-helm.md) (Phase 5; wear and mending are built, assembly is not):
 
 - **In-world assembly (no Tinkers stat matrix):** Forged working metal heads assemble onto wooden hafts or Tailor cloth linings + bindings in the world; **haft geometry decides tool verb/function** (the same head on a short, long, or curved haft produces three tools). Vanilla tools stay available as crude 1-click tools, and decorative blocks never require assembly.
 - **Named per-part wear symptoms (no durability bar):** Each component wears independently with physical symptoms (a loose head rattles, then flies off; regrinding spends metal). Items **never delete at zero** — they come apart or cease functioning until mended, and repairs can leave visible marks (such as gold-filled cracks).

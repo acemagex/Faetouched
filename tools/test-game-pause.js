@@ -193,10 +193,11 @@ const look = (m) => s.gameLook(m.scratch, m.deps);
   await test('slots says in its first line that everything stands still, and when it goes on', () => {
     const m = machine([client(5001)]);
     assert.match(s.status(m.scratch, m.deps), /^EVERYTHING STANDS STILL: the author's game is open \(pid 5001\)/);
+    assert.doesNotMatch(s.status(m.scratch, m.deps), /may start now/, 'and does not contradict itself');
     m.end(5001);
     assert.match(s.status(m.scratch, m.deps), /^EVERYTHING STANDS STILL: the author's game closed at \d\d:\d\d: nothing starts before \d\d:\d\d/);
     m.t += QUIET;
-    assert.match(s.status(m.scratch, m.deps), /^pack slots/);
+    assert.match(s.status(m.scratch, m.deps), /^pack slots[^]*a new build may start now/);
   });
 
   await test('whileGame waits as long as the look finds the game', async () => {
@@ -386,15 +387,15 @@ h.inSlotAgain(opts, 'bare', async () => {
       assert.match(plain.text, /LET GO .*the author's game opened/);
       g.kill('SIGKILL');
       await pause(1700); // the quiet time, which another turn would wait for anyway
-      // 0.1 min = 6 s; the pieces take 3 s beside a pause of about 5.5 s
+      // 0.15 min = 9 s; the pieces take 3 s, twice that on a busy PC, beside a pause of about 9 s
       const code = "const t=require(process.argv[1]);(async()=>{for(let i=0;i<10;i++){await t.whileGame(process.argv[2]);console.log('piece');await new Promise(r=>setTimeout(r,300))}process.exit(5)})()";
-      const pauses = r.start([TOOL, 'whole', '--scratch', r.scratch, '--what', 'y', '--minutes', '0.1', '--pauses', '--', process.execPath, '-e', code, path.join(__dirname, 'whole-run.js'), r.scratch]);
+      const pauses = r.start([TOOL, 'whole', '--scratch', r.scratch, '--what', 'y', '--minutes', '0.15', '--pauses', '--', process.execPath, '-e', code, path.join(__dirname, 'whole-run.js'), r.scratch]);
       const pieces = () => (pauses.text.match(/^piece$/gm) || []).length;
       await until('two pieces', () => pieces() >= 2);
       const g2 = r.game();
       await until('it says so', () => /stands still until it has closed/.test(pauses.text) && /^paused: /m.test(pauses.text));
       const n = pieces();
-      await pause(4500);
+      await pause(8000);
       assert.strictEqual(pieces(), n, 'no piece beside the game');
       g2.kill('SIGKILL');
       assert.strictEqual(await pauses.done, 5, pauses.text);
@@ -403,6 +404,141 @@ h.inSlotAgain(opts, 'bare', async () => {
     } finally {
       r.end();
     }
+  });
+
+  // ---- another heavy game (settings "otherGames")
+  const POE = 'C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2/PathOfExileSteam.exe'.split('/').join(path.sep === '/' ? '/' : '\\');
+  const poe = (pid = 6001, more = {}) => ({ pid, ppid: 1, name: 'PathOfExileSteam.exe', exe: POE, cmd: null, memGb: 7, ...more });
+  const chosen = (otherGames, more = []) => {
+    const m = machine(more);
+    if (otherGames) s.writeSettings(m.scratch, { otherGames });
+    m.low = [];
+    m.deps.setGentle = (on, root) => m.low.push([on, root]);
+    m.deps.heavy = () => { m.heavies = (m.heavies || 0) + 1; return m.list.filter((p) => p.memGb >= 1 && !/^java/.test(p.name)).map((p) => p.pid); };
+    return m;
+  };
+  const now = (m, kind, more) => s.acquireSlot({ scratch: m.scratch, noWait: true }, want(kind, more), m.deps);
+  const wholeNow = (m, more = {}, opts = { noWait: true }) => s.acquireAll({ scratch: m.scratch, ...opts }, { what: 'x', ...more }, { ...m.deps, commandLine: 'node headless-test.js whole' });
+
+  await test('a heavy game is told by its folder and memory, not a launcher, SteamVR, the ShipCoop runs\' game or a small one', () => {
+    const at = (exe, more) => ({ pid: 1, name: path.win32.basename(exe), exe, memGb: 3, ...more });
+    const steam = 'D:\\SteamLibrary\\steamapps\\common\\';
+    const yes = [poe(), at(`${steam}The Witcher 3\\bin\\x64\\witcher3.exe`), at('C:\\XboxGames\\Halo\\Content\\halo.exe'), at('C:\\Program Files\\Epic Games\\Control\\Control.exe')];
+    const no = [poe(1, { memGb: 0.4 }), at(`${steam}SteamVR\\bin\\vrcompositor.exe`), at(`${steam}wallpaper_engine\\wallpaper64.exe`), at(`${steam}Hardspace Shipbreaker\\Shipbreaker.exe`),
+      at('C:\\Program Files\\Epic Games\\UE_5.6\\Engine\\UnrealEditor.exe'), at('C:\\Program Files\\Epic Games\\Launcher\\x\\EpicGamesLauncher.exe'), at('C:\\Program Files (x86)\\Steam\\steam.exe'), at('C:\\x\\chrome.exe'), { pid: 1, name: 'MsMpEng.exe', exe: null, memGb: 2 }];
+    assert.deepStrictEqual(game.otherGames([...yes, ...no]), yes);
+    const own = { pid: 1, name: 'odd.exe', exe: null, memGb: 2 };
+    assert.deepStrictEqual(game.otherGames([own, poe()], { games: ['Odd.exe'], notGames: ['pathofexilesteam.exe'] }), [own]);
+  });
+
+  await test('off unless chosen: nothing waits, nothing is lowered, nothing looks for it; slots only says that it is there', async () => {
+    const m = chosen(null, [poe()]);
+    (await now(m, 'pack', { reserveGb: 7.5 })).release();
+    (await wholeNow(m)).release();
+    assert.strictEqual(look(m), null);
+    assert.deepStrictEqual([m.heavies, m.low], [undefined, []]);
+    assert.strictEqual(fs.existsSync(game.stateFile(m.scratch, game.OTHER)), false);
+    assert.match(s.status(m.scratch, m.deps), /^another heavy game is open \(PathOfExileSteam\.exe, pid 6001\): nothing is done about it/);
+  });
+
+  await test('still: as beside Minecraft, five quiet minutes included', async () => {
+    const m = chosen('still', [poe()]);
+    m.steps[30] = () => m.end(6001);
+    (await s.acquireSlot({ scratch: m.scratch, wait: 60 }, want('build'), m.deps)).release();
+    assert.strictEqual(m.sleeps, 30 + QUIET / s.POLL_MS);
+    assert.ok(m.said.some((l) => /author's game is open \(PathOfExileSteam\.exe, pid 6001\)/.test(l)), m.said.join('\n'));
+    m.list.push(poe(6002));
+    await assert.rejects(now(m, 'bare'), /PathOfExileSteam\.exe, pid 6002/);
+    await assert.rejects(wholeNow(m, { pauses: true }), /PathOfExileSteam/);
+    assert.match(s.status(m.scratch, m.deps), /^EVERYTHING STANDS STILL: the author's game is open \(PathOfExileSteam/);
+    m.t += 60000;
+    assert.match(s.gameLook(m.scratch, { ...m.deps, small: true }).why, /PathOfExileSteam/);
+    assert.deepStrictEqual(m.low, []);
+  });
+
+  await test('gentle: small work starts at the lowest priority; a client, a whole turn and much memory wait until the game closes, no longer', async () => {
+    const m = chosen('gentle', [poe()]);
+    for (const [kind, reserveGb] of [['build', 2.5], ['bare', 1.75]]) (await now(m, kind, { reserveGb })).release();
+    assert.deepStrictEqual(m.low, [[true, process.pid], [true, process.pid]]);
+    await assert.rejects(now(m, 'pack', { reserveGb: 7.5 }), /PathOfExileSteam/);
+    await assert.rejects(now(m, 'bare', { what: 'anneal, a hidden client' }), /PathOfExileSteam/);
+    await assert.rejects(wholeNow(m), /PathOfExileSteam/);
+    (await wholeNow(m, { pauses: true })).release();
+    assert.match(s.status(m.scratch, m.deps), /^WORKING GENTLY: the author's game is open \(PathOfExileSteam\.exe, pid 6001, since \d\d:\d\d\): builds/);
+    m.sleeps = 0;
+    m.steps[30] = () => m.end(6001);
+    (await s.acquireSlot({ scratch: m.scratch, wait: 60 }, want('pack', { reserveGb: 7.5 }), m.deps)).release();
+    assert.strictEqual(m.sleeps, 30);
+  });
+
+  await test('gentle: what waits for the game to close holds up no small work, and goes first again afterwards', async () => {
+    const m = chosen('gentle', [poe()]);
+    const order = [];
+    const take = async (name, p) => { const x = await p; order.push(name); x.release(); };
+    const all = [
+      take('whole', wholeNow(m, {}, { wait: 60 })),
+      take('server', s.acquireSlot({ scratch: m.scratch, wait: 60 }, want('pack', { reserveGb: 7.5, ticketAt: 1000 }), m.deps)),
+    ];
+    await m.deps.sleep(1);
+    all.push(take('build', s.acquireSlot({ scratch: m.scratch, wait: 60 }, want('build', { reserveGb: 2.5 }), m.deps)));
+    all.push(take('pausing turn', wholeNow(m, { pauses: true }, { wait: 60 })));
+    for (let i = 0; i < 20; i++) await m.deps.sleep(1000);
+    assert.deepStrictEqual([...order].sort(), ['build', 'pausing turn']);
+    m.end(6001);
+    await Promise.all(all);
+    assert.deepStrictEqual(order.slice(2), ['server', 'whole']);
+  });
+
+  await test('gentle, for work that runs already: small work is lowered and raised again, big work is told to end', () => {
+    const m = chosen('gentle');
+    const ask = (small) => { m.t += game.OTHER_LOOK_MS; return s.gameLook(m.scratch, { ...m.deps, small, root: 77 }); };
+    assert.strictEqual(ask(true), null);
+    m.list.push(poe());
+    assert.strictEqual(ask(true), null);
+    assert.deepStrictEqual(m.low, [[false, 77], [true, 77]]);
+    assert.match(ask(false).why, /PathOfExileSteam/);
+    const lists = m.lists;
+    for (let i = 0; i < 5; i++) ask(true);
+    assert.strictEqual(m.lists, lists, 'an open game is not looked for again at each look');
+    m.end(6001);
+    assert.strictEqual(ask(true), null);
+    assert.deepStrictEqual(m.low[m.low.length - 1], [false, 77]);
+    // Minecraft beside it: everything stands still, whatever was chosen for the other
+    m.list.push(client(5001));
+    m.t += 60000;
+    assert.match(ask(true).why, /pid 5001/);
+  });
+
+  await test('the lowest priority reaches a process and what it started, later children too, and goes away again', async () => {
+    const { PRIORITY_LOW, PRIORITY_NORMAL } = os.constants.priority;
+    const code = `const { spawn } = require('child_process'); const kid = () => console.log(spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)']).pid); kid(); process.stdin.on('data', kid);`;
+    const child = spawn(process.execPath, ['-e', code], { stdio: ['pipe', 'pipe', 'inherit'] });
+    const kids = [];
+    child.stdout.on('data', (d) => kids.push(...String(d).trim().split(/\s+/).map(Number)));
+    try {
+      await until('the first child', () => kids.length === 1);
+      s.setGentle(true, child.pid);
+      assert.deepStrictEqual([child.pid, kids[0]].map((p) => os.getPriority(p)), [PRIORITY_LOW, PRIORITY_LOW]);
+      child.stdin.write('x');
+      await until('the second child', () => kids.length === 2);
+      assert.strictEqual(os.getPriority(kids[1]), PRIORITY_LOW);
+      assert.strictEqual(os.getPriority(process.pid), PRIORITY_NORMAL);
+      s.setGentle(false, child.pid);
+      assert.deepStrictEqual([child.pid, ...kids].map((p) => os.getPriority(p)), [PRIORITY_NORMAL, PRIORITY_NORMAL, PRIORITY_NORMAL]);
+    } finally {
+      for (const p of [...kids, child.pid]) process.kill(p);
+    }
+  });
+
+  await test('the choice is kept beside the cap on pack slots, and a wrong word is refused', () => {
+    const { scratch } = machine();
+    assert.strictEqual(s.readSettings(scratch).otherGames, 'off');
+    s.writeSettings(scratch, { packSlots: 2 });
+    s.writeSettings(scratch, { otherGames: 'gentle' });
+    assert.deepStrictEqual([s.readSettings(scratch).packSlots, s.readSettings(scratch).otherGames], [2, 'gentle']);
+    assert.throws(() => s.writeSettings(scratch, { otherGames: 'slow' }), /off, gentle or still/);
+    assert.strictEqual(h.parseArgs(['slots', '--other-games', 'still']).otherGames, 'still');
+    assert.throws(() => h.parseArgs(['run', '--other-games', 'still']), /for the slots command/);
   });
 
   await test('--pauses is refused without a command, and for anything but whole', async () => {
