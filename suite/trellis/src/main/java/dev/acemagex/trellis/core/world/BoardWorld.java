@@ -116,7 +116,7 @@ public record BoardWorld(ServerLevel level, BlockPos origin, int width, int dept
                     final BlockPos p = origin.offset(x, y, z);
                     final BlockState s = level.getBlockState(p);
                     if (!TrellisRegistry.isTile(s.getBlock()) || !s.getValue(TileBlocks.HELD)) continue;
-                    if (s.getBlock() instanceof TileBlocks.Weed || s.getBlock() instanceof TileBlocks.Growing && !level.getBlockState(p.below()).is(GardeningTool.PLOT_GROUND)) {
+                    if (s.getBlock() instanceof TileBlocks.Weed || s.getBlock() instanceof TileBlocks.Growing && !TileBlocks.Growing.carries(level.getBlockState(p.below()))) {
                         setter.set(p, Blocks.AIR.defaultBlockState());
                         continue;
                     }

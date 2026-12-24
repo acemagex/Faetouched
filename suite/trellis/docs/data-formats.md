@@ -3,7 +3,7 @@ title: "Trellis Data Formats"
 summary: "Schema-validated JSON formats for Trellis species, crossbreed pairs, pests, weeds, 11 tiers, and garden settings."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/trellis/schemas/**
 depends_on:

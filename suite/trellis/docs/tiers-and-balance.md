@@ -3,7 +3,7 @@ title: "Trellis Tiers & Balance Baselines"
 summary: "Eleven-tier garden progression, board generator shares, starting placeholder roster, and balance simulation findings."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/trellis/src/main/resources/data/trellis_test/**
 depends_on:

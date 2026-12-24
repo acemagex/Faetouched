@@ -165,6 +165,7 @@ const MUTANTS = [
   { name: 'hunt: a price leaves less mana than none', file: S, from: 'mana = Math.max(0, mana - price);', to: 'mana -= price;', expect: 'ActsTest' },
   { name: 'hunt: the summon keeps a rule of its own for mana', file: R + 'Purchases.java', from: 'if (!s.pay(prices.summon()))', to: 'if (s.mana < prices.summon() || !s.pay(prices.summon()))', expect: 'ActsTest' },
   // what is looked at only when it may have changed
+  { name: 'cost: the end of a row lies beside the start of the next', file: S, from: 'if (x < width - 1) out[n++] = i + 1;', to: 'if (i + 1 < width * depth) out[n++] = i + 1;', expect: 'TickTest' },
   { name: 'cost: a plant that runs dry is not shown', file: C + 'core/rules/GardenSession.java', from: '                    shows = true;', to: '', expect: 'TickTest' },
   { name: 'cost: a step of growth is not shown', file: C + 'core/rules/GardenSession.java', from: 'shows |= pl.prog / step != was / step;', to: '', expect: 'TickTest' },
   { name: 'cost: changed mana is not told', file: C + 'core/rules/GardenSession.java', from: 'v.mana() != shownMana() || ', to: '', expect: 'TickTest' },
