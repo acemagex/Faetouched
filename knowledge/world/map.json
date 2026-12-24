@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 338,
-  "total_kb": 2175.5,
+  "doc_count": 339,
+  "total_kb": 2188.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1252,6 +1252,30 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/bloomery.md": {
+      "id": "knowledge/gameplay/professions/bloomery.md",
+      "title": "The Bloomery (First Act of Smithing)",
+      "summary": "Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 12602,
+      "kb": 12.3,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "suite/anneal/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
+    },
     "knowledge/gameplay/professions/bows-by-the-bend.md": {
       "id": "knowledge/gameplay/professions/bows-by-the-bend.md",
       "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
@@ -1381,8 +1405,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5328,
-      "kb": 5.2,
+      "bytes": 5486,
+      "kb": 5.4,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1423,6 +1447,7 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/grades-in-use.md"
       ]
     },
@@ -1433,8 +1458,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 9502,
-      "kb": 9.3,
+      "bytes": 9628,
+      "kb": 9.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1442,13 +1467,16 @@
         "suite/anneal/docs/architecture.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/gameplay/suite-roadmap/station-contract.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/bloomery.md"
+      ],
       "related_by": [
         "knowledge/gameplay/professions/bows-by-the-bend.md"
       ]
@@ -1850,6 +1878,7 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
