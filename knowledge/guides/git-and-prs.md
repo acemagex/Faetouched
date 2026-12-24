@@ -47,6 +47,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/
    sh ./suite/gradlew -p suite build
    sh ./fixes/gradlew -p fixes build
    ```
+   On the author's PC use `node tools/suite.js check` and `node tools/fixes.js check` instead: they wait for a build slot and for the author's game, and a `gradlew` started by hand does neither ([While the Author Plays](testing/while-the-author-plays.md)).
 4. **Push and open a Pull Request:**
    ```bash
    node tools/task.js gh-pr <issue#>
