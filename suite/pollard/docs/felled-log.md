@@ -66,6 +66,7 @@ With a felling wedge in the other hand, a hold anywhere on the trimmed stem spli
 
 What a piece is stands in the sequence `pollard:log`, in the step `buck`:
 
+<!-- schema: none: one setting of a step, not a file -->
 ```json
 "split": { "wedge": "pollard:felling_wedge", "into": "minecraft:stick", "count": 4, "length": 2, "radius": 4 }
 ```
