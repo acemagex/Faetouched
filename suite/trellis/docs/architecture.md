@@ -43,7 +43,7 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 | Tile bursts (rock crack, weed emerge, pollen, wilt) | `TileEffect`: vanilla particles and Trellis's own sound events, sent by the server as it places a tile |
 | HUD status | `HudRow` (what is said) drawn by `GardenHud` in Heddle's HUD row; the time left is Stint's own clock |
 | The rings of seeds and of purchases | `GardenRings` in `wiring`, drawn by Helve's fan; what they offer is `core.rules.Rings` |
-| Beginning a garden | Pending |
+| Beginning a garden | `SeedSockets` in `wiring`, a surface of Helve's for one player; which marks it takes is `core.rules.SeedMarks` |
 | Seed property & tier tooltips | Heddle `Describer`, filled by Trellis (`SeedLines`) |
 
 ## How a Tile Looks, and What It Costs
@@ -68,12 +68,12 @@ A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about
 |---|---|---|
 | **9a (`0.1.0`)** | Mod frame, data loaders/schemas, pure `GardenSession` rules, blocks/items/pests, standalone test host | **Built** |
 | **9b (`0.2.0`)** | `trellis:garden` Stint `0.9.0` wiring, `GardenBegins`, `PlayerData` unlocks, `#trellis:plot_ground`, survival-only gate | **Built** |
-| **10** | Beginning a garden by hand, sneak+scroll mode switch | Pending |
+| **10** | Sneak+scroll mode switch | Pending |
 | **0.3.0** | What a garden leaves (`produce`), the seed book, a seed's tooltip | **Built** |
 | **0.4.0** | Tiles that look different: soil, rock, grass and obstacle states, plants and weeds by species, placeholder models | **Built** |
 | **0.5.0** | HUD row, staking outline, pests by type, short effects and sounds | **Built** |
 | **0.5.1** | Fixes from a bug hunt: every species a win grows is unlocked, data limits, shown mana pays | **Built** |
-| **0.6.0** | The press (let go or held), the ring of seeds, the ring of what mana buys, both in Helve's fan | **Built** |
+| **0.6.0** | The press (let go or held), the ring of seeds, the ring of what mana buys, both in Helve's fan; the sockets a garden is begun at | **Built** |
 | **11** | The pack's garden data with unique crossbreeds per tier, checked by `PackDataTest` | **Built** as a placeholder roster; its names and looks are the author's |
 | **12** | Author play stop (4-plot feel check: T1 solo, T5 co-op, T9 two-round, T5 un-scythed) | Pending |
 

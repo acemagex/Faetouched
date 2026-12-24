@@ -24,6 +24,8 @@ public final class TrellisWiring {
         modBus.addListener(RegisterStintEvent.class, e -> e.liveMechanic(GardenMechanic.ID, GardenMechanic.INSTANCE));
         Boards.finder(StintBoard::at);
         GardenRings.register();
+        Boards.onStaked(SeedSockets::open);
+        SeedSockets.register();
         if (Trellis.TEST) GardenRows.register();
     }
 }

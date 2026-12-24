@@ -42,6 +42,14 @@ All tiles are real blocks with a `held` boolean state (`true` during a stint, `f
 | 1 | `trellis:plant` | `stage` (`0`–`3`), `dry`, `pollinating`, `enchanted`, `defended`, `magical`, `held`; BE stores species | No |
 | 1 | `trellis:obstacle` | `variant` (`0`–`2`), `held` | Yes (decorative, unbreakable while held) |
 
+## Beginning by Hand
+
+As the second corner is staked, four pale pots and a gardening tool above them hang in the air, two blocks from the player towards the plot; nobody else sees them.
+
+- **A click on a pot with a seed in the main hand marks it;** the seed stays in the inventory. A click on a marked one clears it. Two marks can't be of one species, nor one of a crossbreed the player hasn't won.
+- **The tool says what would begin:** the tier, its timer and rounds, the seeds' difficulty and the tiles they want against those there are, and why it can't begin if it can't. **Held for a second it begins the garden,** and only then are the four seeds taken.
+- **They go** as the garden begins, when another plot is staked, when the player is more than `8` blocks away, or after a minute without a click.
+
 ## Gardening Tool Modes, Charges & Rings
 
 One item (`trellis:gardening_tool`) performs every action, in modes switched by sneaking and using it in the air. For a gardener on their own plot:

@@ -8,12 +8,15 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Activity;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.Touched;
+import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.Fan;
 import dev.acemagex.helve.api.FanChoice;
 import dev.acemagex.helve.api.FanHandle;
 import dev.acemagex.helve.api.FanOwner;
 import dev.acemagex.helve.api.Fans;
 import dev.acemagex.helve.api.HelveApi;
+import dev.acemagex.helve.api.SurfaceId;
+import dev.acemagex.helve.api.Use;
 import dev.acemagex.stint.api.ActSource;
 import dev.acemagex.stint.api.LiveAct;
 import dev.acemagex.stint.api.LiveContext;
@@ -509,6 +512,7 @@ final class GardenRows {
             case "garden-caught" -> caught(s, plot(s, level, 12, 12));
             case "garden-pace" -> pace(s, plot(s, level, 14, 14));
             case "garden-dug" -> dug(s, plot(s, level, 12, 12));
+            case "garden-sockets" -> sockets(s, plot(s, level, 12, 12));
             case "garden-ring" -> ring(s, plot(s, level, 14, 14));
             case "garden-mana" -> manaRing(s, plot(s, level, 12, 12));
             case "garden-nodata" -> nodata(s, plot(s, level, 12, 12));
@@ -1164,6 +1168,63 @@ final class GardenRows {
             check(shown.opened == before, () -> "a press from twenty blocks away was taken");
             press(plot, b, Mode.MATTOCK, t.get(0), true);
             check(shown.opened == before, () -> "one who is no gardener here was offered the garden's mana");
+        });
+        return true;
+    }
+
+    /** A press on a part of the sockets, held as long as it asks, as Helve hands one over; what it was refused for, or "done". */
+    private static String work(final Plot plot, final FakePlayer p, final String part) {
+        final SeedSockets s = SeedSockets.of(p).orElseThrow(() -> new Failed("there are no sockets to press " + part));
+        final Use u = new Use(p, new SurfaceId(dev.acemagex.trellis.Trellis.id("row"), plot.origin), part, Use.Phase.PRESS);
+        final Answer may = s.mayUse(u);
+        if (!may.yes()) return may.reason().map(GardenRows::key).orElse("no");
+        final boolean held = s.hold(u).ticks() > 0;
+        s.used(u);
+        if (held) s.used(u.at(Use.Phase.HELD));
+        s.used(u.at(Use.Phase.END));
+        return "done";
+    }
+
+    private static void works(final Plot plot, final FakePlayer p, final String part, final String expected) {
+        final String said = work(plot, p, part);
+        check(said.equals(expected), () -> "a press on " + part + " was " + said + ", not " + expected);
+    }
+
+    /**
+     * Two clicks stake a plot and hang its sockets; four marks and the tool held begin the garden there, and the seeds go
+     * only then. Each part in one tick, since Helve keeps nothing for a stand-in longer.
+     */
+    private static boolean sockets(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_sockets");
+        s.run(() -> {
+            give(a, QUICK, 1);
+            click(plot, a, Mode.MATTOCK, new Tile(0, 0));
+            check(SeedSockets.of(a).isEmpty(), () -> "one corner hung the sockets");
+            click(plot, a, Mode.MATTOCK, new Tile(plot.width - 1, plot.depth - 1));
+            works(plot, a, "seed_0", "trellis.refuse.socket.hand");
+            works(plot, a, "begin", "trellis.refuse.begin.four");
+            final java.util.function.IntConsumer mark = k -> {
+                a.getInventory().selected = k;
+                works(plot, a, "seed_" + k, "done");
+            };
+            for (int k = 0; k < 3; k++) mark.accept(k);
+            works(plot, a, "seed_3", "trellis.refuse.begin.different");
+            mark.accept(3);
+            mark.accept(0);
+            works(plot, a, "begin", "trellis.refuse.begin.four");
+            mark.accept(0);
+            for (final String sp : QUICK) check(seeds(a, sp) == 1, () -> "a mark took a seed of " + sp);
+            check(plot.find().isEmpty(), () -> "a garden began by itself");
+            works(plot, a, "begin", "done");
+            plot.key = plot.board().identity().asKey();
+            for (final String sp : QUICK) check(seeds(a, sp) == 0, () -> "a seed of " + sp + " was not taken");
+            check(SeedSockets.of(a).isEmpty(), () -> "the sockets stay over the garden");
+        }).after(2, () -> {
+            check(plot.find().isPresent(), () -> "the garden is gone");
+            SeedSockets.open(a, plot.origin, plot.far());
+            a.moveTo(plot.origin.getX() - 20, Y + 1, plot.origin.getZ() - 20, 0F, 0F);
+            SeedSockets.tickAll();
+            check(SeedSockets.of(a).isEmpty(), () -> "the sockets stay as their player walks away");
         });
         return true;
     }

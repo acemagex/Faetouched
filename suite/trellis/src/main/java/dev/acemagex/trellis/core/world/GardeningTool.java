@@ -195,6 +195,7 @@ public final class GardeningTool extends Item {
         player.displayClientMessage(why == null
                 ? Component.translatable("trellis.stake.ok", Math.abs(pos.getX() - first.pos.getX()) + 1, Math.abs(pos.getZ() - first.pos.getZ()) + 1)
                 : Component.translatable(why), false);
+        if (why == null) Boards.staked(player, first.pos, pos);
     }
 
     /** Null when the rectangle between two ground corners may be staked; otherwise the reason key. Either side: a client asks it of the blocks it has. */

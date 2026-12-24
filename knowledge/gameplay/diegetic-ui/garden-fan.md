@@ -12,7 +12,7 @@ depends_on:
 
 # The Garden's Fans and Seed Sockets
 
-The garden's side of [Helve's fan](fan.md): two fans and one surface with sockets. Built: the press and both fans (pieces 1 to 3). Not yet: the sockets. Prices and times are placeholders.
+The garden's side of [Helve's fan](fan.md): two fans and one surface with sockets. Built in Trellis 0.6.0. Prices and times are placeholders.
 
 **One rule for all three:** a choice sends the garden's own act, and the garden decides again on the server. Grey only saves the player a refusal.
 
@@ -99,11 +99,11 @@ If two are true, the one that waiting won't mend comes first: the cap, then the 
 
 ## The Seed Sockets
 
-A surface for the player who staked, in the air above the middle of the edge nearest to them, about a block up and outside the board. It has four sockets and one control.
+A surface for the player who staked, in the air two blocks from them towards the plot, chest high. The middle of an edge can be 13 blocks from the corner they just clicked, so it hangs by the player and not by the plot. It has four sockets and one control.
 
 | Part | A click | Refused |
 |---|---|---|
-| Empty socket | marks the seed in hand. It stays in the inventory | no seed in hand; "The four seeds must be of four different species"; "One of these is a crossbreed you have not bred and defended yet" |
+| Empty socket | marks the seed in the main hand. It stays in the inventory | no seed in hand; "The four seeds must be of four different species"; "One of these is a crossbreed you have not bred and defended yet" |
 | Filled socket | clears it | |
 | Control | a hold of about a second begins the garden | the garden's own reason, with the marks kept |
 
@@ -130,4 +130,4 @@ A set that can't reach its rounds is refused in the garden's own words. They don
 | 3. The purchase fan | JUnit on choices, greys and prices; a server row for each act |
 | 4. The sockets | JUnit on marks; a server row that begins, and one refused with nothing taken |
 
-Pieces 1 to 3 are built (Trellis 0.6.0). Piece 4 is next.
+All four are built.

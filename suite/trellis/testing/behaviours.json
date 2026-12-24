@@ -71,6 +71,11 @@
       "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TileBlocks.java"
     },
     {
+      "name": "garden-sockets",
+      "says": "two clicks stake a plot and hang four sockets before the player; four marks and the tool held begin the garden, and take the seeds only then",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/SeedSockets.java"
+    },
+    {
       "name": "garden-seed-ring",
       "says": "a press on an empty tilled tile opens the ring of seeds, a second one plants the kind planted last, and only near presses count",
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRings.java"

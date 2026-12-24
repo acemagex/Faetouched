@@ -164,6 +164,11 @@ const MUTANTS = [
   { name: 'hunt: mana that is shown does not pay', file: S, from: 'return mana + MANA_HAIR >= price;', to: 'return mana >= price;', expect: 'ActsTest' },
   { name: 'hunt: a price leaves less mana than none', file: S, from: 'mana = Math.max(0, mana - price);', to: 'mana -= price;', expect: 'ActsTest' },
   { name: 'hunt: the summon keeps a rule of its own for mana', file: R + 'Purchases.java', from: 's.canPay(price(s, what, mode))', to: '(s.mana >= price(s, what, mode))', expect: 'ActsTest' },
+  // the sockets a garden is begun at
+  { name: 'marks: one species in two sockets', file: R + 'SeedMarks.java', from: 'k != socket && species.equals(marked[k])', to: 'false', expect: 'SeedMarksTest' },
+  { name: 'marks: a crossbreed not won yet is marked', file: R + 'SeedMarks.java', from: 'return BeginCheck.locked(List.of(species), unlocked, data) ? "trellis.refuse.begin.locked" : null;', to: 'return null;', expect: 'SeedMarksTest' },
+  { name: 'marks: a seed put away still counts', file: R + 'SeedMarks.java', from: 'carried.containsAll(all())', to: 'true', expect: 'SeedMarksTest' },
+  { name: 'marks: the sockets lie along the way they are looked at', file: C + 'wiring/SeedSockets.java', from: 'new Vec3(-ahead.z, 0, ahead.x)', to: 'ahead', expect: 'WiringTest' },
   // the rings of choices, and the press that opens them
   { name: 'ring: a bred seed lies in the middle', file: R + 'Rings.java', from: '!k.bred() && k.species().equals(last)', to: 'k.species().equals(last)', expect: 'RingsTest' },
   { name: 'ring: a kind that ran out goes from an open ring', file: R + 'Rings.java', from: ', c.middle())).toList();', to: ', c.middle())).filter(c -> c.left() > 0).toList();', expect: 'RingsTest' },
