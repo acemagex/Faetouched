@@ -34,6 +34,8 @@ While all processors are busy, Windows can take the processor from a helper that
 | `/flywheel_helpers higher` | The helpers work as before, at priority 7. |
 | `/flywheel_helpers none` | The helpers are not woken. The drawing thread does their work itself. |
 
+With a shader pack on there is nothing to switch: Flywheel turns itself off then (`fell back from 'flywheel:indirect' to 'flywheel:off'` in the log) and the command says that no helper threads have started. A state chosen meanwhile holds once they do.
+
 Every state can be set at any moment, in a running frame too, because nothing starts, stops or replaces a thread. `ParallelTaskExecutorMixin` has three hooks:
 
 - **`startWorkers`, at its end:** hands the threads to `HelperThreads`, which notes each one's own priority and goes back to that, not to a number written down here.
@@ -58,7 +60,7 @@ Windows knows five steps for Java's ten priorities: 1-2, 3-4, 5-6, 7-8 and 9-10.
 
 ## The Test Flights
 
-The whole pack in a hidden window, no shaders, the three states taking turns within one flight. Each figure stands for 60 to 80 seconds.
+The whole pack in a hidden window, four flights, the three states taking turns within each. Every figure stands for 20 to 80 seconds.
 
 | Place | Frames over 50 ms a minute: `flywheel` | `higher` | `none` |
 |---|---|---|---|
@@ -66,14 +68,20 @@ The whole pack in a hidden window, no shaders, the three states taking turns wit
 | New land beside eight busy threads | 293.1 | 1.6 | 11.0 |
 | Create base, no other load | 0 | 0 | 0 |
 | Create base beside eight busy threads | 2.1 | 1.1 | 0 |
+| Nether portal in view, machines beside it | 0 | 1.6 | 0 |
+| Beyond the portal, and back again | 0 | 0 | 0 |
+| New land with the author's shader pack | 1.0 | 0 | 0 |
+| Create base with the shader pack | 0 | 0 | 0 |
 
 - **What was left** beside the load was not Flywheel: 2 of the 3 late frames in `higher` and 12 of the 14 in `none` stood mostly in stops of the whole game that spark's background profiler asks for.
 - **The wake-up call:** the drawing thread was seen inside it 5,645 times in `flywheel`, never in `higher`, and 6 times in `none`, all in four frames that had begun before the command.
+- **The portal:** the pictures are the same in all three states. The 1.6 a minute is one frame, and a memory pause of Java's.
+- **The shader pack:** Flywheel is off with it, so those lines only show that the command does no harm there. They also fit the cause: over the same kind of land there was one late frame in three minutes without Flywheel, and it was one of spark's stops.
 - **What it costs:** at the Create base (about 1,400 machines, no frame limit) a frame takes 1.99 ms in `flywheel` and 2.11 ms in `none`, 6% more (0 to 12%). For `higher` the flight can't tell (2.17 ms, between 2% less and 22% more). Beside the load neither is slower.
 - **The world** gains and loses nothing: beside the load the server was more than 100 ms late 85 times a minute in `flywheel`, 93 in `higher` and 82 in `none`, while single stretches of one state range from 54 to 156.
 - **The log** has no kind of error that flights without the switch lack.
 
-Memory was short during the flight over new land (2.0 to 2.7 GB free). That holds for all three states alike, as they took turns.
+Memory was short in all four flights (at times 2.0 to 3.1 GB free, least over new land). That holds for all three states alike, as they took turns.
 
 ## Tests
 
