@@ -5,6 +5,7 @@ import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.TestSwitch;
 import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.heddle.api.Verdict;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -39,6 +41,8 @@ public abstract class StationBlock extends FacingBlock {
 
     /** Who asks, in Heddle's touch questions. */
     public static final ResourceLocation ASKER = ResourceLocation.fromNamespaceAndPath("anneal", "station");
+    /** How the names of the rows' own smiths begin, who are stand-ins too. */
+    private static final String ROW_SMITH = "anneal_";
 
     protected StationBlock(final Properties properties) {
         super(properties);
@@ -66,6 +70,7 @@ public abstract class StationBlock extends FacingBlock {
             if (!station.stillHeld(player) && moves) station.pressed(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
+        if (machine(server)) return ItemInteractionResult.CONSUME;
         if (lifting(server) && !station.held().isEmpty()) {
             take(server, station);
             return ItemInteractionResult.SUCCESS;
@@ -89,6 +94,14 @@ public abstract class StationBlock extends FacingBlock {
             used(server, station, hit.getDirection());
         }
         return ItemInteractionResult.SUCCESS;
+    }
+
+    /**
+     * Whether a machine clicks here as a player does, such as Create's deployer. It works no station: metal can be lost by a hand on
+     * it, and only a player reads the word that comes first. It may also carry its owner's ID, so their visit would count as its own.
+     */
+    public static boolean machine(final Player player) {
+        return player instanceof FakePlayer && !(TestSwitch.on() && player.getGameProfile().getName().startsWith(ROW_SMITH));
     }
 
     /** The gesture that lifts a piece off any station, from any side of it, whatever the off hand holds: sneaking, with an empty main hand. */

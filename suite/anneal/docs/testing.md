@@ -54,10 +54,13 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `unloads` | A real chunk unload on both stations comes to the same as time passed |
 | `pours` | A bucket fills and empties the trough, once a press, and only with what something is quenched in |
 | `plunges` | What the colour, the bath and the line make of a piece in water, and that the colour as the stroke began counts |
+| `baths` | Of two baths for one fluid the one that names it counts before one that names its tag, and of two tags the first by its file's name; a bath that forgives does |
 | `plunge-drawn` | A stroke let go plunges the piece at the colour it had at the press; one that a restart cut off changed nothing |
 | `plunge-turned` | A smith who turns to another station mid-stroke has plunged the piece; one who logged out, died or changed dimension has changed nothing |
+| `machine` | A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one |
 | `trough-visit` | A visit begins with a forged piece over a bath; lifted off or logged out before the line is drawn, the piece is as it was |
 | `trough-broken` | The smith at the trough can break it while their line is not begun |
+| `trough-emptied` | The water taken out from under a piece ends the visit and changes nothing; another smith can't take it; poured back in, a new line is drawn |
 | `walled` | With a block against every side of the trough no visit begins; with one side free it does; with that one blocked and another free, a click draws a new line |
 | `tempers`, `temper-gone` | Beside the hearth a hard blade warms as the file says and is done at a temper colour; past the last one it is soft again |
 | `forges` | A blade made whole by hand: heats, blows, quench, temper colour, score, and the anvil broken after |

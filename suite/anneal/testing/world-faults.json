@@ -341,6 +341,30 @@
       "to": "if (!may"
     },
     {
+      "name": "a machine works a station as a player does",
+      "key": "anneal/no-machine-at-a-station",
+      "row": "anneal-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "if (machine(server)) return ItemInteractionResult.CONSUME;",
+      "to": ""
+    },
+    {
+      "name": "of two baths the first by its file's name counts, whatever it names",
+      "key": "anneal/the-fluid-before-its-tag",
+      "row": "anneal-baths",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java",
+      "from": "comparing(e -> e.getValue().fluid().tag())",
+      "to": "comparing(e -> false)"
+    },
+    {
+      "name": "the line waits on at a trough whose water was taken out",
+      "key": "anneal/no-bath-no-line",
+      "row": "anneal-trough-emptied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "if (trough.bath().isEmpty()) Plunges.end(player, trough.getBlockPos());",
+      "to": "if (trough.bath().isEmpty()) return;"
+    },
+    {
       "name": "a bath hardens half as hard as its file says",
       "key": "anneal_bath.hardness",
       "row": "anneal-plunges",

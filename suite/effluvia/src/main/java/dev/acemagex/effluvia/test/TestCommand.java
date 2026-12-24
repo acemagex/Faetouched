@@ -32,6 +32,12 @@ final class TestCommand {
                 .then(Commands.literal("liquid").executes(c -> row("liquid", c.getSource(), CloudRows::liquid)))
                 .then(Commands.literal("blast").executes(c -> row("blast", c.getSource(), CloudRows::blast)))
                 .then(Commands.literal("data").executes(c -> row("data", c.getSource(), TestData::row)))
+                .then(Commands.literal("blocks").executes(c -> row("blocks", c.getSource(), ReactionRows::blocks)))
+                .then(Commands.literal("ticks").executes(c -> row("ticks", c.getSource(), ReactionRows::ticks)))
+                .then(Commands.literal("bleach").executes(c -> row("bleach", c.getSource(), ReactionRows::bleach)))
+                .then(Commands.literal("bursts").executes(c -> row("bursts", c.getSource(), ReactionRows::bursts)))
+                .then(Commands.literal("conditions").executes(c -> row("conditions", c.getSource(), ReactionRows::conditions)))
+                .then(Commands.literal("making").executes(c -> start(new ReactionRows.Making())))
                 .then(Commands.literal("cells").executes(c -> row("cells", c.getSource(), CloudRows::cells)))
                 .then(Commands.literal("cost").then(Commands.argument("block", ResourceLocationArgument.id()).executes(c -> row("cost", c.getSource(),
                         s -> CostRows.moves(s, BuiltInRegistries.BLOCK.get(ResourceLocationArgument.getId(c, "block")))))))

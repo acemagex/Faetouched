@@ -16,7 +16,7 @@ relates_to:
 
 Files lie in `data/<namespace>/effluvia/<kind>/<path>.json` and are read on every data load, `/reload` included. The schemas in `suite/effluvia/schemas/` describe every key with its range and default; this page says what they cannot.
 
-The files are read and checked, and nothing acts on them yet.
+The files are read and checked. The [engine](engine.md) carries out gases, reactions and bleaching, but nothing in the game runs it yet; nothing acts on a gas's `effects` or on the other kinds.
 
 ## When a File Is Bad
 

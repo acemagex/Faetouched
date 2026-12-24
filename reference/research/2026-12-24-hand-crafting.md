@@ -67,7 +67,7 @@ Acts worked out from today's placeholder figures and rules, by simulation where 
 
 **2. Carving: the third staff of the same pattern.**
 - **Why:** this is the shortest of the kept crafts, because one press takes a whole layer. What repeats is the order: the same layers and the same careful corners. A chip into the shape ruins the piece, so a slip at the end asks for all of it again.
-- **Change: a rough blank.** Once a player has finished a pattern, a saw or another machine may cut a stave to within two cells of it. The last two layers stay with the hand, always.
+- **Change: a rough blank.** Once a player has finished a pattern, a saw or another machine may cut a stave to within two cells of it. The last two layers stay with the hand, at least until upgrades let a machine finish the piece, if the author allows it for carving.
 - **Why it helps:** the settled rule of ruin then costs the skilled part and not the known one.
 - **It can wait.** It saves some twenty presses. Carving needs its change least of the seven.
 
@@ -85,7 +85,7 @@ Acts worked out from today's placeholder figures and rules, by simulation where 
 
 **5. Sheaf and arrow: the fifth sheaf before a journey.**
 - **Why:** ten seconds is short, and the turning arrow is a real act of timing. But arrows are used up, and three equal parts give the same small puzzle each time.
-- **Change: a true sheaf leaves its setting on the table.** While head, wood and feathers stay the same, one click lays another sheaf of the **middle** grade, a little crooked. True arrows are always tapped, and new parts mean tapping again.
+- **Change: a true sheaf leaves its setting on the table.** While head, wood and feathers stay the same, one click lays another sheaf of the **middle** grade, a little crooked. True arrows are tapped, and new parts mean tapping again.
 - **Why it helps:** it is "by hand once, then the short way", with the best left to the hand. It is still the player's own click in the world. We read that as in the spirit of the author's "keep player interaction true", which was said of moving a finished thing to the next block, not of making one.
 
 **6. Felling: the third tree of a wood-gathering trip, most of all an upright one.**
@@ -105,7 +105,7 @@ Acts worked out from today's placeholder figures and rules, by simulation where 
 | | Proposal | Gain | Risk | Effort |
 |---|---|---|---|---|
 | **1** | **Give the idle grades a use that is felt,** before more strokes are added. Nothing reads a vein's Cut, and Forging and Temper do nothing in use. The bow and the arrow show how: the grade is felt in the shot | Highest: care that changes nothing feels wasted, however good the strokes are | A grade that is too strong makes the craft a duty and upsets the tiers, as [a server owner complained of another mod](https://github.com/phuccom000/Overgeared/issues/130) | Mostly the author's choices; small rules in data |
-| **2** | **Hand over the known work, and only that:** machine-made stock for smithing, a remembered setting for arrows, later rough blanks for carving. Nothing handed over reaches the best grade | High for stock and arrows, low for blanks | Handing over too much, until nobody makes anything | Small for arrows; medium for a powered hammer and blanks |
+| **2** | **Hand over the known work, and only that:** machine-made stock for smithing, a remembered setting for arrows, later rough blanks for carving. Nothing handed over reaches the best grade at first; upgrades lift that where the author allows ([Machines and Handwork](../../knowledge/gameplay/professions/reusable-patterns.md#machines-and-handwork-settled)) | High for stock and arrows, low for blanks | Handing over too much, until nobody makes anything | Small for arrows; medium for a powered hammer and blanks |
 | **3** | **Felling by hand pays a whole log** | High: without it the craft has no reason to be used | It must be settled before the three acts are built, and the whole log is not designed yet | Large |
 | **4** | **Let skill shorten the work:** a spike set true goes home in fewer blows, and a garden keeps its prepared ground | Medium to high: the vein is worked more often than any other craft | A beginner may not see why one wedge goes in faster. The sound must tell | Small for the vein, medium for the garden |
 | **5** | **Let a stroke have a size,** first on the tillering stick | Medium: more choices, about a quarter fewer strokes | A second way of pressing must be learned, with a clear sign of how deep the stroke will go | Small |
@@ -116,6 +116,8 @@ Acts worked out from today's placeholder figures and rules, by simulation where 
 - Never end on a hunt. A piece is done when it is close enough, as the arrow does it: what is still off is drawn large enough to see.
 
 # Questions for the author
+
+**Both answered on 2026-12-24.** 1: picked for each process. Machines can't make the best grades at first, and upgrades lift that, up to full replacement where the author allows it; the rule is in [Machines and Handwork](../../knowledge/gameplay/professions/reusable-patterns.md#machines-and-handwork-settled). 2: A, the vein's Cut. The questions as they were asked:
 
 1. **May a machine or a remembered setting take over work that a player has done once by hand?** A. Yes, but never at the best grade (recommended). B. Only for parts and stock. C. No, the hand does everything.
    - This also bears on your golem, which repeats a recorded piece. Its assessment suggests the quality that the player recorded, never better. Under A it could keep that as the one exception, since it costs a recording and fuel, or stop one grade below.

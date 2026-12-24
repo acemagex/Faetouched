@@ -26,6 +26,8 @@ jobs:
         run: node tools/test-verify-suite.js
       - name: The commit hook's secret scan and this one flag the same
         run: node tools/test-secret-scan-parity.js
+      - name: The visualizer's packages, for its tests and the typings' compile check
+        run: npm ci --prefix visualizer --ignore-scripts --no-audit --no-fund # just what package-lock.json pins; no package's own scripts run
       - name: Run universal verification suite
         run: node tools/verify.js --ci
 

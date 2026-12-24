@@ -111,6 +111,21 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java"
     },
     {
+      "name": "no-machine-at-a-station",
+      "says": "a machine that clicks as a player does, such as Create's deployer, works no station and takes nothing from one",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
+    },
+    {
+      "name": "the-fluid-before-its-tag",
+      "says": "a bath that names the fluid itself counts before one that names a tag it is in",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java"
+    },
+    {
+      "name": "no-bath-no-line",
+      "says": "a smith who takes the water out from under a piece ends their visit, and the piece is as it was",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java"
+    },
+    {
       "name": "the-colour-as-the-stroke-begins",
       "says": "a plunge is judged by the colour the piece had as the smith began to draw it, not by the one at the end of the stroke",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java"
