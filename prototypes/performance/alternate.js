@@ -2,6 +2,8 @@
 //   node prototypes/performance/alternate.js <run> [run ...] --a <phase> --b <phase> [--skip 0.5]
 // Each round of four blocks gives one ratio B/A. The range is where 95% of 4000 resamplings of the rounds fall: if it holds 1.00,
 // this run cannot tell the two apart. The first part of a second of each block is left out, as the switch itself falls into it.
+// Other phases between the four blocks do no harm, so a round may step through more than two states: 3 5 7 10 10 7 5 3.
+// The last lines are the server's: whether what helps the picture costs the world.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -12,13 +14,21 @@ const opt = (name, other) => { const i = argv.indexOf('--' + name); return i < 0
 const a = opt('a'), b = opt('b'), skip = Number(opt('skip', 0.5)) * 1e9;
 if (!argv.length || !a || !b) env.fail('alternate.js <run> [run ...] --a <phase> --b <phase> [--skip seconds]');
 
-function frames(dir) {
-  const names = fs.readFileSync(path.join(dir, 'columns.txt'), 'utf8').split(/\r?\n/)[0].split(' ')[1].split(',');
-  const buf = fs.readFileSync(path.join(dir, 'frames.bin')), w = names.length * 8, cpu = names.indexOf('cpu'), out = [];
+function table(dir, line, file) {
+  const names = fs.readFileSync(path.join(dir, 'columns.txt'), 'utf8').split(/\r?\n/)[line].split(' ')[1].split(',');
+  const buf = fs.readFileSync(path.join(dir, file)), w = names.length * 8;
   const little = buf.readBigInt64LE(0) > 0n && buf.readBigInt64LE(0) < 1n << 60n;
   const at = (i, c) => Number(little ? buf.readBigInt64LE(i * w + c * 8) : buf.readBigInt64BE(i * w + c * 8));
-  const n = Math.floor(buf.length / w);
-  for (let i = 0; i + 1 < n; i++) out.push({ start: at(i, 0), ms: (at(i + 1, 0) - at(i, 0)) / 1e6, cpu: at(i, cpu) / 1e6 });
+  return { n: Math.floor(buf.length / w), at: (i, name) => at(i, names.indexOf(name)) };
+}
+function frames(dir) {
+  const t = table(dir, 0, 'frames.bin'), out = [];
+  for (let i = 0; i + 1 < t.n; i++) out.push({ start: t.at(i, 'start'), ms: (t.at(i + 1, 'start') - t.at(i, 'start')) / 1e6, cpu: t.at(i, 'cpu') / 1e6 });
+  return out;
+}
+function ticks(dir) {
+  const t = table(dir, 1, 'ticks.bin'), out = [];
+  for (let i = 0; i < t.n; i++) out.push({ start: t.at(i, 'start'), ms: t.at(i, 'length') / 1e6, fresh: t.at(i, 'chunksNew') });
   return out;
 }
 
@@ -41,13 +51,13 @@ function range(ratios) {
 
 for (const run of argv) {
   const dir = fs.existsSync(path.join(run, 'columns.txt')) ? run : path.join(env.work(), 'runs', run);
-  const rows = frames(dir);
+  const rows = frames(dir), tickRows = ticks(dir);
   const phases = fs.readFileSync(path.join(dir, 'phases.csv'), 'utf8').split(/\r?\n/).slice(1).filter(Boolean).map((l) => l.split(','));
   const blocks = [];
   phases.forEach((p, i) => {
     if (p[1] !== a && p[1] !== b) return;
     const from = Number(p[2]) + skip, to = i + 1 < phases.length ? Number(phases[i + 1][2]) : Infinity;
-    blocks.push({ side: p[1] === a ? 'a' : 'b', frames: rows.filter((f) => f.start >= from && f.start + f.ms * 1e6 <= to) });
+    blocks.push({ side: p[1] === a ? 'a' : 'b', seconds: (to - from) / 1e9, ticks: tickRows.filter((k) => k.start >= from && k.start < to), frames: rows.filter((f) => f.start >= from && f.start + f.ms * 1e6 <= to) });
   });
   if (!blocks.length || blocks.length % 4) env.fail(`${run}: ${blocks.length} blocks of ${a} and ${b}, not a whole number of rounds of four`);
   const rounds = [];
@@ -66,4 +76,10 @@ for (const run of argv) {
     const more = rounds.filter((x) => x.b[k] > x.a[k]).length, fewer = rounds.filter((x) => x.b[k] < x.a[k]).length;
     console.log(`  ${label.padEnd(38)} A ${A[k].toFixed(1)}  B ${B[k].toFixed(1)}  B more in ${more} rounds, fewer in ${fewer}`);
   }
+  const server = (s) => {
+    const x = blocks.filter((y) => y.side === s), k = x.flatMap((y) => y.ticks), secs = sum(x.map((y) => y.seconds)), long = k.map((y) => y.ms).sort((p, q) => p - q);
+    const fresh = sum(x.map((y) => (y.ticks.length ? y.ticks[y.ticks.length - 1].fresh - y.ticks[0].fresh : 0))); // chunksNew is a running total
+    return `${(k.length / secs).toFixed(1)} ticks a second, median ${(long[long.length >> 1] || 0).toFixed(1)} ms, mean ${(sum(long) / k.length).toFixed(1)} ms, ${(long.filter((y) => y > 50).length * 60 / secs).toFixed(0)} a minute over 50 ms, longest ${(long[long.length - 1] || 0).toFixed(0)} ms, ${(fresh / secs).toFixed(1)} new chunks a second`;
+  };
+  console.log(`  server A ${server('a')}\n  server B ${server('b')}`);
 }

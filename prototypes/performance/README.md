@@ -16,6 +16,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `starved.js` | Whether the late thread was running, blocked, or ready without a processor. |
 | `threads.js` | Which kinds of thread took the processor, phase by phase. |
 | `alternate.js` | Two states that take turns within one run (scenes with `repeat`), with the range of the difference. |
+| `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
 | `programs.js` | Which other programs took processors in one phase of a run. |
 | `pollers.js` | Makes the load of sessions waiting in the queue on purpose, for a pair with and without it. |
 | `ballast.js` | Holds memory, to see what the game does when Windows has little left. |
@@ -49,6 +50,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | Scene | What takes turns |
 |---|---|
 | `ranks.txt`, `ranks-fly.txt` | the priority of Flywheel's helper threads; the first also the server thread's |
+| `steps.txt` | Flywheel's helper threads at four priorities (3, 5, 7, 10) |
 | `ranks2.txt` | the priority of KubeJS's web server, then of C2ME's workers |
 | `flywheel.txt` | Flywheel's backend on and off |
 | `crowd.txt` | the load of sessions waiting in the queue, made by `pollers.js` |
