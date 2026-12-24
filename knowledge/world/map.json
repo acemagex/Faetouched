@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 328,
-  "total_kb": 2069.3,
+  "total_kb": 2069.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2403,7 +2403,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 13895,
+      "bytes": 13974,
       "kb": 13.6,
       "depth": 2,
       "covers": [
@@ -4587,7 +4587,7 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.13.1): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.13.2): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -7085,8 +7085,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 8445,
-      "kb": 8.2,
+      "bytes": 8687,
+      "kb": 8.5,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -7190,7 +7190,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.13.1), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.13.2), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -7235,8 +7235,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2830,
-      "kb": 2.8,
+      "bytes": 3105,
+      "kb": 3,
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",
