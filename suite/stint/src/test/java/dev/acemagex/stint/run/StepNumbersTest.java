@@ -1,6 +1,8 @@
 package dev.acemagex.stint.run;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import dev.acemagex.heddle.api.Target;
@@ -20,10 +22,25 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.Test;
 
 /** 0.17.0: what a step type tells of its state, read off a record's view: from a state in use, a stored one and none yet. */
 class StepNumbersTest {
+
+    /** 0.17.0: a worked block that is a target alone may still be broken by hand, whichever mod's kind found it; a vein may not. */
+    @Test
+    void aBlockAnotherModsKindFindsAloneIsAStationToo() {
+        final TargetId at = new TargetId.AtBlock(new BlockPos(1, 2, 3));
+        assertTrue(Engine.alone(found("heddle:block", at), 1));
+        assertTrue(Engine.alone(found("pollard:tree", at), 1));
+        assertFalse(Engine.alone(found("pollard:tree", at), 2), "several blocks: a vein of its own");
+        assertFalse(Engine.alone(found("heddle:block_blob", at), 1), "a vein of one block stays a vein");
+    }
+
+    private static TargetIdentity found(final String kind, final TargetId at) {
+        return TargetIdentity.of(ResourceLocation.parse(kind), Level.OVERWORLD, at);
+    }
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");
 

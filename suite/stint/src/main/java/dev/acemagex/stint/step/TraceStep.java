@@ -205,6 +205,16 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         ctx.touch();
     }
 
+    /** 0.17.0: a source that goes by where the player stands draws its paths again for whoever takes the stint up, until some of them is traced. */
+    @Override
+    public void resumed(final StepContext<Settings, State> ctx) {
+        if (untouched(ctx.state()) && sources.apply(ctx.settings().source()).map(s -> s.againUntilTraced(ctx.settings().sourceSettings())).orElse(false)) begin(ctx);
+    }
+
+    static boolean untouched(final State state) {
+        return BitSet.valueOf(state.covered()).isEmpty();
+    }
+
     /** 0.17.0: the source's own surface; none, and so the block faces, when it gives none or fails. */
     private Optional<TraceSurface> surface(final StepContext<Settings, State> ctx) {
         try {
