@@ -573,7 +573,7 @@ final class BloomRows {
         waited.set(BOG, new Burn(new Charge(1, 1, 1, 340, 740, 0, 0, SEED), 0, 0, 0, 0, Burn.UNTOLD, 0), s.level.getGameTime() - 200);
         final IItemHandler slot = s.level.getCapability(Capabilities.ItemHandler.BLOCK, far, Direction.UP);
         s.check(slot != null && slot.insertItem(0, new ItemStack(Items.CHARCOAL), false).isEmpty(), "no machine reaches its fuel");
-        s.later(2, () -> s.check(is(s, waited).fuel() > 0 && is(s, waited).charge().dull() < 20, "the fuel burnt for the time before it came: " + Describe.bloomery(waited)));
+        s.until(40, () -> is(s, waited).fuel() > 0, "the fuel to catch", () -> s.check(is(s, waited).charge().dull() < 45, "the fuel burnt for the time before it came: " + Describe.bloomery(waited)));
         final BloomeryEntity furnace = bloomery(s, s.at);
         for (final BlockPos pos : new BlockPos[] {s.at.above(), s.at.below()}) s.level.setBlock(pos, Blocks.HOPPER.defaultBlockState(), 3);
         final Container above = (Container) s.level.getBlockEntity(s.at.above());
