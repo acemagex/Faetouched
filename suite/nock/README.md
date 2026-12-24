@@ -1,10 +1,10 @@
 # Nock
 
-Bow making by hand, from the stave to the strung bow. NeoForge 1.21.1 (`nock`, package `dev.acemagex.nock`, version `0.1.0`, MIT).
+Bow making by hand, from the rough bow to the strung one. NeoForge 1.21.1 (`nock`, package `dev.acemagex.nock`, version `0.2.0`, MIT).
 
-**Status:** tillering works, with placeholder numbers, models and sounds. Roughing out, stringing, the finished bow and arrows are not built.
+**Status:** tillering, stringing and the finished bow work, with placeholder numbers, models and sounds. Roughing out and arrows are not built.
 
-Try it with `/nock setup`: hold the use key on the bow to draw it, let go when it creaks, look for the part that stays flat, and scrape it with the drawknife (attack key). Draw again, until the bow holds a full draw.
+Try it with `/nock setup`: hold the use key on the bow to draw it, let go when it creaks, look for the part that stays flat, and scrape it with the drawknife (attack key). Draw again, until the bow holds a full draw. Then hold the use key with a bowstring, and let go when the tip meets the loop.
 
 ## Dependencies
 

@@ -379,6 +379,30 @@
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
       "from": "if (stringing != null) slippedOff();",
       "to": "if (stringing != null) strung(puller);"
+    },
+    {
+      "name": "a finished bow goes into a full pack",
+      "key": "nock/a-full-pack-drops-it",
+      "row": "nock-string-full",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "else ItemHandlerHelper.giveItemToPlayer(player, bow);",
+      "to": "else if (!player.getInventory().add(bow)) player.drop(bow, false);"
+    },
+    {
+      "name": "two worn longbows make a plain one",
+      "key": "nock/two-worn-make-none",
+      "row": "nock-shoots",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/NockItems.java",
+      "from": ".durability(384).setNoRepair()",
+      "to": ".durability(384)"
+    },
+    {
+      "name": "a changed save makes a stick busy",
+      "key": "nock/no-pull-is-kept",
+      "row": "nock-saved",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "        if (level == null || !level.isClientSide()) return;\n",
+      "to": ""
     }
   ]
 }

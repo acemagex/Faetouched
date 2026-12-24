@@ -169,6 +169,16 @@
       "name": "silence-strings-nothing",
       "says": "a hand that is not heard from strings nothing",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "a-full-pack-drops-it",
+      "says": "a finished bow that finds no room lies at the bowyer's feet, a creative player's too",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "two-worn-make-none",
+      "says": "two worn longbows cannot be put together in a crafting grid, which would forget their shot",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/NockItems.java"
     }
   ]
 }

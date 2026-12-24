@@ -23,7 +23,7 @@ depends_on:
 | `client` | Drawing the bow and the words, and handing Heddle what can be picked |
 | `command`, `test` | `/nock`, `/nockc` and the server rows |
 
-Every number is in `rules/Figures`.
+Every number is in `rules/Figures`, but for what a longbow's shot does, which is in `rules/Shot`.
 
 ## The Bend Rule
 
@@ -55,13 +55,14 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 | While it is there, a quarter of a second either way | Strung: the longbow is in the hand, one bowstring is gone |
 | Well past it | Strung, less true by 1% a tick, 15% at most. The weight stays |
 
-- **A hand that is lost strings nothing**: a screen that opens, a key release that never comes, a string swapped for another item. The loop slips off.
+- **A hand that is lost strings nothing**: a key release that never comes, a string swapped for another item, a player who dies or leaves. The loop slips off.
+- **A screen that opens counts as letting go.** The game lifts every key then, and Heddle's picker tells of the key before it looks at the screen, so its cancel never comes.
 - **The player's delay is taken off** (at most the quarter second), since what they saw was that old.
 - A bow that bears no full draw takes no string, and says so.
 
 ## The Longbow
 
-`nock:longbow` is the game's bow in every way but three, which its component `nock:shot` (`weight`, `trueness`) sets when it is strung:
+`nock:longbow` is the game's bow in a player's hands, but for three things, which its component `nock:shot` (`weight`, `trueness`) sets when it is strung:
 
 | Property | Sets | From | To |
 |---|---|---|---|
@@ -69,7 +70,9 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 | Weight | Ticks to a full draw (the game's: 20) | 16 | 26 |
 | Trueness | How far the arrow strays beside the game's bow | double | a quarter |
 
-`LongbowItem` tells the game how long its own bow would have been drawn, so an arrow's power and what other mods hear of the shot are as for that bow. One without the component shoots as the game's. It takes the game's bow enchantments.
+`LongbowItem` tells the game how long its own bow would have been drawn, so an arrow's power and what other mods hear of the shot are as for that bow. One without the component shoots as the game's. It takes the game's bow enchantments. Two worn ones cannot be put together in a crafting grid, which would forget what they were.
+
+**Not as the game's bow yet:** the hand in first person is drawn back over the game's 20 ticks whatever the weight; the other hand stays in view during a draw; a skeleton shoots with it at its own speed and spread.
 
 ## The Tillering Stick
 
@@ -106,7 +109,7 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 | `/nock setup tillered` | A stick two blocks ahead with a tillered bow on it, three bowstrings and a second tillered bow in your pack |
 | `/nock bow` | A rough bow |
 | `/nock longbow <weight> <trueness>` | A longbow with that shot, such as `1.15 0.9` |
-| `/nock look` | What the **server** makes of the nearest stick, or of the bow in your hand |
+| `/nock look` | What the **server** makes of the nearest stick, or of the bow or longbow in your hand |
 | `/nockc look` | The same line, worked out by the **client**, with how many bows can be picked and how often a bend was worked out |
 
 ## Art and Sound Files

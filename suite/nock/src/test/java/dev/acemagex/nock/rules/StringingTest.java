@@ -60,6 +60,15 @@ class StringingTest {
         assertEquals(0, s.draw(-20, F));
     }
 
+    /** What somebody saw is older than what the server knows: held as long as they thought, never longer, and by no more than is allowed. */
+    @Test
+    void theirDelayIsTakenOff() {
+        assertEquals(43, Stringing.seen(45, 100, F));
+        assertEquals(45, Stringing.seen(45, 0, F));
+        assertEquals(45 - F.meetSpare(), Stringing.seen(45, 60_000, F));
+        assertEquals(45, Stringing.seen(45, -100, F));
+    }
+
     private static double tip(final double draw) {
         final BowShape.Spot[] limb = BowShape.limb(EVEN, 1, draw);
         return limb[limb.length - 1].y();

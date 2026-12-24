@@ -25,6 +25,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -66,6 +68,7 @@ public final class Rows {
         ROWS.put("strings", Rows::strings);
         ROWS.put("string-slips", Rows::stringSlips);
         ROWS.put("string-strains", Rows::stringStrains);
+        ROWS.put("string-full", Rows::stringFull);
     }
 
     private Rows() {
@@ -321,8 +324,14 @@ public final class Rows {
         s.press(p);
         s.later(to(1) + 5, () -> {
             final CompoundTag tag = s.stick().saveWithFullMetadata(s.level.registryAccess());
+            s.check(!tag.contains("pulled"), "since when it is drawn is not saved: " + tag);
             final BlockEntity again = BlockEntity.loadStatic(s.at, s.level.getBlockState(s.at), tag, s.level.registryAccess());
             s.check(again instanceof StickEntity stick && stick.pull().isEmpty() && stick.bow().filter(b -> b.equals(s.bow())).isPresent(), "read back: " + (again instanceof StickEntity stick ? stick.bow() + ", " + stick.pull() : again));
+            s.letGo(p);
+            tag.putLong("pulled", 0);
+            tag.putLong("bent", 0);
+            s.stick().loadWithComponents(tag, s.level.registryAccess());
+            s.check(!s.stick().busy(), "a changed save makes the stick busy with nobody's hand: " + Describe.stick(s.stick()));
             s.ok("");
         });
     }
@@ -358,6 +367,11 @@ public final class Rows {
         s.press(p);
         s.use(p, s.at);
         s.check(s.stick().pull().isEmpty() && s.bow().equals(before) && p.getMainHandItem().isEmpty(), "touched nothing: " + Describe.stick(s.stick()));
+        s.withEven();
+        p.setShiftKeyDown(false);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(NockItems.BOWSTRING.get()));
+        s.press(p);
+        s.check(!s.stick().busy(), "nor strung one: " + Describe.stick(s.stick()));
         s.ok("");
     }
 
@@ -500,7 +514,7 @@ public final class Rows {
                 s.press(p);
                 s.later(F.meetTicks(), () -> {
                     s.loses(p);
-                    whole(s, p, "a screen opened at the right moment");
+                    whole(s, p, "the client lost the hand at the right moment");
                     s.press(p);
                     s.later(F.meetTicks(), () -> {
                         final ItemStack string = p.getMainHandItem();
@@ -541,14 +555,36 @@ public final class Rows {
         });
     }
 
+    /** With no room for it the finished bow lies at their feet, in creative mode too. */
+    private static void stringFull(final Scene s) {
+        final FakePlayer p = stringer(s, "nock-string-full", 2);
+        for (int i = 0; i < p.getInventory().items.size(); i++) if (p.getInventory().items.get(i).isEmpty()) p.getInventory().items.set(i, new ItemStack(Items.TORCH, 64));
+        s.withEven();
+        s.press(p);
+        s.later(F.meetTicks(), () -> {
+            s.letGo(p);
+            s.check(made(p).isEmpty() && s.dropped(NockItems.LONGBOW.get()) == 1, "it lies there: " + s.dropped(NockItems.LONGBOW.get()));
+            p.setGameMode(GameType.CREATIVE);
+            s.withEven();
+            s.press(p);
+            s.later(F.meetTicks(), () -> {
+                s.letGo(p);
+                s.check(s.stick().held().isEmpty() && s.dropped(NockItems.LONGBOW.get()) == 2, "and a creative player's: " + s.dropped(NockItems.LONGBOW.get()));
+                s.ok("");
+            });
+        });
+    }
+
     // ---- the finished bow --------------------------------------------------------------------------------------------
 
     /** Forty arrows from each of four bows: how fast they leave, how far they stray, and when a draw is full. */
     private static void shoots(final Scene s) {
         final FakePlayer p = s.bowyer("nock-shoots");
         final ItemStack plain = new ItemStack(NockItems.LONGBOW.get());
-        final Volley game = Volley.of(s, p, plain, 20);
-        s.check(Math.abs(game.speed() - 3) < 0.05 && game.crits() == Volley.ARROWS, "without a shot of its own it shoots as the game's: " + game);
+        final Volley game = Volley.of(s, p, new ItemStack(Items.BOW), 20);
+        final Volley unmarked = Volley.of(s, p, plain, 20);
+        s.check(Math.abs(game.speed() - unmarked.speed()) < 0.05 && unmarked.crits() == game.crits() && Math.abs(unmarked.stray() / game.stray() - 1) < 0.4
+                && Volley.of(s, p, plain, 19).crits() == 0, "without a shot of its own it shoots as the game's: " + unmarked + ", not " + game);
         final Shot heavy = new Shot(1.15, 0.9);
         final Shot light = new Shot(0.5, 0.4);
         final Volley fast = Volley.of(s, p, NockItems.longbow(heavy), heavy.drawTicks());
@@ -560,6 +596,7 @@ public final class Rows {
         s.check(early.crits() == 0 && early.speed() < fast.speed(), "and not a tick before: " + early);
         final ItemStack worn = p.getMainHandItem();
         s.check(worn.getDamageValue() == Volley.ARROWS, "each arrow wears it by one: " + worn.getDamageValue());
+        s.check(s.level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(worn.copy(), worn.copy())), s.level).isEmpty(), "two worn ones make no plain one");
         s.ok(fast + ", " + slow);
     }
 

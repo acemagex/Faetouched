@@ -35,6 +35,11 @@ public record Stringing(long start) {
         return held <= f.meetTicks() + f.meetSpare() ? End.STRUNG : End.STRAINED;
     }
 
+    /** How long somebody held it as they saw it, who hears of the world this many milliseconds late and is heard as late. Only so much is allowed them. */
+    public static long seen(final long held, final int latency, final Figures f) {
+        return held - Math.clamp(latency / 50, 0, f.meetSpare());
+    }
+
     /** The trueness it costs to have held it so long. */
     public static double strain(final long held, final Figures f) {
         return Math.clamp((held - f.meetTicks() - f.meetSpare()) * f.strain(), 0, f.mostStrain());
