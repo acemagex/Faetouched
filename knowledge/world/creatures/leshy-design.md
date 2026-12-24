@@ -58,7 +58,7 @@ relates_to:
 - **Broken** (its guard, by [Cantrip](../../../suite/cantrip/docs/index.md)) it staggers: it stands and does nothing until its guard is back, in the middle of a gore too, but never in the air. Without Cantrip 0.6.0 it gores with neither stun nor stagger.
 - **Grabs** whom it has caught at less than a sprint, or finds within 4 blocks once it has turned back from a gore: it reaches out, and whoever is still within 4 blocks as its hand shuts, 11 ticks later, is lifted. It walks with them to the nearest wall or tree three blocks high within 24 blocks and throws them at it; with none, or none it gets to in 160 ticks, it throws them the way it faces. The wall does the harm (6), its hand none.
 - **Getting free:** whoever is in its hand can still strike it, and 15 half hearts from them make it let go; it is also let go if it dies, staggers or is calmed. After a throw, a miss or a lost hold it stands and breathes for 20 ticks, and does not grab again for 60. All these numbers are placeholders.
-- **Leads its hounds** ([Hunting Together](hunting-together.md)): with a pack about it, it asks for the room to gore from 13 blocks off, they clear its way, and none bites meanwhile. Alone it gores as ever.
+- **Leads its hounds** ([Hunting Together](hunting-together.md)): with a pack about it, it asks for the room to gore 15 ticks before its head goes down, they clear its way, and none bites meanwhile. Alone it gores as ever.
 - **Out of reach** (author call, 176 A): it stares, looks for a way once, then leaves them be for 20 seconds, unless they hurt it or come near.
 - **Led out of its area** (by `/leshy come`), it jogs home once it is calm.
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh.

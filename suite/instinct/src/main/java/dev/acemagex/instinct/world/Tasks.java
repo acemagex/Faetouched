@@ -285,8 +285,8 @@ final class Tasks {
             }
             if (since < (crosses ? LOOKS : going.equals("no_way") || partly && !way.isDone() ? NO_WAY_AGAIN : way.isDone() ? 2 : AGAIN)) return null;
             if (!mob.onGround() && !mob.isInLiquid()) return null; // the game finds no way from the air
+            if (!life.mayLook()) return null;
             looked = life.age;
-            life.looks++;
             stood = mob.position();
             aim = to;
             final boolean was = straight || crosses;
@@ -338,6 +338,8 @@ final class Tasks {
         private final Vec3 from;
         private final int began;
         private int tried = -AGAIN;
+        /** Places it may yet try before it rests from trying. */
+        private int tries;
         private boolean goes;
         private boolean waits;
 
@@ -365,22 +367,30 @@ final class Tasks {
             if (waits) return null;
             final boolean there = life.mob.getNavigation().isDone();
             if (once && (goes && there || life.age - began >= LONGEST)) return Ended.DONE;
-            if (!there || life.age - tried < AGAIN) return null;
+            if (!there) return null;
+            if (tries == 0) {
+                if (life.age - tried < AGAIN) return null;
+                tries = TRIES;
+            }
+            if (!life.mayLook()) return null;
             tried = life.age;
             final Vec3 round = settings.get("round") == null ? from : life.where(settings.get("round"));
             goes = round != null && pick(round, life.number(settings.get("within"), 10));
+            if (goes || round == null) tries = 0;
             return null;
         }
 
+        /** Sets out for a place at random. One way is searched for in a tick and no more: ten in one would hold the server up. */
         private boolean pick(final Vec3 round, final double within) {
             final Mob mob = life.mob;
-            for (int i = 0; i < TRIES; i++) {
+            while (tries > 0) {
+                tries--;
                 final double turn = mob.getRandom().nextDouble() * Math.PI * 2;
                 final double far = within * Math.sqrt(mob.getRandom().nextDouble());
                 final BlockPos at = BlockPos.containing(round.x + Math.cos(turn) * far, mob.getY(), round.z + Math.sin(turn) * far);
                 if (!mob.level().isLoaded(at) || !life.inArea(Vec3.atBottomCenterOf(at))) continue;
                 final Path path = mob.getNavigation().createPath(at, 1);
-                if (path != null && path.getNodeCount() > 1 && within >= flat(path.getTarget(), round) && mob.getNavigation().moveTo(path, 1.0)) return true;
+                return path != null && path.getNodeCount() > 1 && within >= flat(path.getTarget(), round) && mob.getNavigation().moveTo(path, 1.0);
             }
             return false;
         }

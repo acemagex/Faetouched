@@ -96,6 +96,25 @@ test("its tree's body file says the paces, clips and boxes that are drawn", () =
   assert.deepStrictEqual([body.boxes.upright[1], body.boxes.hunched[1], body.boxes.all_fours[1]], high);
 });
 
+test('it asks for the turn to gore in time for its way to be cleared, and never so early that the turn goes back unused', () => {
+  const tree = JSON.parse(text('data/faetouched/instinct/leshy.tree.json')), within = JSON.parse(text('data/faetouched/instinct/leshy.group.json')).begin_within;
+  const door = tree.states['hunt.sprint'].go.find((g) => g.to === 'gore').when;
+  const asks = new Function('f', `with (f) { return ${door.replace(/\band\b/g, '&&')} }`);
+  // ticks from its asking to the gore, as it gains on them by so many blocks a tick; the turn is given at once
+  const waits = (closing) => {
+    let asked = null;
+    const f = Object.fromEntries(Object.entries(tree.numbers).map(([k, n]) => [k, n.value]));
+    Object.assign(f, { closing, since_gore: 999, rise: 0, off: 0, ahead: 'open', now: 0 });
+    Object.defineProperty(f, 'turn', { get: () => { asked ??= f.now; return true; } });
+    for (f.gap = 28; f.gap > 0; f.gap -= closing, f.now++) if (asks(f)) return f.now - asked;
+    return null;
+  };
+  for (const closing of [0.03, 0.07, 0.15, 0.25, gait.paces.sprint.blocksPerTick]) {
+    const n = waits(closing);
+    assert.ok(n >= 10 && n < within, `gaining ${closing} a tick it asks ${n} ticks before, and a turn lasts ${within}`);
+  }
+});
+
 test("a clip its tree plays is shown once, from when it is told until it is over", () => {
   const s = startup(), mob = { tickCount: 1, xo: 0, yo: 0, zo: 0, yBodyRot: 0, yBodyRotO: 0, getX: () => 0, getY: () => 0, getZ: () => 0, getStringUuid: () => 'lands', isVehicle: () => false, getSyncedData: () => null, level: { getTime: () => mob.tickCount, getEntity: () => null } };
   s.global.leshyMind = () => ({ clip: () => (mob.tickCount >= 20 && mob.tickCount < 52 ? '3 20 land_feet' : ''), boxed: () => true });

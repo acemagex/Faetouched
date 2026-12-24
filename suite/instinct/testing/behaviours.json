@@ -281,6 +281,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "ways-shared",
+      "says": "a crowd that sets out at once looks for its ways a few in a tick",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
       "name": "pack-turns",
       "says": "members of a group strike one at a time, no more in a round than fit",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
@@ -339,6 +344,16 @@
       "name": "way-asked",
       "says": "a way asked for by anyone else changes nothing of where it goes",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "pack-meets",
+      "says": "two groups with no leader of the kind that leads become one where they meet",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-looks",
+      "says": "however many groups hunt, one looks who does what in a tick, and none waits long",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
     },
     {
       "name": "pack-strays",

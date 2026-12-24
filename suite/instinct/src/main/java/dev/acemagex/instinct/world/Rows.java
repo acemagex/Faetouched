@@ -103,12 +103,15 @@ final class Rows {
         rows.put("closing", this::closing);
         rows.put("hit", this::hit);
         rows.put("hit-not", this::hitNot);
+        rows.put("crowd", this::crowd);
         rows.put("pack-first", this::packFirst);
         rows.put("pack", this::pack);
         rows.put("pack-still", this::packStill);
         rows.put("way-asked", this::wayAsked);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-alone", this::packAlone);
+        rows.put("pack-meet", this::packMeet);
+        rows.put("pack-many", this::packMany);
         rows.put("grip-not", this::gripNot);
         rows.put("grip", this::grip);
         rows.put("grip-ends", this::gripEnds);
@@ -1299,6 +1302,29 @@ final class Rows {
         });
     }
 
+    /** Forty who begin to hunt in one tick look for their ways a few at a time, and none waits long. */
+    private void crowd(final Script s) {
+        final Plot plot = s.plot;
+        final List<Mob> husks = new ArrayList<>();
+        final int[] had = new int[1];
+        final int[] most = new int[1];
+        s.run(() -> {
+            for (int i = 0; i < 40; i++) husks.add(plot.put(EntityType.HUSK, 2 + i % 10));
+        }).after(20, () -> {
+            check(looks(husks) == 0, () -> "before anyone was there they looked " + looks(husks) + " times");
+            plot.join("mobbed", 25);
+        }).when("all of them to look for a way", 40, () -> {
+            final int n = looks(husks);
+            most[0] = Math.max(most[0], n - had[0]);
+            had[0] = n;
+            return husks.stream().allMatch(h -> life(h).looks > 0);
+        }, () -> check(most[0] <= Minds.WAYS, () -> "they looked " + most[0] + " times in one tick"));
+    }
+
+    private int looks(final List<Mob> of) {
+        return of.stream().mapToInt(m -> life(m).looks).sum();
+    }
+
     /** Right under whom it comes to it is not there while it may yet get up to them; where nobody offers a way up, it is. */
     private void crossAbove(final Script s) {
         final Plot plot = s.plot;
@@ -1439,9 +1465,9 @@ final class Rows {
             int pairs = 0;
             for (int i = 1; i < h.blows.size(); i++) {
                 final int gap = h.blows.get(i) - h.blows.get(i - 1);
-                round = gap < 40 ? round + 1 : 1;
+                round = gap < 38 ? round + 1 : 1; // a blow may land two ticks after the mark that its turn counts
                 if (round == 2) pairs++;
-                check(gap >= 10 && round <= 2, () -> "blows at " + h.blows);
+                check(gap >= 8 && round <= 2, () -> "blows at " + h.blows);
             }
             check(pairs > 0, () -> "never two in one round: " + h.blows);
             check(parts.containsAll(List.of("behind", "drive", "feint")), () -> "it had only the parts " + parts);
@@ -1491,7 +1517,7 @@ final class Rows {
         }, () -> {
             final List<Integer> after = h.blows.stream().filter(b -> b > died[0] + 14).toList();
             check(after.get(0) > died[0] + 55, () -> "one bites while they scatter: it died at " + died[0] + ", blows at " + h.blows);
-            for (int i = 1; i < after.size(); i++) if (after.get(i) - after.get(i - 1) < 40) throw new Failed("they strike together with no leader: " + h.blows);
+            for (int i = 1; i < after.size(); i++) if (after.get(i) - after.get(i - 1) < 38) throw new Failed("they strike together with no leader: " + h.blows);
         });
     }
 
@@ -1517,6 +1543,45 @@ final class Rows {
             place(s.plot, h.bear, 2);
             place(s.plot, h.ocelots.get(0), 38);
         }).when("it to be alone again", 30, () -> h.says(h.ocelots.get(0), "leader") == null, () -> { });
+    }
+
+    /** Two groups led by one of their own become one where they meet, and stay it. */
+    private void packMeet(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] two = new Mob[2];
+        s.run(() -> {
+            two[0] = plot.put(EntityType.OCELOT, 2);
+            two[1] = plot.put(EntityType.OCELOT, 34);
+            plot.join("met by two", 20).player.setGameMode(GameType.CREATIVE); // somebody near, so that they think in every tick
+        }).after(4, () -> {
+            for (final Mob o : two) check(life(o).member.size() == 1, () -> "they are together from afar: " + plot.say());
+            place(plot, two[1], 8);
+        }).when("them to be one group", 60, () -> life(two[0]).member.size() == 2, () -> { }).after(45, () -> {
+            check(life(two[0]).member.leader() == null && two[0].getStringUUID().equals(life(two[1]).member.leader()), () -> "the older group's does not lead: " + plot.say());
+            check(life(two[0]).member.size() == 2, () -> "they part again: " + plot.say());
+        });
+    }
+
+    /** Five groups that hunt at once: one looks who does what in a tick, and each member has had something to do soon. */
+    private void packMany(final Script s) {
+        final Plot plot = s.plot;
+        final List<Mob> ocelots = new ArrayList<>();
+        final java.util.Set<Mob> had = new java.util.HashSet<>();
+        final int[] looks = new int[1];
+        s.run(() -> {
+            plot.yard(LONG - 1);
+            plot.join("hunted by five", 24);
+        }).after(SPARED, () -> {
+            for (int i = -2; i <= 2; i++) plot.put(EntityType.POLAR_BEAR, plot.at(6).add(0, 0, 4 * i), m -> { });
+            for (int i = -2; i <= 2; i++) for (final int x : new int[] {5, 7}) ocelots.add(plot.put(EntityType.OCELOT, plot.at(x).add(0, 0, 4 * i), m -> { }));
+        }).after(2, () -> {
+            for (final Mob o : ocelots) check(life(o).member.size() == 3, () -> "they are not five groups of three: " + plot.say());
+        }).when("each to have a part", 80, () -> {
+            check(minds.packs.looks <= 1, () -> minds.packs.looks + " groups look in one tick");
+            looks[0] += minds.packs.looks;
+            for (final Mob o : ocelots) if (!life(o).member.part().equals("none") || state(o).equals("bite")) had.add(o);
+            return had.size() == ocelots.size();
+        }, () -> check(looks[0] >= 5, () -> "only " + looks[0] + " looks gave them all a part"));
     }
 
     /** What forty hunters take of the server's time. The bound is a boss's budget each: the design asks a tenth of it. */
