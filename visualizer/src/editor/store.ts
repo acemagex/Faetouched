@@ -2,13 +2,16 @@
 // what the mod's own loader says of them, and the saves. createEditor('magic') makes one; it lives as
 // long as the page, so nothing is lost when the author looks at another tab, and its drafts are kept in this browser.
 import { create, type StoreApi, type UseBoundStore } from 'zustand'
-import { isObject, type Json } from './json.ts'
+import { idFault } from './ids.ts'
+import { isObject, sameJson, type Json } from './json.ts'
 import { problems, type Problem } from './plain.ts'
 import { Schemas, starter } from './schema.ts'
-import { change, changes, EMPTY_SESSION, fileKey, isStale, rebase, redo, reviveSession, undo, type Disk, type DiskFile, type Draft, type Session } from './session.ts'
+import { change, changes, EMPTY_SESSION, fileKey, isStale, keepDrafts, keptDrafts, prune, rebase, redo, undo, valueNow, type Disk, type DiskFile, type Draft, type Session } from './session.ts'
 import type { CheckAnswer, FileChange, JudgeState, Loaded, SaveAnswer, SavedNote, Verdict } from './wire.ts'
 
 const ASK_MS = 700
+/** How often a check that is being got ready is looked at again. */
+const BUSY_MS = 3000
 
 export interface EditorState {
   /** off: a built copy without the dev server, where nothing can be read or saved. */
@@ -21,6 +24,8 @@ export interface EditorState {
   /** The files of the layers below: shown, copied from, never written. */
   lower: Disk
   session: Session
+  /** Whether the browser could keep the drafts. */
+  kept: boolean
   judge: JudgeState
   /** What the mod's loader made of the drafts, and of which. */
   verdict: Verdict | null
@@ -63,11 +68,13 @@ export type Editor = UseBoundStore<StoreApi<EditorState>> & { readonly sourceNam
 async function post<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   if (!(res.headers.get('content-type') ?? '').includes('json')) throw new Error(`The dev server gave no answer (HTTP ${res.status}). Is it running?`)
-  return (await res.json()) as T
+  const got = (await res.json()) as T & { error?: unknown }
+  if (!res.ok) throw new Error(typeof got.error === 'string' ? got.error : `HTTP ${res.status}`)
+  return got
 }
 
 export function createEditor(name: string): Editor {
-  const kept = `faetouched-editor-${name}`
+  const prefix = `faetouched-editor-${name}`
   const url = `/__files/${name}`
   /** The schemas' findings by value: a value never changes, so neither do they. */
   const found = new WeakMap<object, Problem[]>()
@@ -84,19 +91,23 @@ export function createEditor(name: string): Editor {
   }
   const readKept = () => {
     try {
-      return reviveSession(localStorage.getItem(kept))
+      return keptDrafts(localStorage, prefix)
     } catch {
       return EMPTY_SESSION
     }
   }
 
   const store = create<EditorState>((set, get) => {
-    const put = (session: Session) => {
+    const put = (next: Session) => {
+      const { session: old, disk, lower, kept } = get()
+      const session = { ...next, drafts: prune(next.drafts, disk, lower) }
       set({ session, answer: null })
       try {
-        localStorage.setItem(kept, JSON.stringify({ drafts: session.drafts }))
+        // After a failure all of them are written again.
+        keepDrafts(localStorage, prefix, kept ? old.drafts : {}, session.drafts)
+        set({ kept: true })
       } catch {
-        // Not kept past this page.
+        set({ kept: false })
       }
       clearTimeout(timer)
       timer = setTimeout(() => void get().ask(), ASK_MS)
@@ -105,8 +116,9 @@ export function createEditor(name: string): Editor {
       const { session, disk, lower } = get()
       const key = fileKey(kind, id)
       const draft = session.drafts[key]
-      if (draft) return draft
-      return { kind, id, value: disk[key]?.value ?? lower[key]?.value ?? null, base: disk[key]?.rev ?? null }
+      // Taken out, with the same file in a layer below: what shows is that one, and a change makes a copy of it.
+      if (draft) return draft.value === null ? { ...draft, value: lower[key]?.value ?? null } : draft
+      return { kind, id, value: valueNow(key, {}, disk, lower) ?? null, base: disk[key]?.rev ?? null }
     }
     const step = (label: string, drafts: Record<string, Draft | undefined>, fold?: string) => put(change(get().session, label, drafts, Date.now(), fold))
     const wire = (d: Draft): FileChange => ({ kind: d.kind, id: d.id, value: d.value, base: d.base })
@@ -136,6 +148,7 @@ export function createEditor(name: string): Editor {
       disk: {},
       lower: {},
       session: readKept(),
+      kept: true,
       judge: { ready: false },
       verdict: null,
       asking: false,
@@ -162,15 +175,15 @@ export function createEditor(name: string): Editor {
         // The schemas' findings hang on a value and on the schemas: new ones only when these changed.
         const same = old && JSON.stringify(old.schemas) === JSON.stringify(got.schemas)
         set({ status: 'ready', error: undefined, loaded: got, schemas: same ? get().schemas : new Schemas(got.schemas), ...split(got.files, got.layers), saves: got.saves, judge: got.judge })
+        const { session, disk, lower } = get()
+        const drafts = prune(session.drafts, disk, lower)
+        if (drafts !== session.drafts) put({ ...session, drafts })
         void get().ask()
       },
 
       value(kind, id) {
         const { session, disk, lower } = get()
-        const key = fileKey(kind, id)
-        const draft = session.drafts[key]
-        if (draft) return draft.value ?? lower[key]?.value
-        return disk[key]?.value ?? lower[key]?.value
+        return valueNow(fileKey(kind, id), session.drafts, disk, lower)
       },
 
       ids(kind) {
@@ -181,8 +194,10 @@ export function createEditor(name: string): Editor {
       },
 
       problems(kind, id) {
-        const { schemas, loaded } = get()
+        const { schemas, loaded, session, disk } = get()
+        const key = fileKey(kind, id)
         const value = get().value(kind, id)
+        if (value === undefined && !session.drafts[key] && disk[key]?.error) return [{ at: [], text: `The file is no JSON: ${disk[key].error}` }]
         if (!schemas || !loaded || !isObject(value)) return []
         let list = found.get(value)
         if (!list) found.set(value, (list = problems(schemas, schemas.root(loaded.kinds[kind]), value)))
@@ -193,16 +208,18 @@ export function createEditor(name: string): Editor {
         const draft = begin(kind, id)
         if (draft.value === null) return
         const value = make(draft.value)
-        if (value !== draft.value) step(label, { [fileKey(kind, id)]: { ...draft, value } }, fold && `${kind}|${id} ${fold}`)
+        if (!sameJson(value, draft.value)) step(label, { [fileKey(kind, id)]: { ...draft, value } }, fold && `${kind}|${id} ${fold}`)
       },
 
       add(kind, id, value, from) {
-        const { schemas, loaded, disk, session } = get()
+        const { schemas, loaded, disk, lower, session } = get()
         const key = fileKey(kind, id)
         if (!schemas || !loaded) return 'The files are not loaded yet.'
+        const fault = idFault(id)
+        if (fault) return fault
         if (get().value(kind, id) !== undefined && !get().lower[key]) return `There is a ${kind.replace(/_/g, ' ')} ${id} already.`
         if (session.drafts[key]?.value || disk[key]) return `There is a ${kind.replace(/_/g, ' ')} ${id} already.`
-        step(`New ${kind.replace(/_/g, ' ')} ${id}`, { [key]: { kind, id, value: value ?? starter(schemas, schemas.root(loaded.kinds[kind])), base: null, ...(from ? { from } : {}) } })
+        step(`New ${kind.replace(/_/g, ' ')} ${id}`, { [key]: { kind, id, value: value ?? lower[key]?.value ?? starter(schemas, schemas.root(loaded.kinds[kind])), base: null, ...(from ? { from } : {}) } })
         return null
       },
 
@@ -228,11 +245,12 @@ export function createEditor(name: string): Editor {
         step(keys.length === 1 ? `Drop the changes of ${keys[0].split('|')[1]}` : 'Drop the changes', Object.fromEntries(keys.map((k) => [k, undefined])))
       },
 
+      // Not while a save is on its way: its answer is about the drafts it was sent.
       undo() {
-        put(undo(get().session))
+        if (!get().saving) put(undo(get().session))
       },
       redo() {
-        put(redo(get().session))
+        if (!get().saving) put(redo(get().session))
       },
 
       changed() {
@@ -246,7 +264,13 @@ export function createEditor(name: string): Editor {
         set({ asking: true })
         try {
           const a = await post<CheckAnswer>(`${url}/check`, { files })
-          if (mine === asked) set({ asking: false, judge: a.judge, verdict: a.verdict ?? null })
+          if (mine !== asked) return
+          set({ asking: false, judge: a.judge, verdict: a.verdict ?? null })
+          // It is being got ready, which can take its time: asked again until it is.
+          if (a.judge.busy) {
+            clearTimeout(timer)
+            timer = setTimeout(() => void get().ask(), BUSY_MS)
+          }
         } catch (e) {
           if (mine === asked) set({ asking: false, verdict: null, judge: { ready: false, why: e instanceof Error ? e.message : String(e) } })
         }
@@ -258,6 +282,7 @@ export function createEditor(name: string): Editor {
           set({ judge: await post<JudgeState>(`${url}/ready`, {}) })
         } catch (e) {
           set({ judge: { ready: false, why: e instanceof Error ? e.message : String(e) } })
+          return
         }
         void get().ask()
       },

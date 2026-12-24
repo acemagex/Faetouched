@@ -18,6 +18,7 @@ export function Pick({
   disabled,
   mono,
   className,
+  whole,
 }: {
   value: string
   choices: readonly Choice[]
@@ -29,23 +30,39 @@ export function Pick({
   disabled?: boolean
   mono?: boolean
   className?: string
+  /** Only a whole name counts: what is typed is told when it is picked, or when the box is left. For a choice that brings or drops other settings. */
+  whole?: boolean
 }) {
   // Until something is typed the whole list shows, whatever the box holds.
   const [typed, setTyped] = useState(false)
   const input = useRef<HTMLInputElement>(null)
-  const shown = useMemo(() => search(choices, typed ? value : ''), [choices, typed, value])
+  const [open, setOpen] = useState(false)
+  // With `whole`, what stands in the box before it counts.
+  const [own, setOwn] = useState<string>()
+  const text = own ?? value
+  const tell = () => {
+    if (own !== undefined && own !== value) onChange(own)
+    setOwn(undefined)
+  }
+  const shown = useMemo(() => search(choices, typed ? text : ''), [choices, typed, text])
   const more = !typed && choices.length > MOST
   return (
     <Autocomplete.Root
       items={choices}
       filteredItems={shown}
-      value={value}
+      value={text}
       onValueChange={(v, details) => {
-        setTyped(details.reason === 'input-change')
+        // With its list shut, Escape would empty the box: nothing is lost by a key that only closes things.
+        if (details.reason === 'escape-key') return
+        const typing = details.reason === 'input-change'
+        setTyped(typing)
+        if (whole && typing) return setOwn(v)
+        setOwn(undefined)
         onChange(v)
       }}
-      onOpenChange={(open) => {
-        if (!open) setTyped(false)
+      onOpenChange={(now) => {
+        setOpen(now)
+        if (!now) setTyped(false)
       }}
       itemToStringValue={(c: Choice) => c.value}
       openOnInputClick
@@ -58,6 +75,11 @@ export function Pick({
           aria-invalid={invalid || undefined}
           placeholder={placeholder}
           spellCheck={false}
+          data-own-undo={own !== undefined || undefined}
+          onBlur={tell}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !open) tell()
+          }}
           className={cn(BOX, 'pr-8', mono && 'font-mono text-xs')}
         />
         <ChevronsUpDown className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground" />

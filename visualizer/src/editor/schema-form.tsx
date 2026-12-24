@@ -1,7 +1,7 @@
 // A form drawn from a mod's own JSON schema (schema.ts): one row for each setting, with the control its type asks
 // for, its help text and what is wrong with it beneath it. It knows no mod: what a page adds is what the lists hold
 // (`choices`), and, if it likes, its own row for one kind of place (`row`).
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, Braces, ChevronRight, Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,7 @@ import type { Choice } from './ids.ts'
 import { BOX, Pick } from './pick.tsx'
 import type { Problem } from './plain.ts'
 import { humanize, pointsAt, setSwitch, starter, type Schemas, type Shape, type Where } from './schema.ts'
+import { readNumber } from './typed.ts'
 
 export interface RowProps {
   at: At
@@ -32,6 +33,8 @@ export interface FormProps {
   choices?(kind: string): readonly Choice[]
   /** A page's own control at a place, or null for the form's. */
   row?(props: RowProps): ReactNode | null
+  /** A place the page shows in its own way, elsewhere: the form leaves it out. */
+  skip?(at: At): boolean
   readOnly?: boolean
 }
 
@@ -96,21 +99,35 @@ const plainName = (shape: Shape, key: string) => shape.title ?? humanize(key)
 
 /** An object's settings: one row each, chips for what may be added, and rows with a name of their own where any key goes. */
 function Group({ where, at, value, flat }: { where: Where; at: At; value: Json; /** Without the line at its side: the whole file, or a box of its own. */ flat?: boolean }) {
-  const { schemas, onEdit, readOnly, byAt } = useForm()
+  const { schemas, onEdit, readOnly, byAt, skip } = useForm()
   const shape = useMemo(() => schemas.shape(where, value), [schemas, where, value])
-  if (!isObject(value) || (shape.props.length === 0 && !shape.rest)) return <Field where={where} at={at} value={value} label="Value" bare />
+  // Where the schema says nothing of other keys, any may stand: the mod may know more than its schema says.
+  const other: Where | null = shape.rest === false ? null : (shape.rest ?? [])
+  if (!isObject(value) || (shape.props.length === 0 && shape.rest === false)) return <Field where={where} at={at} value={value} label="Value" bare />
   const listed = new Set(shape.props.map((p) => p.key))
-  const open = shape.props.filter((p) => !shape.shut.includes(p.key))
-  const here = shape.props.filter((p) => Object.hasOwn(value, p.key) || (p.required && !shape.shut.includes(p.key)) || byAt.has(atKey([...at, p.key])))
+  const props = shape.props.filter((p) => !skip?.([...at, p.key]))
+  const open = props.filter((p) => !shape.shut.includes(p.key))
+  const here = props.filter((p) => Object.hasOwn(value, p.key) || (p.required && !shape.shut.includes(p.key)) || byAt.has(atKey([...at, p.key])))
   const absent = open.filter((p) => !here.includes(p))
-  const own = Object.keys(value).filter((k) => !listed.has(k))
+  const own = Object.keys(value).filter((k) => !listed.has(k) && !skip?.([...at, k]))
   const add = (key: string, w: Where) => onEdit(`Add ${humanize(key)}`, (v) => setAt(v, [...at, key], starter(schemas, w)))
+  /** Another choice: its settings come, and those that belong only to the old one go. Gives the names of the ones that went. */
+  const choose = (key: string, s: Shape, next: string): readonly string[] => {
+    // A slip of the hand is no choice: it is said to be wrong, and takes nothing with it.
+    const known = narrowed(s, shape.switches.get(key) ?? []).some((o) => o.value === next)
+    const dropped = known ? setSwitch(schemas, where, value, key, next).dropped : []
+    onEdit(`${humanize(key)}: ${next}${dropped.length > 0 ? `, without ${dropped.map(humanize).join(', ').toLowerCase()}` : ''}`, (v) => {
+      const now = getAt(v, at) as JsonObject
+      return setAt(v, at, known ? setSwitch(schemas, where, now, key, next).value : { ...now, [key]: next })
+    })
+    return dropped
+  }
   return (
     <div className={cn('space-y-2.5', !flat && 'border-l-2 border-border/70 pl-3')}>
       {here.map((p) => {
         const s = schemas.shape(p.where, value[p.key])
-        // A key that can only be one thing ("format": 1) is no question to ask, as long as it is that.
-        if (s.fixed !== undefined && sameJson(value[p.key], s.fixed) && !shape.switches.has(p.key)) return null
+        // A needed key that can only be one thing ("format": 1) is no question to ask, as long as it is that.
+        if (p.required && s.fixed !== undefined && sameJson(value[p.key], s.fixed) && !shape.switches.has(p.key)) return null
         return (
           <Row
             key={p.key}
@@ -122,16 +139,16 @@ function Group({ where, at, value, flat }: { where: Where; at: At; value: Json; 
             options={shape.switches.get(p.key)}
             onAdd={() => add(p.key, p.where)}
             onRemove={p.required && !shape.shut.includes(p.key) ? undefined : () => onEdit(`Take out ${humanize(p.key)}`, (v) => removeAt(v, [...at, p.key]))}
-            onSwitch={shape.switches.has(p.key) ? (next, fold) => onEdit(`${humanize(p.key)}: ${String(next)}`, (v) => setAt(v, at, setSwitch(schemas, where, getAt(v, at) as JsonObject, p.key, next).value), fold) : undefined}
+            onSwitch={shape.switches.has(p.key) ? (next) => choose(p.key, s, next) : undefined}
           />
         )
       })}
       {own.map((key, i) =>
-        shape.rest ? (
+        other ? (
           <Row
             // The row stays while its name is typed: its place among the others is what it is known by.
             key={`own-${i}`}
-            where={shape.rest}
+            where={other}
             at={[...at, key]}
             value={value[key]}
             label={humanize(key)}
@@ -139,10 +156,10 @@ function Group({ where, at, value, flat }: { where: Where; at: At; value: Json; 
             onRemove={() => onEdit(`Take out ${key}`, (v) => removeAt(v, [...at, key]))}
           />
         ) : (
-          <Row key={key} where={[]} at={[...at, key]} value={value[key]} label={humanize(key)} unknown={shape.rest === false} onRemove={() => onEdit(`Take out ${key}`, (v) => removeAt(v, [...at, key]))} />
+          <Row key={key} where={[]} at={[...at, key]} value={value[key]} label={humanize(key)} unknown onRemove={() => onEdit(`Take out ${key}`, (v) => removeAt(v, [...at, key]))} />
         ),
       )}
-      {!readOnly && (absent.length > 0 || shape.rest) && (
+      {!readOnly && (absent.length > 0 || other) && (
         <div className="flex flex-wrap items-center gap-1">
           {absent.map((p) => {
             const s = schemas.shape(p.where, undefined)
@@ -152,16 +169,17 @@ function Group({ where, at, value, flat }: { where: Where; at: At; value: Json; 
               </Button>
             )
           })}
-          {shape.rest && (
+          {other && (
             <Button
               type="button"
               variant="outline"
               size="xs"
               disabled={Object.hasOwn(value, '')}
-              onClick={() => onEdit('Add an entry', (v) => setAt(v, [...at, ''], starter(schemas, shape.rest as Where)))}
+              title={shape.rest ? undefined : 'The schema leaves other settings open here: for one the mod knows and the form doesn\'t.'}
+              onClick={() => onEdit('Add an entry', (v) => setAt(v, [...at, ''], starter(schemas, other)))}
               className="border-dashed font-normal text-muted-foreground"
             >
-              <Plus /> Entry
+              <Plus /> {shape.rest ? 'Entry' : 'Another setting'}
             </Button>
           )}
         </div>
@@ -174,23 +192,25 @@ function Group({ where, at, value, flat }: { where: Where; at: At; value: Json; 
 /** The name of an entry in a group where any name goes: a list of what it can be, where the schema says. */
 function KeyBox({ at, name, keys }: { at: At; name: string; keys: Where | null }) {
   const { schemas, onEdit, readOnly, byAt, value, choices } = useForm()
-  const [text, setText] = useState(name)
-  useEffect(() => setText(name), [name])
+  const [refused, setRefused] = useState<string>()
+  useEffect(() => setRefused(undefined), [name])
   const shape = useMemo(() => (keys ? schemas.shape(keys, name) : null), [schemas, keys, name])
   const siblings = getAt(value, at)
   const list = useMemo(() => {
     const all = shape ? listOf(shape, choices) : []
     return isObject(siblings) ? all.filter((c) => c.value === name || !Object.hasOwn(siblings, c.value)) : all
   }, [shape, choices, siblings, name])
-  const taken = text !== name && isObject(siblings) && Object.hasOwn(siblings, text)
   const change = (next: string) => {
-    setText(next)
-    if (isObject(siblings) && !Object.hasOwn(siblings, next)) onEdit(`Name ${next}`, (v) => renameKey(v, at, name, next), `${atKey(at)} name`)
+    if (next === name || !isObject(siblings)) return
+    if (Object.hasOwn(siblings, next)) return setRefused(next)
+    onEdit(`Name ${next}`, (v) => renameKey(v, at, name, next))
+    // JSON objects put whole numbers first: the rows change places, so nothing typed next may land in another one.
+    if (/^\d+$/.test(next)) setTimeout(() => (document.activeElement as HTMLElement | null)?.blur())
   }
   return (
     <div className="min-w-0 space-y-1">
-      <Pick value={text} choices={list} onChange={change} label="Name" placeholder="Name" mono disabled={readOnly} invalid={taken || byAt.has(atKey([...at, name]))} />
-      {taken && <p className="text-xs font-medium text-destructive">There is one of this name already.</p>}
+      <Pick value={name} choices={list} onChange={change} whole label="Name" placeholder="Name" mono disabled={readOnly} invalid={refused !== undefined || byAt.has(atKey([...at, name]))} />
+      {refused !== undefined && <p className="text-xs font-medium text-destructive">There is a {refused} already, so this one keeps its name.</p>}
     </div>
   )
 }
@@ -219,7 +239,7 @@ function Row({
   options?: Shape['options']
   onAdd?(): void
   onRemove?(): void
-  onSwitch?(next: string, fold: string): void
+  onSwitch?(next: string): readonly string[]
 }) {
   const { schemas, readOnly } = useForm()
   const shape = useMemo(() => schemas.shape(where, value), [schemas, where, value])
@@ -297,13 +317,15 @@ function listOf(shape: Shape, choices?: (kind: string) => readonly Choice[]): Ch
 }
 
 /** One value: the control its type asks for. */
-function Field({ where, at, value, label, options, onSwitch, bare, flat }: { where: Where; at: At; value: Json; label: string; options?: Shape['options']; onSwitch?(next: string, fold: string): void; bare?: boolean; flat?: boolean }) {
+function Field({ where, at, value, label, options, onSwitch, bare, flat }: { where: Where; at: At; value: Json; label: string; options?: Shape['options']; onSwitch?(next: string): readonly string[]; bare?: boolean; flat?: boolean }) {
   const { schemas, row } = useForm()
-  const shape = useMemo(() => schemas.shape(where, value), [schemas, where, value])
+  // Which form was picked, for as long as the value itself does not tell.
+  const [picked, setPicked] = useState<number>()
+  const shape = useMemo(() => schemas.shape(where, value, picked), [schemas, where, value, picked])
   const control = (
     <>
-      {shape.forms.length > 1 && <FormChooser shape={shape} at={at} label={label} />}
-      {options ? <TextBox at={at} value={value} shape={{ ...shape, options: narrowed(shape, options) }} label={label} onSwitch={onSwitch} /> : <Control where={where} at={at} value={value} shape={shape} label={label} bare={bare} flat={flat} />}
+      {shape.forms.length > 1 && <FormChooser shape={shape} at={at} label={label} onPick={setPicked} />}
+      {options && onSwitch ? <SwitchBox at={at} value={value} shape={{ ...shape, options: narrowed(shape, options) }} label={label} onSwitch={onSwitch} /> : <Control where={where} at={at} value={value} shape={shape} label={label} bare={bare} flat={flat} />}
     </>
   )
   const own = row?.({ at, value, shape, label, control })
@@ -315,12 +337,13 @@ function Field({ where, at, value, label, options, onSwitch, bare, flat }: { whe
 
 /** The choices that lead somewhere, and any the field's own list adds. */
 function narrowed(shape: Shape, switches: Shape['options']): Shape['options'] {
-  const more = shape.options.filter((o) => !switches.some((x) => x.value === o.value))
-  return [...switches.map((o) => ({ value: o.value, about: o.about ?? shape.options.find((x) => x.value === o.value)?.about })), ...more]
+  // The field's own list says what may stand here; what each choice leads to only adds a line on it.
+  if (shape.options.length === 0) return switches
+  return shape.options.map((o) => ({ value: o.value, about: o.about ?? switches.find((x) => x.value === o.value)?.about }))
 }
 
 /** Which of several forms a value takes: "a number" or "a rule". */
-function FormChooser({ shape, at, label }: { shape: Shape; at: At; label: string }) {
+function FormChooser({ shape, at, label, onPick }: { shape: Shape; at: At; label: string; onPick(form: number): void }) {
   const { schemas, onEdit, readOnly } = useForm()
   return (
     <div className="inline-flex max-w-full flex-wrap gap-0.5 rounded-lg border bg-muted/40 p-0.5" role="group" aria-label={`What ${label} is`}>
@@ -331,7 +354,11 @@ function FormChooser({ shape, at, label }: { shape: Shape; at: At; label: string
           title={f.about}
           disabled={readOnly}
           aria-pressed={i === shape.form}
-          onClick={() => i !== shape.form && onEdit(`${label}: ${f.label}`, (v) => setAt(v, at, starter(schemas, f.where)))}
+          onClick={() => {
+            if (i === shape.form) return
+            onPick(i)
+            onEdit(`${label}: ${f.label}`, (v) => setAt(v, at, starter(schemas, f.begin)))
+          }}
           className={cn('rounded-md px-2 py-0.5 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50', i === shape.form && 'bg-background font-medium text-foreground shadow-sm')}
         >
           {f.label}
@@ -345,7 +372,11 @@ function Control({ where, at, value, shape, label, bare, flat }: { where: Where;
   const { onEdit, readOnly, byAt } = useForm()
   const types = shape.types ?? []
   const has = (t: string) => (types as string[]).includes(t)
-  if (isObject(value) && (shape.props.length > 0 || shape.rest)) return <Group where={where} at={at} value={value} flat={flat} />
+  // A number's box stays one while it is typed in, whatever stands in it for a moment.
+  const wasNumber = useRef(false)
+  const typing = wasNumber.current
+  wasNumber.current = false
+  if (isObject(value) && (shape.props.length > 0 || shape.rest !== false)) return <Group where={where} at={at} value={value} flat={flat} />
   if (Array.isArray(value) && (shape.items || shape.types === null)) return <ListField at={at} value={value} shape={shape} label={label} />
   if (typeof value === 'boolean' || (types.length === 1 && has('boolean'))) {
     return (
@@ -355,10 +386,16 @@ function Control({ where, at, value, shape, label, bare, flat }: { where: Where;
       </div>
     )
   }
-  // "permanent", chosen among the forms: there is no more to say.
-  if (shape.forms.length > 1 && shape.fixed !== undefined && sameJson(value, shape.fixed)) return null
+  // "permanent", chosen among the forms or the only thing there is: there is no more to say.
+  if (shape.fixed !== undefined && sameJson(value, shape.fixed)) return shape.forms.length > 1 ? null : <code className="block py-1.5 font-mono text-xs">{String(shape.fixed)}</code>
   const text = typeof value === 'string'
-  if (typeof value === 'number' || (text && (has('number') || has('integer')) && !has('string'))) return <NumberBox at={at} value={value} shape={shape} label={label} />
+  const number = has('number') || has('integer')
+  // Nothing says whether it is a number or a text: what is typed does.
+  const either = shape.options.length === 0 && shape.patterns.length === 0 && pointsAt(shape) === undefined && (number ? has('string') : types.length === 0)
+  if (typeof value === 'number' || (text && (typing || either || (number && !has('string'))))) {
+    wasNumber.current = true
+    return <NumberBox at={at} value={value} shape={shape} label={label} either={either} />
+  }
   if (text && (types.length === 0 || has('string'))) return <TextBox at={at} value={value} shape={shape} label={label} />
   // Nothing the form can draw (or a value of the wrong type): its JSON.
   return <JsonBox value={value} label={label} invalid={byAt.has(atKey(at))} readOnly={readOnly} onChange={(next) => onEdit(label, (v) => setAt(v, at, next), atKey(at))} rows={bare ? 8 : 3} />
@@ -372,29 +409,29 @@ function limits(s: Shape): string {
   return words.filter(Boolean).join(', ')
 }
 
-/** A number as it is typed: "-", "1." and an empty box are steps on the way. */
-function NumberBox({ at, value, shape, label }: { at: At; value: Json; shape: Shape; label: string }) {
+/** A number as it is typed: "-", "1." and an empty box are steps on the way. `either`: a text may stand here too, and is said to be one. */
+function NumberBox({ at, value, shape, label, either }: { at: At; value: Json; shape: Shape; label: string; either?: boolean }) {
   const { onEdit, readOnly, byAt } = useForm()
   const [text, setText] = useState(String(value))
-  const read = (t: string): Json => (t.trim() !== '' && Number.isFinite(Number(t.replace(',', '.'))) ? Number(t.replace(',', '.')) : t)
   useEffect(() => {
-    if (!sameJson(read(text), value)) setText(String(value))
+    if (!sameJson(readNumber(text), value)) setText(String(value))
     // Only another value from outside (undo, say) changes what is typed.
   }, [value])
   return (
     <div className="flex items-center gap-2">
       <input
         value={text}
-        inputMode="decimal"
+        inputMode={either ? undefined : 'decimal'}
         aria-label={label}
         aria-invalid={byAt.has(atKey(at)) || undefined}
         disabled={readOnly}
-        className={cn(BOX, 'max-w-36 tabular-nums')}
+        className={cn(BOX, 'tabular-nums', either ? 'max-w-72' : 'max-w-36')}
         onChange={(e) => {
           setText(e.target.value)
-          onEdit(label, (v) => setAt(v, at, read(e.target.value)), atKey(at))
+          onEdit(label, (v) => setAt(v, at, readNumber(e.target.value)), atKey(at))
         }}
       />
+      {either && typeof value === 'string' && value !== '' && <span className="text-xs text-muted-foreground">text</span>}
       {limits(shape) && <span className="text-xs text-muted-foreground">{limits(shape)}</span>}
       {shape.start !== undefined && !sameJson(shape.start, value) && <span className="text-xs text-muted-foreground">{String(shape.start)} if left out</span>}
     </div>
@@ -404,10 +441,32 @@ function NumberBox({ at, value, shape, label }: { at: At; value: Json; shape: Sh
 /** A pattern that takes a colour like #7fd4ff. */
 const isColour = (s: Shape) => s.patterns.some((p) => p.includes('#') && p.includes('{6}'))
 
-function TextBox({ at, value, shape, label, onSwitch }: { at: At; value: Json; shape: Shape; label: string; onSwitch?(next: string, fold: string): void }) {
+/** A choice that decides which other settings there are. Only a whole name counts, and what went with the old one is named. */
+function SwitchBox({ at, value, shape, label, onSwitch }: { at: At; value: Json; shape: Shape; label: string; onSwitch(next: string): readonly string[] }) {
+  const { readOnly, byAt, choices } = useForm()
+  const list = useMemo(() => listOf(shape, choices), [shape, choices])
+  const [went, setWent] = useState<{ from: string; names: readonly string[] }>()
+  const text = typeof value === 'string' ? value : JSON.stringify(value)
+  const choose = (next: string) => {
+    const names = onSwitch(next)
+    setWent(names.length > 0 ? { from: next, names } : undefined)
+  }
+  return (
+    <div className="space-y-1">
+      <Pick value={text} choices={list} onChange={choose} whole label={label} mono invalid={byAt.has(atKey(at))} disabled={readOnly} />
+      {went?.from === text && (
+        <p className="text-xs text-hl" role="status">
+          Taken out, since {went.from} has no place for it: {went.names.map((n) => humanize(n).toLowerCase()).join(', ')}. Ctrl+Z brings it back.
+        </p>
+      )}
+    </div>
+  )
+}
+
+function TextBox({ at, value, shape, label }: { at: At; value: Json; shape: Shape; label: string }) {
   const { onEdit, readOnly, byAt, choices } = useForm()
   const list = useMemo(() => listOf(shape, choices), [shape, choices])
-  const set = (next: string) => (onSwitch ? onSwitch(next, atKey(at)) : onEdit(label, (v) => setAt(v, at, next), atKey(at)))
+  const set = (next: string) => onEdit(label, (v) => setAt(v, at, next), atKey(at))
   const invalid = byAt.has(atKey(at))
   const text = typeof value === 'string' ? value : JSON.stringify(value)
   if (list.length > 0) return <Pick value={text} choices={list} onChange={set} label={label} mono invalid={invalid} disabled={readOnly} />
@@ -477,7 +536,8 @@ function ListField({ at, value, shape, label }: { at: At; value: Json[]; shape: 
 }
 
 /** A value as its JSON, for what no form can draw and for whoever would rather type it. */
-export function JsonBox({ value, label, onChange, rows = 10, invalid, readOnly }: { value: Json; label: string; onChange(value: Json): void; rows?: number; invalid?: boolean; readOnly?: boolean }) {
+/** `onChange` may say why it does not take a value. */
+export function JsonBox({ value, label, onChange, rows = 10, invalid, readOnly }: { value: Json; label: string; onChange(value: Json): string | void; rows?: number; invalid?: boolean; readOnly?: boolean }) {
   const [text, setText] = useState(() => JSON.stringify(value, null, 2))
   const [error, setError] = useState<string>()
   useEffect(() => {
@@ -499,21 +559,22 @@ export function JsonBox({ value, label, onChange, rows = 10, invalid, readOnly }
           aria-label={`${label}, as JSON`}
           aria-invalid={invalid || error !== undefined || undefined}
           spellCheck={false}
+          // While it is no JSON its text is only here: Ctrl+Z is the box's own until then.
+          data-own-undo={error !== undefined || undefined}
           disabled={readOnly}
           className={cn(BOX, 'h-auto resize-y pr-8 font-mono text-xs leading-relaxed')}
           onChange={(e) => {
             setText(e.target.value)
             try {
               const next = JSON.parse(e.target.value) as Json
-              setError(undefined)
-              onChange(next)
+              setError(onChange(next) || undefined)
             } catch (x) {
-              setError(x instanceof Error ? x.message : String(x))
+              setError(`not JSON yet, ${x instanceof Error ? x.message : String(x)}`)
             }
           }}
         />
       </div>
-      {error && <p className="text-xs font-medium text-destructive">Not JSON yet, so nothing is changed: {error}</p>}
+      {error && <p className="text-xs font-medium text-destructive">Nothing is changed: {error}</p>}
     </div>
   )
 }

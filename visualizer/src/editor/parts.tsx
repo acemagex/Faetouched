@@ -5,12 +5,12 @@ import { Braces, CircleAlert, History, ListTree, LoaderCircle, Plus, Redo2, Save
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { isObject, sameJson } from './json.ts'
+import { isObject } from './json.ts'
 import { idFault, idFrom, type Choice } from './ids.ts'
 import { ReviewDialog, SavesList } from './review.tsx'
 import { JsonBox, SchemaForm, type FormProps } from './schema-form.tsx'
 import { humanize } from './schema.ts'
-import { fileKey, isChange } from './session.ts'
+import { fileKey, isChange, isStale } from './session.ts'
 import type { Editor } from './store.ts'
 
 const words = (kind: string) => kind.replace(/_/g, ' ')
@@ -25,6 +25,8 @@ export function useEditorPage(editor: Editor): void {
       const back = key === 'z' && !e.shiftKey
       const forth = key === 'y' || (key === 'z' && e.shiftKey)
       if (!back && !forth) return
+      // A box whose text the editor doesn't hold (a search, a half-typed JSON) takes its own steps back.
+      if (e.target instanceof Element && e.target.closest('[data-own-undo]')) return
       e.preventDefault()
       if (back) editor.getState().undo()
       else editor.getState().redo()
@@ -45,10 +47,10 @@ export function EditorBar({ editor, onShow, children }: { editor: Editor; onShow
   return (
     <div className="border-b bg-card/40 px-3 py-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <Button type="button" variant="ghost" size="sm" disabled={!last} title={last ? `Undo: ${last.label} (Ctrl+Z)` : 'Nothing to undo'} onClick={() => s.undo()}>
+        <Button type="button" variant="ghost" size="sm" disabled={!last || s.saving} title={last ? `Undo: ${last.label} (Ctrl+Z)` : 'Nothing to undo'} onClick={() => s.undo()}>
           <Undo2 /> Undo
         </Button>
-        <Button type="button" variant="ghost" size="sm" disabled={!next} title={next ? `Redo: ${next.label} (Ctrl+Y)` : 'Nothing to redo'} onClick={() => s.redo()}>
+        <Button type="button" variant="ghost" size="sm" disabled={!next || s.saving} title={next ? `Redo: ${next.label} (Ctrl+Y)` : 'Nothing to redo'} onClick={() => s.redo()}>
           <Redo2 /> Redo
         </Button>
         {children}
@@ -61,6 +63,7 @@ export function EditorBar({ editor, onShow, children }: { editor: Editor; onShow
           <Save /> {n === 0 ? 'Nothing to save' : `Compare and save (${n})`}
         </Button>
       </div>
+      {!s.kept && n > 0 && <p className="mt-1 text-xs font-medium text-destructive">This browser can't keep your drafts: save before you close the page.</p>}
       {saves && (
         <div className="mt-1.5 max-h-48 overflow-y-auto rounded-md border bg-background/60 p-2">
           <SavesList editor={editor} />
@@ -78,7 +81,7 @@ function JudgeNote({ editor }: { editor: Editor }) {
   if (judge.busy || asking)
     return (
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground" role="status">
-        <LoaderCircle className="size-3.5 animate-spin" /> {judge.busy ? 'Getting the mod’s check ready…' : 'Checking…'}
+        <LoaderCircle className="size-3.5 animate-spin" /> {judge.busy ? (judge.why ?? 'Getting the mod’s check ready…') : 'Checking…'}
       </span>
     )
   if (!judge.ready)
@@ -115,7 +118,7 @@ export function FileList({ editor, kind, open, onOpen, nameOf }: { editor: Edito
   const shown = all.filter((id) => `${id} ${nameOf?.(kind, id) ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()))
   return (
     <div className="flex min-h-0 flex-col">
-      {all.length > 8 && <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${all.length}`} aria-label={`Search the ${words(kind)} files`} className="mb-1 h-7 shrink-0 text-xs md:text-xs" />}
+      {all.length > 8 && <Input data-own-undo value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${all.length}`} aria-label={`Search the ${words(kind)} files`} className="mb-1 h-7 shrink-0 text-xs md:text-xs" />}
       <ul className="min-h-0 flex-1 overflow-y-auto">
         {shown.map((id) => {
           const key = fileKey(kind, id)
@@ -169,6 +172,7 @@ export function NewFile({ editor, kind, namespace, copyOf, onMade }: { editor: E
     <form onSubmit={submit} className="space-y-0.5">
       <div className="flex gap-1">
         <Input
+          data-own-undo
           value={text}
           onChange={(e) => {
             setText(e.target.value)
@@ -188,7 +192,7 @@ export function NewFile({ editor, kind, namespace, copyOf, onMade }: { editor: E
 }
 
 /** One file: its form, or its JSON for whoever would rather type it, with what the mod's own loader says of it. */
-export function FileView({ editor, kind, id, choices, row, title, children }: { editor: Editor; kind: string; id: string; choices?: FormProps['choices']; row?: FormProps['row']; title?: ReactNode; children?: ReactNode }) {
+export function FileView({ editor, kind, id, choices, row, skip, title, children }: { editor: Editor; kind: string; id: string; choices?: FormProps['choices']; row?: FormProps['row']; skip?: FormProps['skip']; title?: ReactNode; children?: ReactNode }) {
   const s = editor()
   const [asJson, setAsJson] = useState(false)
   const key = fileKey(kind, id)
@@ -218,6 +222,10 @@ export function FileView({ editor, kind, id, choices, row, title, children }: { 
               {disk.path} is no JSON: {disk.error}
             </p>
             <pre className="max-h-96 overflow-auto rounded-md border p-2 font-mono text-xs">{disk.text}</pre>
+            <p>Mend it in a text editor and load this page again, or take it out here (a save can be taken back).</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => s.remove(kind, id)}>
+              <Trash2 /> Take it out
+            </Button>
           </>
         ) : (
           <p className="text-muted-foreground">There is no {words(kind)} {id}.</p>
@@ -228,23 +236,24 @@ export function FileView({ editor, kind, id, choices, row, title, children }: { 
   const said = (s.verdict?.refused ?? []).filter((r) => r.kind === kind && r.id === id)
   const remarks = (s.verdict?.remarks ?? []).filter((r) => r.kind === kind && r.id === id)
   const changed = draft !== undefined && isChange(draft, disk)
+  const out = draft?.value === null
   const about = s.schemas.shape(where, value).about
   return (
     <div className="space-y-3">
       <header className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="min-w-0 font-heading text-lg leading-tight font-semibold break-words">{title ?? id}</h2>
-          {changed && <span className="rounded-full bg-hl/15 px-2 py-0.5 text-xs font-medium text-hl">{disk ? 'Changed, not saved' : 'New, not saved'}</span>}
+          {changed && <span className="rounded-full bg-hl/15 px-2 py-0.5 text-xs font-medium text-hl">{out ? 'Taken out with the next save' : disk ? 'Changed, not saved' : 'New, not saved'}</span>}
           <span className="ml-auto flex gap-0.5">
             <Button type="button" variant="ghost" size="xs" aria-pressed={asJson} onClick={() => setAsJson(!asJson)}>
               {asJson ? <ListTree /> : <Braces />} {asJson ? 'As a form' : 'As JSON'}
             </Button>
             {changed && disk && (
               <Button type="button" variant="ghost" size="xs" onClick={() => s.discard([key])} title="As it is on disk">
-                <Undo2 /> Drop changes
+                <Undo2 /> {out ? 'Keep it after all' : 'Drop changes'}
               </Button>
             )}
-            {(disk || draft) && (
+            {(disk || draft) && !out && (
               <Button type="button" variant="ghost" size="xs" className="hover:text-destructive" onClick={() => s.remove(kind, id)}>
                 <Trash2 /> Take out
               </Button>
@@ -255,8 +264,20 @@ export function FileView({ editor, kind, id, choices, row, title, children }: { 
           <code className="font-mono break-all">{disk?.path ?? (lower && !draft ? lower.path : `${s.loaded.layers.find((l) => l.write)?.dir}/${id.replace(':', `/${s.loaded.folders[kind]}/`)}.json`)}</code>
           {lower && !disk && (draft ? ': a change here makes the pack’s own copy, which replaces the mod’s' : ` · from ${s.loaded.layers.find((l) => l.id === lower.layer)?.label}; a change makes the pack’s own copy`)}
         </p>
+        {out && <p className="text-xs text-hl">What you see is {s.loaded.layers.find((l) => l.id === lower?.layer)?.label ?? 'the mod'}’s own file, which holds again after the save. A change here makes a copy of it for the pack.</p>}
         {about && <p className="max-w-prose text-xs leading-snug text-muted-foreground">{about}</p>}
       </header>
+      {draft && changed && isStale(draft, disk) && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-hl/50 bg-hl/10 px-2.5 py-1.5 text-sm">
+          <span className="min-w-0 flex-1">This file has changed on disk since you began. What you see is your version.</span>
+          <Button type="button" variant="outline" size="xs" onClick={() => s.keepMine(key)}>
+            Go on with mine
+          </Button>
+          <Button type="button" variant="outline" size="xs" onClick={() => s.discard([key])}>
+            Take the file’s
+          </Button>
+        </div>
+      )}
       {(said.length > 0 || remarks.length > 0) && (
         <ul className="space-y-1">
           {said.map((r) => (
@@ -273,9 +294,9 @@ export function FileView({ editor, kind, id, choices, row, title, children }: { 
       )}
       {children}
       {asJson ? (
-        <JsonBox key={key} value={value} label={id} rows={16} onChange={(next) => isObject(next) && !sameJson(next, value) && s.edit(kind, id, `${id} as JSON`, () => next, 'json')} />
+        <JsonBox key={key} value={value} label={id} rows={16} onChange={(next) => (isObject(next) ? s.edit(kind, id, `${id} as JSON`, () => next, 'json') : 'a file is a group of settings, { } around them.')} />
       ) : (
-        <SchemaForm key={key} schemas={s.schemas} where={where} value={value} problems={problems} choices={choices} row={row} onEdit={(label, make, fold) => s.edit(kind, id, label, make, fold)} />
+        <SchemaForm key={key} schemas={s.schemas} where={where} value={value} problems={problems} choices={choices} row={row} skip={skip} onEdit={(label, make, fold) => s.edit(kind, id, label, make, fold)} />
       )}
       {asJson && problems.length > 0 && (
         <ul className="space-y-0.5 text-xs font-medium text-destructive">

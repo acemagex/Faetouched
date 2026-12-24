@@ -14,7 +14,7 @@ const BAD_SEGMENT = /^(\.+|con|prn|aux|nul|com\d|lpt\d)(\.|$)/
 /** Why an ID can't name a file, or nothing. */
 export function idFault(id: string): string | undefined {
   if (!ID.test(id)) return `“${id}” can't be a file's ID: small letters, digits, _ - . and /, with its namespace and a colon before it.`
-  if (id.split(/[:/]/).some((s) => BAD_SEGMENT.test(s))) return `“${id}” can't be a file's name on every computer.`
+  if (id.split(/[:/]/).some((s) => BAD_SEGMENT.test(s) || s.endsWith('.'))) return `“${id}” can't be a file's name on every computer.`
   return undefined
 }
 

@@ -55,6 +55,25 @@ export function fileKey(kind: string, id: string): string {
   return `${kind}|${id}`
 }
 
+/** The drafts that say something else than the files do. One that says the same is no draft: kept, it would undo what others change later. */
+export function prune(drafts: Drafts, disk: Disk, lower: Disk): Drafts {
+  const same = Object.entries(drafts).filter(([key, d]) => {
+    if (disk[key]) return !isChange(d, disk[key])
+    const under = lower[key]?.value
+    return d.value === null || (under !== undefined && sameJson(d.value, under))
+  })
+  if (same.length === 0) return drafts
+  return Object.fromEntries(Object.entries(drafts).filter(([key]) => !same.some(([k]) => k === key)))
+}
+
+/** What a file holds now: the draft, else the topmost file. Undefined when there is none, or when that file is no JSON. */
+export function valueNow(key: string, drafts: Drafts, disk: Disk, lower: Disk): Json | undefined {
+  const draft = drafts[key]
+  if (draft) return draft.value ?? lower[key]?.value
+  // A broken file still stands before the one under it, in the game too.
+  return disk[key] ? disk[key].value : lower[key]?.value
+}
+
 /** Whether a draft differs from the file on disk. */
 export function isChange(draft: Draft, disk: DiskFile | undefined): boolean {
   if (!disk) return draft.value !== null
@@ -120,6 +139,36 @@ export function rebase(session: Session, written: readonly { key: string; before
     else if (isChange(d, w.after)) drafts[key] = { ...d, base: w.after?.rev ?? null }
   }
   return { drafts, past: steps(session.past), future: steps(session.future) }
+}
+
+/** Where the browser keeps drafts (localStorage, or a map in a test). */
+export interface Shelf {
+  readonly length: number
+  key(i: number): string | null
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+  removeItem(key: string): void
+}
+
+/** Keeps what changed from one set of drafts to the next, each under a key of its own: a second open page keeps its own beside them. */
+export function keepDrafts(shelf: Shelf, prefix: string, before: Drafts, after: Drafts): void {
+  for (const key of Object.keys(before)) if (!after[key]) shelf.removeItem(`${prefix}|${key}`)
+  for (const [key, d] of Object.entries(after)) if (before[key] !== d) shelf.setItem(`${prefix}|${key}`, JSON.stringify(d))
+}
+
+/** The drafts the browser keeps under a prefix; what can't be read is left out. */
+export function keptDrafts(shelf: Shelf, prefix: string): Session {
+  const drafts: Record<string, unknown> = {}
+  for (let i = 0; i < shelf.length; i++) {
+    const name = shelf.key(i)
+    if (!name?.startsWith(`${prefix}|`)) continue
+    try {
+      drafts[name.slice(prefix.length + 1)] = JSON.parse(shelf.getItem(name) ?? '')
+    } catch {
+      // Not one of ours.
+    }
+  }
+  return reviveSession(JSON.stringify({ drafts }))
 }
 
 /** A session as it was kept in the browser, or an empty one if that can't be read. */

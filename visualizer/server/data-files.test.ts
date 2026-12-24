@@ -181,6 +181,128 @@ test('a write that fails puts back the files before it', async () => {
   assert.deepEqual(t.files.notes(), [])
 })
 
+test('a write that fails later puts back what was written before it, and leaves nothing behind', async (c) => {
+  const t = toy()
+  const before = t.read(ONE)
+  const files = [
+    { kind: 'gem', id: 'x:one', value: { cut: 'x:mine' }, base: revs(t.files)['x:one'] },
+    { kind: 'gem', id: 'x:two', value: { cut: 'x:two' }, base: null },
+  ]
+  const rename = fs.renameSync
+  const seen: (string | null)[] = []
+  c.mock.method(fs, 'renameSync', (from: string, to: string) => {
+    if (to.endsWith('two.json')) {
+      seen.push(t.read(ONE))
+      throw new Error('EPERM: planted')
+    }
+    rename(from, to)
+  })
+  await assert.rejects(t.files.save(files, 'both'), /planted/)
+  assert.ok(seen[0]?.includes('x:mine'), 'the first file was written by then')
+  assert.equal(t.read(ONE), before)
+  assert.deepEqual(fs.readdirSync(path.join(t.root, 'pack/data/x/toy/gem')), ['one.json'], 'no half-written file stays')
+  assert.deepEqual(t.files.notes(), [], 'and no record of a save that was not')
+})
+
+test('a file is written beside its place and moved in, so none is ever half there', async (c) => {
+  const t = toy()
+  const write = fs.writeFileSync
+  const at: string[] = []
+  c.mock.method(fs, 'writeFileSync', (...args: Parameters<typeof write>) => {
+    at.push(String(args[0]))
+    write(...args)
+  })
+  assert.ok((await t.files.save([{ kind: 'gem', id: 'x:one', value: { cut: 'x:mine' }, base: revs(t.files)['x:one'] }], 'one')).ok)
+  assert.equal(at.some((f) => f.endsWith('one.json')), false, at.join(', '))
+})
+
+test('what could not be put back is still kept, and the error says where', async (c) => {
+  const t = toy()
+  const rename = fs.renameSync
+  let writes = 0
+  c.mock.method(fs, 'renameSync', (from: string, to: string) => {
+    if (++writes > 1) throw new Error('EPERM: planted')
+    rename(from, to)
+  })
+  const files = [{ kind: 'gem', id: 'x:one', value: { cut: 'x:mine' }, base: revs(t.files)['x:one'] }, { kind: 'gem', id: 'x:two', value: { cut: 'x:two' }, base: null }]
+  await assert.rejects(t.files.save(files, 'both'), (e: Error) => e.message.includes('could not be put back') && e.message.includes(ONE))
+  assert.equal(t.files.notes().length, 1)
+})
+
+test('a folder that will not go is no reason to lose the file that did', async (c) => {
+  const t = toy()
+  c.mock.method(fs, 'rmdirSync', () => {
+    throw new Error('EBUSY: planted')
+  })
+  const a = await t.files.save([{ kind: 'gem', id: 'x:one', value: null, base: revs(t.files)['x:one'] }], 'out')
+  assert.ok(a.ok)
+  assert.equal(t.read(ONE), null)
+  assert.ok((await t.files.undoSave(a.saves[0].id)).ok)
+  assert.ok(t.read(ONE))
+})
+
+test('nothing is changed when what it replaces can not be kept', async () => {
+  const t = toy()
+  const before = t.read(ONE)
+  fs.writeFileSync(path.join(t.root, 'saves'), 'a file where the folder should be')
+  await assert.rejects(t.files.save([{ kind: 'gem', id: 'x:one', value: { cut: 'x:mine' }, base: revs(t.files)['x:one'] }], 'one'))
+  assert.equal(t.read(ONE), before)
+})
+
+test('saves are kept in the order they were made, whatever the clock says, and only so many', async (c) => {
+  const t = toy()
+  c.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-24T03:00:00Z') })
+  const save = async (cut: string) => assert.ok((await t.files.save([{ kind: 'gem', id: 'x:one', value: { cut }, base: revs(t.files)['x:one'] }], cut)).ok)
+  await save('x:a')
+  c.mock.timers.setTime(Date.parse('2026-12-24T02:00:00Z'))
+  for (const cut of ['x:b', 'x:c', 'x:d']) await save(cut)
+  assert.deepEqual(t.files.notes().map((n) => n.label), ['x:d', 'x:c', 'x:b', 'x:a'])
+  for (let i = 0; i < 100; i++) await save(i % 2 === 0 ? 'x:even' : 'x:odd')
+  assert.equal(fs.readdirSync(path.join(t.root, 'saves', 'toys')).length, 100)
+  assert.equal(t.files.notes()[0].label, 'x:odd')
+})
+
+test('a file changed while the mod was being asked is not written over, and saves wait for each other', async () => {
+  let during: (() => void) | undefined
+  const order: string[] = []
+  const judge: Judge = {
+    state: () => ({ ready: true }),
+    ask: async (changes) => {
+      const cut = (changes[0]?.value as { cut?: string } | undefined)?.cut
+      if (cut) order.push(`asked ${cut}`)
+      await new Promise((r) => setTimeout(r, 5))
+      if (cut) order.push(`answered ${cut}`)
+      during?.()
+      return { refused: [], remarks: [] }
+    },
+  }
+  const t = toy(judge)
+  const save = (id: string, cut: string, base: string | null) => t.files.save([{ kind: 'gem', id, value: { cut }, base }], cut)
+  await Promise.all([save('x:two', 'x:first', null), save('x:three', 'x:second', null)])
+  assert.deepEqual(order, ['asked x:first', 'answered x:first', 'asked x:second', 'answered x:second'])
+  during = () => t.put(ONE, '{ "cut": "x:theirs" }')
+  const a = await save('x:one', 'x:mine', revs(t.files)['x:one'])
+  assert.ok(!a.ok && a.stale?.length === 1)
+  assert.equal(t.read(ONE), '{ "cut": "x:theirs" }')
+})
+
+test('the mod is asked only about what can be a file', async () => {
+  const asked: string[] = []
+  const t = toy({ state: () => ({ ready: true }), ask: (changes) => (asked.push(...changes.map((c) => c.id)), Promise.resolve({ refused: [], remarks: [] })) })
+  const bad = [{ kind: 'gem', id: 'x:../../out' }, { kind: 'spell', id: 'x:two' }, { kind: 'gem', id: 'x:fine' }].map((c) => ({ ...c, value: {}, base: null }))
+  const got = await t.files.check(bad)
+  assert.deepEqual(asked, ['x:fine'])
+  assert.deepEqual(got.verdict?.refused.map((r) => r.id), ['x:../../out', 'x:two'])
+})
+
+test('a number too long to be held exactly is said, not rounded', () => {
+  const t = toy()
+  t.put('pack/data/x/toy/gem/long.json', '{ "cut": "x:a", "power": 12345678901234567890 }')
+  assert.match(t.files.load().files.find((f) => f.id === 'x:long')?.error ?? '', /12345678901234567890/)
+  t.put('pack/data/x/toy/gem/long.json', '{ "cut": "x:12345678901234567890", "power": 9007199254740991 }')
+  assert.equal(t.files.load().files.find((f) => f.id === 'x:long')?.error, undefined)
+})
+
 // ---- the real files ----
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')

@@ -128,7 +128,7 @@ export class DataFiles {
     const text = this.text(rel)
     const file = { kind, id, layer: layer.id, path: rel, text, rev: revOf(text) }
     try {
-      return { ...file, value: JSON.parse(text) as Json }
+      return { ...file, value: parseExact(text) }
     } catch (e) {
       return { ...file, error: e instanceof Error ? e.message : String(e) }
     }
@@ -147,9 +147,15 @@ export class DataFiles {
     const judge = this.source.judge
     const state = this.judge()
     if (!judge || !state.ready) return { judge: state }
+    // A judge may lay the files out in a folder of its own: only what can be a file reaches it.
+    const { kinds } = this.kinds()
+    const unfit = changes.flatMap(({ kind, id }) => {
+      const text = Object.hasOwn(kinds, kind) ? idFault(id) : `${this.source.mod} has no kind of file named “${kind}”.`
+      return text === undefined ? [] : [{ kind, id, text }]
+    })
     try {
-      const verdict = await judge.ask(changes)
-      return { judge: judge.state(), verdict }
+      const verdict = await judge.ask(changes.filter((c) => !unfit.some((u) => u.kind === c.kind && u.id === c.id)))
+      return { judge: judge.state(), verdict: { ...verdict, refused: [...unfit, ...verdict.refused] } }
     } catch (e) {
       return { judge: { ...judge.state(), ready: false, why: e instanceof Error ? e.message : String(e) } }
     }
@@ -215,8 +221,9 @@ export class DataFiles {
       if (after !== null && before?.includes('\r\n')) after = after.split('\n').join('\r\n')
       return [{ kind: c.kind, id: c.id, path: rel, before, after }]
     })
-    this.writeAll(files.map((f) => ({ path: f.path, from: f.before, to: f.after })))
-    this.keep({ time: new Date().toISOString(), label, files })
+    // What is about to be replaced is kept first: if that fails nothing is touched, and if a write fails halfway the old text is there.
+    const kept = this.keep({ time: new Date().toISOString(), label, files })
+    this.writeAll(files.map((f) => ({ path: f.path, from: f.before, to: f.after })), () => fs.rmSync(kept, { force: true }))
     return { ok: true, files: this.now(files, layer), saves: this.notes() }
   }
 
@@ -232,32 +239,52 @@ export class DataFiles {
     return files.map((f) => ({ kind: f.kind, id: f.id, file: fs.existsSync(path.join(this.root, f.path)) ? this.read(f.kind, f.id, layer) : null }))
   }
 
-  /** Every file or none: a write that fails puts back the ones before it. */
-  private writeAll(files: readonly { path: string; from: string | null; to: string | null }[]): void {
+  /** Every file or none: a write that fails puts back what was written before it, and `undone` is told that all is as it was. */
+  private writeAll(files: readonly { path: string; from: string | null; to: string | null }[], undone: () => void): void {
     const top = path.join(this.root, this.writable.dir)
     const put = (rel: string, text: string | null) => {
       const at = path.join(this.root, rel)
       if (text === null) {
         fs.rmSync(at, { force: true })
-        // A folder made for this file alone goes with it: rmdir takes only an empty one.
-        for (let dir = path.dirname(at); dir.length > top.length && fs.readdirSync(dir).length === 0; dir = path.dirname(dir)) fs.rmdirSync(dir)
+        try {
+          // A folder made for this file alone goes with it: rmdir takes only an empty one.
+          for (let dir = path.dirname(at); dir.length > top.length && fs.readdirSync(dir).length === 0; dir = path.dirname(dir)) fs.rmdirSync(dir)
+        } catch {
+          // Something stands in that folder (a terminal, say): it stays, empty.
+        }
         return
       }
       fs.mkdirSync(path.dirname(at), { recursive: true })
       const tmp = `${at}.${process.pid}.tmp`
-      fs.writeFileSync(tmp, text, 'utf8')
-      fs.renameSync(tmp, at)
-    }
-    const done: typeof files[number][] = []
-    try {
-      for (const f of files) {
-        put(f.path, f.to)
-        done.push(f)
+      try {
+        fs.writeFileSync(tmp, text, 'utf8')
+        fs.renameSync(tmp, at)
+      } finally {
+        fs.rmSync(tmp, { force: true })
       }
+    }
+    try {
+      for (const f of files) put(f.path, f.to)
     } catch (e) {
-      for (const f of done.reverse()) put(f.path, f.from)
+      const lost = files.filter((f) => {
+        try {
+          if (this.textNow(f.path) !== f.from) put(f.path, f.from)
+          return false
+        } catch {
+          return true
+        }
+      })
+      const why = e instanceof Error ? e.message : String(e)
+      if (lost.length > 0) throw new Error(`${why}. These could not be put back, and what they held is kept in ${this.saves}: ${lost.map((f) => f.path).join(', ')}`)
+      undone()
       throw e
     }
+  }
+
+  /** A file's text as it is now; null when there is none, and also when something else stands there. */
+  private textNow(rel: string): string | null {
+    const at = path.join(this.root, rel)
+    return fs.existsSync(at) && fs.statSync(at).isFile() ? fs.readFileSync(at, 'utf8') : null
   }
 
   // ---- taking a save back ----
@@ -273,13 +300,14 @@ export class DataFiles {
     })
   }
 
-  private keep(record: SaveRecord): void {
+  /** Keeps what a save replaces, and gives the record's path. Records are counted: the clock can step back. */
+  private keep(record: SaveRecord): string {
     fs.mkdirSync(this.saves, { recursive: true })
-    const last = this.records()[0]?.file ?? ''
-    let name = `${record.time.replace(/[:.]/g, '-')}.json`
-    if (name <= last) name = `${last.slice(0, -'.json'.length)}-.json`
-    fs.writeFileSync(path.join(this.saves, name), JSON.stringify(record, null, 2))
+    const last = fs.readdirSync(this.saves).reduce((n, f) => Math.max(n, Number(/^(\d+)_/.exec(f)?.[1] ?? 0)), 0)
+    const at = path.join(this.saves, `${String(last + 1).padStart(8, '0')}_${record.time.replace(/[:.]/g, '-')}.json`)
+    fs.writeFileSync(at, JSON.stringify(record, null, 2))
     for (const old of this.records().slice(KEPT_SAVES)) fs.rmSync(path.join(this.saves, old.file), { force: true })
+    return at
   }
 
   /** The last saves, the newest first. */
@@ -302,11 +330,21 @@ export class DataFiles {
         return (fs.existsSync(at) ? fs.readFileSync(at, 'utf8') : null) !== f.after
       })
       if (moved.length > 0) return { ok: false, error: `Not taken back: ${moved.map((f) => f.id).join(', ')} changed again after that save.` }
-      this.writeAll(found.record.files.map((f) => ({ path: f.path, from: f.after, to: f.before })))
-      fs.writeFileSync(path.join(this.saves, found.file), JSON.stringify({ ...found.record, undone: true }, null, 2))
+      const note = (undone: boolean) => fs.writeFileSync(path.join(this.saves, found.file), JSON.stringify({ ...found.record, undone }, null, 2))
+      note(true)
+      this.writeAll(found.record.files.map((f) => ({ path: f.path, from: f.after, to: f.before })), () => note(false))
       return { ok: true, files: this.now(found.record.files, layer), saves: this.notes() }
     })
   }
+}
+
+/** A file's value. A whole number too long to be held exactly would come back changed: such a file is not for this editor. */
+function parseExact(text: string): Json {
+  const look = (_key: string, value: unknown, context?: { source?: string }) => {
+    if (typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value) && /^-?\d+$/.test(context?.source ?? '')) throw new Error(`the number ${context?.source} is too long to be kept exactly here`)
+    return value
+  }
+  return JSON.parse(text, look) as Json
 }
 
 function walk(dir: string, under = ''): string[] {

@@ -2,6 +2,7 @@
 import type { SchemaProblem } from '../../../tools/lib/json-schema.mjs'
 import { atKey, getAt, isObject, type At, type Json } from './json.ts'
 import { choicesOfPattern, humanize, type Schemas, type Where } from './schema.ts'
+import { isLikeNumber } from './typed.ts'
 
 export interface Problem {
   /** The field it belongs to; for a missing key, the key's own place. */
@@ -20,7 +21,12 @@ const quoted = (v: unknown) => `“${typeof v === 'string' ? v : JSON.stringify(
 export function problems(schemas: Schemas, where: Where, value: Json): Problem[] {
   const out: Problem[] = []
   const seen = new Set<string>()
-  for (const p of schemas.errors(where, value).flatMap((e) => say(e, value))) {
+  // No fault may go unsaid: a save goes by this list.
+  const worded = (e: SchemaProblem) => {
+    const list = say(e, value)
+    return list.length > 0 ? list : [{ at: place(e), text: `${e.message[0].toUpperCase()}${e.message.slice(1)}.` }]
+  }
+  for (const p of schemas.errors(where, value).flatMap(worded)) {
     const key = `${atKey(p.at)} ${p.text}`
     if (!seen.has(key)) out.push(p)
     seen.add(key)
@@ -53,6 +59,7 @@ function say(e: SchemaProblem, root: Json): Problem[] {
       return one(`${quoted(d.key)} is no setting of this${near ? `. Did you mean ${quoted(near)}?` : ' as it is now: take it out.'}`)
     }
     case 'type':
+      if (typeof value === 'string' && isLikeNumber(value) && !d.expected?.includes('string')) return one(/\d/.test(value) ? `${quoted(value)} is no number here: write it without a comma, with a point for parts (1000, 0.5).` : 'Not a number yet.')
       return one(`This must be ${or((d.expected ?? []).map((t) => TYPE_WORDS[t]))}.`)
     case 'const':
     case 'enum':
@@ -82,7 +89,7 @@ function say(e: SchemaProblem, root: Json): Problem[] {
     case 'pattern':
       return one(patternWords(value, d.pattern as string, d.about, isKey))
     case 'not':
-      return notWords(at, d.not, value)
+      return isKey ? one(`${quoted(value)} can't be a name here.`) : notWords(at, d.not, value)
     case 'anyOf':
     case 'oneOf':
       return either(e, at, value, isKey, root)
@@ -129,10 +136,14 @@ function notWords(at: At, not: unknown, value: Json | undefined): Problem[] {
 
 function either(e: SchemaProblem, at: At, value: Json | undefined, isKey: boolean, root: Json): Problem[] {
   const branches = e.branches ?? []
+  const here = (p: SchemaProblem) => p.at.length === e.at.length
+  if (typeof value === 'string' && isLikeNumber(value)) {
+    const number = branches.flat().find((p) => here(p) && p.keyword === 'type' && !p.detail?.expected?.includes('string'))
+    if (number) return say(number, root)
+  }
   if ((e.detail?.passed ?? 0) > 1) {
     return [{ at, text: 'Two forms at once: take one of them out.' }]
   }
-  const here = (p: SchemaProblem) => p.at.length === e.at.length
   // Only keys missing: "one of these is needed".
   if (branches.every((b) => b.length > 0 && b.every((p) => p.keyword === 'required' && here(p)))) {
     const keys = [...new Set(branches.flatMap((b) => b.map((p) => p.detail?.key as string)))]

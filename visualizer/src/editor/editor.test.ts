@@ -8,7 +8,8 @@ import { idFault, idFrom, search } from './ids.ts'
 import { insertItem, moveItem, removeAt, renameKey, sameJson, setAt, toText, type Json, type JsonObject } from './json.ts'
 import { closest, EMPTY, problems } from './plain.ts'
 import { choicesOfPattern, humanize, pointsAt, Schemas, setSwitch, starter } from './schema.ts'
-import { change, changes, EMPTY_SESSION, fileKey, isStale, rebase, redo, reviveSession, undo, type DiskFile, type Draft } from './session.ts'
+import { change, changes, EMPTY_SESSION, fileKey, isStale, keepDrafts, keptDrafts, prune, rebase, redo, reviveSession, undo, valueNow, type DiskFile, type Draft, type Shelf } from './session.ts'
+import { readNumber } from './typed.ts'
 
 const COMMON: JsonSchema = {
   $defs: {
@@ -222,13 +223,114 @@ test('a file that changed on disk is noticed, and drafts outlive the page', () =
   assert.deepEqual(reviveSession(JSON.stringify({ drafts: { [KEY]: { kind: 'gem' }, other: draft({}, null) } })).drafts, {})
 })
 
+test('a choice within a choice shows each of its own forms, and a plain number once', () => {
+  const RULE: JsonSchema = { title: 'A rule', allOf: [{ anyOf: [{ type: 'number' }, { type: 'object', required: ['type'], properties: { type: { type: 'string', minLength: 1 } } }] }] }
+  const s = new Schemas({ 'a.json': { anyOf: [{ type: 'number' }, RULE] } })
+  const at = s.root('a.json')
+  const forms = s.shape(at, undefined).forms
+  assert.deepEqual(forms.map((f) => f.label), ['a number', 'A rule'])
+  assert.deepEqual(starter(s, forms[1].begin), { type: '' }, 'picking the rule begins one')
+  assert.equal(s.shape(at, { type: '' }).form, 1)
+  assert.equal(s.shape(at, 5).form, 0)
+  for (const half of ['', '-', '.', '1e', '1,000']) assert.equal(s.shape(at, half).form, 0, `“${half}” is a number on its way`)
+})
+
+test('an empty box is the form that was picked', () => {
+  const s = new Schemas({ 'a.json': { anyOf: [{ enum: ['all', 'none'] }, { type: 'integer' }] } })
+  assert.equal(s.shape(s.root('a.json'), '').form, 0)
+  assert.equal(s.shape(s.root('a.json'), '', 1).form, 1)
+  assert.equal(s.shape(s.root('a.json'), 'all', 1).form, 0, 'a value that fits says it itself')
+})
+
+test('of two spellings only the other one is shut', () => {
+  const s = new Schemas({ 'a.json': { type: 'object', properties: { colour: { type: 'string' }, color: { type: 'string' } }, oneOf: [{ required: ['colour'] }, { required: ['color'] }] } })
+  assert.deepEqual(s.shape(s.root('a.json'), { colour: '#fff' }).shut, ['color'])
+  assert.deepEqual(s.shape(s.root('a.json'), {}).shut, [])
+})
+
+test('a choice takes out the settings it has no place for, shut ones too', () => {
+  const s = new Schemas({
+    'a.json': {
+      type: 'object', additionalProperties: false, required: ['scope'], properties: { scope: { enum: ['spell', 'tag'] }, spell: { type: 'string' }, tag: { type: 'string' } },
+      allOf: [
+        { if: { properties: { scope: { const: 'spell' } }, required: ['scope'] }, then: { required: ['spell'], not: { required: ['tag'] } } },
+        { if: { properties: { scope: { const: 'tag' } }, required: ['scope'] }, then: { required: ['tag'], not: { required: ['spell'] } } },
+      ],
+    },
+  })
+  assert.deepEqual(setSwitch(s, s.root('a.json'), { scope: 'tag', tag: 'x' }, 'scope', 'spell'), { value: { scope: 'spell', spell: '' }, dropped: ['tag'] })
+})
+
+test('a number is read as it is written, and nothing is made of a comma', () => {
+  assert.deepEqual(['7', '-0.1', '.5', '1.', '1e3', ' 4 '].map(readNumber), [7, -0.1, 0.5, 1, 1000, 4])
+  assert.deepEqual(['', '-', '1,000', '0,5', '0x10', 'Infinity', '7a'].map(readNumber), ['', '-', '1,000', '0,5', '0x10', 'Infinity', '7a'])
+  const s = new Schemas({ 'a.json': { anyOf: [{ type: 'number' }, { type: 'object' }] } })
+  assert.match(problems(s, s.root('a.json'), '1,000')[0].text, /without a comma/)
+  assert.equal(problems(s, s.root('a.json'), '-')[0].text, 'Not a number yet.')
+})
+
+test('no fault goes unsaid', () => {
+  const s = new Schemas({ 'a.json': { type: 'object', propertyNames: { not: { anyOf: [{ const: 'type' }, { const: 'id' }] } } } })
+  assert.deepEqual(problems(s, s.root('a.json'), { type: 1 }).map((p) => p.text), ["“type” can't be a name here."])
+  // A rule nothing here has words for still stands in the way of a save.
+  const odd = new Schemas({ 'a.json': { not: { anyOf: [{ properties: { a: { const: 1 } }, required: ['a', 'b', 'c'] }, { minProperties: 1 }] } } })
+  assert.equal(problems(odd, odd.root('a.json'), { z: 1 }).length, 1)
+})
+
+const PLAIN_FILE = (value: Json, rev = '1', layer = 'pack'): DiskFile => ({ ...file(value, rev), layer })
+
+test('a draft that says what the file says is no draft', () => {
+  const mod = { [KEY]: PLAIN_FILE({ a: 1 }, 'm', 'mod') }
+  const own = { [KEY]: PLAIN_FILE({ a: 2 }) }
+  assert.deepEqual(prune({ [KEY]: draft({ a: 2 }, '1') }, own, mod), {})
+  assert.deepEqual(prune({ [KEY]: draft({ a: 1 }, null) }, {}, mod), {}, 'nor one that says what the file under it says')
+  const kept = { [KEY]: draft({ a: 1 }, '1') }
+  assert.equal(prune(kept, own, mod), kept, 'but over a file of its own it is one')
+  assert.deepEqual(prune({ [KEY]: draft(null, null) }, {}, mod), {})
+})
+
+test('a broken file stands before the one under it', () => {
+  const broken: DiskFile = { kind: 'gem', id: 'x:a', layer: 'pack', path: 'p', text: '{', rev: '1', error: 'no' }
+  const mod = { [KEY]: PLAIN_FILE({ a: 1 }, 'm', 'mod') }
+  assert.equal(valueNow(KEY, {}, { [KEY]: broken }, mod), undefined)
+  assert.deepEqual(valueNow(KEY, {}, {}, mod), { a: 1 })
+  assert.deepEqual(valueNow(KEY, { [KEY]: draft(null, '1') }, { [KEY]: broken }, mod), { a: 1 }, 'taken out: the one under it holds again')
+})
+
+test('two open pages keep their drafts beside each other', () => {
+  const held = new Map<string, string>([['other', 'x']])
+  const shelf: Shelf = { get length() { return held.size }, key: (i) => [...held.keys()][i] ?? null, getItem: (k) => held.get(k) ?? null, setItem: (k, v) => void held.set(k, v), removeItem: (k) => void held.delete(k) }
+  const b: Draft = { kind: 'gem', id: 'x:b', value: { b: 1 }, base: null }
+  const one = { [KEY]: draft({ a: 1 }, null) }
+  keepDrafts(shelf, 'p', {}, one)
+  keepDrafts(shelf, 'p', {}, { [fileKey('gem', 'x:b')]: b })
+  assert.deepEqual(Object.keys(keptDrafts(shelf, 'p').drafts).sort(), ['gem|x:a', 'gem|x:b'])
+  keepDrafts(shelf, 'p', one, {})
+  assert.deepEqual(keptDrafts(shelf, 'p').drafts, { 'gem|x:b': b })
+  held.set('p|gem|x:c', '{ half')
+  assert.deepEqual(Object.keys(keptDrafts(shelf, 'p').drafts), ['gem|x:b'], 'what can not be read is left out')
+  assert.equal(held.get('other'), 'x')
+})
+
+test('after a save the steps forth lead on from the new file, and what was typed meanwhile stays', () => {
+  const before = PLAIN_FILE({ a: 1 }, '1')
+  let s = change(EMPTY_SESSION, 'two', { [KEY]: draft({ a: 2 }, '1') }, 0)
+  s = undo(change(s, 'three', { [KEY]: draft({ a: 3 }, '1') }, 10_000))
+  const after = PLAIN_FILE({ a: 2 }, '2')
+  const saved = rebase(s, [{ key: KEY, kind: 'gem', id: 'x:a', before, after }])
+  assert.deepEqual(saved.drafts, {})
+  assert.deepEqual(redo(saved).drafts[KEY], draft({ a: 3 }, '2'))
+  const typed = rebase(change(s, 'four', { [KEY]: draft({ a: 4 }, '1') }, 20_000), [{ key: KEY, kind: 'gem', id: 'x:a', before, after }])
+  assert.deepEqual(typed.drafts[KEY], draft({ a: 4 }, '2'))
+})
+
 test('a name becomes an ID, and an ID that can not name a file is refused', () => {
   assert.equal(idFrom('Fire Bolt', 'faetouched'), 'faetouched:fire_bolt')
   assert.equal(idFrom(' Fée’s  Éclair! ', 'faetouched'), 'faetouched:fees_eclair')
   assert.equal(idFrom('other:thing/part', 'faetouched'), 'other:thing/part')
   assert.equal(idFrom('  ', 'faetouched'), '')
   for (const id of ['a:b', 'a:b/c_d-e.f']) assert.equal(idFault(id), undefined, id)
-  for (const id of ['a', 'A:b', 'a:../b', 'a:b/../../c', '..:b', 'a:/b', 'a:b/', 'a:con', 'a:b c', 'a:b:c', 'a:nul.x']) assert.ok(idFault(id), id)
+  for (const id of ['a', 'A:b', 'a:../b', 'a:b/../../c', '..:b', 'a:/b', 'a:b/', 'a:con', 'a:b c', 'a:b:c', 'a:nul.x', 'a:b./c', 'a.:b', 'a:b.']) assert.ok(idFault(id), id)
 })
 
 test('a list is searched by ID and by name, the nearest first', () => {

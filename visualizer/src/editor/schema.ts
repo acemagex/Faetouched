@@ -11,6 +11,7 @@
 // - allOf of { "if": { "properties": { "piece": { "const": "x" } } }, "then": ... } gives the keys that belong to that choice.
 import { createValidator, type JsonSchema, type SchemaProblem, type Validator } from '../../../tools/lib/json-schema.mjs'
 import { isObject, type Json, type JsonObject } from './json.ts'
+import { isLikeNumber } from './typed.ts'
 
 /** One mod's schemas and those they lean on, by their path from the repository's root. */
 export type SchemaFiles = Readonly<Record<string, JsonSchema>>
@@ -40,6 +41,8 @@ export interface Form {
   label: string
   about?: string
   where: Where
+  /** The narrower place it begins as when it is chosen: the same, but for one form of a choice within a choice. */
+  begin: Where
 }
 
 export type JsonType = 'null' | 'boolean' | 'object' | 'array' | 'number' | 'integer' | 'string'
@@ -118,8 +121,9 @@ export class Schemas {
     return { schema: t.schema, file: t.file, name: t.pointer.split('/').pop() ?? '' }
   }
 
-  shape(where: Where, value: Json | undefined): Shape {
-    return new Reading(this, value).read(where)
+  /** `picked`: the form chosen on the page, for a value that fits none yet: an empty box can be a number's or a text's. */
+  shape(where: Where, value: Json | undefined, picked?: number): Shape {
+    return new Reading(this, value, picked).read(where)
   }
 }
 
@@ -151,10 +155,12 @@ class Reading {
   }
   private readonly schemas: Schemas
   private readonly value: Json | undefined
+  private readonly picked: number | undefined
   private depth = 0
 
-  constructor(schemas: Schemas, value: Json | undefined) {
+  constructor(schemas: Schemas, value: Json | undefined, picked?: number) {
     this.schemas = schemas
+    this.picked = picked
     this.value = value
   }
 
@@ -271,8 +277,15 @@ class Reading {
   private either(parts: Part[], only: boolean): void {
     const out = this.out
     if (parts.every((p) => isObject(p.schema) && Object.keys(p.schema).every((k) => PRESENCE.has(k)))) {
-      const keys = parts.flatMap((p) => asList((p.schema as JsonObject).required) as string[])
+      const each = parts.map((p) => asList((p.schema as JsonObject).required) as string[])
+      const keys = each.flat()
       if (keys.length > 0) out.oneOf.push({ keys, only })
+      // "colour" or "color", not both: with one there, the other has no place.
+      const value = this.value
+      if (only && isObject(value) && each.every((k) => k.length === 1)) {
+        const there = keys.find((k) => Object.hasOwn(value, k))
+        if (there !== undefined) out.shut.push(...keys.filter((k) => k !== there))
+      }
       return
     }
     // Every form a text with a list or a pattern: one box with choices.
@@ -282,16 +295,27 @@ class Reading {
       if (texts.some((t) => t.open)) out.open = true
       return
     }
-    const forms = parts.map((p): Form => {
-      const shape = new Reading(this.schemas, undefined).read([p])
-      return { label: labelOf(shape), about: shape.about, where: [p] }
-    })
-    let form = this.value === undefined ? -1 : forms.findIndex((f) => this.schemas.fits(f.where, this.value))
-    if (form < 0 && this.value !== undefined) form = this.nearest(forms)
-    // Of two sets of forms at one place, the later one is the narrower.
+    const forms = this.formsOf(parts)
+    let form = this.value === undefined ? -1 : forms.findIndex((f) => this.schemas.fits([...f.where, ...f.begin], this.value))
+    if (form < 0 && this.value !== undefined) form = this.picked !== undefined && this.picked < forms.length ? this.picked : this.nearest(forms)
+    if (form >= 0) this.visit(forms[form].where[0])
+    // Set after the visit: a form that is a choice itself has its own among these. Of two sets side by side the later is the narrower.
     out.forms = forms
     out.form = form
-    if (form >= 0) this.visit(forms[form].where[0])
+  }
+
+  /** The forms side by side. One that is a choice of forms itself ("a quantity": a number, or a rule) gives each of its own. */
+  private formsOf(parts: readonly Part[]): Form[] {
+    const out: Form[] = []
+    // A plain number is a plain number, whichever of the forms it came by.
+    const isNew = (label: string) => !PLAIN.has(label) || !out.some((o) => o.label === label)
+    for (const p of parts) {
+      const shape = new Reading(this.schemas, undefined).read([p])
+      const own: Form = { label: labelOf(shape), about: shape.about, where: [p], begin: [p] }
+      const inner = shape.forms.length > 1 ? shape.forms.filter((x) => isNew(x.label)) : [own].filter((x) => isNew(x.label))
+      for (const x of inner) out.push(x === own ? own : { label: inner.length === 1 ? own.label : x.label, about: x.about ?? own.about, where: [p], begin: x.begin })
+    }
+    return out
   }
 
   /** The form a value that fits none is nearest to: of its type, with the most of its keys. */
@@ -299,11 +323,11 @@ class Reading {
     let best = -1
     let score = 0
     forms.forEach((f, i) => {
-      const shape = new Reading(this.schemas, undefined).read(f.where)
+      const shape = new Reading(this.schemas, undefined).read(f.begin)
       const v = this.value
-      if (v === '') {
-        // An empty box: a number or a text still to come, never the one fixed word beside them.
-        if (best < 0 && shape.fixed === undefined && (shape.types ?? ['string']).some((t) => t === 'number' || t === 'integer' || t === 'string')) best = i
+      if (typeof v === 'string' && isLikeNumber(v)) {
+        // An empty box, "-" or "1,000": a number (or, empty, a text) still to come, never the one fixed word beside them.
+        if (best < 0 && shape.fixed === undefined && (shape.types ?? ['string']).some((t) => t === 'number' || t === 'integer' || (t === 'string' && v === ''))) best = i
         return
       }
       // 0.5 is a whole number gone wrong, not another form; and a fixed word is no home for a number.
@@ -354,6 +378,8 @@ const TYPE_WORDS: Record<JsonType, string> = {
   null: 'nothing', boolean: 'yes or no', object: 'settings', array: 'a list', number: 'a number', integer: 'a whole number', string: 'text',
 }
 
+const PLAIN = new Set([TYPE_WORDS.number, TYPE_WORDS.integer, TYPE_WORDS.boolean, TYPE_WORDS.string])
+
 function labelOf(s: Shape): string {
   if (s.title) return s.title
   if (s.fixed !== undefined) return String(s.fixed)
@@ -381,7 +407,7 @@ export function starter(schemas: Schemas, where: Where, given: Json | undefined 
   const s = schemas.shape(where, given)
   if (s.fixed !== undefined) return s.fixed
   if (given === undefined && s.start !== undefined) return s.start
-  if (s.forms.length > 0 && s.form < 0) return starter(schemas, [...s.forms[0].where], given)
+  if (s.forms.length > 0 && s.form < 0) return starter(schemas, s.forms[0].begin, given)
   const types = s.types ?? (s.props.length > 0 ? ['object'] : s.items ? ['array'] : ['string'])
   if (types.includes('object') && (given === undefined || isObject(given))) {
     let value: JsonObject = isObject(given) ? { ...given } : {}
