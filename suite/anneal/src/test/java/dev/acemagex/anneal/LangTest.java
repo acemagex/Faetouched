@@ -9,7 +9,6 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -48,9 +47,7 @@ class LangTest {
             metal.bands().forEach(band -> asked.add("anneal.band." + band.name()));
             metal.temper().colours().forEach(colour -> asked.add("anneal.temper." + colour.name()));
         });
-        for (final JsonElement step : JsonParser.parseString(Files.readString(DATA.resolve("qualia/quale/temper.json"))).getAsJsonObject().getAsJsonObject("shape").getAsJsonArray("steps")) {
-            asked.add("quale.anneal.temper." + step.getAsString());
-        }
+        temperSteps().forEach(step -> asked.add("quale.anneal.temper." + step));
 
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         asked.removeIf(key -> words.has(key) || key.endsWith(".") && words.keySet().stream().anyMatch(k -> k.startsWith(key)));
@@ -60,9 +57,42 @@ class LangTest {
     /** Qualia neither stores nor shows a quale's lowest step, so a temper colour there would be a blade that says nothing of its temper. */
     @Test
     void everyTemperColourIsAStepAboveTheLowest() throws IOException {
-        final List<String> steps = new ArrayList<>();
-        JsonParser.parseString(Files.readString(DATA.resolve("qualia/quale/temper.json"))).getAsJsonObject().getAsJsonObject("shape").getAsJsonArray("steps").forEach(step -> steps.add(step.getAsString()));
+        final List<String> steps = temperSteps();
         Shipped.definitions().metals().forEach((id, metal) -> assertEquals(steps.subList(1, steps.size()), metal.temper().colours().stream().map(colour -> colour.name()).toList(), id.toString()));
+    }
+
+    /** Anneal counts its temper colours from 0 (straw), and step 0 of the quale is "untempered". A server row sees this only with Qualia, and the planted faults run without it. */
+    @Test
+    void aFinishedPieceCarriesTheStepOfItsColour() throws IOException {
+        final List<String> steps = temperSteps();
+        for (final String work : ids(DATA.resolve("anneal/work"))) {
+            final JsonObject file = JsonParser.parseString(Files.readString(DATA.resolve("anneal/work/" + work + ".json"))).getAsJsonObject();
+            if (!file.has("quench")) continue;
+            final List<JsonObject> given = file.getAsJsonObject("finish").getAsJsonArray("outcomes").asList().stream().map(JsonElement::getAsJsonObject)
+                    .filter(outcome -> outcome.get("quale").getAsString().equals("anneal:temper")).toList();
+            assertEquals(1, given.size(), work + ": one outcome gives the temper");
+            Shipped.definitions().metals().forEach((id, metal) -> {
+                for (int i = 0; i < metal.temper().colours().size(); i++) {
+                    assertEquals(metal.temper().colours().get(i).name(), steps.get(number(given.getFirst().get("number"), i)), work + " of " + id);
+                }
+            });
+        }
+    }
+
+    /** What a number in a file comes to for a piece at this temper colour; it knows the few kinds the shipped files use. */
+    private static int number(final JsonElement json, final int colour) {
+        if (json.isJsonPrimitive()) return json.getAsInt();
+        final JsonObject o = json.getAsJsonObject();
+        return switch (o.get("type").getAsString()) {
+            case "anneal:temper" -> colour;
+            case "sum" -> o.getAsJsonArray("terms").asList().stream().mapToInt(term -> number(term, colour)).sum();
+            default -> throw new AssertionError("this test does not know the number " + json);
+        };
+    }
+
+    private static List<String> temperSteps() throws IOException {
+        return JsonParser.parseString(Files.readString(DATA.resolve("qualia/quale/temper.json"))).getAsJsonObject().getAsJsonObject("shape").getAsJsonArray("steps")
+                .asList().stream().map(JsonElement::getAsString).toList();
     }
 
     private static List<String> ids(final Path folder) throws IOException {

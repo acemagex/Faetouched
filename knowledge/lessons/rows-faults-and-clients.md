@@ -3,7 +3,7 @@ title: "Lessons: Server Rows, Planted Faults & Test Clients"
 summary: "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/*/testing/**
   - suite/*/src/test/**
@@ -27,6 +27,7 @@ Loaded automatically when working on a suite mod's tests. Builds, the slot queue
 - **A place for clicks laid over a block takes that block's other gestures too:** Stint's line on the side of Anneal's trough also took the sneaking click that lifts the piece out, and began the plunge instead. The rows tried the block and the line apart, so none showed it. List what the block does with each button, sneaking and not, and give each a row. (2026-12-23)
 - **A promise that another mod's rule keeps for you needs a check of your own:** Anneal's page said that nobody breaks the quench trough in the middle of a stroke, and it held only because Stint refused every such break. Stint then let whoever is at a station break it, and every row of Anneal's would have stayed green. When a page says that something can't happen, find what refuses it; if that is another mod, refuse it yourself too. (2026-12-23)
 - **A new row can take older faults:** a bare run ends at its first failed row, so a broad row put early stops faults that belong to later ones (Stint's stroke rows would have stopped four). Go through the older faults whenever you add a row. (2026-12-23)
+- **A planted fault that only an optional mod can show never bites:** `suite.js world-faults` runs a mod with what it requires and nothing else, and a row that skips a check when that mod is missing says ok. One of Anneal's faults changed the Temper a finished blade carries, which Qualia alone stores, and all 30 rows passed. Prove such a rule with a unit test that reads the shipped file, and plant the fault in `tools/<mod>-mutants.js`. (2026-12-24)
 - **Give fault jars dates of their own from this week:** Windows deletes files from the temporary folder when their date is more than 7 days old, even if they were made today. Jars dated three weeks back, so that no two looked alike to the server slots, were gone the same evening (76 of 87, as `SilentCleanup` and `StorageSense` ran), and the runs ended with "undefined is not a .jar". Files unpacked with their old dates are at risk too. (2026-12-23)
 
 ## Test Clients

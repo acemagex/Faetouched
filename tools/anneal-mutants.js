@@ -170,6 +170,8 @@ const MUTANTS = [
     from: '.forGetter(Quenched::peak)', to: '.forGetter(q -> 0.0)', expect: 'PieceStateTest' },
   { name: 'straw is the lowest step of the temper, which is never shown', file: 'anneal/src/main/resources/data/anneal/qualia/quale/temper.json',
     from: '["untempered", "straw"', to: '["straw"', expect: 'LangTest' },
+  { name: 'a blade carries a temper one step too low, straw as none at all', file: 'anneal/src/main/resources/data/anneal/anneal/work/plain_blade.json',
+    from: '"number": { "type": "sum", "terms": [ { "type": "anneal:temper" }, 1 ] }', to: '"number": { "type": "anneal:temper" }', expect: 'LangTest' },
 ];
 
 const USAGE = `usage: node tools/anneal-mutants.js [--only <name prefix>] [--java <JDK folder>]

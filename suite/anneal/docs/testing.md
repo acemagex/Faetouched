@@ -34,7 +34,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `PlungesTest` | The line after a plunge begins with why the stroke was cut short, unless the piece broke |
 | `VisitTest` | When a smith is in the middle of a stroke, so that the attack key undoes nothing (`Visit.drawing`, which `Visit.guard` asks too) |
 | `PureTest` | No game class is named in `rules` |
-| `LangTest` | Every text the code, the sounds and the IDs ask for stands in `en_us.json` |
+| `LangTest` | Every text the code, the sounds and the IDs ask for stands in `en_us.json`; a finished blade is given the step of Qualia's Temper that has the name of its colour |
 
 `node tools/anneal-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `--only <word>` runs some of them. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
 
@@ -72,7 +72,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, and started again: the pieces have the heat the clock says, in a chest too, the anvil can be worked, and the next smith at the trough gets a line of their own |
 
 - `node tools/suite.js server --bare` runs the bare server.
-- `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs, since the fault runs have no Qualia.
+- `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs. The planted faults run without Qualia, so one that only Qualia can show belongs in `tools/anneal-mutants.js`, with a unit test.
 - `node tools/suite.js world-faults --mod anneal` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server
