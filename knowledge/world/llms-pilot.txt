@@ -1,10 +1,10 @@
 # Faetouched Knowledge v2 Fractal Map
-> 331 canonical v2 docs (2099.6 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 332 canonical v2 docs (2105 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.4 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
 - `knowledge/guides/structure-dev/index.md` (router, 1.1 KB): Authoring jigsaw structure pieces in the Structure Dev world, maintaining spec.json, wiring level pools, and verifying terrain placement.
-- `knowledge/guides/index.md` (router, 2.5 KB): Practical workflows for git and PRs, testing, Blockbench, Cascadeur, custom NPCs, jigsaw structures, visualizer, reference refreshes, and mod inspection.
+- `knowledge/guides/index.md` (router, 2.6 KB): Practical workflows for git and PRs, testing, Blockbench, Cascadeur, custom NPCs, jigsaw structures, visualizer, reference refreshes, and mod inspection.
 - `knowledge/guides/custom-npcs/index.md` (router, 1 KB): Choosing NPC bodies, authoring Easy Model Entities Blockbench models, writing SNBT presets in KubeJS data, and wiring dialogs, trades, and actions.
 - `knowledge/guides/cascadeur/index.md` (router, 1.5 KB): Authoring blocky Minecraft GeckoLib mob animations in Cascadeur 2026.3+ via glTF, Test C biped rigging, AutoPosing + AutoPhysics, one-shot moves, and audit gates.
 - `knowledge/guides/blockbench/index.md` (router, 1.1 KB): Setup, editor-sharing rules, parallel MCP copies, and Java block, GeckoLib, creature, and NPC model pipelines in Blockbench.
@@ -34,7 +34,7 @@
 - `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 4.1 KB): Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-stint.md` (reference, 4.4 KB): Faetouched pack integration notes for Stint (0.13.2): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**] [used_by: 2]
 - `knowledge/technical/suite-bridges/suite-tendon.md` (reference, 2.7 KB): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes. [covers: suite/tendon/gradle.properties, minecraft/kubejs/assets/faetouched/tendon/**]
-- `knowledge/technical/suite-bridges/suite-trellis.md` (reference, 5.1 KB): Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/. [covers: suite/trellis/gradle.properties, suite/trellis/docs/index.md]
+- `knowledge/technical/suite-bridges/suite-trellis.md` (reference, 5.2 KB): Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/. [covers: suite/trellis/gradle.properties, suite/trellis/docs/index.md]
 
 ## Gameplay & Systems Routers (read index.md for leaves)
 - `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js] [used_by: 3]

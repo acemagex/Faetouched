@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 331,
-  "total_kb": 2099.6,
+  "doc_count": 332,
+  "total_kb": 2105,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2162,6 +2162,30 @@
         "knowledge/guides/custom-npcs/bodies-and-eme.md"
       ]
     },
+    "knowledge/guides/garden-editor.md": {
+      "id": "knowledge/guides/garden-editor.md",
+      "title": "Garden Plant Editor",
+      "summary": "The visualizer's Garden tab: make and change Trellis's plants, try them on a plot through time, compare, save and undo.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 4425,
+      "kb": 4.3,
+      "depth": 1,
+      "covers": [
+        "visualizer/src/garden-editor/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/pack-visualizer.md",
+        "knowledge/technical/suite-bridges/suite-trellis.md",
+        "suite/trellis/docs/data-formats.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/guides/pack-visualizer.md"
+      ]
+    },
     "knowledge/guides/git-and-prs.md": {
       "id": "knowledge/guides/git-and-prs.md",
       "title": "Git, Branches & Pull Requests",
@@ -2201,9 +2225,9 @@
       "summary": "Practical workflows for git and PRs, testing, Blockbench, Cascadeur, custom NPCs, jigsaw structures, visualizer, reference refreshes, and mod inspection.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2546,
-      "kb": 2.5,
+      "updated": "2026-12-24",
+      "bytes": 2698,
+      "kb": 2.6,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2218,8 +2242,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4293,
-      "kb": 4.2,
+      "bytes": 4562,
+      "kb": 4.5,
       "depth": 1,
       "covers": [
         "visualizer/README.md",
@@ -2230,11 +2254,13 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/decisions/0010-pack-visualizer.md",
-        "knowledge/maintainer/job-board.md"
+        "knowledge/maintainer/job-board.md",
+        "knowledge/guides/garden-editor.md"
       ],
       "used_by": [],
       "related_by": [
         "knowledge/decisions/0010-pack-visualizer.md",
+        "knowledge/guides/garden-editor.md",
         "knowledge/maintainer/job-board.md"
       ]
     },
@@ -4717,9 +4743,9 @@
       "summary": "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 5218,
-      "kb": 5.1,
+      "updated": "2026-12-24",
+      "bytes": 5372,
+      "kb": 5.2,
       "depth": 2,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -4730,7 +4756,9 @@
       ],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/guides/garden-editor.md"
+      ]
     },
     "knowledge/vision/builder-guidelines.md": {
       "id": "knowledge/vision/builder-guidelines.md",
@@ -7524,7 +7552,9 @@
       ],
       "relates_to": [],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/guides/garden-editor.md"
+      ]
     },
     "suite/trellis/docs/gameplay.md": {
       "id": "suite/trellis/docs/gameplay.md",
@@ -7579,9 +7609,9 @@
       "summary": "Plain JUnit tests, rule mutants, architecture boundary check, Rule 8 world faults, schema validation, and -Dtrellis.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 4052,
-      "kb": 4,
+      "updated": "2026-12-24",
+      "bytes": 4530,
+      "kb": 4.4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",
