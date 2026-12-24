@@ -21,12 +21,14 @@ import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StrokeEnd;
 import dev.acemagex.stint.api.StrokeView;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -61,6 +63,7 @@ final class QuenchRows {
         rows.put("tempers", QuenchRows::tempers);
         rows.put("temper-gone", QuenchRows::temperGone);
         rows.put("walled", QuenchRows::walled);
+        rows.put("machine", QuenchRows::machine);
     }
 
     /** A forged blade, soft and at a heat. */
@@ -310,6 +313,40 @@ final class QuenchRows {
         s.check(after.hard(), "turning to another station undid the stroke: " + Scene.at(s.trough()));
         s.near(0.6, after.warp(), 1e-6, "the warp of a stroke left at four tenths");
         s.ok("");
+    }
+
+    /** A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one, whatever it holds. */
+    private static void machine(final Scene s) {
+        final FakePlayer m = s.smith("a_machine"); // no smith of the rows, by its name
+        final HearthEntity hearth = s.hearth();
+        s.anvil();
+        s.trough();
+        m.setItemInHand(InteractionHand.OFF_HAND, forged(s, 1000, 2));
+        s.use(m, s.hearthPos(), Direction.SOUTH);
+        s.use(m, s.anvilPos(), Direction.UP);
+        s.use(m, s.troughPos(), Direction.UP);
+        s.check(hearth.held().isEmpty() && s.anvil().held().isEmpty() && s.trough().held().isEmpty() && !m.getOffhandItem().isEmpty(), "it laid its piece on a station");
+        m.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        hearth.lay(forged(s, 1000, 2));
+        s.anvil().lay(AnnealItems.piece(new PieceState(Rows.BLADE, new Piece(1000, s.level.getGameTime(), 0, 1, false, 2, 0, Piece.UNTOLD, Quenched.NEVER))));
+        filled(s).lay(forged(s, 1000, 2));
+        s.later(8, () -> {
+            s.use(m, s.hearthPos(), Direction.SOUTH);
+            s.attack(m, s.anvilPos());
+            s.use(m, s.troughPos(), Direction.SOUTH);
+            s.check(hearth.extra() == 0, "it pulled the bellows");
+            s.check(Rows.stored(s.anvil()).blows() == 2, "it struck a blow: " + Scene.at(s.anvil()));
+            s.check(!s.visited(s.anvilPos()) && !s.visited(s.troughPos()), "a visit of a machine's began");
+            m.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            s.use(m, s.troughPos(), Direction.SOUTH);
+            s.check(!s.trough().fluid().isEmpty(), "it took the water");
+            s.later(8, () -> {
+                m.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                for (final BlockPos pos : List.of(s.hearthPos(), s.anvilPos(), s.troughPos())) s.use(m, pos, Direction.UP);
+                s.check(!hearth.held().isEmpty() && !s.anvil().held().isEmpty() && !s.trough().held().isEmpty(), "it lifted a piece off");
+                s.ok("");
+            });
+        });
     }
 
     /** The first half of the restart: a visit to the trough, its line not begun. */

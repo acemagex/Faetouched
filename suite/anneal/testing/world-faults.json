@@ -341,6 +341,14 @@
       "to": "if (!may"
     },
     {
+      "name": "a machine works a station as a player does",
+      "key": "anneal/no-machine-at-a-station",
+      "row": "anneal-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "if (machine(server)) return ItemInteractionResult.CONSUME;",
+      "to": ""
+    },
+    {
       "name": "of two baths the first by its file's name counts, whatever it names",
       "key": "anneal/the-fluid-before-its-tag",
       "row": "anneal-baths",

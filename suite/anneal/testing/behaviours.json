@@ -111,6 +111,11 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java"
     },
     {
+      "name": "no-machine-at-a-station",
+      "says": "a machine that clicks as a player does, such as Create's deployer, works no station and takes nothing from one",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
+    },
+    {
       "name": "the-fluid-before-its-tag",
       "says": "a bath that names the fluid itself counts before one that names a tag it is in",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java"
