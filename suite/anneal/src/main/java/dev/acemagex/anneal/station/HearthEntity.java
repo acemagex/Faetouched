@@ -82,6 +82,15 @@ public final class HearthEntity extends StationEntity {
         return Pull.PULLED;
     }
 
+    /** Copied here from a world whose clock is ahead (server): what it was driven to there would never sink until this clock had caught up. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level.isClientSide() || blaze.on(now()).equals(blaze)) return;
+        blaze = Blaze.NONE;
+        changed();
+    }
+
     @Override
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);

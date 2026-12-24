@@ -223,6 +223,8 @@ const MUTANTS = [
     from: '? whole : Math.floor(value)', to: '? whole : whole', expect: 'ReadingTest' },
   { name: 'cleaner metal may be the worse', file: JAVA + 'data/MetalFile.java',
     from: 'b -> b.poor() <= b.pure()', to: 'b -> true', expect: 'DefinitionsTest' },
+  { name: 'a layer may be more than a hand can hold', file: JAVA + 'data/Definitions.java',
+    from: 'charge.count() > stack ?', to: 'false ?', expect: 'DefinitionsTest' },
   { name: 'two charge files may name one ore', file: JAVA + 'data/Definitions.java',
     from: ': ores.containsKey(charge.ore()) ?', to: ': false ?', expect: 'DefinitionsTest' },
   { name: 'a metal with no colour to hold is smelted', file: JAVA + 'data/Definitions.java',

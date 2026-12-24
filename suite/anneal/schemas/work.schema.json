@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Anneal work file",
-  "description": "One thing to forge: data/<namespace>/anneal/work/<path>.json (suite/anneal/docs/data-formats.md). Also checked at load: the metal has loaded, every item exists, and no other work starts from the same blank.",
+  "description": "One thing to forge: data/<namespace>/anneal/work/<path>.json (suite/anneal/docs/data-formats.md). Also checked at load: the metal has loaded, every item exists, the result is no more than one stack of it holds, and no other work starts from the same blank.",
   "type": "object",
   "required": [
     "format",

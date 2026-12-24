@@ -37,7 +37,7 @@ A piece stores its temperature and **when that was true** (`Piece.degrees`, `Pie
 - **In a fire** (`Course.Heating`): it follows a fire that itself sinks after each pull of the bellows. This has an exact formula too.
 - **Ticks spent burning** are counted from the same formulas (`Course.above`), whole ticks only.
 
-So one long gap equals many short ones, an unloaded chunk or a stopped server is only time passed, and server and client agree because both use the same data and the world's own clock. A piece whose stored time is ahead of the clock (brought from another world) stays as it was read.
+So one long gap equals many short ones, an unloaded chunk or a stopped server is only time passed, and server and client agree because both use the same data and the world's own clock. A piece whose stored time is ahead of the clock (brought from another world) stays as it was read, and a hearth whose last pull is ahead of it stands at its own heat.
 
 ## The Piece
 
