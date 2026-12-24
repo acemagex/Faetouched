@@ -1,0 +1,25 @@
+{
+  "note": "The body of the two test creatures that hunt together: clips no model has.",
+  "paces": {
+    "still": 0,
+    "walk": 0.08,
+    "run": 0.2
+  },
+  "boxes": {},
+  "clips": {
+    "bite": {
+      "ticks": 14,
+      "marks": {
+        "snap": 8,
+        "snap_end": 10
+      }
+    },
+    "gore": {
+      "ticks": 30,
+      "marks": {
+        "hook": 18,
+        "hook_end": 20
+      }
+    }
+  }
+}

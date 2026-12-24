@@ -61,7 +61,7 @@ Beyond a state that `commits` nothing is asked, and the tasks around it are paus
 
 ## Groups
 
-Not yet in the game: `core.group` is complete and tested, and nothing calls it.
+What the game tells a group, and who belongs to one, is in [the mind in the game](in-the-game.md#hunting-together).
 
 **Turns belong to the prey,** so that every group that hunts it shares one room. Each tick, whoever would strike says so (`wish`), and `Turns.tick` gives at most one turn that waits to be begun.
 

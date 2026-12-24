@@ -45,6 +45,10 @@
     },
     "struck": {
       "type": "since_struck"
+    },
+    "turn": {
+      "type": "my_turn",
+      "attack": "charge"
     }
   },
   "states": {
@@ -58,7 +62,7 @@
       "go": [
         {
           "to": "charge",
-          "when": "charge and has(caller)"
+          "when": "charge and has(caller) and turn"
         },
         {
           "to": "low",
@@ -112,9 +116,14 @@
       "commits": true,
       "while": {
         "pace": "run",
-        "box": "upright"
+        "box": "upright",
+        "hunts": "caller"
       },
       "do": [
+        {
+          "type": "hold_turn",
+          "attack": "charge"
+        },
         {
           "type": "play",
           "clip": "charge"
@@ -138,7 +147,8 @@
           ]
         }
       ],
-      "then": "spent"
+      "then": "spent",
+      "otherwise": "spent"
     },
     "spent": {
       "says": "Has charged.",

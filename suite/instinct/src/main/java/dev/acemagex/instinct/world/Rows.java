@@ -101,6 +101,9 @@ final class Rows {
         rows.put("closing", this::closing);
         rows.put("hit", this::hit);
         rows.put("hit-not", this::hitNot);
+        rows.put("pack", this::pack);
+        rows.put("pack-lost", this::packLost);
+        rows.put("pack-alone", this::packAlone);
         rows.put("cost", this::cost);
     }
 
@@ -221,6 +224,12 @@ final class Rows {
 
         void fill(final int fromX, final int toX, final int fromY, final int toY, final Block with) {
             for (final BlockPos p : BlockPos.betweenClosed(origin.offset(fromX, fromY, 0), origin.offset(toX, toY, WIDE - 1))) level.setBlock(p, with.defaultBlockState(), 2);
+        }
+
+        /** Room to every side: the strip widened by 11 blocks on both. */
+        void yard(final int toX) {
+            for (final BlockPos p : BlockPos.betweenClosed(origin.offset(0, 0, -11), origin.offset(toX, 0, WIDE + 10))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+            for (final BlockPos p : BlockPos.betweenClosed(origin.offset(toX + 1, 0, -11), origin.offset(LONG - 1, 0, WIDE + 10))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         }
 
         void force(final boolean on) {
@@ -1141,6 +1150,146 @@ final class Rows {
             check(from[0] < 19.2 && from[0] > 15, () -> "it stands at " + from[0] + " for its leap");
             InstinctApi.crosses("minecraft:iron_golem", null, null);
         });
+    }
+
+    /** A bear that leads, four ocelots behind it, and a player whom only the bear can sense. */
+    private final class Hunt {
+        final Plot plot;
+        final List<Mob> ocelots = new ArrayList<>();
+        final List<Integer> blows = new ArrayList<>();
+        Mob bear;
+        StandIn p;
+        int now;
+
+        Hunt(final Plot plot) {
+            this.plot = plot;
+        }
+
+        void begin() {
+            STRUCK.clear();
+            bear = plot.put(EntityType.POLAR_BEAR, 6);
+            for (int i = 0; i < 4; i++) ocelots.add(plot.put(EntityType.OCELOT, plot.at(8).add(0, 0, 2 * i - 3), m -> { }));
+        }
+
+        Object says(final Mob mob, final String fact) {
+            return life(mob).senses.read(fact);
+        }
+
+        /** Counts the blows of this tick, and keeps them alive and open to the next one. */
+        void watch() {
+            now++;
+            p.player.invulnerableTime = 0;
+            p.player.setHealth(p.player.getMaxHealth());
+            check(STRUCK.size() - blows.size() <= 1, () -> "two blows in one tick; " + plot.say());
+            if (STRUCK.size() > blows.size()) blows.add(now);
+        }
+    }
+
+    /** They hunt whom their leader senses, are heard, take places on open ground, and strike in turns; nobody bites while the leader gores. */
+    private void pack(final Script s) {
+        final Hunt h = new Hunt(s.plot);
+        final java.util.Set<String> parts = new java.util.HashSet<>();
+        s.run(() -> {
+            s.plot.yard(26);
+            h.p = s.plot.join("hunted by many", 24);
+        }).after(SPARED, h::begin).when("all to hunt", 60, () -> h.ocelots.stream().allMatch(o -> state(o).startsWith("hunt")), () -> {
+            for (final Mob o : h.ocelots) {
+                check(h.bear.getStringUUID().equals(h.says(o, "leader")) && h.says(o, "size").equals(5.0), () -> "it is not one of five that follow the bear: " + s.plot.say());
+            }
+            check(h.says(h.bear, "leader") == null && h.says(h.bear, "part").equals("none"), () -> "the leader follows somebody");
+            check((Double) h.says(h.bear, "howled") < 100, () -> "the leader did not call");
+        }).when("eight blows, two and two", 700, () -> {
+            h.watch();
+            final List<Vec3> places = new ArrayList<>();
+            for (final Mob o : h.ocelots) {
+                final String part = (String) h.says(o, "part");
+                final Object place = h.says(o, "place");
+                if (part.equals("none")) continue;
+                parts.add(part);
+                check(place != null, () -> "it has the part " + part + " and no place");
+                final Vec3 at = life(o).where("place");
+                check(at.x < s.plot.at(27).x, () -> "its place is over the edge, at " + at.subtract(s.plot.at(0)));
+                for (final Vec3 other : places) check(other.distanceTo(at) > 1, () -> "two have one place");
+                places.add(at);
+            }
+            return h.blows.size() >= 8;
+        }, () -> {
+            int round = 1;
+            int pairs = 0;
+            for (int i = 1; i < h.blows.size(); i++) {
+                final int gap = h.blows.get(i) - h.blows.get(i - 1);
+                round = gap < 40 ? round + 1 : 1;
+                if (round == 2) pairs++;
+                check(gap >= 10 && round <= 2, () -> "blows at " + h.blows);
+            }
+            check(pairs > 0, () -> "never two in one round: " + h.blows);
+            check(parts.containsAll(List.of("behind", "drive", "feint")), () -> "it had only the parts " + parts);
+            for (final Mob o : h.ocelots) check((Double) h.says(o, "answered") < 999, () -> "one never answered the call");
+            check(h.ocelots.stream().anyMatch(o -> (Double) h.says(o, "growled") < 100), () -> "no bite was heard");
+            parts.clear();
+            minds.tell(h.bear, "gore", true);
+        }).when("the bear to gore", 200, () -> {
+            h.watch();
+            for (final Mob o : h.ocelots) parts.add((String) h.says(o, "part"));
+            return state(h.bear).equals("gore");
+        }, () -> { }).when("the gore to end", 40, () -> {
+            h.watch();
+            for (final Mob o : h.ocelots) {
+                parts.add((String) h.says(o, "part"));
+                check(!state(o).equals("bite"), () -> "one bites while the bear gores");
+            }
+            return !state(h.bear).equals("gore");
+        }, () -> check(parts.contains("aside"), () -> "nobody cleared the way of the gore: " + parts));
+    }
+
+    /** The leader dies: they whine, scatter, and then hunt each for itself, one bite at a time. */
+    private void packLost(final Script s) {
+        final Hunt h = new Hunt(s.plot);
+        final int[] died = new int[1];
+        s.run(() -> {
+            s.plot.yard(LONG - 1);
+            h.p = s.plot.join("hunted at first", 20);
+        }).after(SPARED, h::begin).when("a first blow", 400, () -> {
+            h.watch();
+            return !h.blows.isEmpty();
+        }, () -> {
+            h.bear.kill();
+            died[0] = h.now;
+        }).after(4, () -> {
+            for (final Mob o : h.ocelots) {
+                check((Double) h.says(o, "lost") < 10 && (Double) h.says(o, "whined") < 10, () -> "it does not know that its leader is dead: " + s.plot.say());
+                check(h.says(o, "part").equals("scatter") || state(o).equals("bite"), () -> "it does not scatter: " + s.plot.say());
+            }
+        }).when("four blows more", 700, () -> {
+            h.watch();
+            if (h.now > died[0] + 70) for (final Mob o : h.ocelots) check(h.says(o, "part").equals("none") && h.says(o, "leader") == null, () -> "it still has a part or a leader: " + s.plot.say());
+            return h.blows.stream().filter(b -> b > died[0] + 14).count() >= 4;
+        }, () -> {
+            final List<Integer> after = h.blows.stream().filter(b -> b > died[0] + 14).toList();
+            check(after.get(0) > died[0] + 55, () -> "one bites while they scatter: it died at " + died[0] + ", blows at " + h.blows);
+            for (int i = 1; i < after.size(); i++) if (after.get(i) - after.get(i - 1) < 40) throw new Failed("they strike together with no leader: " + h.blows);
+        });
+    }
+
+    /** One alone hunts and bites; it follows a leader that comes, and no more once it is far from it. */
+    private void packAlone(final Script s) {
+        final Hunt h = new Hunt(s.plot);
+        s.run(() -> {
+            s.plot.yard(LONG - 1);
+            h.p = s.plot.join("hunted by one", 20);
+        }).after(SPARED, () -> {
+            STRUCK.clear();
+            h.ocelots.add(s.plot.put(EntityType.OCELOT, 16));
+        }).when("it to bite", 100, () -> {
+            h.watch();
+            return !h.blows.isEmpty();
+        }, () -> {
+            check(h.says(h.ocelots.get(0), "leader") == null && h.says(h.ocelots.get(0), "size").equals(1.0), () -> "alone, it follows somebody: " + s.plot.say());
+            h.bear = s.plot.put(EntityType.POLAR_BEAR, 8);
+        }).when("it to follow the bear", 60, () -> h.bear.getStringUUID().equals(h.says(h.ocelots.get(0), "leader")), () -> {
+            final Vec3 far = s.plot.at(38.5);
+            h.ocelots.get(0).teleportTo(far.x, far.y, far.z);
+        }).when("it to be alone again", 30, () -> h.says(h.ocelots.get(0), "leader") == null, () -> { });
     }
 
     /** What forty hunters take of the server's time. The bound is a boss's budget each: the design asks a tenth of it. */

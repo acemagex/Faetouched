@@ -274,6 +274,46 @@
       "name": "cross-halt-ends",
       "says": "asking it to stand does not hold it for good",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "pack-turns",
+      "says": "members of a group strike one at a time, no more in a round than fit",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-turn-ends",
+      "says": "a turn ends with the state that holds it",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-prey",
+      "says": "whoever follows hunts whom its leader hunts",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
+      "name": "pack-calls",
+      "says": "a group calls as its hunt begins, and each answers",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-land",
+      "says": "a place is where its kind can stand",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-lost",
+      "says": "a leader that dies leaves disorder behind",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "pack-follows",
+      "says": "one without a leader joins one that comes near",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-strays",
+      "says": "one that is far from its leader follows it no more",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
     }
   ]
 }
