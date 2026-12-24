@@ -1,4 +1,4 @@
-// Compares two states that take turns within one run (scenes with "repeat": A B B A, over and over).
+// Compares two states that take turns within one run (A B B A or B A A B, over and over).
 //   node prototypes/performance/alternate.js <run> [run ...] --a <phase> --b <phase> [--skip 0.5]
 // Each round of four blocks gives one ratio B/A. The range is where 95% of 4000 resamplings of the rounds fall: if it holds 1.00,
 // this run cannot tell the two apart. The first part of a second of each block is left out, as the switch itself falls into it.
@@ -63,7 +63,8 @@ for (const run of argv) {
   const rounds = [];
   for (let i = 0; i < blocks.length; i += 4) {
     const four = blocks.slice(i, i + 4), of = (s) => four.filter((x) => x.side === s).flatMap((x) => x.frames);
-    if (four.map((x) => x.side).join('') !== 'abba') env.fail(`${run}: round ${i / 4 + 1} is ${four.map((x) => x.side).join('')}, not abba`);
+    const order = four.map((x) => x.side).join('');
+    if (order !== 'abba' && order !== 'baab') env.fail(`${run}: round ${i / 4 + 1} is ${order}, not abba or baab`);
     rounds.push({ a: measure(of('a')), b: measure(of('b')) });
   }
   const all = (s) => measure(blocks.filter((x) => x.side === s).flatMap((x) => x.frames)), A = all('a'), B = all('b');
