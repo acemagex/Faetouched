@@ -71,6 +71,7 @@ final class BloomRows {
         rows.put("bloom-lifted", BloomRows::lifted);
         rows.put("bloom-broken", BloomRows::broken);
         rows.put("bloom-fed", BloomRows::fed);
+        rows.put("bloom-goes-out", BloomRows::goesOut);
         rows.put("bloom-unloads", BloomRows::unloads);
         rows.put("bloom-copied", BloomRows::copied);
         rows.put("bloom-purity", BloomRows::purity);
@@ -358,7 +359,7 @@ final class BloomRows {
         if (steps.size() > 1) s.later(apart, () -> clicks(s, apart, steps.subList(1, steps.size())));
     }
 
-    /** What the charge file says and the shipped one does not show: a layer of several items, a tag, a result that is no blank, and a metal that this furnace cannot burn. */
+    /** What the charge file says and the shipped one does not show: a layer of several items, a tag, results that are no blank, and a metal that this furnace cannot burn. */
     private static void files(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
         final BloomeryEntity furnace = bloomery(s, s.at);
@@ -403,11 +404,25 @@ final class BloomRows {
                             AnnealData.tried(charge(c -> new ChargeFile<>(c.ore(), 1, c.metal(), c.forms(), c.burn(), c.leaves(), new WorkFile.Portion<>(Items.IRON_INGOT, 2))), () -> press(s, p, plain));
                             final ItemStack out = p.getOffhandItem();
                             s.check(out.is(Items.IRON_INGOT) && out.getCount() == 2 && out.has(AnnealItems.PURITY.get()), "it did not give two plain ingots with their Purity: " + out + ", " + Describe.bloomery(plain));
-                            s.ok("");
+                            unstacked(s);
                         });
                     });
                 });
             });
+        });
+    }
+
+    /** A result that does not stack comes out one by one, however many the file asks for. */
+    private static void unstacked(final Scene s) {
+        final FakePlayer p = s.smith("anneal_b");
+        final BloomeryEntity furnace = lit(s, s.at.west(2), burn(new Charge(1, 0, 0, 399, 399, 0, 0, SEED), 1080 - alone(Charge.of(1, SEED))));
+        s.level.setBlock(s.at.west(2), s.level.getBlockState(s.at.west(2)).setValue(BloomeryBlock.LIT, false), 3); // as above
+        s.later(8, () -> {
+            hold(p, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
+            AnnealData.tried(charge(c -> new ChargeFile<>(c.ore(), 1, c.metal(), c.forms(), c.burn(), c.leaves(), new WorkFile.Portion<>(Items.IRON_SWORD, 2))), () -> press(s, p, furnace));
+            final long swords = p.getInventory().items.stream().filter(i -> i.is(Items.IRON_SWORD) && i.getCount() == 1).count();
+            s.check(swords == 1 && p.getOffhandItem().is(Items.IRON_SWORD) && p.getOffhandItem().getCount() == 1, "two swords did not come out one by one: " + p.getOffhandItem() + " and " + swords + " in the pack, " + Describe.bloomery(furnace));
+            s.ok("");
         });
     }
 
@@ -572,6 +587,28 @@ final class BloomRows {
                     });
                 });
             });
+        });
+    }
+
+    /** Fuel that a click puts into the fire is kept, also when the click does nothing else; and a furnace that shows a fire it does not have goes out. */
+    private static void goesOut(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        final BloomeryEntity furnace = bloomery(s, s.at);
+        // its last fuel burnt up in the middle of a stroke
+        furnace.set(BOG, new Burn(Charge.of(1, SEED), 100, 5, 0, 0, Burn.UNTOLD, 0), s.level.getGameTime());
+        furnace.setFuel(new ItemStack(Items.CHARCOAL, 2));
+        s.level.getChunkAt(s.at).setUnsaved(false);
+        press(s, p, furnace);
+        s.check(furnace.fuel().getCount() == 1 && is(s, furnace).fuel() == CHARCOAL && is(s, furnace).extra() == 100, "the click did not feed it, or pulled in the middle of a stroke: " + Describe.bloomery(furnace));
+        s.check(s.level.getChunkAt(s.at).isUnsaved(), "the fuel is in the fire, and the chunk would not be saved for it");
+        final BlockPos empty = s.at.east(2);
+        s.level.setBlock(empty, AnnealBlocks.BLOOMERY.get().defaultBlockState().setValue(BloomeryBlock.LIT, true), 3);
+        final BlockPos emptied = s.at.west(2);
+        lit(s, emptied, burn(Charge.of(1, SEED), 0)).clearContent();
+        s.later(5, () -> {
+            s.check(!s.level.getBlockState(empty).getValue(BloomeryBlock.LIT), "placed lit with nothing in it, it burns on");
+            s.check(!s.level.getBlockState(emptied).getValue(BloomeryBlock.LIT), "emptied by a command, it burns on");
+            s.ok("");
         });
     }
 

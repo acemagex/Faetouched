@@ -289,8 +289,8 @@
       "key": "anneal/falls-once",
       "row": "anneal-broken",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
-      "from": "Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);",
-      "to": "Block.popResource(level, pos, stack);"
+      "from": "Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.split(stack.getMaxStackSize()));",
+      "to": "Block.popResource(level, pos, stack.split(stack.getMaxStackSize()));"
     },
     {
       "name": "a hard blade lies in the fire, not beside it",
@@ -633,8 +633,8 @@
       "key": "anneal_charge.result",
       "row": "anneal-bloom-files",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
-      "from": "pieces.add(pure(new ItemStack(gives.item(), gives.count())));",
-      "to": "pieces.add(pure(new ItemStack(gives.item(), 1)));"
+      "from": "rest = new ItemStack(gives.item(), gives.count());",
+      "to": "rest = new ItemStack(gives.item(), 1);"
     },
     {
       "name": "a piece comes out of the furnace barely warm",
@@ -771,6 +771,30 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/piece/Reading.java",
       "from": "new Reading(state, work, metal, AnnealItems.purity(stack),",
       "to": "new Reading(state, work, metal, 0,"
+    },
+    {
+      "name": "fuel that a click put in is forgotten when the click did nothing else",
+      "key": "anneal/fuel-from-a-click-is-kept",
+      "row": "anneal-bloom-goes-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "if (fed || p.pull() != Pull.NOTHING",
+      "to": "if (p.pull() != Pull.NOTHING"
+    },
+    {
+      "name": "a furnace with nothing in it goes on showing a fire",
+      "key": "anneal/no-fire-without-a-charge",
+      "row": "anneal-bloom-goes-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        else if (furnace.burn == null) furnace.show(false);\n",
+      "to": ""
+    },
+    {
+      "name": "swords come out of the furnace two to a stack",
+      "key": "anneal_charge.result",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "rest.split(rest.getMaxStackSize())",
+      "to": "rest.split(rest.getCount())"
     },
     {
       "name": "the word to one smith counts for the next",

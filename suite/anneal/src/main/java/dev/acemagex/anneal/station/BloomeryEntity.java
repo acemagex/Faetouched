@@ -321,7 +321,8 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         final Rules rules = rules().orElse(null);
         if (rules == null) return Optional.empty();
         if (burn == null) return Optional.of(Pull.NOTHING);
-        if (burn.starved()) feed();
+        // fuel put in just now is saved and told, whatever comes of the pull
+        final boolean fed = burn.starved() && feed();
         if (burn.told() == Burn.UNTOLD) heard.clear();
         final Burn.Pulled p = burn.pulled(rules.furnace(), rules.smelt(), heard.contains(who));
         if (p.pull() == Pull.TOLD) heard.add(who);
@@ -330,7 +331,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
             for (final WorkFile.Portion<Item> left : rules.file().leaves()) StationEntity.fall(level, worldPosition.above(), new ItemStack(left.item(), left.count()));
             if (burn.charge().over()) finish(rules);
         }
-        if (p.pull() != Pull.NOTHING && p.pull() != Pull.STARVED) changed();
+        if (fed || p.pull() != Pull.NOTHING && p.pull() != Pull.STARVED) changed();
         return Optional.of(p.pull());
     }
 
@@ -359,7 +360,8 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
             if (work.isPresent()) {
                 for (int i = 0; i < gives.count(); i++) pieces.add(pure(AnnealItems.piece(new PieceState(work.get(), Piece.smelted(degrees, at)))));
             } else {
-                pieces.add(pure(new ItemStack(gives.item(), gives.count())));
+                // no more to a stack than the item allows
+                for (final ItemStack rest = new ItemStack(gives.item(), gives.count()); !rest.isEmpty();) pieces.add(pure(rest.split(rest.getMaxStackSize())));
             }
         }
         if (pieces.isEmpty()) empty();
@@ -481,6 +483,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     public void clearContent() {
         empty();
         fuel = ItemStack.EMPTY;
+        embers = 0;
         changed();
     }
 
@@ -500,6 +503,8 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     static void tick(final Level level, final BlockPos pos, final BlockState state, final BloomeryEntity furnace) {
         furnace.advance();
         if (level.isClientSide()) furnace.seen = BloomeryCues.tick(level, pos, state, furnace, furnace.seen);
+        // placed lit by a command, or emptied by one: nothing burns in it
+        else if (furnace.burn == null) furnace.show(false);
     }
 
     /** Copied here from a world whose clock is ahead (server), it would stand still until this clock had caught up: it goes on from now. */

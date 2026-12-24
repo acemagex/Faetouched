@@ -194,6 +194,8 @@ const MUTANTS = [
     from: '(long) right + dull + white', to: '(long) right + dull', expect: 'BurnTest' },
   { name: 'a hot enough file smelts by itself', file: JAVA + 'rules/Bloomery.java',
     from: 'Math.min(steady + wander * draught, smelt.from() - SHORT_OF_FORMING)', to: 'steady + wander * draught', expect: 'BurnTest' },
+  { name: 'a furnace is tried with a key that presses every tick', file: JAVA + 'rules/Bloomery.java',
+    from: 't % KEY == 0 ?', to: 'true ?', expect: 'BurnTest' },
   { name: 'any furnace suits any metal', file: JAVA + 'rules/Bloomery.java',
     from: 'return burn.charge().over() && burn.charge().made() == 0;', to: 'return true;', expect: 'BurnTest' },
   { name: 'a furnace is tried on a layer that draws like the mean', file: JAVA + 'rules/Bloomery.java',

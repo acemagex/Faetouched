@@ -191,6 +191,16 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java"
     },
     {
+      "name": "fuel-from-a-click-is-kept",
+      "says": "fuel that a click puts into the fire is saved and sent, also when the click does nothing else",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "no-fire-without-a-charge",
+      "says": "a furnace that is placed lit or emptied by a command goes out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
       "name": "a-fire-in-an-unloaded-chunk",
       "says": "a lit furnace in an unloaded chunk comes back where the time has brought it, with the fuel used that it needed",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"

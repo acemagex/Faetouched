@@ -20,6 +20,8 @@ public record Bloomery(double steady, double wander, double pull, double most, d
     public static final double SHORT_OF_FORMING = 20;
     /** For how many ticks {@link #suits} holds the key down. */
     private static final int HELD = 12_000;
+    /** The game presses a use key that is held down again every so many ticks. */
+    private static final int KEY = 4;
 
     /** What the fire comes to alone in a layer that draws like this, from -1 to 1. */
     public double alone(final Smelt smelt, final double draught) {
@@ -33,7 +35,7 @@ public record Bloomery(double steady, double wander, double pull, double most, d
     public boolean suits(final Smelt smelt) {
         final Bloomery worst = new Bloomery(steady - wander, 0, pull, most, fade, stroke, sink, 1, rest, fuel);
         Burn burn = Burn.lit(Charge.of(1, 0), HELD);
-        for (int t = 0; t < HELD && !burn.charge().over(); t++) burn = burn.pulled(worst, smelt, true).burn().step(worst, smelt);
+        for (int t = 0; t < HELD && !burn.charge().over(); t++) burn = (t % KEY == 0 ? burn.pulled(worst, smelt, true).burn() : burn).step(worst, smelt);
         return burn.charge().over() && burn.charge().made() == 0;
     }
 
