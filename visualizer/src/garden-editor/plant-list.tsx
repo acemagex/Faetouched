@@ -49,7 +49,7 @@ export function PlantList({ saved, taken }: { saved: Garden; taken: readonly str
           </div>
         )}
       </div>
-      <nav aria-label="Plants" className="min-h-0 flex-1 overflow-y-auto p-2">
+      <nav aria-label="Plants" className="relative min-h-0 flex-1 overflow-y-auto p-2">
         {shown.length === 0 && <p className="p-2 text-sm text-muted-foreground">{all.length === 0 ? 'No plants yet.' : 'No plant has that name.'}</p>}
         {tiers.map((tier) => (
           <section key={String(tier)} className="mb-2">

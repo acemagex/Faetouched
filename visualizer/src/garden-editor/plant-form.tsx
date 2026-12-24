@@ -2,7 +2,7 @@
 // fields come from the mod's schema; what a number does in the garden is worked out beside it with the garden's own rules.
 import type { ReactNode } from 'react'
 import { ArrowRight, Copy, Plus, Trash2 } from 'lucide-react'
-import { ChoiceInput, Field, IconButton, NumberInput, TextInput, type Suggestion } from '@/components/editor/controls'
+import { ChoiceInput, Field, goTo, IconButton, NumberInput, TextInput, type Suggestion } from '@/components/editor/controls'
 import { Fields, FormProvider, type PlaceProps } from '@/components/editor/form'
 import { isObject, samePath, toPointer, type Json, type Path } from '@/components/editor/pointer'
 import { locate, type Problem } from '@/components/editor/schema'
@@ -66,7 +66,7 @@ export function PlantForm({ name }: { name: string }) {
           Take out
         </Button>
       </header>
-      <ProblemList tone="note" title="Worth a look" problems={checked.notes.filter(mine)} />
+      <ProblemList tone="note" title="Worth a look" problems={checked.notes.filter(mine).map((p) => ({ ...p, path: [] }))} onGo={() => goTo(nameAt)} />
       <Section title="Name">
         <Field path={nameAt} label="What players read" problems={at(checked.problems, nameAt)} help={`On its seeds and in the garden. Left empty, it is called ${spelled(id)}, from its file's name. Trellis has one name for a plant, none for its stages.`}>
           {(tied) => <TextInput {...tied} value={typeof typed === 'string' ? typed : undefined} placeholder={spelled(id)} onChange={(v) => change((g) => setName(PACK, g, name, typeof v === 'string' ? v : ''), 'Name', `${toPointer(nameAt)}`)} />}

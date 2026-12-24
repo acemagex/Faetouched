@@ -144,11 +144,12 @@ function Open({ loaded, opened, work }: { loaded: Loaded; opened: Opened; work: 
             </Button>
           </span>
         </div>
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden 2xl:grid-cols-[17rem_minmax(0,46rem)_minmax(0,1fr)]">
+        {/* each column holds its own hidden texts (`relative`): placed by the page, they would make it scroll */}
+        <div className="relative grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden 2xl:grid-cols-[17rem_minmax(0,46rem)_minmax(0,1fr)]">
           <div className="flex min-h-0 flex-col border-b max-lg:max-h-72 lg:border-r lg:border-b-0">
             <PlantList saved={opened.garden} taken={broken.map((b) => b.file.split('/').at(-1)!.replace(/\.json$/, ''))} />
           </div>
-          <div key={name} className="@container/form min-h-0 space-y-4 p-4 lg:overflow-y-auto">
+          <div key={name} className="@container/form relative min-h-0 space-y-4 p-4 lg:overflow-y-auto">
             {broken.map((b) => (
               <ErrorState key={b.file} title={`${b.file} can't be read, and is left as it is`} message={b.message} />
             ))}
@@ -157,7 +158,7 @@ function Open({ loaded, opened, work }: { loaded: Loaded; opened: Opened; work: 
             <ProblemList problems={elsewhere} title={`${plural(elsewhere.length, 'thing')} to put right elsewhere`} onGo={go} />
             {name ? <PlantForm name={name} /> : <Start />}
           </div>
-          <div className="min-h-0 border-t p-4 lg:overflow-y-auto lg:border-t-0 lg:border-l">
+          <div className="relative min-h-0 border-t p-4 lg:overflow-y-auto lg:border-t-0 lg:border-l">
             <h2 className="mb-2 font-heading text-base font-semibold">Try it on a plot</h2>
             <PlotView />
           </div>
@@ -187,7 +188,7 @@ function SaveNotes({ garden, saved, notes }: { garden: Garden; saved: Garden; no
     <ul className="list-disc space-y-1 pl-5 text-sm">
       {added.length > 0 && <li>New: {called(garden, added)}.</li>}
       {added.some(isExample) && <li>{called(garden, added.filter(isExample))} {added.filter(isExample).length === 1 ? 'is an example' : 'are examples'}: saved like this, players will see that name.</li>}
-      {gone.length > 0 && <li>Taken out: {called(saved, gone)}, with every pair {gone.length === 1 ? 'it was' : 'they were'} in. Seeds of {gone.length === 1 ? 'it' : 'them'} in a world then say "No known species".</li>}
+      {gone.length > 0 && <li>Taken out: {called(saved, gone)}, with every pair {gone.length === 1 ? 'it was' : 'they were'} in. Only before anyone plays: seeds of {gone.length === 1 ? 'it' : 'them'} in a world then say "No known species", and a running garden that holds one does not go on.</li>}
       {[...new Set(notes)].map((n) => (
         <li key={n}>{n}</li>
       ))}

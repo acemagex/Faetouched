@@ -172,6 +172,7 @@
 - [Curated Mod Notes](knowledge/guides/curated-mod-notes.md): When and how to write or update curated third-party mod docs under knowledge/technical/mods/ alongside the auto-generated Mod Catalog.
 - [NPC Bodies, Skins & Easy Model Entities](knowledge/guides/custom-npcs/bodies-and-eme.md): Picking built-in skins, Doppler, or Easy Model Entities for NPCs, plus EME Blockbench project rules, bone presets, coordinate parity, clips, and exports.
 - [NPC Presets, Behavior & Config](knowledge/guides/custom-npcs/presets-and-behavior.md): Text-first .npc.snbt preset workflow, validation tools, dialogs, translation keys, actions, trading, Merchant/EntityJS notes, and dialog UI reskinning.
+- [Garden Plant Editor](knowledge/guides/garden-editor.md): The visualizer's Garden tab: make and change Trellis's plants, try them on a plot through time, compare, save and undo.
 - [Git, Branches & Pull Requests](knowledge/guides/git-and-prs.md): Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.
 - [Pack Visualizer Guide](knowledge/guides/pack-visualizer.md): Building normalized pack data, running the local React/Vite visualizer on port 5178, tab routes and data sources, and maintenance rules.
 - [Reading Mod Jars & Sources](knowledge/guides/reading-mod-jars.md): Inspecting installed mod jars, nested archives, bytecode, mixin annotations, vanilla libraries, and reference/source/ clones with tools/jar.js.
