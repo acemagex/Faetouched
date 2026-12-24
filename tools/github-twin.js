@@ -43,6 +43,7 @@ const JOBS = {
   'suite-tests': { what: "every suite mod's unit tests", kind: 'gradle', command: ['tools/suite.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('suite') },
   'fixes-tests': { what: "the Fixes' unit tests", kind: 'gradle', command: ['tools/fixes.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('fixes') },
   'cantrip-mutants': MUTANTS('cantrip', "Cantrip's planted faults", 4),
+  'handandhearth-mutants': MUTANTS('handandhearth', "Hand and Hearth's planted faults", 4),
   'knack-mutants': MUTANTS('knack', "Knack's planted faults", 2),
   'stint-mutants': MUTANTS('stint', "Stint's planted faults", 4),
   'trellis-mutants': MUTANTS('trellis', "Trellis's planted faults", 2),
