@@ -106,7 +106,8 @@ public record BoardWorld(ServerLevel level, BlockPos origin, int width, int dept
     /**
      * The plot afterwards (C19, G7), read from the blocks alone, so it works for a garden whose session cannot be read:
      * every held tile turned ordinary, the edge's mark gone, a plant neither dry nor pollinating nor defended any more,
-     * and any weed still there removed, with every plant whose ground was taken while the garden held it.
+     * and any weed still there removed, with every plant whose ground is gone.
+     * (The rules lay a pollinating plant's and a weed's tile anew as they end.)
      */
     public void ordinary(final Setter setter) {
         for (int z = 0; z < depth; z++) {
