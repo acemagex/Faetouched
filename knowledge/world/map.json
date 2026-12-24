@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 332,
-  "total_kb": 2108.7,
+  "total_kb": 2109.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1876,8 +1876,8 @@
       "kind": "generated",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 39152,
-      "kb": 38.2,
+      "bytes": 39313,
+      "kb": 38.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2938,9 +2938,9 @@
       "summary": "Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7776,
-      "kb": 7.6,
+      "updated": "2026-12-24",
+      "bytes": 8497,
+      "kb": 8.3,
       "depth": 1,
       "covers": [
         "tools/out-file.js",
