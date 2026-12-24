@@ -26,7 +26,7 @@ Open the visualizer (`/visualizer` in Claude Code, or `npm --prefix visualizer r
 4. Try it on the plot, at the right.
 5. **Compare and save** shows every file line by line. Nothing is written before you press **Save** there.
 
-Undo still goes back after a save; save again to write that. In a running game, `/reload` reads traits and pairs again, F3+T names and art. A save is not a commit: git still has the files as they were.
+Undo still goes back after a save; save again to write that. **Last saves** puts the files of a whole save back as they were, days later too, as long as nothing has changed them since; it first shows every line, and what would be wrong then. In a running game, `/reload` reads traits and pairs again, F3+T names and art. A save is not a commit: git still has the files as they were.
 
 ## The Form
 
