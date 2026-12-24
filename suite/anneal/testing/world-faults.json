@@ -491,6 +491,14 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/Visit.java",
       "from": "filter(p -> drawing(p, q.pos()))",
       "to": "filter(p -> holds(p, q.pos()))"
+    },
+    {
+      "name": "a journey in the middle of the stroke plunges what lies at the same place there",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-turned",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/QuenchStep.java",
+      "from": "        if (!record.identity().dimension().equals(Optional.of(level.dimension()))) return Optional.empty();\n",
+      "to": ""
     }
   ]
 }

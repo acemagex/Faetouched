@@ -6,6 +6,7 @@ import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
+import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.TroughEntity;
 import dev.acemagex.anneal.station.Visit;
@@ -24,9 +25,11 @@ import java.util.OptionalLong;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.ModList;
@@ -215,7 +218,7 @@ final class QuenchRows {
         });
     }
 
-    /** A visit left with the line half drawn, told as Stint tells it: a smith who logged out or died has changed nothing; one who is still there turned to another station, and the piece is in. */
+    /** A visit left with the line half drawn, told as Stint tells it: a smith who logged out, died or changed dimension has changed nothing; one who is still there turned to another station, and the piece is in. */
     private static void plungeTurned(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
         filled(s).lay(forged(s, 781, 2));
@@ -231,6 +234,21 @@ final class QuenchRows {
         tell(s, dead, pressed, StrokeEnd.LEFT, StepReason.LEFT, 0.4);
         dead.setHealth(dead.getMaxHealth());
         s.check(untouched(s.trough().held()), "their death plunged it: " + Scene.at(s.trough()));
+        // one who has changed dimension is there already as Stint tells it, and so may a trough be, at the same place
+        final ServerLevel nether = s.level.getServer().getLevel(Level.NETHER);
+        nether.setBlock(s.troughPos(), AnnealBlocks.QUENCH_TROUGH.get().defaultBlockState(), 3);
+        final TroughEntity other = (TroughEntity) nether.getBlockEntity(s.troughPos());
+        other.fill(new FluidStack(Fluids.WATER, 1000));
+        other.lay(forged(s, 781, 2));
+        final FakePlayer away = s.smith("anneal_away");
+        away.setServerLevel(nether);
+        tell(s, away, pressed, StrokeEnd.LEFT, StepReason.LEFT, 0.4);
+        away.setServerLevel(s.level);
+        final boolean spared = untouched(other.held());
+        other.clear();
+        nether.setBlock(s.troughPos(), Blocks.AIR.defaultBlockState(), 3);
+        s.check(spared, "a journey to another dimension plunged the piece at the same place there");
+        s.check(untouched(s.trough().held()), "a journey to another dimension plunged it: " + Scene.at(s.trough()));
         tell(s, p, pressed, StrokeEnd.LEFT, StepReason.LEFT, 0.4);
         final Quenched after = Rows.stored(s.trough()).quenched();
         s.check(after.hard(), "turning to another station undid the stroke: " + Scene.at(s.trough()));

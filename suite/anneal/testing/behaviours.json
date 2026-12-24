@@ -122,7 +122,7 @@
     },
     {
       "name": "leaving-mid-stroke-changes-nothing",
-      "says": "a smith who logs out or dies with the plunge half drawn, or whose server stops, leaves the piece as it was; one who only lets go has plunged it",
+      "says": "a smith who logs out, dies or changes dimension with the plunge half drawn, or whose server stops, leaves the piece as it was; one who only lets go has plunged it",
       "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java"
     },
     {

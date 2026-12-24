@@ -53,7 +53,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `pours` | A bucket fills and empties the trough, once a press, and only with what something is quenched in |
 | `plunges` | What the colour, the bath and the line make of a piece in water, and that the colour as the stroke began counts |
 | `plunge-drawn` | A stroke let go plunges the piece at the colour it had at the press; one that a restart cut off changed nothing |
-| `plunge-turned` | A smith who turns to another station mid-stroke has plunged the piece; one who logged out or died has changed nothing |
+| `plunge-turned` | A smith who turns to another station mid-stroke has plunged the piece; one who logged out, died or changed dimension has changed nothing |
 | `trough-visit` | A visit begins with a forged piece over a bath; lifted off or logged out before the line is drawn, the piece is as it was |
 | `trough-broken` | The smith at the trough can break it while their line is not begun |
 | `walled` | With a block against every side of the trough no visit begins; with one side free it does; with that one blocked and another free, a click draws a new line |

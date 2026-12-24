@@ -68,13 +68,15 @@ public final class QuenchStep implements StepType<Unit, Unit, QuenchStep.Act> {
         act.ctx().passUnscored();
     }
 
-    /** The smith walked off, stood idle, died or left the world: the piece lies there as it is. */
+    /** The smith walked off, stood idle, died or left the world: the piece lies there as it is. {@link Plunges#drawn} has judged a stroke under way before this. */
     @Override
     public void left(final StepContext<Unit, Unit> ctx) {
         ctx.passUnscored();
     }
 
+    /** The trough of a visit, when that is in this level: a smith who has just changed dimension is in another, and one at the same place there is not theirs. */
     static Optional<TroughEntity> trough(final ServerLevel level, final RecordView record) {
+        if (!record.identity().dimension().equals(Optional.of(level.dimension()))) return Optional.empty();
         return record.identity().id() instanceof TargetId.AtBlock at && level.getBlockEntity(at.pos()) instanceof TroughEntity trough ? Optional.of(trough) : Optional.empty();
     }
 }
