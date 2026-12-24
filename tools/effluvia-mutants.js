@@ -35,6 +35,7 @@ const TABLE = JAVA + 'world/GasTable.java';
 const READER = JAVA + 'data/DefinitionReader.java';
 const VIEW = JAVA + 'data/JsonView.java';
 const DEFS = JAVA + 'data/Definitions.java';
+const REACTION = JAVA + 'data/Reaction.java';
 const PACK = 'minecraft/kubejs/data/faetouched/effluvia';
 const REPLAY = 'TraceReplayTest';
 const OTHER = 'ReactionsTest';
@@ -44,7 +45,7 @@ const MUTANTS = [
   { name: 'one more update a tick', file: ENGINE, from: 'UPDATES_PER_TICK = 64', to: 'UPDATES_PER_TICK = 65', expect: REPLAY },
   { name: 'the first world always first', file: ENGINE, from: '(ticks + i) % levels.size()', to: '(long) i % levels.size()', expect: REPLAY },
   { name: 'pressure visits never reset', file: ENGINE, from: '        pressureVisits = 0;\n', to: '', expect: REPLAY },
-  { name: 'a waiting cell queued twice', file: QUEUE, from: 'if (waiting.add(pos)) {', to: 'if (waiting.add(pos) || true) {', expect: REPLAY },
+  { name: 'a waiting cell queued twice', file: QUEUE, from: 'if (cells.containsKey(pos)) {', to: 'if (false) {', expect: REPLAY },
   { name: 'due a tick late', file: QUEUE, from: 'byTime.firstKey() <= now', to: 'byTime.firstKey() < now', expect: REPLAY },
   { name: 'pace', file: ENGINE, from: 'INTERVAL_SCALE = 3', to: 'INTERVAL_SCALE = 2', expect: REPLAY },
   // Ceiling, floor of the world, swaps
@@ -190,6 +191,39 @@ const MUTANTS = [
   { name: "bleaches by name", file: DEFS, from: "Comparator.comparingInt(Bleach::order).thenComparing(Bleach::id)", to: "Comparator.comparing(Bleach::id)", expect: 'PackFilesTest' },
   { name: "numbers of any size", file: VIEW, from: "p.getAsDouble() == Math.rint(p.getAsDouble()) && p.getAsDouble() >= min && p.getAsDouble() <= max", to: "p.getAsDouble() == Math.rint(p.getAsDouble())", expect: 'BadFilesTest' },
   { name: "an id said twice", file: VIEW, from: "            if (!id.isEmpty() && out.contains(id)) {", to: "            if (false) {", expect: 'BadFilesTest' }
+
+  // The queue by chunk, saving it, and a data load
+  { name: 'what waits is not set aside', file: QUEUE, from: 'cells != null && !aside.contains(chunk) && ', to: 'cells != null && ', expect: 'DueQueueTest' },
+  { name: 'a place in the line never checked', file: QUEUE, from: ' && cells.get(pos) == due', to: '', expect: 'DueQueueTest' },
+  { name: 'brought back overdue', file: QUEUE, from: 'Math.max(cell.getLongValue(), now)', to: 'cell.getLongValue()', expect: 'DueQueueTest' },
+  { name: 'brought back in another age', file: QUEUE, from: ', now + MOST_AHEAD)', to: ', Long.MAX_VALUE)', expect: 'DueQueueTest' },
+  { name: 'a restored cell goes on at once', file: QUEUE, from: '        note(chunk, pos, due);\n        setAside(chunk);', to: '        note(chunk, pos, due);\n        line(pos, due);', expect: 'DueQueueTest' },
+  { name: 'a restored cell counts as a change', file: QUEUE, from: '        note(chunk, pos, due);\n        setAside(chunk);', to: '        note(chunk, pos, due);\n        changed.add(chunk);\n        setAside(chunk);', expect: 'DueQueueTest' },
+  { name: 'a wake that changes nothing', file: QUEUE, from: '            changed.add(chunk);\n            if', to: '            if', expect: 'DueQueueTest' },
+  { name: 'a cell taken changes nothing', file: QUEUE, from: '        size--;\n        changed.add(chunk);', to: '        size--;', expect: 'DueQueueTest' },
+  { name: 'an empty chunk kept', file: QUEUE, from: '        if (cells.isEmpty()) {', to: '        if (false) {', expect: 'DueQueueTest' },
+  { name: 'a forgotten chunk still counted', file: QUEUE, from: '        size -= cells(chunk).size();\n', to: '', expect: 'DueQueueTest' },
+  { name: 'a forgotten chunk still set aside', file: QUEUE, from: '        byChunk.remove(chunk);\n        aside.remove(chunk);', to: '        byChunk.remove(chunk);', expect: 'DueQueueTest' },
+  { name: 'a forgotten chunk still to be saved', file: QUEUE, from: '        aside.remove(chunk);\n        changed.remove(chunk);', to: '        aside.remove(chunk);', expect: 'DueQueueTest' },
+  { name: 'chunks that do not tick go on', file: LEVEL, from: '                queue.setAside(chunk);', to: '                continue;', expect: 'GasLevelTest' },
+  { name: 'chunks that tick again stay away', file: LEVEL, from: '                queue.bringBack(chunk, now);', to: '                continue;', expect: 'GasLevelTest' },
+  { name: 'new rules forget the queue', file: LEVEL, from: 'this.queue = before.queue;', to: 'this.queue = new DueQueue();', expect: 'GasLevelTest' },
+  { name: 'new rules forget what is held', file: LEVEL, from: 'this.heldUntil = before.heldUntil;', to: 'this.heldUntil = new Long2LongOpenHashMap();', expect: 'GasLevelTest' },
+  { name: 'new rules forget what lies still', file: LEVEL, from: '        this.stillSince = before.stillSince;', to: '        this.stillSince = new Long2LongOpenHashMap();\n        stillSince.defaultReturnValue(NEVER);', expect: 'GasLevelTest' },
+  { name: 'new rules forget what is alight', file: LEVEL, from: 'this.primed = before.primed;', to: 'this.primed = new LongOpenHashSet();', expect: 'GasLevelTest' },
+  { name: 'poured gas by its old number', file: LEVEL, from: 'rules.gasNamed(before.gases.get(e.getIntKey()).key())', to: 'e.getIntKey()', expect: 'GasLevelTest' },
+  { name: 'an unloaded chunk still lies still', file: LEVEL, from: '            stillSince.remove(pos);\n            primed', to: '            primed', expect: 'GasLevelTest' },
+  { name: 'an unloaded chunk still alight', file: LEVEL, from: '            primed.remove(pos);\n        }\n        queue.forget', to: '        }\n        queue.forget', expect: 'GasLevelTest' },
+  { name: 'an unloaded chunk still waits', file: LEVEL, from: '        queue.forget(chunk);\n', to: '', expect: 'GasLevelTest' },
+  { name: 'a chunk west of the origin', file: POS, from: 'x(pos) >> 4 & 0xFFFFFFFFL', to: 'x(pos) / 16 & 0xFFFFFFFFL', expect: 'PosTest' },
+  { name: 'a chunk by the wrong side', file: POS, from: '(z(pos) >> 4 & 0xFFFFFFFFL) << 32', to: '(x(pos) >> 4 & 0xFFFFFFFFL) << 32', expect: 'PosTest' },
+  { name: 'cells saved in any order', file: TABLE, from: '        LongArrays.quickSort(places, (a, b) -> Integer.compare(cell(a), cell(b)));\n', to: '', expect: 'GasTableTest' },
+  { name: 'x and z swapped on load', file: TABLE, from: 'chunkX << 4 | cells[i] & 15, (cells[i] >> 8) - Y_OFFSET, chunkZ << 4 | cells[i] >> 4 & 15', to: 'chunkX << 4 | cells[i] >> 4 & 15, (cells[i] >> 8) - Y_OFFSET, chunkZ << 4 | cells[i] & 15', expect: 'GasTableTest' },
+  { name: 'a height lost on load', file: TABLE, from: '(cells[i] >> 8) - Y_OFFSET', to: 'cells[i] >> 8', expect: 'GasTableTest' },
+  { name: 'every gas kept', file: DEFS, from: 'gases.stream().filter(kept).toList()', to: 'gases', expect: 'ReactionsTest' },
+  { name: 'every reaction kept', file: DEFS, from: 'reactions.stream().filter(r -> ids.containsAll(r.gases())).toList()', to: 'reactions', expect: 'ReactionsTest' },
+  { name: 'a partner gas not named', file: REACTION, from: '                named.add(g.gas);\n            }\n        });', to: '            }\n        });', expect: 'ReactionsTest' },
+  { name: 'a product gas not named', file: REACTION, from: '        if (result instanceof final MakeGas g) {', to: '        if (false && result instanceof final MakeGas g) {', expect: 'ReactionsTest' },
 ];
 
 /** Mutants run in one turn of a build slot. */

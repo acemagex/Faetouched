@@ -9,8 +9,10 @@ import dev.acemagex.effluvia.data.Reaction;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /** What a reaction file can ask for that none of the pack's does, so no recorded trace shows it. */
@@ -42,6 +44,24 @@ class ReactionsTest {
     private static Reaction rule(final Reaction.Partner with, final List<Condition> when, final int consume, final int consumeOther,
                                  final Reaction.Result result, final Reaction.Burst burst, final String vibration) {
         return new Reaction("a:rule", 1, "a:steam", List.of(with), when, 1, 1, consume, consumeOther, result, burst, false, vibration, 0);
+    }
+
+    /** A gas another mod moves is left out, and a reaction that would need it anywhere goes with it. */
+    @Test
+    void onlySomeGasesTakeOnlyTheirReactionsAlong() {
+        final Map<String, Reaction> rules = new LinkedHashMap<>();
+        rules.put("alone", new Reaction("alone", 1, "a:steam", List.of(STONE), List.of(), 1, 1, 1, 0, null, null, false, null, 0));
+        rules.put("reacts", new Reaction("reacts", 2, "a:fume", List.of(STONE), List.of(), 1, 1, 1, 0, null, null, false, null, 0));
+        rules.put("partner", new Reaction("partner", 3, "a:steam", List.of(STONE, FUME), List.of(), 1, 1, 1, 0, null, null, false, null, 0));
+        rules.put("makes", new Reaction("makes", 4, "a:steam", List.of(STONE), List.of(), 1, 1, 1, 0,
+                new Reaction.MakeGas("a:fume", 0, 0, false, false), null, false, null, 0));
+        final Gas moves = new Gas("any", true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0);
+        final List<GasFile> gases = Stream.of("a:fume", "a:steam").map(id -> new GasFile(id, id + "_cloud", id, moves, null, List.of())).toList();
+        final Definitions some = new Definitions(gases, List.copyOf(rules.values()), List.of(), List.of(), List.of(), List.of(), List.of())
+                .only(g -> g.id().equals("a:steam"));
+        assertEquals(List.of("a:steam"), some.gases().stream().map(GasFile::id).toList());
+        assertEquals(List.of("alone"), some.reactions().stream().map(Reaction::id).toList());
+        assertEquals(1, Rules.of(some).gases.size());
     }
 
     private static void run(final GasLevel level, final int x) {

@@ -6,6 +6,7 @@ import dev.acemagex.effluvia.cloud.CloudBlock;
 import dev.acemagex.effluvia.test.TestClouds;
 import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasData;
+import dev.acemagex.effluvia.world.GasService;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -14,7 +15,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.slf4j.Logger;
 
-/** Effluvia's entry on both sides: the api's backend, the data files and the chunk's gas table. It registers no block of its own. */
+/** Effluvia's entry on both sides: the api's backend, the data files, the chunk's gas table and the service that runs the gas. It registers no block of its own. */
 @Mod(Effluvia.MOD_ID)
 public final class Effluvia {
 
@@ -27,6 +28,7 @@ public final class Effluvia {
     public Effluvia(final IEventBus modBus, final ModContainer container) {
         ChunkTables.register(modBus);
         EffluviaApi.install(CloudBlock::new);
+        GasService.INSTANCE.register();
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new GasData(e.getRegistryAccess())));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> GasData.register(e.getDispatcher()));
         if (TEST) {

@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.acemagex.effluvia.engine.Pos;
 import dev.acemagex.effluvia.world.GasTable;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
@@ -53,6 +55,25 @@ class GasTableTest {
         final CompoundTag later = (CompoundTag) GasTable.CODEC.encodeStart(NbtOps.INSTANCE, GasTable.of(CELLS, DUE)).getOrThrow();
         later.putInt("format", 2);
         assertTrue(GasTable.CODEC.parse(NbtOps.INSTANCE, later).isError());
+    }
+
+    /** What the engine's queue holds for a chunk must come back the same, west and north of the origin too. */
+    @Test
+    void takesAChunksCellsAndHandsThemOut() {
+        for (final int chunk : new int[] {-3, 0, 1_800_000}) {
+            final Long2LongOpenHashMap waiting = new Long2LongOpenHashMap();
+            for (int i = 0; i < 300; i++) {
+                waiting.put(Pos.of(chunk * 16 + i * 7 % 16, -64 + i, (chunk + 1) * 16 + i * 5 % 16), 1000 - i);
+            }
+            final GasTable table = GasTable.of(waiting);
+            assertEquals(300, table.size());
+            // The saved form refuses cells that are not in rising order.
+            final GasTable again = GasTable.CODEC.parse(NbtOps.INSTANCE, GasTable.CODEC.encodeStart(NbtOps.INSTANCE, table).getOrThrow()).getOrThrow();
+            final Long2LongOpenHashMap out = new Long2LongOpenHashMap();
+            again.forEach(chunk, chunk + 1, out::put);
+            assertEquals(waiting, out);
+        }
+        assertSame(GasTable.EMPTY, GasTable.of(new Long2LongOpenHashMap()));
     }
 
     @Test

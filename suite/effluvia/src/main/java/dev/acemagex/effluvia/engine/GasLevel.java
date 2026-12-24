@@ -6,10 +6,13 @@ import static dev.acemagex.effluvia.engine.CellAccess.PERMEABLE;
 
 import it.unimi.dsi.fastutil.ints.Int2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongPredicate;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -39,15 +42,17 @@ public final class GasLevel {
     final Surroundings around;
     /** Nothing settles here, and some reactions never fire. */
     final boolean ultraWarm;
-    final DueQueue queue = new DueQueue();
+    final DueQueue queue;
     private final CellAccess cells;
+    private final String dimension;
     private final int bottom;
+    private final int top;
     private final int[] ceilings;
     /** Full cells of a settling gas, and since when each has lain still. */
-    private final Long2LongOpenHashMap stillSince = new Long2LongOpenHashMap();
-    private final Long2LongOpenHashMap heldUntil = new Long2LongOpenHashMap();
+    private final Long2LongOpenHashMap stillSince;
+    private final Long2LongOpenHashMap heldUntil;
     /** Cells a blast has set alight: each goes off at its next update. */
-    private final LongOpenHashSet primed = new LongOpenHashSet();
+    private final LongOpenHashSet primed;
     /** Gas poured in that has not made a whole layer yet, or found no room: position, then gas, then mB. */
     private final Map<Long, Int2IntLinkedOpenHashMap> poured = new LinkedHashMap<>();
 
@@ -64,11 +69,47 @@ public final class GasLevel {
         this.around = around;
         this.rules = rules;
         this.gases = rules.gases;
+        this.dimension = dimension;
         this.bottom = bottom;
+        this.top = top;
         this.ultraWarm = ultraWarm;
-        this.ceilings = this.gases.stream().mapToInt(g -> g.ceilingIn(dimension, top)).toArray();
+        this.ceilings = ceilings(rules, dimension, top);
+        this.queue = new DueQueue();
+        this.stillSince = new Long2LongOpenHashMap();
+        this.heldUntil = new Long2LongOpenHashMap();
+        this.primed = new LongOpenHashSet();
         stillSince.defaultReturnValue(NEVER);
         heldUntil.defaultReturnValue(NEVER);
+    }
+
+    /**
+     * The same world under new rules, after a data load. All that waits, lies still or is held goes on; {@code before} is
+     * not to be used again. Gas poured in is known by the gas's name, so what belongs to a gas that is gone is lost.
+     */
+    public GasLevel(final GasLevel before, final CellAccess cells, final Surroundings around, final Rules rules) {
+        this.cells = cells;
+        this.around = around;
+        this.rules = rules;
+        this.gases = rules.gases;
+        this.dimension = before.dimension;
+        this.bottom = before.bottom;
+        this.top = before.top;
+        this.ultraWarm = before.ultraWarm;
+        this.ceilings = ceilings(rules, dimension, top);
+        this.queue = before.queue;
+        this.stillSince = before.stillSince;
+        this.heldUntil = before.heldUntil;
+        this.primed = before.primed;
+        before.poured.forEach((pos, byGas) -> byGas.int2IntEntrySet().forEach(e -> {
+            final int gas = rules.gasNamed(before.gases.get(e.getIntKey()).key());
+            if (gas >= 0) {
+                pour(Pos.x(pos), Pos.y(pos), Pos.z(pos), gas, e.getIntValue());
+            }
+        }));
+    }
+
+    private static int[] ceilings(final Rules rules, final String dimension, final int top) {
+        return rules.gases.stream().mapToInt(g -> g.ceilingIn(dimension, top)).toArray();
     }
 
     // --- Gas in and out ---
@@ -202,6 +243,53 @@ public final class GasLevel {
     /** The cells waiting for an update. */
     public int queued() {
         return queue.size();
+    }
+
+    /** The game time a cell's update is due, or {@code otherwise} if it is not waiting for one. */
+    public long dueAt(final int x, final int y, final int z, final long otherwise) {
+        return queue.due(Pos.of(x, y, z), otherwise);
+    }
+
+    // --- Chunks ---
+
+    /**
+     * Cells of chunks that do not tick are set aside, and those of chunks that tick again are brought back. Once a tick,
+     * before the engine's: an update there would find the cell blocked and forget it.
+     *
+     * @param ticks whether a chunk, as {@link Pos#chunk} numbers it, ticks
+     */
+    public void sortChunks(final LongPredicate ticks, final long now) {
+        for (final long chunk : queue.chunks()) {
+            if (!ticks.test(chunk)) {
+                queue.setAside(chunk);
+            } else if (queue.isAside(chunk)) {
+                queue.bringBack(chunk, now);
+            }
+        }
+    }
+
+    /** A cell that its chunk was saved with, waiting. It goes on when the chunk ticks. No cell is read for it. */
+    public void restore(final long pos, final long due) {
+        queue.restore(pos, due);
+    }
+
+    /** The waiting cells of a chunk and when each is due. Not to be kept or changed. */
+    public Long2LongMap waitingIn(final long chunk) {
+        return queue.cells(chunk);
+    }
+
+    /** The chunks whose waiting cells have changed. The caller takes out each one it has saved. */
+    public LongSet unsaved() {
+        return queue.changed();
+    }
+
+    /** A chunk was unloaded: nothing of it waits here any more. */
+    public void forgetChunk(final long chunk) {
+        for (final long pos : queue.cells(chunk).keySet()) {
+            stillSince.remove(pos);
+            primed.remove(pos);
+        }
+        queue.forget(chunk);
     }
 
     boolean isHeld(final long pos, final long now) {

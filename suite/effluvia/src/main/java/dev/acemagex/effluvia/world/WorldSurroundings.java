@@ -1,7 +1,6 @@
 package dev.acemagex.effluvia.world;
 
 import com.mojang.logging.LogUtils;
-import dev.acemagex.effluvia.cloud.Wakes;
 import dev.acemagex.effluvia.data.Condition;
 import dev.acemagex.effluvia.data.Definitions;
 import dev.acemagex.effluvia.data.Reaction;
@@ -199,7 +198,7 @@ public final class WorldSurroundings implements Surroundings {
     }
 
     private boolean set(final BlockPos pos, final BlockState state) {
-        return Wakes.quietly(() -> level.setBlock(pos, state, Block.UPDATE_ALL));
+        return Writes.set(level, pos, state, Block.UPDATE_ALL);
     }
 
     /** The state with these properties changed and the others kept, or null if it lacks one or its value. */
@@ -245,8 +244,12 @@ public final class WorldSurroundings implements Surroundings {
 
     @Override
     public void explode(final int x, final int y, final int z, final double power, final boolean fire, final boolean breaksBlocks) {
-        level.explode(null, null, null, x + 0.5, y + 0.5, z + 0.5, (float) power, fire,
-                breaksBlocks ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
+        try {
+            level.explode(null, null, null, x + 0.5, y + 0.5, z + 0.5, (float) power, fire,
+                    breaksBlocks ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
+        } catch (final RuntimeException e) {
+            Writes.warnOnce("an explosion", new BlockPos(x, y, z), e);
+        }
     }
 
     @Override

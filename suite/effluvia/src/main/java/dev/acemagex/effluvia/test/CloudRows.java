@@ -3,8 +3,10 @@ package dev.acemagex.effluvia.test;
 import static dev.acemagex.effluvia.test.TestCommand.require;
 
 import dev.acemagex.effluvia.cloud.CloudBlock;
+import dev.acemagex.effluvia.cloud.WakeSink;
 import dev.acemagex.effluvia.cloud.Wakes;
 import dev.acemagex.effluvia.engine.CellAccess;
+import dev.acemagex.effluvia.world.GasService;
 import dev.acemagex.effluvia.world.WorldCells;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +38,7 @@ final class CloudRows {
     }
 
     static WorldCells cellsOf(final ServerLevel level) {
-        return new WorldCells(level, List.of(TestClouds.RISING.get(), TestClouds.SINKING.get()), s -> s.is(Blocks.OAK_LEAVES), gas -> Blocks.WATER.defaultBlockState());
+        return new WorldCells(level, List.of(TestClouds.RISING.get(), TestClouds.SINKING.get()), s -> s.is(GasService.PERMEABLE), gas -> Blocks.WATER.defaultBlockState());
     }
 
     static void clear(final ServerLevel level) {
@@ -68,7 +70,15 @@ final class CloudRows {
         final ServerLevel level = server.overworld();
         clear(level);
         final List<BlockPos> woken = new ArrayList<>();
-        Wakes.sink((l, p) -> woken.add(p));
+        final WakeSink engine = Wakes.sink((l, p) -> woken.add(p));
+        try {
+            return wakes(level, woken);
+        } finally {
+            Wakes.sink(engine);
+        }
+    }
+
+    private static String wakes(final ServerLevel level, final List<BlockPos> woken) {
         final BlockState cloud = TestClouds.SINKING.get().defaultBlockState();
         level.setBlock(SPOT, cloud, 3);
         require(woken.contains(SPOT), "placing a cloud woke nothing");
@@ -119,6 +129,24 @@ final class CloudRows {
         clear(level);
         require(left.isAir(), "an explosion left " + left);
         return "an explosion clears a cloud";
+    }
+
+    static String throwing(final MinecraftServer server) {
+        final ServerLevel level = server.overworld();
+        clear(level);
+        level.setBlock(SPOT.east(), TestClouds.THROWING.get().defaultBlockState(), 2);
+        final boolean took;
+        final BlockState there;
+        try {
+            took = cellsOf(level).write(SPOT.getX(), SPOT.getY(), SPOT.getZ(), CellAccess.gas(1, 3), CellAccess.AIR);
+            there = level.getBlockState(SPOT);
+        } finally {
+            level.setBlock(SPOT.east(), Blocks.AIR.defaultBlockState(), 2);
+            clear(level);
+        }
+        require(there.is(TestClouds.SINKING.get()), "the cloud is not there: " + there);
+        require(took, "the write says it failed, and the cloud is there");
+        return "gas is written beside a block that throws, and the server goes on";
     }
 
     static String cells(final MinecraftServer server) {

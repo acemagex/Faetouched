@@ -16,7 +16,7 @@ relates_to:
 
 Files lie in `data/<namespace>/effluvia/<kind>/<path>.json` and are read on every data load, `/reload` included. The schemas in `suite/effluvia/schemas/` describe every key with its range and default; this page says what they cannot.
 
-The files are read and checked. The [engine](engine.md) carries out gases, reactions and bleaching, but nothing in the game runs it yet; nothing acts on a gas's `effects` or on the other kinds.
+The [engine](engine.md) carries out gases, their `effects`, reactions and bleaching. Intakes, sensors, masks and detectors are read and checked, and nothing acts on them yet: a mask does not protect.
 
 ## When a File Is Bad
 
@@ -44,7 +44,15 @@ The files are read and checked. The [engine](engine.md) carries out gases, react
 
 - The file's id is the gas's name in every other file. `density` must agree with the way the cloud block hangs.
 - Colour, light and name are not here. They belong to the cloud block and the fluid, which exist before any data is read.
-- A cloud block that `EffluviaApi.cloud` did not make is accepted with a warning: it does not wake the engine.
+- A cloud block that `EffluviaApi.cloud` did not make is accepted with a warning. The gas and every reaction that names it are then left alone, for another mod or script to run.
+- **Effects** act on every living thing whose body touches the cloud. A mob effect is given again when 40 ticks or less are left. Damage of one type comes at most once in `every` ticks for one entity, however many cells it stands in, and the game's own pause between blows still applies.
+
+## Tags
+
+| Block tag | Holds |
+|---|---|
+| `effluvia:permeable` | Blocks gas passes through: leaves, fences, chains, glass panes, iron bars and scaffolding |
+| `effluvia:sky_shade` | Blocks that let light through and still shade the condition `sky`: vanilla's stained glass and panes. A pack adds those of its mods |
 
 ## Reaction
 

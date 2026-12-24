@@ -17,11 +17,11 @@ depends_on:
 
 ## Plain Tests
 
-`:effluvia:test` covers cell codes, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
+`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
 
 ## Server Rows
 
-`-Deffluvia.test=true` registers two test clouds and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. `testing/world.json` runs these rows, and `testing/world-again.json` runs `reload` after a restart. `node tools/suite.js world-faults --mod effluvia` breaks each marked behaviour and expects its row to fail.
+`-Deffluvia.test=true` registers three test clouds, a block that throws, and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. `testing/world.json` runs these rows, and `testing/world-again.json` runs `reload` after a restart. `node tools/suite.js world-faults --mod effluvia` breaks each marked behaviour and expects its row to fail.
 
 | Row | Shows |
 |---|---|
@@ -29,7 +29,13 @@ depends_on:
 | `wakes` | What wakes the engine, and that its own writes do not |
 | `liquid` | Water flows past a cloud, not into it |
 | `blast` | An explosion clears a cloud |
-| `cells` | Every cell code reads back as written |
+| `cells` | Every cell code reads back as written, and leaves let gas through by the tag |
+| `runs` | Gas placed by `/setblock` rises whole, comes to rest, and leaves when `/setblock` opens the roof |
+| `hands` | A block placed or broken by a player wakes gas that it does not touch |
+| `inside` | A pig in a cloud is poisoned, and hurt no more often than the gas says |
+| `chain` | A blast clears a cloud and spares three that explode, and each goes off by itself |
+| `keep` | A data load gives the level new rules and keeps the cell that waits |
+| `throwing` | Gas is written beside a block that throws |
 | `blocks` | Reactions change real blocks: water to ice, a campfire goes out and keeps its facing, a cell becomes water or snow; the freezing is heard once |
 | `ticks` | Wheat grows by a reaction; full-grown wheat and lava are left alone |
 | `bleach` | Wool in the sphere turns white and wakes no cloud; an exception and a chest stay |
@@ -38,13 +44,13 @@ depends_on:
 | `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
 | `data` | A reload reads the test files again, and each wrong one is left out for the right reasons |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
-| `save`, `reload` | A table changed after the last save comes back from an unloaded chunk, and through a restart |
+| `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart |
 
 Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run always fails two of the tool's own checks: C2ME's client mixins ask for client classes on a server, and it lists its nested mods.
 
 `save` does not write a table while C2ME's worker is saving that chunk, so it is no proof of thread safety. The rules in [Architecture](architecture.md) are what keeps that safe.
 
-**No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes, or how a blast spreads through clouds in a real world: nothing hands real explosions to the engine yet.
+**No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes. Nor does one show a player's client, or gas in the pack.
 
 ## In the Pack
 
