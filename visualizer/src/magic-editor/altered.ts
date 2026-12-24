@@ -3,8 +3,8 @@
 // The changes come from the schemas themselves (every limit, every choice, every
 // name of a file), so a new field is tried without anyone adding a case.
 import { getAt, isObject, setAt, toPointer, type Json, type JsonObject, type Path } from '../components/editor/pointer.ts'
-import { shapeAt, startValue } from '../components/editor/schema.ts'
-import { EDITED_KINDS, pieceDef, schemaOf, schemaPath, type Kind, type World } from './data.ts'
+import { shapeAt, startValue, type Shape } from '../components/editor/schema.ts'
+import { ALL_KINDS, pieceDef, schemaOf, schemaPath, type Kind, type World } from './data.ts'
 import { fileKindOf, gameThingOf, readWorld, walk, type Reading } from './rules.ts'
 
 export interface Altered {
@@ -33,6 +33,16 @@ function changesOf(world: World, kind: Kind, id: string, file: JsonObject): Alte
     out.push({ kind, id, path, to, ...(sort && { sort }) })
   }
   const ids = (k: Kind) => [...(world.files.get(k)?.keys() ?? [])].toSorted()
+  // The numbers worth trying at a place: each limit, and just past it. Where the schema has none, a number past every
+  // limit Cantrip has says whether the loader knows one. A place of several forms has the limits of each.
+  const edges = (shape: Shape): number[] => {
+    const numbers = [shape, ...(shape.forms ?? []).map((f) => shapeAt(world.schemas, [f], undefined))].filter((s) => s.types.some((t) => t === 'number' || t === 'integer'))
+    return numbers.flatMap(({ range }) => [
+      ...[range?.min, range?.max].flatMap((edge) => (edge === undefined ? [] : [edge - 1, edge, edge + 1])),
+      ...(range?.max === undefined ? [1e6, 1e10] : []),
+      ...(range?.min === undefined ? [-1e10] : []),
+    ])
+  }
   const isKey = new Set<string>()
   walk(world, [schemaOf(world.schemas, kind)], file, (value, path, shape) => {
     // A map's key is visited as a value of its own, before what stands under it.
@@ -56,7 +66,9 @@ function changesOf(world: World, kind: Kind, id: string, file: JsonObject): Alte
       for (const [key, at] of shape.fields) {
         if (value[key] !== undefined) continue
         put([...path, key], named(startValue(world.schemas, at)))
-        const items = shapeAt(world.schemas, at, undefined).items
+        const absent = shapeAt(world.schemas, at, undefined)
+        edges(absent).forEach((n) => put([...path, key], n))
+        const { items } = absent
         const of = items && fileKindOf(shapeAt(world.schemas, items, undefined).defs)
         if (of) put([...path, key], ids(of).slice(0, 1))
       }
@@ -70,9 +82,7 @@ function changesOf(world: World, kind: Kind, id: string, file: JsonObject): Alte
       }
     } else if (typeof value === 'number') {
       put(path, String(value), 'as text')
-      const { min, max } = shape.range ?? {}
-      for (const edge of [min, max]) if (edge !== undefined) [edge - 1, edge, edge + 1].forEach((n) => put(path, n))
-      if (max === undefined) put(path, 1e6)
+      edges(shape).forEach((n) => put(path, n))
       put(path, -value, 'negated')
       put(path, value + 0.5, 'and a half')
     } else if (typeof value === 'boolean') {
@@ -119,7 +129,8 @@ export function alterations(world: World, namespaces: readonly string[], each: '
   // A control group lives on its status, and other files on theirs: a file is tried once for each kind that names it.
   const named = new Map<string, Set<Kind>>()
   for (const [key, { refs }] of readWorld(world)) for (const r of refs) if (!r.soft) named.set(`${r.kind} ${r.id}`, (named.get(`${r.kind} ${r.id}`) ?? new Set()).add(key.split(' ')[0] as Kind))
-  const all = EDITED_KINDS.flatMap((kind) =>
+  // The kinds the editor only reads are tried too: what it says of them decides whether a file that names one can be saved.
+  const all = ALL_KINDS.flatMap((kind) =>
     [...(world.files.get(kind) ?? [])]
       .filter(([id]) => namespaces.includes(id.split(':')[0]!))
       .flatMap(([id, f]) => changesOf(world, kind, id, f as JsonObject).map((a) => ({ a, sort: `${trial(f, a)} for ${[...(named.get(`${kind} ${id}`) ?? [])].toSorted().join()}`, at: mark(`${kind} ${id} ${toPointer(a.path)} ${JSON.stringify(a.to)}`) }))),
