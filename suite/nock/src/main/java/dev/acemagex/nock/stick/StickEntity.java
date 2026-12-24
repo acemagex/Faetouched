@@ -9,6 +9,8 @@ import dev.acemagex.nock.rules.Figures;
 import dev.acemagex.nock.rules.Limbs;
 import dev.acemagex.nock.rules.Pull;
 import dev.acemagex.nock.rules.Pull.Wood;
+import dev.acemagex.nock.rules.Shot;
+import dev.acemagex.nock.rules.Stringing;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,11 +22,13 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -34,6 +38,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +53,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What a tillering stick keeps (in its lower half): the bow on it, and for the moment the pull at its string. It never ticks:
+ * What a tillering stick keeps (in its lower half): the bow on it, and for the moment the pull at its string, or the bending for a string of its own. It never ticks:
  * while somebody draws, the block asks for its next tick each time, and nothing is asked once they let go. The bow keeps all
  * that was done to it, so a stick can be left at any moment and gone on with by anyone.
  */
@@ -76,6 +81,9 @@ public final class StickEntity extends BlockEntity implements Clearable {
     private ItemStack held = ItemStack.EMPTY;
     /** The pull going on; never saved, so a stick that was unloaded in the middle of one has its string in the last notch. */
     private Pull pull;
+    /** Or the bow being bent for its own string; there is never both. */
+    private Stringing stringing;
+    /** Whose hand is on either. */
     private ServerPlayer puller;
     private long heard;
     /** The deepest notch this pull passed, the ticks it has creaked, and whether it reached a full draw. */
@@ -108,6 +116,15 @@ public final class StickEntity extends BlockEntity implements Clearable {
         return Optional.ofNullable(pull);
     }
 
+    public Optional<Stringing> stringing() {
+        return Optional.ofNullable(stringing);
+    }
+
+    /** Whether somebody draws the bow or bends it for its string. */
+    public boolean busy() {
+        return pull != null || stringing != null;
+    }
+
     public Direction facing() {
         return getBlockState().getValue(StickBlock.FACING);
     }
@@ -138,6 +155,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
     public void clear() {
         held = ItemStack.EMPTY;
         pull = null;
+        stringing = null;
         puller = null;
         changed();
     }
@@ -160,29 +178,48 @@ public final class StickEntity extends BlockEntity implements Clearable {
 
     /** This player takes the string in hand and draws, until they let go. */
     public void draw(final ServerPlayer player) {
-        if (bow().isEmpty()) return;
-        if (pull != null) {
-            if (puller != player) say(Word.BUSY, 0);
-            return;
-        }
+        if (bow().isEmpty() || taken(player)) return;
         pull = Pull.begin(bow().get(), figures(), now());
-        puller = player;
-        heard = now();
+        begun(player);
         passed = bow().get().notch();
         creaked = 0;
         full = false;
-        level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
         changed();
     }
 
-    /** This player's hand still holds the string. */
+    /** Whether a hand is on the bow already; anyone else's is told so. */
+    private boolean taken(final ServerPlayer player) {
+        if (!busy()) return false;
+        if (puller != player) say(Word.BUSY, 0);
+        return true;
+    }
+
+    private void begun(final ServerPlayer player) {
+        puller = player;
+        heard = now();
+        level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+    }
+
+    /** This player's hand is still on it. */
     public void holds(final ServerPlayer player) {
         if (puller == player) heard = now();
     }
 
     /** Lets go of the string, which falls back into the last notch it passed; nothing when somebody else holds it. */
     public void letGo(final ServerPlayer player) {
-        if (pull != null && puller == player) letGo();
+        if (puller != player) return;
+        if (stringing != null) strung(player);
+        else if (pull != null) letGo();
+    }
+
+    /** Their hand is off it without their meaning to, as when a screen opens: a string slips off then, however far the bow was bent. */
+    public void loses(final ServerPlayer player) {
+        if (busy() && puller == player) lost();
+    }
+
+    private void lost() {
+        if (stringing != null) slippedOff();
+        else letGo();
     }
 
     private void letGo() {
@@ -193,13 +230,15 @@ public final class StickEntity extends BlockEntity implements Clearable {
         changed();
     }
 
-    /** One tick of a pull; asks for the next one while it lasts. */
+    /** One tick of a pull, or of bending the bow for its string; asks for the next one while it lasts. */
     void pulled(final ServerLevel level) {
-        if (pull == null) return;
+        if (!busy()) return;
         if (now() - heard > SILENT || puller.isRemoved() || !puller.isAlive() || puller.level() != level || !puller.canInteractWithBlock(worldPosition.above(), SLACK)) {
-            letGo();
+            lost();
             return;
         }
+        level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+        if (stringing != null) return;
         final Wood wood = pull.wood(now(), figures());
         if (wood == Wood.CRACKED) {
             crack(level);
@@ -216,7 +255,6 @@ public final class StickEntity extends BlockEntity implements Clearable {
             NockSounds.play(level, worldPosition, NockSounds.FULL_DRAW, 1, 1);
             say(Word.FULL, 0);
         }
-        level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
     }
 
     private void crack(final ServerLevel level) {
@@ -229,12 +267,60 @@ public final class StickEntity extends BlockEntity implements Clearable {
         table.getRandomItems(new LootParams.Builder(level).create(LootContextParamSets.EMPTY)).forEach(stack -> fall(level, worldPosition, stack));
     }
 
+    // ---- stringing (server) ------------------------------------------------------------------------------------------
+
+    /** This player bends the bow against the stick for the bowstring in their main hand, until they let go. */
+    public void string(final ServerPlayer player) {
+        if (bow().isEmpty() || taken(player)) return;
+        if (!bow().get().tillered(figures())) {
+            say(Word.ROUGH, 0);
+            return;
+        }
+        // the stick's own string comes off
+        held = lifted();
+        stringing = new Stringing(now());
+        begun(player);
+        changed();
+    }
+
+    /**
+     * Lets go of the bow: the loop goes into the notch if the tip was there, and the finished bow into their hand. What they saw was as
+     * old as their messages take to come and go, so that much is taken off.
+     */
+    private void strung(final ServerPlayer player) {
+        final long held = now() - stringing.start() - Math.clamp(player.connection.latency() / 50, 0, figures().meetSpare());
+        final ItemStack string = player.getMainHandItem();
+        final Stringing.End end = string.is(NockItems.BOWSTRINGS) ? Stringing.end(held, figures()) : Stringing.End.SLIPPED;
+        if (end == Stringing.End.SLIPPED) {
+            slippedOff();
+            return;
+        }
+        final ItemStack bow = NockItems.longbow(Shot.of(bow().orElseThrow(), figures()).strained(Stringing.strain(held, figures())));
+        final Component name = this.held.get(DataComponents.CUSTOM_NAME);
+        if (name != null) bow.set(DataComponents.CUSTOM_NAME, name);
+        string.consume(1, player);
+        clear();
+        NockSounds.play(level, worldPosition, NockSounds.STRING_ON, 1, 1);
+        if (end == Stringing.End.STRAINED) NockSounds.play(level, worldPosition, NockSounds.CREAK, 0.7f, 1);
+        say(end == Stringing.End.STRAINED ? Word.STRAINED : Word.STRUNG, 0);
+        if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        else if (!player.getInventory().add(bow)) player.drop(bow, false);
+    }
+
+    private void slippedOff() {
+        stringing = null;
+        puller = null;
+        NockSounds.play(level, worldPosition, NockSounds.STRING_OFF, 0.8f, 1);
+        say(Word.LOOSE, 0);
+        changed();
+    }
+
     // ---- scraping (server) -------------------------------------------------------------------------------------------
 
     /** One stroke of what is in the main hand on a part of the limbs. */
     public void scrape(final ServerPlayer player, final int part) {
         if (bow().isEmpty() || part < 0 || part >= Limbs.PARTS) return;
-        if (pull != null) {
+        if (busy()) {
             say(Word.BUSY, 0);
             return;
         }
@@ -290,11 +376,12 @@ public final class StickEntity extends BlockEntity implements Clearable {
 
     /** Whether the drawing still moves. */
     public boolean moves(final double time) {
-        return pull != null || time - changedAt < SETTLES;
+        return busy() || time - changedAt < SETTLES;
     }
 
     public double shownDraw(final double time) {
         if (pull != null) return pull.draw(time, figures());
+        if (stringing != null) return stringing.draw(time, figures());
         final double to = bow().map(b -> b.draw(figures())).orElse(0.0);
         return Mth.lerp(settled(time), drawBefore, to);
     }
@@ -343,17 +430,19 @@ public final class StickEntity extends BlockEntity implements Clearable {
         final Limbs limbs = seen ? bow().get().limbs() : null;
         held = ItemStack.parseOptional(registries, tag.getCompound("held"));
         pull = tag.contains("pulled", Tag.TAG_LONG) && bow().isPresent() ? Pull.begin(bow().get(), figures(), tag.getLong("pulled")) : null;
+        stringing = tag.contains("bent", Tag.TAG_LONG) && bow().isPresent() ? new Stringing(tag.getLong("bent")) : null;
         if (!seen) return;
         drawBefore = draw;
         limbsBefore = limbs;
         changedAt = now();
     }
 
-    /** What a client is told: what is saved, and since when the string is being drawn. */
+    /** What a client is told: what is saved, and since when the string is being drawn or the bow bent for its own. */
     @Override
     public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
         final CompoundTag tag = saveCustomOnly(registries);
         if (pull != null) tag.putLong("pulled", pull.start());
+        if (stringing != null) tag.putLong("bent", stringing.start());
         return tag;
     }
 

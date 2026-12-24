@@ -48,7 +48,7 @@ final class StickWords {
             final StickFrame.Place p = StickFrame.part(stick.shownLimbs(time), stick.wordPart(), stick.shownDraw(time));
             x = p.x();
             y = p.y() + 4 * PIXEL;
-        } else if (word != Word.CRACKED) {
+        } else if (!word.ofGrip()) {
             y = -BowShape.hook(stick.shownDraw(time)) - 2 * PIXEL;
         }
         said.put(stick.getBlockPos(), new Said(word, StickFrame.world(stick.getBlockPos(), stick.facing(), x, y, -3 * PIXEL)));

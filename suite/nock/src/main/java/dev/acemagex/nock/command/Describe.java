@@ -32,7 +32,8 @@ public final class Describe {
     }
 
     public static String stick(final StickEntity stick) {
-        final String pull = stick.pull().map(p -> pull(p, stick.getLevel().getGameTime())).orElse("");
+        final String pull = stick.pull().map(p -> pull(p, stick.getLevel().getGameTime())).orElse("")
+                + stick.stringing().map(s -> String.format(Locale.ROOT, ", bent %.2f of the way to its string", s.way(stick.getLevel().getGameTime(), Figures.PLACEHOLDER))).orElse("");
         return stick.bow().map(Describe::bow).orElseGet(() -> stick.held().isEmpty() ? "an empty stick" : stick.held().toString()) + pull;
     }
 

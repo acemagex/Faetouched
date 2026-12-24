@@ -232,6 +232,12 @@ final class Scene {
         pick(p, StickPicks.STRING, PickButton.USE, PickPhase.RELEASE);
     }
 
+    /** A screen opens, or the window is left: the client takes the hand off. */
+    void loses(final FakePlayer p) {
+        hands.remove(p);
+        pick(p, StickPicks.STRING, PickButton.USE, PickPhase.CANCEL);
+    }
+
     void scrape(final FakePlayer p, final int part) {
         strokes++;
         pick(p, StickPicks.PART + part, PickButton.ATTACK, PickPhase.CLICK);

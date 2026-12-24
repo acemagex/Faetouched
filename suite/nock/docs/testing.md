@@ -25,6 +25,8 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `BowyersTest` | Scripted bowyers on the shipped numbers: every rough bow can be finished, a careful one ends strong and true, one who scrapes at random does not |
 | `BowShapeTest`, `BowMeshTest` | The bend is drawn as the rule has it, and every face is whole |
 | `WordPlaceTest` | A word stands over its place, on the screen and never on the crosshair |
+| `StringingTest` | The tip meets the loop at the right tick and at an even pace; too early slips, well past it strains, and only a little |
+| `ShotTest`, `ShotFormTest` | Heavier is faster and slower to draw, truer strays less; a shot survives being saved and sent |
 | `StickFrameTest` | The bow lies before the post whichever way it faces, and what is picked is where it is drawn |
 | `BowFormTest` | The bow survives being saved and sent; a wrong one is refused |
 | `PureTest` | No game class is named in `rules` |
@@ -47,6 +49,10 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `far-hands` | A client that names a stick out of reach or in another dimension gets nothing done |
 | `held-key`, `sneaks` | A key held down lifts or lays, never both; the off hand may hold anything |
 | `missed` | A knife beside the bow leaves the stick standing; in creative it drops nothing |
+| `shoots` | Forty arrows each from a heavy, a light and a plain longbow: their speed, their spread, and when a draw is full |
+| `strings` | Let go in time, the bow is a longbow with its shot and its name, and one string is used up; a rough one takes none |
+| `string-slips` | Too early, lost or swapped, the loop slips off and nothing is used up; nobody else has a hand on it |
+| `string-strains` | Far past the loop it is strung and less true; a silent hand strings nothing |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
 - `node tools/headless-test.js run --bare` with an `--extra-mod` for each of the Heddle and Nock jars, `--jvm-prop heddle.test=true` and `--commands suite/nock/testing/world.json` runs every row.

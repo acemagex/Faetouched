@@ -23,5 +23,17 @@
   "nock.command.nothing": "No bow here: stand by a tillering stick, or hold a rough bow",
   "nock.command.no_space": "There is no space two blocks ahead: stand on open ground",
   "nock.command.setup": "A tillering stick with a rough bow stands ahead; a knife and another bow are in your pack",
-  "nock.command.client_counts": "Bows to pick: %s, bends worked out so far: %s"
+  "nock.command.client_counts": "Bows to pick: %s, bends worked out so far: %s",
+  "item.nock.longbow": "Longbow",
+  "nock.longbow.weight": "Draw weight: %s",
+  "nock.longbow.trueness": "Trueness: %s",
+  "item.nock.bowstring": "Bowstring",
+  "tag.item.nock.bowstrings": "Bowstrings",
+  "nock.word.rough": "It must hold a full draw first",
+  "nock.word.loose": "The loop slipped off: bend it further",
+  "nock.word.strung": "The bow is strung",
+  "nock.word.strained": "Strung, but bent too far",
+  "nock.subtitle.string_on": "Bow is strung",
+  "nock.subtitle.string_off": "Bowstring slips off",
+  "nock.command.setup_tillered": "A tillering stick with a tillered bow stands ahead; three bowstrings and another bow are in your pack"
 }
