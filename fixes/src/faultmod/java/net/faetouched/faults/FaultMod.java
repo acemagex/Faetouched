@@ -21,8 +21,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Gives one Create item the fault named by {@code -Dfaetouched.fault} (hash, key, absent, tail, broken, half or holder), just before
- * Create builds its advancements, so {@code create_item_rescue} can be proved on a real server. For tests only.
+ * Gives one Create item the fault named by {@code -Dfaetouched.fault} (hash, key, absent, tail, broken, half, or holder,
+ * late, gone and lost, which strike after the early check), just before Create builds its advancements, so {@code create_item_rescue} can be proved on a real server. For tests only.
  */
 @Mod("faetouched_faults")
 public final class FaultMod {
@@ -34,7 +34,7 @@ public final class FaultMod {
     private static final Set<ResourceLocation> SKIPPED = new HashSet<>();
     private static boolean reached;
     private static int retried;
-    private static volatile boolean forget;
+    private static volatile boolean armed;
 
     public FaultMod(IEventBus bus) {
         bus.addListener(EventPriority.HIGHEST, FaultMod::beforeAdvancements);
@@ -60,12 +60,29 @@ public final class FaultMod {
         return false;
     }
 
-    /** With the fault "holder": whether this holder must lose what it just looked up. Once, right after the check. */
+    /**
+     * Whether this holder must lose what it just looked up. Once, right after the check. With the fault "holder" the
+     * registry stays whole; with the others it now lacks the entry too: by its key only ("late"), for 20 ms ("gone") or
+     * for good ("lost").
+     */
     public static boolean forget(ResourceKey<?> key) {
-        if (!forget || !key.isFor(Registries.ITEM) || !key.location().equals(ITEM)) {
+        if (!armed || !key.isFor(Registries.ITEM) || !key.location().equals(ITEM)) {
             return false;
         }
-        forget = false;
+        armed = false;
+        MappedRegistry<Item> items = (MappedRegistry<Item>) BuiltInRegistries.ITEM;
+        ResourceKey<Item> item = ResourceKey.create(Registries.ITEM, ITEM);
+        try {
+            switch (FAULT) {
+                case "late" -> Faults.hashOfHolder(items, item, false);
+                case "gone" -> Faults.gone(items, item, 20);
+                case "lost" -> Faults.halfRemoved(items, item);
+                default -> {
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("the fault could not be made", e);
+        }
         return true;
     }
 
@@ -80,7 +97,7 @@ public final class FaultMod {
                 case "hash" -> Faults.hash(items, key, false);
                 case "key" -> Faults.secondKey(items, key);
                 case "half" -> Faults.halfRemoved(items, key);
-                case "holder" -> forget = true;
+                case "holder", "late", "gone", "lost" -> armed = true;
                 default -> {
                 }
             }

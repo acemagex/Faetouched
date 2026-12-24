@@ -24,6 +24,13 @@ public final class Faults {
      */
     public static <T> void hash(MappedRegistry<T> registry, ResourceKey<T> key, boolean onlyPlace)
             throws ReflectiveOperationException {
+        hashOfHolder(registry, key, onlyPlace);
+        misfile(map(registry, "registrationInfos"), key);
+    }
+
+    /** The same, only in the map that hands out the holders. Works beside ModernFix, which replaces the other one. */
+    public static <T> void hashOfHolder(MappedRegistry<T> registry, ResourceKey<T> key, boolean onlyPlace)
+            throws ReflectiveOperationException {
         Map<ResourceKey<T>, Holder.Reference<T>> byKey = map(registry, "byKey");
         Holder.Reference<T> holder = byKey.remove(key);
         ResourceKey<T> stand = secondKey(key);
@@ -41,7 +48,6 @@ public final class Faults {
                 }
             }
         }
-        misfile(map(registry, "registrationInfos"), key);
     }
 
     /** HashMap's own mix of a hash code. */
@@ -92,6 +98,24 @@ public final class Faults {
     public static <T> void halfRemoved(MappedRegistry<T> registry, ResourceKey<T> key) throws ReflectiveOperationException {
         map(registry, "byKey").remove(key);
         map(registry, "byLocation").remove(key.location());
+    }
+
+    /** The entry is gone from both maps, and another thread puts it back after this many milliseconds. */
+    public static <T> void gone(MappedRegistry<T> registry, ResourceKey<T> key, long millis)
+            throws ReflectiveOperationException {
+        Map<ResourceKey<T>, Object> byKey = map(registry, "byKey");
+        Map<ResourceLocation, Object> byLocation = map(registry, "byLocation");
+        Object holder = byKey.remove(key);
+        byLocation.remove(key.location());
+        Thread.ofPlatform().daemon().name("faetouched_faults").start(() -> {
+            try {
+                Thread.sleep(millis);
+            } catch (InterruptedException e) {
+                return;
+            }
+            byLocation.put(key.location(), holder);
+            byKey.put(key, holder);
+        });
     }
 
     @SuppressWarnings("unchecked")

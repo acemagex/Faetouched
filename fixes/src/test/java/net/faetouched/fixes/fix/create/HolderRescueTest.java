@@ -3,11 +3,13 @@ package net.faetouched.fixes.fix.create;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.serialization.Lifecycle;
 import java.util.List;
 import java.util.Map;
 
+import net.faetouched.faults.Faults;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
@@ -41,6 +43,24 @@ class HolderRescueTest {
     void anEntryTheRegistryLacksStaysUnbound() {
         assertNull(HolderRescue.retry(key("create", false), registry, null));
         assertNull(HolderRescue.retry(key("create", false), null, null));
+    }
+
+    /** As the crash of 2026-12-23, 19:54, may have been: the check found every item, then the lookup by key missed. */
+    @Test
+    void anEntryLostByItsKeyAfterTheCheckIsFoundByItsName() throws ReflectiveOperationException {
+        ResourceKey<Object> key = key("create", true);
+        Faults.hashOfHolder(registry, key, false);
+        assertTrue(registry.getHolder(key).isEmpty(), "the fault was not made");
+        assertSame(registry.getHolder(key.location()).orElseThrow(), HolderRescue.retry(key, registry, null));
+    }
+
+    @Test
+    void anEntryThatComesBackInAMomentIsWaitedFor() throws ReflectiveOperationException {
+        ResourceKey<Object> key = key("create", true);
+        Object value = registry.get(key);
+        Faults.gone(registry, key, 20);
+        assertTrue(registry.getHolder(key.location()).isEmpty(), "the fault was not made");
+        assertSame(value, HolderRescue.retry(key, registry, null).value());
     }
 
     @Test
