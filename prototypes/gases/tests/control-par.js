@@ -376,6 +376,7 @@ function runOne(m) {
       script: __filename, args: process.argv.slice(2), wait: WAIT, scratch: SCRATCH,
       what: 'gas stub control, ' + mutants.length + ' mutants' + (process.env.CONTROL_REQUESTER ? ', for ' + process.env.CONTROL_REQUESTER : ''),
       minutes: Math.ceil(estimate * 1.5) + 5,
+      pauses: true, // worker() waits for the author's game between two mutants
       verdict: /^CONTROL: (all \d+ mutants caught|\d+ mutant\(s\) not caught)$/m
     })
     return
@@ -384,7 +385,7 @@ function runOne(m) {
   console.log('control: ' + mutants.length + ' mutants on ' + WORKERS + ' workers')
   const results = new Array(mutants.length)
   let next = 0
-  async function worker() { while (next < mutants.length) { const i = next++; results[i] = await runOne(mutants[i]) } }
+  async function worker() { while (next < mutants.length) { const i = next++; await turn.whileGame(SCRATCH); results[i] = await runOne(mutants[i]) } }
   await Promise.all(Array.from({ length: WORKERS }, worker))
   let bad = 0
   for (const r of results) { console.log(r.text); bad += r.bad }
