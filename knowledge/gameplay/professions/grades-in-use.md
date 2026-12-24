@@ -52,7 +52,7 @@ Raw tin from a deepslate vein is cut `rough`, `fair` or `clean`, by how well the
 
 ## Limits
 
-- A stack holds one cut, so tin fills up to three slots. Sorting it needs a filter that reads grades; a mixed line still works, since every cut has a recipe.
+- Tin merges only with tin of the same Cut **and** the same Richness, a number drawn for each vein. So tin from several veins takes several slots, as it does today. Sorting it needs a filter that reads grades; a mixed line still works, since every cut has a recipe.
 - Create's fans smelt at the fan's own speed, so a cut changes nothing there.
 - The recipe viewer shows three recipes where there was one, each with the cut it wants.
 
