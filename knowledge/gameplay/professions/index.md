@@ -22,6 +22,7 @@ Active direction for Faetouched's craft professions, reusable questline design p
 | [Smithing by Colour](smithing-by-colour.md) | proposal | draft | Bloomery, anvil, quench and tempering read by the metal's glow, with stations and first build (issue 53) |
 | [Bows by the Bend](bows-by-the-bend.md) | proposal | draft | Roughing out, tillering and stringing a bow whose making shows in the shot (issue 55) |
 | [Felling by the Lean](felling-by-the-lean.md) | proposal | draft | Felling a Dynamic Trees tree by hand: its lean, the notch, the back cut, the wedges, and what breaks (issue 52) |
+| [Grades in Use](grades-in-use.md) | proposal | draft | What a grade does once an item has it: a vein's Cut first |
 | [Golem Assessment](golem-assessment.md) | proposal | draft | Whether and how a golem can repeat a recorded stint at stations: findings, proof plan and questions, no design (issue 54) |
 | [Teaching without text](../../../reference/research/2026-12-24-teaching-without-text.md) | research | | How games teach without words, worked through for the first carving, the first blade and the first garden |
 
