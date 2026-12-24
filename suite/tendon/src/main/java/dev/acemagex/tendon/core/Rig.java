@@ -105,7 +105,9 @@ public final class Rig {
                 else arms.add(arm);
                 continue;
             }
-            legs.add(new Leg(l.name(), new TwoBone.Limb(upper, lower, end, tip, l.forward()), l.toe(), l.heel(), l.width()));
+            // with no sole in the file toe and heel are both 0, the model's middle: they are under the foot
+            final boolean sole = l.toe() < l.heel();
+            legs.add(new Leg(l.name(), new TwoBone.Limb(upper, lower, end, tip, l.forward()), sole ? l.toe() : tip.z, sole ? l.heel() : tip.z, l.width()));
         }
         if (legs.isEmpty() && problems.size() == before) problems.add("\"limbs\" has no leg, and the body sinks for its legs");
         if (problems.size() > before) return null;

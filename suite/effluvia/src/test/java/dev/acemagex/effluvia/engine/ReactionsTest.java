@@ -151,6 +151,18 @@ class ReactionsTest {
     }
 
     @Test
+    void theCellARuleEmptiesIsCountedOnceWhenItMakesTheSameGasAgain() {
+        place.steam(5);
+        place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(1, 8));
+        final Reaction twice = rule(FUME, Reaction.ALL, new Reaction.MakeGas("a:steam", 0, 2, true, false));
+        run(level(twice), 5);
+        assertEquals(0, place.writes, "ten layers have no room in one cell");
+        place.steam(4);
+        run(level(twice), 5);
+        assertEquals(CellAccess.gas(STEAM, 8), place.at(5), "eight have");
+    }
+
+    @Test
     void aConditionIsReadWhereTheGasReacts() {
         place.steam(8);
         place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(1, 4));
@@ -189,6 +201,29 @@ class ReactionsTest {
         level.exploded(LongArrayList.of(Pos.of(5, 5, 5)), 1);
         new GasEngine(() -> 0.5).tick(List.of(level), 1);
         assertEquals(List.of("explosion of 2.0 at 5"), place.said);
+    }
+
+    @Test
+    void aBlastSetsOffARuleWhoseProductBelongsAtAPartner() {
+        place.steam(4);
+        final GasLevel level = level(rule(FUME, List.of(), Reaction.ALL, 0, new Reaction.MakeGas("a:smoke", 0, 0, true, false),
+                new Reaction.Explosion(1, 8, true, true), null));
+        assertEquals(LongArrayList.of(Pos.of(5, 5, 5)), level.exploded(LongArrayList.of(Pos.of(5, 5, 5)), 1));
+        new GasEngine(() -> 0.5).tick(List.of(level), 1);
+        assertEquals(List.of("explosion of 4.0 at 5"), place.said);
+        assertEquals(CellAccess.gas(SMOKE, 4), place.at(5), "with no partner it stays where the gas was");
+    }
+
+    @Test
+    void aBlastNeedsNoRoomForWhatTheRuleMakes() {
+        place.steam(4);
+        place.east = 5;
+        final GasLevel level = level(rule(FUME, List.of(), 3, 0, new Reaction.MakeGas("a:smoke", 0, 0, true, false),
+                new Reaction.Explosion(1, 8, true, true), null));
+        level.exploded(LongArrayList.of(Pos.of(5, 5, 5)), 1);
+        new GasEngine(() -> 0.5).tick(List.of(level), 1);
+        assertEquals(List.of("explosion of 3.0 at 5"), place.said);
+        assertEquals(CellAccess.gas(STEAM, 1), place.at(5));
     }
 
     @Test
