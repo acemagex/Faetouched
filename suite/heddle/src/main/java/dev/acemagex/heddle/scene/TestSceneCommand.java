@@ -54,7 +54,13 @@ public final class TestSceneCommand {
                 .then(Commands.literal("here").executes(c -> place(c, "here")))
                 .then(Commands.literal("trace").executes(c -> place(c, "trace")))
                 .then(Commands.literal("entity").executes(this::entity))
-                .then(Commands.literal("effect").executes(this::effect))
+                .then(Commands.literal("effect").executes(this::effect)
+                        // 0.26.0: any effect, by the same way a spell's goes: once, or for so many ticks
+                        .then(Commands.argument("effect", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                                .executes(c -> effect(c, net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "effect"), 0))
+                                .then(Commands.argument("ticks", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 1200))
+                                        .executes(c -> effect(c, net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "effect"),
+                                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "ticks"))))))
                 .then(Commands.literal("clear").executes(this::clear)));
     }
 
@@ -91,6 +97,18 @@ public final class TestSceneCommand {
         shown = target;
         shownIn = player.serverLevel();
         return ok(c, "Watched test scene on " + e.getName().getString() + ", sent to every player tracking it.");
+    }
+
+    private int effect(final CommandContext<CommandSourceStack> c, final net.minecraft.resources.ResourceLocation id, final int ticks) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        final ServerPlayer player = c.getSource().getPlayerOrException();
+        final HitResult hit = player.pick(player.blockInteractionRange(), 1F, false);
+        if (!(hit instanceof BlockHitResult b) || b.getType() != HitResult.Type.BLOCK) return fail(c, "Look at a block face first.");
+        final EffectCall call = new EffectCall(id, TestScenes.atBlock(player.serverLevel().dimension(), b.getBlockPos()),
+                AnchorFrames.faceAnchor(b.getBlockPos(), b.getDirection(), b.getLocation()), 0xFF9B4DFF, 1F).withSecond(0xFFC98A4B);
+        final var run = ticks > 0 ? dev.acemagex.heddle.api.EffectRun.timed(call, ticks) : dev.acemagex.heddle.api.EffectRun.once(call);
+        if (ticks > 0) HeddleApi.effects().start(player.serverLevel(), run);
+        else HeddleApi.effects().play(player.serverLevel(), run);
+        return ok(c, "Played " + id + " through heddle:effect_run" + (ticks > 0 ? " for " + ticks + " ticks." : "."));
     }
 
     private int effect(final CommandContext<CommandSourceStack> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
