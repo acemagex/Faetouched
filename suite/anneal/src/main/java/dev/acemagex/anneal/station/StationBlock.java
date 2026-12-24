@@ -126,6 +126,7 @@ public abstract class StationBlock extends BaseEntityBlock {
      */
     public static void usedSneaking(final PlayerInteractEvent.RightClickBlock e) {
         final Player player = e.getEntity();
+        if (machine(player)) return;
         if (!player.isSecondaryUseActive() || !(e.getLevel().getBlockEntity(e.getPos()) instanceof StationEntity station)) return;
         if (station.stillHeld(player)) {
             e.setCanceled(true);
