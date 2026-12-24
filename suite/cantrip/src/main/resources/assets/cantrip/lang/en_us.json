@@ -44,6 +44,7 @@
   "key.cantrip.cast_4": "Cast Face 4",
   "entity.cantrip.spell_bolt": "Spell Bolt",
   "entity.cantrip.spell_zone": "Spell Zone",
+  "entity.cantrip.wind_up": "Spell Being Wound Up",
   "item.cantrip.broken_staff": "Broken Staff",
   "item.cantrip.test_staff": "Test Staff",
   "death.attack.cantrip.fire": "%1$s was killed by fire magic",

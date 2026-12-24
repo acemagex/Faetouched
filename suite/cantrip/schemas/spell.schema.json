@@ -127,6 +127,13 @@
           },
           "cast": {
             "$ref": "pieces.schema.json#/$defs/pulseCall"
+          },
+          "look": {
+            "not": {
+              "required": [
+                "charge"
+              ]
+            }
           }
         },
         "required": [

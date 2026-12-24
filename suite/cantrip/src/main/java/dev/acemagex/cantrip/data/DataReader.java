@@ -82,7 +82,7 @@ public final class DataReader {
             Map.entry("control_group", List.of("format", "clarity")),
             Map.entry("recharge", List.of("format", "time", "rest", "site", "items", "triggers", "respawn")),
             Map.entry("frame", List.of("format", "pattern", "bonuses", "resistances")),
-            Map.entry("wood", List.of("format", "logs", "bonuses", "resistances")),
+            Map.entry("wood", List.of("format", "logs", "bonuses", "resistances", "colour")),
             Map.entry("enchantment", List.of("format", "cooldown", "break_effect")),
             Map.entry("named_effect", List.of("format", "deliver", "results")),
             Map.entry("curio_source", plus(TRIGGER_KEYS, "format", "items", "effect", "settings")),
@@ -615,16 +615,22 @@ public final class DataReader {
             return new Defs.Element(id, damageType, colour, resistance, look(o));
         }
 
-        /** "look": for each moment a sound and an effect. An effect is a client's file, and a sound may be a resource pack's
-         *  alone, so neither can be looked for here. */
+        /** "look": for each moment a sound and an effect, and an "effect" of its own for a file that holds them all, which is
+         *  each moment's that names none. An effect is a client's file, and a sound may be a resource pack's alone, so neither
+         *  can be looked for here. */
         Look look(final JsonObject o) {
             if (!o.has("look")) return Look.NONE;
             final JsonObject l = obj(o.get("look"), "look");
-            keys(l, java.util.Arrays.stream(Look.Moment.values()).map(Look.Moment::key).toList(), "a look");
+            keys(l, java.util.stream.Stream.concat(java.util.stream.Stream.of("effect"), java.util.Arrays.stream(Look.Moment.values()).map(Look.Moment::key)).toList(), "a look");
+            final Optional<ResourceLocation> whole = l.has("effect") ? Optional.of(id(l.get("effect"), "look.effect")) : Optional.empty();
             final Map<Look.Moment, Look.Cue> cues = new HashMap<>();
             Optional<ResourceLocation> item = Optional.empty();
             for (final Look.Moment m : Look.Moment.values()) {
-                if (!l.has(m.key())) continue;
+                final Optional<ResourceLocation> part = whole.flatMap(m::of);
+                if (!l.has(m.key())) {
+                    if (part.isPresent()) cues.put(m, new Look.Cue(Optional.empty(), part));
+                    continue;
+                }
                 final String at = "look." + m.key();
                 final JsonObject c = obj(l.get(m.key()), at);
                 keys(c, m == Look.Moment.TRAVEL ? List.of("sound", "effect", "item") : List.of("sound", "effect"), "\"" + at + "\"");
@@ -634,7 +640,7 @@ public final class DataReader {
                     if (!item.get().equals(Look.NOTHING) && !env.itemExists().test(item.get())) throw bad("no item " + item.get());
                 }
                 cues.put(m, new Look.Cue(c.has("sound") ? Optional.of(sound(c.get("sound"), at + ".sound")) : Optional.empty(),
-                        c.has("effect") ? Optional.of(id(c.get("effect"), at + ".effect")) : Optional.empty()));
+                        c.has("effect") ? Optional.of(id(c.get("effect"), at + ".effect")) : part));
             }
             return new Look(cues, item);
         }
@@ -707,7 +713,11 @@ public final class DataReader {
             final Defs.Channel channel = o.has("channel") ? channel(text(o.get("channel"), "channel"), stats) : Defs.Channel.WINDUP;
             // A stream casts its tree again and again for one charge: what a pulse may not hold, it may not either.
             final Model.PieceCall cast = call(need(o, "cast"), "cast", channel == Defs.Channel.STREAM);
-            return new Defs.Spell(id, gem, tags, types, level, stats, recharge, cast, channel, look(o));
+            final Look look = look(o);
+            if (channel == Defs.Channel.STREAM && o.has("look") && obj(o.get("look"), "look").has(Look.Moment.CHARGE.key())) {
+                throw bad("\"look.charge\" shows a spell being wound up, and a stream is not: it is cast at once, and each pulse shows \"look.cast\"");
+            }
+            return new Defs.Spell(id, gem, tags, types, level, stats, recharge, cast, channel, look);
         }
 
         private Defs.Channel channel(final String name, final Map<ResourceLocation, BigDecimal> stats) {
@@ -1297,7 +1307,7 @@ public final class DataReader {
 
         Defs.Wood wood(final ResourceLocation id, final JsonObject o) {
             return new Defs.Wood(id, things(need(o, "logs"), "logs", env.blockExists(), "block"),
-                    o.has("bonuses") ? bonuses(o.get("bonuses"), Policy.WOOD, "bonuses") : List.of(), resistances(o));
+                    o.has("bonuses") ? bonuses(o.get("bonuses"), Policy.WOOD, "bonuses") : List.of(), resistances(o), o.has("colour") ? Optional.of(colour(o)) : Optional.empty());
         }
 
         Defs.Enchantment enchantment(final ResourceLocation id, final JsonObject o) {

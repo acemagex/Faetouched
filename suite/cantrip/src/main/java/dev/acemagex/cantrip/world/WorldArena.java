@@ -126,7 +126,7 @@ final class WorldArena implements Arena {
             final int index = i;
             final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), world.level);
             b.launch(shooter, new SpellBolt.Press(by, i), w.from(), SpellShape.fan(w.dir(), i, d.count(), d.spread()), SpellShape.pace(d.speed()), d.range(), d.gravity(), d.pierce(),
-                    spell.map(WorldArena::looks).orElse(ItemStack.EMPTY), Shows.colour(d.record().spell()), d.record().spell(), d.elements(),
+                    spell.map(WorldArena::looks).orElse(ItemStack.EMPTY), Shows.hues(world.level, d.record()), d.record().spell(), d.elements(),
                     (met, at) -> landed.accept(new Landing(index, met.map(m -> ids(List.of(m))).orElse(List.of()), at)));
             if (world.level.addFreshEntity(b)) b.step();
         }
@@ -139,7 +139,7 @@ final class WorldArena implements Arena {
     /** Shows a zone the engine has made. */
     void show(final Battle.ZoneMade z) {
         final SpellZone e = new SpellZone(CantripEntities.ZONE.get(), world.level);
-        e.show(z.point(), z.radius(), Shows.colour(z.record().spell()), z.record().spell(), z.duration());
+        e.show(z.point(), z.radius(), Shows.hues(world.level, z.record()), z.record().spell(), z.duration());
         world.level.addFreshEntity(e);
     }
 

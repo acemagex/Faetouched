@@ -3,7 +3,7 @@ title: "Cantrip Data Formats: Staff Parts, Curios & Statuses"
 summary: "Schema-validated JSON formats for Cantrip glyph pairs, frames, woods, enchantments, named effects, curios, statuses, control groups, recharge, and boons."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/cantrip/schemas/pair.schema.json
   - suite/cantrip/schemas/frame.schema.json
@@ -71,6 +71,7 @@ What the log a staff is carved from gives.
 ```
 
 - `logs`: block IDs, or one block tag (`["#minecraft:oak_logs"]`). One wood for a log. A log in no wood file makes a staff with no wood bonus.
+- `colour`: `#RRGGBB` (0.14.0). What a layer of an [effect](looks-and-sounds.md) takes where it asks for the wood's; without it, the gem's.
 - `bonuses`: each `global`, or on a tag. One on a `school` is reported, not refused.
 - `resistances`: as a frame's.
 

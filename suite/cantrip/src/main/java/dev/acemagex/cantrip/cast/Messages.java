@@ -156,10 +156,13 @@ public final class Messages {
                 one(ResolvedSpell.Design.values(), b.readByte()), b.readInt(), SpellShape.STREAM_CODEC.decode(b), VarInt.read(b), VarInt.read(b), ByteBufCodecs.optional(Hold.CODEC).decode(b)));
     }
 
-    /** The staff a player bears, worked out with all that is on them; no faces: they bear none. */
-    public record LoadoutView(List<FaceView> faces) implements CustomPacketPayload {
+    /** The staff a player bears, worked out with all that is on them; no faces: they bear none.
+     *  @param wood its wood's colour, for the effects this client plays itself, as {@code Shows.Hues} holds it */
+    public record LoadoutView(List<FaceView> faces, int wood) implements CustomPacketPayload {
+        public static final LoadoutView NONE = new LoadoutView(List.of(), 0);
         public static final Type<LoadoutView> TYPE = new Type<>(Cantrip.id("loadout"));
-        public static final StreamCodec<ByteBuf, LoadoutView> CODEC = FaceView.CODEC.apply(ByteBufCodecs.list(16)).map(LoadoutView::new, LoadoutView::faces);
+        public static final StreamCodec<ByteBuf, LoadoutView> CODEC = StreamCodec.composite(FaceView.CODEC.apply(ByteBufCodecs.list(16)), LoadoutView::faces,
+                ByteBufCodecs.INT, LoadoutView::wood, LoadoutView::new);
 
         public LoadoutView {
             faces = List.copyOf(faces);
@@ -216,7 +219,7 @@ public final class Messages {
     }
 
     public static void register(final RegisterPayloadHandlersEvent e, final Casting casting) {
-        final PayloadRegistrar r = e.registrar("4");
+        final PayloadRegistrar r = e.registrar("5");
         r.playToServer(CastRequest.TYPE, CastRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) casting.request(p, m); });
         r.playToServer(SelectRequest.TYPE, SelectRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) casting.select(p, m.slot()); });
         r.playToServer(ReleaseRequest.TYPE, ReleaseRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) casting.release(p, m.press()); });

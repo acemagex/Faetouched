@@ -2,6 +2,7 @@ package dev.acemagex.cantrip.world;
 
 import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.staff.CantripItems;
+import dev.acemagex.heddle.api.EffectRun;
 import java.util.Optional;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +23,7 @@ public final class SpellZone extends Entity {
 
     private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> COLOUR = SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> WOOD = SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.INT);
     /** Its spell, by whose look a client shows it; empty for a zone of no spell's. */
     private static final EntityDataAccessor<String> SPELL = SynchedEntityData.defineId(SpellZone.class, EntityDataSerializers.STRING);
 
@@ -34,16 +36,21 @@ public final class SpellZone extends Entity {
     }
 
     /** Server: shows a zone for this long. */
-    void show(final Vec3 at, final double radius, final int colour, final Optional<ResourceLocation> spell, final int ticks) {
+    void show(final Vec3 at, final double radius, final Shows.Hues hues, final Optional<ResourceLocation> spell, final int ticks) {
         setPos(at);
         entityData.set(RADIUS, (float) radius);
-        entityData.set(COLOUR, colour);
+        entityData.set(COLOUR, hues.gem());
+        entityData.set(WOOD, hues.wood());
         entityData.set(SPELL, spell.map(ResourceLocation::toString).orElse(""));
         lasts = ticks;
     }
 
     public float radius() {
         return entityData.get(RADIUS);
+    }
+
+    public Shows.Hues hues() {
+        return new Shows.Hues(entityData.get(COLOUR), entityData.get(WOOD));
     }
 
     /** Its spell's ID; the empty one's for a zone of no spell's, which is nobody's. */
@@ -55,6 +62,7 @@ public final class SpellZone extends Entity {
     protected void defineSynchedData(final SynchedEntityData.Builder b) {
         b.define(RADIUS, 1F);
         b.define(COLOUR, 0xFFFFFF);
+        b.define(WOOD, 0);
         b.define(SPELL, "");
     }
 
@@ -67,7 +75,7 @@ public final class SpellZone extends Entity {
         }
         if (lies == null) {
             lies = CantripItems.sentParts().look(spell()).cue(Look.Moment.ZONE);
-            Shows.follow(this, lies, entityData.get(COLOUR), radius());
+            Shows.follow(this, lies, hues(), radius(), EffectRun.MAX_TICKS);
         }
         if (lies.effect().isEmpty()) ring(level(), position(), radius(), entityData.get(COLOUR), 3 + Mth.ceil(radius() * 3));
     }

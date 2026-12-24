@@ -49,7 +49,7 @@ Player inputs aimed at a stint target go to the stint and never miscast a spell:
 
 Any spell with `cast_time > 0` (base or via glyph) is a held spell driven independently of vanilla `useItem` so direct keys can hold casts while applying the same movement slowdown. Taking damage interrupts neither mode:
 
-- **`windup` (default):** Held for `cast_time` ticks, then fires and spends its charge on completion (releasing early cancels for free).
+- **`windup` (default):** Held for `cast_time` ticks, then fires and spends its charge on completion (releasing early cancels for free). Its look may have a [`charge`](looks-and-sounds.md), seen by all nearby while it is held.
 - **`stream`:** Spends one charge immediately, fires an ordinary hit on the first pulse, then repeats every `pulse` ticks as **periodic** hits until `cast_time` ends or released. Streams reject `zone`, `summon`, `blink`, and `cast` at load.
 
 ## Targeting & Built-In Effect Pieces

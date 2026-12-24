@@ -118,8 +118,9 @@ public final class Defs {
         }
     }
 
-    /** A wood [contract 2.5]: the logs a staff of it is carved from, its bonuses, and the resistances its bearer gets. */
-    public record Wood(ResourceLocation id, Things logs, List<Bonus> bonuses, Map<ResourceLocation, Integer> resistances) {
+    /** A wood [contract 2.5]: the logs a staff of it is carved from, its bonuses, and the resistances its bearer gets.
+     *  @param colour what an effect's layers take where they ask for the wood's (0.14.0); without it, the gem's */
+    public record Wood(ResourceLocation id, Things logs, List<Bonus> bonuses, Map<ResourceLocation, Integer> resistances, Optional<Integer> colour) {
         public Wood {
             bonuses = List.copyOf(bonuses);
             resistances = Map.copyOf(resistances);

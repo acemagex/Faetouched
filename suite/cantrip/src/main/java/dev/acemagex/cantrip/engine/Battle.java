@@ -331,7 +331,12 @@ public final class Battle {
         final Optional<Loadout> l = loadouts.of(who);
         if (l.isEmpty()) return 0;
         return l.get().frame().map(defs.frames()::get).map(f -> f.resistances().getOrDefault(element, 0)).orElse(0)
-                + l.get().wood().map(defs.woods()::get).map(w -> w.resistances().getOrDefault(element, 0)).orElse(0);
+                + wood(who).map(w -> w.resistances().getOrDefault(element, 0)).orElse(0);
+    }
+
+    /** The wood of a bearer's attuned staff, if a file knows it. */
+    public Optional<Defs.Wood> wood(final UUID who) {
+        return loadouts.of(who).flatMap(Loadout::wood).map(defs.woods()::get);
     }
 
     private List<Curios.Joined> curios(final UUID who) {
