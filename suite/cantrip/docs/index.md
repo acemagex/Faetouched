@@ -32,4 +32,4 @@ Standalone NeoForge 1.21.1 magic mod (`cantrip`, `dev.acemagex.cantrip`, network
 | [data-formats-staff-and-curios.md](data-formats-staff-and-curios.md) | reference | Schema-validated JSON formats for pairs, frames, woods, enchantments, curios, statuses, control groups, recharge, boons |
 | [data-formats-making.md](data-formats-making.md) | reference | The five outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; the broken staff |
 | [data-formats-enemies.md](data-formats-enemies.md) | reference | Schema-validated JSON formats for Kinds, Types, Species, break and resistance displays; what Jade shows |
-| [testing.md](testing.md) | guide | 26 JUnit/oracle classes, `cantrip-mutants.js`, `tools/suite.js staves`, Rule 8 world faults, `-Dcantrip.test=true` |
+| [testing.md](testing.md) | guide | JUnit/oracle classes, `cantrip-mutants.js`, `tools/suite.js staves`, Rule 8 world faults, `-Dcantrip.test=true` |
