@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.way.Line;
+import dev.acemagex.instinct.way.Share;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -44,6 +45,7 @@ public final class Life {
     final Senses senses;
     private final Map<Mind.Task, Tasks.Running> running = new LinkedHashMap<>();
     private Map<String, Object> held = Map.of();
+    private final Share ways;
 
     int age;
     /** How often it has thought, for a test to count. */
@@ -100,8 +102,9 @@ public final class Life {
     private float[] box = {0, 0};
     private boolean shown;
 
-    Life(final Mob mob, final Kept kept, final Trees.Grown grown, final Supplier<AttachmentType<Look>> shows) {
+    Life(final Mob mob, final Kept kept, final Trees.Grown grown, final Supplier<AttachmentType<Look>> shows, final Share ways) {
         this.shows = shows;
+        this.ways = ways;
         this.mob = mob;
         this.kept = kept;
         this.grown = grown;
@@ -197,6 +200,13 @@ public final class Life {
                 break;
             }
         }
+    }
+
+    /** Whether it may look for a way in this tick: only so many creatures may, and one told no asks again in the next. */
+    boolean mayLook() {
+        if (!ways.may(mob.getUUID())) return false;
+        looks++;
+        return true;
     }
 
     /** Ticks since a player was in its area; those are looked for every {@link #SELDOM}. */

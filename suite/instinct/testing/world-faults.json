@@ -56,6 +56,7 @@
     {"name":"it strikes all round","key":"instinct/hit-wide","row":"mind-hit-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (settings.get(\"wide\") != null) {","to":"if (settings.get(\"wide\") == null) {"},
     {"name":"it is carried over the edge","key":"instinct/carries-no-further","row":"mind-hit-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"final double step = clear ? carries : 0;","to":"final double step = carries;"},
     {"name":"it runs on to the edge","key":"instinct/cross-halt","row":"mind-cross-halt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (clear < 1 || halts)","to":"if (clear < 1)"},
-    {"name":"it is held for good","key":"instinct/cross-halt-ends","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"life.halts && clear <= halted - NEARER","to":"life.halts"}
+    {"name":"it is held for good","key":"instinct/cross-halt-ends","row":"mind-cross-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"life.halts && clear <= halted - NEARER","to":"life.halts"},
+    {"name":"a crowd looks for its ways at once","key":"instinct/ways-shared","row":"mind-crowd","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"if (!ways.may(mob.getUUID())) return false;","to":""}
   ]
 }

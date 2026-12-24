@@ -99,7 +99,7 @@ For operators (level 2):
 
 ## Cost
 
-Meant to stay under 0.03 ms of a tick for a common creature and 0.3 ms for a boss. On a bare server, 40 husks that all hunt one player take about 1.2 ms of a tick together: 0.03 ms each, way-finding within it, 18 ms in the worst tick, when all look for a way at once.
+Meant to stay under 0.03 ms of a tick for a common creature and 0.3 ms for a boss. On a bare server, 40 husks that all hunt one player take about 1.2 ms of a tick together: 0.03 ms each, way-finding within it. In the worst tick, when all set out at once, they took 18 ms before looks for a way were shared: now five creatures look in one tick at the most, straight lines and strolls included, and the others wait a tick or more in the order they asked.
 
 ## Tests
 

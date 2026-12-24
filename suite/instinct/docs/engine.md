@@ -24,7 +24,7 @@ The mind never touches the world. What it knows arrives as named facts, and what
 | `dev.acemagex.instinct` | the mod's entry | NeoForge |
 | `dev.acemagex.instinct.world` | the mind's host in the game ([its page](in-the-game.md)) | the game, NeoForge, Heddle's `api` |
 | `dev.acemagex.instinct.api` | what a script or another mod may ask and tell | the game |
-| `dev.acemagex.instinct.way` | a straight way walked in thought (`Line`), over land it is told of | the JDK alone |
+| `dev.acemagex.instinct.way` | a straight way walked in thought (`Line`), over land it is told of; looks for a way shared out among all who ask (`Share`) | the JDK alone |
 | `dev.acemagex.instinct.core` | the condition language (`Expr`), the vocabulary (`Vocabulary`, the jar's `shelf.json`), the checker (`Checker`, `Interval`), the tree as checked (`Tree`), the engine (`Mind`) | the JDK alone |
 | `dev.acemagex.instinct.core.group` | creatures that hunt together: the file (`Group`), whose turn it is (`Turns`), the parts and calls (`Pack`) | `core`, the JDK |
 | `dev.acemagex.instinct.core.json` | a JSON reader that keeps key order and finds keys written twice, with line and column | the JDK alone |
