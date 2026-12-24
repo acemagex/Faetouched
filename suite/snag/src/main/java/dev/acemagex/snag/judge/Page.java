@@ -15,7 +15,7 @@ public final class Page {
     private static final int DEEPEST = 60;
     private static final String STYLE = """
             body{background:#16181c;color:#e4e2dc;font:16px/1.55 system-ui,"Segoe UI",sans-serif;max-width:62rem;margin:2rem auto;padding:0 1.2rem}
-            h1{font-size:1.6rem;margin:0 0 .3rem}h2{font-size:1.15rem;margin:2.2rem 0 .6rem}
+            h1{font-size:1.6rem;margin:0 0 .3rem}h2{font-size:1.15rem;margin:2.2rem 0 .6rem}h3{font-size:1rem;margin:1.4rem 0 .4rem}
             p.soft,td.soft,summary,li.soft{color:#a19f98}
             table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:600;color:#a19f98}
             th,td{padding:.35rem .8rem .35rem 0;border-bottom:1px solid #2b2e35;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -34,7 +34,8 @@ public final class Page {
         long longest;
     }
 
-    public String write(final Diary diary, final Costs.Table costs, final long now) {
+    /** @param costs the newest first */
+    public String write(final Diary diary, final List<Costs.Table> costs, final long now) {
         final List<Entry> entries = diary.entries();
         final int picture = diary.hitches(Beat.Kind.PICTURE);
         final int world = diary.hitches(Beat.Kind.WORLD);
@@ -51,7 +52,7 @@ public final class Page {
             p.append("<h2>One after the other</h2>\n");
             for (final Entry entry : entries) hitch(p, entry);
         }
-        if (costs != null) costs(p, costs);
+        if (!costs.isEmpty()) costs(p, costs);
         limits(p, diary);
         return p.append("</body></html>\n").toString();
     }
@@ -100,8 +101,22 @@ public final class Page {
         if (stack.length > DEEPEST) p.append("  and ").append(stack.length - DEEPEST).append(" more\n");
     }
 
-    private void costs(final StringBuilder p, final Costs.Table t) {
-        p.append("<h2>What each mod costs</h2>\n<p class=\"soft\">Taken at ").append(words.clock(t.at())).append(" over ").append(whole(t.seconds())).append(" seconds, ").append(t.looks())
+    private void costs(final StringBuilder p, final List<Costs.Table> tables) {
+        p.append("<h2>What each mod costs</h2>\n");
+        table(p, tables.getFirst());
+        for (final Costs.Table older : tables.subList(1, tables.size())) {
+            p.append("<details><summary>").append(title(older)).append(": ").append(ms(older.frame())).append(" ms a frame, ").append(ms(older.tick())).append(" ms a tick</summary>\n");
+            table(p, older);
+            p.append("</details>\n");
+        }
+    }
+
+    private String title(final Costs.Table t) {
+        return "At " + words.clock(t.at()) + (t.place() == null ? "" : ", " + safe(t.place()));
+    }
+
+    private void table(final StringBuilder p, final Costs.Table t) {
+        p.append("<h3>").append(title(t)).append("</h3>\n<p class=\"soft\">Taken over ").append(whole(t.seconds())).append(" seconds, ").append(t.looks())
                 .append(" looks. Without waits for a frame limit and the graphics card, a frame took ").append(ms(t.frame())).append(" ms, a tick of the world ").append(ms(t.tick())).append(" ms.</p>\n<table><tr><th>Mod</th><th class=\"n\">ms in each frame</th><th class=\"n\">ms in each tick</th></tr>\n");
         for (final Costs.Row row : t.rows()) {
             p.append("<tr><td>").append(safe(words.name(row.mod()))).append("</td><td class=\"n\">").append(cost(row.frame(), t.frameStep())).append("</td><td class=\"n\">").append(cost(row.tick(), t.tickStep())).append("</td></tr>\n");
@@ -114,7 +129,7 @@ public final class Page {
                 .append("<li class=\"soft\">A mod that makes another part faster shows its own cost and not what it saves.</li>\n")
                 .append("<li class=\"soft\">The graphics card's work isn't in it.</li></ul>\n");
         if (t.helpers().isEmpty()) return;
-        p.append("<h2>Work beside the game</h2>\n<p class=\"soft\">Threads that run next to the picture and the world. They cost frames only when the processors run out: this computer has ").append(t.processors()).append(".</p>\n<table><tr><th>Threads named</th><th class=\"n\">Processors used</th></tr>\n");
+        p.append("<h3>Work beside the game</h3>\n<p class=\"soft\">Threads that run next to the picture and the world. They cost frames only when the processors run out: this computer has ").append(t.processors()).append(".</p>\n<table><tr><th>Threads named</th><th class=\"n\">Processors used</th></tr>\n");
         for (final Costs.Helper helper : t.helpers()) p.append("<tr><td>").append(safe(helper.name())).append("</td><td class=\"n\">").append(String.format(Locale.ROOT, "%.2f", helper.processors())).append("</td></tr>\n");
         p.append("</table>\n");
     }

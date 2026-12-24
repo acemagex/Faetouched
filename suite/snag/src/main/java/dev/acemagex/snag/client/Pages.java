@@ -12,8 +12,10 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
@@ -23,6 +25,7 @@ final class Pages {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final int KEPT = 30;
+    private static final int TABLES = 12;
     private static final String NAME = "\\d{4}-\\d{2}-\\d{2} \\d{4}\\.html";
 
     private final Recorder recorder;
@@ -31,7 +34,8 @@ final class Pages {
     private final Path folder = FMLPaths.GAMEDIR.get().resolve("logs").resolve("snag");
     private final Path mine = folder.resolve(DateTimeFormatter.ofPattern("yyyy-MM-dd HHmm").format(LocalDateTime.now()) + ".html");
     private final Path latest = folder.resolve("latest.html");
-    private volatile Costs.Table costs;
+    /** The newest first. */
+    private final List<Costs.Table> costs = new ArrayList<>();
     private boolean swept;
 
     Pages(final Recorder recorder, final Names names) {
@@ -44,9 +48,18 @@ final class Pages {
         return words;
     }
 
-    Path costs(final Costs.Table table) {
-        costs = table;
+    /** Keeps the table on the page, and in debug.log for a script that compares many. */
+    synchronized Path costs(final Costs.Table table) {
+        costs.addFirst(table);
+        if (costs.size() > TABLES) costs.removeLast();
+        LOG.debug("COSTS at {} {} s place={} frame={} tick={} looks={}", table.at(), Math.round(table.seconds()), table.place(), ms(table.frame()), ms(table.tick()), table.looks());
+        for (final Costs.Row row : table.rows()) LOG.debug("COSTS   mod {} frame={} tick={}", row.mod() == null ? "-" : row.mod(), ms(row.frame()), ms(row.tick()));
+        for (final Costs.Helper helper : table.helpers()) LOG.debug("COSTS   threads {} processors={}", helper.name(), ms(helper.processors()));
         return write();
+    }
+
+    private static String ms(final double ms) {
+        return String.format(Locale.ROOT, "%.3f", ms);
     }
 
     /** Writes the page and answers where it is, or null when that failed. */

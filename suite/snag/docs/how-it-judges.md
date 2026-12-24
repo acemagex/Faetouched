@@ -70,7 +70,7 @@ The game's own code that a mod replaced or changed inside a method can't be told
 
 ## What Each Mod Costs
 
-`/snag costs` looks at both threads about every 8 ms, at uneven steps, whether they are late or not. Each look is counted at once and forgotten, so the table fills no memory. The time the threads worked is shared out evenly over the looks. The page states with the table what it can't say:
+`/snag costs` looks at both threads about every 8 ms, at uneven steps, whether they are late or not. Each look is counted at once and forgotten, so the table fills no memory. The rows also go to `debug.log` (`COSTS ...`) for a script that compares many. The time the threads worked is shared out evenly over the looks. The page states with the table what it can't say:
 
 - it holds only for those seconds and that place;
 - below three looks' worth of time a figure reads "very little";

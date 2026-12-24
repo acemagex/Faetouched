@@ -30,7 +30,7 @@ class PageTest {
 
     @Test
     void nothingHappened() {
-        final String text = page.write(diary, null, diary.started() + 600_000);
+        final String text = page.write(diary, List.of(), diary.started() + 600_000);
         assertTrue(text.contains("10 minutes: <b>no hitch at all.</b>"), text);
         assertFalse(text.contains("By cause"));
     }
@@ -41,7 +41,7 @@ class PageTest {
         add(75_600_000L, hitch(Beat.Kind.PICTURE, 300, 300, looks(40, Thread.State.BLOCKED, Stacks.FLYWHEEL_LOCK, new Look.Holder("Flywheel Task Executor #3", null, new StackTraceElement[0])), List.of(), List.of(), Around.NOTHING));
         add(75_640_000L, hitch(Beat.Kind.PICTURE, 100, 100, looks(12, Thread.State.RUNNABLE, odd, null), List.of(), List.of(), Around.NOTHING));
         add(75_650_000L, hitch(Beat.Kind.PICTURE, 900, 900, looks(12, Thread.State.RUNNABLE, odd, null), List.of(), List.of(), new Around(true, null, false, 0, 0, -1)));
-        final String text = page.write(diary, null, diary.started() + 60_000);
+        final String text = page.write(diary, List.of(), diary.started() + 60_000);
         assertTrue(text.contains("the picture stood still 2 times"), text);
         assertTrue(text.contains("<td>Flywheel (part of Create)</td><td class=\"n\">1</td><td class=\"n\">0.3 s</td>"), text);
         assertTrue(text.contains("Snag looked 40 times; 100% of the time it looked at shows this"), text);
@@ -61,11 +61,14 @@ class PageTest {
         final Costs costs = new Costs(judge);
         for (final Look look : frame) costs.add(Beat.Kind.PICTURE, look);
         final Sampler.Result result = new Sampler.Result(1, new Sampler.Part(100, 1_000 * MS), new Sampler.Part(0, 0), Map.of("Worker-Main", 500 * MS, "idle", MS));
-        final Costs.Table table = costs.table(result, 75_600_000L);
+        final Costs.Table table = costs.table(result, "my <base>", 75_600_000L);
         assertEquals(9.0, table.frame(), 1e-9);
         assertEquals(List.of(new Costs.Row(null, 6.0, 0), new Costs.Row("journeymap", 3.0, 0)), table.rows().stream().map(r -> new Costs.Row(r.mod(), Math.round(r.frame() * 1e6) / 1e6, r.tick())).toList());
         assertEquals(List.of(new Costs.Helper("Worker-Main", 0.5)), table.helpers());
-        final String text = page.write(diary, table, diary.started() + 60_000);
+        final Costs.Table older = costs.table(result, null, 75_500_000L);
+        final String text = page.write(diary, List.of(table, older), diary.started() + 60_000);
+        assertTrue(text.contains("<h3>At 21:00:00, my &lt;base&gt;</h3>"), text);
+        assertTrue(text.contains("<summary>At 20:58:20: 9.0 ms a frame, 0.00 ms a tick</summary>"), text);
         assertTrue(text.contains("<td>Minecraft itself</td><td class=\"n\">6.0</td><td class=\"n\">0</td>"), text);
         assertTrue(text.contains("Below 0.30 ms a frame"), text);
     }
@@ -73,14 +76,14 @@ class PageTest {
     @Test
     void whatHappenedToSnagItselfIsSaid() {
         diary.note(75_600_000L, "Snag was switched off.");
-        assertTrue(page.write(diary, null, diary.started() + 60_000).contains("At 21:00:00 Snag was switched off."));
+        assertTrue(page.write(diary, List.of(), diary.started() + 60_000).contains("At 21:00:00 Snag was switched off."));
     }
 
     @Test
     void aLongListComesToAnEnd() {
         for (int i = 0; i < 2_100; i++) add(75_600_000L + i * 20_000L, hitch(Beat.Kind.PICTURE, 100, 100, looks(12, Thread.State.RUNNABLE, Stacks.MAP_SAVED, null), List.of(), List.of(), Around.NOTHING));
         assertEquals(2_000, diary.entries().size());
-        assertTrue(page.write(diary, null, diary.started() + 60_000).contains("the last 100 hitches"));
+        assertTrue(page.write(diary, List.of(), diary.started() + 60_000).contains("the last 100 hitches"));
     }
 
     @Test

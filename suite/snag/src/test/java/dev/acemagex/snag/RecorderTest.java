@@ -197,8 +197,8 @@ class RecorderTest {
     void whatEachModCosts() throws InterruptedException {
         final AtomicReference<Costs.Table> table = new AtomicReference<>();
         smooth(20);
-        assertTrue(recorder.costs(2, table::set));
-        assertFalse(recorder.costs(2, other -> trouble.set(new IllegalStateException("two at once"))), "one at a time");
+        assertTrue(recorder.costs(2, "here", table::set));
+        assertFalse(recorder.costs(2, null, other -> trouble.set(new IllegalStateException("two at once"))), "one at a time");
         final long until = System.nanoTime() + 4_000_000_000L; // the clerk counts once a second
         while (System.nanoTime() < until) {
             recorder.picture().next();
@@ -210,7 +210,7 @@ class RecorderTest {
         assertEquals("testmod", table.get().rows().getFirst().mod());
         final double frame = table.get().frame();
         assertTrue(frame > 7 && frame < 40, "a frame of 10 ms was put at " + frame);
-        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(recorder.diary(), table.get(), System.currentTimeMillis());
+        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(recorder.diary(), List.of(table.get()), System.currentTimeMillis());
         assertTrue(page.contains("What each mod costs") && page.contains("<td>Test Mod</td>"), page);
     }
 
@@ -230,7 +230,7 @@ class RecorderTest {
         Thread.sleep(2_500);
         assertTrue(seen.get() instanceof OutOfMemoryError, String.valueOf(seen.get()));
         assertTrue(broken.broken().contains("made up"));
-        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(broken.diary(), null, System.currentTimeMillis());
+        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(broken.diary(), List.of(), System.currentTimeMillis());
         assertTrue(page.contains("Snag broke and stopped looking"), page);
         broken.picture().next();
         work(100);

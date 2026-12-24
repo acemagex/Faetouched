@@ -128,8 +128,8 @@ public final class Recorder {
         return diary;
     }
 
-    /** Hands over the table on the clerk's thread. Answers false when it is already looking for another one. */
-    public boolean costs(final int seconds, final Consumer<Costs.Table> done) {
+    /** Hands over the table on the clerk's thread, with this name on it (null for none). Answers false when it is already looking for another one. */
+    public boolean costs(final int seconds, final String place, final Consumer<Costs.Table> done) {
         if (counted != null) return false;
         final Costs costs = new Costs(judge);
         return Sampler.start(watcher, picture, world, seconds * 1_000_000_000L, new Sampler.Sink() {
@@ -140,7 +140,7 @@ public final class Recorder {
 
             @Override
             public void done(final Sampler.Result result) {
-                counted = () -> done.accept(costs.table(result, System.currentTimeMillis()));
+                counted = () -> done.accept(costs.table(result, place, System.currentTimeMillis()));
             }
         });
     }

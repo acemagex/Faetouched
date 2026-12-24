@@ -2,6 +2,7 @@ package dev.acemagex.snag.client;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.acemagex.snag.Recorder;
 import dev.acemagex.snag.judge.Diary;
 import dev.acemagex.snag.look.Beat;
@@ -28,8 +29,9 @@ final class SnagCommand {
         dispatcher.register(Commands.literal("snag")
                 .executes(c -> show(c.getSource(), recorder, pages))
                 .then(Commands.literal("costs")
-                        .executes(c -> costs(c.getSource(), recorder, pages, USUAL_SECONDS))
-                        .then(Commands.argument("seconds", IntegerArgumentType.integer(5, 600)).executes(c -> costs(c.getSource(), recorder, pages, IntegerArgumentType.getInteger(c, "seconds")))))
+                        .executes(c -> costs(c.getSource(), recorder, pages, USUAL_SECONDS, null))
+                        .then(Commands.argument("seconds", IntegerArgumentType.integer(5, 600)).executes(c -> costs(c.getSource(), recorder, pages, IntegerArgumentType.getInteger(c, "seconds"), null))
+                                .then(Commands.argument("name", StringArgumentType.greedyString()).executes(c -> costs(c.getSource(), recorder, pages, IntegerArgumentType.getInteger(c, "seconds"), StringArgumentType.getString(c, "name"))))))
                 .then(Commands.literal("on").executes(c -> rest(c.getSource(), recorder, false)))
                 .then(Commands.literal("off").executes(c -> rest(c.getSource(), recorder, true))));
     }
@@ -50,12 +52,12 @@ final class SnagCommand {
         return entries.size();
     }
 
-    private static int costs(final CommandSourceStack source, final Recorder recorder, final Pages pages, final int seconds) {
+    private static int costs(final CommandSourceStack source, final Recorder recorder, final Pages pages, final int seconds, final String name) {
         if (recorder.broken() != null) {
             source.sendFailure(Component.translatable("snag.broken", recorder.broken()));
             return 0;
         }
-        final boolean looks = recorder.costs(seconds, table -> {
+        final boolean looks = recorder.costs(seconds, name, table -> {
             final Path page = pages.costs(table);
             Minecraft.getInstance().execute(() -> {
                 say(source, Component.translatable("snag.costs.done"));
