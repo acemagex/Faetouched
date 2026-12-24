@@ -130,6 +130,9 @@ public final class Rec {
     /** 0.17.0: whom it pays while it does; null otherwise. Never saved. */
     public UUID payee;
 
+    /** 0.17.0: what it pays with could not be taken, as its yield said while it paid. Never saved. */
+    public boolean unpaid;
+
     /** 0.14.0: the workpiece that was given back with this record on it, inputs and all: once it no longer stands, they are not dropped
      * too. Null for none, and again when it did not go after all. Never saved. */
     public net.minecraft.world.level.block.entity.BlockEntity carried;

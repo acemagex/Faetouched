@@ -150,6 +150,8 @@
     {"name":"own pay: the target shut to its own stint's pay","key":"stint/pays-with-its-target","row":"craft-own-pay","file":"stint/src/main/java/dev/acemagex/stint/run/Sessions.java","from":"if (player.isPresent() && !q.asker().equals(GameCauses.EXPLOSION) && engine.mayTakeAsPay(r.get(), player.get())) return Verdict.yes();","to":""},
     {"name":"own pay: a blast takes the target too","key":"stint/pays-with-its-target","row":"craft-own-pay","file":"stint/src/main/java/dev/acemagex/stint/run/Sessions.java","from":"!q.asker().equals(GameCauses.EXPLOSION) && ","to":""},
     {"name":"own pay: the target open to anyone while it pays","key":"stint/pays-with-its-target","row":"craft-own-pay","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"!p.getUUID().equals(r.payee)","to":"false"},
-    {"name":"own pay: a harvested target open to outcomes","key":"stint/pays-with-its-target","row":"craft-own-pay","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"return seq != null && !seq.harvest();","to":"return seq != null;"}
+    {"name":"own pay: a harvested target open to outcomes","key":"stint/pays-with-its-target","row":"craft-own-pay","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"return seq != null && !seq.harvest();","to":"return seq != null;"},
+    {"name":"own pay: a stint not paid is over","key":"stint/unpaid-is-not-over","row":"craft-unpaid","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"file().get(target).filter(r -> r.paying).ifPresent(r -> r.unpaid = true);","to":""},
+    {"name":"own pay: a stint not paid loses what was laid in","key":"stint/unpaid-is-not-over","row":"craft-unpaid","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"r.inputs.addAll(used);","to":""}
   ]
 }
