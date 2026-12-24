@@ -315,4 +315,20 @@ test('an explanation fits by its words and stars, and nothing else', () => {
   assert.strictEqual(verdictOf({ kind: 'text in code', layer: 'bad', missing: 'axb' }, known), undefined);
 });
 
+test('every explanation in the list can fit something and says what a player sees', () => {
+  const { known } = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'missing-assets.json'), 'utf8'));
+  const kinds = new Set([...Object.keys(KINDS), 'step sound', 'leaf colour', 'held light']);
+  const twice = new Set();
+  for (const k of known) {
+    const where = JSON.stringify(k);
+    assert.ok(kinds.has(k.kind), `no such kind: ${where}`);
+    assert.ok(['yes', 'rarely', 'no'].includes(k.seen), `seen is yes, rarely or no: ${where}`);
+    assert.ok(k.what, `says nothing: ${where}`);
+    assert.ok(k.layer || k.id || k.missing, `would explain a whole kind: ${where}`);
+    const key = [k.kind, k.layer, k.id, k.missing, k.by].join('|');
+    assert.ok(!twice.has(key), `twice: ${where}`);
+    twice.add(key);
+  }
+});
+
 console.log(`${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -30,7 +30,7 @@ const KINDS = {
   'subtitle': { see: 'with subtitles on, a raw key', log: 'never' },
   'name': { see: 'a raw key such as item.mod.thing instead of a name', log: 'never' },
   'particle': { see: 'nothing is thrown, or the file is refused', log: 'never' },
-  'block name': { see: 'Jade shows a raw key, where picking the block gives no item to name it by', log: 'never' },
+  'block name': { see: "a raw key in Jade, where picking the block gives no named item, and on EMI's Block Drops page, where the block has no item", log: 'never' },
   'text in data': { see: 'a raw key instead of a text', log: 'never' },
   'text in code': { see: 'a raw key instead of a text', log: 'never' },
   'key binding': { see: 'a raw key in the controls screen', log: 'never' },

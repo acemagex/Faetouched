@@ -284,6 +284,9 @@ function readRegistries(minecraft, root) {
   return out;
 }
 
+// What `seen` in tools/missing-assets.json says of a gap: can a player see or hear it?
+const SEEN = { yes: 'SEEN', rarely: 'seldom seen', no: 'not seen' };
+
 // The first explanation whose words fit a finding.
 function verdictOf(f, known) {
   const fits = (want, have) => want === undefined || (want.includes('*') ? new RegExp(`^${want.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(have || '') : want === have);
@@ -296,7 +299,7 @@ function show(findings, title) {
   for (const f of findings) { if (!kinds.has(f.kind)) kinds.set(f.kind, []); kinds.get(f.kind).push(f); }
   for (const [kind, list] of kinds) {
     console.log(`${NL}  ${kind} (${list.length}): ${KINDS[kind].see}`);
-    for (const f of list) console.log(`    [${f.layer}] ${f.id === f.missing ? '' : `${f.id}: `}${f.missing}${f.by && f.by !== f.id ? `, named by ${f.by}` : ''}${f.note ? ` (${f.note})` : ''}${f.verdict ? ` -> ${f.verdict.what}` : ''}`);
+    for (const f of list) console.log(`    [${f.layer}] ${f.id === f.missing ? '' : `${f.id}: `}${f.missing}${f.by && f.by !== f.id ? `, named by ${f.by}` : ''}${f.note ? ` (${f.note})` : ''}${f.verdict ? ` -> ${SEEN[f.verdict.seen]}: ${f.verdict.what}` : ''}`);
   }
 }
 
@@ -343,7 +346,7 @@ function main(argv) {
     return false;
   });
   const known = JSON.parse(fs.readFileSync(path.join(__dirname, 'missing-assets.json'), 'utf8')).known;
-  for (const f of findings) f.verdict = verdictOf(f, known);
+  for (const f of [...findings, ...onlyLog]) f.verdict = verdictOf(f, known);
 
   // Files loaded at the start and not in the log: made at run time (KubeJS's own models, for one).
   const atRun = findings.filter((f) => log && f.log === false);
@@ -358,12 +361,18 @@ function main(argv) {
   if (pack.noJar.length) console.log(`in that log and no jar found: ${pack.noJar.join(', ')}`);
   for (const p of pack.problems) console.log(`NOT READ ${p}`);
   show(fresh, 'Missing and not explained yet');
-  if (argv.includes('--all')) show(rest.filter((f) => f.verdict), 'Explained in tools/missing-assets.json');
+  const spread = Object.keys(SEEN).map((s) => `${rest.filter((f) => f.verdict && f.verdict.seen === s).length} ${SEEN[s]}`).join(', ');
+  if (argv.includes('--all')) for (const s of Object.keys(SEEN)) show(rest.filter((f) => f.verdict && f.verdict.seen === s), `Explained in tools/missing-assets.json, ${SEEN[s]}`);
+  else console.log(`${NL}Explained in tools/missing-assets.json: ${spread} (--all lists them).`);
+  const idle = known.filter((k) => ![...findings, ...onlyLog].some((f) => f.verdict === k));
+  if (!value('--without') && idle.length) console.log(`${NL}Explanations that fit nothing any more, so mended or gone (take them out):${idle.map((k) => `${NL}  ${[k.kind, k.layer, k.id, k.missing, k.by].filter(Boolean).join(' ')} -> ${k.what}`).join('')}`);
   console.log(`${NL}The log names ${gaps.length} gaps; ${gaps.length - onlyLog.length - told} of them are found here too${told ? `, ${told} are known by the log alone and listed above` : ''}.`);
-  for (const g of onlyLog) console.log(`  only in the log: ${g.kind} ${g.id}${g.missing ? ` -> ${g.missing}` : ''}`);
+  const newInLog = onlyLog.filter((g) => !g.verdict);
+  for (const g of argv.includes('--all') ? onlyLog : newInLog) console.log(`  only in the log: ${g.kind} ${g.id}${g.missing ? ` -> ${g.missing}` : ''}${g.verdict ? ` -> ${SEEN[g.verdict.seen]}: ${g.verdict.what}` : ''}`);
+  if (onlyLog.length > newInLog.length) console.log(`  only in the log and explained: ${onlyLog.length - newInLog.length}`);
   console.log(`${atRun.length} findings are not in the log, though the game would say so at the start: made at run time.`);
   if (value('--json')) fs.writeFileSync(value('--json'), JSON.stringify({ findings: rest, atRun, onlyLog, gaps }, null, 1));
-  return pack.problems.length ? 2 : fresh.length ? 1 : 0;
+  return pack.problems.length ? 2 : fresh.length || newInLog.length ? 1 : 0;
 }
 
 if (require.main === module) {
