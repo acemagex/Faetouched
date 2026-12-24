@@ -12,6 +12,8 @@
 //   node tools/headless-test.js stop             stop a held server (from any terminal)
 //   node tools/headless-test.js slots [--pack-slots <1-3>]  show the slots, who holds them and the memory; cap them
 //                                                (it also clears stale locks and the tickets of waiters that are gone)
+//   node tools/headless-test.js slots --other-games <off|gentle|still>   what another heavy game than Minecraft does, at the
+//                                               author's word only (tools/game-pause.js; off unless they chose)
 //   node tools/headless-test.js whole --what "<why>" --minutes <n> [--pauses] [-- <command>]  have the whole computer: no run or build
 //                                                of this tool beside it (see below)
 //   node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>  keep one pack slot for a program that
@@ -207,7 +209,7 @@ function parseArgs(argv) {
   const extraMods = [];
   const dropMods = [];
   const jvmProps = [];
-  const values = { '--scratch': 'scratch', '--pack': 'pack', '--mods': 'mods', '--tier': 'tier', '--java': 'java', '--timeout': 'timeout', '--memory': 'memory', '--min-memory': 'minMemory', '--report': 'report', '--baseline': 'baseline', '--seed': 'seed', '--overlay': 'overlay', '--commands': 'commands', '--then': 'then', '--collect-dir': 'collectDir', '--use-working': 'useWorking', '--extra-mod': 'extraMod', '--test-world': 'testWorld', '--port': 'port', '--wait': 'wait', '--pack-slots': 'packSlots', '--what': 'what', '--minutes': 'minutes' };
+  const values = { '--scratch': 'scratch', '--pack': 'pack', '--mods': 'mods', '--tier': 'tier', '--java': 'java', '--timeout': 'timeout', '--memory': 'memory', '--min-memory': 'minMemory', '--report': 'report', '--baseline': 'baseline', '--seed': 'seed', '--overlay': 'overlay', '--commands': 'commands', '--then': 'then', '--collect-dir': 'collectDir', '--use-working': 'useWorking', '--extra-mod': 'extraMod', '--test-world': 'testWorld', '--port': 'port', '--wait': 'wait', '--pack-slots': 'packSlots', '--other-games': 'otherGames', '--what': 'what', '--minutes': 'minutes' };
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (flags[a]) opts[flags[a]] = true;
@@ -243,6 +245,7 @@ function parseArgs(argv) {
     if (opts.command !== 'slots') throw new Error('--pack-slots is for the slots command: node tools/headless-test.js slots --pack-slots <1-3>');
     opts.packSlots = Number(opts.packSlots);
   }
+  if (opts.otherGames !== undefined && opts.command !== 'slots') throw new Error('--other-games is for the slots command: node tools/headless-test.js slots --other-games <off|gentle|still>');
   opts.memoryGiven = argv.includes('--memory');
   if (opts.command === 'whole' || opts.command === 'place') {
     opts.minutes = Number(opts.minutes);
@@ -1262,7 +1265,8 @@ function serverJavaArgs(opts, versions, server) {
 
 function runServer(opts, versions, java, runDir, commands) {
   const besideGame = opts.allowClient || process.env[game.BESIDE_ENV] || process.env[slots.WHOLE_ENV];
-  const opened = besideGame ? null : slots.gameLook(opts.scratch); // since the slot was taken: copying a pack takes a while
+  const small = opts.memory + (opts.bare ? slots.BARE_NONHEAP_GB : slots.NONHEAP_GB) <= slots.SMALL_GB;
+  const opened = besideGame ? null : slots.gameLook(opts.scratch, { small }); // since the slot was taken: copying a pack takes a while
   if (opened && opened.open) return Promise.reject(Object.assign(new Error('not started beside the author\'s game'), { gameOpened: true }));
   return new Promise((resolve, reject) => {
     const server = serverDir(opts);
@@ -1319,7 +1323,7 @@ function runServer(opts, versions, java, runDir, commands) {
     // (inSlotAgain). In a whole turn the turn decides, and a run given --allow-client goes on.
     let forGame = null;
     const endWatch = besideGame ? () => {} : game.watch({
-      look: () => slots.gameLook(opts.scratch),
+      look: () => slots.gameLook(opts.scratch, { small }),
       onOpen: (s) => console.log(`${s.why}. This run has ${game.GRACE_MS / 60000} minutes to end by itself`),
       onOver: () => {
         if (result.exit !== null || result.killed) return;
@@ -2873,7 +2877,7 @@ async function wholeCommand(opts) {
     });
   }
   let turn = null;
-  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)` }, { stopped: () => fs.existsSync(stopFile) });
+  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)`, pauses: opts.pauses }, { stopped: () => fs.existsSync(stopFile) });
   const from = Date.now();
   const timers = [];
   try {
@@ -2886,7 +2890,7 @@ async function wholeCommand(opts) {
     // The author's game opened. A command that pauses by itself (--pauses) keeps the turn, its clock standing still; any
     // other has two minutes to end, since what must run alone is worth nothing beside the game.
     const endWatch = game.watch({
-      look: () => slots.gameLook(opts.scratch),
+      look: () => slots.gameLook(opts.scratch, { small: opts.pauses }),
       onOpen: (s) => {
         console.log(`${s.why}. ${opts.pauses ? 'This turn stands still until it has closed' : `This turn has ${game.GRACE_MS / 60000} minutes to end by itself`}`);
         if (!opts.pauses) return;
@@ -2991,7 +2995,8 @@ async function main(argv) {
   if (opts.command === 'place') return placeCommand(opts);
   if (opts.command === 'slots') {
     checkScratch(opts);
-    if (opts.packSlots !== undefined) console.log(`pack slots capped at ${opts.packSlots}: written to ${slots.writeSettings(opts.scratch, opts.packSlots)}`);
+    if (opts.packSlots !== undefined) console.log(`pack slots capped at ${opts.packSlots}: written to ${slots.writeSettings(opts.scratch, { packSlots: opts.packSlots })}`);
+    if (opts.otherGames !== undefined) console.log(`another heavy game: ${opts.otherGames}, written to ${slots.writeSettings(opts.scratch, { otherGames: opts.otherGames })}`);
     console.log(slots.status(opts.scratch));
     return 0;
   }

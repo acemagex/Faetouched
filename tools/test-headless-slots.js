@@ -176,12 +176,12 @@ function writeLock(scratch, slot, lock) {
     assert.strictEqual(h.slot, 'pack-2');
     h.release();
     // Capped at 1: pack-2 is no longer offered.
-    s.writeSettings(scratch, 1);
+    s.writeSettings(scratch, { packSlots: 1 });
     await assert.rejects(s.acquireSlot({ scratch, noWait: true }, { kind: 'pack', command: 'run', heapGb: 6 }, deps), /every pack slot is taken/);
-    assert.throws(() => s.writeSettings(scratch, 4), /from 1 to 3/);
+    assert.throws(() => s.writeSettings(scratch, { packSlots: 4 }), /from 1 to 3/);
     fs.writeFileSync(path.join(scratch, 'settings.json'), '{"packSlots": 0}');
     assert.throws(() => s.readSettings(scratch), /packSlots is a whole number from 1 to 3/);
-    s.writeSettings(scratch, 3);
+    s.writeSettings(scratch, { packSlots: 3 });
     // An older waiter (alive) goes first, even with a slot free.
     fs.mkdirSync(path.join(scratch, 'slots', 'queue'), { recursive: true });
     fs.writeFileSync(path.join(scratch, 'slots', 'queue', 'pack-000000000000001-4242-aaaaaa.json'), JSON.stringify({ toolPid: 4242, what: 'run C2' }));
@@ -828,7 +828,7 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
   // A scratch folder capped at one pack slot, so that every process wants the same one.
   const onePack = () => {
     const d = tmp();
-    s.writeSettings(d, 1);
+    s.writeSettings(d, { packSlots: 1 });
     return d;
   };
 
