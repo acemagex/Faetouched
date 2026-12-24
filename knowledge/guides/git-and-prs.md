@@ -90,6 +90,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - **Refuses to start:** no list, an unknown option (there is no force or admin), a second copy running, a main folder not on `main` or ahead of GitHub.
 - It never touches a session's worktree or local branch. The report names each session that must run `git pull --ff-only` before more work on its branch. It knows a session's branch by its name or its upstream; a worktree at the same commit under another name is only pointed out.
 - **Start a branch on top of an open pull request's branch with `--no-track`** (`git worktree add --no-track -b <new> <folder> origin/<its branch>`). Without it git gives the new branch that upstream, its work counts as unpushed work on the pull request below, and that one is set aside. `git branch --unset-upstream <new>` mends it.
+- **Reasons are whole:** a refused commit shows everything the hook said, and each line starts with `Set aside: <number>`, so a filter on that keeps them all.
 - Exit code: 0 all merged, 1 some were not, 2 refused to start. Fix the cause of a set-aside pull request and give its number again. Test: `node tools/test-merge-train.js`.
 
 ## KubeJS Linter
@@ -101,7 +102,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 
 ## Safety, Hygiene & Worktree Gotchas
 
-- **Never commit secrets or machine paths:** Credential files (`minecraft/kubejs/config/web_server.json`, `minecraft/config/resourceful-config-web.json`, `.claude/settings.local.json`, `.env*`) must never be read into prompts or committed. `.githooks/pre-commit` runs `tools/secret-scan.ps1` automatically; never bypass hooks (`--no-verify`, `commit -n`). Inspect any new file over `10 MB` manually before committing.
+- **Never commit secrets or machine paths:** Credential files (`minecraft/kubejs/config/web_server.json`, `minecraft/config/resourceful-config-web.json`, `.claude/settings.local.json`, `.env*`) must never be read into prompts or committed. `.githooks/pre-commit` runs `tools/secret-scan.ps1` automatically, and GitHub applies the same rules in `tools/check-repo-hygiene.js`: change both together (`node tools/test-secret-scan-parity.js` compares them). Never bypass hooks (`--no-verify`, `commit -n`). Inspect any new file over `10 MB` manually before committing.
 - **Never link to git-ignored files in markdown:** Reference git-ignored files (logs, local visualizer data, `reference/source/`) in inline backticks, never markdown links, or CI link checks fail.
 - **Files the game rewrites on launch:** Do not stage runtime-dirtied configs unless intentionally modified (`iris.properties`, `jade/*.json`, `fabric/indigo-renderer.properties`, `zfastnoise.mixin.properties`, `sound_physics_remastered/`, `spark/activity.json`, `world_preview/`, `biomeswevegone/world_generation.json`, `.claude/routing-log.md`).
 - **Stage explicit paths:** Never run `git add -A` or `git add .` in a shared working copy. Always inspect `git diff --cached --stat` before committing.
