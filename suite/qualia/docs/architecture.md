@@ -3,25 +3,25 @@ title: "Qualia Architecture & Settled Invariants"
 summary: "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/qualia/src/main/java/dev/acemagex/qualia/api/**
 ---
 # Qualia Architecture & Settled Invariants
 
-Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.10.0`, network version `"5"`) gives items, fluids, gases (by context mark), and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
+Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.11.0`, network version `"5"`) gives items, fluids, gases, and entities pack-defined properties (**qualia**; singular **quale**). Qualia supplies the storage, shape registry, combining, carry/breeding/spawn/effect/look engines, recipe ingredients, and display formatting; packs declare all qualia and rules as data.
 
 ## Core Principles & Terms
 
 - **Terminology:** A **quale** is one named property (`purity`, `grit`, `fineness`; `"Quality"` stays free for pack use). A **shape** defines the stored value kind, bounds, ordering, combining, and formatting. A **carrier** is `item`, `fluid`, `gas`, or `entity`.
 - **Pack-owned declarations:** Qualia live under `data/<namespace>/qualia/quale/<path>.json` in the pack's or third-party mod's namespace (`minecraft:` and `qualia:` are refused). Unknown keys fail loading with the file named.
-- **Public API & isolation:** Only `dev.acemagex.qualia.api` is public (`QualiaApi.install`, `Services`, and `Quale` constructors are `@ApiStatus.Internal` with caller-module validation). Other suite mods never depend on Qualia — they interact strictly through Heddle's registries, merger, describer, and `MadeEvent`. Optional compat (`kubejs`, `jade`, `emi`) lives solely under `compat/<mod>/`.
+- **Public API & isolation:** Only `dev.acemagex.qualia.api` is public (`QualiaApi.install`, `Services`, and `Quale` constructors are `@ApiStatus.Internal` with caller-module validation). Other suite mods never require Qualia: they reach it through Heddle's registries, merger, describer, and `MadeEvent`. Gas in the world has no such route, so a gas mod calls [`QualiaApi.gas()`](gases.md) itself. Optional compat (`kubejs`, `jade`, `emi`) lives solely under `compat/<mod>/`.
 - **Config safety rule (suite-wide):** Never pass `List.of` / `Set.of` directly to NeoForge config validators (they throw on `null` during first-launch default generation). Every mod config requires a first-load unit test.
 
 ## Shapes, Combining & Storage Invariants
 
 - **Shape contract (`RegisterShapesEvent`):** Every shape supplies a bounded whole-number stored form, ordering (or unordered), numeric reading, score/number landing, allowed combine rules, display formatting, and data parser.
-  - **What is shown is what is stored:** Two stacks displaying identically have identical stored values; shapes never hide extra precision.
+  - **What is shown is what is stored:** Two stacks displaying identically have identical stored values; shapes never hide extra precision. (Gas in the world is no stack: its cells keep [a finer figure](gases.md).)
   - **Landing rounds down:** Numeric/score conversions and combines round down so combining never produces a higher value than the best input.
   - **Reserved names (`Shape.reserved`):** Combines Heddle's reserved names (`type`, `reason`, `subject`, `heddle_*`) with Qualia's (`quale`, `carrier`, `mode`, `value`, `score`, `outputs`, `stored`); shapes and recipe requirements cannot use them as custom test/write names.
 - **Built-in shapes:**
@@ -31,13 +31,13 @@ Qualia (`qualia`, package `dev.acemagex.qualia`, current version `0.10.0`, netwo
   - `labels`: Unordered bitset stored in one integer (capped at **30 labels** per quale; append new labels at the end only). Supports **strength groups** (after every write/combine, a stronger label in the same group removes weaker ones) and combine rules `union` (non-exclusive merge keeping both) or `shared` (keep only labels present on all sides). Rejects ordered tests (`at_least`/`at_most`), `set_quale_from_score`, and bands.
 - **Combining & minimum share:**
   - Combine rule is **required** whenever `carriers` includes `fluid` or `gas`. Gas carriers allow `weighted` or any allowed combine carrying a **`min_share`** (`1`–`50` percent, rejected on `weighted`).
-  - `min_share` ignores sides below that percentage of the total amount on `lowest`, `highest`, `union`, and `shared` so trace contamination cannot drag down or relabel a tank or cloud.
+  - `min_share` ignores sides below that percentage of the total amount on `lowest`, `highest`, `union`, and `shared` so a trace cannot drag down or relabel a tank. A gas cloud it [does not protect](gases.md#mixing).
   - `pick` / `pick_each` exist only as carry/breeding aggregates — never as a quale's combine rule (merges have no random source).
   - **Many-portion merges & holder remainders:** Qualia's Heddle merger rounds **once** across all portions, reads `MergeContext.side()`, and returns bounded rational remainder tags (`{format: 1, qualia: {"<id>": {total, over, shown}}}`) for `weighted` blends so repeated small pours do not drift downward while stacks taken out still display exact stored values.
 - **Storage & defaults:**
   - Values live in a single data component (`qualia:values`) on item/fluid stacks and attachment (`qualia:values`) on entities, all versioned `{format: 1, values: {...}}`. Only Qualia writes them.
   - **Defaults are never stored;** empty components/attachments are removed so default-value stacks stay plain and stack with ordinary items. Unset qualia always read as their default, never `0` (except an unmatched named input in a carry formula, which yields Heddle's `0` stand-in).
-  - **Gas carrier mark:** Gas arrives as a fluid stack marked `MergeKind.GAS` / gas context; Qualia trusts the caller's mark (currently treated as `FLUID` until a gas mod sets the mark).
+  - **Gas:** In the world, each cell's qualia are one shared, immutable `GasGrade` that the gas mod keeps; `null` is plain gas. In a tank gas is a fluid stack and mixes as one (`MergeKind.GAS` changes nothing), and in a rule's context it is a fluid stack read with `"carrier": "gas"`. See [gases.md](gases.md).
   - **No hidden qualia:** Every stored value is shown (including undeclared qualia dimmed at the end as `<id>: <raw>`). Time-varying values are restricted to `item`-only qualia.
 
 See [qualia-files.md](qualia-files.md), [shapes.md](shapes.md), and [rules.md](rules.md).
@@ -66,5 +66,4 @@ See [entities.md](entities.md), [breeding-spawning.md](breeding.md), [effects.md
 
 ## Open / Deferred Items
 
-- **Gas values & Effluvia integration:** Confirm whether per-merge `min_share` holds under cell-by-cell gas cloud mixing, optimize per-merge tag copies for hot gas ticks, and wire the `MergeKind.GAS` mark.
 - **Deferred features:** Server-backed rule-watch tooltips for server-only item formulas; Multiblocked2 recipe condition running arbitrary Heddle rules; Create filter/gauge compatibility ("at least X") and fluid-slot tooltip lines (compat mod); JEI plugin (if needed externally); item tinting; GeckoLib model tint/overlay compat; Curios effect slots; periodic formula refresh intervals.

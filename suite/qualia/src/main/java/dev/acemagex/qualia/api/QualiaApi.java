@@ -55,6 +55,11 @@ public final class QualiaApi {
         return services().qualia();
     }
 
+    /** The qualities of gas in the world, cell by cell, for a gas engine. Since 0.11.0. */
+    public static GasGrades gas() {
+        return services().gas();
+    }
+
     /** A registered shape type, or empty. */
     public static Optional<ShapeType> shapeType(final ResourceLocation id) {
         return services().shapeType(Objects.requireNonNull(id, "id"));
@@ -62,14 +67,14 @@ public final class QualiaApi {
 
     /**
      * A quale's value on the context's carrier of this kind (for {@link Carrier#ENTITY}, the context's entity): its
-     * default when the carrier stores none, when the context has none of that kind, when the quale does not list the
-     * kind, and always for {@link Carrier#GAS} in this version. Empty only when the quale is not declared.
+     * default when the carrier stores none, when the context has none of that kind, and when the quale does not list the
+     * kind. A gas is in a context as its fluid stack ({@link GasGrades#forRules}). Empty only when the quale is not declared.
      */
     public static Optional<QualeValue> value(final RuleContext ctx, final Carrier carrier, final ResourceLocation quale) {
         return services().value(Objects.requireNonNull(ctx, "ctx"), Objects.requireNonNull(carrier, "carrier"), Objects.requireNonNull(quale, "quale"));
     }
 
-    /** The values the context's carrier of this kind stores, of declared qualia, in ID order (empty for gas). */
+    /** The values the context's carrier of this kind stores, of declared qualia, in ID order. */
     public static List<QualeValue> values(final RuleContext ctx, final Carrier carrier) {
         return services().values(Objects.requireNonNull(ctx, "ctx"), Objects.requireNonNull(carrier, "carrier"));
     }
@@ -338,6 +343,9 @@ public final class QualiaApi {
         Optional<Quale> quale(ResourceLocation id);
 
         Collection<Quale> qualia();
+
+        /** Since 0.11.0. */
+        GasGrades gas();
 
         Optional<ShapeType> shapeType(ResourceLocation id);
 

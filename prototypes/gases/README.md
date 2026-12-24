@@ -32,7 +32,7 @@ never loads anything here.
   ceiling and split ones, `mutants-signs.js` the rig sign ones, `mutants-bleach.js` the bleaching, replaceable cloud, tank and
   sign-fix ones, `mutants-fans.js` the fan, nozzle and filter ones) and check each fails the test. **Copy the folder
   somewhere else to run them**: they write a `mutants/` folder beside themselves. `control-par.js` loads
-  `../../../tools/cpu-gate.js`, so a copy must sit three folders below a folder holding `tools/` (a copy in a scratch
+  `../../../tools/whole-run.js`, so a copy must sit three folders below a folder holding `tools/` (a copy in a scratch
   folder stopped with MODULE_NOT_FOUND, B-096, 2026-12-02); in a task folder of your own run it in place (`mutants/` is
   git-ignored). `control-par.js` reads `LAST=<n>` (only the
   last n mutants) and `WORKERS=<n>` (the parallelism) (the full control of 410 mutants took 40 minutes on 10 workers,

@@ -1,3 +1,17 @@
 {
-  "helve.refused.changed": "It changed. Look again"
+  "helve.refused.changed": "It changed. Look again",
+  "helve.configuration.title": "Helve",
+  "helve.configuration.section.helve.client.toml": "Your settings",
+  "helve.configuration.section.helve.client.toml.title": "Your settings",
+  "helve.configuration.words": "Where the words stand",
+  "helve.fan.grey": "✖ %s",
+  "helve.fan.hold": "Hold, then let go",
+  "helve.fan.let_go": "Let go to choose",
+  "helve.send.what": "Send %s",
+  "helve.send.to": "→ %s",
+  "helve.send.nowhere": "✖ Nothing near takes this",
+  "helve.send.full": "✖ No empty place",
+  "helve.send.choose": "Left click to choose one to replace",
+  "helve.send.click": "Right click to send",
+  "helve.send.click_or_step": "Right click to send, left click for another place"
 }

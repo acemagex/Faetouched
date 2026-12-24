@@ -71,7 +71,7 @@ Any other key is refused, so a typo is caught when the file loads.
 
 ## Combine rules
 
-When amounts of the same thing with different values become one (a tank taking a second fluid, a vessel blending, two gas cells evening out), the quale's `combine` decides, rounding once over every portion handed in. Each lands on a stored value.
+When amounts of the same thing with different values become one (a tank taking a second fluid, a vessel blending, two gas cells joining), the quale's `combine` decides, rounding once over every portion handed in. Each lands on a stored value.
 
 | Rule | Shapes | What it does |
 |---|---|---|
@@ -81,13 +81,13 @@ When amounts of the same thing with different values become one (a tank taking a
 | `union` | labels | a label on any side is on the result |
 | `shared` | labels | only labels every side holds survive |
 
-**`weighted` in a holder vs on a stack:** whatever holds a blend (a vessel, a tank, a gas cell) can keep Qualia's remainder tag beside its contents so repeated `weighted` pours and cell evenings keep the exact running figure and do not drift downward (for Qualia's built-in shapes: `levels`, `percentage`, `number`; a mod's own shape keeps its own `weighted` with no remainder). A stack taken out carries only the rounded stored value and no remainder, and merging stacks alone with no holder still rounds down at each merge. `lowest`, `highest`, `union` and `shared` keep no remainder.
+**`weighted` in a holder vs on a stack:** whatever holds a blend (a vessel, a tank) can keep Qualia's remainder tag beside its contents so repeated `weighted` pours keep the exact running figure and do not drift downward (for Qualia's built-in shapes: `levels`, `percentage`, `number`; a mod's own shape keeps its own `weighted` with no remainder). A stack taken out carries only the rounded stored value and no remainder, and merging stacks alone with no holder still rounds down at each merge. Gas in the world keeps [its own finer figure](gases.md#mixing). `lowest`, `highest`, `union` and `shared` keep no remainder.
 
 A side that stores none takes part at the default, with its amount: `shared` with a plain fluid keeps only the labels the default holds too: with an empty default (the usual case) the result is plain.
 
 **A minimum share,** `{ "rule": "union", "min_share": 10 }`, a whole percent from 1 to 50, makes a small side not count, so one bucket cannot relabel or drag down a whole tank. `union`: a label arrives when the amount carrying it is at least the share of the total. `shared`: a label is taken off only when the amount lacking it is at least the share. `lowest`: the lowest value whose amount, with every amount below it, reaches the share (so many small low sides together do count). `highest`: the same from the top. `weighted` takes no share (it already weighs the amounts). With every amount 0, the share is met by every side. A minimum share is judged once over all portions in a merge.
 
-**The limit:** the share is judged at each merge, and the result remembers nothing. A tank filled in many small pours, each under the share of what is already there, never takes the label, even if most of what went in carried it. Design around it: larger pours, or a lower share.
+**The limit:** the share is judged at each merge, and the result remembers nothing. A tank filled in many small pours, each under the share of what is already there, never takes the label, even if most of what went in carried it. Design around it: larger pours, or a lower share. In a gas cloud it is the other way round: [a share does not protect it](gases.md#mixing).
 
 More examples:
 
@@ -123,7 +123,7 @@ Try a definition without adding a file: `/qualia check mypack:test {"format":1,.
 - **On an entity** (since 0.4.0) it sits in one data attachment of the same name and form, saved with the entity and sent to the clients that see it: [Qualia on entities](entities.md#how-values-are-kept).
 - **A value equal to its quale's default is never stored.** A thing at every default is a plain thing, and stacks with plain ones.
 - A bucket, a fluid placed in the world and any recipe not designed for Qualia give plain results.
-- **Gas** carriers are accepted and checked; gas values are kept by the gas mod (Effluvia) when it comes.
+- **Gas** in the world has no stack: the gas mod keeps its qualia beside each cell ([Qualia on gases](gases.md)). A quale that should stay with gas in a tank lists `fluid` too.
 - **Removing a quale's file** leaves its values on things, untouched, so putting the file back restores them; until then they stack only with each other, and no rule reads them. **Changing a shape** reads old values clamped into the new bounds; they are rewritten on the new form the next time Qualia writes that thing.
 - **A value that is now the default.** Since 0.8.2, if you change a quale's `default` or shape so that a stored value now equals the default, it counts as not stored: it shows no line and `stored: true` fails on it. But it stays on the stack until Qualia next writes that stack, so such a stack still does not stack with a plain one.
 - **Downgrading Qualia is not supported:** a world saved by a newer Qualia, opened with an older one, loses those values (the things themselves are kept wherever the game's own loading reads them).

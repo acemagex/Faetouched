@@ -1,6 +1,6 @@
 ---
 title: "Trellis (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Trellis (0.4.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
+summary: "Faetouched pack integration notes for Trellis (0.5.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
 kind: reference
 status: active
 updated: 2026-12-23
@@ -13,7 +13,7 @@ depends_on:
 
 # Trellis (Pack Integration)
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.4.0`, requiring Heddle `>= 0.18.1` and Stint `>= 0.9.0`) is the suite's live-session gardening mod.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.0`, requiring Heddle `>= 0.18.1` and Stint `>= 0.9.0`) is the suite's live-session gardening mod.
 
 > **Canonical standalone technical docs:** [suite/trellis/docs/index.md](../../../suite/trellis/docs/index.md) ([README](../../../suite/trellis/README.md)).
 > **Historical Phase 2b contract & build diary:** [archive/apis/suite-garden-legacy.md](../../archive/apis/suite-garden-legacy.md) and [archive/suite-v1-mods/trellis.md](../../archive/suite-v1-mods/trellis.md).
@@ -33,4 +33,23 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.4.0`, requiring H
 - **Anti-cheese & pacing rules:** Watering speeds ordinary plants (`5 s`), **never** accelerates session-bred `magical` crossbreeds, and **never** speeds pollination. Each tool charge refills independently (`15 s`); cap raises add `+1` cap only; spare charges are single-use.
 - **Edge & disturbance rules:** The outer edge cannot be tilled, planted, or trowelled, though weeds and pests on it are cleared normally. Mobs walking on a plot or gas/fire drifting through plot air stay on Stint's default zone-watch rules; block changes fail the plot with no griefing arbitration.
 - **Data boundary with Qualia:** Seed properties and pair tables are plain Trellis data; Trellis writes its own seed tooltip through a Heddle describer, and Qualia never alters garden performance.
-- **Upcoming pack work:** Segment 10 (client screens, HUD, renderers, placeholder art), Segment 11 (real Faetouched species with unique crossbreeds per tier, and what each leaves; tool recipe deferred with progression), and Segment 12 (4-plot author play stop).
+- **Upcoming pack work:** Segment 10 (the begin screen, radial menu and seed picker), what each species leaves besides seeds (`produce`, empty for all of them), the tool's recipe (with progression), and Segment 12 (4-plot author play stop).
+
+## The Pack's Garden Data
+
+`minecraft/kubejs/data/faetouched/trellis/` holds the pack's own garden: 25 species, 15 pairs, 4 pests, 3 weeds, 11 tiers and the settings. It is a **placeholder roster**: the author renames, strikes and adds. Seventeen species, the hazards, the tiers and the settings carry the suite's checked reference values ([tiers-and-balance.md](../../../suite/trellis/docs/tiers-and-balance.md)); eight crossbreeds see to it that every tier breeds something no lower tier can. From tier 9 a garden has more than one round, so what it breeds first can be a parent in the same garden:
+
+| Crossbreed | Tier | Parents | First bred at tier |
+|---|---|---|---|
+| Suncurl | 5 | Sunthistle × Fernwhistle | 4 |
+| Brinebell | 6 | Saltreed × Dewcap | 5 |
+| Palewick | 7 | Ghostcap × Hushmoss | 6 |
+| Thornlace | 8 | Bramblethorn × Brindlewort | 7 |
+| Duskclover | 9 | Owlclover × Glimmerbean | 8 |
+| Nightbriar | 11 | Wyrdrose × Duskclover | 9 |
+| Gloamcrown | 11 | Nightbriar × Wyrdrose | 10 |
+| Aurorabell | 11 | Faerune × Starglass | 11 |
+
+- **To rename a plant:** give it a language line, `trellis.species.faetouched.<file name>`. The file's name is its ID, which seeds, planted gardens and players' unlocks save: change it only before anyone plays, and in `pairs/crossbreeds.json` too.
+- **To add or strike one:** a species is one file in `species/`; its parents are a line in `pairs/crossbreeds.json`; its ID goes in `tools/headless-test.d/trellis.json`, since no registry holds it and the headless server's ID check would fail on it. Strike one only before anyone plays: its seeds and unlocks stay in the world and no longer work, and a running garden that holds it does not resume. Run `node tools/suite-schemas.js`, then `node tools/suite.js gradle :trellis:test`, whose `PackDataTest` says which tier is left without a crossbreed of its own or can no longer be won in time.
+- **Pacing:** at each tier a prompt scripted player, with the least difficult seeds that breed one of the tier's own crossbreeds, wins in 42% to 53% of the timer (tier 1 255 s of 540, tier 5 329 s of 780, tier 9 586 s of 1320, tier 10 736 s of 1380, tier 11 840 s of 1980).

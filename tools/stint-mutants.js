@@ -466,6 +466,8 @@ const MUTANTS = [
     from: "good + (ok ? 1 : 0)", to: "good + 1", expect: 'EarTest' },
   { name: '0.15.0 by ear: tightness not saved', file: JAVA + 'step/HammerStep.java',
     from: ".optionalFieldOf(\"tight\", Map.of()).forGetter(State::tight)", to: ".optionalFieldOf(\"tight\", Map.of()).forGetter(x -> Map.of())", expect: 'EarTest' },
+  { name: '0.14.0 data: a file that is not JSON is dropped unnamed', file: JAVA + 'data/StintData.java',
+    from: 'new ArrayList<>(unread)', to: 'new ArrayList<>()', expect: 'StintLoaderTest' },
   { name: '0.14.0 crafts: a tag chooses before an item', file: JAVA + 'run/Inputs.java',
     from: "if (exact.test(k) != named) continue;", to: "if (!named) continue;", expect: 'InputsTest' },
   { name: '0.14.0 crafts: one stack counts for two inputs', file: JAVA + 'run/Inputs.java',
