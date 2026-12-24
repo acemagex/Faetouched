@@ -101,6 +101,11 @@ function main() {
       args: hasTsc ? [] : ['--no-tsc'],
     },
     {
+      name: 'editor-tests',
+      script: 'tools/test-editors.js',
+      args: [],
+    },
+    {
       name: 'agents-rules',
       script: 'tools/agents-rules.js',
       args: ['--check'],
