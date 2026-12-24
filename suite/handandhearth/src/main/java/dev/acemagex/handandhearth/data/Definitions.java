@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.handandhearth.data.Mix.There;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.rules.Checks;
 import dev.acemagex.handandhearth.rules.Engine;
@@ -25,6 +26,7 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 
 /** Every station and process that loaded, and the engine each station runs on: what a client is sent too, so both sides work a station out alike. */
@@ -66,7 +68,30 @@ public final class Definitions<I> {
 
     /** What Heddle and NeoForge read of a file: stand-ins in the tests. {@code holds} throws for conditions that cannot be read. */
     public record Readers<I, Q, F, L>(Codec<I> items, Function<JsonElement, DataResult<Q>> quantity, Function<JsonElement, DataResult<F>> outcome,
-                                      Function<JsonElement, DataResult<L>> look, Predicate<JsonObject> holds) { }
+                                      Function<JsonElement, DataResult<L>> look, Predicate<JsonObject> holds, Game<I> game) { }
+
+    /** What of the game itself the files are held against: a stand-in in the tests. */
+    public interface Game<I> {
+
+        /** How many of this lie in one stack. */
+        int stack(I item);
+
+        boolean fluid(ResourceLocation id);
+
+        /** The block that has a station's ID, if there is one. */
+        Optional<Kind> block(ResourceLocation station);
+    }
+
+    /**
+     * What a block is to the files.
+     *
+     * @param vessel whether it works batches
+     * @param holds  how much of a fluid it holds
+     */
+    public record Kind(boolean vessel, int holds) { }
+
+    /** A process whose batch is there, and how many times over. */
+    public record Mixed(ResourceLocation process, int times) { }
 
     public Definitions(final Map<ResourceLocation, StationFile<I>> stations, final Map<ResourceLocation, ProcessFile<I>> processes) {
         this.stations = Map.copyOf(stations);
@@ -106,6 +131,39 @@ public final class Definitions<I> {
                 .filter(e -> e.getValue().at().contains(station) && e.getValue().takes().filter(t -> t.by(item, inTag)).isPresent())
                 .min(Map.Entry.<ResourceLocation, ProcessFile<I>>comparingByValue((a, b) -> Boolean.compare(b.takes().orElseThrow().one(), a.takes().orElseThrow().one()))
                         .thenComparing(Map.Entry.comparingByKey())).map(Map.Entry::getKey);
+    }
+
+    /** The batches of a station, by the IDs of their processes. */
+    private Stream<Map.Entry<ResourceLocation, Mix<I>>> batches(final ResourceLocation station) {
+        return processes.entrySet().stream().filter(e -> e.getValue().at().contains(station) && e.getValue().mix().isPresent()).map(e -> Map.entry(e.getKey(), e.getValue().mix().get()));
+    }
+
+    /** Every process of a station whose batch is just what there is: the one that names fewer of its things by a tag first, then the one that takes more of them, then the first by ID. */
+    public List<Mixed> mixed(final ResourceLocation station, final List<There<I>> things, final Optional<There<ResourceLocation>> poured) {
+        return batches(station).filter(e -> e.getValue().times(things, poured) > 0)
+                .sorted(Map.Entry.<ResourceLocation, Mix<I>>comparingByValue(Comparator.<Mix<I>>comparingInt(Mix::tags).thenComparing(Comparator.<Mix<I>>comparingLong(Mix::size).reversed())).thenComparing(Map.Entry.comparingByKey()))
+                .map(e -> new Mixed(e.getKey(), e.getValue().times(things, poured))).toList();
+    }
+
+    /** Whether some process of a station takes all this together, and perhaps more. */
+    public boolean room(final ResourceLocation station, final List<There<I>> things, final Optional<There<ResourceLocation>> poured) {
+        return batches(station).anyMatch(e -> e.getValue().room(things, poured));
+    }
+
+    /** Whether a batch of a station has any use for this thing. */
+    public boolean wants(final ResourceLocation station, final There<I> thing) {
+        return batches(station).anyMatch(e -> e.getValue().wants(thing));
+    }
+
+    /** Whether a batch of a station has any use for this fluid. */
+    public boolean pours(final ResourceLocation station, final There<ResourceLocation> poured) {
+        return batches(station).anyMatch(e -> e.getValue().pours(poured));
+    }
+
+    /** What the contents of a vessel are drawn in at a stage, if a file says; the server's alone. */
+    public Optional<Integer> colour(final ResourceLocation station, final Optional<Seen> stage) {
+        return stage.flatMap(s -> Optional.ofNullable(processes.get(s.process())).map(p -> p.colours().get(s.stage())))
+                .or(() -> Optional.ofNullable(stations.get(station)).flatMap(StationFile::colour));
     }
 
     /** Every pool of a station that an item fills: where it is named itself before where a tag of it is, and then by the pools' names. */
@@ -160,7 +218,7 @@ public final class Definitions<I> {
             final Map<End, F> ends = new HashMap<>();
             final Map<Seen, L> seen = new HashMap<>();
             final DataResult<Optional<ProcessFile<I>>> read = one(e.getValue(), e.getKey(), PROCESS, ProcessFile.codec(readers.items()), readers.holds()).flatMap(file -> file.isEmpty() ? DataResult.success(file)
-                    : right(file, Checks.process(file.get().process()).or(() -> placed(file.get(), stations, processes)).or(() -> ends(e.getKey(), file.get(), readers.outcome(), ends))
+                    : right(file, Checks.process(file.get().process()).or(() -> placed(file.get(), stations, processes, readers.game())).or(() -> ends(e.getKey(), file.get(), readers.outcome(), ends))
                             .or(() -> seen(e.getKey(), file.get(), readers.look(), seen))));
             read.error().ifPresent(why -> refuse.accept("process file " + e.getKey() + " refused: " + why.message()));
             read.result().flatMap(f -> f).ifPresent(f -> {
@@ -204,18 +262,55 @@ public final class Definitions<I> {
     }
 
     /** Whether every station it names is there, has what it needs, and has no process yet that takes the same. */
-    private static <I> Optional<String> placed(final ProcessFile<I> file, final Map<ResourceLocation, StationFile<I>> stations, final Map<ResourceLocation, ProcessFile<I>> before) {
+    private static <I> Optional<String> placed(final ProcessFile<I> file, final Map<ResourceLocation, StationFile<I>> stations, final Map<ResourceLocation, ProcessFile<I>> before, final Game<I> game) {
         for (final ResourceLocation at : file.at()) {
             if (!stations.containsKey(at)) return Optional.of("at: no station file " + at + " has loaded");
             final Optional<String> why = Checks.at(file.process(), stations.get(at).station());
             if (why.isPresent()) return why.map(w -> "at " + at + ": " + w);
+            final Optional<String> odd = held(file, at, game);
+            if (odd.isPresent()) return odd;
             for (final Map.Entry<ResourceLocation, ProcessFile<I>> other : before.entrySet()) {
                 if (!other.getValue().at().contains(at)) continue;
-                if (file.takes().isEmpty() || other.getValue().takes().isEmpty()) return Optional.of("at " + at + ": " + (file.takes().isEmpty() ? "it" : other.getKey()) + " starts by itself in every empty slot, which leaves none for " + (file.takes().isEmpty() ? other.getKey() : "this"));
-                if (file.takes().equals(other.getValue().takes())) return Optional.of("takes: " + file.takes().get() + " starts " + other.getKey() + " at " + at + " already");
+                final boolean itself = file.process().byItself();
+                if (itself || other.getValue().process().byItself()) return Optional.of("at " + at + ": " + (itself ? "it" : other.getKey()) + " starts by itself in every empty slot, which leaves none for " + (itself ? other.getKey() : "this"));
+                if (file.mix().isPresent() && other.getValue().mix().filter(m -> m.same(file.mix().get())).isPresent()) return Optional.of("takes: the same batch starts " + other.getKey() + " at " + at + " already");
+                if (file.takes().isPresent() && file.takes().equals(other.getValue().takes())) return Optional.of("takes: " + file.takes().get() + " starts " + other.getKey() + " at " + at + " already");
             }
         }
         return Optional.empty();
+    }
+
+    /** Whether the station is one for it, and all it takes and gives has room there. */
+    private static <I> Optional<String> held(final ProcessFile<I> file, final ResourceLocation at, final Game<I> game) {
+        final Kind kind = game.block(at).orElse(null);
+        if (kind != null && kind.vessel() != file.mix().isPresent()) return Optional.of("takes: " + at + (kind.vessel() ? " is a vessel, and works what takes a batch: \"items\", a \"fluid\" or both" : " is no vessel, and works no batch"));
+        if (file.mix().isEmpty()) return Optional.empty();
+        final Mix<I> mix = file.mix().get();
+        final long holds = kind == null ? Long.MAX_VALUE : kind.holds();
+        // a tag may name anything: it counts as what lies 64 to a stack, and what does not fit then does not go in
+        final Optional<String> in = held("takes", mix.items().stream().mapToLong(s -> stacks((long) s.amount() * mix.most(), s.what().is().map(game::stack, tag -> Mix.STACK))).sum(),
+                mix.fluid().map(f -> (long) f.amount() * mix.most()), holds, at)
+                .or(() -> mix.fluid().flatMap(f -> f.what().is().left()).filter(f -> !game.fluid(f)).map(f -> "takes: fluid: there is no fluid " + f));
+        if (in.isPresent()) return in;
+        for (final Stage<Yield<I>> stage : file.process().stages()) {
+            for (final Lift<Yield<I>> lift : stage.lift().values()) {
+                if (!(lift instanceof final Lift.Gives<Yield<I>> g)) continue;
+                final Optional<String> out = held("lift", g.thing().things().stream().mapToLong(t -> stacks((long) t.count() * mix.most(), game.stack(t.item()))).sum(),
+                        g.thing().pour().map(p -> (long) p.amount() * mix.most()), holds, at)
+                        .or(() -> g.thing().pour().map(ProcessFile.Pour::fluid).filter(f -> !game.fluid(f)).map(f -> "lift: fluid: there is no fluid " + f));
+                if (out.isPresent()) return out.map(why -> "stage " + stage.name() + ": " + why);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static Optional<String> held(final String key, final long stacks, final Optional<Long> poured, final long holds, final ResourceLocation at) {
+        if (stacks > Mix.KINDS) return Optional.of(key + ": \"most\" times over it is " + stacks + " stacks, and a vessel holds " + Mix.KINDS);
+        return poured.filter(p -> p > holds).map(p -> key + ": fluid: \"most\" times over it is " + p + ", and " + at + " holds " + holds);
+    }
+
+    private static long stacks(final long count, final int stack) {
+        return (count + stack - 1) / stack;
     }
 
     private static <I, F> Optional<String> ends(final ResourceLocation id, final ProcessFile<I> file, final Function<JsonElement, DataResult<F>> outcome, final Map<End, F> into) {

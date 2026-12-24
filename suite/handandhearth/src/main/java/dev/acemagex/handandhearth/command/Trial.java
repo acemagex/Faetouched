@@ -1,7 +1,7 @@
 package dev.acemagex.handandhearth.command;
 
 import dev.acemagex.handandhearth.HearthBlocks;
-import dev.acemagex.handandhearth.host.SlotsEntity;
+import dev.acemagex.handandhearth.host.HostEntity;
 import dev.acemagex.handandhearth.rules.Work;
 import dev.acemagex.handandhearth.stack.StackEntity;
 import dev.acemagex.handandhearth.surface.SurfaceBlock;
@@ -42,17 +42,17 @@ public final class Trial {
     /** What lies in the station the player looks at, the last slot first, and what its pools hold; empty where there is none. */
     public static Optional<List<Component>> look(final ServerPlayer player) {
         if (!(player.pick(REACH, 1, false) instanceof final BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
-                || !(player.level().getBlockEntity(hit.getBlockPos()) instanceof final SlotsEntity here)) return Optional.empty();
+                || !(player.level().getBlockEntity(hit.getBlockPos()) instanceof final HostEntity here)) return Optional.empty();
         here.look();
         final List<Component> out = new ArrayList<>();
-        IntStream.iterate(here.count() - 1, k -> k >= 0, k -> k - 1).filter(k -> !here.free(k)).forEach(k -> tell(here, k, out));
+        IntStream.iterate(here.count() - 1, k -> k >= 0, k -> k - 1).filter(here::lies).forEach(k -> tell(here, k, out));
         here.pools().entrySet().stream().sorted(Map.Entry.comparingByKey())
                 .forEach(p -> out.add(Component.translatable("handandhearth.command.look.pool", p.getKey(), here.in(p.getKey()) / 1000.0, p.getValue().holds() / 1000.0)));
         return Optional.of(out);
     }
 
     /** The numbers of a slot, and then what anybody reads there. */
-    private static void tell(final SlotsEntity here, final int slot, final List<Component> out) {
+    private static void tell(final HostEntity here, final int slot, final List<Component> out) {
         final List<Component> words = here.telling(slot);
         final Work w = here.work(slot).orElse(null);
         if (w == null) {

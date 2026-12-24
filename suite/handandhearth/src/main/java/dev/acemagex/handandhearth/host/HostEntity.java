@@ -1,13 +1,17 @@
 package dev.acemagex.handandhearth.host;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.handandhearth.data.Definitions.End;
 import dev.acemagex.handandhearth.data.Definitions.Filling;
 import dev.acemagex.handandhearth.data.HearthData;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.data.Saved;
 import dev.acemagex.handandhearth.data.StationFile;
+import dev.acemagex.handandhearth.rules.About;
 import dev.acemagex.handandhearth.rules.Engine;
+import dev.acemagex.handandhearth.rules.Engine.Next;
 import dev.acemagex.handandhearth.rules.Hands;
+import dev.acemagex.handandhearth.rules.Hands.Lifted;
 import dev.acemagex.handandhearth.rules.Pool;
 import dev.acemagex.handandhearth.rules.Ran;
 import dev.acemagex.handandhearth.rules.State;
@@ -15,9 +19,15 @@ import dev.acemagex.handandhearth.rules.Station;
 import dev.acemagex.handandhearth.rules.Work;
 import dev.acemagex.handandhearth.world.Looks;
 import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.MadeEvent;
+import dev.acemagex.heddle.api.Outcome;
+import dev.acemagex.heddle.api.Outputs;
+import dev.acemagex.heddle.api.RuleContext;
+import dev.acemagex.heddle.api.TimeClock;
 import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.heddle.api.Verdict;
+import dev.acemagex.helve.api.Answer;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -31,8 +41,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.item.Item;
@@ -44,6 +56,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.slf4j.Logger;
 
 /**
@@ -59,6 +72,11 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     private static final int WRITTEN = 1200;
     /** Stations whose last look is not written down: what is not would count as time with nobody there. The server's thread alone. */
     private static final Set<HostEntity> UNWRITTEN = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** Whoever is no player: a hopper, a pipe. */
+    public static final TouchActor MACHINE = new TouchActor.None();
+    /** How far ahead a slot's next change is worked out for the words about it, in the engine's looks: some, and more for a station full of other work. */
+    private static final int AHEAD = 64;
+    private static final int AHEAD_SLOT = 4;
     /** Works for a station whose file is gone: it knows no process, so everything lifts as it is. */
     private static final Engine<Yield<Item>> NONE = new Engine<>(new Station(Map.of(), Map.of(), Map.of()), Map.of());
 
@@ -93,6 +111,12 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
 
     /** Everything in it as it stands, for when the block is gone; nothing is left in it. */
     public abstract List<ItemStack> fall();
+
+    /** What a slot is called in the files' and the commands' words. */
+    public abstract String name(int slot);
+
+    /** What a player reads about a slot, three lines at most, as of the last look; none where nothing lies. */
+    public abstract List<Component> telling(int slot);
 
     // ---- what they share -----------------------------------------------------------------------------------------------
 
@@ -139,6 +163,57 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         return HeddleApi.actions().mayTouch(who, level, pos, kind, asker);
     }
 
+    /** Whether this player may, as Helve has to be told. */
+    public final Answer answer(final ServerPlayer player, final TouchKind kind) {
+        final Verdict v = mayTouch(new TouchActor.Player(player), kind);
+        return v.passed() ? Answer.YES : v.reason().map(Answer::no).orElse(Answer.NO);
+    }
+
+    // ---- what is made --------------------------------------------------------------------------------------------------
+
+    protected static End end(final Lifted.Thing<Yield<Item>> t) {
+        return new End(ResourceLocation.parse(t.ended().process()), t.ended().stage(), t.fit());
+    }
+
+    /**
+     * What a file gives, after Heddle's outcome and every listener have had it. One of them that fails costs nobody the thing.
+     *
+     * @param from   the things it is made of
+     * @param poured the fluids
+     * @param out    what the file gives; what comes back is the same, changed
+     */
+    protected final void make(final End end, final List<ItemStack> from, final List<FluidStack> poured, final Outputs out, @Nullable final ServerPlayer by) {
+        final RuleContext context = RuleContext.of(level).position(worldPosition).actor(by).item(from.isEmpty() ? null : from.getFirst()).build();
+        try {
+            final Outcome run = HearthData.run(end).orElse(null);
+            if (run != null) run.apply(context, out);
+        } catch (final RuntimeException ex) {
+            LOG.error("Hand and Hearth: what {} runs as its stage {} is lifted failed", end.process(), end.stage(), ex);
+        }
+        try {
+            MadeEvent.post(end.process(), from, poured, out, context);
+        } catch (final RuntimeException ex) {
+            LOG.error("Hand and Hearth: a listener failed as {} was made at the end of {}", end.process(), end.stage(), ex);
+        }
+    }
+
+    // ---- what is said --------------------------------------------------------------------------------------------------
+
+    /** Whether something lies in a slot. */
+    public final boolean lies(final int slot) {
+        return taken(slot);
+    }
+
+    /** The words about what lies in a slot, which is called so. */
+    protected final List<Component> telling(final int slot, final Component thing) {
+        final Work work = work(slot).orElse(null);
+        if (work == null) return List.of(thing);
+        final Engine<Yield<Item>> engine = engine();
+        final Optional<Next> next = engine.next(state, slot, Engine.LONGEST, AHEAD + AHEAD_SLOT * count());
+        final boolean day = file().filter(f -> f.clock() == TimeClock.DAY).isPresent();
+        return Telling.of(thing, work, engine.stage(work), next, next.map(n -> day ? About.by(state.at(), n.after()) : About.in(n.after())));
+    }
+
     // ---- its pools -----------------------------------------------------------------------------------------------------
 
     /** Every pool of a station that this fills, whatever room they have. A half-worked piece fills none: nobody means to burn one. */
@@ -175,8 +250,28 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     }
 
     /** The pools that something fills, by name: a machine has a slot for each. */
-    final List<String> fed() {
+    public final List<String> fed() {
         return file().map(f -> f.fills().keySet().stream().sorted().toList()).orElse(List.of());
+    }
+
+    /** Whether a machine may fill the pool with this number so. Nothing that leaves something: a hopper would lose the empty bucket. */
+    private boolean feeds(final int pool, final Filling<Item> f) {
+        final List<String> fed = fed();
+        return pool < fed.size() && f.pool().equals(fed.get(pool)) && f.fill().leaves().isEmpty();
+    }
+
+    /** Whether a machine may ever fill the pool with this number with one of these. */
+    public final boolean feeds(final int pool, final ItemStack stack) {
+        return fillings(level, station(), stack).stream().anyMatch(f -> feeds(pool, f));
+    }
+
+    /** Fills the pool with this number for a machine, as far as it holds; what is left of the stack. */
+    public final ItemStack feed(final int pool, final ItemStack stack, final boolean simulate) {
+        final Filling<Item> f = fills(stack).orElse(null);
+        if (f == null || !feeds(pool, f) || !mayTouch(MACHINE, TouchKind.INSERT).passed()) return stack;
+        final int goes = Math.min(stack.getCount(), room(f));
+        if (!simulate) fill(f, goes);
+        return stack.copyWithCount(stack.getCount() - goes);
     }
 
     /** What each pool holds and how much it could, by name. */
@@ -215,6 +310,11 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         state = ran.state();
         if (!ran.turns().isEmpty() || !state.seen().equals(before.seen()) || game - written >= WRITTEN || game < written) write();
         else UNWRITTEN.add(this);
+    }
+
+    /** Takes its readings anew in a tick in which it has looked already: something about the station itself is another now. */
+    protected final void reread() {
+        if (state != null) state = state.seeing(Looks.readings(server(), from(), station()));
     }
 
     /** As if so many more ticks had gone by with somebody near, for the next look: for the rows, and for a trial nobody has to wait for. */

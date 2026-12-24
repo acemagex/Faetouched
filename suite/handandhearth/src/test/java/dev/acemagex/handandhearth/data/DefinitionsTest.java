@@ -187,7 +187,7 @@ class DefinitionsTest {
         final Codec<Definitions<String>> codec = Definitions.codec(Codec.STRING);
         final Definitions<String> sent = codec.parse(ops, codec.encodeStart(ops, data).getOrThrow()).getOrThrow();
         assertEquals(data.stations().keySet(), sent.stations().keySet());
-        data.stations().forEach((id, s) -> assertEquals(new StationFile<>(s.clock(), s.station(), s.fills(), Map.of()), sent.stations().get(id)));
+        data.stations().forEach((id, s) -> assertEquals(new StationFile<>(s.clock(), s.station(), s.fills(), Map.of(), Optional.empty()), sent.stations().get(id)));
         assertEquals(data.processes().keySet(), sent.processes().keySet());
         data.processes().forEach((id, p) -> {
             final ProcessFile<String> got = sent.processes().get(id);

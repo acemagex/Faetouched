@@ -4,20 +4,14 @@ import dev.acemagex.handandhearth.data.Definitions.End;
 import dev.acemagex.handandhearth.data.Definitions.Seen;
 import dev.acemagex.handandhearth.data.HearthData;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
-import dev.acemagex.handandhearth.rules.About;
 import dev.acemagex.handandhearth.rules.Engine;
-import dev.acemagex.handandhearth.rules.Engine.Next;
 import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Hands;
 import dev.acemagex.handandhearth.rules.Hands.Lifted;
 import dev.acemagex.handandhearth.rules.State;
 import dev.acemagex.handandhearth.rules.Work;
-import dev.acemagex.heddle.api.MadeEvent;
-import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.PropModel;
-import dev.acemagex.heddle.api.RuleContext;
-import dev.acemagex.heddle.api.TimeClock;
 import dev.acemagex.helve.api.Part;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,10 +41,6 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public abstract class SlotsEntity extends HostEntity {
 
-    /** How far ahead a slot's next change is worked out for the words about it, in the engine's looks: some, and more for a station full of other work. */
-    private static final int AHEAD = 64;
-    private static final int AHEAD_SLOT = 4;
-
     /** What lies in a slot, and what it became at the end it has reached, once somebody asked for that. */
     private record Slot(ItemStack thing, @Nullable Made made) {
         static final Slot FREE = new Slot(ItemStack.EMPTY, null);
@@ -76,9 +66,6 @@ public abstract class SlotsEntity extends HostEntity {
 
     /** Whether what lies in this slot may be taken, as far as the others go: on a stack it is the top one alone. */
     protected abstract boolean reaches(int slot);
-
-    /** What a slot is called in the files' and the commands' words: its kind, and its number from 0. */
-    public abstract String name(int slot);
 
     // ---- and of its parts, which are Helve's -----------------------------------------------------------------------------
 
@@ -221,31 +208,14 @@ public abstract class SlotsEntity extends HostEntity {
         return Optional.of(stack);
     }
 
-    /** The file's item, after Heddle's outcome and every listener have had it. One of them that fails costs nobody the thing. */
     private ItemStack make(final ItemStack from, final Lifted.Thing<Yield<Item>> t, @Nullable final ServerPlayer by) {
-        final End end = end(t);
         final Outputs out = Outputs.ofItems(List.of(plain(t)));
-        final RuleContext context = RuleContext.of(level).position(worldPosition).actor(by).item(from).build();
-        try {
-            final Outcome run = HearthData.run(end).orElse(null);
-            if (run != null) run.apply(context, out);
-        } catch (final RuntimeException ex) {
-            LOG.error("Hand and Hearth: what {} runs as its stage {} is lifted failed", end.process(), end.stage(), ex);
-        }
-        try {
-            MadeEvent.post(end.process(), List.of(from), List.of(), out, context);
-        } catch (final RuntimeException ex) {
-            LOG.error("Hand and Hearth: a listener failed as {} was made at the end of {}", end.process(), end.stage(), ex);
-        }
+        make(end(t), List.of(from), List.of(), out, by);
         return out.items().getFirst();
     }
 
     private static ItemStack plain(final Lifted.Thing<Yield<Item>> t) {
         return new ItemStack(t.thing().item(), t.thing().count());
-    }
-
-    private static End end(final Lifted.Thing<Yield<Item>> t) {
-        return new End(ResourceLocation.parse(t.ended().process()), t.ended().stage(), t.fit());
     }
 
     /** The last slot's thing first. What could not be lifted yet falls half worked. */
@@ -340,16 +310,9 @@ public abstract class SlotsEntity extends HostEntity {
 
     // ---- what is said about it -----------------------------------------------------------------------------------------
 
-    /** What a player reads about a slot, three lines at most, as of the last look; none where nothing lies. */
+    @Override
     public final List<Component> telling(final int slot) {
-        if (slot < 0 || slot >= count() || free(slot)) return List.of();
-        final Component thing = became(slot).getHoverName();
-        final Work work = work(slot).orElse(null);
-        if (work == null) return List.of(thing);
-        final Engine<Yield<Item>> engine = engine();
-        final Optional<Next> next = engine.next(state, slot, Engine.LONGEST, AHEAD + AHEAD_SLOT * count());
-        final boolean day = file().filter(f -> f.clock() == TimeClock.DAY).isPresent();
-        return Telling.of(thing, work, engine.stage(work), next, next.map(n -> day ? About.by(state.at(), n.after()) : About.in(n.after())));
+        return slot < 0 || slot >= count() || free(slot) ? List.of() : telling(slot, became(slot).getHoverName());
     }
 
     /** What would become of this here, for whoever is about to send it: the stage it would be in. */

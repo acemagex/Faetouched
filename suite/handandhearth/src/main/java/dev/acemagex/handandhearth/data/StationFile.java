@@ -27,8 +27,9 @@ import java.util.TreeMap;
  * @param clock what it counts its time by
  * @param fills what a hand or a machine fills each pool with; a pool nothing fills is not named
  * @param reads the rule each reading is taken with, as the file has it: the server's alone, so empty on a client
+ * @param colour what a vessel's contents are drawn in, where their stage says nothing: the server's alone
  */
-public record StationFile<I>(TimeClock clock, Station station, Map<String, List<Fill<I>>> fills, Map<String, JsonElement> reads) {
+public record StationFile<I>(TimeClock clock, Station station, Map<String, List<Fill<I>>> fills, Map<String, JsonElement> reads, Optional<Integer> colour) {
 
     /** One thing that fills a pool: how much of it there is in one, and what is left of that. */
     public record Fill<I>(What<I> item, long gives, Optional<I> leaves) { }
@@ -102,8 +103,9 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
                 Strict.field("clock", TimeClock.CODEC, TimeClock.GAME).forGetter(StationFile::clock),
                 Strict.field("readings", Strict.named(READ, NAMES), Map.of()).forGetter(StationFile::written),
                 Strict.field("levels", Strict.named(LEVEL, NAMES), Map.of()).forGetter(f -> f.station().levels()),
-                Strict.field("pools", Strict.named(stock(items), NAMES), Map.of()).forGetter(StationFile::stocks)
-        ).apply(i, StationFile::of)), "clock", "readings", "levels", "pools");
+                Strict.field("pools", Strict.named(stock(items), NAMES), Map.of()).forGetter(StationFile::stocks),
+                Strict.unsent("colour", Strict.COLOUR).forGetter(StationFile::colour)
+        ).apply(i, StationFile::of)), "clock", "readings", "levels", "pools", "colour");
     }
 
     public StationFile {
@@ -111,7 +113,7 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
         reads = Map.copyOf(reads);
     }
 
-    private static <I> StationFile<I> of(final TimeClock clock, final Map<String, Read> read, final Map<String, Level> levels, final Map<String, Stock<I>> stocks) {
+    private static <I> StationFile<I> of(final TimeClock clock, final Map<String, Read> read, final Map<String, Level> levels, final Map<String, Stock<I>> stocks, final Optional<Integer> colour) {
         final Map<String, Reading> readings = new HashMap<>();
         final Map<String, JsonElement> reads = new HashMap<>();
         read.forEach((name, r) -> {
@@ -124,7 +126,7 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
             pools.put(name, s.pool());
             if (!s.fills().isEmpty()) fills.put(name, List.copyOf(s.fills()));
         });
-        return new StationFile<>(clock, new Station(readings, levels, pools), fills, reads);
+        return new StationFile<>(clock, new Station(readings, levels, pools), fills, reads, colour);
     }
 
     private Map<String, Stock<I>> stocks() {

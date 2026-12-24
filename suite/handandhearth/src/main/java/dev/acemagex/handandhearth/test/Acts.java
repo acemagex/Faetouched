@@ -146,7 +146,7 @@ public final class Acts {
             places.putIfAbsent(ResourceLocation.parse(at.getAsString()), JsonParser.parseString("{ \"format\": 1 }"));
         }
         final Loaded<Item, Quantity, Outcome, PropModel> now = Definitions.read(new Files(places, work, List.of()),
-                new Readers<>(HearthData.ITEM, json -> DataResult.error(() -> "no readings here"), outcome, json -> HearthData.look(s.level.registryAccess(), json), json -> true), wrong::add, wrong::add);
+                new Readers<>(HearthData.ITEM, json -> DataResult.error(() -> "no readings here"), outcome, json -> HearthData.look(s.level.registryAccess(), json), json -> true, HearthData.GAME), wrong::add, wrong::add);
         s.check(wrong.isEmpty(), "the row's own files: " + wrong);
         s.afterwards(() -> HearthData.use(before));
         HearthData.use(now);

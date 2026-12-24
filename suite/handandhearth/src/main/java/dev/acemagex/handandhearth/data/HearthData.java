@@ -9,6 +9,8 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import dev.acemagex.handandhearth.data.Definitions.End;
 import dev.acemagex.handandhearth.data.Definitions.Files;
+import dev.acemagex.handandhearth.data.Definitions.Game;
+import dev.acemagex.handandhearth.data.Definitions.Kind;
 import dev.acemagex.handandhearth.data.Definitions.Loaded;
 import dev.acemagex.handandhearth.data.Definitions.Readers;
 import dev.acemagex.handandhearth.data.Definitions.Seen;
@@ -40,6 +42,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.slf4j.Logger;
@@ -52,6 +55,24 @@ public final class HearthData {
     public static final Codec<Item> ITEM = BuiltInRegistries.ITEM.byNameCodec()
             .validate(item -> item == Items.AIR ? DataResult.error(() -> "minecraft:air is no item to work with") : DataResult.success(item));
     public static final StreamCodec<RegistryFriendlyByteBuf, Definitions<Item>> STREAM = ByteBufCodecs.fromCodecWithRegistries(Definitions.codec(ITEM));
+
+    /** The game as the files are held against it. */
+    public static final Game<Item> GAME = new Game<>() {
+        @Override
+        public int stack(final Item item) {
+            return item.getDefaultMaxStackSize();
+        }
+
+        @Override
+        public boolean fluid(final ResourceLocation id) {
+            return BuiltInRegistries.FLUID.getOptional(id).filter(f -> f != Fluids.EMPTY).isPresent();
+        }
+
+        @Override
+        public Optional<Kind> block(final ResourceLocation station) {
+            return BuiltInRegistries.BLOCK.getOptional(station).map(b -> b instanceof final Tank t ? new Kind(true, t.holds()) : new Kind(false, 0));
+        }
+    };
 
     private static volatile Loaded<Item, Quantity, Outcome, PropModel> server = new Loaded<>(Definitions.empty(), Map.of(), Map.of(), Map.of(), 0);
     private static volatile SyncChannel<Definitions<Item>> channel;
@@ -134,7 +155,7 @@ public final class HearthData {
         protected void apply(final Files files, final ResourceManager resources, final ProfilerFiller profiler) {
             final Predicate<JsonObject> holds = json -> ICondition.conditionsMatched(makeConditionalOps(), json);
             server = Definitions.read(files, new Readers<>(ITEM, json -> HeddleApi.rules(registries).quantity(json), json -> HeddleApi.rules(registries).outcome(json),
-                    json -> look(registries, json), holds), LOG::error, LOG::warn);
+                    json -> look(registries, json), holds, GAME), LOG::error, LOG::warn);
             final Definitions<Item> d = server.definitions();
             LOG.info("Hand and Hearth: {} station(s) and {} process(es) loaded, {} file(s) refused", d.stations().size(), d.processes().size(), server.refused());
         }

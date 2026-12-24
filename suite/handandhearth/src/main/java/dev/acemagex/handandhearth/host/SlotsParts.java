@@ -2,9 +2,7 @@ package dev.acemagex.handandhearth.host;
 
 import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Work;
-import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
-import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.HelveApi;
 import dev.acemagex.helve.api.Look;
@@ -128,7 +126,7 @@ public final class SlotsParts implements SurfaceOwner {
     public Answer mayUse(final Use use) {
         if (!use.part().equals(SEND)) return Answer.YES;
         if (!here.block().mayWork(use.player(), here.getBlockPos(), use.player().getMainHandItem())) return Answer.NO;
-        return answer(here.mayTouch(new TouchActor.Player(use.player()), TouchKind.EXTRACT));
+        return here.answer(use.player(), TouchKind.EXTRACT);
     }
 
     /** Helve hands over one press for each time the key goes down, so none of them goes on with the one before. */
@@ -136,10 +134,6 @@ public final class SlotsParts implements SurfaceOwner {
     public void used(final Use use) {
         if (use.phase() != Use.Phase.PRESS || !here.byParts()) return;
         here.slot(use.part()).ifPresent(slot -> here.block().used(use.player(), here, slot, use.player().getMainHandItem(), act -> true));
-    }
-
-    private static Answer answer(final Verdict v) {
-        return v.passed() ? Answer.YES : v.reason().map(Answer::no).orElse(Answer.NO);
     }
 
     // ---- sending -------------------------------------------------------------------------------------------------------
@@ -173,7 +167,7 @@ public final class SlotsParts implements SurfaceOwner {
     @Override
     public Answer mayReceive(final ServerPlayer player, final String part, final ItemStack thing) {
         if (!here.block().mayWork(player, here.getBlockPos(), thing)) return Answer.NO;
-        return answer(here.mayTouch(new TouchActor.Player(player), TouchKind.INSERT));
+        return here.answer(player, TouchKind.INSERT);
     }
 
     /** One of it goes where it was sent, and more of it into the other slots that take it; what is left over is the player's. */
