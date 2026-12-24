@@ -96,7 +96,7 @@ And by the helpers' priority, beside eight busy threads:
 
 Windows knows five steps for Java's ten priorities, so 3 and 4 are the same to it, as are 5 and 6, and 7 and 8. The 3 is a fixed number in Flywheel, with no setting. The server's long ticks were the same at every priority.
 
-With shaders on a quiet computer the numbers were small in every state (0 to 4.2 a minute), and none of those late frames was blocked at the lock.
+With shaders on a quiet computer the numbers were small in every state (0 to 4.2 a minute), and none of those late frames was blocked at the lock. The reason: with a shader pack on, Flywheel turns itself off and starts no helpers (`fell back from 'flywheel:indirect' to 'flywheel:off'` in the log). Three more minutes over new land with shaders had one late frame, one of spark's stops. The author's shaders are off.
 
 ## The Nether
 

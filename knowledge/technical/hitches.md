@@ -17,7 +17,7 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 
 | Cause | Where it shows | Whose it is |
 |---|---|---|
-| The drawing thread waits for Flywheel's low-priority helper threads | New land, and any place while the processors are busy. The largest cause by far. | Flywheel, inside Create |
+| The drawing thread waits for Flywheel's low-priority helper threads | New land, and any place while the processors are busy. The largest cause by far. Not with a shader pack on: Flywheel turns itself off then. | Flywheel, inside Create |
 | The whole game stops, 100 times a second, and each stop lasts until every running thread has got a processor | Everywhere. 1 to 2% of the time on a quiet computer, a quarter to most of it on a full one | spark's background profiler (`config/spark/config.json`); how many hitches go away without it is still being tested |
 | The server thread gets no processor | New land, long ticks | Everything that runs at once, world generation first |
 | A script on the server thread waits for land that isn't made yet | New land with gases, ticks of 2 to 4 seconds | Our gas script (pull request 161) |
