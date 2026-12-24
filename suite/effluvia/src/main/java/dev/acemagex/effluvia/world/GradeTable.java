@@ -8,7 +8,7 @@ import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.LongArrays;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Reference2IntLinkedOpenHashMap;
 import java.util.Arrays;
 import java.util.List;
@@ -73,14 +73,24 @@ final class GradeTable {
         if (graded.isEmpty()) {
             return EMPTY;
         }
-        final long[] places = graded.keySet().toLongArray();
-        LongArrays.quickSort(places, (a, b) -> Integer.compare(GasTable.cell(a), GasTable.cell(b)));
-        final int[] cells = new int[places.length];
-        final int[] which = new int[places.length];
+        final int[] found = new int[graded.size()];
+        final Object[] has = new Object[found.length];
+        int n = 0;
+        for (final Long2ObjectMap.Entry<Object> e : Long2ObjectMaps.fastIterable(graded)) {
+            found[n] = GasTable.cell(e.getLongKey());
+            has[n++] = e.getValue();
+        }
+        final int[] rank = GasTable.ranks(found);
+        final int[] cells = new int[n];
+        final Object[] grades = new Object[n];
+        for (int i = 0; i < n; i++) {
+            cells[rank[i]] = found[i];
+            grades[rank[i]] = has[i];
+        }
+        final int[] which = new int[n];
         final Reference2IntLinkedOpenHashMap<Object> list = new Reference2IntLinkedOpenHashMap<>();
-        for (int i = 0; i < places.length; i++) {
-            final Object grade = graded.get(places[i]);
-            cells[i] = GasTable.cell(places[i]);
+        for (int i = 0; i < n; i++) {
+            final Object grade = grades[i];
             list.putIfAbsent(grade, list.size());
             which[i] = list.getInt(grade);
         }

@@ -243,6 +243,14 @@ const MUTANTS = [
   { name: 'an unloaded chunk still alight', file: LEVEL, from: '            primed.remove(pos);\n        }\n        heldUntil', to: '        }\n        heldUntil', expect: 'GasLevelTest' },
   { name: 'an unloaded chunk still waits', file: LEVEL, from: '        queue.forget(chunk);\n', to: '', expect: 'GasLevelTest' },
   { name: 'an unloaded chunk still held', file: LEVEL, from: '        heldUntil.keySet().removeIf((final long pos) -> Pos.chunk(pos) == chunk);\n', to: '', expect: 'GasLevelTest' },
+  { name: 'closed cells: gas taken where it moved on', file: LEVEL, from: 'claimed.contains(pos) ? 0 : Math.min(had, layers)', to: 'Math.min(had, layers)', expect: 'GasLevelTest' },
+  { name: 'closed cells: gas put where it is written over', file: LEVEL, from: 'claimed.contains(pos) ? 0 : room(cell, gas)', to: 'room(cell, gas)', expect: 'GasLevelTest' },
+  { name: 'closed cells: never opened again', file: ENGINE, from: '                level.letGo();\n', to: '', expect: 'GasLevelTest' },
+  { name: 'closed cells: open too late', file: ENGINE, from: '        m.level.letGo();\n', to: '', expect: 'GasLevelTest' },
+  { name: 'closed cells: one of two that trade places', file: ENGINE, from: '        level.claim(ahead.pos());\n', to: '', expect: 'GasLevelTest' },
+  { name: 'closed cells: what lay ahead before the drift', file: ENGINE, from: 'm.moved > 0 ? m.level.read(ahead.pos()) : ahead.cell()', to: 'ahead.cell()', expect: 'GasLevelTest' },
+  { name: 'closed cells: a partner left open', file: REACT, from: '        level.claim(s.partner);\n', to: '', expect: 'ReactionsTest' },
+  { name: 'closed cells: closed to what the reaction makes', file: REACT, from: '        level.letGo();\n', to: '', expect: 'ReactionsTest' },
   { name: 'pouring in while gas appears', file: LEVEL, from: 'List.copyOf(poured.keySet())', to: 'poured.keySet()', expect: 'GasLevelTest' },
   { name: 'gas poured in while gas appears lost', file: LEVEL, from: 'at.addTo(gas, -placed * LAYER_MB);', to: 'at.put(gas, layers * LAYER_MB - placed * LAYER_MB);', expect: 'GasLevelTest' },
   { name: 'only the wrapper told apart', file: JAVA + 'world/Writes.java', from: 'while (first.getCause() != null) {', to: 'while (first == null) {', expect: 'WritesTest' },
@@ -250,9 +258,10 @@ const MUTANTS = [
   { name: 'equal whatever the cells', file: TABLE, from: 'Arrays.equals(cells, t.cells) && ', to: '', expect: 'GasTableTest' },
   { name: 'a chunk west of the origin', file: POS, from: 'x(pos) >> 4 & 0xFFFFFFFFL', to: 'x(pos) / 16 & 0xFFFFFFFFL', expect: 'PosTest' },
   { name: 'a chunk by the wrong side', file: POS, from: '(z(pos) >> 4 & 0xFFFFFFFFL) << 32', to: '(x(pos) >> 4 & 0xFFFFFFFFL) << 32', expect: 'PosTest' },
-  { name: 'room only at the cell itself', file: LEVEL, from: '            sum += Math.max(0, room(read(cells.getLong(i)), gas));', to: '            sum += i > 0 ? 0 : Math.max(0, room(read(cells.getLong(i)), gas));', expect: 'GasLevelTest' },
-  { name: 'a blocked side takes room away', file: LEVEL, from: 'Math.max(0, room(read(cells.getLong(i)), gas))', to: 'room(read(cells.getLong(i)), gas)', expect: 'GasLevelTest' },
-  { name: 'cells saved in any order', file: TABLE, from: '        LongArrays.quickSort(places, (a, b) -> Integer.compare(cell(a), cell(b)));\n', to: '', expect: 'GasTableTest' },
+  { name: 'room only at the cell itself', file: LEVEL, from: '            sum += Math.max(0, roomFor(cells.getLong(i), read(cells.getLong(i)), gas));', to: '            sum += i > 0 ? 0 : Math.max(0, roomFor(cells.getLong(i), read(cells.getLong(i)), gas));', expect: 'GasLevelTest' },
+  { name: 'a blocked side takes room away', file: LEVEL, from: 'Math.max(0, roomFor(cells.getLong(i), read(cells.getLong(i)), gas))', to: 'room(read(cells.getLong(i)), gas)', expect: 'GasLevelTest' },
+  { name: 'cells saved in any order', file: TABLE, from: 'final int[] rank = ranks(found);', to: 'final int[] rank = java.util.stream.IntStream.range(0, n).toArray();', expect: 'GasTableTest' },
+  { name: 'cells in order only within 64', file: TABLE, from: 'before[i - 1] + Long.bitCount(there[i - 1])', to: 'before[i - 1] + 64', expect: 'GasTableTest' },
   { name: 'x and z swapped on load', file: TABLE, from: 'chunkX << 4 | cell & 15, (cell >> 8) - Y_OFFSET, chunkZ << 4 | cell >> 4 & 15', to: 'chunkX << 4 | cell >> 4 & 15, (cell >> 8) - Y_OFFSET, chunkZ << 4 | cell & 15', expect: 'GasTableTest' },
   { name: 'a height lost on load', file: TABLE, from: '(cell >> 8) - Y_OFFSET', to: 'cell >> 8', expect: 'GasTableTest' },
   { name: 'every gas kept', file: DEFS, from: 'gases.stream().filter(kept).toList()', to: 'gases', expect: 'ReactionsTest' },
@@ -269,7 +278,7 @@ const MUTANTS = [
   { name: "every intake of one face", file: COLLECTING, from: "                tank.add(s.gas, null);\n                return;\n", to: "                tank.add(s.gas, null);\n", expect: 'GearTest' },
   { name: "an intake at a tenth of its pace", file: COLLECTING, from: "(double) EVERY / i.every()", to: "1.0 / i.every()", expect: 'GearTest' },
   { name: "an intake of a gas that is not run", file: COLLECTING, from: "            if (d.gasIndex(i.gas()) < 0) {\n                continue;\n            }\n", to: "", expect: 'GearTest' },
-  { name: "dear conditions first", file: COLLECTING, from: ".sorted(Comparator.comparingInt(c -> c.cost))", to: "", expect: 'GearTest' },
+  { name: "an intake's dear conditions first", file: COLLECTING, from: ".sorted(Comparator.comparingInt(c -> c.cost))", to: "", expect: 'GearTest' },
   { name: "a reading that counts thin gas", file: READING, from: "hit.layers >= ask.minLayers", to: "hit.layers > 0", expect: 'GearTest' },
   { name: "a reading of one face too few", file: READING, from: "hits.size() < ask.minFaces", to: "hits.size() < ask.minFaces - 1", expect: 'GearTest' },
   { name: "a reading short of gas, met", file: READING, from: " || layers < ask.spend", to: "", expect: 'GearTest' },
@@ -296,8 +305,9 @@ const MUTANTS = [
   { name: "settled gas leaves its grade", file: LEVEL, from: "        grade(pos, null);\n        wakeWide(pos, now + 1);\n", to: "        wakeWide(pos, now + 1);\n", expect: 'GradeTest' },
   { name: "gas given back without its grade", file: REACT, from: "CellAccess.gas(r.gas(), left))) {\n            level.grade(s.cell, grade);\n", to: "CellAccess.gas(r.gas(), left))) {\n", expect: 'GradeTest' },
   { name: "a layer drawn without its grade", file: COLLECTING, from: "tank.add(CellAccess.gasOf(cell), grade);", to: "tank.add(CellAccess.gasOf(cell), null);", expect: 'GearTest' },
-  { name: "gas at rest saved without its grade", file: TABLE, from: "cells.length == 0 && graded.isEmpty()", to: "cells.length == 0", expect: 'GradeTableTest' },
+  { name: "gas at rest saved without its grade", file: TABLE, from: "n == 0 && graded.isEmpty()", to: "n == 0", expect: 'GradeTableTest' },
   { name: "a table equal whatever the grades", file: TABLE, from: " && grades.equals(t.grades)", to: "", expect: 'GradeTableTest' },
+  { name: "grades in the order they came", file: GRADES, from: "final int[] rank = GasTable.ranks(found);", to: "final int[] rank = java.util.stream.IntStream.range(0, n).toArray();", expect: 'GradeTableTest' },
   { name: "every cell the first grade", file: GRADES, from: "which[i] = list.getInt(grade);", to: "which[i] = 0;", expect: 'GradeTableTest' },
   { name: "grades equal whatever they are", file: GRADES, from: " && list.equals(t.list)", to: "", expect: 'GradeTableTest' },
   { name: "grades equal wherever they are", file: GRADES, from: "Arrays.equals(cells, t.cells) && ", to: "", expect: 'GradeTableTest' },
@@ -371,6 +381,8 @@ function main() {
   const only = opt('--only') && opt('--only').split(',');
   const chosen = MUTANTS.slice(first).filter((m) => !only || only.some((o) => m.name.includes(o)));
   if (!chosen.length) throw new Error('no mutant has that in its name');
+  const twice = MUTANTS.find((m, i) => MUTANTS.findIndex((o) => o.name === m.name) !== i);
+  if (twice) throw new Error(`two mutants are called "${twice.name}"`);
   const java = findJdk(opt('--java') || undefined).home;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'effluvia-mutants-'));
   const suite = path.join(tmp, 'suite');

@@ -6,6 +6,7 @@ import dev.acemagex.effluvia.engine.Pos;
 import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasTable;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Arrays;
 import java.util.Locale;
@@ -75,18 +76,18 @@ final class CostRows {
         final LevelChunk chunk = level.getChunk(CloudRows.CHUNK, CloudRows.CHUNK);
         final StringBuilder said = new StringBuilder();
         for (final int size : new int[] {64, 512, 4096}) {
-            final int[] cells = new int[size];
-            final long[] due = new long[size];
+            final long[] places = new long[size];
+            final Long2LongOpenHashMap waiting = new Long2LongOpenHashMap();
             for (int i = 0; i < size; i++) {
-                cells[i] = GasTable.cell(i & 15, 64 + (i >> 8), i >> 4);
-                due[i] = i;
+                places[i] = Pos.of((CloudRows.CHUNK << 4) + (i & 15), 64 + (i >> 8), (CloudRows.CHUNK << 4) + (i >> 4 & 15));
+                waiting.put(places[i], i);
             }
             final long[] write = new long[ROUNDS];
             final long[] save = new long[ROUNDS];
             for (int round = -WARM * 20; round < ROUNDS; round++) {
+                waiting.addTo(places[0], 1);
                 long start = System.nanoTime();
-                due[0]++;
-                ChunkTables.write(chunk, GasTable.of(cells, due));
+                ChunkTables.write(chunk, GasTable.of(waiting, Long2ObjectMaps.emptyMap()));
                 final long wrote = System.nanoTime() - start;
                 start = System.nanoTime();
                 final Tag tag = GasTable.CODEC.encodeStart(NbtOps.INSTANCE, ChunkTables.read(chunk)).getOrThrow();

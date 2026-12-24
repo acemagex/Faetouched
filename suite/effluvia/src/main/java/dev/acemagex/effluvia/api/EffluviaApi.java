@@ -83,7 +83,8 @@ public final class EffluviaApi {
     }
 
     /**
-     * Puts gas at a cell, and what does not fit into the cell ahead of it, then its four sides.
+     * Puts gas at a cell, and what does not fit into the cell ahead of it, then its four sides. A cell whose gas is on the
+     * move at this moment has no room: see {@link #take}.
      *
      * @return the layers that went in
      * @throws IllegalArgumentException if Effluvia runs no gas of this id
@@ -92,7 +93,11 @@ public final class EffluviaApi {
         return backend().add(level, pos, gas, layers);
     }
 
-    /** Takes up to so many layers out of a cell, and returns how many it took. */
+    /**
+     * Takes up to so many layers out of a cell, and returns how many it took. When gas appears or goes, the blocks beside it
+     * are told in the middle of the move. Until that move is done, the cells it comes from give nothing and take nothing: a
+     * block that wants their gas asks again a tick later. The cell where the gas appeared is open at once.
+     */
     public static int take(final ServerLevel level, final BlockPos pos, final int layers) {
         return backend().take(level, pos, layers);
     }

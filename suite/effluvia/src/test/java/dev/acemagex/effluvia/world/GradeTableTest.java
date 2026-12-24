@@ -105,6 +105,16 @@ class GradeTableTest {
         assertSame(GradeTable.EMPTY, GasTable.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().grades());
     }
 
+    /** Or a chunk at rest is saved again and again. */
+    @Test
+    void isTheSameHoweverTheGradesCame() {
+        // The order of a hash map's cells depends on its size.
+        final Long2ObjectOpenHashMap<Object> wide = new Long2ObjectOpenHashMap<>(20_000);
+        wide.putAll(graded());
+        assertNotEquals(List.copyOf(graded().keySet()), List.copyOf(wide.keySet()), "both came in one order, so this shows nothing");
+        assertEquals(table(graded()), table(wide));
+    }
+
     /** Or a chunk is not saved when it must be. */
     @Test
     void isEqualOnlyWithTheSameGrades() {
