@@ -22,7 +22,7 @@ var CP_PITCH = 12              // a pen's 9 inside, its two walls and the space 
 var CP_KEY = 'faetouched_cantrip_pens'
 var CP_REFILL = 100            // ticks an emptied pen stays empty
 var CP_PENS = [
-  { id: 'faetouched:cantrip_e1', count: 1, says: 'E1, quick, and it blinks away from a blow' },
+  { id: 'faetouched:cantrip_e1', count: 1, says: 'E1, quick, and it blinks away from a blow (out of its pen, it is put back)' },
   { id: 'faetouched:cantrip_e2', count: 1, says: 'E2, heavy' },
   { id: 'faetouched:cantrip_e3', count: 6, says: 'E3, a swarm' },
   { id: 'faetouched:cantrip_e4', count: 1, says: 'E4, large, and it turns bolts of fire aside' }
@@ -66,16 +66,23 @@ function cpBuild(server) {
   })
 }
 
-// Everything alive in a pen that this script put there.
+// Everything alive that this script put in a pen, wherever it is now: a blink goes through walls.
 function cpAlive(level, i) {
-  var c = cpCorner(i)
-  var all = level.getEntitiesWithin(AABB.of(c.x - 1, CP_Y - 1, c.z - 1, c.x + 10, CP_Y + 8, c.z + 10))
+  var all = level.getEntitiesWithin(AABB.of(CP_X - 16, CP_Y - 8, CP_Z - 24, CP_X + CP_PENS.length * CP_PITCH + 16, CP_Y + 24, CP_Z + 28))
   var out = []
   for (var k = 0; k < all.size(); k++) {
     var e = all.get(k)
-    if (e.isAlive() && e.getTags().contains('cantrip_pen')) out.push(e)
+    if (e.isAlive() && e.getTags().contains('cantrip_pen_' + i)) out.push(e)
   }
   return out
+}
+
+// One that has left its pen goes back to the middle of it.
+function cpBack(alive, i) {
+  var c = cpCorner(i)
+  alive.forEach(function (e) {
+    if (e.getX() < c.x - 1 || e.getX() > c.x + 10 || e.getZ() < c.z - 1 || e.getZ() > c.z + 10) e.teleportTo(c.x + 4.5, CP_Y, c.z + 4.5)
+  })
 }
 
 function cpFill(server, level, i) {
@@ -85,7 +92,7 @@ function cpFill(server, level, i) {
   for (var n = 0; n < pen.count; n++) {
     var x = c.x + 4.5 + (pen.count == 1 ? 0 : (n % 3 - 1) * 2)
     var z = c.z + 4.5 + (pen.count == 1 ? 0 : (n < 3 ? -1 : 1) * 1.5)
-    twCmd(server, CP_LAB, 'summon ' + pen.id + ' ' + x + ' ' + CP_Y + ' ' + z + ' {Tags:["cantrip_pen"],PersistenceRequired:1b}')
+    twCmd(server, CP_LAB, 'summon ' + pen.id + ' ' + x + ' ' + CP_Y + ' ' + z + ' {Tags:["cantrip_pen_' + i + '"],PersistenceRequired:1b}')
   }
   if (pen.id != 'faetouched:cantrip_e2') return
   // The game's golem walks about every twelve seconds: this one strolls every second or so, so that a root shows.
@@ -255,7 +262,9 @@ ServerEvents.tick(function (event) {
     }
   } else {
     CP_PENS.forEach(function (pen, i) {
-      if (cpAlive(level, i).length > 0) state.putInt('empty' + i, 0)
+      var alive = cpAlive(level, i)
+      cpBack(alive, i)
+      if (alive.length > 0) state.putInt('empty' + i, 0)
       else if (state.getInt('empty' + i) == 0 || state.getInt('empty' + i) > now) state.putInt('empty' + i, now)
       else if (now - state.getInt('empty' + i) >= CP_REFILL) {
         cpFill(server, level, i)

@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 343,
-  "total_kb": 2210.1,
+  "total_kb": 2210.4,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -5646,7 +5646,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11228,
+      "bytes": 11281,
       "kb": 11,
       "depth": 3,
       "covers": [
@@ -5695,7 +5695,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 15850,
+      "bytes": 15919,
       "kb": 15.5,
       "depth": 3,
       "covers": [
@@ -5793,8 +5793,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4784,
-      "kb": 4.7,
+      "bytes": 4966,
+      "kb": 4.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/common.schema.json",

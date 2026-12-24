@@ -20,7 +20,7 @@ public interface Answering {
 
     RandomSource random();
 
-    /** Whose bolt or blow it is, where they are in this level. */
+    /** Whose bolt or blow it is, where they are in this level; for a summon's own blow, the summon. */
     Optional<LivingEntity> by();
 
     /** Which way it came, of length 1: a bolt's way, or from whoever struck to the creature. Zero where nobody can say. */
