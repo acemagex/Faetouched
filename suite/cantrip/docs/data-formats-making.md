@@ -1,12 +1,13 @@
 ---
 title: "Cantrip Data Formats: Making Staves & Gems"
-summary: "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; what each refuses; the broken staff item."
+summary: "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; two conditions that ask before the work; the broken staff."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Asking.java
   - suite/cantrip/schemas/rules.schema.json
 depends_on:
   - suite/cantrip/docs/architecture.md
@@ -79,7 +80,27 @@ Here `staff` is what the stint used up and `carved` is its result.
 
 `cantrip:cut_gem` has `from` too, for a raw gem that was used up; the result it replaces is the gem type's cut item. `cantrip:make_staff` has none: it starts from a plain staff item.
 
-The refusal comes at the end of the work. Whatever else the stint used up is gone by then.
+The refusal comes at the end of the work. Whatever else the stint used up is gone by then, so a file asks first.
+
+## Asking before the work
+
+Two conditions (`0.13.0`) say no before anything is used up, for the `needs` of a Stint step or any other place a Heddle condition goes.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:staff_takes", "glyph": "mypack:split", "face": 2 }
+```
+
+`cantrip:staff_takes` asks the staff in question (in a step's `needs`, the one in the main hand) whether it would take a part. It names exactly one of `frame`, `glyph` and `enchantment`; `face` goes with a glyph only, and left out it means the first face with none. The answer is the outcome's own: it says yes when that work would be done, and no in the same words when it would be refused. The staff is not changed.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:knows_spell", "spell": "mypack:ember" }
+```
+
+`cantrip:knows_spell` asks whether the acting player knows a cut. Its no does not name the cut. To let a cut be learned once only, put it inside Heddle's `not` with a `reason` of your own.
+
+Both answer on the server only.
 
 ## Mistakes in a file
 

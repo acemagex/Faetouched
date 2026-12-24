@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 339,
-  "total_kb": 2181.7,
+  "total_kb": 2183,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4598,7 +4598,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.12.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.13.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
@@ -5535,7 +5535,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8684,
+      "bytes": 8734,
       "kb": 8.5,
       "depth": 3,
       "covers": [
@@ -5580,16 +5580,17 @@
     "suite/cantrip/docs/data-formats-making.md": {
       "id": "suite/cantrip/docs/data-formats-making.md",
       "title": "Cantrip Data Formats: Making Staves & Gems",
-      "summary": "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; what each refuses; the broken staff item.",
+      "summary": "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; two conditions that ask before the work; the broken staff.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 5165,
-      "kb": 5,
+      "updated": "2026-12-24",
+      "bytes": 6297,
+      "kb": 6.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java",
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Asking.java",
         "suite/cantrip/schemas/rules.schema.json"
       ],
       "depends_on": [
@@ -5677,11 +5678,11 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.12.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.13.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 2777,
+      "bytes": 2808,
       "kb": 2.7,
       "depth": 3,
       "covers": [
@@ -5795,8 +5796,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8156,
-      "kb": 8,
+      "bytes": 8285,
+      "kb": 8.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**"

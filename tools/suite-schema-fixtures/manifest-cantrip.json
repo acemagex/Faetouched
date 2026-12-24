@@ -12,6 +12,9 @@
     { "file": "rule/bad-cantrip-carve-glyph-face.json", "kind": "rule", "schema": "cantrip", "path": "$.face", "keyword": "maximum", "expect": "a fifth face" },
     { "file": "rule/bad-cantrip-enchant-staff-from.json", "kind": "rule", "schema": "cantrip", "path": "$.from", "keyword": "pattern", "expect": "a subject's name written as an ID" },
     { "file": "rule/bad-cantrip-cut-gem-known.json", "kind": "rule", "schema": "cantrip", "path": "$.outcomes[0].known", "keyword": "type", "expect": "cantrip:cut_gem with a \"known\" that is no true or false, nested inside a sequence" },
-    { "file": "rule/bad-cantrip-learn-spell-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.from", "keyword": "additionalProperties", "expect": "cantrip:learn_spell with a setting it has not" }
+    { "file": "rule/bad-cantrip-learn-spell-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.from", "keyword": "additionalProperties", "expect": "cantrip:learn_spell with a setting it has not" },
+    { "file": "rule/bad-cantrip-staff-takes-two.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "oneOf", "expect": "cantrip:staff_takes naming two parts" },
+    { "file": "rule/bad-cantrip-staff-takes-face.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "dependentRequired", "expect": "cantrip:staff_takes with a face and no glyph" },
+    { "file": "rule/bad-cantrip-knows-spell-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.known", "keyword": "additionalProperties", "expect": "cantrip:knows_spell with a setting it has not" }
   ]
 }

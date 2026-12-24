@@ -9,6 +9,7 @@ import dev.acemagex.cantrip.command.CantripCommands;
 import dev.acemagex.cantrip.data.Definitions;
 import dev.acemagex.cantrip.data.ReadEnv;
 import dev.acemagex.cantrip.piece.Pieces;
+import dev.acemagex.cantrip.staff.Asking;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.Making;
 import dev.acemagex.cantrip.staff.Staves;
@@ -94,6 +95,7 @@ public final class Cantrip {
         modBus.addListener(RegisterPayloadHandlersEvent.class, e -> Messages.register(e, CASTING));
         modBus.addListener(RegisterHeddleEvent.class, WORLDS::registerHeddle);
         modBus.addListener(RegisterHeddleEvent.class, Making::registerHeddle);
+        modBus.addListener(RegisterHeddleEvent.class, Asking::registerHeddle);
         modBus.addListener(RegisterHeddleEvent.class, CASTING::registerHeddle);
         if (rows != null) NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> rows.tick());
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> STAVES.clear());

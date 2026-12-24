@@ -10,10 +10,10 @@
         "arcane", "area", "blink", "bolt", "break", "break_ended", "break_step", "broken", "burst", "carve_glyph", "cast",
         "cast_time", "chain", "charges", "clear_of_holds", "clear_of_silence", "cooldown", "cut_gem", "damage", "dark",
         "died", "duration", "enchant_staff", "fire", "give_status", "heal", "healed", "hit", "hit_pre", "holy", "hurt", "ice",
-        "immobilize", "kill", "knockback", "learn_spell", "lightning", "line", "make_staff", "max_charges", "minion_damage",
+        "immobilize", "kill", "knockback", "knows_spell", "learn_spell", "lightning", "line", "make_staff", "max_charges", "minion_damage",
         "minion_duration", "minion_health", "modify_hit", "moved", "movement", "num_projectiles", "num_summons",
         "num_targets", "outcome", "physical", "poison", "projectile", "pulse", "radius", "range", "recovery", "remove_status",
-        "resisted", "restore_charges", "self", "silence", "speed", "status", "status_applied", "status_ended", "summon",
+        "resisted", "restore_charges", "self", "silence", "speed", "staff_takes", "status", "status_applied", "status_ended", "summon",
         "summon_lost", "summon_made", "ward", "ward_lost", "warded", "zone"
       ]
     }

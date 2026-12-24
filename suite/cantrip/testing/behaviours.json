@@ -186,6 +186,16 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
     },
     {
+      "name": "rule-staff-takes",
+      "says": "cantrip:staff_takes answers as the work itself would, and changes nothing",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Asking.java"
+    },
+    {
+      "name": "rule-knows-spell",
+      "says": "cantrip:knows_spell is yes for the cuts the acting player knows and no others",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Asking.java"
+    },
+    {
       "name": "rule-resistance",
       "says": "cantrip:resistance is the number a resistance display is being run for",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"

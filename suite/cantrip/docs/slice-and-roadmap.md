@@ -56,6 +56,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.11.0`: A Species' behaviours answer spells and blows: `cantrip:turn_aside`, `cantrip:blink_away`, and other mods' own.
 - `0.11.1`: Tests of held spells, known answers for the two held test spells, a message's wording, a free cast's `from` and `at_target`, and a ward's `amount` as a whole number.
 - `0.12.0`: [Pages in EMI](recipe-viewer.md) for cuts, frames, woods, enchantments and glyphs.
+- `0.13.0`: The conditions `cantrip:staff_takes` and `cantrip:knows_spell`, which [ask before the work](data-formats-making.md).
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
