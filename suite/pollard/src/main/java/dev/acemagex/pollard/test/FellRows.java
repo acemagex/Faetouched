@@ -4,6 +4,7 @@ import dev.acemagex.pollard.rules.Aim;
 import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.Lean;
 import dev.acemagex.pollard.rules.Saw;
+import dev.acemagex.pollard.rules.Timber;
 import dev.acemagex.pollard.rules.TreeRules;
 import dev.acemagex.pollard.tree.Trunk;
 import dev.acemagex.stint.api.StepState;
@@ -111,7 +112,7 @@ final class FellRows {
 
     // ---- the four ways ---------------------------------------------------------------------------------------------------
 
-    /** Notched on a side and sawn from the other until it creaks, it falls to the notch; whoever begins may walk round to another side before the first stroke. It gives the wood chopping gives and wears the axe as chopping does. */
+    /** Notched on a side and sawn from the other until it creaks, it falls to the notch; whoever begins may walk round to another side before the first stroke. It leaves its log that way, and no wood besides, and wears the axe as chopping does. */
     private static void notched(final Scene s, final List<Direction> left) {
         if (left.isEmpty()) {
             s.ok();
@@ -129,7 +130,9 @@ final class FellRows {
                 s.check(a.wear() == RADIUS / 2, "the axe is worn by " + a.wear() + ", not " + RADIUS / 2);
                 s.fallen(() -> {
                     s.check(!s.stands(), "something of it still stands");
-                    s.gave(Items.OAK_LOG, LOGS, 0);
+                    final Timber log = s.log().timber().orElseThrow();
+                    s.check(log.toward() == side && log.length() == LOGS, "notched in the " + side + " it leaves a log " + log.length() + " long to the " + log.toward());
+                    s.gave(Items.OAK_LOG, 0, 0);
                     notched(s, left.subList(1, left.size()));
                 });
             }));
@@ -317,7 +320,8 @@ final class FellRows {
                 falls(s, Direction.NORTH, "felled once it may be", () -> {
                     s.check(a.wear() == wear, "the axe is worn a second time");
                     s.fallen(() -> {
-                        s.gave(Items.OAK_LOG, LOGS, 0);
+                        final int length = s.log().timber().orElseThrow().length();
+                        s.check(length == LOGS, "felled late it leaves a log " + length + " long");
                         s.ok();
                     });
                 });
@@ -325,9 +329,10 @@ final class FellRows {
         });
     }
 
-    /** The back cut is the last an axe with Fortune can do: the tree gives what chopping it with that axe gives. */
+    /** The back cut is the last an axe with Fortune can do: what breaks in the fall is given for with that axe all the same. */
     private static void worn(final Scene s) {
         oak(s, FellRows::upright, () -> {
+            for (final Direction out : SIDES) s.limb(OAK, LOGS / 2, out, 3, 5);
             final Feller a = new Feller(s, "pollard_a", Direction.NORTH);
             final ItemStack axe = a.player.getMainHandItem();
             axe.enchant(s.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 3);
@@ -338,8 +343,8 @@ final class FellRows {
             a.sawToTheCreak(0, () -> falls(s, Direction.NORTH, "cut with an axe that broke", () -> {
                 s.check(a.player.getMainHandItem().isEmpty(), "the axe did not break, so this shows nothing");
                 s.fallen(() -> {
-                    // each level is a quarter more: 8 logs become 14
-                    s.gave(Items.OAK_LOG, LOGS * 7 / 4, 0);
+                    // the limb it falls on is 9 sticks, and three quarters more with this axe
+                    s.gave(Items.OAK_LOG, 0, 16);
                     s.ok();
                 });
             }));
