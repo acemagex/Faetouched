@@ -950,6 +950,15 @@ test('parseModList reads the IDs of FML\'s mod list, null without one', () => {
   assert.strictEqual(h.parseModList('[x] nothing'), null);
 });
 
+test('nestedModIds: the mods inside a jar, and inside those, but no library and no jar elsewhere', () => {
+  const { zipFiles } = require('./testpack.js');
+  const toml = (id) => ['META-INF/neoforge.mods.toml', Buffer.from(`[[mods]]\nmodId="${id}"\n[[dependencies.${id}]]\nmodId="neoforge"\n`)];
+  const inside = zipFiles([toml('ponder'), ['META-INF/jarjar/flywheel-1.jar', zipFiles([toml('flywheel')])]]);
+  const outer = zipFiles([toml('create'), ['META-INF/jarjar/ponder-1.jar', inside], ['META-INF/jarjar/flywheel-1.jar', zipFiles([toml('flywheel')])], ['META-INF/jarjar/library-1.jar', zipFiles([['a/A.class', Buffer.from('x')]])], ['data/other.jar', zipFiles([toml('other')])]]);
+  assert.deepStrictEqual(h.nestedModIds(outer).sort(), ['flywheel', 'ponder']);
+  assert.deepStrictEqual(h.nestedModIds(zipFiles([toml('heddle')])), []);
+});
+
 // ---- template pools: a piece is a structure file, not a registry ID (B-062)
 
 const POOL = 'kubejs/data/faetouched/worldgen/template_pool/village/houses.json';
