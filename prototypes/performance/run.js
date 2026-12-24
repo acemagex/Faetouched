@@ -30,6 +30,7 @@ const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('./env.js');
+const others = require('./others.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 
 const work = env.work();
@@ -205,6 +206,8 @@ async function one(o) {
   const begun = Date.now(), needs = took.get(o.scene) || Number(o.minutes) * 60 * 0.8;
   if (begun + needs * 1000 > turnEnd) { console.log(`${clock()} ${o.label}: LEFT OUT, it needs about ${Math.round(needs)} s and the turn has ${Math.round((turnEnd - begun) / 1000)} s left`); return true; }
   if (authorPlays() || listJavaProcesses().some((p) => isClient(p))) { console.log(`${o.label}: NOT STARTED, a game client is running`); process.exitCode = 6; return false; }
+  const large = others.big();
+  if (large.length) { console.log(`${o.label}: NOT STARTED, too big to measure beside: ${large.join('; ')}`); process.exitCode = 7; return false; }
   const changed = prepare(o);
   const out = path.join(work, 'runs', o.label);
   fs.rmSync(out, { recursive: true, force: true });
@@ -217,7 +220,13 @@ async function one(o) {
   const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(o), { cwd: client, stdio: ['ignore', fs.openSync(path.join(out, 'console.log'), 'w'), fs.openSync(path.join(out, 'stderr.log'), 'w')] });
   let why = '';
   const stop = (text) => { if (!why) { why = text; java.kill(); } };
-  const guard = setInterval(() => { if (authorPlays()) stop('the author started the game'); }, 10000);
+  const guard = setInterval(() => { // one look at the list of programs answers both
+    let list;
+    try { list = others.processes(); } catch (e) { return; } // the next look comes in ten seconds
+    if (list.some((p) => p.name.toLowerCase() + '.exe' === GAME)) stop('the author started the game');
+    const opened = others.big({ list, quick: true, mine: [java.pid] });
+    if (opened.length) stop('opened beside the run: ' + opened.join('; '));
+  }, 10000);
   const timer = setTimeout(() => {
     spawnSync(path.join(env.jdk, 'bin/jstack.exe'), [String(java.pid)], { stdio: ['ignore', fs.openSync(path.join(out, 'jstack.txt'), 'w'), 'ignore'] });
     stop(`over ${o.minutes} minutes`);
@@ -247,7 +256,7 @@ async function one(o) {
   console.log(`${clock()} ${o.label}: exit ${code} after ${Math.round((Date.now() - t0) / 1000)} s${why ? ', STOPPED: ' + why : ''}, ${failed.length} failed steps${fs.existsSync(path.join(out, 'crash-reports')) ? ', CRASH REPORT' : ''}`);
   failed.slice(0, 8).forEach((l) => console.log('   ' + l.slice(0, 260)));
   if (!why) took.set(o.scene, (Date.now() - begun) / 1000);
-  return !/author/.test(why);
+  return !/author|opened beside/.test(why);
 }
 
 /** The author plays with perfrecord.jar in their mods: the state of the computer beside it, since the jar only sees the game. */

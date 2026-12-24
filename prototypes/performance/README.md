@@ -20,6 +20,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. |
 | `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
 | `programs.js` | Which other programs took processors in one phase of a run. |
+| `others.js` | Names any other program that holds more than 2 GB or draws with more than 20% of the graphics card. No run starts beside one, and a run ends when one opens. |
 | `beside.js` | How busy the computer is while somebody plays: a light count from outside, with nothing added to the game. |
 | `pollers.js` | Makes the load of sessions waiting in the queue on purpose, for a pair with and without it. |
 | `load.js` | Keeps a chosen number of threads busy beside a run, while the scene says so. |

@@ -67,6 +67,7 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 - **Memory:** 3.8 GB free at the least, 4 to 4.5 GB most of the time.
 - **With the builds stopped, the computer is quiet.** Of the loads made for the measuring, those of 0 and 2 busy threads fit such an evening. This afternoon other programs took 2.5 to 8.4.
 - **It wasn't a test of new land.** Flying into new land, the game alone takes 10 to 12 processors in the scripted flights. That evening it never took 5 after loading.
+- **Discord's clip recorder** was seen from 22:02 to the end, at 0.05 processors. It films the game with the graphics card, which this count doesn't show. Later that evening, beside another game, it took about a quarter of the card's drawing time.
 - Ten-second averages show the load, not the hitches.
 
 ## What is not the cause
@@ -100,3 +101,4 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 - Standing still, a big Create base, a dense forest, many creatures, gases, the inventory with EMI.
 - Memory by mod, the heap the pack needs, start-up.
 - How busy the computer is while the author flies into new land.
+- What Discord's clip recorder costs while Minecraft runs. The scripted runs never had it beside them.

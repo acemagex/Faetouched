@@ -10,6 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const env = require('./env.js');
+const { big } = require('./others.js');
 
 /** Beyond one of these a part of a run does not count. */
 const LIMIT = {
@@ -35,6 +36,12 @@ const PATIENCE = 6; // minutes
 async function gate() {
   const load = () => os.cpus().reduce((s, c) => { const all = Object.values(c.times).reduce((x, y) => x + y, 0); return [s[0] + all - c.times.idle, s[1] + all]; }, [0, 0]);
   let last = '';
+  const others = big();
+  if (others.length) { // it won't close within minutes, so the turn goes back at once
+    console.log('LET GO: too big to measure beside: ' + others.join('; '));
+    process.exitCode = 7;
+    return;
+  }
   for (const end = Date.now() + PATIENCE * 60000; Date.now() < end;) {
     const a = load();
     await new Promise((r) => setTimeout(r, 20000));
