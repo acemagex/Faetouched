@@ -92,6 +92,11 @@ final class Losses {
         LOG.info("LOSS {}: {} items before, {} after: {}", what, before, after, before > 0 && before == after ? "KEPT" : "LOST");
     }
 
+    /** A test that ended in neither, so no line of it passes for a pass. */
+    static void fail(String what, String why) {
+        LOG.error("LOSS {}: FAILED: {}", what, why);
+    }
+
     private Losses() {
     }
 }

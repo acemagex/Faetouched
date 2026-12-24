@@ -28,6 +28,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 final class FermenterLoss {
 
     private static final BlockPos TOP = new BlockPos(0, 1, 0);
+    private static final String REBUILT = "controller's place taken by another fermenter";
     private static final BlockPos CORNER = new BlockPos(1, 0, 1);
 
     static void run(ServerLevel world) {
@@ -41,8 +42,9 @@ final class FermenterLoss {
         unpack(world, "over half a stack", TOP, TOP, null, 32, true, wheat(64));
         unpack(world, "one stack", TOP, TOP, null, 0, true, wheat(64));
         unpack(world, "too much for the space", TOP, TOP, null, 64 * 8, false, wheat(64, 64, 64));
-        unpack(world, "controller taken away", TOP, TOP, BlockPos.ZERO, 0, false, four);
         unpack(world, "other block taken away", TOP, BlockPos.ZERO, TOP, 0, false, wheat(64, 64, 64, 64, 64, 64));
+        unpack(world, REBUILT, TOP, TOP, BlockPos.ZERO, 0, false, four);
+        unpack(world, "controller taken away", TOP, TOP, BlockPos.ZERO, 0, false, four);
     }
 
     /** The fermenter fills the box from the bottom block to {@code size}. */
@@ -64,6 +66,16 @@ final class FermenterLoss {
             world.removeBlockEntity(bottom.offset(taken));
             world.setBlock(bottom.offset(taken), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
+        if (what.equals(REBUILT)) {
+            BlockPos first = bottom.offset(-1, 0, -1);
+            for (BlockPos pos : BlockPos.betweenClosed(first, bottom)) {
+                world.setBlock(pos, block("createdieselgenerators:bulk_fermenter"), Block.UPDATE_ALL);
+            }
+            form(world.getBlockEntity(first));
+            if (!isController(world, first) || isController(world, bottom)) {
+                throw new IllegalStateException(what + ": the new blocks did not join into one fermenter");
+            }
+        }
         for (int left = inside; left > 0; left -= 64) {
             ItemStack stack = new ItemStack(Items.WHEAT, Math.min(64, left));
             for (BlockPos pos : BlockPos.betweenClosed(bottom, bottom.offset(size))) {
@@ -80,15 +92,24 @@ final class FermenterLoss {
         }
         ItemStack box = PackageItem.containing(Arrays.stream(stacks).map(ItemStack::copy).toList());
         IItemHandler packager = world.getCapability(Capabilities.ItemHandler.BLOCK, packagerPos, null);
-        boolean refused = !packager.insertItem(0, box, false).isEmpty();
-        Losses.report("fermenter " + what + " (package " + (refused ? "refused" : "taken")
-                + (refused && fits ? ", THOUGH IT FITS" : "") + ")", before + sent, inside(world, bottom, size) + (refused ? sent : 0));
+        boolean refused;
+        try {
+            refused = !packager.insertItem(0, box, false).isEmpty();
+        } catch (RuntimeException e) {
+            Losses.fail("fermenter " + what, "the game would have crashed: " + e);
+            return;
+        }
+        if (refused && fits) {
+            Losses.fail("fermenter " + what, "refused, though it fits");
+            return;
+        }
+        Losses.report("fermenter " + what + " (package " + (refused ? "refused" : "taken") + ")", before + sent, inside(world, bottom, size) + (refused ? sent : 0));
     }
 
-    /** What the blocks that still stand hold themselves. */
+    /** What all fermenter blocks around there hold themselves. */
     private static int inside(ServerLevel world, BlockPos bottom, BlockPos size) {
         int items = 0;
-        for (BlockPos pos : BlockPos.betweenClosed(bottom, bottom.offset(size))) {
+        for (BlockPos pos : BlockPos.betweenClosed(bottom.offset(-1, 0, -1), bottom.offset(size))) {
             BulkFermenterBlockEntity part = fermenter(world, pos);
             for (int slot = 0; part != null && slot < part.inventory.getSlots(); slot++) {
                 items += part.inventory.getStackInSlot(slot).getCount();

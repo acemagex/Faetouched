@@ -10,7 +10,8 @@ public final class FermenterPart {
 
     /**
      * The controller of the fermenter this block belongs to. None if a block of it is gone, as after a contraption took
-     * part of it away: its inventory still has a slot for that block, and what goes in there is deleted.
+     * part of it away: its inventory still has a slot for that block, and what goes in there is deleted. None either if a
+     * block of another fermenter stands where the controller was.
      */
     @Nullable
     public static BlockEntity controllerOf(@Nullable BlockEntity block) {
@@ -18,7 +19,7 @@ public final class FermenterPart {
             return block;
         }
         BulkFermenterBlockEntity controller = part.getControllerBE();
-        return controller != null && isWhole(controller) ? controller : null;
+        return controller != null && controller.isController() && isWhole(controller) ? controller : null;
     }
 
     private static boolean isWhole(BulkFermenterBlockEntity controller) {

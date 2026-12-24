@@ -33,13 +33,13 @@ Faults that delete players' items without a crash or a line in the log. Items lo
 - **Problem:** a Bulk Fermenter normally takes one stack of an item, and more only while a package is unpacked (`packagerMode`). `BulkFermenterUnpackingHandler` sets that on the block the packager faces, but the shared inventory asks the controller. Through any other block, the trial run into empty slots passes, the real one stores one stack of each item, and Create deletes the rest with the package ([#405](https://github.com/george8188625/Create-Diesel-Generators/issues/405), open).
 - **Broken fermenters:** a contraption can take part of one away without telling the rest. The shared inventory keeps a slot for each missing block, and what a package puts there is deleted.
 - **Fix:** the handler sets the flag on the controller, and refuses packages while a block of the fermenter is missing. A package that does not fit whole is refused and kept, as before.
-- **Not mended:** funnels, hoppers and players can still put items into the slots of missing blocks. Placing or breaking a fermenter block there mends the fermenter.
+- **Not mended:** funnels, hoppers and players can still put items into the slots of missing blocks. By the code, putting a fermenter block back into the gap mends it, and breaking one does so only while the controller still stands.
 - **Also changes:** a fermenter that already holds a full stack takes a package through all its blocks, as it does through its controller; before, the others refused it.
 - **Remove when:** `theHandlerAloneSetsTheFlagOnTheBlockItFaces` fails: the mod then finds the controller itself.
 
 ## Showing a loss
 
-The fault mod ([development.md](development.md)) does in a real server what loses the items, and counts them: `-Dfaetouched.loss=chest_boat` on a bare server with Biomes O' Plenty, GlitchCore and TerraBlender, `fermenter` with Create and Create Diesel Generators. Its `LOSS` lines end in `LOST` or `KEPT`; turn the fix off with `-Dfaetouched.fixes.<id>=false` for the control.
+The fault mod ([development.md](development.md)) does in a real server what loses the items, and counts them: `-Dfaetouched.loss=chest_boat` on a bare server with Biomes O' Plenty, GlitchCore and TerraBlender, `fermenter` with Create and Create Diesel Generators. Its `LOSS` lines end in `LOST` or `KEPT`, or say `FAILED` (a package wrongly refused, or an error); turn the fix off with `-Dfaetouched.fixes.<id>=false` for the control.
 
 ## Sources
 

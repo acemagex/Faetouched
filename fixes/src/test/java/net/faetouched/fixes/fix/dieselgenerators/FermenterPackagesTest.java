@@ -56,8 +56,9 @@ class FermenterPackagesTest {
                 .filter(call -> value(at, "target").equals("L" + call.owner + ";" + call.name + call.desc)).count());
         assertTrue(instructions(handler).filter(node -> node.getOpcode() == Opcodes.ARETURN)
                 .allMatch(end -> end.getPrevious() instanceof MethodInsnNode call && call.name.equals("controllerOf")));
-        assertTrue(calls(method("net/faetouched/fixes/fix/dieselgenerators/FermenterPart", "controllerOf"))
-                .anyMatch(call -> call.owner.equals(BLOCK) && call.name.equals("getControllerBE")));
+        List<String> asked = calls(method("net/faetouched/fixes/fix/dieselgenerators/FermenterPart", "controllerOf"))
+                .map(call -> call.name).toList();
+        assertTrue(asked.containsAll(List.of("getControllerBE", "isController", "isWhole")), () -> "asks only " + asked);
     }
 
     private static Stream<FieldInsnNode> flagUses(MethodNode method) {
