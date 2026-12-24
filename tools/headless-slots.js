@@ -79,6 +79,8 @@ const TOOL_LINE = /headless-test\.js/;
 const CLIENT_LINE = /forgeclient|--assetIndex|fml\.startup\.client|NewLaunch\.jar|org\.prismlauncher\./i;
 const WHOLE_ENV = 'FAETOUCHED_WHOLE_TURN'; // the id of the whole turn whose command this process runs under
 const WHOLE_LAST = 'whole-last.json';
+const SERIES_ENV = 'FAETOUCHED_SERIES'; // the id of the series whose command this process runs under
+const MAX_SERIES = BARE_SLOTS.length - 1; // at once: one bare slot stays for single runs
 
 const slotsDir = (scratch) => path.join(scratch, 'slots');
 const lockFile = (scratch, slot) => path.join(slotsDir(scratch), `${slot}${/^build-/.test(slot) ? '.build.json' : '.lock.json'}`);
@@ -175,14 +177,14 @@ const IDLE_MS = 10 * 60000;
 const IDLE_SHARE = 0.005; // of one processor: a Java program that hangs still ticks a little
 const idleFile = (scratch) => path.join(slotsDir(scratch), 'idle.json');
 
-// Gives each lock idleMs. Not a held server, a place or a whole turn, which may rightly do nothing (a turn has its --minutes).
+// Gives each lock idleMs. Not a held server, a place, a whole turn or a series paused for the author's game, which may rightly do nothing.
 function noteIdle(scratch, locks, processes, at) {
   const was = readLock(idleFile(scratch)) || {};
   const seen = {};
   for (const l of locks) {
     const roots = [l.borrower || l.toolPid, l.serverPid, ...wrappers(l, processes).map((p) => p.pid)];
     const its = tree(processes, roots);
-    if (l.unreadable || l.command === 'hold' || l.place || l.whole && !l.borrower || !its.length || its.some((p) => p.cpu === undefined)) continue;
+    if (l.unreadable || l.command === 'hold' || l.place || l.paused || l.whole && !l.borrower || !its.length || its.some((p) => p.cpu === undefined)) continue;
     const cpu = its.reduce((n, p) => n + p.cpu, 0);
     const key = `${roots[0]} ${(l.borrowed || l).started}`;
     const w = was[l.slot];
@@ -297,8 +299,8 @@ function liveLocks(scratch, processes, log, listedAt) {
       log(`note: removed ${f}, which could not be read twice (${lock.unreadable})`);
       continue;
     }
-    if (lock.whole && lent(lock, processes) && !runsAs(processes, lock.toolPid, isTool(lock)) && !newerThanList(file, listedAt)) {
-      const own = handOver(lock); // its whole turn was killed, the run inside it was not
+    if ((lock.whole || lock.series) && lent(lock, processes) && !runsAs(processes, lock.toolPid, isTool(lock)) && !newerThanList(file, listedAt)) {
+      const own = handOver(lock); // its whole turn or series was killed, the run inside it was not
       fs.writeFileSync(file, `${JSON.stringify(own, null, 2)}\n`);
       out.push(own);
     } else if (lockAlive(lock, processes) || newerThanList(file, listedAt)) out.push(Object.assign({ slot }, lock));
@@ -310,12 +312,12 @@ function liveLocks(scratch, processes, log, listedAt) {
   return noteIdle(scratch, out, processes, listedAt === undefined ? Date.now() : listedAt);
 }
 
-// Whether a run inside a whole turn works in this slot now: its process, or the server it started, still runs.
+// Whether a run inside a whole turn or a series works in this slot now: its process, or the server it started, still runs.
 const lent = (l, processes) => Boolean(l.borrower) && (processes ? processes.some((p) => p.pid === l.borrower) || runsAs(processes, l.serverPid, (c) => SERVER_ARGS.test(c)) : pidAlive(l.borrower) || pidAlive(l.serverPid));
 
-// The lock of a run that outlives the whole turn it began in: its own from now on.
+// The lock of a run that outlives the whole turn or series it began in: its own from now on.
 function handOver(l) {
-  const { whole, collecting, borrower, borrowed, ...rest } = l;
+  const { whole, collecting, series, baseGb, until, paused, borrower, borrowed, ...rest } = l;
   return Object.assign(rest, borrowed, { toolPid: borrower });
 }
 
@@ -323,7 +325,7 @@ function describeLock(l) {
   if (l.unreadable) return `${l.slot}: being written`;
   const since = l.started ? l.started.replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC') : '?';
   const until = l.until ? `, until ${l.until.replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC')}` : '';
-  return `${l.slot}: ${l.place ? 'place' : l.command || 'run'} by pid ${l.toolPid} since ${since}${l.what ? ` (${l.what})` : ''}${until}${hangs(l) ? `, SEEMS TO HANG: no processor time for ${Math.round(l.idleMs / 60000)} min` : ''}`;
+  return `${l.slot}: ${l.place ? 'place' : l.command || 'run'} by pid ${l.toolPid} since ${since}${l.what ? ` (${l.what})` : ''}${until}${l.series && l.borrowed ? `, now: ${l.borrowed.what || l.borrowed.command}` : ''}${hangs(l) ? `, SEEMS TO HANG: no processor time for ${Math.round(l.idleMs / 60000)} min` : ''}`;
 }
 
 // Runs a function while holding the mutex file. Spins (25 ms) while another holds it; a mutex whose owner has gone or
@@ -522,7 +524,8 @@ const reserveOf = (want) => (want.reserveGb === undefined ? want.heapGb + (want.
 // returns { slot, server, release }. want: { kind, command, heapGb, what, port }. opts: { scratch, wait (minutes),
 // noWait }; want.besideGame lets it start while the author's game is open (a held server, --allow-client); want.ticketAt
 // is the time of an earlier ticket, for a run that comes back to where it stood in the line; want.keepFreeGb replaces
-// KEEP_FREE_GB (a hold keeps its own spare); want.place ({ minutes }) holds the slot for a program that isn't ours (below, "a place"). deps.stopped() ends the wait when it answers true. deps (tests): processes, freemem,
+// KEEP_FREE_GB (a hold keeps its own spare); want.place ({ minutes }) holds the slot for a program that isn't ours (below, "a place"); want.series ({ minutes }) holds a bare one for many runs
+// in a row (below, "a series"). deps.stopped() ends the wait when it answers true. deps (tests): processes, freemem,
 // totalmem, now, sleep, log, pollMs, env, and manyRuns (one process stands in for several runs); and for the race tests' controls only, gapMs (a pause between looking and
 // taking) and noMutex, noQueue and noExclusive, which turn the three guards off one by one: the mutex, the queue and
 // the lock file's exclusive create.
@@ -652,7 +655,13 @@ function* slotSteps(opts, want, deps) {
   const turn = (deps.env || process.env)[WHOLE_ENV];
   if (turn && want.place) throw new Error('this already runs inside a whole turn, which leaves no place for another program');
   if (turn) {
-    const borrowed = yield* borrowSteps(opts, want, deps, turn);
+    const borrowed = yield* borrowSteps(opts, want, deps, turn, 'whole');
+    if (borrowed) return borrowed;
+  }
+  const series = (deps.env || process.env)[SERIES_ENV];
+  if (want.series && (turn || series)) throw new Error('this already runs inside a series or a whole turn, whose slots its runs use: start them without another series');
+  if (series && want.kind === 'bare') {
+    const borrowed = yield* borrowSteps(opts, want, deps, series, 'series');
     if (borrowed) return borrowed;
   }
   const log = deps.log || ((s) => console.error(s));
@@ -674,7 +683,10 @@ function* slotSteps(opts, want, deps) {
   // queue drops it after BROKEN_MS.
   const started = now();
   const queueUp = () => fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, since: new Date(started).toISOString() })}\n`, { flag: 'wx' });
-  if (!want.place) queueUp(); // a place does so in its first look, unless it has to stand aside
+  if (!want.place && !want.series) queueUp(); // these do so in their first look, unless they have to stand aside
+  // As many series as may run at once do. One more stays out of the queue, or single runs would wait behind it (those of
+  // older copies too, which know nothing of a series) while the slot kept for them is free.
+  const crowded = () => Boolean(want.series) && names.map((n) => readLock(lockFile(scratch, n))).filter((l) => l && l.series && [l.toolPid, l.borrower, l.serverPid].some((p) => p && alive(p))).length >= MAX_SERIES;
   let lastWhy = '';
   let lastSaid = 0;
   const alive = deps.alive || pidAlive;
@@ -694,8 +706,8 @@ function* slotSteps(opts, want, deps) {
       const g = game.standing(scratch, clock) || watchOther && bears(mine, game.standing(scratch, otherClock(clock)), small).bars;
       const stands = Boolean(g) && !g.due && !beside;
       const still = stands || full && now() - full.at < RECHECK_MS && waited() < waitMs && !deps.noQueue
-        && (!want.place || fs.existsSync(ticketFile)) // one that stood aside looks each time, to be back in the queue at once
-        && (freemem() < least - 1e-9 || orLook(() => plainlyWaits({ scratch, kind: want.kind, names, ticket, alive, behindWhole: full.behindWhole, passes: g && beside })));
+        && (!want.place && !want.series || fs.existsSync(ticketFile) !== crowded()) // one that stood aside looks each time, to be back in the queue at once
+        && (crowded() || freemem() < least - 1e-9 || orLook(() => plainlyWaits({ scratch, kind: want.kind, names, ticket, alive, behindWhole: full.behindWhole, passes: g && beside })));
       const listedAt = Date.now(); // files written after this may belong to processes the list misses
       const procs = still ? null : listed();
       const attempt = () => {
@@ -711,6 +723,14 @@ function* slotSteps(opts, want, deps) {
           if (aside) {
             fs.rmSync(ticketFile, { force: true });
             return { why: aside };
+          }
+          if (!fs.existsSync(ticketFile)) queueUp();
+        }
+        if (want.series) {
+          const others = locks.filter((l) => l.series);
+          if (others.length >= MAX_SERIES) {
+            fs.rmSync(ticketFile, { force: true });
+            return { why: `${MAX_SERIES} series run already, and the last bare slot is for single runs (${others.map(describeLock).join('; ')})` };
           }
           if (!fs.existsSync(ticketFile)) queueUp();
         }
@@ -730,7 +750,7 @@ function* slotSteps(opts, want, deps) {
         if (deps.gapMs) spinWait(deps.gapMs); // tests: widen the window between looking and taking
         const slot = free[0];
         const at = now();
-        const lock = { slot, command: want.command, what: want.what, toolPid: process.pid, ...owner, ...(want.kind === 'build' ? { build: true } : {}), serverPid: null, port: want.port || null, heapGb: want.heapGb, reserveGb, started: new Date(at).toISOString(), ...(want.place ? { place: true, until: new Date(at + want.place.minutes * 60000).toISOString() } : {}), memory: mem.why };
+        const lock = { slot, command: want.command, what: want.what, toolPid: process.pid, ...owner, ...(want.kind === 'build' ? { build: true } : {}), serverPid: null, port: want.port || null, heapGb: want.heapGb, reserveGb, started: new Date(at).toISOString(), ...(want.place ? { place: true, until: new Date(at + want.place.minutes * 60000).toISOString() } : {}), ...(want.series ? { series: `${process.pid}-${Math.random().toString(36).slice(2, 10)}`, baseGb: reserveGb, until: new Date(at + want.series.minutes * 60000).toISOString() } : {}), memory: mem.why };
         fs.writeFileSync(lockFile(scratch, slot), `${JSON.stringify(lock, null, 2)}\n`, { flag: deps.noExclusive ? 'w' : 'wx' });
         return { slot, lock, mem, gentle };
       };
@@ -753,10 +773,23 @@ function* slotSteps(opts, want, deps) {
           if (released) return;
           released = true;
           here.set(scratch, heldHere(scratch) - 1);
-          const l = readLock(file);
-          if (l && l.toolPid === process.pid) fs.rmSync(file, { force: true });
+          const drop = () => {
+            const l = readTwice(file);
+            if (!l || l.toolPid !== process.pid || want.series && l.series !== got.lock.series) return;
+            if (l.series && lent(l)) fs.writeFileSync(file, `${JSON.stringify(handOver(l), null, 2)}\n`); // the run in it goes on alone
+            else fs.rmSync(file, { force: true });
+          };
+          if (want.series) withMutex(scratch, drop, { now });
+          else drop();
         };
         const update = (fields) => {
+          if (want.series) { // the run in it writes there too
+            withMutex(scratch, () => {
+              const l = readTwice(file);
+              if (l && l.series === got.lock.series) fs.writeFileSync(file, `${JSON.stringify(Object.assign(l, fields), null, 2)}\n`);
+            }, { now });
+            return;
+          }
           Object.assign(got.lock, fields);
           fs.writeFileSync(file, `${JSON.stringify(got.lock, null, 2)}\n`);
         };
@@ -910,6 +943,7 @@ async function acquireAll(opts, want, deps = {}) {
   const totalmem = deps.totalmem || (() => os.totalmem() / 2 ** 30);
   if (!TOOL_LINE.test(deps.commandLine || process.argv.join(' '))) throw new Error('the whole computer is taken with: node tools/headless-test.js whole --what "<why>" --minutes <n> -- <command> (older copies of the tool drop the locks of any other program)');
   if ((deps.env || process.env)[WHOLE_ENV]) throw new Error('this already runs inside a whole turn: a second one would wait for the first for ever');
+  if ((deps.env || process.env)[SERIES_ENV]) throw new Error('this runs inside a series, whose slot a whole turn would wait for for ever');
   if (!deps.manyRuns && heldHere(scratch)) throw new Error('this process already holds a slot: let it go before taking the whole computer');
   const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? WAIT_MIN : opts.wait) * 60000;
   const names = ALL_SLOTS; // whatever the cap
@@ -1056,36 +1090,47 @@ async function acquireAll(opts, want, deps = {}) {
   }
 }
 
-// A run started by the command of a whole turn works in one of that turn's slots (nothing else could be free). Returns
-// null once the turn is over: the run then queues like any other.
-function* borrowSteps(opts, want, deps, id) {
+// ---- a series (`headless-test.js series`): one bare slot, kept for many short runs in a row, since each planted fault that
+// queued by itself waited behind every whole turn. Its lock is a bare run's to everyone else, older copies of this tool
+// too: it counts at its reserve in the memory rule even between two runs, a whole turn waits for it, and one that waits
+// lets no new series start (its ticket is a bare run's). At most MAX_SERIES at once.
+
+// A run started by the command of a whole turn works in one of that turn's slots (nothing else could be free), and a bare
+// run started by a series' command in its slot, one after another. by: 'whole' or 'series'. Returns
+// null once that is over: the run then queues like any other.
+function* borrowSteps(opts, want, deps, id, by) {
   const scratch = opts.scratch;
   const log = deps.log || ((s) => console.error(s));
   const now = deps.now || Date.now;
   const waitMs = opts.noWait ? 0 : (opts.wait === undefined ? WAIT_MIN : opts.wait) * 60000;
   const reserveGb = reserveOf(want);
   const names = slotNames(want.kind, readSettings(scratch));
+  const its = by === 'whole' ? 'this whole turn' : 'this series';
+  // A turn answers for the author's game itself; in a series each run does, as it does alone.
+  const minds = by === 'series' && !want.besideGame;
+  let stood = 0;
   const started = now();
   let said = '';
   // Quiet as outside a turn: while every slot of its kind in this turn is in use, or too little memory is free.
   const alive = deps.alive || pidAlive;
   const least = reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb);
   const plainly = () => {
-    const turn = names.map((n) => readLock(lockFile(scratch, n))).filter((l) => l && l.whole === id);
+    const turn = names.map((n) => readLock(lockFile(scratch, n))).filter((l) => l && l[by] === id);
     return turn.length > 0 && ((deps.freemem || (() => os.freemem() / 2 ** 30))() < least - 1e-9 || turn.every((l) => alive(l.borrower) || alive(l.serverPid)));
   };
   let full = null;
   const listed = steadyList(deps.processes || listProcesses, log, waitMs > 0);
   for (;;) {
-    const still = full && now() - full.at < RECHECK_MS && now() - started < waitMs && orLook(plainly);
+    const stop = minds && gameLook(scratch, { ...deps, small: isSmall(want, reserveGb) });
+    const still = stop || full && now() - full.at < RECHECK_MS && now() - started - stood < waitMs && orLook(plainly);
     const listedAt = Date.now();
     const procs = still ? null : listed();
-    const got = still ? full : !procs ? NO_LIST : withMutex(scratch, () => {
+    const got = stop ? { why: stop.why, game: true } : still ? full : !procs ? NO_LIST : withMutex(scratch, () => {
       const locks = liveLocks(scratch, procs, log, listedAt);
-      const turn = names.map((n) => locks.find((l) => l.slot === n)).filter((l) => l && l.whole === id);
+      const turn = names.map((n) => locks.find((l) => l.slot === n)).filter((l) => l && l[by] === id);
       if (!turn.length) return { over: true };
       const lock = turn.find((l) => !(l.borrower && pidAlive(l.borrower)) && !lent(l, procs));
-      if (!lock) return { why: `every ${want.kind} slot of this whole turn is in use` };
+      if (!lock) return { why: `every ${want.kind} slot of ${its} is in use` };
       const mem = memoryVerdict({
         reserveGb,
         locks: withHeld(locks.filter((l) => l !== lock), procs),
@@ -1103,18 +1148,18 @@ function* borrowSteps(opts, want, deps, id) {
     if (got.over) return null;
     if (got.lock) {
       const file = lockFile(scratch, got.lock.slot);
-      if (want.kind !== 'build') log(`slot ${got.lock.slot} taken inside a whole turn (memory: ${got.mem.why})`);
+      if (want.kind !== 'build') log(`slot ${got.lock.slot} taken inside ${its} (memory: ${got.mem.why})`);
       // Changes the lock as it now stands: the turn may have ended meanwhile and left the lock to this run.
       const change = (inTurn, alone) => withMutex(scratch, () => {
         const l = readTwice(file);
-        if (l && l.whole === id && l.borrower === process.pid) fs.writeFileSync(file, `${JSON.stringify(Object.assign(l, inTurn), null, 2)}\n`);
-        else if (l && !l.whole && l.toolPid === process.pid) {
+        if (l && l[by] === id && l.borrower === process.pid) fs.writeFileSync(file, `${JSON.stringify(Object.assign(l, inTurn), null, 2)}\n`);
+        else if (l && !l[by] && l.toolPid === process.pid) {
           if (alone) fs.writeFileSync(file, `${JSON.stringify(Object.assign(l, alone), null, 2)}\n`);
           else fs.rmSync(file, { force: true });
         }
       }, { now });
       const update = (fields) => change(fields, fields);
-      const free = () => change({ borrower: null, borrowed: undefined, serverPid: null, heapGb: undefined, reserveGb: 0, port: null }, null);
+      const free = () => change({ borrower: null, borrowed: undefined, serverPid: null, heapGb: undefined, reserveGb: got.lock.baseGb || 0, port: null }, null);
       process.once('exit', free);
       const release = () => {
         process.removeListener('exit', free);
@@ -1122,12 +1167,14 @@ function* borrowSteps(opts, want, deps, id) {
       };
       return { slot: got.lock.slot, server: slotServer(scratch, got.lock.slot), lockFile: file, lock: got.lock, update, release };
     }
-    if (now() - started >= waitMs) throw Object.assign(new Error(`no ${want.kind} slot inside this whole turn: ${got.why}`), { slotBusy: true });
+    if (now() - started - stood >= waitMs) throw Object.assign(new Error(`no ${want.kind} slot inside ${its}: ${got.why}`), { slotBusy: true });
     if (got.why !== said) {
-      log(`waiting for a ${want.kind} slot inside this whole turn: ${got.why}`);
+      log(`waiting for a ${want.kind} slot inside ${its}: ${got.why}`);
       said = got.why;
     }
+    const from = now();
     yield deps.pollMs || POLL_MS;
+    if (got.game) stood += now() - from;
   }
 }
 
@@ -1306,7 +1353,7 @@ function status(scratch, deps = {}) {
 module.exports = {
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, SHORT_MS,
-  authorsGame, locksNow, gameLook, setGentle, SMALL_GB, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, KEEP_MS, PIECE_MINUTES, IDLE_MS, treeGb, prepareSlotFolder, slotServer, lockFile, status,
+  authorsGame, locksNow, gameLook, setGentle, SMALL_GB, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, SERIES_ENV, MAX_SERIES, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, KEEP_MS, PIECE_MINUTES, IDLE_MS, treeGb, prepareSlotFolder, slotServer, lockFile, status,
 };
 
 if (require.main === module) {

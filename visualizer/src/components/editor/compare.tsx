@@ -6,6 +6,7 @@ import { LoaderCircle, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { diffLines, foldDiff } from './diff'
+import { mixedEndings } from './json-text'
 
 export interface FileChange {
   /** From the repository's root. */
@@ -30,6 +31,9 @@ export function Compare({ change }: { change: FileChange }) {
           {change.before === null ? 'new file' : change.after === null ? 'file goes' : ''} <span className="text-raw">+{count('new')}</span> <span className="text-destructive">−{count('gone')}</span>
         </span>
       </figcaption>
+      {change.before !== null && change.after !== null && mixedEndings(change.before) && !mixedEndings(change.after) && (
+        <p className="border-b px-3 py-1.5 text-xs text-muted-foreground">The lines of this file end in two ways, Windows’ and Unix’. After the save they all end alike, so git will show more lines than stand here.</p>
+      )}
       <pre className="max-h-96 overflow-auto py-1 font-mono text-xs leading-relaxed" tabIndex={0} aria-label={`Changes in ${change.file}`}>
         {folded.map((l, i) =>
           l === null ? (
