@@ -41,6 +41,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/
    ```bash
    node tools/verify.js --changed
    ```
+   Its checks run side by side, so a new one may only read files.
    When modifying `suite/` or `fixes/`, also build and test with JDK 21:
    ```bash
    sh ./suite/gradlew -p suite build
@@ -102,7 +103,9 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 
 ## Editor Tests
 
-`tools/test-editors.js`, a check of `node tools/verify.js`, runs the tests of the visualizer's data editors ([shared pieces](../../visualizer/src/components/editor/README.md)) against the suite's schemas and samples. A changed schema that an editor can't follow fails it, on GitHub too.
+`tools/test-editors.js`, a check of `node tools/verify.js`, runs every `*.test.ts` under `visualizer/src/`, mostly those of the data editors ([shared pieces](../../visualizer/src/components/editor/README.md)) against the suite's schemas and samples. A changed schema that an editor can't follow fails it, on GitHub too.
+
+`verify.js --changed` runs them only if the branch changed something in that file's `COVERS`. A run fails if the tests open or import a file that isn't listed there: add it.
 
 ## Safety, Hygiene & Worktree Gotchas
 
