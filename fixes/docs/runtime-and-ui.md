@@ -68,7 +68,9 @@ Left to chance (no pause, no Fixes, starts taken in turn), 60 starts with Create
 
 `create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (2026-12-22), `create:wrench` and `create:potato_cannon` (2026-12-23), all on Java 25. **This cause is very likely, not proven, for them:** the forced loss gives the same error from the same place, `create:wrench` among them, and Create Deco 2.1.3 was loaded in the last four (the first one's log is gone). None of their logs records which items were registered.
 
-**The silent loss happened here too.** Of 257 kept logs, two show a session with exactly one Create item missing: `create:steam_engine` (2026-12-18) and `create:mechanical_mixer` (2026-12-22, a world open for two seconds). Both sessions ended in a crash of another cause. The mark to search a log for is `Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: create:<item>`, on that item's recipe and loot table.
+**The silent loss happened here too.** Of 257 kept logs, two show a session with exactly one Create item missing: `create:steam_engine` (2026-12-18) and `create:mechanical_mixer` (2026-12-22, a world open for two seconds). Both sessions ended in a crash of another cause. 
+
+**Looking for a loss by hand, without this fix:** the mark is `Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: create:<item>`. It is written while a world's data loads, so in a world just opened it comes too late, and nothing shows earlier (both logs compared with 19 healthy ones). The "Create New World" screen loads the same data before any world exists: open it, search `latest.log`, cancel, and restart the game on a hit. An item with neither recipe nor loot table leaves no mark.
 
 An early check then compared the registry with `Registrate.getAll`, which reads the damaged table, so its silence proved nothing.
 
