@@ -18,7 +18,7 @@ depends_on:
 
 One staff can be made and cast in survival with nothing given by command. **Everything here is a placeholder:** the tool, the two stations, the shapes, the recipes, the glyph and the cut stand in until the author decides them. The systems under them (Cantrip's outcomes and conditions, Stint's carving and tracing) are the real ones.
 
-It needs Cantrip `0.13.0` and Stint `0.14.0`. Without either, the scripts register nothing and do nothing. The data files have no such guard: the game logs the items it does not know. Install both jars with this.
+It needs Cantrip `0.13.0` and Stint `0.14.0`; with Stint `0.19.0` the staff is of its log's wood too. Without Cantrip or Stint, the scripts register nothing and do nothing. The data files have no such guard: the game logs the items it does not know. Install both jars with this.
 
 ## The way
 
@@ -45,7 +45,7 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 ## What it does not do yet
 
 - **A staff left in the tracing table is anyone's.** A line begun and left keeps the staff in the table. The next player can finish the line and is given the staff, or breaks the table and picks it up.
-- **The wood is always plain.** The sequence already names `placed_from` as the log, and Stint does not hand that name on yet.
+- **The wood is plain before Stint `0.19.0`.** The sequence reads the log by the name `placed`, which older versions do not know: Cantrip then makes a plain staff and says so once in the server's log.
 - **One shape, one glyph, one cut.** Choosing is the staff workshop's work. `stave_2` has a pattern and no way to be picked.
 - **No recharge site.** The tag `cantrip:recharge_sites` is empty. Attuning at the workstation fills a staff.
 

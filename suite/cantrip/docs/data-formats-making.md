@@ -104,7 +104,7 @@ Both answer on the server only.
 
 ## Mistakes in a file
 
-A rule with a missing or unknown setting refuses the file at load, with the reason. Frames, glyphs and the rest are read after rules may be, so a name that no file has is found when the outcome first runs: it does nothing, and says so once in the server's log. The same holds for a `from` or `log` that names nothing, and for an outcome with no staff or raw gem to work on.
+A rule with a missing or unknown setting refuses the file at load, with the reason. Frames, glyphs and the rest are read after rules may be, so a name that no file has is found when the outcome first runs: it does nothing, and says so once in the server's log. The same holds for a `from` that names nothing, and for an outcome with no staff or raw gem to work on. A `log` that names nothing is said too, and the staff is of plain wood.
 
 ## The broken staff
 
