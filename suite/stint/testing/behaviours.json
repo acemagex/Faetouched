@@ -321,6 +321,11 @@
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     },
     {
+      "name": "station-broken-by-hand",
+      "says": "a station is broken by the player at it, or by anyone once nobody is, and what was laid in lies there; a harvested target stays shut",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
       "name": "paying-ends-its-own",
       "says": "a stint begun from inside another's paying on the same target is neither ended nor emptied by it",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
@@ -339,6 +344,11 @@
       "name": "pays-with-its-target",
       "says": "while a stint that harvests nothing pays, an outcome may take its target for the player paid, and for nobody else (0.17.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
+      "name": "unpaid-is-not-over",
+      "says": "a stint whose own pay could not be taken gives nothing, keeps what was laid in and waits for the next touch (0.17.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     }
   ]
 }

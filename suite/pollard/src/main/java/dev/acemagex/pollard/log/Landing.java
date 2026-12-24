@@ -37,7 +37,7 @@ public final class Landing {
             // it turned about the edge of its foot, and with roots under it lies that much farther out
             final double out = timber.radius(0) / 16.0 + tree.getDestroyData().getRelativeCutPos().getY();
             final Vec3 at = tree.position().relative(timber.toward(), out);
-            if (!lay(level, timber, at)) Logs.drop(level, timber, wood -> true, at, ItemStack.EMPTY);
+            if (!lay(level, timber, at)) Logs.drop(level, timber, timber.wood(), at, ItemStack.EMPTY);
         });
     }
 

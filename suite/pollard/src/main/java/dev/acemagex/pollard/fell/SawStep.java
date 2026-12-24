@@ -3,12 +3,17 @@ package dev.acemagex.pollard.fell;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.heddle.api.GameCauses;
+import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.TouchActor;
+import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.pollard.item.PollardSounds;
 import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.Keys;
 import dev.acemagex.pollard.rules.Saw;
 import dev.acemagex.pollard.rules.Tool;
 import dev.acemagex.pollard.rules.Worked;
+import dev.acemagex.pollard.tree.Felling;
 import dev.acemagex.pollard.tree.Trunk;
 import dev.acemagex.stint.api.StepAct;
 import dev.acemagex.stint.api.StepContext;
@@ -28,6 +33,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -44,8 +50,10 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
     static final String WHOLE = "whole";
     static final String START = "start";
     static final String SIDE = "side";
+    private static final String FORTUNE = "fortune";
 
     private static final long STILL = -1;
+    private static final int UNCUT = -1;
     private static final ResourceLocation CREAKS = ResourceLocation.fromNamespaceAndPath("pollard", "saw/creaks");
     private static final ResourceLocation GONE = ResourceLocation.fromNamespaceAndPath("pollard", "saw/gone");
     private static final Set<String> KEYS = Set.of("tool");
@@ -56,18 +64,24 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
     }
 
     /**
-     * @param done  the ticks sawn before the hold there is now, or in all when nobody saws
-     * @param whole the ticks it takes to saw right through; 0 before the step has begun
-     * @param start when the hold began, {@link #STILL} when nobody saws
-     * @param side  the side it is sawn from
+     * @param done    the ticks sawn before the hold there is now, or in all when nobody saws
+     * @param whole   the ticks it takes to saw right through; 0 before the step has begun
+     * @param start   when the hold began, {@link #STILL} when nobody saws
+     * @param side    the side it is sawn from
+     * @param fortune the level of Fortune on the tool that made the cut, {@link #UNCUT} until it is made
      */
-    public record State(int done, int whole, long start, Direction side) {
-        private static final State NONE = new State(0, 0, STILL, Direction.NORTH);
+    public record State(int done, int whole, long start, Direction side, int fortune) {
+        private static final State NONE = begun(0, Direction.NORTH);
         private static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf(DONE).forGetter(State::done),
                 Codec.INT.fieldOf(WHOLE).forGetter(State::whole),
                 Codec.LONG.fieldOf(START).forGetter(State::start),
-                Direction.CODEC.fieldOf(SIDE).forGetter(State::side)).apply(i, State::new));
+                Direction.CODEC.fieldOf(SIDE).forGetter(State::side),
+                Codec.INT.optionalFieldOf(FORTUNE, UNCUT).forGetter(State::fortune)).apply(i, State::new));
+
+        static State begun(final int whole, final Direction side) {
+            return new State(0, whole, STILL, side, UNCUT);
+        }
 
         boolean sawing() {
             return start != STILL;
@@ -78,11 +92,15 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
         }
 
         State from(final long now) {
-            return new State(done, whole, now, side);
+            return new State(done, whole, now, side, fortune);
         }
 
         State still(final int ticks) {
-            return new State(ticks, whole, STILL, side);
+            return new State(ticks, whole, STILL, side, fortune);
+        }
+
+        State cut(final int with) {
+            return new State(done, whole, start, side, with);
         }
     }
 
@@ -127,7 +145,7 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
         // with no notch cut, from where the player stands
         final Direction side = Worked.of(ctx.record()).notch().map(Direction::getOpposite)
                 .orElseGet(() -> ctx.player().map(p -> tree.get().bark().before(p.position())).orElse(Direction.NORTH));
-        ctx.state(new State(0, Saw.whole(tree.get().radius()), STILL, side));
+        ctx.state(State.begun(Saw.whole(tree.get().radius()), side));
         ctx.touch();
         ctx.player().ifPresent(p -> p.displayClientMessage(Component.translatable("pollard.saw.begin"), true));
     }
@@ -155,10 +173,21 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
             ctx.refuse(Component.translatable("pollard.saw.tool"));
             return;
         }
+        final Optional<Component> no = refusal(ctx);
+        if (no.isPresent()) {
+            ctx.refuse(no.get());
+            return;
+        }
         final State next = state.from(ctx.now());
         ctx.state(next);
         ctx.touch();
         ctx.choreograph(CREAKS, (int) (next.saw().creaks() - ctx.now()), new CompoundTag());
+    }
+
+    /** Whoever takes the work up from another was never asked whether they may break this tree: asked before they cut it, and not only when it is to fall. */
+    private static Optional<Component> refusal(final StepContext<Settings, State> ctx) {
+        return ctx.player().flatMap(p -> Trunk.of(ctx.level(), ctx.record())
+                .flatMap(tree -> HeddleApi.actions().mayTouch(new TouchActor.Player(p), ctx.level(), tree.base(), TouchKind.BREAK, GameCauses.BREAK).reason()));
     }
 
     private static void letGo(final StepContext<Settings, State> ctx, final State state) {
@@ -172,9 +201,17 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
         }
     }
 
-    /** The back cut is made: it wears the tool as much as Dynamic Trees has chopping wear an axe by a trunk's thickness. */
+    /**
+     * The back cut is made: it wears the tool as much as Dynamic Trees has chopping wear an axe by a trunk's thickness. Its
+     * Fortune is noted first, as chopping looks at it before the wear: this may be the last the tool can do, and wedges may
+     * be driven with another.
+     */
     private static void through(final StepContext<Settings, State> ctx, final double score) {
-        ctx.player().ifPresent(p -> Trunk.of(ctx.level(), ctx.record()).ifPresent(tree -> p.getMainHandItem().hurtAndBreak(Math.max(1, tree.radius() / 2), p, EquipmentSlot.MAINHAND)));
+        ctx.player().ifPresent(p -> Trunk.of(ctx.level(), ctx.record()).ifPresent(tree -> {
+            final ItemStack tool = p.getMainHandItem();
+            ctx.state(ctx.state().cut(Felling.fortune(ctx.level(), tool)));
+            tool.hurtAndBreak(Math.max(1, tree.radius() / 2), p, EquipmentSlot.MAINHAND);
+        }));
         ctx.pass(score);
     }
 
@@ -221,7 +258,9 @@ public final class SawStep implements StepType<SawStep.Settings, SawStep.State, 
 
     @Override
     public Map<String, Double> numbers(final Settings settings, final State state) {
-        return state.whole() == 0 ? Map.of() : Map.of(Worked.HINGE, 1 - state.done() / (double) state.whole());
+        if (state.whole() == 0) return Map.of();
+        final double hinge = 1 - state.done() / (double) state.whole();
+        return state.fortune() == UNCUT ? Map.of(Worked.HINGE, hinge) : Map.of(Worked.HINGE, hinge, Worked.FORTUNE, (double) state.fortune());
     }
 
     @Override

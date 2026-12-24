@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ class WorkedTest {
 
     private static final ResourceLocation TRACE = ResourceLocation.parse("stint:trace");
     private static final double NORTH = Direction.NORTH.get3DDataValue();
+    private static final OptionalInt NO_CUT = OptionalInt.empty();
 
     private static StepView step(final ResourceLocation type, final OptionalDouble score, final Map<String, Double> numbers) {
         return (StepView) Proxy.newProxyInstance(WorkedTest.class.getClassLoader(), new Class<?>[] {StepView.class}, (self, method, args) -> switch (method.getName()) {
@@ -50,12 +52,13 @@ class WorkedTest {
 
     @Test
     void itIsReadFromTheStepsThatTellOfIt() {
-        assertEquals(new Worked(Optional.empty(), 0, 1), worked(mark()));
-        assertEquals(new Worked(Optional.of(Direction.NORTH), 0, 1), worked(mark(), step(TRACE, OptionalDouble.empty(), Map.of("face", NORTH))));
-        assertEquals(new Worked(Optional.of(Direction.NORTH), 0.8, 0.25), worked(mark(), notch(0.8), saw(0.25)));
-        assertEquals(new Worked(Optional.of(Direction.NORTH), 0.8, 1), worked(mark(), notch(0.8), step(Worked.SAW, OptionalDouble.empty(), Map.of())), "a back cut not begun");
+        assertEquals(new Worked(Optional.empty(), 0, 1, NO_CUT), worked(mark()));
+        assertEquals(new Worked(Optional.of(Direction.NORTH), 0, 1, NO_CUT), worked(mark(), step(TRACE, OptionalDouble.empty(), Map.of("face", NORTH))));
+        assertEquals(new Worked(Optional.of(Direction.NORTH), 0.8, 0.25, NO_CUT), worked(mark(), notch(0.8), saw(0.25)));
+        assertEquals(new Worked(Optional.of(Direction.NORTH), 0.8, 1, NO_CUT), worked(mark(), notch(0.8), step(Worked.SAW, OptionalDouble.empty(), Map.of())), "a back cut not begun");
+        assertEquals(OptionalInt.of(3), worked(mark(), step(Worked.SAW, OptionalDouble.of(1), Map.of(Worked.HINGE, 0.2, Worked.FORTUNE, 3.0))).fortune());
         // paths that lie on no one side, or on the ground, are no notch
-        assertEquals(new Worked(Optional.empty(), 0, 1), worked(step(TRACE, OptionalDouble.of(1), Map.of())));
+        assertEquals(new Worked(Optional.empty(), 0, 1, NO_CUT), worked(step(TRACE, OptionalDouble.of(1), Map.of())));
         assertEquals(Optional.empty(), worked(step(TRACE, OptionalDouble.of(1), Map.of("face", 1.0))).notch());
     }
 

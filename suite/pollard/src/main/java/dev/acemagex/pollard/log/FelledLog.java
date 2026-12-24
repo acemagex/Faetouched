@@ -1,6 +1,8 @@
 package dev.acemagex.pollard.log;
 
+import com.dtteam.dynamictrees.tree.species.Species;
 import dev.acemagex.pollard.rules.Timber;
+import dev.acemagex.pollard.tree.Felling;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -123,13 +125,12 @@ public final class FelledLog extends Entity {
         return chopped >= 1;
     }
 
-    /** One of its limbs comes off, and its wood drops where it was cut. */
+    /** One of its limbs comes off, and its wood drops where it was cut; what is too little for a stick stays with the log. */
     void limb(final Timber.Cut cut, final int limb, final ItemStack tool) {
         if (timber == null || !(level() instanceof ServerLevel level)) return;
         final Timber was = timber;
         final Vec3 at = position().add(was.lying(cut.at()));
-        timber(was.without(limb));
-        Logs.drop(level, was, b -> b.limb() == limb, at, tool);
+        timber(was.without(limb).sparing(Logs.drop(level, was, was.off(limb), at, tool)));
         Handling.splinters(level, was, at);
     }
 
@@ -140,13 +141,14 @@ public final class FelledLog extends Entity {
         if (rest == null) return;
         final Timber was = timber;
         final Vec3 at = position();
-        final Timber butt = was.below(up);
+        final List<Timber> pieces = was.cut(up, Felling.least(Species.findSpecies(was.species())));
+        final Timber butt = pieces.get(0);
         rest.chopped = chopped;
-        rest.timber(was.above(up));
+        rest.timber(pieces.get(1));
         rest.setPos(at.add(was.offset(up)));
         timber(butt);
         setPos(at.add(0, was.rests() - butt.rests(), 0));
-        level.addFreshEntity(rest);
+        if (!level.addFreshEntity(rest)) Logs.drop(level, pieces.get(1), pieces.get(1).wood(), rest.position(), ItemStack.EMPTY);
         Handling.splinters(level, was, at.add(was.lying(cut.at())));
     }
 

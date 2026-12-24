@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -49,8 +50,9 @@ public final class Felling {
      * @param lies   whether its stem is left lying as a log, with the limbs that do not break; else all its wood drops
      * @param actor  who fells it, null when nobody does
      * @param asker  the cause named to the guards
+     * @param cutWith the level of Fortune on the tool it was cut with, when that is not the one in the actor's hand
      */
-    public static Optional<Component> fell(final Trunk tree, final Direction toward, final boolean lies, @Nullable final ServerPlayer actor, final ResourceLocation asker) {
+    public static Optional<Component> fell(final Trunk tree, final Direction toward, final boolean lies, @Nullable final ServerPlayer actor, final ResourceLocation asker, final OptionalInt cutWith) {
         if (toward.getAxis().isVertical()) throw new IllegalArgumentException("a tree falls to a side, not " + toward);
         final ServerLevel level = tree.level();
         final Verdict may = HeddleApi.actions().mayTouch(actor == null ? new TouchActor.None() : new TouchActor.Player(actor), level, tree.base(), TouchKind.BREAK, asker);
@@ -70,7 +72,8 @@ public final class Felling {
         final Limbs limbs = Limbs.of(wood);
         // asked once the tree is out of the world, so it cannot be in its own way; what gives no sticks does not break
         final BitSet broken = cut.species.getFamily().getStick(1).isEmpty() ? new BitSet() : limbs.broken(toward, at -> solid(level, cut.cutPos.offset(at)));
-        final FallingTreeEntity falling = FallingTreeEntity.dropTree(level, cut, gives(level, cut, broken, lies, actor == null ? ItemStack.EMPTY : actor.getMainHandItem()),
+        final ItemStack tool = actor == null ? ItemStack.EMPTY : actor.getMainHandItem();
+        final FallingTreeEntity falling = FallingTreeEntity.dropTree(level, cut, gives(level, cut, broken, lies, tool, cutWith.orElseGet(() -> fortune(level, tool))),
                 FallingTreeEntity.DestroyType.HARVEST);
         if (lies && falling != null) Landing.leaves(falling, Timber.felled(cut.species.getRegistryName(), toward, wood, limbs, broken));
         return Optional.empty();
@@ -83,21 +86,37 @@ public final class Felling {
         return !state.is(BlockTags.LEAVES) && state.isCollisionShapeFullBlock(level, pos);
     }
 
-    /** What so much wood of a tree gives, in voxels by kind of branch, as Dynamic Trees gives it for this tool. */
-    public static List<ItemStack> wood(final ServerLevel level, final Species species, final int[] voxels, final ItemStack tool) {
-        final NetVolumeNode.Volume volume = new NetVolumeNode.Volume();
-        for (int i = 0; i < voxels.length; i++) volume.addVolume(voxels[i], i);
-        volume.multiplyVolume(luck(level, tool));
-        return species.getBranchesDrops(level, volume, tool);
+    /** What some wood gave, and how much of it was too little for one more stick, in voxels by kind of branch. */
+    public record Given(List<ItemStack> stacks, int[] left) {
     }
 
-    private static double luck(final ServerLevel level, final ItemStack tool) {
-        return 1 + 0.25 * ItemUtils.getEnchantmentLevel(Enchantments.FORTUNE, tool, level.registryAccess());
+    /** What so much wood of a tree gives, in voxels by kind of branch, as Dynamic Trees gives it for this tool. */
+    public static Given wood(final ServerLevel level, final Species species, final int[] voxels, final ItemStack tool) {
+        final NetVolumeNode.Volume volume = new NetVolumeNode.Volume();
+        for (int i = 0; i < voxels.length; i++) volume.addVolume(voxels[i], i);
+        volume.multiplyVolume(luck(fortune(level, tool)));
+        // Dynamic Trees works the volume by its own factors in place
+        final List<ItemStack> stacks = species.getBranchesDrops(level, volume, tool);
+        return new Given(stacks, WoodShare.left(voxels, volume.getRawVolumesArray(), least(species)));
+    }
+
+    /** The voxels in the smallest thing a tree's wood gives. */
+    public static int least(final Species species) {
+        return species.getFamily().getStick(1).isEmpty() ? WoodShare.LOG : WoodShare.STICK;
+    }
+
+    /** The level of Fortune a tool cuts wood with. */
+    public static int fortune(final ServerLevel level, final ItemStack tool) {
+        return ItemUtils.getEnchantmentLevel(Enchantments.FORTUNE, tool, level.registryAccess());
+    }
+
+    private static double luck(final int fortune) {
+        return 1 + 0.25 * fortune;
     }
 
     /** What the tree gives when it is down: the broken wood as sticks, and the kept wood as Dynamic Trees gives it for this tool, unless that is left lying. */
-    private static List<ItemStack> gives(final ServerLevel level, final BranchDestructionData cut, final BitSet broken, final boolean lies, final ItemStack tool) {
-        final double luck = luck(level, tool);
+    private static List<ItemStack> gives(final ServerLevel level, final BranchDestructionData cut, final BitSet broken, final boolean lies, final ItemStack tool, final int fortune) {
+        final double luck = luck(fortune);
         final NetVolumeNode.Volume whole = cut.woodVolume;
         final NetVolumeNode.Volume kept = copy(whole);
         // on the cut tree's own volume, as Dynamic Trees does it: the hurt and the sound of the fall go by it

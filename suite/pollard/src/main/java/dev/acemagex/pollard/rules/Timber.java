@@ -1,6 +1,7 @@
 package dev.acemagex.pollard.rules;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.HashMap;
@@ -83,6 +84,8 @@ public final class Timber {
     private static final String SPECIES = "species";
     private static final String TOWARD = "toward";
     private static final String WOOD = "wood";
+    private static final String SPARE = "spare";
+    private static final int[] NONE = {};
     private static final int INTS = 3;
     private static final int MIDDLE = 128;
 
@@ -91,11 +94,18 @@ public final class Timber {
     private final List<Block> blocks;
     private final List<Block> stem;
     private final double rests;
+    /** What its wood is reckoned at beyond its blocks, by kind, in voxels: what was left over of wood that came off. Less than nothing where another piece has some of it. */
+    private final int[] spare;
 
     private Timber(final ResourceLocation species, final Direction toward, final List<Block> blocks) {
+        this(species, toward, blocks, NONE);
+    }
+
+    private Timber(final ResourceLocation species, final Direction toward, final List<Block> blocks, final int[] spare) {
         this.species = species;
         this.toward = toward;
         this.blocks = List.copyOf(blocks);
+        this.spare = spare.clone();
         this.stem = this.blocks.stream().filter(b -> b.limb() == 0).toList();
         if (stem.isEmpty() || !stem.get(0).at().equals(BlockPos.ZERO)) throw new IllegalArgumentException("a log begins with its lowest block, at 0 0 0");
         if (toward.getAxis().isVertical()) throw new IllegalArgumentException("a log lies along the ground, not " + toward);
@@ -172,6 +182,21 @@ public final class Timber {
         final int[] out = new int[blocks.stream().mapToInt(Block::kind).max().orElseThrow() + 1];
         blocks.stream().filter(of).forEach(b -> out[b.kind()] += WoodShare.voxels(b.radius()));
         return out;
+    }
+
+    /** All the wood it gives, by kind, in voxels: its blocks, and what was left over of what came off. */
+    public int[] wood() {
+        return WoodShare.sum(voxels(b -> true), spare);
+    }
+
+    /** The wood that comes off with a limb: its own, and what was left over before. */
+    public int[] off(final int limb) {
+        return WoodShare.sum(voxels(b -> b.limb() == limb), spare);
+    }
+
+    /** The same log with so much wood left over. */
+    public Timber sparing(final int[] left) {
+        return new Timber(species, toward, blocks, left);
     }
 
     // ---- where it lies ---------------------------------------------------------------------------------------------------
@@ -255,6 +280,27 @@ public final class Timber {
         return new Timber(species, toward, parted(blocks.stream().filter(b -> b.limb() != limb).toList(), gone));
     }
 
+    /**
+     * A trimmed log cut in two this many blocks up: the butt, then the other piece. The butt's wood comes to whole sticks and
+     * the other piece has the rest, so however often a log is cut its pieces give what it would have given.
+     *
+     * @param least the voxels of the smallest thing its wood gives
+     */
+    public List<Timber> cut(final int up, final int least) {
+        final Timber butt = below(up);
+        final Timber top = above(up);
+        final int[] own = butt.voxels(b -> true);
+        final int[] reckoned = WoodShare.sum(own, spare);
+        final int[] keeps = new int[reckoned.length];
+        final int[] over = new int[reckoned.length];
+        for (int i = 0; i < reckoned.length; i++) {
+            final int whole = Math.max(0, reckoned[i]) / least * least;
+            keeps[i] = whole - (i < own.length ? own[i] : 0);
+            over[i] = reckoned[i] - whole;
+        }
+        return List.of(butt.sparing(keeps), top.sparing(over));
+    }
+
     /** The butt of a trimmed log cut in two this many blocks up. */
     public Timber below(final int up) {
         final List<Block> kept = share(up, true);
@@ -301,6 +347,7 @@ public final class Timber {
         out.putString(SPECIES, species.toString());
         out.putString(TOWARD, toward.getSerializedName());
         out.putIntArray(WOOD, wood);
+        if (Arrays.stream(spare).anyMatch(v -> v != 0)) out.putIntArray(SPARE, spare);
         return out;
     }
 
@@ -316,6 +363,6 @@ public final class Timber {
             blocks.add(new Block(at, wood[i] >>> 24, wood[i + 1], wood[i + 2] & 0xFF, wood[i + 2] >>> 8));
         }
         final Block foot = blocks.get(0);
-        return foot.limb() == 0 && foot.at().equals(BlockPos.ZERO) ? Optional.of(new Timber(species, toward, blocks)) : Optional.empty();
+        return foot.limb() == 0 && foot.at().equals(BlockPos.ZERO) ? Optional.of(new Timber(species, toward, blocks, tag.getIntArray(SPARE))) : Optional.empty();
     }
 }

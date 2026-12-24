@@ -20,7 +20,7 @@ relates_to:
 
 A tree is felled through a [Stint](../../stint/docs/index.md) record. Stint keeps the work, says who holds it, and lets anybody go on with it once the last one has left. Pollard adds what is a tree's own: a path to trace and two steps.
 
-**To begin:** sneak and right-click the foot of a trunk with an axe. A click without both begins nothing, so the axe, the saw and every other tool do what they always did; on a tree that is being worked on, any click nothing else takes joins in. A guard or a claim that refuses the felling refuses it here, before the work, and is asked again at the end.
+**To begin:** sneak and right-click the foot of a trunk with an axe. A click without both begins nothing, so the axe, the saw and every other tool do what they always did; on a tree that is being worked on, any click nothing else takes joins in. A guard that refuses the felling refuses it here, before the work, and is asked again at the first stroke of the saw (whoever took the work up from another was not asked yet) and at the end. **A claim that hears only the game's break event** is asked at the end alone, since that event says the block breaks now. Where it refuses, the tree stands with all the work on it, and the next click fells it once it may be felled.
 
 **Chopping it after all:** whoever works on the tree may chop it the ordinary way, at any height and through its bark, and so may anybody once nobody is at it. Nobody else may until then (`tree/Chopped`). However it goes, by fire and by command too, the work on it is over.
 
@@ -66,7 +66,7 @@ Hold the use button on the back of the trunk. **Everything follows from the time
 - **Time:** 7 ticks for each pixel of the trunk's radius, 48 at least. A trunk one block thick takes 56.
 - **Looking away** lets go. **Anything else that ends the hold**, as walking off, a menu, leaving the game or another tool in the hand, leaves the cut where it is, and no further than where the creak begins: whoever goes on has all of the creak to let go in.
 - **Wear:** the cut costs the tool half the trunk's radius, as chopping costs an axe.
-- **Number:** `hinge`, the share that is left.
+- **Numbers:** `hinge`, the share that is left; `fortune`, once the cut is made, the level of Fortune on the tool that made it. The tree's wood goes by that level, as chopping goes by the axe before its wear, whatever is in the hand when it falls.
 
 ## The Wedges: `pollard:wedges`
 

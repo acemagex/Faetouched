@@ -193,7 +193,7 @@ final class LogRows {
                 s.fallen(() -> {
                     final Timber timber = wood(s.log());
                     int worth = fell[1];
-                    for (final ItemStack stack : Felling.wood(s.level, Scene.species("oak"), timber.voxels(b -> true), new ItemStack(Items.IRON_AXE))) worth += stack.getCount() * (stack.is(Items.STICK) ? 1 : 8);
+                    for (final ItemStack stack : Felling.wood(s.level, Scene.species("oak"), timber.wood(), new ItemStack(Items.IRON_AXE)).stacks()) worth += stack.getCount() * (stack.is(Items.STICK) ? 1 : 8);
                     s.check(worth == chopped[0] * 8 + chopped[1], "chopped it is worth " + (chopped[0] * 8 + chopped[1]) + " sticks, as a log with what broke " + worth);
                     s.check(!timber.limbs().isEmpty(), "not one limb of a grown oak is left");
                     s.ok();
@@ -326,8 +326,8 @@ final class LogRows {
         s.check(wood(a.log).limbs().isEmpty(), "it still has " + wood(a.log).limbs());
         s.check(step(s, a.log, "limb") == StepState.PASSED && step(s, a.log, "buck") == StepState.PENDING, "with its limbs off its stem is not next");
         s.check(a.wear() == 2 * LIMBS, "three limbs wear the axe by " + a.wear());
-        // 4,800 voxels a limb
-        s.gave(Items.OAK_LOG, LIMBS, LIMBS + BROKEN);
+        // 4,800 voxels a limb: a log, a stick and a bit, and the three bits together are one stick more
+        s.gave(Items.OAK_LOG, LIMBS, LIMBS + 1 + BROKEN);
         a.hold(PickPhase.SAMPLES, a.stem(4));
         s.later(THE_STEM + NOTICED, () -> {
             s.check(s.logs().size() == 1, "the hold that took its last limb off cut on into its stem");
@@ -339,7 +339,7 @@ final class LogRows {
     private static void bucked(final Scene s) {
         down(s, whole -> {
             final FelledLog log = trimmed(s, whole);
-            final int wood = Arrays.stream(wood(log).voxels(b -> true)).sum();
+            final int wood = Arrays.stream(wood(log).wood()).sum();
             final Vec3 at = log.position();
             final Hand a = new Hand(s, "pollard_a", log);
             a.click();
@@ -353,7 +353,7 @@ final class LogRows {
                 final FelledLog top = pieces.stream().filter(l -> l != log).findFirst().orElseThrow();
                 s.check(log.position().equals(at) && top.position().distanceTo(at.add(0, 0, -3)) < 1e-3 && wood(top).length() == LONG - 3,
                         "the other piece is " + wood(top).length() + " long and lies " + top.position().subtract(at) + " from the butt");
-                s.check(pieces.stream().mapToInt(l -> Arrays.stream(wood(l).voxels(b -> true)).sum()).sum() == wood, "cutting it lost wood");
+                s.check(pieces.stream().mapToInt(l -> Arrays.stream(wood(l).wood()).sum()).sum() == wood, "cutting it lost wood");
                 s.check(a.wear() == 4, "the cut wears the axe by " + a.wear());
                 a.hold(PickPhase.SAMPLES, a.stem(1));
                 s.later(THE_STEM + NOTICED, () -> {

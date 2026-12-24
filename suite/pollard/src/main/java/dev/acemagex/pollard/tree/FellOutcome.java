@@ -15,6 +15,7 @@ import dev.acemagex.pollard.rules.Toward;
 import dev.acemagex.pollard.rules.Worked;
 import dev.acemagex.stint.api.StintApi;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
  * {@code "toward"} is {@code north}, {@code east}, {@code south}, {@code west}, {@code lean} (where it leans; the default),
  * {@code away} (the way the player faces) or {@code aimed} (what the notch and the hinge of its stint make of its lean).
  * With {@code "log": true} its stem is left lying to be worked up; else all its wood drops, as when it is chopped. Where no
- * tree stands nothing happens.
+ * tree stands nothing happens. Where the tree may not be felled it stands, and so does the stint that pays with it.
  */
 public record FellOutcome(Toward toward, boolean lies, JsonElement source) implements Outcome {
 
@@ -51,11 +52,12 @@ public record FellOutcome(Toward toward, boolean lies, JsonElement source) imple
         final Optional<BlockPos> at = ctx.target().<BlockPos>flatMap(t -> t.identity().id() instanceof TargetId.AtBlock b ? Optional.of(b.pos()) : Optional.empty()).or(ctx::position);
         final ServerPlayer actor = ctx.actor().orElse(null) instanceof ServerPlayer p ? p : null;
         at.flatMap(pos -> Trunk.touched(level, pos)).ifPresent(tree -> {
-            final Optional<Direction> aimed = toward != Toward.AIMED ? Optional.empty()
-                    : ctx.target().flatMap(t -> StintApi.records(level.getServer()).get(t.identity())).map(stint -> Worked.of(stint).falls(tree.lean()));
-            final Direction way = aimed.orElseGet(() -> toward.from(tree.lean(), actor == null ? null : actor.getDirection()));
-            Felling.fell(tree, way, lies, actor, ID).ifPresent(why -> {
+            final Optional<Worked> worked = ctx.target().flatMap(t -> StintApi.records(level.getServer()).get(t.identity())).map(Worked::of);
+            final Direction way = worked.filter(w -> toward == Toward.AIMED).map(w -> w.falls(tree.lean()))
+                    .orElseGet(() -> toward.from(tree.lean(), actor == null ? null : actor.getDirection()));
+            Felling.fell(tree, way, lies, actor, ID, worked.map(Worked::fortune).orElse(OptionalInt.empty())).ifPresent(why -> {
                 if (actor != null) actor.displayClientMessage(why, true);
+                ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));
             });
         });
     }

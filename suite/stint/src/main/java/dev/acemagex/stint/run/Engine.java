@@ -1138,6 +1138,11 @@ public final class Engine implements Stints, StintRecords {
     }
 
     @Override
+    public void unpaid(final TargetIdentity target) {
+        file().get(target).filter(r -> r.paying).ifPresent(r -> r.unpaid = true);
+    }
+
+    @Override
     public ActResult strike(final ServerPlayer player, final TargetIdentity target, final String step, final String prop) {
         return act(player, target, step, new dev.acemagex.stint.step.HammerStep.Blow(prop));
     }
@@ -1684,6 +1689,7 @@ public final class Engine implements Stints, StintRecords {
             else ob.item(st);
         }
         final Outputs outputs = ob.build();
+        r.unpaid = false;
         // a craft that made nothing runs none: its inputs go back, so an outcome that acts on the world could be had for free
         for (final YieldDef y : allBack ? List.<YieldDef>of() : seq.yields()) {
             final RuleContext.Builder b = ctx.toBuilder();
@@ -1694,6 +1700,14 @@ public final class Engine implements Stints, StintRecords {
             } catch (final RuntimeException ex) {
                 LOG.error("Stint: a yield outcome of {} threw: {}", r.identity().asKey(), ex.toString());
             }
+            if (r.unpaid && !seq.harvest()) break;
+        }
+        // 0.17.0: as with nobody there to harvest, the record waits, every required step resolved, for the next touch
+        if (r.unpaid && !seq.harvest() && alive(r) && !r.released && r.plays == play) {
+            r.inputs.addAll(used);
+            file().setDirty();
+            listener.changed(r);
+            return;
         }
         if (made && !seq.results().isEmpty()) {
             final List<ItemStack> spent = used.stream().filter(in -> in.returns() == InputReturn.NEVER).map(Rec.Input::stack).toList();

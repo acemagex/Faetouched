@@ -52,7 +52,7 @@ import org.slf4j.Logger;
 final class CraftRows {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station", "craft-own-pay");
+    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station", "craft-own-pay", "craft-unpaid");
     private static final ResourceLocation CRAFT = ResourceLocation.fromNamespaceAndPath("stint", "test/craft");
     private static final UUID SECOND = UUID.fromString("5717a7e5-0000-4000-8000-00000000c4e8");
     private static boolean listening;
@@ -93,6 +93,7 @@ final class CraftRows {
                 case "craft-reset" -> reset(level, pos);
                 case "craft-station" -> station(level, pos);
                 case "craft-own-pay" -> ownPay(level, pos);
+                case "craft-unpaid" -> unpaid(level, pos);
                 default -> session(level, pos);
             };
         } catch (final RuntimeException ex) {
@@ -102,6 +103,7 @@ final class CraftRows {
             inside = null;
             onBreak = null;
             cancelBreaking = false;
+            TestName.unpaid = false;
         }
     }
 
@@ -433,6 +435,24 @@ final class CraftRows {
         act(p, harvested, "work");
         if (onBreak != null) return "nothing broke, so this shows nothing";
         return let[1] ? "an outcome might take a target its stint harvests" : null;
+    }
+
+    /** A stint whose own pay could not be taken is not over: nothing is made and nothing spent, and the next touch pays it, once. */
+    private static String unpaid(final ServerLevel level, final BlockPos pos) {
+        level.setBlock(pos, Blocks.LODESTONE.defaultBlockState(), 3);
+        final FakePlayer p = player(level, pos);
+        supply(p);
+        final Rec r = begin(level, p, pos);
+        act(p, r, "lay");
+        TestName.unpaid = true;
+        act(p, r, "work");
+        if (TestName.unpaid) return "no yield ran, so this shows nothing";
+        if (rec(level, pos).filter(x -> x == r).isEmpty()) return "a stint that was not paid is over";
+        if (drawn(r) != 4) return "a stint that was not paid holds " + drawn(r) + " of the 4 items laid in";
+        if (made != 0 || held(p, Items.WOODEN_SWORD) != 0 || held(p, Items.STICK) != 0) return "a stint that was not paid gave something";
+        CarveRows.mark(Stint.engine(), p, pos, Direction.SOUTH);
+        if (rec(level, pos).isPresent()) return "the next touch did not pay it: " + CarveRows.lastStart;
+        return made == 1 ? inHand(p) : "it was paid " + made + " times, not once";
     }
 
     /** Stint's own answer to another mod's outcome that asks to break a block for a player. */

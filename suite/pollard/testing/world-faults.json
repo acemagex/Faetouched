@@ -177,7 +177,7 @@
       "key": "pollard/falls-to-its-notch",
       "row": "pollard-notched",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java",
-      "from": "Worked.of(stint).falls(tree.lean())",
+      "from": "w.falls(tree.lean())",
       "to": "tree.lean().toward()"
     },
     {
@@ -293,6 +293,30 @@
       "to": "} else if (false) {"
     },
     {
+      "name": "by hand: whoever takes it up is not asked",
+      "key": "pollard/asked-before-the-saw",
+      "row": "pollard-barred",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "final Optional<Component> no = refusal(ctx);",
+      "to": "final Optional<Component> no = Optional.empty();"
+    },
+    {
+      "name": "by hand: forbidden late the work is lost",
+      "key": "pollard/forbidden-late-it-waits",
+      "row": "pollard-unpaid",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java",
+      "from": "ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));",
+      "to": ""
+    },
+    {
+      "name": "by hand: the axe is looked at once it is worn",
+      "key": "pollard/wood-by-the-axe-that-cut",
+      "row": "pollard-worn",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "ctx.state(ctx.state().cut(Felling.fortune(ctx.level(), tool)));",
+      "to": ""
+    },
+    {
       "name": "by hand: the bark of a thick trunk is inside it",
       "key": "pollard/cut-on-its-bark",
       "row": "pollard-stout",
@@ -393,7 +417,7 @@
       "key": "pollard/log-finds-room",
       "row": "pollard-room",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java",
-      "from": "if (!lay(level, timber, at)) Logs.drop(level, timber, wood -> true, at, ItemStack.EMPTY);",
+      "from": "if (!lay(level, timber, at)) Logs.drop(level, timber, timber.wood(), at, ItemStack.EMPTY);",
       "to": "lay(level, timber, at);"
     },
     {
@@ -433,7 +457,7 @@
       "key": "pollard/log-chopped-to-pieces",
       "row": "pollard-hacked",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java",
-      "from": "Logs.drop(player.serverLevel(), timber, b -> true, middle(log, timber), with);",
+      "from": "Logs.drop(player.serverLevel(), timber, timber.wood(), middle(log, timber), with);",
       "to": ""
     },
     {
@@ -481,8 +505,16 @@
       "key": "pollard/limbs-come-off",
       "row": "pollard-limbed",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
-      "from": "Logs.drop(level, was, b -> b.limb() == limb, at, tool);",
+      "from": ".sparing(Logs.drop(level, was, was.off(limb), at, tool))",
       "to": ""
+    },
+    {
+      "name": "log: what is too little for a stick is lost",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Logs.java",
+      "from": "return given.left();",
+      "to": "return new int[0];"
     },
     {
       "name": "log: the length that is cut off lies on the butt",
@@ -497,7 +529,7 @@
       "key": "pollard/cut-into-lengths",
       "row": "pollard-bucked",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
-      "from": "level.addFreshEntity(rest);",
+      "from": "if (!level.addFreshEntity(rest)) Logs.drop(level, pieces.get(1), pieces.get(1).wood(), rest.position(), ItemStack.EMPTY);",
       "to": ""
     },
     {

@@ -1,5 +1,6 @@
 package dev.acemagex.pollard.rules;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.SplittableRandom;
@@ -20,6 +21,34 @@ class WoodShareTest {
             final int[] kept = {random.nextInt(whole[0] + 1), random.nextInt(whole[1] + 1)};
             assertEquals(worth(whole[0]) + worth(whole[1]), worth(kept[0]) + worth(kept[1]) + WoodShare.sticks(whole, kept));
         }
+    }
+
+    /** Wood that comes off bit by bit, each bit given for with what was left over before, gives what it would have given in one go. */
+    @Test
+    void woodThatComesOffInBitsLosesNothing() {
+        final SplittableRandom random = new SplittableRandom(334);
+        for (int i = 0; i < 10_000; i++) {
+            int whole = 0;
+            int given = 0;
+            int[] left = {0};
+            for (int bits = random.nextInt(1, 40); bits > 0; bits--) {
+                final int bit = random.nextInt(3000);
+                whole += bit;
+                final int[] off = WoodShare.sum(new int[] {bit}, left);
+                given += worth(off[0]);
+                left = WoodShare.left(off, off, WoodShare.STICK);
+            }
+            assertEquals(worth(whole), given);
+        }
+    }
+
+    /** With a tool's luck in it: what is left over is what the wood gave too little for, before the luck. */
+    @Test
+    void whatIsLeftOverIsReckonedBeforeTheLuck() {
+        assertArrayEquals(new int[] {89}, WoodShare.left(new int[] {1728}, new int[] {2160}, WoodShare.STICK));
+        assertArrayEquals(new int[] {300, 0}, WoodShare.left(new int[] {300, 1024}, new int[] {300, 1024}, WoodShare.STICK));
+        assertArrayEquals(new int[] {3136}, WoodShare.left(new int[] {3136}, new int[] {3136}, WoodShare.LOG), "a wood without sticks gives logs or nothing");
+        assertArrayEquals(new int[] {700}, WoodShare.left(new int[] {700}, new int[] {0}, WoodShare.STICK), "where trees give nothing");
     }
 
     @Test

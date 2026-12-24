@@ -131,6 +131,11 @@ final class Feller {
         taken(act(BACK_CUT, SawStep.Hold.PRESSED), "a hold of the saw");
     }
 
+    /** Whether a hold of the saw is let begin. */
+    boolean maySaw() {
+        return act(BACK_CUT, SawStep.Hold.PRESSED) instanceof ActResult.Taken;
+    }
+
     void letGo() {
         taken(act(BACK_CUT, SawStep.Hold.LET_GO), "letting go of the saw");
     }

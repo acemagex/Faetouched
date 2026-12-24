@@ -9,6 +9,7 @@ import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.RuleReader;
 import dev.acemagex.heddle.api.Subject;
+import dev.acemagex.stint.api.StintApi;
 import java.util.Set;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +25,8 @@ import net.minecraft.world.item.ItemStack;
 public final class TestName implements OutcomeType {
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "test_name");
+    /** 0.17.0: says once, the next time it runs, that the stint is not paid. */
+    static boolean unpaid;
 
     @Override
     public DataResult<Outcome> parse(final JsonObject settings, final RuleReader reader) {
@@ -34,6 +37,8 @@ public final class TestName implements OutcomeType {
             public void apply(final RuleContext ctx, final Outputs outputs) {
                 final String wood = ctx.subject("wood").flatMap(Subject::item).map(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()).orElse("nothing");
                 for (final ItemStack s : outputs.items()) s.set(DataComponents.CUSTOM_NAME, Component.literal(wood));
+                if (unpaid) ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));
+                unpaid = false;
             }
 
             @Override

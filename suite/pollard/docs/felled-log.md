@@ -30,7 +30,7 @@ A tree felled by hand leaves its stem on the ground, with the limbs that did not
 
 - **Flat, always,** along the way the tree fell, resting on the lowest side of its stem. Limbs go through blocks; only the stem is solid.
 - **Something in its way:** it lies on top of it, up to 2 blocks higher. If that is not enough it is drawn back towards the stump, a block at a time, by its own length at most. Leaves are not in its way; another log is.
-- **No room at all:** its wood drops, as when it is chopped.
+- **No room at all:** its wood drops, as when it is chopped without Fortune.
 - **It bears** whatever walks or falls on it, and no block can be set inside it. When the ground under it goes, it sinks to the next ground within a second, and logs on top of it sink with it.
 - **Nothing else moves or hurts it:** no piston, explosion, fire or water.
 
@@ -47,7 +47,7 @@ Sneak and right-click it with an axe: the same touch that begins a felling. It i
 - **Time:** 5 ticks for each pixel of the cut's thickness, 10 at least. A limb 10 pixels thick takes 50, a stem one block thick 80.
 - **A cut let be keeps its depth,** whoever made it. Let go in the last tick, it still hangs by one. A hold that outlives its server counts for nothing.
 - **Wear:** each cut costs the tool half the radius it went through.
-- **The wood** of a limb drops where it was cut, as much as chopping gives for it.
+- **The wood** of a limb drops where it was cut, by the tool that cut it. What is too little for a stick stays with the log and counts with the next limb or length, so a log gives as much cut up as in one piece.
 - **A guard or a claim** that refuses breaking there refuses the work before it begins.
 
 Both steps take one setting, `tool`: an item, or a tag with `#`, that the cutting hand must hold. The kind takes `with` and `sneaking`, as [the tree's](tree-and-fall.md#the-target-kind-pollardtree) does, and tells the numbers `length` (blocks), `radius` (pixels, at the butt) and `limbs`. While it is not loaded the target is unknown. When it is gone the work on it is over.
