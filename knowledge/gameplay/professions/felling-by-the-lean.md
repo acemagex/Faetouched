@@ -55,7 +55,7 @@ Sneak and right-click a trunk with an axe to begin. Trunks thinner than 10 pixel
 - **Too little,** and the tree stands. Saw on.
 - **Too far,** and the hinge is gone: the tree falls the way it leans, whatever the notch says.
 
-**3. The wedges, when it leans the wrong way.** A tree that leans away from the notch stands on after the back cut. The player sets wedges in it and drives them **evenly**: always the one that rings slackest, as in [the vein](vein-by-ear.md). Each even round lifts the tree a little, until it tips.
+**3. The wedges, when it leans the wrong way.** A tree that leans away from the notch stands on after the back cut. The player sets wedges in it and drives them **evenly**: always the one that rings slackest, as in [the vein](vein-by-ear.md). It takes two to four, more the further it leans away, and tips once all are home.
 
 **Then it falls,** and creatures under it are hurt, as Dynamic Trees does today.
 
@@ -70,7 +70,7 @@ A tree falls one of four ways, as Dynamic Trees fells them. With the hinge whole
 | To the side, no more than the notch holds (2 degrees when rough, 6 when true) | Falls where it was aimed |
 | Further to the side than that | Pulled round to that side |
 
-On paper, over 200,000 random leans: aiming anywhere with a rough notch and no wedges lands the tree where it was meant 60% of the time. A true notch with wedges does it 98% of the time. The rest lean hard to the side and want another aim.
+On paper, over every lean: aiming anywhere with a rough notch and no wedges lands the tree where it was meant 59% of the time. A true notch with wedges does it 98% of the time. The rest lean hard to the side and want another aim.
 
 ## What Breaks and What Is Left
 
@@ -90,7 +90,7 @@ On paper, over 200,000 random leans: aiming anywhere with a rough notch and no w
 
 **Missing:**
 
-1. A step held until it creaks, with a warning and a limit. [Tillering a bow](bows-by-the-bend.md) needs the same one, so it belongs in Stint.
+1. A step held until it creaks, with a warning and a limit. Pollard builds its own, as [tillering a bow](bows-by-the-bend.md) does. If the two come out alike, Stint may take them over.
 2. Lines and wedges on a round trunk: Stint's lie on whole block faces.
 3. Stint's carving on a standing tree. It works only on its own workpiece, so the first notch is two traced strokes with the cut drawn dark, not chips taken out.
 
