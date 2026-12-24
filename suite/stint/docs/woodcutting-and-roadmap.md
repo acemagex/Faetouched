@@ -20,7 +20,7 @@ Woodcutting is not yet implemented, but its requirements fixed Heddle's **entity
 ### Two Routes to a Haulable Log
 
 1. **Stripping the standing tree:** A tree target kind marks a standing tree; reachable branch tips and leaf clusters become removable props (`clear_subparts`, any order). Once cleared to the data threshold, felling hands off a log entity instead of loose drops.
-2. **Felling at the base & finishing on the ground (preferred route):** A felling stint at the trunk base (aimed cut + back cut) completes with a `HandOff` that spawns a **felled log entity** lying on the ground. That log entity is itself a Stint target (keyed by UUID) whose stint trims surviving branches before freeing the log to be hauled or bucked into new log targets.
+2. **Felling at the base & finishing on the ground (preferred route):** A felling stint at the trunk base (aimed cut + back cut) completes with a `hand_off` that spawns a **felled log entity** lying on the ground. That log entity is itself a Stint target (keyed by UUID) whose stint trims surviving branches before freeing the log to be hauled or bucked into new log targets.
 
 ### Settled Branch-Break Rule
 
