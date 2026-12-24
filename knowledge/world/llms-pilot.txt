@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 341 canonical v2 docs (2196.2 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 342 canonical v2 docs (2198.2 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.5 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -51,7 +51,7 @@
 - `knowledge/generated/index.md` (router, 0.9 KB): Auto-generated machine-synced reference artifacts maintained by tools/gen-docs-index.js and tools/testpack-list.ps1.
 
 ## Lessons Routers
-- `knowledge/lessons/index.md` (router, 2.7 KB): Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.
+- `knowledge/lessons/index.md` (router, 2.8 KB): Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.
 - `knowledge/lessons/archive/index.md` (router, 0.7 KB): Retired lessons kept verbatim with their retirement reason so any rule can be restored; never auto-loaded into sessions.
 
 ## Maintainer Operations Router

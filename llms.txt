@@ -112,6 +112,7 @@
 - [Lessons: Node Tools & Scripts](knowledge/lessons/node-tools.md): Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.
 - [Lessons: Modpack & Registry Traps](knowledge/lessons/pack.md): Always-loaded pack pitfalls covering modlist.csv quoting, CRLF dumps, visualizer data paths, biome tags, and EMI cache reloads.
 - [Lessons: PowerShell 5.1 & Git Hooks](knowledge/lessons/powershell.md): Path-scoped PowerShell 5.1 BOM, variable-colon, here-string newline, Start-Process, and Write-Output traps.
+- [Lessons: Writing Server Rows & Planted Faults](knowledge/lessons/server-rows.md): Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.
 - [Lessons: Shells, Jars & Git](knowledge/lessons/shells-and-git.md): Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shared-worktree git traps.
 - [Lessons: Suite Builds & Headless Testing](knowledge/lessons/suite-and-testing.md): Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.
 - [Lessons: Pack Visualizer](knowledge/lessons/visualizer.md): Path-scoped Vite, ELK worker, d3-zoom, React Flow, Tailwind watch, and worktree type-checking traps.
