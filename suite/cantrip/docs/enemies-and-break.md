@@ -3,7 +3,7 @@ title: "Cantrip Enemies, Break Meter & Reactions"
 summary: "Kind/Type/Species taxonomy, 5-step resistance order with 99% Physical ceiling, break meters, enchantment break effects, and weapon hits."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**
 depends_on:
@@ -33,7 +33,7 @@ Computed on every hit in five strict steps:
 4. **Broken modifier:** While broken, resistances **`> 0` halve toward zero** (`99 -> 49`, `100 -> 50`, `150 -> 75`, `200 -> 100`) and weaknesses **`< 0` double** (`-50 -> -100`, `-100 -> -200`) with no default floor.
 5. **Clamp:** Optional `resistance_floor` / `resistance_ceiling` (open by default for enemies). **Players and player summons** cap at `player_resistance_ceiling` (`100`) on the **total only** (so `125` from gear minus `25` from a debuff remains `100`; players never heal from elements).
 
-At load time, the engine computes and logs each enemy's deepest reachable unbroken and broken weakness across all distinct statuses so packs catch runaway vulnerability stacks before play.
+At load time, the engine works out and logs the one deepest weakness any creature can reach across all distinct statuses, so packs catch runaway vulnerability stacks before play.
 
 ## The Break Meter & Broken Window
 

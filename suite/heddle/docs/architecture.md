@@ -3,7 +3,7 @@ title: "Heddle Architecture & Settled Invariants"
 summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.24.1."
 kind: spec
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
@@ -27,10 +27,10 @@ Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.24.1`, netwo
 - **Three registries:** **Conditions** (boolean + translatable refusal reason), **Quantities** (plain finite number — deliberately named *quantities* rather than *numbers*), and **Outcomes** (actions applied to context and outputs).
 - **Late binding & graceful fallback:** Rules bind lazily against Heddle's own lookups so script reloads require no load-order coupling. Unknown types evaluate as safe stand-ins (`false`, `0`, no-op) with one warning log line.
 - **No scripting control flow in JSON:** Data rules have no variables, loops, or user-defined functions; expressive logic goes into script callbacks (`HeddleEvents.registerTypes`).
-- **Reserved keys:** `RuleReader.RESERVED` (`type`, `reason`, `subject`) and any `heddle_*` prefix are stripped from a deep copy before passing settings to a type's `parse()`.
+- **Reserved keys:** `RuleReader.RESERVED` (`type`, `reason`, `subject`) and any `heddle_*` prefix are Heddle's own: all but `type` are stripped from a deep copy before a type's `parse()` sees the settings.
 - **Finite numbers only:** No quantity evaluated through Heddle ever returns `NaN` or infinity; non-finite results clamp to `0` with one warning per rule.
 - **Client evaluation policy:** Every rule type is **server-only by default** (`answersOnClient(JsonObject)` defaults to `false`). A rule evaluates on the client only when every type in its tree declares client safety; otherwise the client returns a stand-in (`heddle.rule.server_only` / `0`) logged once per rule. A server-backed rule-watch service is deferred until its first caller needs it.
-- **Vanilla bridge:** `predicate` and `loot_number` delegate world, entity, and item checks to vanilla predicates and number providers (loop guard at depth 16; loot parameter names are the public subject names; `Subject.entityUntilRemoved` preserves dying entities during loot rolls). Heddle adds only what vanilla predicates cannot express (`light`, `time_of_day`, `moon_phase`, `health`, `fluid_is`).
+- **Vanilla bridge:** `predicate` and `loot_number` delegate world, entity, and item checks to vanilla predicates and number providers (loop guard at depth 16; loot parameter names are the public subject names; `Subject.entityUntilRemoved` preserves dying entities during loot rolls). Heddle adds only what vanilla predicates cannot express (`light`, `time_of_day`, `moon_phase`, `health`, `fluid_is`, and since 0.21.0 `item_is`).
 
 See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](schemas.md), and [typings.md](typings.md).
 

@@ -28,7 +28,7 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 
 ## Heddle & Display Boundaries
 
-- **Heddle services used:** `heddle:zone` (`max_size: [26, 3, 26]`, `#trellis:plot_ground`), `ZoneWatches` (`place` / `setExpected`, non-chunk-loading via `getChunkNow`), `PlayerData` (death-persistent species unlocks), weighted pick (seed summons), client outlines (the first click and the staked rectangle), the HUD row, a sync channel (`trellis:species`, below), and `Describers` (a seed's lines, below).
+- **Heddle services used:** `heddle:zone` (`max_size: [26, 3, 26]`, `#trellis:plot_ground`), `ZoneWatches` (`place` / `setExpected`, non-chunk-loading via `getChunkNow`), `PlayerData` (death-persistent species unlocks), client outlines (the first click and the staked rectangle), the HUD row, a sync channel (`trellis:species`, below), and `Describers` (a seed's lines, below).
 - **What clients are told of the data:** only the server reads the garden's files. Heddle sends every client the **seed book** (`SeedBook`): each species' values and whether it is a crossbreed, each weed's and pest's model, and each pest's grade, as they join and after each `/reload`. It never holds which two parents make one.
 - **A seed's lines:** `SeedLines` is Heddle's describer of the component `trellis:species`, so another mod can show them without naming Trellis; the seed's own tooltip asks through the same door.
 - **Names are language lines:** a species is called by `trellis.species.<namespace>.<path>` in a resource pack's language file, and by its path spelled out (`dew_cap`: Dew Cap) where there is none.

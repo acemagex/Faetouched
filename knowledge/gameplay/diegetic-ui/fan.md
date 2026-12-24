@@ -4,7 +4,7 @@ summary: A ring of up to nine choices in the air that one player sees, picked by
 kind: proposal
 status: draft
 date: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - knowledge/gameplay/diegetic-ui/library.md
   - suite/helve/docs/surfaces.md
@@ -31,7 +31,7 @@ A running garden allows no blocks in its box, its tiles need their own clicks, a
 
 A ring of small things in the air, each with a short label and a price, around an empty middle. It faces the player. Only they see it, and each player can have one of their own.
 
-**Where it stands:** at most 1.5 blocks away, around the crosshair if the player looks nearly at the thing it is about, otherwise on the line to it. A click rarely lands on a tile's exact middle, and two clicks in one place must meet the choice in the middle. A ring over a far tile would be too small to hit, and one behind a plant could not be seen. It stays where it opened and doesn't follow the eye.
+**Where it stands:** at most 1.5 blocks away, around the crosshair if the player looks nearly at the thing it is about or far away from it, otherwise on the line to it. A click rarely lands on a tile's exact middle, and two clicks in one place must meet the choice in the middle. A ring over a far tile would be too small to hit, and one behind a plant could not be seen. It stays where it opened and doesn't follow the eye.
 
 **Nothing hides it.** Over a tile one or two blocks away the ring hangs low, among plants up to a block high. If a block or a plant stands before it, the whole ring comes nearer to the eye and is made as much smaller, so it looks the same. If Heddle can draw it over the world with shaders on, like an outline seen through things, that replaces coming nearer.
 
