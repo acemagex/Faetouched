@@ -159,7 +159,7 @@ class CatalogTest {
 
     @Test
     void aFileThatIsNoJsonIsRefusedToo() {
-        final Catalog c = Catalog.read(new Catalog.Files(Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of("tool my:pick", "it is no JSON")), TestEnv.ENV, log::add);
+        final Catalog c = Catalog.read(new Catalog.Files(Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of("tool my:pick", "it is no JSON")), TestEnv.ENV, log::add);
         assertEquals(Map.of("tool my:pick", "it is no JSON"), c.refused());
         assertEquals(List.of("refused tool my:pick: it is no JSON"), log);
     }
@@ -211,6 +211,7 @@ class CatalogTest {
         refuses("piece/bad", HEAD.replace("'mining_speed':2", "'against':{'#minecraft:is_fire':1.5}"), "against.#minecraft:is_fire");
         refuses("piece/bad", HEAD.replace("'mining_speed':2", "'against':{}"), "against: at least one entry");
         refuses("piece/bad", HEAD.replace("'minecraft:generic.attack_damage':3", ""), "attributes: at least one entry");
+        refuses("piece/bad", HEAD.replace("'mining_speed':2", "'pricks':-1"), "pricks");
     }
 
     /** What is only worn is told apart from what is used: a cause for the other kind would never come. */
@@ -302,13 +303,16 @@ class CatalogTest {
     /** What the server accepted goes over the wire and is read the same again. */
     @Test
     void aClientReadsTheSame() {
-        final Catalog server = TestEnv.catalog(log::add, "tool/bad", "{}", "piece/head", HEAD, "piece/pole", POLE, "build/pick", BUILD, "part/head", part("'works':false,'slips':{'chance':0.5,'to':'off'}"), "mend/whet", WHET, "cause/break", "{'format':1,'on':'hit','wear':{'edge':1}}");
+        final Catalog server = TestEnv.catalog(log::add, "tool/bad", "{}", "piece/head", HEAD, "piece/pole", POLE, "build/pick", BUILD, "part/head", part("'works':false,'slips':{'chance':0.5,'to':'off'}"), "mend/whet", WHET, "cause/break", "{'format':1,'on':'hit','wear':{'edge':1}}",
+                "trait/any", "{'format':1,'name':'Any','when':{'type':'compare','left':1,'op':'>','right':0},'pricks':1}");
         final ByteBuf wire = Unpooled.buffer();
         CatalogValue.STREAM_CODEC.encode(wire, CatalogValue.of(server));
         final Catalog client = Catalog.read(CatalogValue.STREAM_CODEC.decode(wire).files(), TestEnv.ENV, line -> { });
         assertEquals(server.parts(), client.parts());
         assertEquals(server.tools(), client.tools());
         assertEquals(server.pieces(), client.pieces());
+        assertEquals("Any", client.traits().get(ResourceLocation.parse("my:any")).name());
+        assertEquals(server.traits().get(ResourceLocation.parse("my:any")).source(), client.traits().get(ResourceLocation.parse("my:any")).source());
         assertEquals(Map.of(), client.builds());
         assertEquals(server.mends(), client.mends());
         assertEquals(List.of(), client.causes(Cause.On.HIT));

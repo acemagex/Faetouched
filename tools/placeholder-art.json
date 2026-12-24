@@ -216,6 +216,18 @@
    "#8b9198",
    "#b4babf"
   ],
+  "haft_sea_silk": [
+   "#5a4a1c",
+   "#a88a3a",
+   "#d0b45c",
+   "#f0dc98"
+  ],
+  "haft_moon_silk": [
+   "#4a5070",
+   "#98a2c8",
+   "#c4ccea",
+   "#f2f5ff"
+  ],
   "haft_rag": [
    "#6a5a44",
    "#a08d6c",
@@ -922,6 +934,16 @@
    "id": "faetouched:item/haft_mail",
    "template": "haft_mail",
    "palette": "haft_stone"
+  },
+  {
+   "id": "faetouched:item/haft_sea_silk",
+   "template": "sheet",
+   "palette": "haft_sea_silk"
+  },
+  {
+   "id": "faetouched:item/haft_moon_silk",
+   "template": "sheet",
+   "palette": "haft_moon_silk"
   },
   {
    "id": "faetouched:item/haft_on/points",

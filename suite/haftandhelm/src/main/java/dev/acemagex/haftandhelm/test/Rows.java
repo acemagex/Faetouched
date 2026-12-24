@@ -409,6 +409,11 @@ final class Rows {
             return lines.stream().map(Component::getString).toList();
         }
 
+        /** What the tooltip of a loose piece says of it. */
+        List<String> loose(final ItemStack piece) {
+            return wearing.pieceLines(piece).stream().map(Component::getString).toList();
+        }
+
         void want(final String what, final Object wanted, final Object got) {
             if (!wanted.equals(got)) bad.add(what + ": wanted " + wanted + ", got " + got);
         }

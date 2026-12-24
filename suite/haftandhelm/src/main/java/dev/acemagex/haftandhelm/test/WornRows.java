@@ -70,6 +70,16 @@ final class WornRows {
                 Map.entry("against-both", on(WornRows::againstBoth)),
                 Map.entry("against-void", on(WornRows::againstVoid)),
                 Map.entry("asks-of-a-piece", joined(WornRows::asksOfAPiece)),
+                Map.entry("pricks", on(WornRows::pricks)),
+                Map.entry("pricks-near", on(WornRows::pricksNear)),
+                Map.entry("pricks-once", on(WornRows::pricksOnce)),
+                Map.entry("trait", on(WornRows::trait)),
+                Map.entry("trait-places", on(WornRows::traitPlaces)),
+                Map.entry("trait-asked", on(WornRows::traitAsked)),
+                Map.entry("trait-no-piece", on(WornRows::traitNoPiece)),
+                Map.entry("trait-against", on(WornRows::traitAgainst)),
+                Map.entry("trait-pricks", on(WornRows::traitPricks)),
+                Map.entry("trait-told", WornRows::traitTold),
                 Map.entry("worn", joined(WornRows::worn)),
                 Map.entry("worn-dries", joined(WornRows::wornDries)),
                 Map.entry("wet", joined(WornRows::wet)),
@@ -108,6 +118,18 @@ final class WornRows {
 
         long costs(final float blow) {
             return costs(r.level.damageSources().mobAttack(other), blow);
+        }
+
+        /** The health such a blow of 4 costs the one who struck, in thousandths. */
+        long pricked(final DamageSource source) {
+            other.setHealth(other.getMaxHealth());
+            other.invulnerableTime = 0;
+            costs(source, 4);
+            return Math.round((other.getMaxHealth() - other.getHealth()) * 1000.0);
+        }
+
+        long pricked() {
+            return pricked(r.level.damageSources().mobAttack(other));
         }
 
         DamageSource arrow() {
@@ -385,6 +407,88 @@ final class WornRows {
                 r.want("plate over " + e.getKey(), e.getValue(), r.wear().part("plate").wear());
             }).accept(r);
         }
+    }
+
+    /** A cap with this at the lining's place. */
+    private static ItemStack lined(final Rows.Row r, final Item lining) {
+        garment(r, "test_cap");
+        return r.madeOf(Map.of("lining", lining)).stack;
+    }
+
+    /** Half as much once the lining is packed. */
+    private static void pricks(final Rows.Row r, final Body body) {
+        body.wears(HEAD, lined(r, Items.CACTUS));
+        r.want("the one who struck lost", 3000L, body.pricked());
+        lined(r, Items.CACTUS);
+        r.wearTo("lining", 10);
+        body.wears(HEAD, r.stack);
+        r.want("once packed", 1500L, body.pricked());
+    }
+
+    /** Whoever shot stands too far off. */
+    private static void pricksNear(final Rows.Row r, final Body body) {
+        body.wears(HEAD, lined(r, Items.CACTUS));
+        r.want("the one who shot lost", 0L, body.pricked(body.arrow()));
+    }
+
+    /** Two in spines would prick each other to death over one blow. */
+    private static void pricksOnce(final Rows.Row r, final Body body) {
+        body.wears(HEAD, lined(r, Items.CACTUS));
+        r.want("the one whose spines pricked lost", 0L, body.pricked(r.level.damageSources().thorns(body.other())));
+    }
+
+    // ---- what its pieces have about them ----
+
+    /** Two wools of one piece file, of which one has the trait. */
+    private static void trait(final Rows.Row r, final Body body) {
+        body.wears(HEAD, lined(r, Items.BLUE_WOOL));
+        r.want("armour with blue", 2.0, body.has(Attributes.ARMOR));
+        body.wears(HEAD, lined(r, Items.RED_WOOL));
+        r.want("armour with red", 4.0, body.has(Attributes.ARMOR));
+        body.wears(HEAD, ItemStack.EMPTY);
+        r.want("armour without", 0.0, body.has(Attributes.ARMOR));
+    }
+
+    private static void traitPlaces(final Rows.Row r, final Body body) {
+        garment(r, "test_cap");
+        body.wears(HEAD, r.madeOf(Map.of("garment", Items.RED_WOOL)).stack);
+        r.want("armour with red elsewhere", 2.0, body.has(Attributes.ARMOR));
+    }
+
+    /** How much a trait gives may be a rule of its own, asked of the piece too. */
+    private static void traitAsked(final Rows.Row r, final Body body) {
+        body.wears(HEAD, lined(r, Items.RED_WOOL));
+        r.want("speed", 0.4, body.has(Attributes.MOVEMENT_SPEED));
+    }
+
+    /** No piece file names the carpet, though the trait does. */
+    private static void traitNoPiece(final Rows.Row r, final Body body) {
+        body.wears(HEAD, lined(r, Items.RED_CARPET));
+        r.want("armour", 2.0, body.has(Attributes.ARMOR));
+    }
+
+    /** Half of it once the lining is packed. */
+    private static void traitAgainst(final Rows.Row r, final Body body) {
+        body.wears(HEAD, lined(r, Items.BLUE_WOOL));
+        r.want("a fall", 2000L, body.costs(r.level.damageSources().fall(), 4));
+        lined(r, Items.BLUE_WOOL);
+        r.wearTo("lining", 10);
+        body.wears(HEAD, r.stack);
+        r.want("a fall once packed", 3000L, body.costs(r.level.damageSources().fall(), 4));
+    }
+
+    private static void traitPricks(final Rows.Row r, final Body body) {
+        body.wears(HEAD, lined(r, Items.GREEN_WOOL));
+        r.want("the one who struck lost", 2000L, body.pricked());
+    }
+
+    /** On the garment by the piece's own name, and on the loose piece. */
+    private static void traitTold(final Rows.Row r) {
+        lined(r, Items.RED_WOOL);
+        r.want("told of the cap", true, r.tooltip().contains("Red Wool: Madder"));
+        r.want("told of the wool", "Madder", r.loose(new ItemStack(Items.RED_WOOL)).getFirst());
+        lined(r, Items.BLUE_WOOL);
+        r.want("told of a cap with blue", false, r.tooltip().contains("Blue Wool: Madder"));
     }
 
     // ---- on a player ----

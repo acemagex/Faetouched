@@ -118,6 +118,17 @@
   "item.faetouched.haft_doublet_cloth": "Cut Doublet",
   "item.faetouched.haft_plate": "Breastplate",
   "item.faetouched.haft_mail": "Mail",
+  "item.faetouched.haft_sea_silk": "Sea Silk",
+  "item.faetouched.haft_moon_silk": "Moon Silk",
+  "haft.faetouched.trait.dye_red": "turns fire and blasts",
+  "haft.faetouched.trait.dye_blue": "at home in water",
+  "haft.faetouched.trait.dye_green": "pricks",
+  "quale.faetouched.haft_cloth.plain": "plain",
+  "quale.faetouched.haft_cloth.fine": "fine",
+  "quale.faetouched.haft_cloth.finest": "finest",
+  "quale.faetouched.haft_dye.red": "red",
+  "quale.faetouched.haft_dye.blue": "blue",
+  "quale.faetouched.haft_dye.green": "green",
   "item.faetouched.haft_mending_bench": "Mending Bench",
   "block.faetouched.haft_mending_bench": "Mending Bench"
 }

@@ -136,5 +136,7 @@
   "minecraft/kubejs/assets/faetouched/textures/item/haft_mail.png": "fff32b6860a9e5b91b6f2578abd008859ec775a6",
   "minecraft/kubejs/assets/faetouched/textures/item/haft_on/points.png": "7d38ccbf26683b9605c0c857469fa2f530c4a454",
   "minecraft/kubejs/assets/faetouched/textures/item/haft_on/rivets.png": "ce21fe7f410ef914e0bf23cf0d332e04379762e3",
-  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/rust.png": "d631658726dd56bd43945a0f1f087b73fe663dbc"
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_on/rust.png": "d631658726dd56bd43945a0f1f087b73fe663dbc",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_sea_silk.png": "9d4edd8797980e273283ef4e385ef29c103f01a1",
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_moon_silk.png": "9707204c971db049537e8080cbaab8131c5c3195"
 }

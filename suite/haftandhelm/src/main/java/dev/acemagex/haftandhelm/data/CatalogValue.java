@@ -12,23 +12,26 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * What the server sends clients of its files: parts, tools, pieces and mends, as accepted, which a client reads again with the same
- * readers. Builds and causes stay on the server.
+ * What the server sends clients of its files: parts, tools, pieces, traits and mends, as accepted, which a client reads again with the
+ * same readers. Builds and causes stay on the server.
  */
-public record CatalogValue(Map<ResourceLocation, String> parts, Map<ResourceLocation, String> tools, Map<ResourceLocation, String> pieces, Map<ResourceLocation, String> mends) {
+public record CatalogValue(Map<ResourceLocation, String> parts, Map<ResourceLocation, String> tools, Map<ResourceLocation, String> pieces, Map<ResourceLocation, String> traits,
+        Map<ResourceLocation, String> mends) {
 
     private static final StreamCodec<ByteBuf, Map<ResourceLocation, String>> FILES = ByteBufCodecs.map(
             n -> new TreeMap<>(), ResourceLocation.STREAM_CODEC, ByteBufCodecs.stringUtf8(1_000_000));
 
     public static final StreamCodec<ByteBuf, CatalogValue> STREAM_CODEC = StreamCodec.composite(
-            FILES, CatalogValue::parts, FILES, CatalogValue::tools, FILES, CatalogValue::pieces, FILES, CatalogValue::mends, CatalogValue::new);
+            FILES, CatalogValue::parts, FILES, CatalogValue::tools, FILES, CatalogValue::pieces, FILES, CatalogValue::traits, FILES, CatalogValue::mends,
+            CatalogValue::new);
 
     public static CatalogValue of(final Catalog catalog) {
-        return new CatalogValue(texts(catalog.parts(), Part::source), texts(catalog.tools(), Tool::source), texts(catalog.pieces(), Piece::source), texts(catalog.mends(), Mend::source));
+        return new CatalogValue(texts(catalog.parts(), Part::source), texts(catalog.tools(), Tool::source), texts(catalog.pieces(), Piece::source), texts(catalog.traits(), Trait::source),
+                texts(catalog.mends(), Mend::source));
     }
 
     public Catalog.Files files() {
-        return new Catalog.Files(parsed(parts), parsed(tools), parsed(pieces), Map.of(), parsed(mends), Map.of(), Map.of());
+        return new Catalog.Files(parsed(parts), parsed(tools), parsed(pieces), parsed(traits), Map.of(), parsed(mends), Map.of(), Map.of());
     }
 
     private static <T> Map<ResourceLocation, String> texts(final Map<ResourceLocation, T> all, final Function<T, JsonObject> source) {

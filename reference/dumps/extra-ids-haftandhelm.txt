@@ -18,3 +18,5 @@ faetouched:haft_cap
 faetouched:haft_doublet_cloth
 faetouched:haft_plate
 faetouched:haft_mail
+faetouched:haft_sea_silk
+faetouched:haft_moon_silk

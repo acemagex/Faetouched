@@ -29,6 +29,12 @@
     {"file":"haft_piece/bad-against-share.json","kind":"haft_piece","path":"$.against.minecraft:fall","keyword":"maximum","expect":"more than all of a kind of damage"},
     {"file":"haft_cause/bad-by-not-struck.json","kind":"haft_cause","path":"$.on","keyword":"const","expect":"a kind of damage where there is no blow"},
     {"file":"haft_piece/bad-attributes-nothing.json","kind":"haft_piece","path":"$.attributes","keyword":"minProperties","expect":"attributes that add to none"},
-    {"file":"haft_piece/bad-against-nothing.json","kind":"haft_piece","path":"$.against","keyword":"minProperties","expect":"an against that stops nothing"}
+    {"file":"haft_piece/bad-against-nothing.json","kind":"haft_piece","path":"$.against","keyword":"minProperties","expect":"an against that stops nothing"},
+    {"file":"haft_piece/bad-pricks.json","kind":"haft_piece","path":"$.pricks","keyword":"minimum","expect":"a piece that heals who strikes it"},
+    {"file":"haft_trait/bad-gives-nothing.json","kind":"haft_trait","path":"$","keyword":"anyOf","expect":"a trait that gives nothing"},
+    {"file":"haft_trait/bad-no-when.json","kind":"haft_trait","path":"$","keyword":"required","expect":"a trait that does not say which pieces have it"},
+    {"file":"haft_trait/bad-no-name.json","kind":"haft_trait","path":"$","keyword":"required","expect":"a trait that a tooltip has no words for"},
+    {"file":"haft_trait/bad-places-nothing.json","kind":"haft_trait","path":"$.places","keyword":"anyOf","expect":"a trait at no place"},
+    {"file":"haft_trait/bad-against-share.json","kind":"haft_trait","path":"$.against.minecraft:fall","keyword":"anyOf","expect":"more than all of a kind of damage"}
   ]
 }

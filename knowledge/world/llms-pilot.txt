@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 339 canonical v2 docs (2179.3 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 339 canonical v2 docs (2181.9 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.5 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -27,7 +27,7 @@
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 - `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 4.2 KB): Faetouched pack integration notes for Cantrip (0.8.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js] [used_by: 1]
-- `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 8.3 KB): How Faetouched uses Haft and Helm (0.4.0): three test tools and two garments, their pieces, the mending bench, what wears and mends them, and the art to come. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
+- `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 10.3 KB): How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
 - `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 4.7 KB): Faetouched pack integration notes for Heddle (0.26.0), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3.5 KB): Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-lode.md` (reference, 3.4 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...] [used_by: 2]

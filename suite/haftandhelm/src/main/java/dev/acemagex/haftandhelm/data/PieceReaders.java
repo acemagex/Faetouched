@@ -3,6 +3,9 @@ package dev.acemagex.haftandhelm.data;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
+import dev.acemagex.heddle.api.Condition;
+import dev.acemagex.heddle.api.Quantity;
+import dev.acemagex.heddle.api.RuleContext;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -18,17 +21,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 
-/** Reads the files of what tools are made from, as {@link Readers} reads the rest. */
+/** Reads the files of what tools are made from and of what their pieces have about them, as {@link Readers} reads the rest. */
 final class PieceReaders {
 
     /** The most places one tool has, which is as many as its parts at most. */
     static final int MOST_PIECES = Readers.MOST_PARTS;
 
+    /** The most that a piece does to whoever strikes its wearer. */
+    private static final double MOST_PRICKED = 1024;
+
     private PieceReaders() {
     }
 
     static Piece piece(final ResourceLocation id, final JsonElement json, final Map<ResourceLocation, Part> parts, final ReadEnv env) {
-        final JsonObject o = Json.file(json, id, Readers.PIECE, List.of("format", "items", "place", "shape", "parts", "mining_speed", "too_hard", "attributes", "against", "out_with", "sound"));
+        final JsonObject o = Json.file(json, id, Readers.PIECE, List.of("format", "items", "place", "shape", "parts", "mining_speed", "too_hard", "attributes", "against", "pricks", "out_with", "sound"));
         final ItemMatch items = Readers.match(o.get("items"), "items", env);
         if (items.isEmpty()) throw new Json.Refusal("items: at least one item or tag");
 
@@ -50,7 +56,64 @@ final class PieceReaders {
         final ItemMatch out = Readers.match(o.get("out_with"), "out_with", env);
         return new Piece(id, items, Json.name(Json.text(o.get("place"), "place"), "place"), Json.name(Json.text(o.get("shape"), "shape"), "shape"), brings,
                 o.has("mining_speed") ? Json.within(o.get("mining_speed"), "mining_speed", 0, 100) : 1, tooHard, Readers.attributes(o, "attributes", env), against,
-                out.isEmpty() ? Optional.empty() : Optional.of(out), Readers.sound(o, "sound", ""), o);
+                o.has("pricks") ? Json.within(o.get("pricks"), "pricks", 0, MOST_PRICKED) : 0, out.isEmpty() ? Optional.empty() : Optional.of(out), Readers.sound(o, "sound", ""), o);
+    }
+
+    static Trait trait(final ResourceLocation id, final JsonElement json, final Collection<Piece> pieces, final ReadEnv env, final Consumer<String> warn) {
+        final JsonObject o = Json.file(json, id, Readers.TRAIT, List.of("format", "name", "places", "when", "attributes", "against", "pricks"));
+        if (!o.has("attributes") && !o.has("against") && !o.has("pricks")) throw new Json.Refusal("it gives nothing: attributes, against or pricks");
+        final Set<String> places = new LinkedHashSet<>();
+        for (final JsonElement e : Json.several(o.get("places"))) {
+            final String place = Json.name(Json.text(e, "places"), "places");
+            if (pieces.stream().noneMatch(p -> p.place().equals(place))) warn.accept("places: no piece file has the place \"" + place + "\"");
+            places.add(place);
+        }
+        if (o.has("places") && places.isEmpty()) throw new Json.Refusal("places: at least one place; leave the key out for every place");
+
+        if (!o.has("when")) throw new Json.Refusal("when: missing; a trait of every such item is better said in its piece file");
+        final Condition when = Json.ok(env.rules().condition(o.get("when")), "when: ");
+        alone("when", when.answersOnClient(), when.readsStackAlone());
+        final Map<ResourceLocation, Quantity> attributes = new LinkedHashMap<>();
+        if (o.has("attributes")) {
+            for (final Map.Entry<String, JsonElement> e : Json.some(o.get("attributes"), "attributes").entrySet()) {
+                attributes.put(Readers.attribute(e.getKey(), "attributes", env), amount(e.getValue(), "attributes." + e.getKey(), -Readers.MOST_ADDED, Readers.MOST_ADDED, env));
+            }
+        }
+        final List<Trait.Against> against = new ArrayList<>();
+        if (o.has("against")) {
+            for (final Map.Entry<String, JsonElement> e : Json.some(o.get("against"), "against").entrySet()) {
+                against.add(new Trait.Against(Readers.damage(List.of(e.getKey()), "against", env), amount(e.getValue(), "against." + e.getKey(), 0, 1, env)));
+            }
+        }
+        final Optional<Quantity> pricks = o.has("pricks") ? Optional.of(amount(o.get("pricks"), "pricks", 0, MOST_PRICKED, env)) : Optional.empty();
+        return new Trait(id, Json.text(o.get("name"), "name"), places, when, attributes, against, pricks, o);
+    }
+
+    /** A number within these, or a Heddle quantity, whose answers are held within them. */
+    private static Quantity amount(final JsonElement json, final String where, final double least, final double most, final ReadEnv env) {
+        if (json.isJsonPrimitive()) Json.within(json, where, least, most);
+        final Quantity asked = Json.ok(env.rules().quantity(json), where + ": ");
+        alone(where, asked.answersOnClient(), asked.readsStackAlone());
+        return new Quantity() {
+            @Override
+            public double value(final RuleContext ctx) {
+                return Math.clamp(asked.value(ctx), least, most);
+            }
+
+            @Override
+            public JsonElement source() {
+                return asked.source();
+            }
+        };
+    }
+
+    /**
+     * Refuses a rule that could answer differently for the same stack. The game counts what a stack gives a body as it is put on,
+     * and asks again to take it off; and the tooltip asks on a client.
+     */
+    private static void alone(final String where, final boolean onClient, final boolean stackAlone) {
+        if (!onClient) throw new Json.Refusal(where + ": it needs the server, or a rule type in it is not there; a trait is asked on a client too");
+        if (!stackAlone) throw new Json.Refusal(where + ": it reads more than the piece's own stack; where a rule could read several things, have it name the item (\"carrier\": \"item\")");
     }
 
     static Build build(final ResourceLocation id, final JsonElement json, final Collection<Tool> tools, final Collection<Piece> pieces, final Collection<Build> before,

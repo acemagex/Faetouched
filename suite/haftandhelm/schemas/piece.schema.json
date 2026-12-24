@@ -37,6 +37,7 @@
       "propertyNames": { "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$" },
       "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
     },
+    "pricks": { "type": "number", "minimum": 0, "maximum": 1024, "default": 0, "description": "The damage that a garment with it does to whoever strikes its wearer from close by. Several garments' add up." },
     "out_with": {
       "description": "What knocks it out of a tool on a mending bench: an item, a #tag, or a list of either. Left out: nothing does.",
       "anyOf": [{ "$ref": "#/$defs/idOrTag" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/idOrTag" } }]

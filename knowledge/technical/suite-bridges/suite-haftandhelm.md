@@ -1,6 +1,6 @@
 ---
 title: "Haft and Helm (Faetouched Pack Integration)"
-summary: "How Faetouched uses Haft and Helm (0.4.0): three test tools and two garments, their pieces, the mending bench, what wears and mends them, and the art to come."
+summary: "How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come."
 kind: reference
 status: active
 updated: 2026-12-24
@@ -8,16 +8,19 @@ covers:
   - minecraft/kubejs/startup_scripts/faetouched_haft.js
   - minecraft/kubejs/server_scripts/faetouched_haft.js
   - minecraft/kubejs/data/faetouched/haftandhelm/**
+  - minecraft/kubejs/data/faetouched/qualia/quale/haft_*.json
   - prototypes/haft/commands.json
 depends_on:
   - suite/haftandhelm/docs/index.md
+relates_to:
+  - knowledge/gameplay/enchantment-ledger.md
 ---
 
 # Haft and Helm (Pack Integration)
 
 Haft and Helm (`haftandhelm`) gives tools and armour parts that wear one by one, faults that show, and mending by hand. How it works is in [suite/haftandhelm/docs/index.md](../../../suite/haftandhelm/docs/index.md); this page holds only what the pack adds. The design is [Haft and Helm](../../gameplay/suite-roadmap/haft-and-helm.md).
 
-Everything here is a placeholder: names, numbers, sounds, looks, and which piece goes where. No recipe makes these items and no other tool or armour changes. `/haftandhelm kit` gives the tools and what mends them, `/haftandhelm kit pieces` what they are put together from, `/haftandhelm kit armour` the garments, with all that goes into them and mends them.
+Everything here is a placeholder: names, numbers, sounds, looks, and which piece goes where. No recipe makes these items and no other tool or armour changes. `/haftandhelm kit` gives the tools and what mends them, `/haftandhelm kit pieces` what they are put together from, `/haftandhelm kit armour` the garments, with all that goes into them and mends them, `/haftandhelm kit cloth` a doublet with a fine dyed lining and other linings to change it for.
 
 ## The Items
 
@@ -30,7 +33,7 @@ Everything here is a placeholder: names, numbers, sounds, looks, and which piece
 
 Breaking a block and hitting wear every part, the wrong block for the tool wears edge and haft twice, using the tool on a block wears edge and finish, and any other damage wears the edge. A dull edge shakes the head and the haft loose sooner.
 
-Sound, each tool mines and hits as the game's iron one does. Without the mod's jar the scripts register nothing, and the tag entries are optional. With a jar before 0.3.0 the new pieces are left out, with one before 0.4.0 the garments, and so are their kits.
+Sound, each tool mines and hits as the game's iron one does. Without the mod's jar the scripts register nothing, and the tag entries are optional. With a jar before 0.3.0 the new pieces are left out, with one before 0.4.0 the garments, with one before 0.5.0 the two silks, and so are their kits.
 
 ## The Pieces
 
@@ -58,15 +61,40 @@ Laid on the mending bench in any order they become the tool, and flint or shears
 | `faetouched:haft_doublet` | cloth, lining, points, damp, and those of the plate or the mail on it | torn cloth, a packed lining, a dented plate and rust protect less; a staved-in plate and a soaked doublet slow its wearer; slack points rattle, then come undone, and torn mail opens: both let some blows through |
 | `faetouched:haft_cap` | cloth, damp | the same |
 
-The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool or rabbit hide), and string or iron nuggets to fasten it. It can have a `haft_plate` or `haft_mail` over it, which bring the armour of their own. A stick takes the lining out, flint the plate or the mail, shears the string. Nuggets are riveted for good. Bare, both garments protect as the game's leather does.
+The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool, rabbit hide, `haft_sea_silk` or `haft_moon_silk`), and string or iron nuggets to fasten it. It can have a `haft_plate` or `haft_mail` over it, which bring the armour of their own. A stick takes the lining out, flint the plate or the mail, shears the string. Nuggets are riveted for good. Bare, both garments protect as the game's leather does.
 
 | Piece | Stops |
 |---|---|
-| wool | some of a fall, half of the frost |
+| wool | some of what is blunt (falls, falling blocks, creatures' blows: the tag `#faetouched:blunt`), half of the frost |
 | rabbit hide | some of an arrow, most of the frost, and packs down sooner |
+| `haft_sea_silk` | nothing, but a doublet lined with it never soaks. Its iron rusts as before |
+| `haft_moon_silk` | some of magic (`#neoforge:is_magic`: potions, poison, wither, dragon's breath) |
 | `haft_mail` | some of an arrow |
 
 A blow wears every part a little, the lining most. Over a packed lining plate and mail take far more, and arrows tear cloth and mail. Water, and rain that falls on whoever wears it, soak a garment and rust its iron slowly; under a roof, in a desert and in snow it dries.
+
+### How fine a lining is, and its dye
+
+Two qualia sit on the cloth itself, whichever it is, and stay with it as it goes in and comes out. Nothing makes them yet: `/qualia set item faetouched:haft_cloth finest` and `/qualia set item faetouched:haft_dye red` do, on the held stack.
+
+| Quale | Values | What it does |
+|---|---|---|
+| `faetouched:haft_cloth` | plain, fine, finest | a blow wears a finer lining less, down to half, and the plate or mail over it too; a dye takes better on it |
+| `faetouched:haft_dye` | red, blue, green, or several | red takes some of fire and blasts off, blue gives breath and speed under water, green pricks whoever strikes from close by |
+
+The dyes are [trait files](../../../suite/haftandhelm/docs/traits.md) and hold for a dyed piece at any place, a garment's cloth and a tool's wrap too. The cap is not put together, so it can have neither.
+
+### What stands in for armour's enchantments
+
+The [Enchantment Ledger](../../gameplay/enchantment-ledger.md) hands five enchantments to linings and dyes. Each has a placeholder:
+
+| Enchantment | Stands in for it |
+|---|---|
+| Protection | a plate or mail, and a lining that is kept lofty |
+| Fire and Blast Protection | the red dye |
+| Projectile Protection | rabbit hide, and mail |
+| Thorns | the green dye |
+
 
 ## Mending
 
@@ -88,13 +116,13 @@ A blow wears every part a little, the lining most. Over a packed lining plate an
 
 ## Testing
 
-`prototypes/haft/commands.json` asks a server with the pack's `test` tier of mods for the files, the tools, the mends, the bench and what the kits give, and has an arrow strike a husk that wears a doublet:
+`prototypes/haft/commands.json` asks a server with the pack's `test` tier of mods for the files, the tools, the mends, the bench and what the kits give, has an arrow strike a husk that wears a doublet, and asks what a fine blue lining gives another:
 
 ```bash
 node tools/headless-test.js run --tier test --drop-mod immersive_portals_core --commands prototypes/haft/commands.json --wait 60
 ```
 
-An older jar refuses the files it does not know and logs a line for each (0.3 the garments', 0.2 the pieces' and builds' too): the tools go on working, but the data and the new jar belong together. While the main folder does not hold the two jars, add `--extra-mod` for each and `--drop-mod` for an older Heddle.
+An older jar refuses the files it does not know and logs a line for each (0.4 the two silks', 0.3 the garments', 0.2 the pieces' and builds' too): the tools go on working, but the data and the new jar belong together. While the main folder does not hold the two jars, add `--extra-mod` for each and `--drop-mod` for an older Heddle.
 
 ## Enchanting
 
@@ -113,6 +141,7 @@ A tool that was put together is drawn from its pieces ([how](../../../suite/haft
 - `haft_soft_pickaxe_head.png`, `haft_sword_blade.png`, `haft_sword_hilt.png`, `haft_handle.png`, `haft_long_handle.png`, `haft_wedge.png`: the other pieces, each lying alone
 - `haft_on/`: `pickaxe_head.png`, `soft_pickaxe_head.png`, `axe_head.png`, `sword_blade.png`, `sword_hilt.png`, `handle.png`, `long_handle.png`, `wedge.png`, `glue.png`, `wrap.png`: each piece where it sits on a tool. Their models are in `models/haftandhelm/piece/`
 - `haft_doublet_cloth.png`, `haft_plate.png`, `haft_mail.png`: what a doublet is made of, lying alone and drawn over one another as the doublet
+- `haft_sea_silk.png`, `haft_moon_silk.png`: the two cloths, lying alone. In a doublet a lining is not seen
 - `haft_on/points.png`, `haft_on/rivets.png`: what fastens it. `haft_on/rust.png`: laid over a rusted plate or mail
 
 A doublet that never was put together, and the cap, borrow the game's leather ones, pale as undyed wool, and on a body both always do.

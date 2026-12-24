@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 339,
-  "total_kb": 2179.3,
+  "total_kb": 2181.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -846,8 +846,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8246,
-      "kb": 8.1,
+      "bytes": 8404,
+      "kb": 8.2,
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -860,7 +860,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/gameplay/enchanting-and-mining.md"
+        "knowledge/gameplay/enchanting-and-mining.md",
+        "knowledge/technical/suite-bridges/suite-haftandhelm.md"
       ]
     },
     "knowledge/gameplay/factories.md": {
@@ -1284,7 +1285,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8109,
+      "bytes": 8122,
       "kb": 7.9,
       "depth": 2,
       "covers": [],
@@ -1780,12 +1781,12 @@
     "knowledge/gameplay/suite-roadmap/haft-and-helm.md": {
       "id": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "title": "Haft and Helm (Phase 5 Equipment Mod)",
-      "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces. Planned: cloth linings.",
+      "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 6008,
-      "kb": 5.9,
+      "bytes": 6431,
+      "kb": 6.3,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4683,23 +4684,26 @@
     "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
       "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
       "title": "Haft and Helm (Faetouched Pack Integration)",
-      "summary": "How Faetouched uses Haft and Helm (0.4.0): three test tools and two garments, their pieces, the mending bench, what wears and mends them, and the art to come.",
+      "summary": "How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8511,
-      "kb": 8.3,
+      "bytes": 10543,
+      "kb": 10.3,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",
         "minecraft/kubejs/server_scripts/faetouched_haft.js",
         "minecraft/kubejs/data/faetouched/haftandhelm/**",
+        "minecraft/kubejs/data/faetouched/qualia/quale/haft_*.json",
         "prototypes/haft/commands.json"
       ],
       "depends_on": [
         "suite/haftandhelm/docs/index.md"
       ],
-      "relates_to": [],
+      "relates_to": [
+        "knowledge/gameplay/enchantment-ledger.md"
+      ],
       "used_by": [],
       "related_by": []
     },

@@ -284,6 +284,26 @@
       "name": "reload-attributes",
       "says": "After a reload everybody's tools and garments count by the files as they are now.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Bodies.java"
+    },
+    {
+      "name": "pricks-near",
+      "says": "A garment pricks who strikes from close by, and not who shoots.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "pricks-once",
+      "says": "A prick is answered by no other prick.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "trait-asked",
+      "says": "How much a trait gives may be a rule about the piece it is on.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "trait-no-piece",
+      "says": "What no piece file names any more has no trait either.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
     }
   ]
 }

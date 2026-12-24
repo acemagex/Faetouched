@@ -7,9 +7,60 @@
   ],
   "wear": {
     "cloth": 0.3,
-    "lining": 1,
+    "lining": {
+      "type": "curve",
+      "input": {
+        "type": "qualia:quale",
+        "quale": "faetouched:haft_cloth",
+        "subject": "lining"
+      },
+      "points": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          0.5
+        ]
+      ]
+    },
     "cords": 0.3,
-    "plate": 0.2,
-    "mail": 0.2
+    "plate": {
+      "type": "curve",
+      "input": {
+        "type": "qualia:quale",
+        "quale": "faetouched:haft_cloth",
+        "subject": "lining"
+      },
+      "points": [
+        [
+          1,
+          0.2
+        ],
+        [
+          3,
+          0.1
+        ]
+      ]
+    },
+    "mail": {
+      "type": "curve",
+      "input": {
+        "type": "qualia:quale",
+        "quale": "faetouched:haft_cloth",
+        "subject": "lining"
+      },
+      "points": [
+        [
+          1,
+          0.2
+        ],
+        [
+          3,
+          0.1
+        ]
+      ]
+    }
   }
 }

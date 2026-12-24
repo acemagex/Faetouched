@@ -12,6 +12,7 @@ covers:
 depends_on:
   - suite/haftandhelm/docs/data-files.md
   - suite/haftandhelm/docs/mending.md
+  - suite/haftandhelm/docs/traits.md
 ---
 
 # Putting tools together
@@ -47,8 +48,11 @@ What an item is to a tool. Any item will do, the game's own included.
 | `too_hard` | A `#tag` of blocks that give nothing to a tool with this piece |
 | `attributes` | What it adds to the attributes of whoever holds the tool or wears the garment. Added to the item's own number where it has one, so the tooltip shows one |
 | `against` | For a garment: the share (0 to 1) of a kind of damage it takes off after armour, by the damage type's ID or a `#tag`: `{ "minecraft:fall": 0.15 }` ([What happens to a blow](armour.md#what-happens-to-a-blow)) |
+| `pricks` | For a garment: the damage it does to whoever strikes its wearer from close by, times the garment's `protection`. Those of several pieces and garments add up ([what happens to a blow](armour.md#what-happens-to-a-blow)) |
 | `out_with` | What knocks it out: an item, a `#tag` or a list. Left out, nothing does, as with glue |
 | `sound` | A sound as it goes in or comes out. Left out, a knock on wood |
+
+What a piece gives by what is on its stack (a dye, how fine a cloth is) is in [trait files](traits.md).
 
 A piece whose item is worn, named or enchanted keeps all that. One with a joint that brings a part can work loose: the joint's part file has the symptoms, and in its `flies`, `"piece": "head"` shows this tool's own head as it goes ([Symptoms](data-files.md#symptoms)).
 

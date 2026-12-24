@@ -5,6 +5,7 @@ import dev.acemagex.haftandhelm.data.Cause;
 import dev.acemagex.haftandhelm.data.Piece;
 import dev.acemagex.haftandhelm.data.Symptoms;
 import dev.acemagex.haftandhelm.data.Tool;
+import dev.acemagex.haftandhelm.data.Trait;
 import dev.acemagex.heddle.api.RuleContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,8 +17,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -114,11 +117,41 @@ public final class Garments {
         double by = 1;
         for (final On g : garments) {
             final double stands = wearing.symptoms(g.stack()).guards();
-            for (final Piece piece : wearing.pieces(g.stack(), wearing.catalog(who.level()))) {
-                for (final Piece.Against against : piece.against()) if (against.what().test(source)) by *= 1 - Math.clamp(against.share() * stands, 0, 1);
-            }
+            for (final double share : shares(g.stack(), who.level(), source)) by *= 1 - Math.clamp(share * stands, 0, 1);
         }
         return by;
+    }
+
+    /** What each piece of a sound garment takes off such a blow: by its file, and by its traits. */
+    private List<Double> shares(final ItemStack stack, final Level level, final DamageSource source) {
+        final List<Double> out = new ArrayList<>();
+        for (final Piece piece : wearing.pieces(stack, wearing.catalog(level))) for (final Piece.Against a : piece.against()) if (a.what().test(source)) out.add(a.share());
+        for (final Wearing.Has has : wearing.traits(stack, wearing.catalog(level), level)) {
+            for (final Trait.Against a : has.trait().against()) if (a.what().test(source)) out.add(a.share().value(has.piece()));
+        }
+        return out;
+    }
+
+    /**
+     * What the garments' pieces do to whoever struck their wearer, by the rule of a guardian's spines: to the one who is there to be
+     * pricked, not to one who shot, and never for a prick.
+     */
+    public void pricks(final LivingDamageEvent.Post e) {
+        final LivingEntity who = e.getEntity();
+        final DamageSource source = e.getSource();
+        if (who.level().isClientSide() || source.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)) return;
+        if (!(source.getDirectEntity() instanceof LivingEntity other) || other == who) return;
+        double all = 0;
+        for (final On g : on(who)) all += pricks(g.stack(), who.level()) * wearing.symptoms(g.stack()).guards();
+        if (all > 0) other.hurt(who.damageSources().thorns(who), (float) all);
+    }
+
+    /** What the pieces of a sound garment do together. */
+    private double pricks(final ItemStack stack, final Level level) {
+        double all = 0;
+        for (final Piece piece : wearing.pieces(stack, wearing.catalog(level))) all += piece.pricks();
+        for (final Wearing.Has has : wearing.traits(stack, wearing.catalog(level), level)) if (has.trait().pricks().isPresent()) all += has.trait().pricks().get().value(has.piece());
+        return all;
     }
 
     private static RuleContext.Builder about(final LivingEntity who, final DamageSource source) {

@@ -6,10 +6,22 @@
     "faetouched:cap"
   ],
   "when": {
-    "type": "haftandhelm:wet"
+    "type": "all",
+    "conditions": [
+      {
+        "type": "haftandhelm:wet"
+      },
+      {
+        "type": "not",
+        "condition": {
+          "type": "item_is",
+          "item": "faetouched:haft_sea_silk",
+          "subject": "lining"
+        }
+      }
+    ]
   },
   "wear": {
-    "damp": 4,
-    "rust": 0.2
+    "damp": 4
   }
 }

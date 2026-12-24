@@ -14,7 +14,7 @@ depends_on:
 
 # Parts, tools, mends and causes
 
-A pack says in four kinds of file which parts its tools and garments have, what wears them and what mends them, in its own namespace (`mypack` below). Two more, for tools put together from pieces, are in [Putting tools together](making.md). Where these pages say tool, a [garment](armour.md) is meant too, unless they say otherwise. All are read at every data load, `/reload` included, in this order: parts, tools, pieces, builds, mends, causes.
+A pack says in four kinds of file which parts its tools and garments have, what wears them and what mends them, in its own namespace (`mypack` below). Two more, for tools put together from pieces, are in [Putting tools together](making.md), and one for what is on such a piece in [Traits](traits.md). Where these pages say tool, a [garment](armour.md) is meant too, unless they say otherwise. All are read at every data load, `/reload` included, in this order: parts, tools, pieces, traits, builds, mends, causes.
 
 A file that cannot be used is refused whole, with one line in the log that names it and says why; the rest load. A refused part takes with it the tool and piece files that name it. A cause that lists several tools, or a mend that lists several parts, goes on for those that were read, with a warning; it is refused only if none was. A key no such file has is refused, so a typo is caught at once. What only looks wrong (a cause about a part no tool has) is warned of and kept. `/haftandhelm list` shows what was read and what was refused.
 
@@ -183,4 +183,4 @@ They work in any rule Heddle reads, not only in a cause. Each answers on a clien
 
 ## On a client
 
-The server sends the parts, tools, pieces and mends it accepted through Heddle's sync when a player joins and after `/reload`. Builds and causes stay on the server. After a `/reload` everybody's attributes are counted anew by the changed files, for what they hold and wear at the time.
+The server sends the parts, tools, pieces, traits and mends it accepted through Heddle's sync when a player joins and after `/reload`. Builds and causes stay on the server. After a `/reload` everybody's attributes are counted anew by the changed files, for what they hold and wear at the time.

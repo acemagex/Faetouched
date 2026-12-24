@@ -1,6 +1,6 @@
 ---
 title: Haft and Helm (Phase 5 Equipment Mod)
-summary: "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces. Planned: cloth linings."
+summary: "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
 kind: proposal
 status: draft
 updated: 2026-12-24
@@ -32,7 +32,7 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
 3. **Named per-part wear states & physical symptoms:** Each part wears independently and manifests tangible symptoms (e.g., dull edge, loose head that rattles then flies off; regrinding spends metal; repairs can leave visible marks such as gold-filled cracks).
 4. **Mending bench & gentle care:** Replaces `Easy Anvils` once enchanting is retired ([Enchanting & Mining](../enchanting-and-mining.md)), paired with field maintenance (rag + whetstone) and the EntityJS brownie gentle repair path.
 5. **Tier-2 cross-craft data vocabularies:**
-   - **Tailor cloth linings & magical woad dyes:** Fibre determines armor protection trait (wool = blunt, sea silk = dry, moon silk = magic), cloth Qualia governs damage absorbed before metal wears, and magical woad dyes confer equipment effects ([Textiles](../textiles.md)).
+   - **Tailor cloth linings & magical woad dyes:** Fibre determines armor protection trait (wool = blunt, sea silk = dry, moon silk = magic), cloth Qualia governs damage absorbed before metal wears, and magical woad dyes confer equipment effects ([Textiles](../textiles.md)). Fibres are [piece files](../../../suite/haftandhelm/docs/making.md), quality is a rule in the cause files, dyes are [trait files](../../../suite/haftandhelm/docs/traits.md).
    - **Carpenter wood joints & Alchemy treatments:** Joinery, quench media, fluxes, and alchemical coatings modify wear, balance, and resilience strictly through data rules.
 6. **Non-staff typed weapons (author call, 2026-12-14):** Assembled weapons interface with [Cantrip](../magic.md)'s weapon-hit hooks so smithing, enchanting, and engraving can impart typed elemental damage and effect triggers against Cantrip resistances and Break Meters.
 
@@ -42,7 +42,7 @@ Composite item rendering is the highest-cost piece (4–6 weeks, mostly renderin
 
 1. **Wear slice (built, [three test tools and the bench](../../technical/suite-bridges/suite-haftandhelm.md)):** physical wear states, symptoms, and the mending bench on fixed tools first: new pack items that borrow vanilla looks, so no live tool or recipe changes. **Author play stop:** *"Is physical upkeep a pleasure or a nag?"*
 2. **Phase 5 full assembly & composite drawing:** Built: the pieces' storage in the tool's own components (read through Heddle's stack parts), the in-world loop on the mending bench (pieces are laid down one by one, and the right item knocks one out again), and a made tool drawn from its pieces' own pictures. To come: tinting one picture by material (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
-3. **Armour that wears and is cared for:** Built: garments whose pieces and wear decide what a blow does, with a lining as one of the pieces. To come: linings by cloth, their Qualia, and dyes. The switch-off of enchanting waits for this step.
+3. **Armour that wears and is cared for:** Built: garments whose pieces and wear decide what a blow does, linings by cloth, how fine they are, and dyes ([the pack's placeholders](../../technical/suite-bridges/suite-haftandhelm.md#how-fine-a-lining-is-and-its-dye), with what stands in for each armour enchantment). To come: the author's play test, the real cloths and dyes with [Textiles](../textiles.md), and garments for the legs and feet. The switch-off of enchanting waits for this step.
 4. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
 
 ## Pending Spikes & Open Questions

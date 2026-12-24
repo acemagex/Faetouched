@@ -14,7 +14,12 @@
     "haft_piece": {
       "schema": "piece.schema.json",
       "pack": "minecraft/kubejs/data/faetouched/haftandhelm/piece",
-      "world": ["items", "place", "shape", "parts", "mining_speed", "too_hard", "attributes", "against", "out_with", "sound"]
+      "world": ["items", "place", "shape", "parts", "mining_speed", "too_hard", "attributes", "against", "pricks", "out_with", "sound"]
+    },
+    "haft_trait": {
+      "schema": "trait.schema.json",
+      "pack": "minecraft/kubejs/data/faetouched/haftandhelm/trait",
+      "world": ["name", "places", "when", "attributes", "against", "pricks"]
     },
     "haft_build": {
       "schema": "build.schema.json",

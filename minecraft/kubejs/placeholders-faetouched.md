@@ -6,12 +6,8 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 
 | Texture | Template | Palette |
 |---|---|---|
-| `textures/item/haft_doublet_cloth.png` | haft_doublet | haft_rag |
-| `textures/item/haft_plate.png` | haft_plate | haft_iron |
-| `textures/item/haft_mail.png` | haft_mail | haft_stone |
-| `textures/item/haft_on/points.png` | haft_points | haft_wood |
-| `textures/item/haft_on/rivets.png` | haft_rivets | haft_iron |
-| `textures/item/haft_on/rust.png` | haft_rust | haft_copper |
+| `textures/item/haft_sea_silk.png` | sheet | haft_sea_silk |
+| `textures/item/haft_moon_silk.png` | sheet | haft_moon_silk |
 | `textures/item/tin_ingot.png` | ingot | tin |
 | `textures/item/tin_nugget.png` | nugget | tin |
 | `textures/item/lead_ingot.png` | ingot | lead |
@@ -144,3 +140,9 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 | `textures/item/haft_on/wedge.png` | haft_on_wedge | haft_rag |
 | `textures/item/haft_on/glue.png` | haft_on_glue | haft_glue |
 | `textures/item/haft_on/wrap.png` | haft_on_wrap | haft_rag |
+| `textures/item/haft_doublet_cloth.png` | haft_doublet | haft_rag |
+| `textures/item/haft_plate.png` | haft_plate | haft_iron |
+| `textures/item/haft_mail.png` | haft_mail | haft_stone |
+| `textures/item/haft_on/points.png` | haft_points | haft_wood |
+| `textures/item/haft_on/rivets.png` | haft_rivets | haft_iron |
+| `textures/item/haft_on/rust.png` | haft_rust | haft_copper |

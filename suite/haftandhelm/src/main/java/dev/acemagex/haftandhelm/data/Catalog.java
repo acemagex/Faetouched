@@ -14,10 +14,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-/** Every part, tool, piece, build, mend and cause of one load, read together. Never changes; a reload makes a new one. */
+/** Every part, tool, piece, trait, build, mend and cause of one load, read together. Never changes; a reload makes a new one. */
 public final class Catalog {
 
-    public static final Catalog EMPTY = new Catalog(Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), List.of(), Map.of());
+    public static final Catalog EMPTY = new Catalog(Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), List.of(), Map.of());
 
     /**
      * The raw files of one load, by kind and then by file ID.
@@ -25,13 +25,15 @@ public final class Catalog {
      * @param unread each file that is no JSON at all ({@code tool mypack:pick}) and why
      */
     public record Files(Map<ResourceLocation, JsonElement> parts, Map<ResourceLocation, JsonElement> tools, Map<ResourceLocation, JsonElement> pieces,
-            Map<ResourceLocation, JsonElement> builds, Map<ResourceLocation, JsonElement> mends, Map<ResourceLocation, JsonElement> causes, Map<String, String> unread) { }
+            Map<ResourceLocation, JsonElement> traits, Map<ResourceLocation, JsonElement> builds, Map<ResourceLocation, JsonElement> mends, Map<ResourceLocation, JsonElement> causes,
+            Map<String, String> unread) { }
 
     private final Map<ResourceLocation, Part> parts;
     private final Map<ResourceLocation, Tool> tools;
     private final Map<ResourceLocation, Tool> byItem;
     private final Map<ResourceLocation, Piece> pieces;
     private final Map<ResourceLocation, Piece> pieceByItem;
+    private final Map<ResourceLocation, Trait> traits;
     private final Map<ResourceLocation, Build> builds;
     private final Map<ResourceLocation, Mend> mends;
     private final Map<String, String> marks;
@@ -39,7 +41,8 @@ public final class Catalog {
     private final Map<String, String> refused;
 
     private Catalog(final Map<ResourceLocation, Part> parts, final Map<ResourceLocation, Tool> tools, final Map<ResourceLocation, Piece> pieces,
-            final Map<ResourceLocation, Build> builds, final Map<ResourceLocation, Mend> mends, final List<Cause> causes, final Map<String, String> refused) {
+            final Map<ResourceLocation, Trait> traits, final Map<ResourceLocation, Build> builds, final Map<ResourceLocation, Mend> mends, final List<Cause> causes,
+            final Map<String, String> refused) {
         this.parts = Collections.unmodifiableMap(parts);
         this.tools = Collections.unmodifiableMap(tools);
         this.byItem = new TreeMap<>();
@@ -47,6 +50,7 @@ public final class Catalog {
         this.pieces = Collections.unmodifiableMap(pieces);
         this.pieceByItem = new TreeMap<>();
         for (final Piece p : pieces.values()) for (final ResourceLocation item : p.items().items()) pieceByItem.put(item, p);
+        this.traits = Collections.unmodifiableMap(traits);
         this.builds = Collections.unmodifiableMap(builds);
         this.mends = Collections.unmodifiableMap(mends);
         this.marks = new TreeMap<>();
@@ -57,7 +61,7 @@ public final class Catalog {
     }
 
     /**
-     * Reads parts; tools, pieces and mends against them; builds against the tools and the pieces; then causes. A file that cannot
+     * Reads parts; tools, pieces and mends against them; traits against the pieces; builds against the tools and the pieces; then causes. A file that cannot
      * be used is left out and the rest load.
      *
      * @param log takes each refusal and each warning, as the log should show it
@@ -86,6 +90,8 @@ public final class Catalog {
             p.items().items().forEach(item -> takenPieces.put(item, id));
             return p;
         });
+        final Map<ResourceLocation, Trait> traits = each("trait", files.traits(), refused, log,
+                (id, json) -> PieceReaders.trait(id, json, pieces.values(), env, w -> log.accept("trait " + id + ": " + w)));
         final Map<ResourceLocation, Build> builds = new TreeMap<>();
         each("build", files.builds(), refused, log, (id, json) -> {
             final Build b = PieceReaders.build(id, json, tools.values(), pieces.values(), builds.values(), env, w -> log.accept("build " + id + ": " + w));
@@ -95,7 +101,7 @@ public final class Catalog {
         final Map<ResourceLocation, Mend> mends = each("mend", files.mends(), refused, log, (id, json) -> Readers.mend(id, json, parts, env, w -> log.accept("mend " + id + ": " + w)));
         final Map<ResourceLocation, Cause> causes = each("cause", files.causes(), refused, log,
                 (id, json) -> Readers.cause(id, json, tools, pieces.values(), env, w -> log.accept("cause " + id + ": " + w)));
-        return new Catalog(parts, tools, pieces, builds, mends, List.copyOf(causes.values()), refused);
+        return new Catalog(parts, tools, pieces, traits, builds, mends, List.copyOf(causes.values()), refused);
     }
 
     private static <T> Map<ResourceLocation, T> each(final String kind, final Map<ResourceLocation, JsonElement> files, final Map<String, String> refused,
@@ -135,6 +141,10 @@ public final class Catalog {
         if (stack.isEmpty() || pieces.isEmpty()) return Optional.empty();
         final Piece named = pieceByItem.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
         return named != null ? Optional.of(named) : pieces.values().stream().filter(p -> p.items().test(stack)).findFirst();
+    }
+
+    public Map<ResourceLocation, Trait> traits() {
+        return traits;
     }
 
     public Map<ResourceLocation, Build> builds() {

@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "name": "Madder",
+  "places": "lining",
+  "when": { "type": "any", "conditions": [{ "type": "item_is", "item": "minecraft:red_wool" }, { "type": "item_is", "item": "minecraft:red_carpet" }] },
+  "attributes": { "minecraft:generic.armor": 2, "minecraft:generic.movement_speed": { "type": "if", "condition": { "type": "item_is", "item": "minecraft:red_wool" }, "then": 0.05, "else": 0 } }
+}

@@ -1,3 +1,5 @@
+// `/haftandhelm kit cloth`: a doublet lined with the finest blue moon silk, linings of other cloths and dyes to change it for, and
+// a bench and a stick to do it with, from the loot table faetouched:haft_cloth.
 // `/haftandhelm kit armour`: a sound doublet with a plate, one with mail that is nearly due for every symptom, a cap, and what they
 // are put together from and mended with, from the loot table faetouched:haft_armour.
 // `/haftandhelm kit pieces`: what the tools are put together from, on a mending bench, from the loot table faetouched:haft_pieces.
@@ -20,5 +22,6 @@ ServerEvents.commandRegistry(function (event) {
     .requires(function (src) { return src.hasPermission(2) })
     .executes(gives('faetouched:haft_kit'))
     .then(HaftKitCommands.literal('pieces').executes(gives('faetouched:haft_pieces')))
-    .then(HaftKitCommands.literal('armour').executes(gives('faetouched:haft_armour')))))
+    .then(HaftKitCommands.literal('armour').executes(gives('faetouched:haft_armour')))
+    .then(HaftKitCommands.literal('cloth').executes(gives('faetouched:haft_cloth')))))
 })

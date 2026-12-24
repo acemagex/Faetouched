@@ -42,6 +42,7 @@ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -87,6 +88,7 @@ public final class HaftAndHelm {
         // last, so that what other mods make armour take off is known
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LivingIncomingDamageEvent.class, garments::incoming);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ArmorHurtEvent.class, garments::counted);
+        NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, garments::pricks);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, garments::tick);
         if (FMLEnvironment.dist.isClient()) HaftClient.start(modBus, wearing, making, catalogs::client, HaftTypes.HEAD, HaftTypes.BENCH);
         if (TestMode.ON) TestMode.start(modBus, wearing);

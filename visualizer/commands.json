@@ -266,12 +266,13 @@
       "title": "Check Haft and Helm",
       "blurb": "What wears tools made of parts, and how worn the held one is. Full page: suite/haftandhelm/docs/item-class.md.",
       "commands": [
-        { "cmd": "/haftandhelm list", "does": "The parts, tools, pieces, builds, mends and causes loaded, and each refused file with its reason.", "side": "server", "op": 0, "use": "check" },
-        { "cmd": "/haftandhelm held", "does": "Each part of the held tool or garment, its state, its wear, the metal it has lost and its marks, and the pieces it is made of.", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/haftandhelm list", "does": "The parts, tools, pieces, traits, builds, mends and causes loaded, and each refused file with its reason.", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/haftandhelm held", "does": "Each part of the held tool or garment, its state, its wear, the metal it has lost and its marks, and the pieces it is made of with their traits.", "side": "server", "op": 0, "use": "check" },
         { "cmd": "/haftandhelm wear <part> <amount>", "does": "Wears that part of the held tool; below 0 mends it.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm kit", "does": "Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm kit pieces", "does": "Gives what the test tools are put together from, a mending bench, and what takes them apart.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm kit armour", "does": "Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/haftandhelm kit cloth", "does": "Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm test <row>", "does": "Runs one of the server rows with a test tool and prints whether it held.", "side": "server", "op": 2, "use": "check", "switch": "haftandhelm" }
       ]
     },

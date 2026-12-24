@@ -16,7 +16,9 @@
     "faetouched:rust": "as faetouched:edge",
     "faetouched:damp": "as faetouched:edge",
     "faetouched:doublet": "as faetouched:edge",
-    "faetouched:cap": "as faetouched:edge"
+    "faetouched:cap": "as faetouched:edge",
+    "faetouched:haft_cloth": "a quale (kubejs/data/faetouched/qualia/quale/haft_cloth.json), named by Haft and Helm's cause and trait files. No registry holds one; prototypes/haft/commands.json checks that a lining's is read",
+    "faetouched:haft_dye": "as faetouched:haft_cloth"
   },
   "modNames": {
     "haftandhelm": {

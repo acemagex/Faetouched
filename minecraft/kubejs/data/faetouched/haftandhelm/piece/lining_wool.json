@@ -7,7 +7,7 @@
     "lining": "faetouched:lining"
   },
   "against": {
-    "minecraft:fall": 0.15,
+    "#faetouched:blunt": 0.15,
     "minecraft:freeze": 0.5
   },
   "out_with": "minecraft:stick",

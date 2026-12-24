@@ -40,9 +40,12 @@ final class Readers {
     private static final DataFormat MEND = format("mend");
     static final DataFormat PIECE = format("piece");
     static final DataFormat BUILD = format("build");
+    static final DataFormat TRAIT = format("trait");
 
     /** What a part may lose to grinding where its file does not say. */
     private static final double CAN_LOSE = 0.5;
+    /** The most that is added to an attribute, or taken off one. */
+    static final double MOST_ADDED = 1024;
     /** The longest mend: a minute held, or that many strokes. */
     private static final int MOST_TAKEN = 1200;
 
@@ -126,11 +129,15 @@ final class Readers {
         final Map<ResourceLocation, Double> out = new LinkedHashMap<>();
         if (!o.has("attributes")) return out;
         for (final Map.Entry<String, JsonElement> e : Json.some(o.get("attributes"), where).entrySet()) {
-            final ResourceLocation attribute = ResourceLocation.tryParse(e.getKey());
-            if (attribute == null || !env.attributeExists().test(attribute)) throw new Json.Refusal(where + ": no attribute " + e.getKey() + " exists");
-            out.put(attribute, Json.within(e.getValue(), where + "." + e.getKey(), -1024, 1024));
+            out.put(attribute(e.getKey(), where, env), Json.within(e.getValue(), where + "." + e.getKey(), -MOST_ADDED, MOST_ADDED));
         }
         return out;
+    }
+
+    static ResourceLocation attribute(final String text, final String where, final ReadEnv env) {
+        final ResourceLocation attribute = ResourceLocation.tryParse(text);
+        if (attribute == null || !env.attributeExists().test(attribute)) throw new Json.Refusal(where + ": no attribute " + text + " exists");
+        return attribute;
     }
 
     /** Kinds of damage by ID, and {@code #tags} of them. */

@@ -12,6 +12,7 @@ import dev.acemagex.haftandhelm.data.Part;
 import dev.acemagex.haftandhelm.data.Piece;
 import dev.acemagex.haftandhelm.data.Symptoms;
 import dev.acemagex.haftandhelm.data.Tool;
+import dev.acemagex.haftandhelm.data.Trait;
 import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.mend.HandWork;
 import dev.acemagex.haftandhelm.rule.HaftRules;
@@ -78,6 +79,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
     private final Supplier<DataComponentType<MadeOf>> madeOf;
     private final Effects effects;
     private final HandWork hands = new HandWork(this);
+    private volatile Supplier<Level> clientLevel = () -> null;
 
     public Wearing(final Catalogs catalogs, final Supplier<DataComponentType<Wear>> component, final Supplier<DataComponentType<MadeOf>> madeOf,
             final Supplier<EntityType<FlyingHead>> head) {
@@ -109,13 +111,50 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         return made.isEmpty() ? List.of() : file(stack, catalog).map(file -> made.files(file, catalog)).orElse(List.of());
     }
 
+    /** One trait that a piece has, the place it goes, and what the trait's rules are asked: that piece's stack, and nothing else. */
+    public record Has(String place, ItemStack stack, Trait trait, RuleContext piece) { }
+
+    /** What the pieces it was put together from have about them. Asked anew each time: on a client, what the rules read may come later than our files. */
+    public List<Has> traits(final ItemStack stack, final Catalog catalog, @Nullable final Level level) {
+        if (catalog.traits().isEmpty() || file(stack, catalog).isEmpty()) return List.of();
+        final List<Has> out = new ArrayList<>();
+        for (final MadeOf.In in : madeOf(stack).pieces()) {
+            // a piece that no file names any more does nothing, whatever is on it
+            if (catalog.pieceOf(in.stack()).isPresent()) out.addAll(has(in.place(), in.stack(), catalog, level));
+        }
+        return out;
+    }
+
+    private static List<Has> has(final String place, final ItemStack piece, final Catalog catalog, @Nullable final Level level) {
+        if (level == null || catalog.traits().isEmpty()) return List.of();
+        final RuleContext about = RuleContext.of(level).item(piece).build();
+        return catalog.traits().values().stream().filter(t -> t.on(place, about)).map(t -> new Has(place, piece, t, about)).toList();
+    }
+
     public Catalog catalog(final Level level) {
         return level.isClientSide() ? catalogs.client() : catalogs.server();
     }
 
     /** For the calls that bring no level: a client asks what the server sent it. */
     public Catalog here() {
-        return FMLEnvironment.dist.isDedicatedServer() || EffectiveSide.get().isServer() ? catalogs.server() : catalogs.client();
+        return onServer() ? catalogs.server() : catalogs.client();
+    }
+
+    private static boolean onServer() {
+        return FMLEnvironment.dist.isDedicatedServer() || EffectiveSide.get().isServer();
+    }
+
+    /** Where a rule about a stack alone is asked, which no level changes: Heddle wants one. None while there is no world: then no piece has a trait. */
+    @Nullable
+    private Level anywhere() {
+        if (!onServer()) return clientLevel.get();
+        final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        return server == null ? null : server.overworld();
+    }
+
+    /** @param level the level a client is in, if any */
+    public void clientLevel(final Supplier<Level> level) {
+        clientLevel = level;
     }
 
     @Override
@@ -275,11 +314,12 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
                 EquipmentSlotGroup.MAINHAND);
     }
 
-    /** What its pieces and its parts' states add: to the item's own number where it has one, so that it reads as one, else as a modifier of ours. */
+    /** What its pieces, their traits and its parts' states add: to the item's own number where it has one, so that it reads as one, else as a modifier of ours. */
     private void given(final ItemAttributeModifierEvent e) {
         final ItemStack stack = e.getItemStack();
         final Map<ResourceLocation, Double> sums = new TreeMap<>();
         for (final Piece piece : pieces(stack, here())) piece.attributes().forEach((attribute, amount) -> sums.merge(attribute, amount, Double::sum));
+        for (final Has has : traits(stack, here(), anywhere())) has.trait().attributes().forEach((attribute, amount) -> sums.merge(attribute, amount.value(has.piece()), Double::sum));
         toolOf(stack, here()).ifPresent(tool -> tool.parts().keySet().forEach(place ->
                 wearOf(stack).state(tool, place).symptoms().attributes().forEach((attribute, amount) -> sums.merge(attribute, amount, Double::sum))));
         if (sums.isEmpty()) return;
@@ -390,13 +430,16 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
 
     // ---- how it reads ----
 
-    /** One line for each part, in words: {@code Edge: dull}. Before them, what it was put together from. */
+    /** One line for each part, in words: {@code Edge: dull}. Before them, what it was put together from, and what those pieces have about them. */
     @Override
     public List<Component> lines(final ItemStack stack) {
         final Catalog catalog = here();
         final List<Component> out = new ArrayList<>();
         final List<Component> names = madeOf(stack).pieces().stream().map(in -> in.stack().getHoverName()).toList();
         if (!names.isEmpty()) out.add(listed(names).withStyle(ChatFormatting.GRAY));
+        for (final Has has : traits(stack, catalog, anywhere())) {
+            out.add(Component.translatable("haftandhelm.trait_line", has.stack().getHoverName(), Component.translatable(has.trait().name())).withStyle(ChatFormatting.GRAY));
+        }
         toolOf(stack, catalog).ifPresent(t -> t.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place)))));
         return out;
     }
@@ -407,11 +450,14 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         return part == null ? -1 : wearOf(stack).part(place).index(part);
     }
 
-    /** The lines of a loose piece: each part it brings, as worn as it came out of its last tool. */
+    /** The lines of a loose piece: what it has about it, and each part it brings, as worn as it came out of its last tool. */
     public List<Component> pieceLines(final ItemStack stack) {
         final Catalog catalog = here();
         final List<Component> out = new ArrayList<>();
-        catalog.pieceOf(stack).ifPresent(p -> p.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place)))));
+        catalog.pieceOf(stack).ifPresent(p -> {
+            for (final Has has : has(p.place(), stack, catalog, anywhere())) out.add(Component.translatable(has.trait().name()).withStyle(ChatFormatting.GRAY));
+            p.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place))));
+        });
         return out;
     }
 

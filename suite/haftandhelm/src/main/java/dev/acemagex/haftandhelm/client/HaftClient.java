@@ -35,6 +35,7 @@ public final class HaftClient {
 
     public static void start(final IEventBus modBus, final Wearing wearing, final Making making, final Supplier<Catalog> catalog, final Supplier<EntityType<FlyingHead>> head,
             final Supplier<BlockEntityType<MendingBenchEntity>> bench) {
+        wearing.clientLevel(() -> Minecraft.getInstance().level);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
             final List<Component> lines = new ArrayList<>(wearing.pieceLines(e.getItemStack()));
             if (making.bears(e.getItemStack())) lines.add(Component.translatable("haftandhelm.make.bears").withStyle(ChatFormatting.DARK_GRAY));

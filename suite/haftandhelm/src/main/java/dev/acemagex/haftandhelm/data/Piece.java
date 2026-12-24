@@ -20,11 +20,12 @@ import net.minecraft.world.level.block.Block;
  * @param tooHard blocks that no tool with it takes
  * @param attributes what the tool in the hand, or the garment on the body, adds to each attribute, by its ID
  * @param against what a garment with it takes off some kinds of damage, after what armour does
+ * @param pricks the damage that a garment with it does to whoever strikes its wearer from close by
  * @param outWith what knocks it out again; without it, it is in for good
  * @param sound heard as it goes in or comes out
  */
 public record Piece(ResourceLocation id, ItemMatch items, String place, String shape, Map<String, Part> parts, double miningSpeed, Optional<TagKey<Block>> tooHard,
-        Map<ResourceLocation, Double> attributes, List<Against> against, Optional<ItemMatch> outWith, Optional<ResourceLocation> sound, JsonObject source) {
+        Map<ResourceLocation, Double> attributes, List<Against> against, double pricks, Optional<ItemMatch> outWith, Optional<ResourceLocation> sound, JsonObject source) {
 
     /** @param share how much of it, 0 to 1, while the garment is sound */
     public record Against(DamageMatch what, double share) { }

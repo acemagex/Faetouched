@@ -77,10 +77,10 @@ public final class TestEnv {
     }
 
     public static Catalog read(final Map<String, String> files, final ReadEnv env, final Consumer<String> log) {
-        final Map<String, Map<ResourceLocation, JsonElement>> by = Map.of("part", new TreeMap<>(), "tool", new TreeMap<>(), "piece", new TreeMap<>(), "build", new TreeMap<>(),
+        final Map<String, Map<ResourceLocation, JsonElement>> by = Map.of("part", new TreeMap<>(), "tool", new TreeMap<>(), "piece", new TreeMap<>(), "trait", new TreeMap<>(), "build", new TreeMap<>(),
                 "mend", new TreeMap<>(), "cause", new TreeMap<>());
         files.forEach((name, text) -> by.get(name.split("/")[0]).put(ResourceLocation.fromNamespaceAndPath("my", name.split("/")[1]), json(text)));
-        return Catalog.read(new Catalog.Files(by.get("part"), by.get("tool"), by.get("piece"), by.get("build"), by.get("mend"), by.get("cause"), Map.of()), env, log);
+        return Catalog.read(new Catalog.Files(by.get("part"), by.get("tool"), by.get("piece"), by.get("trait"), by.get("build"), by.get("mend"), by.get("cause"), Map.of()), env, log);
     }
 
     public static JsonObject json(final String text) {
@@ -99,7 +99,7 @@ public final class TestEnv {
         return read(files, log);
     }
 
-    private static final Level LEVEL = allocate();
+    public static final Level LEVEL = allocate();
 
     /** An empty Level subclass made without running a constructor, as Heddle's own tests do: only for rules that never read it. */
     private static Level allocate() {
