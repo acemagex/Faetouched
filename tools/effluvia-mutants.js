@@ -317,5 +317,5 @@ function main() {
 }
 
 if (require.main === module) {
-  try { process.exitCode = main(); } catch (e) { console.error(`effluvia-mutants: ${e.message}`); process.exitCode = 2; }
+  try { process.exitCode = main(); } catch (e) { console.error(`effluvia-mutants: ${e.message}`); process.exitCode = e.exit || 2; }
 }

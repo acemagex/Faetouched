@@ -7,12 +7,13 @@ import { create } from 'zustand'
 import { change, redo, startHistory, undo, type History } from '@/components/editor/history'
 import { stillBroken, type BrokenText } from '@/components/editor/json-text'
 import { toPointer, type Json, type Path } from '@/components/editor/pointer'
+import type { FileChange } from '@/components/editor/saves'
 import type { Problem } from '@/components/editor/schema'
 import { full, short, type World } from './data'
 import { afterSave, readWork, startWork, workText, type Work } from './drafts'
 import { readWorld, type Reading } from './rules'
 import type { LoadAnswer, SaveReply } from './server'
-import { langOf, namesOf, worldOf, type Change, type DiskState, type Draft } from './state'
+import { langOf, namesOf, worldOf, type DiskState, type Draft } from './state'
 
 const KEPT = 'faetouched-visualizer-magic-editor'
 
@@ -43,7 +44,7 @@ interface EditorStore {
   setBroken(uid: string, path: Path, text: BrokenText | null): void
   /** Forgets every such text of a draft. */
   clearBroken(uid: string): void
-  save(changes: readonly Change[], drafts: readonly Draft[]): Promise<boolean>
+  save(changes: readonly FileChange[], drafts: readonly Draft[]): Promise<boolean>
   clearSaveError(): void
 }
 

@@ -3,7 +3,7 @@
 // what is wrong comes in as props.
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { Autocomplete } from '@base-ui/react/autocomplete'
-import { TriangleAlert, X } from 'lucide-react'
+import { Info, TriangleAlert, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { BrokenText } from './json-text'
 import { sameJson, toPointer, type Json, type Path } from './pointer'
@@ -48,12 +48,28 @@ export function Errors({ id, problems }: { id?: string; problems: readonly Probl
   )
 }
 
+/** What is allowed at a place and still worth knowing. */
+export function Notes({ id, notes }: { id?: string; notes: readonly Problem[] }) {
+  if (notes.length === 0) return null
+  return (
+    <div id={id} className="mt-1 space-y-0.5 text-xs">
+      {notes.map((n) => (
+        <p key={n.rule + n.message} className="flex items-start gap-1">
+          <Info className="mt-px size-3.5 shrink-0 text-hl" aria-hidden />
+          <span className="min-w-0 break-words">{n.message}</span>
+        </p>
+      ))}
+    </div>
+  )
+}
+
 interface FieldProps {
   path: Path
   label: ReactNode
   help?: ReactNode
   /** Only this place's own problems. */
   problems?: readonly Problem[]
+  notes?: readonly Problem[]
   required?: boolean
   /** Shown beside the label: a clear button, a unit. */
   aside?: ReactNode
@@ -62,9 +78,9 @@ interface FieldProps {
 }
 
 /** One labelled input with its help under it and what is wrong with it, in words. */
-export function Field({ path, label, help, problems = [], required, aside, className, children }: FieldProps) {
+export function Field({ path, label, help, problems = [], notes = [], required, aside, className, children }: FieldProps) {
   const id = useId()
-  const described = [help && `${id}-help`, problems.length > 0 && `${id}-errors`].filter(Boolean).join(' ')
+  const described = [help && `${id}-help`, problems.length > 0 && `${id}-errors`, notes.length > 0 && `${id}-notes`].filter(Boolean).join(' ')
   return (
     // `relative`: a hidden label is placed against the field, else it would stretch the page outside its scrolling part.
     <div id={placeId(path)} className={cn('relative min-w-0 scroll-mt-20', className)}>
@@ -77,6 +93,7 @@ export function Field({ path, label, help, problems = [], required, aside, class
       </div>
       {children({ id, ...(problems.length > 0 && { 'aria-invalid': true as const }), ...(described && { 'aria-describedby': described }) })}
       <Errors id={`${id}-errors`} problems={problems} />
+      <Notes id={`${id}-notes`} notes={notes} />
       {help && (
         <p id={`${id}-help`} className="mt-1 text-xs text-muted-foreground">
           {help}
