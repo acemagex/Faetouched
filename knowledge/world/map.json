@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 339,
-  "total_kb": 2177.1,
+  "doc_count": 340,
+  "total_kb": 2191.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1253,6 +1253,30 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/bloomery.md": {
+      "id": "knowledge/gameplay/professions/bloomery.md",
+      "title": "The Bloomery (First Act of Smithing)",
+      "summary": "Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 12027,
+      "kb": 11.7,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "suite/anneal/docs/architecture.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/smithing-by-colour.md"
+      ]
+    },
     "knowledge/gameplay/professions/bows-by-the-bend.md": {
       "id": "knowledge/gameplay/professions/bows-by-the-bend.md",
       "title": "Bows by the Bend (Roughing, Tillering, Stringing)",
@@ -1415,8 +1439,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5478,
-      "kb": 5.3,
+      "bytes": 5636,
+      "kb": 5.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1459,6 +1483,7 @@
         "knowledge/gameplay/professions/grades-by-craft.md"
       ],
       "related_by": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/grades-in-use.md"
       ]
     },
@@ -1469,8 +1494,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 8568,
-      "kb": 8.4,
+      "bytes": 8693,
+      "kb": 8.5,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1478,13 +1503,16 @@
         "suite/anneal/docs/architecture.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/vein-by-ear.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
         "knowledge/gameplay/suite-roadmap/station-contract.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/bloomery.md"
+      ],
       "related_by": [
         "knowledge/gameplay/professions/bows-by-the-bend.md",
         "knowledge/gameplay/professions/grades-by-craft.md"
@@ -1888,6 +1916,7 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/professions/bloomery.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -2693,8 +2722,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8013,
-      "kb": 7.8,
+      "bytes": 8492,
+      "kb": 8.3,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4732,7 +4761,7 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4857,7 +4886,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.5.2), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -6100,8 +6129,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8946,
-      "kb": 8.7,
+      "bytes": 10105,
+      "kb": 9.9,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
@@ -6651,7 +6680,7 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.2), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -6676,7 +6705,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7850,
+      "bytes": 7896,
       "kb": 7.7,
       "depth": 3,
       "covers": [
@@ -6717,9 +6746,9 @@
       "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3906,
-      "kb": 3.8,
+      "updated": "2026-12-23",
+      "bytes": 4034,
+      "kb": 3.9,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/rules.schema.json"
@@ -6760,8 +6789,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2410,
-      "kb": 2.4,
+      "bytes": 2570,
+      "kb": 2.5,
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
@@ -7693,9 +7722,9 @@
       "summary": "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 9134,
-      "kb": 8.9,
+      "updated": "2026-12-24",
+      "bytes": 9259,
+      "kb": 9,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -7737,9 +7766,9 @@
       "summary": "Schema-validated JSON formats for Trellis species, crossbreed pairs, pests, weeds, 11 tiers, and garden settings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 6202,
-      "kb": 6.1,
+      "updated": "2026-12-24",
+      "bytes": 6349,
+      "kb": 6.2,
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -7759,9 +7788,9 @@
       "summary": "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 12278,
-      "kb": 12,
+      "updated": "2026-12-24",
+      "bytes": 12671,
+      "kb": 12.4,
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
@@ -7782,10 +7811,10 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.5.2), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "bytes": 1600,
       "kb": 1.6,
       "depth": 3,
@@ -7828,7 +7857,7 @@
       "summary": "Eleven-tier garden progression, board generator shares, starting placeholder roster, and balance simulation findings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "bytes": 7648,
       "kb": 7.5,
       "depth": 3,
