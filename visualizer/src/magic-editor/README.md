@@ -38,7 +38,7 @@ A new kind of file or a new field in a schema shows up by itself; a new kind nee
 
 - A file the editor can't read as JSON, or one with comments (the game reads past those, and a save would lose them): it is read for the others where that is possible, and not opened. The same goes for the pack's language file: no name is written until it is put right.
 - A file that changed since its draft was begun: the author says which one holds.
-- A save is all or nothing. Where a file can't be written, those before it are put back, and the message says if one could not be.
+- A save is all or nothing. Where a file can't be written, those before it are put back, and the message says if one could not be. **Last saves** takes a whole save back ([how](../components/editor/README.md#saving)).
 
 ## What it can't do
 
