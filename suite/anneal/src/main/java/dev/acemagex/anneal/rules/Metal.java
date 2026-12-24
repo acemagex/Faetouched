@@ -90,6 +90,11 @@ public record Metal(double air, double slow, double blend, List<Band> bands, Tem
         return bands.get(index(degrees));
     }
 
+    /** Whether it has no colour of heat: it is in the air's own band or a colder one. */
+    public boolean cold(final double degrees) {
+        return index(degrees) <= index(air);
+    }
+
     /** Whether a blow cracks it here because it is too hot, not too cold: a colder band works. */
     public boolean tooHot(final double degrees) {
         final int i = index(degrees);
