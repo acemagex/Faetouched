@@ -249,7 +249,11 @@ function check(files: SchemaFiles, at: Located, value: Json, path: Path, words: 
   if (s.not !== undefined && same(inside(at, 'not')).length === 0) {
     const banned = isObject(value) ? bannedKeys(files, inside(at, 'not')).filter((k) => Object.hasOwn(value, k)) : []
     if (banned.length > 0) for (const k of banned) add('not', 'Has no place with the other choices here: take it out.', [...path, k])
-    else add('not', 'Is a form that is not allowed here.')
+    else {
+      // The schema's own words where it gives some: `not: { enum: [...], description: "A pulse may hold no zone." }`.
+      const why = isObject(s.not) && typeof s.not.description === 'string' ? ` ${s.not.description}` : ''
+      add('not', `${typeof value === 'object' ? 'This' : say(value)} is not allowed here.${why}`)
+    }
   }
   if (s.if !== undefined) {
     const branch = same(inside(at, 'if')).length === 0 ? 'then' : 'else'
