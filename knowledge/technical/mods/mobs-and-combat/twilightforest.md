@@ -3,7 +3,7 @@ title: The Twilight Forest
 summary: "An enchanted forest mod; its dimension is closed, and the pack uses its fae-fitting mobs and 12 of its biomes in the overworld."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - minecraft/config/twilightforest-client.toml
   - minecraft/config/twilightforest-common.toml
@@ -57,6 +57,7 @@ Installed for its mobs and 12 of its biomes ([0011 Fae and fantasy mobs](../../.
 
 - [twilightforest-common.toml](../../../../minecraft/config/twilightforest-common.toml): portal settings (`disablePortalCreation`, `portalUnlockedByAdvancement`, `portalCreationPermission`, `originDimension`, `allowPortalsInOtherDimensions`); new-player settings (`newPlayersSpawnInTF` and `portalForNewPlayer`, both false); the Uncrafting Table (`disableUncrafting`, `disableUncraftingTable`, recipe and mod blacklists); magic tree core ranges; shield parrying; boss drop chests and multiplayer boss scaling. All at defaults except `disablePortalCreation = true`, the four core ranges at 0 and `disableUncraftingTable = true` (the author's call, 2026-11-17).
 - [twilightforest-client.toml](../../../../minecraft/config/twilightforest-client.toml): client options such as cicada sounds, screen shake, trophy rotation and locked-biome toasts.
+- **Weather from cloud blocks is off** (the author, 2026-12-24): `cloudBlockPrecipitationDistance = 0` in both files, for smoothness. Normal weather stays as it is. The jar reads the setting in three places, each only for its own `CloudBlock`: the rain drawn and heard under one (`CloudEvents`), what one does to the ground below it (`CloudBlock.randomTick`), and an extra to the game's "does it rain here" (`BlockHooks.isRainingAt`), which never turns a yes into a no and at 0 hands the game's answer on unchanged.
 - [AttributeFix](../../../archive/mods-legacy/attributefix.md) made a folder for it, [attributefix/twilightforest/](../../../../minecraft/config/attributefix/twilightforest/), with three attribute files (clone count, shield strength, minion count).
 
 ## Integration points
