@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 public final class Cotter {
 
     public static final String MOD_ID = "cotter";
+    static final Class<?> PLANTED = net.minecraft.client.Minecraft.class;
     private static final Logger LOG = LogUtils.getLogger();
 
     public Cotter(final ModContainer container) {
