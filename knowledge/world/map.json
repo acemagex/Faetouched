@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 343,
-  "total_kb": 2216.2,
+  "total_kb": 2216.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1340,8 +1340,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 9471,
-      "kb": 9.2,
+      "bytes": 9875,
+      "kb": 9.6,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1350,6 +1350,7 @@
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/professions/vein-by-ear.md"
       ],
       "used_by": [],
@@ -1404,6 +1405,7 @@
       ],
       "used_by": [],
       "related_by": [
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
         "knowledge/gameplay/professions/grades-in-use.md"
       ]
     },

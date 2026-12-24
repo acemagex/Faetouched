@@ -10,6 +10,7 @@ depends_on:
 relates_to:
   - knowledge/gameplay/professions/craft-designs.md
   - knowledge/gameplay/professions/bows-by-the-bend.md
+  - knowledge/gameplay/professions/grades-by-craft.md
   - knowledge/gameplay/professions/vein-by-ear.md
 ---
 
@@ -88,6 +89,9 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 
 1. **Limbing.** Hold on a branch until it drops, then go on along the log in the same hold. All branches come off before the stem is cut.
 2. **Cutting to length.** Hold on the stem where it should come in two, at whole blocks. Each length is a log of its own.
+3. **Splitting.** The same hold with a felling wedge in the other hand splits the whole length along its grain into staves, and the wood left over drops. What a stave is, a file of the pack names.
+
+**How it was felled decides how good its wood is,** never how much there is: plain, sound or clear, by the hinge and the notch ([grades by craft](grades-by-craft.md#felled-log)). The grade stays with every length, log and stave.
 
 [How it is built](../../../suite/pollard/docs/felled-log.md).
 
@@ -101,8 +105,7 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 
 1. Stint's carving on a standing tree. It works only on its own workpiece, so the notch is two traced strokes with the cut drawn dark, not chips taken out.
 2. One held step for all crafts. Pollard's back cut is its own, as [tillering a bow](bows-by-the-bend.md) is. If the two come out alike, Stint may take them over.
-
-3. Moving a length by hand (question 7), and what a length is made into. Staves for bows are the first use in sight.
+3. Moving a length by hand (question 7).
 
 ## Smallest Version First
 
