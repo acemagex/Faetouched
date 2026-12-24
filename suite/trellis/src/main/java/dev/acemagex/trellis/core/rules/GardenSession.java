@@ -34,6 +34,8 @@ public final class GardenSession {
     public static final int VIEW_EVERY = 5;
     /** How long a wait told once may go untold, in ticks: whoever comes back, or starts to watch, is given the last view. */
     static final int WAIT_TOLD_EVERY = 20;
+    /** Harvests add fractions, and a double can end this little under the whole number it stands for. */
+    private static final double MANA_HAIR = 1e-9;
 
     final GardenData data;
     final GardenHost host;
@@ -555,7 +557,9 @@ public final class GardenSession {
         }
     }
 
+    /** Every plant grown under defence this tick is counted before a win is told, so a win unlocks them all. */
     private void defences() {
+        boolean won = false;
         for (int i = 0; i < cells.length; i++) {
             final Plant pl = cells[i].plant;
             if (pl == null || !pl.defended || pl.prog < ripe(pl.species)) continue;
@@ -564,11 +568,12 @@ public final class GardenSession {
             bestRound = Math.max(bestRound, pl.round);
             sync(i);
             if (pl.round >= tierDef.rounds() && !over) {
-                host.win(Collections.unmodifiableSet(new TreeSet<>(grown)));
-                end(EndKind.WON);
-                return;
+                won = true;
             }
         }
+        if (!won) return;
+        host.win(Collections.unmodifiableSet(new TreeSet<>(grown)));
+        end(EndKind.WON);
     }
 
     // ---- acts ---------------------------------------------------------------------------------------------------
@@ -730,8 +735,7 @@ public final class GardenSession {
         if (child.isEmpty() || !data.species().containsKey(child.get())) return GardenAct.Outcome.no("trellis.refuse.brush.no_child");
         if (!harvestable(ia) || !harvestable(ib)) return GardenAct.Outcome.no("trellis.refuse.brush.ready");
         final int price = settings.prices().brushPerDifficulty() * sp(child.get()).difficulty();
-        if (mana < price) return GardenAct.Outcome.no("trellis.refuse.mana");
-        mana -= price;
+        if (!pay(price)) return GardenAct.Outcome.no("trellis.refuse.mana");
         final Poll p = new Poll();
         p.a = ta;
         p.b = tb;
@@ -927,6 +931,13 @@ public final class GardenSession {
         return false;
     }
 
+    /** Takes a price from the mana; false, and nothing taken, when the mana the view shows is less. */
+    boolean pay(final int price) {
+        if (mana + MANA_HAIR < price) return false;
+        mana = Math.max(0, mana - price);
+        return true;
+    }
+
     public int available(final Mode mode) {
         final Charge c = charges[mode.chargeIndex()];
         return c.regular(tick) + c.spares;
@@ -999,7 +1010,7 @@ public final class GardenSession {
         for (final Map.Entry<Seed, Integer> e : hand.entrySet()) {
             seeds.add(new GardenView.Seeds(e.getKey().species(), e.getKey().bred(), e.getKey().round(), e.getValue()));
         }
-        return new GardenView(tier, tierDef.rounds(), bestRound, (int) Math.floor(mana + 1e-9), List.copyOf(ch), trowelUses, List.copyOf(seeds),
+        return new GardenView(tier, tierDef.rounds(), bestRound, (int) Math.floor(mana + MANA_HAIR), List.copyOf(ch), trowelUses, List.copyOf(seeds),
                 defenceRuns(), over);
     }
 

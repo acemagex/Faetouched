@@ -1,6 +1,6 @@
 # Where Faetouched loses its smoothness (measured, 2026-12-23)
 
-**Draft: the measuring goes on.** What is still open stands at the end. This page measures and names causes. It chooses no solution.
+**The measuring goes on.** What is still open stands at the end. This page measures and names causes. It chooses no solution.
 
 Measured with the scripts in [prototypes/performance](../../prototypes/performance/README.md): a hidden client with the full pack and the author's settings, on copies, the same seed and the same path each time. The computer has 8 cores (16 threads) and 31 GB of memory. A "late frame" took more than 50 ms.
 

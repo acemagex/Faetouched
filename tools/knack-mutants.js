@@ -6,11 +6,11 @@
 // for the notes (B-130's three became B-136's five: the cap of 16, a throw costing only its note, the long on the wire),
 // whose mutants name `mod: 'heddle'` and run Heddle's tests instead of Knack's. `node tools/suite.js
 // mutants` cannot carry these: it applies every breach to one copy and asks the jar check to name each, while a breach a
-// test catches fails the build itself. So here each mutant gets a copy of suite/ of its own (without suite/spike/ and
+// test catches fails the build itself. So here each mutant is put alone into one copy of suite/ and taken out again (without suite/spike/ and
 // build output), one replacement that must occur exactly once, and a run of its own mod's tests alone (Knack's, or Heddle's for `mod: 'heddle'`), which must fail in the
 // test class the mutant names. The clean copy runs first and must pass.
 //
-//   node tools/knack-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//   node tools/knack-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 //
 // About 30 s a mutant on this machine (Gradle without its daemon).
 
@@ -20,8 +20,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
 const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
-const { mainFolder } = require('./game-guard.js');
-const { SUITE_MODS } = require('./suite.js');
+const { compileJarArgs } = require('./suite.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'knack/src/main/java/dev/acemagex/knack/';
@@ -150,23 +150,7 @@ const MUTANTS = [
 function args() {
   const a = process.argv.slice(2);
   const opt = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : undefined; };
-  return { only: opt('--only'), java: opt('--java') };
-}
-
-// -P<id>Jar for every optional mod a suite mod compiles against (Gradle evaluates every subproject, so Qualia's Jade and
-// EMI too): the installed jars, by mod ID in the main folder's reference/modlist.csv, as tools/suite.js does.
-function compileJarArgs() {
-  const main = mainFolder();
-  const csv = fs.readFileSync(path.join(main, 'reference', 'modlist.csv'), 'utf8').split(/\r?\n/);
-  const header = csv[0].split(',').map((h) => h.replace(/"/g, ''));
-  const col = (n) => header.indexOf(n);
-  const ids = [...new Set(SUITE_MODS.flatMap((m) => m.compileAgainst || []))];
-  return ids.map((id) => {
-    const row = csv.slice(1).map((l) => (l.match(/"([^"]*)"/g) || []).map((x) => x.slice(1, -1)))
-      .find((f) => (f[col('mod_ids')] || '').split(/[;, ]+/).includes(id) && f[col('enabled')] === 'True');
-    if (!row) throw new Error(`knack-mutants: ${id} is not an enabled mod in the main folder's modlist.csv`);
-    return `-P${id}Jar=${path.join(main, 'minecraft', 'mods', row[col('file')]).split(path.sep).join('/')}`;
-  });
+  return { only: opt('--only'), part: opt('--part'), java: opt('--java') };
 }
 
 function copySuite(dir) {
@@ -194,31 +178,29 @@ function main() {
   const opts = args();
   const jdk = findJdk(opts.java);
   const jars = compileJarArgs();
-  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'knack-mutants-'));
   let failed = 0;
   try {
     // the clean copy first: a mutant's failure means nothing if the tests fail without it
-    const clean = path.join(base, 'clean');
-    copySuite(clean);
-    const c = knackTests(jdk, clean, jars, [...new Set(chosen.map((m) => m.mod || 'knack'))]);
+    const dir = path.join(base, 'suite');
+    copySuite(dir); // once: an edit or a merge into the folder meanwhile reaches no mutant
+    const c = knackTests(jdk, dir, jars, [...new Set(chosen.map((m) => m.mod || 'knack'))]);
     if (c.status !== 0) {
       console.log(c.out.split(/\r?\n/).slice(-40).join('\n'));
       throw new Error('knack-mutants: the clean copy\'s tests fail; fix them first');
     }
     console.log('knack-mutants: the clean copy passes');
-    chosen.forEach((m, i) => {
-      const dir = path.join(base, `m${i}`);
-      copySuite(dir);
+    chosen.forEach((m) => {
       const file = path.join(dir, m.file);
       const text = fs.readFileSync(file, 'utf8');
       if (text.split(m.from).length !== 2) throw new Error(`knack-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
       fs.writeFileSync(file, text.split(m.from).join(m.to));
       const r = knackTests(jdk, dir, jars, [m.mod || 'knack']);
+      fs.writeFileSync(file, text); // the next one starts from the clean text, and Gradle builds only what changed
       const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
       if (!caught) failed++;
       console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.timedOut ? '; it ran past its time limit' : r.status === 0 ? '; every test passed' : ''})`);
-      fs.rmSync(dir, { recursive: true, force: true });
     });
   } finally {
     fs.rmSync(base, { recursive: true, force: true });

@@ -35,6 +35,14 @@ versionRange="[0.21,)"
 ordering="AFTER"
 side="BOTH"
 
+# Optional (0.8.0): what a player sees of a creature by looking at it loads only with Jade.
+[[dependencies.${mod_id}]]
+modId="jade"
+type="optional"
+versionRange="[15.10,)"
+ordering="NONE"
+side="BOTH"
+
 # The workstation's screen and menu are made of its parts (from 0.5.0; the author: "Cantrip's screens can rest on LDLib2.").
 [[dependencies.${mod_id}]]
 modId="ldlib2"

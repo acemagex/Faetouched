@@ -1,9 +1,9 @@
 ---
 title: "Cantrip Test Slice, Stint Handoffs & Roadmap"
-summary: "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint carving/tracing Heddle outcomes, and segments 5-7."
+summary: "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/cantrip/src/main/resources/cantrip_slice/**
 depends_on:
@@ -37,18 +37,10 @@ Simulation and engine verification (`SliceFiguresTest`, `RandomLoadoutTest`, and
 
 ## Stint Integration (`stint:carve` & `stint:trace`)
 
-Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and `stint:trace` mechanics; Cantrip supplies datapack files, the broken staff item (`remains` on carving ruin), and Heddle outcomes invoked by pack Stint sequences:
-
-| Heddle Outcome | Action |
-|---|---|
-| `cantrip:make_staff` | Attaches `cantrip:staff` component with frame and wood to the yield item |
-| `cantrip:carve_glyph` | Permanently writes a glyph onto one of the 4 long faces (refused if occupied) |
-| `cantrip:enchant_staff` | Sets the staff's permanent enchantment (refused if already enchanted, except operator command) |
-| `cantrip:cut_gem` | Converts a raw gem into a cut gem of a valid spell (future gemcutting stint) |
-| `cantrip:learn_spell` | Unlocks a spell cut in the player's `cantrip:caster` `PlayerData` (once-per-player dungeon finds) |
+Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and `stint:trace` mechanics; Cantrip supplies datapack files, the broken staff item (`remains` on carving ruin), and the five Heddle outcomes of [Making Staves & Gems](data-formats-making.md), which a pack's sequences run.
 
 **Two handoffs remaining for survival integration (Segment 6):**
-1. Passing the carved workpiece's source log type to `cantrip:make_staff` (either per-wood sequence data or workpiece metadata).
+1. Naming the carved workpiece's source log to a sequence's rules, for the `log` of `cantrip:make_staff` to read.
 2. Displaying Cantrip's glyph compatibility describer and permanent/sleeping warnings at Stint's dedicated tracing station without coupling the mods.
 
 ## Build Roadmap & Open Questions
@@ -57,10 +49,12 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.1.0`–`0.3.0`: Complete pure rules engine, 4-face staff/curio/clarity rules, Kind/Type/Species + break meter + weapon hits + creature bearers, schemas, and oracle tests.
 - `0.4.0`: Playable staff items, casting/buffering/prediction, stint input priority, bolt/zone/summon entities, entity attachments, weapon hits, HUD, `/cantrip` commands.
 - `0.5.0`: LDLib2 workstation & codex screens, gem cutting, two-staff preview, worn curios via Heddle, held spells (`windup` / `stream`), `#cantrip:recharge_sites`, network v2.
+- `0.7.0`: The outcomes `cantrip:make_staff`, `carve_glyph`, `enchant_staff`, `cut_gem` and `learn_spell`, and the broken staff item.
+- `0.8.0`: Resistance displays run, with `cantrip:resistance`; a creature's Kind, resistances and break meter in Jade.
 
 **Remaining segments:**
-- **Segment 5 (Real Enemies & Polish):** Registered Species Java behaviours, real pack Kinds/Types/Species balanced against full staves, Jade resistance/break describer lines, custom per-spell audio/VFX, client-predicted bolt visuals.
-- **Segment 6 (Survival Acquisition):** Gem veins, dungeon cut unlocks, Stint stave carving & dedicated tracing station sequences, `cantrip:make_staff`/`carve_glyph`/`enchant_staff`/`cut_gem`/`learn_spell` outcomes, glyph & enchantment acquisition systems, broken staff item, EMI pages.
+- **Segment 5 (Real Enemies & Polish):** Registered Species Java behaviours, real pack Kinds/Types/Species balanced against full staves, custom per-spell audio/VFX, client-predicted bolt visuals.
+- **Segment 6 (Survival Acquisition):** Gem veins, dungeon cut unlocks, Stint stave carving & dedicated tracing station sequences, glyph & enchantment acquisition systems, EMI pages.
 - **Segment 7 (Final Pack Roster):** Authoring final spells, glyphs, frames, woods, enchantments, and curios from scratch, audited via `tools/suite.js staves`.
 
 **Open technical items:**
