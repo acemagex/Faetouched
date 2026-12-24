@@ -45,6 +45,11 @@ class LangTest {
         return out;
     }
 
+    /** Whether a key has a name of its own to fall back on, so that it needs no words: a row names one whole. */
+    private static boolean fallsBack(final String key) {
+        return ENDS.entrySet().stream().anyMatch(e -> e.getValue().isEmpty() && key.startsWith(e.getKey()));
+    }
+
     @Test
     void everyTextHasItsWords() throws IOException {
         final Set<String> asked = new TreeSet<>();
@@ -54,7 +59,7 @@ class LangTest {
                 while (m.find()) {
                     final String key = m.group(1);
                     if (!key.endsWith(".")) {
-                        asked.add(key);
+                        if (!fallsBack(key)) asked.add(key);
                         continue;
                     }
                     assertTrue(ENDS.containsKey(key), "nobody says how a key that begins with " + key + " may end");
