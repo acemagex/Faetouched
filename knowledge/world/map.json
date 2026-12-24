@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 336,
-  "total_kb": 2153.4,
+  "total_kb": 2153.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1145,12 +1145,13 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8420,
-      "kb": 8.2,
+      "bytes": 8708,
+      "kb": 8.5,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_metals.js",
         "minecraft/kubejs/server_scripts/faetouched_metals.js",
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js",
         "minecraft/kubejs/startup_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_ore_excavation.js",
@@ -1359,10 +1360,12 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 3934,
-      "kb": 3.8,
+      "bytes": 4038,
+      "kb": 3.9,
       "depth": 2,
-      "covers": [],
+      "covers": [
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js"
+      ],
       "depends_on": [
         "knowledge/gameplay/materials/metals-and-ores.md",
         "suite/qualia/docs/recipes.md"
