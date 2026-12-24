@@ -349,6 +349,14 @@
       "to": "!Visit.drawing(server, pos)"
     },
     {
+      "name": "a machine's sneaking click holds its owner's key down",
+      "key": "anneal/no-machine-at-a-station",
+      "row": "anneal-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "        if (machine(player)) return;\n",
+      "to": ""
+    },
+    {
       "name": "a machine works a station as a player does",
       "key": "anneal/no-machine-at-a-station",
       "row": "anneal-machine",
@@ -909,12 +917,12 @@
       "to": "was.burnt(now())"
     },
     {
-      "name": "a held key empties the hand into the hearth",
+      "name": "the key that laid the last fuel lays the piece in too",
       "key": "anneal/a-hand-feeds-the-hearth",
       "row": "anneal-hearth-hands",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
-      "from": "if (hearth.justPressed(player) || !may(player, hearth.getBlockPos(), TouchKind.INSERT)) return true;",
-      "to": "if (!may(player, hearth.getBlockPos(), TouchKind.INSERT)) return true;"
+      "from": "!hearth.fuelByHand(stack)) return feeding;",
+      "to": "!hearth.fuelByHand(stack)) return false;"
     },
     {
       "name": "the fuel is gone with the hearth",
@@ -945,8 +953,8 @@
       "key": "anneal/a-guard-has-the-last-word",
       "row": "anneal-guarded",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
-      "from": "hearth.justPressed(player) || !may(player, hearth.getBlockPos(), TouchKind.INSERT)",
-      "to": "hearth.justPressed(player)"
+      "from": "if (!feeding && hearth.stillHeld(player) || !may(player, hearth.getBlockPos(), TouchKind.INSERT)) return true;",
+      "to": "if (!feeding && hearth.stillHeld(player)) return true;"
     },
     {
       "name": "nobody asks before the fuel is lifted out",
@@ -955,6 +963,30 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
       "from": "if (hearth.stillHeld(player) || !may(player, hearth.getBlockPos(), TouchKind.EXTRACT)) return;",
       "to": "if (hearth.stillHeld(player)) return;"
+    },
+    {
+      "name": "a copied hearth keeps its bellows' heat",
+      "key": "anneal/a-hearth-from-another-world",
+      "row": "anneal-hearth-copied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "        blaze = Blaze.NONE;\n",
+      "to": ""
+    },
+    {
+      "name": "the piece in a copied hearth stands still",
+      "key": "anneal/a-hearth-from-another-world",
+      "row": "anneal-hearth-copied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "write(state.piece().on(now()));",
+      "to": "write(state.piece());"
+    },
+    {
+      "name": "a hearth placed dark with fuel in it stays dark",
+      "key": "anneal/it-shows-its-fire",
+      "row": "anneal-hearth-copied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "if (next || hearth.now() % LOOKS == 0 && lit != hearth.lasts() > 0) hearth.advance();",
+      "to": "if (next) hearth.advance();"
     }
   ]
 }

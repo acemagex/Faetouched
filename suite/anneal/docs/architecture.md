@@ -62,8 +62,8 @@ Laying a blank on a station turns one of it into a piece. A piece nothing has be
 
 - A piece is carried in either hand, so the hammer can stay in the other.
 - **Sneaking with an empty main hand** lifts the piece from any side of any station, whatever the off hand holds (`StationBlock.lifting`). With nothing there to lift, the click is the game's own. The press does nothing more while the key stays down (`StationBlock.usedSneaking`). It is the one gesture for every station of the pack, the bloomery included (`Liftable`).
-- A use key held down lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`): one player's presses less than 6 ticks apart count as one. On a hearth's side, a key held on after laying a piece goes on to pull the bellows.
-- Each of the three holds one piece in its block entity. **No heat is ever stepped by a tick**: only a lit hearth ticks on the server, for its [fuel](hearth.md#fuel). No hopper or pipe reaches a piece.
+- A use key held down lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`): one player's presses less than 6 ticks apart count as one. On a hearth's side, a key held on after laying a piece goes on to pull the bellows; one that laid fuel does not.
+- Each of the three holds one piece in its block entity. **No heat is ever stepped by a tick**: only the hearth ticks on the server, for its [fuel](hearth.md#fuel). No hopper or pipe reaches a piece.
 - **A machine that clicks as a player does,** such as Create's deployer, works none of the three and takes nothing from one (`StationBlock.machine`): metal can be lost by a hand on it, and only a player reads the word that comes first. It can break one, as any block. At the hearth and the bloomery it only [feeds the fire](bloomery.md#fuel-and-machines).
 - Before any hand goes on a station it asks Heddle (`HeddleApi.actions().mayTouch`), so a visit in progress or a claim has the last word.
 - The trough holds one bucket, and only of a fluid that a bath file names. A piece over it cools in air.

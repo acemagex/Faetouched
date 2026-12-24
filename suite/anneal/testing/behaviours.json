@@ -277,7 +277,7 @@
     },
     {
       "name": "a-hand-feeds-the-hearth",
-      "says": "the main hand's fuel goes into a hearth, one a press, before a piece in the other hand",
+      "says": "the main hand's fuel goes into a hearth before a piece in the other hand, one for each press while the key is down, and the key that laid the last one does nothing more",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java"
     },
     {
@@ -289,6 +289,16 @@
       "name": "machines-feed-the-hearth",
       "says": "a hopper feeds a hearth at any time and gets out only what a fuel left behind, and a machine that clicks lays in one fuel a click",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnnealBlocks.java"
+    },
+    {
+      "name": "a-hearth-from-another-world",
+      "says": "a hearth copied from a world whose clock is ahead goes on from the moment it is placed: its fuel burns, its piece heats, and no pull of the bellows came with it",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
+    },
+    {
+      "name": "it-shows-its-fire",
+      "says": "a hearth that burns is lit, however its fuel came into it",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
     }
   ]
 }

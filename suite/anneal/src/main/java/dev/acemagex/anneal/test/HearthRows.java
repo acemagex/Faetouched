@@ -1,6 +1,9 @@
 package dev.acemagex.anneal.test;
 
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PieceState;
+import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.HearthBlock;
 import dev.acemagex.anneal.station.HearthEntity;
@@ -8,6 +11,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +32,7 @@ final class HearthRows {
         rows.put("hearth-out", HearthRows::out);
         rows.put("hearth-hands", HearthRows::hands);
         rows.put("hearth-fed", HearthRows::fed);
+        rows.put("hearth-copied", HearthRows::copied);
     }
 
     /** The row's hearth with nothing in it, its fuel included. */
@@ -89,20 +94,34 @@ final class HearthRows {
         });
     }
 
-    /** The main hand's fuel goes in before the blank in the other, one a press, and a bow never does; sneaking with an empty hand lifts the piece first and then the fuel; and a hearth that is taken away drops its fuel once. */
+    /** The main hand's fuel goes in before the blank in the other, the key that laid the last one does nothing more, and a bow never goes in; sneaking with an empty hand lifts the piece first and then the fuel; and a hearth that is taken away drops its fuel once. */
     private static void hands(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
         final HearthEntity hearth = dark(s);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHARCOAL, 2));
         p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(AnnealItems.BLADE_BLANK.get()));
         s.use(p, s.hearthPos(), Direction.SOUTH);
-        s.use(p, s.hearthPos(), Direction.SOUTH);
-        s.check(hearth.fuel().getCount() == 1 && p.getMainHandItem().getCount() == 1 && hearth.held().isEmpty(), "two presses at once did not lay in one charcoal: " + Scene.at(hearth));
+        s.check(hearth.fuel().getCount() == 1 && p.getMainHandItem().getCount() == 1 && hearth.held().isEmpty(), "a press did not lay in one charcoal: " + Scene.at(hearth));
         s.check(lit(s), "charcoal lit nothing");
+        s.later(4, () -> {
+            s.use(p, s.hearthPos(), Direction.SOUTH);
+            s.check(hearth.fuel().getCount() == 2 && p.getMainHandItem().isEmpty(), "the key held on did not lay in the other: " + Scene.at(hearth));
+            s.later(4, () -> holdsOn(s, p, hearth, 3));
+        });
+    }
+
+    /** The key that laid the last charcoal, still down: neither the blank in the other hand goes in, nor do the bellows move. */
+    private static void holdsOn(final Scene s, final FakePlayer p, final HearthEntity hearth, final int more) {
+        s.use(p, s.hearthPos(), Direction.SOUTH);
+        s.check(hearth.held().isEmpty() && !p.getOffhandItem().isEmpty() && hearth.extra() == 0, "the key that laid the last fuel did more: " + Scene.at(hearth));
+        if (more > 0) {
+            s.later(4, () -> holdsOn(s, p, hearth, more - 1));
+            return;
+        }
         s.later(8, () -> {
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL));
             s.use(p, s.hearthPos(), Direction.SOUTH);
-            s.check(p.getMainHandItem().getCount() == 1 && hearth.fuel().getCount() == 1, "another fuel went in: " + Scene.at(hearth));
+            s.check(p.getMainHandItem().getCount() == 1 && hearth.fuel().getCount() == 2, "another fuel went in: " + Scene.at(hearth));
             s.later(8, () -> {
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
                 s.use(p, s.hearthPos(), Direction.SOUTH);
@@ -134,6 +153,32 @@ final class HearthRows {
                 s.check(s.level.getBlockState(s.hearthPos()).is(Blocks.STONE), "the hearth stands there again");
                 s.ok("");
             });
+        });
+    }
+
+    /** One saved in a world whose clock is far ahead and placed here as a structure is, dark and with fuel in it: its fire, its fuel and its piece go on from there, and nobody has pulled its bellows here. */
+    private static void copied(final Scene s) {
+        final HearthEntity there = dark(s);
+        final long ahead = s.level.getGameTime() + 1_000_000;
+        there.setFuel(new ItemStack(Items.CHARCOAL, 3));
+        there.lay(AnnealItems.piece(new PieceState(Rows.BLADE, new Piece(700, ahead, 0, 1, false, 2, 0, Piece.UNTOLD, Quenched.NEVER))));
+        final CompoundTag saved = there.saveWithFullMetadata(s.level.registryAccess());
+        saved.putLong("at", ahead);
+        saved.putLong("pulled", ahead);
+        saved.putDouble("extra", 300);
+        final BlockPos pos = s.hearthPos().above(2);
+        s.level.setBlock(pos, AnnealBlocks.FORGE_HEARTH.get().defaultBlockState(), 3);
+        final HearthEntity here = (HearthEntity) s.level.getBlockEntity(pos);
+        here.loadWithComponents(saved, s.level.registryAccess());
+        final long placed = s.level.getGameTime();
+        s.later(50, () -> {
+            final long gone = s.level.getGameTime() - placed;
+            // it may have begun a tick later
+            s.near(inFire(700, gone), degrees(s, here), 3, gone + " ticks after it was placed");
+            s.check(Math.abs(here.lasts() + gone - 3 * 533) <= 1, "its fuel did not burn from there: " + here.lasts() + " ticks left");
+            s.check(s.level.getBlockState(pos).getValue(HearthBlock.LIT), "it burns and shows no fire");
+            s.level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            s.ok("");
         });
     }
 
