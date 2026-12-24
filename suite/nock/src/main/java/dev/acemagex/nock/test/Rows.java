@@ -68,6 +68,7 @@ public final class Rows {
         ROWS.put("strings", Rows::strings);
         ROWS.put("string-slips", Rows::stringSlips);
         ROWS.put("string-strains", Rows::stringStrains);
+        ROWS.put("string-late", Rows::stringLate);
         ArrowRows.addTo(ROWS);
         ROWS.put("string-full", Rows::stringFull);
     }
@@ -328,11 +329,25 @@ public final class Rows {
             s.check(!tag.contains("pulled"), "since when it is drawn is not saved: " + tag);
             final BlockEntity again = BlockEntity.loadStatic(s.at, s.level.getBlockState(s.at), tag, s.level.registryAccess());
             s.check(again instanceof StickEntity stick && stick.pull().isEmpty() && stick.bow().filter(b -> b.equals(s.bow())).isPresent(), "read back: " + (again instanceof StickEntity stick ? stick.bow() + ", " + stick.pull() : again));
-            s.letGo(p);
             tag.putLong("pulled", 0);
             tag.putLong("bent", 0);
             s.stick().loadWithComponents(tag, s.level.registryAccess());
-            s.check(!s.stick().busy(), "a changed save makes the stick busy with nobody's hand: " + Describe.stick(s.stick()));
+            s.check(!s.stick().busy(), "a changed save leaves nobody's hand on the stick: " + Describe.stick(s.stick()));
+            s.letGo(p);
+            changedUnderAHand(s, p, tag);
+        });
+    }
+
+    /** Another bow, put there by an operator while one is bent for its string, is not strung for it. */
+    private static void changedUnderAHand(final Scene s, final FakePlayer p, final CompoundTag stiff) {
+        s.withEven();
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(NockItems.BOWSTRING.get()));
+        s.press(p);
+        s.check(s.stick().stringing().isPresent(), "an even bow is bent for its string: " + Describe.stick(s.stick()));
+        s.later(F.meetTicks(), () -> {
+            s.stick().loadWithComponents(stiff, s.level.registryAccess());
+            s.letGo(p);
+            whole(s, p, "a stiff bow lies there now");
             s.ok("");
         });
     }
@@ -496,7 +511,7 @@ public final class Rows {
         return p.getInventory().items.stream().filter(i -> i.is(NockItems.LONGBOW)).findFirst().orElse(ItemStack.EMPTY);
     }
 
-    /** Let go too early, lost by a screen that opens, or swapped for another thing, the loop slips off and nothing is used up; nobody else has a hand on it meanwhile. */
+    /** Let go too early, lost by the client, or swapped for another thing, the loop slips off and nothing is used up; nobody else has a hand on it meanwhile. */
     private static void stringSlips(final Scene s) {
         final FakePlayer p = stringer(s, "nock-string-slips", 1);
         s.withEven();
@@ -556,6 +571,20 @@ public final class Rows {
         });
     }
 
+    /** Whoever hears of the world late, and is heard late, lets go in time by what they see. */
+    private static void stringLate(final Scene s) {
+        final FakePlayer p = stringer(s, "nock-string-late", 1);
+        s.late(p, 200);
+        s.withEven();
+        final Shot even = Shot.of(s.bow(), F);
+        s.press(p);
+        s.later(F.meetTicks() + F.meetSpare() + 4, () -> {
+            s.letGo(p);
+            s.check(even.equals(made(p).get(NockItems.SHOT.get())), "four ticks late by the server's clock, and in time by theirs: " + made(p).get(NockItems.SHOT.get()) + ", not " + even);
+            s.ok("");
+        });
+    }
+
     /** With no room for it the finished bow lies at their feet, in creative mode too. */
     private static void stringFull(final Scene s) {
         final FakePlayer p = stringer(s, "nock-string-full", 2);
@@ -578,7 +607,7 @@ public final class Rows {
 
     // ---- the finished bow --------------------------------------------------------------------------------------------
 
-    /** Forty arrows from each of four bows: how fast they leave, how far they stray, and when a draw is full. */
+    /** Sixty arrows from each of four bows: how fast they leave, how far they stray, and when a draw is full. */
     private static void shoots(final Scene s) {
         final FakePlayer p = s.bowyer("nock-shoots");
         final ItemStack plain = new ItemStack(NockItems.LONGBOW.get());

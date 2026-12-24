@@ -6,7 +6,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 
 | Mod | ID | Version | Depends On | Canonical Docs | Summary |
 |---|---|---|---|---|---|
-| [Heddle](heddle/README.md) | `heddle` | `0.25.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines |
+| [Heddle](heddle/README.md) | `heddle` | `0.26.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects |
 | [Qualia](qualia/README.md) | `qualia` | `0.11.0` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
 | [Knack](knack/README.md) | `knack` | `0.4.1` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
 | [Stint](stint/README.md) | `stint` | `0.13.2` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, pattern editor, live sessions |
@@ -38,6 +38,7 @@ node tools/suite.js check --no-build  # The same rules on the jars already built
 node tools/suite.js mutants           # Prove every build rule bites against deliberate single-rule breaches
 node tools/suite.js server --bare     # Load every mod on a bare dedicated server with only required deps
 node tools/suite.js server            # Load beside pack mods on the headless test server
+node tools/suite.js world-rows [--mod <id>]                       # Build and run a mod's server rows on a bare server
 node tools/suite.js world-faults [--mod <id>] [--only <prefix>]   # Verify Rule 8 world-fault rows catch injected faults
 node tools/suite.js staves [--data <dir>]                         # Run Cantrip's random-loadout balance audit
 node tools/suite.js install           # Install stamped jars to main minecraft/mods/ and refresh modlist/mod-meta

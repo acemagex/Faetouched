@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 335,
-  "total_kb": 2149.5,
+  "doc_count": 340,
+  "total_kb": 2187.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1093,6 +1093,7 @@
         "knowledge/gameplay/diegetic-ui/staff-station.md",
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/enchantment-ledger.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ]
@@ -1168,7 +1169,9 @@
         "knowledge/technical/suite-bridges/suite-qualia.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ],
       "related_by": [
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md"
@@ -1256,9 +1259,9 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 5480,
-      "kb": 5.4,
+      "updated": "2026-12-23",
+      "bytes": 6579,
+      "kb": 6.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1266,11 +1269,13 @@
       ],
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
-        "knowledge/gameplay/professions/smithing-by-colour.md"
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "suite/nock/docs/architecture.md"
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/gameplay/professions/felling-by-the-lean.md"
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ]
     },
     "knowledge/gameplay/professions/craft-designs.md": {
@@ -1325,7 +1330,9 @@
         "knowledge/gameplay/professions/vein-by-ear.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ]
     },
     "knowledge/gameplay/professions/golem-assessment.md": {
       "id": "knowledge/gameplay/professions/golem-assessment.md",
@@ -1350,6 +1357,58 @@
       "used_by": [],
       "related_by": []
     },
+    "knowledge/gameplay/professions/grades-by-craft.md": {
+      "id": "knowledge/gameplay/professions/grades-by-craft.md",
+      "title": "Grades by Craft",
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 7049,
+      "kb": 6.9,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/grades-in-use.md",
+        "knowledge/gameplay/professions/reusable-patterns.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/magic.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ]
+    },
+    "knowledge/gameplay/professions/grades-in-use.md": {
+      "id": "knowledge/gameplay/professions/grades-in-use.md",
+      "title": "Grades in Use",
+      "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 4163,
+      "kb": 4.1,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/materials/metals-and-ores.md",
+        "suite/qualia/docs/recipes.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/vein-by-ear.md",
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ],
+      "related_by": []
+    },
     "knowledge/gameplay/professions/index.md": {
       "id": "knowledge/gameplay/professions/index.md",
       "title": "Professions",
@@ -1357,8 +1416,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5211,
-      "kb": 5.1,
+      "bytes": 5478,
+      "kb": 5.3,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1397,8 +1456,12 @@
         "knowledge/gameplay/factories.md",
         "knowledge/gameplay/progression/contracts-and-choices.md"
       ],
-      "used_by": [],
-      "related_by": []
+      "used_by": [
+        "knowledge/gameplay/professions/grades-by-craft.md"
+      ],
+      "related_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ]
     },
     "knowledge/gameplay/professions/smithing-by-colour.md": {
       "id": "knowledge/gameplay/professions/smithing-by-colour.md",
@@ -1424,7 +1487,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/gameplay/professions/bows-by-the-bend.md"
+        "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/grades-by-craft.md"
       ]
     },
     "knowledge/gameplay/professions/vein-by-ear.md": {
@@ -1448,6 +1512,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/gameplay/professions/felling-by-the-lean.md",
+        "knowledge/gameplay/professions/grades-in-use.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -1739,6 +1804,7 @@
         "knowledge/gameplay/enchantment-ledger.md",
         "knowledge/gameplay/materials/chains-and-catalogue.md",
         "knowledge/gameplay/professions/craft-designs.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/professions/smithing-by-colour.md"
       ]
     },
@@ -1807,12 +1873,12 @@
     "knowledge/gameplay/suite-roadmap/station-contract.md": {
       "id": "knowledge/gameplay/suite-roadmap/station-contract.md",
       "title": "Station Contract",
-      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery.",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 6740,
-      "kb": 6.6,
+      "updated": "2026-12-23",
+      "bytes": 8817,
+      "kb": 8.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2477,7 +2543,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 16361,
+      "bytes": 16379,
       "kb": 16,
       "depth": 2,
       "covers": [
@@ -2498,6 +2564,7 @@
       "related_by": [
         "knowledge/guides/testing/dev-loop-and-author-checks.md",
         "knowledge/guides/testing/test-packs.md",
+        "knowledge/guides/testing/waiting-in-line.md",
         "knowledge/guides/testing/where-jobs-run.md",
         "knowledge/guides/testing/while-the-author-plays.md",
         "knowledge/lessons/suite-and-testing.md"
@@ -2510,8 +2577,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1457,
-      "kb": 1.4,
+      "bytes": 1582,
+      "kb": 1.5,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2548,6 +2615,28 @@
         "knowledge/guides/testing/headless-server.md"
       ]
     },
+    "knowledge/guides/testing/waiting-in-line.md": {
+      "id": "knowledge/guides/testing/waiting-in-line.md",
+      "title": "Waiting in Line",
+      "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 2763,
+      "kb": 2.7,
+      "depth": 2,
+      "covers": [
+        "tools/line.js",
+        "tools/line-wait.sh"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/where-jobs-run.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/guides/testing/where-jobs-run.md": {
       "id": "knowledge/guides/testing/where-jobs-run.md",
       "title": "Where Jobs Run",
@@ -2555,8 +2644,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4733,
-      "kb": 4.6,
+      "bytes": 5119,
+      "kb": 5,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2571,7 +2660,8 @@
       ],
       "used_by": [],
       "related_by": [
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/waiting-in-line.md"
       ]
     },
     "knowledge/guides/testing/while-the-author-plays.md": {
@@ -2603,8 +2693,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8013,
-      "kb": 7.8,
+      "bytes": 8350,
+      "kb": 8.2,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2824,8 +2914,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11423,
-      "kb": 11.2,
+      "bytes": 11714,
+      "kb": 11.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2845,8 +2935,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 16269,
-      "kb": 15.9,
+      "bytes": 16381,
+      "kb": 16,
       "depth": 1,
       "covers": [
         "suite/**",
@@ -3422,8 +3512,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1735,
-      "kb": 1.7,
+      "bytes": 2041,
+      "kb": 2,
       "depth": 3,
       "covers": [
         "minecraft/config/photon-client.toml"
@@ -4617,10 +4707,10 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.25.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.26.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "bytes": 4771,
       "kb": 4.7,
       "depth": 2,
@@ -4717,12 +4807,12 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.13.2): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.14.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4491,
-      "kb": 4.4,
+      "updated": "2026-12-22",
+      "bytes": 4567,
+      "kb": 4.5,
       "depth": 2,
       "covers": [
         "suite/stint/gradle.properties",
@@ -5799,7 +5889,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.25.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.26.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
@@ -5949,8 +6039,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8340,
-      "kb": 8.1,
+      "bytes": 8439,
+      "kb": 8.2,
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -6003,15 +6093,38 @@
       "used_by": [],
       "related_by": []
     },
+    "suite/heddle/docs/effect-files.md": {
+      "id": "suite/heddle/docs/effect-files.md",
+      "title": "Heddle Effect Files: Layers, Moments & Live Editing",
+      "summary": "Making a spell's visuals: layered effect files (format 2), reusable layers, gem and wood colours, the live preview and what an effect costs.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 8946,
+      "kb": 8.7,
+      "depth": 3,
+      "covers": [
+        "suite/heddle/schemas/layered_effect.schema.json",
+        "suite/heddle/schemas/layer.schema.json",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/effect/**",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/effect/**"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scenes-picking-and-effects.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.25.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.26.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 4820,
-      "kb": 4.7,
+      "updated": "2026-12-24",
+      "bytes": 4953,
+      "kb": 4.8,
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -6195,9 +6308,9 @@
       "summary": "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 12024,
-      "kb": 11.7,
+      "updated": "2026-12-24",
+      "bytes": 12263,
+      "kb": 12,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/effect.schema.json",
@@ -6208,7 +6321,8 @@
       ],
       "relates_to": [],
       "used_by": [
-        "knowledge/gameplay/diegetic-ui/library.md"
+        "knowledge/gameplay/diegetic-ui/library.md",
+        "suite/heddle/docs/effect-files.md"
       ],
       "related_by": []
     },
@@ -6242,9 +6356,9 @@
       "summary": "Using Heddle JSON Schemas for editor validation, embedded jar schemas under META-INF/heddle/schemas/, and doc markers.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5772,
-      "kb": 5.6,
+      "updated": "2026-12-24",
+      "bytes": 6062,
+      "kb": 5.9,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/**"
@@ -7088,7 +7202,9 @@
         "suite/qualia/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/grades-in-use.md"
+      ],
       "related_by": []
     },
     "suite/qualia/docs/rules.md": {
@@ -7242,8 +7358,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11504,
-      "kb": 11.2,
+      "bytes": 11544,
+      "kb": 11.3,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -7270,9 +7386,9 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8750,
-      "kb": 8.5,
+      "updated": "2026-12-23",
+      "bytes": 12119,
+      "kb": 11.8,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -7295,9 +7411,9 @@
       "summary": "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 14068,
-      "kb": 13.7,
+      "updated": "2026-12-22",
+      "bytes": 14444,
+      "kb": 14.1,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/pattern.schema.json",
@@ -7310,6 +7426,27 @@
       "used_by": [],
       "related_by": []
     },
+    "suite/stint/docs/data-formats-crafts.md": {
+      "id": "suite/stint/docs/data-formats-crafts.md",
+      "title": "Stint Data Formats: Crafts",
+      "summary": "How a Stint sequence takes several inputs and gives results, how rules read them by name, and a target's own idle time and distance.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 5751,
+      "kb": 5.6,
+      "depth": 3,
+      "covers": [
+        "suite/stint/schemas/sequence.schema.json",
+        "suite/stint/schemas/target.schema.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/data-formats-targets-and-sequences.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/stint/docs/data-formats-targets-and-sequences.md": {
       "id": "suite/stint/docs/data-formats-targets-and-sequences.md",
       "title": "Stint Data Formats: Targets & Sequences",
@@ -7317,8 +7454,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15826,
-      "kb": 15.5,
+      "bytes": 15679,
+      "kb": 15.3,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -7328,7 +7465,9 @@
         "suite/stint/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "suite/stint/docs/data-formats-crafts.md"
+      ],
       "related_by": []
     },
     "suite/stint/docs/data-formats-veins-core.md": {
@@ -7338,8 +7477,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15348,
-      "kb": 15,
+      "bytes": 15881,
+      "kb": 15.5,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/sequence.schema.json",
@@ -7376,12 +7515,12 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.13.2), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.14.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2414,
-      "kb": 2.4,
+      "bytes": 2572,
+      "kb": 2.5,
       "depth": 3,
       "covers": [
         "suite/stint/gradle.properties",
@@ -7421,8 +7560,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3105,
-      "kb": 3,
+      "bytes": 3169,
+      "kb": 3.1,
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",
@@ -7463,7 +7602,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7455,
+      "bytes": 7523,
       "kb": 7.3,
       "depth": 3,
       "covers": [
@@ -7483,11 +7622,11 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.13.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.14.0 status, and open technical questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5497,
+      "updated": "2026-12-22",
+      "bytes": 5543,
       "kb": 5.4,
       "depth": 3,
       "covers": [

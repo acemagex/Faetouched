@@ -166,6 +166,11 @@
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
     },
     {
+      "name": "a-delay-is-forgiven",
+      "says": "a player whose words come late strings a bow by what they see",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
       "name": "silence-strings-nothing",
       "says": "a hand that is not heard from strings nothing",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
@@ -174,6 +179,11 @@
       "name": "a-watchful-hand-makes-them-true",
       "says": "whoever taps each part at the top of its swing gets four arrows that fly true, made of what was put in",
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/Fletch.java"
+    },
+    {
+      "name": "a-tap-counts-as-seen",
+      "says": "a player who sees the arrow late taps it as they saw it turned",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
     },
     {
       "name": "careless-is-crooked",

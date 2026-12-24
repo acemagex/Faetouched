@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Heddle effect layer",
+  "description": "One layer of an effect of format 2 (Heddle 0.26.0): what is drawn, when, how many, from where, how it moves and how it looks over its life. Distances are blocks, times are ticks (20 a second), speeds are blocks a second. A file of its own, assets/<namespace>/heddle_layers/<path>.json, is a layer others are made from (suite/heddle/docs/effect-files.md).",
+  "$ref": "#/$defs/layer",
+  "$defs": {
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "not": {
+        "description": "Write colour or color, and one of sprite, particle and photon.",
+        "anyOf": [
+          { "required": ["colour", "color"] },
+          { "required": ["sprite", "particle"] },
+          { "required": ["sprite", "photon"] },
+          { "required": ["particle", "photon"] }
+        ]
+      },
+      "properties": {
+        "note": {
+          "description": "A remark for whoever reads the file. The game ignores it.",
+          "type": "string"
+        },
+        "from": {
+          "description": "The layer this one is made from (assets/<namespace>/heddle_layers/<path>.json): everything it says holds, but for what is written here. Up to 4 deep.",
+          "$ref": "#/$defs/layerId"
+        },
+        "sprite": {
+          "description": "What each sprite shows: a picture at assets/<namespace>/textures/particle/<path>.png, or up to 32 shown one after another over its life. Grey pictures take the colour best. Usually minecraft:glow. A new picture is seen after F3+T.",
+          "anyOf": [
+            { "$ref": "#/$defs/spriteId" },
+            { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/$defs/spriteId" } }
+          ]
+        },
+        "particle": {
+          "description": "A vanilla particle in place of sprites, in vanilla's own form. Only its number, place and motion are the layer's; a minecraft:dust takes the colour if the layer names one.",
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "$ref": "#/$defs/particleId" }
+          }
+        },
+        "photon": {
+          "description": "A Photon effect in place of sprites (assets/<namespace>/fx/<path>.fx), begun with the layer and let go at its end. Nothing without Photon. It takes the colour if the layer names one.",
+          "$ref": "#/$defs/photonId"
+        },
+        "start": {
+          "description": "Ticks after its moment begins. Usually 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1200
+        },
+        "length": {
+          "description": "For how many ticks it lets sprites go. Usually as long as its moment lasts, or 10 where the moment does not last.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12000
+        },
+        "burst": {
+          "description": "How many sprites it lets go at once as it starts. A layer of sprites or vanilla particles needs a burst or a rate, here or in the layer it is made from.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "every": {
+          "description": "Lets the burst go again every this many ticks; only with a burst. Usually once only.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1200
+        },
+        "rate": {
+          "description": "How many sprites a second it lets go besides the burst, over its length.",
+          "$ref": "#/$defs/rate"
+        },
+        "life": {
+          "description": "How many ticks a sprite is there: one number, or the least and the most. Usually 10.",
+          "$ref": "#/$defs/life"
+        },
+        "shape": {
+          "description": "Where sprites begin. Disc and ring lie across the effect's direction. Usually point.",
+          "enum": ["point", "ball", "sphere", "disc", "ring"]
+        },
+        "radius": {
+          "description": "The shape's radius in blocks. Usually 0.25.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "speed": {
+          "description": "Outwards from the middle, in blocks a second; below 0 draws sprites in. One number, or the least and the most.",
+          "$ref": "#/$defs/speed"
+        },
+        "push": {
+          "description": "Along the effect's direction, in blocks a second; below 0 trails behind a bolt.",
+          "type": "number",
+          "minimum": -40,
+          "maximum": 40
+        },
+        "lift": {
+          "description": "Speed gained upwards each second; below 0 falls.",
+          "type": "number",
+          "minimum": -40,
+          "maximum": 40
+        },
+        "drag": {
+          "description": "The share of its speed a sprite loses in a second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "swirl": {
+          "description": "Degrees a second about the effect's direction.",
+          "type": "number",
+          "minimum": -3600,
+          "maximum": 3600
+        },
+        "size": {
+          "description": "How wide a sprite is, in blocks, over its life. Usually 0.2.",
+          "$ref": "#/$defs/size"
+        },
+        "vary": {
+          "description": "How much smaller a sprite may be than the size, as a share, each its own.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "colour": {
+          "description": "Its colour over its life: one, or 2 to 8 evenly spaced. Usually the gem's.",
+          "$ref": "#/$defs/colours"
+        },
+        "color": {
+          "description": "Its colour over its life, in the other spelling.",
+          "$ref": "#/$defs/colours"
+        },
+        "opacity": {
+          "description": "How solid it is over its life, 0 to 1. Below a tenth nothing is drawn. Usually 1.",
+          "$ref": "#/$defs/opacity"
+        },
+        "spin": {
+          "description": "Degrees a second a sprite turns in its own plane: one number, or the least and the most. Other than 0, each also begins turned its own way.",
+          "$ref": "#/$defs/spin"
+        },
+        "stretch": {
+          "description": "Draws a sprite out along its motion, by this many seconds of it. 0.05 makes sparks streaks.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "facing": {
+          "description": "Camera: towards the eye. Flat: across the effect's direction, as a ring on the ground. Usually camera.",
+          "enum": ["camera", "flat"]
+        },
+        "glow": {
+          "description": "True adds its light to what is behind it, at full brightness in the dark. False lays it over, lit by the world, as smoke. Usually true.",
+          "type": "boolean"
+        },
+        "follow": {
+          "description": "True: sprites already there move along with the effect. False: they stay where they were let go. Usually false.",
+          "type": "boolean"
+        }
+      }
+    },
+    "layerId": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "spriteId": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "photonId": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "particleId": {
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "when": { "type": "number", "minimum": 0, "maximum": 1 },
+    "ease": {
+      "description": "How the way from one point to the next is covered. Usually linear.",
+      "enum": ["linear", "in_cubic", "out_cubic", "in_out_cubic"]
+    },
+    "rate": {
+      "description": "One number; 2 to 16 evenly spaced; or points, each a pair of when (0 to 1) and value.",
+      "anyOf": [
+        { "$ref": "#/$defs/rateValue" },
+        { "type": "array", "minItems": 2, "maxItems": 16, "items": { "$ref": "#/$defs/rateValue" } },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["points"],
+          "properties": {
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 16,
+              "items": { "type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{ "$ref": "#/$defs/when" }, { "$ref": "#/$defs/rateValue" }] }
+            },
+            "ease": { "$ref": "#/$defs/ease" }
+          }
+        }
+      ]
+    },
+    "rateValue": { "type": "number", "minimum": 0, "maximum": 2000 },
+    "size": {
+      "description": "One number; 2 to 16 evenly spaced; or points, each a pair of when (0 to 1) and value.",
+      "anyOf": [
+        { "$ref": "#/$defs/sizeValue" },
+        { "type": "array", "minItems": 2, "maxItems": 16, "items": { "$ref": "#/$defs/sizeValue" } },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["points"],
+          "properties": {
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 16,
+              "items": { "type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{ "$ref": "#/$defs/when" }, { "$ref": "#/$defs/sizeValue" }] }
+            },
+            "ease": { "$ref": "#/$defs/ease" }
+          }
+        }
+      ]
+    },
+    "sizeValue": { "type": "number", "minimum": 0, "maximum": 16 },
+    "opacity": {
+      "description": "One number; 2 to 16 evenly spaced; or points, each a pair of when (0 to 1) and value.",
+      "anyOf": [
+        { "$ref": "#/$defs/when" },
+        { "type": "array", "minItems": 2, "maxItems": 16, "items": { "$ref": "#/$defs/when" } },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["points"],
+          "properties": {
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 16,
+              "items": { "type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{ "$ref": "#/$defs/when" }, { "$ref": "#/$defs/when" }] }
+            },
+            "ease": { "$ref": "#/$defs/ease" }
+          }
+        }
+      ]
+    },
+    "life": {
+      "anyOf": [
+        { "$ref": "#/$defs/lifeValue" },
+        { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/lifeValue" } }
+      ]
+    },
+    "lifeValue": { "type": "number", "minimum": 1, "maximum": 400 },
+    "speed": {
+      "anyOf": [
+        { "$ref": "#/$defs/speedValue" },
+        { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/speedValue" } }
+      ]
+    },
+    "speedValue": { "type": "number", "minimum": -40, "maximum": 40 },
+    "spin": {
+      "anyOf": [
+        { "$ref": "#/$defs/spinValue" },
+        { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/spinValue" } }
+      ]
+    },
+    "spinValue": { "type": "number", "minimum": -3600, "maximum": 3600 },
+    "colours": {
+      "anyOf": [
+        { "$ref": "#/$defs/colour" },
+        { "type": "array", "minItems": 2, "maxItems": 8, "items": { "$ref": "#/$defs/colour" } }
+      ]
+    },
+    "colour": {
+      "description": "\"gem\" or \"wood\" (what the spell is played in), \"#RRGGBB\", or one of those moved towards another colour.",
+      "anyOf": [
+        { "$ref": "#/$defs/named" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["of", "towards"],
+          "properties": {
+            "of": { "$ref": "#/$defs/named" },
+            "towards": { "$ref": "#/$defs/hex" },
+            "by": { "description": "How far, 0 to 1. Usually 0.5.", "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      ]
+    },
+    "named": { "type": "string", "pattern": "^(gem|wood|#[0-9a-fA-F]{6})$" },
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  }
+}

@@ -63,6 +63,7 @@ final class ArrowRows {
 
     static void addTo(final Map<String, Consumer<Scene>> rows) {
         rows.put("fletches", ArrowRows::fletches);
+        rows.put("fletch-late", ArrowRows::late);
         rows.put("fletch-goes-on", ArrowRows::goesOn);
         rows.put("fletch-guards", ArrowRows::guards);
         rows.put("arrow-flies", ArrowRows::flies);
@@ -135,11 +136,11 @@ final class ArrowRows {
     }
 
     /**
-     * Taps a part once it stands highest ({@code high}) or lowest, then goes on. The row keeps its own copy of the arrow by the rule, as an eye would
-     * read it off the picture.
+     * Taps a part once this player sees it stand highest ({@code high}) or lowest, then goes on. The row keeps its own copy of the arrow by the rule,
+     * as an eye would read it off the picture.
      */
     private static void tapWhen(final Scene s, final FakePlayer p, final Truing arrow, final Part part, final boolean high, final Consumer<Truing> then) {
-        final double angle = Truing.angle(s.level.getGameTime(), 0);
+        final double angle = Truing.angle(s.level.getGameTime() - p.connection.latency() / 50, 0);
         final double height = arrow.off(part).height(angle) * (high ? 1 : -1);
         if (height < arrow.off(part).size() * 0.98) {
             s.later(1, () -> tapWhen(s, p, arrow, part, high, then));
@@ -193,6 +194,21 @@ final class ArrowRows {
         toTheEnd(s, p, glued, false, () -> {
             s.check(record(s).isEmpty(), "the glue is set after twelve taps");
             s.check(made(Items.FLINT, Items.STICK, Items.FEATHER, Flight.CROOKED).equals(carried(p)), "crooked: " + carried(p));
+            s.ok("");
+        });
+    }
+
+    /** Whoever sees the arrow late, and is heard late, makes it as true: a tap counts at the turn they saw. */
+    private static void late(final Scene s) {
+        table(s);
+        final FakePlayer p = fletcher(s, "nock-fletch-late");
+        s.late(p, 400);
+        touch(s, p);
+        final Truing glued = new Truing(List.of(new Off(3, 0), Off.NONE, Off.NONE), 0);
+        stand(s, p, glued);
+        toTheEnd(s, p, glued, true, () -> {
+            s.check(record(s).isEmpty(), "the sheaf is done after three taps, each a quarter turn late by the server's clock");
+            s.check(made(Items.FLINT, Items.STICK, Items.FEATHER, Flight.TRUE).equals(carried(p)), "and true: " + carried(p));
             s.ok("");
         });
     }
