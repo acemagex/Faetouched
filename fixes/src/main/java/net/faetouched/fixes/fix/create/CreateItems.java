@@ -2,6 +2,7 @@ package net.faetouched.fixes.fix.create;
 
 import com.google.common.collect.Table;
 import com.sun.management.HotSpotDiagnosticMXBean;
+import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -9,6 +10,8 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 import net.faetouched.fixes.core.FixesMixinPlugin;
@@ -34,15 +37,50 @@ public final class CreateItems {
     private static final String CREATE = "com.simibubi.create.Create";
     private static final String TAG = "create_item_rescue: ";
 
-    private static volatile String lastCheck = "not run";
+    private static volatile Check lastCheck = new Check("not run", 0, Map.of());
     private static volatile List<ItemAudit.Listed> lastListed = List.of();
 
     private CreateItems() {
     }
 
+    /** What the check found, and when: at which nano time, and after how many runs of each garbage collector. */
+    private record Check(String result, long nanos, Map<String, Long> collections) {
+        static Check now(String result) {
+            return new Check(result, System.nanoTime(), collections());
+        }
+    }
+
     /** What the check found, for a record made after it. */
     static String lastCheck() {
-        return lastCheck;
+        Check check = lastCheck;
+        if (check.nanos() == 0) {
+            return check.result();
+        }
+        StringBuilder line = new StringBuilder(check.result()).append(", ")
+                .append((System.nanoTime() - check.nanos()) / 1_000_000).append(" ms before this line; collections since:");
+        // Named one by one: only some of them move objects.
+        collections().forEach((name, count) -> line.append(' ').append(name).append(' ')
+                .append(count - check.collections().getOrDefault(name, 0L)).append(','));
+        return line.toString();
+    }
+
+    /** Empty when Java does not say: a healthy start must not stop over it. */
+    private static Map<String, Long> collections() {
+        Map<String, Long> counts = new TreeMap<>();
+        try {
+            for (GarbageCollectorMXBean collector : ManagementFactory.getGarbageCollectorMXBeans()) {
+                counts.put(collector.getName(), collector.getCollectionCount());
+            }
+        } catch (RuntimeException | LinkageError e) {
+            counts.clear();
+        }
+        return counts;
+    }
+
+    /** The one line every start gets. An empty list would make "nothing missing" worthless, so it says how long it was. */
+    static String summary(int missing, int listed) {
+        return missing + " of " + listed + " Create items missing from the item registry"
+                + (listed == 0 ? ": the list was EMPTY, so this check proves nothing" : "");
     }
 
     /** Whether the check looked this key up. */
@@ -57,7 +95,7 @@ public final class CreateItems {
         }
     }
 
-    /** Silent when the registry finds every Create item, which it does on every healthy start. */
+    /** One line when the registry finds every Create item, which it does on every healthy start. */
     public static void check() {
         try {
             Object registrate = registrate(Class.forName(CREATE));
@@ -65,7 +103,13 @@ public final class CreateItems {
             MappedRegistry<Item> registry = (MappedRegistry<Item>) BuiltInRegistries.ITEM;
             List<ItemAudit.Missing> missing = missing(listed, registry);
             lastListed = listed;
-            lastCheck = missing.size() + " of " + listed.size() + " items missing";
+            String summary = summary(missing.size(), listed.size());
+            lastCheck = Check.now(summary);
+            if (listed.isEmpty()) {
+                FixesMixinPlugin.LOG.warn(TAG + "{}", summary);
+            } else {
+                FixesMixinPlugin.LOG.info(TAG + "{}", summary);
+            }
             if (!missing.isEmpty()) {
                 record(missing, listed.size(), registry);
                 rescue(missing, listed, registry, registrate);
@@ -73,6 +117,7 @@ public final class CreateItems {
         } catch (RepairFailed e) {
             throw e;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            lastCheck = Check.now("stopped by " + e);
             FixesMixinPlugin.LOG.error(TAG + "stopped by an error before any repair; the start goes on without it", e);
         }
     }

@@ -1,5 +1,6 @@
 package net.faetouched.faults;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -21,8 +22,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Gives one Create item the fault named by {@code -Dfaetouched.fault} (hash, key, absent, tail, broken, half, or holder,
- * late, gone and lost, which strike after the early check), just before Create builds its advancements, so {@code create_item_rescue} can be proved on a real server. For tests only.
+ * Gives one Create item the fault named by {@code -Dfaetouched.fault}, just before Create builds its advancements, so
+ * {@code create_item_rescue} can be proved on a real server: hash, key, absent, tail, broken or half, or, striking after
+ * the early check, holder, late, gone or lost. For tests only.
  */
 @Mod("faetouched_faults")
 public final class FaultMod {
@@ -62,7 +64,7 @@ public final class FaultMod {
 
     /**
      * Whether this holder must lose what it just looked up. Once, right after the check. With the fault "holder" the
-     * registry stays whole; with the others it now lacks the entry too: by its key only ("late"), for 20 ms ("gone") or
+     * registry stays whole; with the others it now lacks the entry too: by its key only ("late"), for a moment ("gone") or
      * for good ("lost").
      */
     public static boolean forget(ResourceKey<?> key) {
@@ -75,7 +77,7 @@ public final class FaultMod {
         try {
             switch (FAULT) {
                 case "late" -> Faults.hashOfHolder(items, item, false);
-                case "gone" -> Faults.gone(items, item, 20);
+                case "gone" -> backLater(Faults.gone(items, item));
                 case "lost" -> Faults.halfRemoved(items, item);
                 default -> {
                 }
@@ -84,6 +86,23 @@ public final class FaultMod {
             throw new IllegalStateException("the fault could not be made", e);
         }
         return true;
+    }
+
+    /** From another thread, once the rescue waits between two looks: how long its record takes before that varies. */
+    private static void backLater(Runnable back) {
+        Thread asking = Thread.currentThread();
+        Thread.ofPlatform().daemon().name("faetouched_faults").start(() -> {
+            long end = System.nanoTime() + 5_000_000_000L;
+            while (System.nanoTime() < end && !waits(asking.getStackTrace())) {
+                Thread.onSpinWait();
+            }
+            back.run();
+        });
+    }
+
+    private static boolean waits(StackTraceElement[] stack) {
+        return Arrays.stream(stack).anyMatch(frame -> frame.getMethodName().equals("parkNanos"))
+                && Arrays.stream(stack).anyMatch(frame -> frame.getClassName().endsWith(".HolderRescue"));
     }
 
     private static void beforeAdvancements(RegisterEvent event) {

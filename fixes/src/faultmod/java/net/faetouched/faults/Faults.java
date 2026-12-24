@@ -100,22 +100,16 @@ public final class Faults {
         map(registry, "byLocation").remove(key.location());
     }
 
-    /** The entry is gone from both maps, and another thread puts it back after this many milliseconds. */
-    public static <T> void gone(MappedRegistry<T> registry, ResourceKey<T> key, long millis)
-            throws ReflectiveOperationException {
+    /** The entry is gone from both maps until the answer is run, by its key first: found by name alone, it is not "late". */
+    public static <T> Runnable gone(MappedRegistry<T> registry, ResourceKey<T> key) throws ReflectiveOperationException {
         Map<ResourceKey<T>, Object> byKey = map(registry, "byKey");
         Map<ResourceLocation, Object> byLocation = map(registry, "byLocation");
         Object holder = byKey.remove(key);
         byLocation.remove(key.location());
-        Thread.ofPlatform().daemon().name("faetouched_faults").start(() -> {
-            try {
-                Thread.sleep(millis);
-            } catch (InterruptedException e) {
-                return;
-            }
-            byLocation.put(key.location(), holder);
+        return () -> {
             byKey.put(key, holder);
-        });
+            byLocation.put(key.location(), holder);
+        };
     }
 
     @SuppressWarnings("unchecked")

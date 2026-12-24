@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Fix {@code create_item_rescue}: where a holder is about to say its value is unbound, a Create entry the registry does
- * have is handed out instead (see {@link HolderRescue}).
+ * Fix {@code create_item_rescue}: where a holder is about to say its value is unbound, the state of a Create entry is
+ * logged, and one the registry does have is handed out instead (see {@link HolderRescue}).
  */
 @Mixin(value = DeferredHolder.class, remap = false)
 public abstract class DeferredHolderMixin<R, T extends R> {

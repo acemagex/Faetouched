@@ -2,8 +2,10 @@ package net.faetouched.fixes.fix.create;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
@@ -96,6 +98,29 @@ public final class ItemRescue<T> {
                 .map(holder -> holder.key().location() + (holder.isBound() ? "" : " without a value")).orElse("nothing");
         return name + ": the name gives " + answer + ", keys of that name " + entriesNamed(name).size()
                 + ", ids of that name " + idsNamed(name) + ", values waiting to be registered " + waiting();
+    }
+
+    /**
+     * What the registry holds of this key now, for the record of a lookup that just failed: each part can be read alone.
+     * A fresh copy files every key by its hash of this moment, so if the copy finds the key and the map does not, it sits
+     * in the wrong place there. Walk, names and ids are counted one by one: {@code size()} is only the key map's own count.
+     */
+    public List<Supplier<String>> evidence(ResourceKey<T> held) {
+        ResourceLocation name = held.location();
+        return List.of(
+                () -> "asked again, the map of keys finds " + (byKey.get(held) == null ? "nothing" : "it"),
+                () -> {
+                    List<Map.Entry<ResourceKey<T>, Holder.Reference<T>>> entries = entriesNamed(name);
+                    return "a walk of it meets " + entries.size() + " of this name"
+                            + (entries.isEmpty() ? "" : entries.stream().anyMatch(entry -> entry.getKey() == held)
+                                    ? ", under the same key object" : ", under another key object");
+                },
+                () -> "a fresh copy " + (new HashMap<>(byKey).get(held) == null ? "does not find it" : "finds it"),
+                () -> "ids of this name " + idsNamed(name) + ", values waiting to be registered " + waiting(),
+                // Not count(): it would only read the size again.
+                () -> "keys " + byKey.size() + " by the map's count and " + byKey.entrySet().stream().mapToInt(entry -> 1).sum()
+                        + " by a walk, names " + registry.keySet().stream().count() + ", ids " + registry.holders().count(),
+                () -> "the map is a " + byKey.getClass().getName());
     }
 
     /**

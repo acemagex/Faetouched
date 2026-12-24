@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes"
-summary: "Canonical router and status matrix for Faetouched Fixes (1.20.0): 11 active fixes, 6 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked."
+summary: "Canonical router and status matrix for Faetouched Fixes (1.23.0): 11 active fixes, 6 for Immersive Portals, 1 dormant OpenCL fix, and 3 parked."
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - fixes/gradle.properties
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.20.0`)
+# Faetouched Fixes (`1.23.0`)
 
 Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_fixes`, `net.faetouched.fixes`). Settled policy lives in [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 

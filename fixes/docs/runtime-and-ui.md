@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Runtime, Startup & UI Patches"
 summary: "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**
   - fixes/src/main/java/net/faetouched/fixes/fix/caelus/**
@@ -40,10 +40,12 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 ## `create_item_rescue` (both sides)
 
 - **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`, read by reflection), `neoforge 21.1.265`.
-- **Problem:** a rare launch crash, "Trying to access unbound value", seen four times on Java 25: `create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (both 2026-12-22), and `create:wrench` (2026-12-23, a scripted test client with Fixes 1.18.0, so without this fix). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and one icon's `DeferredHolder` has no item. The crash report names Photon; the first `ExceptionInInitializerError` in `latest.log` is the real one. **The cause is unknown.**
-- **Evidence:** at the third crash a check like the one below had just run and logged no missing item (nor its list's length). So the registry was very likely whole, and the item's own `DeferredHolder` came up empty.
-- **Fix, at the crash itself (`HOLDER`):** where a Create holder is about to throw, the registry is asked once more. If it has the entry with a value, the holder gets it, and the log gets a full record (with any other thread in registry or Create code) and one `REPAIRED` warning. If not, it throws as before.
-- **Fix, before it:** just before `AllAdvancements` is built, every item on Registrate's Create list is looked up. A healthy start logs and changes nothing. Otherwise the log gets a full record, then a repair and one `REPAIRED` warning, or `not repaired` with the reason:
+- **Problem:** a rare launch crash, "Trying to access unbound value", seen five times on Java 25: `create:belt_connector` (2026-12-17), `create:chocolate_bucket` and `create:copper_backtank` (both 2026-12-22), `create:wrench` (2026-12-23, a scripted test client with Fixes 1.18.0, so without this fix) and `create:potato_cannon` (2026-12-23, 19:54, a scripted test client with this fix armed, from Fixes 1.20.0). `Create.onRegister` builds `AllAdvancements` at the trigger-type event, and one icon's `DeferredHolder` has no item. The crash report names Photon; the first `ExceptionInInitializerError` in `latest.log` is the real one. **The cause is unknown.**
+- **Evidence, third crash:** a check like the one below had just run and logged no missing item (nor its list's length).
+- **Evidence, fifth crash:** the early check logged nothing, and the rescue at the throw, which then asked by key only, gave up without a line. So the item was not found by its key twice in a row at the throw. Either the check had found it just before, or its list was empty: that version's log can't tell. The log also doesn't say whether the item could still be found by its name.
+- **Fix, at the crash itself (`HOLDER`):** where a Create holder is about to throw, the log always gets a record (below). The registry is asked by key, then by name, which uses another map and not the key's identity hash; if both fail, both are asked again for 50 ms after the record is written. An entry with a value and this exact name goes to the holder, with one `REPAIRED` warning. If none turns up, the log says `NOT REPAIRED` and it throws as before. After two records of one entry, or 20 in all, a failure gets one short line (ten for one entry) and no waiting.
+- **Limit of that repair:** it fills this one holder and leaves the registry as it is, because refiling a map that another thread may be writing could lose more. If the item was found by its name only, lookups by key still miss it: recipe and predicate items fail with "Failed to get element", and if the key is gone from the map altogether, loading a tag that holds the item throws a `NullPointerException`. The `REPAIRED` line then warns of it.
+- **Fix, before it:** just before `AllAdvancements` is built, every item on Registrate's Create list is looked up. Every start logs one line, `0 of N Create items missing from the item registry`, and a warning if the list was empty. With items missing the log gets a full record, then a repair and one `REPAIRED` warning, or `not repaired` with the reason:
 
 | State | Repair | Why it is safe |
 |---|---|---|
@@ -54,11 +56,26 @@ All 9 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix 
 
 - **A repair that fails** once it has begun stops the start, since a world opened without some items would lose them.
 - **Ruled out: [JDK-8385993](https://bugs.openjdk.org/browse/JDK-8385993).** Java's C2 compiler, from JDK 23 on, can read null or 0 from an object it wrongly optimised away (`ReduceAllocationMerges`), and `DeferredHolder.bind` has that shape. But the fourth crash came on Temurin 25.0.5.1 with `-XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges` in its crash report's flags, so the arguments do not prevent it. They still avoid that bug elsewhere: its test program gives wrong values on this Java every time without them. The fix is in JDK 28; the backport to 25 is open (2026-12-22). Another compiler fault is possible; nothing points to one.
-- **Next evidence:** the record this fix writes at the next occurrence. It shows whether the registry had the item, and any other thread in registry or Create code.
+- **Reading the record at the throw:**
+
+| The record says | It means |
+|---|---|
+| By key nothing, by name an entry; a walk meets the same key object; asked again nothing; a fresh copy finds it | The key sits under a wrong hash or in a wrong place of the registry's map |
+| The same, but asked again the map finds it, or the copy misses it too | The lookup went wrong, not the data: compiled code, or a race that is over |
+| By key nothing, by name an entry; a walk meets none | The map of keys lost the entry, as an unlocked write by two threads can |
+| By name an entry under another key object | Two key objects for one name; with another name after it, an alias |
+| Found at a later try, or `ConcurrentModificationException` in the maps' line | Another thread was changing the registry; the thread lines may name it |
+| Nothing at any try, "ids of this name" 1 | It was registered, then lost from both maps |
+| Nothing at any try, "ids of this name" 0 | It was never registered. The check's line counts only for an entry on its list |
+| Both find it at once | Only the holder was empty, or the fault lasted less than a moment |
+
+The counts of keys by a walk, names and ids should agree. If they don't, entries were lost.
+
 - **Possible:** another thread that looked the item up before it was registered and wrote its empty answer late. No installed mod was found that touches this code, and only one thread logged at the time (in the fourth crash too, for the second before it).
+- **Unlikely for the fifth crash: the garbage collector moving the key.** Its log shows no pause in the 1.3 s before the throw, with the two clocks tied to within some milliseconds. The record counts the runs of each collector since the check; under G1 only the young and old ones move objects.
 - **Ruled out for 2026-12-22:** a missing Registrate listener (it was on Create's bus, first in line). No registration error was logged.
 - **Not needed for the crash: `-XX:+UseCompactObjectHeaders`.** Prism's launch log shows the first crash's launch without the flag; the other two had it on. A stress of over 100 million registry-style keys lost none, with or without it.
-- **Proved by:** fault injection on a server with only Create and this mod, on Java 21 and 25 ([development.md](development.md), "Fault injection"). In the full pack on Java 25 with compact object headers, a healthy start logs nothing and a start with an emptied holder is repaired. Untested: a repaired client start, and a client joining a repaired server.
+- **Proved by:** fault injection on a server with only Create and this mod, on Java 21 and 25 ([development.md](development.md), "Fault injection"). In the full pack on Java 25 with compact object headers, a start with an emptied holder is repaired. Untested: a repaired client start, and a client joining a repaired server.
 - **Remove when:** the cause is found and mended.
 
 ## `emi_search_order` (client)

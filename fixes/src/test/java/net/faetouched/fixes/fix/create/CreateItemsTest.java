@@ -3,6 +3,7 @@ package net.faetouched.fixes.fix.create;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
 import java.util.List;
@@ -49,6 +50,12 @@ class CreateItemsTest {
     @Test
     void aCreateWithoutTheFieldIsAnErrorTheCheckCatches() {
         assertThrows(ReflectiveOperationException.class, () -> CreateItems.registrate(String.class));
+    }
+
+    @Test
+    void anEmptyListIsNotTakenForAHealthyOne() {
+        assertEquals("0 of 7 Create items missing from the item registry", CreateItems.summary(0, 7));
+        assertTrue(CreateItems.summary(0, 0).contains("EMPTY"));
     }
 
     @Test

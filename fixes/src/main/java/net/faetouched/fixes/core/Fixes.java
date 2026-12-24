@@ -35,7 +35,7 @@ public final class Fixes {
             List.of("create.CreateItemsMixin", "create.DeferredHolderMixin"),
             "Just before Create builds its advancements, any Create item the item registry cannot find is logged and, in "
                     + "the states this knows, repaired; so is a Create entry whose own holder misses what the registry "
-                    + "has (the rare unbound-item launch crash). A healthy start is untouched");
+                    + "has, by key or by name (the rare unbound-item launch crash). A healthy start gets one line");
 
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",
