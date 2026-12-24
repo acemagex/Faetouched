@@ -155,7 +155,7 @@ const MUTANTS = [
   { name: 'remove by knack stops at the first slot', file: JAVA + 'rule/KnackRules.java',
     from: '            after = after.without(e.getKey());', to: '            after = after.without(e.getKey());\n            break;', expect: 'OutcomesTest' },
   { name: 'remove ends the mode of a knack another slot holds', file: JAVA + 'rule/KnackRules.java',
-    from: 'for (final KnackSlots.Conferred kept : after.slots().values()) takenOff.remove(kept.knack());', to: '', expect: 'OutcomesTest' },
+    from: 'takenOff.stream().filter(k -> !inEffect.contains(k)).toList()', to: 'takenOff', expect: 'OutcomesTest' },
   { name: 'one world\'s definitions reach the next', file: JAVA + 'run/Lifecycle.java',
     from: 'definitions.serverStopped();', to: 'definitions.dropPrevious();', expect: 'LifecycleTest' },
 ];

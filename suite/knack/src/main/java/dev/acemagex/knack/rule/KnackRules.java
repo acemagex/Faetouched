@@ -238,8 +238,7 @@ public final class KnackRules {
         return Optional.of(before.with(slot.get().id(), new KnackSlots.Conferred(s.knack(), s.fixed())));
     }
 
-    /** knack:remove: by slot, or by knack from every slot holding it; a fixed one only with force. A knack another slot
-     *  still holds is not told as taken off: the tool has it yet, so its mode goes on. */
+    /** knack:remove: by slot, or by knack from every slot holding it; a fixed one only with force. */
     static Optional<KnackSlots> remove(final Remove s, final KnackSlots before, final List<ResourceLocation> takenOff) {
         KnackSlots after = before;
         for (final java.util.Map.Entry<String, KnackSlots.Conferred> e : before.slots().entrySet()) {
@@ -249,7 +248,6 @@ public final class KnackRules {
             if (!takenOff.contains(held.knack())) takenOff.add(held.knack());
             after = after.without(e.getKey());
         }
-        for (final KnackSlots.Conferred kept : after.slots().values()) takenOff.remove(kept.knack());
         return after.equals(before) ? Optional.empty() : Optional.of(after);
     }
 
@@ -263,6 +261,12 @@ public final class KnackRules {
         if (next.isEmpty() || held.map(h -> h.knack().equals(next.get())).orElse(false)) return Optional.empty();
         held.ifPresent(h -> takenOff.add(h.knack()));
         return Optional.of(before.with(s.slot(), new KnackSlots.Conferred(next.get(), false)));
+    }
+
+    /** Of the knacks taken out of a slot, those the changed stack no longer carries in effect: their modes end. One that
+     *  another slot carries yet goes on, and a stored one that is not in effect holds nothing. */
+    static List<ResourceLocation> gone(final List<ResourceLocation> takenOff, final List<ResourceLocation> inEffect) {
+        return takenOff.stream().filter(k -> !inEffect.contains(k)).toList();
     }
 
     // ---------- run time ----------
@@ -353,7 +357,9 @@ public final class KnackRules {
             host.setSlots(copy, next.get());
             items.set(i, copy);
             // R2: the actor's mode of a knack taken off this stack ends
-            if (ctx.actor().orElse(null) instanceof ServerPlayer p) for (final ResourceLocation k : takenOff) host.endModeOf(p, k);
+            if (!takenOff.isEmpty() && ctx.actor().orElse(null) instanceof ServerPlayer p) {
+                for (final ResourceLocation k : gone(takenOff, host.on(copy, ctx.level()).stream().map(o -> o.knack().id()).toList())) host.endModeOf(p, k);
+            }
         }
     }
 
