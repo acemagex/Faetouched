@@ -30,7 +30,7 @@ depends_on:
 | `liquid` | Water flows past a cloud, not into it |
 | `blast` | An explosion clears a cloud |
 | `cells` | Every cell code reads back as written, and leaves let gas through by the tag |
-| `runs` | Gas placed by `/setblock` rises whole, comes to rest, and leaves when `/setblock` opens the roof |
+| `runs` | Gas placed by `/setblock` rises whole, comes to rest, and rises on whole when `/setblock` opens the roof |
 | `hands` | A block placed or broken by a player wakes gas that it does not touch |
 | `inside` | A pig in a cloud is poisoned, and hurt no more often than the gas says |
 | `chain` | A blast clears a cloud and spares three that explode, and each goes off by itself |

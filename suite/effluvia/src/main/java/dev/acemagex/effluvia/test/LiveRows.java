@@ -156,21 +156,28 @@ final class LiveRows {
 
     // --- Rows ---
 
+    /** The cloud is let out into a closed room: one left rising would still change the chunk while the next row plays. */
     static Scene runs() {
         final Block cloud = TestClouds.RISING.get();
         final BlockPos top = AT.above(3);
-        return new Scene("runs", "gas placed by /setblock rises to the roof whole, and leaves when /setblock opens it")
+        final BlockPos roof = top.above();
+        final BlockPos upper = roof.above();
+        return new Scene("runs", "gas placed by /setblock rises to the roof whole, and rises on when /setblock opens it")
                 .then(1, level -> {
-                    box(level, top);
+                    box(level, upper);
+                    level.setBlock(roof, Blocks.GLASS.defaultBlockState(), Block.UPDATE_ALL);
                     command(level, AT, "effluvia:test_rising[layers=5]");
                 })
                 .then(60, level -> {
                     require(layers(level, top, cloud) == 5, "after 60 ticks the roof cell holds " + layers(level, top, cloud) + " layers, not 5");
                     require(level.getBlockState(AT).isAir(), "gas is left where it was placed");
                     require(due(level, top) == NOT_WAITING, "gas at rest still waits for an update");
-                    command(level, top.above(), "minecraft:air");
+                    command(level, roof, "minecraft:air");
                 })
-                .then(40, level -> require(level.getBlockState(top).isAir(), "with the roof open, " + level.getBlockState(top) + " is still there"));
+                .then(40, level -> {
+                    require(level.getBlockState(top).isAir(), "with the roof open, " + level.getBlockState(top) + " is still there");
+                    require(layers(level, upper, cloud) == 5, "above the open roof there are " + layers(level, upper, cloud) + " layers, not 5");
+                });
     }
 
     /** One layer in a closed tunnel, asleep. A block broken or placed that does not touch it must wake it all the same. */
