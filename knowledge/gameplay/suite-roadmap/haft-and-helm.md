@@ -15,7 +15,7 @@ relates_to:
 
 # Haft and Helm (Planned Phase 5 Equipment Mod)
 
-**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class and wear by part; **no pack tool uses it yet**, and symptoms, mending, assembly and armour are not built.
+**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, and mending by hand and at a bench; **only three test tools use it** ([in the pack](../../technical/suite-bridges/suite-haftandhelm.md)), and assembly and armour are not built.
 
 ## Goal & Scope
 
@@ -46,7 +46,7 @@ Composite item rendering is the highest-cost piece (4–6 weeks, mostly renderin
 
 ## Pending Spikes & Open Questions
 
-- **Assembly loop & open craft calls:** Exact in-world assembly interaction; whether regrinding permanently shrinks blades over repeated repairs; whether Deployers may hold assembled tools; and plain item renaming's new home once anvil screens retire.
+- **Assembly loop & open craft calls:** Exact in-world assembly interaction; and plain item renaming's new home once anvil screens retire.
 
 ## Sources
 

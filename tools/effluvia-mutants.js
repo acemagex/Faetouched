@@ -3,7 +3,7 @@
 // class each mutant names. Most are for the engine, whose test replays recorded runs of the live script engine
 // (prototypes/gases/traces/).
 //
-// The work is done in one copy of suite/ and the traces in the system's temp folder. The clean copy runs first and must
+// The work is done in one copy of suite/, the traces and the pack's gas files in the system's temp folder. The clean copy runs first and must
 // pass; each replacement must occur exactly once.
 //
 //   node tools/effluvia-mutants.js [--only <part of a name>] [--java <JDK folder>]
@@ -26,6 +26,10 @@ const QUEUE = JAVA + 'engine/DueQueue.java';
 const POS = JAVA + 'engine/Pos.java';
 const CELLS = JAVA + 'engine/CellAccess.java';
 const TABLE = JAVA + 'world/GasTable.java';
+const READER = JAVA + 'data/DefinitionReader.java';
+const VIEW = JAVA + 'data/JsonView.java';
+const DEFS = JAVA + 'data/Definitions.java';
+const PACK = 'minecraft/kubejs/data/faetouched/effluvia';
 const REPLAY = 'TraceReplayTest';
 
 const MUTANTS = [
@@ -100,7 +104,45 @@ const MUTANTS = [
   { name: 'a table keeps the caller\'s array', file: TABLE, from: 'due.clone()', to: 'due', expect: 'GasTableTest' },
   { name: 'a missing cell due at 0', file: TABLE, from: 'return i < 0 ? otherwise : due[i];', to: 'return i < 0 ? 0 : due[i];', expect: 'GasTableTest' },
   { name: 'a cell listed twice', file: TABLE, from: 's.cells[i - 1] >= s.cells[i]', to: 's.cells[i - 1] > s.cells[i]', expect: 'GasTableTest' },
-  { name: 'cells sharing a number', file: TABLE, from: '(z & 15) << 4', to: '(z & 7) << 4', expect: 'GasTableTest' }
+  { name: 'cells sharing a number', file: TABLE, from: '(z & 15) << 4', to: '(z & 7) << 4', expect: 'GasTableTest' },
+  // The data files
+  { name: "names held by a refused file", file: READER, from: "                out.add(one);\n                taken.putAll(wanted);\n            } else {", to: "                out.add(one);\n                taken.putAll(wanted);\n            } else {\n                taken.putAll(wanted);", expect: 'BadFilesTest' },
+  { name: "a second fault for one bad density", file: READER, from: "final boolean told = faults.size() == before;", to: "final boolean told = true;", expect: 'BadFilesTest' },
+  { name: "a fluid with no block", file: READER, from: "!game.stands(id)", to: "false", expect: 'BadFilesTest' },
+  { name: "bleached into air", file: READER, from: "game.air(to)", to: "false", expect: 'BadFilesTest' },
+  { name: "a state no block has", file: READER, from: "!game.hasState(ref, k, value)", to: "false", expect: 'BadFilesTest' },
+  { name: "a state asked of a tag", file: READER, from: "!ref.isEmpty() && !ref.startsWith(\"#\") && game", to: "!ref.isEmpty() && game", expect: 'BadFilesTest' },
+  { name: "more spent than the faces hold", file: READER, from: "LAYERS * read", to: "LAYERS * FACES.size()", expect: 'BadFilesTest' },
+  { name: "seconds and level swapped", file: READER, from: "v.whole(\"seconds\", 1, MANY), v.whole(\"amplifier\", 0, 255, 0)", to: "v.whole(\"amplifier\", 0, 255, 0), v.whole(\"seconds\", 1, MANY)", expect: 'PackFilesTest' },
+  { name: "a state number as it was written", file: VIEW, from: "p.isNumber() ? Long.toString(p.getAsLong()) : p.getAsString()", to: "p.getAsString()", expect: 'BadFilesTest' },
+  { name: "half a state", file: VIEW, from: " || p.isNumber() && p.getAsDouble() != Math.rint(p.getAsDouble())", to: "", expect: 'BadFilesTest' },
+  { name: "a fault that leaves the file in", file: READER, from: "            if (faults.isEmpty()) {\n                out.add(one);", to: "            if (one != null) {\n                out.add(one);", expect: 'BadFilesTest' },
+  { name: "a file of any format", file: READER, from: ".error().ifPresent(x -> faults.add(x.message()))", to: ".error().ifPresent(x -> { })", expect: 'BadFilesTest' },
+  { name: "keys nobody knows", file: VIEW, from: "            if (!asked.contains(k)) {", to: "            if (false) {", expect: 'BadFilesTest' },
+  { name: "two gases in one block", file: READER, from: "taken.putAll(wanted);", to: "", expect: 'BadFilesTest' },
+  { name: "a gas against its cloud", file: READER, from: "told && is != Cloud.FOREIGN && rising", to: "false && rising", expect: 'BadFilesTest' },
+  { name: "a sinking gas that drifts as a rising one", file: READER, from: "rising ? Gas.DRIFT_RISING : Gas.DRIFT_SINKING", to: "Gas.DRIFT_RISING", expect: 'PackFilesTest' },
+  { name: "no ceiling for the top", file: READER, from: "? Gas.WORLD_TOP :", to: "? Gas.NO_CEILING :", expect: 'PackFilesTest' },
+  { name: "ceilings lost", file: READER, from: "ceilings == null ? Map.of() : ceilings", to: "Map.of()", expect: 'PackFilesTest' },
+  { name: "settling lost", file: READER, from: "settles == null ? 0 : settles.after", to: "0", expect: 'PackFilesTest' },
+  { name: "a rule with nothing to meet", file: READER, from: "!v.has(\"with\") && !v.has(\"when\")", to: "false", expect: 'BadFilesTest' },
+  { name: "all of it is one layer", file: READER, from: "all ? Reaction.ALL :", to: "all ? 1 :", expect: 'PackFilesTest' },
+  { name: "gas for nothing", file: READER, from: "consume == 0 && (result == null", to: "false && (result == null", expect: 'BadFilesTest' },
+  { name: "a block in half a cell", file: READER, from: "when !b.atPartner() && !emptied", to: "when !b.atPartner() && !emptied && consume > LAYERS", expect: 'BadFilesTest' },
+  { name: "a block result on a gas", file: READER, from: "changesPartner && (with.isEmpty() || !noGas)", to: "false", expect: 'BadFilesTest' },
+  { name: "the ultrawarm rule lost", file: READER, from: "v.flag(\"skip_ultrawarm\")", to: "v.flag(\"skip_ultrawarm\") && false", expect: 'PackFilesTest' },
+  { name: "a source that need not be one", file: READER, from: "v.flag(\"source\")", to: "v.flag(\"source\") && false", expect: 'PackFilesTest' },
+  { name: "a flip forgotten", file: READER, from: "new Reaction.MakeGas(gasNamed(v, \"gas\"), layers, 0, atPartner, flip)", to: "new Reaction.MakeGas(gasNamed(v, \"gas\"), layers, 0, atPartner, false)", expect: 'PackFilesTest' },
+  { name: "every blast breaks blocks", file: READER, from: "v.flag(\"fire\"), v.flag(\"breaks_blocks\")", to: "v.flag(\"fire\"), v.flag(\"breaks_blocks\") || true", expect: 'PackFilesTest' },
+  { name: "dear conditions first", file: READER, from: "Comparator.comparingInt(c -> c.cost)", to: "Comparator.comparingInt(c -> -c.cost)", expect: 'BadFilesTest' },
+  { name: "a gas that is not there", file: READER, from: "!id.isEmpty() && !gases.containsKey(id)", to: "false", expect: 'BadFilesTest' },
+  { name: "names nobody has", file: READER, from: "!id.isEmpty() && !game.has(kind, id)", to: "false", expect: 'BadFilesTest' },
+  { name: "equal orders in silence", file: READER, from: "sorted.get(i).getValue().equals(sorted.get(i - 1).getValue())", to: "false", expect: 'BadFilesTest' },
+  { name: "a foreign cloud in silence", file: READER, from: "            foreign.add(id);\n", to: "", expect: 'BadFilesTest' },
+  { name: "rules by name", file: DEFS, from: "Comparator.comparingInt(Reaction::order).thenComparing(Reaction::id)", to: "Comparator.comparing(Reaction::id)", expect: 'PackFilesTest' },
+  { name: "bleaches by name", file: DEFS, from: "Comparator.comparingInt(Bleach::order).thenComparing(Bleach::id)", to: "Comparator.comparing(Bleach::id)", expect: 'PackFilesTest' },
+  { name: "numbers of any size", file: VIEW, from: "p.getAsDouble() == Math.rint(p.getAsDouble()) && p.getAsDouble() >= min && p.getAsDouble() <= max", to: "p.getAsDouble() == Math.rint(p.getAsDouble())", expect: 'BadFilesTest' },
+  { name: "an id said twice", file: VIEW, from: "            if (!id.isEmpty() && out.contains(id)) {", to: "            if (false) {", expect: 'BadFilesTest' }
 ];
 
 function run(suite, java) {
@@ -125,6 +167,7 @@ function main() {
     const skip = new Set(['build', '.gradle', 'run']);
     fs.cpSync(path.join(ROOT, 'suite'), suite, { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
     fs.cpSync(path.join(ROOT, 'prototypes/gases/traces/data'), path.join(tmp, 'prototypes/gases/traces/data'), { recursive: true });
+    fs.cpSync(path.join(ROOT, PACK), path.join(tmp, PACK), { recursive: true });
     const clean = run(suite, java);
     if (!clean.ok) throw new Error(`the clean copy fails:\n${clean.out.slice(-2000)}`);
     console.log('ok    the clean copy passes');

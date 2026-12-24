@@ -6520,6 +6520,8 @@ ftbquests:screen_7
 ftbquests:stage_barrier
 gravestone:gravestone
 heddle:test_workpiece
+immersive_portals:nether_portal_block
+immersive_portals:portal_helper
 ldlib2:renderer_block
 lightingwand:colored_light
 lightingwand:light

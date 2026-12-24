@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Effluvia gas file",
+  "description": "One gas. The file's id names the gas everywhere else. File: data/<namespace>/effluvia/gas/<path>.json, read on every data load (suite/effluvia/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "cloud",
+    "fluid",
+    "density",
+    "interval"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "cloud": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The gas's cloud block. It must have the state property layers, 1 to 8. No two gases share one."
+    },
+    "fluid": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The gas in pipes and tanks. No two gases share one."
+    },
+    "density": {
+      "type": "integer",
+      "minimum": -1000000,
+      "maximum": 1000000,
+      "not": {
+        "const": 0
+      },
+      "description": "Below 0 the gas rises, above 0 it sinks, and it must agree with the way the cloud block hangs. A gas passes one it is lighter (rising) or heavier (sinking) than."
+    },
+    "interval": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "The gas's pace: a cell is looked at every 3 times this many ticks."
+    },
+    "drift": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The chance that a move straight ahead sends half the cell diagonally. Without it 0.33 for a rising gas and 0.2 for a sinking one."
+    },
+    "ceiling": {
+      "anyOf": [
+        {
+          "const": "top"
+        },
+        {
+          "type": "integer",
+          "minimum": -4096,
+          "maximum": 4096
+        }
+      ],
+      "description": "Rising gases only: at and above this height a cell loses a layer at each update. \"top\" is the top cell of whatever dimension the gas is in. Without it there is no ceiling."
+    },
+    "ceilings": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": -4096,
+        "maximum": 4096
+      },
+      "description": "Rising gases only: the ceiling in single dimensions, by dimension id."
+    },
+    "settles": {
+      "type": "object",
+      "required": [
+        "into"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "into": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "description": "The fluid the cell becomes a source of. It must have a block."
+        },
+        "after": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000,
+          "default": 20,
+          "description": "Ticks the full cell must lie still."
+        }
+      },
+      "description": "A full cell that lies still turns into a fluid. Never in an ultrawarm dimension."
+    },
+    "effects": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What the gas does to a living entity inside it.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "effect",
+              "seconds"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "effect": {
+                "type": "string",
+                "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                "description": "A mob effect."
+              },
+              "seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
+                "description": "How long it is given for."
+              },
+              "amplifier": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "default": 0,
+                "description": "0 is level I."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "damage",
+              "amount"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "damage": {
+                "type": "string",
+                "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                "description": "A damage type."
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "every": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
+                "default": 10,
+                "description": "Ticks between two hits on one entity."
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
