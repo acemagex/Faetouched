@@ -2,7 +2,7 @@
   "behaviours": [
     {
       "name": "the-files-load",
-      "says": "a server loads the station and process files of its packs, and again at a reload; Heddle reads the rules in them, and what a client is sent works out alike",
+      "says": "a server loads the station and process files of its packs, and again at a reload; Heddle reads the rules in them, with the tags they name, and what a client is sent works out alike",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/data/HearthData.java"
     },
     {
