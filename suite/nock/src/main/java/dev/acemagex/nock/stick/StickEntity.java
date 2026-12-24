@@ -51,6 +51,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /**
  * What a tillering stick keeps (in its lower half): the bow on it, and for the moment the pull at its string, or the bending for a string of its own. It never ticks:
@@ -288,7 +289,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
      * old as their messages take to come and go, so that much is taken off.
      */
     private void strung(final ServerPlayer player) {
-        final long held = now() - stringing.start() - Math.clamp(player.connection.latency() / 50, 0, figures().meetSpare());
+        final long held = Stringing.seen(now() - stringing.start(), player.connection.latency(), figures());
         final ItemStack string = player.getMainHandItem();
         final Stringing.End end = string.is(NockItems.BOWSTRINGS) ? Stringing.end(held, figures()) : Stringing.End.SLIPPED;
         if (end == Stringing.End.SLIPPED) {
@@ -304,7 +305,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
         if (end == Stringing.End.STRAINED) NockSounds.play(level, worldPosition, NockSounds.CREAK, 0.7f, 1);
         say(end == Stringing.End.STRAINED ? Word.STRAINED : Word.STRUNG, 0);
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, bow);
-        else if (!player.getInventory().add(bow)) player.drop(bow, false);
+        else ItemHandlerHelper.giveItemToPlayer(player, bow); // the inventory's own add loses it when a creative player's is full
     }
 
     private void slippedOff() {
@@ -429,6 +430,8 @@ public final class StickEntity extends BlockEntity implements Clearable {
         final double draw = seen ? shownDraw(now()) : 0;
         final Limbs limbs = seen ? bow().get().limbs() : null;
         held = ItemStack.parseOptional(registries, tag.getCompound("held"));
+        // since when somebody draws is for clients alone: a server that took it from a changed save would be busy with nobody's hand
+        if (level == null || !level.isClientSide()) return;
         pull = tag.contains("pulled", Tag.TAG_LONG) && bow().isPresent() ? Pull.begin(bow().get(), figures(), tag.getLong("pulled")) : null;
         stringing = tag.contains("bent", Tag.TAG_LONG) && bow().isPresent() ? new Stringing(tag.getLong("bent")) : null;
         if (!seen) return;

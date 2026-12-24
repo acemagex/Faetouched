@@ -13,7 +13,7 @@
   "nock.word.thin": "No more wood to take here",
   "nock.word.knife": "Scrape it with a knife",
   "nock.word.busy": "Somebody is drawing it",
-  "nock.not_here": "You cannot work a bow here",
+  "nock.not_here": "You cannot work here",
   "nock.subtitle.creak": "Wood creaks",
   "nock.subtitle.crack": "Bow cracks",
   "nock.subtitle.scrape": "Knife scrapes",
@@ -58,6 +58,6 @@
   "nock.subtitle.arrow_tap": "Arrow is tapped",
   "nock.subtitle.arrow_settles": "Arrow part settles",
   "nock.subtitle.arrow_breaks": "Arrow breaks",
-  "nock.command.setup_arrows": "A fletching table stands ahead; heads, wood and feathers for four sheaves and a bow are in your pack. Arrows are made in survival mode",
+  "nock.command.setup_arrows": "A fletching table stands ahead; heads, wood and feathers for eight sheaves and a bow are in your pack. Arrows are made in survival mode",
   "nock.command.no_arrow": "No arrow is being made here: stand by a fletching table where one lies"
 }

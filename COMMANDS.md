@@ -249,7 +249,7 @@ The tillering stick with ready-made bows, a longbow to shoot, and arrows put tog
 |---|---|---|
 | `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
 | `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
-| `/nock setup arrows` | A fletching table two blocks ahead, and the parts of four sheaves of arrows and a longbow in your pack. | op 2 |
+| `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |
 | `/nock longbow <weight> <trueness>` | A longbow with that shot: weight 0.1 to 2, trueness 0 to 1. Example: `/nock longbow 1.15 0.9` | op 2 |
 | `/nock look` | What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness. | op 2 |

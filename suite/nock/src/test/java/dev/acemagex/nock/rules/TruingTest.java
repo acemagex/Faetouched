@@ -33,6 +33,17 @@ class TruingTest {
         assertEquals(4, head(4, 0).tapped(Part.HEAD, Math.PI).off(Part.HEAD).size(), 1e-9, "and no further than it can go");
     }
 
+    /** The server counts a tap at the turn the player saw: as long ago as their messages take, at the world's own pace, and no longer than is allowed. */
+    @Test
+    void aTapCountsAsItWasSeen() {
+        assertEquals(1000, Truing.seen(1000, 0, 20, true));
+        assertEquals(996, Truing.seen(1000, 200, 20, true));
+        assertEquals(992, Truing.seen(1000, 200, 40, true));
+        assertEquals(990, Truing.seen(1000, 60_000, 20, true), "no more than ten ticks");
+        assertEquals(1000, Truing.seen(1000, -200, 20, true), "and never ahead");
+        assertEquals(1000, Truing.seen(1000, 200, 20, false), "a world that stands still is seen as it is");
+    }
+
     @Test
     void theHeightSaysWhenToTap() {
         final Off off = new Off(1.2, -2.1);

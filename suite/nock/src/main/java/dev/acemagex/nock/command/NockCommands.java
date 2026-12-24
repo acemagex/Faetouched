@@ -112,7 +112,7 @@ public final class NockCommands {
         return 1;
     }
 
-    /** A fletching table two blocks ahead, and the parts of four sheaves with a bow to shoot them. */
+    /** A fletching table two blocks ahead, and the parts of eight sheaves with a bow to shoot them. */
     private static int setupArrows(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         final ServerPlayer player = c.getSource().getPlayerOrException();
         final ServerLevel level = player.serverLevel();
