@@ -43,7 +43,7 @@ Only the file names were checked, not their contents.
 
 Iris 1.8.14-beta.1 makes an entity's vertex 54 bytes long. The game sorts see-through faces by their middle (`MeshData.unpackQuadCentroids`) and counts in whole floats of 4 bytes, so it reads wrong places, and the layers of a flat item are drawn in any order: a mark that lies on another layer can vanish, depending on the angle. This is worked out from both sides' code and fits pictures of Haft and Helm's tools; it was not measured in a run. Any flat item of several layers may be touched.
 
-Iris' current source has a vertex of 56 bytes, which mends it, but no build for 1.21.1 has that yet (looked up 2026-12-24). Our own items avoid it by drawing each pixel in one layer only ([Haft and Helm: mending](../../../../suite/haftandhelm/docs/mending.md)).
+Iris' newest source, for a much later Minecraft, has a vertex of 56 bytes, which would mend it. Its branch for 1.21.1 still has 54, and the pack's build is the newest for 1.21.1 (looked up 2026-12-24), so no mended one is on its way. Our own items avoid it by drawing each pixel in one layer only ([Haft and Helm: mending](../../../../suite/haftandhelm/docs/mending.md)).
 
 ## Test pack
 

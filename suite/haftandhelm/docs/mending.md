@@ -67,7 +67,7 @@ They exist once the server has sent its files, so a model with them shows its pl
 ```json
 {
   "parent": "minecraft:item/handheld",
-  "loader": "haftandhelm:layers",
+  "loader": { "id": "haftandhelm:layers", "optional": true },
   "textures": {
     "layer0": "mypack:item/pick",
     "layer1": "mypack:item/pick_seam"
@@ -75,9 +75,13 @@ They exist once the server has sent its files, so a model with them shows its pl
 }
 ```
 
-The game draws each layer whole, so a mark lies in the tool's own plane. On the thin sides, which it cuts for each layer by itself, the two show through each other. With shaders on, a mark can vanish altogether: Iris 1.8.14-beta.1 gives an entity's vertex 54 bytes, the game's sorting of see-through faces counts in fours, and so the layers are drawn in any order. `client/LayeredItem.java` draws the same flat item with each pixel in one layer only: the last that is solid there, and what is half clear above it. No order can spoil that. A mark that is half clear still lies on the tool's plane, so draw marks solid.
+The game draws each layer whole, so a mark lies in the tool's own plane. On the thin sides, which it cuts for each layer by itself, the two show through each other. With shaders on, a mark can vanish altogether, depending on the angle. The likely cause is in Iris 1.8.14-beta.1: it gives an entity's vertex 54 bytes, the game's sorting of see-through faces counts in fours, and so the layers come in any order. That was read in the code of both, not measured. `client/LayeredItem.java` draws the same flat item with each pixel in one layer only: the last that is solid there, and what is half clear above it. A solid mark then has nothing to share its place with, whatever the order, and an enchantment's glint lies on one face. Three things to keep in mind:
 
-The line must stand in the model's own file: the game does not take a loader from a parent, and says nothing.
+- **Draw marks solid.** A half-clear mark still shares its place with the tool, as in the game's own model.
+- **Keep an animated picture's outline the same in every frame.** The thin sides are cut for all frames at once.
+- **Use pictures whose sizes divide each other,** such as 16 and 32. With 16 and 24 a few holes show.
+
+The `loader` line must stand in the model's own file: the game does not take it from a parent, and says nothing. `optional` lets the game draw its own flat item where the mod is missing or older than 0.2.1. Without it that model is a purple and black cube.
 
 ## A tool is never lost
 

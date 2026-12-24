@@ -1,6 +1,5 @@
 package dev.acemagex.haftandhelm.client;
 
-import dev.acemagex.haftandhelm.client.FrontCuts.Need;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -46,31 +45,29 @@ final class LayeredItem extends SimpleUnbakedGeometry<LayeredItem> {
     protected void addQuads(final IGeometryBakingContext context, final IModelBuilder<?> model, final ModelBaker baker, final Function<Material, TextureAtlasSprite> sprites, final ModelState state) {
         final List<TextureAtlasSprite> layers = new ArrayList<>();
         for (int i = 0; context.hasMaterial("layer" + i); i++) layers.add(sprites.apply(context.getMaterial("layer" + i)));
-        // pictures of different sizes meet on the finest one's pixels
+        // pictures of different sizes meet on the finest one's pixels, if theirs divide them
         final int width = layers.stream().mapToInt(s -> s.contents().width()).max().orElse(0);
         final int height = layers.stream().mapToInt(s -> s.contents().height()).max().orElse(0);
-        final int[][] seen = new int[width][height];
         final int[][] drawn = new int[width][height];
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
+                int seen = 0;
                 int solid = 0;
                 for (int i = 0; i < layers.size(); i++) {
                     final TextureAtlasSprite layer = layers.get(i);
                     final int u = x * layer.contents().width() / width;
                     final int v = y * layer.contents().height() / height;
-                    if (seen(layer.contents(), u, v)) seen[x][y] |= 1 << i;
+                    if (seen(layer.contents(), u, v)) seen |= 1 << i;
                     if (solid(layer, u, v)) solid |= 1 << i;
                 }
-                drawn[x][y] = FrontCuts.drawn(seen[x][y], solid);
+                drawn[x][y] = FrontCuts.drawn(seen, solid);
             }
         }
+        final List<FrontCuts.Piece> pieces = FrontCuts.of(width, height, (x, y) -> drawn[x][y]);
         final List<SideCuts.Cut> cuts = SideCuts.of(width, height, (x, y) -> drawn[x][y]);
         for (int i = 0; i < layers.size(); i++) {
-            final int bit = 1 << i;
             final List<BlockElement> elements = new ArrayList<>();
-            for (final FrontCuts.Piece piece : FrontCuts.of(width, height, (x, y) -> (seen[x][y] & bit) == 0 ? Need.CLEAR : (drawn[x][y] & bit) == 0 ? Need.HIDDEN : Need.DRAWN)) {
-                elements.add(broad(i, piece, 16F / width, 16F / height, layers.get(i).uvShrinkRatio()));
-            }
+            for (final FrontCuts.Piece piece : pieces) if (piece.shows(i)) elements.add(broad(i, piece, 16F / width, 16F / height, layers.get(i).uvShrinkRatio()));
             for (final SideCuts.Cut cut : cuts) if (cut.shows(i)) elements.add(side(i, cut, 16F / width, 16F / height));
             // by the first layer's sprite for all: by its own, each would round its corners a little differently
             ClientHooks.fixItemModelSeams(elements, layers.getFirst());
