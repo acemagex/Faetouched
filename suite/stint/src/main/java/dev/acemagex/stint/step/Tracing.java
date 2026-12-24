@@ -235,6 +235,19 @@ public final class Tracing {
         return samples <= 0 ? 0 : Math.max(0, Math.min(1, coverage * on / samples));
     }
 
+    /** 0.17.0: the most samples one pass along these paths brings, since those closer than half a tolerance are not counted. */
+    static int once(final List<List<Vec3>> paths, final double tolerance) {
+        double length = 0;
+        for (final List<Vec3> path : paths) for (int i = 1; i < path.size(); i++) length += path.get(i).distanceTo(path.get(i - 1));
+        return paths.size() + (int) (length / (tolerance / 2) + 1e-6);
+    }
+
+    /** 0.17.0: the share of the samples that were on, of which no more than {@code most} count; each one off always does. */
+    static double accuracy(final int on, final int samples, final int most) {
+        final int kept = Math.min(on, most);
+        return samples <= 0 ? 0 : kept / (double) (kept + samples - on);
+    }
+
     // ---- the shown paths: quantised so 256 points fit a step's 4 KiB ---------------------------------------------
 
     /** Points are sent as shorts in 1/QUANT of a block from the target's origin: within 64 blocks either way. */

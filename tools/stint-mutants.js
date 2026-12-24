@@ -535,6 +535,10 @@ const MUTANTS = [
     from: "final Object state = value != null ?", to: "final Object state = s.value != null ? s.value : value != null ?", expect: 'StepNumbersTest' },
   { name: '0.17.0 numbers: a stored state is not read', file: JAVA + 'run/Views.java',
     from: "data == null ? type.state().initial() : Engine.decode(type.state(), data)", to: "type.state().initial()", expect: 'StepNumbersTest' },
+  { name: '0.17.0 accuracy: going over a line again hides what went astray', file: JAVA + 'step/Tracing.java',
+    from: "final int kept = Math.min(on, most);", to: "final int kept = on;", expect: 'SurfaceGridTest' },
+  { name: '0.17.0 accuracy: one pass brings half of what it can', file: JAVA + 'step/Tracing.java',
+    from: "length / (tolerance / 2)", to: "length / tolerance", expect: 'SurfaceGridTest' },
 ];
 
 const USAGE = `usage: node tools/stint-mutants.js [--only <name prefix>] [--java <JDK folder>]
