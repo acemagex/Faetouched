@@ -71,6 +71,7 @@ public final class PickService {
         final PickGate.Result result = gate.check(r, new PickGate.World(h != null, player.isAlive() && !player.isSpectator(),
                 inPlayersLevel(player, r), entityTarget, player.getEyePosition(), reach, a -> place(player, r, a),
                 uuid -> moved(player, uuid), System.nanoTime()));
+        result.cancelled().ifPresent(c -> deliver(player, c));
         if (result.refused().isPresent()) {
             final String why = result.refused().get();
             // once per player and kind of refusal (the gate names it), cleared at logout: a client cannot grow the set with new scene IDs
@@ -79,7 +80,6 @@ public final class PickService {
             }
             return;
         }
-        result.cancelled().ifPresent(c -> deliver(player, c));
         deliver(player, r);
     }
 

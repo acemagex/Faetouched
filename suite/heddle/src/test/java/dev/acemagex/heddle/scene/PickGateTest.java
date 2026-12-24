@@ -12,9 +12,13 @@ import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -133,6 +137,58 @@ class PickGateTest {
         assertTrue(ok(new PickGate().check(r, moving)));
         final PickGate.World another = new PickGate.World(true, true, true, Optional.of(UUID.randomUUID()), eye, 4.5, a -> Optional.of(entityAt), u -> 0.4, 0);
         assertTrue(!ok(new PickGate().check(r, another)), "a sample on another entity than the target");
+    }
+
+    /** A stroke pressed at 0 ms and held on at 50 ms, its last good sample at u 0.6. */
+    private static PickGate held(final Vec3 eye) {
+        final PickGate g = new PickGate();
+        assertTrue(ok(g.check(sent(PickPhase.PRESS, 1, 0.5F, 0), world(eye, 4.5, 0))));
+        assertTrue(ok(g.check(sent(PickPhase.SAMPLES, 1, 0.6F, 50), world(eye, 4.5, 60 * MS))));
+        return g;
+    }
+
+    @Test
+    void anEndThatIsRefusedStillEndsItsStroke() {
+        final Vec3 eye = new Vec3(0.5, 2.6, 0.5), far = new Vec3(0.5, 50, 0.5);
+        final Function<Anchor, Optional<Vec3>> top = a -> Optional.of(new Vec3(0.5, 1, 0.5));
+        for (final PickPhase end : List.of(PickPhase.RELEASE, PickPhase.CANCEL)) {
+            final PickReport good = sent(end, 1, 0.7F, 100);
+            final Map<PickGate.Refusal, Supplier<PickGate.Result>> refusals = new LinkedHashMap<>();
+            final PickGate[] g = new PickGate[1];
+            refusals.put(PickGate.Refusal.TIME, () -> g[0].check(sent(end, 1, 0.7F, 60_000), world(eye, 4.5, 120 * MS)));
+            refusals.put(PickGate.Refusal.REACH, () -> g[0].check(good, world(far, 4.5, 120 * MS)));
+            refusals.put(PickGate.Refusal.PLACE, () -> g[0].check(good, new PickGate.World(true, true, true, Optional.empty(), eye, 4.5, a -> Optional.empty(), u -> 0.0, 120 * MS)));
+            refusals.put(PickGate.Refusal.PLAYER, () -> g[0].check(good, new PickGate.World(true, false, true, Optional.empty(), eye, 4.5, top, u -> 0.0, 120 * MS)));
+            refusals.put(PickGate.Refusal.LEVEL, () -> g[0].check(good, new PickGate.World(true, true, false, Optional.empty(), eye, 4.5, top, u -> 0.0, 120 * MS)));
+            refusals.put(PickGate.Refusal.RATE, () -> {
+                for (int i = 0; i < PickGate.PER_SECOND; i++) g[0].check(sent(PickPhase.SAMPLES, 1, 0.6F, 50), world(eye, 4.5, 70 * MS));
+                return g[0].check(good, world(eye, 4.5, 120 * MS));
+            });
+            refusals.forEach((kind, refused) -> {
+                g[0] = held(eye);
+                final PickGate.Result r = refused.get();
+                assertEquals(kind, r.kind().orElseThrow(), end + ": the report itself is refused as before");
+                assertEquals(-1, g[0].open(), end + ", " + kind + ": the key is up, so nothing is held");
+                final PickReport told = r.cancelled().orElseThrow();
+                assertEquals(PickPhase.CANCEL, told.phase());
+                assertEquals(1, told.stroke());
+                assertEquals(0.6F, ((Anchor.Face) told.samples().get(0).at().orElseThrow()).u(), "the last sample that passed, nothing of the refused report");
+                assertEquals(50, told.samples().get(0).millis());
+                assertTrue(g[0].check(good, world(eye, 4.5, 2_000 * MS)).cancelled().isEmpty(), "and it is told once");
+            });
+        }
+    }
+
+    @Test
+    void whatIsNotTheOpenStrokesEndLeavesItOpen() {
+        final Vec3 eye = new Vec3(0.5, 2.6, 0.5);
+        final PickGate g = held(eye);
+        final PickSample s = PickSample.hit(new Anchor.Face(BlockPos.ZERO, Direction.UP, 0.7F, 0.5F), Direction.UP, 0, 100);
+        assertTrue(g.check(sent(PickPhase.SAMPLES, 1, 0.7F, 60_000), world(eye, 4.5, 120 * MS)).cancelled().isEmpty(), "refused samples are no end");
+        assertTrue(g.check(sent(PickPhase.RELEASE, 2, 0.7F, 100), world(eye, 4.5, 130 * MS)).cancelled().isEmpty(), "another stroke's release");
+        assertTrue(g.check(sent(new PickReport(SCENE, BLOB, "other", PickButton.ATTACK, PickPhase.RELEASE, 1, List.of(s))), world(eye, 4.5, 140 * MS)).cancelled().isEmpty(), "another volume's");
+        assertEquals(1, g.open());
+        assertTrue(ok(g.check(sent(PickPhase.RELEASE, 1, 0.7F, 100), world(eye, 4.5, 150 * MS))), "its own release still passes");
     }
 
     @Test
