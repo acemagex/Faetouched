@@ -3,7 +3,7 @@ title: "Cantrip Test Slice, Stint Handoffs & Roadmap"
 summary: "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/cantrip/src/main/resources/cantrip_slice/**
 depends_on:
@@ -57,6 +57,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.11.1`: Tests of held spells, known answers for the two held test spells, a message's wording, a free cast's `from` and `at_target`, and a ward's `amount` as a whole number.
 - `0.12.0`: [Pages in EMI](recipe-viewer.md) for cuts, frames, woods, enchantments and glyphs.
 - `0.13.0`: The conditions `cantrip:staff_takes` and `cantrip:knows_spell`, which [ask before the work](data-formats-making.md).
+- `0.14.0`: [One effect for a whole spell](looks-and-sounds.md), a look for a spell being wound up, and a wood's colour; network v5, Heddle `0.26`.
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.

@@ -222,18 +222,19 @@ final class CastClient {
         held().ifPresent(p::swing);
         final var s = view.get().shape();
         final int colour = view.get().colour();
+        final Shows.Hues hues = new Shows.Hues(colour, HAND.wood());
         final ResourceKey<Level> in = p.level().dimension();
         final Vec3 eye = p.getEyePosition();
         final Vec3 way = p.getLookAngle();
         final Look look = view.get().spell().map(CantripItems.sentParts()::look).orElse(Look.NONE);
         final Look.Cue cast = look.cue(Look.Moment.CAST);
         CastSounds.of(look, s.kind()).ifPresent(x -> sound(p, x, eye));
-        cast.seen().ifPresent(e -> play(Shows.at(in, e, Shows.hand(eye, way), 1, colour)));
+        cast.seen().ifPresent(e -> play(Shows.at(in, e, Shows.hand(eye, way), 1, hues)));
         switch (s.kind()) {
-            case LINE -> Shows.line(in, eye, Aim.toBlock(p.level(), eye, way, s.range()).at(), look, colour).ifPresent(CastClient::play);
+            case LINE -> Shows.line(in, eye, Aim.toBlock(p.level(), eye, way, s.range()).at(), look, hues).ifPresent(CastClient::play);
             case BURST -> {
                 final Vec3 centre = Aim.ray(p.level(), p, eye, way, s.range(), Aim.ASSIST).centre();
-                Shows.burst(in, centre, s.radius(), look, colour).ifPresent(CastClient::play);
+                Shows.burst(in, centre, s.radius(), look, hues).ifPresent(CastClient::play);
                 look.cue(Look.Moment.HIT).heard().ifPresent(x -> sound(p, CastSounds.of(x), centre));
             }
             // A zone with an effect of its own shows nothing before it: the effect would begin twice.
@@ -242,7 +243,7 @@ final class CastClient {
             }
             case BOLT -> {
                 if (cast.effect().isEmpty()) flash(p, eye, way, colour);
-                if (press > 0) view.get().spell().ifPresent(x -> Ghosts.shoot(p, press, s, x, eye, way, colour));
+                if (press > 0) view.get().spell().ifPresent(x -> Ghosts.shoot(p, press, s, x, eye, way, hues));
             }
             case BLINK -> {
                 if (cast.effect().isEmpty()) for (int i = 0; i < 12; i++) p.level().addParticle(ParticleTypes.PORTAL, p.getRandomX(1), p.getRandomY(), p.getRandomZ(1), 0, 0, 0);
@@ -325,6 +326,7 @@ final class CastClient {
         fresh = 0;
         HAND.lapse(ticks);
         Ghosts.tick();
+        OwnWindUp.tick(mc.player);
         HeldSpell.look();
         // Ours until the server's copy says the same, and long enough that it is this word and not an earlier one it says.
         if (selected >= 0 && ticks - selectedAt > 40 && CantripItems.CASTER.get(mc.player).selected() == selected) selected = -1;
@@ -342,6 +344,7 @@ final class CastClient {
         HAND.clear();
         HeldSpell.clear();
         Ghosts.clear();
+        OwnWindUp.clear();
         RINGS.clear();
         selected = -1;
         waiting = -1;

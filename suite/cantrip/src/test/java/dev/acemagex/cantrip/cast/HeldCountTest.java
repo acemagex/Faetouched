@@ -32,7 +32,7 @@ class HeldCountTest {
                 new SpellShape(SpellShape.Kind.LINE, 24, 0, 0.5F, 0, 1, 0, false), 0, 10, Optional.ofNullable(hold));
     }
 
-    private static final LoadoutView STAFF = new LoadoutView(List.of(face("x:slow", new Hold(false, 130, 0)), face("x:jet", new Hold(true, 60, 10)), face("x:quick", null)));
+    private static final LoadoutView STAFF = new LoadoutView(List.of(face("x:slow", new Hold(false, 130, 0)), face("x:jet", new Hold(true, 60, 10)), face("x:quick", null)), 0);
 
     private static HandCount hand() {
         final HandCount h = new HandCount();

@@ -3,6 +3,7 @@ package dev.acemagex.cantrip.world;
 import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.staff.CantripItems;
+import dev.acemagex.heddle.api.EffectRun;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +47,8 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
 
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Integer> COLOUR = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.INT);
+    /** Its staff's wood's colour, 0 for none ({@link Shows.Hues}). */
+    private static final EntityDataAccessor<Integer> WOOD = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FALLS = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.BOOLEAN);
     /** Its spell, by whose look a client shows it; empty for a bolt of no spell's. */
     private static final EntityDataAccessor<String> SPELL = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.STRING);
@@ -74,30 +77,31 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
     }
 
     /** Client: one drawn at its caster's press, which the client moves; the server knows nothing of it. */
-    public static SpellBolt drawn(final Level level, final Vec3 from, final Vec3 way, final boolean falls, final ItemStack looks, final int colour, final ResourceLocation spell) {
+    public static SpellBolt drawn(final Level level, final Vec3 from, final Vec3 way, final boolean falls, final ItemStack looks, final Shows.Hues hues, final ResourceLocation spell) {
         final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), level);
         b.drawn = true;
         b.setPos(from);
         b.setDeltaMovement(way);
-        b.look(looks, colour, falls, Optional.of(spell));
+        b.look(looks, hues, falls, Optional.of(spell));
         b.updateRotation();
         return b;
     }
 
-    private void look(final ItemStack looks, final int colour, final boolean falls, final Optional<ResourceLocation> spell) {
+    private void look(final ItemStack looks, final Shows.Hues hues, final boolean falls, final Optional<ResourceLocation> spell) {
         entityData.set(ITEM, looks);
-        entityData.set(COLOUR, colour);
+        entityData.set(COLOUR, hues.gem());
+        entityData.set(WOOD, hues.wood());
         entityData.set(FALLS, falls);
         entityData.set(SPELL, spell.map(ResourceLocation::toString).orElse(""));
     }
 
     /** Server: sets it off. */
     void launch(final @Nullable Entity shooter, final Press by, final Vec3 from, final Vec3 dir, final double speed, final double range, final boolean falls, final int pierce,
-            final ItemStack looks, final int colour, final Optional<ResourceLocation> spell, final List<ResourceLocation> of, final Landed to) {
+            final ItemStack looks, final Shows.Hues hues, final Optional<ResourceLocation> spell, final List<ResourceLocation> of, final Landed to) {
         setOwner(shooter);
         setPos(from);
         setDeltaMovement(dir.scale(speed));
-        look(looks, colour, falls, spell);
+        look(looks, hues, falls, spell);
         entityData.set(PRESS, by.number());
         entityData.set(NTH, by.nth());
         left = range;
@@ -111,6 +115,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
     protected void defineSynchedData(final SynchedEntityData.Builder b) {
         b.define(ITEM, ItemStack.EMPTY);
         b.define(COLOUR, 0xFFFFFF);
+        b.define(WOOD, 0);
         b.define(FALLS, false);
         b.define(SPELL, "");
         b.define(PRESS, Press.NONE.number());
@@ -122,8 +127,8 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         return entityData.get(ITEM);
     }
 
-    public int colour() {
-        return entityData.get(COLOUR);
+    public Shows.Hues hues() {
+        return new Shows.Hues(entityData.get(COLOUR), entityData.get(WOOD));
     }
 
     /** Its spell's ID; the empty one's for a bolt of no spell's, which is nobody's. */
@@ -171,7 +176,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         applyGravity();
         updateRotation();
         if (level().isClientSide && !Shows.covered(this) && !shownByItsOwn()) {
-            level().addParticle(new DustParticleOptions(Vec3.fromRGB24(colour()).toVector3f(), 0.7F), getX(), getY() + 0.1, getZ(), 0, 0, 0);
+            level().addParticle(new DustParticleOptions(Vec3.fromRGB24(hues().gem()).toVector3f(), 0.7F), getX(), getY() + 0.1, getZ(), 0, 0, 0);
         }
     }
 
@@ -179,7 +184,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
     private boolean shownByItsOwn() {
         if (flies == null) {
             flies = CantripItems.sentParts().look(spell()).cue(Look.Moment.TRAVEL);
-            Shows.follow(this, flies, colour(), 1);
+            Shows.follow(this, flies, hues(), 1, EffectRun.MAX_TICKS);
         }
         return flies.effect().isPresent();
     }

@@ -246,6 +246,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellZone.java"
     },
     {
+      "name": "a-wind-up-is-shown-while-it-is-held",
+      "says": "a spell being wound up is shown at its caster's hand, and no longer once it is cast, let go or broken off",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
       "name": "a-summon-is-shown-as-it-comes",
       "says": "a summon is shown where it arrives",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
