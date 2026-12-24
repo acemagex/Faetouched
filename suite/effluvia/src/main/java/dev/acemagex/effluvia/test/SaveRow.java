@@ -7,6 +7,7 @@ import dev.acemagex.effluvia.engine.GasLevel;
 import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasService;
 import dev.acemagex.effluvia.world.GasTable;
+import dev.acemagex.effluvia.world.Gradings;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -14,6 +15,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * Two chunks in which one more cell waits, far ahead, on every tick. In the first, a cloud's layers change too for 100
@@ -26,6 +29,8 @@ final class SaveRow implements Predicate<MinecraftServer> {
     private static final int UNLOADED = 340;
     private static final int LASTING = 400;
     private static final int Y = 180;
+    /** The value of both clouds. */
+    private static final int PERCENT = 40;
     private static final int CELLS = 256;
     private static final int WITH_BLOCKS = 100;
     private static final int TICKS = 200;
@@ -177,6 +182,7 @@ final class SaveRow implements Predicate<MinecraftServer> {
         }
         if (block) {
             level.setBlock(spot(chunk), TestClouds.SINKING.get().defaultBlockState().setValue(CloudBlock.LAYERS, layersAt(tick)), 18);
+            gas(level).restoreGrade(spot(chunk).asLong(), TestValues.grade(Fluids.LAVA, PERCENT));
         }
     }
 
@@ -201,6 +207,9 @@ final class SaveRow implements Predicate<MinecraftServer> {
     private static int layers(final ServerLevel level, final int chunk) {
         final BlockState state = level.getBlockState(spot(chunk));
         require(state.is(TestClouds.SINKING.get()), "the cloud is gone: " + state);
+        final FluidStack shown = new FluidStack(Fluids.LAVA, 1000);
+        Gradings.current().intoTank(gas(level).gradeAt(spot(chunk).getX(), Y, spot(chunk).getZ()), shown);
+        require(TestValues.shows(shown, PERCENT), "the cloud came back with " + shown);
         return state.getValue(CloudBlock.LAYERS);
     }
 }

@@ -19,7 +19,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
  * Effluvia's answer to Heddle's medium interface: other mods emit and read gas through it without naming Effluvia. Gas
- * goes in as whole layers, and what is short of one stays with the emitter. No data of a stack is kept.
+ * goes in as whole layers, and what is short of one stays with the emitter. It keeps the values Qualia gave the stack, and no
+ * other data.
  */
 public final class GasMedium implements MediumEngine {
 
@@ -52,7 +53,8 @@ public final class GasMedium implements MediumEngine {
         final GasLevel in = service.of(level);
         final int taken = action.simulate()
                 ? Math.min(layers, in.roomAround(cell.getX(), cell.getY(), cell.getZ(), gas))
-                : layers - in.add(cell.getX(), cell.getY(), cell.getZ(), gas, layers, level.getGameTime());
+                : layers - in.add(cell.getX(), cell.getY(), cell.getZ(), gas, layers,
+                        Gradings.current().fromStack(stack), level.getGameTime());
         return Emission.stored(taken * GasLevel.LAYER_MB);
     }
 
@@ -64,7 +66,9 @@ public final class GasMedium implements MediumEngine {
             return MediumReading.EMPTY;
         }
         final int mb = CellAccess.layersOf(code) * GasLevel.LAYER_MB;
-        return new MediumReading(List.of(new FluidStack(fluids.get(CellAccess.gasOf(code)), mb)), false);
+        final FluidStack gas = new FluidStack(fluids.get(CellAccess.gasOf(code)), mb);
+        Gradings.current().intoTank(service.of(level).gradeAt(cell.getX(), cell.getY(), cell.getZ()), gas);
+        return new MediumReading(List.of(gas), false);
     }
 
     @Override

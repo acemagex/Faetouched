@@ -76,7 +76,7 @@ class GasTableTest {
             for (int i = 0; i < 300; i++) {
                 waiting.put(Pos.of(chunk * 16 + i * 7 % 16, -64 + i, (chunk + 1) * 16 + i * 5 % 16), 1000 - i);
             }
-            final GasTable table = GasTable.of(waiting);
+            final GasTable table = GasTable.of(waiting, it.unimi.dsi.fastutil.longs.Long2ObjectMaps.emptyMap());
             assertEquals(300, table.size());
             // The saved form refuses cells that are not in rising order.
             final GasTable again = GasTable.CODEC.parse(NbtOps.INSTANCE, GasTable.CODEC.encodeStart(NbtOps.INSTANCE, table).getOrThrow()).getOrThrow();
@@ -84,7 +84,7 @@ class GasTableTest {
             again.forEach(chunk, chunk + 1, out::put);
             assertEquals(waiting, out);
         }
-        assertSame(GasTable.EMPTY, GasTable.of(new Long2LongOpenHashMap()));
+        assertSame(GasTable.EMPTY, GasTable.of(new Long2LongOpenHashMap(), it.unimi.dsi.fastutil.longs.Long2ObjectMaps.emptyMap()));
     }
 
     @Test

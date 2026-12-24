@@ -32,6 +32,13 @@ side="BOTH"
 
 # Optional: Effluvia's KubeJS plugin (the object Effluvia in server scripts) loads only with KubeJS.
 [[dependencies.${mod_id}]]
+modId="qualia"
+type="optional"
+versionRange="[0.11,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
 modId="kubejs"
 type="optional"
 versionRange="[2101.7,)"

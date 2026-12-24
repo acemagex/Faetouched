@@ -276,7 +276,7 @@
         { "cmd": "/effluvia rig rule <reaction>", "does": "The test chamber of one reaction.", "side": "server", "op": 2, "use": "check", "example": "/effluvia rig rule faetouched:freezing" },
         { "cmd": "/effluvia rig clear [force]", "does": "Takes away the last rig built in this dimension. `force` empties its box even if the rig is gone.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/effluvia put <gas> <layers>", "does": "Puts 1 to 48 layers of a gas 3 blocks above you.", "side": "server", "op": 2, "use": "check", "example": "/effluvia put faetouched:steam 8" },
-        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|blocks|ticks|bleach|bursts|conditions|making|throwing|runs|hands|inside|collector|filter|mask|lamp|sensor|chain|keep|between|medium|api|rig|data|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
+        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|blocks|ticks|bleach|bursts|conditions|making|throwing|runs|hands|inside|collector|filter|mask|lamp|sensor|values|chain|keep|between|medium|api|rig|data|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
         { "cmd": "/effluvia test cost <block>", "does": "Times 1,000 moves and 1,000 layer changes of a cloud block.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" }
       ]
     },

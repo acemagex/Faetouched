@@ -10,9 +10,11 @@ import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasData;
 import dev.acemagex.effluvia.world.GasMedium;
 import dev.acemagex.effluvia.world.GasService;
+import dev.acemagex.effluvia.world.Gradings;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -32,6 +34,7 @@ public final class Effluvia {
     public Effluvia(final IEventBus modBus, final ModContainer container) {
         ChunkTables.register(modBus);
         GearTypes.register(modBus);
+        Gradings.load(id -> ModList.get().isLoaded(id));
         EffluviaApi.install(new ApiBackend(GasService.INSTANCE));
         GasService.INSTANCE.register();
         modBus.addListener(RegisterHeddleEvent.class, GasMedium::register);

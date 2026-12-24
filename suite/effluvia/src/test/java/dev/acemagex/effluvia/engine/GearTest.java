@@ -50,6 +50,17 @@ class GearTest {
     }
 
     @Test
+    void theTankGetsTheGradeOfEachLayer() {
+        gas(0, 11, 0, STEAM, 3);
+        gas(0, 9, 0, STEAM, 1);
+        level.restoreGrade(Pos.of(0, 9, 0), "fine");
+        final Tank tank = new Tank(32);
+        turn(tank, Collecting.ANY, List.of(), () -> 0);
+        assertEquals(java.util.Arrays.asList(null, "fine"), tank.grades);
+        assertNull(level.gradeAt(0, 9, 0), "the grade of a cell taken whole stayed behind");
+    }
+
+    @Test
     void aFilterPassesOverTheOtherGases() {
         gas(0, 11, 0, STEAM, 3);
         gas(1, 10, 0, MIASMA, 8);
@@ -222,6 +233,7 @@ class GearTest {
 
     private static final class Tank implements Collecting.Tank {
         private final List<Integer> held = new ArrayList<>();
+        private final List<Object> grades = new ArrayList<>();
         private final int most;
 
         Tank(final int most) {
@@ -229,13 +241,14 @@ class GearTest {
         }
 
         @Override
-        public boolean takes(final int gas) {
+        public boolean takes(final int gas, final Object grade) {
             return held.size() < most && (held.isEmpty() || held.getFirst() == gas);
         }
 
         @Override
-        public void add(final int gas) {
+        public void add(final int gas, final Object grade) {
             held.add(gas);
+            grades.add(grade);
         }
     }
 

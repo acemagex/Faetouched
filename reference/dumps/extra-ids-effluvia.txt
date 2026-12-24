@@ -15,6 +15,10 @@ effluvia:test_collector
 effluvia:test_filter
 effluvia:test_filter_imprinted
 
+# EFF-7: a data component registered only under -Deffluvia.test=true, and a quale of the test data (TestValues.java)
+effluvia:test_value
+effluvia_test:value
+
 # EFF-6: the collector's block entity and menu type, and the data component of a filter (GearTypes.java)
 effluvia:collector
 effluvia:filters

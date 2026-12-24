@@ -27,6 +27,8 @@
     { "name": "mask", "says": "who wears a gas's mask gets nothing of what the gas does", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/CloudEffects.java" },
     { "name": "lamp", "says": "a detector shows a gas round its holder and stops when there is none", "file": "effluvia/src/main/java/dev/acemagex/effluvia/gear/Detecting.java" },
     { "name": "sensor", "says": "a block with a sensor file shows whether its gas is against it, and keeps the reading", "file": "effluvia/src/main/java/dev/acemagex/effluvia/gear/Sensing.java" },
+    { "name": "values", "says": "gas keeps its value as it is put in, mixed and drawn into a tank, and the tank mixes to the fraction and is saved with it", "file": "effluvia/src/main/java/dev/acemagex/effluvia/gear/GasTank.java" },
+    { "name": "values-saved", "says": "the values of a chunk's gas are saved with it, and come back with their clouds", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
     { "name": "blast-chain", "says": "an explosion spares each cell of a gas that explodes, and each goes off by itself", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
     { "name": "reload-keeps", "says": "a data load gives every level the new rules and keeps the cells that wait", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
     { "name": "medium", "says": "other mods put gas in and read it through Heddle alone: whole layers, the rest stays with them, and asking changes nothing", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasMedium.java" },

@@ -35,6 +35,7 @@ const QUEUE = JAVA + 'engine/DueQueue.java';
 const POS = JAVA + 'engine/Pos.java';
 const CELLS = JAVA + 'engine/CellAccess.java';
 const TABLE = JAVA + 'world/GasTable.java';
+const GRADES = JAVA + 'world/GradeTable.java';
 const READER = JAVA + 'data/DefinitionReader.java';
 const VIEW = JAVA + 'data/JsonView.java';
 const DEFS = JAVA + 'data/Definitions.java';
@@ -105,7 +106,7 @@ const MUTANTS = [
   // (Settling a tick early cannot be told apart: a still cell is only looked at when its time is up.)
   { name: 'settles late', file: LEVEL, from: 'return false;\n        }\n        stillSince.remove(pos);', to: 'return false;\n        }\n        if (now == since + gases.get(gas).settleAfter()) return false;\n        stillSince.remove(pos);', expect: REPLAY },
   { name: 'settles in an ultrawarm world', file: LEVEL, from: 'return !ultraWarm && gases', to: 'return gases', expect: REPLAY },
-  { name: 'a changed cell keeps its still time', file: LEVEL, from: '        stillSince.remove(pos);\n        return set(', to: '        return set(', expect: REPLAY },
+  { name: 'a changed cell keeps its still time', file: LEVEL, from: '        stillSince.remove(pos);\n        if (!set(', to: '        if (!set(', expect: REPLAY },
   { name: 'a settled cell wakes nobody', file: LEVEL, from: '        wakeWide(pos, now + 1);\n        vibrate(pos', to: '        vibrate(pos', expect: REPLAY },
   // Reactions
   { name: "three explosions a tick", file: REACT, from: "IGNITIONS_PER_TICK = 2", to: "IGNITIONS_PER_TICK = 3", expect: REPLAY },
@@ -202,8 +203,8 @@ const MUTANTS = [
   { name: "a rig state of no block", file: READER, from: "if (v.has(pair[0]) && !v.has(pair[1])) {", to: "if (false) {", expect: 'BadFilesTest' },
   { name: "a rig state no block has", file: READER, from: "                hasState(v, \"state\", b.ref(), b.state());\n                yield b;", to: "                yield b;", expect: 'BadFilesTest' },
   { name: "a stilled cell still waits", file: LEVEL, from: "        queue.drop(pos);\n", to: "", expect: 'GasLevelTest' },
-  { name: "a stilled cell still held", file: LEVEL, from: "        heldUntil.remove(pos);\n        primed.remove(pos);\n        poured.remove(pos);\n    }\n\n    /** The cells waiting", to: "        primed.remove(pos);\n        poured.remove(pos);\n    }\n\n    /** The cells waiting", expect: 'GasLevelTest' },
-  { name: "a stilled cell still poured into", file: LEVEL, from: "        poured.remove(pos);\n    }\n\n    /** The cells waiting", to: "    }\n\n    /** The cells waiting", expect: 'GasLevelTest' },
+  { name: "a stilled cell still held", file: LEVEL, from: "        heldUntil.remove(pos);\n        primed.remove(pos);\n        poured.remove(pos);\n    }\n\n    // --- Grades", to: "        primed.remove(pos);\n        poured.remove(pos);\n    }\n\n    // --- Grades", expect: 'GasLevelTest' },
+  { name: "a stilled cell still poured into", file: LEVEL, from: "        poured.remove(pos);\n    }\n\n    // --- Grades", to: "    }\n\n    // --- Grades", expect: 'GasLevelTest' },
   { name: "settling gas laid full", file: PLAN, from: "g.motion().settles() ? SHORT : FULL", to: "FULL", expect: 'RigPlanTest' },
   { name: "gas and partner side by side", file: PLAN, from: "final int y = up ? i : i + 1;", to: "final int y = i;", expect: 'RigPlanTest' },
   { name: "gas that fades by day under clear glass", file: PLAN, from: "c.roof = Chamber.SHADE", to: "c.reach = 0", expect: 'RigPlanTest' },
@@ -246,20 +247,20 @@ const MUTANTS = [
   { name: 'room only at the cell itself', file: LEVEL, from: '            sum += Math.max(0, room(read(cells.getLong(i)), gas));', to: '            sum += i > 0 ? 0 : Math.max(0, room(read(cells.getLong(i)), gas));', expect: 'GasLevelTest' },
   { name: 'a blocked side takes room away', file: LEVEL, from: 'Math.max(0, room(read(cells.getLong(i)), gas))', to: 'room(read(cells.getLong(i)), gas)', expect: 'GasLevelTest' },
   { name: 'cells saved in any order', file: TABLE, from: '        LongArrays.quickSort(places, (a, b) -> Integer.compare(cell(a), cell(b)));\n', to: '', expect: 'GasTableTest' },
-  { name: 'x and z swapped on load', file: TABLE, from: 'chunkX << 4 | cells[i] & 15, (cells[i] >> 8) - Y_OFFSET, chunkZ << 4 | cells[i] >> 4 & 15', to: 'chunkX << 4 | cells[i] >> 4 & 15, (cells[i] >> 8) - Y_OFFSET, chunkZ << 4 | cells[i] & 15', expect: 'GasTableTest' },
-  { name: 'a height lost on load', file: TABLE, from: '(cells[i] >> 8) - Y_OFFSET', to: 'cells[i] >> 8', expect: 'GasTableTest' },
+  { name: 'x and z swapped on load', file: TABLE, from: 'chunkX << 4 | cell & 15, (cell >> 8) - Y_OFFSET, chunkZ << 4 | cell >> 4 & 15', to: 'chunkX << 4 | cell >> 4 & 15, (cell >> 8) - Y_OFFSET, chunkZ << 4 | cell & 15', expect: 'GasTableTest' },
+  { name: 'a height lost on load', file: TABLE, from: '(cell >> 8) - Y_OFFSET', to: 'cell >> 8', expect: 'GasTableTest' },
   { name: 'every gas kept', file: DEFS, from: 'gases.stream().filter(kept).toList()', to: 'gases', expect: 'ReactionsTest' },
   { name: 'every reaction kept', file: DEFS, from: 'reactions.stream().filter(r -> ids.containsAll(r.gases())).toList()', to: 'reactions', expect: 'ReactionsTest' },
   { name: 'a partner gas not named', file: REACTION, from: '                named.add(g.gas);\n            }\n        });', to: '            }\n        });', expect: 'ReactionsTest' },
   { name: 'a product gas not named', file: REACTION, from: '        if (result instanceof final MakeGas g) {', to: '        if (false && result instanceof final MakeGas g) {', expect: 'ReactionsTest' },
   { name: "a filter nobody minds", file: COLLECTING, from: "(only == ANY || only == gas)", to: "true", expect: 'GearTest' },
-  { name: "a tank nobody asks", file: COLLECTING, from: " && tank.takes(gas)", to: "", expect: 'GearTest' },
+  { name: "a tank nobody asks", file: COLLECTING, from: " && tank.takes(gas, grade)", to: "", expect: 'GearTest' },
   { name: "gas the world refused, in the tank all the same", file: COLLECTING, from: " && level.take(atX, atY, atZ, 1, now) == 1", to: " && level.take(atX, atY, atZ, 1, now) >= 0", expect: 'GearTest' },
   { name: "two layers a face", file: COLLECTING, from: "level.take(atX, atY, atZ, 1, now) == 1", to: "level.take(atX, atY, atZ, 2, now) >= 1", expect: 'GearTest' },
   { name: "an intake that needs no luck", file: COLLECTING, from: " && random.getAsDouble() < s.chance", to: "", expect: 'GearTest' },
   { name: "an intake that needs no weather", file: COLLECTING, from: "\n                    && s.when.stream().allMatch(c -> level.around.holds(x, y, z, c))", to: "", expect: 'GearTest' },
   { name: "an intake that needs no block", file: COLLECTING, from: " && level.around.matches(x, y, z, s.block)", to: "", expect: 'GearTest' },
-  { name: "every intake of one face", file: COLLECTING, from: "                tank.add(s.gas);\n                return;\n", to: "                tank.add(s.gas);\n", expect: 'GearTest' },
+  { name: "every intake of one face", file: COLLECTING, from: "                tank.add(s.gas, null);\n                return;\n", to: "                tank.add(s.gas, null);\n", expect: 'GearTest' },
   { name: "an intake at a tenth of its pace", file: COLLECTING, from: "(double) EVERY / i.every()", to: "1.0 / i.every()", expect: 'GearTest' },
   { name: "an intake of a gas that is not run", file: COLLECTING, from: "            if (d.gasIndex(i.gas()) < 0) {\n                continue;\n            }\n", to: "", expect: 'GearTest' },
   { name: "dear conditions first", file: COLLECTING, from: ".sorted(Comparator.comparingInt(c -> c.cost))", to: "", expect: 'GearTest' },
@@ -274,6 +275,29 @@ const MUTANTS = [
   { name: "a look through walls", file: SIGHT, from: "            if (cell == CellAccess.BLOCKED) {\n                return null;\n            }\n", to: "", expect: 'GearTest' },
   { name: "a look that goes one way", file: SIGHT, from: "d > 0 ? at[a] + 1 - eye[a] : eye[a] - at[a]", to: "at[a] + 1 - eye[a]", expect: 'GearTest' },
   { name: "a look of the length it was given", file: SIGHT, from: "look[a] / length", to: "look[a]", expect: 'GearTest' },
+  // Grades
+  { name: "gas that moves leaves its grade", file: ENGINE, from: "level.join(to, gas, fits, level.gradeOf(from), cell)", to: "level.join(to, gas, fits, null, cell)", expect: 'GradeTest' },
+  { name: "gas that swaps leaves its grade", file: LEVEL, from: "        grade(p, gradeOf(q));\n        grade(q, fromP);\n", to: "", expect: 'GradeTest' },
+  { name: "an emptied cell keeps its grade", file: LEVEL, from: "if (layers == 0 || CellAccess.gasOf(had) != gas) {\n            grade(pos, null);", to: "if (CellAccess.gasOf(had) != gas) {\n            grade(pos, null);", expect: 'GradeTest' },
+  { name: "another gas keeps the grade", file: LEVEL, from: "if (layers == 0 || CellAccess.gasOf(had) != gas) {\n            grade(pos, null);", to: "if (layers == 0) {\n            grade(pos, null);", expect: 'GradeTest' },
+  { name: "plain gas does not thin a grade", file: LEVEL, from: "        if (there != null || grade != null) {", to: "        if (grade != null) {", expect: 'GradeTest' },
+  { name: "the newest grade wins", file: LEVEL, from: "layers == 0 ? grade : grading.merge(there, layers, grade, n)", to: "grade", expect: 'GradeTest' },
+  { name: "mixed with the sum instead of what was there", file: LEVEL, from: "grading.merge(there, layers, grade, n)", to: "grading.merge(there, layers + n, grade, n)", expect: 'GradeTest' },
+  { name: "a new grade does not have its chunk saved", file: LEVEL, from: "            grades.remove(chunk);\n        }\n        queue.changed().add(chunk);\n", to: "            grades.remove(chunk);\n        }\n", expect: 'GradeTest' },
+  { name: "grades outlast their chunk", file: LEVEL, from: "        grades.remove(chunk);\n        queue.forget(chunk);\n", to: "        queue.forget(chunk);\n", expect: 'GradeTest' },
+  { name: "a data load loses the grades", file: LEVEL, from: "this.grades = before.grades;", to: "this.grades = new Long2ObjectOpenHashMap<>();", expect: 'GradeTest' },
+  { name: "a data load forgets how grades mix", file: LEVEL, from: "this.grading = before.grading;", to: "this.grading = Grading.UNKNOWN;", expect: 'GradeTest' },
+  { name: "settled gas leaves its grade", file: LEVEL, from: "        grade(pos, null);\n        wakeWide(pos, now + 1);\n", to: "        wakeWide(pos, now + 1);\n", expect: 'GradeTest' },
+  { name: "gas given back without its grade", file: REACT, from: "            level.grade(s.cell, grade);\n", to: "", expect: 'GradeTest' },
+  { name: "a layer drawn without its grade", file: COLLECTING, from: "tank.add(CellAccess.gasOf(cell), grade);", to: "tank.add(CellAccess.gasOf(cell), null);", expect: 'GearTest' },
+  { name: "gas at rest saved without its grade", file: TABLE, from: "cells.length == 0 && graded.isEmpty()", to: "cells.length == 0", expect: 'GradeTableTest' },
+  { name: "a table equal whatever the grades", file: TABLE, from: " && grades.equals(t.grades)", to: "", expect: 'GradeTableTest' },
+  { name: "every cell the first grade", file: GRADES, from: "which[i] = list.getInt(grade);", to: "which[i] = 0;", expect: 'GradeTableTest' },
+  { name: "grades equal whatever they are", file: GRADES, from: " && list.equals(t.list)", to: "", expect: 'GradeTableTest' },
+  { name: "grades equal wherever they are", file: GRADES, from: "Arrays.equals(cells, t.cells) && ", to: "", expect: 'GradeTableTest' },
+  { name: "grades equal whichever cell has them", file: GRADES, from: " && Arrays.equals(which, t.which)", to: "", expect: 'GradeTableTest' },
+  { name: "a grade that is not in the list", file: GRADES, from: "w < 0 || w >= s.list.size()", to: "w < 0", expect: 'GradeTableTest' },
+  { name: "bad grades take the table with them", file: GRADES, from: "\n            .orElse(e -> { LOG.error(\"Effluvia: a chunk's gas lost its values: {}\", e); }, EMPTY)", to: "", expect: 'GradeTableTest' },
 ];
 
 /** Mutants run in one turn of a build slot. */

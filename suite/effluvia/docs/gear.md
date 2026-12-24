@@ -27,7 +27,7 @@ Models, names, recipes and loot tables are the pack's. A mask, a detector and a 
 ## Collector
 
 - **Every 10 ticks** it takes one layer from each cloud against it, then one from each block with an intake file. The order is up, down, north, east, south, west. The blocks are not used up.
-- **The tank** holds 4000 mB (32 layers) of one gas. Pipes reach it from every side, and where no side is named. They may put in any gas Effluvia runs, whatever the filter says.
+- **The tank** holds 4000 mB (32 layers) of one gas. Pipes reach it from every side, and where no side is named. They may put in any gas Effluvia runs, whatever the filter says. Gas of different [values](values.md#in-and-out) mixes.
 - **The filter** slot holds one imprinted filter, and then only that gas is drawn. Hoppers reach the slot from above and below only.
 - Broken, it drops the filter. What is in the tank is lost.
 

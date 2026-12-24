@@ -233,7 +233,7 @@ final class Reactions {
         }
         if (made > 0) {
             // What finds no room beside the reacting cell is lost.
-            level.add(atPartner ? s.partner : s.cell, r.product(), made, now);
+            level.add(atPartner ? s.partner : s.cell, r.product(), made, null, now);
         }
         burst(level, def.burst(), s.cell, taken);
         level.wakeWide(s.cell, due);
@@ -254,7 +254,11 @@ final class Reactions {
             return false;
         }
         level.forgetStill(s.cell);
-        return level.around.put(Pos.x(s.cell), Pos.y(s.cell), Pos.z(s.cell), result);
+        if (!level.around.put(Pos.x(s.cell), Pos.y(s.cell), Pos.z(s.cell), result)) {
+            return false;
+        }
+        level.grade(s.cell, null);
+        return true;
     }
 
     /** Uses the gas up first, and gives it back if the world refuses the block. */
@@ -263,6 +267,7 @@ final class Reactions {
         final int x = Pos.x(s.partner);
         final int y = Pos.y(s.partner);
         final int z = Pos.z(s.partner);
+        final Object grade = level.gradeOf(s.cell);
         if (!level.around.canPut(x, y, z, result) || left < s.layers && !level.write(s.cell, r.gas(), left, had)) {
             return false;
         }
@@ -271,6 +276,7 @@ final class Reactions {
         }
         if (left < s.layers) {
             level.write(s.cell, r.gas(), s.layers, left == 0 ? AIR : CellAccess.gas(r.gas(), left));
+            level.grade(s.cell, grade);
         }
         return false;
     }

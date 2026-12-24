@@ -51,6 +51,7 @@ public final class TestClouds {
     public static void register(final IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        TestValues.register(modBus);
         modBus.addListener(AddPackFindersEvent.class, TestData::onAddPackFinders);
         final TestCommand command = new TestCommand();
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));

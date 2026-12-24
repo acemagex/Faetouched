@@ -198,7 +198,7 @@ public final class GasEngine {
         /** Puts up to {@code n} layers into a cell that holds {@code cell}. The target is always written before the source. */
         boolean give(final long to, final int cell, final int n) {
             final int fits = Math.min(n, GasLevel.room(cell, gas));
-            if (fits <= 0 || !level.write(to, gas, CellAccess.layersOf(cell) + fits, cell)) {
+            if (fits <= 0 || !level.join(to, gas, fits, level.gradeOf(from), cell)) {
                 return false;
             }
             moved += fits;
