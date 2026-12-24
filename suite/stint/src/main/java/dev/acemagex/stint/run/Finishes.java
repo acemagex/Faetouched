@@ -26,6 +26,7 @@ import dev.acemagex.stint.step.HammerStep;
 import dev.acemagex.stint.step.HasPaths;
 import dev.acemagex.stint.step.PopOrder;
 import dev.acemagex.stint.step.WebLight;
+import dev.acemagex.stint.work.Placed;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -286,7 +287,7 @@ final class Finishes {
         // everything read from the record first: a listener of the break may end or reset the stint
         final List<Double> scores = new ArrayList<>();
         for (final YieldDef y : seq.yields()) scores.add(Engine.weighted(r, seq, y.score()));
-        final RuleContext context = engine.context(r, level, Optional.of(p)).build();
+        final RuleContext context = engine.context(r, level, Optional.of(p), Placed.of(level, List.of(m))).build();
         final List<Anchor.Face> props = new ArrayList<>();
         for (final StintProp x : PropStore.all(r, engine.ops())) if (x.line().at() instanceof Anchor.Face a && a.pos().equals(m)) props.add(a);
         Harvest h = Harvest.NOTHING;

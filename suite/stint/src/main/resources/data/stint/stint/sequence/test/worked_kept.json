@@ -1,0 +1,6 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "work", "type": "stint:test_open", "on_fail": "fail_stint", "needs": { "type": "heddle:item_is", "item": "minecraft:birch_log", "subject": "placed" } } ],
+  "results": [ { "id": "minecraft:bowl", "name": "bowl" } ],
+  "yield": [ { "run": { "type": "stint:test_name", "of": "placed", "subject": "bowl" } } ] }

@@ -3,7 +3,7 @@ title: "Stint Data Formats: Crafts"
 summary: "How a Stint sequence takes several inputs and gives results, how rules read them by name, and a target's own idle time and distance."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/stint/schemas/sequence.schema.json
   - suite/stint/schemas/target.schema.json
@@ -38,13 +38,31 @@ A step's `input` is one input or a list of 1 to 8. All of a list is drawn at onc
 
 What was drawn stays in the target's record. It waits there when the player leaves, logs out or the server stops, and whoever goes on with the stint uses it. A reset or a target that is gone drops it at the target; a failed stint loses it.
 
+### The item a workpiece was placed from
+
+On a [workpiece](carving-and-tracing.md) a player placed from an item, every rule of the stint can also read **that item, by the name `placed`** (0.19.0): `"subject": "placed"` asks about the log or the stave being carved, components and all. No input and no result may have that name, and the load refuses a file that gives it to one.
+
+- It is there from the start, in `needs`, `length` and counts, and to the end, in `yield` and `remains.run`, though the harvest takes the piece before the outcomes run.
+- A stint that gives `results` also counts it among what was used up, once its piece is gone (see 3 below), so a Qualia carry rule can bring the log's values onto the bow. A piece that stays (`"harvest": false`) is not used up yet: it is counted by the stint that takes it.
+- It is a copy to read. The item itself is spent with the piece and never given back, so an outcome that hands it out would pay it twice.
+- Of several pieces in one target it is the first one's, and a piece placed by code has none.
+
+<!-- schema: stint_sequence -->
+```json
+{ "format": 1,
+  "steps": [ { "id": "mark", "type": "stint:mark" }, { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint", "settings": { "resolution": 16, "guide": { "boxes": [[7, 0, 7, 9, 16, 9]] } } } ],
+  "results": [ { "id": "mypack:bow", "name": "bow" } ],
+  "yield": [ { "run": { "type": "mypack:name_after_wood", "wood": "placed", "subject": "bow" } } ],
+  "remains": { "items": [ { "id": "minecraft:stick", "count": 2 } ], "consume": true } }
+```
+
 ## Results
 
 `results` is a list of 1 to 8 stacks (`id`, `count` from 1 to 64, default 1, and an optional `name`) given when the stint completes. An item that does not exist refuses the file at load.
 
 1. The target is harvested, unless `harvest` is false (a station that stays).
 2. The `yield` outcomes run. One with a result's name as its `subject` changes that stack alone. Results with no name are handled together with the harvest's drops, by outcomes with no `subject`.
-3. Heddle's [made notice](../../heddle/docs/made-notice.md) is posted: its process is the sequence's ID, and what it lists as used up is every input that does not come back. A Qualia [carry rule](../../qualia/docs/carry-rules.md) whose `target` is the sequence's ID so carries the wood's or the metal's values onto the result, reading every stack used up. (An input that comes back is not on that list; a rule reads it by its name.) It reaches a named result with `{ "slot": "blade" }`, and runs after the `yield`, so it replaces a value both of them set.
+3. Heddle's [made notice](../../heddle/docs/made-notice.md) is posted: its process is the sequence's ID, and what it lists as used up is what the taken workpiece was placed from and every input that does not come back. A Qualia [carry rule](../../qualia/docs/carry-rules.md) whose `target` is the sequence's ID so carries the wood's or the metal's values onto the result, reading every stack used up. (An input that comes back is not on that list; a rule reads it by its name.) It reaches a named result with `{ "slot": "blade" }`, and runs after the `yield`, so it replaces a value both of them set.
 4. Everything goes to the player. What does not fit lies at their feet.
 
 **A result is given once.** It is given with the end of the stint, in one tick, to a survival player who is there; with none, the finished stint waits for the next touch. When part of the target still stands after the harvest (a protected block, say), it could be worked again, so no result is given, no `yield` runs, and all the inputs go back. The same holds when the stint is reset from inside its own harvest.

@@ -20,6 +20,17 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public interface Workpieces {
 
+    /**
+     * The name every rule of a stint on a workpiece reads the item it was placed from by ({@code "subject": "placed"}), so no
+     * input and no result may have it (since 0.19.0). It is there from the stint's start to its end, in {@code yield} and
+     * {@code remains.run} too, though the piece may be gone by then; not where the piece was placed by code. Of several pieces
+     * in one target, the first one's. A copy: a rule can change nothing by it.
+     *
+     * <p>What a stint with {@code results} makes of a piece it takes also counts that item among the stacks used up, in
+     * Heddle's {@code MadeEvent}. The item is never given back then: whoever reads it here must not hand it out again.
+     */
+    String PLACED = "placed";
+
     /** Places a whole workpiece at {@code pos}, from no item, replacing what is there; false when {@code pos} is not loaded or the block did not place. Server thread. */
     boolean place(ServerLevel level, BlockPos pos);
 
@@ -53,7 +64,8 @@ public interface Workpieces {
     WorkpieceResult take(ServerPlayer player, BlockPos pos);
 
     /**
-     * The item a workpiece was placed from (a copy), used or not, so what is made of it can depend on it; empty for one
+     * The item a workpiece was placed from (a copy), used or not, so what is made of it can depend on it (a rule reads it as
+     * {@link #PLACED}, also once the piece is gone); empty for one
      * placed by code, or where there is none. {@code pos} is either block of a tall one. Server only: clients are not sent it.
      * Since 0.14.0.
      */

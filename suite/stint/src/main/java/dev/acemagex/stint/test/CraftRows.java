@@ -42,13 +42,18 @@ import org.slf4j.Logger;
 /**
  * Stint 0.14.0's rows for a stint that makes something: several inputs drawn at once and a result given once, whatever comes
  * between. The files are {@code stint:test/craft} (on a lodestone, which stays) and {@code stint:test/craft_taken} (on a
- * target block, which is taken). Run and logged as {@link CarveRows}' are. Internal: test only.
+ * target block, which is taken); since 0.19.0 also {@code stint:test/worked_from} and {@code worked_kept}, on a workpiece placed
+ * from a log. Run and logged as {@link CarveRows}' are. Internal: test only.
  */
 final class CraftRows {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station");
+    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station", "craft-placed");
     private static final ResourceLocation CRAFT = ResourceLocation.fromNamespaceAndPath("stint", "test/craft");
+    private static final ResourceLocation WORKED_FROM = ResourceLocation.fromNamespaceAndPath("stint", "test/worked_from");
+    private static final ResourceLocation WORKED_KEPT = ResourceLocation.fromNamespaceAndPath("stint", "test/worked_kept");
+    /** {@code craft-placed}'s place: the next ones after the older rows' are the ear's. */
+    private static final int PLACED_SLOT = 50;
     private static final UUID SECOND = UUID.fromString("5717a7e5-0000-4000-8000-00000000c4e8");
     private static boolean listening;
     private static boolean cancelBreaking;
@@ -65,7 +70,7 @@ final class CraftRows {
     static boolean run(final ServerLevel level, final String row) {
         final int at = ROWS.indexOf(row);
         if (at < 0) return false;
-        final BlockPos pos = CarveRows.place(level, 33 + at);
+        final BlockPos pos = CarveRows.place(level, row.equals("craft-placed") ? PLACED_SLOT : 33 + at);
         // the rows count dropped items, which are found only once the place's chunk keeps its entities
         CarveRows.once(row, () -> level.isPositionEntityTicking(pos), () -> check(level, row, pos));
         return true;
@@ -87,6 +92,7 @@ final class CraftRows {
                 case "craft-tall" -> tall(level, pos);
                 case "craft-reset" -> reset(level, pos);
                 case "craft-station" -> station(level, pos);
+                case "craft-placed" -> placed(level, pos);
                 default -> session(level, pos);
             };
         } catch (final RuntimeException ex) {
@@ -103,7 +109,7 @@ final class CraftRows {
         if (listening) return;
         listening = true;
         NeoForge.EVENT_BUS.addListener(MadeEvent.class, e -> {
-            if (!e.process().equals(CRAFT)) return;
+            if (!e.process().equals(CRAFT) && !e.process().equals(WORKED_FROM) && !e.process().equals(WORKED_KEPT)) return;
             made++;
             spent = e.consumedItems().stream().map(ItemStack::toString).sorted().toList().toString();
             final Runnable now = inside;
@@ -159,7 +165,11 @@ final class CraftRows {
     }
 
     private static void act(final FakePlayer p, final Rec r, final String step) {
-        Stint.engine().act(p, r.identity(), step, new TestOpen.Score(1));
+        act(p, r, step, 1);
+    }
+
+    private static void act(final FakePlayer p, final Rec r, final String step, final double score) {
+        Stint.engine().act(p, r.identity(), step, new TestOpen.Score(score));
     }
 
     private static int drawn(final Rec r) {
@@ -421,6 +431,62 @@ final class CraftRows {
             return next.get();
         });
         return CarveRows.GOING_ON;
+    }
+
+    /**
+     * 0.19.0: what a piece was placed from is read by its stint's rules from the start to the end, though the harvest takes the
+     * piece before the outcomes run; the made notice counts it among what was used up, once the piece is gone and not while it
+     * stands; and nobody gets it back, whether the stint completes or fails.
+     */
+    private static String placed(final ServerLevel level, final BlockPos pos) {
+        final FakePlayer p = player(level, pos);
+        String wrong = worked(level, p, pos, WORKED_FROM, 1);
+        if (wrong != null) return "a piece taken: " + wrong;
+        if (!level.getBlockState(pos).isAir()) return "the piece was not taken, so this shows nothing";
+        if (made != 1 || !spent.equals("[1 minecraft:birch_log]")) return "of a piece taken listeners were told " + made + " time(s), of " + spent;
+        wrong = called(p, Items.BOWL);
+        if (wrong != null) return "a piece taken: " + wrong;
+        final BlockPos kept = pos.east(2);
+        p.getInventory().clearContent();
+        wrong = worked(level, p, kept, WORKED_KEPT, 1);
+        if (wrong != null) return "a piece left standing: " + wrong;
+        if (WorkpiecesImpl.INSTANCE.placedFrom(level, kept).isEmpty()) return "the piece left standing is gone, so this shows nothing";
+        if (made != 2 || !spent.equals("[]")) return "of a piece left standing listeners were told " + made + " time(s) of 2, of " + spent;
+        wrong = called(p, Items.BOWL);
+        if (wrong != null) return "a piece left standing: " + wrong;
+        final BlockPos ruined = pos.west(2);
+        p.getInventory().clearContent();
+        wrong = worked(level, p, ruined, WORKED_FROM, -1);
+        if (wrong != null) return "a piece ruined: " + wrong;
+        if (made != 2 || held(p, Items.BOWL) != 0) return "a ruined piece made something";
+        wrong = called(p, Items.STICK);
+        return wrong == null ? null : "what a ruined piece leaves: " + wrong;
+    }
+
+    /** A piece placed from a birch log, worked once under a file with this score; then no log may be left anywhere. */
+    private static String worked(final ServerLevel level, final FakePlayer p, final BlockPos at, final ResourceLocation file, final double score) {
+        final ItemStack logs = new ItemStack(Items.BIRCH_LOG);
+        final WorkpieceResult put = WorkpiecesImpl.INSTANCE.placeFrom(p, at, Direction.UP, logs, false, Optional.empty());
+        if (put != WorkpieceResult.DONE || !logs.isEmpty()) return "it did not place: " + put;
+        Stint.engine().begin(p, file, new Touched.Block(at, Direction.SOUTH, Vec3.atCenterOf(at)));
+        final Optional<Rec> r = rec(level, at);
+        if (r.isEmpty()) return "no stint began on it";
+        if (r.get().steps.get(1).data == null) return "its step, which needs a birch log placed, did not begin";
+        act(p, r.get(), "work", score);
+        if (rec(level, at).isPresent()) return "its stint did not end";
+        final int logsLeft = held(p, Items.BIRCH_LOG) + lying(level, at, Items.BIRCH_LOG);
+        return logsLeft == 0 ? null : "it gave " + logsLeft + " log(s) back";
+    }
+
+    /** One of an item held, and called after the log its piece was placed from. */
+    private static String called(final FakePlayer p, final Item item) {
+        if (held(p, item) != 1) return held(p, item) + " of 1 " + item + " given";
+        for (final ItemStack s : p.getInventory().items) {
+            if (!s.is(item)) continue;
+            final var name = s.get(DataComponents.CUSTOM_NAME);
+            return name != null && name.getString().equals("birch_log") ? null : "the outcome did not read what the piece was placed from: the " + item + " is called " + name;
+        }
+        return "not in a slot of the inventory";
     }
 
     /** The stand-in's own ticks, which the server gives it none of. */

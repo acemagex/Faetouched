@@ -1,0 +1,45 @@
+package dev.acemagex.stint.work;
+
+import dev.acemagex.stint.api.Workpieces;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * What a target's workpieces were placed from (0.19.0), read while they stand: a harvest takes a piece, and its item with
+ * it, before any outcome runs. Rules read it as the subject {@link Workpieces#PLACED}, and the made notice lists it once its
+ * piece is gone. Copies: nothing here is ever handed to anyone. Internal.
+ */
+public record Placed(List<Piece> pieces) {
+
+    public static final Placed NONE = new Placed(List.of());
+
+    public Placed {
+        pieces = List.copyOf(pieces);
+    }
+
+    /** One piece's item, and whether the piece itself still stands. */
+    public record Piece(ItemStack from, BooleanSupplier stands) { }
+
+    /** Of the workpieces among these places, each once (a tall one lies in two), those placed from an item. */
+    public static Placed of(final ServerLevel level, final List<BlockPos> places) {
+        final Set<Workpiece.Entity> found = new LinkedHashSet<>();
+        for (final BlockPos p : places) if (level.isLoaded(p)) Workpiece.at(level, p).ifPresent(found::add);
+        return new Placed(found.stream().filter(e -> !e.from().isEmpty()).map(e -> new Piece(e.from(), () -> !e.isRemoved())).toList());
+    }
+
+    /** What rules read: the item of the first piece. */
+    public Optional<ItemStack> first() {
+        return pieces.stream().findFirst().map(Piece::from);
+    }
+
+    /** What is used up by now: the item of every piece that is gone. One that stands may be worked again, and tells it then. */
+    public List<ItemStack> spent() {
+        return pieces.stream().filter(p -> !p.stands().getAsBoolean()).map(Piece::from).toList();
+    }
+}

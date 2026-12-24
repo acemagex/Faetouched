@@ -7,8 +7,8 @@
       "from": "for (final ItemStack st : outputs.items()) {", "to": "for (final ItemStack st : java.util.List.<ItemStack>of()) {" },
     { "name": "remains left on every end, a completion's too", "key": "stint_sequence.remains", "row": "trace-body",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java",
-      "from": "        if (reason == StintEndReason.FAILED) {\n            try {\n                leaveRemains(r, player);",
-      "to": "        if (true) {\n            try {\n                leaveRemains(r, player);" },
+      "from": "        if (reason == StintEndReason.FAILED) {\n            try {\n                leaveRemains(r, player, placed);",
+      "to": "        if (true) {\n            try {\n                leaveRemains(r, player, placed);" },
     {"name": "remains outcomes never run", "key": "stint_sequence.remains.run", "row": "stint-remains", "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java", "from": "        for (final YieldDef y : rd.run()) {", "to": "        for (final YieldDef y : java.util.List.<YieldDef>of()) {"},
     {"name": "the target never consumed", "key": "stint_sequence.remains.consume", "row": "stint-remains", "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java", "from": "        if (!rd.consume()) return;", "to": "        if (true) return;"},
     {"name": "resolution 1 acted on as 16", "key": "stint_sequence.steps.settings.resolution", "row": "carve-blocks", "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java", "from": "        if (s.resolution() == 16) {\n            final BlockPos pos = members.get(0);", "to": "        if (s.resolution() == 16 || true) {\n            final BlockPos pos = members.get(0);"},
@@ -182,6 +182,11 @@
     {"name":"crafts: a touched station shut for good","key":"stint/station-broken-by-hand","row":"craft-station","file":"stint/src/main/java/dev/acemagex/stint/run/Sessions.java","from":"if (free && q.asker()","to":"if (false && q.asker()"},
     {"name":"crafts: a station broken under the player at it","key":"stint/station-broken-by-hand","row":"craft-station","file":"stint/src/main/java/dev/acemagex/stint/run/Sessions.java","from":"&& (holders(r.get()).isEmpty() || holds(player.get(), r.get()));","to":";"},
     {"name":"crafts: a harvested target broken by hand","key":"stint/station-broken-by-hand","row":"craft-station","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":".filter(s -> !s.harvest()).isPresent();","to":".isPresent();"},
-    {"name":"crafts: a broken station not looked at again","key":"stint/station-broken-by-hand","row":"craft-station","file":"stint/src/main/java/dev/acemagex/stint/run/Sessions.java","from":"getBlockState(q.pos()))) {\n                engine.recheckAt(q.level(), q.pos());\n                return Verdict.yes();\n            }\n            return Verdict.no(","to":"getBlockState(q.pos()))) {\n                return Verdict.yes();\n            }\n            return Verdict.no("}
+    {"name":"crafts: a broken station not looked at again","key":"stint/station-broken-by-hand","row":"craft-station","file":"stint/src/main/java/dev/acemagex/stint/run/Sessions.java","from":"getBlockState(q.pos()))) {\n                engine.recheckAt(q.level(), q.pos());\n                return Verdict.yes();\n            }\n            return Verdict.no(","to":"getBlockState(q.pos()))) {\n                return Verdict.yes();\n            }\n            return Verdict.no("},
+    {"name":"placed: a rule that cannot read it","key":"stint/placed-named","row":"craft-placed","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"placed.first().ifPresent(s -> b.itemSubject(Workpieces.PLACED, s));","to":""},
+    {"name":"placed: read only once the harvest has taken the piece","key":"stint/placed-named","row":"craft-placed","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"context(r, level.get(), player, placed).build();","to":"context(r, level.get(), player).build();"},
+    {"name":"placed: what a ruined piece leaves cannot read it","key":"stint/placed-named","row":"craft-placed","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"leaveRemains(r, player, placed);","to":"leaveRemains(r, player, Placed.NONE);"},
+    {"name":"placed: listeners are not told of it","key":"stint/placed-told","row":"craft-placed","file":"stint/src/main/java/dev/acemagex/stint/run/Engine.java","from":"new ArrayList<>(placed.spent());","to":"new ArrayList<>();"},
+    {"name":"placed: listeners are told of a piece that stands","key":"stint/placed-told","row":"craft-placed","file":"stint/src/main/java/dev/acemagex/stint/work/Placed.java","from":".filter(p -> !p.stands().getAsBoolean())","to":""}
   ]
 }
