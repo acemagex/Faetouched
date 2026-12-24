@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 340,
-  "total_kb": 2190.4,
+  "total_kb": 2190.6,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -6129,8 +6129,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9883,
-      "kb": 9.7,
+      "bytes": 10105,
+      "kb": 9.9,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
