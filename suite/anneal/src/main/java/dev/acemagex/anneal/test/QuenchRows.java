@@ -1,9 +1,12 @@
 package dev.acemagex.anneal.test;
 
 import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.BathFile;
+import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.rules.Bath;
 import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.station.AnnealBlocks;
@@ -22,11 +25,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -47,8 +52,10 @@ final class QuenchRows {
     static void register(final Map<String, Consumer<Scene>> rows) {
         rows.put("pours", QuenchRows::pours);
         rows.put("plunges", QuenchRows::plunges);
+        rows.put("baths", QuenchRows::baths);
         rows.put("trough-visit", QuenchRows::troughVisit);
         rows.put("trough-broken", QuenchRows::troughBroken);
+        rows.put("trough-emptied", QuenchRows::troughEmptied);
         rows.put("plunge-drawn", QuenchRows::plungeDrawn);
         rows.put("plunge-turned", QuenchRows::plungeTurned);
         rows.put("tempers", QuenchRows::tempers);
@@ -124,6 +131,27 @@ final class QuenchRows {
         });
     }
 
+    /** Of two baths for one fluid, the one that names it counts before one that names a tag it is in, and of two tags the first by its file's name; and a bath that forgives does. */
+    private static void baths(final Scene s) {
+        AnnealData.tried(d -> withBath(d, "zz_named", false, new Bath(0.85, 60, 40)), () -> {
+            final TroughEntity.Quench q = plunged(s, 900, 1, 1);
+            s.check(q.plunge() == Piece.Plunge.HARDENED && q.after().cracks() == 1, "fifty degrees over cherry, in a bath that forgives sixty: " + q);
+            s.near(0.85, q.after().quenched().hardness(), 1e-6, "the hardness of the bath that names water itself");
+            s.near(40, q.after().degrees(), 1e-6, "out of the bath that names water itself");
+        });
+        AnnealData.tried(d -> withBath(d, "aa_tagged", true, new Bath(0.5, 0, 60)),
+                () -> s.near(0.5, plunged(s, 815, 0, 1).after().quenched().hardness(), 1e-6, "the hardness of the first of two baths that name a tag"));
+        s.ok("");
+    }
+
+    /** The loaded definitions and one more bath, of water by its own ID or by the tag that the shipped file names. */
+    private static Definitions<Item> withBath(final Definitions<Item> d, final String file, final boolean tag, final Bath rules) {
+        final Map<ResourceLocation, BathFile> baths = new TreeMap<>(d.baths());
+        final BathFile.Fluid water = new BathFile.Fluid(ResourceLocation.withDefaultNamespace("water"), tag);
+        baths.put(ResourceLocation.fromNamespaceAndPath("anneal", file), new BathFile(water, ResourceLocation.fromNamespaceAndPath("anneal", "quench_water"), rules));
+        return new Definitions<>(d.metals(), d.works(), d.fires(), baths);
+    }
+
     /** A visit begins as a forged piece lies over a bath, and only then; whatever ends it before the line is drawn leaves the piece as it was. */
     private static void troughVisit(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
@@ -169,6 +197,29 @@ final class QuenchRows {
         s.check(p.gameMode.destroyBlock(s.troughPos()), "the smith at the trough could not break it with their line not begun");
         s.check(s.dropped(AnnealItems.PIECE.get()) == 1, "the piece did not fall from the broken trough");
         s.ok("");
+    }
+
+    /** The water taken out from under a piece, by its own smith alone, ends the visit and changes nothing; poured back in, a new line is drawn. */
+    private static void troughEmptied(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        filled(s).lay(forged(s, 1000, 2));
+        s.use(p, s.troughPos(), Direction.SOUTH);
+        s.check(s.visited(s.troughPos()), "no visit began: " + Scene.at(s.trough()));
+        final FakePlayer other = s.smith("anneal_b");
+        other.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+        s.use(other, s.troughPos(), Direction.SOUTH);
+        s.check(!s.trough().fluid().isEmpty() && other.getMainHandItem().is(Items.BUCKET), "another smith took the water from under the line");
+        s.later(8, () -> {
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            s.use(p, s.troughPos(), Direction.SOUTH);
+            s.check(s.trough().fluid().isEmpty() && p.getMainHandItem().is(Items.WATER_BUCKET), "the water did not come out: " + s.trough().fluid() + ", " + p.getMainHandItem());
+            s.check(!s.visited(s.troughPos()) && untouched(s.trough().held()), "without a bath the visit went on or the piece changed: " + Scene.at(s.trough()));
+            s.later(8, () -> {
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(!s.trough().fluid().isEmpty() && s.visited(s.troughPos()) && untouched(s.trough().held()), "no visit began with the water back: " + Scene.at(s.trough()));
+                s.ok("");
+            });
+        });
     }
 
     /** With a block against every side there is nowhere to draw the line: no visit begins, and one does once a side is free. With that side blocked and another free, the next click draws a new line. */

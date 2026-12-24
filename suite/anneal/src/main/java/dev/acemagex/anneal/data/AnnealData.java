@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -75,6 +76,17 @@ public final class AnnealData {
     /** What runs on a work's result as it is made. */
     public static Optional<Outcome> finish(final ResourceLocation work) {
         return Optional.ofNullable(server.finishes().get(work));
+    }
+
+    /** Does something as if other files had loaded: for the server's own rows, on the server's thread. No client hears of it. */
+    public static void tried(final UnaryOperator<Definitions<Item>> as, final Runnable what) {
+        final Loaded<Item, Outcome> was = server;
+        server = new Loaded<>(as.apply(was.definitions()), was.finishes(), was.refused());
+        try {
+            what.run();
+        } finally {
+            server = was;
+        }
     }
 
     private static final class Loader extends SimplePreparableReloadListener<Files> {
