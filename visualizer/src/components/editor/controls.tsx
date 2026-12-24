@@ -1,10 +1,11 @@
 // The controls a data editor is made of: one field with its label, help and
 // errors, and the inputs that go in it. They hold no rules: what is allowed and
 // what is wrong comes in as props.
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
+import { useId, useMemo, useState, type ReactNode } from 'react'
 import { Autocomplete } from '@base-ui/react/autocomplete'
 import { TriangleAlert, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import type { BrokenText } from './json-text'
 import { sameJson, toPointer, type Json, type Path } from './pointer'
 import type { Problem } from './schema'
 
@@ -65,7 +66,8 @@ export function Field({ path, label, help, problems = [], required, aside, class
   const id = useId()
   const described = [help && `${id}-help`, problems.length > 0 && `${id}-errors`].filter(Boolean).join(' ')
   return (
-    <div id={placeId(path)} className={cn('min-w-0 scroll-mt-20', className)}>
+    // `relative`: a hidden label is placed against the field, else it would stretch the page outside its scrolling part.
+    <div id={placeId(path)} className={cn('relative min-w-0 scroll-mt-20', className)}>
       <div className="mb-1 flex min-h-5 items-center gap-2">
         <label htmlFor={id} className="text-sm font-medium" title={toPointer(path)}>
           {label}
@@ -255,34 +257,45 @@ export function SuggestInput({ value, onChange, suggestions, placeholder, classN
   )
 }
 
-/** A value as its own JSON, for what no form draws. While the text does not parse, `onBroken` says why. */
-export function JsonInput({ value, onChange, onBroken, className, ...props }: InputProps<Json> & { onBroken?(message: string | null): void }) {
-  const [draft, setDraft] = useState<{ text: string; for: Json | undefined } | null>(null)
+interface JsonInputProps extends InputProps<Json> {
+  /** Told while the text does not parse, and with null once it does. */
+  onBroken?(broken: BrokenText | null): void
+  /** Such a text, as the editor kept it (null: none), so that it outlives the box. Left out, the box keeps it itself. */
+  broken?: BrokenText | null
+  /** Something has to stand here: an emptied box is broken text, and not a value taken out. */
+  needed?: boolean
+}
+
+/** A value as its own JSON, for what no form draws. */
+export function JsonInput({ value, onChange, onBroken, broken, needed, className, ...props }: JsonInputProps) {
+  const [draft, setDraft] = useState<{ text: string; over: Json | undefined; bad?: boolean } | null>(null)
+  const typed = broken ?? (broken === null && draft?.bad ? null : draft)
   // A value changed from outside (undo, another field) wins over the text typed for the old one.
-  const text = draft && sameJson(draft.for, value) ? draft.text : value === undefined ? '' : JSON.stringify(value, null, 2)
-  useEffect(() => () => onBroken?.(null), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const mine = typed && sameJson(typed.over, value) ? typed : null
+  const text = mine ? mine.text : value === undefined ? '' : JSON.stringify(value, null, 2)
+  const refuse = (next: string, message: string) => {
+    setDraft({ text: next, over: value, bad: true })
+    onBroken?.({ text: next, over: value, message })
+  }
   return (
     <textarea
       spellCheck={false}
       rows={Math.min(16, Math.max(2, text.split('\n').length))}
       className={cn(CONTROL, 'resize-y font-mono text-xs leading-relaxed', className)}
       value={text}
+      data-own-undo={mine && (broken || draft?.bad) ? true : undefined}
       onChange={(e) => {
         const next = e.target.value
-        if (next.trim() === '') {
-          setDraft({ text: next, for: undefined })
-          onBroken?.(null)
-          return onChange(undefined)
-        }
+        if (next.trim() === '' && needed) return refuse(next, 'Nothing stands here yet.')
+        let read: Json | undefined
         try {
-          const parsed = JSON.parse(next) as Json
-          setDraft({ text: next, for: parsed })
-          onBroken?.(null)
-          onChange(parsed)
+          read = next.trim() === '' ? undefined : (JSON.parse(next) as Json)
         } catch (error) {
-          setDraft({ text: next, for: value })
-          onBroken?.(`This text can't be read as JSON yet: ${(error as Error).message}`)
+          return refuse(next, `This text can't be read as JSON yet: ${(error as Error).message}`)
         }
+        setDraft({ text: next, over: read })
+        onBroken?.(null)
+        onChange(read)
       }}
       {...props}
     />

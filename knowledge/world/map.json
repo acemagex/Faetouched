@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 332,
-  "total_kb": 2105,
+  "total_kb": 2105.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2242,8 +2242,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4562,
-      "kb": 4.5,
+      "bytes": 4802,
+      "kb": 4.7,
       "depth": 1,
       "covers": [
         "visualizer/README.md",
@@ -5658,9 +5658,9 @@
       "summary": "Plain JUnit oracle and random-loadout tests, cantrip mutants, Rule 8 world faults, schema validation, and -Dcantrip.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2624,
-      "kb": 2.6,
+      "updated": "2026-12-24",
+      "bytes": 3287,
+      "kb": 3.2,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { getAt, isUnder, moveItem, renameKey, sameJson, setAt, toPointer, type Json } from './pointer.ts'
 import { canRedo, canUndo, change, redo, startHistory, undo } from './history.ts'
 import { diffLines, diffValues, foldDiff } from './diff.ts'
-import { parseJsonText, toJsonText } from './json-text.ts'
+import { mixedEndings, parseJsonText, stillBroken, toJsonText, withoutComments } from './json-text.ts'
 
 test('a change leaves the old value and the order of the keys alone', () => {
   const before: Json = { a: 1, b: { c: [1, 2, 3] }, d: 4 }
@@ -73,4 +73,19 @@ test('a file keeps its own line endings and indent', () => {
   assert.equal(toJsonText({ a: 2 }), '{\n  "a": 2\n}\n')
   assert.equal(toJsonText({ a: 2 }, '{\n  "a": 1\n}'), '{\n  "a": 2\n}')
   assert.deepEqual(parseJsonText(String.fromCharCode(0xfeff) + '{"a":1}'), { a: 1 })
+  // Of two sorts of line ending the commoner stays, and the comparison can say that the other goes.
+  const mostly = '{\n  "a": 1,\r\n  "b": 2\n}\n'
+  assert.ok(!toJsonText({ a: 2, b: 2 }, mostly).includes('\r'))
+  assert.deepEqual([mostly, crlf, '{\n}\n', '{}'].map(mixedEndings), [true, false, false, false])
+})
+
+test('comments go, and what only looks like one in a text stays', () => {
+  assert.deepEqual(JSON.parse(withoutComments('{ // one\n "a": "http://x/*y*/", /* two\n */ "b\\"//": 1 }')), { a: 'http://x/*y*/', 'b"//': 1 })
+})
+
+test('text that is no JSON yet counts only while the value it was typed over stands', () => {
+  const text = { path: ['a', 0, 'when'], text: '{ "type"', over: { type: 'all' }, message: 'no' }
+  assert.deepEqual(stillBroken([text], { a: [{ when: { type: 'all' } }] }), [text])
+  assert.deepEqual(stillBroken([text], { a: [{ when: { type: 'any' } }] }), [], 'undo put another value there')
+  assert.deepEqual(stillBroken([text], { a: [] }), [], 'the entry was taken out')
 })

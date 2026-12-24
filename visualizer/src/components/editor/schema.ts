@@ -129,9 +129,11 @@ function matches(pattern: string, text: string): boolean {
 }
 
 /** The words a pattern allows, when it is only a list of them: `^(cantrip:)?(cast|hit)$`. */
-export function patternChoices(pattern: string): string[] | null {
-  const list = /^\^(?:\([a-z0-9_.-]+:\)\?)?\(([a-z0-9_|]+)\)\$$/.exec(pattern)?.[1]
-  return list ? list.split('|') : null
+export function patternChoices(pattern: string, value?: Json): string[] | null {
+  const [, before, list] = /^\^(?:\(([a-z0-9_.-]+:)\)\?)?\(([a-z0-9_|]+)\)\$$/.exec(pattern) ?? []
+  // Where the words may carry a namespace, they are offered as the value there now has them.
+  const as = before && typeof value === 'string' && value.startsWith(before) ? before : ''
+  return list ? list.split('|').map((w) => as + w) : null
 }
 
 function patternWords(pattern: string, words?: Words): string {
@@ -391,7 +393,7 @@ export function shapeAt(files: SchemaFiles, from: readonly Located[], value: Jso
     if (Array.isArray(s.enum)) shape.choices = shape.choices ? shape.choices.filter((c) => (s.enum as Json[]).some((e) => sameJson(e, c))) : (s.enum as Json[])
     if (typeof s.pattern === 'string') {
       shape.pattern ??= s.pattern
-      shape.choices ??= patternChoices(s.pattern) ?? undefined
+      shape.choices ??= patternChoices(s.pattern, value) ?? undefined
     }
     const words = rangeWords(s)
     if (words) shape.range = { min: (s.minimum ?? s.exclusiveMinimum) as number | undefined, max: (s.maximum ?? s.exclusiveMaximum) as number | undefined, words }
@@ -421,12 +423,22 @@ export function shapeAt(files: SchemaFiles, from: readonly Located[], value: Jso
 
 const narrow = (a: string[], b: string[]): string[] => (a.length === 0 ? b : a.flatMap((t) => (b.includes(t) ? [t] : t === 'number' && b.includes('integer') ? ['integer'] : [])))
 
-/** The form of several that a value has now: the one it passes, else the one of its type. */
-export function formOf(files: SchemaFiles, forms: readonly Located[], value: Json): number {
+/**
+ * The form of several that a value has now: the one it passes, else the one of its type. `before` is the form it had:
+ * text that suits none (a number's box, emptied or half typed) stays in the box it is typed in.
+ */
+export function formOf(files: SchemaFiles, forms: readonly Located[], value: Json, before = -1): number {
   const problems = forms.map((f) => validate(files, f, value))
   const fits = problems.findIndex((p) => p.length === 0)
   if (fits >= 0) return fits
+  if (typeof value === 'string' && before >= 0) return before
   return Math.max(0, problems.findIndex((p) => !p.some((q) => q.path.length === 0 && ['type', 'const', 'enum', 'anyOf'].includes(q.rule))))
+}
+
+/** A value to start one of several forms with: one that no other form takes for its own. */
+export function startForm(files: SchemaFiles, forms: readonly Located[], i: number): Json {
+  const start = startValue(files, [forms[i]!])
+  return [start, {}, [], ''].find((v) => formOf(files, forms, v) === i) ?? start
 }
 
 /** A value to start a place with: what the schema fixes, its required fields, else the emptiest thing of its type. */
