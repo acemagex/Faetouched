@@ -18,6 +18,7 @@ depends_on:
   - suite/tendon/docs/index.md
   - suite/instinct/docs/index.md
 relates_to:
+  - knowledge/world/creatures/hunting-together.md
   - knowledge/guides/cascadeur/index.md
   - knowledge/guides/blockbench/index.md
 ---
