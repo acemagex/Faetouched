@@ -66,7 +66,7 @@ function leshyLeap(world, from, goal) {
   var gx = goal.x - from.x, gz = goal.z - from.z, gap = Math.sqrt(gx * gx + gz * gz), got = 0
   var fail = function (stage) { if (stage > got) got = stage }
   var left = function (x, y, z) { return Math.sqrt((goal.x - x) * (goal.x - x) + (goal.y - y) * (goal.y - y) + (goal.z - z) * (goal.z - z)) }
-  var now = left(from.x, from.y, from.z), found = []
+  var now = left(from.x, from.y, from.z), found = [], columns = [], idle = []
   if (gap < 0.5) return { ok: false, why: 'it is there' }
   var base = Math.atan2(gz, gx)
   l.turns.forEach(function (turn) {
@@ -74,22 +74,38 @@ function leshyLeap(world, from, goal) {
     var yaw = a * 180 / Math.PI - 90, off = Math.abs((((yaw - from.yaw) % 360) + 540) % 360 - 180)
     if (off > l.turnMost[kind]) return
     for (var d = l.reach[0]; d <= l.reach[1]; d++) {
-      var x = from.x + dx * (runUp + d), z = from.z + dz * (runUp + d)
-      world.tops(x, z, from.y + l.up, from.y - l.down).forEach(function (y) {
-        // how near the goal it is once the landing has carried it on
-        var rise = y - from.y, on = plans.after(rise >= l.feetFrom ? 'feet' : 'hands'), rest = left(x + dx * on, y, z + dz * on)
-        if (l.climbs && !from.moving && rise > 0.5 && rise <= l.climbMost) return
-        if (now - rest < l.nearer || (runUp + d) * Math.cos(turn * Math.PI / 180) < (from.clear || 0) + 1) { fail(1); return }
-        if (from.past.some(function (p) { return Math.abs(p.x - x) + Math.abs(p.z - z) < l.apart && Math.abs(p.y - y) < 3 })) { fail(1); return }
-        // nearest the goal first; of two as near, the shorter and straighter leap
-        found.push({ x: x, y: y, z: z, dx: dx, dz: dz, yaw: yaw, d: d, rise: rise, left: rest, score: rest + d * 0.05 + Math.abs(turn) * 0.02 + Math.abs(rise) * 0.02 })
-      })
+      var x = from.x + dx * (runUp + d), z = from.z + dz * (runUp + d), feet = plans.after('feet'), hands = plans.after('hands')
+      // no landing in this column can score lower than one level with both the goal and the take-off
+      var rest = Math.min(left(x + dx * feet, goal.y, z + dz * feet), left(x + dx * hands, goal.y, z + dz * hands)), least = rest + d * 0.05 + Math.abs(turn) * 0.02
+      // where a landing at any height is no nearer, or a place it could as well run to, there is nothing to read the land for
+      var use = now - rest >= l.nearer && (runUp + d) * Math.cos(turn * Math.PI / 180) >= (from.clear || 0) + 1 ? columns : idle
+      use.push({ x: x, z: z, dx: dx, dz: dz, yaw: yaw, turn: turn, d: d, nth: columns.length, least: least })
     }
   })
-  found.sort(function (a, b) { return a.score - b.score })
-  var runs = {}, tried = 0, best = null
-  for (var i = 0; i < found.length && i < l.look && tried < l.tries && best == null; i++) {
-    var c = found[i], land = c.rise >= l.feetFrom ? 'feet' : 'hands', after = plans.after(land)
+  var sound = function (c, y, k) {
+    // how near the goal it is once the landing has carried it on
+    var rise = y - from.y, on = plans.after(rise >= l.feetFrom ? 'feet' : 'hands'), rest = left(c.x + c.dx * on, y, c.z + c.dz * on)
+    if (l.climbs && !from.moving && rise > 0.5 && rise <= l.climbMost) return
+    if (now - rest < l.nearer) { fail(1); return }
+    if (from.past.some(function (p) { return Math.abs(p.x - c.x) + Math.abs(p.z - c.z) < l.apart && Math.abs(p.y - y) < 3 })) { fail(1); return }
+    // nearest the goal first; of two as near, the shorter and straighter leap
+    found.push({ x: c.x, y: y, z: c.z, dx: c.dx, dz: c.dz, yaw: c.yaw, d: c.d, rise: rise, left: rest, nth: c.nth * 100 + k, score: rest + c.d * 0.05 + Math.abs(c.turn) * 0.02 + Math.abs(rise) * 0.02 })
+  }
+  // The best landing not yet looked at, or null. Reading a column of land is what a look costs, so one is read only when it could
+  // hold a better landing than the best in hand: they come in the order they would if all had been read first.
+  columns.sort(function (a, b) { return a.least - b.least || a.nth - b.nth })
+  var next = 0
+  var nextBest = function () {
+    while (next < columns.length && (found.length == 0 || columns[next].least <= found[0].score)) {
+      var c = columns[next++], had = found.length
+      world.tops(c.x, c.z, from.y + l.up, from.y - l.down).forEach(function (y, k) { sound(c, y, k) })
+      if (found.length > had) found.sort(function (a, b) { return a.score - b.score || a.nth - b.nth })
+    }
+    return found.length > 0 ? found.shift() : null
+  }
+  var runs = {}, tried = 0, best = null, c = null
+  for (var i = 0; i < l.look && tried < l.tries && best == null && (c = nextBest()) != null; i++) {
+    var land = c.rise >= l.feetFrom ? 'feet' : 'hands', after = plans.after(land)
     if (!leshyStands(world, c.x, c.y, c.z, 1.45) || !world.free(c.x, c.y, c.z, 4.95, 0)) { fail(2); continue }
     // the landing clip carries it on over level ground; past that it must be able to go on
     var level = true
@@ -130,5 +146,7 @@ function leshyLeap(world, from, goal) {
       plan: plans.write({ x: from.x, y: from.y, z: from.z, dx: c.dx, dz: c.dz, kind: kind, ticks: arc.ticks, ahead: arc.ahead, up: arc.up, land: land }) }
     best.ticks = plans.read(best.plan).end
   }
+  // it says so if there was anywhere to stand at all
+  for (var q = 0; best == null && got == 0 && q < idle.length; q++) if (world.tops(idle[q].x, idle[q].z, from.y + l.up, from.y - l.down).length > 0) got = 1
   return best != null ? best : { ok: false, why: LESHY_WHY[got] }
 }
