@@ -105,7 +105,7 @@ Each stage can stop the idea cheaply. All but the last run without the author.
 | **4. Chance** | Reading B at a station with luck in it | The piece carries the recorded scores |
 | **5. Body** | A placeholder golem at one station, with a chest | The author watches it and says whether it feels right |
 
-The curio, the hearth, several stations and walking come after stage 5, as a design of their own. Stages 1 and 2 are in Stint 0.20.0 as [recorded acts and replays](../../../suite/stint/docs/acts-and-replay.md), for carving a workpiece only and with nothing of it in play. The one small change in Heddle, a stand-in allowed for golems alone, waits for the design.
+The curio, the hearth, several stations and walking come after stage 5, as a design of their own. Stages 1 and 2 are built in Stint 0.20.0 as [recorded acts and replays](../../../suite/stint/docs/acts-and-replay.md), for carving a workpiece only and with nothing of it in play. Neither has passed yet: their server rows have not run. The one small change in Heddle, a stand-in allowed for golems alone, waits for the design.
 
 ## Risks
 

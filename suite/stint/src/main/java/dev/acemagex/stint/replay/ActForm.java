@@ -12,4 +12,7 @@ interface ActForm<A> {
 
     /** The act again, at the piece that stands there. */
     DataResult<A> load(CompoundTag kept, Frame there, Strokes strokes);
+
+    /** How much of an act its step refused, once it has heard it: the same act must come out the same. */
+    int refused(Object act);
 }

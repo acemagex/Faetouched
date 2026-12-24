@@ -18,9 +18,10 @@ import net.minecraft.world.level.block.Rotation;
 
 /**
  * One stint as a player worked it (0.20.0): what it was begun on, how the piece stood then, and every act in order with its tick.
- * {@code lacks}: why it cannot be played, when it holds less than the player did. Internal.
+ * {@code left}: the cells its last act left, unturned as those it began with. {@code lacks}: why it cannot be played, when it
+ * holds less than the player did. Internal.
  */
-public record Recording(ResourceLocation file, ResourceLocation sequence, List<Step> steps, Start start, List<Act> acts, Optional<String> lacks) {
+public record Recording(ResourceLocation file, ResourceLocation sequence, List<Step> steps, Start start, List<Act> acts, Optional<CellMask> left, Optional<String> lacks) {
 
     private static final int FORMAT = 1;
 
@@ -35,12 +36,13 @@ public record Recording(ResourceLocation file, ResourceLocation sequence, List<S
         }
     }
 
-    /** An act of a step, {@code at} ticks after the stint began. */
-    public record Act(int at, String step, CompoundTag kept) {
+    /** An act of a step, {@code at} ticks after the stint began. {@code refused}: how much of it the step refused. */
+    public record Act(int at, String step, CompoundTag kept, int refused) {
         static final Codec<Act> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, Integer.MAX_VALUE).fieldOf("at").forGetter(Act::at),
                 Codec.STRING.fieldOf("step").forGetter(Act::step),
-                CompoundTag.CODEC.fieldOf("act").forGetter(Act::kept)).apply(i, Act::new));
+                CompoundTag.CODEC.fieldOf("act").forGetter(Act::kept),
+                Codec.INT.optionalFieldOf("refused", 0).forGetter(Act::refused)).apply(i, Act::new));
     }
 
     /** The piece as its stint begins, unturned: its cells, and for each carve step the cells it is to be carved to. The same acts come out the same only on work that starts the same. */
@@ -72,7 +74,8 @@ public record Recording(ResourceLocation file, ResourceLocation sequence, List<S
             Step.CODEC.listOf().fieldOf("steps").forGetter(Recording::steps),
             Start.CODEC.fieldOf("start").forGetter(Recording::start),
             Act.CODEC.listOf().fieldOf("acts").forGetter(Recording::acts),
-            Codec.STRING.optionalFieldOf("lacks").forGetter(Recording::lacks)).apply(i, (f, file, seq, steps, start, acts, lacks) -> new Recording(file, seq, steps, start, acts, lacks)));
+            CellMask.CODEC.optionalFieldOf("left").forGetter(Recording::left),
+            Codec.STRING.optionalFieldOf("lacks").forGetter(Recording::lacks)).apply(i, (f, file, seq, steps, start, acts, left, lacks) -> new Recording(file, seq, steps, start, acts, left, lacks)));
 
     public Recording {
         steps = List.copyOf(steps);

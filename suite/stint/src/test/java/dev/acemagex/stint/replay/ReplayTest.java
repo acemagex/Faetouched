@@ -13,6 +13,9 @@ import dev.acemagex.heddle.api.CellReplay;
 import dev.acemagex.heddle.api.CellSnapshot;
 import dev.acemagex.heddle.api.CellWorld;
 import dev.acemagex.heddle.api.PickSample;
+import dev.acemagex.stint.TestEnv;
+import dev.acemagex.stint.data.Defs.SequenceFile;
+import dev.acemagex.stint.data.StintData;
 import dev.acemagex.stint.step.CarveStep;
 import dev.acemagex.stint.step.Carving;
 import dev.acemagex.stint.test.CarveSweep;
@@ -22,6 +25,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -102,6 +109,11 @@ class ReplayTest {
             return c.refused().size();
         }
 
+        Recording recording() {
+            log.ended(true, Optional.of(grid.mask()), now);
+            return log.recording();
+        }
+
         /** A held drag across the south face, in frames of 60 a second. */
         void drag(final Vec3 from, final Vec3 to, final int size) {
             final CellReplay.StrokeTally tally = new CellReplay.StrokeTally();
@@ -115,6 +127,29 @@ class ReplayTest {
         void chip(final CellReplay.StrokeTally tally, final Vec3 eye, final int cell, final Direction face, final int tag, final int millis) {
             act(PickSample.hit(new Anchor.Face(at, face, 0.5F, 0.5F), face, cell, millis).withChips(List.of(new CellChip(cell, face, tag))), tally, eye);
         }
+    }
+
+    /** A stint at a piece there: what it does with an act, and whether the act ended it. */
+    private static Replay.Work work(final BiFunction<String, CarveStep.Chips, Optional<String>> hand, final BooleanSupplier ended, final Supplier<CellMask> cells) {
+        return new Replay.Work() {
+            @Override public Optional<String> hand(final String step, final Object act) { return hand.apply(step, (CarveStep.Chips) act); }
+            @Override public boolean ended() { return ended.getAsBoolean(); }
+            @Override public Optional<CellMask> cells() { return Optional.of(cells.get()); }
+        };
+    }
+
+    /** A replay at a like piece at the origin, each act first changed so. */
+    private static Replay changed(final Recording rec, final UnaryOperator<CarveStep.Chips> change, final BooleanSupplier ended) {
+        final CellGrid grid = block();
+        final Replay play = new Replay(rec, new Frame(BlockPos.ZERO, Rotation.NONE), 0, work((step, c) -> {
+            final CarveStep.Chips now = change.apply(c);
+            carve(grid, BlockPos.ZERO, now);
+            if (now != c) c.refused().addAll(now.refused());
+            return Optional.empty();
+        }, ended, grid::mask));
+        for (int t = 0; t < 200; t++) play.tick(t);
+        assertTrue(play.over());
+        return play;
     }
 
     /** Two drags, a stroke faster than the server allows, and chips from too far off. */
@@ -152,7 +187,7 @@ class ReplayTest {
             assertTrue(taken > 300, "only " + taken + " cells taken");
             assertTrue(refusedFor(was, CellReplay.Reason.RATE) > 0 && refusedFor(was, CellReplay.Reason.RATE) < 100, "by pace: " + refusedFor(was, CellReplay.Reason.RATE));
             assertTrue(refusedFor(was, CellReplay.Reason.OUT_OF_REACH) > 0 && refusedFor(was, CellReplay.Reason.OUT_OF_REACH) < N, "by reach: " + refusedFor(was, CellReplay.Reason.OUT_OF_REACH));
-            final Recording rec = saved(was.log.recording());
+            final Recording rec = saved(was.recording());
             assertEquals(was.done.size(), rec.acts().size());
             for (final Rotation turn : Rotation.values()) {
                 final BlockPos there = new BlockPos(-812, -3, 4_001);
@@ -161,9 +196,8 @@ class ReplayTest {
                 final int[] played = {0};
                 final long begun = 77_000;
                 final long[] now = {begun};
-                final Replay play = new Replay(rec, new Frame(there, turn), begun, (step, act) -> {
+                final Replay play = new Replay(rec, new Frame(there, turn), begun, work((step, c) -> {
                     assertEquals("carve", step);
-                    final CarveStep.Chips c = (CarveStep.Chips) act;
                     carve(grid, there, c);
                     final Done want = was.done.get(played[0]);
                     final String at = facing + " to " + turn + ", act " + played[0];
@@ -172,7 +206,7 @@ class ReplayTest {
                     assertEquals(want.refused().stream().map(f -> new CellReplay.Refusal(Carving.turned(f.chip(), Turn.cell(f.chip().cell(), N, between), between), f.reason())).toList(), c.refused(), at);
                     played[0]++;
                     return Optional.empty();
-                });
+                }, () -> played[0] == was.done.size(), grid::mask));
                 for (; !play.over() && now[0] < begun + 1_000; now[0]++) play.tick(now[0]);
                 assertEquals(Optional.empty(), play.stopped());
                 assertEquals(was.done.size(), played[0]);
@@ -185,20 +219,95 @@ class ReplayTest {
         final Bench c = new Bench(BlockPos.ZERO, Rotation.NONE);
         c.chip(new CellReplay.StrokeTally(), new Vec3(0.5, 1.6, 3), c.grid.index(8, 8, 15), Direction.SOUTH, 1, 0);
         final List<Vec3> eyes = new ArrayList<>();
-        new Replay(c.log.recording(), new Frame(new BlockPos(10, 0, 0), Rotation.CLOCKWISE_90), 0, (step, act) -> {
-            eyes.add(((CarveStep.Chips) act).eye());
-            return Optional.empty();
-        }).tick(0);
+        for (final Object act : Replay.acts(c.recording(), new Frame(new BlockPos(10, 0, 0), Rotation.CLOCKWISE_90))) eyes.add(((CarveStep.Chips) act).eye());
         // south of the piece becomes west of it
         assertEquals(1, eyes.size());
         assertEquals(0, new Vec3(10 - 2, 1.6, 0.5).distanceTo(eyes.get(0)), 1e-9, "" + eyes);
     }
 
+    /** The hit is nothing the server judges by, and is kept as it was all the same. */
+    @Test
+    void whereTheHandWasTurnsWithThePiece() {
+        final BlockPos at = new BlockPos(3, 70, -9);
+        final Bench c = new Bench(at, Rotation.CLOCKWISE_90);
+        final int cell = c.grid.index(2, 15, 5);
+        for (final Direction face : new Direction[] {Direction.UP, Direction.WEST}) {
+            c.act(PickSample.hit(new Anchor.Face(at.above(), face, 0.25F, 0.75F), face, cell, 40).withChips(List.of(new CellChip(cell, face, 1))), new CellReplay.StrokeTally(), new Vec3(-2, 1.6, 0.5));
+        }
+        final Recording rec = saved(c.recording());
+        final BlockPos there = new BlockPos(100, 5, 100);
+        final List<PickSample> same = Replay.acts(rec, new Frame(at, Rotation.CLOCKWISE_90)).stream().map(a -> ((CarveStep.Chips) a).sample()).toList();
+        final List<PickSample> back = Replay.acts(rec, new Frame(there, Rotation.NONE)).stream().map(a -> ((CarveStep.Chips) a).sample()).toList();
+        assertEquals(Optional.of(new Anchor.Face(at.above(), Direction.UP, 0.25F, 0.75F)), same.get(0).at());
+        assertEquals(Optional.of(new Anchor.Face(at.above(), Direction.WEST, 0.25F, 0.75F)), same.get(1).at());
+        assertEquals(List.of(Direction.UP, Direction.WEST), same.stream().map(PickSample::face).toList());
+        // turned back a quarter, its west side looks south, and the point a quarter from the west and three from the north lies three from the west and three from the south
+        assertEquals(Optional.of(new Anchor.Face(there.above(), Direction.UP, 0.75F, 0.75F)), back.get(0).at());
+        assertEquals(Optional.of(new Anchor.Face(there.above(), Direction.SOUTH, 0.25F, 0.75F)), back.get(1).at());
+        assertEquals(List.of(Direction.UP, Direction.SOUTH), back.stream().map(PickSample::face).toList());
+    }
+
+    @Test
+    void itSaysWhenAnActComesOutAnotherWay() {
+        final Recording rec = saved(carved(BlockPos.ZERO, Rotation.NONE).recording());
+        assertTrue(rec.acts().stream().anyMatch(a -> a.refused() > 0));
+        assertEquals(Optional.empty(), changed(rec, c -> c, () -> true).stopped());
+        // judged by a longer arm, the chips out of reach are taken
+        final Optional<String> why = changed(rec, c -> new CarveStep.Chips(c.sample(), c.tally(), c.eye(), 64, new ArrayList<>()), () -> true).stopped();
+        assertTrue(why.orElse("").endsWith("came out another way: 0 of it refused, not 1"), "" + why);
+    }
+
+    @Test
+    void itSaysWhenThePieceDiffersInTheEndOrTheStintGoesOn() {
+        final Recording rec = saved(carved(BlockPos.ZERO, Rotation.NONE).recording());
+        assertEquals(Optional.of("every act was played, and the stint goes on"), changed(rec, c -> c, () -> false).stopped());
+        // a step that took the acts and did nothing, as on a piece whose chunk is gone
+        final CellMask whole = block().mask();
+        final List<Recording.Act> taken = rec.acts().stream().map(a -> new Recording.Act(a.at(), a.step(), a.kept(), 0)).toList();
+        final Replay idle = new Replay(new Recording(FILE, SEQUENCE, STEPS, rec.start(), taken, rec.left(), Optional.empty()), new Frame(BlockPos.ZERO, Rotation.NONE), 0,
+                work((step, c) -> Optional.empty(), () -> true, () -> whole));
+        for (int t = 0; t < 200; t++) idle.tick(t);
+        assertEquals(Optional.of("every act was played, and the piece is not as the recorded one was left"), idle.stopped());
+    }
+
+    @Test
+    void anEndNoActBroughtAboutIsNoRecording() {
+        final CarveStep.Chips chip = chips(new Anchor.Face(BlockPos.ZERO, Direction.UP, 0.5F, 0.5F));
+        final ActLog late = log();
+        late.taken(Optional.of(CARVER), "carve", CarveStep.ID, FINE, chip, 3);
+        late.ended(true, Optional.empty(), 9);
+        assertEquals(Optional.of("its stint ended by itself, not by an act"), late.recording().lacks());
+        final ActLog cut = log();
+        cut.taken(Optional.of(CARVER), "carve", CarveStep.ID, FINE, chip, 3);
+        cut.ended(false, Optional.empty(), 3);
+        assertEquals(Optional.of("its stint was cut short"), cut.recording().lacks());
+        final ActLog right = log();
+        right.taken(Optional.of(CARVER), "carve", CarveStep.ID, FINE, chip, 3);
+        right.ended(true, Optional.empty(), 3);
+        assertEquals(Optional.empty(), right.recording().lacks());
+    }
+
+    private static SequenceFile sequence(final String traceKeys) {
+        final String json = "{ \"format\": 1, \"steps\": [ { \"id\": \"spikes\", \"type\": \"stint:set_props\", \"settings\": { \"prop\": { \"model\": \"mypack:heddle_prop/spike\" }, \"count\": 3 } },"
+                + " { \"id\": \"trace\", \"type\": \"stint:trace\"" + traceKeys + ", \"settings\": { \"path\": { \"type\": \"stint:web\", \"along\": \"spikes\" } } },"
+                + " { \"id\": \"last\", \"type\": \"stint:hammer\", \"settings\": { \"props\": \"spikes\" } } ] }";
+        final List<String> log = new ArrayList<>();
+        return StintData.readAll(Map.of(), Map.of(SEQUENCE, TestEnv.json(json)), TestEnv.ENV, log::add).sequence(SEQUENCE).orElseThrow(() -> new AssertionError(log.toString()));
+    }
+
+    /** A step ended by an act of another asks for that act twice, and the first is refused: it is in no log. */
+    @Test
+    void aSequenceWithAStepEndedByAnotherIsNotWhole() {
+        assertEquals(Optional.empty(), Recorder.lacking(sequence("")));
+        assertEquals(Optional.of("a step of its sequence is ended by an act of another"), Recorder.lacking(sequence(", \"ended_by\": \"last\"")));
+    }
+
     @Test
     void itStopsAtTheFirstActRefusedAndSaysWhich() {
-        final Recording rec = carved(BlockPos.ZERO, Rotation.NONE).log.recording();
+        final Recording rec = carved(BlockPos.ZERO, Rotation.NONE).recording();
         final int[] handed = {0};
-        final Replay play = new Replay(rec, new Frame(BlockPos.ZERO, Rotation.NONE), 0, (step, act) -> ++handed[0] == 3 ? Optional.of("too far") : Optional.empty());
+        final Replay play = new Replay(rec, new Frame(BlockPos.ZERO, Rotation.NONE), 0,
+                work((step, c) -> ++handed[0] == 3 ? Optional.of("too far") : Optional.empty(), () -> false, () -> null));
         for (int t = 0; t < 200; t++) play.tick(t);
         assertTrue(play.over());
         assertEquals(3, handed[0]);
@@ -207,8 +316,8 @@ class ReplayTest {
 
     @Test
     void anActThatCannotBeReadStopsItToo() {
-        final Recording rec = new Recording(FILE, SEQUENCE, STEPS, new Recording.Start(Optional.empty(), Map.of()), List.of(new Recording.Act(0, "carve", new CompoundTag())), Optional.empty());
-        final Replay play = new Replay(rec, new Frame(BlockPos.ZERO, Rotation.NONE), 0, (step, act) -> Optional.empty());
+        final Recording rec = new Recording(FILE, SEQUENCE, STEPS, new Recording.Start(Optional.empty(), Map.of()), List.of(new Recording.Act(0, "carve", new CompoundTag(), 0)), Optional.empty(), Optional.empty());
+        final Replay play = new Replay(rec, new Frame(BlockPos.ZERO, Rotation.NONE), 0, work((step, c) -> Optional.empty(), () -> true, () -> null));
         play.tick(0);
         assertEquals(Optional.of("act 1 of 1 was not taken: it cannot be read"), play.stopped());
     }
@@ -255,7 +364,7 @@ class ReplayTest {
         final CellMask cells = block().mask();
         final CellMask guide = Carving.guide(N, N, N, N, List.of(new int[] {6, 0, 6, 9, 16, 9}), new IntArrayList());
         final Recording.Start start = new Recording.Start(Optional.of(cells), Map.of("carve", guide));
-        final Recording rec = saved(new Recording(FILE, SEQUENCE, STEPS, start, List.of(), Optional.empty()));
+        final Recording rec = saved(new Recording(FILE, SEQUENCE, STEPS, start, List.of(), Optional.empty(), Optional.empty()));
         assertEquals(Optional.empty(), rec.unfit(SEQUENCE, STEPS, start));
         assertEquals(Optional.of("the steps of test:carving changed since it was recorded"), rec.unfit(OTHER, STEPS, start));
         assertEquals(Optional.of("the steps of test:carving changed since it was recorded"), rec.unfit(SEQUENCE, List.of(STEPS.get(1), STEPS.get(0)), start));

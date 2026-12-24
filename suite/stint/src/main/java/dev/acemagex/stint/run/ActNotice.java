@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Told of every act a step takes (0.20.0), in the order taken and before the step hears it: an act may be the one that ends the
- * stint. Never of one the engine refuses. No player: a live mechanic's own world act. Internal; nothing listens outside the tests.
+ * stint. Never of one the engine refuses. What it throws is logged, and the act goes on. No player: a live mechanic's own world act. Internal; nothing listens outside the tests.
  */
 @FunctionalInterface
 public interface ActNotice {

@@ -1211,7 +1211,11 @@ public final class Engine implements Stints, StintRecords {
             return new ActResult.Refused(Component.translatable("stint.act.wrong_type", step));
         }
         player.ifPresent(p -> sessions.touch(p, r));
-        notice.taken(r, d, player, act);
+        try {
+            notice.taken(r, d, player, act);
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: who hears of the acts on {} threw: {}", r.identity().asKey(), ex.toString(), ex);
+        }
         call(r, seq, i, player, c -> actRaw(type, c, act, source));
         return new ActResult.Taken();
     }

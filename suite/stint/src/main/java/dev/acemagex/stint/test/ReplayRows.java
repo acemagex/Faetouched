@@ -33,6 +33,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -229,10 +230,11 @@ final class ReplayRows {
     private static String logged(final Carved c) {
         if (c.log.lacks().isPresent()) return "the log is not whole: " + c.log.lacks().get();
         final List<CellChip> chips = new ArrayList<>();
-        new Replay(c.log, new Frame(c.pos, Rotation.NONE), 0, (step, act) -> {
+        for (final Object act : Replay.acts(c.log, new Frame(c.pos, Rotation.NONE))) {
             if (act instanceof CarveStep.Chips x) chips.addAll(x.sample().chips());
-            return Optional.empty();
-        }).tick(Integer.MAX_VALUE);
+        }
+        if (c.log.acts().stream().mapToInt(Recording.Act::refused).sum() != c.refused.values().stream().mapToInt(Integer::intValue).sum()) return "the log does not tell which chips were refused";
+        if (!c.log.left().equals(Optional.of(c.left))) return "the log does not hold the piece as it was left";
         if (!chips.equals(c.chips)) return "the log holds " + chips.size() + " chips of " + c.chips.size() + ", or in another order";
         final List<Integer> ticks = c.log.acts().stream().map(Recording.Act::at).toList();
         return ticks.equals(c.ticks) ? null : "the log's times are not when the chips were made";
@@ -292,6 +294,14 @@ final class ReplayRows {
         if (right.replay().isEmpty()) return "on a piece like the recorded one it did not begin: " + right.why();
         if (!Replay.begin(Stint.engine(), worker, c.log, pos, turn).why().equals("a stint is on that piece already")) return "a second replay began on the same piece";
         Stint.engine().file().at(level.dimension(), pos).ifPresent(Stint.engine()::prune);
+        // lifted off half worked and put down: its stint is on the piece, and there is no record of it
+        wrong = lay(level, pos, turn);
+        if (wrong != null) return wrong;
+        final CompoundTag half = Workpiece.at(level, pos).orElseThrow().saveWithoutMetadata(level.registryAccess());
+        half.put("work", new CompoundTag());
+        Workpiece.at(level, pos).orElseThrow().loadWithComponents(half, level.registryAccess());
+        wrong = begins(level, pos, c, worker, turn, "a stint is on that piece already");
+        if (wrong != null) return wrong;
         // one cell gone before it starts
         wrong = lay(level, pos, turn);
         if (wrong != null) return wrong;
