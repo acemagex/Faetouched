@@ -20,11 +20,27 @@ dependencies {
 
 // The rings of choices played in a real client of this mod and the three it needs, its window hidden: RingRow does it all and
 // closes the game. sh ./suite/gradlew -p suite :trellis:runRing (docs/testing.md). Its pictures are in build/ring/screenshots.
+// src/ring is loaded in this run only and is in no jar: it hides the window, which no suite jar may do (HiddenWindow).
 def ringDir = layout.buildDirectory.dir('ring')
+sourceSets {
+    ring {
+        compileClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    ringCompileClasspath.extendsFrom compileClasspath
+}
 neoForge {
+    mods {
+        trellisInRing {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.ring)
+        }
+    }
     runs {
         ring {
             client()
+            loadedMods = [mods.trellisInRing]
             gameDirectory = ringDir
             systemProperty 'trellis.test', 'true'
             systemProperty 'trellis.client', 'ring'
@@ -32,6 +48,8 @@ neoForge {
         }
     }
 }
+// so that every build compiles it
+tasks.named('check') { dependsOn 'ringClasses' }
 tasks.named('runRing') {
     doFirst {
         // a first start would ask about accessibility and wait for an answer

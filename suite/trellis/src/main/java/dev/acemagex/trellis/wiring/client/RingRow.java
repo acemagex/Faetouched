@@ -38,7 +38,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 /**
@@ -129,7 +128,6 @@ public final class RingRow {
         if (!made) {
             if (!(mc.screen instanceof TitleScreen) || mc.getOverlay() != null) return;
             made = true;
-            GLFW.glfwHideWindow(mc.getWindow().getWindow());
             mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
             mc.options.pauseOnLostFocus = false;
             mc.tell(RingRow::world);   // not from inside a tick: making a world runs the game's own loop
