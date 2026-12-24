@@ -189,6 +189,14 @@
       "to": "if (false) for (final ItemStack s : here.fall()) Containers"
     },
     {
+      "name": "a comparator behind a stone keeps the signal of a stack that is gone",
+      "key": "handandhearth/stack-falls",
+      "row": "handandhearth-falls",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackBlock.java",
+      "from": "level.updateNeighbourForOutputSignal(pos, this);",
+      "to": ""
+    },
+    {
       "name": "what cannot be lifted yet is lost with the block",
       "key": "handandhearth/stack-falls",
       "row": "handandhearth-falls",
@@ -329,8 +337,16 @@
       "key": "handandhearth/stack-machines",
       "row": "handandhearth-machines",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackHandler.java",
-      "from": "slot != here.layers() || !here.takes(stack)",
-      "to": "slot != 0 || !here.takes(stack)"
+      "from": "slot == here.layers();",
+      "to": "slot == 0;"
+    },
+    {
+      "name": "a machine that asks ahead hears of one place",
+      "key": "handandhearth/stack-machines",
+      "row": "handandhearth-machines",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackHandler.java",
+      "from": "slot >= here.layers()",
+      "to": "slot == here.layers()"
     },
     {
       "name": "to look at it makes it",
@@ -401,8 +417,32 @@
       "key": "handandhearth/stack-piles",
       "row": "handandhearth-piles",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java",
-      "from": "level.getBlockState(pos).canBeReplaced() && low(heap).canSurvive(level, pos)",
+      "from": "there.canBeReplaced() && !deep && low(heap).canSurvive(level, pos)",
       "to": "true"
+    },
+    {
+      "name": "a heap begins in deep snow",
+      "key": "handandhearth/stack-piles",
+      "row": "handandhearth-piles",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java",
+      "from": "there.canBeReplaced() && !deep",
+      "to": "there.canBeReplaced()"
+    },
+    {
+      "name": "a heap ends the placing of another block",
+      "key": "handandhearth/stack-piles",
+      "row": "handandhearth-piles",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java",
+      "from": "level.captureBlockSnapshots = placing;",
+      "to": "level.captureBlockSnapshots = false;"
+    },
+    {
+      "name": "a heap forgets the other block being placed",
+      "key": "handandhearth/stack-piles",
+      "row": "handandhearth-piles",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java",
+      "from": "            own.clear();",
+      "to": "            level.capturedBlockSnapshots.clear();"
     },
     {
       "name": "nobody is asked",
@@ -445,12 +485,12 @@
       "to": ""
     },
     {
-      "name": "a stack that is back waits for its next look",
+      "name": "a stack that is back counts none of the time it was gone",
       "key": "handandhearth/stack-unloaded",
       "row": "handandhearth-unloads",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/StackEntity.java",
-      "from": "(int) Engine.LOOK);\n        look();",
-      "to": "(int) Engine.LOOK);"
+      "from": "on the server's thread\n        settle();",
+      "to": "on the server's thread"
     }
   ]
 }

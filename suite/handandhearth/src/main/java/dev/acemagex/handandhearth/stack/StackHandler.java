@@ -30,7 +30,9 @@ record StackHandler(StackEntity here) implements IItemHandler {
 
     @Override
     public ItemStack insertItem(final int slot, final ItemStack stack, final boolean simulate) {
-        if (!server() || slot != here.layers() || !here.takes(stack) || !here.mayTouch(MACHINE, TouchKind.INSERT, slot).passed()) return stack;
+        // who asks ahead for several things asks place after place, as if those below were filled by then
+        final boolean next = simulate ? slot >= here.layers() : slot == here.layers();
+        if (!server() || !next || !here.takes(stack) || !here.mayTouch(MACHINE, TouchKind.INSERT, slot).passed()) return stack;
         if (!simulate) here.lay(stack);
         return stack.copyWithCount(stack.getCount() - 1);
     }
