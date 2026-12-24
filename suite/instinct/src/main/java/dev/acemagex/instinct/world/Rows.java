@@ -19,6 +19,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -1148,18 +1149,26 @@ final class Rows {
     private void crowd(final Script s) {
         final Plot plot = s.plot;
         final List<Mob> husks = new ArrayList<>();
+        final Map<Mob, Integer> strolled = new HashMap<>();
         final int[] had = new int[1];
         final int[] most = new int[1];
-        s.run(() -> {
-            for (int i = 0; i < 40; i++) husks.add(plot.put(EntityType.HUSK, 2 + i % 10));
-        }).after(20, () -> {
-            check(looks(husks) == 0, () -> "before anyone was there they looked " + looks(husks) + " times");
-            plot.join("mobbed", 25);
-        }).when("all of them to look for a way", 40, () -> {
+        final Runnable count = () -> {
             final int n = looks(husks);
             most[0] = Math.max(most[0], n - had[0]);
             had[0] = n;
-            return husks.stream().allMatch(h -> life(h).looks > 0);
+        };
+        final int[] ticks = new int[1];
+        s.run(() -> {
+            for (int i = 0; i < 40; i++) husks.add(plot.put(EntityType.HUSK, 2 + i % 10));
+        }).when("them to stroll", 25, () -> {
+            count.run();
+            return ++ticks[0] > 20;
+        }, () -> {
+            for (final Mob h : husks) strolled.put(h, life(h).looks); // for a stroll they look too
+            plot.join("mobbed", 25);
+        }).when("all of them to look for a way to one who comes", 40, () -> {
+            count.run();
+            return husks.stream().allMatch(h -> state(h).startsWith("hunt") && life(h).looks > strolled.get(h));
         }, () -> check(most[0] <= Minds.WAYS, () -> "they looked " + most[0] + " times in one tick"));
     }
 
