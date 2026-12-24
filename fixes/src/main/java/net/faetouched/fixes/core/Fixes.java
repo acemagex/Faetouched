@@ -245,11 +245,19 @@ public final class Fixes {
             "/flywheel_helpers changes Flywheel's helper threads while playing: as Flywheel has them (every start), at a "
                     + "higher priority, or not woken, so the drawing thread does their work");
 
+    public static final Fix STRUCTURIFY_HEIGHT_CACHE = new Fix(
+            "structurify_height_cache",
+            Fix.Side.BOTH,
+            Map.of("structurify", List.of("2.0.43")),
+            List.of("structurify.HeightCacheMixin"),
+            "Structurify's cache of terrain heights holds chunks weakly, so finished chunks can leave memory (each world "
+                    + "generation thread kept up to 16,384 entries' chunks); its answers, and so the land, are the same");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             CREATE_ITEM_RESCUE, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
-            FLYWHEEL_HELPERS,
+            STRUCTURIFY_HEIGHT_CACHE, FLYWHEEL_HELPERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
             IMMERSIVE_PORTALS_FAR_LAND);

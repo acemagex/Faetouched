@@ -1,13 +1,14 @@
 ---
 title: "Faetouched Fixes: Worldgen, Unium & C2ME Patches"
-summary: "Worldgen performance, Unium Dynamic Trees distant previews, dormant C2ME OpenCL translators, and 3 parked Lithostitched/surface fixes."
+summary: "Worldgen performance, Unium Dynamic Trees distant previews, Structurify's height cache, dormant C2ME OpenCL translators, and 3 parked Lithostitched/surface fixes."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/c2me/**
   - fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/**
   - fixes/src/main/java/net/faetouched/fixes/fix/minecraft/**
+  - fixes/src/main/java/net/faetouched/fixes/fix/structurify/**
   - fixes/src/main/java/net/faetouched/fixes/fix/unium/**
 depends_on:
   - fixes/docs/architecture.md
@@ -15,7 +16,7 @@ depends_on:
 
 # Worldgen, Unium & C2ME Fixes
 
-Covers the 2 active worldgen/preview fixes, 1 dormant OpenCL fix, and 3 parked fixes kept in `fixes/src/` outside `Fixes.ALL`.
+Covers the 3 active worldgen/preview fixes, 1 dormant OpenCL fix, and 3 parked fixes kept in `fixes/src/` outside `Fixes.ALL`.
 
 ## Active Fixes
 
@@ -38,6 +39,15 @@ Covers the 2 active worldgen/preview fixes, 1 dormant OpenCL fix, and 3 parked f
 - **Commands & probes:** `/fttrees` prints live preview stats; `-Dfaetouched.fixes.unium_dt_preview.probe=true` enables `/fttrees parity <label> <biome> <x> <z> [inner]` (with `paint=unium` baseline switch).
 - **Cost note:** Headless whole-crown painting averaged `8.4 ms`/preview chunk (`1.4 ms` with `whole=false`) on Unium's preview worker threads; in-game `1.15.0` ran `10.5–24.2 ms`/chunk near explored land (disk queue wait). Watch `/fttrees` timing in game on `1.16.0+`.
 - **Remove when:** Unium supports Dynamic Trees natively.
+
+### `structurify_height_cache` (both sides)
+
+- **Targets:** `structurify 2.0.43`.
+- **Problem:** `ChunkGeneratorHeightCache` remembers up to 16,384 terrain heights on each thread. Every entry's key holds the chunk being made, the generator and the random state, and compares them by identity, so it can only ever answer for that same chunk object, yet keeps the chunk in memory until 16,384 newer entries push it out. With C2ME's several workers that is gigabytes ([issue 98](https://github.com/Faboslav/structurify/issues/98): 10,110 finished chunks, 2.07 GB after 22 minutes). No setting of Structurify's turns the cache off.
+- **Fix:** `HeightCacheMixin` sends the cache's private `get` and `put` to `WeakHeightCache`: the same size and the same order of forgetting, with the three objects held weakly. An entry whose chunk is gone matches nothing and keeps its place until it is pushed out, so every question gets the answer it got before, and the land is the same.
+- **Tests:** `WeakHeightCacheTest` asks it and Structurify's own class the same 400,000 questions, past the size limit, and compares every answer; shows Structurify's keeping 100 chunks and this one none; and holds the mixin's two method names against the jar.
+- **Not measured yet:** how much memory it frees in this pack.
+- **Remove when:** Structurify's cache lets chunks go (`structurifysOwnCacheKeepsEveryChunk` fails then).
 
 ## Dormant Fix (In `Fixes.ALL`, Target Disabled)
 

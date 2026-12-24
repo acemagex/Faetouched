@@ -61,6 +61,9 @@ dependencies {
     compileOnly "maven.modrinth:lithostitched:${lithostitched_modrinth_version}"
     // B-231's cellular translator is tested against Lithostitched's own function.
     testImplementation "maven.modrinth:lithostitched:${lithostitched_modrinth_version}"
+    compileOnly "maven.modrinth:structurify:${structurify_modrinth_version}"
+    // The weak height cache is compared with Structurify's own.
+    testImplementation "maven.modrinth:structurify:${structurify_modrinth_version}"
     compileOnly "maven.modrinth:citadel:${citadel_modrinth_version}"
     compileOnly "maven.modrinth:dynamictrees:${dynamictrees_modrinth_version}"
     // C2ME is a shell (its modules nested in META-INF/jars/): compile against its density function
