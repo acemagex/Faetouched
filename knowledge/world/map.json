@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
   "doc_count": 328,
-  "total_kb": 2079,
+  "total_kb": 2079.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -4449,8 +4449,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3900,
-      "kb": 3.8,
+      "bytes": 4018,
+      "kb": 3.9,
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
