@@ -20,10 +20,11 @@ interface EffluviaServerBinding {
   layersAt(level: ServerLevel, pos: BlockPos): number;
   /**
    * Puts gas at a cell, and what does not fit into the cell ahead of it, then its four sides. Returns the layers that went
-   * in. Throws if Effluvia runs no gas of this id.
+   * in. Throws if Effluvia runs no gas of this id. Called while a block is told that gas beside it moved, it finds the cells
+   * of that move closed: fewer layers go in, or none.
    */
   add(level: ServerLevel, pos: BlockPos, gas: string, layers: number): number;
-  /** Takes up to so many layers out of a cell and returns how many it took. */
+  /** Takes up to so many layers out of a cell and returns how many it took: none from a cell whose gas is just being moved. */
   take(level: ServerLevel, pos: BlockPos, layers: number): number;
 }
 
