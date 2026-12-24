@@ -62,3 +62,4 @@ Loaded automatically when working on `suite/`, `fixes/`, `tools/headless-test.js
 - `--jvm-prop` takes no slashes, so no path: put the path in a file inside the test mod's jar. (2026-12-23)
 - **A test client that keeps its folder keeps its settings:** Helve's new default (words beside the part) went untested through a whole run, because `helve-client.toml` from an earlier run still held the old one. Remove the mod's config file before a run that tests defaults, and compare the versions of reused jars, not only their names. (2026-12-23)
 - **Do no work inside `sendSuccess(() -> ...)`:** the game asks for the text only when someone will read it, so with `sendCommandFeedback` off a command that filled its stage in there placed the blocks and left them empty. Do the work first, then build the message. (2026-12-23)
+- A check must not read the list that the fault damages: `create_item_rescue` did, and saw nothing. (2026-12-24)

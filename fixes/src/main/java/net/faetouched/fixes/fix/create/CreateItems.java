@@ -4,7 +4,9 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 import net.faetouched.fixes.core.FixesMixinPlugin;
@@ -77,7 +79,11 @@ public final class CreateItems {
     /** Before any world can be opened: a world opened without an entry drops every one it holds, for good. */
     public static void checkAll() {
         List<Write> writes = RegistrateWrites.to(CREATE);
-        List<Write> lost = writes.stream().filter(write -> !registered(write)).toList();
+        if (writes.isEmpty()) {
+            FixesMixinPlugin.LOG.warn(TAG + "NOTHING was noted, so the check of every kind proves nothing");
+            return;
+        }
+        List<Write> lost = latest(writes.stream().filter(write -> !registered(write)).toList());
         describe(lost, writes);
         stopFor(lost);
         FixesMixinPlugin.LOG.info(TAG + "all {} Create entries of {} kinds are in their registries", writes.size(),
@@ -99,7 +105,19 @@ public final class CreateItems {
     }
 
     static List<Write> missing(List<Write> writes, ResourceKey<?> type, Predicate<ResourceLocation> registered) {
-        return writes.stream().filter(write -> write.type() == type && !registered.test(id(write))).toList();
+        return latest(writes.stream().filter(write -> write.type() == type && !registered.test(id(write))).toList());
+    }
+
+    /**
+     * Create asks for {@code weathered_iron_window} twice. The later one replaces the earlier in Registrate's table, and
+     * only one can be registered.
+     */
+    private static List<Write> latest(List<Write> writes) {
+        Map<String, Write> latest = new LinkedHashMap<>();
+        for (Write write : writes) {
+            latest.put(write.type().location() + " " + write.name(), write);
+        }
+        return List.copyOf(latest.values());
     }
 
     static String summary(int items, long itemsAsked, int blocks, long blocksAsked, String writers) {

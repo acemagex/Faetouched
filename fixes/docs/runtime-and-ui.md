@@ -41,9 +41,9 @@ All 10 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix
 
 - **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`).
 - **Problem:** the rare launch crash "Trying to access unbound value: … `create:<item>`". NeoForge constructs mods on several threads, and one waits for another only if its `neoforge.mods.toml` says `ordering = "AFTER"`. Create Deco 2.1.3 says `"NONE"` for Create, yet its constructor reads `AllItems.ANDESITE_ALLOY` (`registerCageLamps`). So Create's item list loads on Create Deco's thread while Create's own thread adds to the same registrate. That keeps its entries in a plain `HashBasedTable`; two writes at once can lose an entry from it, and a lost entry is never registered.
-- **What a loss does:** the game crashes only if one of Create's advancements shows the lost item (`Create.onRegister` builds `AllAdvancements`; the report names Photon, the first `ExceptionInInitializerError` in `latest.log` is the real one). Any other loss passes in silence, and a world opened then drops every one of that entry.
-- **Fix:** every read and write of a registrate's tables while mods are constructed holds one lock, the table itself (`TableLockMixin`), and so does the static list of mod listeners that wait for their bus (`WaitingListenersLockMixin`). Only the maps' own steps run inside, never another mod's code, so two mods can't wait for each other there. Guava's synchronized wrappers would hold the lock while `forEach` runs callbacks. A callback left for an entry while it is being added is handed over with it. `TableUsersTest` reads Registrate's bytecode and fails on a way into the tables that is neither locked nor known to come after construction.
-- **Not covered:** a registrate's `currentName`, `currentTab` and tooltip fields can still be changed by the other thread, so an entry could land in the wrong creative tab or lack its tooltip. Only the load order mends that.
+- **What a loss does:** a lost item crashes the start only if one of Create's advancements shows it (`Create.onRegister` builds `AllAdvancements`; the report names Photon, the first `ExceptionInInitializerError` in `latest.log` is the real one). Otherwise the game starts without it, and a world opened then drops every one it holds.
+- **Fix:** every read and write of the tables a registrate registers from holds one lock while mods are constructed, the entry table itself (`TableLockMixin`), and so does the static list of mod listeners that wait for their bus (`WaitingListenersLockMixin`). Only the maps' own steps run inside, never another mod's code, so two mods can't wait for each other there. Guava's synchronized wrappers would hold the lock while `forEach` runs callbacks. A callback left for an entry while it is being added is handed over with it. `TableUsersTest` reads Registrate's bytecode and fails on a way into the tables that is neither locked nor known to come after construction.
+- **Not covered:** Create's `currentTab` and tooltip fields can still be changed by the other thread, so an entry could land in the wrong creative tab or lack its tooltip. Only the load order mends that.
 - **In reserve, not in use:** make Create Deco wait for Create, in `minecraft/config/fml.toml`:
 
   ```toml
@@ -57,7 +57,7 @@ All 10 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix
 
 | Started with | Starts | With entries lost |
 |---|---|---|
-| Create and Create Deco | 3 | 3 (617, 599 and 1 of 700 items; two starts crashed) |
+| Create and Create Deco | 3 | 3 (616, 598 and 1 of 699 items; two starts crashed) |
 | Create alone | 3 | 0 |
 | Create, Create Deco and the lock | 3 | 0, with 109 entries written by Create Deco's thread |
 | The same with the lock switched off | 2 | 2 |
@@ -77,10 +77,10 @@ All 10 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix
 
 | When | What is checked | On a loss |
 |---|---|---|
-| Just before `AllAdvancements` | Items and blocks | A lost item is registered after all, by Registrate's own code, and blocks that already took air for their item look again. A lost block, or a repair that fails, stops the start |
-| At common setup, before a world can be opened | Every entry of every kind | The start stops and says to start the game again |
+| Just before `AllAdvancements` | Items and blocks | A lost item is registered after all, by Registrate's own code, and blocks that already took air for their item look again. A lost block, or a repair that fails, stops the start; the reason is in `latest.log`, since the client can crash in Photon before it shows its error screen |
+| At common setup, before a world can be opened | Every entry of every kind | The start stops and says to start the game again: on NeoForge's error screen, which leads into no world, or in a server's log |
 
-- **In the log:** a healthy start has two lines: `0 of 700 Create items and 0 of 643 Create blocks missing from their registries`, with who wrote how many entries, and `all 1532 Create entries of <n> kinds are in their registries`. A loss gives one `LOST` line for each entry: its kind and name, the mod and thread that asked for it, and the other thread's write closest in time. Keep such a log: with the lock on it shows another cause.
+- **In the log:** a healthy start has two lines: `0 of 700 Create items and 0 of 643 Create blocks missing from their registries`, with who wrote how many entries, and one for every kind of entry (`all … Create entries of … kinds are in their registries`). A loss gives one `LOST` line for each entry: its kind and name, the mod and thread that asked for it, and the other thread's write closest in time. Keep such a log: with the lock on it shows another cause.
 - **At the throw:** if a Create entry is unbound all the same, the log says whether it was ever asked for and by whom, what the registry finds by key and by name, and which threads are in registry code. Nothing is repaired there: a lost entry was never registered under any name.
 - **Limits:** a repaired item gets its number at the end of the registry, and can lack its Create tooltip. Worlds store item names, and a server sends its numbers to each client that joins. Only Create's registrate is checked.
 - **Remove when:** the lock is retired.

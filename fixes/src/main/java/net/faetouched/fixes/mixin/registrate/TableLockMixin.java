@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * Fix {@code registrate_table_lock}: a registrate's tables are plain maps, yet two mods constructed at once can fill
  * those of one registrate, as Create Deco does by loading Create's {@code AllItems}. An entry whose write is lost is
- * never registered. Every way into the tables while mods are constructed now holds the registrate's own lock.
+ * never registered. Every way into the tables it registers from now holds one lock while mods are constructed.
  *
  * <p>Guava's synchronized wrappers would not do: their {@code forEach} runs the callbacks of other mods under the
  * lock. Here nothing but the maps' own reads and writes happens inside it. The event handlers that run callbacks

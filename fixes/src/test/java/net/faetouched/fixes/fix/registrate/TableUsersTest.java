@@ -13,6 +13,7 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
@@ -39,35 +40,54 @@ class TableUsersTest {
                 "WaitingListenersLockMixin"));
     }
 
-    /** The methods that use these fields and that no injector of this mixin names. */
+    /**
+     * The methods that use these fields and that this mixin does not wrap whole, or in which it leaves a call to one of
+     * Guava's tables unwrapped, named with that call.
+     */
     private static Set<String> unlocked(String type, Set<String> fields, String mixin) throws IOException {
-        Set<String> locked = locked(mixin);
+        Set<String> locked = locked(mixin, "WrapMethod");
+        Set<String> steps = locked(mixin, "WrapOperation");
         Set<String> unlocked = new HashSet<>();
         for (MethodNode method : read(type).methods) {
             boolean covered = method.name.endsWith("init>") || locked.contains(method.name)
                     || locked.contains(method.name + method.desc);
             method.instructions.forEach(instruction -> {
-                if (!covered && instruction instanceof FieldInsnNode use && fields.contains(use.name)) {
+                if (covered) {
+                    return;
+                }
+                boolean inSteps = steps.stream().anyMatch(step -> step.startsWith(method.name + " "));
+                if (!inSteps && instruction instanceof FieldInsnNode use && fields.contains(use.name)) {
                     unlocked.add(method.name);
+                }
+                if (inSteps && instruction instanceof MethodInsnNode call && call.owner.startsWith("com/google/common/collect/")
+                        && !steps.contains(method.name + " L" + call.owner + ";" + call.name + call.desc)) {
+                    unlocked.add(method.name + " calls " + call.name);
                 }
             });
         }
         return unlocked;
     }
 
-    private static Set<String> locked(String mixin) throws IOException {
+    /** What injectors of one kind name: a method, and with "at" its target after a space. */
+    private static Set<String> locked(String mixin, String injector) throws IOException {
         Set<String> names = new HashSet<>();
         for (MethodNode method : read("net/faetouched/fixes/mixin/registrate/" + mixin).methods) {
             if (method.visibleAnnotations != null) {
                 for (AnnotationNode annotation : method.visibleAnnotations) {
-                    int at = annotation.values == null ? -1 : annotation.values.indexOf("method");
-                    if (at >= 0) {
-                        ((List<?>) annotation.values.get(at + 1)).forEach(name -> names.add(name.toString()));
+                    if (annotation.desc.endsWith("/" + injector + ";")) {
+                        String step = value(annotation, "at") instanceof List<?> at
+                                ? " " + value((AnnotationNode) at.get(0), "target") : "";
+                        ((List<?>) value(annotation, "method")).forEach(name -> names.add(name + step));
                     }
                 }
             }
         }
         return names;
+    }
+
+    private static Object value(AnnotationNode annotation, String name) {
+        int at = annotation.values.indexOf(name);
+        return at < 0 ? null : annotation.values.get(at + 1);
     }
 
     private static ClassNode read(String type) throws IOException {

@@ -2,6 +2,7 @@ package net.faetouched.fixes.fix.create;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,6 +41,15 @@ class CreateItemsTest {
         assertEquals(List.of(), CreateItems.missing(writes, ITEM, Set.of(id("wheel"), id("hand"))::contains));
         assertEquals(List.of(writes.get(2)), CreateItems.missing(writes, ITEM, Set.of(id("wheel"))::contains));
         assertEquals(List.of(writes.get(0)), CreateItems.missing(writes, BLOCK, Set.of(id("hand"))::contains));
+    }
+
+    /** Registering both would throw, and the start would stop instead of being repaired. */
+    @Test
+    void anEntryAskedForTwiceIsRepairedOnceByTheLaterOne() {
+        Write again = write(ITEM, "hand");
+        List<Write> lost = CreateItems.missing(List.of(writes.get(2), writes.get(1), again), ITEM, Set.of()::contains);
+        assertEquals(2, lost.size());
+        assertSame(again.registration(), lost.get(0).registration());
     }
 
     @Test
