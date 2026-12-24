@@ -27,11 +27,14 @@ A cell carries one object, its **grade**; none is plain gas. A grade never chang
 | Gas moves, or part of it does | Goes with it; what stays behind keeps it |
 | Two gases pass each other | Each keeps its own |
 | Gas joins gas of the same kind | One grade of both, by amount as each quale's combine rule says; plain gas counts with the quale's default |
-| A reaction makes gas, or turns gas into another | The new gas is plain |
+| A reaction makes gas | The new gas has the grade of the gas used up for it: of both gases, by amount, where the partner loses some too |
+| A reaction turns a whole cell into another gas | The gas keeps its grade |
 | A reaction the world refuses | The gas given back has the grade it had |
 | Gas settles, or its cloud is taken away or replaced | Gone |
 
-`GasLevel` keeps the grades beside the cells. Every place that writes a cell goes through `join` (gas comes in), `write` (gas goes, or changes) or `swap`, which look after the grade, and only once the world has accepted the write. A new way to write gas must use one of them.
+`GasLevel` keeps the grades beside the cells. Moves write through `join` (gas comes in), `write` (gas goes, or changes) or `swap`, which look after the grade, and only once the world has accepted the write. `GasLevel.settle` and the results in `Reactions` see to it themselves. A new way to write gas must do one or the other.
+
+Two rare losses are accepted. A player puts a block into a cloud and another mod forbids it: the cloud comes back plain. A block of another mod, told of an engine write, replaces a different cloud: that cell's grade stays until the engine writes the cell, and a cloud put there meanwhile takes it.
 
 ## In and Out
 

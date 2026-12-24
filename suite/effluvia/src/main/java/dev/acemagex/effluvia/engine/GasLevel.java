@@ -53,7 +53,7 @@ public final class GasLevel {
     private final Long2LongOpenHashMap heldUntil;
     /** Cells a blast has set alight: each goes off at its next update. */
     private final LongOpenHashSet primed;
-    private final Grading grading;
+    final Grading grading;
     /** The grade of each cell whose gas is not plain, by chunk. */
     private final Long2ObjectOpenHashMap<Long2ObjectOpenHashMap<Object>> grades;
     /** Gas poured in that has not made a whole layer yet, or found no room: position, then gas, then mB. */

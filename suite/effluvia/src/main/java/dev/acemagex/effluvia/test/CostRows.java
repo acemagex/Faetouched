@@ -2,8 +2,11 @@ package dev.acemagex.effluvia.test;
 
 import static dev.acemagex.effluvia.test.TestCommand.require;
 
+import dev.acemagex.effluvia.engine.Pos;
 import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasTable;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Arrays;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
@@ -94,10 +97,31 @@ final class CostRows {
                     save[round] = saved;
                 }
             }
+            said.append(size).append(" cells, all graded: replaced in ").append(times(graded(chunk, size))).append("; ");
             said.append(size).append(" cells: replaced in ").append(times(write)).append(", saved form in ").append(times(save)).append("; ");
         }
         ChunkTables.write(chunk, GasTable.EMPTY);
         return said.toString();
+    }
+
+    /** One cell that waits and changes, among so many at rest that carry one of eight values. */
+    private static long[] graded(final LevelChunk chunk, final int size) {
+        final Long2ObjectOpenHashMap<Object> grades = new Long2ObjectOpenHashMap<>();
+        for (int i = 0; i < size; i++) {
+            grades.put(Pos.of((CloudRows.CHUNK << 4) + (i & 15), 64 + (i >> 8), (CloudRows.CHUNK << 4) + (i >> 4 & 15)), "value " + i % 8);
+        }
+        final Long2LongOpenHashMap waiting = new Long2LongOpenHashMap();
+        final long[] write = new long[ROUNDS];
+        for (int round = -WARM * 20; round < ROUNDS; round++) {
+            waiting.put(Pos.of(CloudRows.CHUNK << 4, 64, CloudRows.CHUNK << 4), round);
+            final long start = System.nanoTime();
+            ChunkTables.write(chunk, GasTable.of(waiting, grades));
+            if (round >= 0) {
+                write[round] = System.nanoTime() - start;
+            }
+        }
+        ChunkTables.write(chunk, GasTable.EMPTY);
+        return write;
     }
 
     private static String times(final long[] nanos) {

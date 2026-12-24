@@ -196,6 +196,8 @@ final class Reactions {
         final int taken = r.taken(s.layers);
         final int left = s.layers - taken;
         int made = r.made(taken);
+        final Object own = level.gradeOf(s.cell);
+        final Object grade = made == 0 ? null : gradeMade(level, def, s, taken);
         final boolean atPartner = made > 0 && def.result() instanceof final Reaction.MakeGas g && g.atPartner();
         final long due = now + GasEngine.pace(level.gases.get(r.gas()));
         if (atPartner) {
@@ -206,6 +208,7 @@ final class Reactions {
                 if (!((Reaction.MakeGas) def.result()).flip() || !level.write(s.cell, r.product(), s.layers, had)) {
                     return Outcome.NOTHING;
                 }
+                level.grade(s.cell, own);
                 level.wakeWide(s.cell, due);
                 vibrate(level, r, s.cell);
                 return Outcome.FIRED;
@@ -221,6 +224,7 @@ final class Reactions {
             if (!level.write(s.cell, r.product(), inCell, had)) {
                 return Outcome.NOTHING;
             }
+            level.grade(s.cell, grade);
             made -= inCell;
         } else if (!level.write(s.cell, r.gas(), left, had)) {
             return Outcome.NOTHING;
@@ -233,7 +237,7 @@ final class Reactions {
         }
         if (made > 0) {
             // What finds no room beside the reacting cell is lost.
-            level.add(atPartner ? s.partner : s.cell, r.product(), made, null, now);
+            level.add(atPartner ? s.partner : s.cell, r.product(), made, grade, now);
         }
         burst(level, def.burst(), s.cell, taken);
         level.wakeWide(s.cell, due);
@@ -242,6 +246,16 @@ final class Reactions {
         }
         vibrate(level, r, s.cell);
         return Outcome.FIRED;
+    }
+
+    /** What is made has the grade of the gas used up for it: of both gases, where the partner loses some too, mixed as any two are. */
+    private static Object gradeMade(final GasLevel level, final Reaction def, final Site s, final int taken) {
+        final Object own = level.gradeOf(s.cell);
+        if (s.partnerCell < 0 || def.consumeOther() == 0) {
+            return own;
+        }
+        final Object other = level.gradeOf(s.partner);
+        return own == null && other == null ? null : level.grading.merge(own, taken, other, Math.min(def.consumeOther(), CellAccess.layersOf(s.partnerCell)));
     }
 
     private static boolean isAtSelf(final Reaction.Result result) {
@@ -274,8 +288,7 @@ final class Reactions {
         if (level.around.put(x, y, z, result)) {
             return true;
         }
-        if (left < s.layers) {
-            level.write(s.cell, r.gas(), s.layers, left == 0 ? AIR : CellAccess.gas(r.gas(), left));
+        if (left < s.layers && level.write(s.cell, r.gas(), s.layers, left == 0 ? AIR : CellAccess.gas(r.gas(), left))) {
             level.grade(s.cell, grade);
         }
         return false;
