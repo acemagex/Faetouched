@@ -155,6 +155,51 @@ export function longEnough(data: GardenData, plan: Pick<Plan, 'tiles' | 'breed'>
   return Math.ceil(most / 30) * 30
 }
 
+/** A plot that shows a plant's neighbours at work: three of a kind, one it breeds with, a weed and a pest. */
+export function examplePlan(data: GardenData, id: string): Plan {
+  const tiers = [...data.tiers.keys()].sort((a, b) => a - b)
+  const own = data.species.get(id)
+  const tier = tiers.find((t) => t >= (own?.tier ?? 1)) ?? tiers.at(-1) ?? 1
+  const plan: Plan = { size: 7, tier, seconds: 60, watered: true, wild: false, mana: 100, seed: 1, tiles: [], breed: [] }
+  if (!own) return plan
+  const plant = { species: id }
+  plan.tiles.push({ x: 2, z: 2, plant, ring: true }, { x: 3, z: 2, plant }, { x: 2, z: 3, plant }, { x: 5, z: 5, plant: { ...plant, grown: 0.5 } })
+  const partner = [...data.species.keys()].find((o) => childOf(data, id, o) !== undefined)
+  if (partner !== undefined) {
+    plan.tiles.push({ x: 4, z: 2, plant: { species: partner } })
+    plan.breed.push({ a: [3, 2], b: [4, 2] })
+    plan.mana = Math.max(plan.mana, data.settings.prices.brushPerDifficulty * data.species.get(childOf(data, id, partner)!)!.difficulty)
+  }
+  const weed = [...data.weeds.keys()][0]
+  if (weed !== undefined) plan.tiles.push({ x: 2, z: 4, weed })
+  const pest = [...data.pests.keys()][0]
+  if (pest !== undefined) plan.tiles.find((t) => t.x === 5)!.pest = pest
+  plan.seconds = longEnough(data, plan)
+  return plan
+}
+
+/** One line of the story in words. */
+export function said(h: Happening, nameOf: (id: string) => string, typeName: (id: string) => string): string {
+  switch (h.what) {
+    case 'grown':
+      return `${nameOf(h.id)} is fully grown.`
+    case 'dry':
+      return `${nameOf(h.id)} runs dry and stops growing.`
+    case 'died':
+      return `${nameOf(h.id)} dies of thirst.`
+    case 'eaten':
+      return `${nameOf(h.id)} is eaten.`
+    case 'weed':
+      return `${typeName(h.id)} comes up.`
+    case 'bred':
+      return `The brush gives a ${nameOf(h.id)} seed.`
+    case 'won':
+      return `${nameOf(h.id)}, bred here, is fully grown: the garden is won.`
+    case 'harvest':
+      return `${nameOf(h.id)} harvested for ${h.mana ?? 0} mana.`
+  }
+}
+
 // ---- why -----------------------------------------------------------------------------------------------------------
 
 export type Reason = {

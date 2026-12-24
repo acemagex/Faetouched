@@ -200,13 +200,13 @@ export interface Garden {
   weedPlace(id: string): number
 }
 
-/** The garden as the mod would load it with the changes made here. The slow check, whether each tier can begin, is told apart. */
+/** The garden as the mod would load it with the changes made here. */
 export function useGarden(): Garden {
   const texts = useGardenStore((s) => s.texts)
   const items = useGardenStore((s) => s.items)
   return useMemo(() => {
     const { files, broken } = gardenFiles(texts)
-    const { data, findings } = readGarden(files, { begin: false, ...(items ? { isItem: (id: string) => items.has(id) } : {}) })
+    const { data, findings } = readGarden(files, { ...(items ? { isItem: (id: string) => items.has(id) } : {}) })
     const names = language(texts)
     const places = new Map([...data.species.keys()].map((id, k) => [id, k]))
     const weeds = new Map([...data.weeds.keys()].map((id, k) => [id, k]))

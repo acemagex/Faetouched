@@ -1,0 +1,13 @@
+{
+  "names": [
+    {"id":"mypack:dew_cap","key":"trellis.species.mypack.dew_cap","spelled":"Dew Cap"},
+    {"id":"mypack:herbs/dew_cap","key":"trellis.species.mypack.herbs.dew_cap","spelled":"Dew Cap"},
+    {"id":"mypack:herbs/deep/ash-blossom.2","key":"trellis.species.mypack.herbs.deep.ash-blossom.2","spelled":"Ash Blossom 2"},
+    {"id":"dewcap","key":"trellis.species.dewcap","spelled":"Dewcap"},
+    {"id":"mypack:_","key":"trellis.species.mypack._","spelled":"mypack:_"},
+    {"id":"mypack:__twice__under","key":"trellis.species.mypack.__twice__under","spelled":"Twice Under"},
+    {"id":"mypack:a","key":"trellis.species.mypack.a","spelled":"A"},
+    {"id":"mypack:9lives","key":"trellis.species.mypack.9lives","spelled":"9lives"},
+    {"id":"mypack:herbs/","key":"trellis.species.mypack.herbs.","spelled":"mypack:herbs/"}
+  ]
+}

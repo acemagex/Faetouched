@@ -1,0 +1,8 @@
+{
+  "stages": [
+    {"stage":0,"seeds":1,"produce":false},
+    {"stage":1,"seeds":1,"produce":false},
+    {"stage":2,"seeds":1,"produce":false},
+    {"stage":3,"seeds":2,"produce":true}
+  ]
+}

@@ -21,6 +21,7 @@ import { ProfessionsTab } from '@/tabs/professions'
 import { MobsTab } from '@/tabs/mobs'
 import { CastTab } from '@/tabs/cast'
 import { MagicTab } from '@/tabs/magic'
+import { GardenTab } from '@/tabs/garden'
 import { CommandsTab } from '@/tabs/commands'
 import { BoardTab } from '@/tabs/board'
 import { EntryKind } from '@/shared/cast'
@@ -40,6 +41,7 @@ const TABS = [
   { to: '/mobs', label: 'Mobs' },
   { to: '/cast', label: 'Cast & places' },
   { to: '/magic', label: 'Magic' },
+  { to: '/garden', label: 'Garden' },
   { to: '/commands', label: 'Commands' },
   { to: '/board', label: 'Board' },
 ] as const
@@ -352,6 +354,20 @@ export const magicRoute = createRoute({
   component: MagicTab,
 })
 
+export const gardenSearch = z.object({
+  /** The plant whose form and plot are open (absent: the first). */
+  plant: z.string().optional(),
+})
+export type GardenSearch = z.infer<typeof gardenSearch>
+
+/** The plants Trellis grows, edited and previewed. */
+export const gardenRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/garden',
+  validateSearch: gardenSearch,
+  component: GardenTab,
+})
+
 export const commandsSearch = z.object({
   /** Filter text across the command, what it does and its group. */
   q: z.string().optional(),
@@ -373,7 +389,7 @@ export const commandsRoute = createRoute({
 /** The job board between the author, Claude and Antigravity (B-215). */
 export const boardRoute = createRoute({ getParentRoute: () => rootRoute, path: '/board', component: BoardTab })
 
-const routeTree = rootRoute.addChildren([indexRoute, treeRoute, biomesRoute, biomeShotsRoute, machinesRoute, ratiosRoute, modsRoute, questsRoute, mobsRoute, castRoute, magicRoute, commandsRoute, boardRoute])
+const routeTree = rootRoute.addChildren([indexRoute, treeRoute, biomesRoute, biomeShotsRoute, machinesRoute, ratiosRoute, modsRoute, questsRoute, mobsRoute, castRoute, magicRoute, gardenRoute, commandsRoute, boardRoute])
 
 export const router = createRouter({ routeTree })
 
