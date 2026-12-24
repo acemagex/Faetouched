@@ -83,6 +83,7 @@ export const pieceDef = (schemas: SchemaFiles, name: string): Located | undefine
 /** Better words than the schemas' code for what a value may be. */
 export const WORDS: Words = {
   defs: { quantity: 'a rule (a Heddle quantity)', condition: 'a condition (Heddle)', outcome: 'an outcome (Heddle)' },
+  patterns: { '^[a-z0-9_]{1,64}$': 'a word of small letters, digits and _' },
 }
 
 /** `faetouched/cantrip/spell/ember.json` under a data folder, both ways. */
