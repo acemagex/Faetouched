@@ -1,0 +1,90 @@
+---
+title: "Cantrip Data Formats: Making Staves & Gems"
+summary: "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; what each refuses; the broken staff item."
+kind: reference
+status: active
+updated: 2026-12-23
+covers:
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java
+  - suite/cantrip/schemas/rules.schema.json
+depends_on:
+  - suite/cantrip/docs/architecture.md
+---
+# Cantrip Data Formats: Making Staves & Gems
+
+Cantrip makes nothing by itself. It gives Heddle five outcomes, and a pack's own files say when they run: a Stint sequence's `yield`, a loot table, a machine's recipe. Cantrip names no other mod for this, and has no recipe or price of its own.
+
+| Outcome | What it does | What it refuses |
+|---|---|---|
+| `cantrip:make_staff` | Gives a plain staff item its frame and its wood | A staff that has a frame or a wood |
+| `cantrip:carve_glyph` | Carves a glyph on a face | A face that has a glyph; a staff with no face left |
+| `cantrip:enchant_staff` | Puts an enchantment on a staff | A staff that has one |
+| `cantrip:cut_gem` | Cuts raw gems into a spell of their type | A cut the acting player does not know |
+| `cantrip:learn_spell` | Teaches the acting player a cut | Nothing: a cut they know stays known |
+
+**What is made is for good.** A frame, a wood, a glyph, an enchantment and a cut are never made over; only gems are swapped, at the workstation. An outcome that is refused changes nothing and tells the acting player why, over their hotbar. The operator's `/cantrip` commands still write over anything.
+
+## What they work on
+
+Four of them work on **the stacks about to be given**: every staff item among them, or every raw gem of the spell's type. Other stacks are left alone. With `"subject": "<name>"` an outcome works on that one named stack.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:make_staff", "frame": "mypack:tall", "log": "log", "subject": "staff" }
+```
+
+- `frame` (required): a [frame file](data-formats-staff-and-curios.md)'s ID.
+- `wood`: a wood file's ID. Left out, the staff is of plain wood, which gives nothing.
+- `log`, in place of `wood`: the name of the item or block the staff was carved from. The staff is of the wood whose `logs` name it, and of plain wood when none does.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:carve_glyph", "glyph": "mypack:split", "face": 2, "from": "staff" }
+```
+
+- `glyph` (required): a glyph file's ID.
+- `face`: 1 to 4, or a [quantity](../../heddle/docs/index.md) that comes to one. Left out, it is the first face with no glyph. A quantity that comes to anything else carves nothing.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:enchant_staff", "enchantment": "mypack:echo", "from": "staff" }
+```
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:cut_gem", "spell": "mypack:ember", "known": false }
+```
+
+- `spell` (required): the spell to cut into. Each belongs to one gem type at most, so it says which raw gems are cut. The cut gem keeps the raw one's name and whatever other mods put on it.
+- `known`: whether the acting player must know the cut (default true). With false, anyone's rule cuts it, and so does a machine's, which has no player.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:learn_spell", "spell": "mypack:ember" }
+```
+
+`cantrip:learn_spell` works on the rule's acting player and on no stack. What they know is kept through death.
+
+## Working on a staff that was used up
+
+Work that uses up the player's staff and gives a new stack as its result would hand back a bare one. `from` names the staff that was used up: **that staff itself is given in place of the first staff item in the results**, with its gems, its charges, its name and its owner, and with the new part on it. When the work is refused it comes back as it was.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:carve_glyph", "glyph": "mypack:split", "face": 2, "from": "staff", "subject": "carved" }
+```
+
+Here `staff` is what the stint used up and `carved` is its result.
+
+`cantrip:cut_gem` has `from` too, for a raw gem that was used up; the result it replaces is the gem type's cut item. `cantrip:make_staff` has none: it starts from a plain staff item.
+
+The refusal comes at the end of the work. Whatever else the stint used up is gone by then.
+
+## Mistakes in a file
+
+A rule with a missing or unknown setting refuses the file at load, with the reason. Frames, glyphs and the rest are read after rules may be, so a name that no file has is found when the outcome first runs: it does nothing, and says so once in the server's log. The same holds for a `from` or `log` that names nothing, and for an outcome with no staff or raw gem to work on.
+
+## The broken staff
+
+`cantrip:broken_staff` is a plain item for what is left of a staff that broke as it was carved. Cantrip only registers it; a sequence's `remains` gives it, and the pack says what it burns for and what is made of it. Its model shows the game's stick until its own texture is there (`assets/cantrip/textures/item/broken_staff.png`).
