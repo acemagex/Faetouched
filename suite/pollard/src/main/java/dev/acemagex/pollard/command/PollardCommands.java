@@ -54,6 +54,7 @@ public final class PollardCommands {
                 .then(Commands.argument("at", BlockPosArgument.blockPos()).executes(c -> read(c, BlockPosArgument.getLoadedBlockPos(c, "at")))));
         final LiteralArgumentBuilder<CommandSourceStack> fell = Commands.literal("fell");
         for (final Toward way : Toward.values()) {
+            if (way == Toward.AIMED) continue;
             fell.then(Commands.literal(way.getSerializedName())
                     .executes(c -> fell(c, way, seen(c)))
                     .then(Commands.argument("at", BlockPosArgument.blockPos()).executes(c -> fell(c, way, BlockPosArgument.getLoadedBlockPos(c, "at")))));

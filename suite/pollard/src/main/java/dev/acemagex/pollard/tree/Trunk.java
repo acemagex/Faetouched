@@ -5,20 +5,23 @@ import com.dtteam.dynamictrees.block.branch.BranchBlock;
 import com.dtteam.dynamictrees.block.soil.SoilBlock;
 import com.dtteam.dynamictrees.tree.TreeHelper;
 import com.dtteam.dynamictrees.tree.species.Species;
+import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.Lean;
 import dev.acemagex.pollard.rules.TreeRules;
+import dev.acemagex.stint.api.RecordView;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * A Dynamic Trees tree as it stands, known by its lowest trunk block. Reads the world and never loads a chunk. Server
- * thread.
+ * thread, but for what takes any level.
  */
 public record Trunk(ServerLevel level, BlockPos base, BlockState state, BranchBlock wood) {
 
@@ -27,22 +30,35 @@ public record Trunk(ServerLevel level, BlockPos base, BlockState state, BranchBl
 
     /** The tree whose lowest trunk block is here: a branch, with its soil right below it, of a family whose log is one of {@code #minecraft:logs} (a cactus or a giant mushroom of Dynamic Trees Plus is no tree). */
     public static Optional<Trunk> at(final ServerLevel level, final BlockPos base) {
-        if (!level.isLoaded(base)) return Optional.empty();
+        if (!isFoot(level, base)) return Optional.empty();
         final BlockState state = level.getBlockState(base);
-        final BranchBlock wood = wood(state);
+        return Optional.of(new Trunk(level, base.immutable(), state, wood(state)));
+    }
+
+    private static boolean isFoot(final Level level, final BlockPos base) {
+        if (!level.isLoaded(base)) return false;
+        final BranchBlock wood = wood(level.getBlockState(base));
         final BlockPos under = base.below();
-        if (wood == null || !isTimber(wood) || !(level.getBlockState(under).getBlock() instanceof SoilBlock soil) || soil.getTrunkDirection(level, under) != Direction.UP) return Optional.empty();
-        return Optional.of(new Trunk(level, base.immutable(), state, wood));
+        return wood != null && isTimber(wood) && level.getBlockState(under).getBlock() instanceof SoilBlock soil && soil.getTrunkDirection(level, under) == Direction.UP;
+    }
+
+    /** The tree a stint is about. */
+    public static Optional<Trunk> of(final ServerLevel level, final RecordView stint) {
+        return at(level, stint.target().members().get(0));
     }
 
     /** The tree whose trunk was touched: straight down from the touched block, or from the middle of the thick trunk it is the bark of. */
     public static Optional<Trunk> touched(final ServerLevel level, final BlockPos touched) {
+        return foot(level, touched).flatMap(base -> at(level, base));
+    }
+
+    /** The lowest trunk block of the tree whose trunk was touched, on either side of the game. */
+    public static Optional<BlockPos> foot(final Level level, final BlockPos touched) {
         if (!level.isLoaded(touched)) return Optional.empty();
         BlockPos at = TreeHelper.dereferenceTrunkShell(level, touched);
         for (int up = 0; up <= REACH; up++) {
             if (!level.isLoaded(at) || wood(level.getBlockState(at)) == null) return Optional.empty();
-            final Optional<Trunk> here = at(level, at);
-            if (here.isPresent()) return here;
+            if (isFoot(level, at)) return Optional.of(at.immutable());
             at = at.below();
         }
         return Optional.empty();
@@ -75,6 +91,16 @@ public record Trunk(ServerLevel level, BlockPos base, BlockState state, BranchBl
 
     /** The blocks of trunk that stand straight above each other. */
     public int height() {
+        return height(level, base);
+    }
+
+    /** The bark at a trunk's foot as a client sees it; none where no trunk stands. */
+    public static Optional<Bark> seen(final Level level, final BlockPos base) {
+        final BlockState state = level.getBlockState(base);
+        return Optional.ofNullable(wood(state)).map(wood -> new Bark(base, wood.getRadius(state)));
+    }
+
+    public static int height(final Level level, final BlockPos base) {
         int high = 1;
         while (high < TreeRules.TALLEST && wood(level.getBlockState(base.above(high))) != null) high++;
         return high;
@@ -88,6 +114,10 @@ public record Trunk(ServerLevel level, BlockPos base, BlockState state, BranchBl
 
     public ResourceLocation family() {
         return wood.getFamily().getRegistryName();
+    }
+
+    public Bark bark() {
+        return new Bark(base, radius());
     }
 
     public Lean lean() {

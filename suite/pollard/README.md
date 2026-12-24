@@ -1,14 +1,14 @@
 # Pollard
 
-Felling and trimming Dynamic Trees by hand. NeoForge 1.21.1 (`pollard`, package `dev.acemagex.pollard`, version `0.1.0`, MIT).
+Felling and trimming Dynamic Trees by hand. NeoForge 1.21.1 (`pollard`, package `dev.acemagex.pollard`, version `0.2.0`, MIT).
 
-**Status:** the rules and a command. Every tree has a lean, and `/pollard fell` puts a tree down one of four ways, breaking the branches it falls on. The notch, the back cut and the wedges are not built, and the lean is not drawn.
+**Status:** a tree can be felled by hand. Every tree has a lean, read with a plumb line; a notch, a back cut and, against the lean, wedges put it down one of four ways, breaking the branches it falls on. The trees themselves are not drawn leaning, the items have no recipe, and the looks and sounds are placeholders.
 
-Try it as an operator: look at a tree and run `/pollard tree` to read it, then `/pollard fell lean`.
+Try it: take an axe, a plumb line and four felling wedges, hang the plumb line on a trunk with a right-click, then sneak and right-click the trunk with the axe on the side it should fall to.
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.24`, [Dynamic Trees](https://modrinth.com/mod/dynamictrees) `>= 1.7.2`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.24`, Stint `>= 0.17`, [Dynamic Trees](https://modrinth.com/mod/dynamictrees) `>= 1.7.2`
 - **Optional:** None
 
 ## Documentation (`docs/`)

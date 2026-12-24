@@ -1,0 +1,78 @@
+package dev.acemagex.pollard.rules;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import dev.acemagex.stint.api.RecordView;
+import dev.acemagex.stint.api.StepView;
+import java.lang.reflect.Proxy;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
+
+/** What a tree's stint makes of its lean. */
+class WorkedTest {
+
+    private static final ResourceLocation TRACE = ResourceLocation.parse("stint:trace");
+    private static final double NORTH = Direction.NORTH.get3DDataValue();
+
+    private static StepView step(final ResourceLocation type, final OptionalDouble score, final Map<String, Double> numbers) {
+        return (StepView) Proxy.newProxyInstance(WorkedTest.class.getClassLoader(), new Class<?>[] {StepView.class}, (self, method, args) -> switch (method.getName()) {
+            case "type" -> type;
+            case "score" -> score;
+            case "numbers" -> numbers;
+            default -> throw new AssertionError("nobody asks a step for its " + method.getName());
+        });
+    }
+
+    private static Worked worked(final StepView... steps) {
+        return Worked.of((RecordView) Proxy.newProxyInstance(WorkedTest.class.getClassLoader(), new Class<?>[] {RecordView.class}, (self, method, args) -> {
+            if (method.getName().equals("steps")) return List.of(steps);
+            throw new AssertionError("nobody asks a record for its " + method.getName());
+        }));
+    }
+
+    private static StepView mark() {
+        return step(ResourceLocation.parse("stint:mark"), OptionalDouble.of(1), Map.of());
+    }
+
+    private static StepView notch(final double trueness) {
+        return step(TRACE, OptionalDouble.of(trueness), Map.of("face", NORTH));
+    }
+
+    private static StepView saw(final double hinge) {
+        return step(Worked.SAW, OptionalDouble.empty(), Map.of(Worked.HINGE, hinge));
+    }
+
+    @Test
+    void itIsReadFromTheStepsThatTellOfIt() {
+        assertEquals(new Worked(Optional.empty(), 0, 1), worked(mark()));
+        assertEquals(new Worked(Optional.of(Direction.NORTH), 0, 1), worked(mark(), step(TRACE, OptionalDouble.empty(), Map.of("face", NORTH))));
+        assertEquals(new Worked(Optional.of(Direction.NORTH), 0.8, 0.25), worked(mark(), notch(0.8), saw(0.25)));
+        assertEquals(new Worked(Optional.of(Direction.NORTH), 0.8, 1), worked(mark(), notch(0.8), step(Worked.SAW, OptionalDouble.empty(), Map.of())), "a back cut not begun");
+        // paths that lie on no one side, or on the ground, are no notch
+        assertEquals(new Worked(Optional.empty(), 0, 1), worked(step(TRACE, OptionalDouble.of(1), Map.of())));
+        assertEquals(Optional.empty(), worked(step(TRACE, OptionalDouble.of(1), Map.of("face", 1.0))).notch());
+    }
+
+    @Test
+    void theHingeSteersTheFallAndWithoutItTheLeanDoes() {
+        final Lean east = new Lean(5, 1, 0);
+        assertEquals(Direction.EAST, worked(mark(), notch(0), saw(0.1)).falls(east), "a rough notch does not hold 5 degrees");
+        assertEquals(Direction.NORTH, worked(mark(), notch(1), saw(0.1)).falls(east), "a true one does");
+        assertEquals(Direction.EAST, worked(mark(), notch(1), saw(0)).falls(east), "with no hinge nothing does");
+        assertEquals(Direction.EAST, worked(mark()).falls(east), "nor without a notch");
+    }
+
+    @Test
+    void wedgesAreForATreeThatLeansAwayAndStillHasItsHinge() {
+        final Lean south = new Lean(6, 0, 1);
+        assertEquals(4, worked(mark(), notch(1), saw(0.1)).wedges(south));
+        assertEquals(0, worked(mark(), notch(1), saw(0)).wedges(south));
+        assertEquals(0, worked(mark()).wedges(south));
+        assertEquals(0, worked(mark(), notch(1), saw(0.1)).wedges(new Lean(6, 0, -1)));
+    }
+}

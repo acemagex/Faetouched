@@ -1,0 +1,68 @@
+package dev.acemagex.pollard;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.DataResult;
+import dev.acemagex.heddle.rule.Builtins;
+import dev.acemagex.heddle.rule.Reader;
+import dev.acemagex.heddle.rule.TypeLookup;
+import dev.acemagex.heddle.rule.TypeSource;
+import dev.acemagex.pollard.fell.NotchPath;
+import dev.acemagex.pollard.fell.SawStep;
+import dev.acemagex.pollard.fell.WedgesStep;
+import dev.acemagex.pollard.rules.Tool;
+import dev.acemagex.pollard.rules.TreeRules;
+import dev.acemagex.pollard.tree.FellOutcome;
+import dev.acemagex.stint.api.StepType;
+import dev.acemagex.stint.data.Defs.SequenceFile;
+import dev.acemagex.stint.data.Readers;
+import dev.acemagex.stint.data.StintData;
+import dev.acemagex.stint.step.TraceStep;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
+
+/** The files that make a felling, read as the game reads them. A test may name Heddle's and Stint's internals; the jar may not. */
+class ShippedTest {
+
+    private static final Map<ResourceLocation, StepType<?, ?, ?>> TYPES = Map.of(SawStep.ID, new SawStep(), WedgesStep.ID, new WedgesStep(),
+            TraceStep.ID, new TraceStep(id -> id.equals(NotchPath.ID) ? Optional.of(new NotchPath()) : Optional.empty()));
+    private static final ResourceLocation FELL = ResourceLocation.fromNamespaceAndPath("pollard", "fell");
+
+    private static JsonObject file(final String path) throws IOException {
+        return JsonParser.parseString(Files.readString(Path.of(System.getProperty("pollard.data"), "stint", path))).getAsJsonObject();
+    }
+
+    @Test
+    void stintTakesTheSequence() throws IOException {
+        final TypeLookup lookup = new TypeLookup();
+        Builtins.register(lookup);
+        lookup.fixJava();
+        lookup.putSource(new TypeSource("pollard", Map.of(), Map.of(), Map.of(FellOutcome.ID, FellOutcome::parse)));
+        final Readers.Env env = new Readers.Env(new Reader(lookup, null), id -> Optional.ofNullable(TYPES.get(id)), (json, keys, rules) -> DataResult.error(() -> "targets are Heddle's to read"));
+        final List<String> log = new ArrayList<>();
+        final StintData read = StintData.readAll(Map.of(), Map.of(FELL, file("sequence/fell.json")), env, log::add);
+        final SequenceFile sequence = read.sequence(FELL).orElseThrow(() -> new AssertionError(log.toString()));
+        assertEquals(List.of("mark", "notch", "back_cut", "set_wedges", "drive"), sequence.steps().stream().map(step -> step.id()).toList());
+    }
+
+    /** An axe in the hand of one who sneaks: without both, a click on a trunk does what it always did. */
+    @Test
+    void aTreeIsTakenByAnAxeAndASneak() throws IOException {
+        final JsonObject target = file("target/tree.json");
+        assertEquals(FELL.toString(), target.get("sequence").getAsString());
+        for (final String stints : new String[] {"format", "kind", "floor", "sequence", "session"}) assertTrue(target.remove(stints) != null, stints);
+        final TreeRules rules = TreeRules.read(target).getOrThrow();
+        assertEquals(new TreeRules(5, 3, Set.of(), Optional.of(new Tool(ResourceLocation.withDefaultNamespace("axes"), true)), true), rules);
+    }
+}

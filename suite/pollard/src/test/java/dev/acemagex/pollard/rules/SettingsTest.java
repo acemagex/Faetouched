@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.pollard.tree.FellOutcome;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -25,26 +26,29 @@ class SettingsTest {
 
     @Test
     void nothingSaidMeansAnyTreeThickEnough() {
-        assertEquals(new TreeRules(5, 3, Set.of()), tree("{}").getOrThrow());
+        assertEquals(new TreeRules(5, 3, Set.of(), Optional.empty(), false), tree("{}").getOrThrow());
     }
 
     @Test
     void allThatMayBeSaid() {
         final ResourceLocation oak = ResourceLocation.fromNamespaceAndPath("dynamictrees", "oak");
-        assertEquals(new TreeRules(24, 64, Set.of(oak)), tree("{\"min_radius\":24,\"min_height\":64,\"species\":[\"dynamictrees:oak\"]}").getOrThrow());
-        assertEquals(new TreeRules(1, 1, Set.of()), tree("{\"min_radius\":1,\"min_height\":1}").getOrThrow());
+        assertEquals(new TreeRules(24, 64, Set.of(oak), Optional.empty(), false), tree("{\"min_radius\":24,\"min_height\":64,\"species\":[\"dynamictrees:oak\"]}").getOrThrow());
+        final ResourceLocation axes = ResourceLocation.withDefaultNamespace("axes");
+        assertEquals(new TreeRules(5, 3, Set.of(), Optional.of(new Tool(axes, true)), true), tree("{\"with\":\"#minecraft:axes\",\"sneaking\":true}").getOrThrow());
+        assertEquals(Optional.of(new Tool(axes, false)), tree("{\"with\":\"axes\"}").getOrThrow().with());
+        assertEquals(new TreeRules(1, 1, Set.of(), Optional.empty(), false), tree("{\"min_radius\":1,\"min_height\":1}").getOrThrow());
     }
 
     @Test
     void aSlipIsRefused() {
         for (final String bad : new String[] {"{\"min_radius\":0}", "{\"min_radius\":25}", "{\"min_radius\":\"thick\"}", "{\"min_height\":0}", "{\"min_height\":65}",
-                "{\"min_radius\":5.5}", "{\"species\":[\"not an id\"]}", "{\"radius\":5}"}) {
+                "{\"min_radius\":5.5}", "{\"species\":[\"not an id\"]}", "{\"radius\":5}", "{\"with\":\"An Axe\"}", "{\"with\":\"##axes\"}", "{\"sneaking\":1}"}) {
             assertTrue(tree(bad).isError(), bad + " was taken");
         }
     }
 
     @Test
-    void theFallIsOneOfSixWords() {
+    void theFallIsOneOfSevenWords() {
         assertEquals(Toward.LEAN, ((FellOutcome) fell("{\"type\":\"pollard:fell\"}").getOrThrow()).toward());
         for (final Toward way : Toward.values()) {
             assertEquals(way, ((FellOutcome) fell("{\"type\":\"pollard:fell\",\"toward\":\"" + way.getSerializedName() + "\"}").getOrThrow()).toward());
@@ -62,5 +66,6 @@ class SettingsTest {
         assertEquals(Direction.WEST, Toward.LEAN.from(west, Direction.EAST));
         assertEquals(Direction.EAST, Toward.AWAY.from(west, Direction.EAST));
         assertEquals(Direction.WEST, Toward.AWAY.from(west, null));
+        assertEquals(Direction.WEST, Toward.AIMED.from(west, Direction.EAST));
     }
 }

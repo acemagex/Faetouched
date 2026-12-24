@@ -1,0 +1,10 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "notch", "type": "stint:trace",
+      "settings": { "path": { "type": "pollard:notch" }, "tolerance": 0.09, "complete": 0.9, "look": { "guide_colour": 3237143216, "stroke_colour": 4029684236, "width": 0.05 } } },
+    { "id": "back_cut", "type": "pollard:saw", "settings": { "tool": "#minecraft:axes" } },
+    { "id": "set_wedges", "type": "pollard:wedges", "input": { "item": "pollard:felling_wedge", "count": 1, "returns": "on_complete" } },
+    { "id": "drive", "type": "stint:hammer",
+      "settings": { "props": "set_wedges", "tool": { "mines": "minecraft:oak_log" }, "wedge": { "ring_sound": "pollard:wedge" }, "blow_sound": "pollard:wedge", "pop_sound": "pollard:creak" } } ],
+  "yield": [ { "run": { "type": "pollard:fell", "toward": "aimed" } } ] }

@@ -2,15 +2,19 @@ package dev.acemagex.pollard.tree;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.RuleReader;
 import dev.acemagex.heddle.api.TargetId;
+import dev.acemagex.pollard.rules.Keys;
 import dev.acemagex.pollard.rules.Toward;
+import dev.acemagex.pollard.rules.Worked;
+import dev.acemagex.stint.api.StintApi;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -19,19 +23,19 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * {@code pollard:fell}: fells the tree the question is about (its target, else the trunk at its position) one way:
- * {@code "toward"} is {@code north}, {@code east}, {@code south}, {@code west}, {@code lean} (where it leans; the default)
- * or {@code away} (the way the player faces). Where no tree stands nothing happens.
+ * {@code "toward"} is {@code north}, {@code east}, {@code south}, {@code west}, {@code lean} (where it leans; the default),
+ * {@code away} (the way the player faces) or {@code aimed} (what the notch and the hinge of its stint make of its lean).
+ * Where no tree stands nothing happens.
  */
 public record FellOutcome(Toward toward, JsonElement source) implements Outcome {
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("pollard", "fell");
 
+    private static final Set<String> KEYS = Set.of("type", "toward");
+    private static final Codec<Toward> TOWARD = Toward.CODEC.optionalFieldOf("toward", Toward.LEAN).codec();
+
     public static DataResult<Outcome> parse(final JsonObject settings, final RuleReader reader) {
-        for (final String key : settings.keySet()) {
-            if (!key.equals("type") && !key.equals("toward")) return DataResult.error(() -> "unknown key \"" + key + "\" (this outcome reads toward)");
-        }
-        final JsonElement toward = settings.get("toward");
-        return (toward == null ? DataResult.success(Toward.LEAN) : Toward.CODEC.parse(JsonOps.INSTANCE, toward)).map(t -> new FellOutcome(t, settings));
+        return Keys.read(settings, KEYS, TOWARD).map(t -> new FellOutcome(t, settings));
     }
 
     @Override
@@ -40,7 +44,9 @@ public record FellOutcome(Toward toward, JsonElement source) implements Outcome 
         final Optional<BlockPos> at = ctx.target().<BlockPos>flatMap(t -> t.identity().id() instanceof TargetId.AtBlock b ? Optional.of(b.pos()) : Optional.empty()).or(ctx::position);
         final ServerPlayer actor = ctx.actor().orElse(null) instanceof ServerPlayer p ? p : null;
         at.flatMap(pos -> Trunk.touched(level, pos)).ifPresent(tree -> {
-            final Direction way = toward.from(tree.lean(), actor == null ? null : actor.getDirection());
+            final Optional<Direction> aimed = toward != Toward.AIMED ? Optional.empty()
+                    : ctx.target().flatMap(t -> StintApi.records(level.getServer()).get(t.identity())).map(stint -> Worked.of(stint).falls(tree.lean()));
+            final Direction way = aimed.orElseGet(() -> toward.from(tree.lean(), actor == null ? null : actor.getDirection()));
             Felling.fell(tree, way, actor, ID).ifPresent(why -> {
                 if (actor != null) actor.displayClientMessage(why, true);
             });

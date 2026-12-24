@@ -31,6 +31,13 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
+modId="stint"
+type="required"
+versionRange="[0.17,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
 modId="dynamictrees"
 type="required"
 versionRange="[1.7.2,)"

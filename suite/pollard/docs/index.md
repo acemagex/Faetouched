@@ -1,6 +1,6 @@
 ---
 title: "Pollard Documentation"
-summary: "Standalone technical documentation for Pollard (0.1.0): a Dynamic Trees tree as a target, its lean, and an outcome that fells it one of four ways."
+summary: "Standalone technical documentation for Pollard (0.2.0): felling a Dynamic Trees tree by hand with a notch, a back cut and wedges, and the way it falls."
 kind: router
 status: active
 updated: 2026-12-23
@@ -9,7 +9,7 @@ covers:
   - suite/pollard/build.gradle
 ---
 
-# Pollard (`0.1.0`)
+# Pollard (`0.2.0`)
 
 Felling Dynamic Trees by hand for NeoForge 1.21.1 (`pollard`, `dev.acemagex.pollard`, MIT).
 

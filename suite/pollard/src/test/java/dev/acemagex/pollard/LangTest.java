@@ -15,10 +15,11 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** No player reads a raw key: every text the code asks for stands in the language file. */
+/** No player reads a raw key: every text the code and the sounds ask for stands in the language file, and so does each item's name. */
 class LangTest {
 
-    private static final Pattern KEY = Pattern.compile("\"(pollard[.][a-z_.]+)\"");
+    private static final Path ASSETS = Path.of(System.getProperty("pollard.assets"));
+    private static final Pattern KEY = Pattern.compile("\"((?:subtitles[.])?pollard[.][a-z_.]+)\"");
 
     @Test
     void everyTextHasItsWords() throws IOException {
@@ -36,7 +37,13 @@ class LangTest {
         for (int point = 0; point < 8; point++) asked.add("pollard.point." + point);
         for (final String way : new String[] {"north", "east", "south", "west"}) asked.add("pollard.way." + way);
 
-        final JsonObject words = JsonParser.parseString(Files.readString(Path.of(System.getProperty("pollard.lang")))).getAsJsonObject();
+        final Matcher subtitles = KEY.matcher(Files.readString(ASSETS.resolve("sounds.json")));
+        while (subtitles.find()) asked.add(subtitles.group(1));
+        try (Stream<Path> items = Files.list(ASSETS.resolve("models/item"))) {
+            items.forEach(f -> asked.add("item.pollard." + f.getFileName().toString().replace(".json", "")));
+        }
+
+        final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         assertEquals(asked, new TreeSet<>(words.keySet()));
     }
 }

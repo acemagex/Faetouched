@@ -1,0 +1,237 @@
+package dev.acemagex.pollard.fell;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.pollard.item.PollardSounds;
+import dev.acemagex.pollard.rules.Bark;
+import dev.acemagex.pollard.rules.Keys;
+import dev.acemagex.pollard.rules.Saw;
+import dev.acemagex.pollard.rules.Tool;
+import dev.acemagex.pollard.rules.Worked;
+import dev.acemagex.pollard.tree.Trunk;
+import dev.acemagex.stint.api.StepAct;
+import dev.acemagex.stint.api.StepContext;
+import dev.acemagex.stint.api.StepFormat;
+import dev.acemagex.stint.api.StepSettings;
+import dev.acemagex.stint.api.StepType;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * {@code pollard:saw}: the back cut, made from the side opposite the notch while a button is held. Let go too early the tree
+ * stands and may be sawn on; let go while the trunk creaks and the cut is made, a hinge left to steer the fall; hold on and
+ * the hinge is gone. All of it follows from when the hold began ({@link Saw}): the server does nothing between the press, the
+ * creak and the letting go.
+ */
+public final class SawStep implements StepType<SawStep.Settings, SawStep.State, SawStep.Hold> {
+
+    public static final ResourceLocation ID = Worked.SAW;
+
+    static final String DONE = "done";
+    static final String WHOLE = "whole";
+    static final String START = "start";
+    static final String SIDE = "side";
+
+    private static final long STILL = -1;
+    private static final ResourceLocation CREAKS = ResourceLocation.fromNamespaceAndPath("pollard", "saw/creaks");
+    private static final ResourceLocation GONE = ResourceLocation.fromNamespaceAndPath("pollard", "saw/gone");
+    private static final Set<String> KEYS = Set.of("tool");
+
+    /** What the sawing hand must hold; any hand when nothing is named. */
+    public record Settings(Optional<Tool> tool) {
+        private static final Codec<Settings> CODEC = RecordCodecBuilder.create(i -> i.group(Tool.CODEC.optionalFieldOf("tool").forGetter(Settings::tool)).apply(i, Settings::new));
+    }
+
+    /**
+     * @param done  the ticks sawn before the hold there is now, or in all when nobody saws
+     * @param whole the ticks it takes to saw right through; 0 before the step has begun
+     * @param start when the hold began, {@link #STILL} when nobody saws
+     * @param side  the side it is sawn from
+     */
+    public record State(int done, int whole, long start, Direction side) {
+        private static final State NONE = new State(0, 0, STILL, Direction.NORTH);
+        private static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf(DONE).forGetter(State::done),
+                Codec.INT.fieldOf(WHOLE).forGetter(State::whole),
+                Codec.LONG.fieldOf(START).forGetter(State::start),
+                Direction.CODEC.fieldOf(SIDE).forGetter(State::side)).apply(i, State::new));
+
+        boolean sawing() {
+            return start != STILL;
+        }
+
+        Saw saw() {
+            return new Saw(done, whole, start);
+        }
+
+        State from(final long now) {
+            return new State(done, whole, now, side);
+        }
+
+        State still(final int ticks) {
+            return new State(ticks, whole, STILL, side);
+        }
+    }
+
+    /** The button went down on the cut, or up again. The server's own, from {@link SawPicks}. */
+    public enum Hold { PRESSED, LET_GO }
+
+    private static final StepFormat<State> STATE = StepFormat.of(State.CODEC, () -> State.NONE);
+    private static final StreamCodec<RegistryFriendlyByteBuf, Hold> NO_WIRE = StreamCodec.of(
+            (buf, hold) -> { throw new UnsupportedOperationException("a hold of the saw is never sent"); },
+            buf -> { throw new UnsupportedOperationException("a hold of the saw is never read from a client"); });
+
+    @Override
+    public DataResult<Settings> settings(final StepSettings in) {
+        return Keys.read(in.json(), KEYS, Settings.CODEC);
+    }
+
+    @Override
+    public StepFormat<State> state() {
+        return STATE;
+    }
+
+    @Override
+    public StreamCodec<RegistryFriendlyByteBuf, Hold> acts() {
+        return NO_WIRE;
+    }
+
+    @Override
+    public Class<Hold> actType() {
+        return Hold.class;
+    }
+
+    @Override
+    public void begin(final StepContext<Settings, State> ctx) {
+        final Optional<Trunk> tree = Trunk.of(ctx.level(), ctx.record());
+        if (tree.isEmpty()) return;
+        // with no notch cut, from where the player stands
+        final Direction side = Worked.of(ctx.record()).notch().map(Direction::getOpposite)
+                .orElseGet(() -> ctx.player().map(p -> tree.get().bark().before(p.position())).orElse(Direction.NORTH));
+        ctx.state(new State(0, Saw.whole(tree.get().radius()), STILL, side));
+        ctx.touch();
+        ctx.player().ifPresent(p -> p.displayClientMessage(Component.translatable("pollard.saw.begin"), true));
+    }
+
+    @Override
+    public void act(final StepAct<Settings, State, Hold> act) {
+        final StepContext<Settings, State> ctx = act.ctx();
+        if (ctx.state().whole() == 0) begin(ctx);
+        final State state = ctx.state();
+        if (state.whole() == 0) return;
+        if (act.act() == Hold.PRESSED) press(ctx, state);
+        else if (state.sawing()) letGo(ctx, state);
+    }
+
+    private static void press(final StepContext<Settings, State> ctx, final State state) {
+        if (state.sawing()) return;
+        final Optional<Tool> tool = ctx.settings().tool();
+        if (tool.isPresent() && ctx.player().filter(p -> tool.get().is(p.getMainHandItem())).isEmpty()) {
+            ctx.refuse(Component.translatable("pollard.saw.tool"));
+            return;
+        }
+        final State next = state.from(ctx.now());
+        ctx.state(next);
+        ctx.touch();
+        ctx.choreograph(CREAKS, (int) (next.saw().creaks() - ctx.now()), new CompoundTag());
+    }
+
+    private static void letGo(final StepContext<Settings, State> ctx, final State state) {
+        final Saw saw = state.saw();
+        ctx.state(state.still(saw.done(ctx.now())));
+        ctx.touch();
+        switch (saw.wood(ctx.now())) {
+            case HOLDS -> { }
+            case CREAKS -> through(ctx, 1);
+            case GONE -> through(ctx, 0);
+        }
+    }
+
+    /** The back cut is made: it wears the tool as much as Dynamic Trees has chopping wear an axe by a trunk's thickness. */
+    private static void through(final StepContext<Settings, State> ctx, final double score) {
+        ctx.player().ifPresent(p -> Trunk.of(ctx.level(), ctx.record()).ifPresent(tree -> p.getMainHandItem().hurtAndBreak(Math.max(1, tree.radius() / 2), p, EquipmentSlot.MAINHAND)));
+        ctx.pass(score);
+    }
+
+    @Override
+    public void choreographyEnded(final StepContext<Settings, State> ctx, final ResourceLocation moment) {
+        final State state = ctx.state();
+        if (!state.sawing()) return;
+        if (ctx.player().isEmpty()) {
+            left(ctx);
+        } else if (moment.equals(CREAKS)) {
+            creak(ctx, state);
+            ctx.choreograph(GONE, (int) Math.max(0, state.saw().gone() - ctx.now()), new CompoundTag());
+        } else if (moment.equals(GONE)) {
+            ctx.state(state.still(state.whole()));
+            through(ctx, 0);
+        }
+    }
+
+    private static void creak(final StepContext<Settings, State> ctx, final State state) {
+        Trunk.of(ctx.level(), ctx.record()).ifPresent(tree -> {
+            final Vec3 at = tree.bark().at(state.side(), 0, Bark.BACK, 0);
+            ctx.level().playSound(null, at.x, at.y, at.z, PollardSounds.CREAK.get(), SoundSource.BLOCKS, 1.5F, 1F);
+            ctx.level().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, tree.state()), at.x, at.y, at.z, 12, 0.1, 0.1, 0.1, 0.05);
+        });
+    }
+
+    /** Whoever saws goes: what they sawed stays, and the hinge with it, so a tree never falls with nobody at it. */
+    @Override
+    public void left(final StepContext<Settings, State> ctx) {
+        final State state = ctx.state();
+        if (state.sawing()) ctx.state(state.still(Math.min(state.whole() - 1, state.saw().done(ctx.now()))));
+    }
+
+    /** A hold nobody ended, as when the server stopped in the middle of it, counts for nothing. */
+    @Override
+    public void resumed(final StepContext<Settings, State> ctx) {
+        final State state = ctx.state();
+        if (state.whole() == 0) begin(ctx);
+        else if (state.sawing()) ctx.state(state.still(state.done()));
+    }
+
+    @Override
+    public Map<String, Double> numbers(final Settings settings, final State state) {
+        return state.whole() == 0 ? Map.of() : Map.of(Worked.HINGE, 1 - state.done() / (double) state.whole());
+    }
+
+    @Override
+    public Optional<CompoundTag> shown(final StepContext<Settings, State> ctx) {
+        final State state = ctx.state();
+        if (state.whole() == 0) return Optional.empty();
+        final CompoundTag out = new CompoundTag();
+        out.putInt(DONE, state.done());
+        out.putInt(WHOLE, state.whole());
+        out.putLong(START, state.start());
+        out.putInt(SIDE, state.side().get3DDataValue());
+        return Optional.of(out);
+    }
+
+    /** What a client holds of a back cut, read back. */
+    public record Shown(Saw saw, boolean sawing, Direction side) {
+
+        public static Optional<Shown> read(final Optional<CompoundTag> shown) {
+            return shown.filter(t -> t.getInt(WHOLE) > 0).map(t -> new Shown(new Saw(t.getInt(DONE), t.getInt(WHOLE), t.getLong(START)), t.getLong(START) != STILL,
+                    Direction.from3DDataValue(t.getInt(SIDE))));
+        }
+
+        /** How much of the hinge is left at this moment. */
+        public double hinge(final double now) {
+            return sawing ? saw.hinge(now) : 1 - saw.done() / (double) saw.whole();
+        }
+    }
+}

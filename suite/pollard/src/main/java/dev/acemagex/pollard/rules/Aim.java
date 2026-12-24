@@ -46,11 +46,20 @@ public record Aim(Lean lean, Direction toward, double trueness) {
         return ROUGH_HOLDS + (TRUE_HOLDS - ROUGH_HOLDS) * trueness;
     }
 
+    /** How strongly its lean still pulls it round to a side: 1 with the roughest notch, 0 once the notch holds it (or where it never leaned that far). */
+    public double pulled() {
+        final double most = Math.abs(aside()) - ROUGH_HOLDS;
+        return most <= 0 ? 0 : Math.max(0, (Math.abs(aside()) - holds()) / most);
+    }
+
+    /** The side its lean pulls it round to where the notch does not hold it. */
+    public Direction round() {
+        return aside() > 0 ? toward.getClockWise() : toward.getCounterClockWise();
+    }
+
     /** Where it goes over while the hinge is whole: where it was aimed, or round to the side its lean pulls it to. */
     public Direction falls() {
-        final double aside = aside();
-        if (Math.abs(aside) <= holds()) return toward;
-        return aside > 0 ? toward.getClockWise() : toward.getCounterClockWise();
+        return Math.abs(aside()) <= holds() ? toward : round();
     }
 
     /** Where it goes over once the hinge is sawn through: the way it leans, whatever the notch says. */

@@ -4,9 +4,17 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.TestSwitch;
 import dev.acemagex.pollard.command.PollardCommands;
+import dev.acemagex.pollard.fell.NotchPath;
+import dev.acemagex.pollard.fell.SawPicks;
+import dev.acemagex.pollard.fell.SawStep;
+import dev.acemagex.pollard.fell.WedgesPicks;
+import dev.acemagex.pollard.fell.WedgesStep;
+import dev.acemagex.pollard.item.PollardItems;
+import dev.acemagex.pollard.item.PollardSounds;
 import dev.acemagex.pollard.test.Rows;
 import dev.acemagex.pollard.tree.FellOutcome;
 import dev.acemagex.pollard.tree.TreeKind;
+import dev.acemagex.stint.api.RegisterStintEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -16,8 +24,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.slf4j.Logger;
 
 /**
- * Pollard's entry on both sides: a Dynamic Trees tree as a target, and an outcome that fells it one way
- * (docs/index.md). It listens to no tick: while nobody fells a tree it does nothing.
+ * Pollard's entry on both sides: a Dynamic Trees tree as a target, the steps that fell it by hand, and an outcome that lets
+ * it fall one way (docs/index.md). On the server it listens to no tick: while nobody fells a tree it does nothing.
  */
 @Mod(Pollard.MOD_ID)
 public final class Pollard {
@@ -26,10 +34,19 @@ public final class Pollard {
     private static final Logger LOG = LogUtils.getLogger();
 
     public Pollard(final IEventBus modBus, final ModContainer container) {
+        PollardItems.register(modBus);
+        PollardSounds.register(modBus);
         modBus.addListener(RegisterHeddleEvent.class, e -> {
             e.targetKind(TreeKind.ID, new TreeKind());
             e.outcome(FellOutcome.ID, FellOutcome::parse);
+            e.pickHandler(SawPicks.SCENE, new SawPicks());
+            e.pickHandler(WedgesPicks.SCENE, new WedgesPicks());
             if (TestSwitch.on()) e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "test"), Rows::guard);
+        });
+        modBus.addListener(RegisterStintEvent.class, e -> {
+            e.tracePath(NotchPath.ID, new NotchPath());
+            e.stepType(SawStep.ID, new SawStep());
+            e.stepType(WedgesStep.ID, new WedgesStep());
         });
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> PollardCommands.register(e.getDispatcher()));
         LOG.info("Pollard {} loaded", container.getModInfo().getVersion());
