@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-24",
-  "doc_count": 341,
-  "total_kb": 2194.6,
+  "doc_count": 342,
+  "total_kb": 2199.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1352,7 +1352,9 @@
         "knowledge/gameplay/professions/bows-by-the-bend.md",
         "knowledge/gameplay/professions/vein-by-ear.md"
       ],
-      "used_by": [],
+      "used_by": [
+        "knowledge/gameplay/professions/leaning-trees-drawn.md"
+      ],
       "related_by": [
         "knowledge/gameplay/professions/grades-by-craft.md"
       ]
@@ -1439,8 +1441,8 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5636,
-      "kb": 5.5,
+      "bytes": 5813,
+      "kb": 5.7,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1456,6 +1458,27 @@
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/textiles.md"
       ]
+    },
+    "knowledge/gameplay/professions/leaning-trees-drawn.md": {
+      "id": "knowledge/gameplay/professions/leaning-trees-drawn.md",
+      "title": "Leaning Trees, Drawn (Trial)",
+      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "bytes": 4152,
+      "kb": 4.1,
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/felling-by-the-lean.md"
+      ],
+      "relates_to": [
+        "knowledge/lessons/client-drawing.md",
+        "suite/pollard/docs/index.md"
+      ],
+      "used_by": [],
+      "related_by": []
     },
     "knowledge/gameplay/professions/reusable-patterns.md": {
       "id": "knowledge/gameplay/professions/reusable-patterns.md",
@@ -2781,8 +2804,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 2397,
-      "kb": 2.3,
+      "bytes": 2843,
+      "kb": 2.8,
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -2793,7 +2816,9 @@
         "knowledge/lessons/suite-and-testing.md"
       ],
       "used_by": [],
-      "related_by": []
+      "related_by": [
+        "knowledge/gameplay/professions/leaning-trees-drawn.md"
+      ]
     },
     "knowledge/lessons/gases-prototype.md": {
       "id": "knowledge/lessons/gases-prototype.md",
