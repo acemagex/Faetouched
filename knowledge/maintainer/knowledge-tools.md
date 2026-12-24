@@ -3,9 +3,10 @@ title: Knowledge & Session Tools
 summary: Canonical doc/repo verification (verify.js, check-knowledge-v2.js), where-said and open-items drift tools, ID guard, command checks, and Claude Code plugins.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - .claude/knowledge.json
+  - tools/stale-pages*
   - tools/check-mods.js
   - tools/where-said.js
   - tools/open-items.js
@@ -24,11 +25,15 @@ relates_to:
 
 Every contributor and CI check relies on cross-platform Node verifiers ([ADR 0018](../decisions/0018-knowledge-v2-fractal-architecture.md)):
 
-- **`node tools/verify.js [--changed] [--ci --public]`:** Full 11-check verification suite covering strict docs (`check-docs.js --strict`), Knowledge v2 invariants (`check-knowledge-v2.js`), generated indexes, mod dependencies/tiers/`.pw.toml` (`check-mods.js`), repo hygiene, secrets, registry IDs, KubeJS lint, commands sync, suite schemas/typings, and Antigravity rule twins.
+- **`node tools/verify.js [--changed] [--ci --public]`:** Full verification suite covering strict docs (`check-docs.js --strict`), Knowledge v2 invariants (`check-knowledge-v2.js`), generated indexes, mod dependencies/tiers/`.pw.toml` (`check-mods.js`), repo hygiene, secrets, registry IDs, KubeJS lint, commands sync, suite schemas/typings, and Antigravity rule twins.
 - **`node tools/check-knowledge-v2.js`:** Strict validator (also run inside `verify.js`) enforcing bounded-fractal v2 frontmatter, byte budgets, max directory depth `<= 3`, folder `index.md` coverage, live `covers:` globs, zero deprecated live docs, and standalone `suite/` purity.
 - **`node tools/where-said.js <term>... [--all] [--expect-none]`:** Searches `knowledge/` (excluding `archive/` and `lessons/archive/` unless `--history`), `.claude/rules/`, `AGENTS.md`, `CLAUDE.md`, and companion plugin docs when a decision changes wording. Also `git grep` `suite/` and `minecraft/kubejs/` on code renames (`where-said.js` intentionally scopes to docs/rules).
 - **`node tools/open-items.js list|match|mark`:** Tracks open GitHub Issues (`--kind issue`), `now.md` items, `Open questions` bullets, and pending markers (`untested`, `unconfirmed`) with `git blame` dates, matching them against post-dated session digests.
 - **`node tools/check-issues.js`:** Checks that every link in an open issue reaches a live file (issues need full `https://github.com/...` links) and that triaged issues carry one `type:`, `status:` and `area:` label. Runs weekly and after doc changes on `main` (`.github/workflows/issues.yml`), never as a pull request gate.
+- **`node tools/stale-pages.js`:** Finds live pages and open issues that name what is gone, call open what is done, or disagree with the code (rules at the top of the tool; options in [COMMANDS.md](../../COMMANDS.md)). `SURE` is proved by the machine; `look` needs a reader (3 of 48 were right as they stood in the first report).
+  - Mend the page. A finding that is right as it stands goes in `tools/stale-pages-accepted.json` with the reason; an entry that meets nothing any more is reported.
+  - To watch another number, add it to `tools/stale-pages-facts.js` with the file that owns it. `node tools/test-stale-pages.js` holds a planted fault and look-alikes for every rule.
+  - **Reading pass**, for what no rule can prove: `pairs` lists pages that share a subject, readers (at most four at once) write one finding a line with both quotes, and `quotes` strikes out any that isn't in its file. Judge a sample before mending. The first report, with the brief: [2026-12-24](../../reference/research/2026-12-24-knowledge-findings.md).
 - **Local legacy `tools/check-knowledge.ps1`:** Kept only for backwards compatibility with older local Claude Code plugin hooks; all repository verification checks (including missing required dependencies, `testpack-tiers.json` parity, `sources.json` lag, and untracked `.pw.toml` files) now run cross-platform inside `node tools/verify.js`.
 
 ## ID Guard & Command Checks (`.claude/knowledge.json`)
@@ -38,12 +43,12 @@ Every contributor and CI check relies on cross-platform Node verifiers ([ADR 001
   - Node/PowerShell generator scripts bypass Write/Edit hooks, so confirm IDs before running them (`tools/id-check.js` in `verify.js` catches any slips at commit/PR time).
 - **Command checks (`commandChecks`):** Regex guards (`block` or `warn`, optionally scoped to `Bash` or `PowerShell` with `ignoreCase`) enforcing shell/git traps mechanically.
   - Use `[ \t]+` instead of `\s+` so patterns do not match across newlines; edit `.claude/knowledge.json` surgically instead of re-serializing.
-  - Workflow for adding/changing a check: add positive + look-alike cases to `tools/test-command-checks.js`, run it, run `node tools/agents-rules.js --write` to sync `.agents/rules/command-checks.md`, and commit both.
+  - Workflow for adding/changing a check: add positive + look-alike cases to `tools/test-command-checks.js`, run it, run `node tools/agents-rules.js` to sync `.agents/rules/command-checks.md`, and commit both.
 
 ## Session Lifecycle, Game Watch & Lessons Routing
 
 - **Session integrity ([ADR 0009](../decisions/0009-session-integrity.md)):** The `[session]` note runs at session start, after `/clear`, and after 6 idle hours, reporting git state, hook status, plugin health, and `now.md` age across this repo and `<claude-mods>`. Keep `knowledge/now.md` concise (`<= 60` lines, `<= 8` active items).
-- **Lessons routing:** Put new lessons in the narrowest home first ([Lessons](../lessons/index.md)): command check → path-scoped lesson under `knowledge/lessons/` → owning doc's Invariants → always-loaded core lesson (`shells-and-git.md`, `agent-tools.md`, `pack.md`). Run `node tools/agents-rules.js --write` after editing `.claude/rules/` or command checks.
+- **Lessons routing:** Put new lessons in the narrowest home first ([Lessons](../lessons/index.md)): command check → path-scoped lesson under `knowledge/lessons/` → owning doc's Invariants → always-loaded core lesson (`shells-and-git.md`, `agent-tools.md`, `pack.md`). Run `node tools/agents-rules.js` after editing `knowledge/lessons/` or command checks (it writes `.claude/rules/`).
 - **Game watch (`.claude/game-watch.json`):** Watches KubeJS logs, script lines in `latest.log`, and crash reports during playtests (`/game`, `/game clear`); reports unreadable or `> 4 MB` logs once in a `[game]` note.
 - **Author-only slash commands:** `/knowledge`, `/verify-concept`, `/handoff`, `/route chart`, `/game`, and `/companion` are invoked directly by the user in Claude Code (not callable by models).
 - **Desktop session RAM:** Each open unarchived desktop session holds ~200–400 MB; archiving a parent session also archives its nested child sessions.

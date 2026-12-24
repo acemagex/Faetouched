@@ -3,7 +3,7 @@ title: Tester Pack Releases
 summary: Building and publishing self-updating packwiz releases (with bundled suite and Fixes jars) for playtesters, local testing, and sync troubleshooting.
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - tools/testpack.js
   - tools/testpack.json
@@ -19,7 +19,7 @@ relates_to:
 
 Playtesters run a Prism Launcher instance that syncs a packwiz release before every launch ([ADR 0014](../decisions/0014-tester-pack-on-packwiz.md)). Releases publish to the public [acemagex/faetouched-testpack](https://github.com/acemagex/faetouched-testpack) repository, configured locally as `releaseDir` (`<releaseDir>`) in `tools/testpack.json`. That repository's `README.md` holds player install instructions: in Prism, Add Instance → Import, with the zip link in the [pack README](../../README.md).
 
-> **Contributors setting up an editable dev instance:** Do not edit files inside a `faetouched-testpack` Prism instance (packwiz overwrites `kubejs/` and `config/` on launch). Instead, clone `acemagex/Faetouched` directly into Prism's `instances/` folder and run `node tools/dev-setup.js` — it syncs third-party mods in **mods-only** mode, builds and installs `Faetouched Fixes` and all 8 `suite/` jars, and creates a starter `instance.cfg` without an auto-updater pre-launch command.
+> **Contributors setting up an editable dev instance:** Do not edit files inside a `faetouched-testpack` Prism instance (packwiz overwrites `kubejs/` and `config/` on launch). Instead, clone `acemagex/Faetouched` directly into Prism's `instances/` folder and run `node tools/dev-setup.js` — it syncs third-party mods in **mods-only** mode, builds and installs `Faetouched Fixes` and the `suite/` jars, and creates a starter `instance.cfg` without an auto-updater pre-launch command.
 
 ## Publishing an Update
 
@@ -28,7 +28,7 @@ Releases build strictly from a committed git ref (`HEAD` by default, or `--ref <
 1. **Rebuild and install custom mods if changed:**
    - Every active mod in `suite/` (`suiteJarEntry`) and [Faetouched Fixes](../../fixes/docs/index.md) (`fixesJarEntry`) ships as a plain jar inside the release because they have no third-party download host.
    - `tools/testpack.js` enforces two release gates automatically:
-     - **Source-stamp check:** Every bundled suite jar must match the commit's `suite/` tree (excluding `suite/spike/`), and the Fixes jar must match `<ref>:fixes`. Rebuild and install (`node tools/suite.js check` + `install`, `node tools/fixes.js check` + `install`) and update `reference/modlist.csv` before cutting a release.
+     - **Source-stamp check:** Every bundled suite jar must match the commit's `suite/` tree, and the Fixes jar must match `<ref>:fixes`. Rebuild and install (`node tools/suite.js check` + `install`, `node tools/fixes.js check` + `install`) and update `reference/modlist.csv` before cutting a release.
      - **Completeness guard (`checkRequiredCustomMods`):** Refuses to build if any active suite mod (where `!notInstalled`) or Faetouched Fixes is missing from the release bundle.
 2. **Commit all pack changes first** (including `reference/modlist.csv` and `minecraft/mods/.index/*.pw.toml`).
 3. **Preview with `--dry-run`:**

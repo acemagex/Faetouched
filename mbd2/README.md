@@ -123,5 +123,4 @@ node tools/mbd2-gen.js --decode <file> print any .sm/.cm/NBT file as a tree with
 
 MBD2 loads `minecraft/ldlib2/assets/mbd2/`. A new machine, a removed one or a changed id needs a full restart;
 edits to states, renderers, traits and kinetic settings reload with `/mbd2 reload_machine_projects` (singleplayer,
-permission level 2); `blockProperties` need a restart. New machine items show in EMI only after
-`/emiacc reload --force`.
+permission level 2); `blockProperties` need a restart.

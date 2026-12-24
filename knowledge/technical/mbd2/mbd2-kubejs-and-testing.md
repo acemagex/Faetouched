@@ -3,7 +3,7 @@ title: MBD2 KubeJS & Testing
 summary: Multiblocked2 KubeJS builders, MBDMachineEvents, setCanceled(true) cancellation rule, traits, recipe schemas, creative tabs, reloading, and save safety.
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 relates_to:
   - knowledge/technical/mbd2/mbd2-machine-design.md
   - knowledge/technical/mbd2/mbd2-file-format.md
@@ -38,13 +38,13 @@ Keyed by machine definition ID (`MBDMachineEvents.onTick('faetouched:<id>', e =>
 
 ## Writing MBD2 Recipes From KubeJS
 
-Each registered `.rt` recipe type gets a zero-argument fluent KubeJS schema under its ID (`MBDKubeJSPlugin`):
+Each registered recipe type gets a zero-argument fluent KubeJS schema under its ID (`MBDKubeJSPlugin`). A type is registered in a startup script (`MBDRegistryEvents.recipeType`, as `suite_test.js` does) or by an `.rt` file. The form that runs in `test_world/h12_recipes.js`:
 ```js
-// Untested target shape — requires a registered .rt recipe type
-e.recipes.<namespace>.<path>()
+event.recipes.<namespace>.<path>()
   .id('faetouched:<recipe_id>')
-  .inputItems('3x minecraft:coal')
-  .duration(100)
+  .duration(10)
+  .inputItems(ingredient)
+  .outputItems('minecraft:iron_ingot')
 ```
 Supported chain methods include `.duration`, `.priority`, `.inputItems`, `.outputItems`, `.inputFluids`, `.outputFluids`, `.inputStress`, `.inputRPM`, `.perTick`, `.chance`, and conditions such as `.rotationCondition(minRPM, maxRPM, minStress, maxStress)`.
 
@@ -72,8 +72,7 @@ Block entities save under `managed` using `<field>` (`customName`, `customData`,
 
 ## Open Questions
 
-- Confirm exact fluent KubeJS recipe syntax from the pack's first `.rt` factory recipe script.
-- Confirm `e.event.setCanceled(true)` behavior from Rhino in a live server run.
+- Whether a type from an `.rt` file behaves as one registered by script (no `.rt` file is in the pack).
 
 ## Sources
 

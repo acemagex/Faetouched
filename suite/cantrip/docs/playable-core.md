@@ -3,7 +3,7 @@ title: "Cantrip Playable Core, Workstation & Client UX"
 summary: "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/client/**
@@ -41,7 +41,7 @@ Player inputs aimed at a stint target go to the stint and never miscast a spell:
 
 1. Heddle's picker consumes presses on hovered stint pick volumes first.
 2. Staff item use queries `InputClaims.under(player, USE)` and passes when a higher-priority claim (band `> 10`) holds the target, letting Stint's unused-use mark proceed.
-3. Direct cast keys query `InputClaims.atHit(player, hit, button)` and suppress casting with a quiet action-bar notice (`"Aimed at a stint"`). Free trigger casts are unaffected.
+3. Direct cast keys query `InputClaims.atHit(player, hit, button)` and suppress casting with a quiet action-bar notice (`"<spell>: something else is being worked on there"`). Free trigger casts are unaffected.
 4. **Channelled/held spells** run a Heddle activity in **band `10–19`** (claiming `Claims.USE`, below stints' `20–29`). Starting a stint ends an active channel; casting never interrupts a stint.
 
 ### Held Spells (`0.5.0`)
@@ -53,7 +53,7 @@ Any spell with `cast_time > 0` (base or via glyph) is a held spell driven indepe
 
 ## Targeting & Built-In Effect Pieces
 
-All targeting resolves server-side from eye/look rays against block collision shapes (passing through grass, flowers, and gas clouds) and entity bounding boxes grown by `aim_assist` (`0.3` default; `0` for projectile bolts). Range is spherical; bursts check center-to-target collision LoS; zones, summons, and blinks ground-snap up to 4 blocks down. **Spells with no valid landing point refuse before spending a charge.**
+All targeting resolves server-side from eye/look rays against block collision shapes (passing through grass, flowers, and gas clouds) and entity bounding boxes grown by a fixed `0.3` blocks (`Aim.ASSIST`; `0` for projectile bolts). Range is spherical; bursts check center-to-target collision LoS; zones, summons, and blinks ground-snap up to 4 blocks down. **Spells with no valid landing point refuse before spending a charge.**
 
 | Piece | Kind | Behaviour & Key Tuning |
 |---|---|---|
