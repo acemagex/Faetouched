@@ -95,14 +95,16 @@ function isInline(shape: Shape, value: Json | undefined): boolean {
   return shape.forms.length > 1 || !(shape.types?.length === 1 && (shape.types[0] === 'object' || shape.types[0] === 'array'))
 }
 
-const plainName = (shape: Shape, key: string) => shape.title ?? humanize(key)
+/** A setting's name. A title that came with a choice inside it ("Bolt") goes behind the setting's own: "Cast: Bolt". */
+const plainName = (shape: Shape, key: string) => (shape.title && shape.switches.size > 0 ? `${humanize(key)}: ${shape.title}` : (shape.title ?? humanize(key)))
 
 /** An object's settings: one row each, chips for what may be added, and rows with a name of their own where any key goes. */
 function Group({ where, at, value, flat }: { where: Where; at: At; value: Json; /** Without the line at its side: the whole file, or a box of its own. */ flat?: boolean }) {
   const { schemas, onEdit, readOnly, byAt, skip } = useForm()
   const shape = useMemo(() => schemas.shape(where, value), [schemas, where, value])
   // Where the schema says nothing of other keys, any may stand: the mod may know more than its schema says.
-  const other: Where | null = shape.rest === false ? null : (shape.rest ?? [])
+  const undecided = isObject(value) && [...shape.switches.keys()].some((k) => value[k] === undefined || value[k] === '')
+  const other: Where | null = shape.rest === false || undecided ? null : (shape.rest ?? [])
   if (!isObject(value) || (shape.props.length === 0 && shape.rest === false)) return <Field where={where} at={at} value={value} label="Value" bare />
   const listed = new Set(shape.props.map((p) => p.key))
   const props = shape.props.filter((p) => !skip?.([...at, p.key]))
@@ -200,6 +202,7 @@ function KeyBox({ at, name, keys }: { at: At; name: string; keys: Where | null }
     const all = shape ? listOf(shape, choices) : []
     return isObject(siblings) ? all.filter((c) => c.value === name || !Object.hasOwn(siblings, c.value)) : all
   }, [shape, choices, siblings, name])
+  const about = list.find((c) => c.value === name)?.about
   const change = (next: string) => {
     if (next === name || !isObject(siblings)) return
     if (Object.hasOwn(siblings, next)) return setRefused(next)
@@ -211,6 +214,7 @@ function KeyBox({ at, name, keys }: { at: At; name: string; keys: Where | null }
     <div className="min-w-0 space-y-1">
       <Pick value={name} choices={list} onChange={change} whole label="Name" placeholder="Name" mono disabled={readOnly} invalid={refused !== undefined || byAt.has(atKey([...at, name]))} />
       {refused !== undefined && <p className="text-xs font-medium text-destructive">There is a {refused} already, so this one keeps its name.</p>}
+      {about && <p className="text-xs text-pretty text-muted-foreground">{about}</p>}
     </div>
   )
 }

@@ -65,6 +65,8 @@ export function Pick({
         if (!now) setTyped(false)
       }}
       itemToStringValue={(c: Choice) => c.value}
+      // Once something is typed, Enter takes the first that fits, and the list shows which that is.
+      autoHighlight
       openOnInputClick
       disabled={disabled}
     >

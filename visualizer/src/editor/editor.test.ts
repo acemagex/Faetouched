@@ -340,3 +340,14 @@ test('a list is searched by ID and by name, the nearest first', () => {
   assert.deepEqual(search(list, 'zzz'), [])
   assert.equal(search(list, '').length, 3)
 })
+
+test('a name typed whole is the first of the list, whatever else holds it', () => {
+  const ids = ['a:oak_log_pile', ...Array.from({ length: 300 }, (_, i) => `b:oak_log_${i}`), 'minecraft:stripped_oak_log', 'minecraft:oak_log']
+  const list = ids.map((value) => ({ value }))
+  assert.equal(search(list, 'minecraft:oak_log')[0].value, 'minecraft:oak_log')
+  assert.equal(search(list, 'Oak_log')[0].value, 'minecraft:oak_log')
+  assert.equal(search(list, 'oak log 299')[0].value, 'b:oak_log_299')
+  assert.equal(search(list, 'oak')[0].value, 'a:oak_log_pile')
+  assert.equal(new Set(search(list, 'oak_log').map((c) => c.value)).size, search(list, 'oak_log').length, 'and it stands there once')
+  assert.deepEqual(search(list, 'birch'), [])
+})

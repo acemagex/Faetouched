@@ -49,5 +49,9 @@ export function search(choices: readonly Choice[], query: string): Choice[] {
     else holds.push(c)
     if (starts.length >= MOST) break
   }
-  return [...starts, ...holds].slice(0, MOST)
+  // The very name typed comes first, whatever else holds it: Enter takes the first.
+  const asked = query.trim().toLowerCase()
+  const exact = choices.find((c) => c.value.toLowerCase() === asked) ?? choices.find((c) => c.value.toLowerCase().endsWith(`:${asked}`))
+  const rest = [...starts, ...holds].filter((c) => c !== exact)
+  return (exact ? [exact, ...rest] : rest).slice(0, MOST)
 }
