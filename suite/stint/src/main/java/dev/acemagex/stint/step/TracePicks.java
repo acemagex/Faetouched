@@ -74,7 +74,7 @@ public final class TracePicks implements PickHandler {
         return !(StintApi.stints().act(player, rec.identity(), step.id(), act) instanceof ActResult.Refused);
     }
 
-    /** A cancel comes from Heddle as the player logs out, dies or travels, and from their client as a screen opens. */
+    /** A cancel comes from Heddle as the player logs out, dies or travels, and from their client as a screen opens or the other button begins a held stroke. */
     private static StrokeEnd how(final ServerPlayer player, final RecordView rec, final PickPhase phase) {
         if (phase == PickPhase.RELEASE) return StrokeEnd.RELEASED;
         return player.hasDisconnected() || !player.isAlive() || rec.identity().dimension().filter(d -> !d.equals(player.level().dimension())).isPresent()
