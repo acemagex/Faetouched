@@ -23,7 +23,7 @@
 //
 // Whole: one place in one queue for every slot at once, for work that must run alone (a timed run, a scripted client).
 // Runs and builds already waiting go first, running ones finish, later ones wait. It waits while a Minecraft client runs
-// outside the slots or a server is held (hold), up to --wait <min> (default 240; --no-wait: exit 2). It prints one line when it holds everything and
+// outside the slots or a server is held (hold), up to --wait <min> (default 900; --no-wait: exit 2). It prints one line when it holds everything and
 // one when it lets go: when its command ends, after --minutes (counted from then), when its stop file appears (the first
 // line names it), or on Ctrl+C. The last three end the command and what
 // it started (not a program whose own parent has ended, as after `start`). A run, bare run or build that the
@@ -42,12 +42,15 @@
 // never touched: end it first. Exit: 0 after the time or the stop file, 130 on Ctrl+C, 2 if it never held a place.
 //
 // Series: for many short bare runs in a row (a set of planted faults). It waits its turn like one bare run, up to --wait <min>
-// (default 240; --no-wait: exit 2), prints SERIES HELD and starts the command; each `run --bare` in it uses the slot without
+// (default 900; --no-wait: exit 2), prints SERIES HELD and starts the command; each `run --bare` in it uses the slot without
 // queueing. At most 30 minutes and two series at once, so that a single run always finds a bare slot. When the time is up the slot
 // is let go and the command goes on: the run in progress finishes, later ones queue one by one. Builds queue as always, so
 // build before the series, not in it. When the author's game opens, its runs stop and start again as single ones do, and
 // its minutes stand still. --memory <GB>: the largest heap its runs use (default 1). Ctrl+C or the stop file (named in the
 // first line) ends the command too. Exit: the command's own code; 2 if it never held the slot.
+//
+// Giving up: a command whose wait runs out ends with the line "GAVE UP: never ran, waited <n> min, <n> ahead" and exit code
+// 75, whatever its own codes above; `slots` shows when each one that waits will.
 //
 // Slots (B-143, tools/headless-slots.js): every run, bare run and hold takes a slot for its whole life (preparing the
 // folder, the server, reading the results) and works in that slot's own server folder, <scratch>/slots/<slot>/server,
@@ -87,7 +90,7 @@
 //
 // Options (all commands):
 //   --scratch <dir>   where the server lives (default: ~/faetouched-headless)
-//   --wait <min>      run, bare and hold: wait up to this long for a slot (default 240; hold: 0); --no-wait: fail at once.
+//   --wait <min>      run, bare and hold: wait up to this long for a slot (default 240; whole and series: 900; hold: 0); --no-wait: fail at once.
 //                     run and bare: --wait given also waits, up to as long again, for the game to be closed
 //   --pack <dir>      the pack folder to test (default: the folder above tools/; for hold, the instance --mods is in)
 //   --mods <dir>      the jars (default: <pack>/minecraft/mods); a worktree has none
@@ -2055,7 +2058,7 @@ function describeRun(opts, command) {
 // points the run at the slot's own server folder. afterTake runs once the slot is held (the game check again: a wait
 // can be long). The caller releases the slot in a finally.
 async function takeSlot(opts, kind, command, afterTake, port, keepFreeGb, ticketAt) {
-  const handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind, command, heapGb: opts.memory, what: describeRun(opts, command), port, keepFreeGb, ticketAt, besideGame: command === 'hold' || opts.allowClient });
+  const handle = await slots.acquireSlot({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { kind, command, heapGb: opts.memory, what: describeRun(opts, command), port, keepFreeGb, ticketAt, began: Boolean(ticketAt), besideGame: command === 'hold' || opts.allowClient });
   try {
     if (afterTake) afterTake();
     const made = slots.prepareSlotFolder(opts.scratch, handle.slot);
@@ -3115,7 +3118,7 @@ if (require.main === module) {
     (code) => process.exit(code),
     (e) => {
       console.error(`headless-test: ${e.message}`);
-      process.exit(2);
+      process.exit(e.gaveUp ? e.exit : 2);
     }
   );
 }
