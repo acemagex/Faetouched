@@ -216,6 +216,11 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
     },
     {
+      "name": "finished-by-its-last-blow",
+      "says": "a piece of a work without a quench becomes the work's result where it lies, with the last blow it needs",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
+    },
+    {
       "name": "no-better-than-its-metal",
       "says": "a blade's Forging is the best its metal gives for its Purity, less the share that its smith's faults took",
       "file": "anneal/src/main/java/dev/acemagex/anneal/piece/Reading.java"

@@ -1,11 +1,14 @@
 package dev.acemagex.anneal.test;
 
 import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.Definitions;
+import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
+import dev.acemagex.anneal.rules.Shaping;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.TroughEntity;
@@ -23,11 +26,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -373,8 +378,25 @@ final class QuenchRows {
 
     /** A perfect blade is as good as its metal lets it be, and a warped one has lost its share of that. */
     private static void best(final Scene s) {
-        s.anvil();
-        lifts(s, s.smith("anneal_a"), List.of(new Lifted(0, 0, 0.6), new Lifted(80, 0, 0.8), new Lifted(80, 1, 0.56)));
+        final FakePlayer p = s.smith("anneal_a");
+        Rows.nothingMade();
+        final ItemStack last = AnnealItems.piece(new PieceState(Rows.BLADE, new Piece(1100, s.level.getGameTime(), 0, 2, false, Rows.shaping().blows() - 1, 0, Piece.UNTOLD, Quenched.NEVER)));
+        last.set(AnnealItems.PURITY.get(), 80);
+        s.anvil().lay(last);
+        AnnealData.tried(QuenchRows::unquenched, () -> s.anvil().strike(p));
+        s.check(s.anvil().held().is(Rows.work().result().item()), "the last blow of a work without a quench did not finish it: " + s.anvil().held());
+        s.near(0.8, Rows.score(), 1e-6, "finished by its last blow, with a Purity of 80");
+        lifts(s, p, List.of(new Lifted(0, 0, 0.6), new Lifted(80, 0, 0.8), new Lifted(80, 1, 0.56)));
+    }
+
+    /** The loaded definitions with the shipped blade as a work that needs no quench. */
+    private static Definitions<Item> unquenched(final Definitions<Item> d) {
+        final WorkFile<Item> w = d.works().get(Rows.BLADE);
+        final Shaping h = w.shaping();
+        final Map<ResourceLocation, WorkFile<Item>> works = new TreeMap<>(d.works());
+        works.put(Rows.BLADE, new WorkFile<>(w.metal(), w.blank(), w.look(), w.result(),
+                new Shaping(h.blows(), h.chill(), h.burn(), h.crack(), h.forging(), Optional.empty()), w.burntLeaves(), w.brokenLeaves()));
+        return new Definitions<>(d.metals(), works, d.fires(), d.baths(), d.bloomeries(), d.charges());
     }
 
     private static void lifts(final Scene s, final FakePlayer p, final List<Lifted> left) {

@@ -60,7 +60,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `trough-broken` | The smith at the trough can break it while their line is not begun |
 | `walled` | With a block against every side of the trough no visit begins; with one side free it does; with that one blocked and another free, a click draws a new line |
 | `tempers`, `temper-gone` | Beside the hearth a hard blade warms as the file says and is done at a temper colour; past the last one it is soft again |
-| `best` | Three hard blades lifted off: a perfect one of poor iron, a perfect one of cleaner iron, and a warped one, each with the Forging the files say |
+| `best` | A piece whose work has no quench, finished by its last blow; then three hard blades lifted off: a perfect one of poor iron, a perfect one of cleaner iron, and a warped one, each with the Forging the files say |
 | `forges` | A blade made whole by hand: heats, blows, quench, temper colour, score, and the anvil broken after |
 | `cracks`, `burns`, `crumbles` | The warning comes before the limit and leaves its time, on the anvil too, then the loss and what it leaves |
 | `leaves`, `logs-out`, `creative` | A smith walks off, logs out or turns creative: the piece is as it was and the anvil is free |

@@ -134,7 +134,7 @@ public final class Rows {
 
     // ---- what the rows read ------------------------------------------------------------------------------------------
 
-    private static WorkFile<Item> work() {
+    static WorkFile<Item> work() {
         return AnnealData.server().works().get(BLADE);
     }
 

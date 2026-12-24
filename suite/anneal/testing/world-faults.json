@@ -757,6 +757,14 @@
       "to": "temper.orElse(Metal.Temper.NONE), Metal.Best.ANY)"
     },
     {
+      "name": "the last blow makes the blade and leaves the piece lying",
+      "key": "anneal/finished-by-its-last-blow",
+      "row": "anneal-best",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "lay(made(player, after));",
+      "to": "made(player, after);"
+    },
+    {
       "name": "nobody asks a piece for its Purity",
       "key": "anneal/no-better-than-its-metal",
       "row": "anneal-best",
