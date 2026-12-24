@@ -232,20 +232,20 @@ public final class HearthEntity extends StationEntity implements Fuelled {
         return Pull.PULLED;
     }
 
-    @Override
-    public void clearContent() {
-        super.clearContent();
-        fuel = ItemStack.EMPTY;
-        left = 0;
-        changed();
-    }
-
     /** Copied here from a world whose clock is ahead (server): what it was driven to there would never sink until this clock had caught up. */
     @Override
     public void onLoad() {
         super.onLoad();
         if (level.isClientSide() || blaze.on(now()).equals(blaze)) return;
         blaze = Blaze.NONE;
+        changed();
+    }
+
+    @Override
+    public void clearContent() {
+        super.clearContent();
+        fuel = ItemStack.EMPTY;
+        left = 0;
         changed();
     }
 
