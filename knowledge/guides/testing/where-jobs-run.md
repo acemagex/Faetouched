@@ -30,8 +30,6 @@ relates_to:
 
 Jobs: `suite-tests`, `fixes-tests`, `anneal-mutants`, `effluvia-mutants` and `suite-server` (every suite mod on bare servers); on this PC only `cantrip-`, `knack-`, `stint-` and `trellis-mutants`.
 
-- **Leave a tree alone while a run waits for it:** `suite.js` reads its rules and the source stamp when it starts, and builds what is there at its turn. `main` was merged into a waiting tree: after 79 minutes 29 false problems, and jars stamped as the tree before the merge (2026-12-24).
-
 ## What Each Place Can Do
 
 | | This PC | GitHub | Cloud session |
