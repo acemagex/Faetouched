@@ -47,6 +47,12 @@
     {"name":"making a new staff of a worked one","key":"cantrip/a-worked-staff-comes-back","row":"make-worked","file":"cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java","from":"final ItemStack out = worked.get().copy();","to":"final ItemStack out = items.get(at.getAsInt()).copy();"},
     {"name":"making no cut","key":"cantrip/rule-cut-gem","row":"cut-gem","file":"cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java","from":"if (raw.test(items.get(i))) items.set(i, ","to":"if (false) items.set(i, "},
     {"name":"making any cut for anyone","key":"cantrip/a-rule-cuts-only-known-cuts","row":"cut-gem","file":"cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java","from":"!set.known() || ","to":"true || "},
-    {"name":"making nobody learn","key":"cantrip/rule-learn-spell","row":"learn-spell","file":"cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java","from":"if (fresh) CantripItems.CASTER.update(p, c -> c.withKnown(known));","to":""}
+    {"name":"making nobody learn","key":"cantrip/rule-learn-spell","row":"learn-spell","file":"cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java","from":"if (fresh) CantripItems.CASTER.update(p, c -> c.withKnown(known));","to":""},
+    {"name":"shown with no number","key":"cantrip/rule-resistance","row":"resistance-shown","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java","from":"w -> w.showing(x.getUUID())","to":"w -> Optional.<Integer>empty()"},
+    {"name":"shown to nobody who comes","key":"cantrip/a-creature-is-shown-as-it-comes","row":"resistance-shown","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java","from":"        w.show(e, true);","to":""},
+    {"name":"shown nothing by its file","key":"cantrip_resistance_display.show","row":"resistance-shown","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/World.java","from":"rules.outcome(d.display().show(), rules.of(c));","to":""},
+    {"name":"shown the first staff alone","key":"cantrip/another-staff-is-shown","row":"resistance-shown-staff","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/World.java","from":"if (was == null || was != version) show(p, false);","to":"if (was == null) show(p, false);"},
+    {"name":"shown nothing new after a reload","key":"cantrip/a-reload-shows-again","row":"resistance-shown-again","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/World.java","from":"        reread = true;","to":""},
+    {"name":"shown a creature without its meter","key":"cantrip/what-is-seen-of-a-creature","row":"creature-view","file":"cantrip/src/main/java/dev/acemagex/cantrip/world/CreatureView.java","from":"resists, m.fill(), m.broken()","to":"resists, 0, m.broken()"}
   ]
 }

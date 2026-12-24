@@ -1,13 +1,13 @@
 # Cantrip
 
-Data-driven real-time carved-staff magic and enemy-break mod for NeoForge 1.21.1 (`cantrip`, package `dev.acemagex.cantrip`, version `0.7.0`, network v2, MIT).
+Data-driven real-time carved-staff magic and enemy-break mod for NeoForge 1.21.1 (`cantrip`, package `dev.acemagex.cantrip`, version `0.8.0`, network v2, MIT).
 
 Players wield a four-faced carved staff combining swappable spell gems, permanent glyphs, a frame, an elemental wood, a break-effect enchantment, and worn curios against enemies with Kind/Type/Species resistances and universal break meters.
 
 ## Dependencies
 
 - **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.21.0`, LDLib2 `>= 2.2.49`
-- **Optional:** None (uses Heddle's Curios hook indirectly for worn curios)
+- **Optional:** Jade, which then shows what a creature resists (worn curios come through Heddle's own Curios hook)
 
 ## What Cantrip Provides
 
@@ -15,6 +15,7 @@ Players wield a four-faced carved staff combining swappable spell gems, permanen
 - **Enemy break system:** Kind/Type/Species taxonomy, 5-step resistance order with a 99% Physical ceiling, universal break meters, enchantment break effects, and weapon-hit integration.
 - **Playable core & workstation (`0.4.0`–`0.5.0`):** Staff/gem/spellbook items, client-predicted casting and input buffering, held spells (`windup` / `stream`), 17 effect pieces, summons, LDLib2 workstation & codex screens, gem cutting, two-staff comparison, worn curios, and HUD.
 - **Making magic things (`0.7.0`):** Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut, for a pack's own stints, loot and recipes; a broken staff item.
+- **Seeing a creature (`0.8.0`):** a pack's resistance displays, and with Jade a creature's Kind, resistances and break meter.
 - **Pack tooling:** 21 embedded JSON Schemas (`META-INF/cantrip/schemas/`), `-Dcantrip.test=true` vertical slice, and `node tools/suite.js staves` random-loadout balance audit.
 
 ## Documentation (`docs/`)

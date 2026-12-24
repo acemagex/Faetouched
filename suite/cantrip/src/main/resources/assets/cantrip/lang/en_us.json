@@ -1,5 +1,11 @@
 {
   "cantrip.rule.not_broken": "Not broken",
+  "cantrip.creature.kind": "Kind: %s",
+  "cantrip.creature.resists": "Resists: %s",
+  "cantrip.creature.weak": "Weak to: %s",
+  "cantrip.creature.break": "Break: %s%%",
+  "cantrip.creature.broken": "Broken: %s s",
+  "config.jade.plugin_cantrip.creature": "A creature's magic",
   "cantrip.attuned": "This staff is yours now",
   "cantrip.known": "You know %s of %s cuts",
   "cantrip.learned": "You learn the %s cut",
