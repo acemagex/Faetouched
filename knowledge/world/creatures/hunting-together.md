@@ -15,7 +15,7 @@ relates_to:
 
 # Hunting Together
 
-The rules without a game are built and tested in [Instinct](../../../suite/instinct/docs/engine.md) ("Groups"); nothing in the game uses them yet. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
+The rules without a game are built and tested in [Instinct](../../../suite/instinct/docs/engine.md) ("Groups"); nothing in the game uses them yet. The hound is in the game, and hunts for itself. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
 
 ## The Five Rules
 
@@ -91,9 +91,10 @@ The tree still decides what each creature does; the group only answers its quest
 
 - **Put down only on purpose:** `/leshy hounds [count]` beside a Leshy, `/summon`, or the test world. It never spawns naturally. Ordinary wolves don't change.
 - **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops.
-- **Tied to its leader:** it keeps to the Leshy's area and stays within 24 blocks of it.
+- **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. It guards 48 blocks round where it was put down.
+- **Tied to its leader,** once the group is in the game: it keeps to the Leshy's area and stays within 24 blocks of it.
 
-Placeholders to replace; none is copied from the game or another mod:
+Placeholders to replace; none is copied from the game or another mod. The model, clips and texture are plain grey boxes; the Blockbench file and the sounds don't exist yet:
 
 | What | Path |
 |---|---|
@@ -114,7 +115,7 @@ Speed comes first. The group thinks once for all its members, every 10 ticks, an
 ## Build Order
 
 1. The group with no game: turns, parts and the file's checks, tested on made-up fights. **Built.**
-2. The hound: placeholder body, its own simple hunt and bite, the command.
+2. The hound: placeholder body, its own simple hunt and bite, the command. **Built.**
 3. The group in the game: openings, places round the player, turns.
 4. The Leshy as leader: driving, howls and answers, disorder, the measurement.
 

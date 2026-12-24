@@ -18,13 +18,15 @@
 //   /leshy auto     it does as it likes again: hunts, or comes to whom it was called by, or strolls
 //   /leshy stay     it is calm: it hunts nobody, forgets who called it and where it was to leap, and strolls, until auto or come
 //   /leshy info     its state, its pace, its speed and turn right now beside what its clip needs, where the clip came from, and its leap
-//   /leshy remove   every one within 64 blocks
+//   /leshy hounds   three placeholder hounds beside the nearest one, or as many as you say, eight at most
+//   /leshy remove   every one within 64 blocks, its hounds too
 // Operators only (permission 2). It attacks nothing yet: it stands over whom it has caught.
 //
 // Every goal moves at speed 1.0. A pace is a change to its movement_speed (a transient modifier, never saved), to what
 // that pace's clip needs (assets/faetouched/gait/leshy.json). Which clip shows follows from how fast it moves.
 
 var LeshyCommands = Java.loadClass('net.minecraft.commands.Commands')
+var LeshyNumber = Java.loadClass('com.mojang.brigadier.arguments.IntegerArgumentType')
 var LeshyGoal = Java.loadClass('net.liopyu.entityjs.util.ai.CustomGoal')
 var LeshyFlag = Java.loadClass('net.minecraft.world.entity.ai.goal.Goal$Flag')
 var LeshyAABB = Java.loadClass('net.minecraft.world.phys.AABB')
@@ -498,13 +500,13 @@ EntityEvents.beforeHurt('faetouched:leshy', function (event) {
 
 // ---- the command ----
 
-// Every Leshy within reach of a position, nearest first.
-function leshyNear(level, at) {
+// Every Leshy within reach of a position, nearest first; or every one of another type.
+function leshyNear(level, at, type) {
   var list = level.getEntitiesOfClass(LeshyMob, LeshyAABB.ofSize(at, LESHY_REACH * 2, LESHY_REACH * 2, LESHY_REACH * 2))
   var found = []
   for (var i = 0; i < list.size(); i++) {
     var mob = list.get(i)
-    if (String(mob.getType()) == 'faetouched:leshy') found.push(mob) // kubejs-lint-ignore getType: KubeJS's own, the ID string
+    if (String(mob.getType()) == (type == null ? 'faetouched:leshy' : type)) found.push(mob) // kubejs-lint-ignore getType: KubeJS's own, the ID string
   }
   var off = function (mob) {
     var dx = Number(mob.getX()) - Number(at.x()), dy = Number(mob.getY()) - Number(at.y()), dz = Number(mob.getZ()) - Number(at.z())
@@ -675,7 +677,10 @@ ServerEvents.commandRegistry(function (event) {
     plain(mob)
     mob.persistentData.remove('leshy_pace')
     mob.persistentData.remove('leshy_lane')
-    if (global.leshyMind() != null) global.leshyMind().tell(mob, 'calm', false)
+    if (global.leshyMind() != null) {
+      global.leshyMind().tell(mob, 'calm', false)
+      leshyNear(ctx.source.getLevel(), ctx.source.getPosition(), 'faetouched:hound').forEach(function (h) { global.leshyMind().tell(h, 'calm', false) })
+    }
     say(ctx, 'The Leshy does as it likes again')
     return 1
   }
@@ -688,6 +693,7 @@ ServerEvents.commandRegistry(function (event) {
     if (global.leshyMind() != null) {
       global.leshyMind().tell(mob, 'calm', true)
       global.leshyMind().call(mob, null)
+      leshyNear(ctx.source.getLevel(), ctx.source.getPosition(), 'faetouched:hound').forEach(function (h) { global.leshyMind().tell(h, 'calm', true) })
     }
     say(ctx, 'The Leshy is calm: it hunts nobody and strolls, until /leshy auto or come')
     return 1
@@ -703,8 +709,30 @@ ServerEvents.commandRegistry(function (event) {
       + (leapt == '' ? '' : '. Its leap: ' + leapt))
     return 1
   }
+  // Hounds in a ring round the nearest Leshy, each where it has room and ground.
+  var hounds = function (many) {
+    return function (ctx) {
+      var leshy = nearest(ctx)
+      if (leshy == null) return 0
+      var level = ctx.source.getLevel(), want = many(ctx), put = 0
+      for (var i = 0; i < 16 && put < want; i++) {
+        var a = i * Math.PI / 8 * 3, x = Number(leshy.getX()) + Math.cos(a) * 4, z = Number(leshy.getZ()) + Math.sin(a) * 4
+        for (var up = 2; up >= -3; up--) {
+          var y = Math.floor(Number(leshy.getY())) + up, hound = level.createEntity('faetouched:hound'), under = new LeshyPos(Math.floor(x), y - 1, Math.floor(z))
+          hound.setPosition(x, y, z)
+          if (level.getBlockState(under).getCollisionShape(level, under).isEmpty() || !level.noCollision(hound, hound.getBoundingBox())) continue
+          hound.setYaw(Number(leshy.getYaw()))
+          if (level.addFreshEntity(hound)) put++
+          break
+        }
+      }
+      if (put == 0) return fail(ctx, 'No room for a hound beside the Leshy')
+      say(ctx, put + (put == 1 ? ' hound' : ' hounds') + ' beside the Leshy' + (put < want ? ': no room for more' : ''))
+      return put
+    }
+  }
   var remove = function (ctx) {
-    var all = leshyNear(ctx.source.getLevel(), ctx.source.getPosition())
+    var all = leshyNear(ctx.source.getLevel(), ctx.source.getPosition()).concat(leshyNear(ctx.source.getLevel(), ctx.source.getPosition(), 'faetouched:hound'))
     all.forEach(function (mob) { mob.discard() })
     leshyClearStands(ctx.source.getLevel(), ctx.source.getPosition())
     say(ctx, 'Removed ' + all.length)
@@ -724,5 +752,7 @@ ServerEvents.commandRegistry(function (event) {
     .then(LeshyCommands.literal('auto').executes(auto))
     .then(LeshyCommands.literal('stay').executes(stay))
     .then(LeshyCommands.literal('info').executes(info))
+    .then(LeshyCommands.literal('hounds').executes(hounds(function () { return 3 }))
+      .then(LeshyCommands.argument('count', LeshyNumber.integer(1, 8)).executes(hounds(function (ctx) { return Number(LeshyNumber.getInteger(ctx, 'count')) }))))
     .then(LeshyCommands.literal('remove').executes(remove)))
 })

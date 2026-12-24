@@ -1,0 +1,115 @@
+{
+  "format": 1,
+  "creature": "faetouched:hound",
+  "says": "Hunts any player it senses: runs at them, bites as it runs past, and circles before it comes again. Every number is a placeholder.",
+  "body": "hound.body.json",
+  "area": { "radius": "area_radius", "under": "area_under" },
+  "start": "calm",
+
+  "numbers": {
+    "sense_range": { "value": 30, "says": "blocks at which it senses a player on their feet, as the Leshy" },
+    "sneak_range": { "value": 10, "says": "the same for a crouching player" },
+    "sneak_behind": { "value": 5, "says": "the same for one crouching behind it" },
+    "give_up_range": { "value": 45, "says": "blocks off at which it lets a player go" },
+    "area_radius": { "value": 48, "says": "blocks round where it was put down that it never leaves" },
+    "area_under": { "value": 15, "says": "blocks its area goes below the surface" },
+    "home_within": { "value": 32, "says": "blocks from there at which it has come back, if it was led out" },
+    "bite_notice": { "value": 12, "says": "ticks its bite shows itself before its teeth shut" },
+    "bite_range": { "value": 1.4, "says": "blocks off at the most as they shut" },
+    "bite_room": { "value": -0.5, "says": "and at the least: below 0 it is just past them" },
+    "bite_reach": { "value": 2, "says": "blocks from its middle that its teeth reach" },
+    "bite_wide": { "value": 1, "says": "blocks to either side that they reach" },
+    "bite_damage": { "value": 4, "says": "half hearts a bite takes before armour" },
+    "too_near": { "value": 3, "says": "blocks off at which it has no room to bite in, and runs by" },
+    "loose_for": { "value": 30, "says": "ticks it circles before it comes again" }
+  },
+
+  "facts": {
+    "told_calm": { "type": "told", "word": "calm" },
+    "prey": { "type": "player_near", "stands": "sense_range", "crouches": "sneak_range", "behind": "sneak_behind", "keeps_within": "give_up_range" },
+    "gap": { "type": "distance", "to": "prey" },
+    "closing": { "type": "closing", "to": "prey" },
+    "rise": { "type": "rise", "to": "prey" },
+    "off": { "type": "facing_off", "to": "prey" },
+    "home": { "type": "home" },
+    "home_gap": { "type": "distance", "to": "home" },
+    "going": { "type": "going" },
+    "ahead": { "type": "ahead" }
+  },
+
+  "memory": {
+    "linger": { "is": "number", "says": "ticks it stands before it strolls on" }
+  },
+
+  "anytime": [
+    { "to": "calm", "when": "told_calm" }
+  ],
+
+  "states": {
+    "calm": {
+      "says": "Has nobody to hunt.",
+      "while": { "pace": "walk", "ways": ["walk"] },
+      "start": "calm.stand",
+      "stays": true,
+      "go": [
+        { "to": "hunt", "when": "has(prey) and not told_calm" },
+        { "to": "calm.home", "when": "has(home) and home_gap > area_radius" }
+      ]
+    },
+    "calm.stand": {
+      "says": "Stands a while.",
+      "set": { "linger": "random(40, 160)" },
+      "while": { "pace": "still" },
+      "go": [{ "to": "calm.stroll", "when": "time_here > linger" }]
+    },
+    "calm.stroll": {
+      "says": "Strolls on.",
+      "do": [{ "type": "wander", "within": 12 }],
+      "go": [{ "to": "calm.stand", "when": "time_here >= 200" }]
+    },
+    "calm.home": {
+      "says": "Was led out of its area: goes home.",
+      "rest": 200,
+      "while": { "pace": "run" },
+      "stays": true,
+      "do": [{ "type": "go_to", "to": "home", "within": 4 }],
+      "go": [{ "to": "calm.stand", "when": "home_gap < home_within or going == 'no_way' or going == 'arrived'" }]
+    },
+
+    "hunt": {
+      "says": "Goes for the player it senses.",
+      "while": { "pace": "run", "ways": ["walk"] },
+      "start": "hunt.run",
+      "go": [{ "to": "calm", "when": "not has(prey)" }],
+      "otherwise": "calm"
+    },
+    "hunt.run": {
+      "says": "Runs at them.",
+      "stays": true,
+      "do": [{ "type": "go_to", "to": "prey", "within": 1 }],
+      "go": [
+        { "to": "bite", "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open'" },
+        { "to": "hunt.loose", "when": "gap < too_near or going == 'no_way' or going == 'arrived'" }
+      ]
+    },
+    "hunt.loose": {
+      "says": "Runs round them, out of reach of its own teeth, until it has room to come again.",
+      "do": [{ "type": "wander", "round": "prey", "within": 8 }],
+      "stays": true,
+      "go": [{ "to": "hunt.run", "when": "time_here >= loose_for and gap > too_near + 2 or time_here >= 4 * loose_for" }]
+    },
+    "bite": {
+      "says": "Lowers its head and opens its jaws, and snaps as it runs through them.",
+      "rest": 40,
+      "commits": true,
+      "ignores": ["calm"],
+      "while": { "pace": "run" },
+      "do": [
+        { "type": "play", "clip": "bite" },
+        { "type": "hit", "who": "prey", "at": "snap", "until": "snap_end", "within": "bite_reach", "wide": "bite_wide", "damage": "bite_damage", "knockback": 0.3 }
+      ],
+      "then": [{ "to": "hunt.loose", "when": "has(prey)" }, { "to": "calm" }],
+      "otherwise": "calm"
+    }
+  }
+}
