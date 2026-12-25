@@ -1,11 +1,13 @@
 package dev.acemagex.trellis.client;
 
+import dev.acemagex.heddle.api.client.HudQuery;
 import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
 import dev.acemagex.trellis.Trellis;
 import dev.acemagex.trellis.core.world.LastPlanted;
 import dev.acemagex.trellis.core.world.TrellisRegistry;
 import dev.acemagex.trellis.wiring.client.GardenViews;
 import dev.acemagex.trellis.wiring.client.RingRow;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EndermiteModel;
 import net.minecraft.client.model.SilverfishModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -34,11 +36,12 @@ public final class TrellisClient {
         SeedLook.register(modBus);
         PickOutline.register();
         PressInput.register();
-        if (Trellis.TEST) RingRow.register();
+        final GardenHud hud = new GardenHud();
+        if (Trellis.TEST) RingRow.register(() -> hud.visible(new HudQuery(Minecraft.getInstance().player)));
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> LastPlanted.left());
         // another server behind the same connection: no logging out is said
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> LastPlanted.left());
-        modBus.addListener(RegisterHeddleClientEvent.class, e -> e.hudPiece(GardenHud.ID, new GardenHud()));
+        modBus.addListener(RegisterHeddleClientEvent.class, e -> e.hudPiece(GardenHud.ID, hud));
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(TrellisRegistry.WALKING_PEST.get(),
                     c -> new PestLook<>(c, new SilverfishModel<>(c.bakeLayer(ModelLayers.SILVERFISH)), SILVERFISH));
