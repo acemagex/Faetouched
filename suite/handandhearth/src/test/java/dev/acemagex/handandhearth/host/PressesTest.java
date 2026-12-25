@@ -1,9 +1,9 @@
-package dev.acemagex.handandhearth.stack;
+package dev.acemagex.handandhearth.host;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.acemagex.handandhearth.stack.Presses.Act;
+import dev.acemagex.handandhearth.host.Presses.Act;
 import org.junit.jupiter.api.Test;
 
 /** A use key held down presses again every 4 ticks. */

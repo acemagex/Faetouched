@@ -175,12 +175,12 @@ const SUITE_MODS = [
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'], notInstalled: 'being built: not in use until the live gases switch over' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Hand and Hearth: blocks worked by hand that go on while nobody is near.
-  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [] },
+  // Hand and Hearth: blocks worked by hand; requires Helve, which its surfaces and vessels are worked through.
+  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle', 'helve'], optional: {}, compileAgainst: [] },
   // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Helve: being built, held out of the game until a player can use it.
-  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
+  // Helve: things in the world worked by hand; a library other suite mods may require (SUITE_LIBRARIES). Requires only Heddle.
+  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
   // Pollard (CR-8, #52): requires Heddle, and Dynamic Trees, whose trees it fells. Held out of the game until a player
@@ -207,7 +207,8 @@ const SUITE_MODS = [
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
 // "if it winds up being functionally necessary for future mods, I don't mind other dependencies being required" (the
 // author, 2026-12-09), first used by the garden (knowledge/archive/apis/suite-stint-legacy.md, "The build's rule, changed").
-const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/` };
+// Helve by the same allowance: whoever's blocks have parts worked in the world needs it, first Hand and Hearth's surfaces.
+const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/`, helve: `${ROOT_PACKAGE}/helve/api/` };
 // The suite mods another may list as optional (rule 2), each with the one package of its own that classes under the
 // other's compat/<mod>/ may name. A mod that lists one runs without it. It goes one way: no two list each other. Qualia
 // was first listed by Effluvia, Instinct by Cantrip (both 2026-12-23).

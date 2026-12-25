@@ -1,34 +1,32 @@
 package dev.acemagex.handandhearth.stack;
 
+import static dev.acemagex.handandhearth.test.Acts.fallen;
+import static dev.acemagex.handandhearth.test.Acts.half;
+import static dev.acemagex.handandhearth.test.Acts.hand;
+import static dev.acemagex.handandhearth.test.Acts.handler;
+import static dev.acemagex.handandhearth.test.Acts.hopper;
+import static dev.acemagex.handandhearth.test.Acts.in;
+import static dev.acemagex.handandhearth.test.Acts.of;
+import static dev.acemagex.handandhearth.test.Acts.offhand;
+import static dev.acemagex.handandhearth.test.Acts.pass;
+import static dev.acemagex.handandhearth.test.Acts.sneaking;
+import static dev.acemagex.handandhearth.test.Acts.sweep;
+import static dev.acemagex.handandhearth.test.Acts.use;
+
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
-import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.DataResult;
+import dev.acemagex.handandhearth.HearthBlocks;
 import dev.acemagex.handandhearth.api.Stacks;
-import dev.acemagex.handandhearth.data.Definitions;
-import dev.acemagex.handandhearth.data.Definitions.Files;
-import dev.acemagex.handandhearth.data.Definitions.Loaded;
-import dev.acemagex.handandhearth.data.Definitions.Readers;
-import dev.acemagex.handandhearth.data.HearthData;
-import dev.acemagex.handandhearth.rules.Work;
+import dev.acemagex.handandhearth.host.Presses;
+import dev.acemagex.handandhearth.test.Acts;
 import dev.acemagex.handandhearth.test.Scene;
 import dev.acemagex.heddle.api.MadeEvent;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Outputs;
-import dev.acemagex.heddle.api.Quantity;
-import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.TouchKind;
-import dev.acemagex.heddle.api.Verdict;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
-import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -36,8 +34,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -49,28 +45,14 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** The stack's server rows (docs/testing.md). Under Heddle's test switch only. */
 public final class StackRows {
-
-    private static final Component SHUT = Component.literal("shut by the row");
-    /** The place nobody may touch, for the row about that. */
-    @Nullable
-    private static BlockPos shut;
-    /** What nobody may do there; null for anything. */
-    @Nullable
-    private static TouchKind shutTo;
-    private static int hands;
 
     private static final ResourceLocation MADE = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_made");
     /** Clay that is two bricks after 100 ticks, with something for Heddle to run. */
@@ -88,6 +70,8 @@ public final class StackRows {
     private static int runs;
     private static int heard;
     private static Runnable listener = () -> { };
+    /** How many an outcome of the row leaves of what is made. */
+    private static int leaves;
 
     private StackRows() {
     }
@@ -102,6 +86,7 @@ public final class StackRows {
         rows.put("sneaks", StackRows::sneaks);
         rows.put("machines", StackRows::machines);
         rows.put("made", StackRows::made);
+        rows.put("alters", StackRows::alters);
         rows.put("regrows", StackRows::regrows);
         rows.put("piles", StackRows::piles);
         rows.put("shut", StackRows::shut);
@@ -111,9 +96,8 @@ public final class StackRows {
         rows.put("restart-after", StackRows::after);
     }
 
-    /** Somebody who guards one place, as a claim would. */
-    public static void register(final RegisterHeddleEvent e) {
-        e.touchGuard(ResourceLocation.fromNamespaceAndPath("handandhearth", "test"), q -> q.pos().equals(shut) && (shutTo == null || shutTo == q.kind()) ? Verdict.no(SHUT) : Verdict.yes());
+    /** Hears of what is made, for the row about that. */
+    public static void listen() {
         NeoForge.EVENT_BUS.addListener(MadeEvent.class, m -> {
             if (!m.process().equals(MADE)) return;
             heard++;
@@ -137,68 +121,18 @@ public final class StackRows {
         return (StackEntity) s.level.getBlockEntity(pos);
     }
 
-    /** A stand-in with this in the main hand: each time another one, so that no two clicks are one key held down. */
-    private static FakePlayer hand(final Scene s, final ItemStack stack) {
-        final String name = "hearth" + hands++;
-        final FakePlayer p = FakePlayerFactory.get(s.level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
-        p.setGameMode(GameType.SURVIVAL);
-        p.moveTo(s.at.getX() + 0.5, s.at.getY(), s.at.getZ() + 2.5, 180, 0);
-        p.getInventory().clearContent();
-        p.setShiftKeyDown(false);
-        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        return p;
-    }
-
-    private static ItemStack of(final Item item) {
-        return new ItemStack(item);
-    }
-
-    /** A press of the use key on the top of a block, as the game's own handler takes it. */
-    private static ItemStack use(final Scene s, final FakePlayer p, final BlockPos pos) {
-        return use(s, p, pos, InteractionHand.MAIN_HAND);
-    }
-
-    private static ItemStack use(final Scene s, final FakePlayer p, final BlockPos pos, final InteractionHand hand) {
-        p.gameMode.useItemOn(p, s.level, p.getItemInHand(hand), hand, new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false));
-        return p.getItemInHand(hand);
-    }
-
-    private static FakePlayer offhand(final Scene s, final ItemStack stack) {
-        final FakePlayer p = hand(s, ItemStack.EMPTY);
-        p.setItemInHand(InteractionHand.OFF_HAND, stack);
-        return p;
-    }
-
-    private static FakePlayer in(final GameType mode, final FakePlayer p) {
-        p.setGameMode(mode);
-        return p;
-    }
-
-    /** So many ticks as they pass with somebody near, and a look after them. */
-    private static void pass(final StackEntity here, final long ticks) {
-        here.older(ticks);
-        here.look();
-    }
-
-    /**
-     * Other files in the place of the server's until the row ends: these processes, and every station with nothing said of it.
-     * With no process there is no station either. Stacks of the rows before stand about and look too, so a row leaves them theirs.
-     */
     private static void files(final Scene s, final Map<ResourceLocation, String> processes) {
-        final Loaded<Item, Quantity, Outcome> before = HearthData.server();
-        final List<String> wrong = new ArrayList<>();
-        final Map<ResourceLocation, JsonElement> read = new TreeMap<>();
-        processes.forEach((id, text) -> read.put(id, JsonParser.parseString(text)));
-        final Map<ResourceLocation, JsonElement> stations = new TreeMap<>();
-        if (!processes.isEmpty()) before.definitions().stations().keySet().forEach(id -> stations.put(id, JsonParser.parseString("{ \"format\": 1 }")));
-        final Loaded<Item, Quantity, Outcome> now = Definitions.read(new Files(stations, read, List.of()),
-                new Readers<>(HearthData.ITEM, json -> DataResult.error(() -> "no readings here"), json -> DataResult.success(new Stamps(json)), json -> true), wrong::add, wrong::add);
-        s.check(wrong.isEmpty(), "the row's own files: " + wrong);
-        s.afterwards(() -> HearthData.use(before));
-        HearthData.use(now);
+        Acts.files(s, Map.of(), processes, json -> DataResult.success(new Stamps(json)));
     }
 
     /** Writes on the thing how often it ran. */
+    private record Leaves(JsonElement source) implements Outcome {
+        @Override
+        public void apply(final RuleContext ctx, final Outputs outputs) {
+            outputs.items().getFirst().setCount(leaves);
+        }
+    }
+
     private record Stamps(JsonElement source) implements Outcome {
         @Override
         public void apply(final RuleContext ctx, final Outputs outputs) {
@@ -210,19 +144,6 @@ public final class StackRows {
         final BlockState is = s.level.getBlockState(pos);
         s.check(is.getBlock() instanceof StackBlock && is.getValue(StackBlock.LAYERS) == wanted && at(s, pos).layers() == wanted, when + ": not " + wanted + " layer(s) but " + is);
         s.check(is.getValue(StackBlock.STANDS) == stands, when + ": not " + stands + " but " + is);
-    }
-
-    private static boolean half(final ItemStack stack, final Item item, final String stage, final long ticks, final String dose) {
-        final Work w = stack.get(Pieces.WORK.get());
-        return stack.is(item) && w != null && w.stage().equals(stage) && w.dose(dose) == ticks * 1000;
-    }
-
-    private static int fallen(final Scene s, final Predicate<ItemStack> what) {
-        return s.level.getEntitiesOfClass(ItemEntity.class, new AABB(s.at).inflate(6)).stream().map(ItemEntity::getItem).filter(what).mapToInt(ItemStack::getCount).sum();
-    }
-
-    private static void sweep(final Scene s) {
-        s.level.getEntitiesOfClass(ItemEntity.class, new AABB(s.at).inflate(6)).forEach(ItemEntity::discard);
     }
 
     // ---- by hand -------------------------------------------------------------------------------------------------------
@@ -380,11 +301,6 @@ public final class StackRows {
         });
     }
 
-    private static FakePlayer sneaking(final FakePlayer p) {
-        p.setShiftKeyDown(true);
-        return p;
-    }
-
     /**
      * Sneaking with an empty main hand takes a half-worked piece off any stack, without its tool and with the off hand full, and the
      * key held on does not place it. What is finished still wants the tool.
@@ -411,17 +327,6 @@ public final class StackRows {
     }
 
     // ---- machines ------------------------------------------------------------------------------------------------------
-
-    private static IItemHandler handler(final Scene s, final BlockPos pos) {
-        final IItemHandler h = s.level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
-        s.check(h != null, "machines find nothing at " + pos);
-        return h;
-    }
-
-    private static HopperBlockEntity hopper(final Scene s, final BlockPos pos) {
-        s.level.setBlock(pos, Blocks.HOPPER.defaultBlockState(), 3);
-        return (HopperBlockEntity) s.level.getBlockEntity(pos);
-    }
 
     /** A hopper above fills it from the bottom, and one below waits for what is finished; what comes in parts leaves its rest. */
     private static void machines(final Scene s) {
@@ -505,6 +410,28 @@ public final class StackRows {
 
     private static String name(final ItemStack stack) {
         return stack.getHoverName().getString();
+    }
+
+    /** Whoever hears of a making may leave nothing of it, and its place is free; or more than the game writes as one stack, and none of it is lost with a save. */
+    private static void alters(final Scene s) {
+        Acts.files(s, Map.of(), Map.of(MADE, MADE_FILE), json -> DataResult.success(new Leaves(json)));
+        final StackEntity rack = rack(s, s.at);
+        final IItemHandler h = handler(s, s.at);
+        for (int n = 0; n < 2; n++) use(s, hand(s, of(Items.CLAY_BALL)), s.at);
+        pass(rack, 100);
+        leaves = 0;
+        s.check(h.extractItem(1, 1, false).isEmpty() && rack.layers() == 1, "of the layer that came to nothing there are still " + rack.layers() + " layers");
+        leaves = 200;
+        s.check(h.extractItem(0, 1, true).getCount() == 1, "of 200 a machine is offered " + h.extractItem(0, 1, true));
+        for (final int is : new int[] { 200, 136 }) {
+            rack.loadCustomOnly(rack.saveCustomOnly(s.level.registryAccess()), s.level.registryAccess());
+            s.check(rack.layers() == 1 && h.getStackInSlot(0).getCount() == is, "saved with " + is + " it has " + h.getStackInSlot(0) + " after a load");
+            if (is == 200) s.check(h.extractItem(0, 99, false).getCount() == 64, "a machine took more than a stack at once, or less");
+        }
+        final FakePlayer p = hand(s, ItemStack.EMPTY);
+        use(s, p, s.at);
+        s.check(p.getInventory().countItem(Items.BRICK) == 136 && rack.layers() == 0, "a hand got " + p.getInventory().countItem(Items.BRICK) + " of 136");
+        s.ok("");
     }
 
     /** What starts over gives all or nothing, and its layer stays. */
@@ -603,11 +530,7 @@ public final class StackRows {
         final BlockPos grass = s.at.offset(2, 0, 0);
         s.level.setBlock(grass, Blocks.SHORT_GRASS.defaultBlockState(), 2);
         final IItemHandler h = handler(s, s.at);
-        s.afterwards(() -> {
-            shut = null;
-            shutTo = null;
-        });
-        shut = s.at;
+        Acts.shut(s, s.at, null);
         s.check(use(s, hand(s, ItemStack.EMPTY), s.at).isEmpty(), "a hand took it");
         s.check(use(s, hand(s, of(Items.RABBIT_HIDE)), s.at).getCount() == 1, "a hand laid something");
         s.check(h.extractItem(0, 1, true).isEmpty() && h.extractItem(0, 1, false).isEmpty(), "a machine took it");
@@ -615,16 +538,15 @@ public final class StackRows {
         s.check(h.getStackInSlot(0).is(Items.LEATHER), "a machine sees nothing");
         layers(s, s.at, 1, Stands.RIGHT, "shut");
         // each door on its own: the stack's question, and then the game's own event for a block that is placed
-        shut = grass;
-        shutTo = TouchKind.INSERT;
+        Acts.shut(s, grass, TouchKind.INSERT);
         s.check(use(s, hand(s, of(Items.STRING)), grass).getCount() == 1 && s.level.getBlockState(grass).is(Blocks.SHORT_GRASS), "a heap began where nothing may be placed: " + s.level.getBlockState(grass));
         s.check(Stacks.pile(s.level, grass, HearthBlocks.TRIAL_HEAP.get(), of(Items.STRING), false).getCount() == 1 && s.level.getBlockState(grass).is(Blocks.SHORT_GRASS), "a machine began a heap where nothing may be placed");
         s.level.setBlock(grass.below(), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
         DoublePlantBlock.placeAt(s.level, Blocks.TALL_GRASS.defaultBlockState(), grass, 2);
-        shutTo = TouchKind.PLACE;
+        Acts.shut(s, grass, TouchKind.PLACE);
         s.check(use(s, hand(s, of(Items.STRING)), grass).getCount() == 1 && s.level.getBlockState(grass).is(Blocks.TALL_GRASS) && s.level.getBlockState(grass.above()).is(Blocks.TALL_GRASS),
                 "a refused heap left " + s.level.getBlockState(grass) + " under " + s.level.getBlockState(grass.above()));
-        shut = null;
+        Acts.open();
         s.check(use(s, hand(s, ItemStack.EMPTY), s.at).is(Items.LEATHER), "open again it still gives nothing");
         s.ok("");
     }
@@ -675,6 +597,7 @@ public final class StackRows {
             s.level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true);
             s.afterwards(() -> s.level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, false));
             s.until(200, () -> s.level.hasChunk(far.getX() >> 4, far.getZ() >> 4), "the far chunk again", () -> s.later(2, () -> {
+                s.check(at(s, far).parts().there(), "back again, nothing can be sent to it");
                 final long dry = at(s, far).work(0).orElseThrow().dose("dryness") / 1000;
                 s.check(dry >= back - laid && dry <= s.level.getGameTime() - laid, "back after " + (back - laid) + " ticks it is dry for " + dry);
                 // the last look before it went was up to 100 ticks old, and it stood there a little longer than it was wanted

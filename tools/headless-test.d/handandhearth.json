@@ -1,7 +1,7 @@
 {
   "modNames": {
     "handandhearth": {
-      "why": "the processes Hand and Hearth ships as trials, and the two trial stations that have no block yet (suite/handandhearth/docs/data-formats.md). No registry holds them",
+      "why": "the processes Hand and Hearth ships as trials, and the trial station that has no block yet (suite/handandhearth/docs/data-formats.md). No registry holds them",
       "folders": [
         "station",
         "process"
@@ -9,12 +9,15 @@
       "names": [
         "trial_curing",
         "trial_drying",
+        "trial_firing",
         "trial_lying",
+        "trial_melting",
         "trial_regrowing",
+        "trial_salting",
         "trial_setting",
         "trial_simmer",
-        "trial_shelf",
-        "trial_vessel"
+        "trial_stewing",
+        "trial_shelf"
       ]
     }
   }

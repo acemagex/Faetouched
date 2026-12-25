@@ -1,4 +1,4 @@
-package dev.acemagex.handandhearth.stack;
+package dev.acemagex.handandhearth.host;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -9,9 +9,9 @@ import javax.annotation.Nullable;
  * laid, or many lifted, but never one lifted and laid back. Players are told apart by their entity: a machine that acts as its
  * owner has a key of its own.
  */
-final class Presses {
+public final class Presses {
 
-    enum Act {
+    public enum Act {
         LAY,
         LIFT
     }
@@ -20,7 +20,7 @@ final class Presses {
      * Presses closer together than this are one key held down, by the game's ticks or by real time: a server that stood still
      * gets all the presses of that time in one tick, and one that catches up runs many ticks between two.
      */
-    static final int HELD = 10;
+    public static final int HELD = 10;
     static final long HELD_MS = 500;
 
     private record Press(Act act, long at, long ms) {

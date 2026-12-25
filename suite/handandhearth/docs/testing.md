@@ -23,13 +23,17 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 |---|---|
 | `EngineTest` | Random stations come out as the slow twin has them, turns included, in one run or cut anywhere; what an unattended station does; how few jumps a long time takes |
 | `HandsTest` | Laying down, lifting, filling a pool, taking from a dose |
-| `LayersTest` | A station that gains and loses slots at the top, and what a stage shows |
+| `SlotsTest` | A station that gains and loses slots at the top, and what a stage shows |
+| `AboutTest` | How roughly a player is told of a time, by each clock |
+| `GridTest` | Where a surface's places are, from every side; none meet, and all lie on the block |
+| `BatchTest` | When things in many lots are a batch, how many times over, and when they may still become one, held against trying every way to share them out; what adding does to the doses |
+| `BodyTest` | Where a vessel's mouth, lid and arrow are, from every side |
 | `PressesTest` | What a use key held down goes on with |
 | `ClientsTest` | Each client of [the core](core.md) as a small file, with answers worked out by hand |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; what a client is sent; conditions |
 | `SavedTest` | A station and a half-worked piece survive being saved |
 | `PureTest` | No game class is named in `rules` |
-| `LangTest` | Every text the code asks for stands in `en_us.json` |
+| `LangTest` | Every text the code asks for stands in `en_us.json`, those it puts together from a fit or a time included |
 
 `SlowTwin` is the definition of a tick written out plainly, from the page and not from the code. A change to the order of a tick changes the page first, then the twin, then the engine.
 
@@ -63,13 +67,40 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `falls` | A rack taken away drops each layer as it stands |
 | `shut` | Behind a touch guard no hand and no machine moves anything, no heap begins, and tall grass where one was refused is whole |
 | `gone` | Without its files a rack takes nothing more and gives back what lies there with its work on it |
+| `places` | A thing to each place, in any order, by the click on its part; no second, and nothing else; a half-salted piece goes on at another place; a comparator |
+| `tells` | The words at a place, the ghost of what would fit, and what is drawn: the thing, what it became, and a stage's own look |
+| `fills` | A pool is filled at a place, on what lies there and on the block, before anything is laid; what is left is the player's; nothing goes in that does not fit |
+| `slots` | A machine fills a gap, and a hopper takes the finished thing from between two that are not |
+| `feeds` | A machine's slot for a pool: how much goes in, a hopper above, and nothing that would leave a bottle |
+| `turns` | A table turned round keeps its things, and its parts are put anew |
+| `breaks` | A table taken away drops each thing as it stands, and its parts are gone |
+| `shrinks` | What a save has at a place the block no longer has falls beside it |
+| `sends` | What a rack offers, which place a table names, three bricks to two places and one to the player, and a full table's word |
+| `guards` | Behind a touch guard nothing is laid, lifted, filled or sent |
+| `mixes` | Things and a bucket go into a vessel one click at a time; work begins once it is a batch and is off again with one too many; the words, the ghost and a comparator |
+| `thins` | What is added to young work thins it; what is done takes nothing raw |
+| `changes` | Potatoes that simmer become a stew as carrots are added; a stew that is not done stays in |
+| `recalls` | Pieces out and back in, by the gesture too, beside new ones and without |
+| `covers` | The lid: hands, hoppers and pipes are kept out, fuel is not, and what its process reads of the lid counts at once |
+| `brews` | What a batch becomes is made once, saved or not; it rests; ten stacks from a vessel of eight |
+| `pours` | Buckets and pipes: what each draws off and pours in, and what not |
+| `tends` | A machine's places, how much of what it may put in, and real hoppers above and below |
+| `spills` | A vessel taken away, with what was begun and with what was done |
+| `passes` | What a vessel offers, what it is sent, and the words of a full and of a shut one |
+| `keeps` | A vessel saved and loaded, at work and between; what a client is told of its colour; a vessel turned round |
+| `bars` | Behind a touch guard nothing goes in, comes out, is poured, drawn off or sent, and the lid stays |
+| `steeps` | A fluid with nothing in it: more of it, a brick before and after it is well on, a save, and more made of it than there is room for |
+| `spoils` | Beside a piece that is spoilt in one way goes another like it, and neither one spoilt in another way nor a good one nor a new one |
+| `empties` | An outcome that leaves nothing, asked by a machine and by a hand; a listener that takes from the vessel as it breaks |
+| `cans` | Two buckets in one stack, with room for one and for half a one; a part-full can and an empty one; the key held on after a lift |
+| `alters` | An outcome that leaves nothing frees the layer; one that leaves 200 loses none of them, saved whole and in part, to a machine and to a hand |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. No planted fault runs these two |
 
 - `node tools/suite.js server --bare` runs the bare server.
-- `node tools/headless-test.js run --bare` with the Heddle and Hand and Hearth jars, `--jvm-prop heddle.test=true` and `--commands suite/handandhearth/testing/world.json --then suite/handandhearth/testing/world-again.json` runs every row, the last on the same world started again.
+- `node tools/headless-test.js run --bare` with the Heddle, Helve and Hand and Hearth jars, `--jvm-prop heddle.test=true` and `--commands suite/handandhearth/testing/world.json --then suite/handandhearth/testing/world-again.json` runs every row, the last on the same world started again.
 - `node tools/suite.js world-faults --mod handandhearth` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server
 
-A kill of the server in the middle of work: what was not written yet is as old as the last save, for the block and its chunk alike. Nor does any row have a real client: how a stack looks, sounds and swings is for eyes.
+A kill of the server in the middle of work: what was not written yet is as old as the last save, for the block and its chunk alike. Nor does any row have a real client: how a station looks, sounds and swings is for eyes. Helve takes no click from a stand-in player, so the rows of the surface and the vessel ask them what Helve would, in Helve's order; the click itself and the arrow's search for a station are Helve's to test.

@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "at": [
+    "handandhearth:trial_table"
+  ],
+  "takes": "minecraft:beef",
+  "stages": [
+    {
+      "name": "raw",
+      "doses": [
+        {
+          "name": "salt",
+          "gains": 0.005,
+          "eats": "salt",
+          "right": {
+            "min": 3
+          },
+          "most": 3
+        }
+      ],
+      "goes": {
+        "right": "salted"
+      }
+    },
+    {
+      "name": "salted",
+      "doses": [
+        {
+          "name": "age",
+          "gains": 1,
+          "right": {
+            "max": 6000
+          }
+        }
+      ],
+      "goes": {
+        "too_much": "tough"
+      },
+      "lift": {
+        "right": {
+          "item": "minecraft:cooked_beef"
+        }
+      }
+    },
+    {
+      "name": "tough",
+      "shows": "too_much",
+      "look": {
+        "item": {
+          "id": "minecraft:rotten_flesh"
+        }
+      },
+      "lift": {
+        "right": {
+          "item": "minecraft:leather"
+        }
+      }
+    }
+  ]
+}
