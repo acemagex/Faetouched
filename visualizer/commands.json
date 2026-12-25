@@ -5,7 +5,7 @@
     { "id": "heddle", "name": "Heddle test switch", "how": "`/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side.", "gates": "the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches" },
     { "id": "stint", "name": "Stint test switch", "how": "`-Dstint.test=true`, or Heddle's switch above.", "gates": "`/stint test ...`" },
     { "id": "qualia", "name": "Qualia test switch", "how": "`-Dqualia.test=true` (Java argument only).", "gates": "`/qualia test row` and the test qualia" },
-    { "id": "knack", "name": "Knack test switch", "how": "`-Dknack.test=true` (Java argument only).", "gates": "`/knack test row`, the test behaviours, and stand-in players counted as real" },
+    { "id": "knack", "name": "Knack test switch", "how": "`-Dknack.test=true` (Java argument only).", "gates": "`/knack test row`, the test behaviours, a test knack, and stand-in players counted as real" },
     { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
     { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
