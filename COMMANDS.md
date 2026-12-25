@@ -358,7 +358,7 @@ The author never types these; the test scripts do.
 | `/nock test row <name>` | Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players. | test switch: heddle, op 2 |
 | `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, and time with nobody there. | test switch: heddle, op 2 |
 | `/pollard test row <name>` | Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted. | test switch: heddle, op 2 |
-| `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, counted, offered, kept waiting and saved. | test switch: heddle, op 2 |
+| `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly. | test switch: heddle, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory and no sockets. | test switch: trellis, op 2 |
