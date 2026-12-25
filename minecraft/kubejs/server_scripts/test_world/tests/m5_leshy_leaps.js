@@ -7,7 +7,8 @@
 //   will not       a player on an island three blocks wide: it stares, and never leaps
 //   broken off     a wall put in its way in mid-air: it falls, the clients are told, and it hunts on
 //   course         /leshy course: its gap and its ledge are leapt, nothing of it is left after "course off"
-//   cost           what its looks for a leap take, in all these
+//   cost           what its looks for a leap take, in all these: of any one tick, the first after the server's start with the rest,
+//                  and altogether
 // Stone floors at y 150 in the overworld, their chunks held loaded and let go at the end. About 2 minutes.
 // Needs Instinct, and -Dcantrip.standin=true for the player.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
@@ -31,7 +32,8 @@ TEST_WORLD_TESTS['M5'] = {
       testRun = Java.loadClass('java.lang.Boolean').getBoolean('cantrip.standin')
     } catch (err) { testRun = false }
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
-    var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3648, looks = [], late = [], asks = []
+    var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3648, asks = []
+    var ticks = [], whole = [], now = null // milliseconds: of each tick that looked, of each look from its beginning to its end, and the one it is on
 
     function check(name, fn, describe) {
       var got
@@ -68,18 +70,21 @@ TEST_WORLD_TESTS['M5'] = {
 
     server.persistentData.putBoolean(TW_M5_KEY, true)
     t.cmd('forceload add ' + TW_M5_AREA)
-    // Every look is timed: they are what a leap costs the server. The clock runs on while the computer is busy elsewhere, so a look
-    // that took long is made again at once from the same place: a slow one is slow again, a pause is over.
-    function look(m, ask) { var from = Date.now(); leshyAsk(m, ask); return Date.now() - from }
+    // Every look is timed, in each tick that it goes on: they are what a leap costs the server. None is made again, for a player meets
+    // the first try. A look ends where leshyAsk keeps nothing of it.
     Mind.crosses('faetouched:leshy', function (m, ask) {
-      var took = look(m, ask)
-      if (took >= 40) {
-        var again = look(m, ask)
-        late.push('look ' + (looks.length + 1) + ' took ' + took + ' ms, and again ' + again)
-        took = Math.min(took, again)
-      }
-      looks.push(took)
-      asks.push([Number(m.tickCount), (Number(m.getX()) - X).toFixed(1), Number(ask.clear()).toFixed(1), Number(ask.speed()).toFixed(3), Number(ask.paced()), took + 'ms', String(m.persistentData.getString('leshy_leapt'))].join(' '))
+      var from = Date.now()
+      leshyAsk(m, ask)
+      var took = Date.now() - from
+      ticks.push(took)
+      if (now == null) now = { ms: 0, ticks: 0, most: 0 }
+      now.ms += took
+      now.ticks++
+      now.most = Math.max(now.most, took)
+      if (leshyLooks[String(m.getStringUuid())] != null) return
+      whole.push(now)
+      asks.push([Number(m.tickCount), (Number(m.getX()) - X).toFixed(1), Number(ask.clear()).toFixed(1), Number(ask.speed()).toFixed(3), Number(ask.paced()), now.ms + 'ms in ' + now.ticks + ', at most ' + now.most, String(m.persistentData.getString('leshy_leapt'))].join(' '))
+      now = null
     }, leshyCross)
 
     // It senses 30 blocks, so whom it shall hunt starts nearer than that, and it lets go whoever is over 48 from where it was put.
@@ -197,10 +202,11 @@ TEST_WORLD_TESTS['M5'] = {
         var s = state(), end = String(mob.persistentData.getString('leshy_leapt'))
         data.broken = { state: s, told: told, end: end }
         check('broken off', function () { return off && told == '' && !/leap/.test(s) && /^broken off/.test(end) ? true : 'cut ' + cut + ', now in ' + s + ', the clients are told "' + told + '", ' + end }, 'a wall in its way in mid-air: it lets go of its leap, and the clients know')
-        looks.sort(function (a, b) { return a - b })
-        var sum = looks.reduce(function (a, b) { return a + b }, 0)
-        data.cost = { looks: looks.length, all: sum, most: looks[looks.length - 1], late: late }
-        check('cost', function () { return looks.length > 0 && sum < looks.length * 5 && looks[looks.length - 1] < 40 ? true : late.join(', ') + '; ' + looks.join(' ') }, looks.length + ' looks took ' + sum + ' ms together, the longest ' + looks[looks.length - 1])
+        var sum = whole.reduce(function (a, b) { return a + b.ms }, 0), most = ticks.reduce(function (a, b) { return Math.max(a, b) }, 0)
+        var dear = whole.reduce(function (a, b) { return b.ms > a.ms ? b : a }, { ms: 0, ticks: 0, most: 0 }), first = ticks.slice(0, 40)
+        data.cost = { looks: whole.length, all: sum, most: most, dearest: dear, first: first }
+        check('cost', function () { return whole.length > 0 && sum < whole.length * 5 && most < 20 ? true : 'the first ticks: ' + first.join(' ') + '; more than 9: ' + ticks.filter(function (n) { return n > 9 }).join(' ') },
+          whole.length + ' looks took ' + sum + ' ms together, the dearest ' + dear.ms + ' in ' + dear.ticks + ' ticks, and no tick more than ' + most)
         finish()
       })
     }
