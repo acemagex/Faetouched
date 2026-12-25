@@ -3577,7 +3577,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.11.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.12.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
@@ -4345,10 +4345,10 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.11.1), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.12.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -4389,6 +4389,25 @@
       ],
       "depends_on": [
         "suite/cantrip/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "suite/cantrip/docs/recipe-viewer.md": {
+      "id": "suite/cantrip/docs/recipe-viewer.md",
+      "title": "Cantrip in a Recipe Viewer (EMI)",
+      "summary": "The pages Cantrip gives EMI for cuts, frames, woods, enchantments and glyphs, what a player who has not learned a cut sees, and the words a pack writes.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/compat/emi/**",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/station/PageItems.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MadeParts.java"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/data-formats-staff-and-curios.md"
       ],
       "relates_to": []
     },

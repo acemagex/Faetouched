@@ -58,10 +58,11 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.10.0`: The caster's own bolts are drawn at the press and handed over to the server's; network v4.
 - `0.11.0`: A Species' behaviours answer spells and blows: `cantrip:turn_aside`, `cantrip:blink_away`, and other mods' own.
 - `0.11.1`: Tests of held spells, known answers for the two held test spells, a message's wording, a free cast's `from` and `at_target`, and a ward's `amount` as a whole number.
+- `0.12.0`: [Pages in EMI](recipe-viewer.md) for cuts, frames, woods, enchantments and glyphs.
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
-- **Segment 6 (Survival Acquisition):** Gem veins, dungeon cut unlocks, Stint stave carving & dedicated tracing station sequences, glyph & enchantment acquisition systems, EMI pages.
+- **Segment 6 (Survival Acquisition):** Gem veins, dungeon cut unlocks, Stint stave carving & dedicated tracing station sequences, glyph & enchantment acquisition systems.
 - **Segment 7 (Final Pack Roster):** Authoring final spells, glyphs, frames, woods, enchantments, and curios from scratch, audited via `tools/suite.js staves`.
 
 **Open technical items:**
