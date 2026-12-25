@@ -252,9 +252,9 @@ class MakingTest {
                 "piece/c_nail", "{'format':1,'items':'minecraft:iron_nugget','place':'joint','shape':'nail'}");
         final Build build = c.builds().values().iterator().next();
         assertEquals(List.of(Items.OAK_LOG, Items.HONEYCOMB, Items.CLAY_BALL, Items.BIRCH_LOG, Items.SLIME_BALL),
-                making.fitting(c, build, "joint").stream().map(ItemStack::getItem).toList());
-        assertEquals(List.of(Items.PAPER), making.fitting(c, build, "wrap").stream().map(ItemStack::getItem).toList(), "a place it may have");
-        assertEquals(List.of(), making.fitting(c, build, "crown"));
+                making.fitting(c, List.of(build), "joint").stream().map(ItemStack::getItem).toList());
+        assertEquals(List.of(Items.PAPER), making.fitting(c, List.of(build), "wrap").stream().map(ItemStack::getItem).toList(), "a place it may have");
+        assertEquals(List.of(), making.fitting(c, List.of(build), "crown"));
     }
 
     // ---- what is remembered, and how much is read ----

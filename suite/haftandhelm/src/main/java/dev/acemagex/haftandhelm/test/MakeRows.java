@@ -138,6 +138,8 @@ final class MakeRows {
         r.want("told of a wedge to them", List.of("That makes " + made), who.told());
         puts(r, who, Items.BLAZE_ROD);
         r.want("told of a long haft", List.of(name("test_made_long") + " still lacks: head (Iron Ingot or Gold Ingot), joint (Clay Ball)"), who.told());
+        puts(r, who, Items.PRISMARINE_SHARD);
+        r.want("told of what two builds of one tool take", List.of(made + " still lacks: shaft (Sugar Cane or Breeze Rod)"), who.told());
     }
 
     private void heard(final Rows.Row r, final StandIn who) {
