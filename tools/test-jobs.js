@@ -16,7 +16,7 @@ async function test(name, fn) {
   console.log(`ok - ${name}`);
 }
 const pair = (run, more = {}) => ({ job: 'suite-tests', run, commit: `c${run}`, differ: [], failing: 0, ...more });
-const needed = { pairsNeeded: 1, settled: [] };
+const needed = { pairsNeeded: 1, onePairForAll: [], settled: [] };
 const OFF = { gradle: false, servers: false };
 const ON = { gradle: true, servers: false };
 
@@ -31,11 +31,29 @@ const ON = { gradle: true, servers: false };
     assert.strictEqual(ok('suite-tests', [fails, pair(2)], { ...needed, pairsNeeded: 2 }), false);
     assert.strictEqual(ok('suite-tests', [fails, pair(2), pair(2)], { ...needed, pairsNeeded: 2 }), false, 'one run compared twice is one');
     assert.strictEqual(ok('faults-anneal', [fails, pair(2)]), false);
+    assert.strictEqual(ok('suite-tests', [pair(1, { job: 'anneal-mutants', caught: 9 }), pair(2)]), true, 'planted faults that both caught are broken code too');
     const differs = [fails, pair(2), pair(9, { job: 'knack-mutants', differ: ['x'] })];
     assert.strictEqual(ok('suite-tests', differs), false, 'one difference holds the whole kind back');
     assert.match(j.proven('suite-tests', differs, needed).why, /differed: knack-mutants, run 9/);
     assert.strictEqual(ok('suite-tests', differs, { ...needed, settled: [9] }), true);
     assert.strictEqual(ok('suite-tests', [fails, pair(2), pair(9, { job: 'suite-server', differ: ['x'] })]), true, 'another kind is another matter');
+  });
+
+  await test('where all jobs of a kind run through the same code, one matching whole run on broken code stands for them', () => {
+    const asOne = { ...needed, onePairForAll: ['servers'] };
+    const ok = (job, pairs, given = asOne) => j.proven(job, pairs, given).ok;
+    const sound = pair(1, { job: 'suite-server' });
+    const faults = pair(2, { job: 'faults-qualia', caught: 9 });
+    assert.strictEqual(ok('faults-stint', [faults]), true);
+    assert.strictEqual(ok('rows-stint', [sound, faults]), true);
+    assert.strictEqual(ok('faults-stint', [faults], needed), false, 'only where the switch says so');
+    assert.strictEqual(ok('faults-stint', [sound]), false, 'sound code alone proves nothing');
+    assert.strictEqual(ok('faults-stint', [{ ...faults, only: 'a ' }]), false, 'nor do some faults alone');
+    assert.strictEqual(ok('stint-mutants', [faults]), false, 'another kind');
+    const differs = [faults, pair(3, { job: 'faults-lode', differ: ['x'] })];
+    assert.strictEqual(ok('faults-stint', differs), false);
+    assert.match(j.proven('faults-stint', differs, asOne).why, /differed: faults-lode, run 3/);
+    assert.match(j.proven('faults-stint', [faults], asOne).why, /1 matching pair\(s\) of its kind/);
   });
 
   const yes = { ok: true, why: 'proven' };
@@ -65,11 +83,12 @@ const ON = { gradle: true, servers: false };
     }
   });
 
-  await test('the switch in the repository is what the author said: Gradle jobs on, servers not yet', () => {
-    assert.deepStrictEqual(j.readSwitch().githubDecides, { gradle: true, servers: false }, 'turned by the author\'s word only: then change this test with it');
+  await test('the switch in the repository is what the author said: each kind once its comparison matched', () => {
+    assert.deepStrictEqual(j.readSwitch().githubDecides, { gradle: true, servers: true }, 'turned by the author\'s word only: then change this test with it');
     assert.strictEqual(j.readSwitch().pairsNeeded, 1);
+    assert.deepStrictEqual(j.readSwitch().onePairForAll, ['servers']);
     const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'jobs-test-')), 'jobs.json');
-    for (const [bad, why] of [[{ githubDecides: true }, /true or false for each/], [{ githubDecides: { gradle: true } }, /true or false for each/], [{ githubDecides: { gradle: true, servers: 'yes' } }, /true or false for each/], [{ pairsNeeded: 0 }, /pairsNeeded/], [{ settled: ['9'] }, /settled/]]) {
+    for (const [bad, why] of [[{ githubDecides: true }, /true or false for each/], [{ githubDecides: { gradle: true } }, /true or false for each/], [{ githubDecides: { gradle: true, servers: 'yes' } }, /true or false for each/], [{ pairsNeeded: 0 }, /pairsNeeded/], [{ settled: ['9'] }, /settled/], [{ onePairForAll: ['server'] }, /onePairForAll/], [{ onePairForAll: undefined }, /onePairForAll/]]) {
       fs.writeFileSync(f, JSON.stringify({ githubDecides: ON, ...needed, ...bad }));
       assert.throws(() => j.readSwitch(f), why);
     }
@@ -165,12 +184,18 @@ const ON = { gradle: true, servers: false };
   });
 
   await test('GitHub alone: the rows first, the faults only if they pass, a full GitHub waited for longer, and never this PC', async () => {
-    const go = async (w, jobs = ['rows-stint', 'faults-stint'], more = {}) => j.onGithub({ jobs, ...more }, { github: w.github, githubDecides: OFF, log: (x) => w.said.push(x), sleep: async (ms) => { w.slept = (w.slept || 0) + ms; } });
+    const go = async (w, jobs = ['rows-stint', 'faults-stint'], more = {}, deps = {}) => j.onGithub({ jobs, ...more }, { github: w.github, given: { githubDecides: OFF, ...needed }, commit: 'a1', ...deps, log: (x) => w.said.push(x), sleep: async (ms) => { w.slept = (w.slept || 0) + ms; } });
     const good = world();
     good.result = [verdicts(true), verdicts(true)];
     assert.strictEqual(await go(good), 0);
     assert.deepStrictEqual(good.did, ['start', 'wait 7', 'start', 'wait 7']);
     assert.match(good.said.join('\n'), /an early look/);
+    for (const [says, given, commit] of [[/this result counts/, { onePairForAll: ['servers'] }, 'a1'], [/one commit in sixteen/, { onePairForAll: ['servers'] }, '0a'], [/once one run of this very job/, {}, 'a1']]) {
+      const w = world();
+      w.result = verdicts(true);
+      await go(w, ['rows-stint'], {}, { given: { ...needed, githubDecides: { gradle: true, servers: true }, ...given }, commit });
+      assert.match(w.said.join('\n'), says);
+    }
     const broken = world();
     broken.result = [{ ...verdicts(true, 1), failed: ['FAIL  command 3'], url: 'u' }];
     assert.strictEqual(await go(broken), 1);
@@ -254,6 +279,8 @@ const ON = { gradle: true, servers: false };
     assert.deepStrictEqual([[...effluvia.verdicts], effluvia.done], [[['(the clean copy)', 'passes'], ['a flip forgotten', 'BITES: 40 tests completed, 1 failed'], ['gas for nothing', 'MISSED: no test noticed']], true]);
     assert.strictEqual(t.effluviaVerdicts('ok    the clean copy passes').done, false);
     assert.deepStrictEqual(['MISSED: x', 'fails', 'BITES: x', 'passes', 'skipped'].map(t.isFailure), [true, true, false, false, false]);
+    assert.deepStrictEqual(['MISSED: x', 'fails', 'BITES: x', 'BITES in ATest', 'passes'].map(t.isCaught), [false, false, true, true, false]);
+    assert.ok(fs.readFileSync(path.join(__dirname, 'github-twin.js'), 'utf8').includes('failing, caught })'), 'and a pair keeps their number');
   });
 
   await test('the words a caller can say, and what a cloud session is told', () => {

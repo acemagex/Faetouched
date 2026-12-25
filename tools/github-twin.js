@@ -226,6 +226,7 @@ function faultVerdicts(text, { exit }) {
 }
 
 const isFailure = (v) => /^(MISSED|fails)/.test(v);
+const isCaught = (v) => /^BITES/.test(v); // a planted fault that was noticed
 
 // ---- one form for every result, whatever ran where: lines at the end of the job's log (tools/jobs.js, `here`).
 function resultLines(about, { verdicts, done, why }) {
@@ -471,8 +472,9 @@ function compare(opts, gh = (args) => run('gh', args)) {
   const c = compareVerdicts(here, there);
   for (const d of c.differ) console.log(`DIFFERS ${d.name}\n    this PC: ${d.here}\n    GitHub:  ${d.there}`);
   const failing = [...here.verdicts.values()].filter(isFailure).length;
-  fs.appendFileSync(path.join(STORE, 'pairs.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), job: opts.job, only: opts.only || null, commit, run: theirs.databaseId, same: c.same.length, differ: c.differ.map((d) => d.name), failing })}\n`);
-  console.log(`github-twin: ${title}: ${c.same.length} verdict(s) agree, ${c.differ.length} differ; ${failing} of this PC's are failures (${theirs.url})`);
+  const caught = [...here.verdicts.values()].filter(isCaught).length;
+  fs.appendFileSync(path.join(STORE, 'pairs.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), job: opts.job, only: opts.only || null, commit, run: theirs.databaseId, same: c.same.length, differ: c.differ.map((d) => d.name), failing, caught })}\n`);
+  console.log(`github-twin: ${title}: ${c.same.length} verdict(s) agree, ${c.differ.length} differ; ${failing} of this PC's are failures, ${caught} are planted faults that were caught (${theirs.url})`);
   return c.differ.length ? 1 : 0;
 }
 
@@ -529,4 +531,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { JOBS, MAX_MACHINES, limitMs, faultJobs, failedLines, partsOf, mergeParts, faultVerdicts, start, whyNotNow, waitFor, uncompared, compare, readPairs, busyMachines, isClean, isFailure, resultLines, readResult, junit, serverVerdicts, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };
+module.exports = { JOBS, MAX_MACHINES, limitMs, faultJobs, failedLines, partsOf, mergeParts, faultVerdicts, start, whyNotNow, waitFor, uncompared, compare, readPairs, busyMachines, isClean, isFailure, isCaught, resultLines, readResult, junit, serverVerdicts, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };
