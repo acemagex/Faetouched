@@ -182,6 +182,7 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 
 ## How far the numbers reach
 
+- **Late frames here start at 50 ms.** Smaller stutter isn't counted, such as the uneven pictures that [the game's frame limit and vsync make together](2026-12-25-frame-limit-and-vsync.md).
 - Two restarts of the same flight gave 21 and 41 late frames in two minutes. Small effects can't be read from separate runs, only from states in turn within one flight.
 - The window was hidden. Whether that changes the numbers is not tested yet.
 - The runs up to 20:36 had sound, the later ones are silent. They are not compared with each other.
