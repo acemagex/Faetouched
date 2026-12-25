@@ -83,6 +83,12 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         public List<List<Vec3>> paths() {
             return Line.paths(points, counts);
         }
+
+        /** 0.14.0: the same tracing, its workpiece put down elsewhere. */
+        State moved(final net.minecraft.core.Vec3i by) {
+            return new State(Line.moved(points, by), counts, faces, covered, samples, on, lastStroke, lastPath, lastAlong, Line.moved(lastAt, by),
+                    countedStroke, Line.moved(countedAt, by));
+        }
     }
 
     /** One sample's point on the paths' surface, from {@link TracePicks}: server-only, never read from a client. */
@@ -131,6 +137,11 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     @Override
     public StepFormat<State> state() {
         return STATE;
+    }
+
+    @Override
+    public Optional<State> moved(final Settings settings, final State state, final net.minecraft.core.Vec3i by) {
+        return Optional.of(state.moved(by));
     }
 
     @Override

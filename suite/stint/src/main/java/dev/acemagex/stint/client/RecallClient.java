@@ -316,7 +316,7 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
     public void frame(final float partialTick) {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        final double time = mc.level.getGameTime() + partialTick;
+        final double time = Recall.time(mc.level.getGameTime(), partialTick);
         for (final Map.Entry<String, Drawn> e : List.copyOf(drawn.entrySet())) {
             try {
                 frame(mc, e.getValue(), time);
