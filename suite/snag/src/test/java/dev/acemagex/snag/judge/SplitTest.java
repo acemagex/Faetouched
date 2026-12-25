@@ -28,6 +28,12 @@ class SplitTest {
             "minecraft/net.minecraft.client.renderer.GameRenderer.render",
             "minecraft/net.minecraft.client.Minecraft.runTick");
 
+    private static final StackTraceElement[] MAP = Stacks.stack("journeymap/journeymap.client.render.MapRenderer.draw", "minecraft/net.minecraft.client.Minecraft.runTick");
+    /** The game asks Windows for clicks and keys. */
+    private static final StackTraceElement[] POLL = Stacks.stack("org.lwjgl/org.lwjgl.system.JNI.invokeV!", "org.lwjgl.glfw/org.lwjgl.glfw.GLFW.glfwPollEvents", "minecraft/com.mojang.blaze3d.platform.Window.updateDisplay", "minecraft/net.minecraft.client.Minecraft.runTick");
+    /** A mod waits until the card has done what it was given. */
+    private static final StackTraceElement[] CAUGHT_UP = Stacks.stack("org.lwjgl.opengl/org.lwjgl.opengl.GL32C.nglClientWaitSync!", "org.lwjgl.opengl/org.lwjgl.opengl.GL32C.glClientWaitSync", "journeymap/journeymap.client.render.MapRenderer.draw", "minecraft/net.minecraft.client.Minecraft.runTick");
+
     private final Judge judge = new Judge(Stacks.NAMES, Known.read());
     private final Words words = new Words(Stacks.NAMES, ZoneOffset.UTC);
 
@@ -75,6 +81,61 @@ class SplitTest {
         assertEquals("16 LOCK flywheel", said(split(4, 0, null, List.of(), Stacks.looks(16, Thread.State.BLOCKED, Stacks.FLYWHEEL_LOCK, new Look.Holder("Flywheel Task Executor #3", RUNS, Stacks.FLYWHEEL_HELPER)))));
     }
 
+    /** The state says "running" in both. Only the measured time tells a call that worked from one that slept. */
+    @Test
+    void aCallToWindowsThatDidNotComeBack() {
+        assertEquals("16 OUTSIDE null", said(split(4, 0, null, List.of(), looks(16, POLL))));
+        assertEquals("16 WORKING null", said(split(20, 0, null, List.of(), looks(16, POLL))));
+        assertEquals("10 OUTSIDE null, 6 WORKING null", said(split(10, 0, null, List.of(), looks(16, POLL))));
+        assertEquals("16 WORKING null", said(split(-1, 0, null, List.of(), looks(16, POLL))));
+    }
+
+    @Test
+    void whoeverGaveItsProcessorAwayGotNoneBack() {
+        assertEquals("16 STARVED ?", said(split(4, 0, null, List.of(), looks(16, Stacks.stack("java.base/java.lang.Thread.yield0!", "java.base/java.lang.Thread.yield", "minecraft/net.minecraft.client.Minecraft.runTick")))));
+    }
+
+    /** One look says nothing about the ten milliseconds after it. */
+    @Test
+    void oneLookIsNotTheWholePicture() {
+        final Hitch hitch = hitch(20, 0, null, List.of(), List.of(), Around.NOTHING);
+        assertEquals("12 WORKING ?, 4 WORKING journeymap", said(judge.split(new Hitch(hitch.late(), List.of(new Look(5 * MS, RUNS, MAP, null)), List.of(), List.of(), null))));
+    }
+
+    @Test
+    void aClearingThatJavaOnlyReported() {
+        assertEquals("10 MEMORY ?, 6 WORKING ?", said(split(10, -1, null, List.of(new Span(4 * MS, 14 * MS, "G1 Evacuation Pause")), List.of())));
+    }
+
+    /** Java rounds its reports. What is missing for that reason is no other stop. */
+    @Test
+    void theRestOfAClearingIsNoOtherStop() {
+        final Hitch hitch = hitch(8, 12, "spark", List.of(new Span(4 * MS, 15 * MS + MS / 2, "G1 Evacuation Pause")), List.of(), Around.NOTHING);
+        final Beat.Late l = hitch.late();
+        final Beat.Late two = new Beat.Late(l.kind(), l.start(), l.length(), l.usual(), l.cpu(), true, 0, l.stopped(), 2, l.extra(), l.around());
+        assertEquals("12 MEMORY ?, 4 WORKING ?", said(judge.split(new Hitch(two, List.of(), hitch.pauses(), List.of(), "spark"))));
+    }
+
+    @Test
+    void twoWaysOfWaitingAreOneThing() {
+        final Split split = new Split(10 * MS, List.of(new Split.Piece(Why.LOCK, true, null, null, null, 3 * MS), new Split.Piece(Why.WAITING, true, null, null, null, 3 * MS), new Split.Piece(Why.WORKING, true, null, null, null, 4 * MS)));
+        assertEquals(Why.WAITING, split.main());
+    }
+
+    @Test
+    void aWaitDoesNotReadLikeWork() {
+        final StackTraceElement[] waits = Stacks.stack("java.base/jdk.internal.misc.Unsafe.park!", "minecraft/net.minecraft.client.renderer.chunk.SectionRenderDispatcher.rebuildSectionSync", "minecraft/net.minecraft.client.Minecraft.runTick");
+        assertEquals("Minecraft itself: preparing land to be drawn and waiting for another part of the game", who(new Look(0, Thread.State.WAITING, waits, null)));
+        final Look.Holder holder = new Look.Holder("Create helper", RUNS, Stacks.stack("create/com.simibubi.create.Create.work"));
+        assertEquals("JourneyMap, held up at a lock: drawing or updating the map; Create held it", who(new Look(0, Thread.State.BLOCKED, MAP, holder)));
+        assertEquals("Minecraft itself, held up in a call to Windows or to a library outside Java", who(new Look(0, RUNS, POLL, null)));
+    }
+
+    private String who(final Look look) {
+        final Split.Piece p = judge.piece(look, MS);
+        return words.who(new Stutter.Key(p.why(), p.whose(), p.mod(), p.what()));
+    }
+
     /** The usual wait for the card is no part of what was too much. */
     @Test
     void theUsualRestIsLeftOut() {
@@ -87,6 +148,8 @@ class SplitTest {
     @Test
     void theDriverIsTheCards() {
         assertEquals("12 CARD journeymap, 4 WORKING ?", said(split(20, 0, null, List.of(), looks(12, DRIVER))));
+        assertEquals("16 CARD journeymap", said(split(4, 0, null, List.of(), looks(16, CAUGHT_UP))));
+        assertEquals("The graphics card or its driver, called by JourneyMap: waiting until the graphics card has caught up", who(new Look(0, RUNS, CAUGHT_UP, null)));
         assertEquals("12 CARD null, 4 WORKING ?", said(split(8, 0, null, List.of(), looks(12, Stacks.CARD)))); // not running, but seen waiting for the card
     }
 
@@ -130,14 +193,17 @@ class SplitTest {
         assertTrue(text.contains("<b>40 pictures came late</b>"), text);
         assertTrue(text.contains("The game drew 250 pictures a second. <b>40 in each minute came late:</b>"), text);
         assertTrue(text.contains("<b>60 times at 60 pictures a second (your screen)</b>, 120 times at 120 pictures a second and 180 times at 144 pictures a second"), text);
-        assertTrue(text.contains("<td>The game&#39;s own work</td>") || text.contains("<td>The game's own work</td><td class=\"n\">81%</td><td class=\"n\">30</td>"), text);
+        assertTrue(text.contains("<td>The game's own work</td><td class=\"n\">75%</td><td class=\"n\">30</td>"), text);
+        assertTrue(text.contains("<td>It ran, and nobody saw with what</td><td class=\"n\">6%</td>"), text);
+        assertTrue(text.contains("Not counted: 1 late pictures behind a loading screen or while another window was in front."), text);
         assertTrue(text.contains("<td>The graphics card or its driver</td><td class=\"n\">19%</td><td class=\"n\">10</td>"), text);
         assertTrue(text.contains("Minecraft itself: drawing the world <small>ModelPart.render</small></td><td class=\"n\">75%</td><td class=\"n\">30</td>"), text);
+        assertTrue(text.contains("what happened in 0% of the extra time. In another 6% it knows only that this part of the game ran"), text);
         assertTrue(text.contains("63% fell into drawing, 31% fell into moving things along"), text);
         assertTrue(text.contains("<td>While new land was being made</td><td class=\"n\">0.5</td><td class=\"n\">60</td>"), text);
         assertTrue(text.contains("<td>Otherwise</td><td class=\"n\">0.5</td><td class=\"n\">20</td>"), text);
         assertTrue(text.contains("<td>21:00</td><td class=\"n\">250</td><td class=\"n\">40</td>"), text);
-        assertTrue(words.most(stutter).startsWith("Minecraft itself: drawing the world (75%)"), words.most(stutter));
+        assertEquals("The game's own work (81%), above all Minecraft itself: drawing the world (75%)", words.most(stutter));
         assertEquals("40", stutter.aMinute());
     }
 

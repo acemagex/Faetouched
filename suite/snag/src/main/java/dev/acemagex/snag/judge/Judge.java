@@ -39,7 +39,8 @@ public final class Judge {
     private static final long LEAST_REACH = 50_000_000L;
     /** Calls in which the game waits for the graphics card. Any other call into the driver is work the caller asked for. */
     private static final Set<String> CARD = Set.of("glfwSwapBuffers", "glFinish", "glClientWaitSync", "nglClientWaitSync", "glFenceSync", "nglFenceSync");
-    /** What the game does in those calls. */
+    private static final String SWAP = "glfwSwapBuffers";
+    /** What the game does in that call. */
     private static final String HANDED = "handing the finished picture over";
     /** Java's own ways of waiting that a thread's state calls running, or that are about to end. */
     private static final Set<String> PAUSES = Set.of("yield0", "yield", "onSpinWait", "park", "parkNanos", "sleep", "sleep0", "sleepNanos", "sleepNanos0", "wait", "wait0");
@@ -83,7 +84,7 @@ public final class Judge {
         if (2 * cleared >= excess) return Verdict.plain(Why.MEMORY, 100, n);
 
         final Sight[] sights = looks.stream().map(this::understand).toArray(Sight[]::new);
-        final long[] worth = worth(hitch.late().kind(), looks, stops, end);
+        final long[] worth = worth(hitch.late().kind(), looks, stops, end, LEAST_REACH);
         // A stop doesn't hold up a thread that waits for the card or for its time anyway, only its return from there: then the longest one counts.
         final boolean waits = n >= ENOUGH && share(worth, i -> sights[i].why == Why.CARD || sights[i].why == Why.ON_PURPOSE) >= MOST;
         final long held = waits ? stops.stream().mapToLong(s -> Math.min(s.to(), end) - Math.max(s.from(), start)).max().orElse(0) : stopped;
@@ -132,12 +133,12 @@ public final class Judge {
     }
 
     /** The time each look stands for: until the next one, without stops of the whole program, and never much more than was planned. */
-    static long[] worth(final Beat.Kind kind, final List<Look> looks, final List<Span> stops, final long end) {
+    static long[] worth(final Beat.Kind kind, final List<Look> looks, final List<Span> stops, final long end, final long reach) {
         final long[] worth = new long[looks.size()];
         for (int i = 0; i < worth.length; i++) {
             final long from = looks.get(i).at();
             final long to = i + 1 < worth.length ? looks.get(i + 1).at() : end;
-            worth[i] = Math.clamp(to - from - Span.within(stops, from, to), 1, Math.max(LEAST_REACH, 3 * Watcher.step(kind, i)));
+            worth[i] = Math.clamp(to - from - Span.within(stops, from, to), 1, Math.max(reach, 3 * Watcher.step(kind, i)));
         }
         return worth;
     }
@@ -145,11 +146,23 @@ public final class Judge {
     /** One look as a piece of a late picture. Here every call into the graphics card's driver counts as the card's, whoever asked for it. */
     Split.Piece piece(final Look look, final long time) {
         final Sight sight = understand(look);
+        final StackTraceElement[] stack = look.stack();
         final String line = sight.line == null ? null : Owners.inShort(sight.line);
         final String what = sight.doing != null ? sight.doing : sight.place;
-        if (sight.why == Why.CARD) return new Split.Piece(Why.CARD, true, null, HANDED, null, time);
-        if (sight.why == Why.WORKING && inDriver(look.stack())) return new Split.Piece(Why.CARD, true, sight.mod, what, line, time);
-        return new Split.Piece(sight.why, sight.why != Why.ON_PURPOSE, sight.mod, what, line, time);
+        return switch (sight.why) {
+            case ON_PURPOSE, STARVED -> Split.Piece.plain(sight.why, time);
+            case CARD -> Arrays.stream(stack).limit(4).anyMatch(l -> l.getMethodName().equals(SWAP)) ? new Split.Piece(Why.CARD, true, null, HANDED, null, time) : new Split.Piece(Why.CARD, true, sight.mod, what, line, time);
+            case WORKING -> new Split.Piece(inDriver(stack) ? Why.CARD : stack[0].isNativeMethod() ? Why.OUTSIDE : Why.WORKING, true, sight.mod, what, line, time);
+            case WAITING -> new Split.Piece(Why.WAITING, true, sight.mod, sight.doing != null || what == null ? what : what + " and waiting for another part of the game", line, time);
+            case DISK -> new Split.Piece(Why.DISK, true, sight.mod, sight.doing != null || what == null ? what : what + " and reading or writing files", line, time);
+            case LOCK -> new Split.Piece(Why.LOCK, true, sight.mod, held(sight, what), line, time);
+            default -> new Split.Piece(sight.why, true, sight.mod, what, line, time);
+        };
+    }
+
+    private String held(final Sight sight, final String what) {
+        if (sight.holderMod == null || sight.holderMod.equals(sight.mod)) return what;
+        return (what == null ? "" : what + "; ") + names.nameOf(sight.holderMod) + " held it";
     }
 
     private static boolean inDriver(final StackTraceElement[] stack) {
@@ -185,12 +198,23 @@ public final class Judge {
         for (int i = 0; i < Math.min(4, stack.length); i++) {
             if (CARD.contains(stack[i].getMethodName())) return Why.CARD;
         }
+        if (gaveItsTurn(stack)) return Why.STARVED;
         if (waits(look)) return look.holder() == null ? Why.WAITING : Why.LOCK;
         for (int i = 0; i < Math.min(3, stack.length); i++) {
             final String type = stack[i].getClassName();
             if (type.startsWith("sun.nio.fs.") || type.startsWith("sun.nio.ch.File") || type.startsWith("java.io.File") || type.equals("java.io.RandomAccessFile")) return Why.DISK;
         }
         return Why.WORKING;
+    }
+
+    /**
+     * After every picture the game offers its processor to whoever waits for one. Windows comes back at once when nobody does. So whoever is
+     * seen there has given it away and no other was free.
+     */
+    private static boolean gaveItsTurn(final StackTraceElement[] stack) {
+        int i = 0;
+        while (i < stack.length && stack[i].getClassName().equals("java.lang.Thread") && stack[i].getMethodName().startsWith("yield")) i++;
+        return i > 0 && i < stack.length && stack[i].getClassName().equals("net.minecraft.client.Minecraft") && stack[i].getMethodName().contains("runTick");
     }
 
     /** Clicks, keys and other tasks run inside the same calls as these waits. Only when nothing else runs above it is it a wait. */

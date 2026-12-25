@@ -18,8 +18,8 @@ final class StutterPage {
     private static final int ROWS = 15;
     private static final int MINUTES = 12;
     /** What the drawing thread can have done, in the words of the first table. Two kinds of waiting are one thing for a player. */
-    private static final List<Why[]> KINDS = List.of(new Why[] {Why.WORKING}, new Why[] {Why.LOCK, Why.WAITING}, new Why[] {Why.MEMORY}, new Why[] {Why.STANDSTILL}, new Why[] {Why.CARD},
-            new Why[] {Why.DISK}, new Why[] {Why.STARVED}, new Why[] {Why.ON_PURPOSE}, new Why[] {Why.UNKNOWN});
+    static final List<Why[]> KINDS = List.of(new Why[] {Why.WORKING}, new Why[] {Why.LOCK, Why.WAITING}, new Why[] {Why.MEMORY}, new Why[] {Why.STANDSTILL}, new Why[] {Why.CARD},
+            new Why[] {Why.OUTSIDE}, new Why[] {Why.DISK}, new Why[] {Why.STARVED}, new Why[] {Why.ON_PURPOSE}, new Why[] {Why.UNKNOWN});
 
     private final Words words;
     private final Stutter stutter;
@@ -37,7 +37,7 @@ final class StutterPage {
         final Time whole = stutter.whole();
         if (whole.pictures() == 0) return;
         p.append("<h2>Late pictures</h2>\n<p>The game drew ").append(Math.round(whole.pictures() / whole.seconds())).append(" pictures a second. <b>").append(rate(whole.late(), minutes))
-                .append(" in each minute came late:</b> they took more than twice as long as those around them, and longer than 0.008 seconds. That is what the eye sees as a stutter.</p>\n");
+                .append(" in each minute came late:</b> they took more than twice as long as those before them, and longer than 0.008 seconds. The longer ones are what the eye sees as a stutter.</p>\n");
         screens(p, whole);
         if (whole.late() == 0) return;
         kinds(p);
@@ -52,16 +52,18 @@ final class StutterPage {
             final boolean mine = Math.abs(screen - Pace.SCREENS[i]) <= 1;
             p.append(i == 0 ? "" : i == Pace.SCREENS.length - 1 ? " and " : ", ").append(mine ? "<b>" : "").append(rate(whole.missed(i), minutes)).append(" times at ").append(Pace.SCREENS[i]).append(" pictures a second").append(mine ? " (your screen)</b>" : "");
         }
-        p.append(".</p>\n");
+        p.append(". <small>With vsync on, or on a screen that follows the game's pace, this count means nothing.</small></p>\n");
     }
 
     private void kinds(final StringBuilder p) {
         final long all = Math.max(1, stutter.extra());
         p.append("<h3>What held them up</h3>\n<table><tr><th>What the drawing part of the game did in the extra time</th><th class=\"n\">Share of the extra time</th><th class=\"n\">Late pictures that were mostly this</th></tr>\n");
         KINDS.stream().filter(k -> stutter.of(k) > 0).sorted(Comparator.comparingLong(k -> -stutter.of(k)))
-                .forEach(k -> line(p, Words.kind(k[0]), null, percent(stutter.of(k), all), Integer.toString(stutter.mainly(k))));
+                .forEach(k -> line(p, Words.kind(k[0]), null, percent(stutter.of(k) - (k[0] == Why.WORKING ? stutter.unseenWork() : 0), all), Integer.toString(stutter.mainly(k))));
+        if (stutter.unseenWork() > 0) line(p, "It ran, and nobody saw with what", null, percent(stutter.unseenWork(), all), "");
         if (stutter.several() > 0) line(p, "Several of these together", null, "", Integer.toString(stutter.several()));
-        p.append("</table>\n<p class=\"soft\">Of the extra time, ");
+        p.append("</table>\n<p><b>What Snag doesn't know:</b> what happened in ").append(percent(stutter.of(Why.UNKNOWN), all)).append(" of the extra time. In another ").append(percent(stutter.unseenWork(), all))
+                .append(" it knows only that this part of the game ran, and not with what.</p>\n<p class=\"soft\">Of the extra time, ");
         final long parts = Math.max(1, Arrays.stream(Beat.Part.values()).mapToLong(stutter::part).sum());
         p.append(String.join(", ", Arrays.stream(Beat.Part.values()).sorted(Comparator.comparingLong(x -> -stutter.part(x))).map(x -> percent(stutter.part(x), parts) + " fell into " + Words.part(x)).toList())).append(".</p>\n");
     }

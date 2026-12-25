@@ -18,6 +18,11 @@ import java.util.function.Predicate;
  */
 public record Split(long extra, List<Piece> pieces) {
 
+    /** A look stands for no more than this, or three planned steps. Between two looks further apart nobody saw anything. */
+    private static final long REACH = 4_000_000L;
+    /** Java's report of a clearing is rounded, and leaves out the wait for the last thread: so little more isn't another stop. */
+    private static final long ROUNDED = 1_000_000L;
+
     /**
      * @param whose whether it is known whose it was. Without that, {@code mod}, {@code what} and {@code line} say nothing.
      * @param mod   a mod's ID, or null for Minecraft itself
@@ -26,18 +31,23 @@ public record Split(long extra, List<Piece> pieces) {
      */
     public record Piece(Why why, boolean whose, String mod, String what, String line, long time) {
 
-        private static Piece plain(final Why why, final long time) {
+        static Piece plain(final Why why, final long time) {
             return new Piece(why, false, null, null, null, time);
         }
 
         private Piece with(final double share) {
             return new Piece(why, whose, mod, what, line, (long) (time * share));
         }
+
+        private Piece as(final Why other) {
+            return new Piece(other, whose, mod, what, line, time);
+        }
     }
 
     /** Its cause is said only when one kind takes at least half of the extra time. Otherwise null: several things together. */
     public Why main() {
         for (final Why why : Why.values()) if (2 * time(why) >= extra) return why;
+        if (2 * (time(Why.LOCK) + time(Why.WAITING)) >= extra) return time(Why.LOCK) > time(Why.WAITING) ? Why.LOCK : Why.WAITING;
         return null;
     }
 
@@ -55,14 +65,15 @@ public record Split(long extra, List<Piece> pieces) {
         stops.addAll(hitch.pauses());
         final long stood = Judge.stopped(hitch, stops);
         final long stopped = Math.min(extra, stood);
-        final long cleared = Math.min(stopped, Judge.cleared(hitch, stood));
+        final long reported = Math.min(stopped, Judge.cleared(hitch, stood));
+        final long cleared = reported > 0 && stopped - reported < ROUNDED ? stopped : reported;
         pieces.add(Piece.plain(Why.MEMORY, cleared));
         pieces.add(new Piece(Why.STANDSTILL, hitch.asker() != null, hitch.asker(), null, null, stopped - cleared));
         final long rest = extra - stopped;
 
         // 2. What the looks showed. They begin before the usual time is over, so together they may stand for more than was too much.
         final List<Look> looks = hitch.looks();
-        final long[] worth = Judge.worth(late.kind(), looks, stops, late.end());
+        final long[] worth = Judge.worth(late.kind(), looks, stops, late.end(), REACH);
         List<Piece> seen = new ArrayList<>();
         long all = 0;
         for (int i = 0; i < worth.length; i++) {
@@ -75,23 +86,33 @@ public record Split(long extra, List<Piece> pieces) {
         }
         final long unseen = Math.max(0, rest - all);
         if (!late.exact()) {
-            pieces.addAll(seen);
+            seen.forEach(p -> pieces.add(p.why == Why.OUTSIDE ? p.as(Why.WORKING) : p));
             pieces.add(Piece.plain(Why.UNKNOWN, unseen));
             return whole(extra, pieces);
         }
 
-        // 3. How long it didn't run beyond that is measured. Seen waiting explains it; then a call into the driver or to the disk does, which may
-        // both run and wait; and a thread that was at work and yet didn't run was held up by Windows.
-        final long still = Math.clamp(late.length() - late.cpu() - Math.max(0, late.stopped()) - late.idle(), 0, rest);
-        final long explained = sum(seen, p -> p.why != Why.WORKING);
+        // 3. How long it didn't run beyond that is measured. Seen waiting explains it, and so does a call into the driver or to the disk, which may
+        // both run and wait. Then a call that leaves Java does: it can sleep there. Last, a thread at work in Java that didn't run was held up.
+        final long still = Math.clamp(late.length() - late.cpu() - stood - late.idle(), 0, rest);
+        final long explained = sum(seen, p -> p.why != Why.WORKING && p.why != Why.OUTSIDE);
+        final long inCalls = sum(seen, p -> p.why == Why.OUTSIDE);
         final long atWork = sum(seen, p -> p.why == Why.WORKING);
         final long open = Math.max(0, still - explained);
-        final long starved = Math.min(open, atWork);
-        for (final Piece piece : seen) pieces.add(piece.why == Why.WORKING && atWork > 0 ? piece.with(1 - (double) starved / atWork) : piece);
+        final long slept = Math.min(open, inCalls);
+        final long starved = Math.min(open - slept, atWork);
+        for (final Piece piece : seen) {
+            if (piece.why == Why.OUTSIDE) {
+                final double share = (double) slept / inCalls;
+                pieces.add(piece.with(share));
+                pieces.add(piece.as(Why.WORKING).with(1 - share));
+            } else {
+                pieces.add(piece.why == Why.WORKING ? piece.with(1 - (double) starved / atWork) : piece);
+            }
+        }
         pieces.add(Piece.plain(Why.STARVED, starved));
 
         // 4. Nobody looked at the rest. Whether it ran is known all the same.
-        final long asleep = Math.min(unseen, open - starved);
+        final long asleep = Math.min(unseen, open - slept - starved);
         pieces.add(Piece.plain(Why.UNKNOWN, asleep));
         pieces.add(Piece.plain(Why.WORKING, unseen - asleep));
         return whole(extra, pieces);

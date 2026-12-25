@@ -2,6 +2,8 @@ package perfdrive;
 
 import net.minecraft.client.server.IntegratedServer;
 import org.lwjgl.opengl.GL11C;
+import org.lwjgl.system.APIUtil;
+import org.lwjgl.system.JNI;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
@@ -33,6 +35,7 @@ final class Plant {
             case "file" -> file(ms);
             case "busy" -> busy(ms);
             case "card" -> card(ms);
+            case "call" -> call(ms);
             case "world" -> server.execute(() -> {
                 long at = System.currentTimeMillis();
                 work(ms);
@@ -75,6 +78,11 @@ final class Plant {
         } finally {
             MemoryUtil.memFree(b);
         }
+    }
+
+    /** Windows' own sleep, called from Java: the thread's state says "running" all the while. */
+    private static void call(int ms) {
+        JNI.invokeV(ms, APIUtil.apiCreateLibrary("kernel32").getFunctionAddress("Sleep"));
     }
 
     /** Writes a file through to the disk, again and again. */

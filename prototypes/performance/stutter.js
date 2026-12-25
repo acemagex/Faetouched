@@ -11,7 +11,7 @@ const runs = process.argv.slice(2);
 if (!runs.length) env.fail('stutter.js <run> [run ...]');
 const SCREENS = [60, 120, 144], KEPT = 63, LATE = 8;
 // what each plant has to be called, and whether the driver's own mod has to stand beside it
-const WANTED = { drawing: [['WORKING'], true], helper: [['LOCK'], true], wait: [['WAITING'], true], file: [['DISK'], true], card: [['CARD'], true] };
+const WANTED = { drawing: [['WORKING'], true], helper: [['LOCK'], true], wait: [['WAITING'], true], file: [['DISK'], true], card: [['CARD'], true], call: [['OUTSIDE'], true] };
 const lines = (f) => fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean);
 const mid = (a) => (a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : NaN);
 const percent = (part, all) => (all ? Math.round((100 * part) / all) : 0) + '%';

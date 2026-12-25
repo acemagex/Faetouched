@@ -46,6 +46,9 @@ public final class Watcher {
     private static final int PRICE = 100;
     private static final long PURSE = 100_000_000L;
     private static final long ALWAYS = 50_000_000L;
+    /** On a full computer a look can last long because the watcher itself is held up. That is no work it did. */
+    private static final long DEAREST = 200_000L;
+    private static final long DEBT = 10_000_000L;
 
     private record Key(Beat.Kind kind, long since) {
     }
@@ -149,9 +152,11 @@ public final class Watcher {
         if (age < beat.lookAfter()) return beat.lookAfter() - age - EARLY;
         final List<Look> seen = looks.computeIfAbsent(new Key(beat.kind(), since), k -> new ArrayList<>());
         if (seen.size() >= MOST) return LONGEST_SLEEP;
-        if (beat.kind() == Beat.Kind.PICTURE && age < ALWAYS && purse <= 0) return SOON;
-        final Look look = look(watched, now);
-        purse -= System.nanoTime() - now; // the thread that is looked at stands still for no longer than this
+        final boolean young = beat.kind() == Beat.Kind.PICTURE && age < ALWAYS;
+        if (young && purse <= 0) return SOON;
+        final long before = System.nanoTime();
+        final Look look = look(watched, before);
+        if (young) purse = Math.max(-DEBT, purse - Math.min(DEAREST, System.nanoTime() - before));
         if (beat.since() == since && look.stack().length > 0) {
             synchronized (seen) {
                 seen.add(look);

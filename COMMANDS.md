@@ -299,7 +299,7 @@ Snag, the hitch recorder. It isn't in the game yet.
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/snag` | Shows the last five hitches and what caused each, and a link to the page with all of them (`logs/snag/latest.html`). | client, anyone |
+| `/snag` | Says how many pictures come late and what holds them up most, shows the last five standstills with their causes, and links to the page with everything (`logs/snag/latest.html`). | client, anyone |
 | `/snag costs [<seconds>] [<name>]` | Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick. The name stands above it; the page keeps the last twelve. Example: `/snag costs 60` | client, anyone |
 | `/snag on\|off` | Looks for hitches, or stops until you restart the game. | client, anyone |
 

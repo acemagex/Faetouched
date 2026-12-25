@@ -1,15 +1,16 @@
 ---
 title: "How Snag Finds and Judges a Hitch"
-summary: "What Snag counts as a hitch, what it looks at, when it names a mod and when it says unknown, the phrase list, and the limits of the cost table."
+summary: "What Snag counts as a standstill, what it looks at, when it names a mod and when it says unknown, the phrase list, and the limits of the cost table."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/snag/src/main/java/dev/acemagex/snag/look/**
   - suite/snag/src/main/java/dev/acemagex/snag/judge/**
   - suite/snag/src/main/resources/META-INF/snag/known.txt
 depends_on:
   - suite/snag/docs/index.md
+  - suite/snag/docs/late-pictures.md
 ---
 
 # How Snag Finds and Judges a Hitch
@@ -18,10 +19,12 @@ depends_on:
 
 | | Measured from | A hitch when it takes | Snag looks from |
 |---|---|---|---|
-| The picture | one `RenderFrameEvent.Pre` to the next | more than 50 ms and three times the usual frame | 20 ms, or 1.6 times the usual frame |
+| The picture | one `RenderFrameEvent.Post` to the next, right before it is handed over | more than 50 ms and three times the usual one | 4 ms, or 1.25 times the usual one |
 | The world | one `ServerTickEvent.Pre` to the next | more than 100 ms (50 is the plan) | 60 ms |
 
-Both run from start to start, so nothing between two of them is missed: KubeJS, for one, runs its scripts after NeoForge's own "tick is over" event. The rest between two ticks is planned and belongs to no mod. It ends 50 ms after its tick began at the latest, so a rest that makes a tick late means that Windows did not wake the thread in time.
+This page is about these standstills, judged one by one. A picture that is only a little late is part of [the small steady stutter](late-pictures.md), which is added up instead.
+
+Both run without a gap, so nothing between two of them is missed: KubeJS, for one, runs its scripts after NeoForge's own "tick is over" event. The rest between two ticks is planned and belongs to no mod. It ends 50 ms after its tick began at the latest, so a rest that makes a tick late means that Windows did not wake the thread in time.
 
 Long waits behind a loading screen and frames that a frame limit made long are only counted. While the world is paused, or runs at another speed than 20 ticks a second (`/tick rate`, `/tick sprint`), it isn't judged.
 
@@ -29,7 +32,7 @@ Each hitch also leaves one line in `debug.log` (`HITCH PICTURE at <clock> for 31
 
 ## What It Looks At
 
-While nothing is late, a frame costs two looks at the clock, one at the thread's processor time and three into memory, and one thread wakes some fifty times a second. Measured in the full game, on and off in turns in two flights: no difference in the picture, and an average tick of 3.8 instead of 3.6 ms and 4.2 instead of 4.0, less than two stretches in the same state differ. Once a frame or tick is old enough, that thread looks at it every 5 ms, and less and less often the longer it lasts (every 20 ms after 60 looks, every 100 ms after 200, once a second after 400). It looks at:
+While nothing is late, a frame costs two looks at the clock, one at the thread's processor time and three into memory, and one thread wakes some fifty times a second. Measured in the full game, on and off in turns in two flights: no difference in the picture, and an average tick of 3.8 instead of 3.6 ms and 4.2 instead of 4.0, less than two stretches in the same state differ. Once a frame or tick is old enough, that thread looks at it: at a picture every one to two milliseconds for the first 20 looks, then every 5 ms, and less and less often the longer it lasts (every 20 ms after 60 looks, every 100 ms after 200, once a second after 400). Looks at pictures younger than 50 ms may take one hundredth of the time at most. It looks at:
 
 - **the late thread:** its stack and its state;
 - **the lock it waits for, if any:** who holds it, and what that thread is doing;

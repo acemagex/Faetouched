@@ -28,6 +28,8 @@ public record Verdict(Why why, String mod, String doing, String place, String ho
         WAITING,
         /** The thread waited for the graphics card. */
         CARD,
+        /** The thread was in a call to Windows or a library outside Java, and slept there. Only late pictures tell this apart. */
+        OUTSIDE,
         /** The thread read or wrote files. */
         DISK,
         /** The thread itself worked for so long. */

@@ -47,7 +47,7 @@ public final class SnagClient {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final long JUST_ARRIVED = 10_000_000_000L;
-    private static final long PAGE_EVERY = 60_000L;
+    private static final long PAGE_EVERY = 300_000L;
 
     private final Lately newLand = new Lately();
     private final Lately land = new Lately();
@@ -81,7 +81,7 @@ public final class SnagClient {
         bus.addListener(EventPriority.LOWEST, ClientTickEvent.Post.class, e -> recorder.picture().turnTo(Beat.Part.BETWEEN));
         bus.addListener(EventPriority.HIGHEST, ServerTickEvent.Pre.class, e -> tick(e.getServer()));
         bus.addListener(ServerStoppingEvent.class, e -> recorder.world().drop());
-        bus.addListener(ServerStoppedEvent.class, e -> recorder.world().drop());
+        bus.addListener(ServerStoppedEvent.class, e -> recorder.world().leave());
         bus.addListener(ChunkEvent.Load.class, this::landCame);
         bus.addListener(EntityJoinLevelEvent.class, this::joined);
         bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
@@ -106,6 +106,11 @@ public final class SnagClient {
             @Override
             public void late(final long clock, final Hitch hitch, final Split split) {
                 onTape(() -> tape.late(clock, hitch.late(), hitch.looks().size(), split));
+            }
+
+            @Override
+            public void over() {
+                onTape(tape::close);
             }
 
             @Override

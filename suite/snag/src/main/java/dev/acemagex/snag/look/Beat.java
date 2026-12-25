@@ -180,6 +180,12 @@ public final class Beat {
         if (pace != null) pace.drop();
     }
 
+    /** The thread is gone for good, and with it goes everything it held on to: for the world that is all of it. */
+    public void leave() {
+        drop();
+        thread = null;
+    }
+
     /** Resting, it does nothing at all, so that what Snag costs can be measured. */
     public void rest(final boolean rest) {
         resting = rest;

@@ -7,6 +7,8 @@ import dev.acemagex.snag.look.Beat;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 
 /** Says a hitch in plain words. English only: the words are made of many pieces that do not translate one by one. */
@@ -45,6 +47,7 @@ public final class Words {
             case LOCK -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : at(v) + "waiting for something " + (v.holder() == null ? "another part of the game" : "\"" + v.holder() + "\"") + " held") + holder(v);
             case WAITING -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : at(v) + "waiting for another part of the game to finish");
             case CARD -> "the game waited for the graphics card; which mod gave it the work is unknown";
+            case OUTSIDE -> name(v.mod()) + " was held up in a call to Windows or a library";
             case DISK -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : at(v) + "reading or writing files");
             case WORKING -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : v.place() != null ? v.place() : "busy; with what is unknown");
             case STARVED -> held(entry.around()) ? "the game wanted to go on and got no free processor: the whole computer was busy"
@@ -74,7 +77,7 @@ public final class Words {
             case STARVED -> held(entry.around()) ? "No free processor" : "Held up by Windows";
             case ON_PURPOSE -> "A frame limit";
             case LOCK -> name(v.holderMod() == null ? v.mod() : v.holderMod()); // whoever held the lock made the other one wait
-            case WAITING, DISK, WORKING -> name(v.mod());
+            case WAITING, OUTSIDE, DISK, WORKING -> name(v.mod());
         };
     }
 
@@ -87,7 +90,8 @@ public final class Words {
             case MEMORY -> "Java stopped everything to clear its memory";
             case STANDSTILL -> "Java stopped everything for another reason";
             case CARD -> "The graphics card or its driver";
-            case STARVED -> "It wanted to go on and Windows gave it no processor";
+            case OUTSIDE -> "Held up in a call to Windows or to a library outside Java";
+            case STARVED -> "It had work to do and did not run: no free processor, or held up inside Java or Windows";
             case ON_PURPOSE -> "A frame limit";
             case UNKNOWN -> "Unknown";
         };
@@ -97,9 +101,10 @@ public final class Words {
     String who(final Stutter.Key key) {
         final String doing = key.what() == null ? "" : ": " + key.what();
         return switch (key.why()) {
-            case WORKING -> key.whose() ? name(key.mod()) + doing : "The game's own work, whose is unknown: Snag had not looked yet";
+            case WORKING -> key.whose() ? name(key.mod()) + doing : "It ran, and nobody saw with what: Snag had not looked yet";
             case DISK -> name(key.mod()) + (key.what() == null ? ": reading or writing files" : doing);
             case LOCK -> name(key.mod()) + ", held up at a lock" + doing;
+            case OUTSIDE -> name(key.mod()) + ", held up in a call to Windows or to a library outside Java" + doing;
             case WAITING -> name(key.mod()) + (key.what() == null ? ": waiting for another part of the game" : doing);
             case CARD -> "The graphics card or its driver, called by " + name(key.mod()) + doing;
             case STANDSTILL -> key.whose() ? name(key.mod()) + ": having all parts of the game stopped to look at one of them" : kind(key.why());
@@ -107,9 +112,13 @@ public final class Words {
         };
     }
 
-    /** What took most of the extra time, for one line in the chat. */
+    /** What took most of the extra time, for one line in the chat: the heaviest kind first, then who stood out in it. */
     public String most(final Stutter stutter) {
-        return stutter.rows().stream().findFirst().map(r -> who(r.key()) + " (" + StutterPage.percent(r.time(), Math.max(1, stutter.extra())) + ")").orElse("nothing");
+        final long all = Math.max(1, stutter.extra());
+        final Why[] kind = StutterPage.KINDS.stream().max(Comparator.comparingLong(stutter::of)).orElseThrow();
+        if (stutter.of(kind) == 0) return "nothing";
+        final String text = kind(kind[0]) + " (" + StutterPage.percent(stutter.of(kind), all) + ")";
+        return stutter.rows().stream().filter(r -> r.key().whose() && List.of(kind).contains(r.key().why())).findFirst().map(r -> text + ", above all " + who(r.key()) + " (" + StutterPage.percent(r.time(), all) + ")").orElse(text);
     }
 
     static String part(final Beat.Part part) {

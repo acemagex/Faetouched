@@ -185,6 +185,11 @@ public final class Stutter {
         return Arrays.stream(which).mapToLong(w -> kinds.getOrDefault(w, 0L)).sum();
     }
 
+    /** The thread was at work then, and nobody saw with what. */
+    synchronized long unseenWork() {
+        return sums.entrySet().stream().filter(e -> e.getKey().why() == Why.WORKING && !e.getKey().whose()).mapToLong(e -> e.getValue().time).sum();
+    }
+
     /** Late pictures of which at least half of the extra time was this. */
     synchronized int mainly(final Why... which) {
         return Arrays.stream(which).mapToInt(w -> mains.getOrDefault(w, 0)).sum();

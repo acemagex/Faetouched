@@ -1,0 +1,64 @@
+---
+title: "How Snag Sees Late Pictures"
+summary: "The small steady stutter: when a picture counts as late, how its extra time is split into causes, what stays unknown, the list for scripts, and what recording costs."
+kind: reference
+status: active
+updated: 2026-12-25
+covers:
+  - suite/snag/src/main/java/dev/acemagex/snag/look/Pace.java
+  - suite/snag/src/main/java/dev/acemagex/snag/look/Cycles.java
+  - suite/snag/src/main/java/dev/acemagex/snag/judge/Split.java
+  - suite/snag/src/main/java/dev/acemagex/snag/judge/Stutter.java
+  - suite/snag/src/main/java/dev/acemagex/snag/judge/StutterPage.java
+  - suite/snag/src/main/java/dev/acemagex/snag/Tape.java
+depends_on:
+  - suite/snag/docs/index.md
+  - suite/snag/docs/how-it-judges.md
+---
+
+# How Snag Sees Late Pictures
+
+A game that draws 200 pictures a second and holds one of them up for 25 ms looks choppy, and no picture in it is a standstill. One late picture says little. A few hundred, added up, say what makes the game stutter. [Standstills](how-it-judges.md) are judged one by one; late pictures are split and added up.
+
+## When a Picture Is Late
+
+A picture runs from one `RenderFrameEvent.Post` to the next, since right after that event it is handed over. It is late when it took **more than twice as long as the middle one of the 63 before it, and longer than 8 ms**. So a steady 60 a second is never late, however slow, and neither is a jump from 3 to 6 ms, which no screen shows.
+
+Beside that Snag counts, second by second, how often a screen of **60, 120 and 144 Hz** would have had no new picture to show. That is plain arithmetic on an even grid of refreshes. The real screen's own moments aren't known to it, so over a few pictures the count can be off by one, and over a minute it isn't. With vsync on, or on a screen that follows the game's pace, the count means nothing: the pictures come at the screen's own moments then, and a jitter of 0.3 ms already counts as a miss.
+
+Loading screens and the time in which another window is in front stay out of the sums, but not out of the list.
+
+## Where the Extra Time Went
+
+The extra time is the picture's length less the usual one. It is split, never guessed at, and the parts always add up:
+
+1. **Java's stops**, for its memory or for a profiler: Java counts them itself, to the microsecond.
+2. **How long the thread ran:** Windows counts each thread's processor cycles (`QueryThreadCycleTime`, a quarter of a microsecond to ask). Java's own figure comes in steps of 16 ms and says nothing about a picture of 20.
+3. **What the looks showed:** from 1.25 times the usual time on, at least 4 ms, the watcher looks at the thread every one to two milliseconds. A look says whose code ran, or what was waited for: a lock and its holder, another thread, the disk, the graphics driver. It stands for 4 ms, or three planned steps between looks, at most: what lies further from any look was seen by nobody.
+
+| The page says | When |
+|---|---|
+| The game's own work | It ran, and a look saw whose work it was |
+| It ran, and nobody saw with what | It ran while no look was near |
+| Waiting for another part of the game | The looks show a lock or a wait |
+| Java clearing its memory; a stop of the whole game | Java counted it |
+| The graphics card or its driver | The looks show a call into the driver, whether it ran there or slept |
+| Held up in a call to Windows or a library | The looks show a call that leaves Java, and it did not run |
+| The disk | The looks show a file being read or written |
+| It had work to do and did not run | The looks show it at work in Java, or giving its turn away after a picture, and it did not run: no free processor, or held up inside Java or Windows (memory that has to be fetched, for one) |
+| Unknown | It did not run, and no look shows why |
+
+A mod's name stands only beside time in which a look saw it. A cause counts as the main one of a picture when it fills at least half of the extra time; otherwise the page says "several of these together". A look can't tell whether a thread that Java calls running really runs. So when it ran for less time than the looks show it busy, the missing time goes first to calls that leave Java, which can sleep, and only then to work in Java, which can't.
+
+Each picture has three parts, and the page says into which the extra time fell: moving things along (the client's tick, 20 times a second), drawing, and what lies between two pictures (handing one over, small tasks).
+
+## What It Can't Say
+
+- **The first 4 ms** of a late picture are never looked at. What the thread did in them is known only as "ran" or "did not run".
+- **What the graphics card does after a picture is handed over.** When the card is the slow one, the thread waits for it a little later, and that wait is seen; how the finished picture reaches the screen isn't.
+- **Pictures that come thick and fast:** looks at pictures younger than 50 ms may take one hundredth of the time at most. Where every other picture is late, some are not looked at.
+- **Off Windows** there is no exact figure for a short time. What no look saw is then unknown.
+
+## The List
+
+Beside each page lies `logs/snag/<start>.tsv`: one line a second (`S`), one for each late picture with its parts (`L`), and remarks (`#`), among them the settings that decide how even pictures can be. The first two lines name the columns. It holds no names of players, worlds or places. The newest 10 stay, each at most 60 MB: many hours of ordinary play, or some half an hour in which every other picture is late. `prototypes/performance/stutter.js` lays it beside another recorder's frames.

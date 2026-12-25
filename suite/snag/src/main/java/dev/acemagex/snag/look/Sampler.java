@@ -93,7 +93,11 @@ public final class Sampler {
     }
 
     private boolean isBeat(final long id) {
-        return picture.thread() != null && picture.thread().threadId() == id || world.thread() != null && world.thread().threadId() == id;
+        return isOf(picture.thread(), id) || isOf(world.thread(), id);
+    }
+
+    private static boolean isOf(final Thread thread, final long id) {
+        return thread != null && thread.threadId() == id;
     }
 
     private static Map<Long, Long> times() {

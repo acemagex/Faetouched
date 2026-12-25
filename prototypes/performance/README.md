@@ -24,6 +24,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `pieces.js` | Every piece of a run by itself, with the share of its time inside late frames. For broken rounds, and for a game that stands still. |
 | `asked.js` | Which code made the world wait for land that wasn't finished, over any number of runs. |
 | `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. It also lays the stops of the whole game that Snag counted beside Java's own log. |
+| `stutter.js` | Whether Snag's list of late pictures holds the ones `perfrecord` measured by the same rule, whether short planted hitches got their right cause, how much stays unknown, and what recording costs. Reads `scenes/snag-stutter.txt`. |
 | `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
 | `find.js` | Where a class, a method or a mod stands in the stacks of late frames and ticks, over all runs at once. |
 | `stops.js` | Every kind of stop of the whole game by phase: how many a second, how long, their share of the time. From Java's own log. |
@@ -76,6 +77,8 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `cost.txt` | the recorder itself, all of it and almost none |
 | `spark.txt` (written by `make-spark.js`) | spark's background profiler, which is on in this pack, and none |
 | `snag.txt` | Snag on and off, after its planted hitches |
+| `snag-stutter.txt` | short planted hitches and the small steady stutter at the author's settings, Snag on and off in turns over known land, then new land |
+| `snag-first.txt` | a first full start with the exact jar somebody is about to get |
 | `snag-busy.txt` | a full computer planted six times, with spark's profiler off, for Snag to name |
 
 ```bash

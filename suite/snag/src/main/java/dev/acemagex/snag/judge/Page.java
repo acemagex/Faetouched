@@ -14,6 +14,7 @@ import java.util.Map;
 public final class Page {
 
     private static final int DEEPEST = 60;
+    private static final int EVIDENCE = 200;
     private static final String STYLE = """
             body{background:#16181c;color:#e4e2dc;font:16px/1.55 system-ui,"Segoe UI",sans-serif;max-width:62rem;margin:2rem auto;padding:0 1.2rem}
             h1{font-size:1.6rem;margin:0 0 .3rem}h2{font-size:1.15rem;margin:2.2rem 0 .6rem}h3{font-size:1rem;margin:1.4rem 0 .4rem}
@@ -55,10 +56,12 @@ public final class Page {
             p.append("<h2>When the game stood still</h2>\n<p class=\"soft\">The picture stood still means that one picture took longer than 0.05 seconds and three times longer than usual. The world stood still means that creatures and machines stopped for longer than 0.1 seconds, which can happen while the picture goes on.</p>\n");
             causes(p, entries);
             p.append("<h3>One after the other</h3>\n");
-            for (final Entry entry : entries) hitch(p, entry);
+            final long tooMany = entries.stream().map(Entry::longest).sorted(Comparator.reverseOrder()).skip(EVIDENCE).findFirst().orElse(-1L);
+            for (final Entry entry : entries) hitch(p, entry, entry.longest() > tooMany);
+            if (entries.size() > EVIDENCE) p.append("<p class=\"soft\">The evidence stands only with the ").append(EVIDENCE).append(" longest.</p>\n");
         }
         if (!costs.isEmpty()) costs(p, costs);
-        limits(p, diary);
+        limits(p, diary, stutter);
         return p.append("</body></html>\n").toString();
     }
 
@@ -79,11 +82,11 @@ public final class Page {
         if (stopped > 0 && 10 * stopped >= all) p.append("<p>For ").append(100 * stopped / all).append("% of the time in these hitches Java had stopped all parts of the game at once, to clear its memory or because a profiler asked. That comes on top of the causes above. On a full computer such a stop lasts long: all wait until the last part has got a processor and come to a halt.</p>\n");
     }
 
-    private void hitch(final StringBuilder p, final Entry entry) {
+    private void hitch(final StringBuilder p, final Entry entry, final boolean evidence) {
         p.append("<div class=\"hitch").append(entry.kind() == Beat.Kind.WORLD ? " world" : entry.longest() >= 250_000_000L ? " long" : "").append("\">").append(safe(words.line(entry)));
         final Verdict v = entry.verdict();
         final Look look = entry.example();
-        if (look != null) {
+        if (look != null && evidence) {
             p.append("<details><summary>").append(evidence(v)).append("</summary><pre>");
             stack(p, "What the game was doing in the middle of it (" + look.state() + ")", look.stack());
             if (look.holder() != null) stack(p, "\nWhat \"" + look.holder().thread() + "\", which held it up, was doing (" + (look.holder().state() == null ? "gone" : look.holder().state()) + ")", look.holder().stack());
@@ -149,11 +152,12 @@ public final class Page {
         return " Java stopped all parts of the game " + whole(t.stops()) + " times a second, together for " + whole(100 * t.stopped()) + "% of the time" + (t.asker() == null ? "" : "; " + safe(words.name(t.asker())) + " asks for most of these stops, to see what the game is doing") + ". That time is in all figures below, shared out evenly.";
     }
 
-    private static void limits(final StringBuilder p, final Diary diary) {
-        p.append("<h2>How far to trust this</h2>\n<ul>\n<li>Snag names a mod only when most looks during the hitch show it. When they don't, it says \"unknown\".</li>\n")
+    private static void limits(final StringBuilder p, final Diary diary, final Stutter stutter) {
+        p.append("<h2>How far to trust this</h2>\n<ul>\n<li>For a time in which the game stood still, Snag names a mod only when most looks show the same one. When they don't, it says \"unknown\". In late pictures a name stands only for the time in which a look saw it.</li>\n")
                 .append("<li>The mod that is named was at work or waiting at that moment. Sometimes it waits for something another mod keeps busy.</li>\n")
                 .append("<li>The start of a hitch is never seen: Snag begins to look when a picture has taken a quarter longer than usual, and at least 0.004 seconds, or a tick of the world 0.06.</li>\n")
                 .append("<li>Snag knows when a picture was handed to the graphics card, not when the screen showed it. What the card does after that isn't in here.</li>\n");
+        if (stutter.leftOut() > 0) p.append("<li class=\"soft\">Not counted: ").append(stutter.leftOut()).append(" late pictures behind a loading screen or while another window was in front.</li>\n");
         if (diary.whileLoading() > 0) p.append("<li class=\"soft\">Not listed: ").append(diary.whileLoading()).append(" long waits behind a loading screen.</li>\n");
         if (diary.onPurpose() > 0) p.append("<li class=\"soft\">Not listed: ").append(diary.onPurpose()).append(" frames that a frame limit made long on purpose.</li>\n");
         if (diary.dropped() > 0) p.append("<li class=\"soft\">Not listed: the last ").append(diary.dropped()).append(" hitches, since the list was full.</li>\n");

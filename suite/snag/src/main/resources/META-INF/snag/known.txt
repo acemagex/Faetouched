@@ -29,6 +29,9 @@ doing | net.irisshaders.iris.pipeline. | setting up or running the shaders
 # Waits and work anyone can cause
 asked | net.minecraft.server.level.ServerChunkCache#getChunk | waiting for a piece of land that was not ready yet
 asked | cpw.mods.cl.ModuleClassLoader#loadClass | loading a part of its code for the first time
+asked | org.lwjgl.opengl.GL32C#glClientWaitSync | waiting until the graphics card has caught up
+asked | org.lwjgl.opengl.GL11C#glFinish | waiting until the graphics card has caught up
+asked | org.lwjgl.opengl.GL11C#glReadPixels | reading a picture back from the graphics card
 asked | org.lwjgl.opengl.GL20C#glCompileShader | preparing a shader for the graphics card
 asked | org.lwjgl.opengl.GL20C#glLinkProgram | preparing a shader for the graphics card
 asked | com.mojang.blaze3d.platform.GlStateManager#_texImage2D | handing a picture to the graphics card

@@ -48,6 +48,10 @@ public final class Recorder {
 
         default void second(final long clock, final Pace.Second second) {
         }
+
+        /** Nothing more comes. */
+        default void over() {
+        }
     }
 
     private final Pile<Case> cases = new Pile<>(1_000);
@@ -234,6 +238,7 @@ public final class Recorder {
         }
         try {
             everySecond.run(); // the last word on the page, above all when it broke
+            listener.over();
         } catch (final RuntimeException e) {
             trouble.accept(e);
         }
