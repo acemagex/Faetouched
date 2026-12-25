@@ -39,3 +39,8 @@ nock:arrow_tables
 nock:arrow_tap
 nock:arrow_settles
 nock:arrow_breaks
+# 0.4.0: the stave (suite/nock/src/main/java/dev/acemagex/nock/stave/). nock:bow_stave is the item, its recipe and the target file; nock:stave the target
+# kind; nock:rough_out the outcome type; nock:rough_bow also the sequence. Recipes: nock:drawknife, nock:tillering_stick
+nock:bow_stave
+nock:stave
+nock:rough_out
