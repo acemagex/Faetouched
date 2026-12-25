@@ -799,6 +799,53 @@
         "minimum": -1000,
         "maximum": 1000
       }
+    },
+    "look": {
+      "type": "object",
+      "description": "A sound and an effect for each moment, each left out where there is none of its own (since 0.9.0).",
+      "additionalProperties": false,
+      "properties": {
+        "cast": { "$ref": "#/$defs/cue", "description": "As the spell leaves a player's hand." },
+        "travel": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "sound": { "$ref": "#/$defs/cueSound" },
+            "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect that stays with a bolt while it flies, or is drawn along a line; in place of the dust." },
+            "item": { "$ref": "#/$defs/id", "description": "The item a bolt is drawn as, in place of the spell's cut gem; cantrip:none for none." }
+          },
+          "description": "On its way: a bolt in flight, or a line."
+        },
+        "hit": { "$ref": "#/$defs/cue", "description": "Where a bolt lands, on each creature a line acts on, at a burst's middle (its effect scaled by the radius), where a summon or a blink's caster arrives." },
+        "zone": { "$ref": "#/$defs/cue", "description": "While a zone lies, its effect scaled by the radius; in place of the ring of dust." },
+        "break": { "$ref": "#/$defs/cue", "description": "On a creature whose meter a hit has just filled. An element's plays for any hit of that element, a weapon's too." }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "sound": { "$ref": "#/$defs/cueSound" },
+        "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect (a client's file, assets/<namespace>/heddle_effects/<path>.json), in the spell's colour; cantrip:none for none." }
+      }
+    },
+    "cueSound": {
+      "description": "A sound's ID, the game's, a mod's or a resource pack's, or the ID with a volume and a pitch; cantrip:none for none.",
+      "anyOf": [
+        { "$ref": "#/$defs/id" },
+        {
+          "type": "object",
+          "required": ["id"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "volume": { "type": "number", "minimum": 0, "maximum": 4, "description": "1 when left out." },
+            "pitch": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "1 when left out." }
+          }
+        }
+      ]
     }
   }
 }

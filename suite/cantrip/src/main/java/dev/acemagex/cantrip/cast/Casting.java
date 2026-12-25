@@ -23,6 +23,7 @@ import dev.acemagex.cantrip.staff.PartsValue;
 import dev.acemagex.cantrip.staff.StaffData;
 import dev.acemagex.cantrip.staff.Staves;
 import dev.acemagex.cantrip.world.Aim;
+import dev.acemagex.cantrip.world.Shows;
 import dev.acemagex.cantrip.world.World;
 import dev.acemagex.cantrip.world.Worlds;
 import dev.acemagex.heddle.api.Activity;
@@ -50,11 +51,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -261,14 +262,17 @@ public final class Casting {
             if (!w.battle().mayStand(p.getUUID(), s.entity(), s.maxActive())) return new Tried(Answer.TOO_MANY, 0);
             if (!w.summonFits(p, s.entity())) return new Tried(Answer.NO_PLACE, 0);
         } else if (shape.surface() && !lands(p, shape)) return new Tried(Answer.NO_PLACE, 0);
+        // Where it leaves the hand, which a blink's caster has gone from by the time it is cast.
+        final Vec3 eye = p.getEyePosition();
+        final Vec3 way = p.getLookAngle();
         final Battle.CastResult result = w.battle().cast(w.combatant(p), slot, spends);
-        if (result == Battle.CastResult.CAST) sound(p, shape, p);
+        if (result == Battle.CastResult.CAST) Shows.cast(p.serverLevel(), eye, way, spell.spell(), shape.kind(), p);
         return new Tried(KeptPresses.of(result), 0);
     }
 
-    /** @param shown whose client has made it already, or null */
-    private static void sound(final ServerPlayer p, final SpellShape shape, @Nullable final ServerPlayer shown) {
-        CastSounds.of(shape.kind()).ifPresent(s -> p.serverLevel().playSound(shown, p.getX(), p.getEyeY(), p.getZ(), s.sound(), SoundSource.PLAYERS, s.volume(), s.pitch()));
+    /** @param shown whose client has shown it already, or null */
+    private static void show(final ServerPlayer p, final ResolvedSpell spell, @Nullable final ServerPlayer shown) {
+        Shows.cast(p.serverLevel(), p.getEyePosition(), p.getLookAngle(), spell.spell(), SpellShape.of(spell).kind(), shown);
     }
 
     // ---- a spell that is held [contract 3.3; the sketch of 0.5.0, section 7] -------------------------------------------------
@@ -287,7 +291,7 @@ public final class Casting {
                 return new Tried(KeptPresses.of(o.result()), 0);
             }
             h.stream = o.stream();
-            sound(p, SpellShape.of(spell), p);
+            show(p, spell, p);
         }
         c.held = h;
         // Its own first pulse may have ended it (a script on the cast, the caster's death): what was told then found nothing of ours.
@@ -315,7 +319,7 @@ public final class Casting {
             while (c.held == h && h.nextPulse <= now && h.nextPulse < h.endsAt) {
                 h.nextPulse += h.spell.whole(StatDef.PULSE, 1);
                 w.battle().pulse(h.stream.get());
-                sound(p, SpellShape.of(h.spell), null);
+                show(p, h.spell, null);
             }
             if (c.held == h && now >= h.endsAt) over(p, c, false);
             return;
