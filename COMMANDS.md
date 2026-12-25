@@ -235,7 +235,7 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 
 ## Check Effluvia
 
-The Java gas engine being built beside the live one. Its test commands need its test switch.
+The mod that runs the pack's gases. Its test commands need its test switch.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -329,10 +329,6 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 |---|---|---|
 | `/flywheel_helpers` | Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority. | client, anyone |
 | `/flywheel_helpers flywheel\|higher\|none` | Changes it until the game closes: as Flywheel has it, at a higher priority (every start), or not used, so the drawing thread does their work. For comparing hitches over new land. Example: `/flywheel_helpers flywheel` | client, anyone |
-| `/gas <layers> [<gas>]` | Places a gas cloud of that many layers (steam when no gas is named) at your feet. Example: `/gas 8 steam` | op 2 |
-| `/gas debug [<section>]` | Prints the gas engine's state, a section at a time. | op 2 |
-| `/gas debug gas\|rule [<key>]` | Focuses the debug print on one gas or one rule. | op 2 |
-| `/gas debug clear [force]` | Clears the gas test rig recorded in this dimension. | op 2 |
 | `/vein [tin\|deepslate] [<size>]` | Places a test vein directly above you. Example: `/vein deepslate 40` | op 2 |
 | `/vein ear [<size>]` | Places a deepslate tin vein above you, marked for the test sequence worked by ear, with spikes and a pickaxe. Example: `/vein ear` | op 2 |
 | `/vein ear tin [<size>]` | Places a stone tin vein above you, marked for the test sequence worked by ear: one flaw to find by tapping, one blow. Example: `/vein ear tin` | op 2 |

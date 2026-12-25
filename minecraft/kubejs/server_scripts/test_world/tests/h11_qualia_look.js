@@ -94,7 +94,7 @@ TEST_WORLD_TESTS['H11'] = {
       m.values.forEach(function (v) {
         if (run('qualia set entity @e[tag=' + tag + ',limit=1] ' + v[0] + ' ' + v[1]) < 0) notes.push(m.n + ': ' + v[0] + ' was refused')
       })
-      run('summon text_display ' + (t.x + m.x + 0.5) + ' ' + (t.y + 3.4) + ' ' + (m.z + 0.5) + ' {billboard:"center",Tags:["qualia_h11"],text:\'"' + m.label + '"\'}')
+      run('summon text_display ' + (t.x + m.x + 0.5) + ' ' + (t.y + 3.4) + ' ' + (m.z + 0.5) + ' {billboard:"center",alignment:"center",Tags:["qualia_h11"],text:\'"' + m.label + '"\'}')
     })
 
     // the player watching: the items and the respawn check

@@ -3,7 +3,7 @@ title: "Lessons: Measuring Smoothness"
 summary: "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - "prototypes/performance/**"
 relates_to:
@@ -53,3 +53,9 @@ Loaded on demand when working on `prototypes/performance/**` (mirrored to `.clau
 - A stretch named "new land" was 23 seconds of new land and 57 of standing against a mountain: the flight ran at height 150. Fly at 230 from `-300 230 3000`, westwards, and look at the new chunks of every five seconds before giving a share for "new land"; the first share reported (half) was wrong for it (64%). (2026-12-25)
 - The longest share of the extra time is not what the player sees: over known land the game's own work filled 29% of it and 1% of what a 60 Hz screen missed, Java's memory 42% and 97%. Weigh a late picture by the refreshes it leaves empty. (2026-12-25)
 - An error that a proof flight shows and the one before it did not isn't new yet: `Error deserializing chunk packet` (one piece of land that the client can't read and leaves out) stood in the first start with Fixes 1.26.0, and also in seven older flights with 1.20.0 and once in the author's own log with 1.22.0. Search all kept logs before blaming the jar under test. Cause of the error itself unknown. (2026-12-25)
+- Java's flight recorder: a thread's first `jdk.ObjectAllocationSample` also carries what the thread asked for before the recording began. Counted in, it named the wrong mod as the biggest asker of memory. Drop the first sample of every thread (`JfrReport.java` does), and count only between two times that the flight itself wrote down. (2026-12-25)
+- A fault that always hits the same piece of land needs no client: a server probe that writes each packet and reads it back found in one run what eight flights had only shown. Plant a damage first, and look in the saved world whether the special spot was there at all: "0 damaged" could also mean that it never came up. (2026-12-25)
+- Reading a recording or searching all the mods' jars loads the processor as a build does, and doesn't stand in the line: five minutes of it ran beside another session's timed turn. Look at `node tools/headless-test.js slots` first. The other way round, somebody's `node` of 2.1 GB ended a flight of mine that held the whole computer. (2026-12-25)
+- Judge a Java setting from the start of the program on, and count the starts that fail: ZGC flew clearly smoother than G1, and in its other start ran out of 12 GB while the world opened. A flight that never begins leaves no figures, so a table of flights alone would have recommended it. (2026-12-25)
+- A scene's `cmd` step hides a command that failed: a teleport to a dimension the copied world did not have did nothing, the player died in a cave, and the run ended with "0 failed steps". Send what matters through the `client` step, whose answer stands in the chat of `latest.log`, look at the pictures, and let a script check the saved world for each piece before the next run builds on it. (2026-12-25)
+- `run.js copy` takes a file over only when its size differs, so a jar changed at the same size stays the old one. Compare the jars by SHA-1 when the exact file matters, as before an install. (2026-12-25)

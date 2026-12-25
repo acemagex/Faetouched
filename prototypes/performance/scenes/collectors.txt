@@ -1,0 +1,41 @@
+# One path for comparing Java's memory collectors: new land, back over it, standing still, then known and new land beside a full computer.
+#   node load.js 12 30 --when <work>/client/perf.marker -- node run.js <label> scenes/collectors.txt --world base --jvm <collector's arguments> --minutes 8
+# Both collectors fly it in turns (A B B A A B), each from a fresh copy of the same world. About 6 and a half minutes. Then: node collectors.js "<label a>" "<label b>"
+marker off
+open base
+waitworld
+window active
+opt maxFps 260
+opt vsync off
+opt renderDistance 16
+opt simulationDistance 12
+fly on
+cmd tp @s -300 230 3000
+look 90 20
+settle 25
+sleep 3
+forward on
+sprint on
+measure newland 80
+look -90 20
+sleep 1
+measure known 50
+forward off
+sprint off
+sleep 2
+measure still 20
+marker on
+sleep 2
+look 90 20
+forward on
+sprint on
+sleep 1
+measure fullknown 40
+sleep 13
+measure fullnew 60
+marker off
+forward off
+sprint off
+state end
+sleep 2
+quit

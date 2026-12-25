@@ -14,14 +14,15 @@ depends_on:
 
 Cantrip ships an isolated test datapack (`-Dcantrip.test=true`) containing structural placeholder content to verify engine math, multiplayer rules, and balance limits before final pack authoring. **None of the slice's parts, names, or numbers carry over by default**—final content is authored from the ground up per pack.
 
-A second datapack, `cantrip_rows/`, loads with it and holds what only the server's rows need (a summon that would turn, one that would split, a stream that needs a surface, a file that names a tag). It stands apart because the slice's files are counted by the tests and copied into the pack.
+A second datapack, `cantrip_rows/`, loads with it and holds what only the server's rows need (a summon that would turn, one that would split, a stream that needs a surface, a bolt and a line that lay a pool, a file that names a tag). It stands apart because the slice's files are counted by the tests and copied into the pack.
 
 ## Built-In Test Vertical Slice (`-Dcantrip.test=true`)
 
-- **Spells (`S1`–`S8` in gem types `J1`–`J5`):**
-  - `S1` (`J1`, Fire bolt `6`, `12` charges, workhorse), `S2` (`J2`, Lightning line `10`, `6` charges, `30t` cd, workhorse), `S3` (`J3`, Ice burst `7` + chill, `5` charges, `40t` cd, workhorse), `S4` (`J4`, Poison zone `3/pulse` x 8, `4` charges, `60t` cd, heavy), `S5` (`J5`, Summon `1` Physical minion `4` dmg / `20` HP / `400t`, `3` charges, heavy), `S6` (`J5`, Arcane blink `12` range, `5` charges, `60t` cd, workhorse).
+- **Spells (`S1`–`S9` in gem types `J1`–`J5`):**
+  - `S1` (`J1`, Fire bolt `6`, `12` charges, workhorse), `S2` (`J2`, Lightning line `10`, `6` charges, `30t` cd, workhorse), `S3` (`J3`, Ice burst `7` + chill, `5` charges, `40t` cd, workhorse), `S4` (`J4`, Poison pool `3/pulse` x 8, `4` charges, `60t` cd, heavy), `S5` (`J5`, Summon `1` Physical minion `4` dmg / `20` HP / `400t`, `3` charges, heavy), `S6` (`J5`, Arcane blink `12` range, `5` charges, `60t` cd, workhorse).
   - Held spells (`0.5.0`): `S7` (`J1`, `30t` windup burst), `S8` (`J3`, `60t` stream line every `10t`).
-- **Glyphs (`L1`–`L6`):** 17 designed pairs out of 48 (`L1` multi-bolt `-2` / radius `+1` / `+1` minion; `L2` second element `-2`; `L3` kill chain / minion death burst; `L4` charges/cooldown/duration; `L5` burning/chill on hit; `L6` chill extend / root pulse / blink departure burst); 31 pairs intentionally empty (the held spells have none) to test sleeping glyphs.
+  - A zone, which may hang in the air (`0.15.0`): `S9` (`J2`, Lightning `2/pulse` x 5, `4` charges, `60t` cd, heavy).
+- **Glyphs (`L1`–`L6`):** 17 designed pairs out of 54 (`L1` multi-bolt `-2` / radius `+1` / `+1` minion; `L2` second element `-2`; `L3` kill chain / minion death burst; `L4` charges/cooldown/duration; `L5` burning/chill on hit; `L6` chill extend / root pulse / blink departure burst); 37 pairs intentionally empty (`S7` to `S9` have none) to test sleeping glyphs.
 - **Frames, woods & enchantments:** `F1` (Sorcery `+50%` dmg, `+25%` range), `F2` (Summoning `+1` minion, `+50%` HP, `-1` dmg); `W1` (Fire `+25%` dmg, Ice `+1` radius), `W2` (Lightning `+2` charges, Poison `+40t` duration); `N1` (`6` Arcane on break), `N2` (`1` ward `up_to 2`, `100t` cd), `N3` (negative-control burst fixture).
 - **Curios (2 named effects, 3 sources, 4 results):** `chain` (3 targets, 5-block jump: `O1` hit chilled, `O2` on break, both `include_free: true`; `R1` `3` Lightning, `R2` Lightning `-25`) and `linger` (radius `2`, 4 pulses: `O3` hit with radius; `R3` `3` Fire/pulse, `R4` Fire `-25`).
 - **Test enemies (`E1`–`E4`):** `E1` quick (`20` HP, `2` armour, `K1` living), `E2` heavy (`60` HP, `K2` construct Poison-immune, `Y1` Phys/Fire/Ice `50` / Lightning `-50`, Species `C1` Holy `+10`), `E3` swarm (`6 x 12` HP, `K3` undead Poison-immune, `Y2`/`Y3` Dark `75` / Holy `-50` / Arcane `50` / Fire `-25`), `E4` large (`300` HP, `K1`, `Y4` Lightning `-50`).
@@ -59,6 +60,9 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.11.0`: A Species' behaviours answer spells and blows: `cantrip:turn_aside`, `cantrip:blink_away`, and other mods' own.
 - `0.11.1`: Tests of held spells, known answers for the two held test spells, a message's wording, a free cast's `from` and `at_target`, and a ward's `amount` as a whole number.
 - `0.12.0`: [Pages in EMI](recipe-viewer.md) for cuts, frames, woods, enchantments and glyphs.
+- `0.13.0`: The conditions `cantrip:staff_takes` and `cantrip:knows_spell`, which [ask before the work](data-formats-making.md).
+- `0.14.0`: [One effect for a whole spell](looks-and-sounds.md), a look for a spell being wound up, and a wood's colour; network v5, Heddle `0.26`.
+- `0.15.0`: [Zones and pools](playable-core.md#zones-and-pools) are two things: a zone may hang in the air, a pool lies on the ground; a line strikes each creature where it meets them, and pushes them from there; network v6.
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
