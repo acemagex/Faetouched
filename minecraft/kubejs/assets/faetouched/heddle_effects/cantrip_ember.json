@@ -5,6 +5,7 @@
     "charge": [
       {
         "sprite": "minecraft:generic_0",
+        "glow": false,
         "rate": [
           6,
           40
