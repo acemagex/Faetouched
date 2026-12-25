@@ -68,7 +68,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `fletch-guards` | Creative mode, no room over the table, a far hand, adventure mode |
 | `arrow-flies`, `arrow-lasts`, `arrow-dispensed` | What each part does to a shot, how many break in a wall (and press a button first), and a dispenser's arrow |
 | `stave-stands` | A stave stands two blocks high where there is room; an empty hand leaves it a stave, a knife alone begins it; taken along half carved it holds its stave and goes on; another mod's workpiece is no stave |
-| `stave-tells` | Without a knife a player is told to take one; with it, once, how it carves and what the wheel does, on a stave half carved too |
+| `stave-tells` | Without a knife a player is told to take one; with it, once, how it carves and what the wheel does; and again when they set a stave half carved down, or come back to one |
 | `staves-apart` | Two staves side by side are begun each on its own |
 | `roughs-out` | A stave whose sequence is done is one rough bow with its name and components, and nothing of it is left. One click stands for the carving |
 | `recipes`, `bow-words` | Each recipe gives its one thing; what a bow's tooltip says, and that it says nothing of how true it is too early |
