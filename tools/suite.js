@@ -25,7 +25,7 @@
 //                                                with what it requires and nothing else (B-124, B-144).
 //                                                --wait: how long each server waits for a slot and for the
 //                                                game to be closed (headless-test.js)
-//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare [--rows]]
+//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>[,<another>]] [--part <n>/<of>] [--bare [--rows]]
 //                                                prove each world fault (rule 8, tools/suite-world.js) is caught
 //                                                by its own row, each in a copy: a console row on a bare server, a
 //                                                test-world row on the pack's server with the copy's suite jars.
@@ -175,12 +175,13 @@ const SUITE_MODS = [
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'], notInstalled: 'being built: not in use until the live gases switch over' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Hand and Hearth: being built, held out of the game until it has a block to work at.
-  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: it has no block yet' },
+  // Hand and Hearth: blocks worked by hand; requires Helve, which its surfaces and vessels are worked through. Scripts make
+  // blocks of it through KubeJS, and Jade and EMI show what its files say (HEA-7).
+  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle', 'helve'], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'] },
   // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Helve: being built, held out of the game until a player can use it.
-  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
+  // Helve: things in the world worked by hand; a library other suite mods may require (SUITE_LIBRARIES). Requires only Heddle.
+  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
   // Pollard (CR-8, #52): requires Heddle, and Dynamic Trees, whose trees it fells. Held out of the game until a player
@@ -190,7 +191,7 @@ const SUITE_MODS = [
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
     notInstalled: 'being built: only a command fells a tree yet' },
   // Nock (CR-19a, 0.1.0: the tillering stick). Held out of the game until its first pass is written for the author.
-  { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its tillering stick first' },
+  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its tillering stick first' },
   // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
   // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but
@@ -207,7 +208,8 @@ const SUITE_MODS = [
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
 // "if it winds up being functionally necessary for future mods, I don't mind other dependencies being required" (the
 // author, 2026-12-09), first used by the garden (knowledge/archive/apis/suite-stint-legacy.md, "The build's rule, changed").
-const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/` };
+// Helve by the same allowance: whoever's blocks have parts worked in the world needs it, first Hand and Hearth's surfaces.
+const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/`, helve: `${ROOT_PACKAGE}/helve/api/` };
 // The suite mods another may list as optional (rule 2), each with the one package of its own that classes under the
 // other's compat/<mod>/ may name. A mod that lists one runs without it. It goes one way: no two list each other. Qualia
 // was first listed by Effluvia, Instinct by Cantrip (both 2026-12-23).
