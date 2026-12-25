@@ -2,8 +2,9 @@ package dev.acemagex.cantrip.client;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** {@code config/cantrip-client.toml}: where the staff stands on the HUD, and whether bolts wait for the server. Read as it is drawn, so an edit shows at once. */
-final class ClientConfig {
+/** {@code config/cantrip-client.toml}: where the staff stands on the HUD, whether bolts wait for the server, and whether a recipe viewer has
+ *  pages. Read as it is drawn, so an edit shows at once; the pages, at the recipe viewer's next reload. */
+public final class ClientConfig {
 
     enum Side { LEFT, RIGHT }
 
@@ -14,6 +15,7 @@ final class ClientConfig {
     static final ModConfigSpec.IntValue DX;
     static final ModConfigSpec.IntValue DY;
     static final ModConfigSpec.DoubleValue SCALE;
+    private static final ModConfigSpec.BooleanValue RECIPE_VIEWER;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -27,7 +29,13 @@ final class ClientConfig {
         b.push("casting");
         BOLTS_AT_ONCE = b.comment("Your own bolts are drawn as you press, before the server's answer. Off, they appear once the server has let them go.").define("bolts_at_once", true);
         b.pop();
+        RECIPE_VIEWER = b.comment("With EMI: pages for cuts, frames, woods, enchantments and glyphs. Off, there are none from EMI's next reload on.").define("recipe_viewer", true);
         SPEC = b.build();
+    }
+
+    /** Whether a recipe viewer is given pages; yes until the file is read. */
+    public static boolean recipeViewer() {
+        return !SPEC.isLoaded() || RECIPE_VIEWER.get();
     }
 
     private ClientConfig() {

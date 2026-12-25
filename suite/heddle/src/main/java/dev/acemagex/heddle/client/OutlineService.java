@@ -131,6 +131,7 @@ public final class OutlineService implements BlockOutlines {
 
     /** 0.18.2 (B-207): before the frame's first prop: the world's depth kept for the face outlines, when any is shown. */
     void captureWorld() {
+        if (Picker.elsewhere()) return;   // the copy of the player's own level is still to be used
         if (faces.isEmpty() || failed) nearPass.dropWorld();
         else nearPass.captureWorld();
     }
@@ -140,7 +141,7 @@ public final class OutlineService implements BlockOutlines {
      * face outlines; 0.12.0 listened for the stage itself).
      */
     void drawBlocks(final RenderLevelStageEvent event) {
-        if (shown.isEmpty() || failed) return;
+        if (shown.isEmpty() || failed || Picker.elsewhere()) return;   // an outline names blocks of the player's own level
         if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
         final boolean allows = ClientConfig.outlineThrough();
         final PoseStack pose = event.getPoseStack();
@@ -181,7 +182,7 @@ public final class OutlineService implements BlockOutlines {
      * and bodies are cut; when the picture cannot be used, they are written to the frame directly, over everything.
      */
     void drawFaces(final RenderLevelStageEvent event) {
-        if (faces.isEmpty() || failed) return;
+        if (faces.isEmpty() || failed || Picker.elsewhere()) return;
         final boolean allows = ClientConfig.outlineThrough();
         final PoseStack pose = event.getPoseStack();
         pose.pushPose();
