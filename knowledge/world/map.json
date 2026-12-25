@@ -3094,7 +3094,7 @@
       "summary": "A NeoForge mod that improves chunk loading and world generation performance (C2ME).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "minecraft/config/c2me.toml"
@@ -3136,7 +3136,7 @@
       "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3406,7 +3406,7 @@
       "summary": "Adds flowing streams, rivers and lakes to any terrain.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "minecraft/config/streamsreflowing/**",
