@@ -55,6 +55,8 @@ export const gardenEditor = () => editorPlugin({ at: '/__garden', desk, load: ()
 - The page posts `{ changes: FileChange[] }`: each file with the text it began from and the text it would have. All of them are written, or none.
 - Refused are a file `mayWrite` doesn't name, one that is no longer the text the page began from (`stale` in the answer names it), and whatever `judge` finds. Check there what the page checked, over the files as they are now.
 - What a save replaces is kept in `visualizer/.saves/<name>/` (not in git; the last 100). `LastSaves` shows the last 20. A save is taken back as long as nothing has changed its files since, and to the byte (a file that is not UTF-8 is not saved over at all), so `judge` is not asked: `warn` says beforehand what would be wrong then. Taking back is a save too, and can be taken back.
+- A page that saves at each edit posts `live: true` as well. Such saves of the same files, less than ten minutes apart, are kept as one, so taking it back leads to where that work began.
+- A file that another program holds open, as the running game does for a moment, is tried again for half a second.
 - Only the page the dev server gives out may post, and only at this computer's own address (`localhost`): another site, another port and a plain form get a 403.
 
 ## Tests

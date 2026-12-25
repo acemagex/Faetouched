@@ -1,0 +1,49 @@
+# Does a hidden window measure what a visible one does? And the return to the window. --world base --set FOREST="x y z"
+# This one puts a window on the screen for about four minutes: only when the author has said so.
+open base
+waitworld
+fly on
+cmd tp @s $FOREST
+look 45 10
+opt maxFps 260
+opt vsync off
+settle 60
+spin 30
+sleep 40
+spin 0
+look 45 10
+sleep 3
+measure hidden-free 15
+window show
+sleep 3
+measure visible-free 15
+window focus
+sleep 3
+measure focused-free 15
+opt maxFps 60
+opt vsync on
+sleep 3
+measure focused-limit 15
+window iconify
+sleep 10
+window restore
+window focus
+measure return-1 6
+window iconify
+sleep 10
+window restore
+window focus
+measure return-2 6
+window iconify
+sleep 10
+window restore
+window focus
+measure return-3 6
+window hide
+sleep 3
+measure hidden-limit 15
+opt maxFps 260
+opt vsync off
+sleep 3
+measure hidden-free-2 15
+quit

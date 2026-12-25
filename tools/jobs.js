@@ -3,6 +3,8 @@
 // cloud session), runs it there, and gives every result in one form.
 //
 //   node tools/jobs.js run <job> [--only <name prefix>] [--where pc]   runs it; the exit code is that of the result that counts
+//   node tools/jobs.js github <mod>|<job> [--only <name prefix>]       GitHub's machines alone, from a cloud session too: a mod's
+//                                                                      rows, then its planted faults. Waits, says what failed
 //   node tools/jobs.js where <job>                                     where it could run now, where not, and why
 //   node tools/jobs.js status                                          the line here, GitHub's runs, the evidence, the switch
 //   node tools/jobs.js here <job> [--only <name prefix>] [--part 2/4]  just the job, or one part of it, on whatever machine this is, with its
@@ -33,6 +35,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
 const NO_RESULT = 3; // the job began, or tried to, and gave no verdict
 const FULL_MINUTES = 60; // the longest wait for GitHub's machines before this PC takes the job
+const LONG_MINUTES = 240; // the same for `github`, which has no other place to go
 const SOON = /try again/; // what tools/github-twin.js says when GitHub is only busy
 const THERE = /has its twin already/;
 const { JOBS } = twin;
@@ -163,7 +166,7 @@ const command = (script, args) => new Promise((resolve) => {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // GitHub's result for the job, or null: then this PC runs it.
-async function viaGithub(opts, github, sleep, log) {
+async function viaGithub(opts, github, sleep, log, fullMinutes = FULL_MINUTES) {
   for (const again of [false, true]) {
     let after = null;
     for (let waited = 0; after === null; waited += 2) {
@@ -171,11 +174,11 @@ async function viaGithub(opts, github, sleep, log) {
         after = github.start({ ...opts, again });
       } catch (e) {
         if (THERE.test(e.message)) after = 0; // that run's result is as good
-        else if (!SOON.test(e.message) || waited >= FULL_MINUTES) {
+        else if (!SOON.test(e.message) || waited >= fullMinutes) {
           log(`jobs: GitHub: ${e.message}`);
           return null;
         } else {
-          if (!waited) log(`jobs: GitHub is busy, waiting up to ${FULL_MINUTES} minutes: ${e.message}`);
+          if (!waited) log(`jobs: GitHub is busy, waiting up to ${fullMinutes} minutes: ${e.message}`);
           await sleep(120000);
         }
       }
@@ -187,6 +190,27 @@ async function viaGithub(opts, github, sleep, log) {
     if (!again) log('jobs: starting it there once more');
   }
   return null;
+}
+
+// GitHub alone: this PC takes no part, so nothing here waits in its line. The faults start only if the rows pass, so that
+// one broken row does not hold eight machines. Exit: 0 all passed, 1 something failed, 3 no result.
+async function onGithub({ jobs, only }, deps = {}) {
+  const { github = twin, log = console.log, sleep = wait, githubDecides = readSwitch().githubDecides } = deps;
+  for (const job of jobs) {
+    const result = await viaGithub({ job, ...(only ? { only } : {}) }, github, sleep, log, LONG_MINUTES);
+    if (!result) {
+      log(`jobs: no result for ${job}: that is no pass`);
+      return NO_RESULT;
+    }
+    const bad = [...result.verdicts].filter(([, v]) => twin.isFailure(v));
+    for (const line of result.failed && result.exit ? result.failed : []) log(line);
+    for (const [name, v] of bad) log(`FAILS ${name}: ${v}`);
+    log(`jobs: ${job} on GitHub: ${result.verdicts.size} verdict(s), ${bad.length} failed, exit ${result.exit}${result.url ? ` (${result.url})` : ''}`);
+    log(githubDecides[JOBS[job].kind] ? 'jobs: GitHub counts for this kind of job, once one run of this very job has matched on the maintainer\'s PC'
+      : 'jobs: an early look: for this kind of job the maintainer\'s PC still has to say the same');
+    if (result.exit) return result.exit;
+  }
+  return 0;
 }
 
 async function run(opts, deps = {}) {
@@ -282,13 +306,20 @@ function statusText(given, pairs, line, active) {
   ].join('\n');
 }
 
-const USAGE = `usage: node tools/jobs.js run|where|here|brief <job> [--only <name prefix>] [--where pc], or status
+const USAGE = `usage: node tools/jobs.js run|github|where|here|brief <job> [--only <name prefix>] [--where pc], or status
+github also takes a suite mod's name: its rows, then its planted faults
 jobs: ${Object.keys(JOBS).join(', ')}`;
 
 function parseArgs(argv) {
   const [verb, ...rest] = argv;
   if (verb === 'status' && !rest.length) return { command: verb };
-  if (!['run', 'where', 'here', 'brief'].includes(verb)) throw new Error(USAGE);
+  if (!['run', 'github', 'where', 'here', 'brief'].includes(verb)) throw new Error(USAGE);
+  if (verb === 'github') {
+    const mod = Object.hasOwn(JOBS, `faults-${rest[0]}`);
+    const { job, only } = twin.parseArgs(['local', ...(mod ? [`faults-${rest[0]}`, ...rest.slice(1)] : rest)]);
+    // Some faults alone: their run checks the rows first anyway.
+    return { command: verb, jobs: mod && !only ? [`rows-${rest[0]}`, job] : [job], ...(only ? { only } : {}) };
+  }
   const opts = { command: verb };
   const kept = [];
   while (rest.length) {
@@ -311,6 +342,7 @@ async function main() {
     const opts = parseArgs(process.argv.slice(2));
     if (opts.command === 'here') here(opts);
     else if (opts.command === 'run') process.exitCode = await run(opts);
+    else if (opts.command === 'github') process.exitCode = await onGithub(opts);
     else if (opts.command === 'where') console.log(whereText(opts, look(opts)));
     else if (opts.command === 'brief') {
       if (JOBS[opts.job].notOnGithub) throw new Error(`no cloud session can run it: ${JOBS[opts.job].notOnGithub}`);
@@ -333,4 +365,4 @@ async function main() {
 
 if (require.main === module) main();
 
-module.exports = { NO_RESULT, proven, route, run, settle, waitingHere, readSwitch, parseArgs, whereText, statusText, brief };
+module.exports = { NO_RESULT, proven, route, run, onGithub, settle, waitingHere, readSwitch, parseArgs, whereText, statusText, brief };
