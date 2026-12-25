@@ -3,7 +3,7 @@ title: Refreshing Reference Data
 summary: Post-mod-change workflow for regenerating modlist.csv, Prism .pw.toml indexes, registry dumps, mod-meta.json, testpack tiers, source clones, and docs indexes.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - tools/modlist.ps1
   - tools/mod-meta.ps1
@@ -21,6 +21,8 @@ relates_to:
 # Refreshing Reference Data
 
 Run this pipeline in order whenever mods are added, removed, updated, enabled, or disabled in `minecraft/mods/`.
+
+**Run the scripts of steps 1 and 2, and `mod-meta.ps1`, in the Prism instance itself.** They read the jars and dumps of the folder they lie in, and a task worktree has none: `modlist.ps1` stops there with an error. Then carry the changed files over to the branch.
 
 ## 1. Mod List & Prism Indexes
 
@@ -73,7 +75,11 @@ Then update `reference/testpack-tiers.json` for any added/removed mods and regen
 powershell -ExecutionPolicy Bypass -File tools\testpack-list.ps1 -Write
 ```
 
-## 4. Source Clones (`reference/source/`)
+## 4. Faetouched Fixes
+
+Each fix names the exact versions of the mod it was tested with. After an update of that mod the fix switches itself off, with a line in the log, until the new jar has been [looked through](../../fixes/docs/development.md). Search `fixes/src/main/java/net/faetouched/fixes/core/Fixes.java` for the mod's ID. `node tools/fixes.js check` compares the versions Fixes compiles against with `minecraft/mods/.index/`.
+
+## 5. Source Clones (`reference/source/`)
 
 ```bash
 node tools/sources.js update
@@ -91,7 +97,7 @@ Maintains shallow version-matched clones in git-ignored `reference/source/<dir>/
 
 Read any `manual.note` before trusting a clone (e.g., C2ME and ScalableLux NeoForge repos contain patch overlays over submodules). Never execute build commands inside third-party clones.
 
-## 5. Generated Indexes, Linter Table & Verification
+## 6. Generated Indexes, Linter Table & Verification
 
 Finish every mod refresh by regenerating machine-maintained outputs and running the strict verification suite:
 
