@@ -1618,15 +1618,44 @@ function findVanillaDataJar(serverDir) {
 // modNames lists, under the mod's namespace, the names it knows and the folders below data/<any namespace>/<mod>/ it
 // reads. The ID must be one of those names, not a #tag, and every file naming it must lie in one of those folders. A
 // misspelt name, a script and a folder the mod never opens are all judged like any other ID.
-function isModName(id, files, modNames) {
+// Its "rules" are those of its names that are types of Heddle rules, and the files of other mods that take such rules
+// (mod -> how their names end): there these names pass too, and no other of its names does. Not where the mod itself is
+// left out of the run (`namespaces`: those the server knows): the other mod still reads the file, and nobody the rule.
+function isModName(id, files, modNames, namespaces) {
   const ns = namespaceOf(id);
   const mod = modNames[ns];
   if (!mod || id.startsWith('#') || !mod.names.includes(id.slice(ns.length + 1))) return false;
-  return files.every((f) => {
-    const dirs = f.split('/');
-    const at = dirs[0] === 'kubejs' ? 1 : 2;
-    return dirs[at] === 'data' && dirs[at + 2] === ns && mod.folders.includes(dirs[at + 3]) && dirs.length > at + 4;
-  });
+  const rule = Boolean(mod.rules) && namespaces.has(ns) && mod.rules.names.includes(id.slice(ns.length + 1));
+  return files.every((f) => inFolderOf(f, ns, mod) || (rule && takesRulesOf(f, mod)));
+}
+
+// A data file's place, as `data/<namespace>/<mod>/<folder>/<rest>`; null for any other file.
+function dataPlace(file) {
+  const dirs = file.split('/');
+  const at = dirs[0] === 'kubejs' ? 1 : 2;
+  if (dirs[at] !== 'data' || dirs.length < at + 4) return null;
+  return { ns: dirs[at + 1], mod: dirs[at + 2], folder: dirs[at + 3], rest: dirs.slice(at + 4).join('/') };
+}
+
+const inFolderOf = (file, name, mod) => { const p = dataPlace(file); return Boolean(p) && p.mod === name && mod.folders.includes(p.folder) && p.rest !== ''; };
+const takesRulesOf = (file, mod) => { const p = dataPlace(file); return Boolean(p) && Boolean(mod.rules) && (mod.rules.files[p.mod] || []).some((end) => file.endsWith(end)); };
+
+// The parts the pack itself writes for each mod of modNames, a file each, which no registry holds either: mod -> their
+// IDs. kubejs/data/faetouched/cantrip/status/gored.json is faetouched:gored.
+function packParts(view, modNames = {}) {
+  const out = new Map(Object.keys(modNames).map((name) => [name, new Set()]));
+  for (const file of scannedFiles(view)) {
+    const p = dataPlace(file);
+    if (p && out.has(p.mod) && p.rest.endsWith('.json') && inFolderOf(file, p.mod, modNames[p.mod])) out.get(p.mod).add(`${p.ns}:${p.rest.slice(0, -5)}`);
+  }
+  return out;
+}
+
+// The mod whose part an ID is, if it is named only where that mod's names may stand: in its own folders, and where its
+// rules do. Undefined for any other. A part of the wrong kind, a spell where a status belongs, is not seen here.
+function partOf(id, files, modNames, parts) {
+  const it = [...parts].find(([name, ids]) => ids.has(id) && files.every((f) => inFolderOf(f, name, modNames[name]) || takesRulesOf(f, modNames[name])));
+  return it && it[0];
 }
 
 // Sorts each ID the pack writes into: known to the server, from a mod left
@@ -1636,8 +1665,9 @@ function isModName(id, files, modNames) {
 // they must resolve like any other ID. (B-092's C1 test names faetouched:testlab in full, as the runner does, and
 // every run without --test-world then failed this check; B-094.)
 // modNames: the file's modNames. It comes before the left-out mods, so a branch's own jar of such a mod (--drop-mod and
-// --extra-mod) has its names counted too.
-function resolveIds(packIds, known, namespaces, droppedIds, ignore, testWorldOnly = [], modNames = {}) {
+// --extra-mod) has its names counted too. parts: packParts of the same pack; those of a mod that is not in the run go
+// with what is left out.
+function resolveIds(packIds, known, namespaces, droppedIds, ignore, testWorldOnly = [], modNames = {}, parts = new Map()) {
   const out = { resolved: 0, unresolved: [], dropped: [], notIds: [], ignored: [], testWorldOnly: [], byMod: [] };
   for (const [id, files] of packIds) {
     const bare = id.replace(/^#/, '');
@@ -1646,8 +1676,8 @@ function resolveIds(packIds, known, namespaces, droppedIds, ignore, testWorldOnl
     if (ignore.includes(id) || ignore.includes(bare)) out.ignored.push({ id, files: where });
     else if (id.startsWith('#') ? known.tags.has(bare) : known.ids.has(bare) || known.tags.has(bare)) out.resolved++;
     else if (testWorldOnly.includes(bare)) out.testWorldOnly.push({ id, files: where });
-    else if (isModName(id, where, modNames)) out.byMod.push({ id, files: where });
-    else if (droppedIds.has(ns)) out.dropped.push({ id, files: where });
+    else if (isModName(id, where, modNames, namespaces) || namespaces.has(partOf(id, where, modNames, parts))) out.byMod.push({ id, files: where });
+    else if (droppedIds.has(ns) || partOf(id, where, modNames, parts)) out.dropped.push({ id, files: where });
     else if (!namespaces.has(ns)) out.notIds.push({ id, files: where });
     else out.unresolved.push({ id, files: where });
   }
@@ -1880,7 +1910,7 @@ function analyse(opts, selection, run) {
   const droppedIds = new Set(selection.decisions.filter((d) => !d.kept).flatMap((d) => d.meta.ids));
   for (const d of kept) for (const id of d.meta.ids) namespaces.add(id);
   const ignore = selection.overrides.ignoreIds ? Object.keys(selection.overrides.ignoreIds) : [];
-  a.ids = resolveIds(collectPackIds(view), known, namespaces, droppedIds, ignore, opts.testWorld ? [] : [TEST_DIM], selection.overrides.modNames);
+  a.ids = resolveIds(collectPackIds(view), known, namespaces, droppedIds, ignore, opts.testWorld ? [] : [TEST_DIM], selection.overrides.modNames, packParts(view, selection.overrides.modNames));
   a.ids.registries = Object.keys(registries).length;
   a.ids.known = known.ids.size;
   a.ids.tags = known.tags.size;
@@ -1904,7 +1934,7 @@ function analyse(opts, selection, run) {
   check(
     'Every ID the pack writes resolves',
     notResolved ? 'fail' : dropped ? 'warn' : 'pass',
-    `${a.ids.resolved} resolve, and ${t.resolved} pieces the template pools name are found as structure files; ${a.ids.unresolved.length} IDs do not resolve and ${t.missing.length} pieces have no structure file; ${dropped} belong to mods left out of this run; ${a.ids.ignored.length} are on the ignore list${a.ids.byMod.length ? `; ${a.ids.byMod.length} are names a mod defines for its own files` : ''}${a.ids.testWorldOnly.length ? `; ${a.ids.testWorldOnly.length} exist only in a --test-world run (${a.ids.testWorldOnly.map((x) => x.id).join(', ')})` : ''}`
+    `${a.ids.resolved} resolve, and ${t.resolved} pieces the template pools name are found as structure files; ${a.ids.unresolved.length} IDs do not resolve and ${t.missing.length} pieces have no structure file; ${dropped} belong to mods left out of this run; ${a.ids.ignored.length} are on the ignore list${a.ids.byMod.length ? `; ${a.ids.byMod.length} are names a mod defines for data files, or parts the pack writes for it` : ''}${a.ids.testWorldOnly.length ? `; ${a.ids.testWorldOnly.length} exist only in a --test-world run (${a.ids.testWorldOnly.map((x) => x.id).join(', ')})` : ''}`
   );
 
   // 6. Loot tables.
@@ -2036,7 +2066,7 @@ function buildReport(opts, ctx) {
     L.push(`Resolved: ${i.resolved}. Not resolved: ${i.unresolved.length}.`, '', listOf(i.unresolved, 60, (u) => `- \`${u.id}\` (${u.files.join(', ')})`), '');
     if (i.dropped.length) L.push(`From mods left out of this run (not checked): ${i.dropped.length}.`, '', listOf(i.dropped, 30, (u) => `- \`${u.id}\` (${u.files.join(', ')})`), '');
     if (i.notIds.length) L.push(`Strings with a namespace the server does not know, taken as not being IDs: ${i.notIds.length}.`, '', listOf(i.notIds, 30, (u) => `- \`${u.id}\` (${u.files.join(', ')})`), '');
-    if (i.byMod.length) L.push(`Names a mod defines for its own data files (\`modNames\` in \`tools/headless-test.d/\`): ${i.byMod.map((u) => `\`${u.id}\``).join(', ')}.`, '');
+    if (i.byMod.length) L.push(`Names a mod defines for data files (\`modNames\` in \`tools/headless-test.d/\`), and parts the pack writes for it: ${i.byMod.map((u) => `\`${u.id}\``).join(', ')}.`, '');
     if (i.ignored.length) L.push(`On the ignore list in \`tools/headless-test.json\` or \`tools/headless-test.d/\`: ${i.ignored.map((u) => `\`${u.id}\``).join(', ')}.`, '');
     if (i.templates) {
       const t = i.templates;
@@ -3195,3 +3225,4 @@ module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRe
 // Apart from the list above: that is one long line, and two branches adding to it always conflict.
 Object.assign(module.exports, { checkNoClient, takeSlotNoClient, inSlotAgain, runServer });
 Object.assign(module.exports, { nestedModIds });
+Object.assign(module.exports, { packParts });
