@@ -3,7 +3,7 @@ title: "Hand and Hearth Data Formats: Stations & Processes"
 summary: "The JSON files that say what a station's slots share and what happens to the work in them: every key, its limits, and how to add one of each."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/handandhearth/schemas/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/data/**
@@ -38,6 +38,7 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 {
   "format": 1,
   "clock": "game",
+  "machines": true,
   "readings": {
     "rain": { "is": { "type": "if", "condition": { "type": "predicate", "predicate": { "condition": "minecraft:weather_check", "raining": true } }, "then": 1, "else": 0 }, "away": 0 }
   },
@@ -66,6 +67,7 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 |---|---|---|
 | `format` | The format the file is written in | 1; required |
 | `clock` | What its time is counted by | `game` (default) or `day` |
+| `machines` | Whether machines may work here; `false` leaves it to hands alone | Default `true` |
 | `readings` | Numbers taken from the surroundings at each look | Up to 16 |
 | `is` | What it reads: a quantity of Heddle's, asked with the station's place | Required |
 | `only` | It counts by day or by night alone, and is 0 otherwise | `day`, `night`; on the `day` clock only |
@@ -95,6 +97,12 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 A line after one with no `when` is never reached, and is refused.
 
 **What fills a pool** is tried before anything is laid down as work, so nothing that is both is ever worked. An item goes to the pool that names it, before one that names a tag it is in. Two pools of one station that name the same are refused. A half-worked piece fills nothing.
+
+**For hands alone.** With `"machines": false` no machine lays, lifts, fills, pours or turns anything here: no hopper, pipe or funnel, nothing that clicks as a player does (a deployer), and no mod that calls `Stacks.pile`. That holds for the places, the pools, a vessel's fluid and lid, and the handles alike. Hands work as ever, and the arrow that sends on is theirs. Machines still see what lies there, so a comparator and a filter read it.
+
+- A deployer's click does nothing at a stack, at a vessel that has a use for what it holds, and with something that fills a pool. Any other is as on any other block: its dirt is placed against a wheel, and its string becomes a tripwire where a hand's would begin a heap.
+- It is a word about work, not a lock: whatever breaks the block still has what falls. A claim or a [guard](../../heddle/docs/actions-and-guards.md) keeps a place safe.
+- It counts for every process at the station, and from the moment the file is read, also for what lies there already.
 
 ## A Process
 

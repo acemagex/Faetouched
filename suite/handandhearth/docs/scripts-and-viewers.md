@@ -3,7 +3,7 @@ title: "Hand and Hearth in Scripts, Jade and EMI"
 summary: "Making stations in a KubeJS startup script, what Jade says of a station's pools and levels, and the pages EMI has for its processes."
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/compat/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/page/**
@@ -58,6 +58,8 @@ A page shows what goes in, or that it begins by itself; then a row for each pool
 - "stages before included" where the dose `carries` on what it had in a stage that turns into this one: the time is the one it takes in all, as fast as it gains now;
 - what right and too much become;
 - the things that come off, as items that EMI can look up, each with how the work must stand for it.
+
+Last comes a line where the station's file keeps machines out.
 
 A time is told in the largest unit that keeps it within a tenth, by the process's clock: by the `day` clock, days and hours of the day. "At best" marks a dose that does not gain the same in every tick, or that loses: the page tells the shortest time there is, since it cannot know how things will stand. Where all that counts is not to take too long, that time is told "at worst". It is told as if whatever hurries the work held throughout: what gains by day alone and takes more than one day takes the nights longer. Lines that never hold together are not added up, such as one by day alone and one by night alone, and what is lost all the while is taken off. A dose that never gains has no line.
 
