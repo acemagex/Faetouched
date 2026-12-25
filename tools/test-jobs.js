@@ -288,7 +288,7 @@ const ON = { gradle: true, servers: false };
     for (const bad of [[], ['run'], ['run', 'x'], ['run', 'suite-tests', '--where', 'github'], ['here', 'suite-tests', '--where', 'pc'], ['run', 'suite-tests', '--only', 'x'], ['run', 'stint-mutants', '--part', '1/4'], ['here', 'stint-mutants', '--part', '5/4'], ['here', 'suite-tests', '--part', '1/4'], ['status', 'x'], ['run', 'anneal-mutants', '--only', '$(x)']]) assert.throws(() => j.parseArgs(bad), Error, bad.join(' '));
     assert.match(j.brief({ job: 'suite-tests' }), /node tools\/jobs\.js here suite-tests\n/);
     assert.deepStrictEqual(j.parseArgs(['here', 'stint-mutants', '--part', '2/4']), { command: 'here', part: '2/4', job: 'stint-mutants' });
-    assert.match(j.whereText({ job: 'stint-mutants' }, { job: 'stint-mutants', line: 2, github: null, evidence: no, githubDecides: OFF }), /GitHub +yes, at once, on 4 machines/);
+    assert.match(j.whereText({ job: 'stint-mutants' }, { job: 'stint-mutants', line: 2, github: null, evidence: no, githubDecides: OFF }), /GitHub +yes, at once, in 4 parts, 3 at a time/);
     assert.match(j.statusText({ githubDecides: ON, ...needed }, [pair(1, { failing: 1 })], 0, 'x'), /suite-tests +gradle +on GitHub: 1 matching pair/);
   });
 

@@ -30,7 +30,7 @@ relates_to:
 
 **While the author plays**, this PC's side waits until 5 minutes after the game closes ([While the Author Plays](while-the-author-plays.md)). GitHub's side starts at once if the checkout is clean, its commit is pushed and no limit below holds it back. The command ends with this PC's side.
 
-Jobs: `suite-tests`, `fixes-tests`, `suite-server` (every suite mod on bare servers), `<mod>-mutants` for Anneal, Cantrip, Effluvia, Knack, Stint and Trellis, and two for each mod with a `testing/world-faults.json`: `rows-<mod>`, the rows its faults use, which must pass, and `faults-<mod>`, where every planted fault must fail its row. Both run on bare servers. A new mod gets them by itself. The few faults whose row needs the whole pack are left out; `suite.js world-faults` runs them here.
+Jobs: `suite-tests`, `fixes-tests`, `suite-server` (every suite mod on bare servers), `<mod>-mutants` for Anneal, Cantrip, Effluvia, Hand and Hearth, Knack, Stint and Trellis, and two for each mod with a `testing/world-faults.json`: `rows-<mod>`, the rows its faults use, which must pass, and `faults-<mod>`, where every planted fault must fail its row. Both run on bare servers. A new mod gets them by itself. The few faults whose row needs the whole pack are left out; `suite.js world-faults` runs them here.
 
 ## A Branch's Own Rows on GitHub
 
@@ -42,12 +42,12 @@ Run it in the background, from the branch's checkout. It needs only `git` and `g
 
 1. **Before:** bring `main` into the branch (its own `twin.yml` and tools run), commit, push. A checkout with changes, or one that GitHub's branch has moved past, is refused.
 2. **First the rows** (`rows-<mod>`), on one machine: every command file that `world-faults.json` names, on the code as it is. If one fails, it stops there.
-3. **Then the planted faults** (`faults-<mod>`), on up to 8 machines. `--only "<name prefix>"` runs those faults alone, on one machine.
+3. **Then the planted faults** (`faults-<mod>`), in up to 8 parts, three at a time. `--only "<name prefix>"` runs those faults alone, on one machine.
 4. **It prints** the failing row, the server's last 40 lines, a `FAILS <name>` line per failure and the run's link. Exit 0: all passed; 1: something failed; 3: no result, which is no pass.
 
 - **It counts** (below): give the run's link in the pull request. For a commit whose ID starts with 0 the command says that this PC runs it too.
 - **A job that waits here for the same rows** is withdrawn only once its GitHub run has started.
-- **When GitHub is full** it asks again every 5 minutes for up to 4 hours. There is no order among those that wait, and a set that needs 8 machines gets them only when at most 6 others are busy: push once, when the branch is ready, not after each edit.
+- **When GitHub is full** it asks again every 5 minutes for up to 4 hours. There is no order among those that wait, but no set needs more than 3 free machines to start, so don't split one by hand: push once, when the branch is ready, not after each edit.
 - **Not covered:** command files that no fault names (a second start, a row beside another mod) and rows that need the full pack. This PC runs those.
 
 ## What Each Place Can Do
@@ -89,7 +89,7 @@ For the caller nothing changes: `jobs.js run <job>`, started in the background f
 | Is full, or a pull request's checks wait | Asks again every 5 minutes for an hour, then runs the job here |
 | Refuses because the hour's API calls are used up | Waits until the reset, then goes on (`tools/gh-limit.js`) |
 | Ends without a result (network, disk, a machine lost) | Starts it there once more, then runs it here |
-| Is slow | Waits 120 minutes, then runs the job here |
+| Is slow | Waits 120 minutes (180 for a set in more than 3 parts), then runs the job here |
 | Can't be reached, or the commit isn't pushed | Runs it here at once, or after 10 minutes if the run had begun |
 
 A failing test is a result, never a reason to run again. Where this PC's result counts, a full or failing GitHub is only left out of the comparison, or asked once more at the end.
@@ -100,7 +100,7 @@ Every log ends with one `JOB VERDICT ["name","verdict"]` line per test, planted 
 
 ## Parts
 
-A long job is split over several of GitHub's machines (`parts` in `JOBS`): each runs every n-th fault, and the clean copy first. The result counts only if every part is there, came to its end, and agrees on what all of them ran. This PC runs a job whole. A run with `--only` stays on one machine.
+A long job is split over several of GitHub's machines (`parts` in `JOBS`): each runs every n-th fault, and the clean copy first. One run works on 3 parts at a time (`max-parallel` in `twin.yml`), and the next begins as one ends. The result counts only if every part is there, came to its end, and agrees on what all of them ran. This PC runs a job whole. A run with `--only` stays on one machine; for planted server faults it takes several beginnings (`--only "a cut,a hit"`), so a few runs do where each small group would start one.
 
 ## The Comparison (`tools/github-twin.js`)
 

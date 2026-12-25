@@ -32,6 +32,11 @@ public final class BowShape {
     private BowShape() {
     }
 
+    /** The draw at which a bow looks bent by this share of what it does at another: the share goes on evenly for the eye. */
+    public static double evenly(final double share, final double deep) {
+        return deep * Math.pow(Math.max(0, share), 1 / SHALLOW);
+    }
+
     /** The places along one limb, from the grip out: {@code side} -1 for the left limb (parts 0 to 3), 1 for the right. */
     public static Spot[] limb(final Limbs limbs, final int side, final double draw) {
         final Spot[] out = new Spot[POINTS];

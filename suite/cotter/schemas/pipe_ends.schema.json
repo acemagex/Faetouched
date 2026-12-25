@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cotter's open pipe ends",
+  "description": "What happens to gas that runs out of an open end of Create's pipes: data/cotter/cotter/pipe_ends/settings.json, one file. A pack replaces it with its own at the same place (suite/cotter/docs/pipe-ends.md).",
+  "type": "object",
+  "required": ["format", "layer", "waits"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The file format: 1." },
+    "layer": { "type": "integer", "minimum": 1, "maximum": 1000000, "description": "How many millibuckets are offered to the world at a time. A gas engine takes gas in amounts of its own; with a smaller number here it is asked in vain, with a larger one the gas comes in bigger puffs." },
+    "waits": { "type": "integer", "minimum": 1, "maximum": 2147483647, "description": "How many millibuckets may wait at one end that finds no room, all grades together; what comes after that is lost. At least one layer." }
+  }
+}

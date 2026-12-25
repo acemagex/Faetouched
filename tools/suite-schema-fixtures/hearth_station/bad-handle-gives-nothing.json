@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "pools": {
+    "spin": {
+      "holds": 5
+    }
+  },
+  "handles": {
+    "wheel": {
+      "fills": "spin",
+      "gives": 0
+    }
+  }
+}

@@ -113,7 +113,8 @@
 //                     jars, configs or scripts, no probe, a flat world; it is stopped as soon as it is up, or, with
 //                     --commands (B-169), once its commands have run. For showing that mods load with only their
 //                     declared dependencies, and for a suite mod's own server rows (tools/suite-world.js). Needs at
-//                     least one --extra-mod; not with --test-world, --overlay, --collect-dir or --baseline.
+//                     least one --extra-mod; not with --test-world, --collect-dir or --baseline. An --overlay is
+//                     all it has beside its jars: a startup script for a mod that builds on KubeJS.
 //   --accept-eula     write eula=true for the scratch server (the Minecraft EULA, aka.ms/MinecraftEULA)
 //   --timeout <min>   stop the server after this long, whatever it is doing (default 25)
 //   --memory <GB>     the server's heap, a whole number (default 6; 1 with --bare: give 2 if a bare run logs OutOfMemoryError)
@@ -307,7 +308,7 @@ function parseArgs(argv) {
     if (!opts.extraMods.length) throw new Error('--bare needs at least one --extra-mod: it loads nothing else');
     // A commands file is not pack content (B-169): a bare server runs one once it is up, for the suite's server rows
     // and world faults (tools/suite-world.js), which need no pack.
-    for (const k of ['testWorld', 'overlay', 'collectDir', 'baseline']) if (opts[k] !== undefined) throw new Error(`--bare runs no pack content: drop --${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
+    for (const k of ['testWorld', 'collectDir', 'baseline']) if (opts[k] !== undefined) throw new Error(`--bare runs no pack content: drop --${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
     opts.flat = true;
     if (!opts.memoryGiven) opts.memory = BARE_MEMORY_GB; // B-143: the bare slot is small
   }
@@ -537,6 +538,25 @@ function readJarMeta(file) {
   meta.dataFiles = entries.filter((e) => /^data\/[^/]+\/(recipe|recipes|loot_table|loot_tables)\/.+\.json$/.test(e.name)).map((e) => e.name);
   meta.structureFiles = entries.map((e) => e.name).filter((n) => STRUCTURE_FILE.test(n));
   return meta;
+}
+
+// The mods a jar brings inside itself (META-INF/jarjar/, and jars in those): NeoForge loads and lists them as well.
+// Create brings Flywheel and Ponder. A nested library that is no mod has no mods.toml, and is not listed.
+function nestedModIds(buf) {
+  const ids = [];
+  for (const e of jar.readEntries(buf)) {
+    if (!/^META-INF\/jarjar\/[^/]+\.jar$/.test(e.name)) continue;
+    try {
+      const inner = jar.readEntry(buf, e);
+      const toml = jar.readEntries(inner).find((x) => x.name === 'META-INF/neoforge.mods.toml');
+      if (toml) ids.push(...parseModsToml(String(jar.readEntry(inner, toml))).ids);
+      ids.push(...nestedModIds(inner));
+    } catch {
+      // It cannot be read here: the server has run by now, and its report must not be lost for this. If it holds a mod
+      // that loaded, the check on the mod list fails and names it.
+    }
+  }
+  return [...new Set(ids)];
 }
 
 // Prism's per-mod files: file name -> side ("client", "server", "both" or "").
@@ -2206,6 +2226,7 @@ async function bareInSlot(opts, versions, java, metas, commands = null, then = n
   fs.mkdirSync(runDir, { recursive: true });
   const server = serverDir(opts);
   for (const f of FRESH) removeInScratch(opts, path.join(server, f));
+  const overlay = opts.overlay ? applyOverlay(opts, server, opts.overlay) : null;
   const mods = syncMods(opts, { decisions: [] });
   const port = await runPort(opts);
   fs.writeFileSync(path.join(server, 'server.properties'), `${serverProperties(opts, port).join('\n')}\n`);
@@ -2244,7 +2265,7 @@ async function bareInSlot(opts, versions, java, metas, commands = null, then = n
   const clientClasses = Object.keys(log.clientClasses);
   check('No client code is touched', clientClasses.length ? 'fail' : 'pass', clientClasses.length ? clientClasses.join(', ') : 'no client class was asked for');
   const listed = parseModList(logText);
-  const want = [...new Set(['minecraft', 'neoforge', ...metas.flatMap((m) => m.ids)])].sort();
+  const want = [...new Set(['minecraft', 'neoforge', ...metas.flatMap((m) => [...m.ids, ...nestedModIds(fs.readFileSync(m.path))])])].sort();
   if (!listed) check('Only the given mods are loaded', 'fail', 'no "Mod List:" block in the log');
   else {
     const got = [...new Set(listed)].sort();
@@ -2262,6 +2283,7 @@ async function bareInSlot(opts, versions, java, metas, commands = null, then = n
     '| Check | Result | What was seen |', '|---|---|---|', ...checks.map((c) => `| ${c.name} | ${c.status === 'fail' ? '**FAIL**' : c.status} | ${c.summary} |`), '',
     `- Minecraft ${versions.minecraft}, NeoForge ${versions.neoforge}, Java ${java.major} (\`${java.exe}\`), ${opts.memory} GB heap, flat world.`,
     `- Jars: ${opts.extraMods.map((p) => `\`${p}\``).join(', ')}; nothing of the pack (no jars, configs or scripts).`,
+    ...(overlay ? [`- Overlay \`${opts.overlay}\`: ${overlay.files} files.`] : []),
     `- Time: ${Math.round(run.totalSeconds)} s. Stopped because ${run.killed || run.stopReason || `the server exited by itself (code ${run.exit})`}.`];
   fs.writeFileSync(path.join(runDir, 'report.md'), L.join('\n') + '\n');
   if (opts.report) fs.writeFileSync(path.resolve(opts.report), L.join('\n') + '\n');
@@ -3172,3 +3194,4 @@ if (require.main === module) {
 module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRecipeLines, runPort, splitNamedMissing, serverJavaArgs, serverDir, describeRun, addTestWorld, testWorldCommands, parseArgs, parseModList, syncMods, isInside, parseModsToml, readDropLists, selectMods, scanLog, scanKubeLog, resolveIds, compareData, PROBE, serverProperties, editTomlLine, readConfigEdits, applyOverlay, parseCommands, createCommandRunner, snapshotLocal, collectLocal, findClientProcesses, listJavaProcesses, normalisePackPath, parseNameStatus, choosePins, findPins, packView, collectPackIds, scriptRecipeIds, poolLocations, collectTemplateRefs, templateIdOf, packTemplates, resolveTemplates, findVanillaDataJar, prepare, holdProperties, holdLine, isLocalAddress, makeRedactor, lostName, varInt, readVarInt, statusRequest, parseStatusResponse, statusPing, portState, findServerProcesses, makeLogTail, checkNoHold, readHoldLock, holdAlive };
 // Apart from the list above: that is one long line, and two branches adding to it always conflict.
 Object.assign(module.exports, { checkNoClient, takeSlotNoClient, inSlotAgain, runServer });
+Object.assign(module.exports, { nestedModIds });
