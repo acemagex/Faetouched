@@ -10,6 +10,7 @@ import dev.acemagex.effluvia.gear.BlankFilterItem;
 import dev.acemagex.effluvia.gear.CollectorBlock;
 import dev.acemagex.effluvia.gear.CollectorEntity;
 import dev.acemagex.effluvia.gear.ImprintedFilterItem;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -112,9 +113,9 @@ public record ApiBackend(GasService service) implements EffluviaApi.Backend {
 
     @Override
     public String gasOf(final String fluid) {
-        final ResourceLocation id = ResourceLocation.tryParse(fluid);
-        final int number = id == null ? -1 : service.fluids().indexOf(BuiltInRegistries.FLUID.getOptional(id).orElse(null));
-        return number < 0 ? null : service.definitions().gases().get(number).id();
+        final var gases = service.definitions().gases();
+        return Optional.ofNullable(ResourceLocation.tryParse(fluid)).flatMap(BuiltInRegistries.FLUID::getOptional)
+                .map(f -> service.fluids().indexOf(f)).filter(number -> number >= 0).map(number -> gases.get(number).id()).orElse(null);
     }
 
     @Override

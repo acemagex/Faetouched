@@ -167,7 +167,7 @@
       "from": ".motion().rising();", "to": ".motion() != null;" },
     { "name": "a fluid that stands for no gas", "key": "effluvia/fan", "row": "effluvia-fan",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ApiBackend.java",
-      "from": "return number < 0 ? null : service.definitions()", "to": "return number < 1000 ? null : service.definitions()" },
+      "from": ".filter(number -> number >= 0)", "to": ".filter(number -> number >= 1000)" },
     { "name": "a rig whose gas is awake", "key": "effluvia/rig", "row": "effluvia-rig",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/rig/Rig.java",
       "from": "        // A cloud wakes as it is placed.\n        still(box);\n", "to": "" },
