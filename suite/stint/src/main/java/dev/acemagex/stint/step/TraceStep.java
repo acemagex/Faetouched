@@ -138,15 +138,19 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         int stroke();
     }
 
-    /** One sample's point on the paths' surface. */
-    public record Sample(int stroke, Vec3 point, OptionalInt cell) implements Act {
+    /** One sample's point on the paths' surface; {@code again} when a later one of the same report is on it too. */
+    public record Sample(int stroke, Vec3 point, OptionalInt cell, boolean again) implements Act {
         public Sample(final int stroke, final Vec3 point) {
-            this(stroke, point, OptionalInt.empty());
+            this(stroke, point, OptionalInt.empty(), false);
         }
 
         /** 0.17.0: on the surface a source gave, by the cell that was hit. */
         static Sample on(final int stroke, final int cell) {
-            return new Sample(stroke, Vec3.ZERO, OptionalInt.of(cell));
+            return new Sample(stroke, Vec3.ZERO, OptionalInt.of(cell), false);
+        }
+
+        Sample again(final boolean later) {
+            return new Sample(stroke, point, cell, later);
         }
     }
 
@@ -354,10 +358,18 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     public void act(final StepAct<Settings, State, Act> act) {
         final StepContext<Settings, State> ctx = act.ctx();
         if (ctx.state().counts().isEmpty()) return;
-        // a sample on no cell of the surface there is, or on one out of reach, tells no more than a ray that hit nothing
-        final Act told = act.act() instanceof final Sample s && placed(ctx, s).isEmpty() ? new Missed(s.stroke()) : act.act();
+        final Act told = act.act() instanceof final Sample s && placed(ctx, s).isEmpty() ? nowhere(s).orElse(null) : act.act();
+        if (told == null) return;
         if (ctx.settings().within().isPresent() && !hear(ctx, told, ctx.settings().within().getAsInt())) return;
         if (told instanceof final Sample sample) sample(ctx, sample);
+    }
+
+    /**
+     * A sample on no cell of the surface there is, or on one out of reach, tells no more than a ray that hit nothing: a miss, and
+     * like any other none at all when the line is seen again in the same report.
+     */
+    static Optional<Act> nowhere(final Sample told) {
+        return told.again() ? Optional.empty() : Optional.of(new Missed(told.stroke()));
     }
 
     /** Where a sample is. Heddle has measured a surface's sample to the surface's middle only: the cell it names must be in reach itself. */
