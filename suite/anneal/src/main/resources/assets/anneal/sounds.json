@@ -75,5 +75,25 @@
         "pitch": 1.2
       }
     ]
+  },
+  "quench_water": {
+    "subtitle": "anneal.subtitle.quench",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 1
+      }
+    ]
+  },
+  "quench_oil": {
+    "subtitle": "anneal.subtitle.quench",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
   }
 }

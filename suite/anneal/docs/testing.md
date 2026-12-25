@@ -25,17 +25,22 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `FireTest` | The bellows' limits, and that a stroke cannot be cut short |
 | `PieceTest` | Heats, blows, cracks, burning, both ways to lose a piece, the time a warning gives, and the score |
 | `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece; no way of pulling and waiting burns one away before its smith had the time to save it; and one deaf to the warnings loses it, at the bellows or on the anvil |
-| `StrikeSettingsTest` | The strike step's interval is a whole number in its range |
+| `QuenchTest` | What each colour makes of a plunge, in water and in oil; warp; the temper colours and the hardness lost past them; one long gap beside the fire equals many short ones; a scripted smith goes from blank to blue |
+| `StrikeSettingsTest`, `PlungeLineTest` | The strike step's interval is a whole number in its range; the plunge's line runs down the middle of a side |
+| `ShippedStintsTest` | Stint's own reader takes every sequence the jar ships |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
 | `PieceStateTest` | The piece survives being saved and sent |
+| `ReadingTest` | Which danger is said after a line at the trough |
+| `PlungesTest` | The line after a plunge begins with why the stroke was cut short, unless the piece broke |
+| `VisitTest` | When a smith is in the middle of a stroke, so that the attack key undoes nothing (`Visit.drawing`, which `Visit.guard` asks too) |
 | `PureTest` | No game class is named in `rules` |
-| `LangTest` | Every text the code, the sounds and the IDs ask for stands in `en_us.json` |
+| `LangTest` | Every text the code, the sounds and the IDs ask for stands in `en_us.json`; a finished blade is given the step of Qualia's Temper that has the name of its colour |
 
 `node tools/anneal-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `--only <name prefix>` runs those whose name begins with it. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
 
 ## Schemas
 
-`node tools/suite-schemas.js` checks the three schemas against the shipped files, the marked examples in [data-formats.md](data-formats.md), and the wrong files in `tools/suite-schema-fixtures/anneal_*/`.
+`node tools/suite-schemas.js` checks the four schemas against the shipped files, the marked examples in [data-formats.md](data-formats.md), and the wrong files in `tools/suite-schema-fixtures/anneal_*/`.
 
 ## Server Rows
 
@@ -46,22 +51,35 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `cools` | On the anvil and in the pack a piece cools by the clock, and nothing is written meanwhile |
 | `heats`, `bellows` | The hearth's heat, one pull a stroke, and how far the pulls can drive it |
 | `unloads` | A real chunk unload on both stations comes to the same as time passed |
-| `forges` | A blade made whole by hand, scored, lifted off, and the anvil broken after |
+| `pours` | A bucket fills and empties the trough, once a press, and only with what something is quenched in |
+| `plunges` | What the colour, the bath and the line make of a piece in water, and that the colour as the stroke began counts |
+| `baths` | Of two baths for one fluid the one that names it counts before one that names its tag, and of two tags the first by its file's name; a bath that forgives does |
+| `plunge-drawn` | A stroke let go plunges the piece at the colour it had at the press; one that a restart cut off changed nothing |
+| `plunge-turned` | A smith who turns to another station mid-stroke has plunged the piece; one who logged out, died or changed dimension has changed nothing |
+| `machine` | A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one; with its owner's ID it ends no visit of theirs and holds no key of theirs down |
+| `trough-visit` | A visit begins with a forged piece over a bath; lifted off or logged out before the line is drawn, the piece is as it was |
+| `trough-broken` | The smith at the trough can break it while their line is not begun |
+| `trough-emptied` | The water taken out from under a piece ends the visit and changes nothing; another smith can't take it; poured back in, a new line is drawn |
+| `walled` | With a block against every side of the trough no visit begins; with one side free it does; with that one blocked and another free, a click draws a new line |
+| `tempers`, `temper-gone` | Beside the hearth a hard blade warms as the file says and is done at a temper colour; past the last one it is soft again |
+| `forges` | A blade made whole by hand: heats, blows, quench, temper colour, score, and the anvil broken after |
 | `cracks`, `burns`, `crumbles` | The warning comes before the limit and leaves its time, on the anvil too, then the loss and what it leaves |
 | `leaves`, `logs-out`, `creative` | A smith walks off, logs out or turns creative: the piece is as it was and the anvil is free |
 | `two-smiths` | One anvil is one smith's; two anvils side by side are two |
 | `broken`, `full-pack` | A piece falls once from a removed station, however it was removed, and stays where it is with no room |
 | `shown` | The packets a client gets show the piece, and then that it has gone |
-| `sneaks` | Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand is full; the key held on does nothing more; with nothing to lift the click is left to the game |
+| `sneaks` | Sneaking with an empty main hand lifts the piece from a side of any station, though the off hand is full; the key held on does nothing more; with nothing to lift the click is left to the game |
+| `guarded` | Whom a guard of Heddle's keeps out strikes, pulls, plunges, lays, lifts and empties nothing. The guard is the rows' own (`Rows.guards`) |
 | `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
-| `restart-before`, `restart-after` | The server stopped in the middle of a visit and started again: the pieces on both stations and in a chest have the heat the clock says, and the anvil can be worked |
+| `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, and started again: the pieces have the heat the clock says, in a chest too, the anvil can be worked, and the next smith at the trough gets a line of their own |
 
 - `node tools/suite.js server --bare` runs the bare server.
-- `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs, since the fault runs have no Qualia.
+- `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs. The planted faults run without Qualia, so one that only Qualia can show belongs in `tools/anneal-mutants.js`, with a unit test.
 - `node tools/suite.js world-faults --mod anneal` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server
 
+- The stroke down the line. It is drawn on the client; the rows tell its end as Stint does, and call the plunge with the straightness it would have had. The attack key pressed or held in the middle of it (the trough must stand), and a sneaking click on the side it runs down, are a client's too.
 - How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one.
 - A smith who stands idle, dies or changes dimension in the middle of a visit. Stint ends the visit through the same call as for one who walks off.

@@ -32,6 +32,10 @@ public final class AnnealSounds {
     /** The last blow it needed. */
     public static final Supplier<SoundEvent> FINISHED = sound("finished");
 
+    /** A plunge into water, and into oil; a bath file names its own. */
+    public static final Supplier<SoundEvent> QUENCH_WATER = sound("quench_water");
+    public static final Supplier<SoundEvent> QUENCH_OIL = sound("quench_oil");
+
     private AnnealSounds() {
     }
 

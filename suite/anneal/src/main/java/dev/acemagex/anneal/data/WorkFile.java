@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  * @param metal  the metal file it is made of
  * @param blank  the item that becomes the piece when it is first laid on a station
  * @param look   the item whose model the piece is drawn with while it is worked
- * @param result what the last blow leaves
+ * @param result what it becomes: at the last blow, or for a work that is quenched as it is lifted from tempering
  * @param burntLeaves  what is left of a piece burnt away
  * @param brokenLeaves what is left of a piece that broke
  */
@@ -55,6 +55,11 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
             Strict.number(0, 1).fieldOf("burnt").forGetter(Shaping.Forging::burnt)
     ).apply(i, Shaping.Forging::new)), "heats", "per_heat", "per_crack", "burnt");
 
+    private static final Codec<Shaping.Quench> QUENCH = Strict.object(RecordCodecBuilder.<Shaping.Quench>create(i -> i.group(
+            Strict.number(0, 1).fieldOf("soft").forGetter(Shaping.Quench::soft),
+            Strict.number(0, 1).fieldOf("warp").forGetter(Shaping.Quench::warp)
+    ).apply(i, Shaping.Quench::new)), "soft", "warp");
+
     public static <I> Codec<WorkFile<I>> codec(final Codec<I> items) {
         return Strict.object(RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("metal").forGetter(WorkFile::metal),
@@ -65,9 +70,10 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
                 Strict.number(0, 2000).fieldOf("chill").forGetter(w -> w.shaping().chill()),
                 Loss.codec(items, 72000).fieldOf("burn").forGetter(w -> new Loss<>(w.shaping().burn().most(), w.shaping().burn().warn(), w.burntLeaves())),
                 Loss.codec(items, 1000).fieldOf("crack").forGetter(w -> new Loss<>(w.shaping().crack().most(), w.shaping().crack().warn(), w.brokenLeaves())),
-                FORGING.fieldOf("forging").forGetter(w -> w.shaping().forging())
-        ).apply(i, (metal, blank, look, result, blows, chill, burn, crack, forging) -> new WorkFile<>(metal, blank, look, result,
-                new Shaping(blows, chill, burn.rules(), crack.rules(), forging), burn.leaves(), crack.leaves()))),
-                "metal", "blank", "look", "result", "blows", "chill", "burn", "crack", "forging");
+                FORGING.fieldOf("forging").forGetter(w -> w.shaping().forging()),
+                QUENCH.optionalFieldOf("quench").forGetter(w -> w.shaping().quench())
+        ).apply(i, (metal, blank, look, result, blows, chill, burn, crack, forging, quench) -> new WorkFile<>(metal, blank, look, result,
+                new Shaping(blows, chill, burn.rules(), crack.rules(), forging, quench), burn.leaves(), crack.leaves()))),
+                "metal", "blank", "look", "result", "blows", "chill", "burn", "crack", "forging", "quench");
     }
 }

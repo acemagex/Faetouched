@@ -20,21 +20,25 @@ import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import net.minecraft.resources.ResourceLocation;
 
-/** Every metal, work and fire that loaded: what a client is sent too, so both sides work a temperature out alike. */
-public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLocation, WorkFile<I>> works, Map<ResourceLocation, Fire> fires) {
+/** Every metal, work, fire and bath that loaded: what a client is sent too, so both sides work a temperature out alike. */
+public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLocation, WorkFile<I>> works, Map<ResourceLocation, Fire> fires,
+        Map<ResourceLocation, BathFile> baths) {
 
     public static final String METALS = "anneal/metal";
     public static final String WORKS = "anneal/work";
     public static final String FIRES = "anneal/fire";
+    public static final String BATHS = "anneal/bath";
     /** NeoForge's own key: a file, or a work's {@code finish}, whose conditions do not hold is passed over in silence. */
     public static final String CONDITIONS = "neoforge:conditions";
 
     private static final DataFormat METAL = DataFormat.builder(id("metal"), 1).build();
     private static final DataFormat WORK = DataFormat.builder(id("work"), 1).build();
     private static final DataFormat FIRE = DataFormat.builder(id("fire"), 1).build();
+    private static final DataFormat BATH = DataFormat.builder(id("bath"), 1).build();
 
     /** The files as they were read, by ID, and a line for each that is no JSON at all. */
-    public record Files(Map<ResourceLocation, JsonElement> metals, Map<ResourceLocation, JsonElement> works, Map<ResourceLocation, JsonElement> fires, List<String> unread) { }
+    public record Files(Map<ResourceLocation, JsonElement> metals, Map<ResourceLocation, JsonElement> works, Map<ResourceLocation, JsonElement> fires,
+            Map<ResourceLocation, JsonElement> baths, List<String> unread) { }
 
     /** What loaded, with each work's {@code finish}, which only the server runs, and how many files were refused. */
     public record Loaded<I, F>(Definitions<I> definitions, Map<ResourceLocation, F> finishes, int refused) { }
@@ -43,10 +47,11 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
         metals = Map.copyOf(metals);
         works = Map.copyOf(works);
         fires = Map.copyOf(fires);
+        baths = Map.copyOf(baths);
     }
 
     public static <I> Definitions<I> empty() {
-        return new Definitions<>(Map.of(), Map.of(), Map.of());
+        return new Definitions<>(Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     /** How the whole set is written to a client. */
@@ -54,7 +59,8 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
         return RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(ResourceLocation.CODEC, MetalFile.CODEC).fieldOf("metals").forGetter(Definitions::metals),
                 Codec.unboundedMap(ResourceLocation.CODEC, WorkFile.codec(items)).fieldOf("works").forGetter(Definitions::works),
-                Codec.unboundedMap(ResourceLocation.CODEC, FireFile.CODEC).fieldOf("fires").forGetter(Definitions::fires)
+                Codec.unboundedMap(ResourceLocation.CODEC, FireFile.CODEC).fieldOf("fires").forGetter(Definitions::fires),
+                Codec.unboundedMap(ResourceLocation.CODEC, BathFile.CODEC).fieldOf("baths").forGetter(Definitions::baths)
         ).apply(i, Definitions::new));
     }
 
@@ -85,6 +91,13 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
         files.unread().forEach(refuse);
         final Map<ResourceLocation, Metal> metals = each(wanted(files.metals(), "metal", holds, refuse), METAL, "metal", MetalFile.CODEC, refuse);
         final Map<ResourceLocation, Fire> fires = each(wanted(files.fires(), "fire", holds, refuse), FIRE, "fire", FireFile.CODEC, refuse);
+        final Map<ResourceLocation, BathFile> baths = new TreeMap<>();
+        final Map<BathFile.Fluid, ResourceLocation> fluids = new HashMap<>();
+        each(wanted(files.baths(), "bath", holds, refuse), BATH, "bath", BathFile.CODEC, refuse).forEach((id, bath) -> {
+            final ResourceLocation other = fluids.putIfAbsent(bath.fluid(), id);
+            if (other == null) baths.put(id, bath);
+            else refuse.accept("Anneal: bath file " + id + " refused: fluid: " + bath.fluid() + " is the bath " + other + " already");
+        });
         final Map<ResourceLocation, WorkFile<I>> works = new TreeMap<>();
         final Map<ResourceLocation, F> finishes = new HashMap<>();
         final Map<I, ResourceLocation> blanks = new HashMap<>();
@@ -94,6 +107,9 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
                     ? wanted(e.getValue().getAsJsonObject().get("finish"), holds) : DataResult.success(Optional.empty());
             final DataResult<WorkFile<I>> read = one(e.getValue(), id, WORK, WorkFile.codec(items), "finish").flatMap(w -> {
                 if (!metals.containsKey(w.metal())) return DataResult.error(() -> "metal: no metal file " + w.metal() + " has loaded");
+                if (w.shaping().quench().isPresent() && !metals.get(w.metal()).hardens()) {
+                    return DataResult.error(() -> "quench: no band of the metal " + w.metal() + " has \"hardens\": true, so it could never be finished");
+                }
                 if (blanks.containsKey(w.blank())) return DataResult.error(() -> "blank: " + w.blank() + " is the blank of " + blanks.get(w.blank()) + " already");
                 final int stack = stacks.applyAsInt(w.result().item());
                 if (w.result().count() > stack) return DataResult.error(() -> "result: " + w.result().count() + " of " + w.result().item() + ", but a stack of it holds " + stack);
@@ -111,7 +127,7 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
             blanks.put(work.blank(), id);
             end.getOrThrow().ifPresent(f -> finishes.put(id, f));
         }
-        return new Loaded<>(new Definitions<>(metals, works, fires), Map.copyOf(finishes), refused[0]);
+        return new Loaded<>(new Definitions<>(metals, works, fires, baths), Map.copyOf(finishes), refused[0]);
     }
 
     /** The files whose conditions hold, in ID order. */

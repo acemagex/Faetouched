@@ -40,6 +40,7 @@ public final class AnnealItems {
     static {
         ITEMS.registerSimpleBlockItem(AnnealBlocks.FORGE_HEARTH);
         ITEMS.registerSimpleBlockItem(AnnealBlocks.SMITHS_ANVIL);
+        ITEMS.registerSimpleBlockItem(AnnealBlocks.QUENCH_TROUGH);
     }
 
     private AnnealItems() {
@@ -52,6 +53,7 @@ public final class AnnealItems {
             if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
                 e.accept(AnnealBlocks.FORGE_HEARTH);
                 e.accept(AnnealBlocks.SMITHS_ANVIL);
+                e.accept(AnnealBlocks.QUENCH_TROUGH);
             } else if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(SMITHS_HAMMER);
             } else if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
@@ -79,12 +81,12 @@ public final class AnnealItems {
     }
 
     /**
-     * The one piece a station takes from this stack, read at {@code now}: a piece as it has cooled since, or a new one from a
+     * The one piece a station takes from this stack, read at {@code now} and its danger said, as whoever lays it down does: a piece as it has cooled since, or a new one from a
      * blank, at the air's heat, with the blank's own name and whatever else was put on it. The stack itself is not changed; empty when it is neither.
      */
     public static ItemStack laid(final Definitions<Item> defs, final ItemStack stack, final long now) {
         final Optional<Reading> reading = Reading.inAir(defs, stack, now);
-        if (reading.isPresent()) return with(stack.copyWithCount(1), reading.get().now());
+        if (reading.isPresent()) return with(stack.copyWithCount(1), reading.get().warned().now());
         return defs.ofBlank(stack.getItem()).flatMap(id -> defs.metalOf(defs.works().get(id)).map(metal -> {
             final ItemStack piece = piece(id, metal.air(), now);
             piece.applyComponents(stack.getComponentsPatch());

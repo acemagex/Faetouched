@@ -16,6 +16,14 @@
     { "file": "anneal_work/bad-loss-not-told.json", "kind": "anneal_work", "path": "$.crack", "keyword": "required", "expect": "a limit with no warning before it" },
     { "file": "anneal_work/bad-result-too-many.json", "kind": "anneal_work", "path": "$.result.count", "keyword": "maximum", "expect": "more than a stack" },
     { "file": "anneal_work/bad-forging-above-one.json", "kind": "anneal_work", "path": "$.forging.per_crack", "keyword": "maximum", "expect": "a crack that costs more than everything" },
-    { "file": "anneal_work/bad-finish-without-type.json", "kind": "anneal_work", "path": "$.finish", "keyword": "required", "expect": "an outcome with no type" }
+    { "file": "anneal_work/bad-finish-without-type.json", "kind": "anneal_work", "path": "$.finish", "keyword": "required", "expect": "an outcome with no type" },
+    { "file": "anneal_bath/bad-unknown-key.json", "kind": "anneal_bath", "path": "$.uses", "keyword": "additionalProperties", "expect": "unknown key \"uses\"" },
+    { "file": "anneal_bath/bad-no-sound.json", "kind": "anneal_bath", "path": "$", "keyword": "required", "expect": "missing required key \"sound\"" },
+    { "file": "anneal_bath/bad-fluid-by-name.json", "kind": "anneal_bath", "path": "$.fluid", "keyword": "pattern", "expect": "a fluid that is no ID and no tag" },
+    { "file": "anneal_bath/bad-hardens-nothing.json", "kind": "anneal_bath", "path": "$.hardness", "keyword": "minimum", "expect": "a bath no piece comes out of hard" },
+    { "file": "anneal_metal/bad-temper-never-gone.json", "kind": "anneal_metal", "path": "$.temper", "keyword": "required", "expect": "a temper with no end" },
+    { "file": "anneal_metal/bad-temper-both-spellings.json", "kind": "anneal_metal", "path": "$.temper", "keyword": "oneOf", "expect": "a temper with colours and colors" },
+    { "file": "anneal_fire/bad-beside-no-soak.json", "kind": "anneal_fire", "path": "$.beside", "keyword": "required", "expect": "a place by the fire that never says how slowly" },
+    { "file": "anneal_work/bad-quench-above-one.json", "kind": "anneal_work", "path": "$.quench.soft", "keyword": "maximum", "expect": "softness that costs more than everything" }
   ]
 }
