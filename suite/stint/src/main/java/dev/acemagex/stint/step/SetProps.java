@@ -51,12 +51,19 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
     static final double SET_RISE = 0.3;
 
     private static final Set<String> KEYS = Set.of("prop", "count", "grid", "min_spacing", "max_gap", "pose", "set_ticks", "sound",
-            "draw", "take_back", "min_count", "placement", "score", "accuracy_radius", "layout");
+            "draw", "take_back", "min_count", "placement", "score", "accuracy_radius", "layout", "sounding");
     private static final PropPose DEFAULT_POSE = PropPose.DEFAULT.withScale(0.5F);
 
     public record Settings(PropModel prop, Optional<Quantity> count, int grid, double minSpacing, double maxGap, PropPose pose, int setTicks,
                            Optional<ResourceLocation> sound, boolean drawEach, boolean takeBack, int minCount, boolean lenient, boolean accuracy,
-                           double accuracyRadius, boolean sphere) {
+                           double accuracyRadius, boolean sphere, Optional<Sounding.Settings> sounding) {
+        /** 0.8.0's settings: the ideal places shown. */
+        public Settings(final PropModel prop, final Optional<Quantity> count, final int grid, final double minSpacing, final double maxGap, final PropPose pose,
+                        final int setTicks, final Optional<ResourceLocation> sound, final boolean drawEach, final boolean takeBack, final int minCount,
+                        final boolean lenient, final boolean accuracy, final double accuracyRadius, final boolean sphere) {
+            this(prop, count, grid, minSpacing, maxGap, pose, setTicks, sound, drawEach, takeBack, minCount, lenient, accuracy, accuracyRadius, sphere, Optional.empty());
+        }
+
         /** 0.3.0's settings: the ideal places spread over the open faces. */
         public Settings(final PropModel prop, final Optional<Quantity> count, final int grid, final double minSpacing, final double maxGap, final PropPose pose,
                         final int setTicks, final Optional<ResourceLocation> sound, final boolean drawEach, final boolean takeBack, final int minCount,
@@ -73,9 +80,10 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
 
     /**
      * How many props the step wants (fixed when it began) and how many are set; since 0.3.0 (format 2), with accuracy
-     * scoring, the ideal places, which of them each prop took, and each prop's accuracy.
+     * scoring, the ideal places, which of them each prop took, and each prop's accuracy; and, drawing one at a time, the
+     * inputs drawn for props taken back since, which the next props use.
      */
-    public record State(int count, int set, List<Anchor.Face> ideals, List<Integer> taken, List<Double> accuracy) {
+    public record State(int count, int set, List<Anchor.Face> ideals, List<Integer> taken, List<Double> accuracy, int spare) {
         public State {
             ideals = List.copyOf(ideals);
             taken = List.copyOf(taken);
@@ -86,27 +94,55 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
             this(count, set, List.of(), List.of(), List.of());
         }
 
-        private static final Codec<Anchor.Face> FACE = Anchor.CODEC.comapFlatMap(
+        public State(final int count, final int set, final List<Anchor.Face> ideals, final List<Integer> taken, final List<Double> accuracy) {
+            this(count, set, ideals, taken, accuracy, 0);
+        }
+
+        /**
+         * This state without its {@code i}th prop, taken back: its accuracy goes, and the ideal place it took is free again
+         * (a prop takes one exactly when its accuracy is above 0). {@code each}: its input stays for the next prop.
+         */
+        State without(final int i, final boolean each) {
+            final List<Integer> places = new ArrayList<>(taken);
+            final List<Double> acc = new ArrayList<>(accuracy);
+            // the props set while accuracy was not scored (a reload) have none: the scores belong to the last ones set
+            final int at = i - (set - acc.size());
+            if (at >= 0 && at < acc.size()) {
+                int place = 0;
+                for (int j = 0; j < at; j++) if (acc.get(j) > 0) place++;
+                if (acc.remove(at) > 0 && place < places.size()) places.remove(place);
+            }
+            return new State(count, set - 1, ideals, places, acc, each ? Math.min(MAX_COUNT, spare + 1) : spare);
+        }
+
+        static final Codec<Anchor.Face> FACE = Anchor.CODEC.comapFlatMap(
                 a -> a instanceof Anchor.Face f ? DataResult.success(f) : DataResult.error(() -> "an ideal place is a face point"), f -> f);
         static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, MAX_COUNT).fieldOf("count").forGetter(State::count),
                 Codec.intRange(0, MAX_COUNT).fieldOf("set").forGetter(State::set),
                 FACE.listOf().optionalFieldOf("ideals", List.of()).forGetter(State::ideals),
                 Codec.INT.listOf().optionalFieldOf("taken", List.of()).forGetter(State::taken),
-                Codec.DOUBLE.listOf().optionalFieldOf("accuracy", List.of()).forGetter(State::accuracy)).apply(i, State::new));
+                Codec.DOUBLE.listOf().optionalFieldOf("accuracy", List.of()).forGetter(State::accuracy),
+                Codec.intRange(0, MAX_COUNT).optionalFieldOf("spare", 0).forGetter(State::spare)).apply(i, State::new));
     }
 
     /** A click on a member's face: the member, the face and the point on it (u, v); the step snaps it to its grid. Sent by Stint's pick handler on the server, never by a client. */
-    public record Place(BlockPos pos, Direction face, float u, float v) {
+    public record Place(BlockPos pos, Direction face, float u, float v, boolean tap) {
+        /** A click that sets a prop, not a tap that only sounds the rock (0.15.0). */
+        public Place(final BlockPos pos, final Direction face, final float u, final float v) {
+            this(pos, face, u, v, false);
+        }
+
         static final StreamCodec<ByteBuf, Place> CODEC = StreamCodec.of((b, p) -> {
             final FriendlyByteBuf f = new FriendlyByteBuf(b);
             f.writeBlockPos(p.pos);
             f.writeEnum(p.face);
             f.writeFloat(p.u);
             f.writeFloat(p.v);
+            f.writeBoolean(p.tap);
         }, b -> {
             final FriendlyByteBuf f = new FriendlyByteBuf(b);
-            return new Place(f.readBlockPos(), f.readEnum(Direction.class), f.readFloat(), f.readFloat());
+            return new Place(f.readBlockPos(), f.readEnum(Direction.class), f.readFloat(), f.readFloat(), f.readBoolean());
         });
     }
 
@@ -119,11 +155,15 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
             final Json j = new Json("stint:set_props", in.json(), in.rules());
             j.only(KEYS);
             final PropModel prop = j.codec("prop", PropModel.CODEC).orElseThrow(() -> new IllegalArgumentException("stint:set_props names its \"prop\" (a prop model)"));
-            return DataResult.success(new Settings(prop, j.quantity("count"), j.integer("grid", 2, 1, 4), j.number("min_spacing", 1.5, 0, 8),
+            final Settings s = new Settings(prop, j.quantity("count"), j.integer("grid", 2, 1, 4), j.number("min_spacing", 1.5, 0, 8),
                     j.number("max_gap", 12, 0, 32), j.codec("pose", PropPose.CODEC).orElse(DEFAULT_POSE), j.integer("set_ticks", 6, 0, 40), j.id("sound"),
                     j.oneOf("draw", "at_begin", Set.of("at_begin", "each")).equals("each"), j.bool("take_back", true), j.integer("min_count", 0, 0, MAX_COUNT),
                     j.oneOf("placement", "strict", Set.of("strict", "lenient")).equals("lenient"), j.oneOf("score", "set", Set.of("set", "accuracy")).equals("accuracy"),
-                    j.number("accuracy_radius", 1.0, 0.05, 8), j.oneOf("layout", "spread", Set.of("spread", "sphere")).equals("sphere")));
+                    j.number("accuracy_radius", 1.0, 0.05, 8), j.oneOf("layout", "spread", Set.of("spread", "sphere")).equals("sphere"), Sounding.of(in));
+            // 0.15.0: the hidden places are what accuracy is scored against, and a prop taken back would leave its place quiet
+            if (s.sounding().isPresent() && !s.accuracy()) throw new IllegalArgumentException("stint:set_props: \"sounding\" needs \"score\": \"accuracy\"");
+            if (s.sounding().isPresent() && s.takeBack()) throw new IllegalArgumentException("stint:set_props: \"sounding\" needs \"take_back\": false");
+            return DataResult.success(s);
         } catch (final IllegalArgumentException ex) {
             return DataResult.error(ex::getMessage);
         }
@@ -178,14 +218,27 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
     public void begin(final StepContext<Settings, State> ctx) {
         final int want = wanted(ctx);
         final int set = ctx.props(ctx.step()).size();
-        final List<Anchor.Face> ideals = ctx.settings().accuracy() ? ideals(ctx.settings(), VeinFaces.members(ctx), VeinFaces.full(ctx.level()), want) : List.of();
-        ctx.state(new State(want, Math.min(want, set), ideals, List.of(), List.of()));
+        ctx.state(begun(ctx.settings(), VeinFaces.members(ctx), VeinFaces.full(ctx.level()), want, set, ctx.level().random::nextDouble));
         if (set >= want) ctx.pass(score(ctx.settings(), ctx.state()));
+    }
+
+    /**
+     * The state a step begins with. 0.15.0: hidden places are turned by an angle drawn once and kept only in what they
+     * become, so no vein's are learned by heart; with none hidden, nothing is drawn.
+     */
+    static State begun(final Settings s, final List<BlockPos> members, final Predicate<BlockPos> full, final int want, final int set, final java.util.function.DoubleSupplier random) {
+        final double turn = s.sounding().isPresent() ? random.getAsDouble() * Math.PI * 2 : 0;
+        return new State(want, Math.min(want, set), s.accuracy() ? ideals(s, members, full, want, turn) : List.of(), List.of(), List.of());
     }
 
     /** The ideal places: spread over the open faces (0.3.0), or, since 0.8.0, round the whole vein, buried faces included. */
     static List<Anchor.Face> ideals(final Settings s, final List<BlockPos> members, final Predicate<BlockPos> full, final int count) {
-        return s.sphere() ? Ideals.sphere(members, Shell.of(members).faces(), s.grid(), count) : Ideals.pick(members, full, s.grid(), count);
+        return ideals(s, members, full, count, 0);
+    }
+
+    /** The same, the round layout turned about the vertical by {@code turn} radians (0.15.0). */
+    static List<Anchor.Face> ideals(final Settings s, final List<BlockPos> members, final Predicate<BlockPos> full, final int count, final double turn) {
+        return s.sphere() ? Ideals.sphere(members, Shell.of(members).faces(), s.grid(), count, turn) : Ideals.pick(members, full, s.grid(), count);
     }
 
     @Override
@@ -193,6 +246,10 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
         final StepContext<Settings, State> ctx = a.ctx();
         final Settings s = ctx.settings();
         final State st = ctx.state();
+        if (a.act().tap()) {
+            s.sounding().ifPresent(o -> Sounding.tap(ctx, o, s.grid(), st.ideals(), st.taken(), a.act()));
+            return;
+        }
         final List<PropLine> set = ctx.props(ctx.step());
         // a click on a cell holding a prop takes it back where the data allows it (0.2.0's default); otherwise the cell is taken
         final Place clicked = a.act();
@@ -206,7 +263,7 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
                         return;
                     }
                     ctx.removeProp(ctx.step(), l.key());
-                    ctx.state(new State(st.count(), set.size() - 1, st.ideals(), st.taken(), st.accuracy()));
+                    ctx.state(st.without(set.indexOf(l), s.drawEach()));
                     ctx.touch();
                     ctx.refuse(Component.translatable("stint.set_props.taken_back"));
                     return;
@@ -236,8 +293,8 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
             return;
         }
         final Anchor.Face here = VeinFaces.cell(p.pos(), p.face(), s.grid(), cell[0], cell[1]);
-        // 0.3.0: drawing one at a time, this prop takes one input, or is not set
-        if (s.drawEach() && ctx.draw(1) instanceof dev.acemagex.stint.api.DrawResult.Lacking) {
+        // 0.3.0: drawing one at a time, this prop takes one input, or is not set; one drawn for a prop taken back serves first
+        if (s.drawEach() && st.spare() == 0 && ctx.draw(1) instanceof dev.acemagex.stint.api.DrawResult.Lacking) {
             ctx.refuse(Component.translatable("stint.set_props.need_another"));
             return;
         }
@@ -255,7 +312,7 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
             final Vec3 w = here.world();
             ctx.level().playSound(null, w.x, w.y, w.z, snd, SoundSource.BLOCKS, 1F, 1F);
         });
-        final State next = new State(st.count(), set.size() + 1, st.ideals(), taken, acc);
+        final State next = new State(st.count(), set.size() + 1, st.ideals(), taken, acc, s.drawEach() ? Math.max(0, st.spare() - 1) : st.spare());
         ctx.state(next);
         if (next.set() >= next.count()) {
             ctx.pass(score(s, next));
@@ -293,13 +350,15 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
     /** Whether any free cell of the exposed faces would take the next prop under the strict rules. */
     static boolean anyLegal(final List<BlockPos> members, final Predicate<BlockPos> full, final Settings s, final List<Anchor.Face> set,
                             final VeinFaces.PathCheck path, final boolean closing) {
-        for (final VeinFaces.FaceRef f : VeinFaces.exposed(members, full)) {
+        final Set<BlockPos> memberSet = new HashSet<>(members);
+        final Shell shell = Shell.of(members);
+        for (final VeinFaces.FaceRef f : VeinFaces.exposed(shell, full)) {
             for (int cu = 0; cu < s.grid(); cu++) {
                 for (int cv = 0; cv < s.grid(); cv++) {
                     final Anchor.Face c = VeinFaces.cell(f.pos(), f.face(), s.grid(), cu, cv);
                     boolean free = true;
                     for (final Anchor.Face o : set) if (o.world().distanceTo(c.world()) < 1e-3) free = false;
-                    if (free && VeinFaces.check(members, full, f.pos(), f.face(), s.grid(), cu, cv, s.minSpacing(), set, path, closing).isEmpty()) return true;
+                    if (free && VeinFaces.check(memberSet, shell, full, f.pos(), f.face(), s.grid(), cu, cv, s.minSpacing(), set, path, closing).isEmpty()) return true;
                 }
             }
         }
@@ -335,8 +394,10 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
         final RegistryOps<net.minecraft.nbt.Tag> ops = RegistryOps.create(NbtOps.INSTANCE, ctx.level().registryAccess());
         PropModel.CODEC.encodeStart(ops, s.prop()).result().ifPresent(m -> t.put("prop", m));
         PropPose.CODEC.encodeStart(ops, s.pose()).result().ifPresent(m -> t.put("pose", m));
+        // 0.15.0: with sounding, nothing that says where a flaw is or how near a prop came
+        if (s.sounding().isPresent()) t.putBoolean("sounding", true);
         // 0.3.0: what every player sees alike: the ideal places not yet taken, and each prop's accuracy and the score so far
-        if (s.accuracy()) {
+        if (s.accuracy() && s.sounding().isEmpty()) {
             final State st = ctx.state();
             final net.minecraft.nbt.ListTag ideals = new net.minecraft.nbt.ListTag();
             for (int i = 0; i < st.ideals().size(); i++) {
