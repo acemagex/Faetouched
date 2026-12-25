@@ -693,7 +693,8 @@
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
-        "minecraft/kubejs/server_scripts/faetouched_gases.js"
+        "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**"
       ],
       "depends_on": [
         "knowledge/gameplay/gases/index.md"
@@ -705,7 +706,7 @@
     "knowledge/gameplay/gases/index.md": {
       "id": "knowledge/gameplay/gases/index.md",
       "title": "Gases",
-      "summary": "Live dual-form KubeJS gas engine (17 fluids + replaceable cloud blocks), 40 reactions, Create airflow, gear, Heddle medium bridge, and Phase 3a Effluvia link.",
+      "summary": "The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -713,6 +714,7 @@
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
         "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**",
         "mbd2/machines/gas_vent.json"
       ],
       "depends_on": [],
@@ -724,7 +726,7 @@
     "knowledge/gameplay/gases/machines-and-gear.md": {
       "id": "knowledge/gameplay/gases/machines-and-gear.md",
       "title": "Gases — Machines, Airflow, Gear & Heddle Bridge",
-      "summary": "Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art.",
+      "summary": "Create pipes, the kinetic Gas Vent and its screen, the Collector, fans, nozzles and filters, rime intake, sensors, mask, lamp, crops, Heddle, art.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
@@ -732,6 +734,9 @@
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
         "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/server_scripts/faetouched_gas_vent.js",
+        "minecraft/kubejs/server_scripts/faetouched_gas_fans.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**",
         "mbd2/machines/gas_vent.json",
         "minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm"
       ],
@@ -754,7 +759,8 @@
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
-        "minecraft/kubejs/server_scripts/faetouched_gases.js"
+        "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**"
       ],
       "depends_on": [
         "knowledge/gameplay/gases/index.md"
@@ -767,7 +773,7 @@
     "knowledge/gameplay/gases/testing-and-open-items.md": {
       "id": "knowledge/gameplay/gases/testing-and-open-items.md",
       "title": "Gases — Testing & Open Items",
-      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.",
+      "summary": "Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions.",
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
