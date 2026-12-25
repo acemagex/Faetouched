@@ -1,5 +1,4 @@
 [
-  { "id": "inline-tag", "cmd": "cantrip test row inline-tag", "waitFor": "\\[cantrip-test\\] inline-tag ok", "failOn": "\\[cantrip-test\\] inline-tag FAIL", "timeoutMin": 2, "watches": ["cantrip/inline-tag"] },
   { "id": "staff-forms", "cmd": "cantrip test row staff-forms", "waitFor": "\\[cantrip-test\\] staff-forms ok", "failOn": "\\[cantrip-test\\] staff-forms FAIL", "timeoutMin": 2 },
   { "id": "staff-unknown-kept", "cmd": "cantrip test row staff-unknown-kept", "waitFor": "\\[cantrip-test\\] staff-unknown-kept ok", "failOn": "\\[cantrip-test\\] staff-unknown-kept FAIL", "timeoutMin": 2 },
   { "id": "staff-edits", "cmd": "cantrip test row staff-edits", "waitFor": "\\[cantrip-test\\] staff-edits ok", "failOn": "\\[cantrip-test\\] staff-edits FAIL", "timeoutMin": 2 },
@@ -25,8 +24,9 @@
   { "id": "heal-game", "cmd": "cantrip test row heal-game", "waitFor": "\\[cantrip-test\\] heal-game ok", "failOn": "\\[cantrip-test\\] heal-game FAIL", "timeoutMin": 2 },
   { "id": "death-game", "cmd": "cantrip test row death-game", "waitFor": "\\[cantrip-test\\] death-game ok", "failOn": "\\[cantrip-test\\] death-game FAIL", "timeoutMin": 2 },
   { "id": "chill", "cmd": "cantrip test row chill", "waitFor": "\\[cantrip-test\\] chill ok", "failOn": "\\[cantrip-test\\] chill FAIL", "timeoutMin": 2, "watches": ["cantrip_status.mob_effects"] },
-  { "id": "rule-words", "cmd": "cantrip test row rule-words", "waitFor": "\\[cantrip-test\\] rule-words ok", "failOn": "\\[cantrip-test\\] rule-words FAIL", "timeoutMin": 2, "watches": ["cantrip/rule-broken", "cantrip/rule-give-status"] },
   { "id": "root", "cmd": "cantrip test row root", "waitFor": "\\[cantrip-test\\] root ok", "failOn": "\\[cantrip-test\\] root FAIL", "timeoutMin": 2, "watches": ["cantrip_status.controls"] },
+  { "id": "rule-words", "cmd": "cantrip test row rule-words", "waitFor": "\\[cantrip-test\\] rule-words ok", "failOn": "\\[cantrip-test\\] rule-words FAIL", "timeoutMin": 2, "watches": ["cantrip/rule-broken", "cantrip/rule-give-status"] },
+  { "id": "inline-tag", "cmd": "cantrip test row inline-tag", "waitFor": "\\[cantrip-test\\] inline-tag ok", "failOn": "\\[cantrip-test\\] inline-tag FAIL", "timeoutMin": 2, "watches": ["cantrip/inline-tag"] },
   { "id": "two-levels", "cmd": "cantrip test row two-levels", "waitFor": "\\[cantrip-test\\] two-levels ok", "failOn": "\\[cantrip-test\\] two-levels FAIL", "timeoutMin": 2 },
   { "id": "recharge", "cmd": "cantrip test row recharge", "waitFor": "\\[cantrip-test\\] recharge ok", "failOn": "\\[cantrip-test\\] recharge FAIL", "timeoutMin": 2, "watches": ["cantrip_recharge.time"] },
   { "id": "rest", "cmd": "cantrip test row rest", "waitFor": "\\[cantrip-test\\] rest ok", "failOn": "\\[cantrip-test\\] rest FAIL", "timeoutMin": 2, "watches": ["cantrip_recharge.rest"] },
