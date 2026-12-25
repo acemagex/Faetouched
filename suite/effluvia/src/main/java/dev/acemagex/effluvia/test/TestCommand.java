@@ -1,6 +1,8 @@
 package dev.acemagex.effluvia.test;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +57,8 @@ final class TestCommand {
                 .then(Commands.literal("cells").executes(c -> row("cells", c.getSource(), CloudRows::cells)))
                 .then(Commands.literal("cost").then(Commands.argument("block", ResourceLocationArgument.id()).executes(c -> row("cost", c.getSource(),
                         s -> CostRows.moves(s, BuiltInRegistries.BLOCK.get(ResourceLocationArgument.getId(c, "block")))))))
+                .then(Commands.literal("ticktime").then(Commands.argument("ticks", IntegerArgumentType.integer(20, 2000)).then(Commands.argument("command", StringArgumentType.greedyString())
+                        .executes(c -> start(new CostRows.TickTime(IntegerArgumentType.getInteger(c, "ticks"), StringArgumentType.getString(c, "command")))))))
                 .then(Commands.literal("tablecost").executes(c -> row("tablecost", c.getSource(), CostRows::tables)))
                 .then(Commands.literal("save").executes(c -> start(new SaveRow())))
                 .then(Commands.literal("reload").executes(c -> row("reload", c.getSource(), SaveRow::afterRestart)))));

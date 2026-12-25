@@ -10,6 +10,7 @@ import dev.acemagex.effluvia.world.ChunkTables;
 import dev.acemagex.effluvia.world.GasData;
 import dev.acemagex.effluvia.world.GasMedium;
 import dev.acemagex.effluvia.world.GasService;
+import dev.acemagex.effluvia.world.SharedData;
 import dev.acemagex.effluvia.world.Gradings;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import net.neoforged.bus.api.IEventBus;
@@ -38,6 +39,7 @@ public final class Effluvia {
         EffluviaApi.install(new ApiBackend(GasService.INSTANCE));
         GasService.INSTANCE.register();
         modBus.addListener(RegisterHeddleEvent.class, GasMedium::register);
+        modBus.addListener(RegisterHeddleEvent.class, SharedData::register);
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new GasData(e.getRegistryAccess())));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> {
             GasData.register(e.getDispatcher());
