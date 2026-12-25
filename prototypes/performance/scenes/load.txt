@@ -1,0 +1,130 @@
+# What a full computer does to new land, and which priority of Flywheel's helper threads is enough then: a steady load of eight threads
+# (load.js) goes on and off, and under it the helpers go through 3, 5, 7 and 10. The load is known and the same for every step,
+# which the author's other programs never are. Five rounds, about 11 minutes. <work>/client is the game's folder:
+#   node load.js 8 25 --when <work>/client/perf.marker -- node run.js <label> scenes/load.txt --world base --minutes 13
+# Read with alternate.js: --a calm-3 --b full-3 for the load, --a full-3 --b full-5 (7, 10) for the priorities.
+# Each round is the same forwards and backwards, so that a drift hits all alike, and each has another order, so that none is always first.
+# The first 20 seconds of the flight have a block of their own ("warm"): classes load there, and no state must pay for it.
+marker off
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+forward on
+sprint on
+measure warm 20
+
+priority 3 Flywheel Task Executor
+measure calm-3 10
+marker on
+measure full-3 10
+priority 5 Flywheel Task Executor
+measure full-5 10
+priority 7 Flywheel Task Executor
+measure full-7 10
+priority 10 Flywheel Task Executor
+measure full-10 10
+measure full-10 10
+priority 7 Flywheel Task Executor
+measure full-7 10
+priority 5 Flywheel Task Executor
+measure full-5 10
+priority 3 Flywheel Task Executor
+measure full-3 10
+marker off
+measure calm-3 10
+
+priority 3 Flywheel Task Executor
+measure calm-3 10
+marker on
+priority 10 Flywheel Task Executor
+measure full-10 10
+priority 7 Flywheel Task Executor
+measure full-7 10
+priority 5 Flywheel Task Executor
+measure full-5 10
+priority 3 Flywheel Task Executor
+measure full-3 10
+measure full-3 10
+priority 5 Flywheel Task Executor
+measure full-5 10
+priority 7 Flywheel Task Executor
+measure full-7 10
+priority 10 Flywheel Task Executor
+measure full-10 10
+marker off
+priority 3 Flywheel Task Executor
+measure calm-3 10
+
+priority 3 Flywheel Task Executor
+measure calm-3 10
+marker on
+priority 5 Flywheel Task Executor
+measure full-5 10
+priority 10 Flywheel Task Executor
+measure full-10 10
+priority 3 Flywheel Task Executor
+measure full-3 10
+priority 7 Flywheel Task Executor
+measure full-7 10
+measure full-7 10
+priority 3 Flywheel Task Executor
+measure full-3 10
+priority 10 Flywheel Task Executor
+measure full-10 10
+priority 5 Flywheel Task Executor
+measure full-5 10
+marker off
+priority 3 Flywheel Task Executor
+measure calm-3 10
+
+priority 3 Flywheel Task Executor
+measure calm-3 10
+marker on
+priority 7 Flywheel Task Executor
+measure full-7 10
+priority 3 Flywheel Task Executor
+measure full-3 10
+priority 10 Flywheel Task Executor
+measure full-10 10
+priority 5 Flywheel Task Executor
+measure full-5 10
+measure full-5 10
+priority 10 Flywheel Task Executor
+measure full-10 10
+priority 3 Flywheel Task Executor
+measure full-3 10
+priority 7 Flywheel Task Executor
+measure full-7 10
+marker off
+priority 3 Flywheel Task Executor
+measure calm-3 10
+
+priority 3 Flywheel Task Executor
+measure calm-3 10
+marker on
+priority 10 Flywheel Task Executor
+measure full-10 10
+priority 3 Flywheel Task Executor
+measure full-3 10
+priority 7 Flywheel Task Executor
+measure full-7 10
+priority 5 Flywheel Task Executor
+measure full-5 10
+measure full-5 10
+priority 7 Flywheel Task Executor
+measure full-7 10
+priority 3 Flywheel Task Executor
+measure full-3 10
+priority 10 Flywheel Task Executor
+measure full-10 10
+marker off
+priority 3 Flywheel Task Executor
+measure calm-3 10
+
+forward off
+sprint off
+quit

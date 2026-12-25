@@ -1,0 +1,70 @@
+# New land beside none, two, four and eight busy threads of other programs: how full may the computer be before the picture hitches?
+# About 8 minutes with ROUNDS=2 (four rounds in all). Each time the marker comes back, load.js takes the next number of its list, so the
+# list must be the one below; "gap" is the second it needs to see the marker go and come. <work>/client is the game's folder:
+#   node load.js 2,4,8,8,4,2,8,4,2,2,4,8 25 --when <work>/client/perf.marker -- node run.js <label> scenes/levels.txt --world base --set ROUNDS=2 --minutes 11
+# Read with alternate.js: --a load-0 --b load-2 (4, 8). Flywheel's helper threads stay as they come (3).
+marker off
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+forward on
+sprint on
+measure warm 20
+repeat $ROUNDS
+measure load-0 10
+marker on
+measure load-2 10
+marker off
+measure gap 1
+marker on
+measure load-4 10
+marker off
+measure gap 1
+marker on
+measure load-8 10
+marker off
+measure gap 1
+marker on
+measure load-8 10
+marker off
+measure gap 1
+marker on
+measure load-4 10
+marker off
+measure gap 1
+marker on
+measure load-2 10
+marker off
+measure load-0 10
+marker on
+measure load-8 10
+marker off
+measure gap 1
+marker on
+measure load-4 10
+marker off
+measure gap 1
+marker on
+measure load-2 10
+marker off
+measure load-0 10
+measure load-0 10
+marker on
+measure load-2 10
+marker off
+measure gap 1
+marker on
+measure load-4 10
+marker off
+measure gap 1
+marker on
+measure load-8 10
+marker off
+end
+forward off
+sprint off
+quit
