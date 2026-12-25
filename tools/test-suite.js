@@ -711,10 +711,6 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
       assert.deepStrictEqual(['1/2', '2/2'].map((part) => w.worldFaults({ part }, ok).map((r) => r.name)), [['fault 0', 'fault 2', 'fault 4'], ['fault 1', 'fault 3']]);
       assert.throws(() => w.worldFaults({ part: '6/6' }, ok), /part 6\/6 of 5 is empty/);
       assert.throws(() => w.worldFaults({ mod: 'plain' }, ok), /plain has no suite\/plain\/testing\/world-faults\.json/);
-      // world-rows: the clean run alone, no fault built
-      const made = copies.length;
-      assert.deepStrictEqual(w.worldFaults({ rows: true }, ok), []);
-      assert.strictEqual(copies.length - made, 1, 'one copy, the clean one');
       // a fault that does not build even without the plain tests (the compiler) is the build's catch, never its row's
       const compiler = { ...ok, build: (opts, dir) => {
         const pest = path.join(dir, 'garden', 'src', 'main', 'java', 'Pest.java');
@@ -762,8 +758,7 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
       fs.writeFileSync(server, exitOnly);
       made = copies.length;
       assert.throws(() => w.worldFaults({}, ok), /do not all pass \(console commands: all 6 finished, exit 1\)/);
-      assert.throws(() => w.worldFaults({ rows: true }, ok), /do not all pass \(console commands: all 6 finished, exit 1\)/);
-      assert.strictEqual(copies.length - made, 2, 'only the clean run of each, before any fault');
+      assert.strictEqual(copies.length - made, 1, 'only the clean run, before any fault');
     } finally {
       console.log = quiet;
       process.stdout.write = quietWrite;

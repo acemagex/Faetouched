@@ -1,0 +1,101 @@
+# spark's background profiler on and off in turns over new land, beside eight busy threads and then beside twelve. About 8 minutes.
+# Flywheel's helpers stand at "higher" (Faetouched Fixes 1.22.0 or later): as delivered, its own late frames would hide spark's.
+#   node load.js 8,12 14 --when <work>/client/perf.marker -- node run.js <label> scenes/spark-mid.txt --world base --add <jar> --minutes 12 --jvm -XX:+SafepointTimeout --jvm -XX:SafepointTimeoutDelay=20
+#   node pieces.js <label> --on fly8-on --off fly8-off, and --on fly12-on --off fly12-off
+# Written by make-spark.js: change it there.
+marker off
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+client flywheel_helpers higher
+client flywheel_helpers
+forward on
+sprint on
+measure warm 15
+marker on
+sleep 3
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly8-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly8-off 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly8-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly8-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly8-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly8-on 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly8-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly8-off 12
+marker off
+sleep 3
+marker on
+sleep 3
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly12-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly12-off 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly12-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly12-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly12-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly12-on 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly12-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly12-off 12
+marker off
+forward off
+sprint off
+sleep 2
+quit

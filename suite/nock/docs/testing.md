@@ -56,7 +56,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `string-strains`, `string-late` | Far past the loop it is strung and less true; a silent hand strings nothing; a late player's delay is taken off |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
-- `node tools/suite.js world-rows --mod nock` builds the suite and runs every row on a bare server.
+- `node tools/suite.js world-faults --mod nock --bare --rows` builds the suite and runs every row on a bare server.
 - `node tools/suite.js world-faults --mod nock` runs the rows, then plants each fault in `testing/world-faults.json`, and fails unless its row notices.
 
 ## Not Covered by a Server

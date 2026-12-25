@@ -39,6 +39,21 @@ class FixGateTest {
     }
 
     @Test
+    void theFixesTiedToNeoForgeRunOnTheVersionsReadAndOnNoOther() {
+        for (Fix fix : List.of(Fixes.CREATE_ITEM_RESCUE, Fixes.MIXIN_SIGNATURE_REPAIR)) {
+            for (String version : List.of("21.1.265", "21.1.266", "21.1.267", "21.1.268")) {
+                assertTrue(onNeoForge(fix, version).active(), fix.id() + " on " + version);
+            }
+            assertFalse(onNeoForge(fix, "21.1.264").active(), fix.id());
+            assertFalse(onNeoForge(fix, "21.1.269").active(), fix.id());
+        }
+    }
+
+    private static FixGate.Decision onNeoForge(Fix fix, String version) {
+        return FixGate.decide(fix, false, mods(Map.of("create", "6.0.10", "neoforge", version)), FixesConfig.defaults());
+    }
+
+    @Test
     void skippedWhenAModIsMissing() {
         FixGate.Decision d = FixGate.decide(CLIENT_FIX, true, mods(Map.of("caelus", "7.0.1+1.21.1")), FixesConfig.defaults());
         assertFalse(d.active());
