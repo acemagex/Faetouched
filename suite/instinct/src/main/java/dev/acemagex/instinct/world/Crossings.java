@@ -36,9 +36,11 @@ final class Crossings {
     static final long MOMENT = 5_000_000;
     /** Ticks one look may go on for; past that it was in vain. */
     private static final int LONGEST = 100;
-    /** The server's tick that looks were last made in, and what they took of it. */
+    /** The server's tick that looks were last made in, what they took of it, how many they were, and how many in the tick before. */
     private static int tick = -1;
     private static long spent;
+    private static int looks;
+    private static int before;
     /** Types whose fault was told already: a script's would be told each tick. */
     private static final Set<String> TOLD = new HashSet<>();
 
@@ -63,14 +65,22 @@ final class Crossings {
         final Offer[] got = new Offer[1];
         final By by = KNOWN.get(type(life));
         if (by == null) return null;
-        if (life.thinks != life.age - 1) {
+        final boolean goesOn = life.thinks == life.age - 1;
+        if (!goesOn) {
             life.asked++;
             life.thinksFrom = life.age;
         }
         life.halts = false;
         final int now = life.mob.level().getServer().getTickCount();
-        if (now != tick) spent = 0;
-        tick = now;
+        if (now != tick) {
+            before = now == tick + 1 ? looks : 0;
+            looks = 0;
+            spent = 0;
+            tick = now;
+        }
+        // as many as looked in the last tick share this one, or the first would leave the others a single step; what one leaves is the next one's
+        final int among = Math.max(1, before);
+        final long until = MOMENT * Math.min(++looks, among) / among;
         final long from = System.nanoTime();
         try {
             by.look.look(life.mob, new InstinctApi.Ask() {
@@ -122,8 +132,13 @@ final class Crossings {
                 }
 
                 @Override
+                public boolean goesOn() {
+                    return goesOn;
+                }
+
+                @Override
                 public boolean late() {
-                    return spent + System.nanoTime() - from >= MOMENT;
+                    return spent + System.nanoTime() - from >= until;
                 }
 
                 @Override

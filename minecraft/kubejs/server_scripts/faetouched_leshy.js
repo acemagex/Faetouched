@@ -289,12 +289,13 @@ function leshyLetGo(mob, flight) {
 // gap they count until its whole box is over the edge, and it needs 1.2 of ground before its middle for the leap.
 var LESHY_NEAR_EDGE = 5
 var LESHY_NEAR_LEDGE = 1.5 // clear blocks before a ledge at which it stops to climb: until then it comes on as it was
+var LESHY_STOPS_BY = 3.5   // but one that is fast stops as near as this while it looks: it may be a gap, and a leap from standing needs a run-up
 var LESHY_FROM_REST = 3    // and from as far as this it climbs if it stands already
 var LESHY_LEAPT_FOR = 100 // ticks it keeps from the place it last leapt from, so that it does not leap to and fro
 var LESHY_STRIDES_FROM = 7 // clear blocks before the edge from which it still leaps out of its sprint: nearer, Instinct lets it slow down
 var LESHY_AHEAD = [4, 20] // ticks, least and most, that it looks ahead at a sprint
 var leshyLeapt = {}      // by UUID: { x, y, z, time }, and where a climb brought it
-// By UUID, the look it is on: { way, search, world, from, step: its way in a tick, at a sprint, began, tick: when it was last asked, got }
+// By UUID, the look it is on: { way, search, world, from, step: its way in a tick, at a sprint, began, got }
 var leshyLooks = {}
 var leshyAhead = LESHY_AHEAD[1] // ticks ahead that the next look is made for: twice as many as the last that found a leap took
 
@@ -304,7 +305,7 @@ function leshyLookBegun(mob, ask, at, goal, climb) {
   var speed = Number(ask.speed()), clear = Number(ask.clear()), last = leshyLeapt[String(mob.getStringUuid())], time = Number(mob.level.getTime()), step = null
   var world = climb != null ? climb.world : leshyWorld(mob)
   var from = { x: at.x, y: at.y, z: at.z, yaw: Number(mob.getYaw()), moving: false, past: last != null && time >= last.time && time - last.time < LESHY_LEAPT_FOR ? [last] : [], clear: clear }
-  var look = function (way, search) { return { way: way, search: search, world: world, from: from, step: step, began: Number(mob.tickCount), tick: 0, got: null } }
+  var look = function (way, search) { return { way: way, search: search, world: world, from: from, step: step, began: Number(mob.tickCount), got: null } }
   if (clear <= LESHY_NEAR_EDGE) {
     if (climb == null && ask.allows('climb')) return look('climb', leshyClimb(world, from, goal))
     if (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2) { ask.halt(); return null }
@@ -335,7 +336,6 @@ function leshyAsk(mob, ask) {
     if (made.done) look.got = made.value
   }
   var goesOn = function (stand) {
-    look.tick = tick
     if (Object.keys(leshyLooks).length > 200) leshyLooks = {}
     leshyLooks[id] = look
     ask.later(stand)
@@ -351,12 +351,12 @@ function leshyAsk(mob, ask) {
     return ask.offer(look.way, Number(got.yaw).toFixed(3) + ' ' + got.plan, got.land.x, got.land.y, got.land.z)
   }
   delete leshyLooks[id]
-  if (look == null || tick - look.tick != 1) look = leshyLookBegun(mob, ask, at, goal, null) // one it was not asked on for is of long ago
+  if (look == null || !ask.goesOn()) look = leshyLookBegun(mob, ask, at, goal, null)
   if (look == null) return
   if (look.got == null) search()
   if (look.way == 'climb') {
     // it comes on to the ledge as it was, and stands only at its foot
-    if (look.got == null) { goesOn(clear <= LESHY_NEAR_LEDGE || speed <= 0.02); return }
+    if (look.got == null) { goesOn(clear <= (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2 ? LESHY_STOPS_BY : LESHY_NEAR_LEDGE) || speed <= 0.02); return }
     if (look.got.ok) {
       if (clear > LESHY_NEAR_LEDGE && (speed > 0.02 || clear > LESHY_FROM_REST)) { says('on its way up'); return }
       if (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2) { ask.halt(); return }
