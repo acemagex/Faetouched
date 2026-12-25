@@ -112,6 +112,7 @@ TEST_WORLD_TESTS['M10'] = {
       mob.setBodyYaw(yaw)
       mob.setYHeadRot(yaw)
       level.addFreshEntity(mob)
+      Mind.tell(mob, 'alone', true) // it calls no hounds: M12 has those
       var order = [], climbs = [], plan = null, health = -1, fast = 0, was = null, hung = 0, pushed = false, inside = '', top = 151 + c.high
       watch(500, function (n) {
         if (n == 3 && c.called) t.cmd('execute as ' + name() + ' at @s run leshy come')

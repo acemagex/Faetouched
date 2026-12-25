@@ -1,0 +1,183 @@
+// The Leshy howls for its hounds on a server.
+//   howl       as it begins to hunt it stands and howls, everyone is told the clip, and no hound is there before howl_ahead is over
+//   come       then as many as a howl brings, one after another, no nearer to it or to the player than its numbers say; each
+//              follows it and hunts with it
+//   cost       no tick of all the minds takes long while they come
+//   rest       it loses them and hunts anew: it does not howl again so soon
+//   alone      one told to be alone calls nobody; let go again, it does
+//   leaves     it dies, and whoever it called is gone once their hunt is over
+// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About two minutes.
+// Needs Instinct 0.8.0, and -Dcantrip.standin=true for the player, who stands there and is healed every tick.
+var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
+var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
+var TW_M12_KEY = 'tw_m12_leshy_howls'
+var TW_M12_AREA = '4416 0 4479 47'
+TEST_WORLD_RESTORES[TW_M12_KEY] = ['execute in minecraft:overworld run forceload remove ' + TW_M12_AREA]
+
+TEST_WORLD_TESTS['M12'] = {
+  id: 'M12',
+  title: 'The Leshy howls as it begins to hunt, and its hounds come',
+  from: 'Instinct (issue 45)',
+  where: 'overworld',
+  timeout: 20 * 60 * 5,
+  expect: 130,
+  run: function (t) {
+    if (!Platform.isLoaded('entityjs') || global.leshyMind() == null) { t.done('skipped', 'EntityJS or Instinct is not installed'); return }
+    var StandIn, testRun = false
+    try {
+      StandIn = Java.loadClass('dev.acemagex.cantrip.test.StandIn')
+      testRun = Java.loadClass('java.lang.Boolean').getBoolean('cantrip.standin')
+    } catch (err) { testRun = false }
+    if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
+    var Cost = Java.loadClass('dev.acemagex.instinct.world.Cost')
+    var level = t.level, server = t.server, Mind = global.leshyMind(), leshy = null, me = null, data = {}, over = false, X = 4416
+    var NUMBERS = JsonIO.read('kubejs/data/faetouched/instinct/leshy.tree.json').numbers
+    function number(name) { return Number(NUMBERS[name].value) }
+
+    function check(name, fn, describe) {
+      var got
+      try { got = fn() } catch (err) { t.row(name, 'error', 'threw ' + err); return false }
+      t.row(name, got === true ? 'pass' : 'fail', describe + (got === true ? '' : ' (got ' + got + ')'))
+      return got === true
+    }
+    function clear() { for (var y = 140; y <= 160; y += 10) for (var z = 0; z < 48; z += 16) t.cmd('fill ' + X + ' ' + y + ' ' + z + ' ' + (X + 63) + ' ' + (y + 9) + ' ' + (z + 15) + ' minecraft:air') }
+    function middle() { return t.pos(X + 32, 151, 24).getCenter() }
+    function hounds() { return leshyNear(level, middle(), 'faetouched:hound') }
+    function sweep() { leshyNear(level, middle()).concat(hounds()).forEach(function (m) { m.discard() }) }
+    function finish() {
+      over = true
+      if (me != null) try { me.leave() } catch (err) { t.log('leave: ' + err) }
+      sweep()
+      clear()
+      t.cmd('forceload remove ' + TW_M12_AREA)
+      server.persistentData.remove(TW_M12_KEY)
+      t.data(data)
+      t.fromRows('the Leshy calls its hounds on a server')
+    }
+    function watch(ticks, each, done, then) {
+      var n = 0
+      t.poll(1, function () {
+        n++
+        var there
+        try { each(n); there = done(n) } catch (err) { t.row('watching', 'error', 'threw ' + err); finish(); return true }
+        if (!there && n < ticks) return false
+        try { then(there === true, n) } catch (err) { t.row('after watching', 'error', 'threw ' + err); finish() }
+        return true
+      })
+    }
+    function never() { return false }
+    function state(mob) { return String(Mind.state(mob)) }
+    function hunts() { return /^hunt/.test(state(leshy)) }
+    function follows(m) { var its = Mind.leader(m); return its != null && String(its) == String(leshy.getStringUuid()) }
+    function named() { return String(me.player.getGameProfile().getName()) }
+    function mode(m) { t.cmd('gamemode ' + m + ' ' + named()) }
+    function stand() { t.cmd('tp ' + named() + ' ' + (X + 48.5) + ' 151 24.5') }
+    function put(alone) {
+      leshy = level.createEntity('faetouched:leshy')
+      leshy.setPosition(X + 24.5, 151, 24.5)
+      leshy.setYaw(-90)
+      leshy.setBodyYaw(-90)
+      leshy.setYHeadRot(-90)
+      level.addFreshEntity(leshy)
+      if (alone) Mind.tell(leshy, 'alone', true)
+    }
+
+    server.persistentData.putBoolean(TW_M12_KEY, true)
+    t.cmd('forceload add ' + TW_M12_AREA)
+    watch(400, function () {}, function () {
+      return [[1, 1], [62, 1], [1, 46], [62, 46]].every(function (p) { return level.isPositionEntityTicking(t.pos(X + p[0], 151, p[1])) })
+    }, function (ready) {
+      if (!ready) { t.row('setup', 'error', 'the chunks did not load'); finish(); return }
+      sweep() // what a run cut off left behind
+      clear()
+      t.cmd('fill ' + X + ' 150 0 ' + (X + 63) + ' 150 47 minecraft:stone')
+      me = StandIn.join(level, 'm12_player', X + 48.5, 151, 24.5)
+      t.poll(1, function () {
+        if (over) return true
+        try { me.tick(); me.player.setHealth(20) } catch (err) { t.log('a tick of the stand-in: ' + err) }
+        return false
+      })
+      put(false)
+      calls()
+    })
+
+    function calls() {
+      var began = -1, clip = '', came = [], ids = {}
+      Cost.reset()
+      watch(150, function (n) {
+        if (began < 0 && state(leshy) == 'howl') began = n
+        if (state(leshy) == 'howl') clip = String(Mind.clip(leshy)) || clip
+        hounds().forEach(function (h) {
+          var id = String(h.getStringUuid())
+          if (ids[id]) return
+          ids[id] = true
+          came.push({ at: n - began, far: Number(h.distanceToEntity(leshy)), clear: Number(h.distanceToEntity(me.player)), y: Number(h.getY()) })
+        })
+      }, function (n) { return began >= 0 && n >= began + 90 }, function (there) {
+        var all = hounds(), worst = Number(Cost.report().worst())
+        data.calls = { began: began, clip: clip, came: came, states: all.map(state).join(' '), leshy: state(leshy), worst: worst }
+        check('howl', function () {
+          return there && / land_feet$/.test(clip) && came.every(function (c) { return c.at >= number('howl_ahead') }) ? true : JSON.stringify(data.calls)
+        }, 'it stands and howls as it begins to hunt, and nobody is there for ' + number('howl_ahead') + ' ticks')
+        check('come', function () {
+          if (came.length != number('howl_brings')) return came.length + ' came: ' + JSON.stringify(data.calls)
+          for (var i = 0; i < came.length; i++) {
+            var c = came[i]
+            if (i > 0 && c.at - came[i - 1].at < number('howl_apart')) return 'they came at ' + came.map(function (o) { return o.at }).join(' ')
+            if (c.far < number('howl_near') - 1 || c.far > number('howl_within') + 1 || c.clear < number('howl_clear') - 1 || Math.abs(c.y - 151) > 0.1) return JSON.stringify(c)
+          }
+          return all.every(follows) && all.every(function (h) { return /^(hunt|bite)/.test(state(h)) }) ? true : JSON.stringify(data.calls)
+        }, came.length + ' hounds come up at ' + came.map(function (c) { return c.at }).join(', ') + ' ticks, follow it and hunt')
+        check('cost', function () { return worst < 20 ? true : worst }, 'the worst tick of all minds took ' + worst.toFixed(1) + ' ms while they came')
+        rest()
+      })
+    }
+
+    function rest() {
+      hounds().forEach(function (h) { h.discard() })
+      mode('creative')
+      stand()
+      watch(100, function () {}, function () { return /^calm/.test(state(leshy)) }, function (calm) {
+        mode('survival')
+        var howled = 0, hunted = 0
+        watch(60, function () { if (state(leshy) == 'howl') howled++; if (hunts()) hunted++ }, never, function () {
+          data.rest = { calm: calm, howled: howled, hunted: hunted, hounds: hounds().length }
+          check('rest', function () { return calm && howled == 0 && hunted > 20 && hounds().length == 0 ? true : JSON.stringify(data.rest) + ' in ' + state(leshy) }, 'a moment later it hunts anew, and does not howl again')
+          alone()
+        })
+      })
+    }
+
+    function alone() {
+      leshy.discard()
+      stand()
+      put(true)
+      var howled = 0, hunted = 0
+      watch(60, function () { if (state(leshy) == 'howl') howled++; if (hunts()) hunted++ }, never, function () {
+        data.alone = { howled: howled, hunted: hunted, hounds: hounds().length }
+        mode('creative')
+        stand()
+        watch(100, function () {}, function () { return /^calm/.test(state(leshy)) }, function () {
+          t.cmd('execute in minecraft:overworld positioned ' + Number(leshy.getX()).toFixed(1) + ' 151 ' + Number(leshy.getZ()).toFixed(1) + ' run leshy auto')
+          mode('survival')
+          watch(120, function () {}, function () { return hounds().length == number('howl_brings') }, function (came) {
+            data.alone.then = hounds().length
+            check('alone', function () { return howled == 0 && hunted > 20 && data.alone.hounds == 0 && came ? true : JSON.stringify(data.alone) + ' in ' + state(leshy) }, 'told to be alone it hunts and calls nobody; let go again it calls them')
+            leaves()
+          })
+        })
+      })
+    }
+
+    function leaves() {
+      var had = hounds().length, stay = number('howl_stay'), early = 0
+      mode('creative')
+      leshy.kill()
+      watch(2 * stay + 200, function (n) { if (n == stay - 40) early = hounds().length }, function (n) { return n > stay && hounds().length == 0 }, function (gone, n) {
+        data.leaves = { had: had, early: early, ticks: n, left: hounds().length }
+        check('leaves', function () { return gone && had > 0 && early == had ? true : JSON.stringify(data.leaves) }, 'it is dead: whoever it called is gone ' + n + ' ticks later, and not before')
+        finish()
+      })
+    }
+  }
+}

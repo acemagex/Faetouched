@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The groups at work in the world (docs/in-the-game.md, "Hunting together"): who is in one, whom it hunts, and what it is
+ * The groups at work in the world (docs/groups.md): who is in one, whom it hunts, and what it is
  * told of the land and of its prey. Ticked first in a server tick, before any creature acts. A creature in no group costs
  * nothing here.
  */

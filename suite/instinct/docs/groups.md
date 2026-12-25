@@ -1,0 +1,43 @@
+---
+title: "Instinct: Groups in the Game"
+summary: "Creatures that hunt together: who belongs to a group, whom it hunts, how a tree strikes in turn, what a leader's death does, and calling others in."
+kind: reference
+status: active
+updated: 2026-12-25
+covers:
+  - suite/instinct/src/main/java/dev/acemagex/instinct/world/Packs.java
+  - suite/instinct/src/main/java/dev/acemagex/instinct/world/Summons.java
+depends_on:
+  - suite/instinct/docs/in-the-game.md
+  - suite/instinct/docs/engine.md
+  - suite/instinct/docs/data-formats.md
+---
+
+# Groups in the Game
+
+## Hunting together
+
+[A group file](data-formats.md#a-group) makes its members one group; what turns and parts are is on [the engine's page](engine.md#groups). With no group file nothing here costs anything, `my_turn` is always yes and `my_part` is `none`, so one tree serves both.
+
+- **Who belongs:** whoever is within `together` blocks of a leader of its kind of group, looked at as it arrives and every 20 ticks. It leaves at twice that. Those with no leader near are led by one of their own until one comes; where two such groups meet, the smaller goes over to the larger.
+- **Whom they hunt:** a state says so with `"hunts": "prey"`. The group hunts whom its leader does, else whomever one of it has found. For those who follow, `player_near` gives the group's prey first, within the larger of `stands` and `keeps_within` and inside their area. A hunt is over once nobody has hunted for 40 ticks.
+- **To strike:** the door into an attack asks `my_turn` **last**, since asking is wishing: `gap < 5 and since_bite > 40 and turn`. A `rest` is no substitute for that `since_state`, as a door is asked before its state's rest is looked at. The state runs `hold_turn` beside `play` and `hit`. A tree that asks for a turn and holds `hunts` nowhere is refused.
+- **When a blow falls:** the turns count it at its clip's mark. A `hit` that lasts until a later mark may land up to that much later, so two blows can come closer together by it.
+- **While it waits:** `my_part` and `my_place`. A place is where the widest of the followers can stand, looked for up to 4 blocks above or below the prey; one to run off or step aside to, above or below the creature. Only those have a part that hunt the group's prey, and nobody has one alone.
+- **What it may take:** one group looks who does what in a tick, however many hunt: first one whose way is to be cleared, then whichever has waited longest, each every 10 ticks at the most. At most 4 ways are searched for in one look, out of the five that all creatures share; past that a place counts as reachable.
+- **Openings:** the prey looks away from it, eats or drinks, swings, or blocks towards another.
+- **The leader dies:** `leader_lost` counts from then. They scatter, then each hunts for itself, and no other leader takes them. So does a group with no such leader that hunted the same prey within twice `together` of it: they were about to join it, or had lost it. That is forgotten when they are unloaded or the files change.
+
+## Calling others in
+
+The task `summon` brings creatures into the world for whoever does it: `{ "type": "summon", "kind": "examplemod:hound", "many": 3, "most": 4, "after": 24 }`. The `play` beside it that has `"call": "hunt"` is the howl, heard and seen `after` ticks before the first of them.
+
+- **Who comes:** a kind that its own group names and that has a tree. A kind that no mod has is a fault, and one that is in no group with it a warning: then nobody comes.
+- **Where:** `near` to `within` blocks from it, on ground from which they could walk to it in one straight line, no nearer to a player than `clear_of`. Places that no player looks at go first, then those farthest from any player. Keep `within` below the `together` of the group, or they don't follow it.
+- **When:** the first after `after` ticks, the others `every` so many. With no place left the task is done, and fewer came. Where there is one way only they come along it, one behind the other.
+- **What it may take:** in one tick it looks along one way of 16, and makes one creature. No way is searched for.
+- **They are its own:** each answers as it joins (the group's call `answer`), and its home is that of whoever called it.
+- **The fact `helpers`** counts whom it has: its group, and those that came to its call and still live, however far off. A door that asks `helpers <= 1`, a `rest` on the state and `most` in the task keep calls from piling up.
+- **They leave** once whoever called them is dead or gone and they have hunted nobody for `leave_after` ticks: at the first moment in which no player sees them, at the latest after twice as long. Those that whoever called them outlives stay with it.
+- **They don't come back with their land.** Whoever was called in is gone once it is unloaded; whoever called it may call again.
+- **One howl, not two:** a group calls `hunt` as its hunt begins. A leader that has just called it itself is not heard again, and the others answer.

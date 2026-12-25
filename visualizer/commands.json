@@ -366,6 +366,7 @@
         { "cmd": "/leshy gore|grab|miss", "does": "Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy course [off]", "does": "Builds a course for its leaps 30 blocks above you, in clear air: a gap six wide between a Leshy and you, and a ledge four high behind you with steps only you fit. Puts you there in survival. With off, takes the course and its Leshys away.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy auto", "does": "It does as it likes again: hunts, comes to whom it was called by, or strolls.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy alone", "does": "The nearest Leshy calls no hounds as it begins to hunt, until auto.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy info", "does": "Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy hounds [count]", "does": "Puts three placeholder hounds beside the nearest Leshy, or up to eight.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy remove", "does": "Removes every Leshy within 64 blocks, and every hound.", "side": "server", "op": 2, "use": "check" },
