@@ -860,6 +860,11 @@ public final class GardenSession {
         return p;
     }
 
+    /** So much mana, for the test host's rows. */
+    public void testMana(final double now) {
+        mana = now;
+    }
+
     /** A plant of a species put straight on a tile (tilled, whatever stood there gone), for the test host's rows. */
     public void testPutPlant(final Tile t, final String species) {
         if (!data.species().containsKey(species)) throw new IllegalArgumentException("no species " + species);
@@ -880,6 +885,11 @@ public final class GardenSession {
         cells[i].tilled = true;
         cells[i].plant = null;
         sync(i);
+    }
+
+    /** So many more brought seeds in hand, for the test host's rows. */
+    public void testSeeds(final String species, final int n) {
+        hand.merge(new Seed(species, false, 0), n, Integer::sum);
     }
 
     // ---- ending -------------------------------------------------------------------------------------------------
@@ -955,9 +965,18 @@ public final class GardenSession {
         return false;
     }
 
+    boolean canPay(final int price) {
+        return mana + MANA_HAIR >= price;
+    }
+
+    /** What mana buys in this garden, as it stands now. */
+    public List<Rings.Offer> offers() {
+        return Purchases.offers(this);
+    }
+
     /** Takes a price from the mana; false, and nothing taken, when the mana the view shows is less. */
     boolean pay(final int price) {
-        if (mana + MANA_HAIR < price) return false;
+        if (!canPay(price)) return false;
         mana = Math.max(0, mana - price);
         return true;
     }
@@ -1026,7 +1045,7 @@ public final class GardenSession {
     }
 
     /** The mana as it is shown: what it holds in whole numbers. */
-    private int shownMana() {
+    public int shownMana() {
         return (int) Math.floor(mana + MANA_HAIR);
     }
 
@@ -1039,12 +1058,16 @@ public final class GardenSession {
             Collections.sort(back);
             ch.add(new GardenView.Charges(regular + c.spares, c.cap, c.spares, List.copyOf(back)));
         }
-        final List<GardenView.Seeds> seeds = new ArrayList<>();
+        return new GardenView(tier, tierDef.rounds(), bestRound, shownMana(), List.copyOf(ch), trowelUses, seeds(), defenceRuns(), over);
+    }
+
+    /** The shared hand of seeds. */
+    public List<GardenView.Seeds> seeds() {
+        final List<GardenView.Seeds> out = new ArrayList<>(hand.size());
         for (final Map.Entry<Seed, Integer> e : hand.entrySet()) {
-            seeds.add(new GardenView.Seeds(e.getKey().species(), e.getKey().bred(), e.getKey().round(), e.getValue()));
+            out.add(new GardenView.Seeds(e.getKey().species(), e.getKey().bred(), e.getKey().round(), e.getValue()));
         }
-        return new GardenView(tier, tierDef.rounds(), bestRound, shownMana(), List.copyOf(ch), trowelUses, List.copyOf(seeds),
-                defenceRuns(), over);
+        return List.copyOf(out);
     }
 
     void sendView(final boolean force) {

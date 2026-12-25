@@ -31,4 +31,4 @@ Working things by hand: parts that live in the world, with no menu (`helve`, pac
 
 ## Not Built Yet
 
-No mod in the suite opens a fan so far. Pages, looking closer, the narrator and a size setting for the words are designed only ([the design](../../../knowledge/gameplay/diegetic-ui/library.md)).
+Hand and Hearth uses surfaces and sending, Trellis surfaces and fans. Pages, looking closer, the narrator and a size setting for the words are designed only ([the design](../../../knowledge/gameplay/diegetic-ui/library.md)).

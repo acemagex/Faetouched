@@ -3742,7 +3742,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.5.2), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -6002,7 +6002,7 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.5.2), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
@@ -6025,7 +6025,8 @@
       "covers": [
         "suite/trellis/src/test/java/**",
         "suite/trellis/testing/**",
-        "tools/trellis-mutants.js"
+        "tools/trellis-mutants.js",
+        "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/client/RingRow.java"
       ],
       "depends_on": [
         "suite/trellis/docs/architecture.md"
