@@ -39,6 +39,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
+      max-parallel: 3 # AT_ONCE in tools/github-twin.js: the parts follow each other, so that a big set need not wait for 8 free machines
       matrix:
         part: ${{ fromJSON(inputs.parts) }}
     runs-on: ubuntu-latest

@@ -7,8 +7,8 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | Mod | ID | Version | Depends On | Canonical Docs | Summary |
 |---|---|---|---|---|---|
 | [Heddle](heddle/README.md) | `heddle` | `0.26.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects |
-| [Qualia](qualia/README.md) | `qualia` | `0.11.1` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
-| [Knack](knack/README.md) | `knack` | `0.4.2` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
+| [Qualia](qualia/README.md) | `qualia` | `0.11.2` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
+| [Knack](knack/README.md) | `knack` | `0.4.3` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
 | [Stint](stint/README.md) | `stint` | `0.16.0` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, pattern editor, live sessions |
 | [Cantrip](cantrip/README.md) | `cantrip` | `0.13.0` | Heddle, LDLib2 (opt: Jade, EMI, Instinct) | [cantrip/docs/](cantrip/docs/index.md) | Carved four-faced staff magic engine, enemy Kind/Type/Species resistances & break meters, held spells, LDLib2 workstation/codex |
 | [Lode](lode/README.md) | `lode` | `0.2.3` | Heddle | [lode/docs/](lode/docs/index.md) | Chunk-complete sealed ore vein generator, `LodeApi` chunk records, and data-attuned dowsing rods |
@@ -22,7 +22,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Anneal](anneal/README.md) | `anneal` | `0.1.0` | Heddle, Stint (opt: Qualia) | [anneal/docs/](anneal/docs/index.md) | Smithing by colour: a hot piece that keeps its own heat, worked by hand at the forge hearth and the smith's anvil. One test blade |
 | [Pollard](pollard/README.md) | `pollard` | `0.1.0` | Heddle, Dynamic Trees | [pollard/docs/](pollard/docs/index.md) | Being built: a Dynamic Trees tree as a target, the lean of each tree, and an outcome that fells it one of four ways, breaking the branches it falls on. The felling by hand is not built. |
 | [Nock](nock/README.md) | `nock` | `0.1.0` | Heddle | [nock/docs/](nock/docs/index.md) | Being built. Bow making by hand: a rough bow drawn on a tillering stick, its bend read by eye and evened with a knife |
-| [Cotter](cotter/README.md) | `cotter` | `0.0.1` | Heddle | [cotter/docs/](cotter/docs/index.md) | Empty shell. Compatibility between the suite and Create. |
+| [Cotter](cotter/README.md) | `cotter` | `0.1.0` | Heddle, Create | [cotter/docs/](cotter/docs/index.md) | Being built: compatibility between the suite and Create. Gas from open pipe ends goes to Heddle's medium. Grades through Create's machines, fans and nozzles are not built. |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 
