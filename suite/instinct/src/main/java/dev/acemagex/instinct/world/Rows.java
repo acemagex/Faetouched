@@ -100,6 +100,8 @@ final class Rows {
         rows.put("cross-not", this::crossNot);
         rows.put("cross-halt", this::crossHalt);
         rows.put("cross-late", this::crossLate);
+        rows.put("cross-while", this::crossWhile);
+        rows.put("cross-round", this::crossRound);
         rows.put("closing", this::closing);
         rows.put("chase", this::chase);
         rows.put("hit", this::hit);
@@ -1210,33 +1212,33 @@ final class Rows {
     }
 
     /**
-     * Two whose looks for a leap take 80 milliseconds each, in steps of two: no tick has more of them than the time for looks holds,
-     * whoever takes them, both run on meanwhile, and both leap. Steps are counted, for a clock would count the server's pauses too.
+     * Two whose looks for a leap take 50 milliseconds each, in steps of half a one: no tick has more of them than the time for looks
+     * holds, whoever takes them, they share it, both run on meanwhile, and both leap. Steps are counted, for a clock would count the
+     * server's pauses too.
      */
     private void crossLate(final Script s) {
         final Plot plot = s.plot;
-        final long step = 2_000_000;
-        final int all = 40;
+        final long step = 500_000;
+        final int all = 100;
         final Mob[] golem = new Mob[2];
         final Map<Entity, Looked> looks = new HashMap<>();
-        final int[] now = {-1, 0, 0}; // the tick, the steps in it, and the most in any
+        final Map<Integer, List<Integer>> steps = new HashMap<>(); // by tick, those of each look in it
         s.run(() -> {
             InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> {
                 if (ask.clear() > 9) return;
                 final int tick = plot.level.getServer().getTickCount();
-                if (now[0] != tick) now[1] = 0;
-                now[0] = tick;
                 final Looked l = looks.computeIfAbsent(mob, m -> new Looked());
                 if (l.steps == 0) {
                     l.first = tick;
                     l.from = mob.getX();
                 }
                 if (l.steps < all) {
+                    final int had = l.steps;
                     do {
                         final long until = System.nanoTime() + step;
                         while (System.nanoTime() < until) Thread.onSpinWait();
-                        now[2] = Math.max(now[2], ++now[1]);
                     } while (++l.steps < all && !ask.late());
+                    steps.computeIfAbsent(tick, t -> new ArrayList<>()).add(l.steps - had);
                     l.ticks++;
                     l.last = tick;
                     l.to = mob.getX();
@@ -1250,15 +1252,77 @@ final class Rows {
         }).after(5, () -> {
             for (final Mob g : golem) minds.call(g, plot.players.get(0).player);
         }).when("both to be across", 400, () -> List.of(golem).stream().allMatch(g -> g.getX() - plot.at(0).x > 26 && g.onGround()), () -> {
-            LOG.info("[instinct-test] cross-late: at most {} steps of 2 ms in one tick; their looks took {} and {} ticks", now[2], looks.get(golem[0]).ticks, looks.get(golem[1]).ticks);
+            final int most = steps.values().stream().mapToInt(n -> n.stream().mapToInt(Integer::intValue).sum()).max().orElse(0);
+            LOG.info("[instinct-test] cross-late: at most {} steps of 0.5 ms in one tick; their looks took {} and {} ticks", most, looks.get(golem[0]).ticks, looks.get(golem[1]).ticks);
             // one step more than fits for the first of them, and one for whoever comes after: each goes on by one at least
-            check(now[2] <= Crossings.MOMENT / step + 2, () -> now[2] + " steps of 2 ms in one tick");
+            check(most <= Crossings.MOMENT / step + 2, () -> most + " steps of 0.5 ms in one tick");
+            int both = 0;
+            for (final int t : steps.keySet()) {
+                if (steps.get(t).size() < 2 || steps.getOrDefault(t - 1, List.of()).size() < 2) continue;
+                both++;
+                check(steps.get(t).get(0) <= Crossings.MOMENT / 2 / step + 1, () -> "the first of two took " + steps.get(t) + " steps of 0.5 ms and the other had what was left");
+            }
+            final int shared = both;
+            check(shared >= 5, () -> "they looked together in only " + shared + " ticks, so this shows nothing of how they share one");
             for (final Mob g : golem) {
                 final Looked l = looks.get(g);
-                check(l.steps == all && l.ticks >= 10, () -> "it took " + l.steps + " steps in " + l.ticks + " ticks");
+                check(l.steps == all && l.ticks >= 8, () -> "it took " + l.steps + " steps in " + l.ticks + " ticks");
                 check(l.last - l.first == l.ticks - 1, () -> "it looked in " + l.ticks + " of " + (l.last - l.first + 1) + " ticks");
                 check((l.to - l.from) / l.ticks > 0.12, () -> "it came " + (l.to - l.from) + " blocks in the " + l.ticks + " ticks of its look");
             }
+            InstinctApi.crosses("minecraft:iron_golem", null, null);
+        });
+    }
+
+    /** What comes in the middle of a long look: a hop does not end it; that whom it goes to moves aside, or comes over to its side, does. */
+    private void crossWhile(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final int[] begun = new int[1];
+        s.run(() -> {
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> { // never done, and it stands meanwhile
+                if (!ask.goesOn()) begun[0]++;
+                ask.later(true);
+            }, (mob, leg) -> { });
+            plot.fill(20, 24, 0, 0, Blocks.AIR);
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 6);
+            p[0] = plot.join("beyond the gap", 32);
+        }).after(5, () -> minds.call(golem[0], p[0].player)).when("its look", 60, () -> begun[0] > 0, () -> golem[0].setDeltaMovement(0, 0.42, 0)).after(4, () -> {
+            check(!golem[0].onGround(), () -> "it does not hop, so this shows nothing");
+        }).after(20, () -> {
+            check(golem[0].onGround(), () -> "it is in the air still");
+            check(begun[0] == 1, () -> "it began " + begun[0] + " looks: a hop ended the first");
+            p[0].player.teleportTo(plot.at(32).x, plot.at(32).y, plot.at(32).z + 3.8);
+        }).after(4, () -> {
+            check(begun[0] == 2, () -> "they moved aside, and it is in its look number " + begun[0] + ", not 2");
+            look(plot, p[0], 13);
+        }).when("it to come to one who came over", 100, () -> state(golem[0]).equals("there"), () -> {
+            check(golem[0].distanceTo(p[0].player) < 4, () -> "it is " + golem[0].distanceTo(p[0].player) + " blocks from them");
+            InstinctApi.crosses("minecraft:iron_golem", null, null);
+        });
+    }
+
+    /** One whose looks take their time and find nothing goes the way round, at once. */
+    private void crossRound(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final int[] vain = new int[1];
+        s.run(() -> {
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> { // each look takes two ticks
+                if (!ask.goesOn()) ask.later(false);
+                else vain[0]++;
+            }, (mob, leg) -> { });
+            plot.fill(20, 24, 0, 0, Blocks.AIR);
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 10);
+            p[0] = plot.join("beyond the gap", 30);
+        }).after(5, () -> minds.call(golem[0], p[0].player)).when("two looks in vain", 60, () -> vain[0] >= 2, () -> {
+            // a way round, now that it looks for one across
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(20, 0, 0), plot.origin.offset(24, 0, 2))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }).when("it to be there, or to give up", 300, () -> state(golem[0]).equals("there"), () -> {
+            check(golem[0].getX() - plot.at(0).x > 26, () -> "it gave up at " + (golem[0].getX() - plot.at(0).x) + ", though a way leads round");
+            check(vain[0] > 5, () -> "it looked only " + vain[0] + " times, so this shows nothing of one that gives up");
             InstinctApi.crosses("minecraft:iron_golem", null, null);
         });
     }
