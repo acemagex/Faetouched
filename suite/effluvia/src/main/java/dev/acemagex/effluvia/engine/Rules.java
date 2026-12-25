@@ -46,6 +46,16 @@ public final class Rules {
         return new Rules(gases);
     }
 
+    /** A gas's index by its {@link Gas#key}, or -1. */
+    int gasNamed(final String key) {
+        for (int i = 0; i < gases.size(); i++) {
+            if (gases.get(i).key().equals(key)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     List<Listed> of(final int gas) {
         return byGas.get(gas);
     }

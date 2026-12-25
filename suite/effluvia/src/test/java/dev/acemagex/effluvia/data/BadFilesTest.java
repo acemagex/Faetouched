@@ -271,6 +271,6 @@ class BadFilesTest {
     void aForeignCloudWorksButIsTold() {
         final DefinitionReader.Loaded l = read("gas", UP.replace("t:up_cloud", "t:foreign").replace("t:up'", "t:x'"));
         assertEquals(3, l.definitions().gases().size());
-        assertTrue(l.warnings().getFirst().endsWith("do not wake its engine: t:zz"), l.warnings().toString());
+        assertTrue(l.warnings().getFirst().endsWith("so it leaves them alone: t:zz"), l.warnings().toString());
     }
 }
