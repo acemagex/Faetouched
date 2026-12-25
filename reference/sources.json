@@ -4110,6 +4110,17 @@
       "how": "UNCERTAIN: no tag names version 0.9.3.2; took branch 1.21.1/dev (named for 1.21.1), last commit before the Modrinth version date 2025-11-29 (2025-11-29), whose gradle.properties says mod_version=0.9.3.2 (matches)"
     },
     {
+      "id": "snag",
+      "dir": "snag",
+      "name": "Snag",
+      "version": "0.1.0",
+      "file": "snag-0.1.0.jar",
+      "resolved_at": "2026-12-25T16:10:17Z",
+      "repo": null,
+      "match": "own",
+      "how": "own mod: suite/snag/ in this repository"
+    },
+    {
       "id": "sodium",
       "dir": "sodium",
       "name": "Sodium",
