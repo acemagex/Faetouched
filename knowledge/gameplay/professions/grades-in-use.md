@@ -5,6 +5,8 @@ kind: proposal
 status: draft
 date: 2026-12-24
 updated: 2026-12-24
+covers:
+  - minecraft/kubejs/server_scripts/faetouched_ore_cut.js
 depends_on:
   - knowledge/gameplay/materials/metals-and-ores.md
   - suite/qualia/docs/recipes.md
@@ -16,7 +18,7 @@ relates_to:
 
 # Grades in Use
 
-Crafts and veins give items grades, and no recipe or tool reads one yet. The author picked the first to count: a vein's **Cut** (2026-12-24). **Every number here is a placeholder;** content and amounts are the author's.
+Crafts and veins give items grades. The author picked the first to count, a vein's **Cut**, and how it counts (2026-12-24): in the furnace and under crushing wheels, as time saved and extra metal, by one rule for every ore. It is built for tin (`faetouched_ore_cut.js`); no other grade is read by a recipe yet. **Every number here is a placeholder;** content and amounts are the author's.
 
 ## What a Cut of Ore Does
 
@@ -31,6 +33,7 @@ Raw tin from a deepslate vein is cut `rough`, `fair` or `clean`, by how well the
 - **Rough is exactly what tin gives today.** No cut ever gives less, so the [Builder's Floor](../enchanting-and-mining.md#ore-veins-builders-floor--b-236-redesign) holds: a player who only wants tin loses nothing by working a vein badly.
 - **It counts from the first furnace.** The furnace makes only one kind of result, in one slot, so there the cut saves time and fuel. Extra metal waits for the crushing wheels, which can give a second result.
 - **The grade is spent there.** Crushed tin and ingots carry no Cut, so they all stack together.
+- **One rule for every ore.** Later ores with a hand-worked vein count their Cut the same way, each with numbers of its own.
 - **Other crafts** have [a page of their own](grades-by-craft.md).
 - **Richness does nothing yet.** It is rolled, not earned, so it is a separate question.
 
@@ -57,9 +60,3 @@ Raw tin from a deepslate vein is cut `rough`, `fair` or `clean`, by how well the
 - Tin merges only with tin of the same Cut **and** the same Richness, a number drawn for each vein. So tin from several veins takes several slots, as it does today. Sorting it needs a filter that reads grades; a mixed line still works, since every cut has a recipe.
 - Create's fans smelt at the fan's own speed, so a cut changes nothing there.
 - The recipe viewer shows three recipes where there was one, each with the cut it wants.
-
-## Questions for the Author
-
-1. **Where does the cut count?** A: in the furnace and under the crushing wheels, as above (recommended). B: the vein itself pays extra raw tin at once, and the tin carries no grade. C: the cut passes on to the ingot, and counts in what is made of it.
-2. **Is extra metal the right reward for a clean cut?** A: yes, with the time saved (recommended). B: only time saved, no extra metal.
-3. **Does the same rule hold for later ores with a hand-worked vein?** A: yes, one rule for every ore, with numbers for each (recommended). B: each ore gets an effect of its own.

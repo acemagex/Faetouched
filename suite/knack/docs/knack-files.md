@@ -3,7 +3,7 @@ title: "Knack Data Formats: Knacks & Tool Types"
 summary: "Schema-validated JSON formats for data/<ns>/knack/knack/ and data/<ns>/knack/tool_type/ files, slots, and activation costs."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-25
 covers:
   - suite/knack/schemas/knack.schema.json
   - suite/knack/schemas/tool_type.schema.json
@@ -57,6 +57,8 @@ It declares the knack `<namespace>:<path>`: one behaviour (Java, from a mod) wit
 }
 ```
 
+**A tag in a rule's own vanilla predicate** (`"items": "#mypack:picks"` in a `match_tool`) is known from a server's first start (since 0.4.4). A misspelled tag is not refused: it counts as an empty one, and the game names it in its log.
+
 **Refused when it loads** (the log line names the knack): text that is not JSON; an empty `name` or an empty `cost` list; no `behaviour`, or one nobody registered (the line lists the registered ones); an unknown key; `settings` that are not an object or that the behaviour refuses; a `cost.when` the behaviour does not take, or two costs with one `when`; a `cost.amount` that does not read; a sound or cue key the behaviour does not name, a sound event that does not exist, a colour that does not read; `on_activate` on a behaviour that is never activated; the namespaces `minecraft` and `knack`.
 
 **Not refused:** a rule of a type nobody registered (a typo in `"type"`) is no read error in Heddle: it loads as a stand-in that answers 0 (or no), with one line in the log. So a misspelt type in a cost's amount costs nothing: Heddle logs the type once, and `/knack list` names each knack that holds one.
@@ -81,7 +83,7 @@ Which stacks are of this tool type, and its slots. A stack belongs to **one** to
 | Key | Required | Meaning |
 |---|---|---|
 | `format` | yes | `1` |
-| `stacks` | yes | A Heddle condition, tested with the stack as the context's item. **It must answer on a client** (the client decides activation and draws the tooltip), and **it is asked of the stack alone**: never the world, the player, the time or the light, since a condition that reads the world can answer differently on the two sides |
+| `stacks` | yes | A Heddle condition, tested with the stack as the context's item. **It must answer on a client** (the client decides activation and draws the tooltip), and **it is asked of the stack alone**: never the world, the player, the time or the light, since a condition that reads the world can answer differently on the two sides. `heddle:tool_can` can be relied on from Heddle 0.26.1: before it, NeoForge's own abilities could be missing on a server until some mod had used them |
 | `order` | no | A whole number, default 0; lowest first. Two tool types with the same order are logged, naming both |
 | `slots` | yes | At least one slot, in the order the tooltip shows them; **at most one active** |
 | `slots[].id` | yes | 1 to 32 of `a-z`, `0-9`, `_`; unique in the file. A conferred knack is stored under it |

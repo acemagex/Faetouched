@@ -43,7 +43,8 @@ public interface Scenes {
 
     /**
      * How much room a text takes with this player's font and language: how far under it and beside it the next thing can go. It
-     * changes with the language and the resource packs, so ask again rather than keep it. Since 0.25.0.
+     * changes with the language and the resource packs, so ask again whenever things are placed, but not every frame: it lays the
+     * words out anew. Since 0.25.0.
      */
     TextSize size(Drawing.Text text);
 }

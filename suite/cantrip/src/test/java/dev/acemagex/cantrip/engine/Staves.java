@@ -58,10 +58,9 @@ final class Staves {
         return Optional.of(List.copyOf(from.keySet()).get(rnd.nextInt(from.size())));
     }
 
-    /** A staff as a player could build one: four different cuts, a glyph on each that works with it more often than not. Spells that
-     *  are held are left out: these staves cast as fast as they may, and how long a hand holds one is not modelled. */
+    /** A staff as a player could build one: four different cuts, a glyph on each that works with it more often than not. */
     static Loadout random(final Definitions d, final Random rnd, final long version) {
-        final List<ResourceLocation> cuts = new ArrayList<>(d.spells().values().stream().filter(s -> s.gem().isPresent() && !s.stats().containsKey(StatDef.CAST_TIME)).map(Defs.Spell::id).toList());
+        final List<ResourceLocation> cuts = new ArrayList<>(d.spells().values().stream().filter(s -> s.gem().isPresent()).map(Defs.Spell::id).toList());
         java.util.Collections.shuffle(cuts, rnd);
         final List<Loadout.Face> faces = new ArrayList<>();
         for (final ResourceLocation spell : cuts.subList(0, Math.min(Loadout.FACES, cuts.size()))) {
@@ -95,6 +94,57 @@ final class Staves {
         return s;
     }
 
+    /** One hand on a staff: it casts whatever is ready the tick it may, and holds a spell that is held to its very end, with no
+     *  other cast meanwhile; as {@code cast.Casting} runs one a player never lets go of. */
+    static final class Hand {
+        private final Harness h;
+        private final Harness.Stand caster;
+        private Optional<ResolvedSpell> held = Optional.empty();
+        private Optional<Battle.Stream> stream = Optional.empty();
+        private int slot;
+        private long ends;
+        private long pulse;
+
+        Hand(final Harness h, final Harness.Stand caster) {
+            this.h = h;
+            this.caster = caster;
+        }
+
+        /** One tick. {@code from}: the face it tries first. */
+        void tick(final int from) {
+            if (held.isPresent()) {
+                hold();
+                return;
+            }
+            for (int i = 0; i < Loadout.FACES; i++) if (press((from + i) % Loadout.FACES)) return;
+        }
+
+        /** Whether it cast, or began to hold. */
+        private boolean press(final int face) {
+            final Battle.Ready r = h.battle.ready(caster, face, true);
+            if (r.result() != Battle.CastResult.CAST) return false;
+            final ResolvedSpell s = r.spell().orElseThrow();
+            if (s.held().isEmpty()) return h.battle.cast(caster, face) == Battle.CastResult.CAST;
+            held = r.spell();
+            slot = face;
+            ends = h.tick + s.whole(StatDef.CAST_TIME, 1);
+            pulse = h.tick + s.whole(StatDef.PULSE, 1);
+            stream = s.held().get() == Defs.Channel.STREAM ? h.battle.open(caster, face, true).stream() : Optional.empty();
+            return true;
+        }
+
+        private void hold() {
+            if (stream.isPresent()) {
+                for (; pulse <= h.tick && pulse < ends; pulse += held.get().whole(StatDef.PULSE, 1)) h.battle.pulse(stream.get());
+            }
+            if (h.tick < ends) return;
+            held = Optional.empty();
+            if (stream.isPresent()) h.battle.close(stream.get());
+            else h.battle.cast(caster, slot);
+            stream = Optional.empty();
+        }
+    }
+
     private static Counts play(final Harness h, final Loadout staff, final Harness.Stand first, final long seed) {
         final Counts c = new Counts();
         final Harness.Stand caster = h.caster();
@@ -103,9 +153,9 @@ final class Staves {
         h.battle.onAction(a -> { if (!a.breakEffect()) c.effects.merge(a.action().rootId(), 1, Integer::sum); });
         h.battle.onEvent(e -> { if (e.kind() == Model.EventKind.KILL && h.pens.stands.get(e.target().orElseThrow()).summon.isPresent()) c.spent.add(e.record().rootId()); });
         final Random rnd = new Random(seed);
+        final Hand hand = new Hand(h, caster);
         for (int t = 0; t < TICKS; t++) {
-            final int from = rnd.nextInt(Loadout.FACES);
-            for (int i = 0; i < Loadout.FACES; i++) if (h.battle.cast(caster, (from + i) % Loadout.FACES) == Battle.CastResult.CAST) break;
+            hand.tick(rnd.nextInt(Loadout.FACES));
             h.step();
             if (h.battle.statuses().of(first.id).keySet().stream().map(h.defs.statuses()::get).anyMatch(s -> s != null && !s.groups().isEmpty())) c.holds++;
         }

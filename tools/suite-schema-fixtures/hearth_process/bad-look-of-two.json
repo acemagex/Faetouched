@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "at": [
+    "mypack:frame"
+  ],
+  "takes": "mypack:egg",
+  "stages": [
+    {
+      "name": "egg",
+      "look": {
+        "item": {
+          "id": "mypack:egg"
+        },
+        "model": "mypack:heddle_prop/egg"
+      }
+    }
+  ]
+}

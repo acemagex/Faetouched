@@ -382,6 +382,49 @@ test('modNames: a name passes only as written, and only in a folder the mod read
   assert.deepStrictEqual(ids(h.resolveIds(packIds, known, new Set(['cantrip', 'faetouched']), new Set(), []).unresolved), Object.keys(cases));
 });
 
+test('modNames: a name that is a Heddle rule passes in a creature\'s tree too, and no other name does', () => {
+  const tree = 'kubejs/data/faetouched/instinct/leshy.tree.json';
+  const cases = {
+    'cantrip:broken': [tree],
+    'cantrip:give_status': [tree, 'kubejs/data/faetouched/instinct/leshy.declares.json', 'kubejs/data/faetouched/cantrip/spell/s1.json'],
+    'cantrip:brokn': [tree],                                                      // misspelt
+    'cantrip:bolt': [tree],                                                       // a piece of a spell, no rule
+    '#cantrip:cut_gem': [tree],                                                   // a registry tag
+    'cantrip:learn_spell': [tree, 'kubejs/server_scripts/a.js'],                  // named in a script too
+    'cantrip:make_staff': ['kubejs/data/faetouched/qualia/instinct/a.tree.json'], // another mod's
+    'cantrip:cut_gem': ['kubejs/data/faetouched/instinct/leshy.body.json'],       // a file of Instinct's that takes no rule
+    'cantrip:carve_glyph': ['kubejs/data/faetouched/recipe/a.tree.json'],         // no file of a mod at all
+  };
+  const packIds = new Map(Object.entries(cases).map(([id, files]) => [id, new Set(files)]));
+  const run = (names) => h.resolveIds(packIds, { ids: new Set(), tags: new Set() }, new Set(['cantrip']), new Set(), [], [], names);
+  assert.deepStrictEqual(run(modNames()).byMod.map((u) => u.id), ['cantrip:broken', 'cantrip:give_status']);
+  assert.deepStrictEqual(run(modNames()).unresolved.map((u) => u.id), Object.keys(cases).slice(2));
+  const left = h.resolveIds(packIds, { ids: new Set(), tags: new Set() }, new Set(['instinct']), new Set(['cantrip']), [], [], modNames());
+  assert.deepStrictEqual(left.byMod, [], 'with Cantrip left out nobody knows its rules, though Instinct reads the tree');
+  assert.deepStrictEqual(left.dropped.map((u) => u.id), Object.keys(cases));
+  const { rules, ...without } = modNames().cantrip;
+  assert.deepStrictEqual(run({ cantrip: without }).byMod, [], 'the control: with no rules named none of them passes');
+});
+
+test('packParts: what the pack writes for such a mod is known by its file, and only where the mod\'s names may stand', () => {
+  const status = 'kubejs/data/faetouched/cantrip/status/gored.json', tree = 'kubejs/data/faetouched/instinct/leshy.tree.json';
+  const view = (files) => ({ list: (top) => files.filter((f) => f.startsWith(top + '/')) });
+  const files = [status, 'datapacks/x/data/other/cantrip/spell/deep/s9.json', 'kubejs/data/faetouched/cantrip/notes/n.json', 'kubejs/data/faetouched/recipe/gored_soup.json', 'kubejs/server_scripts/a.js'];
+  const parts = h.packParts(view(files), modNames());
+  assert.deepStrictEqual([...parts.get('cantrip')].sort(), ['faetouched:gored', 'other:deep/s9']);
+  const all = (id, where, p, there) => h.resolveIds(new Map([[id, new Set(where)]]), { ids: new Set(), tags: new Set() }, new Set(['faetouched', 'other', ...there]), new Set(), [], [], modNames(), p);
+  const run = (id, where, p = parts) => all(id, where, p, ['cantrip']).byMod.length === 1;
+  assert.ok(run('faetouched:gored', [tree]));
+  assert.ok(run('faetouched:gored', [tree, 'kubejs/data/faetouched/cantrip/spell/s1.json']));
+  assert.ok(!run('faetouched:goerd', [tree]), 'misspelt');
+  assert.ok(!run('faetouched:gored', [tree], h.packParts(view(files.slice(1)), modNames())), 'with no file of that name');
+  assert.ok(!run('faetouched:gored', [tree, 'kubejs/data/faetouched/recipe/gored_soup.json']), 'in a recipe it would be an item');
+  assert.ok(!run('faetouched:gored', ['kubejs/server_scripts/a.js']));
+  assert.ok(!run('#faetouched:gored', [tree]));
+  const left = all('faetouched:gored', [tree], parts, []);
+  assert.deepStrictEqual([left.byMod.length, left.dropped.length, left.unresolved.length], [0, 1, 0], 'with Cantrip left out it is not checked, and the run says so');
+});
+
 test('modNames: Cantrip\'s lists are the ones its source has (B-212)', () => {
   const fs = require('fs');
   const main = path.join(__dirname, '..', 'suite', 'cantrip', 'src', 'main');
@@ -396,17 +439,19 @@ test('modNames: Cantrip\'s lists are the ones its source has (B-212)', () => {
     const dir = path.join(main, 'resources', 'data', 'cantrip', 'cantrip', k);
     return fs.existsSync(dir) ? fs.readdirSync(dir).map((f) => path.basename(f, '.json')) : [];
   });
+  const rules = ['world/Worlds.java', 'staff/Making.java'].flatMap((f) => all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src(f), 'outcome or quantity'));
   const names = new Set([
     ...all(/into\.accept\(id\("([a-z_]+)"\)/g, src('piece/Builtins.java'), 'piece'),
     ...all(/= add\("([a-z_]+)"/g, src('engine/StatDef.java'), 'stat'),
     ...all(/([A-Z_]+)/g, /enum EventKind \{([^}]*)\}/.exec(src('engine/Model.java'))[1], 'event').map((s) => s.toLowerCase()),
-    ...['world/Worlds.java', 'staff/Making.java'].flatMap((f) => all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src(f), 'outcome or quantity')),
+    ...rules,
     ...shipped,
   ]);
   const c = modNames().cantrip;
   assert.ok(shipped.length);
   assert.deepStrictEqual(c.folders, folders);
   assert.deepStrictEqual(c.names, [...names].sort());
+  assert.deepStrictEqual(c.rules.names, [...new Set(rules)].sort());
 });
 
 test('compareData: loaded, missing, conditional, and the pre-1.21 folder', () => {
@@ -929,6 +974,9 @@ test('--extra-mod repeats; --bare needs one and refuses pack content', () => {
     assert.ok(o.bare && o.flat);
     assert.throws(() => h.parseArgs(['run', '--bare']), /needs at least one --extra-mod/);
     assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', a, '--test-world', 'C1']), /drop --test-world/);
+    assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', a, '--collect-dir', 'out']), /drop --collect-dir/);
+    // an overlay is the run's own, not the pack's: a startup script beside the jars
+    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', a, '--overlay', 'ov']).overlay, path.resolve('ov'));
     // B-169: a commands file is not pack content, so a bare run takes one (the suite's server rows and world faults)
     const withCommands = h.parseArgs(['run', '--bare', '--extra-mod', a, '--commands', 'rows.json', '--jvm-prop', 'x.test=true']);
     assert.ok(withCommands.bare && withCommands.flat);
@@ -948,6 +996,17 @@ test('parseModList reads the IDs of FML\'s mod list, null without one', () => {
   const text = '[10:00:00.000] [main/INFO] [loading.moddiscovery.ModDiscoverer/]: \n     Mod List:\n\t\tName Version (Mod Id)\n\n\t\tHeddle 0.1.0 (heddle)\n\t\tMinecraft 1.21.1 (minecraft)\n\t\tNeoForge 21.1.265 (neoforge)\n\t\tQualia 0.1.0 (qualia)\n[10:00:01.000] [main/INFO] [x]: next\n\t\tNot (counted)\n';
   assert.deepStrictEqual(h.parseModList(text), ['heddle', 'minecraft', 'neoforge', 'qualia']);
   assert.strictEqual(h.parseModList('[x] nothing'), null);
+});
+
+test('nestedModIds: the mods inside a jar, and inside those, but no library and no jar elsewhere', () => {
+  const { zipFiles } = require('./testpack.js');
+  const toml = (id) => ['META-INF/neoforge.mods.toml', Buffer.from(`[[mods]]\nmodId="${id}"\n[[dependencies.${id}]]\nmodId="neoforge"\n`)];
+  const inside = zipFiles([toml('ponder'), ['META-INF/jarjar/flywheel-1.jar', zipFiles([toml('flywheel')])]]);
+  const outer = zipFiles([toml('create'), ['META-INF/jarjar/ponder-1.jar', inside], ['META-INF/jarjar/flywheel-1.jar', zipFiles([toml('flywheel')])], ['META-INF/jarjar/library-1.jar', zipFiles([['a/A.class', Buffer.from('x')]])], ['data/other.jar', zipFiles([toml('other')])]]);
+  assert.deepStrictEqual(h.nestedModIds(outer).sort(), ['flywheel', 'ponder']);
+  assert.deepStrictEqual(h.nestedModIds(zipFiles([toml('heddle')])), []);
+  const broken = ['META-INF/jarjar/broken-1.jar', Buffer.from('not a zip')];
+  assert.deepStrictEqual(h.nestedModIds(zipFiles([broken, ['META-INF/jarjar/ponder-1.jar', zipFiles([toml('ponder')])]])), ['ponder'], 'one that cannot be read');
 });
 
 // ---- template pools: a piece is a structure file, not a registry ID (B-062)

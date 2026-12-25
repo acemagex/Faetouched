@@ -12,12 +12,12 @@ depends_on:
 ---
 # Scenes: props, drawings, picking and effects (0.10.0)
 
-For mod authors. Heddle 0.10.0 draws things in the world on each client from a description a mod sends itself, picks them with the crosshair, and plays effects at them: props (posed models at anchors, H5), drawings on surfaces (decals, ribbons, meters, H6) and the effect slot (H7). Stint's vein uses all of it; anything that shows an object on a block, an entity or a plot can. The design record is api-sketch-0.10.md (archived design sketch); anchors and kinds of target are in [targets.md](targets.md).
+For mod authors. Heddle 0.10.0 draws things in the world on each client from a description a mod sends itself, picks them with the crosshair, and plays effects at them: props (posed models at anchors, H5), drawings on surfaces (decals, ribbons, meters, H6) and the effect slot (H7). Stint's vein uses all of it; anything that shows an object on a block, an entity or a plot can. Anchors and kinds of target are in [targets.md](targets.md).
 
 ## The idea
 
 - **A scene** (`Scene`, common `api`) is everything one mod draws at one target: its **props** (`PropLine`), its **drawings** (`Drawing`), its bare **pick volumes** (`PickVolume`) and an optional **reach**. Every part has a stored form (`CODEC`) and a sent form (`STREAM_CODEC`).
-- **Heddle never sends a scene.** Your mod keeps the lines in its own record, sends them in its own message (embed `Scene.STREAM_CODEC`, or the parts' codecs), and its client half hands the scene to `HeddleClientApi.scenes().put(id, scene)`. Every client draws the same scene from the same record, so every watching player sees the same thing.
+- **Heddle never sends a scene.** Your mod keeps the lines in its own record, sends them in its own message (embed `Scene.STREAM_CODEC`, or the parts' codecs), and its client half hands the scene to `HeddleClientApi.scenes().put(id, scene)`. Every client draws from the same record, so all players see the same thing.
 - **Picks come back through Heddle.** A pick on a volume of your scene goes to the server in Heddle's message `heddle:pick`, is checked there (reach, order, timing, rate), and reaches the `PickHandler` you registered under the same ID. What the pick means is yours to decide, against your record.
 
 ```java
@@ -29,7 +29,7 @@ modBus.addListener(RegisterHeddleClientEvent.class, e -> e.scene(MY_SCENES, new 
 HeddleClientApi.scenes().put(MY_SCENES, scene);
 ```
 
-`put` refuses an ID nobody registered and a zone point in a scene whose target is not a zone. Putting a scene again replaces the last one for that target; a drawing whose key and form did not change keeps what this client did to it (points appended to a ribbon, marks, a meter's override). `SceneHandle.putDrawing` stamps a drawing on this client alone (a crack under the player's own hit, shown before the server's word) until the next `put`.
+`put` refuses an ID nobody registered and a zone point in a scene whose target is not a zone. Putting a scene again replaces the last one for that target; a drawing whose key and form did not change keeps what this client did to it (points appended to a ribbon, marks, a meter's override). `SceneHandle.putDrawing` stamps a drawing on this client alone (a crack under the player's own hit, shown before the server's word) until the next `put`; another drawing stamped under the same key replaces it, appended points included.
 
 A scene that nothing in the world covers: [scenes-in-front.md](scenes-in-front.md).
 
@@ -116,7 +116,8 @@ TextSize size = HeddleClientApi.scenes().size(label);   // size.height(): how fa
 - **In the air give it a backing.** Under a shader pack, thin things vanish there with nothing solid behind them. See-through words nearly vanish on a pale wall by day.
 - **What is behind words:** solid blocks, other words and most drawings show through a backing. It hides water and stained-glass blocks, and with Iris every prop and mob. Without Iris, words behind a see-through prop (a ghost) are not drawn.
 - It is always fully lit, is seen from its front alone, and lies over every layer. Texts are drawn from the farthest middle to the nearest, so one shows through the sheet of another. A small one just in front of a large one can come first and hide what is behind it: put labels beside a page, not over it.
-- `Scenes.size(text)` gives the rows, the edges and the height with this player's font and language. Ask again rather than keep it.
+- `Scenes.size(text)` gives the rows, the edges and the height with this player's font and language. Ask again whenever you place things, but not every frame: it lays the words out anew.
+- **Cost:** Heddle keeps a text's rows (since 0.26.1) until its words, their style, its size or the font change, also across a `put`. Moving a text or changing its `argb` is cheap. Don't change a line after handing it over.
 - `/heddle test draw text` shows words on a face, on nothing and in the air.
 
 ## Bodies of cells (0.13.0)

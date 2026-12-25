@@ -3,7 +3,7 @@ title: "Lessons"
 summary: "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive."
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 relates_to:
   - knowledge/maintainer/knowledge-tools.md
 ---
@@ -43,7 +43,10 @@ Remove a lesson only with the author's approval; retiring a lesson that is now e
 | [PowerShell 5.1 & Git Hooks](powershell.md) | `**/*.ps1`, `.githooks/**` |
 | [Knowledge Base & Verification](knowledge.md) | `knowledge/**`, doc checkers |
 | [Pack Visualizer](visualizer.md) | `visualizer/**` |
+| [Measuring Smoothness](measuring.md) | `prototypes/performance/**` |
 | [Suite & Headless Testing](suite-and-testing.md) | `suite/**`, `fixes/**`, `tools/headless-test.js`, `tools/suite.js` |
+| [Client Drawing & Hidden-Client Trials](client-drawing.md) | `suite/**/client/**` |
+| [Server Rows, Planted Faults & Test Clients](rows-faults-and-clients.md) | `suite/*/testing/**`, `suite/*/src/test/**`, the rows in `suite/*/src/main/java/**/test/**`, `tools/*-mutants.js` |
 
 ## Retired Lessons
 

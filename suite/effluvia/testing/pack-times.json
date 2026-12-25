@@ -1,0 +1,8 @@
+[
+  { "id": "effluvia-live-1", "cmd": "effluvia test ticktime 400 gas 48 steam", "waitFor": "\\[effluvia-test\\] ticktime ok", "failOn": "\\[effluvia-test\\] ticktime FAIL", "timeoutMin": 5 },
+  { "id": "effluvia-own-1", "cmd": "effluvia test ticktime 400 effluvia put effluvia_test:rising 48", "waitFor": "\\[effluvia-test\\] ticktime ok", "failOn": "\\[effluvia-test\\] ticktime FAIL", "timeoutMin": 5 },
+  { "id": "effluvia-live-2", "cmd": "effluvia test ticktime 400 gas 48 steam", "waitFor": "\\[effluvia-test\\] ticktime ok", "failOn": "\\[effluvia-test\\] ticktime FAIL", "timeoutMin": 5 },
+  { "id": "effluvia-own-2", "cmd": "effluvia test ticktime 400 effluvia put effluvia_test:rising 48", "waitFor": "\\[effluvia-test\\] ticktime ok", "failOn": "\\[effluvia-test\\] ticktime FAIL", "timeoutMin": 5 },
+  { "id": "effluvia-live-3", "cmd": "effluvia test ticktime 400 gas 48 steam", "waitFor": "\\[effluvia-test\\] ticktime ok", "failOn": "\\[effluvia-test\\] ticktime FAIL", "timeoutMin": 5 },
+  { "id": "effluvia-own-3", "cmd": "effluvia test ticktime 400 effluvia put effluvia_test:rising 48", "waitFor": "\\[effluvia-test\\] ticktime ok", "failOn": "\\[effluvia-test\\] ticktime FAIL", "timeoutMin": 5 }
+]

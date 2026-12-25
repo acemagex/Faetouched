@@ -1,0 +1,244 @@
+{
+  "behaviours": [
+    {
+      "name": "falls-back",
+      "says": "let go, the string falls back into the last notch it passed",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "asks-for-nothing",
+      "says": "a stick nobody draws at asks for no ticks",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "tells-a-full-draw",
+      "says": "the stick says when the limbs hold a full draw",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "keeps-what-was-done",
+      "says": "a bow lifted off is as it was laid on and worked: its limbs, its strokes, its name",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/NockItems.java"
+    },
+    {
+      "name": "carried-slack",
+      "says": "a bow is carried with its string slack",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "creaks-first",
+      "says": "the wood creaks a second or more before it cracks, and says so",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "cracks-to-sticks",
+      "says": "a bow drawn on past its creak breaks, leaves sticks once, and frees the stick",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "takes-a-knife",
+      "says": "only a scraping knife takes wood off",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "wears-by-the-stroke",
+      "says": "the knife wears by one for every shaving, and not where nothing comes off",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "slips-back",
+      "says": "limbs scraped too uneven for the notch let the string slip back, and do not break",
+      "file": "nock/src/main/java/dev/acemagex/nock/rules/Bow.java"
+    },
+    {
+      "name": "leaving-lets-go",
+      "says": "whoever is gone or out of reach lets go of the string",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "silence-lets-go",
+      "says": "a hand that is not heard from lets go before the wood could crack",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "one-draws-at-a-time",
+      "says": "while one draws, nobody else lets go, scrapes or lifts; afterwards anyone goes on",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "falls-once",
+      "says": "whatever takes the stick away, the bow on it falls once",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "two-halves",
+      "says": "one half of the stick never stands alone",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "no-pull-is-kept",
+      "says": "a stick unloaded in the middle of a pull has its bow whole and nobody drawing",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "clients-see-the-pull",
+      "says": "a client is told since when the string is drawn, and that it was let go",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "asks-before-it-touches",
+      "says": "laying, drawing, scraping and lifting are each asked for first",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "only-within-reach",
+      "says": "a client that names a stick out of reach or in another dimension gets nothing done",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickPicks.java"
+    },
+    {
+      "name": "one-press-one-thing",
+      "says": "a use key held down lifts the bow or lays it, never both",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "sneaking-lifts-it",
+      "says": "sneaking with an empty main hand lifts the bow, whatever the off hand holds",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "a-missed-stroke-cuts-nothing",
+      "says": "a knife that misses the bow does not cut down the stick, in creative too",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "creative-drops-nothing",
+      "says": "in creative the upper half takes the lower along without a drop",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java"
+    },
+    {
+      "name": "weight-is-speed",
+      "says": "a heavy bow sends its arrow faster and takes longer to draw",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java"
+    },
+    {
+      "name": "true-is-straight",
+      "says": "a true bow strays less",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java"
+    },
+    {
+      "name": "plain-without-a-shot",
+      "says": "a longbow without a shot of its own shoots as the game's bow",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java"
+    },
+    {
+      "name": "strung-as-tillered",
+      "says": "a bow strung in time shoots as it was tillered, and keeps its name",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "uses-one-string",
+      "says": "stringing uses up one bowstring",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "full-draw-first",
+      "says": "a bow that bears no full draw takes no string",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "clients-see-it-bend",
+      "says": "a client is told since when the bow is bent for its string",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "too-early-slips",
+      "says": "let go before the tip is at the loop, or lost, the string slips off and nothing is used up",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "one-bends-at-a-time",
+      "says": "while one bends the bow for its string, nobody else draws, scrapes or lifts it",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "too-far-strains",
+      "says": "bent well past the loop, a bow is strung but shoots less true",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "a-delay-is-forgiven",
+      "says": "a player whose words come late strings a bow by what they see",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "silence-strings-nothing",
+      "says": "a hand that is not heard from strings nothing",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "a-watchful-hand-makes-them-true",
+      "says": "whoever taps each part at the top of its swing gets four arrows that fly true, made of what was put in",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/Fletch.java"
+    },
+    {
+      "name": "a-tap-counts-as-seen",
+      "says": "a player who sees the arrow late taps it as they saw it turned",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
+    },
+    {
+      "name": "careless-is-crooked",
+      "says": "once the glue is set, what is still off makes the arrows crooked",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/TrueStep.java"
+    },
+    {
+      "name": "takes-the-parts-once",
+      "says": "a sheaf takes one of each part from the pack, and the table stays",
+      "file": "nock/src/main/resources/data/nock/stint/sequence/arrow.json"
+    },
+    {
+      "name": "anyone-finishes-the-sheaf",
+      "says": "a sheaf left behind stays as it was, and the first tap of anyone goes on with it",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
+    },
+    {
+      "name": "arrow-asks-first",
+      "says": "no arrow is laid with no room over the table, and none is tapped from too far off",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
+    },
+    {
+      "name": "parts-set-the-flight",
+      "says": "the head sets what an arrow hits with, the wood its speed, the feathers and the making how far it strays",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java"
+    },
+    {
+      "name": "wood-sets-how-often-it-breaks",
+      "says": "an arrow that hits a wall breaks as often as its wood says, unless nobody could pick it up",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java"
+    },
+    {
+      "name": "a-dispenser-sends-it",
+      "says": "a dispenser sends the arrow with all it is made of",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/MadeArrowItem.java"
+    },
+    {
+      "name": "a-full-pack-drops-it",
+      "says": "a finished bow that finds no room lies at the bowyer's feet, a creative player's too",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "two-worn-make-none",
+      "says": "two worn longbows cannot be put together in a crafting grid, which would forget their shot",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/NockItems.java"
+    },
+    {
+      "name": "no-table-no-arrow",
+      "says": "where the table was taken away under a sheaf a tap makes no arrow, and the parts drop",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
+    },
+    {
+      "name": "a-button-is-pressed-first",
+      "says": "an arrow that breaks at a wooden button has pressed it",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java"
+    }
+  ]
+}

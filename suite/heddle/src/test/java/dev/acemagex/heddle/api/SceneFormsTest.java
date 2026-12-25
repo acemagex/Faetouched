@@ -351,4 +351,20 @@ class SceneFormsTest {
         assertEquals(c, EffectCall.STREAM_CODEC.decode(b));
         assertThrows(IllegalArgumentException.class, () -> new EffectCall(c.effect(), ZONE, c.at(), 0, 100F));
     }
+
+    /** What a form's constructor and its sent form take ("above 0"), its stored form takes too: a prop that grows from next to nothing can be saved. */
+    @Test
+    void aVerySmallSizeCanBeStored() {
+        final float tiny = 0.0005F;
+        final PropPose pose = new PropPose(Vec3.ZERO, new Vector3f(), tiny, Vec3.ZERO);
+        final Anchor at = face(10, Direction.UP, 0.5F, 0.5F);
+        assertEquals(pose, PropPose.CODEC.parse(JsonOps.INSTANCE, PropPose.CODEC.encodeStart(JsonOps.INSTANCE, pose).getOrThrow()).getOrThrow());
+        for (final Drawing d : new Drawing[] {
+                new Drawing.Decal("d", at, ResourceLocation.fromNamespaceAndPath("heddle", "x"), tiny, 0, -1, Layer.values()[0], Blend.values()[0]),
+                new Drawing.Meter("m", at, tiny, tiny, new Vector2f(1, 0), new Drawing.MeterFill.Fixed(0.5F), 0, 0, Layer.values()[0])}) {
+            assertEquals(d, Drawing.CODEC.parse(NbtOps.INSTANCE, Drawing.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow()).getOrThrow());
+        }
+        assertThrows(IllegalArgumentException.class, () -> new PropPose(Vec3.ZERO, new Vector3f(), 0, Vec3.ZERO));
+        assertTrue(PropPose.CODEC.parse(JsonOps.INSTANCE, com.google.gson.JsonParser.parseString("{\"scale\":0}")).isError(), "nothing at all is still refused");
+    }
 }

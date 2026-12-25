@@ -8,6 +8,7 @@ import dev.acemagex.cantrip.client.station.StationScreen;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.station.Stations;
 import dev.acemagex.cantrip.world.CantripEntities;
+import dev.acemagex.cantrip.world.Shows;
 import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -68,6 +69,7 @@ public final class CantripClient {
         CantripItems.clientUse((player, hand, stack) -> CastClient.use(player, hand, stack));
         CantripItems.looking(() -> java.util.Optional.ofNullable(mc().player));
         Messages.client(new CastClient.Told());
+        Shows.client((of, cue, colour, scale) -> guard("a spell's own look", () -> Follows.follow(of, cue, colour, scale)), Ghosts::covers);
         Stations.client(StationScreen::root, StationScreen::told);
         CantripItems.reading(() -> guard("opening the codex", StationScreen::read));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> guard("a curio's tooltip", () -> CurioTips.add(e)));

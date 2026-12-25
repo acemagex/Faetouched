@@ -6,6 +6,11 @@
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveFrames.java"
     },
     {
+      "name": "carve-wet-member",
+      "says": "a waterlogged block chipped away leaves the target with its water still there, and the stint goes on (0.16.2)",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
+    },
+    {
       "name": "finish-paid-each",
       "says": "a finish's block breaks, pays and leaves the record in one tick: its place is nobody's at once (0.11.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Finishes.java"
@@ -229,6 +234,221 @@
       "name": "workpiece-unpushed",
       "says": "a piston neither moves nor breaks either block of a tall workpiece",
       "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "workpiece-place-refused",
+      "says": "a workpiece whose placing is refused or cancelled leaves its place and the stack as they were",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/WorkpiecesImpl.java"
+    },
+    {
+      "name": "workpiece-place-whole",
+      "says": "a tall workpiece placed from an item over a two-block plant stands whole",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/WorkpiecesImpl.java"
+    },
+    {
+      "name": "workpiece-taken",
+      "says": "an unused workpiece taken back goes whole and gives its item once, and never while somebody else works on it",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/WorkpiecesImpl.java"
+    },
+    {
+      "name": "workpiece-item-saved",
+      "says": "what a workpiece was placed from, and whether it is used, is saved with it",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "workpiece-pays-once",
+      "says": "an unused workpiece drops its item once, half worked if it was chipped, whichever of its blocks is broken",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "workpiece-used",
+      "says": "a workpiece whose stint completed or failed never gives its item back",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "workpiece-half-worked",
+      "says": "a workpiece lifted off half worked and put down elsewhere has its cells and its stint, scores included",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/HalfWorked.java"
+    },
+    {
+      "name": "workpiece-lifted",
+      "says": "a sneaking right-click with an empty main hand, anywhere on its block, lifts a workpiece into that hand and ends its stint there",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/HalfWorked.java"
+    },
+    {
+      "name": "workpiece-in-work",
+      "says": "only the player at a workpiece lifts it, nobody breaks it under them, and anyone may once they left",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "workpiece-inputs-go-along",
+      "says": "what a stint drew goes with its half-worked piece and is not dropped besides",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "workpiece-gone-unasked",
+      "says": "a workpiece in work broken by what asks no guard drops once with what its stint drew, and the next piece there has no stint",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "workpiece-spared",
+      "says": "a player's explosion, a dead player's click and a cancelled break leave a workpiece in work",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
+      "name": "workpiece-file-gone",
+      "says": "a half-worked piece whose target file is gone gives back what its stint drew and can begin anew",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "workpiece-work-moves",
+      "says": "a half-worked piece goes on under the file it began under with its line where it stands now, and stays while a step cannot go along",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "workpiece-reset-open",
+      "says": "a workpiece in work withstands an explosion, and one whose stint was reset does not",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
+      "name": "inputs-drawn-together",
+      "says": "a step draws all its inputs or none, and one stack never counts for two of them",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "inputs-named",
+      "says": "what was drawn is read by its input's name, also after a save",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "results-only-whole",
+      "says": "a target the harvest could not take gives no result, and its inputs go back",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "station-broken-by-hand",
+      "says": "a station is broken by the player at it, or by anyone once nobody is, and what was laid in lies there; a harvested target stays shut",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
+    },
+    {
+      "name": "paying-ends-its-own",
+      "says": "a stint begun from inside another's paying on the same target is neither ended nor emptied by it",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "stroke-only-where-named",
+      "says": "a trace with no \"stroke\" takes any number of them, and neither letting go nor time ends it",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-fresh-press",
+      "says": "a button held since before the step opened begins no stroke; the next press does",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-lifting-begins-none",
+      "says": "the click that lifts a piece, sneaking with an empty main hand, begins no stroke",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TracePicks.java"
+    },
+    {
+      "name": "stroke-ends-at-release",
+      "says": "letting go ends the one stroke, once, and no second is taken",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-says-why",
+      "says": "a player whose stroke was cut short is told why",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-looked-away",
+      "says": "four ticks off what is traced end the stroke, and a slip does not",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-interrupted",
+      "says": "a screen that opens ends the stroke as interrupted, not as left",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TracePicks.java"
+    },
+    {
+      "name": "stroke-left",
+      "says": "a logout ends the stroke once, whichever of its two notices comes first",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-waits",
+      "says": "a stroke not begun waits when its player leaves, and its time does not run",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-seen-not-begun",
+      "says": "looking at a record does not begin a trace of one stroke (0.16.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "stroke-gone",
+      "says": "a stroke cancelled as its player died or travelled ended because they left",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TracePicks.java"
+    },
+    {
+      "name": "stroke-gone-says-why",
+      "says": "a player who left the line for another target, and is still there, is told so",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-restart",
+      "says": "a stroke that a restart cut off ends as left, as the stint is taken up or its time runs out, and only the one who drew it is told",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-touched",
+      "says": "a touch by the player who draws ends nothing",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-ended",
+      "says": "the next step, or the clock, ends a stroke under way as interrupted, and the time to begin it ends with the press",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/TraceStep.java"
+    },
+    {
+      "name": "stroke-unreadable",
+      "says": "a stroke this version cannot read stops neither a view of its record nor the deadlines of a tick",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "trace-optional",
+      "says": "an optional trace is skipped as the next required step is done, a stroke on it with it, and that stroke is nothing to a later trace (0.16.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/seq/Progress.java"
+    },
+    {
+      "name": "flaws-kept-secret",
+      "says": "no client is sent where a hidden flaw is, nor how near a prop came to one",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
+    },
+    {
+      "name": "flaws-differ",
+      "says": "veins of one shape hide their flaws in different places, and a vein keeps its own through a player leaving and another taking over",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
+    },
+    {
+      "name": "sound-flaw-secret",
+      "says": "no client is sent where a sounding step's flaw is",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-blow-after-a-tap",
+      "says": "a sounding step takes no blow until a tap has been answered since the target was taken up, so the click that took it up cannot run on into it",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-blow-on-an-open-face",
+      "says": "a sounding step takes no blow on a covered face",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-flaws-differ",
+      "says": "targets of one shape hide their flaw in different places, and a target keeps its own through a player leaving and another taking over",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
     }
   ]
 }

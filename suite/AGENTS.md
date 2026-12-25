@@ -16,10 +16,10 @@ node ../tools/suite-typings.js    # Validate KubeJS .d.ts typings against Java s
 ## Non-Negotiable Architecture Rules (Enforced by `tools/suite.js check`)
 
 1. **Public API boundary:** Public Java surface lives strictly under `dev.acemagex.<mod>.api`. Internal classes must never leak into `api` signatures.
-2. **Mod isolation:** No suite mod may reference another suite mod's internals — only the `api` of a library it declares (`heddle`, or `stint` where allowed), or of `qualia` as an optional mod: from classes under `compat/qualia/` alone, listed under `optional` in its entry in `tools/suite.js`, declared `optional` in its `mods.toml` with a version range, compiled with `compileOnly project(':qualia')`. The mod must run without it. `tendon` is standalone and names no suite mod.
+2. **Mod isolation:** No suite mod may reference another suite mod's internals — only the `api` of a library it declares (`heddle`, or `stint` or `helve` where it needs them), or of `qualia` or `instinct` as an optional mod (`SUITE_OPTIONAL`): from classes under `compat/<that mod>/` alone, listed under `optional` in its entry in `tools/suite.js`, declared `optional` in its `mods.toml` with a version range, compiled with `compileOnly project(':<that mod>')`. The mod must run without it, and it goes one way: no two mods list each other. `tendon` is standalone and names no suite mod.
 3. **Zero pack coupling:** Never reference `faetouched:` or `faetouched_fixes` in any `suite/` class, resource, or data path. Pack content belongs in `minecraft/kubejs/data/faetouched/`.
-4. **Server safety & optional compat:** Common code (packages without `.client.`) must never reference client-only classes. Code naming an optional mod (`kubejs`, `photon`, `geckolib`, `curios`, `jade`, `emi`) must live under `compat/<mod>/` and load only behind mod-presence hooks.
-5. **Mixin targets & lang keys:** Every `@Mixin` target must exist in NeoForge's patched game classes; every translation key referenced in code must exist in `en_us.json`.
+4. **Server safety & optional compat:** Common code (packages without `.client.`) must never reference client-only classes. Code naming an optional mod (`kubejs`, `photon`, `geckolib`, `curios`, `jade`, `emi`) must live under `compat/<mod>/` and load only behind mod-presence hooks. Mixins are client-only; Cotter alone patches Create on the server, by [its rules](cotter/docs/grades.md#the-patches).
+5. **Mixin targets & lang keys:** Every `@Mixin` target must exist in NeoForge's patched game classes (Cotter's: in Create's jar); every translation key referenced in code must exist in `en_us.json`.
 6. **Bundled schemas & typings:** `schemas/**/*.schema.json` and `typings/<mod>.d.ts` are copied verbatim into `META-INF/<mod>/` at build time.
 7. **Marked world behaviours (Rule 8):** Data keys and behaviours acted on in the world must be marked in `schemas/kinds.json` or `testing/behaviours.json`, watched by a server test row, and backed by a world fault.
 
@@ -30,3 +30,7 @@ Each suite mod's **canonical technical documentation** lives inside `suite/<mod>
 ## Testing Pitfall
 
 Plain JUnit tests run without Minecraft bootstrap (`BuiltInRegistries` is uninitialized). Calling `DataComponentType.toString()`, loading `ServerLevel`, or parsing `ComponentSerialization.CODEC` with hover events poisons registries for the entire test JVM. Inject lookup helpers and use translation keys in unit tests.
+
+## Codec Pitfall
+
+`Codec.orElse(Consumer<String>, value)` falls back without ever running the consumer (nobody asks for the lazy message), so lost data leaves no log line. Decode with the strict codec, call `ifError` on the result yourself, then fall back: `GradeTable.CODEC` in Effluvia is the example, and its test checks that somebody was told.

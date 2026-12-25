@@ -1,4 +1,4 @@
-// Nock: requires Heddle and may name only its api package (tools/suite.js check enforces it on the built classes).
+// Nock: requires Heddle and Stint, and may name only their api packages (tools/suite.js check enforces it on the built classes).
 // Shared settings are in suite/build.gradle; this file holds only what is Nock's own.
 
 // Plain Java tests (no game): run by every build. They get the mod's own classpath.
@@ -9,12 +9,16 @@ configurations {
 
 dependencies {
     implementation project(':heddle')
+    implementation project(':stint')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+    // the tests run in build/test-run, not here: they read the shipped files and the sources by these
+    systemProperty 'nock.data', file('src/main/resources/data').absolutePath
+    systemProperty 'nock.sources', file('src/main/java').absolutePath
     testLogging {
         events 'failed'
         exceptionFormat 'full'

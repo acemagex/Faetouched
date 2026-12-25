@@ -22,12 +22,14 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
+const { isLimited, limitMs, limitText } = require('./gh-limit.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const REPO = 'acemagex/Faetouched';
 const WORKFLOW = 'twin.yml';
-const MAX_MACHINES = 8; // busy at once, over all sessions; GitHub's own limit is 20 jobs for a free account, the usual checks included
+const MAX_MACHINES = 14; // busy at once, over all sessions; GitHub's own limit is 20 jobs for a free account, so two pull requests' checks (3 jobs each) fit beside them
 const MAX_PARTS = 8;
+const AT_ONCE = 3; // machines one run works on at a time (max-parallel in twin.yml): a set that wanted 8 at once waited longest
 const FAULTS_A_MACHINE = 12;
 const STORE = path.join(os.homedir(), 'faetouched-twins'); // logs and pairs.jsonl, shared by every checkout
 const ACTIVE = ['queued', 'in_progress', 'waiting', 'requested', 'pending'];
@@ -39,7 +41,7 @@ const ACTIVE = ['queued', 'in_progress', 'waiting', 'requested', 'pending'];
 const MUTANTS = (mod, what, parts) => ({ what, kind: 'gradle', command: [`tools/${mod}-mutants.js`], only: true, read: mutantVerdicts, parts });
 const JOBS = {
   'anneal-mutants': MUTANTS('anneal', "Anneal's planted faults"),
-  'effluvia-mutants': { what: "Effluvia's planted faults", kind: 'gradle', command: ['tools/effluvia-mutants.js'], only: true, read: effluviaVerdicts },
+  'effluvia-mutants': { what: "Effluvia's planted faults", kind: 'gradle', command: ['tools/effluvia-mutants.js'], only: true, read: effluviaVerdicts, parts: 4 },
   'suite-tests': { what: "every suite mod's unit tests", kind: 'gradle', command: ['tools/suite.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('suite') },
   'fixes-tests': { what: "the Fixes' unit tests", kind: 'gradle', command: ['tools/fixes.js', 'gradle', 'test', '--rerun', '--continue'], read: testVerdicts('fixes') },
   'cantrip-mutants': MUTANTS('cantrip', "Cantrip's planted faults", 4),
@@ -51,8 +53,9 @@ const JOBS = {
   ...faultJobs(),
 };
 
-// One job per mod with planted faults for its server rows (suite/<mod>/testing/world-faults.json), found and not listed,
-// so a new mod's faults need no change here. Without the faults whose row needs the whole pack: no other machine has it.
+// Two jobs per mod with planted faults for its server rows (suite/<mod>/testing/world-faults.json), found and not listed,
+// so a new mod's faults need no change here: rows-<mod>, the rows those faults use on the code as it is, and
+// faults-<mod>. Without the faults whose row needs the whole pack: no other machine has it.
 function faultJobs(suite = path.join(ROOT, 'suite')) {
   const jobs = {};
   for (const mod of fs.readdirSync(suite).sort()) {
@@ -60,7 +63,9 @@ function faultJobs(suite = path.join(ROOT, 'suite')) {
     if (!fs.existsSync(file)) continue;
     const { faults } = JSON.parse(fs.readFileSync(file, 'utf8'));
     const bare = faults.filter((f) => f.test === undefined).length;
-    if (bare) jobs[`faults-${mod}`] = { what: `${mod}'s ${bare} planted faults on bare servers`, kind: 'servers', command: ['tools/suite-server.js', '--faults', mod], only: true, read: faultVerdicts, parts: Math.min(MAX_PARTS, Math.ceil(bare / FAULTS_A_MACHINE)) };
+    if (!bare) continue;
+    jobs[`rows-${mod}`] = { what: `${mod}'s rows on bare servers, no fault planted`, kind: 'servers', command: ['tools/suite-server.js', '--rows', mod], read: faultVerdicts };
+    jobs[`faults-${mod}`] = { what: `${mod}'s ${bare} planted faults on bare servers`, kind: 'servers', command: ['tools/suite-server.js', '--faults', mod], only: true, read: faultVerdicts, parts: Math.min(MAX_PARTS, Math.ceil(bare / FAULTS_A_MACHINE)) };
   }
   return jobs;
 }
@@ -180,7 +185,7 @@ function serverVerdicts(text, { exit }) {
   return { verdicts, done: true };
 }
 
-// tools/suite-server.js --faults' log (tools/suite-world.js): the clean rows, and one verdict per planted fault, without
+// tools/suite-server.js --faults' or --rows' log (tools/suite-world.js): the clean rows, and one verdict per planted fault, without
 // what differs from machine to machine (paths, the wording of a build's failure).
 function faultVerdicts(text, { exit }) {
   const verdicts = new Map();
@@ -198,6 +203,11 @@ function faultVerdicts(text, { exit }) {
     else if ((m = /^suite: \w+: the clean tree's rows in (\S+) do not all pass \((.*)$/.exec(line))) {
       if (!/^(console commands: stopped at|the build failed)/.test(m[2])) return no(m[2]);
       put(`(the clean rows in ${m[1]})`, 'fails');
+      total = 0;
+    } else if (/^suite: fix the rule's static problems first/.test(line)) {
+      put('(the rule about rows and faults)', 'fails');
+      total = 0;
+    } else if (/^world-faults: \w+: rows only, no fault planted$/.test(line)) {
       total = 0;
     } else if ((m = /^(BITES |FAILED) \w+: (.+?) \(([^()\s]+)\): (.*)$/.exec(line))) {
       const v = m[4].split('; console: ')[0];
@@ -217,6 +227,7 @@ function faultVerdicts(text, { exit }) {
 }
 
 const isFailure = (v) => /^(MISSED|fails)/.test(v);
+const isCaught = (v) => /^BITES/.test(v); // a planted fault that was noticed
 
 // ---- one form for every result, whatever ran where: lines at the end of the job's log (tools/jobs.js, `here`).
 function resultLines(about, { verdicts, done, why }) {
@@ -290,31 +301,43 @@ function cleanCommit() {
 
 const titleOf = (job, only, commit) => `twin ${job}${only ? ` [${only}]` : ''} @ ${commit}`;
 const logName = (job, only, commit) => `${commit.slice(0, 12)}-${job}${only ? `-${only.replace(/[^A-Za-z0-9]+/g, '_')}` : ''}.log`;
-const twins = (gh) => JSON.parse(gh(['run', 'list', '-R', REPO, '-w', WORKFLOW, '-L', '100', '--json', 'databaseId,displayTitle,status,conclusion,url']));
+// Only `gh api`, here and below: a cloud session's gh may have nothing else.
+const runsOf = (workflow, gh, n, sha) => JSON.parse(gh(['api', `repos/${REPO}/actions/workflows/${workflow}/runs?per_page=${n}${sha ? `&head_sha=${sha}` : ''}`])).workflow_runs
+  .map((r) => ({ databaseId: r.id, displayTitle: r.display_title, status: r.status, conclusion: r.conclusion || '', url: r.html_url }));
+const twins = (gh) => runsOf(WORKFLOW, gh, 100); // the newest: half a day's, on a busy day
+const counted = (title) => (r) => r.displayTitle === title && r.conclusion !== 'cancelled';
 
-// Why GitHub's side may not start now, or null.
+// GitHub answers 5000 questions an hour, for all sessions of the maintainer together: so those that wait ask seldom, and
+// the costly question (busy: one per run) comes last, only if nothing else stands in the way.
+
+// Why GitHub's side may not start now, or null. busy: a number, or a function that asks for it.
 function refusal({ title, runs, checks, again, busy, need }) {
   const mine = runs.filter((r) => r.displayTitle === title);
   if (!again) {
     const there = mine.find((r) => ACTIVE.includes(r.status) || ['success', 'failure'].includes(r.conclusion));
     if (there) return `this commit has its twin already (${there.status}${there.conclusion ? `, ${there.conclusion}` : ''}): ${there.url}`;
   }
-  if (busy + need > MAX_MACHINES) return `${busy} machine(s) are busy with twin runs, this job takes ${need}, and ${MAX_MACHINES} is the most: try again when a run has ended`;
   const waiting = checks.filter((r) => ACTIVE.includes(r.status) && r.status !== 'in_progress');
   if (waiting.length) return `${waiting.length} run(s) of the usual checks wait for a runner, and they go first: try again in a few minutes`;
+  const taken = typeof busy === 'function' ? busy() : busy;
+  if (taken + need > MAX_MACHINES) return `${taken} machine(s) are busy with twin runs, this job takes ${need}, and ${MAX_MACHINES} is the most: try again when a run has ended`;
   return null;
 }
 
 const isClean = () => !run('git', ['status', '--porcelain']).trim();
 const jobsOf = (id, gh) => JSON.parse(gh(['api', `repos/${REPO}/actions/runs/${id}/jobs?per_page=100`])).jobs;
 // The machines that twin runs hold or wait for. A run that has only just been asked for shows no job yet: it counts as one.
-const busyMachines = (gh = (args) => run('gh', args), runs = twins(gh)) => runs.filter((r) => ACTIVE.includes(r.status))
-  .reduce((n, r) => n + Math.max(1, jobsOf(r.databaseId, gh).filter((j) => j.status !== 'completed').length), 0);
+// Parts beyond AT_ONCE hold none yet; a run from before that limit can really have more at work.
+const busyMachines = (gh = (args) => run('gh', args), runs = twins(gh)) => runs.filter((r) => ACTIVE.includes(r.status)).reduce((n, r) => {
+  const open = jobsOf(r.databaseId, gh).filter((j) => j.status !== 'completed');
+  return n + Math.max(1, Math.min(open.length, AT_ONCE), open.filter((j) => j.status === 'in_progress').length);
+}, 0);
 // The parts GitHub runs: a run of some faults alone is short, and stays on one machine.
 const partsOf = (opts) => {
   const of = opts.only ? 1 : JOBS[opts.job].parts || 1;
   return of === 1 ? [''] : Array.from({ length: of }, (_, i) => `${i + 1}/${of}`);
 };
+const machinesOf = (opts) => Math.min(partsOf(opts).length, AT_ONCE);
 
 // Throws, or says why GitHub's side may not start now; null if it may.
 function whyNotNow(opts, gh = (args) => run('gh', args)) {
@@ -325,9 +348,9 @@ function whyNotNow(opts, gh = (args) => run('gh', args)) {
   const tip = run('git', ['ls-remote', 'origin', `refs/heads/${branch}`]).split(/\s/)[0];
   if (tip !== commit) throw new Error(`GitHub has ${tip ? tip.slice(0, 8) : 'nothing'} for ${branch}, and this checkout is at ${commit.slice(0, 8)}: push it first`);
   const title = titleOf(opts.job, opts.only, commit);
-  const checks = JSON.parse(gh(['run', 'list', '-R', REPO, '-w', 'checks.yml', '-L', '40', '--json', 'status']));
+  const checks = runsOf('checks.yml', gh, 40);
   const runs = twins(gh);
-  return refusal({ title, runs, checks, again: opts.again, busy: busyMachines(gh, runs), need: partsOf(opts).length });
+  return refusal({ title, runs, checks, again: opts.again, busy: () => busyMachines(gh, runs), need: machinesOf(opts) });
 }
 
 // Returns the newest run there was before this one: what waitFor then waits for is newer.
@@ -339,8 +362,8 @@ function start(opts, gh = (args) => run('gh', args)) {
   const title = titleOf(opts.job, opts.only, commit);
   const before = Math.max(0, ...twins(gh).map((r) => r.databaseId));
   const parts = partsOf(opts);
-  gh(['workflow', 'run', WORKFLOW, '-R', REPO, '--ref', branch, '-f', `job=${opts.job}`, '-f', `only=${opts.only || ''}`, '-f', `commit=${commit}`, '-f', `parts=${JSON.stringify(parts)}`]);
-  console.log(`github-twin: started "${title}"${parts.length > 1 ? ` on ${parts.length} machines` : ''}\ngithub-twin: this PC's side: node tools/github-twin.js local ${opts.job}${opts.only ? ` --only "${opts.only}"` : ''}`);
+  gh(['api', '-X', 'POST', `repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, '-f', `ref=${branch}`, '-f', `inputs[job]=${opts.job}`, '-f', `inputs[only]=${opts.only || ''}`, '-f', `inputs[commit]=${commit}`, '-f', `inputs[parts]=${JSON.stringify(parts)}`]);
+  console.log(`github-twin: started "${title}"${parts.length > 1 ? ` in ${parts.length} parts, ${machinesOf(opts)} at a time` : ''}`);
   return before;
 }
 
@@ -369,9 +392,31 @@ function local(opts) {
   }));
 }
 
+// A newer gh refuses a log with colour codes without this flag; an older one (2.89.0, on the cloud's machines) doesn't know it
+// and has no such rule. Its help says which it is, and asks GitHub nothing.
+const colourFlag = (gh) => (/--allow-escape-sequences/.test(gh(['api', '--help'])) ? ['--allow-escape-sequences'] : []);
+
 function theirResult(job, theirs, gh) {
-  const logs = jobsOf(theirs.databaseId, gh).map((j) => gh(['api', '--allow-escape-sequences', `repos/${REPO}/actions/jobs/${j.id}/logs`]));
-  return { ...mergeParts(logs.map((text) => sideOf(job, text))), url: theirs.url };
+  const flag = colourFlag(gh);
+  const logs = jobsOf(theirs.databaseId, gh).map((j) => gh(['api', ...flag, `repos/${REPO}/actions/jobs/${j.id}/logs`]));
+  return { ...mergeParts(logs.map((text) => sideOf(job, text))), url: theirs.url, failed: failedLines(logs) };
+}
+
+// What the logs of a run say about its failures, for a caller that has no other look at the machine: each line once.
+function failedLines(logs, most = 80) {
+  const out = new Set();
+  for (const text of logs) {
+    let after = 0; // lines that belong to the one before them
+    for (const line of plain(text)) {
+      if (/^suite: fix the rule's static problems first/.test(line)) after = 20;
+      else if (line.startsWith('JOB VERDICT ') || line.startsWith('##[')) after = 0;
+      else if (after > 0) after--;
+      else if (!/^(FAIL |FAILED |MISSED |BAD  )|^  \| |: error: |^suite: .* do not all pass/.test(line)) continue;
+      if (line.trim() && !line.startsWith('JOB VERDICT ') && !line.startsWith('##[')) out.add(line.slice(0, 400));
+    }
+  }
+  const all = [...out];
+  return all.length > most ? [...all.slice(0, most), `... and ${all.length - most} more line(s) in its log`] : all;
 }
 
 const readPairs = (file = path.join(STORE, 'pairs.jsonl')) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
@@ -379,47 +424,62 @@ const readPairs = (file = path.join(STORE, 'pairs.jsonl')) => (fs.existsSync(fil
 // This PC's results of the last two weeks whose GitHub side has ended and that were not compared with it.
 function uncompared(gh = (args) => run('gh', args), store = STORE) {
   if (!fs.existsSync(store)) return [];
-  const known = new Set(readPairs(path.join(store, 'pairs.jsonl')).map((p) => p.run));
+  const pairs = readPairs(path.join(store, 'pairs.jsonl'));
+  const known = new Set(pairs.map((p) => p.run));
+  const compared = new Set(pairs.map((p) => titleOf(p.job, p.only, p.commit)));
   const mine = [];
   for (const f of fs.readdirSync(store).filter((x) => x.endsWith('.log'))) {
     const file = path.join(store, f);
-    if (Date.now() - fs.statSync(file).mtimeMs > 14 * 86400000) continue;
+    const days = (Date.now() - fs.statSync(file).mtimeMs) / 86400000;
+    if (days > 14) continue;
     const r = readResult(fs.readFileSync(file, 'utf8'));
-    if (r && r.done) mine.push({ job: r.about.job, only: r.about.only || undefined, commit: r.about.commit });
+    if (r && r.done) mine.push({ job: r.about.job, only: r.about.only || undefined, commit: r.about.commit, days });
   }
   if (!mine.length) return [];
   const runs = twins(gh);
+  const asked = new Map();
+  // This PC's side can come many hours after GitHub's, whose run is then no longer among the newest.
+  const byCommit = (sha) => { if (!asked.has(sha)) asked.set(sha, runsOf(WORKFLOW, gh, 100, sha)); return asked.get(sha); };
   return mine.filter((m) => {
-    const theirs = runs.find((r) => r.displayTitle === titleOf(m.job, m.only, m.commit) && r.conclusion !== 'cancelled');
+    const title = titleOf(m.job, m.only, m.commit);
+    const theirs = runs.find(counted(title)) || (m.days < 2 && !compared.has(title) ? byCommit(m.commit).find(counted(title)) : null);
     return theirs && theirs.status === 'completed' && !known.has(theirs.databaseId);
-  });
+  }).map(({ job, only, commit }) => ({ job, only, commit }));
 }
 
 // GitHub's result, once its run has ended. after: the newest run there was before the one waited for. Without a result:
 // { done: false, why }, and final if starting it again would not help. GitHub out of reach for a while is waited out.
-async function waitFor(opts, { sleep, after = 0, gh = (args) => run('gh', args), minutes = 90 } = {}) {
-  const title = titleOf(opts.job, opts.only, cleanCommit());
+async function waitFor(opts, { sleep, after = 0, gh = (args) => run('gh', args), minutes = partsOf(opts).length > AT_ONCE ? 180 : 120, commit = cleanCommit(), limit = limitMs, log = console.log } = {}) {
+  const title = titleOf(opts.job, opts.only, commit);
   let trouble = 0;
-  for (let i = 0; i < minutes * 2; i++) {
+  let ended = null;
+  for (let i = 0; i < minutes; i++) {
     try {
       const theirs = twins(gh).find((r) => r.displayTitle === title && r.databaseId > after);
-      if (theirs && theirs.status === 'completed') return theirs.conclusion === 'cancelled' ? { done: false, why: `its run was cancelled: ${theirs.url}`, final: true } : theirResult(opts.job, theirs, gh);
+      if (theirs && theirs.status === 'completed') ended = theirs;
+      if (ended) return theirs.conclusion === 'cancelled' ? { done: false, why: `its run was cancelled: ${theirs.url}`, final: true } : theirResult(opts.job, theirs, gh);
       trouble = 0;
     } catch (e) {
-      if (++trouble === 20) return { done: false, why: `GitHub can't be reached: ${e.message}`, final: true };
+      if (isLimited(e.message)) {
+        const ms = limit();
+        log(`github-twin: ${limitText(ms)}`);
+        await sleep(ms);
+        continue;
+      }
+      if (++trouble === 10) return { done: false, why: ended ? `its run ended as "${ended.conclusion}", but its log can't be read from here: ${e.message}` : `GitHub can't be reached: ${e.message}`, url: ended && ended.url, final: true };
     }
-    await sleep(30000);
+    await sleep(60000);
   }
   return { done: false, why: `no result after ${minutes} minutes`, final: true };
 }
 
-function compare(opts, gh = (args) => run('gh', args)) {
+function compare(opts, gh = (args) => run('gh', args), store = STORE) {
   const commit = opts.commit ? run('git', ['rev-parse', '--verify', `${opts.commit}^{commit}`]).trim() : run('git', ['rev-parse', 'HEAD']).trim();
   const title = titleOf(opts.job, opts.only, commit);
-  const file = path.join(STORE, logName(opts.job, opts.only, commit));
+  const file = path.join(store, logName(opts.job, opts.only, commit));
   const notYet = (why) => { console.log(`github-twin: no comparison yet: ${why}`); return 3; };
   if (!fs.existsSync(file)) return notYet(`this PC has no finished log of ${title}`);
-  const theirs = twins(gh).find((r) => r.displayTitle === title && r.conclusion !== 'cancelled');
+  const theirs = runsOf(WORKFLOW, gh, 100, commit).find(counted(title));
   if (!theirs) return notYet(`GitHub has no run "${title}"`);
   if (theirs.status !== 'completed') return notYet(`GitHub's run is ${theirs.status}: ${theirs.url}`);
   const here = sideOf(opts.job, fs.readFileSync(file, 'utf8'));
@@ -430,8 +490,9 @@ function compare(opts, gh = (args) => run('gh', args)) {
   const c = compareVerdicts(here, there);
   for (const d of c.differ) console.log(`DIFFERS ${d.name}\n    this PC: ${d.here}\n    GitHub:  ${d.there}`);
   const failing = [...here.verdicts.values()].filter(isFailure).length;
-  fs.appendFileSync(path.join(STORE, 'pairs.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), job: opts.job, only: opts.only || null, commit, run: theirs.databaseId, same: c.same.length, differ: c.differ.map((d) => d.name), failing })}\n`);
-  console.log(`github-twin: ${title}: ${c.same.length} verdict(s) agree, ${c.differ.length} differ; ${failing} of this PC's are failures (${theirs.url})`);
+  const caught = [...here.verdicts.values()].filter(isCaught).length;
+  fs.appendFileSync(path.join(store, 'pairs.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), job: opts.job, only: opts.only || null, commit, run: theirs.databaseId, same: c.same.length, differ: c.differ.map((d) => d.name), failing, caught })}\n`);
+  console.log(`github-twin: ${title}: ${c.same.length} verdict(s) agree, ${c.differ.length} differ; ${failing} of this PC's are failures, ${caught} are planted faults that were caught (${theirs.url})`);
   return c.differ.length ? 1 : 0;
 }
 
@@ -488,4 +549,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { JOBS, MAX_MACHINES, faultJobs, partsOf, mergeParts, faultVerdicts, start, whyNotNow, waitFor, uncompared, compare, readPairs, busyMachines, isClean, isFailure, resultLines, readResult, junit, serverVerdicts, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };
+module.exports = { JOBS, MAX_MACHINES, AT_ONCE, machinesOf, theirResult, limitMs, faultJobs, failedLines, partsOf, mergeParts, faultVerdicts, start, whyNotNow, waitFor, uncompared, compare, readPairs, busyMachines, isClean, isFailure, isCaught, resultLines, readResult, junit, serverVerdicts, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };

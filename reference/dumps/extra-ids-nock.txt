@@ -1,0 +1,41 @@
+# CR-19a (Nock 0.1.0): what suite/nock registers and ships; nock is the mod ID of suite/nock (gradle.properties),
+# not in reference/modlist.csv until it is installed.
+# items (suite/nock/src/main/java/dev/acemagex/nock/item/NockItems.java); nock:bow is a data component type
+nock:rough_bow
+nock:drawknife
+nock:bow
+# CR-19b (0.2.0): the finished bow and its string (the string's recipe has the same name); nock:shot is a data component type
+nock:longbow
+nock:bowstring
+nock:shot
+# the block, its item and its block entity type (stick/NockBlocks.java); its pick scene has the same name
+nock:tillering_stick
+# the item tag (data/nock/tags/item/scrapers.json) and the loot table (data/nock/loot_table/gameplay/cracked_bow.json)
+nock:scrapers
+nock:bowstrings
+nock:gameplay/cracked_bow
+# sounds (stick/NockSounds.java)
+nock:creak
+nock:crack
+nock:scrape
+nock:notch
+nock:full_draw
+nock:laid
+nock:string_on
+nock:string_off
+# CR-18 (0.3.0): the arrows (suite/nock/src/main/java/dev/acemagex/nock/arrow/). nock:arrow is the item, the entity type, the pick scene and the
+# sequence; nock:made a data component type; nock:true the step type; nock:fletch the outcome type; nock:fletching_table the target file
+nock:arrow
+nock:made
+nock:true
+nock:fletch
+nock:fletching_table
+# item tags and the data maps of the same names (data/nock/tags/item/, data/nock/data_maps/item/)
+nock:arrowheads
+nock:arrow_woods
+nock:fletchings
+# the block tag (data/nock/tags/block/arrow_tables.json)
+nock:arrow_tables
+nock:arrow_tap
+nock:arrow_settles
+nock:arrow_breaks

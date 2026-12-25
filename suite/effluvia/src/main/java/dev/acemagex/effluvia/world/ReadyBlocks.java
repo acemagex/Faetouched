@@ -6,7 +6,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Blocks read and written without ever waiting for a chunk. Server thread only. */
-final class ReadyBlocks {
+public final class ReadyBlocks {
 
     private ReadyBlocks() {
     }
@@ -17,6 +17,10 @@ final class ReadyBlocks {
      * is finished. The chunks beside it count because a write here makes the game read the blocks around it.
      */
     static BlockState at(final ServerLevel level, final BlockPos pos) {
-        return level.isOutsideBuildHeight(pos) || !level.getChunkSource().isPositionTicking(ChunkPos.asLong(pos)) ? null : level.getBlockState(pos);
+        return level.isOutsideBuildHeight(pos) || !ticks(level, ChunkPos.asLong(pos)) ? null : level.getBlockState(pos);
+    }
+
+    public static boolean ticks(final ServerLevel level, final long chunk) {
+        return level.getChunkSource().isPositionTicking(chunk);
     }
 }

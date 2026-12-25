@@ -61,6 +61,21 @@ public final class StintData {
         return Optional.ofNullable(sequences.get(id));
     }
 
+    /**
+     * 0.14.0: a message for each target file whose sequence has a step on its way out ({@code stint:recall}). A sequence no
+     * target names is left alone: a pack keeps one for the stints already begun on it.
+     */
+    public List<String> deprecated() {
+        final List<String> out = new ArrayList<>();
+        for (final TargetFile t : targets.values()) {
+            final SequenceFile s = sequences.get(t.sequence());
+            if (s != null && s.steps().stream().anyMatch(d -> d.typeId().equals(dev.acemagex.stint.step.RecallStep.ID))) {
+                out.add("target " + t.id() + ": its sequence " + s.id() + " has a stint:recall step, which is deprecated since 0.14.0 and goes in a later version");
+            }
+        }
+        return out;
+    }
+
     /** The messages of every file refused in this load. */
     public List<String> refused() {
         return refused;
@@ -68,7 +83,13 @@ public final class StintData {
 
     public static StintData readAll(final Map<ResourceLocation, JsonElement> targetFiles, final Map<ResourceLocation, JsonElement> sequenceFiles,
                                     final Readers.Env env, final Consumer<String> log) {
-        final List<String> refused = new ArrayList<>();
+        return readAll(targetFiles, sequenceFiles, List.of(), env, log);
+    }
+
+    /** As above; {@code unread} holds a message for each file that could not be read at all, refused before the others. */
+    public static StintData readAll(final Map<ResourceLocation, JsonElement> targetFiles, final Map<ResourceLocation, JsonElement> sequenceFiles,
+                                    final List<String> unread, final Readers.Env env, final Consumer<String> log) {
+        final List<String> refused = new ArrayList<>(unread);
         final Map<ResourceLocation, SequenceFile> sequences = new TreeMap<>();
         for (final Map.Entry<ResourceLocation, JsonElement> e : new TreeMap<>(sequenceFiles).entrySet()) {
             final DataResult<SequenceFile> r = Readers.sequence(e.getKey(), e.getValue(), env);
@@ -98,10 +119,21 @@ public final class StintData {
                 refused.add("target " + t.id() + ": its sequence " + s.id() + " has a live session, which is played on a heddle:zone, not on " + t.spec().kind());
                 continue;
             }
+            // 0.14.0: doing nothing never ends a live session
+            if (t.session().idleTicks().isPresent() && s.steps().stream().anyMatch(d -> d.typeId().equals(LIVE_SESSION))) {
+                refused.add("target " + t.id() + ": its sequence " + s.id() + " has a live session, which has no idle time (\"session\".\"idle_ticks\")");
+                continue;
+            }
             // 0.11.0: a finish takes the target's blocks one by one: a zone's are never taken, and an entity has none
             if (s.finish().isPresent() && (t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone"))
                     || t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity")))) {
                 refused.add("target " + t.id() + ": its sequence " + s.id() + " has a \"finish\", which is for a target made of blocks, not " + t.spec().kind());
+                continue;
+            }
+            // 0.18.0: a flaw is hidden in blocks: a zone or an entity has no face to sound, and the step would never end
+            if (s.steps().stream().anyMatch(d -> d.typeId().equals(dev.acemagex.stint.step.SoundStep.ID)) && (t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone"))
+                    || t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity")))) {
+                refused.add("target " + t.id() + ": its sequence " + s.id() + " has a stint:sound step, which is for a target made of blocks, not " + t.spec().kind());
                 continue;
             }
             if (t.ore()) {
