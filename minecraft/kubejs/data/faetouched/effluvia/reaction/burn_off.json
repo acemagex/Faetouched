@@ -31,5 +31,9 @@
   "burst": {
     "particle": "minecraft:flame",
     "count": 8
+  },
+  "rig": {
+    "block": "minecraft:fire",
+    "floor": "minecraft:netherrack"
   }
 }

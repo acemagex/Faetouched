@@ -35,6 +35,7 @@ public final class DefinitionReader {
     static final List<String> FACES = List.of("up", "down", "north", "east", "south", "west");
     static final int BLEACH_REACH = 4;
     static final int SENSOR_EVERY_MIN = 20;
+    private static final int RIG_CELLS = 4;
     private static final int MANY = 1_000_000;
     private static final int HEIGHT = 4096;
     private static final int LAYERS = CellAccess.MAX_LAYERS;
@@ -89,7 +90,7 @@ public final class DefinitionReader {
             gases.put(g.id(), g);
         }
         if (!foreign.isEmpty()) {
-            warnings.add("the cloud blocks of these gases are not Effluvia's, so they do not wake its engine: " + String.join(", ", foreign));
+            warnings.add("the cloud blocks of these gases are not Effluvia's, so it leaves them alone: " + String.join(", ", foreign));
         }
         final List<Reaction> reactions = each(files, "reaction", this::reaction);
         final List<Intake> intakes = each(files, "intake", this::intake);
@@ -241,8 +242,36 @@ public final class DefinitionReader {
         }
         final String vibration = !v.has("vibration") ? null : v.isFalse("vibration") ? Reaction.SILENT : known(v, "vibration", Kind.EVENT);
         final int bleach = v.has("bleach_radius") ? v.whole("bleach_radius", 1, BLEACH_REACH) : 0;
+        final Reaction.Rig rig = v.has("rig") ? v.object("rig", s -> rig(s, with.isEmpty())) : null;
         return new Reaction(id, v.whole("order", -MANY, MANY), gas, with, when, minLayers, chance, consume, consumeOther, result, burst,
-                v.flag("skip_ultrawarm"), vibration, bleach);
+                v.flag("skip_ultrawarm"), vibration, bleach, rig);
+    }
+
+    private Reaction.Rig rig(final JsonView v, final boolean alone) {
+        final List<String> named = Stream.of("gas", "block", "fluid").filter(v::has).toList();
+        if (named.size() > 1) {
+            v.fault("", "can name only one of gas, block, fluid");
+        } else if (alone) {
+            Stream.of("gas", "block", "fluid", "floor", "cells").filter(v::has).limit(1).forEach(k -> v.fault(k, "is for a rule with partners"));
+        }
+        for (final String[] pair : new String[][] {{"state", "block"}, {"layers", "gas"}}) {
+            if (v.has(pair[0]) && !v.has(pair[1])) {
+                v.fault(pair[0], "needs " + pair[1]);
+            }
+        }
+        final Reaction.Partner partner = switch (named.isEmpty() ? "" : named.getFirst()) {
+            case "gas" -> new Reaction.OfGas(gasNamed(v, "gas"));
+            case "fluid" -> new Reaction.OfFluid(standing(v, "fluid"), true);
+            case "block" -> {
+                final Map<String, String> state = v.has("state") ? v.state("state") : null;
+                final Reaction.OfBlock b = new Reaction.OfBlock(known(v, "block", Kind.BLOCK), state == null ? Map.of() : state, false);
+                hasState(v, "state", b.ref(), b.state());
+                yield b;
+            }
+            default -> null;
+        };
+        return new Reaction.Rig(partner, v.has("floor") ? known(v, "floor", Kind.BLOCK) : null, v.whole("layers", 1, LAYERS, 0),
+                v.whole("cells", 1, RIG_CELLS, 1), v.has("expect") ? v.line("expect") : null);
     }
 
     private Reaction.Partner partner(final JsonView v, final String gas) {
