@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "at": [
+    "mypack:frame"
+  ],
+  "takes": "mypack:egg",
+  "stages": [
+    {
+      "name": "egg",
+      "look": {
+        "model": "mypack:block/egg"
+      }
+    }
+  ]
+}

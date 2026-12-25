@@ -17,7 +17,7 @@ public interface GeoHook {
     /** Draws the prop; false when it could not (its files are missing), so the block model is drawn instead. */
     boolean draw(PoseStack pose, MultiBufferSource buffers, Draw draw);
 
-    /** Forgets the props not drawn this frame (their animation state). */
+    /** Forgets the props not drawn this frame (their animation state). Once the whole frame is drawn: a portal draws the scenes more than once in it. */
     void endFrame();
 
     /** Forgets every prop (the level changed). */

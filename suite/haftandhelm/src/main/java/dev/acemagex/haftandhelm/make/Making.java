@@ -89,6 +89,13 @@ public final class Making {
         return shapes(catalog, pieces).map(build::lacks).orElse(List.of());
     }
 
+    /** What would go at that place of the build: one item of each piece file that fits there, then the rest of them. */
+    public List<ItemStack> fitting(final Catalog catalog, final Build build, final String place) {
+        final List<List<ItemStack>> all = catalog.pieces().values().stream().filter(p -> p.place().equals(place) && build.takes(place, p.shape()))
+                .map(p -> p.items().all().stream().map(ItemStack::new).filter(s -> catalog.pieceOf(s).filter(its -> its == p).isPresent()).toList()).toList();
+        return Stream.concat(all.stream().flatMap(items -> items.stream().limit(1)), all.stream().flatMap(items -> items.stream().skip(1))).toList();
+    }
+
     // ---- together ----
 
     /**

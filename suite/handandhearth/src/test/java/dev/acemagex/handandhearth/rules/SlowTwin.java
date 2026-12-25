@@ -29,7 +29,11 @@ final class SlowTwin {
         final Map<String, Long> pools = new HashMap<>();
         station.pools().forEach((name, p) -> pools.put(name, from.pools().containsKey(name) ? from.pools().get(name) : 0));
         final List<Work> slots = new ArrayList<>();
-        for (final Optional<Work> w : from.slots()) slots.add(w.isPresent() ? tidied(w.get()) : started());
+        for (final Optional<Work> w : from.slots()) {
+            // what no file knows any more counts as none where something begins by itself
+            final boolean none = w.isEmpty() || stage(w.get()) == null && started() != null;
+            slots.add(none ? started() : tidied(w.get()));
+        }
         final List<Turn> turns = new ArrayList<>();
 
         for (long t = 0; t < ticks; t++) {

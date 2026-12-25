@@ -111,6 +111,11 @@
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
     },
     {
+      "name": "make-fits",
+      "says": "What is still lacking is told with the items that fit there, as the piece files have them.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
       "name": "make-kept",
       "says": "The pieces are saved and sent in the tool as the stacks they are, and read again the same.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/MadeOf.java"
