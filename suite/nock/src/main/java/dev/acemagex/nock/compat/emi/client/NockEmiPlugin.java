@@ -5,8 +5,10 @@ import dev.acemagex.nock.Nock;
 import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.arrow.Fittings;
 import dev.acemagex.nock.arrow.Made;
+import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
+import dev.acemagex.nock.rules.Effect;
 import dev.acemagex.nock.rules.Figures;
 import dev.acemagex.nock.rules.Flight;
 import dev.acemagex.nock.rules.Limbs;
@@ -15,26 +17,33 @@ import dev.acemagex.nock.stick.NockBlocks;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
+import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 
 /**
  * Nock's pages in EMI, which finds this class through its annotation; nothing of Nock's names it, so without EMI it is never loaded. A page for each
- * step that no recipe file holds: carving, tillering, stringing and the arrows. The counts are those of the shipped files (a test compares them). A
- * fault is logged and leaves EMI without these pages.
+ * step that no recipe file holds: carving, tillering, stringing and the arrows; and one for what each part of an arrow does. The counts are those of the
+ * shipped files (a test compares them). A fault is logged and leaves EMI without these pages.
  */
 @EmiEntrypoint
 public final class NockEmiPlugin implements EmiPlugin {
@@ -94,7 +103,12 @@ public final class NockEmiPlugin implements EmiPlugin {
                 final Bow bow = s.get(NockItems.BOW.get());
                 return bow != null && bow.tillered(Figures.PLACEHOLDER);
             }));
+            // and so are a longbow and one without its string
+            registry.setDefaultComparison(NockItems.LONGBOW.get(), Comparison.compareData(s -> s.get(NockItems.UNSTRUNG.get()) != null));
             for (final Step s : all) registry.addRecipe(new StepRecipe(s.arrows() ? arrows : bows, s));
+            parts(registry, "head", "nock.emi.as_head", Fittings.ARE_HEADS, id -> Fittings.head(id).does());
+            parts(registry, "wood", "nock.emi.as_wood", Fittings.ARE_WOODS, id -> Fittings.wood(id).does());
+            parts(registry, "feathers", "nock.emi.as_feathers", Fittings.ARE_FEATHERS, id -> Fittings.feathers(id).does());
         } catch (final RuntimeException | LinkageError e) {
             LOG.error("Nock: its pages could not be given to EMI, which goes on without them", e);
         }
@@ -106,16 +120,32 @@ public final class NockEmiPlugin implements EmiPlugin {
         return tab;
     }
 
+    /** What each thing that may be one part of an arrow does as that part: a page of EMI's own kind for all that do the same. The figures came from the server before EMI asks. */
+    private static void parts(final EmiRegistry registry, final String part, final String says, final TagKey<Item> tag, final Function<ResourceLocation, List<Effect>> does) {
+        final Stream<ResourceLocation> items = StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(tag).spliterator(), false).map(h -> BuiltInRegistries.ITEM.getKey(h.value()));
+        alike(items, does).forEach((effects, ids) -> registry.addRecipe(new EmiInfoRecipe(
+                ids.stream().<EmiIngredient>map(id -> EmiStack.of(BuiltInRegistries.ITEM.get(id))).toList(),
+                Stream.concat(Stream.of(Component.translatable(says)), effects.stream().map(f -> Component.translatable(f.key(), f.percent() + "%"))).<Component>map(c -> c).toList(),
+                Nock.id("/part/" + part + "/" + ids.getFirst().getNamespace() + "/" + ids.getFirst().getPath()))));
+    }
+
+    /** Those that do the same together, in the order they came. */
+    static <T> Map<List<Effect>, List<T>> alike(final Stream<T> parts, final Function<T, List<Effect>> does) {
+        return parts.collect(Collectors.groupingBy(does, LinkedHashMap::new, Collectors.toList()));
+    }
+
     private static List<Step> steps() {
         final EmiIngredient knife = EmiIngredient.of(NockItems.SCRAPERS);
         final EmiStack stick = EmiStack.of(NockBlocks.TILLERING_STICK.get());
         final EmiStack rough = EmiStack.of(NockItems.ROUGH_BOW.get());
         final List<EmiStack> tillered = tillered();
+        final ItemStack longbow = NockItems.longbow(new Shot(1, 0.95));
         return List.of(
                 new Step(false, "rough_out", List.of(EmiStack.of(NockItems.BOW_STAVE.get())), List.of(knife), List.of(rough), "nock.emi.rough_out"),
                 new Step(false, "tiller", List.of(rough), List.of(knife, stick), tillered, "nock.emi.tiller"),
                 new Step(false, "string", List.of(EmiIngredient.of(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(each(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(stick),
                         Stream.of(0.95, 0.75, 0.45).map(trueness -> EmiStack.of(NockItems.longbow(new Shot(1, trueness)))).toList(), "nock.emi.string"),
+                new Step(false, "string_again", List.of(EmiStack.of(LongbowItem.withoutString(longbow)), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(stick), List.of(EmiStack.of(longbow)), "nock.emi.string_again"),
                 new Step(true, "arrow", Stream.of(Fittings.ARE_HEADS, Fittings.ARE_WOODS, Fittings.ARE_FEATHERS).map(tag -> EmiIngredient.of(tag, OF_EACH)).toList(), List.of(),
                         IntStream.rangeClosed(Flight.TRUE, Flight.CROOKED).mapToObj(NockEmiPlugin::sheaf).toList(), "nock.emi.fletch"));
     }
@@ -136,7 +166,7 @@ public final class NockEmiPlugin implements EmiPlugin {
 
     /** A bow that bears a full draw and is no truer than this: two of its parts are left stiffer and stiffer, as a bowyer leaves them who stops too soon. */
     static Bow bent(final double trueness, final Figures f) {
-        Bow bow = new Bow(new Limbs(Collections.nCopies(Limbs.PARTS, 1.0)), 0, 1);
+        Bow bow = new Bow(Limbs.even(1), 0, 1);
         for (int k = 1; k <= 100 && bow.trueness(f) > trueness; k++) {
             final double stiff = 1 + k / 100.0;
             bow = new Bow(new Limbs(IntStream.range(0, Limbs.PARTS).mapToObj(i -> i == 1 || i == 6 ? stiff : 1.0).toList()), 0, 1);

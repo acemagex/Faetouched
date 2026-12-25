@@ -3,7 +3,7 @@ title: Blockbench Setup, MCP & Editor Sharing
 summary: Installing Blockbench and the MCP plugin, navigating tool quirks, running isolated profile copies, and sharing the editor safely across agents and humans.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-25
 covers:
   - .mcp.json
   - art/blockbench/README.md
@@ -50,7 +50,7 @@ relates_to:
 
 ## Parallel Profile Copies
 
-Run isolated Blockbench instances with `Blockbench.exe --userData <folder>` (parsed before the single-instance lock). Copy `%APPDATA%\Blockbench` to inherit plugins, assign each copy a unique **Settings > General > MCP Server Port** (press **Enter** — Tab does not save — then close cleanly and restart), and immediately run **File > Recent > Clear Recent Files** so an isolated agent copy cannot click into live repo models.
+Run isolated Blockbench instances with `Blockbench.exe --userData <folder>` (parsed before the single-instance lock). Copy `%APPDATA%\Blockbench` to inherit plugins, assign each copy a unique **Settings > General > MCP Server Port** (press **Enter** — Tab does not save — then close cleanly and restart), and immediately run **File > Recent > Clear Recent Files** so an isolated agent copy cannot click into live repo models. Set each port with only that copy running: every window is titled "Blockbench", and a copy whose port is already taken starts no MCP server and says nothing.
 
 Scripts can render PNG views directly over HTTP against a copy's MCP port (see `prototypes/blockbench-bench/render-views.js`, which reads base64 transparent PNGs from `set_camera_angle`).
 
