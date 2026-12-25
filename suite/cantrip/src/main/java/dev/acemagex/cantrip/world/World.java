@@ -8,6 +8,7 @@ import dev.acemagex.cantrip.data.Nature;
 import dev.acemagex.cantrip.engine.Arena;
 import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.Combatant;
+import dev.acemagex.cantrip.engine.Model;
 import dev.acemagex.cantrip.engine.Services;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.piece.Rereader;
@@ -87,6 +88,9 @@ public final class World {
         this.mirror = new StatusMirror(this);
         battle.onStatus(mirror::changed);
         battle.onZone(arena::show);
+        battle.onEvent(x -> {
+            if (x.kind() == Model.EventKind.BREAK) x.target().flatMap(this::living).ifPresent(b -> Shows.broken(level, Aim.middle(b), x.record(), x.fields().element().orElseThrow()));
+        });
         battle.onHit(h -> {
             if (!h.hit().minion()) struck(h.hit().record().caster(), h.target());
         });

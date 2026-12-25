@@ -128,6 +128,14 @@ public final class Harness {
         final Map<UUID, Stand> stands = new TreeMap<>();
         Stand caster;
         int summoned;
+        /** What the arena was told each bolt and line came to: its kind and whom it acts on, or how far off it ended. */
+        final List<String> landed = new ArrayList<>();
+        final List<Delivery> delivered = new ArrayList<>();
+
+        @Override
+        public void landed(final Delivery.Kind kind, final CastRecord record, final List<UUID> on, final Vec3 at) {
+            landed.add(kind + " " + (on.isEmpty() ? "at " + Math.round(at.length()) : String.join(" ", on.stream().map(id -> stands.get(id).name).toList())));
+        }
 
         public Stand add(final Stand s) {
             stands.put(s.id, s);
@@ -173,6 +181,7 @@ public final class Harness {
 
         @Override
         public void deliver(final Delivery d, final Consumer<Landing> landed) {
+            delivered.add(d);
             final Stand shooter = stands.get(d.caster());
             final Vec3 from = d.from().orElse(shooter == null ? Vec3.ZERO : shooter.pos);
             final Optional<Vec3> aim = aimOf(d);
