@@ -281,18 +281,24 @@ public final class TrellisReaders {
         final String defence = o.has("defense_multiplier") ? "defense_multiplier" : "defence_multiplier";
         final Set<Mechanic> intro = EnumSet.noneOf(Mechanic.class);
         if (o.has("introduces")) {
-            for (final JsonElement m : array(o, "introduces")) intro.add(enumOf(Mechanic.class, m.getAsString(), "mechanic"));
+            for (final JsonElement m : array(o, "introduces")) {
+                if (!m.isJsonPrimitive()) throw new Refused("introduces must list words");
+                intro.add(enumOf(Mechanic.class, m.getAsString(), "mechanic"));
+            }
         }
         final Map<String, Integer> wmix = mix(o, "weeds", weeds.keySet(), "weed");
         final Map<String, Integer> pmix = mix(o, "pests", pests.keySet(), "pest");
         if (!wmix.isEmpty() && !o.has("weed_interval")) throw new Refused("weeds with no weed_interval");
         if (!pmix.isEmpty() && (!o.has("pest_interval") || !o.has("pest_cap"))) throw new Refused("pests with no pest_interval or pest_cap");
+        // looked at with a mix or without one: a number written for a mix that was forgotten is not passed over
+        final double weedEvery = o.has("weed_interval") ? seconds(o, "weed_interval") : 0;
+        final double pestEvery = o.has("pest_interval") ? seconds(o, "pest_interval") : 0;
+        final int pestCap = o.has("pest_cap") ? intIn(o, "pest_cap", 1, 64) : 0;
         final double mult = o.has(defence) ? number(o, defence) : 3;
         if (mult < 1) throw new Refused(defence + " below 1");
         if (mult > MOST_DEFENCE) throw new Refused(defence + " above " + MOST_DEFENCE);
         return new TierDef(intIn(o, "tier", 1, 11), intro, seconds(o, "timer"), intIn(o, "rounds", 1, 11), wmix,
-                wmix.isEmpty() ? 0 : seconds(o, "weed_interval"), pmix, pmix.isEmpty() ? 0 : seconds(o, "pest_interval"),
-                pmix.isEmpty() ? 0 : intIn(o, "pest_cap", 1, 64), mult, o.has("board") ? board(object(o.get("board")), base) : base);
+                wmix.isEmpty() ? 0 : weedEvery, pmix, pmix.isEmpty() ? 0 : pestEvery, pmix.isEmpty() ? 0 : pestCap, mult, o.has("board") ? board(object(o.get("board")), base) : base);
     }
 
     static Settings settings(final JsonElement e) {
@@ -376,7 +382,8 @@ public final class TrellisReaders {
     }
 
     static void format(final JsonObject o) {
-        if (!o.has("format") || o.get("format").getAsDouble() != 1) throw new Refused("format must be 1");
+        final JsonElement f = o.get("format");
+        if (f == null || !f.isJsonPrimitive() || !f.getAsJsonPrimitive().isNumber() || f.getAsDouble() != 1) throw new Refused("format must be 1");
     }
 
     static String string(final JsonObject o, final String key) {

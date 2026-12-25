@@ -17209,6 +17209,61 @@
                      }
     },
     {
+        "name":  "Snag",
+        "mod_ids":  [
+                        "snag"
+                    ],
+        "version":  "0.1.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "snag-0.1.0.jar",
+        "description":  "Notices every hitch while you play and says in plain words what the game was doing, and which mod, when the evidence shows it.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
+    },
+    {
         "name":  "Sodium",
         "mod_ids":  [
                         "sodium"

@@ -150,12 +150,17 @@ class ReadersTest {
         assertTrue(any(l.refused(), "tier trellis_test:tier2: introduces must be a list"), l.refused().toString());
         assertTrue(any(l.refused(), "species trellis_test:bad: not an object"), l.refused().toString());
         assertTrue(any(l.refused(), "pairs trellis_test:odd: "), l.refused().toString());
-        // Gson's own exception, not the reader's: a format that is no number
-        final TrellisReaders.Files h = TestData.files();
-        h.pairs().put(TestData.id("wordy"), JsonParser.parseString("{\"format\":\"one\",\"pairs\":[]}"));
-        final TrellisReaders.Loaded w = TrellisReaders.read(h);
-        assertTrue(any(w.refused(), "pairs trellis_test:wordy: "), w.refused().toString());
-        assertEquals(7, w.data().pairs().all().size());
+        // a format that is no number is refused by its name, and so is one that only looks like the right one
+        for (final String format : List.of("\"one\"", "\"1\"", "[1]", "{}", "null", "true")) {
+            final TrellisReaders.Files h = TestData.files();
+            h.pairs().put(TestData.id("wordy"), JsonParser.parseString("{\"format\":" + format + ",\"pairs\":[]}"));
+            final TrellisReaders.Loaded w = TrellisReaders.read(h);
+            assertTrue(any(w.refused(), "pairs trellis_test:wordy: format must be 1"), format + ": " + w.refused());
+            assertEquals(7, w.data().pairs().all().size());
+        }
+        final TrellisReaders.Files i = TestData.files();
+        i.tiers().get(TestData.id("tier2")).getAsJsonObject().add("introduces", JsonParser.parseString("[{}]"));
+        assertTrue(any(TrellisReaders.read(i).refused(), "tier trellis_test:tier2: introduces must list words"));
         // a good pair before a malformed one: the whole file is left out, the good pair included
         final TrellisReaders.Files g = TestData.files();
         g.pairs().put(TestData.id("mixed"), JsonParser.parseString("{\"format\":1,\"pairs\":["
@@ -224,6 +229,12 @@ class ReadersTest {
             for (final String key : List.of("refill", "eat_seconds", "water_boost")) refusedAt("settings", "settings", key, huge, most);
         }
         refusedAt("weed", "creepvine", "format", 1.7, "");
+        // tier 1 has neither weeds nor pests: what is written for them is looked at all the same
+        for (final String key : List.of("weed_interval", "pest_interval")) {
+            refusedAt("tier", "tier1", key, 1e300, most);
+            refusedAt("tier", "tier1", key, 0.02, " must be at least 0.05");
+        }
+        refusedAt("tier", "tier1", "pest_cap", 9999, " must be 1 to 64");
         // the control: the least growth is read, and is a step
         final TrellisReaders.Files f = TestData.files();
         f.species().get(TestData.id("dewcap")).getAsJsonObject().addProperty("growth", 0.05);
