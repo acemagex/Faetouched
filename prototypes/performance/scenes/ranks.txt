@@ -1,0 +1,42 @@
+# New land with the rank of some threads changed while flying, in the order A B B A within one run. Read it with alternate.js.
+# First Flywheel's helper threads: rank 3 as they come, against 10, the render thread's own. If the render thread waits for helpers
+# that get no processor, the higher rank must take the hitches away. Then the server thread: 4 as ModernFix sets it, against 8, as
+# the game itself does. --world base. About 11 minutes.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+forward on
+sprint on
+repeat 6
+priority 3 Flywheel Task Executor
+measure fly-low 10
+priority 10 Flywheel Task Executor
+measure fly-high 10
+measure fly-high 10
+priority 3 Flywheel Task Executor
+measure fly-low 10
+end
+forward off
+sprint off
+cmd tp @s -300 230 3000
+look 90 20
+settle 60
+sleep 5
+forward on
+sprint on
+repeat 6
+priority 4 Server thread
+measure server-low 10
+priority 8 Server thread
+measure server-high 10
+measure server-high 10
+priority 4 Server thread
+measure server-low 10
+end
+forward off
+sprint off
+quit

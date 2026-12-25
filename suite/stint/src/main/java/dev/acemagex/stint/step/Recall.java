@@ -60,6 +60,14 @@ public final class Recall {
         return n <= 0 ? show : flashStart(show, n - 1, flash, gap) + flash;
     }
 
+    /**
+     * A frame's game time. The partial tick is cast first: a long plus a float is a float, which loses the fraction in an
+     * old world (from 2^23 ticks) and then steps by 2 ticks (from 2^24).
+     */
+    public static double time(final long gameTime, final float partialTick) {
+        return gameTime + (double) partialTick;
+    }
+
     /** Which flash is lit at a game time (ticks with the partial tick), or -1 between flashes, before and after. */
     public static int litAt(final double time, final long show, final int n, final int flash, final int gap) {
         if (n <= 0 || time < show) return -1;

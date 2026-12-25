@@ -1,0 +1,203 @@
+# spark's background profiler on and off, and Flywheel's helpers at rank 3 and 7, in all four pairs, over new land: beside eight busy threads,
+# on a quiet computer, and beside sixteen, where the game may stand still. About 13 minutes.
+#   node load.js 8,16 18 --when <work>/client/perf.marker -- node run.js <label> scenes/cross.txt --world base --minutes 16
+#   node pieces.js <label> --on x8-sparklow --off x8-low, and --on x8-sparkhigh --off x8-high; the same with x0 and x16
+# Written by make-cross.js: change it there.
+marker off
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 5
+forward on
+sprint on
+measure warm 15
+marker on
+sleep 3
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 3 Flywheel Task Executor
+sleep 2
+measure x8-sparklow 10
+cmd spark profiler cancel
+sleep 1
+priority 3 Flywheel Task Executor
+sleep 2
+measure x8-low 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 7 Flywheel Task Executor
+sleep 2
+measure x8-sparkhigh 10
+cmd spark profiler cancel
+sleep 1
+priority 7 Flywheel Task Executor
+sleep 2
+measure x8-high 10
+cmd spark profiler cancel
+sleep 1
+priority 7 Flywheel Task Executor
+sleep 2
+measure x8-high 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 7 Flywheel Task Executor
+sleep 2
+measure x8-sparkhigh 10
+cmd spark profiler cancel
+sleep 1
+priority 3 Flywheel Task Executor
+sleep 2
+measure x8-low 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 3 Flywheel Task Executor
+sleep 2
+measure x8-sparklow 10
+cmd spark profiler cancel
+sleep 1
+priority 7 Flywheel Task Executor
+sleep 2
+measure x8-high 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 7 Flywheel Task Executor
+sleep 2
+measure x8-sparkhigh 10
+cmd spark profiler cancel
+sleep 1
+priority 3 Flywheel Task Executor
+sleep 2
+measure x8-low 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 3 Flywheel Task Executor
+sleep 2
+measure x8-sparklow 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 3 Flywheel Task Executor
+sleep 2
+measure x8-sparklow 10
+cmd spark profiler cancel
+sleep 1
+priority 3 Flywheel Task Executor
+sleep 2
+measure x8-low 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 7 Flywheel Task Executor
+sleep 2
+measure x8-sparkhigh 10
+cmd spark profiler cancel
+sleep 1
+priority 7 Flywheel Task Executor
+sleep 2
+measure x8-high 10
+marker off
+sleep 5
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 3 Flywheel Task Executor
+sleep 2
+measure x0-sparklow 12
+cmd spark profiler cancel
+sleep 1
+priority 3 Flywheel Task Executor
+sleep 2
+measure x0-low 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 7 Flywheel Task Executor
+sleep 2
+measure x0-sparkhigh 12
+cmd spark profiler cancel
+sleep 1
+priority 7 Flywheel Task Executor
+sleep 2
+measure x0-high 12
+cmd spark profiler cancel
+sleep 1
+priority 7 Flywheel Task Executor
+sleep 2
+measure x0-high 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 7 Flywheel Task Executor
+sleep 2
+measure x0-sparkhigh 12
+cmd spark profiler cancel
+sleep 1
+priority 3 Flywheel Task Executor
+sleep 2
+measure x0-low 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 3 Flywheel Task Executor
+sleep 2
+measure x0-sparklow 12
+marker on
+sleep 3
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 3 Flywheel Task Executor
+sleep 2
+measure x16-sparklow 10
+cmd spark profiler cancel
+sleep 1
+priority 3 Flywheel Task Executor
+sleep 2
+measure x16-low 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 7 Flywheel Task Executor
+sleep 2
+measure x16-sparkhigh 10
+cmd spark profiler cancel
+sleep 1
+priority 7 Flywheel Task Executor
+sleep 2
+measure x16-high 10
+cmd spark profiler cancel
+sleep 1
+priority 7 Flywheel Task Executor
+sleep 2
+measure x16-high 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 7 Flywheel Task Executor
+sleep 2
+measure x16-sparkhigh 10
+cmd spark profiler cancel
+sleep 1
+priority 3 Flywheel Task Executor
+sleep 2
+measure x16-low 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+priority 3 Flywheel Task Executor
+sleep 2
+measure x16-sparklow 10
+marker off
+forward off
+sprint off
+sleep 2
+quit
