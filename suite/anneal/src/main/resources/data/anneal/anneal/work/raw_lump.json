@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "metal": "anneal:iron",
+  "blank": "anneal:raw_lump",
+  "look": "anneal:raw_lump",
+  "result": { "item": "anneal:blade_blank" },
+  "blows": 6,
+  "chill": 20,
+  "burn": { "limit": 100, "warn": 40, "leaves": [ { "item": "minecraft:iron_nugget", "count": 3 } ] },
+  "crack": { "limit": 4, "warn": 3, "leaves": [ { "item": "minecraft:iron_nugget", "count": 9 } ] },
+  "forging": { "heats": 1, "per_heat": 0.1, "per_crack": 0.15, "burnt": 0.4 }
+}

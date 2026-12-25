@@ -57,7 +57,7 @@ public final class SmithsAnvilBlock extends StationBlock {
     /** A press of the attack key: a blow with a hammer; with anything else the smith is done here, and the anvil can be broken. */
     @Override
     protected void attack(final BlockState state, final Level level, final BlockPos pos, final Player player) {
-        if (!(player instanceof ServerPlayer server)) return;
+        if (!(player instanceof ServerPlayer server) || machine(server)) return;
         if (player.getMainHandItem().is(AnnealItems.HAMMERS)) Visits.strike(server, pos);
         else Visits.end(server, pos);
     }

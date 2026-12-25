@@ -3,7 +3,7 @@ title: "Heddle Services: Zone Watches, Worn Equipment & Unused Right-Click"
 summary: "Non-chunk-loading ZoneWatches with DisturbanceCause, Worn equipment (Curios hook), and UnusedUseEvent fresh-press reporting."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/zone/**
   - suite/heddle/src/main/java/dev/acemagex/heddle/worn/**
@@ -30,7 +30,7 @@ watch.stop();                                          // when the stint ends
 - **A mod's own cause** (0.11.0): `HeddleApi.zoneWatches().noteCause(level, pos, key, by, ticks)` notes a cause under the mod's own key (a gas mod's `effluvia:gas`), and a change found there while the note lives is reported as `OTHER`, its key in `d.key()` (empty for every other cause). Note it **before** you change the block, in the same tick: a change made with neighbour updates is compared at once, so a note made after it is too late. The note lives through the tick it is made in and `ticks` more (1 to 20); it covers a change made in that tick (compared at once, or at the tick's end), and a later change only if it is seen while the note lives (at once with neighbour updates; a change with none may be found by the slow check after the note has gone). A later note at the position replaces it, a mob's griefing guess included unless `mob_guess_yields` is on.
 - **One change, one notice:** after a notice the found state is what is expected there.
 - **Entities are no intrusion:** an entity walking through or standing in the zone is never a notice.
-- **Not saved:** a watch ends with the server; watch again after a restart and compare what you expect yourself on resume.
+- **Not saved:** a watch ends with the server, or when its level is unloaded; watch again after a restart and compare what you expect yourself on resume.
 - **Refusing placement** in a zone is not part of a watch: a holder that wants it registers a touch guard for `PLACE`.
 
 ## What an entity wears

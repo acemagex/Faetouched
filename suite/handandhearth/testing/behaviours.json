@@ -269,6 +269,26 @@
       "name": "site-reaps",
       "says": "what has grown is made and given once, whatever whoever hears of it does with the block or the thing; what grew by a file that is gone makes room",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
+    },
+    {
+      "name": "stores-told",
+      "says": "whoever asks a station for its pools and its levels has them as they were a second ago at the most, with nobody having looked at it",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
+    },
+    {
+      "name": "stack-by-hand",
+      "says": "where a stack's file keeps machines out, no hopper, pipe, deployer or call lays anything there, takes anything or begins a heap, and what a deployer holds keeps its own use; hands work as ever, and a file that lets machines in counts at once",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
+    },
+    {
+      "name": "site-by-hand",
+      "says": "where a site's file keeps machines out, none turns its handle, fills its pool or reaches its places, and a deployer's click is as on any other block; hands work as ever",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
+    },
+    {
+      "name": "vessel-by-hand",
+      "says": "where a vessel's file keeps machines out, no hopper, pipe or deployer puts anything in, takes anything out, feeds the fire or turns the lid; hands work as ever",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselHandler.java"
     }
   ]
 }

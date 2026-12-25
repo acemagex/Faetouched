@@ -56,6 +56,6 @@ public record VesselHandler(VesselEntity here) implements IItemHandler {
     /** Whatever is in it now. */
     @Override
     public boolean isItemValid(final int slot, final ItemStack stack) {
-        return server() && (slot < VesselEntity.STACKS ? here.wants(stack) : here.feeds(slot - VesselEntity.STACKS, stack));
+        return server() && here.machines() && (slot < VesselEntity.STACKS ? here.wants(stack) : here.feeds(slot - VesselEntity.STACKS, stack));
     }
 }

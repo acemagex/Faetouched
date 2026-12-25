@@ -1,2 +1,2 @@
-{ "format": 1, "kind": "heddle:block_blob", "blocks": ["minecraft:cut_sandstone", "minecraft:raw_gold_block"], "max_size": 32, "floor": "none",
+{ "format": 1, "kind": "heddle:block_blob", "blocks": ["minecraft:cut_sandstone", "minecraft:raw_gold_block", "minecraft:waxed_copper_grate"], "max_size": 32, "floor": "none",
   "sequence": "stint:test/blocks" }

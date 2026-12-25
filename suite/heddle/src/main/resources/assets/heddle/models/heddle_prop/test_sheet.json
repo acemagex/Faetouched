@@ -1,0 +1,19 @@
+{
+  "__comment": "A placeholder for /heddle test draw front: a thin dark plate, 1 by 1 by 1/64 block, in the middle of its block.",
+  "textures": { "sheet": "minecraft:block/black_concrete", "particle": "minecraft:block/black_concrete" },
+  "elements": [
+    {
+      "from": [0, 0, 7.875],
+      "to": [16, 16, 8.125],
+      "shade": false,
+      "faces": {
+        "north": { "texture": "#sheet" },
+        "south": { "texture": "#sheet" },
+        "east": { "texture": "#sheet" },
+        "west": { "texture": "#sheet" },
+        "up": { "texture": "#sheet" },
+        "down": { "texture": "#sheet" }
+      }
+    }
+  ]
+}
