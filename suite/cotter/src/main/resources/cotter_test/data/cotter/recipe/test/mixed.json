@@ -1,0 +1,32 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:bamboo",
+      "count": 2
+    },
+    {
+      "id": "minecraft:paper"
+    },
+    {
+      "amount": 100,
+      "id": "minecraft:lava"
+    }
+  ]
+}
