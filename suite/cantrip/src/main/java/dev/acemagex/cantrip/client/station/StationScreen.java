@@ -198,7 +198,7 @@ public final class StationScreen {
         }
         pen.done();
         // Over the four boxes, so after them.
-        if (bench.isEmpty()) pen.wrap(Component.translatable("cantrip.station.put_staff"), 130, 70, 120, Pen.DIM);
+        if (bench.isEmpty()) pen.wrap(Component.translatable("cantrip.station.put_staff"), 134, 70, 120, Pen.DIM);
         for (int i = 0; i < Loadout.FACES; i++) {
             final int y = Stations.FACES_Y + Stations.FACE_HEIGHT * i;
             pen.line(Integer.toString(i + 1), Stations.FACES_X + 2, y + 12, Pen.DIM);

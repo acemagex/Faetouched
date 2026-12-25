@@ -1,6 +1,6 @@
 ---
 title: Hand and Hearth (Planned Phase 3b/4 Mod)
-summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and stack built, hosts planned, Tailor first client, hand stations.
+summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.
 kind: proposal
 status: draft
 updated: 2026-12-23
@@ -9,6 +9,10 @@ depends_on:
   - knowledge/gameplay/suite-roadmap/index.md
   - suite/handandhearth/docs/core.md
   - suite/handandhearth/docs/stack.md
+  - suite/handandhearth/docs/surface.md
+  - suite/handandhearth/docs/vessel.md
+  - suite/handandhearth/docs/site.md
+  - suite/handandhearth/docs/scripts-and-viewers.md
 relates_to:
   - knowledge/gameplay/factories.md
   - knowledge/gameplay/textiles.md
@@ -18,7 +22,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files and the layered stack ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page.
+**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page.
 
 ## Capability Boundaries
 
@@ -36,9 +40,9 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
   - `frozen`: past the server's cap (`[chunk_holds]` in `heddle-server.toml`), it pauses while its chunk is unloaded, goes on while somebody is near, and tells the player why.
 - **Four generic host block kinds:**
   1. **Layered stack ([built](../../../suite/handandhearth/docs/stack.md)):** Real per-layer collision/visual height (1–8 layers), shear/tool harvesting, direct machine handoff (Tailor fibre layers, Carpenter seasoning stacks, Alchemy salt pans).
-  2. **Slotted surface:** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
-  3. **Vessel:** Sealed or watched containers tracking heat/contents/colour stages over time (flax retting vat, cementation chest, Alchemy Great Work 4-colour vessel, Carpenter casks/vats).
-  4. **Process site:** World-placed interactive stations and anchor blocks (underwater fae clam host, hand spinning wheel, annealing bed, quench trough, grindstone, drawing circle).
+  2. **Slotted surface ([built](../../../suite/handandhearth/docs/surface.md)):** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
+  3. **Vessel ([built](../../../suite/handandhearth/docs/vessel.md)):** Sealed or watched containers tracking heat/contents/colour stages over time (flax retting vat, cementation chest, Alchemy Great Work 4-colour vessel, Carpenter casks/vats).
+  4. **Process site ([built](../../../suite/handandhearth/docs/site.md)):** Interactive stations and world-placed anchors (underwater fae clam host, hand spinning wheel, annealing bed, quench trough, grindstone, drawing circle).
 - **EntityJS site query:** Exposes a *"nearest site of this kind"* query so EntityJS creatures (wild moon moths seeking leaf-lined frames, brownies seeking worn tools) can find `Hand and Hearth` blocks cleanly without hardcoding mod IDs.
 
 ## Phased Delivery & Pack Clients
@@ -53,9 +57,9 @@ Services designed on paper in the gameplan and scheduled for Heddle only when `H
 - **Station hold & station-stint contract:** Reserves a station against hoppers and other players while a Stint runs on it, reading/writing station slots through Heddle quantities and outcomes.
 - **Rooms & spatial fields (Phase 4):** Capped flood-fill room detection (*roofed & airy*) and spatial fields (`Iron Shadow`, hearth warmth, ward reach).
 
-## Open Questions
+## In EMI and Jade
 
-1. How `Hand and Hearth` processes surface timing windows, fouling conditions, and multi-slot states cleanly in EMI and Jade (Pillar 5).
+EMI has a page for each process at each station, with every stage's time window, conditions and what it becomes. Jade tells pools and levels; how a piece stands is read on the piece itself ([scripts and viewers](../../../suite/handandhearth/docs/scripts-and-viewers.md)).
 
 ## Sources
 

@@ -40,7 +40,7 @@ Who may not build (adventure mode) can use a rack, as they can a chest, but not 
 What comes off is the `lift` of the process file's stage ([data formats](data-formats.md)):
 
 - **A piece** is the very item laid down, name and all, with its work in the component `handandhearth:work`. Laid on a stack again it goes on from there. If nothing had happened to it yet it carries no component, and stacks with the others. Its tooltip says "Half worked".
-- **A thing** is what the file gives, after Heddle's outcome (`run`) and `MadeEvent`. It is made once, for whoever asks first, and stays the same while its layer waits: the first machine that asks to take it makes it, though it may not take it then. To look at it makes nothing. An outcome or a listener that fails is logged, and the thing is given all the same.
+- **A thing** is what the file gives, after Heddle's outcome (`run`) and `MadeEvent`. It is made once, for whoever asks first, and stays the same while its layer waits: the first machine that asks to take it makes it, though it may not take it then. To look at it makes nothing. An outcome or a listener that fails is logged, and the thing is given all the same. One that leaves nothing of it leaves the layer free; one that makes more than a stack of it gives all of that.
 - **Refused** leaves the layer where it is.
 
 Anyone may go on with what another began: a layer knows no owner.
@@ -56,15 +56,19 @@ A stack offers NeoForge's item handler on every side: eight slots of one thing, 
 
 `Stacks.pile` lays things down for a machine with nothing behind it to take them, and begins a heap if need be, but not in snow more than one layer deep.
 
+## Sending On
+
+While the top layer is finished and takes no tool, a small arrow lies in a corner of the top. A click on it sends the thing to a station nearby ([surfaces](surface.md)). What is sent to a stack goes on top, layer by layer as far as there is room, and the rest is the player's.
+
 ## Who May
 
-Each insert and each lift asks Heddle's `mayTouch` first, with the player, or as nobody for a machine. The one door is `StackEntity.mayTouch`. Where a heap begins, NeoForge's place event is asked too, before any neighbour hears of the block; if it is refused, the place is as it was.
+Each insert and each lift asks Heddle's `mayTouch` first, with the player, or as nobody for a machine. The one door is `HostEntity.mayTouch`. Where a heap begins, NeoForge's place event is asked too, before any neighbour hears of the block; if it is refused, the place is as it was.
 
 ## What Is Seen
 
 The blockstate has `layers` (0 to 8) and `stands` (`too_little`, `right`, `too_much`): how the top layer stands. A stage's `shows` puts another in its place, for a stage in which the work is spoilt. Lifting the top shows the next. A comparator reads the number of layers.
 
-Clients are sent nothing but the blockstate.
+Clients are sent the blockstate, and the arrow while something may be sent.
 
 ## Time
 

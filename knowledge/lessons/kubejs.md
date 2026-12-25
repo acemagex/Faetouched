@@ -7,6 +7,7 @@ updated: 2026-12-25
 covers:
   - "minecraft/kubejs/**"
   - "prototypes/**/kubejs/**"
+  - "suite/*/src/**/compat/kubejs/**"
 relates_to:
   - knowledge/lessons/index.md
   - knowledge/lessons/gases-prototype.md
@@ -45,3 +46,4 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - In 1.21 a loot table entry of type `minecraft:loot_table` names its table in `value`; with the old `name` the whole table fails to load ("Couldn't parse element ... loot_table") and its block drops nothing. Beautify 2.0.2 ships 11 such tables (9 trellises, the hanging pot, the lamp jar); mended copies are in `minecraft/kubejs/data/beautify/loot_table/blocks/`, checked by `tools/test-loot-tables.js`. Delete them when Beautify mends its own. (2026-12-23)
 - Client scripts load inside KubeJS's own constructor, before any mod's item is registered, so `Item.exists` at the top of one is always false for a mod's item, and what it guards never registers: ask inside the event's handler. (a reviewer, read in KubeJS 2101.7.2, 2026-12-25)
 - Rhino gives every array and every collection parameter the same weight, so `new ClientboundRemoveEntitiesPacket(x)` (an `IntList` or `int...`) is "ambiguous" whatever `x` is: name the constructor, `new (TheClass['(int[])'])([id])`. Stand-ins in Node hide this, and a `catch` with a fallback hides it in the game: run such a call on the real Rhino jar beside the merged Minecraft jar. (2026-12-25)
+- KubeJS 2101.7 catches nothing around a mod's own block or item builder: `RegistryEventHandler` registers `createTransformedObject` as it is, so an exception from `createObject` (a script's wrong number) ends the game's start with a stack trace that names no script. A builder turns it into `ConsoleJS.STARTUP.error(...)` with a sentence, and makes the block in its usual form: a client shows KubeJS's error screen, a dedicated server refuses to start. After `noItem()` the item builder is null, and `tag(...)` calls `tagItem`, which uses it: override it. (read in the classes for Hand and Hearth's builders, 2026-12-23)

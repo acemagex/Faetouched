@@ -1,6 +1,11 @@
 package dev.acemagex.handandhearth.stack;
 
 import dev.acemagex.handandhearth.data.HearthData;
+import dev.acemagex.handandhearth.host.HostBlock;
+import dev.acemagex.handandhearth.host.HostEntity;
+import dev.acemagex.handandhearth.host.Pieces;
+import dev.acemagex.handandhearth.host.Presses;
+import dev.acemagex.handandhearth.host.SlotsBlock;
 import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
 import java.util.Comparator;
@@ -55,10 +60,10 @@ public final class Heaps {
         if (!at.canPlace() || !player.mayUseItemAt(pos, at.getClickedFace(), e.getItemStack()) || !fits(level, pos, heap)
                 || !level.isUnobstructed(low(heap), pos, CollisionContext.of(player))) return;
         e.cancelWithResult(ItemInteractionResult.CONSUME);
-        if (!(player instanceof ServerPlayer server) || !StackBlock.pressed(server, Presses.Act.LAY)
-                || !StackBlock.told(server, StackEntity.mayTouch(server.serverLevel(), pos, new TouchActor.Player(server), TouchKind.INSERT, 0))) return;
+        if (!(player instanceof ServerPlayer server) || !HostBlock.pressed(server, Presses.Act.LAY)
+                || !HostBlock.told(server, HostEntity.mayTouch(server.serverLevel(), pos, new TouchActor.Player(server), TouchKind.INSERT, StackEntity.ASKER))) return;
         begin(server.serverLevel(), pos, heap, player, at.getClickedFace()).ifPresent(here -> {
-            StackBlock.lay(server, here, e.getItemStack());
+            SlotsBlock.lay(server, here, 0, e.getItemStack());
             e.setCancellationResult(ItemInteractionResult.SUCCESS);
         });
     }
@@ -122,7 +127,7 @@ public final class Heaps {
         final boolean takes = there != null ? there.takes(things)
                 : !stack.stays() && fits(level, pos, stack) && Pieces.work(HearthData.of(level), BuiltInRegistries.BLOCK.getKey(stack), things).isPresent();
         final int layers = there == null ? 0 : there.layers();
-        if (!takes || !StackEntity.mayTouch(level, pos, new TouchActor.None(), TouchKind.INSERT, layers).passed()) return things;
+        if (!takes || !HostEntity.mayTouch(level, pos, new TouchActor.None(), TouchKind.INSERT, StackEntity.ASKER).passed()) return things;
         final int goes = Math.min(things.getCount(), StackBlock.MOST - layers);
         if (!simulate) {
             final StackEntity here = there != null ? there : begin(level, pos, stack, null, Direction.UP).orElse(null);
