@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "pools": {
+    "fuel": {
+      "holds": 8,
+      "fills": [
+        {
+          "item": "minecraft:air",
+          "gives": 1
+        }
+      ]
+    }
+  }
+}
