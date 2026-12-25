@@ -51,6 +51,8 @@ Read on 2026-12-24 in the cloud, against `reference/modlist.csv`. **Nothing here
 
 ## The Network Protocol Error
 
+**Settled 2026-12-25: it is FastNoise.** The pack's own server wrote the same piece of land wrongly every time with `mixin.perf.biome` on, and never with it off or without the mod ([issue 381](https://github.com/acemagex/Faetouched/issues/381)). What follows is what was known before.
+
 `knowledge/technical/mods/worldgen/streamsreflowing.md` and `knowledge/technical/mods/performance/c2me.md` hold two suspects for `LongArray with size N is bigger than allowed M`: Streams Reflowing's `fastChunkLoading` and C2ME's `asyncSerialization`. FastNoise is a third, and the only one with a matching report on our version and loader.
 
 - **Seen in our jar:** with `mixin.perf.biome=true`, FastNoise stores a section's biomes in a short list form for up to 64 different biomes. By #52 the game's own client expects that form only for up to 8 (its code wasn't opened here), so a section with 9 or more is read wrongly.

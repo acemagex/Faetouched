@@ -1,4 +1,4 @@
-// Pollard: requires Heddle and may name only its api package (tools/suite.js check enforces it on the built classes); and
+// Pollard: requires Heddle and Stint and may name only their api packages (tools/suite.js check enforces it on the built classes); and
 // Dynamic Trees, whose trees it fells: compiled against and never shipped, so no unit test may load a class of it.
 // Shared settings are in suite/build.gradle; this file holds only what is Pollard's own.
 
@@ -10,6 +10,7 @@ configurations {
 
 dependencies {
     implementation project(':heddle')
+    implementation project(':stint')
     compileOnly modDep('dynamictreesJar', dynamictrees_modrinth_coord)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -17,9 +18,10 @@ dependencies {
 
 test {
     useJUnitPlatform()
-    // the tests run in build/test-run, not here: they read the sources and the language file by these
+    // the tests run in build/test-run, not here: they read the sources and what the mod ships by these
     systemProperty 'pollard.sources', file('src/main/java').absolutePath
-    systemProperty 'pollard.lang', file('src/main/resources/assets/pollard/lang/en_us.json').absolutePath
+    systemProperty 'pollard.assets', file('src/main/resources/assets/pollard').absolutePath
+    systemProperty 'pollard.data', file('src/main/resources/data/pollard').absolutePath
     testLogging {
         events 'failed'
         exceptionFormat 'full'
