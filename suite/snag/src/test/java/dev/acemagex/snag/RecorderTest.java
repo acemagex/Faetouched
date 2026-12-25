@@ -1,11 +1,16 @@
 package dev.acemagex.snag;
 
+import static dev.acemagex.snag.Computer.AT_A_LOCK;
+import static dev.acemagex.snag.Computer.MS;
+import static dev.acemagex.snag.Computer.WAITS;
+import static dev.acemagex.snag.Computer.WORKS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import dev.acemagex.snag.Computer.Doing;
 import dev.acemagex.snag.judge.Costs;
 import dev.acemagex.snag.judge.Diary;
 import dev.acemagex.snag.judge.Hitch;
@@ -19,27 +24,23 @@ import dev.acemagex.snag.look.Around;
 import dev.acemagex.snag.look.Beat;
 import dev.acemagex.snag.look.Pace;
 import dev.acemagex.snag.look.Span;
-import dev.acemagex.snag.look.Stops;
-import java.lang.management.ManagementFactory;
 import java.time.ZoneOffset;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.concurrent.locks.LockSupport;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
 
-/** The whole recorder on real threads, without the game: hitches made on purpose, each of a known cause. */
-@Timeout(value = 60, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+/**
+ * The whole recorder without the game: hitches made on purpose, each of a known cause. The computer is made up ({@link Computer}) and
+ * the test gives the watcher and the clerk their turns, so nothing here depends on how fast or how busy the real one is.
+ */
 class RecorderTest {
 
     /** Everything outside Java's own modules is "the mod" here: the tests' classes are in no module. */
-    private static final Names NAMES = new Names() {
+    static final Names NAMES = new Names() {
         @Override
         public String modOf(final String module) {
             return module == null ? "testmod" : null;
@@ -61,19 +62,22 @@ class RecorderTest {
         }
     };
 
-    private final AtomicReference<Throwable> trouble = new AtomicReference<>();
-    private final List<Hitch> hitches = new CopyOnWriteArrayList<>();
     private record Late(Hitch hitch, Split split) {
     }
 
-    private final List<Late> late = new CopyOnWriteArrayList<>();
-    private final List<Pace.Second> seconds = new CopyOnWriteArrayList<>();
+    private final Computer computer = new Computer();
+    private final AtomicReference<Throwable> trouble = new AtomicReference<>();
+    private final List<Hitch> hitches = new ArrayList<>();
+    private final List<Late> late = new ArrayList<>();
+    private final List<Pace.Second> seconds = new ArrayList<>();
     private Recorder recorder;
-    private int slow;
+    /** When the two want to wake. */
+    private long watcher;
+    private long clerk;
 
     @BeforeEach
     void start() {
-        recorder = new Recorder(NAMES, () -> Around.NOTHING, () -> { }, new Recorder.Listener() {
+        start(() -> Around.NOTHING, new Recorder.Listener() {
             @Override
             public void hitch(final long clock, final Hitch hitch, final Verdict verdict) {
                 hitches.add(hitch);
@@ -88,98 +92,83 @@ class RecorderTest {
             public void second(final long clock, final Pace.Second second) {
                 seconds.add(second);
             }
-        }, trouble::set);
-        recorder.start();
+        });
+    }
+
+    private void start(final Supplier<Around> around, final Recorder.Listener listener) {
+        recorder = new Recorder(NAMES, around, () -> { }, listener, trouble::set, () -> computer);
+        recorder.watcher().begin();
+        watcher = clerk = computer.now();
     }
 
     @AfterEach
-    void stop() {
-        recorder.stop();
+    void nothingWentWrong() {
         assertNull(trouble.get());
     }
 
-    /** Frames of about 5 ms. Counts those that this computer itself made late. */
-    private void smooth(final int frames) {
-        long last = System.nanoTime();
-        for (int i = 0; i < frames; i++) {
-            recorder.picture().next();
-            LockSupport.parkNanos(5_000_000L);
-            final long now = System.nanoTime();
-            if (now - last > 45_000_000L) slow++;
-            last = now;
+    /** Lets time go by with the game at this. The watcher and the clerk get their turns at the moments they asked for. */
+    private void pass(final long time, final Doing doing) {
+        computer.doing = doing;
+        final long until = computer.now() + time;
+        while (computer.now() < until) {
+            computer.pass(Math.max(0, Math.min(until, Math.min(watcher, clerk)) - computer.now()));
+            if (computer.now() >= watcher) watcher = computer.now() + recorder.watcher().turn();
+            if (computer.now() >= clerk) clerk = computer.now() + recorder.turn();
         }
     }
 
-    /** On a busy build server these tests would judge the server, not Snag. */
-    private void quiet() {
-        assumeTrue(slow < 3, "this computer made " + slow + " frames late by itself");
+    private void picture(final long ms, final Doing doing) {
+        recorder.picture().next();
+        pass(ms * MS, doing);
     }
 
-    private Diary.Entry only(final Runnable hitch) throws InterruptedException {
-        final List<Diary.Entry> entries = around(hitch);
-        assertTrue(!entries.isEmpty() && entries.size() <= 1 + slow, entries + ", late by themselves: " + slow);
-        return longest(entries);
+    private void smooth(final int pictures) {
+        for (int i = 0; i < pictures; i++) picture(5, WORKS);
     }
 
-    private static Diary.Entry longest(final List<Diary.Entry> entries) {
-        return entries.stream().max((a, b) -> Long.compare(a.longest(), b.longest())).orElseThrow();
+    /** The clerk waits a second for Java's reports. */
+    private void afterwards() {
+        smooth(400);
     }
 
-    private List<Diary.Entry> around(final Runnable hitch) throws InterruptedException {
+    /** What is found of one long picture between many short ones. */
+    private Diary.Entry only(final Runnable hitch) {
         smooth(100);
         recorder.picture().next();
         hitch.run();
-        smooth(20);
-        Thread.sleep(1_600); // the clerk waits a second for Java's reports
-        quiet();
-        return recorder.diary().entries();
-    }
-
-    private static void work(final long ms) {
-        final long until = System.nanoTime() + ms * 1_000_000L;
-        double x = 1;
-        while (System.nanoTime() < until) x = Math.sin(x) + 1;
-        if (x == 42) throw new IllegalStateException();
-    }
-
-    @Test
-    void nothingToFindInASmoothRun() throws InterruptedException {
-        smooth(100);
-        smooth(400);
-        Thread.sleep(1_200);
-        quiet();
+        afterwards();
         final List<Diary.Entry> entries = recorder.diary().entries();
-        assertTrue(entries.stream().mapToInt(Diary.Entry::times).sum() <= slow, entries + ", late by themselves: " + slow);
+        assertEquals(1, entries.size(), entries.toString());
+        assertEquals(1, entries.getFirst().times());
+        assertEquals(1, hitches.size());
+        return entries.getFirst();
     }
 
     @Test
-    void workOnTheThreadItself() throws InterruptedException {
-        final Diary.Entry entry = only(() -> work(250));
+    void nothingToFindInASmoothRun() {
+        smooth(500);
+        afterwards();
+        assertEquals(List.of(), recorder.diary().entries());
+        assertEquals(List.of(), late);
+        assertEquals(0, computer.looks(), "nobody is looked at while nothing is late");
+        assertEquals(4, seconds.size());
+        assertEquals(200, seconds.getLast().pictures());
+    }
+
+    @Test
+    void workOnTheThreadItself() {
+        final Diary.Entry entry = only(() -> pass(250 * MS, WORKS));
         assertEquals("testmod", entry.verdict().mod());
         assertEquals(Why.WORKING, entry.verdict().why());
-        assertTrue(entry.longest() >= 250_000_000L);
+        assertEquals(250 * MS, entry.longest());
+        assertEquals(Thread.State.RUNNABLE, entry.example().state());
     }
 
     @Test
-    void aLockThatAHelperHolds() throws InterruptedException {
-        final Object door = new Object();
-        final CountDownLatch shut = new CountDownLatch(1);
-        final Thread helper = new Thread(() -> {
-            synchronized (door) {
-                shut.countDown();
-                work(250);
-            }
-        }, "Test helper #3");
+    void aLockThatAHelperHolds() {
         final Diary.Entry entry = only(() -> {
-            helper.start();
-            try {
-                shut.await();
-            } catch (final InterruptedException e) {
-                throw new IllegalStateException(e);
-            }
-            synchronized (door) {
-                work(1);
-            }
+            pass(250 * MS, AT_A_LOCK);
+            pass(MS, WORKS);
         });
         assertEquals(Why.LOCK, entry.verdict().why());
         assertEquals("Test helper #3", entry.verdict().holder());
@@ -187,124 +176,94 @@ class RecorderTest {
     }
 
     @Test
-    void aWaitForAnotherThread() throws InterruptedException {
-        final Diary.Entry entry = only(() -> LockSupport.parkNanos(250_000_000L));
-        assertEquals(Why.WAITING, entry.verdict().why());
+    void aWaitForAnotherThread() {
+        assertEquals(Why.WAITING, only(() -> pass(250 * MS, WAITS)).verdict().why());
     }
 
     @Test
-    void javaClearingItsMemory() throws InterruptedException {
-        // Many small things that point at each other: a thorough clearing has to walk through them all.
-        final Object[][] full = new Object[3_000][];
-        for (int i = 0; i < full.length; i++) {
-            full[i] = new Object[2_000];
-            for (int k = 0; k < full[i].length; k++) full[i][k] = new long[] {i, k};
-        }
-        final long before = spent();
-        final List<Diary.Entry> entries = around(System::gc);
-        final long took = spent() - before;
-        assertTrue(full[7][7] != null);
-        assumeTrue(took > 100, "this Java cleared its memory in " + took + " ms, too fast for a hitch");
-        assertEquals(Why.MEMORY, longest(entries).verdict().why());
+    void javaClearingItsMemory() {
+        final Diary.Entry entry = only(() -> {
+            pass(10 * MS, WORKS);
+            computer.stop(200 * MS);
+            pass(10 * MS, WORKS);
+            final long end = computer.now() / MS - 10;
+            recorder.pauses().heard(computer.now(), end - 200, end, "made up"); // its report comes a little later
+        });
+        assertEquals(Why.MEMORY, entry.verdict().why());
+        assertEquals(200 * MS, entry.stopped());
     }
 
-    private static long spent() {
-        return ManagementFactory.getGarbageCollectorMXBeans().stream().filter(b -> !b.getName().contains("Cycles")).mapToLong(b -> Math.max(0, b.getCollectionTime())).sum();
+    /** What a full build server did to these tests when they ran on real threads: work that got no processor is nobody's work. */
+    @Test
+    void whoGetsNoProcessorIsNotBlamed() {
+        final Diary.Entry entry = only(() -> {
+            pass(20 * MS, WORKS);
+            computer.starve(220 * MS);
+            pass(10 * MS, WORKS);
+        });
+        assertEquals(Why.STARVED, entry.verdict().why());
+        assertNull(entry.verdict().mod());
+        assertEquals(1, entry.around().busy(), "the computer is known to be full");
     }
 
-    /** Pictures of 5 ms, and every twenty-fifth is 15 ms longer: what a player calls "a bit choppy". */
-    private List<Late> choppy(final Runnable extra) throws InterruptedException {
+    /** Pictures of 5 ms, and every twenty-fifth is 10 ms longer: what a player calls "a bit choppy". */
+    private List<Late> choppy(final Doing doing) {
         smooth(60);
         for (int i = 0; i < 12; i++) {
-            recorder.picture().next();
-            extra.run();
+            picture(15, doing);
             smooth(24);
         }
-        Thread.sleep(1_600);
-        // This computer makes some late by itself, and not only on a build server: they are shorter than the planted ones as a rule.
-        final List<Late> ours = late.stream().filter(l -> l.hitch.late().length() >= 14_000_000L && l.hitch.late().length() < 40_000_000L).toList();
-        assumeTrue(ours.size() <= 18, "this computer made " + (ours.size() - 12) + " pictures late by itself");
-        assertTrue(ours.size() >= 11, ours.size() + " of 12 late pictures found");
-        return ours;
+        afterwards();
+        assertEquals(12, late.size(), late.toString());
+        assertEquals(12 * 10 * MS, extra());
+        assertEquals(0, recorder.diary().hitches(Beat.Kind.PICTURE), "none of them is a standstill");
+        return late;
     }
 
-    private static long time(final List<Late> late, final Why... which) {
-        long sum = 0;
-        for (final Why why : which) sum += late.stream().mapToLong(l -> l.split.time(why)).sum();
-        return sum;
+    private long time(final Why why) {
+        return late.stream().mapToLong(l -> l.split.time(why)).sum();
     }
 
-    private static long extra(final List<Late> late) {
+    private long extra() {
         return late.stream().mapToLong(l -> l.split.extra()).sum();
     }
 
     @Test
-    void aLittleTooMuchWork() throws InterruptedException {
-        final List<Late> found = choppy(() -> work(15));
-        // How often the watcher gets to look is this computer's doing; what it can't tell must be unknown, never another cause.
-        assertTrue(10 * time(found, Why.WORKING, Why.UNKNOWN) >= 8 * extra(found) && 2 * time(found, Why.WORKING) >= extra(found), found.toString());
+    void aLittleTooMuchWork() {
+        final List<Late> found = choppy(WORKS);
+        assertEquals(extra(), time(Why.WORKING), 100, found.toString());
         final long whose = found.stream().flatMap(l -> l.split.pieces().stream()).filter(p -> p.why() == Why.WORKING && "testmod".equals(p.mod())).mapToLong(Split.Piece::time).sum();
-        assertTrue(2 * whose >= extra(found), "the looks name " + 100 * whose / extra(found) + "%");
-        assertEquals(0, recorder.diary().hitches(Beat.Kind.PICTURE), "none of them is a standstill");
-        assertTrue(seconds.size() >= 1 && seconds.stream().mapToInt(Pace.Second::pictures).sum() > 200, seconds.toString());
+        assertTrue(10 * whose >= 8 * extra(), "the looks name " + 100 * whose / extra() + "%");
+        assertTrue(seconds.size() >= 3 && seconds.stream().mapToInt(Pace.Second::late).sum() == 12, seconds.toString());
     }
 
     @Test
-    void aLittleWaitForAnother() throws InterruptedException {
-        final List<Late> found = choppy(() -> LockSupport.parkNanos(15_000_000L));
-        assertTrue(10 * time(found, Why.WAITING, Why.UNKNOWN) >= 8 * extra(found) && 2 * time(found, Why.WAITING) >= extra(found), found.toString());
+    void aLittleWaitForAnother() {
+        final List<Late> found = choppy(WAITS);
+        assertTrue(10 * time(Why.WAITING) >= 8 * extra(), found.toString());
+        // What it can't tell must be unknown, never another cause.
+        assertEquals(extra(), time(Why.WAITING) + time(Why.UNKNOWN), 100, found.toString());
     }
 
     @Test
-    void aLockHeldForALittle() throws InterruptedException {
-        final Object door = new Object();
-        final AtomicReference<CountDownLatch> asked = new AtomicReference<>(new CountDownLatch(1));
-        final AtomicReference<CountDownLatch> shut = new AtomicReference<>(new CountDownLatch(1));
-        final AtomicBoolean over = new AtomicBoolean();
-        aside("Test helper #1", () -> {
-            try {
-                while (!over.get()) {
-                    asked.get().await();
-                    asked.set(new CountDownLatch(1));
-                    synchronized (door) {
-                        shut.get().countDown();
-                        work(15);
-                    }
-                }
-            } catch (final InterruptedException e) {
-                throw new IllegalStateException(e);
-            }
-        });
-        try {
-            final List<Late> found = choppy(() -> {
-                shut.set(new CountDownLatch(1));
-                asked.get().countDown();
-                try {
-                    shut.get().await();
-                } catch (final InterruptedException e) {
-                    throw new IllegalStateException(e);
-                }
-                synchronized (door) {
-                    work(0);
-                }
-            });
-            assertTrue(2 * time(found, Why.LOCK) >= extra(found), found.toString());
-        } finally {
-            over.set(true);
-        }
+    void aLockHeldForALittle() {
+        final List<Late> found = choppy(AT_A_LOCK);
+        assertTrue(10 * time(Why.LOCK) >= 8 * extra(), found.toString());
+        assertEquals(extra(), time(Why.LOCK) + time(Why.UNKNOWN), 100, found.toString());
     }
 
     @Test
-    void restingItFindsNothing() throws InterruptedException {
+    void restingItFindsNothing() {
         recorder.rest(true);
         smooth(50);
-        recorder.picture().next();
-        work(200);
-        recorder.picture().next();
-        Thread.sleep(1_200);
+        picture(200, WORKS);
+        afterwards();
         assertEquals(List.of(), recorder.diary().entries());
         assertEquals(List.of(), late);
         assertEquals(List.of(), seconds);
+        assertEquals(0, computer.looks());
+        recorder.rest(false);
+        only(() -> pass(250 * MS, WORKS)); // and awake again it finds the next one
     }
 
     /** The game's threads hand things over here, so nothing in it may be a lock. */
@@ -319,106 +278,79 @@ class RecorderTest {
         assertNull(pile.next());
     }
 
-    /**
-     * Three threads that ask Java for all stacks without a break, as a profiler does more seldom. One other is slow to halt, as
-     * a thread without a processor is on a full computer, and all wait for it.
-     */
+    /** A profiler has Java stop all threads for each of its looks, a hundred times a second. On a full computer each stop takes long. */
     @Test
-    void stopsThatAProfilerAsksFor() throws InterruptedException {
-        assumeTrue(Stops.open().known(), "this Java keeps no count of its stops");
-        final AtomicBoolean ask = new AtomicBoolean();
-        final AtomicBoolean over = new AtomicBoolean();
-        final byte[] from = new byte[64 << 20];
-        final byte[] to = new byte[64 << 20];
-        aside("slow to halt", () -> {
-            while (!over.get()) {
-                if (ask.get()) System.arraycopy(from, 0, to, 0, from.length);
-                else LockSupport.parkNanos(1_000_000L);
+    void stopsThatAProfilerAsksFor() {
+        computer.asker = "spark";
+        final Diary.Entry entry = only(() -> {
+            for (int i = 0; i < 30; i++) {
+                computer.stop(8 * MS);
+                pass(2 * MS, WORKS);
             }
         });
-        for (int i = 0; i < 3; i++) aside("spark-java-sampler-0-" + i, () -> {
-            while (!over.get()) {
-                if (ask.get()) ManagementFactory.getThreadMXBean().dumpAllThreads(false, false);
-                else LockSupport.parkNanos(1_000_000L);
-            }
-        });
-        try {
-            final Diary.Entry entry = only(() -> {
-                ask.set(true);
-                work(300);
-                ask.set(false);
-            });
-            assertTrue(entry.stopped() > 0 && entry.stops() > 1, entry.toString());
-            final Hitch longest = hitches.stream().max(Comparator.comparingLong(h -> h.late().length())).orElseThrow();
-            final long noted = Span.within(longest.standstills(), longest.late().start(), longest.late().end());
-            assertTrue(2 * noted > entry.stopped() || entry.stopped() < 20_000_000L, noted + " of " + entry.stopped() + " ns noted by the watcher");
-            assumeTrue(2 * entry.stopped() >= entry.longest(), "too few stops to judge: " + entry);
-            assertEquals(Why.STANDSTILL, entry.verdict().why(), entry.toString());
-            assertEquals("spark", entry.verdict().mod());
-        } finally {
-            over.set(true);
-        }
-    }
-
-    private static void aside(final String name, final Runnable work) {
-        final Thread thread = new Thread(work, name);
-        thread.setDaemon(true);
-        thread.start();
+        assertEquals(240 * MS, entry.stopped());
+        assertEquals(30, entry.stops());
+        final Hitch hitch = hitches.getFirst();
+        assertEquals(entry.stopped(), Span.within(hitch.standstills(), hitch.late().start(), hitch.late().end()), "the watcher noted each of them");
+        assertEquals(Why.STANDSTILL, entry.verdict().why(), entry.toString());
+        assertEquals("spark", entry.verdict().mod());
     }
 
     @Test
-    void whatEachModCosts() throws InterruptedException {
+    void whatEachModCosts() {
         final AtomicReference<Costs.Table> table = new AtomicReference<>();
         smooth(20);
         assertTrue(recorder.costs(2, "here", table::set));
         assertFalse(recorder.costs(2, null, other -> trouble.set(new IllegalStateException("two at once"))), "one at a time");
-        final long until = System.nanoTime() + 4_000_000_000L; // the clerk counts once a second
-        while (System.nanoTime() < until) {
-            recorder.picture().next();
-            work(8);
-            LockSupport.parkNanos(2_000_000L);
+        for (int i = 0; i < 300; i++) { // three seconds
+            picture(8, WORKS);
+            pass(2 * MS, WAITS);
         }
         assertTrue(table.get() != null, "the table came");
-        assertTrue(table.get().looks() > 60, table.get().toString());
+        assertTrue(table.get().looks() > 160, table.get().toString()); // two seconds in steps of 12 ms at most
         assertEquals("testmod", table.get().rows().getFirst().mod());
-        final double frame = table.get().frame();
-        assertTrue(frame > 7 && frame < 40, "a frame of 10 ms was put at " + frame);
+        assertEquals(10, table.get().frame(), 0.2);
         final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(recorder.diary(), recorder.stutter(), 60, List.of(table.get()), System.currentTimeMillis());
         assertTrue(page.contains("What each mod costs") && page.contains("<td>Test Mod</td>"), page);
     }
 
+    private String page() {
+        return new Page(new Words(NAMES, ZoneOffset.UTC)).write(recorder.diary(), recorder.stutter(), 60, List.of(), System.currentTimeMillis());
+    }
+
     /** Whatever goes wrong inside Snag, the game goes on, and whoever asks is told. */
     @Test
-    void whenItBreaksItSaysSo() throws InterruptedException {
-        final AtomicReference<Throwable> seen = new AtomicReference<>();
-        final Recorder broken = new Recorder(NAMES, () -> {
+    void whenItBreaksItSaysSo() {
+        start(() -> {
             throw new IllegalStateException("asked at a bad moment");
-        }, () -> { }, (clock, hitch, verdict) -> {
+        }, (clock, hitch, verdict) -> {
+            hitches.add(hitch);
             throw new OutOfMemoryError("made up");
-        }, seen::set);
-        broken.start();
-        broken.picture().next();
-        work(150);
-        broken.picture().next(); // asks what went on around it, which fails, on the game's own thread
-        Thread.sleep(2_500);
-        assertTrue(seen.get() instanceof OutOfMemoryError, String.valueOf(seen.get()));
-        assertTrue(broken.broken().contains("made up"));
-        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(broken.diary(), broken.stutter(), 60, List.of(), System.currentTimeMillis());
-        assertTrue(page.contains("Snag broke and stopped looking"), page);
-        broken.picture().next();
-        work(100);
-        broken.picture().next();
+        });
+        picture(150, WORKS);
+        afterwards(); // its first picture asks what went on around it, which fails, on the game's own thread
+        assertInstanceOf(OutOfMemoryError.class, trouble.getAndSet(null));
+        assertTrue(recorder.broken().contains("made up"));
+        assertTrue(page().contains("Snag broke and stopped looking"), page());
+        picture(100, WORKS);
+        afterwards();
+        assertEquals(1, hitches.size(), "it looks no more");
     }
 
     @Test
     void aBeatOnAnotherThreadStartsAfresh() throws InterruptedException {
         // the world's thread is a new one after each world that is opened; the time between is nobody's hitch
         recorder.world().next();
+        pass(200 * MS, WORKS);
         final Thread other = new Thread(() -> recorder.world().next());
-        Thread.sleep(200);
         other.start();
         other.join();
-        Thread.sleep(1_200);
+        pass(200 * MS, WORKS);
+        recorder.world().next();
+        pass(1_200 * MS, WORKS);
         assertEquals(0, recorder.diary().hitches(Beat.Kind.WORLD));
+        recorder.world().next(); // the same thread as before now, so this one counts
+        pass(1_200 * MS, WORKS);
+        assertEquals(1, recorder.diary().hitches(Beat.Kind.WORLD));
     }
 }

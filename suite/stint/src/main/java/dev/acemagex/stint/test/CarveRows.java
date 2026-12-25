@@ -154,7 +154,7 @@ public final class CarveRows {
                 // 0.8.0: the veins' new order; 0.10.0: patterns and the tall workpiece; 0.14.0: a workpiece from an item; 0.16.0: one stroke; 0.20.0: a stint repeated
                 default -> {
                     return VeinRows.run(level, row) || PatternRows.run(level, row) || PieceRows.run(level, row) || CraftRows.run(level, row) || StrokeRows.run(level, row)
-                            || ReplayRows.run(level, row);
+                            || ReplayRows.run(level, row) || BeginRows.run(level, row);
                 }
             }
         } catch (final RuntimeException ex) {
