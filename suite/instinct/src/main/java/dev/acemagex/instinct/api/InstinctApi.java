@@ -105,15 +105,19 @@ public final class InstinctApi {
          */
         void halt();
 
+        /** Whether this goes on with the look it last put off with {@link #later}, and is not a new one. */
+        boolean goesOn();
+
         /**
-         * Whether the looks of this tick have had their time, a few milliseconds for all creatures together. One that is not
+         * Whether this look has had its time of this tick, a few milliseconds for all creatures together. One that is not
          * done then calls {@link #later}, so that no look, however long, holds the server up. Ask it after every small step.
          */
         boolean late();
 
         /**
-         * It is not done, and goes on when it is asked again, in the very next tick. Until then the creature goes on as it went,
-         * or stands where it is. What it knew it keeps itself: whoever is not asked in the next tick is not asked for that again.
+         * It is not done, and goes on when it is asked again: in the very next tick, or as soon as the creature has ground under
+         * it. Until then that goes on as it went, or stands where it is. What the look knew it keeps itself. Where whom it goes to
+         * has moved well aside or come over to its side meanwhile, the next one is a new look: {@link #goesOn} tells them apart.
          */
         void later(boolean stand);
     }
