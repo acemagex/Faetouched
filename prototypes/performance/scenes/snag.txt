@@ -1,0 +1,83 @@
+# Does the hitch recorder find what is there, and nothing where nothing is? About 9 minutes.
+#   node run.js <label> scenes/snag.txt --world base --add <snag jar> --minutes 11
+# Planted hitches of known cause, a stretch of standing still, new land, and the cost of the recorder itself.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 30
+client snag
+phase planted
+plant drawing 300
+sleep 5
+plant helper 300
+sleep 5
+plant world 400
+sleep 5
+plant memory 0
+sleep 5
+plant wait 300
+sleep 5
+plant file 300
+sleep 5
+plant busy 400
+sleep 5
+plant busy 400
+sleep 5
+plant file 300
+sleep 5
+plant wait 300
+sleep 5
+plant memory 0
+sleep 5
+plant world 400
+sleep 5
+plant helper 300
+sleep 5
+plant drawing 300
+sleep 5
+plant drawing 80
+sleep 5
+plant helper 80
+sleep 5
+plant world 160
+sleep 5
+phase -
+client snag
+# standing still: whatever it finds here, the other recorder has to have seen too
+measure still 90
+client snag
+# its own cost, in turns
+client snag on
+measure snag-on 12
+client snag off
+measure snag-off 12
+client snag off
+measure snag-off 12
+client snag on
+measure snag-on 12
+client snag on
+measure snag-on 12
+client snag off
+measure snag-off 12
+client snag off
+measure snag-off 12
+client snag on
+measure snag-on 12
+client snag on
+client snag costs 20
+sleep 22
+# new land, where the hitches of everyday play are
+forward on
+sprint on
+measure newland 90
+client snag costs 20
+sleep 22
+forward off
+sprint off
+sleep 5
+client snag
+sleep 2
+quit

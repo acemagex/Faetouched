@@ -64,7 +64,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `arrow-flies`, `arrow-lasts`, `arrow-dispensed` | What each part does to a shot, how many break in a wall (and press a button first), and a dispenser's arrow |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
-- `node tools/suite.js world-rows --mod nock` builds the suite and runs every row on a bare server.
+- `node tools/suite.js world-faults --mod nock --bare --rows` builds the suite and runs every row on a bare server.
 - `node tools/suite.js world-faults --mod nock` runs the rows, then plants each fault in `testing/world-faults.json`, and fails unless its row notices.
 
 ## Not Covered by a Server
