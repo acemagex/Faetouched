@@ -93,6 +93,16 @@ class ClientReadTest {
         assertEquals("", early.written(SILVER_STACK, "m:coat"));
     }
 
+    /** A render function that asks with a computed value a shape refuses (12.5% and so on) logs one line, not one a frame. */
+    @Test
+    void refusedValuesOfOneTestLogOneLine() {
+        for (int frame = 0; frame < 1000; frame++) assertFalse(reads.test(SILVER_STACK, "m:purity", "at_least", frame + 0.5));
+        assertEquals(1, reads.logged(), "one line for the quale and its test");
+        assertFalse(reads.test(SILVER_STACK, "m:purity", "at_most", 12.5));
+        assertFalse(reads.test(SILVER_STACK, "m:coat", "has", "golden"));
+        assertEquals(3, reads.logged(), "another test or another quale is another problem");
+    }
+
     @Test
     void recolouredGoesThroughTheHolderAndNeverThrows() {
         final String flyer = "kubejs:textures/entity/smoke_flyer.png";
