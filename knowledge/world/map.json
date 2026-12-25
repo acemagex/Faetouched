@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 345,
-  "total_kb": 2233.7,
+  "total_kb": 2233.5,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -136,8 +136,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6287,
-      "kb": 6.1,
+      "bytes": 6115,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",

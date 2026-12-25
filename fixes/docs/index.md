@@ -23,8 +23,8 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime, UI and startup patches, the lock and check for Create's items among them |
 | [item-losses.md](item-losses.md) | reference | Mods that delete players' items (chest boats); how to show a loss |
 | [cancelled-hits.md](cancelled-hits.md) | reference | Hits that a mod cancels, which NeoForge leaves in the creature's memory |
-| [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches (`litho_parameter_order`, `unium_dt_preview`, `structurify_height_cache`), dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
-| [immersive-portals.md](immersive-portals.md) | reference | 7 fixes for Immersive Portals `6.0.7`: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and the crossing events; what stays broken |
+| [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches, dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
+| [immersive-portals.md](immersive-portals.md) | reference | 7 fixes for Immersive Portals `6.0.7`; what stays broken |
 | [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads at a higher priority from every start, `/flywheel_helpers` to compare, and what was measured |
 | [development.md](development.md) | guide | Adding fixes, Gradle build & shell jars, `tools/fixes.js`, headless/Java 25 testing, target updates, packwiz stamping |
 
