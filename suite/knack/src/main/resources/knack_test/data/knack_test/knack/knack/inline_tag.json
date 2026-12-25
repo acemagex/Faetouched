@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "behaviour": "knack:burst",
+  "settings": { "multiplier": 2, "duration_ticks": 20, "cooldown_ticks": 20 },
+  "cost": {
+    "when": "activation",
+    "amount": {
+      "type": "if",
+      "condition": { "type": "predicate", "predicate": { "condition": "minecraft:match_tool", "predicate": { "items": "#knack_test:inline" } } },
+      "then": 3
+    }
+  }
+}

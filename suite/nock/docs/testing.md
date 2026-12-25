@@ -28,7 +28,10 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `StringingTest` | The tip meets the loop at the right tick and at an even pace; too early slips, well past it strains, and only a little |
 | `ShotTest`, `ShotFormTest` | Heavier is faster and slower to draw, truer strays less; a shot survives being saved and sent |
 | `StickFrameTest` | The bow lies before the post whichever way it faces, and what is picked is where it is drawn |
-| `BowFormTest` | The bow survives being saved and sent; a wrong one is refused |
+| `BowFormTest`, `ArrowFormTest` | The bow, an arrow's parts and an arrow half done survive being saved and sent; a wrong one is refused |
+| `TruingTest` | A tap at the top of a swing brings a part nearer, at the bottom further out; a watchful maker ends true, a careless one does not |
+| `ArrowShapeTest` | Of a part one pixel off only its own stretch swings |
+| `FlightTest` | What the making does to the flight, and how often an arrow breaks |
 | `PureTest` | No game class is named in `rules` |
 | `LangTest` | Every text the code, the words, the sounds and the IDs ask for stands in `en_us.json` |
 
@@ -54,6 +57,11 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `string-slips` | Too early, lost or swapped, the loop slips off and nothing is used up; nobody else has a hand on it |
 | `string-full` | With no room for it the finished bow lies at their feet, in creative mode too |
 | `string-strains`, `string-late` | Far past the loop it is strung and less true; a silent hand strings nothing; a late player's delay is taken off |
+| `fletches` | Tapped at the top of each swing a sheaf comes out true and of what was put in, at the bottom crooked |
+| `fletch-late` | A sheaf comes out as true for a player whose messages take 400 milliseconds |
+| `fletch-goes-on` | A sheaf left behind is finished by the first who taps it; a broken table drops the parts, and one taken away makes no arrow |
+| `fletch-guards` | Creative mode, no room over the table, a far hand, adventure mode |
+| `arrow-flies`, `arrow-lasts`, `arrow-dispensed` | What each part does to a shot, how many break in a wall (and press a button first), and a dispenser's arrow |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
 - `node tools/suite.js world-faults --mod nock --bare --rows` builds the suite and runs every row on a bare server.
@@ -61,8 +69,9 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 
 ## Not Covered by a Server
 
-- How the bow and the words are drawn, the sounds, and whether the flat place can be seen.
+- How the bow, the arrow and the words are drawn, the sounds, and whether the flat place or the swinging part can be seen.
 - That a real mouse button reaches the picks. The rows hand Nock what Heddle hands over after its own checks.
-- What the client works out: compare `/nockc look` with `/nock look`.
-- A player's real delay. The row `string-late` gives a stand-in one of 200 milliseconds; only two computers show how it is to play with.
+- What the client works out: compare `/nockc look` with `/nock look`, and `/nockc arrows` with `/nock arrows`.
+- A player's real delay. The rows `string-late` and `fletch-late` give a stand-in one; only two computers show how it is to play with.
 - That dying or logging out in the middle of it lets go. Only walking off has a row.
+- A crossbow with these arrows, and spawn protection: both are the game's own code, asked in one place.

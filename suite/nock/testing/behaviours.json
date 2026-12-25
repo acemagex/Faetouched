@@ -176,6 +176,51 @@
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
     },
     {
+      "name": "a-watchful-hand-makes-them-true",
+      "says": "whoever taps each part at the top of its swing gets four arrows that fly true, made of what was put in",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/Fletch.java"
+    },
+    {
+      "name": "a-tap-counts-as-seen",
+      "says": "a player who sees the arrow late taps it as they saw it turned",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
+    },
+    {
+      "name": "careless-is-crooked",
+      "says": "once the glue is set, what is still off makes the arrows crooked",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/TrueStep.java"
+    },
+    {
+      "name": "takes-the-parts-once",
+      "says": "a sheaf takes one of each part from the pack, and the table stays",
+      "file": "nock/src/main/resources/data/nock/stint/sequence/arrow.json"
+    },
+    {
+      "name": "anyone-finishes-the-sheaf",
+      "says": "a sheaf left behind stays as it was, and the first tap of anyone goes on with it",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
+    },
+    {
+      "name": "arrow-asks-first",
+      "says": "no arrow is laid with no room over the table, and none is tapped from too far off",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
+    },
+    {
+      "name": "parts-set-the-flight",
+      "says": "the head sets what an arrow hits with, the wood its speed, the feathers and the making how far it strays",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java"
+    },
+    {
+      "name": "wood-sets-how-often-it-breaks",
+      "says": "an arrow that hits a wall breaks as often as its wood says, unless nobody could pick it up",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java"
+    },
+    {
+      "name": "a-dispenser-sends-it",
+      "says": "a dispenser sends the arrow with all it is made of",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/MadeArrowItem.java"
+    },
+    {
       "name": "a-full-pack-drops-it",
       "says": "a finished bow that finds no room lies at the bowyer's feet, a creative player's too",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
@@ -184,6 +229,16 @@
       "name": "two-worn-make-none",
       "says": "two worn longbows cannot be put together in a crafting grid, which would forget their shot",
       "file": "nock/src/main/java/dev/acemagex/nock/item/NockItems.java"
+    },
+    {
+      "name": "no-table-no-arrow",
+      "says": "where the table was taken away under a sheaf a tap makes no arrow, and the parts drop",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
+    },
+    {
+      "name": "a-button-is-pressed-first",
+      "says": "an arrow that breaks at a wooden button has pressed it",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java"
     }
   ]
 }
