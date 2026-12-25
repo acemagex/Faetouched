@@ -32,6 +32,13 @@ final class Crossings {
     }
 
     private static final Map<String, By> KNOWN = new HashMap<>();
+    /** What looks may take of one tick, in nanoseconds, by all creatures together: past that they go on in the next. A tenth of a tick, a placeholder. */
+    static final long MOMENT = 5_000_000;
+    /** Ticks one look may go on for; past that it was in vain. */
+    private static final int LONGEST = 100;
+    /** The server's tick that looks were last made in, and what they took of it. */
+    private static int tick = -1;
+    private static long spent;
     /** Types whose fault was told already: a script's would be told each tick. */
     private static final Set<String> TOLD = new HashSet<>();
 
@@ -50,14 +57,21 @@ final class Crossings {
         return life.held("ways") instanceof List<?> ways && ways.stream().anyMatch(w -> !"walk".equals(w)) && KNOWN.containsKey(type(life));
     }
 
-    /** Looks once for a crossing from where it is. */
+    /** Looks for a crossing from where it is, or goes on with the look it began: {@link Life#thinks} says whether that is done. */
     @Nullable
     static Offer look(final Life life, final Vec3 to, final double clear) {
         final Offer[] got = new Offer[1];
         final By by = KNOWN.get(type(life));
         if (by == null) return null;
-        life.asked++;
+        if (life.thinks != life.age - 1) {
+            life.asked++;
+            life.thinksFrom = life.age;
+        }
         life.halts = false;
+        final int now = life.mob.level().getServer().getTickCount();
+        if (now != tick) spent = 0;
+        tick = now;
+        final long from = System.nanoTime();
         try {
             by.look.look(life.mob, new InstinctApi.Ask() {
                 @Override
@@ -106,10 +120,24 @@ final class Crossings {
                 public void halt() {
                     life.halts = true;
                 }
+
+                @Override
+                public boolean late() {
+                    return spent + System.nanoTime() - from >= MOMENT;
+                }
+
+                @Override
+                public void later(final boolean stand) {
+                    if (life.age - life.thinksFrom < LONGEST) life.thinks = life.age;
+                    life.stands = stand;
+                }
             });
         } catch (final RuntimeException | LinkageError ex) {
             fault(life, "look for a crossing", ex);
+            life.thinks = -999;
             return null;
+        } finally {
+            spent += System.nanoTime() - from;
         }
         return got[0];
     }

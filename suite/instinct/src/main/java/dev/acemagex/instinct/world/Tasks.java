@@ -201,6 +201,12 @@ final class Tasks {
         private boolean across(final Vec3 to, final double gap) {
             final Mob mob = life.mob;
             life.offer = Crossings.look(life, to, clear);
+            if (life.thinks == life.age) { // it is not done: until then it goes on as it went, so that a look can tell where it will be
+                open = clear > (open ? 7 : 12);
+                if (life.stands || clear < 1) mob.getNavigation().stop();
+                else if (mob.getNavigation().isDone()) make(mob.getX() + (to.x - mob.getX()) / gap * clear, edge, mob.getZ() + (to.z - mob.getZ()) / gap * clear);
+                return true;
+            }
             // one that is offered and not taken is in vain too
             if (clear < 1.5 && ++vain > TRIES) {
                 crosses = false;
@@ -286,6 +292,16 @@ final class Tasks {
                 return null;
             }
             if (going.equals("arrived")) going = "looking";
+            if (crosses && life.thinks == life.age - 1 && Crossings.may(life)) { // the look it began goes on
+                if (!mob.onGround() && !mob.isInLiquid()) { // nor does it cross from the air: the look waits
+                    life.thinks = life.age;
+                    return null;
+                }
+                clear = Math.max(0, clear - flat(mob, stood));
+                stood = mob.position();
+                if (across(to, off)) return null;
+                looked = life.age - NO_WAY_AGAIN; // it gives up, and takes another way at once
+            }
             final int since = life.age - looked;
             // its way is at an end and it is not there: it came as near as it can, or something holds it where it stands
             if (!crosses && since >= 2 && way.isDone() && going.equals("under_way") && to.distanceTo(aim) < 0.5 && (partly || mob.position().distanceTo(stood) < 0.5)) {
@@ -316,6 +332,7 @@ final class Tasks {
             partly = path != null && !path.canReach();
             if (off > 0.5 && Crossings.may(life) && mayTry(to, path != null && !partly) && (path == null || partly || length(path) > off * 1.5 + 2)) {
                 crosses = true;
+                way.stop(); // the way it was on is not the straight line
                 open = false;
                 halted = Double.MAX_VALUE;
                 vain = 0;
