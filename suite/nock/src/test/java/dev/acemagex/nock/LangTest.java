@@ -2,6 +2,7 @@ package dev.acemagex.nock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -35,6 +36,13 @@ class LangTest {
             }
         }
         assertFalse(asked.isEmpty());
+        try (Stream<Path> files = Files.walk(DATA.resolve("stint"))) {
+            for (final Path f : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                final Matcher m = KEY.matcher(Files.readString(f));
+                while (m.find()) asked.add(m.group(1));
+            }
+        }
+        assertTrue(asked.contains("nock.stave.spoiled"), "the words of a file are read: " + asked);
         final Matcher subtitles = KEY.matcher(Files.readString(ASSETS.resolve("sounds.json")));
         while (subtitles.find()) asked.add(subtitles.group(1));
         for (final Word w : Word.values()) asked.add(w.key());

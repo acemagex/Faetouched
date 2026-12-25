@@ -37,7 +37,7 @@ The use key on a block sets a stave up there as Stint's tall workpiece. With a k
 - **`Staves.used`** answers the first click, before Stint does, and begins `nock:bow_stave` by name. Stint would ask every target file for `stint:workpiece` in turn (by path, then by namespace), and would note a stint before it asks for the knife. From then on every click is Stint's.
 - **`nock:stave`** is a target kind with no settings: the two blocks of one workpiece placed from a stave, and no other mod's. Staves that stand side by side are carved each on its own. Its harvest hands on the stave.
 - **`nock:rough_out`** is a yield outcome: every stave about to be given becomes a rough bow with the same name and other components. Its one setting is for [better wood](#better-wood).
-- **`stint/sequence/rough_bow.json`** holds the knife it needs and what a spoiled stave leaves: two sticks. The bow in the wood is **`stint/pattern/rough_bow.json`**, 16 by 32 by 16 cells: a guide of boxes ends at one block's height.
+- **`stint/sequence/rough_bow.json`** holds the knife it needs, what a spoiled stave leaves (two sticks), and what the player reads then: "Failed: the knife went into the bow". The bow in the wood is **`stint/pattern/rough_bow.json`**, 16 by 32 by 16 cells: a guide of boxes ends at one block's height.
 
 A rough bow gets its limbs, with their stiff places, when it is first laid on a tillering stick. How well it was carved does not tell in them.
 
