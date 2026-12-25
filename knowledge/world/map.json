@@ -814,7 +814,7 @@
       "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"

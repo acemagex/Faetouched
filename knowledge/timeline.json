@@ -3,6 +3,18 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2026-12-25",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,..."
+    },
+    {
       "id": "draw-in-front",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -61,18 +73,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/testing-and-open-items.md",
       "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
-    },
-    {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,..."
     },
     {
       "id": "chains-and-catalogue",
