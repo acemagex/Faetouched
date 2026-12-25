@@ -1,15 +1,10 @@
 package dev.acemagex.cotter.pipe;
 
-import com.mojang.logging.LogUtils;
 import com.simibubi.create.api.effect.OpenPipeEffectHandler;
 import com.simibubi.create.content.fluids.OpenEndedPipe;
 import dev.acemagex.cotter.Cotter;
 import dev.acemagex.cotter.test.Scene;
-import dev.acemagex.heddle.api.Emission;
 import dev.acemagex.heddle.api.HeddleApi;
-import dev.acemagex.heddle.api.MediumEngine;
-import dev.acemagex.heddle.api.MediumReading;
-import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +18,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -40,38 +37,7 @@ public final class PipeRows {
     /** What {@code cotter_test}'s file says, which is not what the mod's own says. */
     private static final PipeRules OF_THE_PACK = new PipeRules(100, 900);
 
-    /** One gas that Heddle's medium handed to the gas engine. */
-    private record Handed(BlockPos cell, FluidStack gas, IFluidHandler.FluidAction action) { }
-
-    private static final ResourceLocation ENGINE = Cotter.id("test_engine");
-    private static final List<Handed> HANDED = new ArrayList<>();
-
     private PipeRows() {
-    }
-
-    /** A gas engine that writes down what it is handed, takes it all and keeps none: to every other row it is as good as no engine. */
-    public static void registerHeddle(final RegisterHeddleEvent e) {
-        try {
-            e.mediumEngine(ENGINE, new MediumEngine() {
-                @Override
-                public Emission emit(final ServerLevel level, final BlockPos cell, final FluidStack stack, final IFluidHandler.FluidAction action) {
-                    HANDED.add(new Handed(cell.immutable(), stack, action));
-                    return Emission.ventedAll(stack.getAmount());
-                }
-
-                @Override
-                public MediumReading read(final ServerLevel level, final BlockPos cell) {
-                    return MediumReading.EMPTY;
-                }
-
-                @Override
-                public boolean simulating(final ServerLevel level, final BlockPos cell) {
-                    return false;
-                }
-            });
-        } catch (final IllegalStateException ex) {
-            LogUtils.getLogger().warn("Cotter: another gas engine answers, so the row \"heddle\" can't run: {}", ex.getMessage());
-        }
     }
 
     public static void put(final Map<String, Consumer<Scene>> rows) {
@@ -81,6 +47,7 @@ public final class PipeRows {
         rows.put("waits", PipeRows::waits);
         rows.put("grades", PipeRows::grades);
         rows.put("saved", PipeRows::saved);
+        rows.put("engine", PipeRows::engine);
         rows.put("heddle", PipeRows::heddle);
     }
 
@@ -103,6 +70,7 @@ public final class PipeRows {
             pipe.manageSource(s.level, null);
             this.tank = pipe.provideHandler().getCapability();
             PipeEnds.of(s.level).forget(outlet);
+            s.afterwards(() -> PipeEnds.taker = PipeEnds.HEDDLE);
             PipeEnds.taker = (level, cell, gas) -> {
                 if (!cell.equals(outlet)) return 0;
                 offers.add(gas);
@@ -227,19 +195,26 @@ public final class PipeRows {
         s.ok();
     }
 
-    /** The gas engine is handed the layer: in the cell in front of the pipe, with its data, and not only to say what it would take. */
+    /** The place of the gas engine is never Cotter's, whatever test switch is on: a pack's script is refused while a mod holds it. */
+    private static void engine(final Scene s) {
+        final String who = HeddleApi.medium().engine().map(ResourceLocation::toString).orElse("nobody");
+        s.check(!who.startsWith(Cotter.MOD_ID + ":"), who + " answers as the gas engine");
+        s.ok();
+    }
+
+    /** With a gas engine beside Cotter (testing/world-effluvia.json): it has the gas, in the cell in front of the pipe, and none waits. */
     private static void heddle(final Scene s) {
-        final End end = new End(s);
-        s.check(HeddleApi.medium().engine().filter(ENGINE::equals).isPresent(), "this row is for a server without a gas engine of its own");
-        PipeEnds.taker = PipeEnds.HEDDLE;
-        HANDED.clear();
-        end.run(grade("good"), PipeRules.now().layer());
+        final String who = HeddleApi.medium().engine().map(ResourceLocation::toString).orElse("nobody");
+        s.check(who.equals("effluvia:gas"), who + " answers as the gas engine, not Effluvia");
+        final BlockPos outlet = s.base.east();
+        for (final Direction side : Direction.values()) s.level.setBlockAndUpdate(outlet.relative(side), Blocks.STONE.defaultBlockState());
+        final PipeEnds ends = PipeEnds.of(s.level);
+        ends.forget(outlet);
+        // not through a pipe: Effluvia's test gases are fluids with a block, which stay Create's
+        PipeEnds.add(s.level, outlet, new FluidStack(Fluids.WATER, 500));
         s.later(A_TURN, () -> {
-            s.check(HANDED.size() == 1, "the engine was handed " + HANDED);
-            final Handed one = HANDED.getFirst();
-            s.check(one.cell().equals(end.outlet) && one.action() == IFluidHandler.FluidAction.EXECUTE, "handed " + one + ", not to do in " + end.outlet);
-            s.check(FluidStack.matches(one.gas(), grade("good").copyWithAmount(PipeRules.now().layer())), "handed " + one + ", not one layer of what ran out");
-            s.check(end.waiting() == 0, end.waiting() + " mB still wait");
+            final int there = HeddleApi.medium().read(s.level, outlet).total();
+            s.check(there == 500 && ends.waiting(outlet) == 0, "of 500 mB the engine has " + there + ", and " + ends.waiting(outlet) + " wait");
             s.ok();
         });
     }

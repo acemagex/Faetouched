@@ -969,7 +969,7 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1005,7 +1005,7 @@
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1014,6 +1014,7 @@
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/professions/vein-by-ear.md"
       ]
     },
@@ -1043,7 +1044,7 @@
       "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head and felled log. A staff has none.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1092,23 +1093,6 @@
         "knowledge/gameplay/textiles.md",
         "knowledge/gameplay/suite-roadmap/index.md",
         "knowledge/gameplay/processing/index.md"
-      ]
-    },
-    "knowledge/gameplay/professions/leaning-trees-drawn.md": {
-      "id": "knowledge/gameplay/professions/leaning-trees-drawn.md",
-      "title": "Leaning Trees, Drawn (Trial)",
-      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.",
-      "kind": "proposal",
-      "status": "draft",
-      "updated": "2026-12-24",
-      "depth": 2,
-      "covers": [],
-      "depends_on": [
-        "knowledge/gameplay/professions/felling-by-the-lean.md"
-      ],
-      "relates_to": [
-        "knowledge/lessons/client-drawing.md",
-        "suite/pollard/docs/index.md"
       ]
     },
     "knowledge/gameplay/professions/reusable-patterns.md": {
@@ -1424,7 +1408,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -2265,6 +2249,25 @@
         "knowledge/lessons/suite-and-testing.md",
         "knowledge/guides/testing/headless-server.md",
         "knowledge/guides/testing/how-much-is-tested.md"
+      ]
+    },
+    "knowledge/lessons/server-rows.md": {
+      "id": "knowledge/lessons/server-rows.md",
+      "title": "Lessons: Writing Server Rows & Planted Faults",
+      "summary": "Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/main/java/**/test/**",
+        "suite/*/src/test/java/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {
@@ -3705,7 +3708,7 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.22.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.23.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
@@ -3742,7 +3745,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -5795,7 +5798,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.22.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.23.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -5876,7 +5879,7 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.22.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.23.0 status, and open technical questions.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",
@@ -5942,7 +5945,7 @@
       "summary": "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -5973,7 +5976,7 @@
       "summary": "Schema-validated JSON formats for Trellis species, crossbreed pairs, pests, weeds, 11 tiers, and garden settings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -5989,7 +5992,7 @@
       "summary": "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
@@ -6002,10 +6005,10 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -6025,7 +6028,8 @@
       "covers": [
         "suite/trellis/src/test/java/**",
         "suite/trellis/testing/**",
-        "tools/trellis-mutants.js"
+        "tools/trellis-mutants.js",
+        "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/client/RingRow.java"
       ],
       "depends_on": [
         "suite/trellis/docs/architecture.md"
@@ -6038,7 +6042,7 @@
       "summary": "Eleven-tier garden progression, board generator shares, starting placeholder roster, and balance simulation findings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/resources/data/trellis_test/**"
