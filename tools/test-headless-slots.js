@@ -782,7 +782,7 @@ function writeLock(scratch, slot, lock) {
   });
 
   // ---- the races: processes started at the same moment. Each child takes a slot of its kind (bare or pack) with
-  // --no-wait and holds it 1.5 s; "off" names the guards a control turns off (mutex, queue, exclusive).
+  // --no-wait and holds it 4 s (at 1.5 s the first had let go before the last looked, on a busy computer); "off" names the guards a control turns off (mutex, queue, exclusive).
   const CHILD = `
 const s = require(process.argv[1]);
 const fs = require('fs');
@@ -808,7 +808,7 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
   processes, freemem: () => 30, totalmem: () => totalGb, log: () => {}, gapMs: 300,
   noMutex: off.includes('mutex'), noQueue: off.includes('queue'), noExclusive: off.includes('exclusive'),
 }).then((h) => {
-  setTimeout(() => { h.release(); console.log(JSON.stringify({ got: h.slot })); }, 1500);
+  setTimeout(() => { h.release(); console.log(JSON.stringify({ got: h.slot })); }, 4000);
 }, (e) => console.log(JSON.stringify({ err: e.message })));
 `;
   const race = (scratch, off, kinds, totalGb = 31) => new Promise((resolve) => {
