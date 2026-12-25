@@ -11,7 +11,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The two stations and what each keeps. */
+/** The stations and what each keeps. */
 public final class AnnealBlocks {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Anneal.MOD_ID);
@@ -22,10 +22,15 @@ public final class AnnealBlocks {
     public static final DeferredBlock<SmithsAnvilBlock> SMITHS_ANVIL = BLOCKS.registerBlock("smiths_anvil", SmithsAnvilBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5, 1200).sound(SoundType.ANVIL).noOcclusion());
 
+    public static final DeferredBlock<QuenchTroughBlock> QUENCH_TROUGH = BLOCKS.registerBlock("quench_trough", QuenchTroughBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2).sound(SoundType.METAL).noOcclusion());
+
     public static final Supplier<BlockEntityType<HearthEntity>> HEARTH = ENTITIES.register("forge_hearth",
             () -> BlockEntityType.Builder.of(HearthEntity::new, FORGE_HEARTH.get()).build(null));
     public static final Supplier<BlockEntityType<AnvilEntity>> ANVIL = ENTITIES.register("smiths_anvil",
             () -> BlockEntityType.Builder.of(AnvilEntity::new, SMITHS_ANVIL.get()).build(null));
+    public static final Supplier<BlockEntityType<TroughEntity>> TROUGH = ENTITIES.register("quench_trough",
+            () -> BlockEntityType.Builder.of(TroughEntity::new, QUENCH_TROUGH.get()).build(null));
 
     private AnnealBlocks() {
     }

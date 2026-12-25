@@ -52,7 +52,7 @@ NeoForge's item handler on every side: a slot for each place, and after those on
 - **In:** one thing to a free place; to a pool as many as there is room for. A thing that `leaves` something is for hands alone, since a hopper would lose the empty bucket.
 - **Out:** only what is finished, from any place.
 
-Everything else a machine meets is as at a [stack](stack.md).
+Everything else a machine meets is as at a [stack](stack.md). A process that takes nothing begins by itself in every free place ([what grows](site.md)).
 
 ## Sending On
 
@@ -66,7 +66,7 @@ Every insert, lift, filling and sending asks Heddle's `mayTouch` first, as at a 
 
 Whatever takes the block away, each thing falls as it stands. If a block comes back with fewer places than it was saved with, what lay in the others falls beside it. What was in the pools is gone.
 
-A comparator reads how full the places are, 1 to 15. Readings are taken above the block.
+A comparator reads how many places hold something, 1 to 15; what still grows in one is not counted. Readings are taken above the block.
 
 ## Adding a Surface
 

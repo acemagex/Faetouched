@@ -1394,7 +1394,7 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core, stack, surface and vessel built, Tailor first client, hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
@@ -1406,7 +1406,9 @@
         "suite/handandhearth/docs/core.md",
         "suite/handandhearth/docs/stack.md",
         "suite/handandhearth/docs/surface.md",
-        "suite/handandhearth/docs/vessel.md"
+        "suite/handandhearth/docs/vessel.md",
+        "suite/handandhearth/docs/site.md",
+        "suite/handandhearth/docs/scripts-and-viewers.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -2146,7 +2148,8 @@
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
-        "prototypes/**/kubejs/**"
+        "prototypes/**/kubejs/**",
+        "suite/*/src/**/compat/kubejs/**"
       ],
       "depends_on": [],
       "relates_to": [
@@ -2218,6 +2221,27 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/rows-faults-and-clients.md": {
+      "id": "knowledge/lessons/rows-faults-and-clients.md",
+      "title": "Lessons: Server Rows, Planted Faults & Test Clients",
+      "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md",
+        "knowledge/guides/testing/headless-server.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {

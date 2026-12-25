@@ -25,7 +25,7 @@
 //                                                with what it requires and nothing else (B-124, B-144).
 //                                                --wait: how long each server waits for a slot and for the
 //                                                game to be closed (headless-test.js)
-//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare [--rows]]
+//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>[,<another>]] [--part <n>/<of>] [--bare [--rows]]
 //                                                prove each world fault (rule 8, tools/suite-world.js) is caught
 //                                                by its own row, each in a copy: a console row on a bare server, a
 //                                                test-world row on the pack's server with the copy's suite jars.
@@ -175,8 +175,9 @@ const SUITE_MODS = [
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'], notInstalled: 'being built: not in use until the live gases switch over' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Hand and Hearth: blocks worked by hand; requires Helve, which its surfaces and vessels are worked through.
-  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle', 'helve'], optional: {}, compileAgainst: [] },
+  // Hand and Hearth: blocks worked by hand; requires Helve, which its surfaces and vessels are worked through. Scripts make
+  // blocks of it through KubeJS, and Jade and EMI show what its files say (HEA-7).
+  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle', 'helve'], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'] },
   // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Helve: things in the world worked by hand; a library other suite mods may require (SUITE_LIBRARIES). Requires only Heddle.

@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -24,9 +25,9 @@ import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
 /** Reads files as the server does, with an item being its name and stand-ins for what Heddle and NeoForge read. */
-final class Read {
+public final class Read {
 
-    final List<String> errors = new ArrayList<>();
+    public final List<String> errors = new ArrayList<>();
     final List<String> warnings = new ArrayList<>();
     final Loaded<String, JsonElement, JsonElement, JsonElement> loaded;
 
@@ -51,7 +52,7 @@ final class Read {
         }), errors::add, warnings::add);
     }
 
-    Definitions<String> data() {
+    public Definitions<String> data() {
         return loaded.definitions();
     }
 
@@ -71,7 +72,7 @@ final class Read {
     }
 
     /** One station, {@code test:station}, and processes {@code test:p0}, {@code test:p1} and so on. */
-    static Read of(final String station, final String... processes) {
+    public static Read of(final String station, final String... processes) {
         return at(null, station, processes);
     }
 
@@ -82,9 +83,14 @@ final class Read {
         return new Read(new Files(Map.of(ResourceLocation.parse("test:station"), JsonParser.parseString(station)), all, List.of()), id -> Optional.ofNullable(kind));
     }
 
-    /** The files the jar ships, with the one vessel among their blocks. */
-    static Read shipped() {
-        return new Read(new Files(folder(Definitions.STATIONS), folder(Definitions.PROCESSES), List.of()), id -> Optional.of(id.getPath().equals("trial_vessel") ? new Kind(true, 4000) : new Kind(false, 0)));
+    /** The files the jar ships, with their blocks. */
+    public static Read shipped() {
+        return new Read(new Files(folder(Definitions.STATIONS), folder(Definitions.PROCESSES), List.of()), id -> Optional.of(switch (id.getPath()) {
+            case "trial_vessel" -> Kind.vessel(4000);
+            case "trial_wheel" -> Kind.places(true, Set.of("wheel"));
+            case "trial_rack", "trial_heap" -> Kind.places(false, Set.of());
+            default -> Kind.places(true, Set.of());
+        }));
     }
 
     private static Map<ResourceLocation, JsonElement> folder(final String folder) {

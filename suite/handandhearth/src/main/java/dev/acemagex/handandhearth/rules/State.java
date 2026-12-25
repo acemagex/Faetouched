@@ -43,6 +43,11 @@ public record State(String clock, long at, long looked, long alone, Map<String, 
         return new State(clock, at - ticks, looked - 1, 0, seen, levels, pools, slots);
     }
 
+    /** The same taken up again at another place, with somebody there: neither the time between nor what was seen around it is its own. */
+    public State elsewhere(final Clock now, final long game) {
+        return new State(now.name(), now.now(), game, 0, Map.of(), levels, pools, slots);
+    }
+
     /** The same with so many slots, new ones empty: for a save whose parts do not agree. */
     public State resized(final int count) {
         if (count == slots.size()) return this;

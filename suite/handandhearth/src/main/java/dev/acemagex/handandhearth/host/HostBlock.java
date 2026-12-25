@@ -147,8 +147,12 @@ public abstract class HostBlock extends BaseEntityBlock {
 
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof HostEntity here) here.look();
-        if (level.getBlockState(pos).is(this)) level.scheduleTick(pos, this, (int) Engine.LOOK);
+        int next = (int) Engine.LOOK;
+        if (level.getBlockEntity(pos) instanceof HostEntity here) {
+            here.look();
+            next = here.pace();
+        }
+        if (level.getBlockState(pos).is(this)) level.scheduleTick(pos, this, next);
     }
 
     @Override

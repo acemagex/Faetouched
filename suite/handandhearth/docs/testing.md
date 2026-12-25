@@ -28,16 +28,21 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 | `GridTest` | Where a surface's places are, from every side; none meet, and all lie on the block |
 | `BatchTest` | When things in many lots are a batch, how many times over, and when they may still become one, held against trying every way to share them out; what adding does to the doses |
 | `BodyTest` | Where a vessel's mouth, lid and arrow are, from every side |
+| `LayoutTest` | Where a site's places, handles and arrow are, from every side; which layouts nobody could work |
 | `PressesTest` | What a use key held down goes on with |
 | `ClientsTest` | Each client of [the core](core.md) as a small file, with answers worked out by hand |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; what a client is sent; conditions |
 | `SavedTest` | A station and a half-worked piece survive being saved |
+| `PageTest` | What a recipe page says of a process: how long and how much, on what conditions, which pools, how many pages |
+| `LastingTest` | In which unit a page tells a time, and how far off it may be |
+| `WordsTest` | How a page and Jade's lines read in English |
+| `EmiPluginFirstLoadTest` | The EMI plugin loads without a game, and a fault in it stays its own |
 | `PureTest` | No game class is named in `rules` |
 | `LangTest` | Every text the code asks for stands in `en_us.json`, those it puts together from a fit or a time included |
 
 `SlowTwin` is the definition of a tick written out plainly, from the page and not from the code. A change to the order of a tick changes the page first, then the twin, then the engine.
 
-`node tools/handandhearth-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `node tools/github-twin.js start handandhearth-mutants` runs it on GitHub's machines, in four parts. `--only <word>` runs those whose name starts so, and `--wait <minutes>` waits longer for a place in the queue. It is run by hand after a change to `rules` or `data`; a full run takes many minutes.
+`node tools/handandhearth-mutants.js` breaks the code in one place at a time, in a copy of `suite/`, and fails when no test notices. `node tools/github-twin.js start handandhearth-mutants` runs it on GitHub's machines, in four parts. `--only <word>` runs those whose name starts so, and `--wait <minutes>` waits longer for a place in the queue. It is run by hand after a change to `rules`, `data`, `page` or the places in `surface`, `vessel` and `site`; a full run takes many minutes.
 
 ## Schemas
 
@@ -74,8 +79,8 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `feeds` | A machine's slot for a pool: how much goes in, a hopper above, and nothing that would leave a bottle |
 | `turns` | A table turned round keeps its things, and its parts are put anew |
 | `breaks` | A table taken away drops each thing as it stands, and its parts are gone |
-| `shrinks` | What a save has at a place the block no longer has falls beside it |
-| `sends` | What a rack offers, which place a table names, three bricks to two places and one to the player, and a full table's word |
+| `shrinks` | What a save has at a place the block no longer has falls beside it; work left without its thing takes no place |
+| `sends` | What a rack offers, which place a table names, three bricks to two places and one to the player, 200 to a full table and a full pack, and a full table's word |
 | `guards` | Behind a touch guard nothing is laid, lifted, filled or sent |
 | `mixes` | Things and a bucket go into a vessel one click at a time; work begins once it is a batch and is off again with one too many; the words, the ghost and a comparator |
 | `thins` | What is added to young work thins it; what is done takes nothing raw |
@@ -92,13 +97,22 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `steeps` | A fluid with nothing in it: more of it, a brick before and after it is well on, a save, and more made of it than there is room for |
 | `spoils` | Beside a piece that is spoilt in one way goes another like it, and neither one spoilt in another way nor a good one nor a new one |
 | `empties` | An outcome that leaves nothing, asked by a machine and by a hand; a listener that takes from the vessel as it breaks |
-| `cans` | Two buckets in one stack, with room for one and for half a one; a part-full can and an empty one; the key held on after a lift |
+| `cans` | Two buckets in one stack, with room for one and for half a one; a part-full can and an empty one; the key held on with empty buckets, and after a lift |
 | `alters` | An outcome that leaves nothing frees the layer; one that leaves 200 loses none of them, saved whole and in part, to a machine and to a hand |
+| `cranks` | A wheel held for some turns, tapped, and filled to the brim, a machine at it then too; wool spun for as long as it runs, half spun and done; its words and its state, which stops with it; the block turned round |
+| `strokes` | A handle that wants shears: refused without, worn with, as far as there is room; a machine's click |
+| `wards` | A guard who is there before a handle is turned, and one who comes meanwhile |
+| `floods` | A wheel placed in the dry and in water, and the water flowing on from it |
+| `grows` | A clam half grown, in the dry, and done: what is read, drawn, counted and taken, by hand, by machine and as it breaks |
+| `anchors` | A clam the world set, with no word to the block that it was placed; one copied in a structure long after it was saved |
+| `reaps` | A listener that takes the clam away as its clay is made, and one that takes the clay; what grows by a file with another name, and a brick laid where the file is gone |
+| `stores` | What Jade is told of a station: its pools and levels by name, what they hold, and of how much |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. No planted fault runs these two |
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Helve and Hand and Hearth jars, `--jvm-prop heddle.test=true` and `--commands suite/handandhearth/testing/world.json --then suite/handandhearth/testing/world-again.json` runs every row, the last on the same world started again.
+- The row `scripted` needs KubeJS and Rhino from the pack, so it is in a list of its own: the same run with their two jars beside, `--overlay suite/handandhearth/testing/scripts` and `--commands suite/handandhearth/testing/world-scripts.json`. It checks that a script's rack, heap, bench, tub and wheel are there as it made them, and take and finish work.
 - `node tools/suite.js world-faults --mod handandhearth` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server

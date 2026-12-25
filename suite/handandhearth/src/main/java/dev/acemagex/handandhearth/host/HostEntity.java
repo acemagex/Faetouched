@@ -7,10 +7,12 @@ import dev.acemagex.handandhearth.data.HearthData;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.data.Saved;
 import dev.acemagex.handandhearth.data.StationFile;
+import dev.acemagex.handandhearth.data.StationFile.Handle;
 import dev.acemagex.handandhearth.rules.About;
 import dev.acemagex.handandhearth.rules.Engine;
 import dev.acemagex.handandhearth.rules.Engine.Next;
 import dev.acemagex.handandhearth.rules.Hands;
+import dev.acemagex.handandhearth.rules.Hands.Filled;
 import dev.acemagex.handandhearth.rules.Hands.Lifted;
 import dev.acemagex.handandhearth.rules.Pool;
 import dev.acemagex.handandhearth.rules.Ran;
@@ -34,7 +36,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -77,6 +81,7 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     /** How far ahead a slot's next change is worked out for the words about it, in the engine's looks: some, and more for a station full of other work. */
     private static final int AHEAD = 64;
     private static final int AHEAD_SLOT = 4;
+    private static final Component WANTS = Component.translatable("handandhearth.turning.wants");
     /** Works for a station whose file is gone: it knows no process, so everything lifts as it is. */
     private static final Engine<Yield<Item>> NONE = new Engine<>(new Station(Map.of(), Map.of(), Map.of()), Map.of());
 
@@ -85,11 +90,14 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     /** Null before the first look, and while no file of its station is loaded. */
     @Nullable
     protected State state;
+    /** Where it stood at its last look. */
+    private long stood;
     private long written;
 
     protected HostEntity(final BlockEntityType<?> type, final BlockPos pos, final BlockState is, final ResourceLocation asker) {
         super(type, pos, is);
         this.asker = asker;
+        this.stood = pos.asLong();
     }
 
     // ---- what each kind says -------------------------------------------------------------------------------------------
@@ -102,6 +110,11 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
 
     /** Whether work may begin by itself in a slot with nothing in it. */
     protected abstract boolean begins(int slot);
+
+    /** What of this may go on, by what lies here now: all of it, unless a kind says otherwise. */
+    protected State kept(final State was) {
+        return was;
+    }
 
     /** Where its readings are taken. */
     protected abstract BlockPos from();
@@ -204,10 +217,10 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         return taken(slot);
     }
 
-    /** The words about what lies in a slot, which is called so. */
-    protected final List<Component> telling(final int slot, final Component thing) {
+    /** The words about what lies in a slot, which is called so; null where nothing lies and something only grows. */
+    protected final List<Component> telling(final int slot, @Nullable final Component thing) {
         final Work work = work(slot).orElse(null);
-        if (work == null) return List.of(thing);
+        if (work == null) return thing == null ? List.of() : List.of(thing);
         final Engine<Yield<Item>> engine = engine();
         final Optional<Next> next = engine.next(state, slot, Engine.LONGEST, AHEAD + AHEAD_SLOT * count());
         final boolean day = file().filter(f -> f.clock() == TimeClock.DAY).isPresent();
@@ -274,9 +287,16 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         return stack.copyWithCount(stack.getCount() - goes);
     }
 
-    /** What each pool holds and how much it could, by name. */
-    public final Map<String, Pool> pools() {
-        return file().map(f -> f.station().pools()).orElse(Map.of());
+    /** A pool or a level as it stands; a level has no end, so it holds 0. */
+    public record Store(String name, long has, long holds) { }
+
+    /** Its pools and then its levels, by name, as they are now. */
+    public final List<Store> stores() {
+        glance();
+        final Station is = file().map(StationFile::station).orElse(null);
+        if (is == null || state == null) return List.of();
+        return Stream.concat(is.pools().entrySet().stream().sorted(Map.Entry.comparingByKey()).map(p -> new Store(p.getKey(), in(p.getKey()), p.getValue().holds())),
+                is.levels().entrySet().stream().sorted(Map.Entry.comparingByKey()).map(l -> new Store(l.getKey(), state.levels().getOrDefault(l.getKey(), l.getValue().starts()), 0))).toList();
     }
 
     /** How much is in a pool. */
@@ -284,7 +304,50 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         return state == null ? 0 : state.pools().getOrDefault(pool, 0L);
     }
 
+    // ---- its handles ---------------------------------------------------------------------------------------------------
+
+    /** What working a handle does, if the station's file says. */
+    public final Optional<Handle<Item>> handle(final String name) {
+        return file().map(f -> f.handles().get(name));
+    }
+
+    /** Whether this player may work a handle with what they hold; Helve asks before every turn. */
+    public final Answer mayTurn(final ServerPlayer player, final String name) {
+        final Handle<Item> handle = handle(name).orElse(null);
+        if (handle == null) return Answer.NO;
+        return takes(handle, player.getMainHandItem()) ? answer(player, TouchKind.INTERACT) : Answer.no(WANTS);
+    }
+
+    private static boolean takes(final Handle<Item> handle, final ItemStack held) {
+        return handle.takes(held.getItem(), tag -> held.is(TagKey.create(Registries.ITEM, tag)));
+    }
+
+    /** One turn (server): as much goes into its pool as there is room for. Whether anything did. */
+    public final boolean turned(final Handle<Item> handle) {
+        settle();
+        final Filled filled = Hands.fill(state, handle.fills(), pool(handle.fills()), handle.gives());
+        if (filled.took() == 0) return false;
+        state = filled.after();
+        write();
+        show();
+        return true;
+    }
+
+    /** What a player with this in the hand reads at a handle: its name, how full its pool is, and whether it wants something else in the hand. */
+    public final List<Component> telling(final String name, final ItemStack held) {
+        final Component called = Telling.handle(name);
+        final Handle<Item> handle = handle(name).orElse(null);
+        if (handle == null) return List.of(called);
+        final Component full = Component.translatable("handandhearth.turning.full", Math.min(100, 100 * in(handle.fills()) / pool(handle.fills()).holds())).withStyle(ChatFormatting.GRAY);
+        return takes(handle, held) ? List.of(called, full) : List.of(called, full, WANTS.copy().withStyle(ChatFormatting.DARK_GRAY));
+    }
+
     // ---- time ----------------------------------------------------------------------------------------------------------
+
+    /** How soon it is looked at again if nobody does, in ticks. */
+    protected int pace() {
+        return (int) Engine.LOOK;
+    }
 
     /** Works out all that went on since the last look, and shows it. */
     public final void look() {
@@ -302,6 +365,15 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         final long game = level.getGameTime();
         if (state == null) {
             state = Looks.fresh(server(), from(), station(), count()).orElse(null);
+            return;
+        }
+        state = kept(state);
+        if (stood != worldPosition.asLong()) {
+            Looks.elsewhere(server(), from(), station(), state).ifPresent(here -> {
+                state = here;
+                stood = worldPosition.asLong();
+                write();
+            });
             return;
         }
         if (state.looked() == game) return;
@@ -362,6 +434,7 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     @Override
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putLong("stood", stood);
         if (state != null) Saved.STATE.encodeStart(NbtOps.INSTANCE, state).resultOrPartial(why -> LOG.error("Hand and Hearth: the station at {} could not be written: {}", worldPosition, why)).ifPresent(t -> tag.put("state", t));
     }
 
@@ -370,5 +443,6 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         super.loadAdditional(tag, registries);
         state = tag.contains("state") ? Saved.STATE.parse(NbtOps.INSTANCE, tag.get("state"))
                 .resultOrPartial(why -> LOG.error("Hand and Hearth: the station at {} could not be read: {}", worldPosition, why)).map(s -> s.resized(count())).orElse(null) : null;
+        stood = state != null && tag.contains("stood") ? tag.getLong("stood") : worldPosition.asLong();
     }
 }

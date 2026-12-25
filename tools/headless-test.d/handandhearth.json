@@ -10,12 +10,14 @@
         "trial_curing",
         "trial_drying",
         "trial_firing",
+        "trial_growing",
         "trial_lying",
         "trial_melting",
         "trial_regrowing",
         "trial_salting",
         "trial_setting",
         "trial_simmer",
+        "trial_spinning",
         "trial_stewing",
         "trial_shelf"
       ]

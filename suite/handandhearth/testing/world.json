@@ -45,6 +45,14 @@
   { "id": "handandhearth-cans", "watches": ["handandhearth/vessel-hand"], "cmd": "handandhearth test row cans", "waitFor": "\\[handandhearth-test\\] cans ok", "failOn": "\\[handandhearth-test\\] cans FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-alters", "watches": ["handandhearth/made-any"], "cmd": "handandhearth test row alters", "waitFor": "\\[handandhearth-test\\] alters ok", "failOn": "\\[handandhearth-test\\] alters FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-unloads", "watches": ["handandhearth/stack-unloaded"], "cmd": "handandhearth test row unloads", "waitFor": "\\[handandhearth-test\\] unloads ok", "failOn": "\\[handandhearth-test\\] unloads FAIL", "timeoutMin": 4 },
+  { "id": "handandhearth-cranks", "watches": ["handandhearth/site-handles"], "cmd": "handandhearth test row cranks", "waitFor": "\\[handandhearth-test\\] cranks ok", "failOn": "\\[handandhearth-test\\] cranks FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-wards", "watches": ["handandhearth/site-door"], "cmd": "handandhearth test row wards", "waitFor": "\\[handandhearth-test\\] wards ok", "failOn": "\\[handandhearth-test\\] wards FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-strokes", "watches": ["handandhearth/site-tools"], "cmd": "handandhearth test row strokes", "waitFor": "\\[handandhearth-test\\] strokes ok", "failOn": "\\[handandhearth-test\\] strokes FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-floods", "watches": ["handandhearth/site-water"], "cmd": "handandhearth test row floods", "waitFor": "\\[handandhearth-test\\] floods ok", "failOn": "\\[handandhearth-test\\] floods FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-grows", "watches": ["handandhearth/site-grows"], "cmd": "handandhearth test row grows", "waitFor": "\\[handandhearth-test\\] grows ok", "failOn": "\\[handandhearth-test\\] grows FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-anchors", "watches": ["handandhearth/site-anchor"], "cmd": "handandhearth test row anchors", "waitFor": "\\[handandhearth-test\\] anchors ok", "failOn": "\\[handandhearth-test\\] anchors FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-stores", "watches": ["handandhearth/stores-told"], "cmd": "handandhearth test row stores", "waitFor": "\\[handandhearth-test\\] stores ok", "failOn": "\\[handandhearth-test\\] stores FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-reaps", "watches": ["handandhearth/site-reaps"], "cmd": "handandhearth test row reaps", "waitFor": "\\[handandhearth-test\\] reaps ok", "failOn": "\\[handandhearth-test\\] reaps FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-restart-before", "cmd": "handandhearth test row restart-before", "waitFor": "\\[handandhearth-test\\] restart-before ok", "failOn": "\\[handandhearth-test\\] restart-before FAIL", "timeoutMin": 3 },
-  { "id": "handandhearth-list", "cmd": "handandhearth list", "waitFor": "5 station\\(s\\), 10 process\\(es\\), 0 file\\(s\\) refused", "timeoutMin": 1 }
+  { "id": "handandhearth-list", "cmd": "handandhearth list", "waitFor": "7 station\\(s\\), 12 process\\(es\\), 0 file\\(s\\) refused", "timeoutMin": 1 }
 ]
