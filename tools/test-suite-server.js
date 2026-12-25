@@ -93,7 +93,7 @@ test("only the twin workflow's server jobs accept Minecraft's licence, and nothi
   const steps = code('.github/workflows/twin.yml').split(/\n(?= +- (?:name|uses):)/);
   const accepts = steps.filter((s) => /eula/i.test(s));
   assert.strictEqual(accepts.length, 1);
-  assert.match(accepts[0], /\n +if: inputs\.job == 'suite-server' \|\| startsWith\(inputs\.job, 'faults-'\)\n/);
+  assert.match(accepts[0], /\n +if: inputs\.job == 'suite-server' \|\| startsWith\(inputs\.job, 'faults-'\) \|\| startsWith\(inputs\.job, 'rows-'\)\n/);
   assert.match(accepts[0], /echo "eula=true" > "\$HOME\/faetouched-headless\/server\/eula\.txt"/);
   const r = spawnSync('git', ['grep', '-ilE', 'accept-eula|eula *= *true', '--', '.github', 'tools'], { cwd: ROOT, encoding: 'utf8' });
   assert.strictEqual(r.status, 0, r.stderr);

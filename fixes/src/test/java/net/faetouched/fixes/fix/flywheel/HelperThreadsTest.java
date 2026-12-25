@@ -2,6 +2,7 @@ package net.faetouched.fixes.fix.flywheel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -65,7 +66,7 @@ public class HelperThreadsTest { // public: the woven class lives in another pac
             }
         } finally {
             HelperThreads.started(List.of());
-            HelperThreads.use(HelperThreads.State.FLYWHEEL);
+            HelperThreads.use(HelperThreads.AT_START);
         }
     }
 
@@ -169,9 +170,7 @@ public class HelperThreadsTest { // public: the woven class lives in another pac
     @Test
     void eachStateSetsThePriorityAndGoesBackToFlywheelsOwn() throws Exception {
         final TaskExecutorImpl executor = woven();
-        assertEquals(Set.of(FLYWHEELS_PRIORITY), priorities(executor), "a game starts as Flywheel has it");
-        HelperThreads.use(HelperThreads.State.HIGHER);
-        assertEquals(Set.of(HelperThreads.HIGHER_PRIORITY), priorities(executor));
+        assertEquals(Set.of(HelperThreads.HIGHER_PRIORITY), priorities(executor), "a game starts with the helpers raised");
         assertEquals("higher (higher priority). 4 threads, priority 7.", HelperThreads.describe());
         HelperThreads.use(HelperThreads.State.NONE);
         assertEquals(Set.of(FLYWHEELS_PRIORITY), priorities(executor));
@@ -183,12 +182,21 @@ public class HelperThreadsTest { // public: the woven class lives in another pac
 
     @Test
     void aStateChosenBeforeFlywheelStartsItsHelpersHolds() throws Exception {
-        HelperThreads.use(HelperThreads.State.HIGHER);
+        HelperThreads.use(HelperThreads.State.FLYWHEEL);
         assertTrue(HelperThreads.describe().contains("no helper threads yet"), HelperThreads.describe());
         final TaskExecutorImpl executor = woven();
-        assertEquals(Set.of(HelperThreads.HIGHER_PRIORITY), priorities(executor));
-        HelperThreads.use(HelperThreads.State.FLYWHEEL);
         assertEquals(Set.of(FLYWHEELS_PRIORITY), priorities(executor));
+        HelperThreads.use(HelperThreads.State.HIGHER);
+        assertEquals(Set.of(HelperThreads.HIGHER_PRIORITY), priorities(executor));
+    }
+
+    /** Loaded anew, since the tests before this one have changed the class they share. */
+    @Test
+    void aGameStartsWithTheHelpersRaised() throws Exception {
+        final Class<?> untouched = new Fresh().loadClass(HelperThreads.class.getName());
+        assertNotSame(HelperThreads.class, untouched);
+        assertEquals("higher (higher priority). Flywheel has started no helper threads yet, or is set to have none.",
+                untouched.getMethod("describe").invoke(null));
     }
 
     @Test
@@ -364,6 +372,33 @@ public class HelperThreadsTest { // public: the woven class lives in another pac
             }
         }
         throw new AssertionError(annotation.desc + " has no " + name + ": " + Map.of("values", annotation.values));
+    }
+
+    /** Loads {@link HelperThreads} anew, as the game does at a start; everything else is shared. */
+    private static final class Fresh extends ClassLoader {
+
+        Fresh() {
+            super(HelperThreadsTest.class.getClassLoader());
+        }
+
+        @Override
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            if (!name.startsWith(HelperThreads.class.getName())) {
+                return super.loadClass(name, resolve);
+            }
+            synchronized (getClassLoadingLock(name)) {
+                final Class<?> loaded = findLoadedClass(name);
+                if (loaded != null) {
+                    return loaded;
+                }
+                try (InputStream in = getParent().getResourceAsStream(name.replace('.', '/') + ".class")) {
+                    final byte[] bytes = in.readAllBytes();
+                    return defineClass(name, bytes, 0, bytes.length);
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            }
+        }
     }
 
     /** Loads Flywheel's executor and its thread class anew, with the three calls in place; everything else is shared. */
