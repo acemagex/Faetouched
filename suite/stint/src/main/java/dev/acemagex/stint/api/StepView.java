@@ -14,7 +14,10 @@ public interface StepView {
 
     boolean optional();
 
-    /** A time-gated step's length in ticks; empty for an open step. */
+    /**
+     * The ticks from a step's opening to its deadline; empty for one with no deadline. The press of a trace's one stroke sets a new
+     * deadline (0.16.0), so there it holds the wait before the press too: {@link #stroke()} tells when that was.
+     */
     OptionalLong length();
 
     StepState state();
@@ -26,4 +29,9 @@ public interface StepView {
 
     /** Why it resolved; empty while pending. */
     Optional<StepReason> reason();
+
+    /** The one stroke of a {@code stint:trace} that has a {@code "stroke"}; empty for every other step (Stint 0.16.0). */
+    default Optional<StrokeView> stroke() {
+        return Optional.empty();
+    }
 }
