@@ -89,6 +89,17 @@ public interface StepType<S, T, A> {
         return Component.translatable("stint.failed.work");
     }
 
+    /**
+     * Whether each act of a player's on this step asks again what the step's {@code "needs"} asks of the stack in their hand
+     * (Stint 0.24.0): then an act with anything else in hand is refused before {@link #act}, as though it had never been made.
+     * Only the conditions that read that stack and nothing else are asked again; the rest is asked once, when the step begins.
+     * A client is sent those conditions with the step's {@link #shown} data, as texts under {@code stint_tool}. While the step is
+     * open and has not begun it is sent them alone, beside {@code stint_waits}. False by default.
+     */
+    default boolean handAtEveryAct() {
+        return false;
+    }
+
     /** The step became current (or, optional, open). It may resolve at once (the mark does). */
     void begin(StepContext<S, T> ctx);
 

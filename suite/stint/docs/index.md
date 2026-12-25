@@ -1,6 +1,6 @@
 ---
 title: "Stint Documentation"
-summary: "Canonical standalone technical documentation for Stint (0.22.0), the library for in-world physical crafting and gathering stints."
+summary: "Canonical standalone technical documentation for Stint (0.24.0), the library for in-world physical crafting and gathering stints."
 kind: router
 status: active
 updated: 2026-12-20
@@ -9,9 +9,9 @@ covers:
   - suite/stint/src/main/java/dev/acemagex/stint/api/**
 ---
 
-# Stint (`0.22.0`)
+# Stint (`0.24.0`)
 
-Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network version `"4"`, requires Heddle `>= 0.21.0`, MIT). Powers both data-only stints (tiered ore veins, carving, tracing) and system mods requiring `dev.acemagex.stint.api` (such as Trellis live sessions).
+Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network version `"5"`, requires Heddle `>= 0.21.0`, MIT). Powers both data-only stints (tiered ore veins, carving, tracing) and system mods requiring `dev.acemagex.stint.api` (such as Trellis live sessions).
 
 ## Architecture & Mechanics
 
@@ -22,7 +22,7 @@ Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network versi
 | [carving-and-tracing.md](carving-and-tracing.md) | spec | `stint:workpiece` exact voxel collision, `stint:carve`, x-ray guides, the words beside the work, ruin/`remains`, patterns, `stint:trace` |
 | [acts-and-replay.md](acts-and-replay.md) | spec | The golem proofs: a carving's acts recorded, and replayed at a piece turned another way; internal |
 | [pattern-editor.md](pattern-editor.md) | guide | In-game `stint:pattern_editor` block controls and `/stint pattern` commands |
-| [woodcutting-and-roadmap.md](woodcutting-and-roadmap.md) | spec | Settled woodcutting branch-break rules, companion system mods, `0.22.0` status, and open items |
+| [woodcutting-and-roadmap.md](woodcutting-and-roadmap.md) | spec | Settled woodcutting branch-break rules, companion system mods, `0.24.0` status, and open items |
 
 ## Data Formats, Typings & Testing
 

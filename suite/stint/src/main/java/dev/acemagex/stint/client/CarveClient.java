@@ -30,6 +30,7 @@ import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
 import dev.acemagex.stint.api.client.ClientStepQuery;
 import dev.acemagex.stint.api.client.StepClient;
+import dev.acemagex.stint.data.HandRule;
 import dev.acemagex.stint.step.CarveDrag;
 import dev.acemagex.stint.step.CarveFrames;
 import dev.acemagex.stint.step.CarveStep;
@@ -88,7 +89,14 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         long removed;
         BodyLook look = BodyLook.STRIPPED_OAK;
         boolean mine;
+        /** What each chip asks of the hand, as the server sent it (0.24.0); empty for nothing. */
+        List<String> tool = List.of();
         CellMask guide;
+
+        /** Whether this player holds something else than the tool this carving asks for: then nothing is cut, here or on the server. */
+        boolean lacksTool() {
+            return ToolInHand.INSTANCE.lacks(tool).isPresent();
+        }
         /** A pattern's cells, when the guide is one (B-197). */
         Optional<CellMask> pattern = Optional.empty();
         /** Resolution 1: the client's own predictions, cell to the time predicted. */
@@ -177,7 +185,7 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
     public void shown(final ClientStepQuery q) {
         final String key = q.record().identity().asKey();
         final ClientStep step = q.step();
-        if (step.state() != StepState.PENDING || step.shown().isEmpty()) {
+        if (step.state() != StepState.PENDING || !HandRule.begun(step.shown())) {
             final Open other = open.get(key);
             if (other != null && other.step.equals(step.id())) close(key);
             return;
@@ -188,6 +196,7 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         o.record = q.record();
         o.step = step.id();
         o.mine = mc.player != null && q.record().holders().contains(mc.player.getUUID());
+        o.tool = HandRule.get(t);
         o.res = t.getInt("res");
         o.removed = t.getLong("removed");
         final long[] packed = t.getLongArray("members");
@@ -397,6 +406,9 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         final Open o = open.get(key);
         if (o == null || !o.mine) return;
         if (p.phase() == PickPhase.PRESS) {
+            // 0.24.0: a stroke is made with the tool in hand from its press on; pressed without, it cuts nothing until the next press
+            held = null;
+            if (o.lacksTool()) return;
             held = key;
             // the press comes from the picker's own pick at the input, so its hover is the aim (0.7.2, B-190): a ray of this
             // client's at another partial tick could land a hair off it and take nothing
@@ -465,6 +477,7 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
     /** Takes a chip: told to Heddle, and its cells gone from what this client draws. False when none went out. */
     private boolean chip(final Open o, final Aim a) {
         final CellChip chip = new CellChip(a.cell(), a.face(), tag(o, a.face(), a.cellPoint()));
+        ToolInHand.INSTANCE.tell();
         if (!HeddleClientApi.picks().chip(chip)) return false;
         final Optional<CellGrid> g = grid(o);
         if (g.isEmpty()) return false;
@@ -496,14 +509,18 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         lastLook = look;
         if (held != null) {
             final Open o = open.get(held);
-            if (o != null) {
+            // 0.24.0: the tool put away ends the stroke
+            if (o != null && o.lacksTool()) {
+                held = null;
+            } else if (o != null) {
                 // a plane is taken on the press only: holding takes no more layers (B-183's choice, told to the author as a default)
                 if (!planing(o)) frames.drag(() -> aim(o, partial), Aim::pair, hover(o), moved, predicting(o), System.currentTimeMillis(), a -> chip(o, a));
             }
         }
         for (final Open o : open.values()) {
             if (!o.mine) continue;
-            final Optional<Aim> a = aim(o, partial);
+            // no chip is outlined that would not be cut
+            final Optional<Aim> a = o.lacksTool() ? Optional.empty() : aim(o, partial);
             final Optional<CellGrid> g = grid(o);
             if (g.isEmpty()) continue;
             final CellGrid d = drawn(o, g.get());
@@ -528,14 +545,14 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         }
     }
 
-    /** Sneak and scroll while aiming at a workpiece this client holds: the chip's size, before the hotbar moves. */
+    /** Sneak and scroll while aiming at a workpiece this client holds, its tool in hand: the chip's size, before the hotbar moves. */
     public void scroll(final InputEvent.MouseScrollingEvent e) {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !mc.player.isShiftKeyDown() || mc.screen != null) return;
         boolean aimed = false;
         boolean blocks = false;
         for (final Open o : open.values()) {
-            if (o.mine && aim(o, 1F).isPresent()) {
+            if (o.mine && !o.lacksTool() && aim(o, 1F).isPresent()) {
                 aimed = true;
                 blocks |= o.res == 1;
             }

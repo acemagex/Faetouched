@@ -119,6 +119,11 @@ public final class Sessions {
         return out;
     }
 
+    /** 0.24.0: each player at work on something. */
+    void each(final java.util.function.Consumer<ServerPlayer> with) {
+        holders.values().forEach(h -> h.players().forEach(with));
+    }
+
     public boolean holds(final ServerPlayer p, final Rec r) {
         return of(r.identity().asKey()).map(h -> h.has(p.getUUID())).orElse(false);
     }

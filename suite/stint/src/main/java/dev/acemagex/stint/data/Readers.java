@@ -710,6 +710,7 @@ public final class Readers {
             if (c.error().isPresent()) return err(file, "step " + id + ": needs: " + c.error().get().message());
             needs = c.result();
         }
+        final HandRule hand = needs.isEmpty() ? HandRule.NONE : HandRule.of(json.get("needs"), env.rules());
         final List<InputDef> inputs = new ArrayList<>();
         if (json.has("input")) {
             // 0.14.0: one input, or a list of them
@@ -744,7 +745,7 @@ public final class Readers {
             return err(file, "step " + id + ": " + typeId + " failed reading its settings: " + ex);
         }
         if (settings.error().isPresent()) return err(file, "step " + id + ": " + settings.error().get().message());
-        final StepDef d = new StepDef(id, typeId, type.get(), settings.result().orElseThrow(), optional, length, onFail, needs, inputs, endedBy, failText);
+        final StepDef d = new StepDef(id, typeId, type.get(), settings.result().orElseThrow(), optional, length, onFail, needs, hand, inputs, endedBy, failText);
         // set_props counts its props by its input, and a step that draws for itself draws one thing
         if (inputs.size() > 1 && (typeId.equals(SET_PROPS) || drawsItself(d))) return err(file, "step " + id + ": a " + typeId + " step takes one input, not " + inputs.size());
         return DataResult.success(d);
