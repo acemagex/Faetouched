@@ -62,7 +62,9 @@ public final class GasEngine {
             final GasLevel level = levels.get((int) ((ticks + i) % levels.size()));
             level.drainPoured(now);
             while (updates < UPDATES_PER_TICK && level.queue.hasDue(now)) {
-                update(level, level.queue.take(), now);
+                final long p = level.queue.take();
+                update(level, p, now);
+                level.letGo();
                 updates++;
             }
         }
@@ -113,6 +115,9 @@ public final class GasEngine {
                 rest(move, settles, out, now);
                 return;
             }
+            // Nothing is written before this but by reactions, which claim for themselves.
+            level.letGo();
+            level.claim(p);
             final Seen ahead = level.beyond(p, 0, g.direction(), 0);
             if (ahead != null && ahead.cell() >= 0 && CellAccess.gasOf(ahead.cell()) != gas && g.passes(level.gases.get(CellAccess.gasOf(ahead.cell())))) {
                 swap(level, p, cell, ahead, now + pace(g));
@@ -146,6 +151,7 @@ public final class GasEngine {
     }
 
     private static void swap(final GasLevel level, final long p, final int cell, final Seen ahead, final long due) {
+        level.claim(ahead.pos());
         if (level.swap(p, cell, ahead.pos(), ahead.cell())) {
             level.queue.add(p, due);
             level.queue.add(ahead.pos(), due);
@@ -157,6 +163,8 @@ public final class GasEngine {
     /** The cell gives up what its moves placed elsewhere, and everything that may move next is woken. */
     private static void finish(final Move m, final int cell, final long due) {
         final int left = m.layers - m.moved;
+        // This write is the last: what is told of it finds the cell as it is.
+        m.level.letGo();
         if (!m.level.write(m.from, m.gas, left, cell)) {
             LOG.warn("{} layer(s) of {} at {} {} {} were moved but could not be taken away, so they are there twice",
                     m.moved, m.g.key(), Pos.x(m.from), Pos.y(m.from), Pos.z(m.from));
@@ -218,7 +226,8 @@ public final class GasEngine {
         if (m.g.drift() > 0 && Pos.y(ahead.pos()) == Pos.y(m.from) + m.g.direction() && random.getAsDouble() < m.g.drift()) {
             goDiagonally(m, Math.max(1, m.layers / 2));
         }
-        m.give(ahead.pos(), ahead.cell(), m.layers - m.moved);
+        // A block told of the drift may have changed what lies ahead.
+        m.give(ahead.pos(), m.moved > 0 ? m.level.read(ahead.pos()) : ahead.cell(), m.layers - m.moved);
         return m.moved > 0;
     }
 

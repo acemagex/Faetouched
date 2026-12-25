@@ -192,6 +192,7 @@ final class Reactions {
             }
             ignitions++;
         }
+        level.letGo();
         final Reaction def = r.def();
         final int had = CellAccess.gas(r.gas(), s.layers);
         final int taken = r.taken(s.layers);
@@ -211,6 +212,7 @@ final class Reactions {
             }
         }
         final boolean changesPartner = def.result() != null && def.result().changesBlock() && s.partnerCell == A_BLOCK && !isAtSelf(def.result());
+        claim(level, r, s, atPartner, changesPartner);
         if (def.result() != null && def.result().changesBlock()) {
             if (!(changesPartner ? changePartner(level, r, s, left, had) : replace(level, def.result(), s, left))) {
                 return Outcome.NOTHING;
@@ -226,10 +228,14 @@ final class Reactions {
         }
 
         boolean partnerChanged = changesPartner || atPartner;
+        if (!atPartner) {
+            level.letGo();
+        }
         if (s.partnerCell >= 0 && def.consumeOther() > 0) {
             final int layers = CellAccess.layersOf(s.partnerCell);
             partnerChanged |= level.write(s.partner, CellAccess.gasOf(s.partnerCell), Math.max(0, layers - def.consumeOther()), s.partnerCell);
         }
+        level.letGo();
         if (made > 0) {
             // What finds no room beside the reacting cell is lost.
             level.add(atPartner ? s.partner : s.cell, r.product(), made, now);
@@ -241,6 +247,18 @@ final class Reactions {
         }
         vibrate(level, r, s.cell);
         return Outcome.FIRED;
+    }
+
+    /** The reacting cell is written first. Closed meanwhile is what may be written after it, and all the room a product at the partner counts on. */
+    private static void claim(final GasLevel level, final Rule r, final Site s, final boolean atPartner, final boolean changesPartner) {
+        if (atPartner) {
+            level.cellsToFill(s.partner, r.product()).forEach(level::claim);
+        } else if (s.partnerCell >= 0) {
+            level.claim(s.partner);
+        }
+        if (changesPartner) {
+            level.claim(s.cell);
+        }
     }
 
     private static boolean isAtSelf(final Reaction.Result result) {

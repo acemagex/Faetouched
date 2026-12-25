@@ -29,3 +29,11 @@ type="required"
 versionRange="[0.20,)"
 ordering="AFTER"
 side="BOTH"
+
+# Optional: Effluvia's KubeJS plugin (the object Effluvia in server scripts) loads only with KubeJS.
+[[dependencies.${mod_id}]]
+modId="kubejs"
+type="optional"
+versionRange="[2101.7,)"
+ordering="NONE"
+side="BOTH"

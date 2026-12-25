@@ -36,6 +36,7 @@ const READER = JAVA + 'data/DefinitionReader.java';
 const VIEW = JAVA + 'data/JsonView.java';
 const DEFS = JAVA + 'data/Definitions.java';
 const REACTION = JAVA + 'data/Reaction.java';
+const PLAN = JAVA + 'rig/RigPlan.java';
 const PACK = 'minecraft/kubejs/data/faetouched/effluvia';
 const REPLAY = 'TraceReplayTest';
 const OTHER = 'ReactionsTest';
@@ -92,7 +93,7 @@ const MUTANTS = [
   { name: 'refused gas is lost', file: LEVEL, from: 'at.addTo(gas, -placed * LAYER_MB)', to: 'at.addTo(gas, -layers * LAYER_MB)', expect: REPLAY },
   { name: 'a hold never ends', file: LEVEL, from: '        return until > now;', to: '        return until != NEVER;', expect: REPLAY },
   { name: 'holds ignored', file: LEVEL, from: '        return until > now;', to: '        return false;', expect: REPLAY },
-  { name: 'a held cell never settles', file: ENGINE, from: '                rest(move, settles, out, now);\n                return;\n            }\n            final Seen', to: '                return;\n            }\n            final Seen', expect: REPLAY },
+  { name: 'a held cell never settles', file: ENGINE, from: '                rest(move, settles, out, now);\n                return;\n            }\n            // Nothing', to: '                return;\n            }\n            // Nothing', expect: REPLAY },
   { name: 'pouring less than nothing', file: LEVEL, from: 'if (mb > 0) {', to: 'if (true) {', expect: 'GasLevelTest' },
   { name: 'a blocked pipe end runs over', file: LEVEL, from: '(int) Math.min(Integer.MAX_VALUE, (long) had + more)', to: 'had + more', expect: 'GasLevelTest' },
   { name: 'waking air', file: LEVEL, from: '        if (read(pos) >= 0) {', to: '        if (true) {', expect: 'GasLevelTest' },
@@ -194,6 +195,22 @@ const MUTANTS = [
   { name: "numbers of any size", file: VIEW, from: "p.getAsDouble() == Math.rint(p.getAsDouble()) && p.getAsDouble() >= min && p.getAsDouble() <= max", to: "p.getAsDouble() == Math.rint(p.getAsDouble())", expect: 'BadFilesTest' },
   { name: "an id said twice", file: VIEW, from: "            if (!id.isEmpty() && out.contains(id)) {", to: "            if (false) {", expect: 'BadFilesTest' },
 
+  // The test rig
+  { name: "a rig with two partners", file: READER, from: "if (named.size() > 1) {", to: "if (false) {", expect: 'BadFilesTest' },
+  { name: "a rig partner nobody asks for", file: READER, from: "} else if (alone) {\n            Stream.of(\"gas\"", to: "} else if (false) {\n            Stream.of(\"gas\"", expect: 'BadFilesTest' },
+  { name: "a rig state of no block", file: READER, from: "if (v.has(pair[0]) && !v.has(pair[1])) {", to: "if (false) {", expect: 'BadFilesTest' },
+  { name: "a rig state no block has", file: READER, from: "                hasState(v, \"state\", b.ref(), b.state());\n                yield b;", to: "                yield b;", expect: 'BadFilesTest' },
+  { name: "a stilled cell still waits", file: LEVEL, from: "        queue.drop(pos);\n", to: "", expect: 'GasLevelTest' },
+  { name: "a stilled cell still held", file: LEVEL, from: "        heldUntil.remove(pos);\n        primed.remove(pos);\n        poured.remove(pos);\n    }\n\n    /** The cells waiting", to: "        primed.remove(pos);\n        poured.remove(pos);\n    }\n\n    /** The cells waiting", expect: 'GasLevelTest' },
+  { name: "a stilled cell still poured into", file: LEVEL, from: "        poured.remove(pos);\n    }\n\n    /** The cells waiting", to: "    }\n\n    /** The cells waiting", expect: 'GasLevelTest' },
+  { name: "settling gas laid full", file: PLAN, from: "g.motion().settles() ? SHORT : FULL", to: "FULL", expect: 'RigPlanTest' },
+  { name: "gas and partner side by side", file: PLAN, from: "final int y = up ? i : i + 1;", to: "final int y = i;", expect: 'RigPlanTest' },
+  { name: "gas that fades by day under clear glass", file: PLAN, from: "c.roof = Chamber.SHADE", to: "c.reach = 0", expect: 'RigPlanTest' },
+  { name: "gases side by side that never meet", file: PLAN, from: "final int hole = rises ? 0 : 1;", to: "final int hole = rises ? 1 : 0;", expect: 'RigPlanTest' },
+  { name: "a settling partner laid full", file: PLAN, from: "r.rig() == null || r.rig().layers() == 0", to: "false", expect: 'RigPlanTest' },
+  { name: "blasts among the rest", file: PLAN, from: "blast || blastBefore ? blastGap", to: "false ? blastGap", expect: 'RigPlanTest' },
+  { name: "the heavier gas below", file: PLAN, from: "a.motion().density() <= b.motion().density()", to: "a.motion().density() > b.motion().density()", expect: 'RigPlanTest' },
+
   // The queue by chunk, saving it, and a data load
   { name: 'what waits is not set aside', file: QUEUE, from: 'cells != null && !aside.contains(chunk) && ', to: 'cells != null && ', expect: 'DueQueueTest' },
   { name: 'a place in the line never checked', file: QUEUE, from: ' && cells.get(pos) == due', to: '', expect: 'DueQueueTest' },
@@ -218,6 +235,18 @@ const MUTANTS = [
   { name: 'an unloaded chunk still alight', file: LEVEL, from: '            primed.remove(pos);\n        }\n        heldUntil', to: '        }\n        heldUntil', expect: 'GasLevelTest' },
   { name: 'an unloaded chunk still waits', file: LEVEL, from: '        queue.forget(chunk);\n', to: '', expect: 'GasLevelTest' },
   { name: 'an unloaded chunk still held', file: LEVEL, from: '        heldUntil.keySet().removeIf((final long pos) -> Pos.chunk(pos) == chunk);\n', to: '', expect: 'GasLevelTest' },
+  { name: 'closed cells: gas taken where it moved on', file: LEVEL, from: 'claimed.contains(pos) ? 0 : Math.min(had, layers)', to: 'Math.min(had, layers)', expect: 'GasLevelTest' },
+  { name: 'closed cells: gas put where it is written over', file: LEVEL, from: 'claimed.contains(pos) ? 0 : room(cell, gas)', to: 'room(cell, gas)', expect: 'GasLevelTest' },
+  { name: 'closed cells: never opened again', file: ENGINE, from: '                level.letGo();\n', to: '', expect: 'GasLevelTest' },
+  { name: 'closed cells: open too late', file: ENGINE, from: '        m.level.letGo();\n', to: '', expect: 'GasLevelTest' },
+  { name: 'closed cells: one of two that trade places', file: ENGINE, from: '        level.claim(ahead.pos());\n', to: '', expect: 'GasLevelTest' },
+  { name: 'closed cells: what lay ahead before the drift', file: ENGINE, from: 'm.moved > 0 ? m.level.read(ahead.pos()) : ahead.cell()', to: 'ahead.cell()', expect: 'GasLevelTest' },
+  { name: 'closed cells: the one that moves left open', file: ENGINE, from: '            level.claim(p);\n', to: '', expect: 'GasLevelTest' },
+  { name: 'closed cells: a partner left open', file: REACT, from: '            level.claim(s.partner);\n', to: '', expect: 'ReactionsTest' },
+  { name: 'closed cells: closed to what the reaction makes', file: REACT, from: '        level.letGo();\n        if (made > 0) {', to: '        if (made > 0) {', expect: 'ReactionsTest' },
+  { name: 'closed cells: a partner closed in its own last write', file: REACT, from: 'if (!atPartner) {\n            level.letGo();', to: 'if (made < 0) {\n            level.letGo();', expect: 'ReactionsTest' },
+  { name: 'closed cells: room for a product at the partner left open', file: REACT, from: '            level.cellsToFill(s.partner, r.product()).forEach(level::claim);\n', to: '', expect: 'ReactionsTest' },
+  { name: 'closed cells: a cell to fill again left open', file: REACT, from: '            level.claim(s.cell);\n', to: '', expect: 'ReactionsTest' },
   { name: 'pouring in while gas appears', file: LEVEL, from: 'List.copyOf(poured.keySet())', to: 'poured.keySet()', expect: 'GasLevelTest' },
   { name: 'gas poured in while gas appears lost', file: LEVEL, from: 'at.addTo(gas, -placed * LAYER_MB);', to: 'at.put(gas, layers * LAYER_MB - placed * LAYER_MB);', expect: 'GasLevelTest' },
   { name: 'only the wrapper told apart', file: JAVA + 'world/Writes.java', from: 'while (first.getCause() != null) {', to: 'while (first == null) {', expect: 'WritesTest' },
@@ -225,6 +254,8 @@ const MUTANTS = [
   { name: 'equal whatever the cells', file: TABLE, from: 'Arrays.equals(cells, t.cells) && ', to: '', expect: 'GasTableTest' },
   { name: 'a chunk west of the origin', file: POS, from: 'x(pos) >> 4 & 0xFFFFFFFFL', to: 'x(pos) / 16 & 0xFFFFFFFFL', expect: 'PosTest' },
   { name: 'a chunk by the wrong side', file: POS, from: '(z(pos) >> 4 & 0xFFFFFFFFL) << 32', to: '(x(pos) >> 4 & 0xFFFFFFFFL) << 32', expect: 'PosTest' },
+  { name: 'room only at the cell itself', file: LEVEL, from: '            sum += Math.max(0, roomFor(cells.getLong(i), read(cells.getLong(i)), gas));', to: '            sum += i > 0 ? 0 : Math.max(0, roomFor(cells.getLong(i), read(cells.getLong(i)), gas));', expect: 'GasLevelTest' },
+  { name: 'a blocked side takes room away', file: LEVEL, from: 'Math.max(0, roomFor(cells.getLong(i), read(cells.getLong(i)), gas))', to: 'room(read(cells.getLong(i)), gas)', expect: 'GasLevelTest' },
   { name: 'cells saved in any order', file: TABLE, from: 'final int[] rank = ranks(found);', to: 'final int[] rank = java.util.stream.IntStream.range(0, n).toArray();', expect: 'GasTableTest' },
   { name: 'cells in order only within 64', file: TABLE, from: 'before[i - 1] + Long.bitCount(there[i - 1])', to: 'before[i - 1] + 64', expect: 'GasTableTest' },
   { name: 'x and z swapped on load', file: TABLE, from: 'chunkX << 4 | cells[i] & 15, (cells[i] >> 8) - Y_OFFSET, chunkZ << 4 | cells[i] >> 4 & 15', to: 'chunkX << 4 | cells[i] >> 4 & 15, (cells[i] >> 8) - Y_OFFSET, chunkZ << 4 | cells[i] & 15', expect: 'GasTableTest' },

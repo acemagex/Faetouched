@@ -78,15 +78,23 @@ final class DueQueue {
     /** Takes out the first cell. Only after {@link #hasDue}. */
     long take() {
         final long pos = step(byTime.firstEntry());
+        drop(pos);
+        return pos;
+    }
+
+    /** Takes a cell out unseen, wherever it waits. */
+    void drop(final long pos) {
         final long chunk = Pos.chunk(pos);
         final Long2LongOpenHashMap cells = byChunk.get(chunk);
+        if (cells == null || !cells.containsKey(pos)) {
+            return;
+        }
         cells.remove(pos);
         if (cells.isEmpty()) {
             byChunk.remove(chunk);
         }
         size--;
         changed.add(chunk);
-        return pos;
     }
 
     int size() {

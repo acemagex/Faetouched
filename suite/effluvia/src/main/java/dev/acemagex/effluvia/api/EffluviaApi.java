@@ -1,6 +1,8 @@
 package dev.acemagex.effluvia.api;
 
 import java.util.Objects;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 
 /** What a pack or another mod may call. */
@@ -9,6 +11,14 @@ public final class EffluviaApi {
     /** Effluvia's side of this api. Only Effluvia implements it, once, at startup. */
     public interface Backend {
         Block cloud(CloudLook look);
+
+        String gasAt(ServerLevel level, BlockPos pos);
+
+        int layersAt(ServerLevel level, BlockPos pos);
+
+        int add(ServerLevel level, BlockPos pos, String gas, int layers);
+
+        int take(ServerLevel level, BlockPos pos, int layers);
     }
 
     private static volatile Backend backend;
@@ -29,10 +39,44 @@ public final class EffluviaApi {
      * the state property {@code layers} (1 to 8); its blockstate and model files are the caller's.
      */
     public static Block cloud(final boolean rising, final int tint, final int light) {
+        return backend().cloud(new CloudLook(rising, tint, light));
+    }
+
+    /** The id of the gas in a cell, or null for none. A chunk that does not tick has none. */
+    public static String gasAt(final ServerLevel level, final BlockPos pos) {
+        return backend().gasAt(level, pos);
+    }
+
+    /** The layers of gas in a cell, 0 to 8. */
+    public static int layersAt(final ServerLevel level, final BlockPos pos) {
+        return backend().layersAt(level, pos);
+    }
+
+    /**
+     * Puts gas at a cell, and what does not fit into the cell ahead of it, then its four sides. A cell whose gas is on the
+     * move at this moment has no room: see {@link #take}.
+     *
+     * @return the layers that went in
+     * @throws IllegalArgumentException if Effluvia runs no gas of this id
+     */
+    public static int add(final ServerLevel level, final BlockPos pos, final String gas, final int layers) {
+        return backend().add(level, pos, gas, layers);
+    }
+
+    /**
+     * Takes up to so many layers out of a cell, and returns how many it took. When gas appears or goes, the blocks beside it
+     * are told in the middle of the move. Until that move is done, the cells it comes from give nothing and take nothing: a
+     * block that wants their gas asks again a tick later. The cell where the gas appeared is open at once.
+     */
+    public static int take(final ServerLevel level, final BlockPos pos, final int layers) {
+        return backend().take(level, pos, layers);
+    }
+
+    private static Backend backend() {
         final Backend b = backend;
         if (b == null) {
             throw new IllegalStateException("Effluvia is not loaded yet");
         }
-        return b.cloud(new CloudLook(rising, tint, light));
+        return b;
     }
 }
