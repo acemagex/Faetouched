@@ -1397,7 +1397,7 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [
