@@ -92,7 +92,19 @@ dependencies {
             include 'META-INF/jarjar/net.caffeinemc.sodium-neoforge-*-mod.jar'
         }.files
     })
-    // Create is only opened for the Flywheel and Registrate nested in it. The helper switch is tested on Flywheel's own
+    // Create itself, with Ponder, for the fermenter's types and for the fault mod's tests on a server.
+    ['compileOnly', 'faultmodCompileOnly'].each { kind ->
+        add(kind, files(configurations.createShell))
+        add(kind, files(provider {
+            zipTree(configurations.createShell.singleFile).matching {
+                include 'META-INF/jarjar/*.jar'
+            }.files
+        }))
+    }
+    faultmodCompileOnly "maven.modrinth:create-diesel-generators:${project.property('create-diesel-generators_modrinth_version')}"
+    compileOnly "maven.modrinth:create-diesel-generators:${project.property('create-diesel-generators_modrinth_version')}"
+    testRuntimeOnly "maven.modrinth:create-diesel-generators:${project.property('create-diesel-generators_modrinth_version')}"
+    // Create is also opened for the Flywheel and Registrate nested in it. The helper switch is tested on Flywheel's own
     // executor, and a test reads Registrate's bytecode.
     createShell "maven.modrinth:create:${create_modrinth_version}"
     compileOnly files(provider {
