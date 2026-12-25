@@ -4,7 +4,8 @@
 //   node run.js          compile, play the scenes in two or three small clients one after another, judge them
 //
 //   --fixes <jar> --heddle <jar> --stint <jar>   default: this checkout's own build
-//   --stint-before <jar>                         a Stint older than 0.14.1, to show the fault it mends (a third client)
+//   --stint-before <jar>                         a Stint older than 0.16.3, to show the fault it mends (a third client)
+//   --scenes stint                               only the crossing beside a stint, with the fix on
 //   --work <folder>                              results and the small game folder (default ~/faetouched-portal-crossing)
 //
 // The clients need a turn of the whole computer:
@@ -23,6 +24,7 @@ const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : 
 const work = option('work') || path.join(os.homedir(), 'faetouched-portal-crossing');
 if (path.resolve(work).startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const game = path.join(work, 'game');
+const onlyStint = /^stint$/.test(argv[argv.indexOf('--scenes') + 1] || '') && argv.includes('--scenes');
 const NEEDS_GB = 7.5; // 2 of heap, about 1.5 beside it, 4 to spare
 const MINUTES = 7;
 const slash = (p) => p.split(path.sep).join('/');
@@ -143,8 +145,8 @@ async function play(label, mods, props) {
   const test = build();
   if (argv[0] === 'build') return;
   const base = [...fromPack, jars.fixes, jars.heddle, test];
-  const runs = [await play('on', [...base, jars.stint], []),
-    await play('off', [...base, jars.stint], ['-Dportalcross.scenes=events', '-Dfaetouched.fixes.immersive_portals_crossing_events=false'])];
+  const runs = [await play('on', [...base, jars.stint], onlyStint ? ['-Dportalcross.scenes=stint'] : [])];
+  if (!onlyStint) runs.push(await play('off', [...base, jars.stint], ['-Dportalcross.scenes=events', '-Dfaetouched.fixes.immersive_portals_crossing_events=false']));
   if (jars.before) runs.push(await play('stint-before', [...base, jars.before], ['-Dportalcross.scenes=stint']));
-  process.exitCode = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), ...runs], { stdio: 'inherit' }).status;
+  process.exitCode = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), ...(onlyStint ? ['--stint'] : []), ...runs], { stdio: 'inherit' }).status;
 })();

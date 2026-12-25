@@ -38,11 +38,13 @@ final class StintScene {
 
     static void add(final PortalCross t) {
         t.needPortal();
+        t.command("gamemode survival @s"); // Heddle refuses a creative player a session
+        t.ticks(10);
         final BlockPos pos = new BlockPos(3, 100, 2);
         play(t, "blocks", level -> {
             level.setBlockAndUpdate(pos, Blocks.CUT_SANDSTONE.defaultBlockState());
-            level.setBlockAndUpdate(pos.above(), Blocks.RAW_GOLD_BLOCK.defaultBlockState());
-            return StintApi.stints().begin(PortalCross.player(), ResourceLocation.fromNamespaceAndPath("stint", "test/blocks"),
+            level.setBlockAndUpdate(pos.above(), Blocks.CUT_SANDSTONE.defaultBlockState());
+            return StintApi.stints().begin(PortalCross.player(), ResourceLocation.fromNamespaceAndPath("portalcross", "slab"),
                     new Touched.Block(pos, Direction.WEST, Vec3.atCenterOf(pos)));
         }, "3 100 2");
         play(t, "entity", level -> {

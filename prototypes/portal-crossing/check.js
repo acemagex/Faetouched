@@ -1,5 +1,6 @@
 // Judges the runs of run.js.
 //   node check.js <run folder: fix on> <run folder: fix off> [<run folder: the Stint before>]
+//   node check.js --stint <run folder> [<run folder: the Stint before>]   only the scene beside a stint
 //   node check.js --self-test      each kind of fault planted in good results must be found, alone
 'use strict';
 const fs = require('fs');
@@ -136,13 +137,16 @@ function selfTest() {
 }
 
 function main() {
-  const logs = process.argv.slice(2).map((d) => fs.readFileSync(path.join(d, 'latest.log'), 'utf8'));
-  if (logs.length < 2) { console.error('usage: node check.js <fix on> <fix off> [<the Stint before>] | --self-test'); process.exit(2); }
-  const [on, off, old] = logs.map(rows);
-  const all = [...events(on, off), ...KINDS.flatMap((k) => stint(on, k)), ...(old ? KINDS.flatMap((k) => stintBefore(old, k)) : [])];
-  const armed = logs.map((t) => (/Fix immersive_portals_crossing_events (armed|skipped)/.exec(t) || [])[1]);
-  all.push({ ok: armed[0] === 'armed' && armed[1] === 'skipped' && (!old || armed[2] === 'armed'), name: 'the fix is on, off and on again in the runs', row: String(armed) });
-  const failed = logs.map((t) => (t.match(/STEP FAILED/g) || []).length), over = logs.map((t) => t.includes('scene over'));
+  const onlyStint = process.argv[2] === '--stint';
+  const logs = process.argv.slice(onlyStint ? 3 : 2).map((d) => fs.readFileSync(path.join(d, 'latest.log'), 'utf8'));
+  if (logs.length < (onlyStint ? 1 : 2)) { console.error('usage: node check.js <fix on> <fix off> [<the Stint before>] | --self-test'); process.exit(2); }
+  if (onlyStint) logs.splice(1, 0, null);
+  const [on, off, old] = logs.map((t) => t && rows(t));
+  const all = [...(off ? events(on, off) : []), ...KINDS.flatMap((k) => stint(on, k)), ...(old ? KINDS.flatMap((k) => stintBefore(old, k)) : [])];
+  const armed = logs.map((t) => t === null ? 'not run' : (/Fix immersive_portals_crossing_events (armed|skipped)/.exec(t) || [])[1]);
+  all.push({ ok: armed[0] === 'armed' && (armed[1] === 'skipped' || onlyStint) && (!old || armed[2] === 'armed'), name: 'the fix is on, off and on again in the runs (off: skipped)', row: String(armed) });
+  const played = logs.filter((t) => t !== null);
+  const failed = played.map((t) => (t.match(/STEP FAILED/g) || []).length), over = played.map((t) => t.includes('scene over'));
   all.push({ ok: !failed.some(Boolean) && over.every(Boolean), name: 'every scene was played to its end and no step failed', row: `${failed} / ${over}` });
   for (const x of all) console.log(x.ok ? 'PASS' : 'FAIL', x.name, '|', x.row);
   const wrong = all.filter((x) => !x.ok).length;

@@ -14,7 +14,7 @@ A hidden client walks, rides and throws things through a portal of Immersive Por
 2. Try the judge and the compiler: `node prototypes/portal-crossing/check.js --self-test`, `node prototypes/portal-crossing/run.js build`.
 3. Queue the clients, about two minutes each: `node tools/line.js add --what "portal crossing" -- node tools/headless-test.js whole --minutes 20 -- node prototypes/portal-crossing/run.js`.
 
-`--stint-before <jar>` adds a third client with a Stint older than 0.14.1, which must show the fault that version mends. Results go to `~/faetouched-portal-crossing/runs/`, or the folder given with `--work`.
+`--scenes stint` plays only the crossing beside a stint. `--stint-before <jar>` adds a third client with a Stint older than 0.16.3, which must show the fault that version mends. Results go to `~/faetouched-portal-crossing/runs/`, or the folder given with `--work`.
 
 ## What it needs and what it leaves alone
 

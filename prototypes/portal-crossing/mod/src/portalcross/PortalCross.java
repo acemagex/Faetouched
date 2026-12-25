@@ -110,7 +110,9 @@ public final class PortalCross {
             done = steps.peek().getAsBoolean();
         } catch (final Throwable t) {
             LOG.error("STEP FAILED", t);
-            done = true;
+            mc.stop();
+            steps.clear();
+            return;
         }
         if (!done && ++waited > STEP_LIMIT) {
             LOG.error("STEP FAILED: not done after {} ticks, screen {}", STEP_LIMIT, mc.screen);
