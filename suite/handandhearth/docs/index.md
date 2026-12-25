@@ -1,15 +1,15 @@
 ---
 title: "Hand and Hearth Documentation"
-summary: "Documentation of Hand and Hearth (0.6.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts."
+summary: "Documentation of Hand and Hearth (0.7.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts."
 kind: router
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/handandhearth/gradle.properties
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/**
 ---
 
-# Hand and Hearth (`0.6.0`)
+# Hand and Hearth (`0.7.0`)
 
 Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near.
 
