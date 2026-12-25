@@ -46,7 +46,7 @@ Run it in the background, from the branch's checkout. It needs only `git` and `g
 4. **It prints** the failing row, the server's last 40 lines, a `FAILS <name>` line per failure and the run's link. Exit 0: all passed; 1: something failed; 3: no result, which is no pass.
 
 - **What it is worth:** an early look, until GitHub's result counts for `servers` (below). Say so in the pull request.
-- **When GitHub is full** it asks again every 2 minutes for up to 4 hours. There is no order among those that wait, and a set that needs all 8 machines gets them only when no other run is on: push once, when the branch is ready, not after each edit.
+- **When GitHub is full** it asks again every 2 minutes for up to 4 hours. There is no order among those that wait, and a set that needs 8 machines gets them only when at most 6 others are busy: push once, when the branch is ready, not after each edit.
 - **Not covered:** command files that no fault names (a second start, a row beside another mod) and rows that need the full pack. This PC runs those.
 
 ## What Each Place Can Do
@@ -100,7 +100,7 @@ A long job is split over several of GitHub's machines (`parts` in `JOBS`): each 
 
 `jobs.js` does this by itself; by hand, for a clean checkout whose commit is pushed: `github-twin.js start <job>`, `local <job>`, then `compare <job>` (exit 0: all verdicts agree, 1: some differ, each is named, 3: a side isn't done).
 
-- **Limits:** at most 8 machines at once over all sessions, one run per commit and job, none while a pull request's checks wait for a runner, 90 minutes a machine. A new start on the same branch cancels the older one. No schedule.
+- **Limits:** at most 14 machines at once over all sessions, one run per commit and job, none while a pull request's checks wait for a runner, 90 minutes a machine. A new start on the same branch cancels the older one. No schedule.
 - **GitHub's own rules** (read 2026-12-24): standard machines are [free and unlimited for public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners); a free account gets [20 jobs at once, 6 hours each, 256 per run](https://docs.github.com/en/actions/reference/limits), pull request checks included. They are [only for producing, testing and publishing the repository's own software](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features), and excessive use may be cut off: so only a commit that needs testing, once.
 - **A new job** needs an entry in `JOBS` (`tools/github-twin.js`), nothing in the workflow.
 - **Tests:** `node tools/test-jobs.js`, `node tools/test-parts.js`, `node tools/test-github-twin.js`, `node tools/test-suite-server.js`.
