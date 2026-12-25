@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 347,
-  "total_kb": 2256.1,
+  "total_kb": 2261.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1121,7 +1121,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8488,
+      "bytes": 8513,
       "kb": 8.3,
       "depth": 1,
       "covers": [
@@ -1805,7 +1805,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6911,
+      "bytes": 6886,
       "kb": 6.7,
       "depth": 2,
       "covers": [],
@@ -2724,8 +2724,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 10449,
-      "kb": 10.2,
+      "bytes": 10602,
+      "kb": 10.4,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -3045,8 +3045,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 12172,
-      "kb": 11.9,
+      "bytes": 12632,
+      "kb": 12.3,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4814,7 +4814,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.10.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.11.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
@@ -5751,8 +5751,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8111,
-      "kb": 7.9,
+      "bytes": 8537,
+      "kb": 8.3,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -5776,8 +5776,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8316,
-      "kb": 8.1,
+      "bytes": 11281,
+      "kb": 11,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/kind.schema.json",
@@ -5822,8 +5822,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 15710,
-      "kb": 15.3,
+      "bytes": 16203,
+      "kb": 15.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5873,7 +5873,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9682,
+      "bytes": 9729,
       "kb": 9.5,
       "depth": 3,
       "covers": [
@@ -5891,7 +5891,7 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.10.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.11.1), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
@@ -5918,8 +5918,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4784,
-      "kb": 4.7,
+      "bytes": 4966,
+      "kb": 4.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/common.schema.json",
@@ -5940,7 +5940,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 10318,
+      "bytes": 10331,
       "kb": 10.1,
       "depth": 3,
       "covers": [
@@ -5986,8 +5986,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8225,
-      "kb": 8,
+      "bytes": 8418,
+      "kb": 8.2,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",
@@ -6007,8 +6007,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4208,
-      "kb": 4.1,
+      "bytes": 4620,
+      "kb": 4.5,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",

@@ -1,8 +1,10 @@
 package dev.acemagex.cantrip.world;
 
+import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.staff.CantripItems;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -55,6 +57,8 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
     private static final int LIFE = 200;
 
     private @Nullable Landed landed;
+    /** Server: those of its spell as cast. */
+    private Set<ResourceLocation> elements = Set.of();
     private Look.@Nullable Cue flies;
     /** Client: whether the client itself drew it at a press, and moves it. */
     private boolean drawn;
@@ -89,7 +93,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
 
     /** Server: sets it off. */
     void launch(final @Nullable Entity shooter, final Press by, final Vec3 from, final Vec3 dir, final double speed, final double range, final boolean falls, final int pierce,
-            final ItemStack looks, final int colour, final Optional<ResourceLocation> spell, final Landed to) {
+            final ItemStack looks, final int colour, final Optional<ResourceLocation> spell, final List<ResourceLocation> of, final Landed to) {
         setOwner(shooter);
         setPos(from);
         setDeltaMovement(dir.scale(speed));
@@ -99,7 +103,13 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         left = range;
         through = pierce;
         landed = to;
+        elements = Set.copyOf(of);
         updateRotation();
+    }
+
+    /** Server: whom it goes through, as if it had passed them already. */
+    void passes(final Set<UUID> whom) {
+        met.addAll(whom);
     }
 
     @Override
@@ -124,6 +134,10 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
     /** Its spell's ID; the empty one's for a bolt of no spell's, which is nobody's. */
     public ResourceLocation spell() {
         return ResourceLocation.parse(entityData.get(SPELL));
+    }
+
+    Set<ResourceLocation> elements() {
+        return elements;
     }
 
     /** Whether it is this one's, by ID: after a respawn the player is another object, and the game finds no owner. */
@@ -194,6 +208,15 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
                 setPos(at);
                 final Entity shooter = getOwner();
                 deflect(turned, hit.getEntity(), shooter, false);
+                return;
+            }
+            final Optional<Vec3> aside = Cantrip.worlds().at((ServerLevel) level()).behaves.bolt(m.creature(), this, dir);
+            if (aside.isPresent()) {
+                setPos(at);
+                left -= m.distance();
+                setDeltaMovement(aside.get().normalize().scale(getDeltaMovement().length()));
+                hasImpulse = true;                                                        // else its new way is told only now and then
+                hurtMarked = true;                                                        // and in its first tick not even so
                 return;
             }
             metAny = true;

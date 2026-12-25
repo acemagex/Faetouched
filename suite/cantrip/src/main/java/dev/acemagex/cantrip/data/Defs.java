@@ -1,9 +1,11 @@
 package dev.acemagex.cantrip.data;
 
 import com.google.gson.JsonObject;
+import dev.acemagex.cantrip.api.SpeciesBehaviour;
 import dev.acemagex.cantrip.engine.Amount;
 import dev.acemagex.cantrip.engine.Bonus;
 import dev.acemagex.cantrip.engine.Model;
+import dev.acemagex.heddle.api.Condition;
 import dev.acemagex.heddle.api.Outcome;
 import java.math.BigDecimal;
 import java.util.List;
@@ -181,8 +183,23 @@ public final class Defs {
         public static final BreakRule NONE = new BreakRule(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty());
     }
 
-    /** A behaviour a Species names [contract 2.13]: read and kept; the code that acts on it comes with segment 5. */
-    public record Behaviour(ResourceLocation id, JsonObject settings) { }
+    /**
+     * A behaviour a Species names [contract 2.13].
+     *
+     * @param does     the code registered under the ID
+     * @param read     what it read from its own settings
+     * @param chance   in percent, each time it might answer
+     * @param cooldown ticks after an answer before it answers again
+     * @param elements what it answers; empty for all
+     * @param periodic whether a status's and a zone's pulses count as blows
+     * @param show     run on the creature as it answers
+     */
+    public record Behaviour(ResourceLocation id, SpeciesBehaviour<?> does, Object read, int chance, int cooldown, List<ResourceLocation> elements, Optional<Condition> when,
+            boolean periodic, Optional<Outcome> show) {
+        public Behaviour {
+            elements = List.copyOf(elements);
+        }
+    }
 
     /** A Species [contract 2.13]: the whole answer for its entity types: their one Kind, their Types, and what is its own.
      *  {@code clarity}: how long it stays clear of a group of holds, where that differs from the group's own. */
