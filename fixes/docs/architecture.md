@@ -3,7 +3,7 @@ title: "Faetouched Fixes Architecture & Gate Rules"
 summary: "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes."
 kind: spec
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java
   - fixes/src/main/java/net/faetouched/fixes/core/**
@@ -41,8 +41,8 @@ At startup, the plugin logs `Fix <id> armed` or `Fix <id> skipped (<reason>)` fo
 
 ## Config & System Properties
 
-- **Optional config file:** `config/faetouched_fixes.properties` (never created or overwritten by the mod). Add `<fix_id>=false` to disable a fix. Unknown keys or invalid values emit warnings and leave fixes enabled.
-- **JVM property overrides:** `-Dfaetouched.fixes.<fix_id>=false|true` overrides the properties file in either direction, enabling single-jar A/B runs on headless servers (logs `skipped (turned off by -D...)`).
+- **Optional config file:** `config/faetouched_fixes.properties` (never created or overwritten by the mod). Add `<fix_id>=false` to disable a fix. Unknown keys or invalid values emit warnings and leave fixes enabled. A byte-order mark at the start of the file is skipped.
+- **JVM property overrides:** `-Dfaetouched.fixes.<fix_id>=false|true` overrides the properties file in either direction, enabling single-jar A/B runs on headless servers (logs `skipped (turned off by -D...)`). A `-D` name that matches no fix changes nothing and logs nothing: check the `armed` and `skipped` lines.
 - **Verify mode:** `-Dfaetouched.fixes.<fix_id>.verify=true` enables side-by-side verification on exactness-critical speed/repair fixes (`FixSwitches.verify(id)` + `VerifyCounter`). Mixins whose class name ends in `VerifyMixin` are supplied by `FixGate.activeMixins` **only** when verify mode is on, so normal play pays zero overhead. Mismatches log as `Fix <id> verify MISMATCH ...` (first 10) and summarize at shutdown (`Fix <id> verify: N checks, M mismatches`).
 
 ## Mixin-Free Fixes (`Fixes.WITHOUT_MIXINS`)
