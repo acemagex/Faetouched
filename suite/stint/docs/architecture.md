@@ -57,6 +57,7 @@ The server owns the record; every watching client renders identical props, outli
 | Trigger | Server Sync Behaviour |
 |---|---|
 | `ChunkWatchEvent.Sent` | Sends summaries (capped at `8 KiB`) for indexed block/zone targets the player does not yet hold. |
+| `PlayerChangedDimensionEvent` | Counts anew what the player holds from the chunks they still have (none on an ordinary change; those in view beside Immersive Portals), and sends a forget for the rest (`0.16.1`). |
 | `ChunkWatchEvent.UnWatch` | Server sends nothing; client drops a target once none of its chunks remain watched. |
 | Entity start/stop tracking | Sends entity target summary on start; client drops on stop. |
 | Record change | Sends updated summary (at most once per record per tick) plus current holders to all watching players. |
