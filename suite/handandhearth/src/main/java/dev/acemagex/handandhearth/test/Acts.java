@@ -144,9 +144,16 @@ public final class Acts {
         processes.forEach((id, text) -> work.put(id, JsonParser.parseString(text)));
         final Map<ResourceLocation, JsonElement> places = new TreeMap<>();
         stations.forEach((id, text) -> places.put(id, JsonParser.parseString(text)));
-        if (!work.isEmpty()) before.definitions().stations().keySet().forEach(id -> places.putIfAbsent(id, JsonParser.parseString("{ \"format\": 1 }")));
+        // the reader has a remark on an empty file, such as a handle that does nothing: right, and nothing to do with the row
+        final List<String> empty = new ArrayList<>();
+        if (!work.isEmpty()) before.definitions().stations().keySet().stream().filter(id -> !places.containsKey(id)).toList().forEach(id -> {
+            places.put(id, JsonParser.parseString("{ \"format\": 1 }"));
+            empty.add("Hand and Hearth: station " + id + ": ");
+        });
         final Loaded<Item, Quantity, Outcome, PropModel> now = Definitions.read(new Files(places, work, List.of()),
-                new Readers<>(HearthData.ITEM, json -> DataResult.error(() -> "no readings here"), outcome, json -> HearthData.look(s.level.registryAccess(), json), json -> true, HearthData.GAME), wrong::add, wrong::add);
+                new Readers<>(HearthData.ITEM, json -> DataResult.error(() -> "no readings here"), outcome, json -> HearthData.look(s.level.registryAccess(), json), json -> true, HearthData.GAME), wrong::add, line -> {
+                    if (empty.stream().noneMatch(line::startsWith)) wrong.add(line);
+                });
         s.check(wrong.isEmpty(), "the row's own files: " + wrong);
         s.afterwards(() -> HearthData.use(before));
         HearthData.use(now);
