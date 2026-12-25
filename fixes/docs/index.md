@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.24.0): 14 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.24.1): 15 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked."
 kind: router
 status: active
 updated: 2026-12-24
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.24.0`)
+# Faetouched Fixes (`1.24.1`)
 
 Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_fixes`, `net.faetouched.fixes`). Settled policy lives in [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
@@ -21,6 +21,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 |---|---|---|
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
 | [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime/UI/startup patches (Caelus, Registrate, the lock and check for Create's items, EMI, AttributeSetter, Citadel, Zombie Awareness, Common Network, Mixin signature repair) |
+| [cancelled-hits.md](cancelled-hits.md) | reference | Hits that a mod cancels, which NeoForge leaves in the creature's memory |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches (`litho_parameter_order`, `unium_dt_preview`, `structurify_height_cache`), dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
 | [immersive-portals.md](immersive-portals.md) | reference | 6 fixes for Immersive Portals `6.0.7` beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium; what stays broken |
 | [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads at a higher priority from every start, `/flywheel_helpers` to compare, and what was measured |
@@ -43,6 +44,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | `litho_parameter_order` | both | **Active** | `lithostitched 1.8.1` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `unium_dt_preview` | both | **Active** | `unium 2.1 / 2.0.1`, `dynamictrees 1.7.2` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `structurify_height_cache` | both | **Active** | `structurify 2.0.43` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
+| `neoforge_cancelled_hits` | both | **Active** | `neoforge 21.1.265 / 21.1.268` | [cancelled-hits.md](cancelled-hits.md) |
 | `flywheel_helpers` | client | **Active** | `flywheel 1.0.6` (in Create `6.0.10`) | [flywheel-helpers.md](flywheel-helpers.md) |
 | `immersive_portals_sodium` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `sodium 0.8.15+mc1.21.1` | [immersive-portals.md](immersive-portals.md) |
 | `immersive_portals_nested` | client | **With the mod only** | `immersive_portals_core 6.0.7` | [immersive-portals.md](immersive-portals.md) |
