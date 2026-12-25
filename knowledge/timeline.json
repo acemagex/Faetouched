@@ -217,7 +217,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/cotter.md",
-      "summary": "Proposed design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, the rules for patching Create, open questions."
+      "summary": "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create."
     },
     {
       "id": "deferred-and-compat",
