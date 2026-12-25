@@ -46,11 +46,11 @@ Covers the 3 active worldgen/preview fixes, 1 dormant OpenCL fix, and 3 parked f
 ### `structurify_height_cache` (both sides)
 
 - **Targets:** `structurify 2.0.43`.
-- **Problem:** `ChunkGeneratorHeightCache` remembers up to 16,384 terrain heights on each thread. Every entry's key holds the chunk being made, the generator and the random state, and compares them by identity, so it can only ever answer for that same chunk object, yet keeps the chunk in memory until 16,384 newer entries push it out. With C2ME's several workers that is gigabytes ([issue 98](https://github.com/Faboslav/structurify/issues/98): 10,110 finished chunks, 2.07 GB after 22 minutes). No setting of Structurify's turns the cache off.
+- **Problem:** `ChunkGeneratorHeightCache` remembers up to 16,384 terrain heights on each thread. Every entry's key holds the chunk being made, the generator and the random state, and compares them by identity, so it can only ever answer for that same chunk object, yet keeps the chunk in memory until 16,384 newer entries push it out. With C2ME's several workers one player lost gigabytes to it ([issue 98](https://github.com/Faboslav/structurify/issues/98): 10,110 finished chunks, 2.07 GB after 22 minutes). No setting of Structurify's turns the cache off.
 - **Fix:** `HeightCacheMixin` sends the cache's private `get` and `put` to `WeakHeightCache`: the same size and the same order of forgetting, with the three objects held weakly. An entry whose chunk is gone matches nothing and keeps its place until it is pushed out, so every question gets the answer it got before, and the land is the same.
 - **Tests:** `WeakHeightCacheTest` asks it and Structurify's own class the same 400,000 questions, past the size limit and with chunks finished on the way, and compares every answer; runs the mixin's own handlers; shows Structurify's keeping 100 chunks and this one none; and holds the mixin's two targets against the jar.
 - **Seen in a log as:** `Applied` with `HeightCacheMixin`, only once a structure has asked for a height (the class loads then, on a generation thread). `armed` at the start says only that the version matched.
-- **Not measured yet:** how much memory it frees in this pack.
+- **Measured on a server** (163 of the pack's jars, seed 4242, 900 chunks made, 2026-12-24), off and on: 266 and 41 unfinished chunk objects left, 7.3 MB less in memory (about 33 KB for each kept chunk, so roughly 8 MB for every 1,000 chunks made), and the same 3 structures piece by piece. Far less than in issue 98; the full pack and a long journey are not measured.
 - **Remove when:** Structurify's cache lets chunks go (`structurifysOwnCacheKeepsEveryChunk` fails then).
 
 ## Dormant Fix (In `Fixes.ALL`, Target Disabled)
