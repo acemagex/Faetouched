@@ -344,7 +344,8 @@ final class Rows {
         }).when("it to follow", 60, () -> state(husk[0]).equals("hunt.chase"), () -> { }).when("it to reach them again", 400, () -> state(husk[0]).equals("hunt.reach"), () -> {
             check(life(husk[0]).mind().memory().get("reached").equals(2.0), () -> "it reached them twice, and remembers " + life(husk[0]).mind().memory());
             player[0].leave();
-        }).when("it to rest", 20, () -> state(husk[0]).equals("rest"), () -> { });
+            // it thinks every ten ticks, and may first make to follow whoever is not there any more
+        }).when("it to rest", 40, () -> state(husk[0]).equals("rest"), () -> { });
     }
 
     /** One who crouches is sensed from less far, behind it from nearer still; nobody in creative is. */
