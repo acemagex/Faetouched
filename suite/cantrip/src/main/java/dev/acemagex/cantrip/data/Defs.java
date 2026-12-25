@@ -25,7 +25,8 @@ public final class Defs {
 
     public enum TagKind { ELEMENT, SCHOOL, THEME, DELIVERY, CREATURE_KIND, CREATURE_TYPE, SPECIES, OTHER }
 
-    public record Element(ResourceLocation id, ResourceLocation damageType, int colour, int defaultResistance) { }
+    /** {@code look}: what its spells show where they have nothing of their own. */
+    public record Element(ResourceLocation id, ResourceLocation damageType, int colour, int defaultResistance, Look look) { }
 
     public record Tag(ResourceLocation id, TagKind kind) { }
 
@@ -34,9 +35,9 @@ public final class Defs {
     public enum Channel { WINDUP, STREAM }
 
     /** A spell: the gem type it is a cut of (none for a spell only a trigger casts), its tags in file order (the damage
-     *  types among them), its base stats, its profile, its tree, and how it is held if it has a {@code cast_time}. */
+     *  types among them), its base stats, its profile, its tree, how it is held if it has a {@code cast_time}, and its own look. */
     public record Spell(ResourceLocation id, Optional<ResourceLocation> gem, List<ResourceLocation> tags, List<ResourceLocation> damageTypes, int level,
-            Map<ResourceLocation, BigDecimal> stats, ResourceLocation recharge, Model.PieceCall cast, Channel channel) {
+            Map<ResourceLocation, BigDecimal> stats, ResourceLocation recharge, Model.PieceCall cast, Channel channel, Look look) {
         public Spell {
             tags = List.copyOf(tags);
             damageTypes = List.copyOf(damageTypes);

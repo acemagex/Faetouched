@@ -4,12 +4,11 @@ import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.api.AimRule;
 import dev.acemagex.cantrip.cast.SpellShape;
 import dev.acemagex.cantrip.data.Defs;
+import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.engine.Arena;
 import dev.acemagex.cantrip.engine.Battle;
+import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.engine.Combatant;
-import dev.acemagex.cantrip.staff.CantripItems;
-import dev.acemagex.cantrip.staff.CutGem;
-import dev.acemagex.cantrip.staff.PartsValue;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +34,8 @@ import net.neoforged.neoforge.entity.PartEntity;
 final class WorldArena implements Arena {
 
     private final World world;
+    /** The press whose cast is under way; 0 for none. */
+    int press;
     /** The part of each creature this tick's deliveries met, for a creature that answers only for its parts. */
     private final Map<UUID, PartEntity<?>> parts = new HashMap<>();
 
@@ -89,16 +90,23 @@ final class WorldArena implements Arena {
             case LINE -> way(d).ifPresent(w -> {
                 final Vec3 end = Aim.toBlock(world.level, w.from(), w.dir(), d.range()).at();
                 final List<UUID> met = ids(Aim.along(world.level, shooter, w.from(), end, d.radiusOrWidth()));
-                Shows.line(world.level, w.from(), end, d.record());
+                Shows.line(world.level, w.from(), end, d);
                 landed.accept(new Landing(0, met, end));
             });
             case BURST -> centre(d, shooter).ifPresent(c -> {
-                Shows.burst(world.level, c, d.radiusOrWidth(), d.record());
+                Shows.burst(world.level, c, d);
                 landed.accept(new Landing(0,
                     ids(Aim.around(world.level, c, d.radiusOrWidth()).stream().filter(m -> Aim.clear(world.level, c, Aim.middle(m.part() != null ? m.part() : m.creature()))).toList()), c));
             });
             case BOLT -> way(d).ifPresent(w -> bolts(d, shooter, w, landed));
         }
+    }
+
+    @Override
+    public void landed(final Delivery.Kind kind, final CastRecord record, final List<UUID> on, final Vec3 at) {
+        // A bolt struck in one place; a line runs through whom it acts on, and ends somewhere if that is nobody.
+        final List<Vec3> there = kind == Delivery.Kind.BOLT ? List.of() : on.stream().map(world::living).flatMap(Optional::stream).map(Aim::middle).toList();
+        Shows.hit(world.level, there.isEmpty() ? List.of(at) : there, record);
     }
 
     private Optional<Vec3> centre(final Delivery d, final Entity shooter) {
@@ -112,31 +120,26 @@ final class WorldArena implements Arena {
 
     /** A level fan about the way: each bolt its own instance, and its first step taken now. */
     private void bolts(final Delivery d, final Entity shooter, final Way w, final Consumer<Landing> landed) {
-        final Vec3 flat = w.dir().cross(new Vec3(0, 1, 0));
-        final Vec3 right = flat.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : flat.normalize();
         final Optional<Defs.Spell> spell = d.record().spell().map(Cantrip.definitions().spells()::get);
+        final int by = Shows.shown(world.level, d).isPresent() ? press : 0;                   // not one a trigger, or this one, lets go in turn
         for (int i = 0; i < d.count(); i++) {
             final int index = i;
-            final double turn = Math.toRadians((i - (d.count() - 1) / 2.0) * d.spread());
             final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), world.level);
-            b.launch(shooter, w.from(), w.dir().scale(Math.cos(turn)).add(right.scale(Math.sin(turn))), Math.max(0.05, d.speed()), d.range(), d.gravity(), d.pierce(),
-                    spell.map(WorldArena::looks).orElse(ItemStack.EMPTY), spell.map(s -> PartsValue.colour(Cantrip.definitions(), s)).orElse(0xFFFFFF),
+            b.launch(shooter, new SpellBolt.Press(by, i), w.from(), SpellShape.fan(w.dir(), i, d.count(), d.spread()), SpellShape.pace(d.speed()), d.range(), d.gravity(), d.pierce(),
+                    spell.map(WorldArena::looks).orElse(ItemStack.EMPTY), Shows.colour(d.record().spell()), d.record().spell(),
                     (met, at) -> landed.accept(new Landing(index, met.map(m -> ids(List.of(m))).orElse(List.of()), at)));
             if (world.level.addFreshEntity(b)) b.step();
         }
     }
 
-    /** A spell's cut gem, which is what its bolt looks like. */
     private static ItemStack looks(final Defs.Spell s) {
-        final ItemStack gem = s.gem().map(Cantrip.definitions().gems()::get).map(g -> new ItemStack(BuiltInRegistries.ITEM.get(g.cut()))).orElse(ItemStack.EMPTY);
-        if (!gem.isEmpty()) gem.set(CantripItems.CUT_GEM.get(), CutGem.of(s.id()));
-        return gem;
+        return Shows.bolt(s.id(), Look.of(Cantrip.definitions(), s), s.gem().map(Cantrip.definitions().gems()::get).map(Defs.Gem::cut));
     }
 
     /** Shows a zone the engine has made. */
     void show(final Battle.ZoneMade z) {
         final SpellZone e = new SpellZone(CantripEntities.ZONE.get(), world.level);
-        e.show(z.point(), z.radius(), z.record().spell().map(Cantrip.definitions().spells()::get).map(s -> PartsValue.colour(Cantrip.definitions(), s)).orElse(0xFFFFFF), z.duration());
+        e.show(z.point(), z.radius(), Shows.colour(z.record().spell()), z.record().spell(), z.duration());
         world.level.addFreshEntity(e);
     }
 
@@ -161,7 +164,9 @@ final class WorldArena implements Arena {
         if (placed.isEmpty()) return Optional.empty();
         final Mob m = placed.get().mob();
         Summons.prepare(world, m, request, placed.get().at());
-        return world.level.addFreshEntity(m) ? Optional.of(world.of(m)) : Optional.empty();
+        if (!world.level.addFreshEntity(m)) return Optional.empty();
+        Shows.hit(world.level, List.of(Aim.middle(m)), request.record());
+        return Optional.of(world.of(m));
     }
 
     @Override

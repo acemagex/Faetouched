@@ -9,11 +9,13 @@ import dev.acemagex.cantrip.cast.Messages.CastRequest;
 import dev.acemagex.cantrip.cast.Messages.FaceView;
 import dev.acemagex.cantrip.cast.SpellShape;
 import dev.acemagex.cantrip.cast.Timings;
+import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.StaffData;
 import dev.acemagex.cantrip.world.Aim;
 import dev.acemagex.cantrip.world.Shows;
 import dev.acemagex.cantrip.world.SpellZone;
+import dev.acemagex.heddle.api.EffectRun;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.InputClaims;
 import dev.acemagex.heddle.api.PickButton;
@@ -206,12 +208,13 @@ final class CastClient {
             TIMINGS.press(n, at, HAND.face(face).map(f -> f.shape().kind()).filter(k -> k == SpellShape.Kind.LINE || k == SpellShape.Kind.BURST).isPresent());
         }
         PacketDistributor.sendToServer(new CastRequest(n, face, hand, use, p.getYRot(), p.getXRot()));
-        if (shown) show(face);
+        if (shown) show(face, n);
     }
 
     // ---- what is shown ------------------------------------------------------------------------------------------------------
 
-    private static void show(final int face) {
+    /** @param press the press it is shown at; 0 for one the server has cast by now, whose bolt is on its way here */
+    private static void show(final int face, final int press) {
         final LocalPlayer p = Minecraft.getInstance().player;
         final Optional<FaceView> view = HAND.face(face);
         if (p == null || view.isEmpty()) return;
@@ -219,19 +222,41 @@ final class CastClient {
         held().ifPresent(p::swing);
         final var s = view.get().shape();
         final int colour = view.get().colour();
-        CastSounds.of(s.kind()).ifPresent(x -> p.level().playSound(p, p.getX(), p.getEyeY(), p.getZ(), x.sound(), SoundSource.PLAYERS, x.volume(), x.pitch()));
+        final ResourceKey<Level> in = p.level().dimension();
         final Vec3 eye = p.getEyePosition();
-        final Vec3 look = p.getLookAngle();
+        final Vec3 way = p.getLookAngle();
+        final Look look = view.get().spell().map(CantripItems.sentParts()::look).orElse(Look.NONE);
+        final Look.Cue cast = look.cue(Look.Moment.CAST);
+        CastSounds.of(look, s.kind()).ifPresent(x -> sound(p, x, eye));
+        cast.seen().ifPresent(e -> play(Shows.at(in, e, Shows.hand(eye, way), 1, colour)));
         switch (s.kind()) {
-            case LINE -> HeddleClientApi.effects().play(Shows.line(p.level().dimension(), eye, Aim.toBlock(p.level(), eye, look, s.range()).at(), colour));
-            case BURST -> HeddleClientApi.effects().play(Shows.burst(p.level().dimension(), Aim.ray(p.level(), p, eye, look, s.range(), Aim.ASSIST).centre(), s.radius(), colour));
-            case ZONE -> Aim.place(p.level(), p, eye, look, s.range()).ifPresent(at -> RINGS.add(new Ring(p.level().dimension(), at, s.radius(), colour, ticks + 10)));
-            case BOLT -> flash(p, eye, look, colour);
+            case LINE -> Shows.line(in, eye, Aim.toBlock(p.level(), eye, way, s.range()).at(), look, colour).ifPresent(CastClient::play);
+            case BURST -> {
+                final Vec3 centre = Aim.ray(p.level(), p, eye, way, s.range(), Aim.ASSIST).centre();
+                Shows.burst(in, centre, s.radius(), look, colour).ifPresent(CastClient::play);
+                look.cue(Look.Moment.HIT).heard().ifPresent(x -> sound(p, CastSounds.of(x), centre));
+            }
+            // A zone with an effect of its own shows nothing before it: the effect would begin twice.
+            case ZONE -> {
+                if (look.cue(Look.Moment.ZONE).effect().isEmpty()) Aim.place(p.level(), p, eye, way, s.range()).ifPresent(at -> RINGS.add(new Ring(in, at, s.radius(), colour, ticks + 10)));
+            }
+            case BOLT -> {
+                if (cast.effect().isEmpty()) flash(p, eye, way, colour);
+                if (press > 0) view.get().spell().ifPresent(x -> Ghosts.shoot(p, press, s, x, eye, way, colour));
+            }
             case BLINK -> {
-                for (int i = 0; i < 12; i++) p.level().addParticle(ParticleTypes.PORTAL, p.getRandomX(1), p.getRandomY(), p.getRandomZ(1), 0, 0, 0);
+                if (cast.effect().isEmpty()) for (int i = 0; i < 12; i++) p.level().addParticle(ParticleTypes.PORTAL, p.getRandomX(1), p.getRandomY(), p.getRandomZ(1), 0, 0, 0);
             }
             default -> { }
         }
+    }
+
+    private static void play(final EffectRun run) {
+        HeddleClientApi.effects().play(run);
+    }
+
+    private static void sound(final LocalPlayer p, final CastSounds s, final Vec3 at) {
+        p.level().playSound(p, at.x, at.y, at.z, s.sound(), SoundSource.PLAYERS, s.volume(), s.pitch());
     }
 
     private static void flash(final LocalPlayer p, final Vec3 eye, final Vec3 look, final int colour) {
@@ -266,7 +291,8 @@ final class CastClient {
                 TIMINGS.answer(m.press(), m.answer() == Messages.Answer.CAST, System.nanoTime());
                 final int face = HAND.faceOf(m.press());
                 if (m.answer() != Messages.Answer.KEPT && m.answer() != Messages.Answer.CHANNEL) HeldSpell.over(m.press());
-                HAND.answer(m.press(), m.answer(), ticks).ifPresent(CastClient::show);       // a held one's bar ends by this too, its press counted long ago
+                Ghosts.answered(m.press(), m.answer() == Messages.Answer.CAST || m.answer() == Messages.Answer.CHANNEL);
+                HAND.answer(m.press(), m.answer(), ticks).ifPresent(f -> show(f, 0));       // a held one's bar ends by this too, its press counted long ago
                 if (m.answer() == Messages.Answer.ENDED && m.waits() > 0) say(Component.translatable("cantrip.broken_off").withStyle(ChatFormatting.GRAY));
                 if (face < 0) return;                                                     // let go long ago: nobody waits for its answer
                 switch (m.answer()) {
@@ -298,6 +324,7 @@ final class CastClient {
         ticks++;
         fresh = 0;
         HAND.lapse(ticks);
+        Ghosts.tick();
         HeldSpell.look();
         // Ours until the server's copy says the same, and long enough that it is this word and not an earlier one it says.
         if (selected >= 0 && ticks - selectedAt > 40 && CantripItems.CASTER.get(mc.player).selected() == selected) selected = -1;
@@ -314,6 +341,7 @@ final class CastClient {
     static void loggedOut() {
         HAND.clear();
         HeldSpell.clear();
+        Ghosts.clear();
         RINGS.clear();
         selected = -1;
         waiting = -1;

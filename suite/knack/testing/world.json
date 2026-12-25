@@ -1,0 +1,5 @@
+[
+  {"id":"menu-open","watches":["knack/menu-open"],"cmd":"knack test row menu-open","waitFor":"\\[knack-test\\] menu-open ok","failOn":"\\[knack-test\\] menu-open FAIL","timeoutMin":2},
+  {"id":"tags-reload","watches":["knack/tags-reload"],"cmd":"knack test row tags-reload","waitFor":"\\[knack-test\\] tags-reload ok","failOn":"\\[knack-test\\] tags-reload FAIL","timeoutMin":2},
+  {"id":"idle-cost","watches":["knack/idle-cost"],"cmd":"knack test row idle-cost","waitFor":"\\[knack-test\\] idle-cost ok","failOn":"\\[knack-test\\] idle-cost FAIL","timeoutMin":2}
+]

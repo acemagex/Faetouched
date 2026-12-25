@@ -741,6 +741,14 @@
       "to": ""
     },
     {
+      "name": "a hopper lays in whatever it holds",
+      "key": "anneal/machines-reach-only-fuel",
+      "row": "anneal-bloom-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java",
+      "from": "return fire.worth(stack) > 0;",
+      "to": "return true;"
+    },
+    {
       "name": "a hopper takes the fuel out again",
       "key": "anneal/machines-reach-only-fuel",
       "row": "anneal-bloom-fed",

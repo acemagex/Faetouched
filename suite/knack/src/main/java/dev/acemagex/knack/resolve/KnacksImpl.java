@@ -35,7 +35,7 @@ import net.neoforged.fml.LogicalSide;
 
 /**
  * Knack's {@link Knacks}: the two sets by side, and what a stack carries. A stack's resolution is cached per side, keyed
- * by its item and components ({@code ItemStack.hashItemAndComponents}, confirmed with
+ * by its item and what the stack adds to the item's own components (confirmed with
  * {@code ItemStack.isSameItemSameComponents}), the set's generation and Heddle's rule types' generation, since its
  * conditions are asked of the stack alone (api-sketch-0.1.md, section 4.2).
  */
@@ -60,6 +60,14 @@ public final class KnacksImpl implements Knacks {
         this.definitions = definitions;
         this.component = component;
         this.typesGeneration = typesGeneration;
+    }
+
+    /**
+     * New tags are bound: every stack is asked again, on both sides (a single-player client shares the server's tags). A
+     * reload brings the new files first and the tags after them, and a stack asked in between was answered by the old tags.
+     */
+    public void tagsChanged() {
+        caches.values().forEach(ResolutionCache::clear);
     }
 
     public static LogicalSide sideOf(final Level level) {
@@ -97,7 +105,9 @@ public final class KnacksImpl implements Knacks {
         if (set == KnackSet.EMPTY) return Resolution.NONE;
         final int types = typesGeneration.getAsInt();
         final ResolutionCache<ItemStack> cache = caches.get(side);
-        final int hash = ItemStack.hashItemAndComponents(stack);
+        // not ItemStack.hashItemAndComponents: it hashes the item's own components too, the same for every stack of it, and
+        // this is asked every tick for every player. A weaker hash can only miss: a hit is confirmed.
+        final int hash = 31 * stack.getItem().hashCode() + stack.getComponentsPatch().hashCode();
         final java.util.Optional<Resolution> hit = cache.get(hash, stack, set.generation(), types);
         if (hit.isPresent()) return hit.get();
         if (RESOLVING.get()) return Resolution.NONE;
@@ -143,9 +153,11 @@ public final class KnacksImpl implements Knacks {
     @Override
     public List<KnackContext<?>> held(final Player player) {
         final ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
+        final List<KnackOnStack> on = on(stack, player.level());
+        if (on.isEmpty()) return List.of();
         final LogicalSide side = sideOf(player.level());
         final List<KnackContext<?>> out = new ArrayList<>();
-        for (final KnackOnStack k : on(stack, player.level())) out.add(context(player, side, stack, k, k.knack()));
+        for (final KnackOnStack k : on) out.add(context(player, side, stack, k, k.knack()));
         return out;
     }
 
@@ -153,9 +165,11 @@ public final class KnacksImpl implements Knacks {
     @SuppressWarnings("unchecked")
     public <S> List<KnackContext<S>> held(final Player player, final KnackBehaviour<S> behaviour) {
         final ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
+        final List<KnackOnStack> on = on(stack, player.level());
+        if (on.isEmpty()) return List.of();
         final LogicalSide side = sideOf(player.level());
         final List<KnackContext<S>> out = new ArrayList<>();
-        for (final KnackOnStack k : on(stack, player.level())) {
+        for (final KnackOnStack k : on) {
             if (k.knack().behaviour() == behaviour) out.add(context(player, side, stack, k, (KnackDefinition<S>) k.knack()));
         }
         return out;

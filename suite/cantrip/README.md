@@ -1,6 +1,6 @@
 # Cantrip
 
-Data-driven real-time carved-staff magic and enemy-break mod for NeoForge 1.21.1 (`cantrip`, package `dev.acemagex.cantrip`, version `0.8.0`, network v2, MIT).
+Data-driven real-time carved-staff magic and enemy-break mod for NeoForge 1.21.1 (`cantrip`, package `dev.acemagex.cantrip`, version `0.10.0`, network v4, MIT).
 
 Players wield a four-faced carved staff combining swappable spell gems, permanent glyphs, a frame, an elemental wood, a break-effect enchantment, and worn curios against enemies with Kind/Type/Species resistances and universal break meters.
 
@@ -16,6 +16,7 @@ Players wield a four-faced carved staff combining swappable spell gems, permanen
 - **Playable core & workstation (`0.4.0`–`0.5.0`):** Staff/gem/spellbook items, client-predicted casting and input buffering, held spells (`windup` / `stream`), 17 effect pieces, summons, LDLib2 workstation & codex screens, gem cutting, two-staff comparison, worn curios, and HUD.
 - **Making magic things (`0.7.0`):** Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut, for a pack's own stints, loot and recipes; a broken staff item.
 - **Seeing a creature (`0.8.0`):** a pack's resistance displays, and with Jade a creature's Kind, resistances and break meter.
+- **Looks and sounds (`0.9.0`):** each spell or element may name its own sound and effect for the cast, the way, the hit, a zone and a break.
 - **Pack tooling:** 21 embedded JSON Schemas (`META-INF/cantrip/schemas/`), `-Dcantrip.test=true` vertical slice, and `node tools/suite.js staves` random-loadout balance audit.
 
 ## Documentation (`docs/`)
