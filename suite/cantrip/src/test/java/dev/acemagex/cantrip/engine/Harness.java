@@ -188,6 +188,7 @@ public final class Harness {
                     landed.accept(new Landing(0, hits, from.add(dir.scale(d.range()))));
                 }
                 case BOLT -> {
+                    bolts += d.count();
                     if (aim.isEmpty()) return;
                     final Vec3 base = aim.get().subtract(from).normalize();
                     for (int i = 0; i < d.count(); i++) {
@@ -208,8 +209,15 @@ public final class Harness {
             return e.isEmpty() ? Optional.empty() : Optional.of(e.get(0).pos);
         }
 
+        /** Bolts let fly so far, and times a place for a summon was looked for; with none, none is made. */
+        int bolts;
+        int tries;
+        boolean noPlace;
+
         @Override
         public Optional<Combatant> summon(final SummonRequest r) {
+            tries++;
+            if (noPlace) return Optional.empty();
             final Stand owner = stands.get(r.owner());
             final Stand m = add(new Stand("minion" + summoned++, false, owner == null || owner.team, defs.nature(r.entity(), x -> false), r.health(), 0,
                     owner == null ? Vec3.ZERO : owner.pos.add(1, 0, summoned)));
