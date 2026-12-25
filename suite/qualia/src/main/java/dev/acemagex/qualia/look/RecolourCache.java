@@ -1,6 +1,7 @@
 package dev.acemagex.qualia.look;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -82,6 +83,8 @@ public final class RecolourCache<K, H> {
     private final Consumer<H> release;
     private final LinkedHashMap<K, Entry<H>> entries = new LinkedHashMap<>(16, 0.75f, true);
     private final Map<K, String> failed = new LinkedHashMap<>();
+    /** The sizes of textures asked for and not made yet, so one there is no room for is not sized at each lookup. */
+    private final Map<K, Integer> sizes = new HashMap<>();
     private final Set<K> scriptKeys = new HashSet<>();
     /**
      * Dropped entries waiting for the next frame's start to be released. By key: a key asked for again before then is
@@ -137,16 +140,20 @@ public final class RecolourCache<K, H> {
         }
         // a spent budget defers for free, before the maker reads anything (a lookup runs per entity, per frame)
         if (frameTextures >= FRAME_TEXTURES || frameTextures > 0 && framePixels >= FRAME_PIXELS) return defer();
-        final int size;
-        try {
-            size = maker.pixels(key);
-        } catch (final Exception e) {
-            return failed(key, e);
+        Integer size = sizes.get(key);
+        if (size == null) {
+            try {
+                size = maker.pixels(key);
+            } catch (final Exception e) {
+                return failed(key, e);
+            }
+            sizes.put(key, size);
         }
         if (frameTextures > 0 && framePixels + (long) size > FRAME_PIXELS) return defer();
         final int excessEntries = Math.max(0, entries.size() + 1 - MAX_ENTRIES);
         final long excessPixels = Math.max(0, pixels + size - MAX_PIXELS);
         if ((excessEntries > 0 || excessPixels > 0) && !evict(excessEntries, excessPixels)) return Answer.miss(Miss.FULL, "every held texture is in use");
+        sizes.remove(key);
         final Made<H> m;
         try {
             m = maker.make(key);
@@ -197,8 +204,8 @@ public final class RecolourCache<K, H> {
     }
 
     /**
-     * Every held texture released now, and the failed keys forgotten: a resource reload, leaving a world. The script keys
-     * are kept: their bound is for the game's run, as the render types the game remembers by location are.
+     * Every held texture released now, and the failed keys and the sizes forgotten: a resource reload, leaving a world.
+     * The script keys are kept: their bound is for the game's run, as the render types the game remembers by location are.
      */
     public void releaseAll() {
         for (final Entry<H> e : pending.values()) release(e.handle);
@@ -209,6 +216,7 @@ public final class RecolourCache<K, H> {
         }
         pixels = 0;
         failed.clear();
+        sizes.clear();
     }
 
     private void release(final H h) {

@@ -11,6 +11,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Heddle test switch | `/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side. | the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches |
 | Stint test switch | `-Dstint.test=true`, or Heddle's switch above. | `/stint test ...` |
 | Qualia test switch | `-Dqualia.test=true` (Java argument only). | `/qualia test row` and the test qualia |
+| Knack test switch | `-Dknack.test=true` (Java argument only). | `/knack test row`, the test behaviours, and stand-in players counted as real |
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
@@ -143,6 +144,7 @@ Confer, remove and end knacks on a player. The open ones (list, held, state, end
 | `/knack remove <player> <slot>` | Takes the slot's conferred knack off the main-hand stack. | op 2 |
 | `/knack stop <player> <knack>` | Ends the player's run of that knack. | op 2 |
 | `/knack cooldown <player> <knack> clear` | Clears the player's cooldown of that knack. | op 2 |
+| `/knack test row <name>` | Runs one of Knack's own test rows. | test switch: knack, op 2 |
 
 ## Cantrip: staves and spells
 
@@ -358,6 +360,7 @@ The author never types these; the test scripts do.
 | `/nock test row <name>` | Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players. | test switch: heddle, op 2 |
 | `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, time with nobody there, and what hands and machines do at a stack, a surface and a vessel. | test switch: heddle, op 2 |
 | `/pollard test row <name>` | Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted. | test switch: heddle, op 2 |
+| `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly. | test switch: heddle, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
