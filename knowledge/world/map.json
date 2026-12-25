@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 348,
-  "total_kb": 2262.6,
+  "total_kb": 2267.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -132,11 +132,11 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.25.0): 16 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.25.1): 17 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6110,
+      "bytes": 6099,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -155,17 +155,19 @@
     "fixes/docs/item-losses.md": {
       "id": "fixes/docs/item-losses.md",
       "title": "Fixes for Lost Items",
-      "summary": "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's chest boats.",
+      "summary": "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's chest boats and packages sent to a Bulk Fermenter.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1936,
-      "kb": 1.9,
+      "bytes": 3723,
+      "kb": 3.6,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/biomesoplenty/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/biomesoplenty/**",
-        "fixes/src/faultmod/java/net/faetouched/faults/Losses.java"
+        "fixes/src/main/java/net/faetouched/fixes/fix/dieselgenerators/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/dieselgenerators/**",
+        "fixes/src/faultmod/java/net/faetouched/faults/*Loss*.java"
       ],
       "depends_on": [
         "fixes/docs/architecture.md"
@@ -1187,16 +1189,17 @@
     "knowledge/gameplay/materials/metals-and-ores.md": {
       "id": "knowledge/gameplay/materials/metals-and-ores.md",
       "title": "Metals, Ores & Live Veins",
-      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
+      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8420,
-      "kb": 8.2,
+      "bytes": 8708,
+      "kb": 8.5,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_metals.js",
         "minecraft/kubejs/server_scripts/faetouched_metals.js",
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js",
         "minecraft/kubejs/startup_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_ore_excavation.js",
@@ -1458,10 +1461,12 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 3811,
-      "kb": 3.7,
+      "bytes": 3927,
+      "kb": 3.8,
       "depth": 2,
-      "covers": [],
+      "covers": [
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js"
+      ],
       "depends_on": [
         "knowledge/gameplay/materials/metals-and-ores.md",
         "suite/qualia/docs/recipes.md"
@@ -2355,8 +2360,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 13127,
-      "kb": 12.8,
+      "bytes": 13448,
+      "kb": 13.1,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2717,8 +2722,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9748,
-      "kb": 9.5,
+      "bytes": 10063,
+      "kb": 9.8,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2904,8 +2909,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11896,
-      "kb": 11.6,
+      "bytes": 12736,
+      "kb": 12.4,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2928,8 +2933,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8073,
-      "kb": 7.9,
+      "bytes": 8405,
+      "kb": 8.2,
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
@@ -2951,8 +2956,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7579,
-      "kb": 7.4,
+      "bytes": 7913,
+      "kb": 7.7,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -3012,8 +3017,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 12075,
-      "kb": 11.8,
+      "bytes": 12418,
+      "kb": 12.1,
       "depth": 1,
       "covers": [],
       "depends_on": [],
