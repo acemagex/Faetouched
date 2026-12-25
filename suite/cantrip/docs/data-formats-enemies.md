@@ -57,7 +57,11 @@ The whole answer for its entity types: a Kind's or a Type's own `entities` are n
   "kind": "cantrip_test:k2", "types": ["cantrip_test:y1"],
   "resistances": { "cantrip:holy": 10 },
   "break": { "share": 10, "window": 100, "lockout": 100 },
-  "clarity": { "cantrip:immobilize": 200 }
+  "clarity": { "cantrip:immobilize": 200 },
+  "behaviours": [
+    { "behaviour": "cantrip:turn_aside", "chance": 50, "elements": ["cantrip:fire"], "arc": 120 },
+    { "behaviour": "cantrip:blink_away", "cooldown": 100, "range": 8 }
+  ]
 }
 ```
 
@@ -67,7 +71,34 @@ The whole answer for its entity types: a Kind's or a Type's own `entities` are n
 - `break`: its meter's `share` of its maximum health in percent, the `window` it stays broken and the `lockout` after it in ticks, each in place of the server's setting (`break_share` 25, `break_window` 100, `break_lockout` 100).
 - `clarity`: a control group to the ticks it stays clear of that group after a hold, in place of the clarity's own.
 - `statuses`, `triggers`: as a Type's. A permanent status with `blocks` makes it immune to a group of holds.
-- `behaviours`: how it acts, each `{ "behaviour": id, ...its settings }`. Read and kept; nothing acts on them yet.
+- `behaviours`: how it answers spells and blows (since `0.11.0`), below.
+
+### Behaviours
+
+They are asked in the file's order, and the first that does something is the answer. Each has:
+
+- `behaviour`: its ID (required). One that no mod registered is refused with its file.
+- `chance`: in percent, rolled each time it might answer (1 to 100; 100).
+- `cooldown`: ticks it rests after an answer (0). One that found no way to answer does not rest. Rests are not saved.
+- `elements`: it answers a spell of any of these, those its pair adds among them (all). A blow that is no spell's is of `cantrip:physical`.
+- `when`: a Heddle condition of the creature, such as not `cantrip:broken`.
+- `show`: a Heddle outcome, run on the creature as it answers: a sound, an effect.
+- `include_periodic`: whether the pulses of a status and of a zone count as blows (`false`).
+
+Its other keys are its own settings:
+
+| ID | Answers | What it does | Settings |
+|---|---|---|---|
+| `cantrip:turn_aside` | A spell's bolt, before it strikes | The bolt goes on another way, to the left or the right, still its caster's. It can strike others, and never this creature again. Lines, bursts and zones are not turned | `arc`: how wide the side is that turns bolts, in degrees about the way its body faces (1 to 360; 360). `angle`: how far a bolt is turned (1 to 180; 90; 180 sends it back) |
+| `cantrip:blink_away` | A blow by anyone that hurt it and did not kill it, at the end of that tick; all of one tick are one blow | It stands at once at a free, dry place on the ground, to the far side of who struck (a summon, not its owner, for the summon's own blow). With none in 16 tries it stays | `range`: how far at most, in blocks (2 to 32; 8). `least`: how far at least (1 to `range`; half of it). `tells`, `tells_for`: see the border below |
+
+A player's summon has no Species, so it answers nothing.
+
+**The border with Instinct.** A behaviour answers what Cantrip sees done to a creature, at once, and is over within the tick. Where a creature walks, whom it hunts and what it does next are its goals' or its Instinct tree's.
+
+No behaviour moves a creature that an Instinct tree drives. `blink_away` tells the tree a word instead: `tells` (small letters, digits and underscores), for `tells_for` ticks (20 to 1200; 40), and then takes it back, over a save too: from one that no tree drives at that moment, once a tree does. The creature does not blink: the tree reads the word in a `told` fact and does what it has for it, such as another state, a run or a clip. The fact holds for the whole of that time, so a tree should leave such a state by a time or a cooldown of its own. With no `tells` nothing happens, and the next behaviour in the list is asked. Without Instinct no creature is driven, and it blinks.
+
+A Java mod adds its own in `RegisterCantripEvent.behaviour(id, …)` ([architecture](architecture.md)).
 
 ## A break display: `data/<namespace>/cantrip/break_display/<path>.json`
 

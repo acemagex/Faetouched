@@ -89,7 +89,8 @@ final class WorldArena implements Arena {
         switch (d.kind()) {
             case LINE -> way(d).ifPresent(w -> {
                 final Vec3 end = Aim.toBlock(world.level, w.from(), w.dir(), d.range()).at();
-                final List<UUID> met = ids(Aim.along(world.level, shooter, w.from(), end, d.radiusOrWidth()));
+                final List<UUID> met = ids(Aim.along(world.level, shooter, w.from(), end, d.radiusOrWidth())).stream()
+                        .filter(m -> !d.passes().contains(m)).toList();
                 Shows.line(world.level, w.from(), end, d);
                 landed.accept(new Landing(0, met, end));
             });
@@ -126,8 +127,9 @@ final class WorldArena implements Arena {
             final int index = i;
             final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), world.level);
             b.launch(shooter, new SpellBolt.Press(by, i), w.from(), SpellShape.fan(w.dir(), i, d.count(), d.spread()), SpellShape.pace(d.speed()), d.range(), d.gravity(), d.pierce(),
-                    spell.map(WorldArena::looks).orElse(ItemStack.EMPTY), Shows.colour(d.record().spell()), d.record().spell(),
+                    spell.map(WorldArena::looks).orElse(ItemStack.EMPTY), Shows.colour(d.record().spell()), d.record().spell(), d.elements(),
                     (met, at) -> landed.accept(new Landing(index, met.map(m -> ids(List.of(m))).orElse(List.of()), at)));
+            b.passes(d.passes());
             if (world.level.addFreshEntity(b)) b.step();
         }
     }
