@@ -1,0 +1,7 @@
+{
+  "behaviours": [
+    { "name": "menu-open", "says": "a ramp builds only while its player swings at the block, so an open screen stops it", "file": "knack/src/main/java/dev/acemagex/knack/behaviour/ramp/RampMining.java" },
+    { "name": "tags-reload", "says": "a stack seen between a reload's files and its tags is asked again once the tags are bound", "file": "knack/src/main/java/dev/acemagex/knack/resolve/KnacksImpl.java" },
+    { "name": "idle-cost", "says": "a player who holds no knack is passed over every tick, with no map or list made for them", "file": "knack/src/main/java/dev/acemagex/knack/behaviour/speed/SpeedModifiers.java" }
+  ]
+}
