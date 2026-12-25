@@ -54,10 +54,10 @@ public final class Describe {
     }
 
     public static String piece(final Reading r) {
-        return String.format(Locale.ROOT, "%s at %.0f degrees, %s (colour #%06X, glow %.2f), blows %d/%d, heats %d, cracks %d/%d, burnt %d/%d ticks, forged so far %.2f%s",
+        return String.format(Locale.ROOT, "%s at %.0f degrees, %s (colour #%06X, glow %.2f), blows %d/%d, heats %d, cracks %d/%d, burnt %d/%d ticks, forged so far %.2f of at most %.2f%s",
                 r.state().work(), r.now().degrees(), r.band().name(), r.metal().colour(r.now().degrees()), r.metal().glow(r.now().degrees()),
                 r.now().blows(), r.work().shaping().blows(), r.now().heats(), r.now().cracks(), r.work().shaping().crack().most(),
-                r.now().burnt(), r.work().shaping().burn().most(), r.work().shaping().score(r.now()), quenched(r));
+                r.now().burnt(), r.work().shaping().burn().most(), r.forging(), r.metal().best().at(r.purity()), quenched(r));
     }
 
     /** Nothing for a piece that was never in a bath. */

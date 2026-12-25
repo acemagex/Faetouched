@@ -107,6 +107,16 @@ public final class AnnealItems {
         })).orElse(ItemStack.EMPTY);
     }
 
+    /** How clean a bloomery made this metal, 0 to 100; 0 for metal that none did. */
+    public static int purity(final ItemStack stack) {
+        return stack.getOrDefault(PURITY.get(), 0);
+    }
+
+    /** The best a blank can be forged to, 0 to 1; empty for anything else. A piece may have faults by now, and then it is less. */
+    public static Optional<Double> bestOfBlank(final Definitions<Item> defs, final ItemStack stack) {
+        return defs.ofBlank(stack.getItem()).map(defs.works()::get).flatMap(defs::metalOf).map(metal -> metal.best().at(purity(stack)));
+    }
+
     /** The same stack with its piece as given: other mods' components on it stay. */
     public static ItemStack with(final ItemStack stack, final Piece piece) {
         stack.set(PIECE_STATE.get(), stack.get(PIECE_STATE.get()).with(piece));

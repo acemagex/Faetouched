@@ -11,8 +11,9 @@ import java.util.Objects;
  * @param slow  how slowly it cools: the ticks in which it loses about two thirds of its heat
  * @param blend  the degrees on each side of a band's edge over which one colour turns into the next, for the drawing only
  * @param temper the colours a hardened piece of it runs through
+ * @param best   the Forging a smith can bring it to
  */
-public record Metal(double air, double slow, double blend, List<Band> bands, Temper temper) {
+public record Metal(double air, double slow, double blend, List<Band> bands, Temper temper, Best best) {
 
     /**
      * One band of colour.
@@ -71,6 +72,23 @@ public record Metal(double air, double slow, double blend, List<Band> bands, Tem
             if (i + 1 == colours.size()) return is;
             final Tint next = colours.get(i + 1);
             return mix(is, next.colour(), Math.clamp(1 - (next.from() - peak) / TURNS, 0, 1));
+        }
+    }
+
+    /**
+     * The best Forging it can be brought to, 0 to 1, by a smith without a fault. Metal that no bloomery made has no Purity, and
+     * is as good as the dirtiest one did.
+     *
+     * @param poor with no Purity at all
+     * @param pure with a Purity of 100
+     */
+    public record Best(double poor, double pure) {
+        /** A metal that holds no smith back. */
+        public static final Best ANY = new Best(1, 1);
+
+        /** The purest gives {@link #pure} itself. The sum can miss it by a little, and a score over 1 is refused, and with it the finished work. */
+        public double at(final int purity) {
+            return purity == 100 ? pure : poor + (pure - poor) * purity / 100;
         }
     }
 

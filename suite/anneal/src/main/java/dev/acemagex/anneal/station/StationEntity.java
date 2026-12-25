@@ -137,7 +137,7 @@ public abstract class StationEntity extends BlockEntity implements Clearable, Li
     ItemStack take(final ServerPlayer player) {
         final Optional<Reading> done = reading().filter(Reading::tempered);
         done.ifPresent(r -> write(r.now()));
-        final ItemStack out = done.map(r -> made(player, r.work(), r.state().work())).orElseGet(() -> lifted(Reading::warned));
+        final ItemStack out = done.map(r -> made(player, r)).orElseGet(() -> lifted(Reading::warned));
         clear();
         pressed(player);
         return out;
@@ -149,11 +149,12 @@ public abstract class StationEntity extends BlockEntity implements Clearable, Li
         changed();
     }
 
-    /** What the piece lying here, as it was last written, became: the work's result, after its own outcomes and every listener have had it (server). */
-    protected ItemStack made(final ServerPlayer player, final WorkFile<Item> work, final ResourceLocation id) {
+    /** What the piece lying here, read and written as it was done, became: the work's result, after its own outcomes and every listener have had it (server). */
+    protected ItemStack made(final ServerPlayer player, final Reading done) {
+        final WorkFile<Item> work = done.work();
+        final ResourceLocation id = done.state().work();
         final Outputs outputs = Outputs.ofItems(List.of(new ItemStack(work.result().item(), work.result().count())));
-        final double score = work.shaping().score(held.get(AnnealItems.PIECE_STATE.get()).piece());
-        final RuleContext context = RuleContext.of(level).position(worldPosition).actor(player).item(held).score(score).build();
+        final RuleContext context = RuleContext.of(level).position(worldPosition).actor(player).item(held).score(done.forging()).build();
         AnnealData.finish(id).ifPresent(finish -> {
             try {
                 finish.apply(context, outputs);

@@ -119,7 +119,7 @@ class PieceTest {
     @Test
     void aBlowSaysWhetherTheMetalWasTooColdOrTooHot() {
         final Metal glass = new Metal(20, 600, 0, java.util.List.of(new Metal.Band("cold", 0, 0, 0, false, false, false), new Metal.Band("good", 500, 0, 0, true, false, false),
-                new Metal.Band("runny", 900, 0, 0, false, false, false)), Metal.Temper.NONE);
+                new Metal.Band("runny", 900, 0, 0, false, false, false)), Metal.Temper.NONE, Metal.Best.ANY);
         assertFalse(glass.tooHot(100));
         assertFalse(glass.tooHot(600));
         assertTrue(glass.tooHot(1000));

@@ -216,7 +216,7 @@ class QuenchTest {
 
     @Test
     void aMetalNoBandOfWhichHardensNeverDoes() {
-        final Metal soft = new Metal(20, 600, 0, List.of(new Metal.Band("cold", 0, 0, 0, false, false, false), new Metal.Band("good", 500, 0, 0, true, false, false)), Metal.Temper.NONE);
+        final Metal soft = new Metal(20, 600, 0, List.of(new Metal.Band("cold", 0, 0, 0, false, false, false), new Metal.Band("good", 500, 0, 0, true, false, false)), Metal.Temper.NONE, Metal.Best.ANY);
         assertFalse(soft.hardens());
         for (double d = 0; d < 2000; d += 50) assertEquals(Fit.TOO_DULL, WATER.fit(soft, d));
     }

@@ -376,7 +376,7 @@ final class BloomRows {
             final Map<ResourceLocation, Metal> metals = new TreeMap<>(d.metals());
             final Metal iron = metals.get(id("iron"));
             metals.put(id("hard"), new Metal(iron.air(), iron.slow(), iron.blend(),
-                    iron.bands().stream().map(b -> b.burns() ? new Metal.Band(b.name(), 3000, b.colour(), b.glow(), b.works(), true, b.hardens()) : b).toList(), iron.temper()));
+                    iron.bands().stream().map(b -> b.burns() ? new Metal.Band(b.name(), 3000, b.colour(), b.glow(), b.works(), true, b.hardens()) : b).toList(), iron.temper(), iron.best()));
             final Map<ResourceLocation, ChargeFile<Item>> charges = new TreeMap<>(d.charges());
             charges.computeIfPresent(BOG, (k, c) -> new ChargeFile<>(c.ore(), c.count(), id("hard"), c.forms(), c.burn(), c.leaves(), c.result()));
             return with(d, metals, charges);

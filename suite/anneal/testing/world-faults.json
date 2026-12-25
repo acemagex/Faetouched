@@ -797,6 +797,30 @@
       "to": ""
     },
     {
+      "name": "a metal holds no smith back, whatever its file says",
+      "key": "anneal_metal.best",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
+      "from": "temper.orElse(Metal.Temper.NONE), best)",
+      "to": "temper.orElse(Metal.Temper.NONE), Metal.Best.ANY)"
+    },
+    {
+      "name": "the last blow makes the blade and leaves the piece lying",
+      "key": "anneal/finished-by-its-last-blow",
+      "row": "anneal-best",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "lay(made(player, after));",
+      "to": "made(player, after);"
+    },
+    {
+      "name": "nobody asks a piece for its Purity",
+      "key": "anneal/no-better-than-its-metal",
+      "row": "anneal-best",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/Reading.java",
+      "from": "new Reading(state, work, metal, AnnealItems.purity(stack),",
+      "to": "new Reading(state, work, metal, 0,"
+    },
+    {
       "name": "fuel from a hopper burns for the time before it came",
       "key": "anneal/fuel-burns-from-when-it-came",
       "row": "anneal-bloom-fed",
