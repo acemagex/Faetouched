@@ -2,11 +2,15 @@ package dev.acemagex.cantrip.station;
 
 import dev.acemagex.cantrip.engine.Bonus;
 import dev.acemagex.cantrip.engine.Curios;
+import dev.acemagex.cantrip.engine.StatDef;
+import dev.acemagex.cantrip.staff.MadeParts;
 import dev.acemagex.cantrip.staff.PairWords;
 import dev.acemagex.cantrip.staff.StaffLines;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -15,6 +19,14 @@ import net.minecraft.resources.ResourceLocation;
 /** The workstation's and the codex's sentences. What a pack has written a line for says that line; the rest is made from the
  *  files, so it is never wrong, if plain. */
 public final class Words {
+
+    /** The order a spell's stats are told in: what it does, then how far and how long, then what it costs. */
+    public static final List<ResourceLocation> ORDER = List.of(StatDef.DAMAGE, StatDef.NUM_PROJECTILES, StatDef.NUM_TARGETS, StatDef.NUM_SUMMONS, StatDef.MINION_DAMAGE, StatDef.MINION_HEALTH,
+            StatDef.MINION_DURATION, StatDef.HEAL, StatDef.WARD, StatDef.RANGE, StatDef.RADIUS, StatDef.DURATION, StatDef.PULSE, StatDef.CAST_TIME, StatDef.MAX_CHARGES, StatDef.COOLDOWN,
+            StatDef.RECOVERY, StatDef.SPEED, StatDef.KNOCKBACK);
+    /** That order, and after it any other stat by its ID. */
+    public static final Comparator<ResourceLocation> STATS =
+            Comparator.<ResourceLocation>comparingInt(s -> ORDER.contains(s) ? ORDER.indexOf(s) : ORDER.size()).thenComparing(Comparator.naturalOrder());
 
     private Words() {
     }
@@ -58,9 +70,32 @@ public final class Words {
 
     /** "Fire damage +25%". */
     public static MutableComponent bonus(final StationView.Reached r) {
-        final MutableComponent of = r.scope() == Bonus.Scope.GLOBAL ? Component.translatable("cantrip.words.every_spell")
-                : name(r.scope() == Bonus.Scope.TAG ? "tag" : "spell", r.of().orElse(r.stat()));
-        return Component.translatable("cantrip.words.bonus", of, change(r.stat(), r.percent(), r.flat(), r.varies()));
+        return Component.translatable("cantrip.words.bonus", to(r.scope(), r.of(), r.stat()), change(r.stat(), r.percent(), r.flat(), r.varies()));
+    }
+
+    /** @param secret whether it is for one cut that its reader has not learned: said, and not named */
+    public static MutableComponent bonus(final MadeParts.Gives g, final boolean secret) {
+        return Component.translatable("cantrip.words.bonus", secret ? Component.translatable("cantrip.station.not_found") : to(g.scope(), g.of(), g.stat()),
+                change(g.stat(), g.percent(), g.flat(), g.varies()));
+    }
+
+    private static MutableComponent to(final Bonus.Scope scope, final Optional<ResourceLocation> of, final ResourceLocation stat) {
+        return scope == Bonus.Scope.GLOBAL ? Component.translatable("cantrip.words.every_spell") : name(scope == Bonus.Scope.TAG ? "tag" : "spell", of.orElse(stat));
+    }
+
+    /** What an enchantment does on a break: the pack's own line for it, else its file's pieces. */
+    public static List<Component> enchantment(final ResourceLocation id, final MadeParts.Enchantment e) {
+        final String own = "cantrip.enchantment_words." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+        if (Language.getInstance().has(own)) return List.of(Component.translatable(own));
+        final List<Component> out = new ArrayList<>();
+        e.pieces().forEach(p -> out.add(name("piece", p)));
+        e.statuses().forEach(s -> out.add(Component.translatable("cantrip.words.leaves", name("status", s))));
+        return out;
+    }
+
+    /** Ticks as seconds: "5", "1.5". */
+    public static String seconds(final int ticks) {
+        return new BigDecimal(ticks).divide(BigDecimal.valueOf(20)).stripTrailingZeros().toPlainString();
     }
 
     /** What is worn of one effect, and which half is missing [contract 3.8, the third warning]. */
@@ -72,8 +107,12 @@ public final class Words {
     }
 
     public static MutableComponent all(final String kind, final List<ResourceLocation> ids) {
+        return joined(ids.stream().map(id -> (Component) name(kind, id)).toList(), ", ");
+    }
+
+    public static MutableComponent joined(final List<Component> of, final String between) {
         final MutableComponent out = Component.empty();
-        for (int i = 0; i < ids.size(); i++) out.append(i == 0 ? "" : ", ").append(name(kind, ids.get(i)));
+        for (int i = 0; i < of.size(); i++) out.append(i == 0 ? "" : between).append(of.get(i));
         return out;
     }
 }

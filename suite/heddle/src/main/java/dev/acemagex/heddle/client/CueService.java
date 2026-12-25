@@ -114,6 +114,7 @@ public final class CueService implements BlockCues {
 
     void render(final RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || shown.isEmpty() || failed) return;
+        if (Picker.elsewhere()) return;   // a cue names a block of the player's own level
         final float opacity = ClientConfig.cueOpacity();
         if (opacity <= 0) return;
         final Minecraft mc = Minecraft.getInstance();

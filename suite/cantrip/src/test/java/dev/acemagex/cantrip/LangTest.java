@@ -25,7 +25,7 @@ class LangTest {
     private static final Pattern KEY = Pattern.compile("(getBoolean[(]|getProperty[(])?\"((?:[a-z]+[.])?cantrip[.][a-z_.0-9]+)\"");
 
     /** Keys a pack may give words to, asked for before Cantrip writes its own. */
-    private static final Set<String> PACKS = Set.of("cantrip.pair.");
+    private static final Set<String> PACKS = Set.of("cantrip.pair.", "cantrip.enchantment_words.");
 
     @Test
     void everyTextHasItsWords() throws IOException {
@@ -40,6 +40,7 @@ class LangTest {
         try (Stream<Path> models = Files.list(ASSETS.resolve("models/item"))) {
             models.forEach(m -> asked.add("item.cantrip." + m.getFileName().toString().replace(".json", "")));
         }
+        asked.addAll(List.of("emi.category.cantrip.cuts", "emi.category.cantrip.staves", "emi.category.cantrip.glyphs"));       // EMI makes these keys itself
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         asked.removeIf(key -> PACKS.contains(key) || words.has(key) || (key.endsWith(".") || key.endsWith("_")) && words.keySet().stream().anyMatch(k -> k.startsWith(key)));
         assertEquals(Set.of(), asked);

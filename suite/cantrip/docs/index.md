@@ -1,15 +1,15 @@
 ---
 title: "Cantrip Documentation"
-summary: "Canonical standalone technical documentation for Cantrip (0.11.1), the carved-staff real-time magic and enemy-break mod."
+summary: "Canonical standalone technical documentation for Cantrip (0.12.0), the carved-staff real-time magic and enemy-break mod."
 kind: router
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/cantrip/gradle.properties
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**
 ---
 
-# Cantrip (`0.11.1`)
+# Cantrip (`0.12.0`)
 
 Standalone NeoForge 1.21.1 magic mod (`cantrip`, `dev.acemagex.cantrip`, network v4, requires Heddle `>= 0.21.0` and LDLib2 `>= 2.2.49`, MIT). Provides a 6-part carved four-face staff engine, worn curios, enemy Kind/Type/Species resistances and break meters, an LDLib2 workstation/codex, and held spells.
 
@@ -32,4 +32,5 @@ Standalone NeoForge 1.21.1 magic mod (`cantrip`, `dev.acemagex.cantrip`, network
 | [data-formats-staff-and-curios.md](data-formats-staff-and-curios.md) | reference | Schema-validated JSON formats for pairs, frames, woods, enchantments, curios, statuses, control groups, recharge, boons |
 | [data-formats-making.md](data-formats-making.md) | reference | The five outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; the broken staff |
 | [data-formats-enemies.md](data-formats-enemies.md) | reference | Schema-validated JSON formats for Kinds, Types, Species, break and resistance displays; what Jade shows |
+| [recipe-viewer.md](recipe-viewer.md) | reference | The pages EMI shows of cuts, frames, woods, enchantments and glyphs; the words a pack writes for them |
 | [testing.md](testing.md) | guide | JUnit/oracle classes, `cantrip-mutants.js`, `tools/suite.js staves`, Rule 8 world faults, `-Dcantrip.test=true` |

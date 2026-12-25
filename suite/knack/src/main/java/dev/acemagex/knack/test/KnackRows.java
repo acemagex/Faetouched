@@ -7,8 +7,11 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.knack.Knack;
+import dev.acemagex.knack.api.CostWhen;
 import dev.acemagex.knack.api.KnackApi;
+import dev.acemagex.knack.api.KnackDefinition;
 import dev.acemagex.knack.behaviour.ramp.Ramp;
 import dev.acemagex.knack.behaviour.speed.SpeedModifiers;
 import dev.acemagex.knack.data.Definitions;
@@ -72,6 +75,8 @@ public final class KnackRows {
     private static final Logger LOG = LogUtils.getLogger();
     private static final ResourceLocation RAMP = ResourceLocation.fromNamespaceAndPath("knacktest", "ramp");
     private static final ResourceLocation TAGGED = ResourceLocation.fromNamespaceAndPath("knacktest", "tagged");
+    /** The one knack of {@link TestPack}: it costs 3 for an item in a tag that no other file names. */
+    private static final ResourceLocation INLINE_TAG = ResourceLocation.fromNamespaceAndPath("knack_test", "inline_tag");
     /** Up a step every 10 ticks of mining, and down after 10 without. */
     private static final String RAMP_FILE = "{ 'format': 1, 'behaviour': 'knack:ramp', 'settings': { 'max_multiplier': 2, 'ramp_ticks': 40, 'step': 0.25, 'grace_ticks': 10 } }";
     private static final String PICKS_FILE = "{ 'format': 1, 'stacks': { 'type': 'heddle:item_is', 'item': '#minecraft:pickaxes' }, 'slots': [ { 'id': 'active', 'kind': 'active',"
@@ -88,7 +93,8 @@ public final class KnackRows {
 
     /** Joins {@code /knack}, whose own commands are registered before it. */
     public static void register(final CommandDispatcher<CommandSourceStack> d) {
-        final Map<String, Function<MinecraftServer, String>> rows = Map.of("menu-open", KnackRows::menuOpen, "tags-reload", KnackRows::tagsReload, "idle-cost", KnackRows::idleCost);
+        final Map<String, Function<MinecraftServer, String>> rows = Map.of("menu-open", KnackRows::menuOpen, "tags-reload", KnackRows::tagsReload, "idle-cost", KnackRows::idleCost,
+                "inline-tag", KnackRows::inlineTag);
         final LiteralArgumentBuilder<CommandSourceStack> row = Commands.literal("row").requires(s -> s.hasPermission(2));
         rows.forEach((name, test) -> row.then(Commands.literal(name).executes(c -> run(name, test, c.getSource().getServer()) ? 1 : 0)));
         d.register(Commands.literal("knack").then(Commands.literal("test").then(row)));
@@ -200,6 +206,24 @@ public final class KnackRows {
     private static void bind(final MinecraftServer server, final Map<TagKey<Item>, List<Holder<Item>>> tags) {
         BuiltInRegistries.ITEM.bindTags(tags);
         NeoForge.EVENT_BUS.post(new TagsUpdatedEvent(server.registryAccess(), true, false));
+    }
+
+    /**
+     * A tag named in a file's own predicate is known when the server first starts, before the game fills its tags. It says
+     * so only on a server that has loaded its data once: at a reload the tags of the load before are there.
+     */
+    private static String inlineTag(final MinecraftServer server) {
+        // the set the server loaded, which run() has put the row's own in place of
+        final KnackSet loaded = Knack.definitions().previousServer().orElseThrow();
+        final KnackDefinition<?> knack = loaded.knack(INLINE_TAG).orElse(null);
+        if (knack == null) return "its file was refused: " + loaded.refused().get("knack " + INLINE_TAG);
+        final double tagged = cost(server, knack, Items.STICK);
+        final double other = cost(server, knack, Items.STONE);
+        return tagged == 3 && other == 0 ? null : "it costs " + tagged + " for an item in the tag, not 3, and " + other + " for another, not 0";
+    }
+
+    private static double cost(final MinecraftServer server, final KnackDefinition<?> knack, final Item tool) {
+        return knack.cost(CostWhen.ACTIVATION).orElseThrow().amount().value(RuleContext.of(server.overworld()).item(new ItemStack(tool)).build());
     }
 
     /**

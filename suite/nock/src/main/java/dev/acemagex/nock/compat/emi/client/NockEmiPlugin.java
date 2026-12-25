@@ -52,6 +52,11 @@ public final class NockEmiPlugin implements EmiPlugin {
     /** The arrows of one sheaf, and how many it takes of each part. */
     static final int SHEAF = 4;
     static final int OF_EACH = 1;
+    /**
+     * EMI writes such a page for each thing that wears, whether or not it may be repaired. A longbow may not: the crafting grid refuses two of them, and the
+     * grindstone uses one up for nothing. The anvil does join them, so its page stays.
+     */
+    static final List<ResourceLocation> REFUSED = Stream.of("crafting", "grindstone").map(where -> ResourceLocation.fromNamespaceAndPath("emi", "/" + where + "/repairing/nock/longbow")).toList();
 
     /**
      * One step of the making, before EMI has a page of it: what it uses up, what its page shows of that, what it is done with, and what comes of it, one
@@ -86,10 +91,13 @@ public final class NockEmiPlugin implements EmiPlugin {
     @Override
     public void register(final EmiRegistry registry) {
         try {
+            REFUSED.forEach(registry::removeRecipes);
             final List<Step> all = steps.get();
             if (all.isEmpty()) return;
-            final Tab bows = tab(registry, "bow_making", EmiStack.of(NockItems.LONGBOW.get()), "nock.emi.bow", EmiStack.of(NockBlocks.TILLERING_STICK.get()));
-            final Tab arrows = tab(registry, "fletching", EmiStack.of(Arrows.ARROW.get()), "nock.emi.arrow", EmiStack.of(Items.FLETCHING_TABLE));
+            final Tab bows = tab(registry, "bow_making", EmiStack.of(NockItems.LONGBOW.get()), "nock.emi.bow");
+            final Tab arrows = tab(registry, "fletching", EmiStack.of(Arrows.ARROW.get()), "nock.emi.arrow");
+            // the tab for bows has none: a stave is carved on the ground, and the pages of the other steps show the stick themselves
+            registry.addWorkstation(arrows, EmiStack.of(Items.FLETCHING_TABLE));
             // a rough bow and a tillered one are one item: each leads to its own page
             registry.setDefaultComparison(NockItems.ROUGH_BOW.get(), Comparison.compareData(s -> {
                 final Bow bow = s.get(NockItems.BOW.get());
@@ -106,10 +114,9 @@ public final class NockEmiPlugin implements EmiPlugin {
         }
     }
 
-    private static Tab tab(final EmiRegistry registry, final String path, final EmiStack icon, final String name, final EmiStack station) {
+    private static Tab tab(final EmiRegistry registry, final String path, final EmiStack icon, final String name) {
         final Tab tab = new Tab(path, icon, name);
         registry.addCategory(tab);
-        registry.addWorkstation(tab, station);
         return tab;
     }
 
@@ -129,15 +136,16 @@ public final class NockEmiPlugin implements EmiPlugin {
 
     private static List<Step> steps() {
         final EmiIngredient knife = EmiIngredient.of(NockItems.SCRAPERS);
+        final EmiStack stick = EmiStack.of(NockBlocks.TILLERING_STICK.get());
         final EmiStack rough = EmiStack.of(NockItems.ROUGH_BOW.get());
         final List<EmiStack> tillered = tillered();
         final ItemStack longbow = NockItems.longbow(new Shot(1, 0.95));
         return List.of(
                 new Step(false, "rough_out", List.of(EmiStack.of(NockItems.BOW_STAVE.get())), List.of(knife), List.of(rough), "nock.emi.rough_out"),
-                new Step(false, "tiller", List.of(rough), List.of(knife), tillered, "nock.emi.tiller"),
-                new Step(false, "string", List.of(EmiIngredient.of(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(each(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(),
+                new Step(false, "tiller", List.of(rough), List.of(knife, stick), tillered, "nock.emi.tiller"),
+                new Step(false, "string", List.of(EmiIngredient.of(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(each(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(stick),
                         Stream.of(0.95, 0.75, 0.45).map(trueness -> EmiStack.of(NockItems.longbow(new Shot(1, trueness)))).toList(), "nock.emi.string"),
-                new Step(false, "string_again", List.of(EmiStack.of(LongbowItem.withoutString(longbow)), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(), List.of(EmiStack.of(longbow)), "nock.emi.string_again"),
+                new Step(false, "string_again", List.of(EmiStack.of(LongbowItem.withoutString(longbow)), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(stick), List.of(EmiStack.of(longbow)), "nock.emi.string_again"),
                 new Step(true, "arrow", Stream.of(Fittings.ARE_HEADS, Fittings.ARE_WOODS, Fittings.ARE_FEATHERS).map(tag -> EmiIngredient.of(tag, OF_EACH)).toList(), List.of(),
                         IntStream.rangeClosed(Flight.TRUE, Flight.CROOKED).mapToObj(NockEmiPlugin::sheaf).toList(), "nock.emi.fletch"));
     }
