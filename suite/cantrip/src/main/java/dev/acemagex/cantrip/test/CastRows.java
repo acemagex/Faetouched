@@ -14,6 +14,8 @@ import dev.acemagex.cantrip.cast.Messages.CastRequest;
 import dev.acemagex.cantrip.cast.SpellShape;
 import dev.acemagex.cantrip.engine.ResolvedSpell;
 import dev.acemagex.cantrip.test.Rows.Row;
+import dev.acemagex.cantrip.world.CantripEntities;
+import dev.acemagex.cantrip.world.SpellBolt;
 import dev.acemagex.heddle.api.ClaimPlace;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.InputClaim;
@@ -22,6 +24,7 @@ import dev.acemagex.heddle.api.InputClaims;
 import dev.acemagex.heddle.api.PickButton;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -35,6 +38,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** From a press's message to its answer (the sketch of 0.4.0, section 4): each request goes through the wire form and the
@@ -57,6 +61,8 @@ final class CastRows {
         rows.put("cast-dying", CastRows::dying);
         rows.put("cast-creative", CastRows::creative);
         rows.put("cast-told", CastRows::told);
+        rows.put("cast-bolts", CastRows::bolts);
+        rows.put("cast-bolt-edge", CastRows::edge);
     }
 
     private static int presses;
@@ -108,6 +114,43 @@ final class CastRows {
             r.check(a.get(0).micros() > 0, "no time was measured");
             r.equal(1, Cantrip.casting().last(p).orElseThrow().hits(), "hits told by /cantrip last");
         });
+    }
+
+    /** Each bolt says which of which press it is, for the client that drew it at the press; one that no press let go says none. */
+    private static void bolts(final Row r) {
+        final ServerPlayer p = r.player("bolts", 0, -10).player;
+        r.then(5, () -> {
+            give(r, p, data("s1+l1"));
+            p.absRotateTo(0, 0);
+        }).then(2, () -> {
+            final int n = press(p, 1);
+            r.equal(List.of(new SpellBolt.Press(n, 0), new SpellBolt.Press(n, 1), new SpellBolt.Press(n, 2)), said(r), "the bolts of a press");
+        }).then(30, () -> {
+            r.equal(List.of(), said(r), "bolts still flying");
+            WorldRows.cast(r, p, 0);
+            r.equal(3, said(r).size(), "a control: bolts of a cast of no press's");
+            r.equal(List.of(0), said(r).stream().map(SpellBolt.Press::number).distinct().toList(), "the press they name");
+        });
+    }
+
+    /** A bolt that flies out of the chunks where creatures move is over: no tick would ever end it there. */
+    private static void edge(final Row r) {
+        final ServerPlayer p = r.player("edge", 0, 12).player;
+        final BlockPos past = r.floor.offset(0, 1, 40);
+        r.then(5, () -> {
+            give(r, p, data("s1+l1"));
+            p.absRotateTo(0, 0);
+        }).then(2, () -> {
+            r.check(r.level.isLoaded(past), "a control: the place past the edge is not loaded");
+            r.check(!r.level.isPositionEntityTicking(past), "a control: creatures move past the edge");
+            WorldRows.cast(r, p, 0);
+            r.equal(3, said(r).size(), "bolts of the cast");
+        }).then(30, () -> r.equal(List.of(), said(r), "bolts left hanging at the edge"));
+    }
+
+    private static List<SpellBolt.Press> said(final Row r) {
+        return r.level.getEntities(CantripEntities.BOLT.get(), new AABB(r.floor).inflate(40), b -> b.isAlive()).stream().map(SpellBolt::press)
+                .sorted(Comparator.comparingInt(SpellBolt.Press::nth)).toList();
     }
 
     /** By the staff's own use only that hand's staff casts; a key takes either hand's. */

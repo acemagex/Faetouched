@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip gem file",
-  "description": "A gem type: data/<namespace>/cantrip/gem/<path>.json. The items that are it uncut, the one item a cut one is, and its colour; its cuts are the spells that name it (suite/cantrip/docs/data-formats.md).",
+  "description": "A gem type: data/<namespace>/cantrip/gem/<path>.json. The items that are it uncut, the one item a cut one is, and its colour; its cuts are the spells that name it (suite/cantrip/docs/data-formats-spells.md).",
   "type": "object",
   "required": [
     "format",
