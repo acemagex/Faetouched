@@ -12,5 +12,10 @@
   "result": {
     "block": "minecraft:air",
     "at": "partner"
+  },
+  "rig": {
+    "block": "minecraft:fire",
+    "floor": "minecraft:netherrack",
+    "expect": "the Fire goes out; the Carbon Dioxide stays"
   }
 }

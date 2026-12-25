@@ -11,7 +11,7 @@ import { setAt, type Json } from '../components/editor/pointer.ts'
 import { validate, type SchemaNode } from '../components/editor/schema.ts'
 import { keptSaves, takeBack, type FileChange } from '../components/editor/saves.ts'
 import type { MagicEntry } from '../shared/magic.ts'
-import { WORDS, type World } from './data.ts'
+import { WORDS, type Kind, type World } from './data.ts'
 import { deskOf, readDisk, saveToDisk } from './disk.ts'
 import { add, addExample, afterSave, changedDrafts, draftOf, drop, fromUid, put, readWork, rename, staleDrafts, startWork, touched, uidOf, workText, type Work } from './drafts.ts'
 import { EXAMPLES } from './examples.ts'
@@ -405,6 +405,35 @@ test('what Cantrip looks up only in the game refuses no file', () => {
     }
     assert.deepEqual(verdict({ format: 1, kind: 'school' }), [false, []])
     assert.deepEqual(verdict({ format: 1, kind: 'nothing' }), [true, []], 'the tag is refused, and what names it is not')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a species is held to what its behaviours read, and another mod’s behaviour is left to that mod', () => {
+  const root = sampleRoot()
+  try {
+    const world = worldOf(readDisk(root))
+    const files = new Map(world.files)
+    const put = (kind: Kind, id: string, value: Json) => void files.set(kind, new Map(files.get(kind)).set(id, value))
+    put('tag', 'cantrip_made:beast', { format: 1, kind: 'creature_kind' })
+    put('kind', 'cantrip_made:beast', { format: 1 })
+    put('tag', 'cantrip_made:hare', { format: 1, kind: 'species' })
+    const says = (behaviour: Json, key = 'behaviours') => {
+      put('species', 'cantrip_made:hare', { format: 1, entities: ['minecraft:wolf'], kind: 'cantrip_made:beast', [key]: [behaviour] })
+      const { problems, notes } = readWorld({ ...world, files }).get('species cantrip_made:hare')!
+      return { wrong: problems.map((p) => p.path.join('/')), notes: notes.map((n) => n.path.join('/')) }
+    }
+    const fine = { wrong: [], notes: [] }
+    assert.deepEqual(says({ behaviour: 'cantrip:turn_aside', elements: ['cantrip:fire'], angle: 180 }), fine)
+    assert.deepEqual(says({ behaviour: 'cantrip:blink_away', range: 6, least: 6, tells: 'dodge' }), fine)
+    assert.deepEqual(says({ behaviour: 'cantrip:blink_away', range: 6, least: 7 }).wrong, ['behaviours/0/least'])
+    assert.deepEqual(says({ behaviour: 'cantrip:blink_away', least: 8 }), fine, 'range is 8 when it is left out')
+    assert.deepEqual(says({ behavior: 'cantrip:blink_away', least: 9 }, 'behaviors').wrong, ['behaviors/0/least'], 'in the American spelling too')
+    assert.deepEqual(says({ behaviour: 'cantrip:turn_aside', range: 6 }).wrong, ['behaviours/0/range'], 'a setting of the other behaviour')
+    assert.deepEqual(says({ behaviour: 'cantrip:turn_aside', elements: ['cantrip:nothing'] }).wrong, ['behaviours/0/elements/0'])
+    assert.deepEqual(says({ behaviour: 'cantrip:hop' }).wrong, ['behaviours/0/behaviour'])
+    assert.deepEqual(says({ behaviour: 'other:hop', height: 3 }), { wrong: [], notes: ['behaviours/0'] })
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

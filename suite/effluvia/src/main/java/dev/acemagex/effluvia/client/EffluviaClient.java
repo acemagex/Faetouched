@@ -2,6 +2,7 @@ package dev.acemagex.effluvia.client;
 
 import dev.acemagex.effluvia.Effluvia;
 import dev.acemagex.effluvia.cloud.CloudBlock;
+import dev.acemagex.effluvia.gear.GearTypes;
 import java.util.List;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -11,6 +12,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /** Draws every cloud block translucent and in its gas's colour, whoever registered it. */
 @Mod(value = Effluvia.MOD_ID, dist = Dist.CLIENT)
@@ -19,6 +21,7 @@ public final class EffluviaClient {
     public EffluviaClient(final IEventBus modBus) {
         modBus.addListener(FMLClientSetupEvent.class, e -> e.enqueueWork(EffluviaClient::translucent));
         modBus.addListener(RegisterColorHandlersEvent.Block.class, EffluviaClient::colours);
+        modBus.addListener(RegisterMenuScreensEvent.class, e -> e.register(GearTypes.COLLECTOR_MENU.get(), CollectorScreen::new));
     }
 
     private static List<CloudBlock> clouds() {

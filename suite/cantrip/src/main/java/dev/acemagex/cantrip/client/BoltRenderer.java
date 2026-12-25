@@ -29,6 +29,7 @@ final class BoltRenderer extends EntityRenderer<SpellBolt> {
 
     @Override
     public void render(final SpellBolt bolt, final float yaw, final float partialTick, final PoseStack pose, final MultiBufferSource buffers, final int light) {
+        if (Ghosts.covers(bolt)) return;
         if (!bolt.getItem().isEmpty()) {
             final Vec3 way = bolt.getDeltaMovement();
             final float age = bolt.tickCount + partialTick;

@@ -26,6 +26,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { isLimited, limitMs, limitText } = require('./gh-limit.js');
 
 const REPO = 'acemagex/Faetouched';
 const MAINTAINER = 'acemagex';
@@ -42,6 +43,7 @@ const START_MS = 5 * 60000; // a required check that has not appeared by then ne
 const SETTLE_TRIES = 8; // polls for GitHub to notice a push or finish working out mergeability
 const CALL_MS = 5 * 60000; // longest wait for one call to GitHub or one generator
 const RETRY_MS = 3000; // before trying again what another session's git got in the way of
+const LIMIT_WAITS = 3; // for one question, each until the hour's next reset
 const ATTEMPTS = 3; // times one branch is taken round again when main moves or GitHub refuses the merge
 
 class Refused extends Error {} // the whole run does not start
@@ -83,6 +85,7 @@ const realDeps = () => ({
   sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
   now: () => Date.now(),
   log: (s) => console.log(s),
+  limitMs: (refused) => limitMs({ refused }),
   alive: (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; } },
   cwd: process.cwd(),
 });
@@ -94,13 +97,27 @@ function tools(deps) {
     if (r.code !== 0) throw new Error(`git ${args.slice(0, 3).join(' ')} failed: ${said(r)}`);
     return r.out.replace(/\s+$/, '');
   };
-  // Reads only: a failure (network, rate limit) is tried again.
+  // Reads only: a failure of the network is tried again. A used-up hour is waited out, and that time counts nowhere.
+  const held = { ms: 0, note: () => {} };
   const ghJson = async (...args) => {
     let r;
+    let waits = 0;
     for (let i = 0; i < 4; i++) {
-      if (i) await deps.sleep(POLL_MS);
+      if (i > 0) await deps.sleep(POLL_MS);
       r = deps.run('gh', args, deps.cwd);
       if (r.code === 0) return JSON.parse(r.out);
+      if (isLimited(r.err || r.out) && waits < LIMIT_WAITS) {
+        waits++;
+        i = -1; // the four tries begin anew
+        const ms = deps.limitMs(args);
+        const why = limitText(ms, deps.now());
+        deps.log(`   ${why}`);
+        held.note(why);
+        await deps.sleep(ms);
+        held.ms += ms;
+        held.note(null);
+        continue;
+      }
       if (/Could not resolve to|HTTP 404/.test(r.err)) break; // trying again would not help
     }
     throw new Error(`gh ${args.slice(0, 3).join(' ')} failed: ${(r.err || r.out).trim()}`);
@@ -110,7 +127,7 @@ function tools(deps) {
     if (r.code !== 0 && r.code !== 1) throw new Error(`git merge-base failed: ${r.err.trim()}`);
     return r.code === 0;
   };
-  return { gitRaw, git, ghJson, contains };
+  return { gitRaw, git, ghJson, contains, held };
 }
 
 // ---------------------------------------------------------------- the list, the lock
@@ -140,7 +157,7 @@ function assertNoOther(file, deps) {
   const held = readLock(file);
   if (!held) return null;
   if (held.unreadable || deps.alive(held.pid)) {
-    throw new Refused(`another merge train is running (${held.unreadable ? 'unreadable lock' : `process ${held.pid}, since ${held.started}`}). If it is not, delete ${file}`);
+    throw new Refused(`another merge train is running (${held.unreadable ? 'unreadable lock' : `process ${held.pid}, since ${held.started}${held.why ? `; ${held.why}` : ''}`}). If it is not, delete ${file}`);
   }
   return held;
 }
@@ -171,6 +188,7 @@ function takeLock(file, deps) {
   }
   return {
     unlock: () => { try { fs.unlinkSync(file); } catch { /* already gone */ } },
+    noteWhy: (why) => { mine.why = why || undefined; write('w'); }, // for another train that finds the lock
     noteTemp: (temp) => { mine.temp = temp; write('w'); }, // so that the next train can clear up after a killed one
   };
 }
@@ -351,12 +369,13 @@ async function checkState(t, required, sha) {
 
 async function waitForChecks(t, deps, required, sha, waitMs) {
   const start = deps.now();
+  const heldBefore = t.held.ms;
   let last = null;
   for (;;) {
     const c = await checkState(t, required, sha);
     if (c.state === 'passed') return;
     if (c.state === 'failed') throw new Aside(`a required check failed on ${short(sha)}: ${c.text}`);
-    const waited = deps.now() - start;
+    const waited = deps.now() - start - (t.held.ms - heldBefore);
     if (c.state === 'missing' && waited >= START_MS) throw new Aside(`a required check is missing on ${short(sha)}: ${c.text}`);
     if (waited >= waitMs) throw new Aside(`the required checks on ${short(sha)} did not finish in ${Math.round(waitMs / 60000)} minutes: ${c.text}`);
     if (c.state !== last) deps.log(`   checks on ${short(sha)}: ${c.state} (${c.text})`);
@@ -595,6 +614,7 @@ async function train(argv, deps) {
   const ctx = { folder, list: opts.numbers, waitMs: opts.waitMs, results: [], temp: null, predicted: null, lock: { unlock: () => {}, noteTemp: () => {} } };
   if (opts.dryRun) assertNoOther(lockFile, deps);
   else ctx.lock = takeLock(lockFile, deps);
+  if (ctx.lock.noteWhy) t.held.note = ctx.lock.noteWhy; // the lock stays: a branch may be half brought up to date
   const cleanUp = () => { if (ctx.temp) removeTemp(t, deps, folder, ctx.temp); ctx.lock.unlock(); };
   process.once('exit', cleanUp); // Ctrl+C included, through the handlers in the command below
   let stopped = null;
