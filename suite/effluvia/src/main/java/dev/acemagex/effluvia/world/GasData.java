@@ -6,6 +6,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.effluvia.data.DefinitionReader;
 import dev.acemagex.effluvia.data.Definitions;
+import dev.acemagex.effluvia.data.FileText;
 import java.io.Reader;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +33,7 @@ public final class GasData extends SimplePreparableReloadListener<GasData.Files>
     private static final String FOLDER = "effluvia";
     private static final String END = ".json";
     private static volatile DefinitionReader.Loaded loaded = new DefinitionReader.Loaded(Definitions.EMPTY, Map.of(), List.of());
+    private static volatile String text = "{}";
 
     /** @param broken files that are no JSON, or in no folder this mod reads: "kind id" to what is wrong */
     record Files(Map<String, Map<String, JsonElement>> byKind, Map<String, String> broken) {
@@ -46,6 +48,11 @@ public final class GasData extends SimplePreparableReloadListener<GasData.Files>
     /** What the last data load gave. */
     public static DefinitionReader.Loaded loaded() {
         return loaded;
+    }
+
+    /** The files of the last data load that were not left out, as {@link FileText} writes them. */
+    public static String text() {
+        return text;
     }
 
     @Override
@@ -75,6 +82,7 @@ public final class GasData extends SimplePreparableReloadListener<GasData.Files>
         now.refused().forEach((file, faults) -> LOG.error("Effluvia: {} is left out:\n  {}", file, String.join("\n  ", faults)));
         now.warnings().forEach(w -> LOG.warn("Effluvia: {}", w));
         LOG.info("Effluvia: {}", summary(now));
+        text = FileText.write(files.byKind, now.refused().keySet());
         loaded = now;
     }
 

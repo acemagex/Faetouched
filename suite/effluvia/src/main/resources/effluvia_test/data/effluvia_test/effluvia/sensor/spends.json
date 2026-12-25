@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "block": "minecraft:smoker",
+  "gases": [
+    "effluvia_test:rising"
+  ],
+  "every": 40,
+  "spend": 1
+}

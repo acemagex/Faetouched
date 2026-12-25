@@ -29,6 +29,11 @@ public final class Pos {
         return (int) (pos << 26 >> 38);
     }
 
+    /** The chunk a cell is in, as Minecraft's {@code ChunkPos.asLong} numbers it. */
+    public static long chunk(final long pos) {
+        return x(pos) >> 4 & 0xFFFFFFFFL | (z(pos) >> 4 & 0xFFFFFFFFL) << 32;
+    }
+
     static long offset(final long pos, final int dx, final int dy, final int dz) {
         return of(x(pos) + dx, y(pos) + dy, z(pos) + dz);
     }

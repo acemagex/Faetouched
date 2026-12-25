@@ -66,7 +66,23 @@ function effect(key, e) {
   return tidy(out);
 }
 
-function reaction(r, index) {
+// How the live test rig shows a rule: its partner table and the lines its signs say, both in the server script.
+function rig(id, live) {
+  const partner = live.partners[id];
+  const says = live.expect[id];
+  if (partner === undefined && says === undefined) return undefined;
+  const f = fields(`rig partner of ${id}`, partner || {});
+  const key = f.take('gas');
+  const note = f.take('note');
+  const out = tidy({
+    gas: key && gasId(key), block: f.take('block'), fluid: f.take('fluid'), state: f.take('state'), floor: f.take('floor'),
+    layers: f.take('layers'), cells: f.take('gasCells'), expect: says || note,
+  });
+  f.done();
+  return out;
+}
+
+function reaction(r, index, live) {
   const f = fields(`reaction ${r.id}`, r);
   const id = f.take('id');
   const partners = list(f.take('with'));
@@ -80,6 +96,7 @@ function reaction(r, index) {
     min_layers: f.take('minLayers'), chance: f.take('chance'), consume: f.take('consume', 1), consume_other: f.take('consumeOther'),
     result: result && product(id, result), burst: burst && blast(id, burst), skip_ultrawarm: f.take('skipUltraWarm'),
     vibration: f.take('vibration'), bleach_radius: bleach && only(`reaction ${id} bleach`, bleach, 'radius'),
+    rig: rig(id, live),
   });
   f.done();
   return [id, out];
@@ -151,7 +168,8 @@ function bleachEntry(t, index) {
 const itemName = (item) => item.split(':')[1];
 
 // Every file: its path under OUT, with / between folders, to its text.
-function files(tables) {
+// live: the live rig's tables, { partners, expect }, by reaction.
+function files(tables, live) {
   const out = {};
   const put = (kind, [name, json]) => {
     const file = `${kind}/${name}.json`;
@@ -159,7 +177,10 @@ function files(tables) {
     out[file] = JSON.stringify(json, null, 2) + '\n';
   };
   tables.faetouchedGases.forEach((t) => put('gas', gas(t)));
-  tables.faetouchedGasReactions.forEach((t, i) => put('reaction', reaction(t, i)));
+  tables.faetouchedGasReactions.forEach((t, i) => put('reaction', reaction(t, i, live)));
+  for (const id of [...Object.keys(live.partners), ...Object.keys(live.expect)]) {
+    if (!out[`reaction/${id}.json`]) throw new Error(`the live rig has a partner or a line for ${id}, which is no reaction`);
+  }
   tables.faetouchedGasIntakes.forEach((t) => put('intake', intake(t)));
   tables.faetouchedGasSensors.forEach((t) => put('sensor', sensor(t)));
   tables.faetouchedGasBleach.forEach((t, i) => put('bleach', bleachEntry(t, i)));
@@ -181,7 +202,8 @@ function present() {
 
 function main() {
   const { load } = require('../prototypes/gases/traces/harness.js');
-  const want = files(load().startup);
+  const { startup, ctx } = load();
+  const want = files(startup, { partners: ctx.GAS_DEBUG_TEST_PARTNERS, expect: ctx.GAS_DEBUG_EXPECT });
   const have = present();
   const read = (f) => fs.readFileSync(path.join(OUT, f), 'utf8').replace(/\r\n/g, '\n');
   const wrong = [
