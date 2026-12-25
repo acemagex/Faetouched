@@ -123,6 +123,15 @@ class JudgeTest {
         assertEquals("At 21:00:00 the game stood still for 0.3 seconds: the game wanted to go on and got no free processor: the whole computer was busy.", said(hitch));
     }
 
+    /** Seen in the full game: the computer was full for 0.4 seconds only, and the figure from the second before said that it had room. */
+    @Test
+    void theFigureFromTheSecondBeforeIsNotSaidOfTheHitch() {
+        final Hitch hitch = hitch(Beat.Kind.PICTURE, 300, 30, looks(40, RUNS, Stacks.WORLD_DRAWN, null), List.of(), List.of(), new Around(false, null, false, 0, 0, 0.2));
+        assertEquals("At 21:00:00 the game stood still for 0.3 seconds: the game wanted to go on and Windows held it up, though processors were still free the second before; why is unknown.", said(hitch));
+        final Hitch crowded = new Hitch(hitch.late().crowded(List.of(new Span(50 * MS, 250 * MS, "not woken"))), hitch.looks(), List.of(), List.of(), null);
+        assertEquals("At 21:00:00 the game stood still for 0.3 seconds: the game wanted to go on and got no free processor: the whole computer was busy.", said(crowded));
+    }
+
     /** Planted in the full game: 64 threads of the highest rank for 0.4 seconds. The watcher has that rank too and got to look once. */
     @Test
     void whenNotEvenTheWatcherGetsATurnNoProcessorWasFree() {

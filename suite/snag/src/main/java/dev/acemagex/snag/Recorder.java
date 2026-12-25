@@ -180,7 +180,7 @@ public final class Recorder {
                 final Beat.Late late = next.late;
                 final long wait = late.end() + PATIENCE - System.nanoTime();
                 if (wait > 0) TimeUnit.NANOSECONDS.sleep(wait);
-                final Hitch hitch = new Hitch(late, watcher.take(late), pauses.during(late.start(), late.end()), watcher.standstills(late.start(), late.end()), late.stops() > 0 ? Stops.asker() : null);
+                final Hitch hitch = new Hitch(late.crowded(watcher.unwoken(late.start(), late.end())), watcher.take(late), pauses.during(late.start(), late.end()), watcher.standstills(late.start(), late.end()), late.stops() > 0 ? Stops.asker() : null);
                 final Verdict verdict = judge.judge(hitch);
                 diary.add(next.clock, hitch, verdict);
                 listener.hitch(next.clock, hitch, verdict);

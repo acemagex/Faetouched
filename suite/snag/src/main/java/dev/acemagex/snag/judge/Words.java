@@ -48,7 +48,7 @@ public final class Words {
             case DISK -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : at(v) + "reading or writing files");
             case WORKING -> name(v.mod()) + " was " + (v.doing() != null ? v.doing() : v.place() != null ? v.place() : "busy; with what is unknown");
             case STARVED -> held(entry.around()) ? "the game wanted to go on and got no free processor: the whole computer was busy"
-                    : "the game wanted to go on and Windows held it up, " + (entry.around().busy() < 0 ? "" : "though processors were free; ") + "why is unknown";
+                    : "the game wanted to go on and Windows held it up, " + (entry.around().busy() < 0 ? "" : "though processors were still free the second before; ") + "why is unknown";
             case ON_PURPOSE -> "a frame limit made the game wait on purpose";
             case UNKNOWN -> "the cause is unknown" + seen(v);
         };

@@ -31,6 +31,8 @@ public final class Watcher {
     private static final long WORTH_NOTING = 500_000L;
     /** Where Java doesn't count its stops: the watcher asked for a few milliseconds and got this much more. Then all threads stood still, not only one. */
     private static final long OVERSLEPT = 40_000_000L;
+    /** The watcher was woken so much later than it asked for. Windows alone is late by up to 16 ms. */
+    private static final long UNWOKEN = 20_000_000L;
     private static final long KEEP = 5_000_000_000L;
 
     private record Key(Beat.Kind kind, long since) {
@@ -42,6 +44,7 @@ public final class Watcher {
     /** Starts of late beats that nobody has judged yet. The late thread itself writes here, so it is a set without any lock. */
     private final Set<Long> awaited = new ConcurrentSkipListSet<>();
     private final ConcurrentLinkedDeque<Span> standstills = new ConcurrentLinkedDeque<>();
+    private final ConcurrentLinkedDeque<Span> unwoken = new ConcurrentLinkedDeque<>();
     private volatile boolean stopped;
     private volatile boolean resting;
     /** Something else that wants to run on this thread: it gets the time and answers when it wants to run again. */
@@ -94,6 +97,8 @@ public final class Watcher {
                 final long now = System.nanoTime();
                 if (Beat.STOPS.known()) {
                     final long all = Beat.STOPS.time();
+                    final Span late = overslept(now, slept, wanted, all - stood);
+                    if (late != null) unwoken.add(late);
                     if (all - stood > WORTH_NOTING) standstills.add(new Span(now - (all - stood), now, "stop"));
                     stood = all;
                 } else if (now - slept - wanted > OVERSLEPT) {
@@ -172,6 +177,7 @@ public final class Watcher {
         tidied = now;
         looks.keySet().removeIf(k -> now - k.since > KEEP && !awaited.contains(k.since) && beats.stream().noneMatch(b -> b.kind() == k.kind && b.since() == k.since));
         while (!standstills.isEmpty() && now - standstills.peekFirst().to() > 2 * KEEP) standstills.pollFirst();
+        while (!unwoken.isEmpty() && now - unwoken.peekFirst().to() > 2 * KEEP) unwoken.pollFirst();
     }
 
     /** A late beat is on its way to the judge: its looks stay until {@link #take}. */
@@ -192,5 +198,16 @@ public final class Watcher {
 
     public List<Span> standstills(final long start, final long end) {
         return standstills.stream().filter(s -> s.touches(start, end)).toList();
+    }
+
+    /** When the watcher itself wanted to run and got no processor. */
+    public List<Span> unwoken(final long start, final long end) {
+        return unwoken.stream().filter(s -> s.touches(start, end)).toList();
+    }
+
+    /** A sleep much longer than was asked for, without the time in which everything was stopped, or null. Then no processor was free even for the highest rank. */
+    static Span overslept(final long now, final long slept, final long wanted, final long stopped) {
+        final long over = now - slept - wanted - stopped;
+        return over > UNWOKEN ? new Span(now - over, now, "not woken") : null;
     }
 }

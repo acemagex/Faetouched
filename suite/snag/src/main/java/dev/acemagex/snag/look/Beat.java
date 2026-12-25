@@ -2,6 +2,7 @@ package dev.acemagex.snag.look;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadMXBean;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -26,6 +27,16 @@ public final class Beat {
 
         public long end() {
             return start + length;
+        }
+
+        /**
+         * The same beat, with the whole computer known to be full: the watcher wasn't woken either for at least half of the time in which
+         * nothing was stopped. The figure in {@link Around#busy} is from the second before and can't know that.
+         */
+        public Late crowded(final List<Span> unwoken) {
+            final long held = Span.within(unwoken, start, end());
+            if (held == 0 || 2 * held < length - Math.max(0, stopped)) return this;
+            return new Late(kind, start, length, usual, cpu, stopped, stops, new Around(around.loading(), around.arrived(), around.menu(), around.newLand(), around.land(), 1));
         }
     }
 
