@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Anneal charge file",
-  "description": "An ore a bloomery smelts: data/<namespace>/anneal/charge/<path>.json (suite/anneal/docs/data-formats.md). Also checked at load: the metal has loaded and has a colour to hold the flame at, every item exists, a layer is no more than one stack of its ore holds, and no other charge names the same ore.",
+  "description": "An ore a bloomery smelts: data/<namespace>/anneal/charge/<path>.json (suite/anneal/docs/data-formats.md). Also checked at load: the metal has loaded and has a colour to hold the flame at, every item exists, a layer is no more than one stack of its ore holds (not checked where the ore is a tag), and no other charge names the same ore.",
   "type": "object",
   "required": [
     "format",
