@@ -76,5 +76,18 @@
   "nock.emi.tiller": "Lay it on a tillering stick. Hold use to draw it, and let go when it creaks. Scrape the part that stays straight. It is done when it holds a full draw.",
   "nock.emi.string": "On the tillering stick: hold use with a bowstring, and let go when the tip meets the loop.",
   "nock.emi.fletch": "Use the table with one of each. Tap each part that swings while it stands highest. The glue gives twelve taps.",
-  "nock.emi.grade": "How it is made decides how true it is."
+  "nock.emi.grade": "How it is made decides how true it is.",
+  "nock.emi.as_head": "As an arrow's head:",
+  "nock.emi.as_wood": "As an arrow's wood:",
+  "nock.emi.as_feathers": "As an arrow's feathers:",
+  "nock.part.hits_harder": "hits %s harder",
+  "nock.part.hits_weaker": "hits %s weaker",
+  "nock.part.hits_plain": "hits as an ordinary arrow does",
+  "nock.part.flies_faster": "flies %s faster",
+  "nock.part.flies_slower": "flies %s slower",
+  "nock.part.flies_plain": "flies as fast as an ordinary arrow",
+  "nock.part.survives": "survives a wall %s of the time",
+  "nock.part.strays_more": "strays %s more",
+  "nock.part.strays_less": "strays %s less",
+  "nock.part.strays_plain": "strays as an ordinary arrow does"
 }
