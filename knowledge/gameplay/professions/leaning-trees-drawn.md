@@ -14,9 +14,9 @@ relates_to:
 
 # Leaning Trees, Drawn
 
-[Felling by the Lean](felling-by-the-lean.md) gives every tree a lean of 0 to 7 degrees and wants it seen in the tree itself. A throwaway client tried it. **Nothing of this is in the mod.** The author decides from the pictures whether it is built.
+[Felling by the Lean](felling-by-the-lean.md) gives every tree a lean of 0 to 7 degrees and wants it seen in the tree itself. A throwaway client tried it, and this page holds what it showed. **The author chose it:** "Yes, up to 7 degrees", as [pull request 361](https://github.com/acemagex/Faetouched/pull/361) records, which builds it.
 
-**Suggestion:** build it, with the **wood slanted and each leaf block moved whole**. It looks like slanting everything, and adds far less to the building of map sections.
+**The way that did best:** the **wood slanted and each leaf block moved whole**. It looks like slanting everything, and adds far less to the building of map sections.
 
 ## What It Costs
 
