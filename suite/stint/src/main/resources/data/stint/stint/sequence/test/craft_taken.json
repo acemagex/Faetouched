@@ -1,0 +1,5 @@
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "work", "type": "stint:test_open", "input": { "item": "minecraft:stick", "count": 1 } } ],
+  "results": [ { "id": "minecraft:bowl" } ] }

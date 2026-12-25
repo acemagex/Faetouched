@@ -113,7 +113,7 @@ public interface StepContext<S, T> {
     /** Keeps the acting holder's session from timing out for idleness. */
     void touch();
 
-    /** The step's input count from data, worked out now; 0 for a step with no input or no acting player. */
+    /** The step's input count from data, worked out now; 0 for a step with no input or no acting player. Of a list of inputs (0.14.0) this, {@link #inputsHeld} and {@link #draw} mean the first. */
     int inputsWanted();
 
     /** How many of the step's input the acting player holds now, inventory and offhand; 0 with no input or no player (Stint 0.3.0). */
