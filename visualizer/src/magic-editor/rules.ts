@@ -200,7 +200,20 @@ const OWN: Partial<Record<Kind, (here: Here) => void>> = {
   element: needsTag('element'),
   kind: needsTag('creature_kind'),
   type: needsTag('creature_type'),
-  species: needsTag('species'),
+  species(here) {
+    needsTag('species')(here)
+    const { value, bad, note } = here
+    const key = value.behaviours === undefined ? 'behaviors' : 'behaviours'
+    const all = value[key]
+    if (!Array.isArray(all)) return
+    all.forEach((b, i) => {
+      if (!isObject(b)) return
+      const name = b.behaviour ?? b.behavior
+      if (typeof name === 'string' && /^(?!cantrip:)[a-z0-9_.-]+:/.test(name)) note([key, i], `${name} is not one of Cantrip’s behaviours. Unless another mod adds it, Cantrip refuses the file.`)
+      const range = typeof b.range === 'number' ? b.range : 8
+      if (name === 'cantrip:blink_away' && typeof b.least === 'number' && b.least > range) bad([key, i, 'least'], `Must be ${range} or less: that is how far “range” lets it go${b.range === undefined ? ' when it is left out' : ''}.`)
+    })
+  },
 
   spell({ value, bad, note }) {
     twice(value.stats, ['stats'], full, note)

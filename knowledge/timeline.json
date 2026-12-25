@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 110,
   "entries": [
     {
       "id": "metals-and-ores",
@@ -13,7 +12,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/materials/metals-and-ores.md",
-      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
+      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
     },
     {
       "id": "draw-in-front",
@@ -160,6 +159,18 @@
       "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed."
     },
     {
+      "id": "leaning-trees-drawn",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Leaning Trees, Drawn (Trial)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/leaning-trees-drawn.md",
+      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve."
+    },
+    {
       "id": "reusable-patterns",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -206,6 +217,30 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/choice-matrix.md",
       "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
+    },
+    {
+      "id": "cotter",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Cotter, the Create Compatibility Mod",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/cotter.md",
+      "summary": "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create."
+    },
+    {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
       "id": "haft-and-helm",
@@ -374,18 +409,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/felling-by-the-lean.md",
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over."
-    },
-    {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-23",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
       "id": "hand-and-hearth",

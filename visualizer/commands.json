@@ -5,11 +5,12 @@
     { "id": "heddle", "name": "Heddle test switch", "how": "`/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side.", "gates": "the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches" },
     { "id": "stint", "name": "Stint test switch", "how": "`-Dstint.test=true`, or Heddle's switch above.", "gates": "`/stint test ...`" },
     { "id": "qualia", "name": "Qualia test switch", "how": "`-Dqualia.test=true` (Java argument only).", "gates": "`/qualia test row` and the test qualia" },
+    { "id": "knack", "name": "Knack test switch", "how": "`-Dknack.test=true` (Java argument only).", "gates": "`/knack test row`, the test behaviours, and stand-in players counted as real" },
     { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
     { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
     { "id": "haftandhelm", "name": "Haft and Helm test switch", "how": "`-Dhaftandhelm.test=true` (Java argument only).", "gates": "`/haftandhelm test ...`, the seven test tools and the test bench" },
-    { "id": "effluvia", "name": "Effluvia test switch", "how": "`-Deffluvia.test=true` (Java argument only).", "gates": "`/effluvia test ...` and two test clouds, used by the headless tests" },
+    { "id": "effluvia", "name": "Effluvia test switch", "how": "`-Deffluvia.test=true` (Java argument only).", "gates": "`/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests" },
     { "id": "instinct", "name": "Instinct test switch", "how": "`-Dinstinct.test=true` (Java argument only).", "gates": "`/instinct test ...` and the minds of its three test creatures (husk, cow, villager)" },
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
   ],
@@ -36,18 +37,21 @@
   "roots": {
     "heddle": { "src": ["suite/heddle/src/main/java/dev/acemagex/heddle/command/HeddleCommands.java", "suite/heddle/src/main/java/dev/acemagex/heddle/command/CommandPaths.java", "suite/heddle/src/main/java/dev/acemagex/heddle/hold/HoldRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/clock/ClockRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/parts/PartRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TextRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/StrokeRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/TestSwitchCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CueCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/LookCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/DescribeCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/EffectsCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimingCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CalibrateCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestDraw.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestCarveClient.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestSceneCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestCarve.java", "suite/heddle/src/main/java/dev/acemagex/heddle/timed/TestTimedCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/zone/WatchRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/target/TargetRows.java"] },
     "qualia": { "src": ["suite/qualia/src/main/java/dev/acemagex/qualia/command/QualiaCommands.java", "suite/qualia/src/main/java/dev/acemagex/qualia/test/QualiaRows.java", "suite/qualia/src/main/java/dev/acemagex/qualia/client/LookCommand.java"] },
-    "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java"] },
+    "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java", "suite/knack/src/main/java/dev/acemagex/knack/test/KnackRows.java"] },
     "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
     "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
     "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java"] },
     "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
     "handandhearth": { "src": ["suite/handandhearth/src/main/java/dev/acemagex/handandhearth/command/HearthCommands.java"] },
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
+    "nock": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/command/NockCommands.java"] },
+    "nockc": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/client/NockClient.java"] },
     "pollard": { "src": ["suite/pollard/src/main/java/dev/acemagex/pollard/command/PollardCommands.java"] },
+    "cotter": { "src": ["suite/cotter/src/main/java/dev/acemagex/cotter/test/Rows.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
     "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java", "minecraft/kubejs/server_scripts/faetouched_haft.js"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
-    "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java"] },
+    "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/rig/RigCommand.java"] },
     "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
@@ -191,7 +195,8 @@
         { "cmd": "/knack grant <player> <knack> [<slot>]", "does": "Puts the knack on the player's main-hand stack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/knack remove <player> <slot>", "does": "Takes the slot's conferred knack off the main-hand stack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/knack stop <player> <knack>", "does": "Ends the player's run of that knack.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/knack cooldown <player> <knack> clear", "does": "Clears the player's cooldown of that knack.", "side": "server", "op": 2, "use": "check" }
+        { "cmd": "/knack cooldown <player> <knack> clear", "does": "Clears the player's cooldown of that knack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/knack test row <name>", "does": "Runs one of Knack's own test rows.", "side": "server", "op": 2, "use": "check", "switch": "knack" }
       ]
     },
     {
@@ -281,8 +286,14 @@
       "blurb": "The Java gas engine being built beside the live one. Its test commands need its test switch.",
       "commands": [
         { "cmd": "/effluvia data", "does": "What Effluvia read from the data packs, and each file it left out with why.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|blocks|ticks|bleach|bursts|conditions|making|data|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
-        { "cmd": "/effluvia test cost <block>", "does": "Times 1,000 moves and 1,000 layer changes of a cloud block.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" }
+        { "cmd": "/effluvia rig all|solo|density|side|permeable|reactions|blasts", "does": "Builds glass test chambers 3 blocks east of you, in place of what stands there: each gas, pair or reaction, asleep until you break its red block. The next build takes it away. `all` is too big for one build in the pack; the answer says so.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/effluvia rig gas <gas>", "does": "Every test chamber that has this gas.", "side": "server", "op": 2, "use": "check", "example": "/effluvia rig gas faetouched:rime" },
+        { "cmd": "/effluvia rig rule <reaction>", "does": "The test chamber of one reaction.", "side": "server", "op": 2, "use": "check", "example": "/effluvia rig rule faetouched:freezing" },
+        { "cmd": "/effluvia rig clear [force]", "does": "Takes away the last rig built in this dimension. `force` empties its box even if the rig is gone.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/effluvia put <gas> <layers>", "does": "Puts 1 to 48 layers of a gas 3 blocks above you.", "side": "server", "op": 2, "use": "check", "example": "/effluvia put faetouched:steam 8" },
+        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|blocks|ticks|bleach|bursts|conditions|making|throwing|runs|hands|inside|collector|filter|mask|lamp|sensor|values|chain|keep|between|medium|api|rig|data|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
+        { "cmd": "/effluvia test cost <block>", "does": "Times 1,000 moves and 1,000 layer changes of a cloud block.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
+        { "cmd": "/effluvia test ticktime <ticks> <command>", "does": "Times all listeners of a server tick together, without gas and with what a gas command puts at 36 spots of a glass box.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" }
       ]
     },
     {
@@ -302,6 +313,17 @@
       "blurb": "Blocks worked by hand and left to go on alone. Being built: no block yet.",
       "commands": [
         { "cmd": "/handandhearth list", "does": "The stations and processes the server holds, how many files it left out, and what runs where.", "side": "server", "op": 2, "use": "check" }
+      ]
+    },
+    {
+      "id": "nock",
+      "title": "Nock: bows by the bend",
+      "blurb": "The tillering stick, with ready-made rough bows.",
+      "commands": [
+        { "cmd": "/nock setup", "does": "A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/nock bow", "does": "A rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/nock look", "does": "What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/nockc look", "does": "The same line as `/nock look`, worked out by your own game: the two should agree.", "side": "client", "op": 0, "use": "check" }
       ]
     },
     {
@@ -385,8 +407,10 @@
         { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/fttrees parity <label> <biome> <x> <z> [inner]", "does": "The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json.", "side": "server", "op": 2, "use": "harness", "switch": "fttrees" },
         { "cmd": "/anneal test row <name>", "does": "Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/nock test row <name>", "does": "Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/handandhearth test row <name>", "does": "Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, and time with nobody there.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/pollard test row <name>", "does": "Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/cotter test row <name>", "does": "Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test row <name>", "does": "Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },

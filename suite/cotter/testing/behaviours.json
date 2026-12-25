@@ -1,0 +1,84 @@
+{
+  "behaviours": [
+    {
+      "name": "create-asks-cotter",
+      "says": "gas that runs out of an open pipe end is counted, where Create has a handler of its own for the fluid too",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java"
+    },
+    {
+      "name": "blocks-stay-creates",
+      "says": "a fluid that has a block is left to Create, though it is in the tag",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java"
+    },
+    {
+      "name": "grades-stay-apart",
+      "says": "two grades of one gas fill a layer each, and come out with their data",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java"
+    },
+    {
+      "name": "a-packs-file-counts",
+      "says": "the numbers come from the file that the data packs give, not from the code",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeRules.java"
+    },
+    {
+      "name": "saved-with-the-world",
+      "says": "what waits is written with the world and read back the same",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java"
+    },
+    {
+      "name": "given-to-heddle",
+      "says": "whole layers go to Heddle's medium, whoever answers there",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java"
+    },
+    {
+      "name": "whole-stacks-post",
+      "says": "what a fan, a press or a deployer makes of a stack is told once, with all that went in, and comes out as it was answered",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/patch/RecipeApplierPatch.java"
+    },
+    {
+      "name": "machines-have-their-own-id",
+      "says": "a recipe that a hand or a furnace uses too has another ID in a machine",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/RecipeIds.java"
+    },
+    {
+      "name": "a-listener-may-throw",
+      "says": "a listener that throws leaves the machine its plain results",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Notices.java"
+    },
+    {
+      "name": "a-deployers-item-goes-in",
+      "says": "what a deployer holds is told as used up, unless it keeps it or only wears it, and in nothing that comes after",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Machines.java"
+    },
+    {
+      "name": "a-spouts-fluid-goes-in",
+      "says": "a spout tells of one item and the fluid it takes",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/patch/FillingBySpoutPatch.java"
+    },
+    {
+      "name": "an-assembly-speaks-once",
+      "says": "a sequenced assembly tells at its last step of all that went in since the first, and its item shows its grade between them",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Machines.java"
+    },
+    {
+      "name": "a-basin-speaks-once",
+      "says": "a basin tells of what it takes, once for a run and not for a look, and gives what was answered",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/patch/BasinRecipePatch.java"
+    },
+    {
+      "name": "results-fit-together",
+      "says": "a basin runs nothing unless all results fit together, graded or plain, and asks once however often the same is refused",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java"
+    },
+    {
+      "name": "another-grade-may-start",
+      "says": "a basin starts where the same thing lies in another grade, and each recipe once only for the same ingredients",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java"
+    },
+    {
+      "name": "a-reload-keeps-ids",
+      "says": "a recipe object from before a reload still has its ID, and a basin that was refused asks anew after one",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/RecipeIds.java"
+    }
+  ]
+}

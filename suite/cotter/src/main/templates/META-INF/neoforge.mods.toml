@@ -9,6 +9,9 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
+[[mixins]]
+config="cotter.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
@@ -27,5 +30,13 @@ side="BOTH"
 modId="heddle"
 type="required"
 versionRange="[0.20,)"
+ordering="AFTER"
+side="BOTH"
+
+# Exactly this Create: the mod's rules about its pipes and machines were read in this version's source (docs/index.md).
+[[dependencies.${mod_id}]]
+modId="create"
+type="required"
+versionRange="[6.0.10]"
 ordering="AFTER"
 side="BOTH"

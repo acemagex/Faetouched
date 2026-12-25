@@ -5,6 +5,8 @@ kind: proposal
 status: draft
 date: 2026-12-24
 updated: 2026-12-25
+covers:
+  - minecraft/kubejs/server_scripts/faetouched_ore_cut.js
 depends_on:
   - knowledge/gameplay/materials/metals-and-ores.md
   - suite/qualia/docs/recipes.md
@@ -16,7 +18,7 @@ relates_to:
 
 # Grades in Use
 
-Crafts and veins give items grades, and no recipe or tool reads one yet. The author picked the first to count, a vein's **Cut**, and how it counts (2026-12-24): in the furnace and under crushing wheels, as time saved and extra metal, by one rule for every ore. **Every number here is a placeholder;** content and amounts are the author's.
+Crafts and veins give items grades. The author picked the first to count, a vein's **Cut**, and how it counts (2026-12-24): in the furnace and under crushing wheels, as time saved and extra metal, by one rule for every ore. It is built for tin (`faetouched_ore_cut.js`); no other grade is read by a recipe yet. **Every number here is a placeholder;** content and amounts are the author's.
 
 ## What a Cut of Ore Does
 

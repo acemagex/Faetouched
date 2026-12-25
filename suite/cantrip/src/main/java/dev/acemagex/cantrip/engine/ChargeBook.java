@@ -92,7 +92,7 @@ public final class ChargeBook {
                 spells.put(spell, new SpellState(s.spent(), now + t.every(), s.readyAt()));
                 return;
             }
-        } else if (s.nextRecharge() < 0) {
+        } else if (s.nextRecharge() == Long.MAX_VALUE || s.nextRecharge() < 0) {                    // held by a fight, under the file as it was
             spells.put(spell, new SpellState(s.spent(), now + t.every(), s.readyAt()));
             return;
         }

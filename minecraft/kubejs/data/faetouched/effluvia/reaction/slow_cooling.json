@@ -11,5 +11,8 @@
     "gas": "faetouched:steam",
     "layers": "same"
   },
-  "skip_ultrawarm": true
+  "skip_ultrawarm": true,
+  "rig": {
+    "expect": "the scalding steam should cool into steam within a few seconds (5% a check); never in the Nether"
+  }
 }

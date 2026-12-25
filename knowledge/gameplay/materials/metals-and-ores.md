@@ -1,12 +1,13 @@
 ---
 title: Metals, Ores & Live Veins
-summary: Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
+summary: Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
 kind: spec
 status: active
 updated: 2026-12-25
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_metals.js
   - minecraft/kubejs/server_scripts/faetouched_metals.js
+  - minecraft/kubejs/server_scripts/faetouched_ore_cut.js
   - minecraft/kubejs/startup_scripts/faetouched_veins.js
   - minecraft/kubejs/server_scripts/faetouched_veins.js
   - minecraft/kubejs/server_scripts/faetouched_ore_excavation.js
@@ -25,7 +26,7 @@ depends_on:
 
 # Metals, Ores & Live Veins
 
-Live barebones metal and ore slice (`B-017`, `B-146`, `B-166`) running in `minecraft/kubejs/` with **0 script errors**, **105** explicit `faetouched:` recipes, and live tin veins (Lode, Stint and Qualia).
+Live barebones metal and ore slice (`B-017`, `B-146`, `B-166`) running in `minecraft/kubejs/` with **0 script errors**, **112** explicit `faetouched:` recipes, and live tin veins (Lode, Stint and Qualia).
 
 ## Registered Metals, Ores & Fluid (`faetouched_metals.js`)
 
@@ -39,7 +40,8 @@ Live barebones metal and ore slice (`B-017`, `B-146`, `B-166`) running in `minec
 ## Live Recipes (`faetouched:metals/<metal>/...`)
 
 - Smelting & blasting from ore, raw, and crushed forms; ingot ↔ nugget ↔ storage block conversions.
-- Create pressing (sheets), cutting (steel rod), and crushing: Galena gives lead + `30%` silver; tin, nickel, and quicksilver automatically activate Create's native crushing recipes via `c:ores/<metal>` and `c:raw_materials/<metal>` tags.
+- **Raw tin has one recipe for each Cut** (`faetouched_ore_cut.js`), to smelt, blast and crush: a cleaner cut smelts sooner and gives more crushed tin ([Grades in Use](../professions/grades-in-use.md)).
+- Create pressing (sheets), cutting (steel rod), and crushing: Galena gives lead + `30%` silver; tin ore, nickel, and quicksilver automatically activate Create's native crushing recipes via `c:ores/<metal>` and `c:raw_materials/<metal>` tags.
 - **Unheated Create mixing alloys:**
   - `bronze` = `3 copper + 1 tin`
   - `bell_bronze` = `3 bronze + 1 tin` *(from bronze rather than copper so mixed-basin ingredient priority never hijacks bronze)*
