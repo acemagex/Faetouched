@@ -3,6 +3,18 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "metals-and-ores",
+      "category": "gameplay",
+      "date": "2026-12-25",
+      "title": "Metals, Ores & Live Veins",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/materials/metals-and-ores.md",
+      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
+    },
+    {
       "id": "hand-and-hearth",
       "category": "gameplay",
       "date": "2026-12-25",
@@ -109,18 +121,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/materials/chains-and-catalogue.md",
       "summary": "Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions."
-    },
-    {
-      "id": "metals-and-ores",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Metals, Ores & Live Veins",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/materials/metals-and-ores.md",
-      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
     },
     {
       "id": "techniques-shaping-growth-and-attunement",

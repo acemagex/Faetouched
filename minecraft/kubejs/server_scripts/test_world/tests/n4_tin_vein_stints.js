@@ -4,8 +4,8 @@
 // plays the client's part through the servers' own paths, with module V's helpers (v0a_stint_vein_common.js). Needs
 // -Dstint.test=true and -Dheddle.test=true; without them every row says skipped.
 //   N4 files   both targets and both sequences load; a sequence whose drive names no step is refused (the control)
-//   N5 tier 1  tin vein: one right-click marks and harvests it (nothing stands in for the memory step yet): the raw tin,
-//              its Richness, no Cut, and no Recall
+//   N5 tier 1  tin vein, by ear: a right-click marks it and takes nothing; a blow before any tap does nothing (a control);
+//              a tap on the hidden flaw, then the blow there: the whole vein, its Richness, clean in Cut, and no Recall
 //   N6 tier 2  deepslate tin vein: without spikes the first step does not begin (a control); with two it does not pass
 //              (the minimum of three, a control); every spike but the last on an ideal place, the last beside a taken one;
 //              a bare hand cuts and strikes nothing (controls); the whole web chiselled with a pickaxe; each spike home at
@@ -44,7 +44,7 @@ TEST_WORLD_TESTS['N4'] = {
     }, 'faetouched:vein/tin and faetouched:vein/deepslate_tin load as ore targets')
     e.check('nothing of ours refused', function () {
       var text = String(data.refused())
-      var ours = ['faetouched:vein/tin', 'faetouched:vein/deepslate_tin', 'faetouched:vein/tier1', 'faetouched:vein/tier2', 'faetouched:vein/tier2_traced', 'faetouched:vein/tier2_chiselled', 'faetouched:vein/tier1_plain', 'faetouched:vein/tier2_plain', 'faetouched:vein/deep_by_ear', 'faetouched:vein/deepslate_tin_by_ear']
+      var ours = ['faetouched:vein/tin', 'faetouched:vein/deepslate_tin', 'faetouched:vein/tier1', 'faetouched:vein/tier2', 'faetouched:vein/tier2_traced', 'faetouched:vein/tier2_chiselled', 'faetouched:vein/tier1_plain', 'faetouched:vein/tier2_plain', 'faetouched:vein/stone_by_ear', 'faetouched:vein/deep_by_ear', 'faetouched:vein/deepslate_tin_by_ear']
       return ours.every(function (id) { return text.indexOf(id) < 0 }) ? true : text
     }, 'neither vein target nor vein sequence is refused')
     e.check('the order', function () {
@@ -56,9 +56,9 @@ TEST_WORLD_TESTS['N4'] = {
         q.get().steps().forEach(function (d) { ids.push(String(d.id())) })
         return ids.join(' ') + (q.get().finish().isPresent() ? ' +finish' : '')
       }
-      var got = ['tin ' + target('tin'), 'deepslate ' + target('deepslate_tin'), steps('tier1_plain'), steps('tier2_plain')].join('; ')
-      return got == 'tin faetouched:vein/tier1_plain; deepslate faetouched:vein/tier2_plain; mark; mark spikes chisel hammer +finish' ? true : got
-    }, 'the stone vein plays its mark alone; the deepslate vein mark, spikes, chisel, hammer, then its finish: no memory step in either')
+      var got = ['tin ' + target('tin'), 'deepslate ' + target('deepslate_tin'), steps('stone_by_ear'), steps('tier2_plain')].join('; ')
+      return got == 'tin faetouched:vein/stone_by_ear; deepslate faetouched:vein/tier2_plain; mark sound; mark spikes chisel hammer +finish' ? true : got
+    }, 'the stone vein plays mark, then sound; the deepslate vein mark, spikes, chisel, hammer, then its finish: no memory step in either')
     e.check('older files', function () {
       function steps(name) {
         var q = data.sequence(e.id('faetouched:vein/' + name))
@@ -93,8 +93,8 @@ function tinVeinPlaced(t, e, x0, filler, feature, block) {
   return found
 }
 
-// What the harvest of either tier must have left in the stand-in's inventory. A richness of null is one the row could not
-// read off the record (a vein that ends on its mark): then only that a whole number from 0 to 100 came through.
+// What the harvest of either tier must have left in the stand-in's inventory. A cut of null
+// is a vein that must write none.
 function tinYieldChecks(t, e, fake, size, richness, cut) {
   var Built = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
   var rawTin = Built.ITEM.get(e.id('faetouched:raw_tin'))
@@ -111,7 +111,7 @@ function tinYieldChecks(t, e, fake, size, richness, cut) {
     var stored = Qualia.isStored(stacks[0], 'faetouched:cut')
     if (cut == null) return !stored ? true : 'cut stored as ' + got
     return stored && got == cut ? true : 'cut level ' + got + ' (stored ' + stored + '), expected ' + cut
-  }, cut == null ? 'no spikes, so no Cut is written to the raw tin' : 'the raw tin is Cut at level ' + cut + ' of rough, fair, clean: the spikes\' accuracy')
+  }, cut == null ? 'no Cut is written to the raw tin' : 'the raw tin is Cut at level ' + cut + ' of rough, fair, clean: how well the vein was worked')
   e.check('no recall', function () {
     if (stacks.length == 0) return 'no raw tin'
     return !Qualia.isStored(stacks[0], 'faetouched:vein_memory') ? true : 'recall ' + Qualia.read(stacks[0], 'faetouched:vein_memory')
@@ -120,7 +120,6 @@ function tinYieldChecks(t, e, fake, size, richness, cut) {
     if (stacks.length == 0) return 'no raw tin'
     var got = Number(Qualia.read(stacks[0], 'faetouched:richness'))
     var written = richness == 0 || Qualia.isStored(stacks[0], 'faetouched:richness')
-    if (richness == null) return got >= 0 && got <= 100 && got == Math.floor(got) && (written || got == 0) ? true : 'richness ' + got + ' (stored ' + written + ')'
     return written && Math.abs(got - richness) < 0.001 ? true : 'richness ' + got + ' (stored ' + written + '), the vein drew ' + richness
   }, 'the raw tin carries the Richness the vein drew')
 }
@@ -156,12 +155,13 @@ function tinAnswer(e, fake, rv, key, members, missAt) {
 }
 
 TEST_WORLD_TESTS['N5'] = {
-  id: 'N5', title: 'Tin vein stints: a tin vein marked and harvested', from: 'the memory step leaves the veins (the author, 2026-12-23)',
-  timeout: 60 * 20, expect: 10,
+  id: 'N5', title: 'Tin vein stints: a tin vein marked, sounded and struck once', from: 'the stone vein by ear (issue 51)',
+  timeout: 60 * 20, expect: 15,
   cleanup: function (t) { if (t.data.cleanup) t.data.cleanup() },
   run: function (t) {
     var e = veinEnv(t)
     if (e.skip) { t.done('skipped', e.skip); return }
+    var SOUND_SCENE = Java.loadClass('dev.acemagex.stint.step.SoundPicks').SCENE
     var unforce = stintForce(t, 'tw_n5_forced', 2608, 0, 2623, 15)
     var a = e.standIn('n5_player', '0000000000a5', 2616.5, 117, 8.5)
     t.data.cleanup = function () {
@@ -176,15 +176,41 @@ TEST_WORLD_TESTS['N5'] = {
       var top = vein[0]
       tinStandBy(a, top)
       e.markBlock(a, top.getX(), top.getY(), top.getZ())
+      function rec() { return e.record(top.getX(), top.getY(), top.getZ()) }
+      function standing() {
+        var left = 0
+        for (var i = 0; i < vein.length; i++) if (!e.level.getBlockState(vein[i]).isAir()) left++
+        return left
+      }
       t.after(5, function () {
-        e.check('one click', function () {
-          var left = 0
-          for (var i = 0; i < vein.length; i++) if (!e.level.getBlockState(vein[i]).isAir()) left++
-          return !e.record(top.getX(), top.getY(), top.getZ()).isPresent() && left == 0 ? true
-            : left + ' of ' + vein.length + ' blocks left, record ' + e.record(top.getX(), top.getY(), top.getZ()).isPresent()
-        }, 'the mark is the whole stint: the vein is harvested and leaves no record')
-        tinYieldChecks(t, e, a, vein.length, null, null)
-        t.fromRows('tin vein tier 1')
+        var key = rec().isPresent() ? e.key(rec().get()) : null
+        var flaw = key == null ? null : e.VeinTest.flaw(key, 'sound')
+        e.check('marked', function () {
+          if (key == null) return 'no record; ' + standing() + ' of ' + vein.length + ' blocks left'
+          return e.state(rec().get(), 'sound') == 'PENDING' && flaw != null && standing() == vein.length ? true
+            : 'sound ' + e.state(rec().get(), 'sound') + ', flaw ' + flaw + ', ' + standing() + ' of ' + vein.length + ' blocks left'
+        }, 'the mark takes nothing: the vein hides a flaw and waits to be sounded')
+        if (flaw == null) { t.fromRows('tin vein tier 1'); return }
+        var richness = Number(rec().get().numbers().get('richness'))
+        tinStandBy(a, flaw.pos())
+        e.clickAt(a, rec().get(), SOUND_SCENE, flaw, true)
+        e.check('control: no blow before a tap', function () {
+          return rec().isPresent() && standing() == vein.length ? true : standing() + ' of ' + vein.length + ' blocks left, record ' + rec().isPresent()
+        }, 'a right-click before any tap has been heard takes nothing')
+        if (!rec().isPresent()) { t.fromRows('tin vein tier 1'); return }
+        e.clickAt(a, rec().get(), SOUND_SCENE, flaw, false)
+        e.check('tapped', function () {
+          return rec().isPresent() && standing() == vein.length ? true : standing() + ' of ' + vein.length + ' blocks left, record ' + rec().isPresent()
+        }, 'a left-click only sounds the rock')
+        if (!rec().isPresent()) { t.fromRows('tin vein tier 1'); return }
+        e.clickAt(a, rec().get(), SOUND_SCENE, flaw, true)
+        t.after(20, function () {
+          e.check('one blow', function () {
+            return !rec().isPresent() && standing() == 0 ? true : standing() + ' of ' + vein.length + ' blocks left, record ' + rec().isPresent()
+          }, 'one blow takes the whole vein and leaves no record')
+          tinYieldChecks(t, e, a, vein.length, richness, 3)
+          t.fromRows('tin vein tier 1')
+        })
       })
       return true
     })

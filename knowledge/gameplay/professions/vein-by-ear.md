@@ -4,7 +4,7 @@ summary: Design for tin veins worked by ear: tapping rock to find its flaws, the
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-24
+updated: 2026-12-25
 depends_on:
   - suite/stint/docs/veins.md
 relates_to:
@@ -66,7 +66,7 @@ Each spike is a wedge between two feathers. Rock grips each one differently, so 
 
 ## The Small Vein
 
-A stone vein takes no spikes, so it has **one flaw and one blow**: tap to find it, then right-click to strike there. The distance gives the score, which sets Cut (the live stone vein sets none). Built, test only: `/vein ear tin`.
+A stone vein takes no spikes, so it has **one flaw and one blow**: tap to find it, then right-click to strike there. The distance gives the score, which sets Cut. Every stone tin vein plays it; `/vein ear tin` places one, already marked.
 
 - **The flaw lies on an open face,** so as a rule nothing has to be dug free (a face onto a hollow behind the vein, or onto lava, counts as open too). A vein with little of it showing is quick to sound.
 - **The right-click does nothing until one tap has been heard,** or a double click on marking would spend the only blow. The same holds for whoever takes a left vein up again.
@@ -80,7 +80,7 @@ A stone vein takes no spikes, so it has **one flaw and one blow**: tap to find i
 
 ## Smallest Version First
 
-Sounding and wedges on the deep vein, in a **test sequence** an operator starts with `/vein ear`, and the one flaw of the stone vein in another, `/vein ear tin`. The live veins have neither until the author has played them.
+Sounding and wedges on the deep vein, in a **test sequence** an operator starts with `/vein ear`, and the one flaw in every stone tin vein. The live deep vein has neither act until the author has played them.
 
 ## Tests Without the Author
 
