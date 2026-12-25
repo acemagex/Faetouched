@@ -27,7 +27,7 @@
   {"id":"mind-own","watches":["instinct/own-goals-run"],"cmd":"instinct test own","waitFor":"\\[instinct-test\\] own ok","failOn":"\\[instinct-test\\] own FAIL","timeoutMin":2},
   {"id":"mind-area","watches":["instinct/area","instinct/area-empty"],"cmd":"instinct test area","waitFor":"\\[instinct-test\\] area ok","failOn":"\\[instinct-test\\] area FAIL","timeoutMin":2},
   {"id":"mind-cross","watches":["instinct/cross","instinct/cross-last","instinct/cross-over"],"cmd":"instinct test cross","waitFor":"\\[instinct-test\\] cross ok","failOn":"\\[instinct-test\\] cross FAIL","timeoutMin":2},
-  {"id":"mind-cross-not","watches":["instinct/cross-gives-up","instinct/cross-area","instinct/cross-halt-ends"],"cmd":"instinct test cross-not","waitFor":"\\[instinct-test\\] cross-not ok","failOn":"\\[instinct-test\\] cross-not FAIL","timeoutMin":2},
+  {"id":"mind-cross-not","watches":["instinct/cross-gives-up","instinct/cross-area","instinct/cross-halt-ends","instinct/cross-comes-on"],"cmd":"instinct test cross-not","waitFor":"\\[instinct-test\\] cross-not ok","failOn":"\\[instinct-test\\] cross-not FAIL","timeoutMin":2},
   {"id":"mind-cross-halt","watches":["instinct/cross-halt"],"cmd":"instinct test cross-halt","waitFor":"\\[instinct-test\\] cross-halt ok","failOn":"\\[instinct-test\\] cross-halt FAIL","timeoutMin":2},
   {"id":"mind-cross-late","watches":["instinct/cross-late","instinct/cross-goes-on"],"cmd":"instinct test cross-late","waitFor":"\\[instinct-test\\] cross-late ok","failOn":"\\[instinct-test\\] cross-late FAIL","timeoutMin":2},
   {"id":"mind-cross-above","watches":["instinct/cross-above"],"cmd":"instinct test cross-above","waitFor":"\\[instinct-test\\] cross-above ok","failOn":"\\[instinct-test\\] cross-above FAIL","timeoutMin":2},
