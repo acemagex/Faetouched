@@ -81,6 +81,7 @@ const WHOLE_ENV = 'FAETOUCHED_WHOLE_TURN'; // the id of the whole turn whose com
 const WHOLE_LAST = 'whole-last.json';
 const SERIES_ENV = 'FAETOUCHED_SERIES'; // the id of the series whose command this process runs under
 const MAX_SERIES = BARE_SLOTS.length - 1; // at once: one bare slot stays for single runs
+const NOT_AFTER_ENV = 'FAETOUCHED_NOT_AFTER'; // when a job of that line may no longer start (ms), whatever its own --wait says
 const LINE_ENV = 'FAETOUCHED_LINE'; // the place in the line that a job of the lean line (line.js) waited for as a file
 
 const slotsDir = (scratch) => path.join(scratch, 'slots');
@@ -701,7 +702,15 @@ function placeFromLine(kind, env) {
     if (e.code === 'EEXIST') return null;
     throw e;
   }
-  return { at: l.at, leave: () => fs.rmSync(l.ticket, { force: true }) };
+  return { at: l.at, notAfter: Number(env[NOT_AFTER_ENV]) || Infinity, leave: () => fs.rmSync(l.ticket, { force: true }) };
+}
+const giveUpAt = (line, at) => new Date(Math.min(at, line ? line.notAfter : Infinity));
+const clockOf = (at) => `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+// Looked at before each try, by the clock: time that the author's game took is not given back here.
+function tooLate(line, { scratch, kind, ticket, alive, now, started }) {
+  if (!line || now() < line.notAfter) return;
+  const minutes = Math.round((now() - started) / 60000);
+  throw gaveUp(`gave up waiting for ${kind === 'whole' ? 'the whole computer' : `a ${kind} slot`}: it may not start after ${clockOf(new Date(line.notAfter))} (--not-after)`, { minutes, ahead: aheadOf(scratch, kind, ticket, alive) });
 }
 
 // Yields the milliseconds to wait before it looks again; returns the slot.
@@ -740,7 +749,7 @@ function* slotSteps(opts, want, deps) {
   const started = now();
   let stood = 0; // ms spent standing still for the author's game: an evening of it must not use up the wait
   const queueUp = () => {
-    fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, ...(want.series ? { series: true, ...(want.series.id ? { away: true } : {}) } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: new Date(started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+    fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, ...(want.series ? { series: true, ...(want.series.id ? { away: true } : {}) } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: giveUpAt(line, started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
     if (line) line.leave();
   };
   if (!want.place && !want.series) queueUp(); // these do so in their first look, unless they have to stand aside
@@ -761,6 +770,7 @@ function* slotSteps(opts, want, deps) {
   const waited = () => now() - started - stood;
   try {
     for (;;) {
+      tooLate(line, { scratch, kind: want.kind, ticket, alive, now, started });
       const mine = readSettings(scratch); // each time: the author may choose while it waits
       const watchOther = mine.otherGames !== game.OFF;
       const g = game.standing(scratch, clock) || watchOther && bears(mine, game.standing(scratch, otherClock(clock)), small).bars;
@@ -871,7 +881,7 @@ function* slotSteps(opts, want, deps) {
       const from = now();
       yield deps.pollMs || POLL_MS;
       if (got.game) stood += now() - from;
-      else if (stood !== told) moveGiveUp(ticketFile, started + (told = stood) + waitMs);
+      else if (stood !== told) moveGiveUp(ticketFile, giveUpAt(line, started + (told = stood) + waitMs));
     }
   } finally {
     fs.rmSync(ticketFile, { force: true });
@@ -1120,7 +1130,7 @@ async function acquireAll(opts, want, deps = {}) {
     cleanUp();
   };
   try {
-    fs.writeFileSync(ticketFile, `${JSON.stringify({ id, toolPid: process.pid, what: want.what, ...(want.pauses ? { pauses: true } : {}), ...(want.first ? { first: true } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: new Date(started + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+    fs.writeFileSync(ticketFile, `${JSON.stringify({ id, toolPid: process.pid, what: want.what, ...(want.pauses ? { pauses: true } : {}), ...(want.first ? { first: true } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: giveUpAt(line, started + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
     if (line) line.leave();
     // Quiet as a run is: behind an older taker or in another's turn, while it holds nothing itself.
     const alive = deps.alive || pidAlive;
@@ -1129,6 +1139,7 @@ async function acquireAll(opts, want, deps = {}) {
     let full = null;
     const listed = steadyList(processes, log, waitMs > 0);
     for (;;) {
+      tooLate(line, { scratch, kind: 'whole', ticket, alive, now, started });
       const mine = readSettings(scratch);
       const g = game.standing(scratch, clock) || mine.otherGames !== game.OFF && bears(mine, game.standing(scratch, otherClock(clock)), want.pauses).bars;
       const stands = Boolean(g) && !g.due && !beside && holdsNone(); // one that has begun to collect gives its slots back first
@@ -1156,7 +1167,7 @@ async function acquireAll(opts, want, deps = {}) {
       const from = now();
       await sleep(deps.pollMs || POLL_MS);
       if (got.game) stood += now() - from;
-      else if (stood !== told) moveGiveUp(ticketFile, started + (told = stood) + waitMs);
+      else if (stood !== told) moveGiveUp(ticketFile, giveUpAt(line, started + (told = stood) + waitMs));
     }
   } catch (e) {
     release();
@@ -1500,7 +1511,7 @@ function status(scratch, deps = {}) {
 }
 
 module.exports = {
-  LINE_ENV, pidAlive, olderTicket, cannotUse, seriesCrowded,
+  LINE_ENV, NOT_AFTER_ENV, clockOf, pidAlive, olderTicket, cannotUse, seriesCrowded,
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, LONG_WAIT_MIN, GAVE_UP, SHORT_MS,
   asksToGiveWay, giveWay, awayFile,
