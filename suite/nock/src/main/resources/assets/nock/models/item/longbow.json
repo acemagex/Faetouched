@@ -23,6 +23,12 @@
         "pull": 0.9
       },
       "model": "nock:item/longbow_pulling_2"
+    },
+    {
+      "predicate": {
+        "nock:unstrung": 1
+      },
+      "model": "nock:item/longbow_unstrung"
     }
   ]
 }

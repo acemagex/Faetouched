@@ -49,6 +49,15 @@ public final class Limbs {
     private final List<Integer> stem = new ArrayList<>();
     private final List<Limb> limbs = new ArrayList<>();
 
+    /** The limbs of a log's own blocks, each place the same in both lists. */
+    public static Limbs of(final List<Timber.Block> blocks) {
+        return new Limbs(blocks.stream().map(b -> {
+            int faces = 0;
+            for (final Direction d : Direction.values()) if (b.joined(d) > 0) faces |= 1 << d.get3DDataValue();
+            return new Wood(b.at(), b.radius(), faces);
+        }).toList());
+    }
+
     public Limbs(final List<Wood> wood) {
         this.wood = List.copyOf(wood);
         for (int i = 0; i < wood.size(); i++) places.put(wood.get(i).at(), i);

@@ -39,6 +39,18 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
+      "id": "leaning-trees-drawn",
+      "category": "proposal-archived",
+      "date": "2026-12-24",
+      "title": "Leaning Trees, Drawn (Trial)",
+      "status": "superseded",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": "suite/pollard/docs/leaning.md",
+      "path": "knowledge/archive/proposals/leaning-trees-drawn.md",
+      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve."
+    },
+    {
       "id": "draw-in-front",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -96,7 +108,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/testing-and-open-items.md",
-      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
+      "summary": "Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions."
     },
     {
       "id": "chains-and-catalogue",
@@ -181,18 +193,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/grades-in-use.md",
       "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed."
-    },
-    {
-      "id": "leaning-trees-drawn",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Leaning Trees, Drawn (Trial)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/professions/leaning-trees-drawn.md",
-      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve."
     },
     {
       "id": "reusable-patterns",
@@ -864,7 +864,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/machines-and-gear.md",
-      "summary": "Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art."
+      "summary": "Create pipes, the kinetic Gas Vent and its screen, the Collector, fans, nozzles and filters, rime intake, sensors, mask, lamp, crops, Heddle, art."
     },
     {
       "id": "reactions",

@@ -4,6 +4,7 @@ import dev.acemagex.nock.Nock;
 import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.arrow.Fittings;
 import dev.acemagex.nock.arrow.Made;
+import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
 import dev.acemagex.nock.rules.Flight;
@@ -66,6 +67,7 @@ final class MakingRows {
         reads(s, p, NockItems.roughBow(new Bow(new Limbs(stiff), 0, 3)), "nock.bow.strokes 3");
         reads(s, p, NockItems.roughBow(new Bow(new Limbs(even), 0, 9)), "nock.bow.strokes 9", "nock.bow.grade_true");
         reads(s, p, NockItems.longbow(new Shot(1.15, 0.896)), "nock.longbow.weight 115%", "nock.longbow.trueness 89%", "nock.bow.grade_nearly");
+        reads(s, p, LongbowItem.withoutString(NockItems.longbow(new Shot(1.15, 0.896))), "nock.longbow.weight 115%", "nock.longbow.trueness 89%", "nock.bow.grade_nearly", "nock.longbow.unstrung");
         s.ok("");
     }
 

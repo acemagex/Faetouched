@@ -9,8 +9,8 @@
       "key": "pollard/known-by-its-foot",
       "row": "pollard-finds",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Trunk.java",
-      "from": "up <= REACH",
-      "to": "up <= TreeRules.TALLEST"
+      "from": "foot(level, touched, REACH)",
+      "to": "foot(level, touched, TreeRules.TALLEST)"
     },
     {
       "name": "the thickness a file asks is not looked at",
@@ -81,8 +81,8 @@
       "key": "pollard/under-limb-to-sticks",
       "row": "pollard-limbs",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java",
-      "from": "broken(level, cut, toward), actor",
-      "to": "new BitSet(), actor"
+      "from": "cut.species.getFamily().getStick(1).isEmpty() ? new BitSet()",
+      "to": "level != null ? new BitSet()"
     },
     {
       "name": "the broken wood is lost",
@@ -139,6 +139,598 @@
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
       "from": "StillThere.THERE : StillThere.GONE",
       "to": "StillThere.THERE : StillThere.THERE"
+    },
+    {
+      "name": "by hand: an axe begins it with no sneaking",
+      "key": "pollard/begins-with-axe-and-sneak",
+      "row": "pollard-begun",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "(!rules.sneaking() || player.isSecondaryUseActive()) &&",
+      "to": ""
+    },
+    {
+      "name": "by hand: anything in the hand begins it",
+      "key": "pollard/begins-with-axe-and-sneak",
+      "row": "pollard-begun",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "&& (rules.with().isEmpty() || rules.with().get().is(player.getMainHandItem()))",
+      "to": ""
+    },
+    {
+      "name": "by hand: the no comes after all the work",
+      "key": "pollard/begins-with-axe-and-sneak",
+      "row": "pollard-begun",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "ctx.player().flatMap(player -> refusal(tree, identity, player));",
+      "to": "Optional.empty();"
+    },
+    {
+      "name": "by hand: the notch stays where the first click was",
+      "key": "pollard/falls-to-its-notch",
+      "row": "pollard-notched",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/NotchPath.java",
+      "from": "return true;",
+      "to": "return false;"
+    },
+    {
+      "name": "by hand: the notch steers nothing",
+      "key": "pollard/falls-to-its-notch",
+      "row": "pollard-notched",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java",
+      "from": "w.falls(tree.lean())",
+      "to": "tree.lean().toward()"
+    },
+    {
+      "name": "by hand: the axe is hardly worn",
+      "key": "pollard/falls-to-its-notch",
+      "row": "pollard-notched",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "tree.radius() / 2",
+      "to": "0"
+    },
+    {
+      "name": "by hand: sawn through it stands on",
+      "key": "pollard/sawn-through-falls-as-it-leans",
+      "row": "pollard-loose",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "ctx.choreograph(GONE, (int) Math.max(0, state.saw().gone() - ctx.now()), new CompoundTag());",
+      "to": ""
+    },
+    {
+      "name": "by hand: a hinge that is gone still steers",
+      "key": "pollard/sawn-through-falls-as-it-leans",
+      "row": "pollard-loose",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "ctx.state(state.still(state.whole()));",
+      "to": "ctx.state(state.still(state.whole() - 1));"
+    },
+    {
+      "name": "by hand: every notch is a true one",
+      "key": "pollard/true-notch-holds",
+      "row": "pollard-pulled",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Worked.java",
+      "from": "trueness = Math.clamp(step.numbers().getOrDefault(ACCURACY, 0.0), 0, 1);",
+      "to": "trueness = 1;"
+    },
+    {
+      "name": "by hand: every notch is a rough one",
+      "key": "pollard/true-notch-holds",
+      "row": "pollard-pulled",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Worked.java",
+      "from": "trueness = Math.clamp(step.numbers().getOrDefault(ACCURACY, 0.0), 0, 1);",
+      "to": "trueness = 0;"
+    },
+    {
+      "name": "by hand: it tips against its lean with no wedge",
+      "key": "pollard/wedged-against-its-lean",
+      "row": "pollard-wedged",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/WedgesStep.java",
+      "from": "if (places == 0) {",
+      "to": "if (places >= 0) {"
+    },
+    {
+      "name": "by hand: a wedge out of nothing",
+      "key": "pollard/wedged-against-its-lean",
+      "row": "pollard-wedged",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/WedgesStep.java",
+      "from": "if (ctx.inputsWanted() > 0 && ctx.draw(1) instanceof DrawResult.Lacking) {",
+      "to": "if (false) {"
+    },
+    {
+      "name": "by hand: two wedges in one place",
+      "key": "pollard/wedged-against-its-lean",
+      "row": "pollard-wedged",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/WedgesStep.java",
+      "from": "|| ctx.props(ctx.step()).stream().anyMatch(w -> w.key().equals(key(n)))",
+      "to": ""
+    },
+    {
+      "name": "by hand: the wedges are lost",
+      "key": "pollard/wedged-against-its-lean",
+      "row": "pollard-wedged",
+      "file": "pollard/src/main/resources/data/pollard/stint/sequence/fell.json",
+      "from": "\"returns\": \"on_complete\"",
+      "to": "\"returns\": \"never\""
+    },
+    {
+      "name": "by hand: let go too early it falls",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-later",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "case HOLDS -> { }",
+      "to": "case HOLDS -> through(ctx, 1);"
+    },
+    {
+      "name": "by hand: let go, and the cut is as before",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-later",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "ctx.state(state.still(saw.done(ctx.now())));",
+      "to": "ctx.state(state.still(state.done()));"
+    },
+    {
+      "name": "by hand: whoever saws goes, and the cut with them",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-later",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "state.still(Math.min(state.whole() - Saw.CREAKS, state.saw().done(ctx.now())))",
+      "to": "state.still(0)"
+    },
+    {
+      "name": "by hand: left in the creak the hinge is all but gone",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-later",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "state.whole() - Saw.CREAKS, state.saw()",
+      "to": "state.whole() - 1, state.saw()"
+    },
+    {
+      "name": "by hand: the axe may leave the hand",
+      "key": "pollard/half-done-stands",
+      "row": "pollard-switched",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "} else if (!armed(ctx)) {",
+      "to": "} else if (false) {"
+    },
+    {
+      "name": "by hand: whoever takes it up is not asked",
+      "key": "pollard/asked-before-the-saw",
+      "row": "pollard-barred",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "final Optional<Component> no = refusal(ctx);",
+      "to": "final Optional<Component> no = Optional.empty();"
+    },
+    {
+      "name": "by hand: forbidden late the work is lost",
+      "key": "pollard/forbidden-late-it-waits",
+      "row": "pollard-unpaid",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java",
+      "from": "ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));",
+      "to": ""
+    },
+    {
+      "name": "by hand: the axe is looked at once it is worn",
+      "key": "pollard/wood-by-the-axe-that-cut",
+      "row": "pollard-worn",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java",
+      "from": "ctx.state(ctx.state().cut(Felling.fortune(ctx.level(), tool)));",
+      "to": ""
+    },
+    {
+      "name": "by hand: the bark of a thick trunk is inside it",
+      "key": "pollard/cut-on-its-bark",
+      "row": "pollard-stout",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Bark.java",
+      "from": "return radius / PIXELS;",
+      "to": "return Math.min(radius, 8) / PIXELS;"
+    },
+    {
+      "name": "by hand: anybody may chop what another works on",
+      "key": "pollard/given-up-is-over",
+      "row": "pollard-given",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Chopped.java",
+      "from": "return HeddleApi.actions().mayTouch(query.actor(), query.level(), foot.get(), query.kind(), query.asker());",
+      "to": "return Verdict.yes();"
+    },
+    {
+      "name": "by hand: cut down by nobody it is worked on",
+      "key": "pollard/given-up-is-over",
+      "row": "pollard-given",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Chopped.java",
+      "from": "StintApi.stints().recheck(foot);",
+      "to": ""
+    },
+    {
+      "name": "by hand: cut off higher up it is worked on",
+      "key": "pollard/given-up-is-over",
+      "row": "pollard-given",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "&& t.height() >= was.getInt(HEIGHT)",
+      "to": ""
+    },
+    {
+      "name": "by hand: another tree takes over the work",
+      "key": "pollard/given-up-is-over",
+      "row": "pollard-given",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java",
+      "from": "t.family().toString().equals(was.getString(FAMILY)) &&",
+      "to": ""
+    },
+    {
+      "name": "log: it is air to whoever walks on it",
+      "key": "pollard/log-lies",
+      "row": "pollard-lies",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "lies != null && !getParent().isRemoved()",
+      "to": "false"
+    },
+    {
+      "name": "log: its wood is not saved",
+      "key": "pollard/log-lies",
+      "row": "pollard-lies",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "if (timber != null) tag.put(WOOD, timber.write());",
+      "to": ""
+    },
+    {
+      "name": "log: it lies behind the stump",
+      "key": "pollard/log-lies",
+      "row": "pollard-lies",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java",
+      "from": "timber.toward(), out)",
+      "to": "timber.toward(), -out)"
+    },
+    {
+      "name": "log: its twigs are lost",
+      "key": "pollard/log-is-the-wood",
+      "row": "pollard-whole",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Timber.java",
+      "from": "else all.add(new Block(b.at(), b.radius(), b.joins(), b.kind(), n));",
+      "to": "else if (b.radius() > 2) all.add(new Block(b.at(), b.radius(), b.joins(), b.kind(), n));"
+    },
+    {
+      "name": "log: it lies on nothing but the ground",
+      "key": "pollard/log-finds-room",
+      "row": "pollard-room",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java",
+      "from": "up <= RISE",
+      "to": "up <= 0"
+    },
+    {
+      "name": "log: it is never drawn back",
+      "key": "pollard/log-finds-room",
+      "row": "pollard-room",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java",
+      "from": "back <= timber.length()",
+      "to": "back <= 0"
+    },
+    {
+      "name": "log: it lies in the stone",
+      "key": "pollard/log-finds-room",
+      "row": "pollard-room",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java",
+      "from": "if (log.fits()) return",
+      "to": "if (up >= 0) return"
+    },
+    {
+      "name": "log: with no room for it its wood is lost",
+      "key": "pollard/log-finds-room",
+      "row": "pollard-room",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java",
+      "from": "if (!lay(level, timber, at)) Logs.drop(level, timber, timber.wood(), at, ItemStack.EMPTY);",
+      "to": "lay(level, timber, at);"
+    },
+    {
+      "name": "a log hangs in the air",
+      "key": "pollard/log-lies",
+      "row": "pollard-sinks",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "|| (tickCount + getId()) % LOOKS == 0",
+      "to": ""
+    },
+    {
+      "name": "log: two lie in one place",
+      "key": "pollard/log-lies",
+      "row": "pollard-sinks",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "other instanceof Bole bole && bole.getParent() != this && bole.canBeCollidedWith()",
+      "to": "false"
+    },
+    {
+      "name": "log: under the world it hangs for ever",
+      "key": "pollard/log-lies",
+      "row": "pollard-lost",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "hasChunksAt(Mth.floor(on.minX), Mth.floor(on.minZ), Mth.floor(on.maxX), Mth.floor(on.maxZ))",
+      "to": "hasChunksAt(BlockPos.containing(on.getMinPosition()), BlockPos.containing(on.getMaxPosition()))"
+    },
+    {
+      "name": "log: anything takes it to pieces",
+      "key": "pollard/log-chopped-to-pieces",
+      "row": "pollard-hacked",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java",
+      "from": "!player.isCreative() && !tool.is(ItemTags.AXES)",
+      "to": "false"
+    },
+    {
+      "name": "log: a blow asks no guard",
+      "key": "pollard/log-chopped-to-pieces",
+      "row": "pollard-hacked",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java",
+      "from": ": refusal(log, player);",
+      "to": ": Optional.empty();"
+    },
+    {
+      "name": "log: taken to pieces it gives nothing",
+      "key": "pollard/log-chopped-to-pieces",
+      "row": "pollard-hacked",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java",
+      "from": "Logs.drop(player.serverLevel(), timber, timber.wood(), middle(log, timber), with);",
+      "to": ""
+    },
+    {
+      "name": "log: an axe begins the work with no sneaking",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/LogKind.java",
+      "from": "(!rules.sneaking() || player.isSecondaryUseActive()) &&",
+      "to": ""
+    },
+    {
+      "name": "log: the no comes after all the work",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/LogKind.java",
+      "from": "ctx.player().flatMap(player -> refusal(log, player));",
+      "to": "Optional.empty();"
+    },
+    {
+      "name": "log: let go, and the cut is as before",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
+      "from": "ctx.state(state.still(ctx.now(), whole));",
+      "to": "ctx.state(state.unheld());"
+    },
+    {
+      "name": "log: a hold is over with its limb",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutPicks.java",
+      "from": "cuts == Cuts.LENGTHS && report.phase()",
+      "to": "report.phase()"
+    },
+    {
+      "name": "a log is cut behind the limb that is looked at",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutPicks.java",
+      "from": "cuts.seen(timber, eye, on.local())",
+      "to": "on.local()"
+    },
+    {
+      "name": "log: the hold on a limb cuts on into the stem",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutPicks.java",
+      "from": "cuts == Cuts.LENGTHS && report.phase() != PickPhase.PRESS ? now :",
+      "to": ""
+    },
+    {
+      "name": "log: the wood of a limb is lost",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "Logs.drop(level, was, was.off(limb), at, tool);",
+      "to": ""
+    },
+    {
+      "name": "log: what is too little for a stick is lost",
+      "key": "pollard/limbs-come-off",
+      "row": "pollard-limbed",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Timber.java",
+      "from": "gone), off(limb).after());",
+      "to": "gone), before);"
+    },
+    {
+      "name": "log: the length that is cut off lies on the butt",
+      "key": "pollard/cut-into-lengths",
+      "row": "pollard-bucked",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "rest.setPos(at.add(was.offset(up)));",
+      "to": "rest.setPos(at);"
+    },
+    {
+      "name": "log: the length that is cut off is lost",
+      "key": "pollard/cut-into-lengths",
+      "row": "pollard-bucked",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "if (!level.addFreshEntity(rest)) Logs.drop(level, top, top.wood(), rest.position(), ItemStack.EMPTY);",
+      "to": ""
+    },
+    {
+      "name": "log: anybody may chop what another works on",
+      "key": "pollard/log-is-one-persons",
+      "row": "pollard-shared",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java",
+      "from": "!workers.isEmpty() && !workers.contains(player.getUUID())",
+      "to": "false"
+    },
+    {
+      "name": "log: whoever takes it up is not asked",
+      "key": "pollard/log-is-one-persons",
+      "row": "pollard-forbidden",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
+      "from": "armed(ctx) ? refusal(ctx)",
+      "to": "armed(ctx) ? Optional.<Component>empty()"
+    },
+    {
+      "name": "log: a hold that was refused begins once it may",
+      "key": "pollard/log-is-one-persons",
+      "row": "pollard-forbidden",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutPicks.java",
+      "from": "refused.put(player.getUUID(), report.stroke());",
+      "to": ""
+    },
+    {
+      "name": "log: whoever goes on begins anew",
+      "key": "pollard/log-is-one-persons",
+      "row": "pollard-shared",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
+      "from": "if (ctx.state().goes()) ctx.state(ctx.state().unheld());",
+      "to": "ctx.state(Cutting.NONE);"
+    },
+    {
+      "name": "wood: nobody is told of well-felled wood",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Graded.java",
+      "from": "soundness == Soundness.PLAIN || stacks.isEmpty()",
+      "to": "true"
+    },
+    {
+      "name": "wood: chopped wood is told of too",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Graded.java",
+      "from": "soundness == Soundness.PLAIN || stacks.isEmpty()",
+      "to": "stacks.isEmpty()"
+    },
+    {
+      "name": "wood: a tree sawn right through is as sound as any",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Soundness.java",
+      "from": " || worked.hinge() <= 0",
+      "to": ""
+    },
+    {
+      "name": "wood: a rough notch makes clear wood",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Soundness.java",
+      "from": "worked.trueness() >= TRUE ? CLEAR : SOUND",
+      "to": "CLEAR"
+    },
+    {
+      "name": "wood: a log forgets how it was felled",
+      "key": "pollard/wood-is-graded",
+      "row": "pollard-graded",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Timber.java",
+      "from": "if (soundness != Soundness.PLAIN) out.putByte",
+      "to": "if (false) out.putByte"
+    },
+    {
+      "name": "split: a wedge in the other hand changes nothing",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
+      "from": "act.act().place() > 0 && wedge(ctx) ? Cuts.ALONG : act.act().place()",
+      "to": "act.act().place()"
+    },
+    {
+      "name": "split: a log too thin for one piece is split into none",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
+      "from": "refusal(ctx).or(() -> thin(ctx, log.get(), place))",
+      "to": "refusal(ctx)"
+    },
+    {
+      "name": "split: it goes on once the wedge is put away",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
+      "from": "!armed(ctx) || state.at() == Cuts.ALONG && !wedge(ctx)",
+      "to": "!armed(ctx)"
+    },
+    {
+      "name": "split: what it is split into is left in the wood too",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Timber.java",
+      "from": "Arrays.stream(taken).map(voxels -> Math.ceilDiv(voxels, least)).toArray()",
+      "to": "new int[taken.length]"
+    },
+    {
+      "name": "split: what is left over goes without the axe's Fortune",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "into.stacks(riven.pieces()), at, tool);",
+      "to": "into.stacks(riven.pieces()), at, ItemStack.EMPTY);"
+    },
+    {
+      "name": "split: the pieces are not told of as clear wood",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Logs.java",
+      "from": "final List<ItemStack> all = new ArrayList<>(made);",
+      "to": "for (final ItemStack stack : made) FallingTreeEntity.spawnItemAsEntity(level, here, stack);\n        final List<ItemStack> all = new ArrayList<>();"
+    },
+    {
+      "name": "lean: leaves look for wood right beside them only",
+      "key": "pollard/every-part-has-its-tree",
+      "row": "pollard-rooted",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Rootward.java",
+      "from": "private static final int LEAVES = 8;",
+      "to": "private static final int LEAVES = 1;"
+    },
+    {
+      "name": "lean: a stripped foot is no way down",
+      "key": "pollard/every-part-has-its-tree",
+      "row": "pollard-rooted",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "instanceof final BranchBlock wood && wood.isStrippedBranch();",
+      "to": "instanceof final BranchBlock wood && wood.isStrippedBranch() && at == null;"
+    },
+    {
+      "name": "lean: any wood is a foot",
+      "key": "pollard/every-part-has-its-tree",
+      "row": "pollard-rooted",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "return Trunk.isFoot(level, at);",
+      "to": "return true;"
+    },
+    {
+      "name": "lean: a vine is slanted as it hangs",
+      "key": "pollard/what-hangs-goes-along",
+      "row": "pollard-hangs",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "beside(grid, up, way, known);\n                if (on.isPresent()) return on;",
+      "to": "beside(grid, up, way, known);\n                if (on.isPresent()) return on.map(o -> new Place(o.foot, at.getY() - o.foot.getY() + MIDDLE));"
+    },
+    {
+      "name": "lean: snow stands still",
+      "key": "pollard/what-hangs-goes-along",
+      "row": "pollard-hangs",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "if (block instanceof SnowLayerBlock) return beside(",
+      "to": "if (block instanceof FruitBlock) return beside("
+    },
+    {
+      "name": "lean: a cut top leans as a tree of its own",
+      "key": "pollard/falls-as-it-stood",
+      "row": "pollard-remnant",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "if (grid.wood(left) > 0) return",
+      "to": "if (falling.cutDir != Direction.DOWN) return"
+    },
+    {
+      "name": "lean: a felled tree has no foot",
+      "key": "pollard/falls-as-it-stood",
+      "row": "pollard-remnant",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "return falling.cutDir == Direction.DOWN ? Optional.of(",
+      "to": "return Trunk.isFoot(level, falling.cutPos) ? Optional.of("
+    },
+    {
+      "name": "thick bark is not the trunk within",
+      "key": "pollard/what-hangs-goes-along",
+      "row": "pollard-bark",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "final BlockPos next = grid.core(at.relative(way));",
+      "to": "final BlockPos next = at.relative(way);"
     }
   ]
 }
