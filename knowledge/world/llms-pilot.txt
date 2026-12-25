@@ -77,7 +77,7 @@
 
 - `knowledge/gameplay/index.md` (router, 3 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
 
-- `knowledge/gameplay/gases/index.md` (router, 5 KB): Live dual-form KubeJS gas engine (17 fluids + replaceable cloud blocks), 40 reactions, Create airflow, gear, Heddle medium bridge, and Phase 3a Effluvia link. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...]
+- `knowledge/gameplay/gases/index.md` (router, 5 KB): The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...]
 
 - `knowledge/gameplay/diegetic-ui/index.md` (router, 3 KB): Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts.
 

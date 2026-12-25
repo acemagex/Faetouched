@@ -48,7 +48,6 @@ const GASPAGE = JAVA + 'guide/GasPage.java';
 const PAGE = JAVA + 'guide/ReactionPage.java';
 const NOTES = JAVA + 'guide/Notes.java';
 const PAGES = 'PagesTest';
-const PACK = 'minecraft/kubejs/data/faetouched/effluvia';
 const REPLAY = 'TraceReplayTest';
 const OTHER = 'ReactionsTest';
 
@@ -405,7 +404,6 @@ function main() {
     const skip = new Set(['build', '.gradle', 'run']);
     fs.cpSync(path.join(ROOT, 'suite'), suite, { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
     fs.cpSync(path.join(ROOT, 'prototypes/gases/traces/data'), path.join(tmp, 'prototypes/gases/traces/data'), { recursive: true });
-    fs.cpSync(path.join(ROOT, PACK), path.join(tmp, PACK), { recursive: true });
     const proveClean = () => {
       const clean = run(suite, java);
       if (!clean.ok) throw new Error(`the clean copy fails:\n${clean.out.slice(-2000)}`);

@@ -92,16 +92,8 @@ A run with C2ME always fails two of the server's own checks: its client mixins a
 - One build fills at most 65,536 cells, all of them loaded; a bigger one is refused, with its size.
 - A dimension holds one rig, and the next build takes the last away. One whose first corner is broken is left as it is, and the answer says where.
 - A reaction whose partner is a tag needs a `rig` in [its file](data-formats.md#reaction). One that needs an ultrawarm dimension has no chamber. The answer names each that is left out.
-- Only gases Effluvia runs are shown, so beside a script that runs its own clouds the rig is empty. The commands are `/effluvia`'s for the same reason: `/gas` belongs to that script.
+- Only gases Effluvia runs are shown.
 
 ## In the Pack
 
-A cloud saved from the live KubeJS block loads unchanged when `EffluviaApi.cloud` registers the same id, so one startup flag can choose who registers the clouds.
-
-`E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. The folder `testing/gate/` puts that file on a test server alone, so nothing is left behind in the pack: `node tools/headless-test.js run --test-world E1 --overlay suite/effluvia/testing/gate --extra-mod <effluvia jar>`.
-
-**With the gate open Effluvia answers for Heddle's medium**, since a cloud block of its own exists. It runs no gas yet, so it refuses every emission, and the live script's engine is not asked: `H2` fails, and a machine that emits keeps its gas. Take a gate file placed in the pack away afterwards.
-
-## Only a Person Can Judge
-
-How clouds look, with and without shaders. With the jar and the gate file in place, put `/setblock ~ ~ ~ <cloud>[layers=3]` beside the same live cloud. The Java cloud draws no face between two equal cells, so a large cloud should look clearer inside than a live one.
+The pack's startup script registers its clouds, collector and filters. Test E1 of the pack's test world asks on the full pack whether every cloud and the collector are Effluvia's, and whether Effluvia runs every gas: `node tools/headless-test.js tests E1`, with `--mods` in a worktree, which has no mods folder. A cloud that the script engine saved loads unchanged, since its id and state are the same.

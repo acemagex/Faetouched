@@ -75,7 +75,7 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 
 ## Held to the Script Engine
 
-`TraceReplayTest` replays every trace in `prototypes/gases/traces/`, 332 of them with reactions, and expects the same cells, vibrations, explosions, particles, updates and random numbers after every tick. It reads the gases and reactions from the pack's own data files. `ReactionsTest` covers what a file may ask for and none of the pack's does. So the order of writes and random numbers is part of the behaviour: a tidier order fails the test. An intended difference from the script engine is listed here, never slipped in.
+`TraceReplayTest` replays every trace in `prototypes/gases/traces/`, 332 of them with reactions, and expects the same cells, vibrations, explosions, particles, updates and random numbers after every tick. It reads the gases and reactions from the copy of the pack's data files beside the recordings. `ReactionsTest` covers what a file may ask for and none of the pack's does. So the order of writes and random numbers is part of the behaviour: a tidier order fails the test. An intended difference from the script engine is listed here, never slipped in.
 
 **Known differences,** none of which a trace covers:
 
