@@ -19,11 +19,12 @@ import net.minecraft.resources.ResourceLocation;
  * @param breaks             the break meter's numbers for the pack; a Species may have its own share, window and pause
  * @param physicalCeiling    the highest a creature's resistance to {@code physicalElements} counts as before a break, so a
  *                           weapon always gets through (the author, 2026-12-14: "cannot go above 99%")
+ * @param boltCap            the most bolts of one volley, whatever its spell asks for; the default is a placeholder
  */
 public record Settings(int maxDepth, int rootBudget, int playerTickBudget, int hitsPerTargetTick, int queueCap, int rootExpiry,
         int combatLinger, int assistWindow, int hurtLinkWindow, int resistanceFloor, int summonCap, boolean creativeFree,
         int resistanceCeiling, int playerResistanceCeiling, Rounding rounding, int creatureTickBudget, Breaks breaks, int physicalCeiling,
-        Set<ResourceLocation> physicalElements) {
+        Set<ResourceLocation> physicalElements, int boltCap) {
 
     /**
      * The break meter [contract 2.13].
@@ -40,6 +41,8 @@ public record Settings(int maxDepth, int rootBudget, int playerTickBudget, int h
 
     public static final Set<ResourceLocation> PHYSICAL = Set.of(ResourceLocation.fromNamespaceAndPath("cantrip", "physical"));
 
+    /** A placeholder: the most bolts of a volley is the author's to choose. */
+    public static final int BOLT_CAP = 64;
     public static final int NO_FLOOR = -10000;
     public static final int NO_CEILING = 10000;
 
@@ -54,7 +57,8 @@ public record Settings(int maxDepth, int rootBudget, int playerTickBudget, int h
             final int rootExpiry, final int combatLinger, final int assistWindow, final int hurtLinkWindow, final int resistanceFloor,
             final int summonCap, final boolean creativeFree, final int resistanceCeiling, final int playerResistanceCeiling, final Rounding rounding) {
         this(maxDepth, rootBudget, playerTickBudget, hitsPerTargetTick, queueCap, rootExpiry, combatLinger, assistWindow, hurtLinkWindow,
-                resistanceFloor, summonCap, creativeFree, resistanceCeiling, playerResistanceCeiling, rounding, 8, Breaks.DEFAULTS, 99, PHYSICAL);
+                resistanceFloor, summonCap, creativeFree, resistanceCeiling, playerResistanceCeiling, rounding, 8, Breaks.DEFAULTS, 99, PHYSICAL,
+                BOLT_CAP);
     }
 
     /** The twelve settings of the first version; the clamp's ceilings at their defaults. */
@@ -76,31 +80,37 @@ public record Settings(int maxDepth, int rootBudget, int playerTickBudget, int h
     public Settings withMaxDepth(final int depth) {
         return new Settings(depth, rootBudget, playerTickBudget, hitsPerTargetTick, queueCap, rootExpiry, combatLinger, assistWindow,
                 hurtLinkWindow, resistanceFloor, summonCap, creativeFree, resistanceCeiling, playerResistanceCeiling, rounding, creatureTickBudget, breaks,
-                physicalCeiling, physicalElements);
+                physicalCeiling, physicalElements, boltCap);
     }
 
     public Settings withRounding(final Rounding r) {
         return new Settings(maxDepth, rootBudget, playerTickBudget, hitsPerTargetTick, queueCap, rootExpiry, combatLinger, assistWindow,
                 hurtLinkWindow, resistanceFloor, summonCap, creativeFree, resistanceCeiling, playerResistanceCeiling, r, creatureTickBudget, breaks,
-                physicalCeiling, physicalElements);
+                physicalCeiling, physicalElements, boltCap);
     }
 
     public Settings withBreaks(final Breaks b) {
         return new Settings(maxDepth, rootBudget, playerTickBudget, hitsPerTargetTick, queueCap, rootExpiry, combatLinger, assistWindow,
                 hurtLinkWindow, resistanceFloor, summonCap, creativeFree, resistanceCeiling, playerResistanceCeiling, rounding, creatureTickBudget, b,
-                physicalCeiling, physicalElements);
+                physicalCeiling, physicalElements, boltCap);
     }
 
     public Settings withCreatureTickBudget(final int budget) {
         return new Settings(maxDepth, rootBudget, playerTickBudget, hitsPerTargetTick, queueCap, rootExpiry, combatLinger, assistWindow,
                 hurtLinkWindow, resistanceFloor, summonCap, creativeFree, resistanceCeiling, playerResistanceCeiling, rounding, budget, breaks,
-                physicalCeiling, physicalElements);
+                physicalCeiling, physicalElements, boltCap);
     }
 
     public Settings withPhysical(final int ceiling, final Set<ResourceLocation> elements) {
         return new Settings(maxDepth, rootBudget, playerTickBudget, hitsPerTargetTick, queueCap, rootExpiry, combatLinger, assistWindow,
                 hurtLinkWindow, resistanceFloor, summonCap, creativeFree, resistanceCeiling, playerResistanceCeiling, rounding, creatureTickBudget, breaks,
-                ceiling, elements);
+                ceiling, elements, boltCap);
+    }
+
+    public Settings withBoltCap(final int most) {
+        return new Settings(maxDepth, rootBudget, playerTickBudget, hitsPerTargetTick, queueCap, rootExpiry, combatLinger, assistWindow,
+                hurtLinkWindow, resistanceFloor, summonCap, creativeFree, resistanceCeiling, playerResistanceCeiling, rounding, creatureTickBudget, breaks,
+                physicalCeiling, physicalElements, most);
     }
 
     /** The ceiling a combatant's resistance is held to: a player's own, else the creatures'. */
