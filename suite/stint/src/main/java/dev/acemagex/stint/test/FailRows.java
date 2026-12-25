@@ -33,8 +33,9 @@ final class FailRows {
     private static boolean listening;
     /** A failed stint's key and the translation key of what was said of it. */
     private static final Map<String, String> SAID = new HashMap<>();
-    /** Asked as a stint fails, while its piece still stands: its remains can take that away. */
-    private static Runnable onFailed;
+    private static final Runnable NONE = () -> { };
+    /** Run once, as the next stint fails, while its piece still stands: its remains can take that away. Later rows fail stints too. */
+    private static Runnable onFailed = NONE;
 
     private FailRows() {
     }
@@ -46,7 +47,7 @@ final class FailRows {
         return true;
     }
 
-    /** Has every failure from now on heard, and this run as each is told. */
+    /** Has every failure from now on heard, and this run as the next one is told. */
     static void listen(final Runnable then) {
         SAID.clear();
         onFailed = then;
@@ -55,7 +56,9 @@ final class FailRows {
         NeoForge.EVENT_BUS.addListener(StintEndedEvent.class, e -> {
             if (e.reason() != StintEndReason.FAILED) return;
             SAID.put(e.record().identity().asKey(), key(e.detail()));
-            onFailed.run();
+            final Runnable then = onFailed;
+            onFailed = NONE;
+            then.run();
         });
     }
 
@@ -69,7 +72,7 @@ final class FailRows {
     }
 
     private static String work(final ServerLevel level, final String row, final BlockPos pos) {
-        listen(() -> { });
+        listen(NONE);
         final FakePlayer p = CraftRows.player(level, pos);
         final Optional<Rec> failed = begin(level, p, pos);
         if (failed.isEmpty()) return "no stint began";
