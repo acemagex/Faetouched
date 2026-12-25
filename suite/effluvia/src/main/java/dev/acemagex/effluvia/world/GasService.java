@@ -98,6 +98,7 @@ public final class GasService {
         bus.addListener(EventPriority.LOWEST, BlockEvent.EntityPlaceEvent.class, this::blockChanged);
         bus.addListener(EventPriority.LOWEST, ExplosionEvent.Detonate.class, this::exploded);
         Wakes.sink((level, pos) -> of(level).wake(pos.getX(), pos.getY(), pos.getZ(), level.getGameTime()));
+        Wakes.goneSink((level, pos) -> of(level).cloudGone(pos.getX(), pos.getY(), pos.getZ()));
         Insides.sink((cloud, entity) -> running().effects.inside(cloud, entity));
     }
 
@@ -109,7 +110,7 @@ public final class GasService {
         }
         final Running now = running();
         final GasLevel made = new GasLevel(cells(level, now), around(level, now), now.rules, level.dimension().location().toString(),
-                level.getMinBuildHeight(), level.getMaxBuildHeight() - 1, level.dimensionType().ultraWarm());
+                level.getMinBuildHeight(), level.getMaxBuildHeight() - 1, level.dimensionType().ultraWarm(), Gradings.current());
         levels.put(level, made);
         return made;
     }
@@ -223,19 +224,25 @@ public final class GasService {
             // Fetched anew each time, as ChunkTables asks. One on its way out is not there: it is saved with its last table.
             final LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(at), ChunkPos.getZ(at));
             if (chunk != null) {
-                ChunkTables.write(chunk, GasTable.of(gas.waitingIn(at)));
+                ChunkTables.write(chunk, GasTable.of(gas.waitingIn(at), gas.gradesIn(at)));
                 i.remove();
             }
         }
     }
 
-    /** No block may be read here: the chunks beside this one may still be being made. */
+    /** No block of another chunk may be read here: the chunks beside this one may still be being made. */
     private void chunkLoaded(final ChunkEvent.Load e) {
         if (e.getLevel() instanceof final ServerLevel level && e.getChunk() instanceof final LevelChunk chunk) {
             sensing.loaded(level, chunk.getPos());
             final GasTable table = ChunkTables.read(chunk);
             if (!table.isEmpty()) {
                 table.forEach(chunk.getPos().x, chunk.getPos().z, of(level)::restore);
+                // Of this chunk alone, which is made. A cloud taken away while the game did not run this has left its grade behind.
+                table.grades().forEach(chunk.getPos().x, chunk.getPos().z, (pos, grade) -> {
+                    if (chunk.getBlockState(BlockPos.of(pos)).getBlock() instanceof CloudBlock) {
+                        of(level).restoreGrade(pos, grade);
+                    }
+                });
             }
         }
     }

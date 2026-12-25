@@ -21,10 +21,10 @@ public final class Collecting {
 
     /** The collector's tank, a layer at a time. */
     public interface Tank {
-        /** Whether a layer of this gas would go in now. */
-        boolean takes(int gas);
+        /** Whether a layer of this gas and this grade would go in now. */
+        boolean takes(int gas, Object grade);
 
-        void add(int gas);
+        void add(int gas, Object grade);
     }
 
     /**
@@ -64,8 +64,10 @@ public final class Collecting {
             final int atY = y + Pos.DY[a];
             final int atZ = z + Pos.DZ[a];
             final int cell = level.cellAt(atX, atY, atZ);
-            if (cell >= 0 && wants(tank, only, CellAccess.gasOf(cell)) && level.take(atX, atY, atZ, 1, now) == 1) {
-                tank.add(CellAccess.gasOf(cell));
+            // Asked before the layer is taken: with the last one the cell forgets it.
+            final Object grade = level.gradeAt(atX, atY, atZ);
+            if (cell >= 0 && wants(tank, only, CellAccess.gasOf(cell), grade) && level.take(atX, atY, atZ, 1, now) == 1) {
+                tank.add(CellAccess.gasOf(cell), grade);
             }
         }
         for (int a = 0; a < 6; a++) {
@@ -76,15 +78,15 @@ public final class Collecting {
     private static void drawFromBlock(final GasLevel level, final int x, final int y, final int z, final Tank tank, final int only,
                                       final List<Source> sources, final DoubleSupplier random) {
         for (final Source s : sources) {
-            if (wants(tank, only, s.gas) && level.around.matches(x, y, z, s.block) && random.getAsDouble() < s.chance
+            if (wants(tank, only, s.gas, null) && level.around.matches(x, y, z, s.block) && random.getAsDouble() < s.chance
                     && s.when.stream().allMatch(c -> level.around.holds(x, y, z, c))) {
-                tank.add(s.gas);
+                tank.add(s.gas, null);
                 return;
             }
         }
     }
 
-    private static boolean wants(final Tank tank, final int only, final int gas) {
-        return (only == ANY || only == gas) && tank.takes(gas);
+    private static boolean wants(final Tank tank, final int only, final int gas, final Object grade) {
+        return (only == ANY || only == gas) && tank.takes(gas, grade);
     }
 }

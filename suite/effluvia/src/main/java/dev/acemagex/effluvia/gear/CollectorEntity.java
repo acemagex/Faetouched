@@ -3,6 +3,7 @@ package dev.acemagex.effluvia.gear;
 import dev.acemagex.effluvia.engine.Collecting;
 import dev.acemagex.effluvia.engine.GasLevel;
 import dev.acemagex.effluvia.world.GasService;
+import dev.acemagex.effluvia.world.Gradings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,7 +22,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
@@ -31,7 +31,7 @@ public final class CollectorEntity extends BlockEntity implements MenuProvider {
     /** 32 layers. */
     static final int CAPACITY = 4000;
 
-    private final FluidTank tank = new FluidTank(CAPACITY, this::isGas) {
+    private final GasTank tank = new GasTank(CAPACITY, this::isGas, this::getLevel) {
         @Override
         protected void onContentsChanged() {
             setChanged();
@@ -114,17 +114,18 @@ public final class CollectorEntity extends BlockEntity implements MenuProvider {
         final GasLevel gas = GasService.INSTANCE.of(in);
         Collecting.turn(gas, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), new Collecting.Tank() {
             @Override
-            public boolean takes(final int number) {
-                return tank.fill(layer(number), IFluidHandler.FluidAction.SIMULATE) == GasLevel.LAYER_MB;
+            public boolean takes(final int number, final Object grade) {
+                return fill(number, grade, IFluidHandler.FluidAction.SIMULATE) == GasLevel.LAYER_MB;
             }
 
             @Override
-            public void add(final int number) {
-                tank.fill(layer(number), IFluidHandler.FluidAction.EXECUTE);
+            public void add(final int number, final Object grade) {
+                fill(number, grade, IFluidHandler.FluidAction.EXECUTE);
             }
 
-            private FluidStack layer(final int number) {
-                return new FluidStack(gear.fluids().get(number), GasLevel.LAYER_MB);
+            private int fill(final int number, final Object grade, final IFluidHandler.FluidAction action) {
+                final FluidStack layer = new FluidStack(gear.fluids().get(number), GasLevel.LAYER_MB);
+                return tank.fill(layer, Gradings.current().intoTank(grade, layer), action);
             }
         }, only(gear), gear.sources(), in.getRandom()::nextDouble, now);
     }

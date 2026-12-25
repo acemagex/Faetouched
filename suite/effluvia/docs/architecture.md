@@ -19,10 +19,11 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 |---|---|
 | `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, `collector`, `blankFilter` and `imprintedFilter` make the [gear](gear.md), and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file |
 | `compat/kubejs/` | The object `Effluvia` in server scripts, with those four; its [typings](../typings/effluvia.d.ts) |
+| `compat/qualia/` | Qualia's [values of gas](values.md), loaded only with Qualia |
 | `cloud/` | The block, its face hiding (`CloudFaces`), the wakes it gives (`Wakes`) and whom it tells of who is inside (`Insides`) |
 | `engine/` | The [engine](engine.md), with `CellAccess` and `Surroundings`, which it works through: no Minecraft types, so it runs in a plain test |
 | `data/` | What the [data files](data-formats.md) say (`Definitions`) and their reader, which asks the game for names only through `GameNames` |
-| `world/` | What runs it all (`GasService`), what gas does to a living thing inside it (`CloudEffects`), `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable`, `ChunkTables`), and the loading of data files (`GasData`) |
+| `world/` | What runs it all (`GasService`), what gas does to a living thing inside it (`CloudEffects`), `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable` with its `GradeTable`, `ChunkTables`), who knows the [values of gas](values.md) (`Gradings`), and the loading of data files (`GasData`) |
 | `gear/` | [Collectors, filters, detectors and sensors](gear.md); what a mask keeps off is in `CloudEffects` |
 | `rig/` | The [test rig](testing.md#the-test-rig): what stands where (`RigPlan`, `Chamber`, on ids alone, so a plain test runs every chamber), its builder (`Rig`) and its commands |
 | `client/` | The translucent layer and the tint of every registered cloud block, and the collector's screen |
@@ -34,9 +35,9 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 | Event | What it does |
 |---|---|
-| End of the server tick | Takes up a new data load, sorts the chunks, ticks the engine, then sensors and detectors, writes the table of each chunk whose waiting cells changed |
+| End of the server tick | Takes up a new data load, sorts the chunks, ticks the engine, then sensors and detectors, writes the table of each chunk whose waiting cells or values changed |
 | Start of the server tick, server stopping | Writes those tables again: players' packets come in between two ticks |
-| Chunk loaded, unloaded | Puts the cells of its table back to wait, reading no block; lets go of all that waits there |
+| Chunk loaded, unloaded | Puts the cells of its table back to wait, and the values back on its clouds, reading no other chunk; lets go of all that waits there |
 | Block broken by a player, or placed by an entity | Wakes all gas whose next move could differ, also gas that does not touch the block |
 | Explosion | `GasLevel.exploded`; the cells it gives back are taken out of the blast |
 
@@ -50,7 +51,7 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 `GasMedium` (`effluvia:gas`) answers [Heddle's medium interface](../../heddle/docs/medium.md), so another mod emits and reads gas without naming Effluvia.
 
 - **Emitting** takes whole layers of 125 mB into the cell, then the cell ahead of it, then its four sides. The rest stays with the emitter. A fluid that is no gas here is refused.
-- **Reading** gives the cell's gas as its fluid, with `stored` false: a cell keeps no data of a stack.
+- **Reading** gives the cell's gas as its fluid, with `stored` false. Of a stack's data a cell keeps [Qualia's values](values.md) and nothing else.
 - **`simulating`** says yes where chunks tick, if Effluvia runs any gas at all.
 - **It registers only where a cloud block of Effluvia's exists.** Heddle asks a Java engine instead of a script engine, for the whole run, so beside a pack script that still runs its own clouds this one would refuse every gas.
 
@@ -74,7 +75,7 @@ A cloud reports a change to `Wakes`, and so to the engine, when it is placed, wh
 
 ## The Gas Table
 
-`effluvia:gas` is a chunk attachment: the cells that wait for an update in rising order, and the game time each is due. A listed cell with no cloud is to be ignored on load.
+`effluvia:gas` is a chunk attachment: the cells that wait for an update in rising order, the game time each is due, and the [values](values.md#saving) of gas that is not plain. A listed cell with no cloud is to be ignored on load.
 
 **Three rules, because C2ME writes an unloading chunk's attachments on another thread, reading them live:**
 
@@ -82,4 +83,4 @@ A cloud reports a change to `Wakes`, and so to the engine, when it is placed, wh
 2. The attachment is never removed. An emptied table stays attached and is left out of the save. Removing it could break the write in progress, and NeoForge then logs the error and drops the chunk's attachments.
 3. A table is written only to a chunk just fetched from its level, never to one kept from an earlier tick. Replacing a table is safe at any moment, but putting in the first one during that write breaks it as removing one does.
 
-Writing the table every tick is cheap: about 1 microsecond for a chunk with 64 waiting cells, 17 for 1,024 and 75 for 4,096 (plain Java, outside the game; the row `tablecost` times it in the game), against 2 to 4 milliseconds for 1,000 moves of cloud blocks. The cells are put in order by counting them (`GasTable.ranks`): sorting took six times as long. So the service writes the table of each changed chunk at the end of every tick, and does not wait for the chunk to save. Do not listen to `ChunkDataEvent.Save` for that: C2ME checks for listeners of that event and saves differently when there is one.
+Writing the table every tick is cheap: about 1 microsecond for a chunk with 64 waiting cells, 17 for 1,024 and 75 for 4,096 (plain Java, outside the game; the row `tablecost` times it in the game), against 2 to 4 milliseconds for 1,000 moves of cloud blocks. Cells with a [grade](values.md) are put in order and compared too, those at rest included. The order comes from counting the cells (`GasTable.ranks`): sorting took six times as long. So the service writes the table of each changed chunk at the end of every tick, and does not wait for the chunk to save. Do not listen to `ChunkDataEvent.Save` for that: C2ME checks for listeners of that event and saves differently when there is one.

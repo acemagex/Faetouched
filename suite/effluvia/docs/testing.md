@@ -17,7 +17,7 @@ depends_on:
 
 ## Plain Tests
 
-`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `GearTest` covers the collector's turn, a sensor's reading and what a look meets. The rig's test runs each of its chambers for the pack's gases with the real engine, shut and then opened: the rule on the sign fires, and of two gases the denser gets under the other. Two that react, settle or change by themselves need only not end upside down. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
+`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `GearTest` covers the collector's turn, a sensor's reading and what a look meets. `GradeTest` lets two gases pass and mix in a room with walls and holds amount times value to what it was at the start; `GradeTableTest` covers the saved form. The rig's test runs each of its chambers for the pack's gases with the real engine, shut and then opened: the rule on the sign fires, and of two gases the denser gets under the other. Two that react, settle or change by themselves need only not end upside down. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
 
 ## Server Rows
 
@@ -41,6 +41,7 @@ depends_on:
 | `chain` | A blast clears a cloud and spares three that explode, and each goes off by itself |
 | `keep` | A data load gives the level new rules and keeps the cell that waits |
 | `medium` | Another mod hands gas in and reads it back through Heddle: whole layers only, and asking changes nothing |
+| `values` | Gas put in through Heddle brings its [value](values.md), mixes, and takes it into a tank, which mixes and is saved to the fraction |
 | `api` | A script's way in: gas goes in, is read and is taken by its id, and an unknown id is refused |
 | `rig` | A chamber of the test rig keeps its gas asleep, reacts once opened, and is cleared; the next build takes it away; a rig that is gone is left alone |
 | `throwing` | Gas is written beside a block that throws, also where some of it is taken first, and a listener throws at a vibration |
@@ -53,7 +54,9 @@ depends_on:
 | `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
 | `data` | A reload reads the test files again, and each wrong one is left out for the right reasons |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
-| `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart |
+| `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart. Both clouds keep their value |
+
+`values` and `save` work with a stand-in for Qualia, whose place Qualia takes where it is installed: run both once with Qualia as another `--extra-mod`.
 
 Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run always fails two of the tool's own checks: C2ME's client mixins ask for client classes on a server, and it lists its nested mods.
 
