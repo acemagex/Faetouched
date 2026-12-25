@@ -255,7 +255,8 @@ final class BeginRows {
     private static String chosen(final ServerLevel level, final BlockPos pos) {
         final int n = Workpiece.RESOLUTION;
         try {
-            Patterns.save(PatternConfig.path(), PATTERN, Carving.guide(n, n, n, n, List.of(new int[] {7, 1, 7, 9, 13, 9}), new IntArrayList()), Map.of(), true);
+            // a pattern file is always two blocks tall, whatever piece it is for
+            Patterns.save(PatternConfig.path(), PATTERN, Carving.guide(n, n, 2 * n, n, List.of(new int[] {7, 1, 7, 9, 13, 9}), new IntArrayList()), Map.of(), true);
         } catch (final Patterns.Refused ex) {
             return "the pattern was not saved: " + ex.getMessage();
         }
