@@ -391,13 +391,17 @@ test('modNames: a name that is a Heddle rule passes in a creature\'s tree too, a
     'cantrip:bolt': [tree],                                                       // a piece of a spell, no rule
     '#cantrip:cut_gem': [tree],                                                   // a registry tag
     'cantrip:learn_spell': [tree, 'kubejs/server_scripts/a.js'],                  // named in a script too
-    'cantrip:make_staff': ['kubejs/data/faetouched/qualia/instinct/a.json'],      // another mod's
-    'cantrip:carve_glyph': ['kubejs/data/faetouched/recipe/instinct.json'],       // no data file of a mod that takes rules
+    'cantrip:make_staff': ['kubejs/data/faetouched/qualia/instinct/a.tree.json'], // another mod's
+    'cantrip:cut_gem': ['kubejs/data/faetouched/instinct/leshy.body.json'],       // a file of Instinct's that takes no rule
+    'cantrip:carve_glyph': ['kubejs/data/faetouched/recipe/a.tree.json'],         // no file of a mod at all
   };
   const packIds = new Map(Object.entries(cases).map(([id, files]) => [id, new Set(files)]));
   const run = (names) => h.resolveIds(packIds, { ids: new Set(), tags: new Set() }, new Set(['cantrip']), new Set(), [], [], names);
   assert.deepStrictEqual(run(modNames()).byMod.map((u) => u.id), ['cantrip:broken', 'cantrip:give_status']);
   assert.deepStrictEqual(run(modNames()).unresolved.map((u) => u.id), Object.keys(cases).slice(2));
+  const left = h.resolveIds(packIds, { ids: new Set(), tags: new Set() }, new Set(['instinct']), new Set(['cantrip']), [], [], modNames());
+  assert.deepStrictEqual(left.byMod, [], 'with Cantrip left out nobody knows its rules, though Instinct reads the tree');
+  assert.deepStrictEqual(left.dropped.map((u) => u.id), Object.keys(cases));
   const { rules, ...without } = modNames().cantrip;
   assert.deepStrictEqual(run({ cantrip: without }).byMod, [], 'the control: with no rules named none of them passes');
 });
@@ -408,7 +412,8 @@ test('packParts: what the pack writes for such a mod is known by its file, and o
   const files = [status, 'datapacks/x/data/other/cantrip/spell/deep/s9.json', 'kubejs/data/faetouched/cantrip/notes/n.json', 'kubejs/data/faetouched/recipe/gored_soup.json', 'kubejs/server_scripts/a.js'];
   const parts = h.packParts(view(files), modNames());
   assert.deepStrictEqual([...parts.get('cantrip')].sort(), ['faetouched:gored', 'other:deep/s9']);
-  const run = (id, where, p = parts) => h.resolveIds(new Map([[id, new Set(where)]]), { ids: new Set(), tags: new Set() }, new Set(['faetouched', 'other']), new Set(), [], [], modNames(), p).byMod.length === 1;
+  const all = (id, where, p, there) => h.resolveIds(new Map([[id, new Set(where)]]), { ids: new Set(), tags: new Set() }, new Set(['faetouched', 'other', ...there]), new Set(), [], [], modNames(), p);
+  const run = (id, where, p = parts) => all(id, where, p, ['cantrip']).byMod.length === 1;
   assert.ok(run('faetouched:gored', [tree]));
   assert.ok(run('faetouched:gored', [tree, 'kubejs/data/faetouched/cantrip/spell/s1.json']));
   assert.ok(!run('faetouched:goerd', [tree]), 'misspelt');
@@ -416,6 +421,8 @@ test('packParts: what the pack writes for such a mod is known by its file, and o
   assert.ok(!run('faetouched:gored', [tree, 'kubejs/data/faetouched/recipe/gored_soup.json']), 'in a recipe it would be an item');
   assert.ok(!run('faetouched:gored', ['kubejs/server_scripts/a.js']));
   assert.ok(!run('#faetouched:gored', [tree]));
+  const left = all('faetouched:gored', [tree], parts, []);
+  assert.deepStrictEqual([left.byMod.length, left.dropped.length, left.unresolved.length], [0, 1, 0], 'with Cantrip left out it is not checked, and the run says so');
 });
 
 test('modNames: Cantrip\'s lists are the ones its source has (B-212)', () => {

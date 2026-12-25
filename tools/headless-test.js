@@ -1618,13 +1618,14 @@ function findVanillaDataJar(serverDir) {
 // modNames lists, under the mod's namespace, the names it knows and the folders below data/<any namespace>/<mod>/ it
 // reads. The ID must be one of those names, not a #tag, and every file naming it must lie in one of those folders. A
 // misspelt name, a script and a folder the mod never opens are all judged like any other ID.
-// Its "rules" are those of its names that are types of Heddle rules, and the mods whose files (data/<any
-// namespace>/<that mod>/) take such rules: there these names pass too, and no other of its names does.
-function isModName(id, files, modNames) {
+// Its "rules" are those of its names that are types of Heddle rules, and the files of other mods that take such rules
+// (mod -> how their names end): there these names pass too, and no other of its names does. Not where the mod itself is
+// left out of the run (`namespaces`: those the server knows): the other mod still reads the file, and nobody the rule.
+function isModName(id, files, modNames, namespaces) {
   const ns = namespaceOf(id);
   const mod = modNames[ns];
   if (!mod || id.startsWith('#') || !mod.names.includes(id.slice(ns.length + 1))) return false;
-  const rule = Boolean(mod.rules) && mod.rules.names.includes(id.slice(ns.length + 1));
+  const rule = Boolean(mod.rules) && namespaces.has(ns) && mod.rules.names.includes(id.slice(ns.length + 1));
   return files.every((f) => inFolderOf(f, ns, mod) || (rule && takesRulesOf(f, mod)));
 }
 
@@ -1637,7 +1638,7 @@ function dataPlace(file) {
 }
 
 const inFolderOf = (file, name, mod) => { const p = dataPlace(file); return Boolean(p) && p.mod === name && mod.folders.includes(p.folder) && p.rest !== ''; };
-const takesRulesOf = (file, mod) => { const p = dataPlace(file); return Boolean(p) && Boolean(mod.rules) && mod.rules.mods.includes(p.mod); };
+const takesRulesOf = (file, mod) => { const p = dataPlace(file); return Boolean(p) && Boolean(mod.rules) && (mod.rules.files[p.mod] || []).some((end) => file.endsWith(end)); };
 
 // The parts the pack itself writes for each mod of modNames, a file each, which no registry holds either: mod -> their
 // IDs. kubejs/data/faetouched/cantrip/status/gored.json is faetouched:gored.
@@ -1650,9 +1651,11 @@ function packParts(view, modNames = {}) {
   return out;
 }
 
-// Whether an ID is such a part, named only where that mod's names may stand: in its own folders, and where its rules do.
-function isModPart(id, files, modNames, parts) {
-  return [...parts].some(([name, ids]) => ids.has(id) && files.every((f) => inFolderOf(f, name, modNames[name]) || takesRulesOf(f, modNames[name])));
+// The mod whose part an ID is, if it is named only where that mod's names may stand: in its own folders, and where its
+// rules do. Undefined for any other. A part of the wrong kind, a spell where a status belongs, is not seen here.
+function partOf(id, files, modNames, parts) {
+  const it = [...parts].find(([name, ids]) => ids.has(id) && files.every((f) => inFolderOf(f, name, modNames[name]) || takesRulesOf(f, modNames[name])));
+  return it && it[0];
 }
 
 // Sorts each ID the pack writes into: known to the server, from a mod left
@@ -1662,7 +1665,8 @@ function isModPart(id, files, modNames, parts) {
 // they must resolve like any other ID. (B-092's C1 test names faetouched:testlab in full, as the runner does, and
 // every run without --test-world then failed this check; B-094.)
 // modNames: the file's modNames. It comes before the left-out mods, so a branch's own jar of such a mod (--drop-mod and
-// --extra-mod) has its names counted too. parts: packParts of the same pack.
+// --extra-mod) has its names counted too. parts: packParts of the same pack; those of a mod that is not in the run go
+// with what is left out.
 function resolveIds(packIds, known, namespaces, droppedIds, ignore, testWorldOnly = [], modNames = {}, parts = new Map()) {
   const out = { resolved: 0, unresolved: [], dropped: [], notIds: [], ignored: [], testWorldOnly: [], byMod: [] };
   for (const [id, files] of packIds) {
@@ -1672,8 +1676,8 @@ function resolveIds(packIds, known, namespaces, droppedIds, ignore, testWorldOnl
     if (ignore.includes(id) || ignore.includes(bare)) out.ignored.push({ id, files: where });
     else if (id.startsWith('#') ? known.tags.has(bare) : known.ids.has(bare) || known.tags.has(bare)) out.resolved++;
     else if (testWorldOnly.includes(bare)) out.testWorldOnly.push({ id, files: where });
-    else if (isModName(id, where, modNames) || isModPart(id, where, modNames, parts)) out.byMod.push({ id, files: where });
-    else if (droppedIds.has(ns)) out.dropped.push({ id, files: where });
+    else if (isModName(id, where, modNames, namespaces) || namespaces.has(partOf(id, where, modNames, parts))) out.byMod.push({ id, files: where });
+    else if (droppedIds.has(ns) || partOf(id, where, modNames, parts)) out.dropped.push({ id, files: where });
     else if (!namespaces.has(ns)) out.notIds.push({ id, files: where });
     else out.unresolved.push({ id, files: where });
   }
