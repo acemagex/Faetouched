@@ -251,6 +251,11 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
         return EnumSet.of(OnFail.COUNT_AS_MISSED, OnFail.END_WITH_SCORE, OnFail.FAIL_STINT);
     }
 
+    @Override
+    public Component failText(final Settings settings) {
+        return Component.translatable("stint.failed.carve");
+    }
+
     // ---- the workpiece at each resolution --------------------------------------------------------------------------
 
     /** What the step carves: the grid (the block entity's own at 16, a fresh one from the members at 1), its guide, its place. */
