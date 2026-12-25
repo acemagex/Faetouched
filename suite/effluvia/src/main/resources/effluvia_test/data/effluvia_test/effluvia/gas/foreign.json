@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "cloud": "minecraft:snow",
+  "fluid": "minecraft:flowing_water",
+  "density": 500,
+  "interval": 4
+}

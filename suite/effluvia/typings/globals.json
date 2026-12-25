@@ -1,0 +1,7 @@
+{
+  "$comment": "Read by tools/suite-typings.js: the KubeJS globals this mod binds, each with the interface of typings/effluvia.d.ts it is checked against. No test world script calls them yet: name them in callsChecked once one does.",
+  "server": {
+    "Effluvia": "EffluviaServerBinding"
+  },
+  "callsChecked": []
+}

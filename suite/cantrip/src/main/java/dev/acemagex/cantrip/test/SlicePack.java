@@ -21,5 +21,8 @@ public final class SlicePack {
         if (e.getPackType() != PackType.SERVER_DATA) return;
         e.addPackFinders(ResourceLocation.fromNamespaceAndPath("cantrip", "cantrip_slice"), PackType.SERVER_DATA,
                 Component.literal("Cantrip's vertical slice (test data)"), PackSource.BUILT_IN, true, Pack.Position.TOP);
+        // What only the server's rows need, apart from the slice, whose files are counted by tests and copied into the pack.
+        e.addPackFinders(ResourceLocation.fromNamespaceAndPath("cantrip", "cantrip_rows"), net.minecraft.server.packs.PackType.SERVER_DATA,
+                Component.literal("Cantrip's own server rows (test data)"), PackSource.BUILT_IN, true, Pack.Position.TOP);
     }
 }

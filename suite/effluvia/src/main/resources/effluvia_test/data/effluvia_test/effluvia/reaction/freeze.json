@@ -12,5 +12,8 @@
   "result": {
     "block": "minecraft:ice",
     "at": "partner"
+  },
+  "rig": {
+    "fluid": "minecraft:water"
   }
 }
