@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 342,
-  "total_kb": 2207.3,
+  "total_kb": 2208.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -10,9 +10,9 @@
       "summary": "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 5144,
-      "kb": 5,
+      "updated": "2026-12-24",
+      "bytes": 5304,
+      "kb": 5.2,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java",
@@ -163,9 +163,9 @@
       "summary": "Worldgen performance, Unium Dynamic Trees distant previews, dormant C2ME OpenCL translators, and 3 parked Lithostitched/surface fixes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6843,
-      "kb": 6.7,
+      "updated": "2026-12-24",
+      "bytes": 7633,
+      "kb": 7.5,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/c2me/**",
