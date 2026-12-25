@@ -93,7 +93,8 @@ public final class Scene {
 
     private void end(final String line) {
         over = true;
-        after.forEach(Runnable::run);
+        // the last thing changed is put back first
+        after.reversed().forEach(Runnable::run);
         LOG.info("[handandhearth-test] {} {}", row, line);
     }
 

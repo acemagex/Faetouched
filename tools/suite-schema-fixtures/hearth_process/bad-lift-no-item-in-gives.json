@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "at": [
+    "mypack:vat"
+  ],
+  "takes": {
+    "items": [
+      {
+        "item": "mypack:flax"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "name": "wet",
+      "lift": {
+        "right": {
+          "gives": [
+            {
+              "count": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -35,9 +35,9 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 
 ## What a player is told
 
-- **Beside the block it is about, short, and never behind anything**, as the author wants [words in the world](../../gameplay/diegetic-ui/index.md): why a log can't be carved, that a log wants stripping first, that a staff is carved free or a glyph is on it. The words stand at the reader's right for four seconds. They are a text only that player's client is told of, so nothing of them is in the world. If that fails they are over the hotbar, and the log says so once.
+- **Beside the block it is about, short, and never behind anything**, as the author wants [words in the world](../../gameplay/diegetic-ui/index.md): why a log can't be carved, that a log wants stripping first, that the line is to be followed with the right button held, that a staff is carved free or a glyph is on it. The words stand at the reader's right for four seconds. They are a text only that player's client is told of, so nothing of them is in the world. If that fails they are over the hotbar, and the log says so once.
 - **A sound** for the finished staff, the finished glyph and the learned cut: the game's own, as placeholders (`SM_DONE` in the server script).
-- **The staff in the tracing table** floats above it, for everyone near, until it comes back. It is one `item_display` with the tag `faetouched_staff_making`, asked of Stint's record, so a staff left there stays in sight, also after a restart.
+- **The staff in the tracing table** floats above it, for everyone near, until it comes back. It is one `item_display` with the tag `faetouched_staff_making`, asked of Stint's record, so a staff left there stays in sight, also after a restart. Its word and it go when the stint ends.
 - **The recipe viewer** has a page for the tool, the table, the study, the workstation, the staff and the broken staff (`client_scripts/faetouched_staff_making.js`).
 - **Over the hotbar** stands what Stint and Cantrip say themselves: a step's `reason`, the learned cut, the size of a chip.
 
@@ -54,7 +54,7 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 
 ## What it does not do yet
 
-- **Nothing by the stave or the line says how to work it:** sneak and turn the wheel for larger chips, the second press that begins to trace. The recipe viewer's pages do. Saying it at the work is Stint's, for every craft at once.
+- **Nothing by the stave says how to work it:** sneak and turn the wheel for larger chips, a right-click to go on after leaving it. The recipe viewer's page does. Stint says both beside the piece from 0.22.0 on, for every craft, and takes the pack's own words for a slip there (`fail_text`).
 - **A staff left in the tracing table is anyone's.** A line begun and left keeps the staff in the table. The next player can finish the line and is given the staff, or breaks the table and picks it up.
 - **The wood is plain before Stint `0.19.0`.** The sequence reads the log by the name `placed_from`, which older versions do not know: Cantrip then makes a plain staff and says so once in the server's log.
 - **One shape, one glyph, one cut.** Choosing is the staff workshop's work. `stave_2` has a pattern and no way to be picked.
@@ -71,7 +71,7 @@ The looks are the game's own textures, named in the models. No texture file is a
 ## To replace or remove it
 
 - **Another shape:** save a pattern with Stint's editor and name it in the frame's file and in `SM_PATTERN`.
-- **All of it:** delete the three scripts named `faetouched_staff_making.js`, the folders `stint/sequence/staff/` and `stint/target/staff/`, the blockstates, models and loot tables of `cantrip_tracing_table` and `cantrip_study`, the model of `cantrip_carving_tool`, their lines in `en_us.json`, the axe tag and `extra-ids-cantrip.txt`, the broken staff in `data/neoforge/data_maps/item/furnace_fuels.json`, and test C3 with its words in `test_world/modules.js`. The patterns stay: the two frames name them.
+- **All of it:** delete the three scripts named `faetouched_staff_making.js`, the folders `stint/sequence/staff/` and `stint/target/staff/`, the blockstates, models and loot tables of `cantrip_tracing_table` and `cantrip_study`, the model of `cantrip_carving_tool`, their lines in `en_us.json`, the axe tag and `extra-ids-cantrip.txt`, the names `faetouched:staff/…`, `carries_one` and `staff_making` in `tools/headless-test.d/cantrip.json`, the broken staff in `data/neoforge/data_maps/item/furnace_fuels.json`, and test C3 with its words in `test_world/modules.js`. The patterns stay: the two frames name them. A staff still shown over a table goes with `/kill @e[type=item_display,tag=faetouched_staff_making]`, where it is loaded.
 
 ## Test
 

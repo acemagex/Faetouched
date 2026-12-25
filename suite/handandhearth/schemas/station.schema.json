@@ -28,6 +28,11 @@
       "default": {},
       "description": "Numbers taken from the surroundings at each look, by name."
     },
+    "colour": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "What a vessel's contents are drawn in while no stage says otherwise. Default: the fluid's own."
+    },
     "pools": {
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/name" },
@@ -35,6 +40,14 @@
       "additionalProperties": { "$ref": "#/$defs/pool" },
       "default": {},
       "description": "Stocks the slots share, by name."
+    },
+    "handles": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "maxProperties": 8,
+      "additionalProperties": { "$ref": "#/$defs/handle" },
+      "default": {},
+      "description": "What a hand does at each handle of a site, by the names its block has for them (checked at load)."
     },
     "levels": {
       "type": "object",
@@ -126,6 +139,68 @@
           "$ref": "#/$defs/pace",
           "default": 0,
           "description": "What it loses by itself each tick, while there is any."
+        },
+        "fills": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/fill" },
+          "description": "What a hand or a machine fills it with. No other pool of the station names the same (checked at load)."
+        }
+      }
+    },
+    "fill": {
+      "type": "object",
+      "required": ["item", "gives"],
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "type": "string",
+          "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "not": { "const": "minecraft:air" },
+          "description": "An item, or # and a tag. The item itself goes before a tag it is in."
+        },
+        "gives": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000000000,
+          "description": "How much is in one: no more than the pool holds (checked at load). One goes in only where all of it fits."
+        },
+        "leaves": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "not": { "const": "minecraft:air" },
+          "description": "The item the player gets back for each. Only a hand can fill with it."
+        }
+      }
+    },
+    "handle": {
+      "type": "object",
+      "required": ["fills", "gives"],
+      "additionalProperties": false,
+      "properties": {
+        "fills": {
+          "$ref": "#/$defs/name",
+          "description": "The pool of this station that a turn fills (checked at load)."
+        },
+        "gives": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000000000,
+          "description": "How much a turn fills it by: no more than the pool holds (checked at load). It goes in as far as there is room."
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 10,
+          "description": "How many ticks a turn takes while the use key is held."
+        },
+        "with": {
+          "type": "string",
+          "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "not": { "const": "minecraft:air" },
+          "description": "What the hand must hold, an item, or # and a tag; it wears by one a turn. Left out, any hand will do."
         }
       }
     },
