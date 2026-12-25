@@ -397,6 +397,8 @@ public final class Readers {
         for (int i = 0; i < steps.size(); i++) {
             final StepDef d = steps.get(i);
             if (d.typeId().equals(dev.acemagex.stint.step.HammerStep.ID) && d.optional()) return err(id, "step " + d.id() + ": a stint:hammer step is required, never optional");
+            // 0.18.0: and a sound step, whose clicks are on the same faces
+            if (d.typeId().equals(dev.acemagex.stint.step.SoundStep.ID) && d.optional()) return err(id, "step " + d.id() + ": a stint:sound step is required, never optional");
             if (d.endedBy().isEmpty()) continue;
             int next = i + 1;
             while (next < steps.size() && steps.get(next).optional()) next++;

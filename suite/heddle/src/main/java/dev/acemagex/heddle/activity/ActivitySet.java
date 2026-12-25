@@ -39,10 +39,22 @@ public final class ActivitySet {
 
     public enum Type { PAUSED, RESUMED, ENDED }
 
-    /** One change: what happened to an activity, what caused it, why it ended, and its owner's own word for that (0.21.0). */
-    public record Event(Type type, Live activity, @Nullable Live by, @Nullable EndReason reason, @Nullable String note) {
+    /** One change: what happened to an activity, what caused it, why it ended, its owner's own word for that (0.21.0), and its {@link Live#changes} then. */
+    public record Event(Type type, Live activity, @Nullable Live by, @Nullable EndReason reason, @Nullable String note, long changes) {
         Event(final Type type, final Live activity, @Nullable final Live by, @Nullable final EndReason reason) {
             this(type, activity, by, reason, null);
+        }
+
+        Event(final Type type, final Live activity, @Nullable final Live by, @Nullable final EndReason reason, @Nullable final String note) {
+            this(type, activity, by, reason, note, activity.changes);
+        }
+
+        /**
+         * Whether this is still so: an owner told of a change earlier in the same list may have begun or ended an activity,
+         * and what that paused, resumed or ended was told at once. An end is always so.
+         */
+        public boolean stands() {
+            return type == Type.ENDED || activity.changes == changes;
         }
     }
 

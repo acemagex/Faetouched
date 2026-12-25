@@ -51,7 +51,11 @@
   { "id": "handandhearth-floods", "watches": ["handandhearth/site-water"], "cmd": "handandhearth test row floods", "waitFor": "\\[handandhearth-test\\] floods ok", "failOn": "\\[handandhearth-test\\] floods FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-grows", "watches": ["handandhearth/site-grows"], "cmd": "handandhearth test row grows", "waitFor": "\\[handandhearth-test\\] grows ok", "failOn": "\\[handandhearth-test\\] grows FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-anchors", "watches": ["handandhearth/site-anchor"], "cmd": "handandhearth test row anchors", "waitFor": "\\[handandhearth-test\\] anchors ok", "failOn": "\\[handandhearth-test\\] anchors FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-stores", "watches": ["handandhearth/stores-told"], "cmd": "handandhearth test row stores", "waitFor": "\\[handandhearth-test\\] stores ok", "failOn": "\\[handandhearth-test\\] stores FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-reaps", "watches": ["handandhearth/site-reaps"], "cmd": "handandhearth test row reaps", "waitFor": "\\[handandhearth-test\\] reaps ok", "failOn": "\\[handandhearth-test\\] reaps FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-shuns-stack", "watches": ["handandhearth/stack-by-hand"], "cmd": "handandhearth test row shuns-stack", "waitFor": "\\[handandhearth-test\\] shuns-stack ok", "failOn": "\\[handandhearth-test\\] shuns-stack FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-shuns-site", "watches": ["handandhearth/site-by-hand"], "cmd": "handandhearth test row shuns-site", "waitFor": "\\[handandhearth-test\\] shuns-site ok", "failOn": "\\[handandhearth-test\\] shuns-site FAIL", "timeoutMin": 2 },
+  { "id": "handandhearth-shuns-vessel", "watches": ["handandhearth/vessel-by-hand"], "cmd": "handandhearth test row shuns-vessel", "waitFor": "\\[handandhearth-test\\] shuns-vessel ok", "failOn": "\\[handandhearth-test\\] shuns-vessel FAIL", "timeoutMin": 2 },
   { "id": "handandhearth-restart-before", "cmd": "handandhearth test row restart-before", "waitFor": "\\[handandhearth-test\\] restart-before ok", "failOn": "\\[handandhearth-test\\] restart-before FAIL", "timeoutMin": 3 },
   { "id": "handandhearth-list", "cmd": "handandhearth list", "waitFor": "7 station\\(s\\), 12 process\\(es\\), 0 file\\(s\\) refused", "timeoutMin": 1 }
 ]

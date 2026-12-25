@@ -3,10 +3,11 @@ title: What Makes the Pack Hitch
 summary: "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 relates_to:
   - reference/research/2026-12-23-performance-profile.md
   - reference/research/2026-12-24-spark-and-thread-ranks.md
+  - reference/research/2026-12-25-frame-limit-and-vsync.md
   - knowledge/lessons/measuring.md
 ---
 
@@ -28,6 +29,8 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 **The common ground is a full computer.** World generation takes every processor it finds. Whatever then waits for a thread of low priority stands still. New land on a busy computer has some ten times the hitches of the same land once it is made.
 
 **The first two made the bad hitches together.** Over new land beside 8 busy threads there were 218 late frames in 40 seconds with both, 2 to 4 with either of them gone, and none without both ([the proof flight](../../reference/research/2026-12-24-spark-and-thread-ranks.md)).
+
+**A steady small stutter is something else.** With the game's own limit of 60 and vsync at once, 11 to 22% of the pictures leave the game too early or too late; with vsync alone 1 to 3% ([measured](../../reference/research/2026-12-25-frame-limit-and-vsync.md)). No count of hitches shows it: a missed refresh takes about 33 ms. Whether it is the stutter seen in play is for the author to test.
 
 ## Not to Blame
 

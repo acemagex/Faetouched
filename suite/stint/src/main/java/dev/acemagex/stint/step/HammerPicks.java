@@ -1,5 +1,6 @@
 package dev.acemagex.stint.step;
 
+import dev.acemagex.heddle.api.PickButton;
 import dev.acemagex.heddle.api.PickEvent;
 import dev.acemagex.heddle.api.PickHandler;
 import dev.acemagex.heddle.api.PickPhase;
@@ -31,7 +32,10 @@ public final class HammerPicks implements PickHandler {
         if (rec.isEmpty()) return;
         final Optional<String> step = step(rec.get());
         if (step.isEmpty()) return;
-        final ActResult res = StintApi.stints().act(event.player(), rec.get().identity(), step.get(), new HammerStep.Blow(r.volume()));
+        // 0.15.0: the use button only rings a wedge, so it never ends the step before the hammer's, as a blow may
+        final boolean tap = r.button() == PickButton.USE;
+        if (tap && rec.get().steps().stream().filter(s -> s.state() == StepState.PENDING).findFirst().filter(s -> s.id().equals(step.get())).isEmpty()) return;
+        final ActResult res = StintApi.stints().act(event.player(), rec.get().identity(), step.get(), new HammerStep.Blow(r.volume(), tap));
         if (res instanceof ActResult.Refused no) event.player().displayClientMessage(no.reason(), true);
     }
 

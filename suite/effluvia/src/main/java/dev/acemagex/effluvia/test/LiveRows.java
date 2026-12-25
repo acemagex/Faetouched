@@ -355,6 +355,7 @@ final class LiveRows {
                     require(!look[0], "nobody looked at the gas");
                     require(due(level, AT) == NOT_WAITING, "the gas looked at still waits");
                     require(!level.getChunkAt(AT).isUnsaved(), "the chunk is to be saved again, and nothing in it changed");
+                    gas(level).still(woken.getX(), woken.getY(), woken.getZ());
                 });
     }
 
@@ -423,6 +424,8 @@ final class LiveRows {
                 .then(3, level -> {
                     require(gas(level) != before[0], "the level still runs the old rules");
                     require(due(level, AT) == due[0], "the cell is due at " + due(level, AT) + ", not " + due[0]);
+                    // The next row's gas in this cell would keep that place in the queue.
+                    gas(level).still(AT.getX(), AT.getY(), AT.getZ());
                 });
     }
 }

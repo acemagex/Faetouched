@@ -59,6 +59,11 @@ public final class Rows {
         SurfaceRows.all(ROWS);
         VesselRows.all(ROWS);
         SiteRows.all(ROWS);
+        VesselRows.more(ROWS);
+        ScriptRows.all(ROWS);
+        StackRows.more(ROWS);
+        SiteRows.more(ROWS);
+        VesselRows.last(ROWS);
     }
 
     private Rows() {
@@ -111,6 +116,7 @@ public final class Rows {
         for (final ResourceLocation station : data.stations().keySet()) {
             s.check(sent.stations().get(station).station().equals(data.stations().get(station).station()), "a client is sent another " + station);
             s.check(sent.stations().get(station).clock() == data.stations().get(station).clock(), "a client is sent another clock for " + station);
+            s.check(sent.stations().get(station).machines() == data.stations().get(station).machines(), "a client is told otherwise of machines at " + station);
             s.check(sent.stations().get(station).reads().isEmpty(), "a client is sent what only the server reads");
         }
         s.ok(data.stations().size() + " stations, " + data.processes().size() + " processes");
