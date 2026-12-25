@@ -3,6 +3,7 @@ package dev.acemagex.handandhearth.test;
 import dev.acemagex.handandhearth.data.Definitions;
 import dev.acemagex.handandhearth.data.Definitions.Loaded;
 import dev.acemagex.handandhearth.data.HearthData;
+import dev.acemagex.handandhearth.data.ProcessFile;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Dose;
@@ -14,9 +15,14 @@ import dev.acemagex.handandhearth.rules.Span;
 import dev.acemagex.handandhearth.rules.Stage;
 import dev.acemagex.handandhearth.rules.State;
 import dev.acemagex.handandhearth.rules.Station;
+import dev.acemagex.handandhearth.site.SiteRows;
+import dev.acemagex.handandhearth.stack.StackRows;
+import dev.acemagex.handandhearth.surface.SurfaceRows;
+import dev.acemagex.handandhearth.vessel.VesselRows;
 import dev.acemagex.handandhearth.world.Looks;
 import dev.acemagex.handandhearth.world.WorldClock;
 import dev.acemagex.heddle.api.Outcome;
+import dev.acemagex.heddle.api.PropModel;
 import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.TimeClock;
 import io.netty.buffer.Unpooled;
@@ -49,6 +55,15 @@ public final class Rows {
         ROWS.put("clocks", Rows::clocks);
         ROWS.put("sees", Rows::sees);
         ROWS.put("alone", Rows::alone);
+        StackRows.all(ROWS);
+        SurfaceRows.all(ROWS);
+        VesselRows.all(ROWS);
+        SiteRows.all(ROWS);
+        VesselRows.more(ROWS);
+        ScriptRows.all(ROWS);
+        StackRows.more(ROWS);
+        SiteRows.more(ROWS);
+        VesselRows.last(ROWS);
     }
 
     private Rows() {
@@ -81,7 +96,7 @@ public final class Rows {
 
     /** The shipped files are there, Heddle's rules in them included, and a client reads the same from what it is sent. */
     private static void loads(final Scene s) {
-        final Loaded<Item, Quantity, Outcome> now = HearthData.server();
+        final Loaded<Item, Quantity, Outcome, PropModel> now = HearthData.server();
         final Definitions<Item> data = now.definitions();
         s.check(now.refused() == 0, now.refused() + " file(s) refused");
         for (final ResourceLocation station : List.of(SHELF, VESSEL)) {
@@ -92,10 +107,16 @@ public final class Rows {
         final RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), s.level.registryAccess(), ConnectionType.NEOFORGE);
         HearthData.STREAM.encode(buffer, HearthData.sent());
         final Definitions<Item> sent = HearthData.STREAM.decode(buffer);
-        s.check(sent.processes().equals(data.processes()), "a client is sent other processes");
+        s.check(sent.processes().keySet().equals(data.processes().keySet()), "a client is sent other processes");
+        data.processes().forEach((id, p) -> {
+            final ProcessFile<Item> got = sent.processes().get(id);
+            s.check(got.at().equals(p.at()) && got.takes().equals(p.takes()) && got.mix().equals(p.mix()) && got.process().equals(p.process()), "a client is sent another " + id);
+            s.check(got.looks().isEmpty() && got.colours().isEmpty(), "a client is sent what only the server hands out to be drawn");
+        });
         for (final ResourceLocation station : data.stations().keySet()) {
             s.check(sent.stations().get(station).station().equals(data.stations().get(station).station()), "a client is sent another " + station);
             s.check(sent.stations().get(station).clock() == data.stations().get(station).clock(), "a client is sent another clock for " + station);
+            s.check(sent.stations().get(station).machines() == data.stations().get(station).machines(), "a client is told otherwise of machines at " + station);
             s.check(sent.stations().get(station).reads().isEmpty(), "a client is sent what only the server reads");
         }
         s.ok(data.stations().size() + " stations, " + data.processes().size() + " processes");
@@ -107,13 +128,13 @@ public final class Rows {
     private static void reloads(final Scene s) {
         final MinecraftServer server = s.level.getServer();
         // on this thread the reload is done once the call comes back
-        final Loaded<Item, Quantity, Outcome> before = HearthData.server();
+        final Loaded<Item, Quantity, Outcome, PropModel> before = HearthData.server();
         server.reloadResources(server.getPackRepository().getSelectedIds());
         reloaded(s, before, 60);
     }
 
-    private static void reloaded(final Scene s, final Loaded<Item, Quantity, Outcome> before, final int tries) {
-        final Loaded<Item, Quantity, Outcome> now = HearthData.server();
+    private static void reloaded(final Scene s, final Loaded<Item, Quantity, Outcome, PropModel> before, final int tries) {
+        final Loaded<Item, Quantity, Outcome, PropModel> now = HearthData.server();
         if (now == before) {
             s.check(tries > 0, "a reload read nothing anew");
             s.later(WAIT, () -> reloaded(s, before, tries - 1));
@@ -198,8 +219,8 @@ public final class Rows {
             s.check(time(often.get(TimeClock.DAY)) == byDay + LEAP && time(seldom.get(TimeClock.DAY)) == byDay + LEAP, "a night asleep counted " + (time(often.get(TimeClock.DAY)) - byDay) + ", not " + LEAP);
             s.check(time(often.get(TimeClock.GAME)) == passed, "a night asleep counted by the game clock");
             // and each station by the one its own file names
-            final State dried = Looks.look(s.level, s.at, SHELF, shelf).state();
-            final State boiled = Looks.look(s.level, s.at, VESSEL, vessel).state();
+            final State dried = Looks.look(s.level, s.at, SHELF, shelf, k -> false).state();
+            final State boiled = Looks.look(s.level, s.at, VESSEL, vessel, k -> false).state();
             s.check(dried.clock().equals("day") && dried.at() == s.level.getDayTime(), "the shelf counts by " + dried.clock() + " and stands at " + dried.at());
             s.check(boiled.clock().equals("game") && boiled.at() == s.level.getGameTime(), "the vessel counts by " + boiled.clock() + " and stands at " + boiled.at());
             s.level.setDayTime(s.level.getDayTime() - BACK);
@@ -219,7 +240,7 @@ public final class Rows {
         s.bury(s.at);
         // the light goes with the next ticks
         s.later(20, () -> {
-            final State walled = Looks.look(s.level, s.at, SHELF, open).state();
+            final State walled = Looks.look(s.level, s.at, SHELF, open, k -> false).state();
             s.check(walled.seen().get("sky") == 0, "walled in it sees " + walled.seen());
             final Map<String, Long> top = Looks.readings(s.level, s.at.atY(s.level.getMaxBuildHeight()), SHELF);
             s.check(top.getOrDefault("sky", 0L) == 15 * Amount.ONE, "above the top of the world it sees " + top);
@@ -238,10 +259,10 @@ public final class Rows {
         final State fresh = Hands.put(Looks.fresh(s.level, s.at, VESSEL, 1).orElseThrow(), 0, id("trial_simmer").toString(), waits);
         final int left = (int) (2 * Engine.LOOK) + 1;
         s.later((int) Engine.LOOK, () -> {
-            final State half = Looks.look(s.level, s.at, VESSEL, fresh).state();
+            final State half = Looks.look(s.level, s.at, VESSEL, fresh, k -> false).state();
             s.later(left - (int) Engine.LOOK, () -> {
-                final State looked = Looks.look(s.level, s.at, VESSEL, half).state();
-                final State alone = Looks.look(s.level, s.at, VESSEL, fresh).state();
+                final State looked = Looks.look(s.level, s.at, VESSEL, half, k -> false).state();
+                final State alone = Looks.look(s.level, s.at, VESSEL, fresh, k -> false).state();
                 s.check(looked.alone() == 0 && looked.slots().getFirst().orElseThrow().dose("time") == left * Amount.ONE, "looked at in time it has come to " + looked);
                 s.check(alone.alone() == left && alone.slots().getFirst().orElseThrow().dose("time") == 0, "left alone it has come to " + alone);
                 s.ok("");

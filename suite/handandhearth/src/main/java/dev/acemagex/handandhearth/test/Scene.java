@@ -3,13 +3,14 @@ package dev.acemagex.handandhearth.test;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 
 /** One server row's place and clock. It ends once, with one line: {@code [handandhearth-test] <row> ok} or {@code FAIL: <why>}. Test only. */
-final class Scene {
+public final class Scene {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final List<Pending> PENDING = new ArrayList<>();
@@ -24,18 +25,22 @@ final class Scene {
         }
     }
 
-    final ServerLevel level;
+    public final ServerLevel level;
     final String row;
     /** The middle of a stone floor, one block above it. */
-    final BlockPos at;
+    public final BlockPos at;
     private final List<Runnable> after = new ArrayList<>();
     private boolean over;
 
     Scene(final ServerLevel level, final String row, final int slot) {
         this.level = level;
         this.row = row;
+        this.at = place(level, slot);
+    }
+
+    public static BlockPos place(final ServerLevel level, final int slot) {
         final BlockPos spawn = level.getSharedSpawnPos();
-        this.at = new BlockPos(spawn.getX() - 24 + slot % 4 * 14, 150, spawn.getZ() - 24 + slot / 4 * 14);
+        return new BlockPos(spawn.getX() - 24 + slot % 4 * 14, 150, spawn.getZ() - 24 + slot / 4 * 14);
     }
 
     static void tick(final ServerLevel overworld) {
@@ -61,26 +66,39 @@ final class Scene {
     }
 
     /** In so many ticks of the game, after the levels have had theirs. */
-    void later(final int ticks, final Runnable what) {
+    public void later(final int ticks, final Runnable what) {
         PENDING.add(new Pending(this, level.getGameTime() + ticks, what));
     }
 
+    /** Goes on once something is so, or fails after this many ticks. */
+    public void until(final int ticks, final BooleanSupplier so, final String what, final Runnable then) {
+        later(1, () -> {
+            if (so.getAsBoolean()) {
+                then.run();
+                return;
+            }
+            check(ticks > 0, "waited in vain for " + what);
+            until(ticks - 1, so, what, then);
+        });
+    }
+
     /** Puts something right again however the row ends. */
-    void afterwards(final Runnable what) {
+    public void afterwards(final Runnable what) {
         after.add(what);
     }
 
-    void ok(final String note) {
+    public void ok(final String note) {
         end("ok" + (note.isEmpty() ? "" : " (" + note + ")"));
     }
 
     private void end(final String line) {
         over = true;
-        after.forEach(Runnable::run);
+        // the last thing changed is put back first
+        after.reversed().forEach(Runnable::run);
         LOG.info("[handandhearth-test] {} {}", row, line);
     }
 
-    void check(final boolean so, final String why) {
+    public void check(final boolean so, final String why) {
         if (!so) throw new Failed(why);
     }
 
