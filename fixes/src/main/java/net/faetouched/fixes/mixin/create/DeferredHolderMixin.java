@@ -1,6 +1,6 @@
 package net.faetouched.fixes.mixin.create;
 
-import net.faetouched.fixes.fix.create.HolderRescue;
+import net.faetouched.fixes.fix.create.UnboundRecord;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Fix {@code create_item_rescue}: where a holder is about to say its value is unbound, a Create entry the registry does
- * have is handed out instead (see {@link HolderRescue}).
+ * Fix {@code create_item_rescue}: where a holder is about to say its value is unbound, what is known of a Create entry is
+ * logged first (see {@link UnboundRecord}). The error goes on as it was.
  */
 @Mixin(value = DeferredHolder.class, remap = false)
 public abstract class DeferredHolderMixin<R, T extends R> {
@@ -29,14 +29,8 @@ public abstract class DeferredHolderMixin<R, T extends R> {
     @Shadow
     protected abstract Registry<R> getRegistry();
 
-    @Inject(method = "value()Ljava/lang/Object;", at = @At(value = "NEW", target = "java/lang/NullPointerException"),
-            cancellable = true)
-    private void faetouched_fixes$askOnceMore(CallbackInfoReturnable<Object> cir) {
-        Holder<R> heldNow = this.holder;
-        Holder<R> found = HolderRescue.retry(this.key, this.getRegistry(), heldNow);
-        if (found != null) {
-            this.holder = found;
-            cir.setReturnValue(found.value());
-        }
+    @Inject(method = "value()Ljava/lang/Object;", at = @At(value = "NEW", target = "java/lang/NullPointerException"))
+    private void faetouched_fixes$record(CallbackInfoReturnable<Object> cir) {
+        UnboundRecord.write(this.key, this.getRegistry(), this.holder);
     }
 }
