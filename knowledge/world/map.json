@@ -1028,6 +1028,7 @@
       "covers": [],
       "depends_on": [
         "suite/stint/docs/architecture.md",
+        "suite/stint/docs/acts-and-replay.md",
         "suite/heddle/docs/activities.md"
       ],
       "relates_to": [
@@ -3682,7 +3683,7 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.19.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.20.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
@@ -5615,6 +5616,24 @@
       ],
       "relates_to": []
     },
+    "suite/stint/docs/acts-and-replay.md": {
+      "id": "suite/stint/docs/acts-and-replay.md",
+      "title": "Stint Acts: Recorded and Replayed",
+      "summary": "The two golem proofs (0.20.0): a log of a carving's acts, and its replay at a piece turned another way. Internal, and off outside the test rows.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/replay/**",
+        "suite/stint/src/main/java/dev/acemagex/stint/run/ActNotice.java"
+      ],
+      "depends_on": [
+        "suite/stint/docs/architecture.md",
+        "suite/stint/docs/carving-and-tracing.md"
+      ],
+      "relates_to": []
+    },
     "suite/stint/docs/architecture.md": {
       "id": "suite/stint/docs/architecture.md",
       "title": "Stint Architecture & Public Library API",
@@ -5754,7 +5773,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.19.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.20.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -5835,7 +5854,7 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.19.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.20.0 status, and open technical questions.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",

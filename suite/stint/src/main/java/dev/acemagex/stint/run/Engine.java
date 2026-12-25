@@ -176,6 +176,13 @@ public final class Engine implements Stints, StintRecords {
         return net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, server.registryAccess());
     }
 
+    /** 0.20.0: who hears of each act a step takes: nobody, outside the golem proofs' rows. */
+    private ActNotice notice = ActNotice.NONE;
+
+    public void notice(final ActNotice n) {
+        this.notice = java.util.Objects.requireNonNull(n, "n");
+    }
+
     public void listener(final Listener l) {
         this.listener = l;
     }
@@ -1204,6 +1211,11 @@ public final class Engine implements Stints, StintRecords {
             return new ActResult.Refused(Component.translatable("stint.act.wrong_type", step));
         }
         player.ifPresent(p -> sessions.touch(p, r));
+        try {
+            notice.taken(r, d, player, act);
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: who hears of the acts on {} threw: {}", r.identity().asKey(), ex.toString(), ex);
+        }
         call(r, seq, i, player, c -> actRaw(type, c, act, source));
         return new ActResult.Taken();
     }
