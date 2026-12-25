@@ -4859,10 +4859,10 @@ Object.keys(handlers).forEach(k => { delete handlers[k] }); Object.assign(handle
     const apostrophes = LABELS.filter(e => String(e.text).includes("'")).length
     return [ERRORS.length === 0 && LABELS.length === 230 && WIDTH === 200 && LABELS.every(e => e.lineWidth === 200 && String(e.text).split('\n').length >= 3) && textOk && apostrophes > 0, `errors=${ERRORS.length} ${JSON.stringify(ERRORS.slice(0, 2))} labels=${LABELS.length} width=${WIDTH} text=${textOk} apostrophes=${apostrophes}`]
   })
-  scase('rig signs: each label stands where the old label stood (its chamber\'s centre, 2.2 above the roof line) and nothing else on it changed (the tag, billboard center)', () => {
+  scase('rig signs: each label stands where the old label stood (its chamber\'s centre, 2.2 above the roof line) and nothing else on it changed (the tag, billboard and alignment center: without the alignment the game logs an error)', () => {
     const off = ALL.filter(c => !LABELS.some(e => e.x === c.ox + (c.w + 2) / 2 && e.y === c.oy + c.h + 2.2 && e.z === c.oz + (c.d + 2) / 2 && e.text === signText(c)))
     const keys = LABELS.length ? Object.keys(LABELS[0].nbt).sort().join(',') : ''
-    return [off.length === 0 && keys === 'Tags,billboard,line_width,text' && LABELS.every(e => e.billboard === 'center' && e.tags.length === 1 && e.tags[0] === RIG_TAG), `off=${off.length} keys=${keys}`]
+    return [off.length === 0 && keys === 'Tags,alignment,billboard,line_width,text' && LABELS.every(e => e.billboard === 'center' && e.nbt.alignment === 'center' && e.tags.length === 1 && e.tags[0] === RIG_TAG), `off=${off.length} keys=${keys}`]
   })
   scase('rig signs: the chat reply is unchanged: a line "n. label: legend" per chamber, no sign text in it', () => {
     const lines = RSRC.said.filter(s => /^\d+\. /.test(s))
