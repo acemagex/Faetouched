@@ -56,7 +56,7 @@ final class SlantedWood extends BakedModelWrapper<BakedModel> {
         final Optional<Slant> slant = Leaning.INSTANCE.slant(state, level, at);
         if (slant.isEmpty()) return own;
         final ModelData.Builder leaning = own.derive().with(SLANT, slant.get());
-        if (!Minecraft.useAmbientOcclusion()) FlatLight.of(state, level, at).ifPresent(light -> leaning.with(LIGHT, light));
+        if (!Minecraft.useAmbientOcclusion()) leaning.with(LIGHT, FlatLight.of(state, level, at));
         return leaning.build();
     }
 
@@ -66,6 +66,9 @@ final class SlantedWood extends BakedModelWrapper<BakedModel> {
         final Slant slant = data.get(SLANT);
         if (slant == null || faces.isEmpty()) return faces;
         final FlatLight light = data.get(LIGHT);
-        return faces.stream().map(f -> Shear.moved(f, slant::at)).map(f -> light == null ? f : light.on(f)).toList();
+        return faces.stream().map(upright -> {
+            final BakedQuad slanted = Shear.moved(upright, slant::at);
+            return light == null ? slanted : light.on(slanted, upright);
+        }).toList();
     }
 }

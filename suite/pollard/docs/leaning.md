@@ -64,7 +64,7 @@ Roots, the cactus and the giant mushrooms of Dynamic Trees Plus, wood with no fo
 - The game refuses to start with a solid block that is drawn beside its place. `SolidBlockMixin` lets tree wood by.
 - The game leaves out the side of a block that a solid one beside it covers: the ground under a trunk as thick as its block, or the earth beside it on a slope. Wood that leans moves off it, so to the game it covers nothing. Sodium and More Culling ask the same.
 - `client/lean/SlantedWood` stands around Dynamic Trees' models of wood and slants their faces.
-- **With smooth lighting off** the game lights a side from the block before it only if it lies on the edge of its own, and a slanted one doesn't. In a trunk as thick as its block it would be all but black. `client/lean/FlatLight` gives each such side the light before it.
+- **With smooth lighting off** the game lights a side from the block before it only if it lies on the edge of its own or beyond, and a slanted one doesn't. A trunk just as thick as its block would be all but black, and a thicker one a step darker. `client/lean/FlatLight` gives each such side the light it has upright.
 
 When the client starts, all of it is tried on one block. **If another mod keeps it from working, trees stand upright** and the log says `trees are drawn upright`. A block whose place cannot be worked out is drawn upright, and the first one is logged.
 
@@ -98,7 +98,7 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 
 ## Tests
 
-- **JUnit:** `BendTest`, `RootwardTest`, `ShearTest` (blocks of a trunk meet without a step), `FlatLightTest` (the game's own renderer lights a leaning trunk as an upright one) and `LeanHookTest` (without the mixins nothing leans; wood that leans covers nothing).
+- **JUnit:** `BendTest`, `RootwardTest`, `ShearTest` (blocks of a trunk meet without a step), `FlatLightTest` (the game's own renderer lights leaning wood of three thicknesses as upright) and `LeanHookTest` (without the mixins nothing leans; wood that leans covers nothing).
 - **Server rows:** `rooted`, `hangs`, `bark` and `remnant` check on Dynamic Trees' own trees which tree each block belongs to.
 - **The suite's build** checks that each mixin's target is in NeoForge's game classes.
 - **Seen in a client** on 2026-12-25, with the pack's Sodium and Iris: five leans, the switch, the foot from all sides and on a slope (with More Culling too, and with smooth lighting off), the light with and without shaders, the start of the fall, chopped limbs, the cracks of a block, the edge of the screen, and what hangs on a tree. By hand, with the lean and against it: the plumb line, the notch, the back cut, the wedges, the limbs, the rings and the split.

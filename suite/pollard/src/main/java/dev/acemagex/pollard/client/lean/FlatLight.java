@@ -1,6 +1,5 @@
 package dev.acemagex.pollard.client.lean;
 
-import java.util.Optional;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -11,26 +10,40 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.IQuadTransformer;
 
 /**
- * The light before each side of wood as thick as its block, for when smooth lighting is off. Then a side that lies on the edge
- * of its block is lit from the block before it, and any other, as one that is slanted, from inside its own, where no light
- * comes in solid wood. So each side brings along what it had upright: the game and Sodium take the brighter of the two.
+ * The light before each side of a block of wood, for when smooth lighting is off. Then the game lights a side that lies on the
+ * edge of its block, or beyond it, from the block before it, and any other from its own. A slanted side lies on no edge, so in
+ * solid wood, where no light comes, it would be black. So each side brings along what it has upright: the game and Sodium take
+ * the brighter of the two.
  */
 record FlatLight(int[] before) {
 
-    /** None for wood that lets light into its block: that is lit as it is upright. Thicker wood than a block does too. */
-    static Optional<FlatLight> of(final BlockState state, final BlockAndTintGetter level, final BlockPos at) {
-        if (!state.isSolidRender(level, at)) return Optional.empty();
+    /** As near to the edge as the game calls being on it. */
+    private static final float NEAR = 1.0E-4F;
+
+    static FlatLight of(final BlockState state, final BlockAndTintGetter level, final BlockPos at) {
         final int[] before = new int[Direction.values().length];
-        for (final Direction side : Direction.values()) before[side.ordinal()] = LevelRenderer.getLightColor(level, at.relative(side));
-        return Optional.of(new FlatLight(before));
+        // asked for the wood, as the game does: a neighbour that glows by itself doesn't make this glow
+        for (final Direction side : Direction.values()) before[side.ordinal()] = LevelRenderer.getLightColor(level, state, at.relative(side));
+        return new FlatLight(before);
     }
 
-    /** The face with this light on it; the one given stays as it is. */
-    BakedQuad on(final BakedQuad quad) {
-        final int[] all = quad.getVertices().clone();
-        final int light = before[quad.getDirection().ordinal()];
+    /** The slanted face with the light it has upright; the one given stays as it is. */
+    BakedQuad on(final BakedQuad slanted, final BakedQuad upright) {
+        if (!onTheEdge(upright)) return slanted;
+        final int[] all = slanted.getVertices().clone();
+        final int light = before[slanted.getDirection().ordinal()];
         for (int at = IQuadTransformer.UV2; at < all.length; at += IQuadTransformer.STRIDE) all[at] = brighter(all[at], light);
-        return new BakedQuad(all, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade(), quad.hasAmbientOcclusion());
+        return new BakedQuad(all, slanted.getTintIndex(), slanted.getDirection(), slanted.getSprite(), slanted.isShade(), slanted.hasAmbientOcclusion());
+    }
+
+    private static boolean onTheEdge(final BakedQuad upright) {
+        final Direction to = upright.getDirection();
+        final int[] all = upright.getVertices();
+        for (int at = IQuadTransformer.POSITION; at < all.length; at += IQuadTransformer.STRIDE) {
+            final float out = Float.intBitsToFloat(all[at + to.getAxis().ordinal()]);
+            if (to.getAxisDirection() == Direction.AxisDirection.POSITIVE ? out <= 1 - NEAR : out >= NEAR) return false;
+        }
+        return true;
     }
 
     private static int brighter(final int one, final int other) {
