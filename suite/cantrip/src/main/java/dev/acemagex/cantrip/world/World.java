@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -131,6 +132,16 @@ public final class World {
 
     public ServerLevel level() {
         return level;
+    }
+
+    /** Casts, as one player's press: a bolt of it says so, for the client that drew it at the press to know it by. */
+    public <T> T pressed(final int press, final Supplier<T> cast) {
+        arena.press = press;
+        try {
+            return cast.get();
+        } finally {
+            arena.press = 0;
+        }
     }
 
     public Battle battle() {
