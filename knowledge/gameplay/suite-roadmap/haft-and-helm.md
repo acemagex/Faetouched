@@ -45,6 +45,13 @@ Composite item rendering is the highest-cost piece (4–6 weeks, mostly renderin
 3. **Armour that wears and is cared for:** Built: garments whose pieces and wear decide what a blow does, linings by cloth, how fine they are, and dyes ([the pack's placeholders](../../technical/suite-bridges/suite-haftandhelm.md#how-fine-a-lining-is-and-its-dye), with what stands in for each armour enchantment). To come: the author's play test, the real cloths and dyes with [Textiles](../textiles.md), and garments for the legs and feet. The switch-off of enchanting waits for this step.
 4. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
 
+## Settled by the Author (2026-12-24)
+
+- **A blow wears every garment that is worn,** as in the game, not only the one it lands on.
+- **A tool's name and enchantments stay with the first piece of its build** when it comes apart, and are the next tool's with that piece.
+- **A garment is taken apart at a bench only,** not by hand in the field.
+- **An anvil may use up a second tool, pieces and all,** until anvils go with enchanting.
+
 ## Pending Spikes & Open Questions
 
 - **Open craft calls:** plain item renaming's new home once anvil screens retire.
