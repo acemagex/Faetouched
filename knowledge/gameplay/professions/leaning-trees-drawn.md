@@ -38,17 +38,17 @@ One hidden client with Sodium 0.8.15, Iris 1.8.14-beta.1 and Dynamic Trees 1.7.2
 - **Leaves** moved whole and leaves slanted can't be told apart, even close up.
 - **Light is right.** A crown at 7 degrees is as bright as an upright one (43.1 against 42.7 of 255).
 - **Shadows** under shaders follow the lean.
-- **The lean is subtle.** Close to the trunk 5 and 7 degrees are plain, and 3 can be seen by who looks for it. From afar a wide view slants upright trunks near its edges as much. So the plumb line stays needed.
+- **The lean is subtle.** Straight ahead at 13 blocks, 5 and 7 degrees are plain, and 3 can be seen by who looks for it. Towards the edges of the screen a wide view slants upright trunks as much. So the plumb line stays needed.
 
 ## What the Real Thing Must Solve
 
 1. **A felled tree jumps upright.** For a moment the leaning tree and Dynamic Trees' upright falling one are both seen, then only the upright one. The falling tree has to be drawn with the same lean, which fades as it turns.
 2. **A hook in the drawing.** The trial gave the blocks a draw offset, which the game refuses for blocks with a solid shape once tags are loaded. The mod needs its own hook in how Sodium and the game build a section. It must move the corners **after** they are lit: moved before, crowns at 7 degrees come out 14% darker.
-3. **Leaves past the edge of their map section.** Sodium keeps one block of room round a section when it decides what is in view, so what is drawn farther out can vanish at the edge of the screen. At 7 degrees that begins about 8 blocks up. So the top of a tall tree has to be moved less, by a cap on how far any block goes. Read in Sodium's code, not yet seen in a picture.
+3. **Leaves past the edge of their map section.** Sodium keeps one block of room round a section when it decides what is in view, so what is drawn farther out vanishes once the section itself is off the screen. An oak about 12 blocks tall loses nothing to see at 7 degrees, and a large piece of its crown at 14. A tree twice as tall moves as far at 7, so the top of a tall tree has to be moved less, by a cap on how far any block goes.
 4. **The outline stays upright.** The hand gets the block where it stands: off by 0.12 block for each block of height at 7 degrees, so hardly at the foot, where felling happens.
 5. **What hangs on a tree** (vines, cocoa, bee nests, snow) stays where it is, and stands off from a leaning trunk.
 6. **Finding the tree** from a leaf goes along the wood to its base. 54 of 151,000 blocks found none and stayed upright: loose twigs between crowded trees.
 
 ## How It Was Tried
 
-Five oaks side by side at 0, 1.5, 3, 5 and 7 degrees, the same with spruces, three dark oaks, a mixed wood from inside and outside, then all again with Complementary Reimagined. One leaning oak was felled and filmed. The clients ran hidden, with an offline test name.
+Five oaks side by side at 0, 1.5, 3, 5 and 7 degrees, the same with spruces, three dark oaks, a mixed wood from inside and outside, then all again with Complementary Reimagined. One leaning oak was felled and filmed. A second, short run took the edge of a map section, with 14 degrees as the control, and one oak straight ahead at 0, 3, 5 and 7 degrees. The clients ran hidden, with an offline test name.
