@@ -1,0 +1,108 @@
+# spark's background profiler, which is on in this pack, against none: standing still and over new land, in turns. About 9 minutes.
+#   node run.js <label> scenes/spark.txt --world base --minutes 12
+#   node alternate.js <label> --a still-on --b still-off, and --a fly-on --b fly-off
+# Written by make-spark.js: change it there.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure still-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure still-off 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure still-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure still-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure still-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure still-on 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure still-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure still-off 12
+forward on
+sprint on
+measure warm 15
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly-on 15
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly-off 15
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly-off 15
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly-on 15
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly-off 15
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly-on 15
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly-on 15
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly-off 15
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly-on 15
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly-off 15
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure fly-off 15
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure fly-on 15
+forward off
+sprint off
+sleep 2
+quit

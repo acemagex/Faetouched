@@ -1,10 +1,10 @@
 ---
 title: Station Contract
-summary: "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery."
+summary: "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes."
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 relates_to:
   - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
   - suite/heddle/docs/targets.md
@@ -38,14 +38,24 @@ Reserved and attended are two facts, because a player may leave with the work ha
 
 1. **Reserving is all or nothing.** The first act asks the station for the slots its sequence names. If another hold has any of them, or the station says no (too cold, empty), the stint does not begin and the player is told why.
 2. **A hold belongs to the work, not the player.** It names a service (`stint:record`) and a key (the target's identity). Anyone may take up work nobody attends, as with every Stint record today.
-3. **While reserved, held slots are shut** to hands, hoppers and pipes, both ways. A station may declare a slot `open` during work (fuel for a forge); shut is the default.
+3. **While reserved, held slots are shut** to hands, hoppers and pipes, both ways. A station may declare a slot `open` during work; shut is the default. **Fuel is always open:** hoppers and other machines may feed a forge or hearth at any time, also while somebody works there. The workpiece never is.
 4. **A hopper sees a full, stuck slot.** For a shut slot the item handler gives back the whole stack on insert and nothing on extract; `getStackInSlot` still shows the contents, so comparators and Jade read true. Nothing is voided.
 5. **The station asks; Heddle does not intercept.** No game event exists for a hopper and suite mods may not mixin the server, so the station's own item handler and its own click ask the hold before acting (`TouchKind.INSERT`, `EXTRACT`, `INTERACT`). A block that is not ours cannot be reserved.
 6. **The process keeps running while reserved.** Iron cools while it is worked. A sequence that needs it to stand still says so (`process: "paused"`), and the station resumes from the moment of release.
 7. **The player leaves** (distance, idle, death, logout, dimension): attended ends, reserved stays, slots stay shut, the process goes on. Coming back resumes.
 8. **The work ends** (completed or failed): in one server tick Stint runs its outcomes, the station takes the results into its slots, the hold is released. What does not fit goes to the player, then to the ground.
-9. **The station is broken:** the record ends as `TARGET_GONE`; the station drops its slots as they stand. Inputs a step already used are not given back, as today.
+9. **The station is broken:** the record ends as `TARGET_GONE`; the station drops its slots as they stand, a half-worked piece with its work on it. Other inputs a step already used are not given back, as today.
 10. **After a crash** the two files may disagree. On load, or at the next touch, the station asks the holding service whether its key is still live, and releases the hold if not. A record whose station has no hold reserves again at its next act. Neither side repairs the other's file.
+11. **A half-worked piece is lifted off by hand:** sneak and right click the station with an empty main hand.
+    - **It comes off still half worked.** The item carries its work with it, and put back on a station it goes on from there, its mistakes included.
+    - **Every station answers this gesture, and may offer an easier one too.** Where lifting the piece off is part of the normal work (iron going back to the fire), a plain click may also do it, with a tool in the hand.
+    - **The whole station is the target, not the piece on it.** Sneaking lowers the eye, so a small part slips out of the crosshair. A piece that stands as a block of its own shows its full block as its outline to a player who sneaks with an empty main hand.
+    - **The off hand does not matter.** The game skips a block's own click when a sneaking player holds anything in either hand, so the station answers `PlayerInteractEvent.RightClickBlock` for the main hand, not only its block's `useWithoutItem`.
+    - **The server decides, from its own state:** the player is alive, no spectator, in reach and allowed to build there; they are sneaking and their main hand is empty; the piece is there.
+    - **Somebody else is working on it: refused,** and the player is told why. The player at work may lift their own piece, which ends their session. With nobody at work, anyone may.
+    - **One server tick, in this order:** the piece leaves its slot, the record ends (`TARGET_GONE`), the hold is released, the player gets the item. A second click finds nothing, so it is never given twice.
+    - **It goes into the empty hand.** That hand is a free slot, so a full inventory does not stop it; if something has filled the hand meanwhile, it goes to the inventory, then to the ground at their feet.
+    - **Breaking the station drops the same item in the same state.** In creative too, as a chest drops what lies in it. Only a piece that is itself the block (Stint's workpiece) drops nothing in creative.
 
 ## How a sequence reads and writes
 
@@ -87,12 +97,7 @@ interface HoldOwner { boolean stillHeld(ServerLevel level, BlockPos at, String k
 | Smithing, bows | A station that only works while somebody plays needs none of this for a first build |
 | Golems | Nothing yet; rule 2 and the missing `ServerPlayer` keep the door open |
 
-**Settled by the author, 2026-12-22:** anyone may take up half-done work nobody attends.
-
-## For the author to decide
-
-1. **A half-worked piece that is no longer wanted:** break the station to get it back as it stands (recommended for a first build), or a way to call the work off by hand.
-2. **Fuel during work:** hoppers may keep feeding a fire while somebody works at it (recommended), or everything is shut.
+**Settled by the author:** anyone may take up half-done work nobody attends (2026-12-22). An unwanted half-worked piece is lifted off by hand, still half worked, and breaking the station also gives it back; it remembers its cuts and its mistakes (2026-12-23, rule 11). Machines may feed fuel at any time (2026-12-23, rule 3).
 
 ## Not decided here
 

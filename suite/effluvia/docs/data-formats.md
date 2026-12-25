@@ -3,20 +3,21 @@ title: "Effluvia Data Formats"
 summary: "Effluvia's seven kinds of data file (gas, reaction, intake, sensor, mask, detector, bleach), what makes a file bad, and how the pack's own are exported."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/data/**
   - suite/effluvia/schemas/**
   - tools/effluvia-export.js
 relates_to:
   - suite/effluvia/docs/engine.md
+  - suite/effluvia/docs/gear.md
 ---
 
 # Effluvia Data Formats
 
 Files lie in `data/<namespace>/effluvia/<kind>/<path>.json` and are read on every data load, `/reload` included. The schemas in `suite/effluvia/schemas/` describe every key with its range and default; this page says what they cannot.
 
-The files are read and checked. The [engine](engine.md) carries out gases, reactions and bleaching, but nothing in the game runs it yet; nothing acts on a gas's `effects` or on the other kinds.
+The [engine](engine.md) carries out gases, reactions and bleaching. What intakes, sensors, masks and detectors do is in [Gear](gear.md).
 
 ## When a File Is Bad
 
@@ -44,7 +45,15 @@ The files are read and checked. The [engine](engine.md) carries out gases, react
 
 - The file's id is the gas's name in every other file. `density` must agree with the way the cloud block hangs.
 - Colour, light and name are not here. They belong to the cloud block and the fluid, which exist before any data is read.
-- A cloud block that `EffluviaApi.cloud` did not make is accepted with a warning: it does not wake the engine.
+- A cloud block that `EffluviaApi.cloud` did not make is accepted with a warning. The gas and every reaction that names it are then left alone, for another mod or script to run.
+- **Effects** act on every living thing whose body touches the cloud. A mob effect is given again when 40 ticks or less are left, so make it last more than 2 seconds: a shorter poison never comes to its damage. Damage of one type comes at most once in `every` ticks for one entity, however many cells it stands in, and the game's own pause between blows still applies.
+
+## Tags
+
+| Block tag | Holds |
+|---|---|
+| `effluvia:permeable` | Blocks gas passes through: leaves, fences, chains, glass panes, iron bars and scaffolding |
+| `effluvia:sky_shade` | Blocks that let light through and still shade the condition `sky`: vanilla's stained glass and panes. A pack adds those of its mods |
 
 ## Reaction
 
@@ -65,6 +74,7 @@ The files are read and checked. The [engine](engine.md) carries out gases, react
 - `with` asks for one neighbour out of a list; `when` asks for all its conditions, at the reacting cell. A rule needs at least one of the two.
 - **`order` matters.** A cell tries its reactions from the lowest up, and the first that fires ends its update. Two rules with the same order are tried by name, with a warning. A gas's first rule with an explosion is also the one a blast sets off.
 - `result` has five forms: `gas`, `block`, `fluid`, `state` (change the partner's properties) and `tick` (random ticks for the partner).
+- `rig` tells only the [test rig](testing.md#the-test-rig) how to show the rule: a gas, block or fluid to stand as the partner where `with` names a tag, what lies under it, and the line on its sign. The engine never reads it.
 - A block or fluid put at `self` needs a rule that uses up the whole cell (`consume` 8 or `"all"`). A result that changes the partner needs partners that are all blocks or fluids. Gas placed at the `partner` needs partners that are all gases.
 
 | Condition | Holds when |

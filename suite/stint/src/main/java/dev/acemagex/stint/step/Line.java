@@ -64,6 +64,13 @@ final class Line {
         return out;
     }
 
+    /** 0.14.0: a state's flat points, each moved by whole blocks. */
+    static List<Double> moved(final List<Double> points, final net.minecraft.core.Vec3i by) {
+        final List<Double> out = new ArrayList<>(points.size());
+        for (int i = 0; i < points.size(); i++) out.add(points.get(i) + (i % 3 == 0 ? by.getX() : i % 3 == 1 ? by.getY() : by.getZ()));
+        return out;
+    }
+
     /** The points of each path, from a state's flat form. */
     static List<List<Vec3>> paths(final List<Double> points, final List<Integer> counts) {
         final List<List<Vec3>> out = new ArrayList<>();
