@@ -355,8 +355,8 @@ function leshyAsk(mob, ask) {
   if (look == null) return
   if (look.got == null) search()
   if (look.way == 'climb') {
-    // it comes on to the ledge as it was, and stands only at its foot
-    if (look.got == null) { goesOn(clear <= (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2 ? LESHY_STOPS_BY : LESHY_NEAR_LEDGE) || speed <= 0.02); return }
+    // it comes on to the ledge as it was, and stands only at its foot; one that stands already, or slows down to, does until its look is done
+    if (look.got == null) { goesOn(look.stands = look.stands || clear <= (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2 ? LESHY_STOPS_BY : LESHY_NEAR_LEDGE) || speed < Number(LeshyPaces.walk.blocksPerTick) * 0.9); return }
     if (look.got.ok) {
       if (clear > LESHY_NEAR_LEDGE && (speed > 0.02 || clear > LESHY_FROM_REST)) { says('on its way up'); return }
       if (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2) { ask.halt(); return }

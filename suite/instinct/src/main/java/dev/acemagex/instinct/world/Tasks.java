@@ -141,6 +141,8 @@ final class Tasks {
         private boolean crosses;
         /** How far the line was clear when it last stood because a look asked for that. */
         private double halted;
+        /** Whether its last steps had come to their end as the look it is on began. */
+        private boolean ended;
         private static final double NEARER = 1.5;
         /** Blocks that whom it goes to may move aside of the line it is on before a look that goes on is for another place than theirs. */
         private static final double ASIDE = 3;
@@ -205,15 +207,16 @@ final class Tasks {
          */
         private boolean across(final Vec3 to, final double gap) {
             final Mob mob = life.mob;
+            if (life.thinks != life.age - 1) ended = mob.getNavigation().isDone(); // as the look begins: it may have it stand
             life.offer = Crossings.look(life, to, clear);
             if (life.thinks == life.age) { // it is not done: until then it goes on as it went, so that a look can tell where it will be
                 open = clear > (open ? 7 : 12);
                 if (life.stands || clear < 1) mob.getNavigation().stop();
-                else if (mob.getNavigation().isDone()) toEdge(to, gap);
+                else if (life.thinksFrom == life.age || mob.getNavigation().isDone()) toEdge(to, gap);
                 return true;
             }
             // one that is offered and not taken is in vain too, and so is a look from where its last steps ended short of the edge
-            if ((clear < 1.5 || mob.getNavigation().isDone()) && ++vain > TRIES) {
+            if ((clear < 1.5 || ended) && ++vain > TRIES) {
                 crosses = false;
                 gaveUp = true;
                 gaveUpAt = mob.position();
@@ -246,7 +249,7 @@ final class Tasks {
             if (far < 1) return to.distanceTo(aim) > ASIDE; // right over or under it there is no line
             final double along = (x * (to.x - at.x) + z * (to.z - at.z)) / far;
             final double aside = Math.abs(x * (to.z - at.z) - z * (to.x - at.x)) / far;
-            return aside > ASIDE || along < 0 || along < clear && Math.abs(to.y - at.y) < 1.5;
+            return aside > ASIDE || along < 0 || along < clear - 0.5 && Math.abs(to.y - at.y) < 1.5;
         }
 
         private static double length(final Path path) {
@@ -274,6 +277,7 @@ final class Tasks {
         void pause(final boolean on) {
             waits = on;
             crosses = false; // it may stand elsewhere when it goes on
+            life.thinks = -999;
             if (on) {
                 life.mob.getNavigation().stop();
                 return;
@@ -293,6 +297,7 @@ final class Tasks {
         @Override
         void stop() {
             life.mob.getNavigation().stop();
+            life.thinks = -999; // nor does whoever goes somewhere next go on with this one's look
         }
 
         @Override
