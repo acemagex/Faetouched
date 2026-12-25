@@ -85,13 +85,16 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Hounds that come to one howl | 3 |
 | The most it ever has, those that strayed counted | 4 |
 | Hounds it may have left and still howl | 1 |
-| Time without a hunt after which one that begins is new | 600 ticks: a stagger or a fall in the middle of a fight brings no howl |
+| Time without hunting anybody after which a hunt is over | 200 ticks, 10 seconds. A gore, a grab or a stagger is still hunting |
 | From one howl to the next | at least 1200 ticks, a minute |
 | From the howl to the first hound, and from one to the next | 24 and 8 ticks |
 | Where they come up | 10 to 20 blocks from it, no nearer to a player than 8, with a straight way to it |
+| How far from every player one that runs off is gone, once none sees it | 24 blocks |
+| How long it runs at the most | 400 ticks, 20 seconds |
 
-- **They stay with it while it lives,** also when a hunt is over (placeholder). Once it is dead and they hunt nobody, they are gone after 30 seconds, or after a minute if the player watches them. One that a player named stays for good.
-- **Calls can't pile up:** the most it may have and the minute hold together, and called hounds don't come back once their land has been unloaded. A Leshy that comes back with its land has none left, and may howl at once.
+- **They run off once the hunt is over,** and it has to howl again for each new one (author call, 2026-12-25). They run away from the nearest player, hunt nobody on the way, and are gone out of sight. One still watched at the end of its time goes in a puff of smoke. If the Leshy is dead they first scatter and hunt each for itself, and run off when that is over.
+- **Only those that came to a howl leave.** One that was put there by a command stays, and so does one that a player named or leads by a rope.
+- **Calls can't pile up:** those that run off count no more, the most it may have and the minute hold together, and called hounds don't come back once their land has been unloaded. A Leshy that comes back with its land has none left, and may howl at once.
 - **With no room nobody comes:** in a hollow or a dense wood it may howl for fewer, or for none.
 
 **Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that hunt the same player within 48 blocks of it scatter too, though they had lost it or not caught up with it yet. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
@@ -147,7 +150,6 @@ Speed comes first. The group thinks once for all its members, every 10 ticks, an
 ## Open Questions
 
 - The hound's name, look, sounds and drops.
-- Whether called hounds stay with the Leshy after a hunt, as now, or run off.
 
 ## Sources
 

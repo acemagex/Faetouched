@@ -31,6 +31,7 @@
     "chase_within": { "value": 9, "says": "blocks off at the most for that" },
     "feint_rest": { "value": 40, "says": "ticks from one feint of its own to the next" },
     "rush_rest": { "value": 50, "says": "ticks from one rush to the next, while it drives them" },
+    "leave_leg": { "value": 24, "says": "blocks it runs at a stretch as it runs off after the hunt it was called to; how soon and how far are in leshy.tree.json" },
     "scatter_for": { "value": 100, "says": "ticks it runs once its leader is dead: as leshy.group.json says" },
     "stand_most": { "value": 80, "says": "ticks it stands in one place at the most: then it runs about and comes to another" },
     "howl_beyond": { "value": 8, "says": "blocks off at the least for it to stop and howl" }
@@ -54,6 +55,8 @@
     "leader_gap": { "type": "distance", "to": "leader" },
     "size": { "type": "group_size" },
     "lost": { "type": "leader_lost" },
+    "dismissed": { "type": "dismissed" },
+    "way_off": { "type": "way_off", "within": "leave_leg" },
     "called_hunt": { "type": "since_call", "call": "hunt" },
     "called_answer": { "type": "since_call", "call": "answer" },
     "since_bite": { "type": "since_state", "state": "bite" },
@@ -68,7 +71,8 @@
   },
 
   "anytime": [
-    { "to": "calm", "when": "told_calm" }
+    { "to": "calm", "when": "told_calm" },
+    { "to": "leave", "when": "dismissed and not told_calm" }
   ],
 
   "states": {
@@ -221,6 +225,25 @@
       "stays": true,
       "while": { "pace": "still" },
       "go": [{ "to": "scatter.run", "when": "time_here >= 10" }]
+    },
+    "leave": {
+      "says": "Came to a howl, and that hunt is over: runs off, away from any player, and is gone once nobody sees it. It hunts nobody on the way.",
+      "stays": true,
+      "while": { "pace": "run", "ways": ["walk"] },
+      "start": "leave.run",
+      "go": [{ "to": "calm", "when": "not dismissed" }]
+    },
+    "leave.run": {
+      "says": "Runs.",
+      "stays": true,
+      "do": [{ "type": "go_to", "to": "way_off", "within": 2 }],
+      "go": [{ "to": "leave.stand", "when": "going == 'arrived' or going == 'no_way'" }]
+    },
+    "leave.stand": {
+      "says": "Can get no further that way: looks for another.",
+      "stays": true,
+      "while": { "pace": "still" },
+      "go": [{ "to": "leave.run", "when": "time_here >= 5" }]
     },
     "bite": {
       "says": "Lowers its head and opens its jaws, and snaps as it runs through them.",

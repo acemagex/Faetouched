@@ -127,6 +127,7 @@ final class Rows {
         rows.put("summon-most", this::summonMost);
         rows.put("summon-unseen", this::summonUnseen);
         rows.put("summon-leaves", this::summonLeaves);
+        rows.put("summon-off", this::summonOff);
         rows.put("summon-unload", this::summonUnload);
         rows.put("grip-not", this::gripNot);
         rows.put("grip", this::grip);
@@ -2086,7 +2087,10 @@ final class Rows {
         });
     }
 
-    /** They stay as long as it lives, and as long as they hunt. After that they leave, in a group or not: sooner where no player sees it, and one that came by itself stays. */
+    /**
+     * Whoever called them is gone: they stay as long as they hunt and a while longer, then run off, in a group or not. Where a
+     * player watches they are gone once they have run for as long as they may, and no sooner. One that came by itself stays.
+     */
     private void summonLeaves(final Script s) {
         final Plot plot = s.plot;
         final Calling c = new Calling(plot);
@@ -2096,26 +2100,82 @@ final class Rows {
             plot.yard(LONG - 1);
             c.begin(20, 32);
             other[0] = plot.put(EntityType.OCELOT, 18);
-        }).after(5, c::call).when("its call to be over", 120, c::over, () -> check(c.came.size() == 3, () -> "only " + c.came.size() + " came")).after(145, () -> {
-            check(c.came.stream().noneMatch(Entity::isRemoved), () -> "one left though it lives: " + plot.say());
+        }).after(5, c::call).when("its call to be over", 120, c::over, () -> {
+            check(c.came.size() == 3, () -> "only " + c.came.size() + " came");
             c.p.player.setGameMode(GameType.SURVIVAL);
-        }).when("all of them to hunt", 60, () -> c.came.stream().allMatch(o -> state(o).startsWith("hunt") || state(o).equals("bite")), () -> c.bear.discard()).when("150 ticks", 160, () -> {
+        }).when("all of them to hunt", 60, () -> c.came.stream().allMatch(o -> state(o).startsWith("hunt") || state(o).equals("bite")), () -> c.bear.discard()).when("250 ticks", 260, () -> {
             c.p.player.setHealth(c.p.player.getMaxHealth());
-            return ++n[0] >= 150;
+            return ++n[0] >= 250;
         }, () -> {
-            check(c.came.stream().noneMatch(Entity::isRemoved), () -> "one left in the middle of its hunt: " + plot.say());
+            check(c.came.stream().noneMatch(this::leaves), () -> "one left in the middle of its hunt: " + plot.say());
             c.p.player.setGameMode(GameType.CREATIVE);
-            place(plot, c.came.get(0), 37); // behind them
-            place(plot, c.came.get(1), 24);
-            place(plot, c.came.get(2), 27);
-            look(plot, c.p, 32);
+            plot.apart();
+            for (int i = 0; i < 3; i++) place(plot, c.came.get(i), 24 + 2 * i);
+            look(plot, c.p, 34);
             c.p.player.setYRot(90);
             c.p.player.setXRot(0);
-        }).after(95, () -> {
-            check(c.came.get(0).isRemoved(), () -> "one that nobody sees is still there: " + plot.say());
-            check(!c.came.get(1).isRemoved() && !c.came.get(2).isRemoved(), () -> "one left before their eyes, or at once: " + plot.say());
-            plot.apart();
-        }).when("the others to leave", 60, () -> c.came.stream().allMatch(Entity::isRemoved), () -> check(!other[0].isRemoved(), () -> "one that nobody called left with them"));
+        }).after(150, () -> check(c.came.stream().noneMatch(this::leaves), () -> "one left at once: " + plot.say())).when("all of them to run off", 90, () -> c.came.stream().allMatch(this::leaves), () -> { }).after(60, () -> {
+            check(c.came.stream().noneMatch(Entity::isRemoved), () -> "one was gone before their eyes: " + plot.say());
+        }).when("all of them to be gone", 60, () -> c.came.stream().allMatch(Entity::isRemoved), () -> check(!leaves(other[0]), () -> "one that nobody called left with them: " + plot.say()));
+    }
+
+    /**
+     * It lives: they stay while it hunts, though they hunt nobody themselves. After the hunt they run off, away from whoever
+     * watches, and are its own no more: they take no part in its next hunt, and it may call others in. They are gone as soon as
+     * nobody sees them. It stays, and so does one that nobody called.
+     */
+    private void summonOff(final Script s) {
+        final Plot plot = s.plot;
+        final Calling c = new Calling(plot);
+        final Mob[] other = new Mob[1];
+        final List<Mob> were = new ArrayList<>();
+        final double[] far = new double[3];
+        s.run(() -> {
+            plot.yard(LONG - 1);
+            c.begin(20, 32);
+            other[0] = plot.put(EntityType.OCELOT, 18);
+        }).after(5, c::call).when("its call to be over", 120, c::over, () -> {
+            check(c.came.size() == 3, () -> "only " + c.came.size() + " came");
+            were.addAll(c.came);
+            place(plot, c.bear, 16); // it senses them there, and nobody who follows it does
+            for (int i = 0; i < 3; i++) place(plot, were.get(i), 1 + 2 * i);
+            place(plot, other[0], 7);
+            look(plot, c.p, 38);
+            c.p.player.setYRot(90);
+            c.p.player.setXRot(0);
+            c.p.player.setGameMode(GameType.SURVIVAL);
+        }).when("it to hunt", 40, () -> state(c.bear).equals("hunt"), () -> { }).after(240, () -> {
+            check(were.stream().noneMatch(this::leaves), () -> "one left while it hunts: " + plot.say());
+            check(were.stream().allMatch(o -> state(o).equals("calm")), () -> "one hunts too, and was not to: " + plot.say());
+            check(life(c.bear).senses.read("helpers").equals(4.0), () -> "it has " + life(c.bear).senses.read("helpers") + ", and three came to the one it had");
+            c.p.player.setGameMode(GameType.CREATIVE);
+            for (int i = 0; i < 3; i++) place(plot, were.get(i), 24 + 2 * i);
+        }).when("all of them to run off", 240, () -> were.stream().allMatch(this::leaves), () -> {
+            for (int i = 0; i < 3; i++) far[i] = were.get(i).distanceTo(c.p.player);
+            c.p.player.setGameMode(GameType.SURVIVAL);
+        }).after(40, () -> {
+            for (int i = 0; i < 3; i++) {
+                final Mob o = were.get(i);
+                final double was = far[i];
+                check(!o.isRemoved(), () -> "one was gone before their eyes: " + plot.say());
+                check(leaves(o) && life(o).senses.read("leader") == null, () -> "one hunts again, or follows it: " + plot.say());
+                check(o.distanceTo(c.p.player) > was + 4, () -> "one was " + was + " blocks from them and is " + o.distanceTo(c.p.player) + ": " + plot.say());
+            }
+            check(state(c.bear).equals("hunt") && life(c.bear).senses.read("helpers").equals(1.0), () -> "it is in " + state(c.bear) + " with " + life(c.bear).senses.read("helpers") + ", and was to hunt with the one it had");
+            c.p.player.setYRot(-90);
+        }).when("all of them to be gone", 45, () -> were.stream().allMatch(Entity::isRemoved), () -> {
+            check(!leaves(other[0]) && !leaves(c.bear), () -> "it left itself, or one that nobody called: " + plot.say());
+            c.p.player.setGameMode(GameType.CREATIVE);
+            c.call();
+        }).when("another call to be over", 120, c::over, () -> {
+            final int all = plot.level.getEntitiesOfClass(Ocelot.class, c.bear.getBoundingBox().inflate(40)).size();
+            check(c.came.size() == 3 && all == 4, () -> c.came.size() + " came to the next call, and " + all + " are there: " + plot.say());
+        });
+    }
+
+    /** Whether it runs off, or is gone. */
+    private boolean leaves(final Mob mob) {
+        return mob.isRemoved() || state(mob).startsWith("leave");
     }
 
     /** Their land unloads: it comes back, and they do not, nor is the seat taken that one of them sat in. One that a player named does. */

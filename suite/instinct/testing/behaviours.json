@@ -452,7 +452,12 @@
     },
     {
       "name": "summon-leaves",
-      "says": "whoever was called in leaves once whoever called it is gone and its hunt is over",
+      "says": "whoever was called in leaves a while after its hunt, though whoever called it is gone, and at the latest before a player's eyes",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-off",
+      "says": "whoever was called in runs off when the hunt is over and is gone out of sight, and nobody else is",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
     },
     {

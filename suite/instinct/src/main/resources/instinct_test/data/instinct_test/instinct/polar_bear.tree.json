@@ -85,7 +85,9 @@
           "near": 6,
           "within": 12,
           "clear_of": 6,
-          "leave_after": 60
+          "leave_after": 200,
+          "leave_beyond": 12,
+          "leave_most": 100
         }
       ],
       "then": "calm"

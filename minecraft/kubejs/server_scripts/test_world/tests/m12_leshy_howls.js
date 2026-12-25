@@ -8,7 +8,7 @@
 //   alone      one told to be alone calls nobody
 //   same       let go again, it loses them for a moment and finds them: that is the same hunt, and no howl
 //   anew       after howl_calm without a hunt it howls for a new one
-//   leaves     it dies, and whoever it called is gone once their hunt is over
+//   leaves     that hunt is over too: whoever it called runs off and is gone, and it stays with a hound that nobody called
 // One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About three minutes.
 // Needs Instinct 0.8.0, and -Dcantrip.standin=true for the player, who stands there and is healed every tick.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
@@ -199,12 +199,21 @@ TEST_WORLD_TESTS['M12'] = {
     }
 
     function leaves() {
-      var had = hounds().length, stay = number('howl_stay'), early = 0
+      var had = hounds().length, quiet = number('howl_calm'), most = number('howl_gone'), early = 0, ran = 0
+      var own = level.createEntity('faetouched:hound')
+      own.setPosition(X + 20.5, 151, 30.5)
+      level.addFreshEntity(own)
+      var id = String(own.getStringUuid())
+      function called(off) { return hounds().filter(function (h) { return String(h.getStringUuid()) != id && (!off || /^leave/.test(state(h))) }) }
       mode('creative')
-      leshy.kill()
-      watch(2 * stay + 200, function (n) { if (n == stay - 40) early = hounds().length }, function (n) { return n > stay && hounds().length == 0 }, function (gone, n) {
-        data.leaves = { had: had, early: early, ticks: n, left: hounds().length }
-        check('leaves', function () { return gone && had > 0 && early == had ? true : JSON.stringify(data.leaves) }, 'it is dead: whoever it called is gone ' + n + ' ticks later, and not before')
+      watch(quiet + most + 200, function (n) {
+        if (n == quiet - 40) early = called(false).length - called(true).length
+        ran = Math.max(ran, called(true).length)
+      }, function (n) { return n > quiet && called(false).length == 0 }, function (gone, n) {
+        data.leaves = { had: had, early: early, ran: ran, ticks: n, left: called(false).length, leshies: leshyNear(level, middle()).length, all: hounds().length }
+        check('leaves', function () {
+          return gone && had > 0 && early == had && ran > 0 && data.leaves.leshies == 1 && data.leaves.all == 1 ? true : JSON.stringify(data.leaves)
+        }, 'the hunt is over: whoever it called runs off and is gone ' + n + ' ticks later, and it stays with the hound that nobody called')
         finish()
       })
     }

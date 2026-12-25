@@ -71,6 +71,8 @@ public final class Life {
     private double top;
     private Vec3 last;
     private int hurtAt = -999;
+    /** When a state of its own last held that it hunts somebody. */
+    private int huntedAt = -999;
     /** When a blow of its own last hurt someone. */
     int struckAt = -999;
     /** Blocks it went over the ground in the last tick. */
@@ -86,6 +88,9 @@ public final class Life {
     int thinks = -999;
     int thinksFrom;
     boolean stands;
+    /** When a journey last came to nothing, and when it was last given a place to run off to. */
+    private int noWayAt = -999;
+    private int sentAt;
     /** How its last crossing ended. */
     String landed = "feet";
     @Nullable private Crossings.Cross crossing;
@@ -194,6 +199,7 @@ public final class Life {
         speed = moved.length();
         overGround = Math.hypot(now.x - last.x, now.z - last.z);
         last = now;
+        if (whom(held("hunts")) != null) huntedAt = age;
         if (mob.onGround() || mob.isPassenger()) {
             if (airborne > 0) fell = Math.max(0, top - now.y);
             airborne = 0;
@@ -210,6 +216,21 @@ public final class Life {
                 break;
             }
         }
+    }
+
+    /** It is given a place to run off to. */
+    void sent() {
+        sentAt = age;
+    }
+
+    /** Whether no way led to the last one: it needs another, though it may have stood a while since. */
+    boolean strayed() {
+        return noWayAt >= sentAt;
+    }
+
+    /** Ticks since it hunted somebody; more than any count for one that never did. */
+    int sinceHunted() {
+        return age - huntedAt;
     }
 
     /** Whether it may look for a way in this tick: only so many creatures may, and one told no asks again in the next. */
@@ -245,6 +266,7 @@ public final class Life {
             if (end.done()) done.add(e.getKey().type());
             else failed.put(e.getKey().type(), end.why());
         }
+        if ("no_way".equals(going())) noWayAt = age;
         final Map<String, String> lost = new LinkedHashMap<>();
         for (final Map.Entry<String, Object> h : held.entrySet()) {
             final Aspects.Aspect a = Aspects.of(h.getKey());
@@ -549,7 +571,13 @@ public final class Life {
             final LivingEntity e = someone(s);
             return e == null ? null : e.position();
         }
-        final String[] at = s.split(",");
+        return at(s);
+    }
+
+    /** A place that {@link #place} wrote; null for any other text. */
+    @Nullable
+    static Vec3 at(final String place) {
+        final String[] at = place.split(",");
         return at.length == 3 ? new Vec3(Double.parseDouble(at[0]), Double.parseDouble(at[1]), Double.parseDouble(at[2])) : null;
     }
 

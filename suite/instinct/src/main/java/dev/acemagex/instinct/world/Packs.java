@@ -156,7 +156,9 @@ final class Packs {
         now = t;
         try {
             for (final Member m : List.copyOf(members.values())) {
-                if (m.band == null) join(m);
+                if (m.life.kept.leaves) { // it is nobody's any more
+                    if (m.band != null) m.band.leave(m, false);
+                } else if (m.band == null) join(m);
                 else if (now % SEEKS == 0) follow(m);
             }
             for (final Band b : bands) b.whom();
@@ -325,10 +327,10 @@ final class Packs {
             return band == null ? 1 : band.in.size();
         }
 
-        /** How many it has: those of its group, and those that came to its call and still live, wherever they are by now. */
+        /** How many it has: those of its group, and those that came to its call and still live, wherever they are by now, but for those that run off. */
         int helpers() {
             int n = 0;
-            for (final Member m : members.values()) if (m != this && (band != null && m.band == band || id.equals(m.life.kept.summoner))) n++;
+            for (final Member m : members.values()) if (m != this && !m.life.kept.leaves && (band != null && m.band == band || id.equals(m.life.kept.summoner))) n++;
             return n;
         }
 
@@ -338,11 +340,19 @@ final class Packs {
             return of != null && of == groups.get(kind) && trees.of(type) != null;
         }
 
-        /** One that it called in comes into the world as its own: it keeps to the same land, answers, and does not outlast it by more than so many ticks. */
-        boolean takes(final Mob one, final int stays) {
+        /**
+         * One that it called in comes into the world as its own: it keeps to the same land, answers, and leaves when the hunt is over.
+         *
+         * @param stays for so many ticks after the hunt
+         * @param beyond and is gone once no player is so near and none sees it
+         * @param most or after so many ticks of running off, wherever it is
+         */
+        boolean takes(final Mob one, final int stays, final double beyond, final int most) {
             final Kept k = one.getData(kept);
             k.summoner = id;
             k.stays = stays;
+            k.beyond = beyond;
+            k.most = most;
             k.home = life.kept.home;
             if (!life.level().addFreshEntity(one)) return false;
             if (k.life != null && k.life.member != null) k.life.member.answers = true;

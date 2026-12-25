@@ -114,7 +114,7 @@ public final class Minds {
             final Life life = e.getEntity().level().isClientSide() ? null : of(e.getEntity());
             if (life == null) return;
             life.moved();
-            Summons.go(life);
+            Summons.go(life, of(life.kept.summoner == null ? null : life.someone(life.kept.summoner.toString())));
         });
         bus.addListener(EntityMountEvent.class, Minds.this::onMount);
         // the game saves what a player rides with them, and takes it out of the world as they leave

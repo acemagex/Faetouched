@@ -66,6 +66,7 @@ final class Senses implements Mind.Source {
         KNOWN.put("own_speed", new Sense(1, (l, f, was) -> l.speed));
         KNOWN.put("health_share", new Sense(1, (l, f, was) -> l.mob.getMaxHealth() <= 0 ? 0.0 : (double) (l.mob.getHealth() / l.mob.getMaxHealth())));
         KNOWN.put("since_hurt", new Sense(1, (l, f, was) -> (double) Math.min(999, l.sinceHurt())));
+        KNOWN.put("since_hunted", new Sense(1, (l, f, was) -> (double) Math.min(999, l.sinceHunted())));
         KNOWN.put("since_struck", new Sense(1, (l, f, was) -> (double) Math.min(999, l.age - l.struckAt)));
         KNOWN.put("light", new Sense(10, (l, f, was) -> (double) l.mob.level().getMaxLocalRawBrightness(l.mob.blockPosition())));
         KNOWN.put("depth", new Sense(2, (l, f, was) -> Math.min(8.0, Math.max(l.mob.getFluidHeight(FluidTags.WATER), l.mob.getFluidHeight(FluidTags.LAVA)))));
@@ -92,6 +93,8 @@ final class Senses implements Mind.Source {
         KNOWN.put("leader", new Sense(1, (l, f, was) -> l.member == null ? null : l.member.leader()));
         KNOWN.put("group_size", new Sense(1, (l, f, was) -> l.member == null ? 1.0 : l.member.size()));
         KNOWN.put("helpers", new Sense(1, (l, f, was) -> l.member == null ? 0.0 : (double) l.member.helpers()));
+        KNOWN.put("dismissed", new Sense(1, (l, f, was) -> l.kept.leaves));
+        KNOWN.put("way_off", new Sense(10, (l, f, was) -> Summons.wayOff(l, l.number(f.get("within"), 16), was)));
         KNOWN.put("leader_lost", new Sense(1, (l, f, was) -> l.member == null ? 999.0 : l.member.lost()));
         KNOWN.put("since_call", new Sense(1, (l, f, was) -> l.member == null ? 999.0 : l.member.since(String.valueOf(f.get("call")))));
         KNOWN.put("rule", new Sense(2, (l, f, was) -> l.senses.rule(l, f)));

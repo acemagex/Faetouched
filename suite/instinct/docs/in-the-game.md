@@ -39,9 +39,9 @@ Read when a door asks, and at most every so many ticks; between readings the las
 | `light` | 10 | |
 | `home` | 20 | where it first joined this world: another one has a home of its own |
 | `depth`, `rule` | 2 | a `rule` is read by Heddle as the file loads, so one written wrongly refuses the file |
-| `distance`, `closing`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `since_struck`, `going` | 1 | |
+| `distance`, `closing`, `rise`, `facing_off`, `told`, `caller`, `airborne`, `fell`, `own_speed`, `health_share`, `since_hurt`, `since_struck`, `since_hunted`, `going` | 1 | |
 
-`area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads, or before the edge of what it means to cross. `crossing`, `stage`, `landed` 1. `my_turn`, `my_part`, `my_place`, `leader`, `group_size`, `helpers`, `leader_lost`, `since_call` 1. `in_hand`, `hurt_by` 1. `wall_near` 20: the foot of the nearest wall so high that it can walk up to in a straight line, of the six nearest.
+`area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads, or before the edge of what it means to cross. `crossing`, `stage`, `landed` 1. `my_turn`, `my_part`, `my_place`, `leader`, `group_size`, `helpers`, `leader_lost`, `since_call`, `dismissed` 1. `way_off` 10: the same place until it is nearly there, no way leads there, or a player has come nearer to it. `in_hand`, `hurt_by` 1. `wall_near` 20: the foot of the nearest wall so high that it can walk up to in a straight line, of the six nearest.
 
 **An area** is a circle round the creature's home, and its floor or roof goes with the surface over each place. Whoever is outside is nobody to `player_near`, even one it hunts already, and it strolls to no place outside. A `go_to` whose goal is outside does lead out, but no crossing lands there.
 

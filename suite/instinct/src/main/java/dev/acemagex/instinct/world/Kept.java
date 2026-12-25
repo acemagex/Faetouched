@@ -36,11 +36,15 @@ public final class Kept {
     boolean loaded;
     final Set<String> told = new LinkedHashSet<>();
     @Nullable UUID caller;
-    /** Who called it in, for one that came by a `summon`; and for how many ticks it stays once they are gone and it hunts nobody. */
+    /** Who called it in, for one that came by a `summon`; and for how many ticks it stays once neither of them hunts anybody. */
     @Nullable UUID summoner;
     int stays;
-    /** Ticks for which that has been so. */
-    int idle;
+    /** Blocks from every player at which it is gone then, and ticks after which it is gone wherever it is. */
+    double beyond;
+    int most;
+    /** Whether that is over and it runs off, and for how many ticks it has. Not saved: it does not come back with its land. */
+    boolean leaves;
+    int ran;
     @Nullable Life life;
 
     /** Memory of nobody has no value to write: its name stands in this list. */
@@ -74,6 +78,8 @@ public final class Kept {
         if (summoner != null) {
             out.putUUID("summoner", summoner);
             out.putInt("stays", stays);
+            out.putDouble("beyond", beyond);
+            out.putInt("most", most);
         }
         return out;
     }
@@ -89,6 +95,8 @@ public final class Kept {
         if (tag.hasUUID("caller")) k.caller = tag.getUUID("caller");
         if (tag.hasUUID("summoner")) k.summoner = tag.getUUID("summoner");
         k.stays = tag.getInt("stays");
+        k.beyond = tag.getDouble("beyond");
+        k.most = tag.getInt("most");
         return k;
     }
 

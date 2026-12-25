@@ -53,6 +53,7 @@
   {"id":"mind-summon-most","watches":["instinct/summon-most"],"cmd":"instinct test summon-most","waitFor":"\\[instinct-test\\] summon-most ok","failOn":"\\[instinct-test\\] summon-most FAIL","timeoutMin":3},
   {"id":"mind-summon-unseen","watches":["instinct/summon-unseen"],"cmd":"instinct test summon-unseen","waitFor":"\\[instinct-test\\] summon-unseen ok","failOn":"\\[instinct-test\\] summon-unseen FAIL","timeoutMin":2},
   {"id":"mind-summon-leaves","watches":["instinct/summon-leaves"],"cmd":"instinct test summon-leaves","waitFor":"\\[instinct-test\\] summon-leaves ok","failOn":"\\[instinct-test\\] summon-leaves FAIL","timeoutMin":3},
+  {"id":"mind-summon-off","watches":["instinct/summon-off"],"cmd":"instinct test summon-off","waitFor":"\\[instinct-test\\] summon-off ok","failOn":"\\[instinct-test\\] summon-off FAIL","timeoutMin":3},
   {"id":"mind-summon-unload","watches":["instinct/summon-unload","instinct/summon-kept"],"cmd":"instinct test summon-unload","waitFor":"\\[instinct-test\\] summon-unload ok","failOn":"\\[instinct-test\\] summon-unload FAIL","timeoutMin":5},
   {"id":"mind-grip-not","watches":["instinct/grip-reach"],"cmd":"instinct test grip-not","waitFor":"\\[instinct-test\\] grip-not ok","failOn":"\\[instinct-test\\] grip-not FAIL","timeoutMin":2},
   {"id":"mind-grip","watches":["instinct/grip-keeps","instinct/grip-breaks","instinct/grip-told","instinct/grip-seat"],"cmd":"instinct test grip","waitFor":"\\[instinct-test\\] grip ok","failOn":"\\[instinct-test\\] grip FAIL","timeoutMin":2},

@@ -9,11 +9,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
@@ -27,6 +29,11 @@ final class Summons {
     private static final double SEES = 64;
     /** Ticks between two looks at whether one that was called in may go. */
     private static final int SEEKS = 20;
+    /** Places asked in one look for one to run off to, and how far aside of straight away from a player each may lie more than the one before, in degrees. */
+    private static final int TRIES = 8;
+    private static final int ASIDE = 12;
+    /** Blocks above or below it at which it may lie. */
+    private static final int HEIGHTS = 16;
 
     private Summons() {
     }
@@ -120,7 +127,7 @@ final class Summons {
         }
 
         private double off(final Vec3 at) {
-            return life.level().players().stream().filter(p -> !p.isSpectator()).mapToDouble(p -> Math.sqrt(p.distanceToSqr(at))).min().orElse(999);
+            return Summons.off(life.level(), at);
         }
 
         /** Puts it there, if the place is still free. */
@@ -133,7 +140,7 @@ final class Summons {
             if (!clear(at) || !new Ground(one).room(at.x, at.y, at.z) || !life.level().isUnobstructed(one)) return false;
             one.setPersistenceRequired(); // when it goes is said here
             EventHooks.finalizeMobSpawn(one, life.level(), life.level().getCurrentDifficultyAt(one.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
-            return life.member.takes(one, (int) life.number(settings.get("leave_after"), 600));
+            return life.member.takes(one, (int) life.number(settings.get("leave_after"), 200), life.number(settings.get("leave_beyond"), 24), (int) life.number(settings.get("leave_most"), 400));
         }
 
         @Override
@@ -143,27 +150,80 @@ final class Summons {
     }
 
     /**
-     * After a creature's tick: one that was called in goes once it has nothing left to stay for. It is asked itself and not its
-     * group, for it has none while creatures hunt each for itself. One that a player named or leads by a rope is theirs, and stays for good.
+     * After a creature's tick: one that was called in runs off once the hunt is over, and is gone where nobody sees it. It is
+     * asked itself and not its group, for it has none while creatures hunt each for itself. One that a player named or leads by
+     * a rope is theirs, and stays for good.
+     *
+     * @param caller whoever called it in; null once they are dead or gone, and then only its own hunt counts
      */
-    static void go(final Life life) {
+    static void go(final Life life, @Nullable final Life caller) {
         final Mob mob = life.mob;
-        if (life.kept.summoner == null || mob.tickCount % SEEKS != 0 || !mob.isAlive()) return;
-        if (mob.hasCustomName() || mob.isLeashed()) life.kept.summoner = null;
-        else if (over(life, life.whom(life.held("hunts")) != null, SEEKS)) {
-            mob.level().broadcastEntityEvent(mob, EntityEvent.POOF);
+        final Kept k = life.kept;
+        if (k.summoner == null || mob.tickCount % SEEKS != 0 || !mob.isAlive()) return;
+        if (mob.hasCustomName() || mob.isLeashed()) {
+            k.summoner = null;
+            k.leaves = false;
+        } else if (!k.leaves) {
+            k.leaves = over(life, caller);
+        } else {
+            k.ran += SEEKS;
+            final boolean seen = seen(life.level(), mob.getBoundingBox().getCenter());
+            if (k.ran < k.most && (seen || off(life.level(), mob.position()) < k.beyond)) return;
+            if (seen) mob.level().broadcastEntityEvent(mob, EntityEvent.POOF);
             mob.discard();
         }
     }
 
+    /** Whether the hunt that one was called to is over: neither it nor whoever called it has hunted anybody for as long as it was to stay. */
+    private static boolean over(final Life life, @Nullable final Life caller) {
+        if (caller != null && caller.sinceHunted() < life.kept.stays) return false;
+        return Math.min(life.age, life.sinceHunted()) >= life.kept.stays;
+    }
+
     /**
-     * Whether one that was called in has nothing left to stay for: whoever called it is dead or gone, and it has hunted nobody
-     * for as long as it was to stay. Where a player would see it go it stays as long again.
+     * The fact {@code way_off}: a place so many blocks from it, away from the nearest player, where it has room to stand. It
+     * keeps to the one it had until it is nearly there, or finds no way, or a player has come nearer to that place than to it.
      */
-    private static boolean over(final Life life, final boolean hunts, final int ticks) {
-        final Kept k = life.kept;
-        k.idle = hunts || life.someone(k.summoner.toString()) != null ? 0 : k.idle + ticks;
-        return k.idle > 0 && k.idle >= k.stays && (k.idle >= 2 * k.stays || !seen(life.level(), life.mob.getBoundingBox().getCenter()));
+    @Nullable
+    static Object wayOff(final Life life, final double within, @Nullable final Object before) {
+        final Mob mob = life.mob;
+        final Vec3 here = mob.position();
+        final boolean lost = life.strayed();
+        if (before != null && !lost) {
+            final Vec3 at = Life.at(String.valueOf(before));
+            if (Tasks.flat(mob, at) > within / 3 && off(life.level(), at) >= off(life.level(), here)) return before;
+        }
+        final ServerPlayer from = life.level().players().stream().filter(p -> !p.isSpectator()).min(Comparator.comparingDouble(p -> p.distanceToSqr(mob))).orElse(null);
+        final double away = from == null ? Math.toRadians(mob.getYRot() + 90) : Math.atan2(here.z - from.getZ(), here.x - from.getX());
+        final Ground land = new Ground(mob);
+        for (int i = 1; i <= TRIES; i++) {
+            final double turn = away + Math.toRadians((mob.getRandom().nextDouble() * 2 - 1) * ASIDE * (lost ? TRIES : i));
+            final double x = here.x + Math.cos(turn) * within;
+            final double z = here.z + Math.sin(turn) * within;
+            final double y = floor(life.level(), land, x, here.y, z);
+            if (Double.isNaN(y)) continue;
+            life.sent();
+            return Life.place(new Vec3(x, y, z));
+        }
+        return null;
+    }
+
+    /** Where it could stand there: near its own height, else on the ground under the sky; not a number where it could not. */
+    private static double floor(final ServerLevel level, final Ground land, final double x, final double y, final double z) {
+        final double near = land.ground(x, y, z, 1.2, 4.5);
+        if (!Double.isNaN(near) && land.room(x, near, z)) return near;
+        final int bx = Mth.floor(x);
+        final int bz = Mth.floor(z);
+        if (!Ground.ready(level, bx >> 4, bz >> 4)) return Double.NaN;
+        final int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+        if (Math.abs(top - y) > HEIGHTS) return Double.NaN;
+        final double open = land.ground(x, top, z, 0.5, 1);
+        return !Double.isNaN(open) && land.room(x, open, z) ? open : Double.NaN;
+    }
+
+    /** Blocks from a place to the nearest player who is not merely watching; 999 with none. */
+    private static double off(final ServerLevel level, final Vec3 at) {
+        return level.players().stream().filter(p -> !p.isSpectator()).mapToDouble(p -> Math.sqrt(p.distanceToSqr(at))).min().orElse(999);
     }
 
     /** Whether a player looks that way with nothing between. */

@@ -60,8 +60,21 @@
     "off": {
       "type": "distance",
       "to": "place"
+    },
+    "dismissed": {
+      "type": "dismissed"
+    },
+    "way_off": {
+      "type": "way_off",
+      "within": 12
     }
   },
+  "anytime": [
+    {
+      "to": "leave",
+      "when": "dismissed"
+    }
+  ],
   "states": {
     "calm": {
       "says": "Stands.",
@@ -182,6 +195,53 @@
         {
           "to": "hunt.place",
           "when": "off > 2 and time_here > 10"
+        }
+      ]
+    },
+    "leave": {
+      "says": "The hunt it was called to is over: runs off.",
+      "stays": true,
+      "while": {
+        "pace": "run",
+        "ways": [
+          "walk"
+        ]
+      },
+      "start": "leave.run",
+      "go": [
+        {
+          "to": "calm",
+          "when": "not dismissed"
+        }
+      ]
+    },
+    "leave.run": {
+      "says": "Runs.",
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "way_off",
+          "within": 1
+        }
+      ],
+      "go": [
+        {
+          "to": "leave.stand",
+          "when": "going == 'arrived' or going == 'no_way'"
+        }
+      ]
+    },
+    "leave.stand": {
+      "says": "Can get no further that way.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "leave.run",
+          "when": "time_here >= 5"
         }
       ]
     },
