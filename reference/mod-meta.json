@@ -2719,14 +2719,14 @@
         "mod_ids":  [
                         "cantrip"
                     ],
-        "version":  "0.6.0",
+        "version":  "0.15.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "cantrip-0.6.0.jar",
-        "description":  "A magic mod of the systems suite: a carved staff whose four gems are spells, each changed by a glyph, with charges, statuses, crowd control that always ends, resistances, triggers and curios that combine. 0.5.0 is building a staff: at a workstation a player cuts raw gems into the spells they know, swaps gems and compares two staves; worn curios work together; and some spells are held.",
+        "file":  "cantrip-0.15.0.jar",
+        "description":  "A magic mod of the systems suite: a carved staff whose four gems are spells, each changed by a glyph, with charges, statuses, crowd control that always ends, resistances, triggers and curios that combine. At a workstation a player cuts raw gems into the spells they know, swaps gems and compares two staves; worn curios work together; and some spells are held.",
         "authors":  "acemagex",
         "license":  "MIT",
         "display_url":  "",
@@ -2736,13 +2736,17 @@
                          "ldlib2"
                      ],
         "optional":  [
-
+                         "emi",
+                         "instinct",
+                         "jade"
                      ],
         "required_by":  [
 
                         ],
         "compat":  [
-
+                       "emi",
+                       "instinct",
+                       "jade"
                    ],
         "data_namespaces":  [
                                 "apothic_attributes",
@@ -4156,6 +4160,62 @@
                      }
     },
     {
+        "name":  "Cotter",
+        "mod_ids":  [
+                        "cotter"
+                    ],
+        "version":  "0.2.1",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "cotter-0.2.1.jar",
+        "description":  "Compatibility between the suite and Create.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+                         "create",
+                         "heddle"
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+                                "cotter"
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+                       "cotter.mixins.json"
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
+    },
+    {
         "name":  "Crafting Tweaks",
         "mod_ids":  [
                         "craftingtweaks"
@@ -4253,6 +4313,7 @@
                             "bellsandwhistles",
                             "bits_n_bobs",
                             "copycats",
+                            "cotter",
                             "create_better_belt",
                             "create_heat_js",
                             "create_mechanical_extruder",
@@ -6617,7 +6678,8 @@
                             "dtru",
                             "dtterralith",
                             "dttwilightforest",
-                            "dynamictreesplus"
+                            "dynamictreesplus",
+                            "pollard"
                         ],
         "compat":  [
 
@@ -7647,6 +7709,67 @@
                      }
     },
     {
+        "name":  "Effluvia",
+        "mod_ids":  [
+                        "effluvia"
+                    ],
+        "version":  "0.0.1",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "effluvia-0.0.1.jar",
+        "description":  "A gas engine: clouds that drift, settle and react, block by block, with every gas and reaction read from data files.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+                         "heddle"
+                     ],
+        "optional":  [
+                         "emi",
+                         "jade",
+                         "kubejs",
+                         "qualia"
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+                       "emi",
+                       "jade",
+                       "kubejs",
+                       "qualia"
+                   ],
+        "data_namespaces":  [
+                                "effluvia"
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
+    },
+    {
         "name":  "Effortless Building",
         "mod_ids":  [
                         "effortlessbuilding"
@@ -8549,13 +8672,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.26.0",
+        "version":  "1.27.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.26.0.jar",
+        "file":  "faetouched_fixes-1.27.0.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -10355,6 +10478,67 @@
         "modrinth":  null
     },
     {
+        "name":  "Hand and Hearth",
+        "mod_ids":  [
+                        "handandhearth"
+                    ],
+        "version":  "0.7.1",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "handandhearth-0.7.1.jar",
+        "description":  "Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+                         "heddle",
+                         "helve"
+                     ],
+        "optional":  [
+                         "emi",
+                         "jade",
+                         "kubejs"
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+                       "emi",
+                       "jade",
+                       "kubejs"
+                   ],
+        "data_namespaces":  [
+                                "handandhearth",
+                                "minecraft"
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
+    },
+    {
         "name":  "Hang Glider",
         "mod_ids":  [
                         "hangglider"
@@ -10500,13 +10684,13 @@
         "mod_ids":  [
                         "heddle"
                     ],
-        "version":  "0.24.0",
+        "version":  "0.27.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "heddle-0.24.0.jar",
+        "file":  "heddle-0.27.0.jar",
         "description":  "The library under the suite's mods: shared registries of conditions, quantities and outcomes, and the services several mods must reach.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -10524,10 +10708,16 @@
         "required_by":  [
                             "anneal",
                             "cantrip",
+                            "cotter",
+                            "effluvia",
                             "haftandhelm",
+                            "handandhearth",
+                            "helve",
                             "instinct",
                             "knack",
                             "lode",
+                            "nock",
+                            "pollard",
                             "qualia",
                             "stint",
                             "trellis"
@@ -10562,6 +10752,62 @@
         "configs":  [
                         "minecraft/config/heddle-client.toml",
                         "minecraft/config/heddle-server.toml"
+                    ],
+        "modrinth":  null
+    },
+    {
+        "name":  "Helve",
+        "mod_ids":  [
+                        "helve"
+                    ],
+        "version":  "0.6.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "helve-0.6.0.jar",
+        "description":  "Working things by hand: sockets, captions, controls and pages that live in the world, with no menu.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+                         "heddle"
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+                            "handandhearth",
+                            "trellis"
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
                     ],
         "modrinth":  null
     },
@@ -12321,13 +12567,13 @@
         "mod_ids":  [
                         "knack"
                     ],
-        "version":  "0.4.1",
+        "version":  "0.4.4",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "knack-0.4.1.jar",
+        "file":  "knack-0.4.4.jar",
         "description":  "Knacks on tools: behaviours a mod supplies, knacks and tool types a pack declares, activation by an unused right-click, runs and cooldowns on the player, and costs paid in the tool's wear.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -15213,6 +15459,66 @@
                      }
     },
     {
+        "name":  "Nock",
+        "mod_ids":  [
+                        "nock"
+                    ],
+        "version":  "0.6.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "nock-0.6.0.jar",
+        "description":  "Bows made by the bend, and arrows put together from three parts.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+                         "heddle",
+                         "stint"
+                     ],
+        "optional":  [
+                         "emi"
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+                       "emi"
+                   ],
+        "data_namespaces":  [
+                                "c",
+                                "minecraft",
+                                "nock",
+                                "stint"
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+                                  "minecraft:crafting_shaped":  3,
+                                  "minecraft:crafting_shapeless":  1
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
+    },
+    {
         "name":  "Oh The Biomes We've Gone",
         "mod_ids":  [
                         "biomeswevegone"
@@ -15836,6 +16142,63 @@
                      }
     },
     {
+        "name":  "Pollard",
+        "mod_ids":  [
+                        "pollard"
+                    ],
+        "version":  "0.5.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "pollard-0.5.0.jar",
+        "description":  "Felling and trimming Dynamic Trees by hand.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+                         "dynamictrees",
+                         "heddle",
+                         "stint"
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+                                "pollard"
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+                       "pollard.mixins.json"
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
+    },
+    {
         "name":  "Polymorph",
         "mod_ids":  [
                         "polymorph"
@@ -16186,13 +16549,13 @@
         "mod_ids":  [
                         "qualia"
                     ],
-        "version":  "0.11.0",
+        "version":  "0.11.2",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "qualia-0.11.0.jar",
+        "file":  "qualia-0.11.2.jar",
         "description":  "Named values carried by items, fluids, gases and entities: each quale's shape, its rules, how it carries through crafting and breeding, what it does and how it looks.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -17213,13 +17576,13 @@
         "mod_ids":  [
                         "snag"
                     ],
-        "version":  "0.1.0",
+        "version":  "0.1.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "snag-0.1.0.jar",
+        "file":  "snag-0.1.1.jar",
         "description":  "Notices every hitch while you play and says in plain words what the game was doing, and which mod, when the evidence shows it.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -17919,13 +18282,13 @@
         "mod_ids":  [
                         "stint"
                     ],
-        "version":  "0.13.1",
+        "version":  "0.23.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "stint-0.13.1.jar",
+        "file":  "stint-0.23.0.jar",
         "description":  "A library for stints: sequences of physical actions a player takes on a target in the world to obtain a resource. Records kept for the world and sent to every watching player, steps and sessions on the world's clock, failing, yields, and a public api system mods build on.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -17939,6 +18302,8 @@
                      ],
         "required_by":  [
                             "anneal",
+                            "nock",
+                            "pollard",
                             "trellis"
                         ],
         "compat":  [
@@ -19246,20 +19611,21 @@
         "mod_ids":  [
                         "trellis"
                     ],
-        "version":  "0.5.0",
+        "version":  "0.6.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "trellis-0.5.0.jar",
-        "description":  "The suite's gardening mod: a garden stint on a staked plot, four seeds, eleven tiers, tiles as real blocks, a gardening tool of many modes, crossbreeding, pests and weeds. 0.2.0 plays it as a live session of Stint's, alone or as a party; its screens and the pack's species come later.",
+        "file":  "trellis-0.6.0.jar",
+        "description":  "The suite's gardening mod: a garden stint on a staked plot, four seeds, eleven tiers, tiles as real blocks, a gardening tool of many modes, crossbreeding, pests and weeds. Played as a live session of Stint's, alone or as a party, through rings of choices and sockets in the world; the pack's species are placeholders.",
         "authors":  "acemagex",
         "license":  "MIT",
         "display_url":  "",
         "issues_url":  "",
         "requires":  [
                          "heddle",
+                         "helve",
                          "stint"
                      ],
         "optional":  [

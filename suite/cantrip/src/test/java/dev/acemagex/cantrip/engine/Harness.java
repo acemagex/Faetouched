@@ -194,8 +194,8 @@ public final class Harness {
                 case LINE -> {
                     if (aim.isEmpty()) return;
                     final Vec3 dir = aim.get().subtract(from).normalize();
-                    final List<UUID> hits = along(from, dir, d.range(), d.radiusOrWidth() / 2 + 0.3, d.caster(), d.passes()).stream().map(s -> s.id).toList();
-                    landed.accept(new Landing(0, hits, from.add(dir.scale(d.range()))));
+                    final List<Stand> hits = along(from, dir, d.range(), d.radiusOrWidth() / 2 + 0.3, d.caster(), d.passes());
+                    landed.accept(new Landing(0, hits.stream().map(s -> s.id).toList(), from.add(dir.scale(d.range())), hits.stream().map(s -> s.pos).toList()));
                 }
                 case BOLT -> {
                     bolts += d.count();
@@ -217,6 +217,17 @@ public final class Harness {
         public Optional<Vec3> aimPoint(final UUID caster, final double range) {
             final List<Stand> e = enemies();
             return e.isEmpty() ? Optional.empty() : Optional.of(e.get(0).pos);
+        }
+
+        @Override
+        public Optional<Vec3> aimGround(final UUID caster, final double range) {
+            return aimPoint(caster, range).flatMap(this::ground);
+        }
+
+        /** The ground is at 0, and looked for 4 blocks down, as in the game. */
+        @Override
+        public Optional<Vec3> ground(final Vec3 at) {
+            return at.y >= 0 && at.y <= 4 ? Optional.of(new Vec3(at.x, 0, at.z)) : Optional.empty();
         }
 
         /** Bolts let fly so far, and times a place for a summon was looked for; with none, none is made. */

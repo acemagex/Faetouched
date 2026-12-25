@@ -55,6 +55,8 @@ public final class CantripClient {
             // Never skipped: the game stops where an entity type has no renderer.
             e.registerEntityRenderer(CantripEntities.BOLT.get(), BoltRenderer::new);
             e.registerEntityRenderer(CantripEntities.ZONE.get(), NoopRenderer::new);
+            e.registerEntityRenderer(CantripEntities.POOL.get(), NoopRenderer::new);
+            e.registerEntityRenderer(CantripEntities.WIND_UP.get(), NoopRenderer::new);
         });
         modBus.addListener(RegisterGuiLayersEvent.class, e -> guard("the staff on the HUD", () -> e.registerAbove(VanillaGuiLayers.HOTBAR, Cantrip.id("staff"), StaffHud::render)));
         modBus.addListener(RegisterClientReloadListenersEvent.class, e -> guard("the icons' reload", () -> e.registerReloadListener((ResourceManagerReloadListener) m -> {
@@ -69,7 +71,7 @@ public final class CantripClient {
         CantripItems.clientUse((player, hand, stack) -> CastClient.use(player, hand, stack));
         CantripItems.looking(() -> java.util.Optional.ofNullable(mc().player));
         Messages.client(new CastClient.Told());
-        Shows.client((of, cue, colour, scale) -> guard("a spell's own look", () -> Follows.follow(of, cue, colour, scale)), Ghosts::covers);
+        Shows.client((of, cue, hues, scale, ticks) -> guard("a spell's own look", () -> Follows.follow(of, cue, hues, scale, ticks)), Ghosts::covers);
         Stations.client(StationScreen::root, StationScreen::told);
         CantripItems.reading(() -> guard("opening the codex", StationScreen::read));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> guard("a curio's tooltip", () -> CurioTips.add(e)));

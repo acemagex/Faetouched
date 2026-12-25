@@ -3,7 +3,7 @@ title: Magic (Faetouched Pack Design)
 summary: Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.
 kind: proposal
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - prototypes/magic/pack-slice.js
 depends_on:
@@ -72,6 +72,11 @@ Staff models (by wood & carved faces), raw & cut gem textures, workstation block
 1. Final immunity profiles for the four pack enemy Kinds (`construct`, `living`, `undead`, `elemental`) and `bypasses_enchantments` policy.
 2. `Artifacts` and `Modest Magic` are switched off; whether `Artifacts` comes back as distinct loot rewards beside Cantrip's curios is open ([Enchanting & Mining](enchanting-and-mining.md)).
 3. Solo-tower rules: how "solo only" is enforced on multiplayer servers, floor cadence, and tower rewards.
+4. Four placeholders in how spells lie and look. They stay as built until the author decides:
+   - **How far down a pool looks for ground:** at most 4 blocks. With none so near the spell is refused and costs nothing ([Zones and pools](../../suite/cantrip/docs/playable-core.md#zones-and-pools)).
+   - **Ground dug away under a pool:** the pool stays where it lies. The other way is that it ends.
+   - **Creatures that hover above a pool:** it reaches them within its radius. The other way is only those on the ground.
+   - **The motes of a spell being wound up:** in the colours of the wood and the gem, but dim at night (`"glow": false` in `heddle_effects/cantrip_ember.json`). The other way glows at night and is pale by day.
 
 ## Sources
 

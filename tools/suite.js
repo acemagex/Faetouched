@@ -173,10 +173,9 @@ const SUITE_MODS = [
   { id: 'lode', name: 'Lode', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Tendon (B-214): standalone, so it requires no suite mod; GeckoLib through a client hook, as Heddle's.
   { id: 'tendon', name: 'Tendon', standalone: true, requires: [], optional: { geckolib: ['software/bernie/geckolib/'] }, compileAgainst: ['geckolib'] },
-  // Effluvia: being built, held out of the game until the pack's live gases switch over to it. Qualia, for the qualities
-  // of its gases, is optional: it runs without it (2026-12-23).
+  // Effluvia: the engine of the pack's gases. Qualia, for the qualities of its gases, is optional: it runs without it (2026-12-23).
   // KubeJS too: its plugin gives server scripts the object Effluvia.
-  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'], notInstalled: 'being built: not in use until the live gases switch over' },
+  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'] },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: blocks worked by hand; requires Helve, which its surfaces and vessels are worked through. Scripts make
@@ -191,21 +190,19 @@ const SUITE_MODS = [
   // Pollard (CR-8 and CR-10, #52): requires Heddle and Stint, and Dynamic Trees, whose trees it fells.
   { id: 'pollard', name: 'Pollard', requires: ['heddle', 'stint'], optional: {}, compileAgainst: ['dynamictrees'],
     requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
-      clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
-    notInstalled: 'being built: no player has tried it in a game yet' },
-  // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/). Held out of the game until its first pass is written for the author.
-  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: { emi: ['dev/emi/emi/'] }, compileAgainst: ['emi'], notInstalled: 'being built: the author tries its tillering stick first' },
+      clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } } },
+  // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/).
+  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: { emi: ['dev/emi/emi/'] }, compileAgainst: ['emi'] },
   // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
   // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but
-  // client code (read in 6.0.10's jar); the client classes that sit among common ones they can't name. Held out of the game until the pack's gases are Effluvia's: its own script answers for them until then.
+  // client code (read in 6.0.10's jar); the client classes that sit among common ones they can't name.
   { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: ['create'], patches: { mod: 'create' },
     requiresOutside: { create: { prefixes: ['com/simibubi/create/', 'net/createmod/catnip/'],
       clientPrefixes: [
         ...['foundation/render', 'foundation/item/render', 'foundation/model', 'foundation/blockEntity/renderer', 'foundation/gui/widget', 'foundation/ponder', 'infrastructure/ponder',
           'infrastructure/gui', 'content/schematics/client', 'content/contraptions/render', 'compat/jei'].map(p => `com/simibubi/create/${p}/`),
-        ...['render', 'gui', 'client', 'impl/client', 'outliner', 'ghostblock', 'config/ui'].map(p => `net/createmod/catnip/${p}/`)] } },
-    notInstalled: 'being built: no gas of the pack is in c:gaseous yet' },
+        ...['render', 'gui', 'client', 'impl/client', 'outliner', 'ghostblock', 'config/ui'].map(p => `net/createmod/catnip/${p}/`)] } } },
   // Snag: standalone, the hitch recorder. Client only, no mixins. Its Cycles
   // asks Windows through LWJGL how long a thread ran: Java's own figure comes in steps of 16 ms.
   { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, lwjgl: ['dev/acemagex/snag/look/Cycles'], compileAgainst: [] },
