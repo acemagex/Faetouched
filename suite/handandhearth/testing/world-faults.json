@@ -1288,9 +1288,9 @@
       "name": "a machine turns nothing",
       "key": "handandhearth/site-tools",
       "row": "handandhearth-strokes",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/site/SiteBlock.java",
-      "from": "&& here.clicked(machine)) return",
-      "to": "&& false) return"
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/site/SiteEntity.java",
+      "from": "for (final String name : its) if (SlotsBlock.turn(machine, this, name)) return true;",
+      "to": ""
     },
     {
       "name": "a handle is turned behind a guard",
