@@ -170,6 +170,7 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 - **With the builds stopped, the computer is quiet.** Of the loads made for the measuring, those of 0 and 2 busy threads fit such an evening. This afternoon other programs took 2.5 to 8.4.
 - **It wasn't a test of new land.** Flying into new land, the game alone takes 10 to 12 processors in the scripted flights. That evening it never took 5 after loading.
 - **Discord's clip recorder** was seen from 22:02 to the end, at 0.05 processors. It films the game with the graphics card, which this count doesn't show. Later that evening, beside another game, it took about a quarter of the card's drawing time.
+- **The game alone can fill the computer in ordinary play too** (2026-12-25, 00:18 to 00:21). For three and a half minutes after a world was opened, the game took 10.4 processors on average and 13.7 at the most, all other programs 2.6. In half of those ten-second samples 14 or more of the 16 were busy. In the four quieter minutes afterwards the game took 3.2. Whether the land was new isn't in the game's log.
 - Ten-second averages show the load, not the hitches.
 
 ## What is not the cause
@@ -181,6 +182,7 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 
 ## How far the numbers reach
 
+- **Late frames here start at 50 ms.** Smaller stutter isn't counted, such as the uneven pictures that [the game's frame limit and vsync make together](2026-12-25-frame-limit-and-vsync.md).
 - Two restarts of the same flight gave 21 and 41 late frames in two minutes. Small effects can't be read from separate runs, only from states in turn within one flight.
 - The window was hidden. Whether that changes the numbers is not tested yet.
 - The runs up to 20:36 had sound, the later ones are silent. They are not compared with each other.
@@ -204,5 +206,5 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 - New land with and without C2ME, Unium and Immersive Portals; world generation by mod.
 - What takes the frame time while standing still, at the Create base, in a dense forest, beside many creatures and gases, and with EMI open.
 - Which mod makes the short-lived data, whether a smaller or larger heap is smoother, start-up.
-- How busy the computer is while the author flies into new land.
+- How busy the computer is while the author flies into new land for longer.
 - What Discord's clip recorder costs while Minecraft runs. The logs of the scripted runs don't show it, but they leave out programs this small.
