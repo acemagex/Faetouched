@@ -46,21 +46,29 @@ public final class Definitions {
         previousServer = null;
     }
 
+    /** The server stopped: its set goes too, or the next world's first load would keep it as the set before. */
+    public void serverStopped() {
+        server = KnackSet.EMPTY;
+        previousServer = null;
+    }
+
     /**
      * Reads every file: knacks, then tool types against the knacks accepted. A refused file is left out with its reason
      * in the set; the rest load.
      *
+     * @param unread the refusals of files that could not be read at all, as {@link KnackSet#refused} keeps them
      * @param log takes each refusal and warning, as it should read in the log
      */
     public static KnackSet readAll(final Map<ResourceLocation, JsonElement> knackFiles, final Map<ResourceLocation, JsonElement> toolTypeFiles,
-            final ReadEnv env, final Consumer<String> log) {
+            final Map<String, String> unread, final ReadEnv env, final Consumer<String> log) {
         final Map<ResourceLocation, KnackDefinition<?>> knacks = new TreeMap<>();
-        final Map<ResourceLocation, String> refused = new TreeMap<>();
+        final Map<String, String> refused = new TreeMap<>(unread);
+        for (final String why : refused.values()) log.accept("refused " + why);
         final List<String> warnings = new ArrayList<>();
         for (final Map.Entry<ResourceLocation, JsonElement> e : new TreeMap<>(knackFiles).entrySet()) {
             final DataResult<KnackDefinition<?>> r = KnackReader.read(e.getKey(), e.getValue(), env);
             if (r.error().isPresent()) {
-                refused.put(e.getKey(), r.error().get().message());
+                refused.put("knack " + e.getKey(), r.error().get().message());
                 log.accept("refused " + r.error().get().message());
             } else {
                 knacks.put(e.getKey(), r.getOrThrow());
@@ -73,7 +81,7 @@ public final class Definitions {
                 log.accept(w);
             });
             if (r.error().isPresent()) {
-                refused.put(e.getKey(), r.error().get().message());
+                refused.put("tool type " + e.getKey(), r.error().get().message());
                 log.accept("refused " + r.error().get().message());
             } else {
                 toolTypes.add(r.getOrThrow());

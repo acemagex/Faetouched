@@ -4139,7 +4139,7 @@ function gasDebugBuild(level, server, origin, sections, only) {
   })
   all.forEach(c => { gasDebugLabel(server, dim, c) })
   server.persistentData.putString(GAS_DEBUG_DATA_KEY + dim, [b.x1, b.y1, b.z1, b.x2, b.y2, b.z2].join(' '))
-  lines.push('Gas test rig: ' + plan.count + ' chambers (' + what + ') in the box' + b.x1 + ' ' + b.y1 + ' ' + b.z1 + ' to ' + b.x2 + ' ' + b.y2 + ' ' + b.z2 + ' (' + gasDebugSize(b) + '). Everything that was in that box is gone. Building or clearing a rig this size can freeze the game for a moment.')
+  lines.push('Gas test rig: ' + plan.count + ' chambers (' + what + ') in the box ' + b.x1 + ' ' + b.y1 + ' ' + b.z1 + ' to ' + b.x2 + ' ' + b.y2 + ' ' + b.z2 + ' (' + gasDebugSize(b) + '). Everything that was in that box is gone. Building or clearing a rig this size can freeze the game for a moment.')
   lines.push('The gas is dormant until you break a red block. Random ticks wake it too (about 68 s on average): for timing tests run /gamerule randomTickSpeed 0. /gas debug clear removes the rig.')
   var blasts = all.filter(c => c.blast != null && c.blast.breaks) // flashes (mode 'none') warn in their legends only
   if (blasts.length > 0) {

@@ -125,8 +125,9 @@ final class HeldSpell {
             final int colour = 0xFF000000 | CastClient.HAND.face(bar.face()).map(FaceView::colour).orElse(0xFFFFFF);
             f.graphics().fill(f.x(), f.y(), f.x() + WIDTH, f.y() + HEIGHT, 0xC0101010);
             f.graphics().fill(f.x() + 1, f.y() + 1, f.x() + 1 + full, f.y() + HEIGHT - 1, colour);
-            if (!bar.hold().stream() || bar.hold().pulse() <= 0) return;
-            for (int t = bar.hold().pulse(); t < bar.hold().ticks(); t += bar.hold().pulse()) {
+            // More pulses than the bar has pixels are no notches to see, and a stream meant to last as long as it is held has thousands.
+            if (!bar.hold().stream() || bar.hold().pulse() <= 0 || bar.hold().ticks() / bar.hold().pulse() > inner) return;
+            for (long t = bar.hold().pulse(); t < bar.hold().ticks(); t += bar.hold().pulse()) {
                 final int x = f.x() + 1 + Math.round(inner * (1 - (float) t / bar.hold().ticks()));
                 f.graphics().fill(x, f.y() + 1, x + 1, f.y() + HEIGHT - 1, 0x80000000);
             }

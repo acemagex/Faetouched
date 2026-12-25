@@ -11,5 +11,9 @@
   "result": {
     "fluid": "minecraft:water",
     "at": "partner"
+  },
+  "rig": {
+    "block": "minecraft:ice",
+    "expect": "the ice should melt into a water source, and the water cool the rest of the steam"
   }
 }

@@ -1,0 +1,48 @@
+# Ordinary play on land that is there already: six minutes of walking in wide circles, looking around, opening the inventory. --world base
+# --set FOREST="x y z" is the place the prepare run logged. Holds one of the game's own saves (every five minutes).
+open base
+waitworld
+autojump on
+cmd tp @s $FOREST
+fly off
+look 0 5
+settle 60
+sleep 20
+state start
+phase play
+forward on
+spin 9
+sleep 40
+screen inventory
+sleep 4
+screen close
+forward on
+sleep 45
+spin -14
+sleep 40
+screen inventory
+sleep 4
+screen close
+forward on
+sleep 45
+spin 9
+sleep 40
+screen inventory
+sleep 4
+screen close
+forward on
+sleep 45
+spin -14
+sleep 40
+screen inventory
+sleep 4
+screen close
+forward on
+sleep 45
+spin 0
+forward off
+phase -
+state play
+shot play
+gc end
+quit
