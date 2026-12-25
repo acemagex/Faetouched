@@ -12,7 +12,9 @@ public enum Toward implements StringRepresentable {
     /** The way it leans to. */
     LEAN,
     /** Away from the player: the way they face. */
-    AWAY;
+    AWAY,
+    /** Where the notch of its stint and its lean send it; where no stint works on it, the way it leans to. */
+    AIMED;
 
     public static final Codec<Toward> CODEC = StringRepresentable.fromEnum(Toward::values);
 
@@ -23,7 +25,7 @@ public enum Toward implements StringRepresentable {
             case EAST -> Direction.EAST;
             case SOUTH -> Direction.SOUTH;
             case WEST -> Direction.WEST;
-            case LEAN -> lean.toward();
+            case LEAN, AIMED -> lean.toward();
             case AWAY -> facing == null ? lean.toward() : facing;
         };
     }

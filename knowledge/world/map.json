@@ -1005,7 +1005,7 @@
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1014,6 +1014,7 @@
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/professions/vein-by-ear.md"
       ]
     },
@@ -1043,7 +1044,7 @@
       "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head and felled log. A staff has none.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1092,23 +1093,6 @@
         "knowledge/gameplay/textiles.md",
         "knowledge/gameplay/suite-roadmap/index.md",
         "knowledge/gameplay/processing/index.md"
-      ]
-    },
-    "knowledge/gameplay/professions/leaning-trees-drawn.md": {
-      "id": "knowledge/gameplay/professions/leaning-trees-drawn.md",
-      "title": "Leaning Trees, Drawn (Trial)",
-      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.",
-      "kind": "proposal",
-      "status": "draft",
-      "updated": "2026-12-24",
-      "depth": 2,
-      "covers": [],
-      "depends_on": [
-        "knowledge/gameplay/professions/felling-by-the-lean.md"
-      ],
-      "relates_to": [
-        "knowledge/lessons/client-drawing.md",
-        "suite/pollard/docs/index.md"
       ]
     },
     "knowledge/gameplay/professions/reusable-patterns.md": {
@@ -1424,7 +1408,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -2265,6 +2249,25 @@
         "knowledge/lessons/suite-and-testing.md",
         "knowledge/guides/testing/headless-server.md",
         "knowledge/guides/testing/how-much-is-tested.md"
+      ]
+    },
+    "knowledge/lessons/server-rows.md": {
+      "id": "knowledge/lessons/server-rows.md",
+      "title": "Lessons: Writing Server Rows & Planted Faults",
+      "summary": "Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/main/java/**/test/**",
+        "suite/*/src/test/java/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {

@@ -77,8 +77,6 @@
 
 - [Grades in Use](knowledge/gameplay/professions/grades-in-use.md): Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed.
 
-- [Leaning Trees, Drawn (Trial)](knowledge/gameplay/professions/leaning-trees-drawn.md): Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.
-
 - [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,...
 
 - [Smithing by Colour (Bloomery, Anvil, Quench, Tempering)](knowledge/gameplay/professions/smithing-by-colour.md): Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.
@@ -209,6 +207,8 @@
 
 - [Lessons: Server Rows, Planted Faults & Test Clients](knowledge/lessons/rows-faults-and-clients.md): Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.
 
+- [Lessons: Writing Server Rows & Planted Faults](knowledge/lessons/server-rows.md): Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.
+
 - [Lessons: Shells, Jars & Git](knowledge/lessons/shells-and-git.md): Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shared-worktree git traps.
 
 - [Lessons: Suite Builds & Headless Testing](knowledge/lessons/suite-and-testing.md): Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.
@@ -295,7 +295,7 @@
 
 - [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.6.0): bows carved from a stave and made by the bend, and arrows put together and tapped true.
 
-- [Pollard Documentation](suite/pollard/docs/index.md): Standalone technical documentation for Pollard (0.1.0): a Dynamic Trees tree as a target, its lean, and an outcome that fells it one of four ways.
+- [Pollard Documentation](suite/pollard/docs/index.md): Technical documentation for Pollard (0.5.0): Dynamic Trees that lean and are felled by hand, the way they fall, the log left, and how good its wood is.
 
 - [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.2), data-driven properties on items, fluids, gases, and entities.
 
