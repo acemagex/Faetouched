@@ -1,0 +1,9 @@
+[
+  { "id": "cotter-asked", "watches": ["cotter/create-asks-cotter"], "cmd": "cotter test row asked", "waitFor": "\\[cotter-test\\] asked ok", "failOn": "\\[cotter-test\\] asked FAIL", "timeoutMin": 2 },
+  { "id": "cotter-solid", "watches": ["cotter/blocks-stay-creates"], "cmd": "cotter test row solid", "waitFor": "\\[cotter-test\\] solid ok", "failOn": "\\[cotter-test\\] solid FAIL", "timeoutMin": 2 },
+  { "id": "cotter-layer", "watches": ["cotter/a-packs-file-counts", "cotter_pipe_ends.layer"], "cmd": "cotter test row layer", "waitFor": "\\[cotter-test\\] layer ok", "failOn": "\\[cotter-test\\] layer FAIL", "timeoutMin": 2 },
+  { "id": "cotter-waits", "watches": ["cotter_pipe_ends.waits"], "cmd": "cotter test row waits", "waitFor": "\\[cotter-test\\] waits ok", "failOn": "\\[cotter-test\\] waits FAIL", "timeoutMin": 2 },
+  { "id": "cotter-grades", "watches": ["cotter/grades-stay-apart"], "cmd": "cotter test row grades", "waitFor": "\\[cotter-test\\] grades ok", "failOn": "\\[cotter-test\\] grades FAIL", "timeoutMin": 2 },
+  { "id": "cotter-saved", "watches": ["cotter/saved-with-the-world"], "cmd": "cotter test row saved", "waitFor": "\\[cotter-test\\] saved ok", "failOn": "\\[cotter-test\\] saved FAIL", "timeoutMin": 2 },
+  { "id": "cotter-heddle", "watches": ["cotter/given-to-heddle"], "cmd": "cotter test row heddle", "waitFor": "\\[cotter-test\\] heddle ok", "failOn": "\\[cotter-test\\] heddle FAIL", "timeoutMin": 2 }
+]
