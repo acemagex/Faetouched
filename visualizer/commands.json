@@ -52,6 +52,7 @@
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
     "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java", "minecraft/kubejs/server_scripts/faetouched_haft.js"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
+    "trellisc": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/wiring/client/RingRow.java"] },
     "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/rig/RigCommand.java"] },
     "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
@@ -364,7 +365,7 @@
     {
       "id": "snag",
       "title": "Find out why the game stuttered",
-      "blurb": "Snag, the hitch recorder. It isn't in the game yet.",
+      "blurb": "Snag, the hitch recorder.",
       "commands": [
         { "cmd": "/snag", "does": "Says how many pictures come late and what holds them up most, shows the last five standstills with their causes, and links to the page with everything (`logs/snag/latest.html`).", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/snag costs [<seconds>] [<name>]", "does": "Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick. The name stands above it; the page keeps the last twelve.", "side": "client", "op": 0, "use": "check", "example": "/snag costs 60" },
@@ -441,7 +442,8 @@
         { "cmd": "/cotter test row <name>", "does": "Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test row <name>", "does": "Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
-        { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
+        { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory and no sockets.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
+        { "cmd": "/trellisc ring", "does": "Plays the garden's rings of choices with a scripted player in a garden of its own, high above you, and takes pictures. Single player only; it empties your inventory.", "side": "client", "op": 0, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test stake|act|plant|buy|hit|tick|view|expire|restart|end|seeds|pest|put|lure|probe|watch ...", "does": "The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value.", "side": "server", "op": 2, "use": "harness", "switch": "trellis", "also": ["clear"] }
       ]
     }
