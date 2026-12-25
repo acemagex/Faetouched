@@ -33,6 +33,11 @@ public record Bow(Limbs limbs, int notch, int strokes) {
         return new Bow(Limbs.rough(random, f), 0, 0);
     }
 
+    /** A bow of better wood, its limbs {@link Limbs#evened closer to even} from the start. */
+    public Bow evened(final double share) {
+        return new Bow(limbs.evened(share), notch, strokes);
+    }
+
     /** How deep the string holds it. */
     public double draw(final Figures f) {
         return f.at(notch);

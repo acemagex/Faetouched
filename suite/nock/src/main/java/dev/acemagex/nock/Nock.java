@@ -5,6 +5,7 @@ import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.UnusedUseEvent;
 import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.command.NockCommands;
+import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.stave.Staves;
 import dev.acemagex.nock.stick.NockBlocks;
@@ -17,6 +18,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.slf4j.Logger;
@@ -41,6 +43,7 @@ public final class Nock {
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> NockCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, StickBlock::usedSneaking);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.LeftClickBlock.class, StickBlock::scrapedPast);
+        NeoForge.EVENT_BUS.addListener(AnvilUpdateEvent.class, LongbowItem::joined);
         // before Stint, which listens at HIGH
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, UnusedUseEvent.class, Staves::used);
         LOG.info("Nock {} loaded", container.getModInfo().getVersion());

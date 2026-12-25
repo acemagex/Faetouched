@@ -41,6 +41,8 @@ class PackDataTest {
     /** By tier: the sets of four seeds that may begin it, and what can be bred in it and in no lower one. */
     private static final Map<Integer, List<List<String>>> FOURS = new HashMap<>();
     private static final Map<Integer, Set<String>> OWN = new HashMap<>();
+    /** The most kinds of seeds one garden's hand can come to hold: a species bred there is another kind than the one brought. */
+    private static int most;
 
     @BeforeAll
     static void find() throws Exception {
@@ -68,7 +70,9 @@ class PackDataTest {
             final int rounds = d.tiers().containsKey(tier) ? d.tiers().get(tier).rounds() : 0;
             if (rounds == 0 || BeginCheck.bestRound(ids, d) < rounds) continue;
             FOURS.computeIfAbsent(tier, t -> new ArrayList<>()).add(ids);
-            bred.computeIfAbsent(tier, t -> new TreeSet<>()).addAll(bred(ids, rounds, d));
+            final Set<String> here = bred(ids, rounds, d);
+            most = Math.max(most, ids.size() + here.size());
+            bred.computeIfAbsent(tier, t -> new TreeSet<>()).addAll(here);
         }
         final Set<String> lower = new TreeSet<>();
         for (int tier = 1; tier <= 11; tier++) {
@@ -100,6 +104,11 @@ class PackDataTest {
         // the ones the search in the readers is quick for (TrellisReaders.beginnable)
         assertTrue(pack.data().species().size() < 80, "the load's search grows with the species");
         for (final Species s : pack.data().species().values()) assertFalse(s.model().isEmpty(), s.id() + " names no model");
+    }
+
+    @Test
+    void noGardenBreedsMoreKindsThanTheRingOfSeedsShows() {
+        assertTrue(most > 4 && most <= Rings.MOST, "a garden may hold " + most + " kinds of seeds, and those past " + Rings.MOST + " can't be chosen");
     }
 
     /** The author: "There should be crossbreeding options that are unique for every tier". */

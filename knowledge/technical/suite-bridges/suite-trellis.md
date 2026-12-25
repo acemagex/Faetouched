@@ -1,6 +1,6 @@
 ---
 title: "Trellis (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
+summary: "Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
 kind: reference
 status: active
 updated: 2026-12-24
@@ -13,7 +13,7 @@ depends_on:
 
 # Trellis (Pack Integration)
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`, requiring Heddle `>= 0.18.1` and Stint `>= 0.9.0`) is the suite's live-session gardening mod.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`, requiring Heddle `>= 0.18.1`, Stint `>= 0.9.0` and Helve `>= 0.6.0`) is the suite's live-session gardening mod.
 
 > **Canonical standalone technical docs:** [suite/trellis/docs/index.md](../../../suite/trellis/docs/index.md) ([README](../../../suite/trellis/README.md)).
 > **Historical Phase 2b contract & build diary:** [archive/apis/suite-garden-legacy.md](../../archive/apis/suite-garden-legacy.md) and [archive/suite-v1-mods/trellis.md](../../archive/suite-v1-mods/trellis.md).
@@ -33,7 +33,7 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`, requiring H
 - **Anti-cheese & pacing rules:** Watering speeds ordinary plants (`5 s`), **never** accelerates session-bred `magical` crossbreeds, and **never** speeds pollination. Each tool charge refills independently (`15 s`); cap raises add `+1` cap only; spare charges are single-use.
 - **Edge & disturbance rules:** The outer edge cannot be tilled, planted, or trowelled, though weeds and pests on it are cleared normally. Mobs walking on a plot or gas/fire drifting through plot air stay on Stint's default zone-watch rules; block changes fail the plot with no griefing arbitration.
 - **Data boundary with Qualia:** Seed properties and pair tables are plain Trellis data; Trellis writes its own seed tooltip through a Heddle describer, and Qualia never alters garden performance.
-- **Upcoming pack work:** Segment 10 (the begin screen, radial menu and seed picker), what each species leaves besides seeds (`produce`, empty for all of them), the tool's recipe (with progression), and Segment 12 (4-plot author play stop).
+- **Upcoming pack work:** switching modes by sneaking and scrolling (Segment 10), what each species leaves besides seeds (`produce`, empty for all of them), the tool's recipe (with progression), and Segment 12 (4-plot author play stop).
 
 ## The Pack's Garden Data
 
