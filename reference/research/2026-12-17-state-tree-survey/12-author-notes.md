@@ -288,6 +288,8 @@ Numbered after 176, the last answered. My pick is first each time. Two more on t
 > 179 - A, then B, then C
 > 180 - A guardian may feel trees in its own area, causing standard breaking behavior. They don't grow back. Nothing natively replants them. That is fine.
 
+**177 was asked again on 2026-12-25,** once the hold was built on an unseen seat: the seat stays, and the camera turn is added to it (178, B, as before). [The Leshy's page](../../../knowledge/world/creatures/leshy-design.md#the-hunt-built--by-itself) has the reason.
+
 **177. How does the Leshy hold you?**
 - **A. You ride the Leshy itself,** placed at its hand each tick (my pick): no unseen seat, nothing left behind, what Twilight Forest, Alex's Mobs and Carry On do.
 - B. An unseen seat, as B-224's show has with its stand.

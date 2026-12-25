@@ -1,35 +1,109 @@
 package dev.acemagex.instinct.client;
 
 import dev.acemagex.instinct.Instinct;
+import dev.acemagex.instinct.way.View;
 import dev.acemagex.instinct.world.Look;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
 
-/** The one thing a player's own game does for Instinct: whoever is held in a creature's hand can strike it. */
+/** What a player's own game does while a creature holds them in its hand: it turns their look to it, and lets them strike it. */
 @Mod(value = Instinct.MOD_ID, dist = Dist.CLIENT)
 public final class InstinctClient {
     /** The share of a full swing below which a blow waits. */
     private static final float READY = 0.9f;
 
+    private final View view = new View();
+    /** Whose look it is: another world gives them another body, and so does a death. */
+    @Nullable private LocalPlayer seer;
+    /** Whether the button that struck the holder is still down. */
+    private boolean strikes;
+
     public InstinctClient() {
-        NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, InstinctClient::onKey);
+        NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, this::onKey);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> strikeOn());
+        NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, this::onFrame);
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
+            view.forget();
+            seer = null;
+        });
     }
 
+    /** Who has them in its hand, or null. */
+    @Nullable
+    private static Entity holder(final LocalPlayer me) {
+        final Entity e = me.getRootVehicle();
+        return e == me || me.isDeadOrDying() || !Look.grips(e) ? null : e;
+    }
+
+    // ---- the look ----
+
+    /**
+     * Before each frame. It is their look itself that turns, not the picture alone, as if their own hand had moved the mouse: so what
+     * they shoot, cast and use goes where they see it go, and everyone sees them face it. Their mouse has been read by now.
+     */
+    private void onFrame(final RenderFrameEvent.Pre e) {
+        final Minecraft game = Minecraft.getInstance();
+        final LocalPlayer me = game.player;
+        if (me == null || game.isPaused() || game.screen instanceof ReceivingLevelScreen) return; // there their look is not told yet
+        if (me != seer) {
+            if (seer != null && seer.isDeadOrDying()) view.forget();
+            seer = me;
+        }
+        final Entity holder = holder(me);
+        if (holder == null && !view.busy()) return;
+        final double ticks = e.getPartialTick().getRealtimeDeltaTicks();
+        if (holder == null) {
+            view.giveBack(ticks, me.getYRot(), me.getXRot());
+        } else {
+            final float part = e.getPartialTick().getGameTimeDeltaPartialTick(true);
+            final Vec3 to = holder.getEyePosition(part).subtract(me.getEyePosition(part));
+            view.hold(ticks, me.getYRot(), me.getXRot(), to.x, to.y, to.z);
+        }
+        final float turn = view.yaw() - me.getYRot();
+        final float tilt = view.pitch() - me.getXRot();
+        me.setYRot(view.yaw());
+        me.setXRot(view.pitch());
+        me.yRotO += turn; // as the mouse does it: the game draws between the two
+        me.xRotO += tilt;
+    }
+
+    // ---- the blow ----
+
     /** The game lets no rider hit what they ride: it never finds it under the crosshair. */
-    private static void onKey(final InputEvent.InteractionKeyMappingTriggered e) {
+    private void onKey(final InputEvent.InteractionKeyMappingTriggered e) {
         final Minecraft game = Minecraft.getInstance();
         final LocalPlayer me = game.player;
         if (!e.isAttack() || me == null || game.gameMode == null) return;
-        final Entity holder = me.getRootVehicle();
-        if (holder == me || !Look.grips(holder)) return;
+        final Entity holder = holder(me);
+        if (holder == null) return;
         e.setCanceled(true);
+        strikes = true;
         final boolean ready = me.getAttackStrengthScale(0.5f) >= READY;
         e.setSwingHand(ready);
         if (ready) game.gameMode.attack(me, holder);
+    }
+
+    /** The game asks again for a button held down only while there is a block under the crosshair. */
+    private void strikeOn() {
+        if (!strikes) return;
+        final Minecraft game = Minecraft.getInstance();
+        final LocalPlayer me = game.player;
+        final Entity holder = me == null ? null : holder(me);
+        strikes = holder != null && game.gameMode != null && game.screen == null && game.options.keyAttack.isDown();
+        if (!strikes || me.isUsingItem() || me.getAttackStrengthScale(0.5f) < READY) return;
+        game.gameMode.attack(me, holder);
+        me.swing(InteractionHand.MAIN_HAND);
     }
 }

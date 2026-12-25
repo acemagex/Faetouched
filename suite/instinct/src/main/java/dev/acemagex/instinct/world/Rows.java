@@ -1340,8 +1340,11 @@ final class Rows {
         final Mob[] panda = new Mob[1];
         final StandIn[] p = new StandIn[1];
         hand(s, panda, p, 14).run(() -> grabs(panda[0], p[0])).when("it to have them", 30, () -> state(panda[0]).equals("hold"), () -> {
+            final float own = p[0].player.getYRot();
+            p[0].player.setYRot(own + 120); // as their own game turns their look to it
             p[0].leave();
             check(panda[0].getPassengers().isEmpty(), () -> "it holds one who left");
+            check(p[0].player.getYRot() == own, () -> "they are saved with the look it turned them to");
         }).after(3, () -> {
             check(!panda[0].isRemoved() && plot.level.getEntity(panda[0].getUUID()) == panda[0], () -> "it left with them");
             check(state(panda[0]).equals("lost"), () -> "it does not notice: " + plot.say());

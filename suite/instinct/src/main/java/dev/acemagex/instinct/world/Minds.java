@@ -235,7 +235,7 @@ public final class Minds {
 
     private void free(final Entity e) {
         final Life by = holder(e);
-        if (by != null) by.grip.letGo();
+        if (by != null) by.grip.leaves();
     }
 
     // ---- joining and leaving ----

@@ -48,6 +48,9 @@ final class Grip {
     @Nullable private LivingEntity who;
     @Nullable private Entity seat;
     private float dealt;
+    /** Where they looked as it took them: their own game turns their look while it holds them. */
+    private float yaw;
+    private float pitch;
     @Nullable private Thrown thrown;
 
     /** One who was thrown. */
@@ -91,6 +94,8 @@ final class Grip {
         s.addTag(MARK);
         s.moveTo(e.getX(), e.getY() + e.getVehicleAttachmentPoint(s).y, e.getZ());
         seat = s;
+        yaw = e.getYRot();
+        pitch = e.getXRot();
         if (life.mob.level().addFreshEntity(s) && s.startRiding(life.mob, true) && e.startRiding(s, true)) who = e;
         else drop();
         dealt = 0;
@@ -123,6 +128,15 @@ final class Grip {
         final Vec3 to = e.level().noCollision(e, e.getDimensions(e.getPose()).makeBoundingBox(at)) ? at : life.mob.position();
         e.teleportTo(to.x, to.y, to.z);
         e.resetFallDistance();
+    }
+
+    /** The same for one who leaves the game: they are saved with their own look, which their own game cannot give back any more. */
+    void leaves() {
+        final LivingEntity e = who;
+        letGo();
+        if (e == null) return;
+        e.setYRot(yaw);
+        e.setXRot(pitch);
     }
 
     private void drop() {
