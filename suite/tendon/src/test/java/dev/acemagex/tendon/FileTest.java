@@ -82,6 +82,20 @@ class FileTest {
     }
 
     @Test
+    void aWidthWithNoSoleIsReadUnderTheFoot() {
+        // the ground is read where toe and heel lie along the model: with neither named, that is where the foot is, not the model's middle
+        final List<String> problems = new ArrayList<>();
+        final Giant g = new Giant(0, 1.25);
+        final CreatureFile f = CreatureFile.read(JsonParser.parseString(GOOD.replace("\"sole\": [-8, 8], ", "")), problems);
+        g.bone("left_shin").updatePivot(-7, 22, 20);
+        final Rig rig = Rig.fit(f, g.bones, problems);
+        assertEquals(List.of(), problems);
+        assertEquals(20, rig.legs.getFirst().limb().tip().z);
+        assertEquals(20, rig.legs.getFirst().toe());
+        assertEquals(20, rig.legs.getFirst().heel());
+    }
+
+    @Test
     void nothingStaysInABoneForTheNextMoment() {
         // GeckoLib resets a bone its animation does not move only while the bone is not marked as changed
         final Giant g = new Giant(0, 1.25);
