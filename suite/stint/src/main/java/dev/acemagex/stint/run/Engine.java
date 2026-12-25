@@ -253,7 +253,7 @@ public final class Engine implements Stints, StintRecords {
                 final CompoundTag with = t.map(CompoundTag::copy).orElseGet(CompoundTag::new);
                 HandRule.put(with, d.hand().sent());
                 if (nbtBytes(with) <= dev.acemagex.stint.net.Summary.MAX_SHOWN) t = Optional.of(with);
-                else LOG.warn("Stint: step {} of {}: its needs do not fit beside what it shows, so the player is not told of the tool", d.id(), r.identity().asKey());
+                else if (shownKeyLogged.add(HandRule.KEY + " " + r.sequence + " " + d.id())) LOG.warn("Stint: step {} of {}: its needs do not fit beside what it shows, so the player is not told of the tool", d.id(), r.identity().asKey());
             }
             if (t.isEmpty()) return t;
             final java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
@@ -1308,7 +1308,8 @@ public final class Engine implements Stints, StintRecords {
             final StepType next = later.type();
             if (source == ActSource.CLIENT && !checkedClient && !next.clientActs(later.settings())) return new ActResult.Refused(Component.translatable("stint.act.server_only", step));
             if (!next.actType(later.settings()).isInstance(act)) return new ActResult.Refused(Component.translatable("stint.act.wrong_type", step));
-            final Optional<Component> no = mayAct(r, i, later, player.get(), act);
+            // 0.24.0: without the tool it ends nothing either
+            final Optional<Component> no = mayAct(r, i, later, player.get(), act).or(() -> lacks(later, player.get()));
             if (no.isPresent()) return new ActResult.Refused(no.get());
             sessions.touch(player.get(), r);
             // ending a step cannot be taken back, and one click may be a slip: the first only says so, the next one means it;
@@ -1354,7 +1355,7 @@ public final class Engine implements Stints, StintRecords {
     private Optional<Component> lacks(final StepDef d, final ServerPlayer p) {
         if (!d.type().handAtEveryAct() || d.hand().parts().isEmpty()) return Optional.empty();
         final Optional<Component> no = lacks(d, p, p.getMainHandItem());
-        return no.isPresent() && hands.lately(p.getUUID(), server.getTickCount()).stream().anyMatch(s -> lacks(d, p, s).isEmpty()) ? Optional.empty() : no;
+        return no.isPresent() && hands.lately(p.getUUID(), server.getTickCount(), Hands.late(p.connection.latency())).stream().anyMatch(s -> lacks(d, p, s).isEmpty()) ? Optional.empty() : no;
     }
 
     private static Optional<Component> lacks(final StepDef d, final ServerPlayer p, final ItemStack held) {
@@ -1465,6 +1466,16 @@ public final class Engine implements Stints, StintRecords {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void endedRaw(final StepType type, final Ctx c, final ResourceLocation id) {
         type.choreographyEnded(c, id);
+    }
+
+    /** After a /reload, once the new data is in place: what was sent of the old is sent again. */
+    public void afterReload() {
+        lives.afterReload();
+        // 0.24.0: a step's needs may name another tool now, and a client asks what it was last sent
+        for (final Rec r : List.copyOf(file().all())) {
+            final SequenceFile seq = r.released ? null : sequenceOf(r);
+            if (seq != null && Progress.open(seq.optionals(), states(r)).stream().anyMatch(i -> seq.steps().get(i).type().handAtEveryAct())) listener.changed(r);
+        }
     }
 
     /** 0.2.0: a step changed the record's props: saved, and sent with the tick's summaries. */
@@ -1613,29 +1624,35 @@ public final class Engine implements Stints, StintRecords {
      * Asked of the piece alone, never of the world: it is asked while a chunk is made ready to send.
      */
     public boolean takes(final dev.acemagex.stint.work.Workpiece.Entity piece) {
-        return taker(piece).isPresent();
+        return workFile(piece).isPresent() || takers().stream().anyMatch(tf -> Placed.fits(tf.pieces(), piece));
     }
 
-    private Optional<TargetFile> taker(final dev.acemagex.stint.work.Workpiece.Entity piece) {
+    private List<TargetFile> takers() {
         final StintData now = data();
         Takers t = takers;
         if (t.of() != now) {
             t = new Takers(now, now.asked().stream().filter(Engine::forPieces).toList());
             takers = t;
         }
-        final List<TargetFile> files = t.files();
-        return workFile(piece).or(() -> files.stream().filter(tf -> Placed.fits(tf.pieces(), piece)).findFirst());
+        return t.files();
     }
 
     /**
      * 0.24.0: what a right-click on this piece, with no stint on it, asks of the hand at every act that follows: of the step it
-     * begins, or of the one its stint stands at. As texts for a client ({@link HandRule#sent}); empty for nothing.
+     * begins, or of the one its stint stands at. As texts for a client ({@link HandRule#sent}); empty for nothing, and when
+     * files that ask as much of the piece differ in it.
      */
     public List<String> tool(final dev.acemagex.stint.work.Workpiece.Entity piece) {
-        final SequenceFile seq = taker(piece).flatMap(tf -> data().sequence(tf.sequence())).orElse(null);
-        if (seq == null) return List.of();
-        final String at = piece.work().map(Engine::standsAt).orElse(seq.steps().getFirst().id());
-        final int i = seq.index(at);
+        final Optional<TargetFile> own = workFile(piece);
+        if (own.isPresent()) return tool(own.get(), piece.work().map(Engine::standsAt));
+        final List<TargetFile> fit = takers().stream().filter(tf -> Placed.fits(tf.pieces(), piece)).toList();
+        // which of equal files takes it, their kinds say from the world, which is not asked here
+        return HandRule.agreed(fit.stream().filter(tf -> tf.pieces().asks() == fit.getFirst().pieces().asks()).map(tf -> tool(tf, Optional.empty())).toList());
+    }
+
+    private List<String> tool(final TargetFile tf, final Optional<String> at) {
+        final SequenceFile seq = data().sequence(tf.sequence()).orElse(null);
+        final int i = seq == null ? -1 : at.map(seq::index).orElse(0);
         return i >= 0 && seq.steps().get(i).type().handAtEveryAct() ? seq.steps().get(i).hand().sent() : List.of();
     }
 

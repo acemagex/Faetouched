@@ -18,9 +18,9 @@ class HandsTest {
     void whatWasPutAwayCountsForAMomentAndNoLonger() {
         for (int t = 0; t < 100; t++) hands.see(ME, "saw", t);
         for (int t = 100; t < 110; t++) hands.see(ME, "stick", t);
-        assertEquals(List.of("stick", "saw"), hands.lately(ME, 99 + Hands.LATE));
-        assertEquals(List.of("stick"), hands.lately(ME, 100 + Hands.LATE));
-        assertEquals(List.of(), hands.lately(YOU, 100), "each hand is its player's own");
+        assertEquals(List.of("stick", "saw"), hands.lately(ME, 99 + Hands.LATE, Hands.LATE));
+        assertEquals(List.of("stick"), hands.lately(ME, 100 + Hands.LATE, Hands.LATE));
+        assertEquals(List.of(), hands.lately(YOU, 100, Hands.LATE), "each hand is its player's own");
     }
 
     @Test
@@ -28,13 +28,25 @@ class HandsTest {
         hands.see(ME, "saw", 1);
         hands.see(ME, "stick", 2);
         hands.see(ME, "bread", 3);
-        assertEquals(List.of("bread", "stick", "saw"), hands.lately(ME, 4), "the wheel turned past one to another");
+        assertEquals(List.of("bread", "stick", "saw"), hands.lately(ME, 4, Hands.LATE), "the wheel turned past one to another");
     }
 
     @Test
     void nothingIsKeptOfOneWhoIsNoLongerAtWork() {
         hands.see(ME, "saw", 1);
-        hands.forget(2 + Hands.LATE);
-        assertEquals(List.of(), hands.lately(ME, 1));
+        hands.forget(2 + Hands.LATE + Hands.SLOW);
+        assertEquals(List.of(), hands.lately(ME, 1, Hands.LATE));
+    }
+
+    @Test
+    void aSlowConnectionGetsThatMuchMoreAndNoEndOfIt() {
+        assertEquals(Hands.LATE, Hands.late(0));
+        assertEquals(Hands.LATE + 3, Hands.late(140));
+        assertEquals(Hands.LATE + Hands.SLOW, Hands.late(60_000));
+        hands.see(ME, "saw", 1);
+        hands.see(ME, "stick", 8);
+        hands.forget(8);
+        assertEquals(List.of("stick"), hands.lately(ME, 8, Hands.late(0)));
+        assertEquals(List.of("stick", "saw"), hands.lately(ME, 8, Hands.late(140)));
     }
 }

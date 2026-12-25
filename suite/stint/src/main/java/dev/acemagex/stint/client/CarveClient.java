@@ -519,7 +519,7 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         }
         for (final Open o : open.values()) {
             if (!o.mine) continue;
-            // no chip is outlined that would not be cut
+            // no chip is outlined that no press would cut
             final Optional<Aim> a = o.lacksTool() ? Optional.empty() : aim(o, partial);
             final Optional<CellGrid> g = grid(o);
             if (g.isEmpty()) continue;

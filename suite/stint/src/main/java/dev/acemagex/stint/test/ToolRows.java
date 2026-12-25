@@ -29,7 +29,8 @@ import net.neoforged.neoforge.common.util.FakePlayer;
  * A carving whose needs name a tool, here the shears of {@code test/tool.json} (0.24.0, {@code carve-tool}). A chip cut with
  * anything else in hand takes no cell, not even one of the guide, counts for nothing and says what is needed; the tool back in
  * hand, the next one cuts; one that arrives just after the tool was put away was cut with it and counts. And a client reads
- * the same of the tool as the server, before the work has begun and after. Internal: test only.
+ * the same of the tool as the server: before the work has begun, while a carving waits for its tool ({@code test/tool_waits.json})
+ * and after. Internal: test only.
  */
 final class ToolRows {
 
@@ -69,15 +70,18 @@ final class ToolRows {
         final Engine e = Stint.engine();
         final FakePlayer p = CraftRows.player(level, pos);
         p.getInventory().selected = 0;
-        final WorkpieceResult placed = WorkpiecesImpl.INSTANCE.placeFrom(p, pos, Direction.UP, new ItemStack(Items.ACACIA_LOG), false, Optional.empty());
+        String wrong = waits(level, e, p, pos.offset(3, 0, 0));
+        if (wrong != null) return wrong;
+        hold(p, Items.AIR);
+        final WorkpieceResult placed = put(p, pos, Items.ACACIA_LOG);
         if (placed != WorkpieceResult.DONE) return "the piece did not place: " + placed;
         final Workpiece.Entity piece = Workpiece.at(level, pos).orElseThrow();
-        String wrong = told(level, piece.getUpdateTag(level.registryAccess()), "before the work has begun");
+        wrong = told(level, piece.getUpdateTag(level.registryAccess()), "before the work has begun");
         if (wrong != null) return wrong;
         hold(p, Items.SHEARS);
         final RecordView r = CarveRows.mark(e, p, pos, Direction.SOUTH).orElse(null);
         if (r == null) return "with the shears in hand no carving began: " + CarveRows.lastStart;
-        wrong = told(level, shown(e, r), "at the work");
+        wrong = told(level, shown(e, r, 0), "at the work");
         if (wrong != null) return wrong;
 
         // into the guide, which reaches the south face here: a cut would fail the stint
@@ -100,14 +104,33 @@ final class ToolRows {
         return null;
     }
 
-    private static CompoundTag shown(final Engine e, final RecordView r) {
+    /** A carving that comes after a mark: what is shown of it until its tool is in hand, and that it begins with it. */
+    private static String waits(final ServerLevel level, final Engine e, final FakePlayer p, final BlockPos pos) {
+        final WorkpieceResult placed = put(p, pos, Items.DARK_OAK_LOG);
+        if (placed != WorkpieceResult.DONE) return "the piece to be marked did not place: " + placed;
+        hold(p, Items.STICK);
+        final RecordView r = CarveRows.mark(e, p, pos, Direction.SOUTH).orElse(null);
+        if (r == null) return "with a stick in hand nothing was marked: " + CarveRows.lastStart;
+        if (!shown(e, r, 1).getBoolean(HandRule.WAITS)) return "a carving that waits for its tool is shown as " + shown(e, r, 1);
+        final String wrong = told(level, shown(e, r, 1), "while the carving waits");
+        if (wrong != null) return wrong;
+        hold(p, Items.SHEARS);
+        CarveRows.mark(e, p, pos, Direction.SOUTH);
+        return !shown(e, r, 1).contains(HandRule.WAITS) ? null : "with the shears in hand the carving still waits: " + CarveRows.lastStart;
+    }
+
+    private static WorkpieceResult put(final FakePlayer p, final BlockPos pos, final net.minecraft.world.item.Item from) {
+        return WorkpiecesImpl.INSTANCE.placeFrom(p, pos, Direction.UP, new ItemStack(from), false, Optional.empty());
+    }
+
+    private static CompoundTag shown(final Engine e, final RecordView r, final int step) {
         final Rec rec = e.recordByKey(r.identity().asKey()).orElseThrow();
-        return e.shown(rec, 0).orElse(new CompoundTag());
+        return e.shown(rec, step).orElse(new CompoundTag());
     }
 
     private static ActResult chip(final FakePlayer p, final RecordView r, final BlockPos pos, final Workpiece.Entity piece, final int x, final int y, final int z, final int millis) {
         final CellChip c = new CellChip(piece.grid().index(x, y, z), Direction.SOUTH, Carving.tag(3, 0.5, 0.5));
-        chipsBefore = shown(Stint.engine(), r).getInt("chips");
+        chipsBefore = shown(Stint.engine(), r, 0).getInt("chips");
         solidBefore = piece.grid().solidCount();
         return Stint.CARVE_PICKS.replayForTest(p, r, CarveRows.sample(pos, Direction.SOUTH, List.of(c), millis), 65);
     }
@@ -120,7 +143,7 @@ final class ToolRows {
     private static String refused(final Engine e, final RecordView r, final Workpiece.Entity piece, final ActResult last) {
         if (!(last instanceof ActResult.Refused no) || !no.reason().getString().equals(SAYS)) return "a chip cut with a stick was answered " + last;
         if (e.recordByKey(r.identity().asKey()).isEmpty()) return "a chip cut with a stick ended the stint";
-        final int chips = shown(e, r).getInt("chips");
+        final int chips = shown(e, r, 0).getInt("chips");
         return piece.grid().solidCount() == solidBefore && chips == chipsBefore ? null
                 : "a chip cut with a stick took " + (solidBefore - piece.grid().solidCount()) + " cell(s) and counted as " + (chips - chipsBefore);
     }

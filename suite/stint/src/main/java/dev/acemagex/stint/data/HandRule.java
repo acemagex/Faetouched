@@ -96,6 +96,12 @@ public record HandRule(List<Condition> parts) {
         return new HandRule(parts);
     }
 
+    /** What several files ask alike; nothing when they differ, since which of them it will be is not known. */
+    public static List<String> agreed(final List<List<String>> sent) {
+        final List<List<String>> each = sent.stream().distinct().toList();
+        return each.size() == 1 ? each.getFirst() : List.of();
+    }
+
     /** Whether a client that was sent this of an open step knows it as begun. */
     public static boolean begun(final Optional<CompoundTag> shown) {
         return shown.isPresent() && !shown.get().getBoolean(WAITS);

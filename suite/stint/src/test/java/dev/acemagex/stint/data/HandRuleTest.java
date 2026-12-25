@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class HandRuleTest {
 
     private static final String TOOL = "{ \"type\": \"heddle:compare\", \"left\": 1, \"op\": \">=\", \"right\": 1 }";
-    private static final String CHANCE = "{ \"type\": \"heddle:chance\", \"chance\": 0.5 }";
+    private static final String CHANCE = "{ \"type\": \"heddle:chance\", \"probability\": 0.5 }";
 
     private static List<String> sent(final String needs) {
         return HandRule.of(TestEnv.json(needs), TestEnv.RULES).sent();
@@ -33,6 +33,7 @@ class HandRuleTest {
     @Test
     void aConditionOfTheHandIsAskedAgainAndNoOther() {
         assertEquals(List.of(text(TOOL)), sent(TOOL));
+        assertTrue(TestEnv.RULES.condition(TestEnv.json(CHANCE)).result().isPresent(), "it reads, so what follows is of what it asks");
         assertEquals(List.of(), sent(CHANCE), "a chance is drawn once, when the step begins");
         assertEquals(List.of(), sent("{ \"type\": \"heddle:compare\", \"left\": 1, \"op\": \">=\", \"right\": 1, \"subject\": \"grip\" }"), "of an input, not of the hand");
     }
@@ -49,6 +50,14 @@ class HandRuleTest {
         final JsonObject one = TestEnv.json(TOOL);
         one.addProperty("reason", "mypack.saw");
         assertEquals(List.of(one.toString()), sent("{ \"type\": \"all\", \"reason\": \"mypack.saw\", \"conditions\": [" + TOOL + ", " + CHANCE + "] }"));
+    }
+
+    @Test
+    void ofSeveralFilesOnlyWhatAllAsk() {
+        assertEquals(List.of("a saw"), HandRule.agreed(List.of(List.of("a saw"), List.of("a saw"))));
+        assertEquals(List.of(), HandRule.agreed(List.of(List.of("a knife"), List.of("a saw"))), "which one takes the piece is not known");
+        assertEquals(List.of(), HandRule.agreed(List.of(List.of("a knife"), List.of())), "one of them asks for none");
+        assertEquals(List.of(), HandRule.agreed(List.of()));
     }
 
     private record Fixed(Verdict verdict, boolean readsStackAlone) implements Condition {

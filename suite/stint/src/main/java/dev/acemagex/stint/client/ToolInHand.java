@@ -24,6 +24,8 @@ final class ToolInHand {
     private final Map<List<String>, HandRule> read = new HashMap<>();
     /** The hotbar slot the server was last told of; -1 before the first tick. */
     private int told = -1;
+    /** Whether that came from here, so that the game does not know of it. */
+    private boolean ahead;
 
     private ToolInHand() {
     }
@@ -39,6 +41,9 @@ final class ToolInHand {
     /** A tick begins, in which the game tells the server of the slot chosen by now. */
     void tick() {
         final LocalPlayer p = Minecraft.getInstance().player;
+        // back at the slot the game told of last, it sees no change and says nothing: the server would stay at the one told of here
+        if (p != null && ahead && p.getInventory().selected != told) p.connection.send(new ServerboundSetCarriedItemPacket(p.getInventory().selected));
+        ahead = false;
         told = p == null ? -1 : p.getInventory().selected;
     }
 
@@ -50,11 +55,13 @@ final class ToolInHand {
         final LocalPlayer p = Minecraft.getInstance().player;
         if (p == null || p.getInventory().selected == told) return;
         told = p.getInventory().selected;
+        ahead = true;
         p.connection.send(new ServerboundSetCarriedItemPacket(told));
     }
 
     void clear() {
         read.clear();
         told = -1;
+        ahead = false;
     }
 }
