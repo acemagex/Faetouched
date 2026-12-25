@@ -326,6 +326,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
     },
     {
+      "name": "pack-beside",
+      "says": "a leader dies, and whoever hunts the same prey beside it with no leader falls apart with its own",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
       "name": "pack-lost",
       "says": "a leader that dies leaves disorder behind",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"

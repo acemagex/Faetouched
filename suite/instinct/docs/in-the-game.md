@@ -77,11 +77,11 @@ A pack's script or another mod says how a type leaps or climbs, by `InstinctApi.
 - **While it waits:** `my_part` and `my_place`. A place is where the widest of the followers can stand, looked for up to 4 blocks above or below the prey; one to run off or step aside to, above or below the creature. Only those have a part that hunt the group's prey, and nobody has one alone.
 - **What it may take:** one group looks who does what in a tick, however many hunt: first one whose way is to be cleared, then whichever has waited longest, each every 10 ticks at the most. At most 4 ways are searched for in one look, out of the five that all creatures share; past that a place counts as reachable.
 - **Openings:** the prey looks away from it, eats or drinks, swings, or blocks towards another.
-- **The leader dies:** `leader_lost` counts from then. They scatter, then each hunts for itself, and no other leader takes them. That is forgotten when they are unloaded or the files change.
+- **The leader dies:** `leader_lost` counts from then. They scatter, then each hunts for itself, and no other leader takes them. So does a group with no such leader that hunted the same prey within twice `together` of it: they were about to join it, or had lost it. That is forgotten when they are unloaded or the files change.
 
 ## For scripts and other mods
 
-`dev.acemagex.instinct.api.InstinctApi`: `drives` and `state` of a creature, `tell`, `told` and `call` as the commands do, and on both sides `clip` (`<number> <world time> <name>`, empty for none) and `boxed`.
+`dev.acemagex.instinct.api.InstinctApi`: `drives`, `state` and `leader` (whom it follows in its group, by UUID) of a creature, `tell`, `told` and `call` as the commands do, and on both sides `clip` (`<number> <world time> <name>`, empty for none) and `boxed`.
 
 - **`drives` and `tell` stay as they are:** Cantrip builds on both. A change to either is a break for it, and is made in both mods together.
 - **A told word is a level, not an event.** It is kept with the creature until whoever told it takes it back; no tree and nothing in Instinct clears it. A word on for less than 20 ticks can be missed by a creature that thinks every tenth.

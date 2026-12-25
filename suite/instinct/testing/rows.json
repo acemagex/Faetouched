@@ -38,6 +38,7 @@
   {"id":"mind-pack","watches":["instinct/play-calls","instinct/hit-no-push","instinct/pack-turns","instinct/pack-turn-ends","instinct/pack-prey","instinct/pack-calls","instinct/pack-land"],"cmd":"instinct test pack","waitFor":"\\[instinct-test\\] pack ok","failOn":"\\[instinct-test\\] pack FAIL","timeoutMin":3},
   {"id":"mind-pack-still","watches":["instinct/pack-still"],"cmd":"instinct test pack-still","waitFor":"\\[instinct-test\\] pack-still ok","failOn":"\\[instinct-test\\] pack-still FAIL","timeoutMin":3},
   {"id":"mind-way-asked","watches":["instinct/way-asked"],"cmd":"instinct test way-asked","waitFor":"\\[instinct-test\\] way-asked ok","failOn":"\\[instinct-test\\] way-asked FAIL","timeoutMin":2},
+  {"id":"mind-pack-beside","watches":["instinct/pack-beside"],"cmd":"instinct test pack-beside","waitFor":"\\[instinct-test\\] pack-beside ok","failOn":"\\[instinct-test\\] pack-beside FAIL","timeoutMin":2},
   {"id":"mind-pack-lost","watches":["instinct/pack-lost"],"cmd":"instinct test pack-lost","waitFor":"\\[instinct-test\\] pack-lost ok","failOn":"\\[instinct-test\\] pack-lost FAIL","timeoutMin":3},
   {"id":"mind-pack-alone","watches":["instinct/pack-follows","instinct/pack-strays"],"cmd":"instinct test pack-alone","waitFor":"\\[instinct-test\\] pack-alone ok","failOn":"\\[instinct-test\\] pack-alone FAIL","timeoutMin":3},
   {"id":"mind-pack-meet","watches":["instinct/pack-meets"],"cmd":"instinct test pack-meet","waitFor":"\\[instinct-test\\] pack-meet ok","failOn":"\\[instinct-test\\] pack-meet FAIL","timeoutMin":2},
