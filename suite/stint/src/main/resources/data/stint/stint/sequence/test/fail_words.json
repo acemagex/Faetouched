@@ -1,0 +1,2 @@
+{ "format": 1, "harvest": false,
+  "steps": [ { "id": "work", "type": "stint:test_open", "on_fail": "fail_stint", "fail_text": "stint.test.fail_words", "length": 20 } ] }

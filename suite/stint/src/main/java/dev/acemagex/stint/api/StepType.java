@@ -79,6 +79,15 @@ public interface StepType<S, T, A> {
         return clientActs();
     }
 
+    /**
+     * What the player reads after "Failed: " when this step fails its stint and its file has no words of its own
+     * ({@code "fail_text"}, Stint 0.22.0): a few words on what went wrong, in lower case and with no full stop. By default
+     * "the work went wrong". Not asked when the time ran out or the work was left: Stint says that itself.
+     */
+    default Component failText(final S settings) {
+        return Component.translatable("stint.failed.work");
+    }
+
     /** The step became current (or, optional, open). It may resolve at once (the mark does). */
     void begin(StepContext<S, T> ctx);
 

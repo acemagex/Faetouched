@@ -1176,7 +1176,8 @@ public final class Engine implements Stints, StintRecords {
                             LOG.error("Stint: step {} of {} asked to fail a stint on ore: refused (the builder's floor); counted as missed", c.def.id(), r.identity().asKey());
                             resolve(r, seq, c.index, StepState.FAILED, c.score, reason, c.player);
                         } else {
-                            end(r, StintEndReason.FAILED, Optional.of(Component.translatable("stint.failed.step", c.def.id())), c.player);
+                            LOG.debug("Stint: {} fails at its step {} ({})", r.identity().asKey(), c.def.id(), reason);
+                            end(r, StintEndReason.FAILED, Optional.of(FailWords.of(c.def, reason)), c.player);
                         }
                     }
                 }

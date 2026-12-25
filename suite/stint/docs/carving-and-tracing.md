@@ -3,7 +3,7 @@ title: "Stint Carving, Patterns & Tracing"
 summary: "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-25
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/work/**
   - suite/stint/src/main/java/dev/acemagex/stint/pattern/**
@@ -43,7 +43,7 @@ The block has no item of its own while it is whole. A mod decides which item sta
 
 ### Chip Sizes & Drag Carving
 
-- **Chip sizes:** Cycled on the carving tool with **sneak + scroll**:
+- **Chip sizes:** Cycled on the carving tool with **sneak + scroll**, the new size named beside the work for two seconds:
   - `1 x 1 x 1` cell (detail work)
   - `2 x 2 x 2` cube (even sizes lean toward the side of the cell nearer the crosshair)
   - `3 x 3 x 3` cube
@@ -61,7 +61,23 @@ The block has no item of its own while it is whole. A mod decides which item sta
 - **Chipping outline:** Drawn see-through (`outline_through`) underneath the inner guide. Players can switch between three modes via client setting `chip_outline` or `/heddle look outline cube|cells|both` (outer cube box, every cell box, or both).
 - **No warning on guide cells:** Guide cells inside a chip outline have **no distinct warning colour** (no red highlight). Players must read the inner guide and chip carefully.
 - **Instant ruin & `remains`:** Chipping **any** guide cell ruins the workpiece immediately, failing the stint (`FAILED`). On failure, the sequence's `remains` block (added in `0.7.0`) gives fallback items (such as a broken staff item), runs any configured Heddle outcomes over them, and optionally consumes the target (`consume: true`).
+- **What the player reads:** "Failed: " and the step's own [`fail_text`](data-formats-targets-and-sequences.md#a-sequence-file-datanamespacestintsequencepathjson), else "a cut went into the shape" (`0.22.0`). A step type of another mod gives its own words with `StepType.failText`.
 - **Completion:** `stint:carve` passes with score `1.0` as soon as **no cell outside the guide remains connected to the guide**, so players do not need to clear disconnected outer corners.
+
+### Words Beside the Work (`0.22.0`)
+
+Short words stand just right of the work a survival player looks at, and are gone once they have done what the words say. Stint shows them for every mod built on it, so a consumer adds none of its own for these:
+
+| The work | The words |
+|---|---|
+| A workpiece with no stint on it | Right-click to start |
+| A workpiece whose stint nobody is at; blocks whose carving nobody is at; one's own work whose carving comes next and has not begun, for want of its tool, say | Right-click to go on |
+| A carving this player is at, until they have changed the chip once | Sneak and scroll to change the chip |
+| Work somebody else is at; blocks of the world with no carving begun | None: a client is not told which blocks a target file is for |
+
+- They are drawn on the screen at the place where the work is seen (`BesideWork`, `WordPlace`), so nothing in the world covers them; never over the crosshair and never off the screen. With the work all around the player they stand by the crosshair. The [diegetic UI rules](../../../knowledge/gameplay/diegetic-ui/index.md) ask for both. Helve draws its own words the same way; Stint does not depend on Helve.
+- A key other than the right button is called by its name.
+- `config/stint-client.toml`: `words.show` switches them off (the chip's name then stands over the hotbar), and `words.chip_known` is what the game sets once the player has changed the chip, in any world.
 
 ## Patterns & the Pattern Editor (`0.10.0` / `0.12.0`)
 

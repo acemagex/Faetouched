@@ -6,6 +6,16 @@
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveFrames.java"
     },
     {
+      "name": "fail-says-what",
+      "says": "a carving with no words of its own says that a cut went into the shape, never the step's ID (0.22.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
+    },
+    {
+      "name": "fail-says-the-time",
+      "says": "a step whose time ran out says so, and not what its file says of failed work (0.22.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/FailWords.java"
+    },
+    {
       "name": "carve-wet-member",
       "says": "a waterlogged block chipped away leaves the target with its water still there, and the stint goes on (0.16.1)",
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"

@@ -129,6 +129,7 @@
     { "file": "stint_pattern/bad-key.json", "kind": "stint_pattern", "path": "$.school", "keyword": "additionalProperties", "expect": "a key with no namespace" },
     { "file": "stint_sequence/bad-carve-pattern-and-boxes.json", "kind": "stint_sequence", "path": "$.steps[1].settings.guide", "keyword": "maxProperties", "expect": "a carve guide that names a pattern beside boxes" },
     { "file": "stint_sequence/bad-setting-beside.json", "kind": "stint_sequence", "path": "$.steps[0].period", "keyword": "additionalProperties", "expect": "a step type's setting beside Stint's keys instead of under \"settings\"" },
+    { "file": "stint_sequence/bad-fail-text-counted.json", "kind": "stint_sequence", "path": "$.steps[0].on_fail", "keyword": "const", "expect": "words for failing the stint on a step that never fails it" },
     { "file": "stint_sequence/bad-on-fail.json", "kind": "stint_sequence", "path": "$.steps[0].on_fail", "keyword": "enum", "expect": "an on_fail that is not one of the three" },
     { "file": "stint_sequence/bad-no-steps.json", "kind": "stint_sequence", "path": "$.steps", "keyword": "minItems", "expect": "a sequence with no steps" },
     { "file": "stint_sequence/bad-beat-neither.json", "kind": "stint_sequence", "path": "$.steps[1].settings", "keyword": "anyOf", "expect": "a stint:beat naming neither count nor along (Stint 0.2.0)" },

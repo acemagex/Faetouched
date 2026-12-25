@@ -67,7 +67,9 @@ public final class Readers {
     /** The keys of a target file that are Stint's; every other key is the kind's (Heddle reads them). A kind must not use these names (to be listed in Heddle's targets.md). */
     public static final Set<String> TARGET_KEYS = Set.of("format", "sequence", "numbers", "shown", "floor", "watch", "reveal", "session", "placed_from", "pattern");
     /** A step's keys, all Stint's: the step type's own settings sit under {@code "settings"} (as Knack's behaviours' do), so a key Stint adds later never meets one of a type's. */
-    public static final Set<String> STEP_KEYS = Set.of("id", "type", "optional", "length", "on_fail", "needs", "input", "settings", "ended_by");
+    /** The longest {@code fail_text}: it stands on one line over the hotbar. */
+    public static final int MAX_FAIL_TEXT = 100;
+    public static final Set<String> STEP_KEYS = Set.of("id", "type", "optional", "length", "on_fail", "needs", "input", "settings", "ended_by", "fail_text");
     /** The step type that marks: only first in a sequence. */
     public static final ResourceLocation MARK = ResourceLocation.fromNamespaceAndPath("stint", "mark");
     /** 0.2.0: the step type whose props a beat's {@code along} and a drive's {@code props} name. */
@@ -725,6 +727,14 @@ public final class Readers {
             if (s == null || !STEP_ID.matcher(s).matches()) return err(file, "step " + id + ": \"ended_by\" names a later step, not " + json.get("ended_by"));
             endedBy = Optional.of(s);
         }
+        // 0.22.0: a step's own words for failing its stint
+        Optional<String> failText = Optional.empty();
+        if (json.has("fail_text")) {
+            final String s = string(json.get("fail_text"));
+            if (s == null || s.isBlank() || s.length() > MAX_FAIL_TEXT) return err(file, "step " + id + ": \"fail_text\" is a translation key or plain text of 1 to " + MAX_FAIL_TEXT + " characters");
+            if (onFail != OnFail.FAIL_STINT) return err(file, "step " + id + ": \"fail_text\" is read when the step fails its stint, and its \"on_fail\" is " + onFail.key() + ", not fail_stint");
+            failText = Optional.of(s);
+        }
         if (json.has("settings") && !json.get("settings").isJsonObject()) return err(file, "step " + id + ": \"settings\" is an object");
         final JsonObject own = json.has("settings") ? json.getAsJsonObject("settings").deepCopy() : new JsonObject();
         final DataResult<?> settings;
@@ -734,7 +744,7 @@ public final class Readers {
             return err(file, "step " + id + ": " + typeId + " failed reading its settings: " + ex);
         }
         if (settings.error().isPresent()) return err(file, "step " + id + ": " + settings.error().get().message());
-        final StepDef d = new StepDef(id, typeId, type.get(), settings.result().orElseThrow(), optional, length, onFail, needs, inputs, endedBy);
+        final StepDef d = new StepDef(id, typeId, type.get(), settings.result().orElseThrow(), optional, length, onFail, needs, inputs, endedBy, failText);
         // set_props counts its props by its input, and a step that draws for itself draws one thing
         if (inputs.size() > 1 && (typeId.equals(SET_PROPS) || drawsItself(d))) return err(file, "step " + id + ": a " + typeId + " step takes one input, not " + inputs.size());
         return DataResult.success(d);

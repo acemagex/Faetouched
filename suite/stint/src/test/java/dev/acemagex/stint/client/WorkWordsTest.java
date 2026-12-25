@@ -1,0 +1,88 @@
+package dev.acemagex.stint.client;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import dev.acemagex.heddle.api.TargetId;
+import dev.acemagex.heddle.api.TargetIdentity;
+import dev.acemagex.stint.api.StepState;
+import dev.acemagex.stint.api.client.ClientRecord;
+import dev.acemagex.stint.api.client.ClientStep;
+import dev.acemagex.stint.client.WorkWords.Say;
+import dev.acemagex.stint.client.WorkWords.Work;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalLong;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import org.junit.jupiter.api.Test;
+
+/** Which words stand beside a piece of work (0.22.0), from what a client is sent of it. */
+class WorkWordsTest {
+
+    private static final UUID ME = new UUID(1, 1);
+    private static final UUID YOU = new UUID(2, 2);
+    private static final ClientStep CARVING = step("stint:carve", StepState.PENDING, true);
+
+    private static ClientStep step(final String type, final StepState state, final boolean begun) {
+        return new ClientStep("a", ResourceLocation.parse(type), state, OptionalDouble.empty(), OptionalLong.empty(), begun ? Optional.of(new CompoundTag()) : Optional.empty());
+    }
+
+    private static Optional<ClientRecord> record(final boolean released, final List<ClientStep> steps, final UUID... holders) {
+        final TargetIdentity id = new TargetIdentity(ResourceLocation.parse("heddle:block_blob"), Optional.of(Level.OVERWORLD), new TargetId.AtBlock(BlockPos.ZERO));
+        return Optional.of(new ClientRecord(id, ResourceLocation.parse("mypack:t"), released, Optional.empty(), steps, Map.of(), List.of(), Set.of(holders)));
+    }
+
+    private static Say said(final boolean piece, final Optional<ClientRecord> record, final boolean sizeKnown) {
+        return WorkWords.of(Work.of(piece, record, ME), sizeKnown);
+    }
+
+    @Test
+    void aPieceNobodyHasBegunSaysHowToStart() {
+        assertEquals(Say.START, said(true, Optional.empty(), false));
+        assertEquals(Say.START, said(true, record(true, List.of()), true), "a stint that was reset is not under way");
+        assertEquals(Say.NOTHING, said(false, Optional.empty(), false), "a client cannot tell which blocks of the world a target file is for");
+    }
+
+    @Test
+    void onePutAsideSaysHowToGoOn() {
+        assertEquals(Say.GO_ON, said(true, record(false, List.of(CARVING)), true));
+        assertEquals(Say.GO_ON, said(false, record(false, List.of(CARVING)), true), "a carving of blocks too, once it has begun");
+        assertEquals(Say.GO_ON, said(true, record(false, List.of(step("stint:trace", StepState.PENDING, true))), true), "a piece with another step open");
+        assertEquals(Say.NOTHING, said(false, record(false, List.of(step("stint:trace", StepState.PENDING, true))), true), "a vein says nothing of its own");
+    }
+
+    @Test
+    void theCarverIsToldOfTheChipUntilTheyHaveChangedIt() {
+        assertEquals(Say.SIZE, said(true, record(false, List.of(CARVING), ME), false));
+        assertEquals(Say.SIZE, said(false, record(false, List.of(CARVING), ME), false));
+        assertEquals(Say.NOTHING, said(true, record(false, List.of(CARVING), ME), true));
+    }
+
+    @Test
+    void theChipIsNamedWhileThereIsAnyToTake() {
+        assertEquals(Say.NOTHING, said(true, record(false, List.of(step("stint:carve", StepState.PASSED, true)), ME), false), "the carving is done");
+        assertEquals(Say.NOTHING, said(true, record(false, List.of(step("stint:trace", StepState.PENDING, true)), ME), false), "a line has no chips");
+    }
+
+    @Test
+    void aCarvingThatHasYetToBeginIsBegunByOneMoreClick() {
+        final ClientStep traced = step("stint:trace", StepState.PASSED, true);
+        final ClientStep next = step("stint:carve", StepState.PENDING, false);
+        assertEquals(Say.GO_ON, said(true, record(false, List.of(traced, next), ME), true), "its holder had no knife in hand");
+        assertEquals(Say.GO_ON, said(false, record(false, List.of(traced, next)), true));
+        assertEquals(Say.NOTHING, said(true, record(false, List.of(traced, next), YOU), true));
+        assertEquals(Say.NOTHING, said(true, record(false, List.of(step("stint:trace", StepState.PENDING, true), next), ME), true), "the line comes first");
+    }
+
+    @Test
+    void whatSomebodyElseWorksSaysNothing() {
+        assertEquals(Say.NOTHING, said(true, record(false, List.of(CARVING), YOU), false));
+        assertEquals(Say.SIZE, said(true, record(false, List.of(CARVING), YOU, ME), false), "worked together, it is one's own work too");
+    }
+}
