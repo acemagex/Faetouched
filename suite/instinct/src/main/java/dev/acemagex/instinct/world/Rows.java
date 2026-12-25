@@ -100,6 +100,7 @@ final class Rows {
         rows.put("cross", this::cross);
         rows.put("cross-not", this::crossNot);
         rows.put("cross-halt", this::crossHalt);
+        rows.put("cross-late", this::crossLate);
         rows.put("cross-above", this::crossAbove);
         rows.put("closing", this::closing);
         rows.put("chase", this::chase);
@@ -925,7 +926,11 @@ final class Rows {
             final double dx = (ask.x() - mob.getX()) / far;
             final double dz = (ask.z() - mob.getZ()) / far;
             ask.offer("leap", dx + " " + dz, mob.getX() + dx * 8, mob.getY(), mob.getZ() + dz * 8);
-        }, (mob, leg) -> {
+        }, flies(overs, breaksAt));
+    }
+
+    private static InstinctApi.Move flies(final int[] overs, final int breaksAt) {
+        return (mob, leg) -> {
             if (leg.over()) {
                 overs[0]++;
                 return;
@@ -941,7 +946,7 @@ final class Rows {
             mob.setDeltaMovement(Double.parseDouble(way[0]) / 2, up, Double.parseDouble(way[1]) / 2);
             mob.fallDistance = 0;
             if (t == 15) leg.done("hands");
-        });
+        };
     }
 
     /** What it can walk round it walks round, and asks nobody. Over a gap that nothing leads round it asks, leaps when its tree says so, and goes on. */
@@ -1372,6 +1377,70 @@ final class Rows {
         }).after(5, () -> minds.call(golem[0], p[0].player)).when("its leap from standing", 300, () -> state(golem[0]).equals("broken"), () -> {
             // the edge is at 20: a golem that walks on until it can go no further has its middle past 19.7
             check(from[0] < 19.2 && from[0] > 15, () -> "it stands at " + from[0] + " for its leap");
+            InstinctApi.crosses("minecraft:iron_golem", null, null);
+        });
+    }
+
+    /** What one look for a crossing did. */
+    private static final class Looked {
+        private int steps;
+        private int ticks;
+        private int first;
+        private int last;
+        private double from;
+        private double to;
+    }
+
+    /**
+     * Two whose looks for a leap take 80 milliseconds each, in steps of two: no tick has more of them than the time for looks holds,
+     * whoever takes them, both run on meanwhile, and both leap. Steps are counted, for a clock would count the server's pauses too.
+     */
+    private void crossLate(final Script s) {
+        final Plot plot = s.plot;
+        final long step = 2_000_000;
+        final int all = 40;
+        final Mob[] golem = new Mob[2];
+        final Map<Entity, Looked> looks = new HashMap<>();
+        final int[] now = {-1, 0, 0}; // the tick, the steps in it, and the most in any
+        s.run(() -> {
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> {
+                if (ask.clear() > 9) return;
+                final int tick = plot.level.getServer().getTickCount();
+                if (now[0] != tick) now[1] = 0;
+                now[0] = tick;
+                final Looked l = looks.computeIfAbsent(mob, m -> new Looked());
+                if (l.steps == 0) {
+                    l.first = tick;
+                    l.from = mob.getX();
+                }
+                if (l.steps < all) {
+                    do {
+                        final long until = System.nanoTime() + step;
+                        while (System.nanoTime() < until) Thread.onSpinWait();
+                        now[2] = Math.max(now[2], ++now[1]);
+                    } while (++l.steps < all && !ask.late());
+                    l.ticks++;
+                    l.last = tick;
+                    l.to = mob.getX();
+                }
+                if (l.steps < all || ask.clear() > 2.5) ask.later(false);
+                else ask.offer("leap", "1 0", mob.getX() + 8, mob.getY(), mob.getZ());
+            }, flies(new int[1], -1));
+            plot.fill(20, 24, 0, 0, Blocks.AIR);
+            for (int i = 0; i < 2; i++) golem[i] = plot.put(EntityType.IRON_GOLEM, plot.at(4).add(0, 0, i * 5 - 2.5), m -> { });
+            plot.join("beyond the gap", 34);
+        }).after(5, () -> {
+            for (final Mob g : golem) minds.call(g, plot.players.get(0).player);
+        }).when("both to be across", 400, () -> List.of(golem).stream().allMatch(g -> g.getX() - plot.at(0).x > 26 && g.onGround()), () -> {
+            LOG.info("[instinct-test] cross-late: at most {} steps of 2 ms in one tick; their looks took {} and {} ticks", now[2], looks.get(golem[0]).ticks, looks.get(golem[1]).ticks);
+            // one step more than fits for the first of them, and one for whoever comes after: each goes on by one at least
+            check(now[2] <= Crossings.MOMENT / step + 2, () -> now[2] + " steps of 2 ms in one tick");
+            for (final Mob g : golem) {
+                final Looked l = looks.get(g);
+                check(l.steps == all && l.ticks >= 10, () -> "it took " + l.steps + " steps in " + l.ticks + " ticks");
+                check(l.last - l.first == l.ticks - 1, () -> "it looked in " + l.ticks + " of " + (l.last - l.first + 1) + " ticks");
+                check((l.to - l.from) / l.ticks > 0.12, () -> "it came " + (l.to - l.from) + " blocks in the " + l.ticks + " ticks of its look");
+            }
             InstinctApi.crosses("minecraft:iron_golem", null, null);
         });
     }
