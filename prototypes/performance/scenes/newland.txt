@@ -1,0 +1,37 @@
+# New land for matched pairs: three lanes of land nobody has seen, one minute each, at the settings of the copy. --world base
+# Every run makes the same chunks in the same order, so lane 1 of one run is compared with lane 1 of another. About 6 minutes.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+state start
+forward on
+sprint on
+measure lane1 60
+forward off
+sprint off
+state lane1
+cmd tp @s -300 230 3000
+look 90 20
+settle 60
+sleep 5
+forward on
+sprint on
+measure lane2 60
+forward off
+sprint off
+state lane2
+cmd tp @s -300 230 -3000
+look 90 20
+settle 60
+sleep 5
+forward on
+sprint on
+measure lane3 60
+forward off
+sprint off
+state lane3
+quit
