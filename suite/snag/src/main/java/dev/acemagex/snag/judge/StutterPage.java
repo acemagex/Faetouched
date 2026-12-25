@@ -57,12 +57,14 @@ final class StutterPage {
 
     private void kinds(final StringBuilder p) {
         final long all = Math.max(1, stutter.extra());
-        p.append("<h3>What held them up</h3>\n<table><tr><th>What the drawing part of the game did in the extra time</th><th class=\"n\">Share of the extra time</th><th class=\"n\">Late pictures that were mostly this</th></tr>\n");
-        KINDS.stream().filter(k -> stutter.of(k) > 0).sorted(Comparator.comparingLong(k -> -stutter.of(k)))
-                .forEach(k -> line(p, Words.kind(k[0]), null, percent(stutter.of(k) - (k[0] == Why.WORKING ? stutter.unseenWork() : 0), all), Integer.toString(stutter.mainly(k))));
-        if (stutter.unseenWork() > 0) line(p, "It ran, and nobody saw with what", null, percent(stutter.unseenWork(), all), "");
-        if (stutter.several() > 0) line(p, "Several of these together", null, "", Integer.toString(stutter.several()));
-        p.append("</table>\n<p><b>What Snag doesn't know:</b> what happened in ").append(percent(stutter.of(Why.UNKNOWN), all)).append(" of the extra time. In another ").append(percent(stutter.unseenWork(), all))
+        final int mine = mine(screen);
+        final double missing = stutter.lost(mine);
+        p.append("<h3>What held them up</h3>\n<table><tr><th>What the drawing part of the game did in the extra time</th><th class=\"n\">Share of what a screen of ").append(Pace.SCREENS[mine]).append(" shows late</th><th class=\"n\">Share of the extra time</th><th class=\"n\">Late pictures that were mostly this</th></tr>\n");
+        KINDS.stream().filter(k -> stutter.of(k) > 0).sorted(Comparator.comparingDouble((Why[] k) -> -stutter.lost(mine, k)).thenComparingLong(k -> -stutter.of(k)))
+                .forEach(k -> line(p, Words.kind(k[0]), null, share(stutter.lost(mine, k) - (k[0] == Why.WORKING ? stutter.lostUnseen(mine) : 0), missing), percent(stutter.of(k) - (k[0] == Why.WORKING ? stutter.unseenWork() : 0), all), Integer.toString(stutter.mainly(k))));
+        if (stutter.unseenWork() > 0) line(p, "It ran, and nobody saw with what", null, share(stutter.lostUnseen(mine), missing), percent(stutter.unseenWork(), all), "");
+        if (stutter.several() > 0) line(p, "Several of these together", null, "", "", Integer.toString(stutter.several()));
+        p.append("</table>\n<p>The first share is the one to go by: it counts only the time in which your screen had no new picture to show. A late picture that is over before the screen asks for the next one is never seen.</p>\n<p><b>What Snag doesn't know:</b> what happened in ").append(percent(stutter.of(Why.UNKNOWN), all)).append(" of the extra time. In another ").append(percent(stutter.unseenWork(), all))
                 .append(" it knows only that this part of the game ran, and not with what.</p>\n<p class=\"soft\">Of the extra time, ");
         final long parts = Math.max(1, Arrays.stream(Beat.Part.values()).mapToLong(stutter::part).sum());
         p.append(String.join(", ", Arrays.stream(Beat.Part.values()).sorted(Comparator.comparingLong(x -> -stutter.part(x))).map(x -> percent(stutter.part(x), parts) + " fell into " + Words.part(x)).toList())).append(".</p>\n");
@@ -78,10 +80,10 @@ final class StutterPage {
     }
 
     private void states(final StringBuilder p) {
-        p.append("<h3>When it happened</h3>\n<table><tr><th></th><th class=\"n\">Minutes</th><th class=\"n\">Late pictures a minute</th><th class=\"n\">No new picture at ").append(Pace.SCREENS[mine()]).append(" a second, times a minute</th></tr>\n");
+        p.append("<h3>When it happened</h3>\n<table><tr><th></th><th class=\"n\">Minutes</th><th class=\"n\">Late pictures a minute</th><th class=\"n\">No new picture at ").append(Pace.SCREENS[mine(screen)]).append(" a second, times a minute</th></tr>\n");
         for (final Map.Entry<State, Time> e : stutter.states().entrySet()) {
             final Time time = e.getValue();
-            if (time.seconds() >= 1) line(p, Words.state(e.getKey()), null, number(time.seconds() / 60), rate(time.late(), time.seconds() / 60), rate(time.missed(mine()), time.seconds() / 60));
+            if (time.seconds() >= 1) line(p, Words.state(e.getKey()), null, number(time.seconds() / 60), rate(time.late(), time.seconds() / 60), rate(time.missed(mine(screen)), time.seconds() / 60));
         }
         p.append("</table>\n");
     }
@@ -94,7 +96,7 @@ final class StutterPage {
     }
 
     /** Which of the screens is the player's. An unknown one counts as the slowest. */
-    private int mine() {
+    static int mine(final int screen) {
         for (int i = 0; i < Pace.SCREENS.length; i++) if (Math.abs(screen - Pace.SCREENS[i]) <= 1) return i;
         return 0;
     }
@@ -111,6 +113,10 @@ final class StutterPage {
 
     private static String number(final double n) {
         return String.format(Locale.ROOT, n < 10 ? "%.1f" : "%.0f", n);
+    }
+
+    private static String share(final double part, final double all) {
+        return all <= 0 ? "" : percent(Math.round(1e6 * part), Math.max(1, Math.round(1e6 * all)));
     }
 
     static String percent(final long part, final long all) {

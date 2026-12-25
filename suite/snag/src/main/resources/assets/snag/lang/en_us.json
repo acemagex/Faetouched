@@ -1,6 +1,6 @@
 {
   "snag.count": "So far the picture stood still %s times and the world behind it %s times. The last ones:",
-  "snag.late": "Late pictures in each minute: %s. What held them up most: %s.",
+  "snag.late": "Late pictures in each minute: %s. What makes the stutter you see, above all: %s.",
   "snag.none": "The game hasn't stood still so far.",
   "snag.is_off": "Snag is off: it isn't looking for hitches. /snag on starts it again.",
   "snag.on": "Snag looks for hitches.",

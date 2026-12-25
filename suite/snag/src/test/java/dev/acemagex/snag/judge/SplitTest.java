@@ -193,18 +193,50 @@ class SplitTest {
         assertTrue(text.contains("<b>40 pictures came late</b>"), text);
         assertTrue(text.contains("The game drew 250 pictures a second. <b>40 in each minute came late:</b>"), text);
         assertTrue(text.contains("<b>60 times at 60 pictures a second (your screen)</b>, 120 times at 120 pictures a second and 180 times at 144 pictures a second"), text);
-        assertTrue(text.contains("<td>The game's own work</td><td class=\"n\">75%</td><td class=\"n\">30</td>"), text);
-        assertTrue(text.contains("<td>It ran, and nobody saw with what</td><td class=\"n\">6%</td>"), text);
+        assertTrue(text.contains("<td>The game's own work</td><td class=\"n\">75%</td><td class=\"n\">75%</td><td class=\"n\">30</td>"), text);
+        assertTrue(text.contains("<td>It ran, and nobody saw with what</td><td class=\"n\">6%</td><td class=\"n\">6%</td>"), text);
         assertTrue(text.contains("Not counted: 1 late pictures behind a loading screen or while another window was in front."), text);
-        assertTrue(text.contains("<td>The graphics card or its driver</td><td class=\"n\">19%</td><td class=\"n\">10</td>"), text);
+        assertTrue(text.contains("<td>The graphics card or its driver</td><td class=\"n\">19%</td><td class=\"n\">19%</td><td class=\"n\">10</td>"), text);
         assertTrue(text.contains("Minecraft itself: drawing the world <small>ModelPart.render</small></td><td class=\"n\">75%</td><td class=\"n\">30</td>"), text);
         assertTrue(text.contains("what happened in 0% of the extra time. In another 6% it knows only that this part of the game ran"), text);
         assertTrue(text.contains("63% fell into drawing, 31% fell into moving things along"), text);
         assertTrue(text.contains("<td>While new land was being made</td><td class=\"n\">0.5</td><td class=\"n\">60</td>"), text);
         assertTrue(text.contains("<td>Otherwise</td><td class=\"n\">0.5</td><td class=\"n\">20</td>"), text);
         assertTrue(text.contains("<td>21:00</td><td class=\"n\">250</td><td class=\"n\">40</td>"), text);
-        assertEquals("The game's own work (81%), above all Minecraft itself: drawing the world (75%)", words.most(stutter));
+        assertEquals("The game's own work (81%), above all Minecraft itself: drawing the world", words.most(stutter, 60));
         assertEquals("40", stutter.aMinute());
+    }
+
+    /** Ten pictures of 9 ms cost the most time, and a screen of 60 never shows them. One of 40 ms it does. */
+    @Test
+    void onlyWhatTheScreenMissesIsSeen() {
+        final Stutter stutter = new Stutter();
+        stutter.second(75_600_000L, second(250, 11, Around.NOTHING));
+        for (int i = 0; i < 10; i++) stutter.late(75_600_000L, picture(9), new Split(6 * MS, List.of(new Split.Piece(Why.WORKING, true, "create", null, null, 6 * MS))));
+        stutter.late(75_600_000L, picture(40), new Split(37 * MS, List.of(new Split.Piece(Why.MEMORY, false, null, null, null, 37 * MS))));
+        assertEquals("Java stopped everything to clear its memory (100%)", words.most(stutter, 60));
+        assertTrue(words.most(stutter, 144).startsWith("Java stopped everything to clear its memory (62%)"), words.most(stutter, 144));
+        final String text = new Page(words).write(new Diary(), stutter, 60, List.of(), 0);
+        assertTrue(text.contains("clear its memory</td><td class=\"n\">100%</td><td class=\"n\">38%</td><td class=\"n\">1</td>"), text);
+        assertTrue(text.contains("own work</td><td class=\"n\">0%</td><td class=\"n\">62%</td><td class=\"n\">10</td>"), text);
+        final Stutter small = new Stutter();
+        small.second(75_600_000L, second(250, 1, Around.NOTHING));
+        small.late(75_600_000L, picture(9), new Split(6 * MS, List.of(new Split.Piece(Why.WORKING, true, "create", null, null, 6 * MS))));
+        assertEquals("The game's own work (100%), above all Create", words.most(small, 60));
+    }
+
+    private static Beat.Late picture(final long ms) {
+        return new Beat.Late(Beat.Kind.PICTURE, 0, ms * MS, 3 * MS, ms * MS, true, 0, 0, 0, Beat.Extra.NONE, Around.NOTHING);
+    }
+
+    /** Neither the game nor Snag, which has the highest rank, was woken. */
+    @Test
+    void aFullComputerIsKnownWithoutLooks() {
+        final Hitch hitch = hitch(4, 0, null, List.of(), List.of(), Around.NOTHING);
+        assertEquals("12 STARVED ?, 4 UNKNOWN ?", said(judge.split(new Hitch(hitch.late(), List.of(), List.of(), List.of(), List.of(new Span(8 * MS, 24 * MS, "not woken")), null))));
+        final Beat.Late l = new Beat.Late(Beat.Kind.PICTURE, 0, 100 * MS, 4 * MS, 9 * MS, true, 0, 0, 0, Beat.Extra.NONE, Around.NOTHING);
+        assertEquals(Why.STARVED, judge.judge(new Hitch(l, List.of(), List.of(), List.of(), List.of(new Span(8 * MS, 90 * MS, "not woken")), null)).why());
+        assertEquals(Why.UNKNOWN, judge.judge(new Hitch(l, List.of(), List.of(), List.of(), List.of(), null)).why());
     }
 
     @Test

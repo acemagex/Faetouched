@@ -96,6 +96,9 @@ public final class Judge {
         final boolean ran = hitch.late().cpu() >= RAN * alone;
         final boolean unseen = 2 * (Arrays.stream(worth).sum() + (waits ? stopped : 0)) < excess;
         if (unseen && !ran && alone >= UNWATCHED && Arrays.stream(sights).allMatch(s -> s.why == Why.WORKING)) return Verdict.plain(Why.STARVED, 100, n);
+        // The time it ran is measured to the microsecond here, so a shorter hitch can be told too.
+        final boolean waited = share(worth, i -> sights[i].why == Why.WAITING || sights[i].why == Why.LOCK) >= 0.5;
+        if ((n < ENOUGH || unseen) && hitch.late().exact() && !ran && !waited && 2 * hitch.crowded() >= alone) return Verdict.plain(Why.STARVED, 100, n);
         if (n < ENOUGH || unseen) return new Verdict(Why.UNKNOWN, null, null, null, null, null, 0, n, seen);
         for (final Why why : List.of(Why.ON_PURPOSE, Why.CARD)) {
             final double share = share(worth, i -> sights[i].why == why);
@@ -185,7 +188,7 @@ public final class Judge {
         final boolean asked = doing != null && doing.rule().sort() == Known.Sort.ASKED;
         final int from = asked ? doing.line() + 1 : 0;
         final int at = Owners.at(stack, from, names, known);
-        final StackTraceElement line = at >= 0 ? stack[at] : Arrays.stream(stack).skip(from).filter(l -> !ofJava(l)).findFirst().orElse(null);
+        final StackTraceElement line = at >= 0 ? stack[at] : Arrays.stream(stack).skip(from).filter(l -> !ofJava(l) && !l.getClassName().startsWith("org.lwjgl.system.")).findFirst().orElse(null);
         final Look.Holder holder = look.holder();
         return new Sight(why(look), Owners.of(stack, at, names), line, doing == null ? null : doing.rule().words(), place == null ? null : place.rule().words(), holder == null ? null : holder.thread(),
                 holder == null ? null : Owners.of(holder.stack(), 0, names, known));

@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
  */
 public final class Tape implements AutoCloseable {
 
-    static final String SECOND = "S\tclock ms\tlength ms\tpictures\tmiddle us\tlongest us\tlate\tmissed at 60\tmissed at 120\tmissed at 144\tran ms\tstopped ms\tstops\tbetween ms\tmoving ms\tdrawing ms\tnew land\tland\tbusy %\tstate\tmemory MB";
+    static final String SECOND = "S\tclock ms\tlength ms\tpictures\tmiddle us\tlongest us\tlate\tmissed at 60\tmissed at 120\tmissed at 144\tran ms\tstopped ms\tstops\tbetween ms\tmoving ms\tdrawing ms\tnew land\tland\tbusy %\tstate\tmemory MB\theap MB";
     static final String LATE = "L\tclock ms\tlength us\tusual us\tran us\texact\tidle us\tstopped us\tstops\tbetween us\tmoving us\tdrawing us\tlooks\tmainly\tpieces\tnew land\tland\tbusy %\tstate";
     /** An hour of play takes a few of these. When something goes on all the time, the first hours are enough. */
     private static final long MOST = 60_000_000L;
@@ -30,9 +30,9 @@ public final class Tape implements AutoCloseable {
         this.file = file;
     }
 
-    public void second(final long clock, final Pace.Second s, final long memory) throws IOException {
+    public void second(final long clock, final Pace.Second s, final long memory, final long heap) throws IOException {
         line(String.join("\t", "S", Long.toString(clock), ms(s.length()), Integer.toString(s.pictures()), us(s.middle()), us(s.longest()), Integer.toString(s.late()), Integer.toString(s.missed()[0]), Integer.toString(s.missed()[1]),
-                Integer.toString(s.missed()[2]), ms(s.ran()), ms(s.stopped()), Long.toString(s.stops()), ms(s.parts()[0]), ms(s.parts()[1]), ms(s.parts()[2]), around(s.around()), Long.toString(memory >> 20)));
+                Integer.toString(s.missed()[2]), ms(s.ran()), ms(s.stopped()), Long.toString(s.stops()), ms(s.parts()[0]), ms(s.parts()[1]), ms(s.parts()[2]), around(s.around()), Long.toString(memory >> 20), Long.toString(heap >> 20)));
         if (out != null) out.flush(); // a crash loses one second at most
     }
 

@@ -14,6 +14,7 @@ import dev.acemagex.snag.look.Lately;
 import dev.acemagex.snag.look.Pace;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
+import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
@@ -117,7 +118,7 @@ public final class SnagClient {
             public void second(final long clock, final Pace.Second second) {
                 onTape(() -> {
                     remarkSettings();
-                    tape.second(clock, second, Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory());
+                    tape.second(clock, second, Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory(), Runtime.getRuntime().totalMemory());
                 });
             }
         };
@@ -142,7 +143,8 @@ public final class SnagClient {
     private void remarkSettings() throws IOException {
         final Options o = Minecraft.getInstance().options;
         final String now = "limit " + o.framerateLimit().get() + ", vsync " + o.enableVsync().get() + ", view distance " + o.renderDistance().get() + ", simulation distance " + o.simulationDistance().get() + ", full screen " + o.fullscreen().get()
-                + ", screen " + screen + ", Java " + System.getProperty("java.version") + ", processors " + Runtime.getRuntime().availableProcessors();
+                + ", screen " + screen + ", Java " + System.getProperty("java.version") + ", processors " + Runtime.getRuntime().availableProcessors()
+                + ", memory at most " + (Runtime.getRuntime().maxMemory() >> 20) + " MB, cleared by " + ManagementFactory.getGarbageCollectorMXBeans().stream().map(b -> b.getName()).collect(Collectors.joining(" and "));
         if (now.equals(settings)) return;
         settings = now;
         tape.remark("settings: " + now);

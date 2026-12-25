@@ -111,9 +111,11 @@ public record Split(long extra, List<Piece> pieces) {
         }
         pieces.add(Piece.plain(Why.STARVED, starved));
 
-        // 4. Nobody looked at the rest. Whether it ran is known all the same.
+        // 4. Nobody looked at the rest. Whether it ran is known all the same. When the watcher, with the highest rank, wasn't woken either, no processor was free.
         final long asleep = Math.min(unseen, open - slept - starved);
-        pieces.add(Piece.plain(Why.UNKNOWN, asleep));
+        final long crowded = Math.min(asleep, hitch.crowded());
+        pieces.add(Piece.plain(Why.STARVED, crowded));
+        pieces.add(Piece.plain(Why.UNKNOWN, asleep - crowded));
         pieces.add(Piece.plain(Why.WORKING, unseen - asleep));
         return whole(extra, pieces);
     }

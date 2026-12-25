@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.ToDoubleFunction;
 
 /** Says a hitch in plain words. English only: the words are made of many pieces that do not translate one by one. */
 public final class Words {
@@ -112,13 +113,19 @@ public final class Words {
         };
     }
 
-    /** What took most of the extra time, for one line in the chat: the heaviest kind first, then who stood out in it. */
-    public String most(final Stutter stutter) {
-        final long all = Math.max(1, stutter.extra());
-        final Why[] kind = StutterPage.KINDS.stream().max(Comparator.comparingLong(stutter::of)).orElseThrow();
-        if (stutter.of(kind) == 0) return "nothing";
-        final String text = kind(kind[0]) + " (" + StutterPage.percent(stutter.of(kind), all) + ")";
-        return stutter.rows().stream().filter(r -> r.key().whose() && List.of(kind).contains(r.key().why())).findFirst().map(r -> text + ", above all " + who(r.key()) + " (" + StutterPage.percent(r.time(), all) + ")").orElse(text);
+    /**
+     * What makes the stutter the player sees, for one line in the chat: the kind that costs their screen most, then who stood out in it. When no
+     * late picture was long enough to be seen, the kind that took most of the extra time.
+     */
+    public String most(final Stutter stutter, final int screen) {
+        final int mine = StutterPage.mine(screen);
+        final double missing = stutter.lost(mine);
+        final boolean seen = missing > 0;
+        final ToDoubleFunction<Why[]> weight = k -> seen ? stutter.lost(mine, k) / missing : (double) stutter.of(k) / Math.max(1, stutter.extra());
+        final Why[] kind = StutterPage.KINDS.stream().max(Comparator.comparingDouble(weight)).orElseThrow();
+        if (weight.applyAsDouble(kind) == 0) return "nothing";
+        final String text = kind(kind[0]) + " (" + Math.round(100 * weight.applyAsDouble(kind)) + "%)";
+        return stutter.rows().stream().filter(r -> r.key().whose() && List.of(kind).contains(r.key().why())).findFirst().map(r -> text + ", above all " + who(r.key())).orElse(text);
     }
 
     static String part(final Beat.Part part) {
@@ -131,6 +138,7 @@ public final class Words {
 
     static String state(final Stutter.State state) {
         return switch (state) {
+            case ARRIVED -> "In the first ten seconds after you came into a world";
             case MENU -> "With a menu open";
             case NEW_LAND -> "While new land was being made";
             case LAND -> "While land was loading";

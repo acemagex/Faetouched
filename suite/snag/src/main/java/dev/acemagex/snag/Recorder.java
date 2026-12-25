@@ -16,6 +16,7 @@ import dev.acemagex.snag.look.Pace;
 import dev.acemagex.snag.look.Pauses;
 import dev.acemagex.snag.look.Sampler;
 import dev.acemagex.snag.look.Stops;
+import dev.acemagex.snag.look.Span;
 import dev.acemagex.snag.look.Watcher;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -197,7 +198,8 @@ public final class Recorder {
 
     private void judge(final Case next) {
         final Beat.Late late = next.late;
-        final Hitch hitch = new Hitch(late.crowded(watcher.unwoken(late.start(), late.end())), watcher.take(late), pauses.during(late.start(), late.end()), watcher.standstills(late.start(), late.end()), late.stops() > 0 ? Stops.asker() : null);
+        final List<Span> unwoken = watcher.unwoken(late.start(), late.end());
+        final Hitch hitch = new Hitch(late.crowded(unwoken), watcher.take(late), pauses.during(late.start(), late.end()), watcher.standstills(late.start(), late.end()), unwoken, late.stops() > 0 ? Stops.asker() : null);
         if (late.kind() == Beat.Kind.PICTURE) {
             final Split split = judge.split(hitch);
             stutter.late(next.clock, hitch.late(), split);

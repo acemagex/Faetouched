@@ -20,7 +20,7 @@ import java.util.TreeMap;
 public final class Stutter {
 
     /** What went on around it, the first that fits. */
-    public enum State { MENU, NEW_LAND, LAND, OTHERWISE }
+    public enum State { ARRIVED, MENU, NEW_LAND, LAND, OTHERWISE }
 
     /** From this many pieces of land in two seconds on, land counts as being made or loading. */
     static final int MUCH = 20;
@@ -100,6 +100,9 @@ public final class Stutter {
 
     private final Map<Key, Sum> sums = new HashMap<>();
     private final Map<Why, Long> kinds = new EnumMap<>(Why.class);
+    /** For each of {@link Pace#SCREENS}: how many of its refreshes went without a new picture for this reason. */
+    private final Map<Why, double[]> lost = new EnumMap<>(Why.class);
+    private final double[] lostUnseen = new double[Pace.SCREENS.length];
     private final Map<Why, Integer> mains = new EnumMap<>(Why.class);
     private final Map<State, Time> states = new EnumMap<>(State.class);
     private final TreeMap<Long, Time> minutes = new TreeMap<>();
@@ -113,7 +116,7 @@ public final class Stutter {
     }
 
     static State state(final Around around) {
-        return around.menu() ? State.MENU : around.newLand() >= MUCH ? State.NEW_LAND : around.land() >= MUCH ? State.LAND : State.OTHERWISE;
+        return around.arrived() != null ? State.ARRIVED : around.menu() ? State.MENU : around.newLand() >= MUCH ? State.NEW_LAND : around.land() >= MUCH ? State.LAND : State.OTHERWISE;
     }
 
     /** @param clock the clock time at which it began, in milliseconds */
@@ -141,6 +144,11 @@ public final class Stutter {
         final Map<Key, Long> its = new HashMap<>();
         for (final Split.Piece piece : split.pieces()) {
             kinds.merge(piece.why(), piece.time(), Long::sum);
+            for (int i = 0; i < Pace.SCREENS.length; i++) {
+                final double gone = Pace.lost(late.length(), Pace.SCREENS[i]) * piece.time() / split.extra();
+                lost.computeIfAbsent(piece.why(), k -> new double[Pace.SCREENS.length])[i] += gone;
+                if (piece.why() == Why.WORKING && !piece.whose()) lostUnseen[i] += gone;
+            }
             final Key key = new Key(piece.why(), piece.whose(), piece.mod(), piece.what());
             its.merge(key, piece.time(), Long::sum);
             final Sum sum = sums.computeIfAbsent(key, k -> new Sum());
@@ -188,6 +196,19 @@ public final class Stutter {
     /** The thread was at work then, and nobody saw with what. */
     synchronized long unseenWork() {
         return sums.entrySet().stream().filter(e -> e.getKey().why() == Why.WORKING && !e.getKey().whose()).mapToLong(e -> e.getValue().time).sum();
+    }
+
+    /** @param screen the number of one of {@link Pace#SCREENS} */
+    synchronized double lost(final int screen, final Why... which) {
+        return Arrays.stream(which).mapToDouble(w -> lost.containsKey(w) ? lost.get(w)[screen] : 0).sum();
+    }
+
+    synchronized double lost(final int screen) {
+        return lost.values().stream().mapToDouble(l -> l[screen]).sum();
+    }
+
+    synchronized double lostUnseen(final int screen) {
+        return lostUnseen[screen];
     }
 
     /** Late pictures of which at least half of the extra time was this. */

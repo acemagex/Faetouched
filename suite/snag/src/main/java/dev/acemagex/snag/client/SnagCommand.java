@@ -41,7 +41,7 @@ final class SnagCommand {
         final List<Diary.Entry> entries = diary.entries();
         if (recorder.broken() != null) source.sendFailure(Component.translatable("snag.broken", recorder.broken()));
         else if (recorder.resting()) say(source, Component.translatable("snag.is_off"));
-        if (recorder.stutter().seconds() >= 1) say(source, Component.translatable("snag.late", recorder.stutter().aMinute(), pages.words().most(recorder.stutter())));
+        if (recorder.stutter().seconds() >= 1) say(source, Component.translatable("snag.late", recorder.stutter().aMinute(), pages.most()));
         if (entries.isEmpty()) {
             say(source, Component.translatable("snag.none"));
         } else {

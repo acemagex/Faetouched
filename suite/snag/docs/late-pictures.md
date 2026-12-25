@@ -45,12 +45,23 @@ The extra time is the picture's length less the usual one. It is split, never gu
 | The graphics card or its driver | The looks show a call into the driver, whether it ran there or slept |
 | Held up in a call to Windows or a library | The looks show a call that leaves Java, and it did not run |
 | The disk | The looks show a file being read or written |
-| It had work to do and did not run | The looks show it at work in Java, or giving its turn away after a picture, and it did not run: no free processor, or held up inside Java or Windows (memory that has to be fetched, for one) |
+| It had work to do and did not run | The looks show it at work in Java, or giving its turn away after a picture, and it did not run: no free processor, or held up inside Java or Windows (memory that has to be fetched, for one). Also when the watcher itself wanted to look and wasn't woken: it has the highest rank, so no processor was free |
 | Unknown | It did not run, and no look shows why |
 
 A mod's name stands only beside time in which a look saw it. A cause counts as the main one of a picture when it fills at least half of the extra time; otherwise the page says "several of these together". A look can't tell whether a thread that Java calls running really runs. So when it ran for less time than the looks show it busy, the missing time goes first to calls that leave Java, which can sleep, and only then to work in Java, which can't.
 
+The page gives each cause two shares. **The first counts only what the player's screen shows late**, and the table is sorted by it: a picture of 9 ms is late at 250 a second, but a screen of 60 never shows it, while one of 40 ms leaves it without a new picture once or twice. The second is the share of all extra time. The line `/snag` writes in the chat goes by the first.
+
 Each picture has three parts, and the page says into which the extra time fell: moving things along (the client's tick, 20 times a second), drawing, and what lies between two pictures (handing one over, small tasks).
+
+## How Well It Sees
+
+From one flight of the full pack at the author's settings (no limit, no vsync, view distance 16), beside a second recorder that measures every frame:
+
+- It listed 375 of the 405 late pictures of ordinary play. All but two of the others lie within a tenth of the limit, where the two clocks differ by a hair.
+- All 48 planted hitches of 12 to 25 ms (own work, a lock, a wait, a file, the graphics card, a call to Windows) got their right cause as the main one, with 74 to 80% of their extra time.
+- In ordinary play 0 to 3% of the extra time stayed unknown. In another 12 to 18% it is only known that the thread ran.
+- With every processor taken, two recorders cut the same standstill into different pictures: there the count is no use, only the sum.
 
 ## What It Can't Say
 
@@ -61,4 +72,4 @@ Each picture has three parts, and the page says into which the extra time fell: 
 
 ## The List
 
-Beside each page lies `logs/snag/<start>.tsv`: one line a second (`S`), one for each late picture with its parts (`L`), and remarks (`#`), among them the settings that decide how even pictures can be. The first two lines name the columns. It holds no names of players, worlds or places. The newest 10 stay, each at most 60 MB: many hours of ordinary play, or some half an hour in which every other picture is late. `prototypes/performance/stutter.js` lays it beside another recorder's frames.
+Beside each page lies `logs/snag/<start>.tsv`: one line a second (`S`, with Java's used and reserved memory at the end), one for each late picture with its parts (`L`), and remarks (`#`), among them the settings that decide how even pictures can be. The first two lines name the columns. It holds no names of players, worlds or places. The newest 10 stay, each at most 60 MB: many hours of ordinary play, or some half an hour in which every other picture is late. `prototypes/performance/stutter.js` lays it beside another recorder's frames.

@@ -60,6 +60,11 @@ public final class Pace {
         return (int) Math.max(0, Math.floorDiv(to, every) - Math.floorDiv(from, every) - 1);
     }
 
+    /** How many refreshes a picture of this length leaves without a new one, on average over all moments at which it can begin. */
+    public static double lost(final long length, final int screen) {
+        return Math.max(0, length * (double) screen / SECOND - 1);
+    }
+
     /** One picture. Answers true when a second is over; then {@link #close} has to follow. */
     boolean add(final long start, final long end, final boolean wasLate, final long ranInIt, final long stoppedInIt, final long stopsInIt, final long[] itsParts) {
         if (began == 0) afresh(start);

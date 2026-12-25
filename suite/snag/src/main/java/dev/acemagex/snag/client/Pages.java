@@ -59,6 +59,11 @@ final class Pages {
         return words;
     }
 
+    /** What makes the stutter the player sees, in a few words. */
+    String most() {
+        return words.most(recorder.stutter(), screen.getAsInt());
+    }
+
     /** Keeps the table on the page, and in debug.log for a script that compares many. */
     synchronized Path costs(final Costs.Table table) {
         costs.addFirst(table);

@@ -79,7 +79,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `spark.txt` (written by `make-spark.js`) | spark's background profiler, which is on in this pack, and none |
 | `snag.txt` | Snag on and off, after its planted hitches |
 | `snag-stutter.txt` | short planted hitches and the small steady stutter at the author's settings, Snag on and off in turns over known land, then new land |
-| `snag-first.txt` | a first full start with the exact jar somebody is about to get |
+| `snag-first.txt` | a first full start with the exact jar somebody is about to get, and what it costs: Snag on and off in turns, with no second recorder |
 | `snag-busy.txt` | a full computer planted six times, with spark's profiler off, for Snag to name |
 | `limits.txt` (written by `make-limits.js`) | the game's frame limit and vsync: both, each alone, neither |
 
