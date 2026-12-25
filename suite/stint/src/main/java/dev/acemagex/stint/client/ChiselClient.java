@@ -18,6 +18,7 @@ import dev.acemagex.stint.step.Spread;
 import dev.acemagex.stint.step.TraceStep;
 import dev.acemagex.stint.step.Tracing;
 import dev.acemagex.stint.step.WebDrawing;
+import dev.acemagex.stint.work.HalfWorked;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -74,6 +75,8 @@ public final class ChiselClient implements StepClient<ChiselStep.Cut>, SceneList
         /** The holder's, and the step still open: it may be clicked. */
         boolean mine;
         Vec3 builtAt;
+        /** 0.14.0: whether the player's click would have lifted a piece when this was put, so its picks were left out. */
+        boolean lifting;
     }
 
     private final Map<String, Open> open = new HashMap<>();
@@ -233,7 +236,7 @@ public final class ChiselClient implements StepClient<ChiselStep.Cut>, SceneList
         final Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         for (final Open o : open.values()) advance(o);
-        for (final Open o : open.values()) if (o.mine && (o.builtAt == null || o.builtAt.distanceToSqr(mc.player.getEyePosition()) >= 1)) put(o);
+        for (final Open o : open.values()) if (o.mine && (o.builtAt == null || o.lifting != HalfWorked.lifting(mc.player) || o.builtAt.distanceToSqr(mc.player.getEyePosition()) >= 1)) put(o);
     }
 
     private static void put(final Open o) {
@@ -250,6 +253,7 @@ public final class ChiselClient implements StepClient<ChiselStep.Cut>, SceneList
         if (!volumes.isEmpty()) scene = scene.withPicks(volumes);
         HeddleClientApi.scenes().put(ChiselPicks.SCENE, scene);
         o.builtAt = mc.player.getEyePosition();
+        o.lifting = HalfWorked.lifting(mc.player);
     }
 
     /** Test and diagnosis: what this client holds of a record's chisel step ("none" when nothing). */
