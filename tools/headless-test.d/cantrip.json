@@ -6,6 +6,7 @@
     "faetouched:cantrip_flame": "as faetouched:cantrip_spark",
     "faetouched:cantrip_mire": "as faetouched:cantrip_spark",
     "faetouched:cantrip_arrive": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_ember": "as faetouched:cantrip_spark",
     "faetouched:k1": "one of Cantrip's parts, a file under kubejs/data/faetouched/cantrip/ written by prototypes/magic/pack-slice.js. No registry holds one, Cantrip refuses a name with no file, and C1 checks they load",
     "faetouched:y4": "as faetouched:k1",
     "faetouched:staff/carve": "a work of the way from a log to a staff: files of Stint's under kubejs/data/faetouched/stint/{target,sequence}/staff/. No registry holds one, and C3 plays them",
