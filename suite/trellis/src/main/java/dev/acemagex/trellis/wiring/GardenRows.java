@@ -917,7 +917,11 @@ final class GardenRows {
             a.moveTo(away.origin.getX() - 1.5, Y + 1, away.origin.getZ() - 1.5);
             begun(away, a, QUICK);
             stocked(away);
-        }).after(10, () -> away.next(g -> g.testPutPlant(new Tile(5, 5), QUICK.get(0)))).after(5, () -> {
+        }).after(10, () -> away.next(g -> {
+            g.testPutPlant(new Tile(5, 5), QUICK.get(0));
+            // an obstacle cleared beside it would make the plant fall by itself
+            for (final Tile t : List.of(new Tile(4, 5), new Tile(6, 5), new Tile(5, 4), new Tile(5, 6))) g.testEmpty(t);
+        })).after(5, () -> {
             restart(away);
             away.level.setBlock(away.origin.offset(5, 0, 5), Blocks.STONE.defaultBlockState(), 2);
             check(away.level.getBlockState(away.origin.offset(5, 1, 5)).getBlock() instanceof TileBlocks.Plant, () -> "no plant stands on the tile that is changed unseen");
