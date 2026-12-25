@@ -94,6 +94,8 @@ public final class RingRow {
     private Runnable each = () -> { };
     /** The view as the ring opened. */
     private Vec3 opened = Vec3.ZERO;
+    /** Whether the ring had come by the second of two quick clicks: before it does, that click is one on the ground. */
+    private boolean came;
 
     private RingRow() {
         final BlockPos here = mc.player.blockPosition();
@@ -282,9 +284,9 @@ public final class RingRow {
     private void nothing() {
         ready(50);
         click();
-        then(SOONEST - CLICK, () -> mouse(true));
+        then(SOONEST - CLICK, this::second);
         then(CLICK, () -> mouse(false));
-        then(10, () -> judge("two quick clicks with nothing in the middle leave the ring open", ring().equals("seeds") && grew().isEmpty(), this::found));
+        then(10, () -> judge("two quick clicks with nothing in the middle leave the ring open", came && ring().equals("seeds") && grew().isEmpty(), this::foundAfterTwo));
     }
 
     private void past(final Gait g, final boolean follows, final int apart) {
@@ -322,12 +324,17 @@ public final class RingRow {
             mouse(true);
         });
         then(CLICK, () -> mouse(false));
-        then(apart - CLICK, () -> mouse(true));
+        then(apart - CLICK, this::second);
         then(CLICK, () -> mouse(false));
         then(10, () -> {
             still();
-            judge(name, grew().equals(List.of(MID + " " + last[0])) && ring().isEmpty(), () -> "wanted " + last[0] + "; " + found());
+            judge(name, grew().equals(List.of(MID + " " + last[0])) && ring().isEmpty(), () -> "wanted " + last[0] + "; " + foundAfterTwo());
         });
+    }
+
+    private void second() {
+        came = RingPress.ringOpen();
+        mouse(true);
     }
 
     /** As above: heard each time, the mode would move on by four. */
@@ -493,6 +500,10 @@ public final class RingRow {
 
     private String found() {
         return "found " + grew() + ", the ring open: \"" + ring() + "\"";
+    }
+
+    private String foundAfterTwo() {
+        return found() + (came ? "" : ", and the ring had not come by the second click");
     }
 
     private void judge(final String name, final boolean right, final Supplier<String> why) {
