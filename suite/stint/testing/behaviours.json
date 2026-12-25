@@ -6,6 +6,16 @@
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveFrames.java"
     },
     {
+      "name": "fail-says-what",
+      "says": "a carving with no words of its own says that a cut went into the shape, never the step's ID (0.22.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
+    },
+    {
+      "name": "fail-says-the-time",
+      "says": "a step whose time ran out says so, and not what its file says of failed work (0.22.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/FailWords.java"
+    },
+    {
       "name": "carve-wet-member",
       "says": "a waterlogged block chipped away leaves the target with its water still there, and the stint goes on (0.16.2)",
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
@@ -228,6 +238,11 @@
     {
       "name": "workpiece-tall-solid",
       "says": "a tall workpiece's upper block is solid exactly to its cells, and either block going takes the other",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
+      "name": "workpiece-next",
+      "says": "clients are told whether a right-click starts a workpiece or goes on with it, and neither of one that is used up or ruined (0.22.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
     },
     {
