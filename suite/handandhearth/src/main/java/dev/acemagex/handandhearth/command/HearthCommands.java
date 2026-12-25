@@ -1,0 +1,51 @@
+package dev.acemagex.handandhearth.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.acemagex.handandhearth.data.Definitions;
+import dev.acemagex.handandhearth.data.HearthData;
+import dev.acemagex.handandhearth.test.Rows;
+import dev.acemagex.heddle.api.TestSwitch;
+import java.util.stream.Collectors;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+
+/** {@code /handandhearth}: what the server holds. Operators only. */
+public final class HearthCommands {
+
+    private HearthCommands() {
+    }
+
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("handandhearth").requires(s -> s.hasPermission(2));
+        if (TestSwitch.on()) {
+            root.then(Commands.literal("test").then(Commands.literal("row").then(Commands.argument("row", StringArgumentType.word())
+                    .suggests((c, b) -> SharedSuggestionProvider.suggest(Rows.names(), b))
+                    .executes(c -> {
+                        final String row = StringArgumentType.getString(c, "row");
+                        if (Rows.run(c.getSource().getServer().overworld(), row)) return 1;
+                        c.getSource().sendFailure(Component.literal("Hand and Hearth has no row " + row));
+                        return 0;
+                    }))));
+        }
+        dispatcher.register(root.then(Commands.literal("list").executes(c -> list(c.getSource()))));
+    }
+
+    private static int list(final CommandSourceStack to) {
+        final Definitions<Item> data = HearthData.server().definitions();
+        to.sendSuccess(() -> Component.translatable("handandhearth.command.list", data.stations().size(), data.processes().size(), HearthData.server().refused()), false);
+        data.stations().keySet().stream().sorted().forEach(id -> to.sendSuccess(() -> Component.translatable("handandhearth.command.list.station",
+                id.toString(), data.stations().get(id).clock().getSerializedName(), at(data, id)), false));
+        return data.stations().size();
+    }
+
+    private static Component at(final Definitions<Item> data, final ResourceLocation station) {
+        final String names = data.processes().entrySet().stream().filter(e -> e.getValue().at().contains(station)).map(e -> e.getKey().toString()).sorted().collect(Collectors.joining(", "));
+        return names.isEmpty() ? Component.translatable("handandhearth.command.list.none") : Component.literal(names);
+    }
+}

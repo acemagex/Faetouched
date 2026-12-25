@@ -1,0 +1,15 @@
+{
+  "format": 2,
+  "layers": [
+    {
+      "burst": 1
+    }
+  ],
+  "moments": {
+    "fade": [
+      {
+        "burst": 1
+      }
+    ]
+  }
+}
