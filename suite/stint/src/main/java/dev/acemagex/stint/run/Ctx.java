@@ -226,6 +226,12 @@ class Ctx<S, T> implements StepContext<S, T> {
         engine.dropMembers(rec, gone);
     }
 
+    /** 0.16.0: a step's own deadline. */
+    @Override public void deadlineIn(final long ticks) {
+        if (!live || readOnly) return;
+        engine.deadlineIn(rec, index, Math.max(1, ticks));
+    }
+
     static double clamp(final double s) {
         return Double.isNaN(s) ? 0 : Math.max(0, Math.min(1, s));
     }
