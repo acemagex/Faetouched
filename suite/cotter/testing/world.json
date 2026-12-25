@@ -1,0 +1,20 @@
+[
+  { "id": "cotter-asked", "watches": ["cotter/create-asks-cotter"], "cmd": "cotter test row asked", "waitFor": "\\[cotter-test\\] asked ok", "failOn": "\\[cotter-test\\] asked FAIL", "timeoutMin": 2 },
+  { "id": "cotter-solid", "watches": ["cotter/blocks-stay-creates"], "cmd": "cotter test row solid", "waitFor": "\\[cotter-test\\] solid ok", "failOn": "\\[cotter-test\\] solid FAIL", "timeoutMin": 2 },
+  { "id": "cotter-layer", "watches": ["cotter/a-packs-file-counts", "cotter_pipe_ends.layer"], "cmd": "cotter test row layer", "waitFor": "\\[cotter-test\\] layer ok", "failOn": "\\[cotter-test\\] layer FAIL", "timeoutMin": 2 },
+  { "id": "cotter-waits", "watches": ["cotter_pipe_ends.waits"], "cmd": "cotter test row waits", "waitFor": "\\[cotter-test\\] waits ok", "failOn": "\\[cotter-test\\] waits FAIL", "timeoutMin": 2 },
+  { "id": "cotter-grades", "watches": ["cotter/grades-stay-apart"], "cmd": "cotter test row grades", "waitFor": "\\[cotter-test\\] grades ok", "failOn": "\\[cotter-test\\] grades FAIL", "timeoutMin": 2 },
+  { "id": "cotter-saved", "watches": ["cotter/saved-with-the-world"], "cmd": "cotter test row saved", "waitFor": "\\[cotter-test\\] saved ok", "failOn": "\\[cotter-test\\] saved FAIL", "timeoutMin": 2 },
+  { "id": "cotter-heddle", "watches": ["cotter/given-to-heddle"], "cmd": "cotter test row heddle", "waitFor": "\\[cotter-test\\] heddle ok", "failOn": "\\[cotter-test\\] heddle FAIL", "timeoutMin": 2 },
+  { "id": "cotter-washed", "watches": ["cotter/whole-stacks-post"], "cmd": "cotter test row washed", "waitFor": "\\[cotter-test\\] washed ok", "failOn": "\\[cotter-test\\] washed FAIL", "timeoutMin": 2 },
+  { "id": "cotter-furnace", "watches": ["cotter/machines-have-their-own-id"], "cmd": "cotter test row furnace", "waitFor": "\\[cotter-test\\] furnace ok", "failOn": "\\[cotter-test\\] furnace FAIL", "timeoutMin": 2 },
+  { "id": "cotter-threw", "watches": ["cotter/a-listener-may-throw"], "cmd": "cotter test row threw", "waitFor": "\\[cotter-test\\] threw ok", "failOn": "\\[cotter-test\\] threw FAIL", "timeoutMin": 2 },
+  { "id": "cotter-deployer", "watches": ["cotter/a-deployers-item-goes-in"], "cmd": "cotter test row deployer", "waitFor": "\\[cotter-test\\] deployer ok", "failOn": "\\[cotter-test\\] deployer FAIL", "timeoutMin": 2 },
+  { "id": "cotter-spout", "watches": ["cotter/a-spouts-fluid-goes-in"], "cmd": "cotter test row spout", "waitFor": "\\[cotter-test\\] spout ok", "failOn": "\\[cotter-test\\] spout FAIL", "timeoutMin": 2 },
+  { "id": "cotter-assembly", "watches": ["cotter/an-assembly-speaks-once"], "cmd": "cotter test row assembly", "waitFor": "\\[cotter-test\\] assembly ok", "failOn": "\\[cotter-test\\] assembly FAIL", "timeoutMin": 2 },
+  { "id": "cotter-basin", "watches": ["cotter/a-basin-speaks-once"], "cmd": "cotter test row basin", "waitFor": "\\[cotter-test\\] basin ok", "failOn": "\\[cotter-test\\] basin FAIL", "timeoutMin": 2 },
+  { "id": "cotter-room", "watches": ["cotter/results-fit-together"], "cmd": "cotter test row room", "waitFor": "\\[cotter-test\\] room ok", "failOn": "\\[cotter-test\\] room FAIL", "timeoutMin": 2 },
+  { "id": "cotter-starts", "watches": ["cotter/another-grade-may-start"], "cmd": "cotter test row starts", "waitFor": "\\[cotter-test\\] starts ok", "failOn": "\\[cotter-test\\] starts FAIL", "timeoutMin": 2 },
+  { "id": "cotter-reload", "watches": ["cotter/a-reload-keeps-ids"], "cmd": "cotter test row reload", "waitFor": "\\[cotter-test\\] reload ok", "failOn": "\\[cotter-test\\] reload FAIL", "timeoutMin": 2 },
+  { "id": "cotter-qualia", "watches": ["cotter/whole-stacks-post", "cotter/a-basin-speaks-once"], "cmd": "cotter test row qualia", "waitFor": "\\[cotter-test\\] qualia ok", "failOn": "\\[cotter-test\\] qualia FAIL", "timeoutMin": 2 }
+]
