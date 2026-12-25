@@ -18,7 +18,7 @@ Edit the instance, Settings, Java, Java arguments. The memory sizes stay as they
 -XX:+UseCompactObjectHeaders -XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges -XX:MaxTenuringThreshold=1 -XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=65
 ```
 
-`MaxTenuringThreshold=1` is in the author's instance since 2026-12-25, the last two are not. What follows is about that first option:
+All three new ones are in the author's instance since 2026-12-25. What follows is about that first option:
 
 - **Gain:** the table below.
 - **Risk: low.** It is an ordinary, documented option of the collector already in use. It changes when memory is moved, not what the game computes. Memory that lives for more than two stops is cleared later, by Java's background rounds: they came 11 times a minute, against 9 and 10 without the option and 12 and 13 as installed. No stop of the whole memory (`Pause Full`) came in any flight.
