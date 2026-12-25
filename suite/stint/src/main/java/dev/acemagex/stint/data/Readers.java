@@ -79,6 +79,11 @@ public final class Readers {
     /** 0.3.0: the memory step, never optional. */
     public static final ResourceLocation RECALL = ResourceLocation.fromNamespaceAndPath("stint", "recall");
 
+    /** One of Stint's own step types: whether it sets props is known. */
+    private static boolean ownType(final ResourceLocation type) {
+        return type.getNamespace().equals(SET_PROPS.getNamespace());
+    }
+
     /** The set_props step a built-in step's settings name, if any (a beat's along, a drive's props). */
     static Optional<String> propsStepNamed(final StepDef d) {
         if (d.settings() instanceof dev.acemagex.stint.step.BeatStep.Settings b) return b.along();
@@ -451,13 +456,14 @@ public final class Readers {
                 return err(id, "step " + d.id() + ": \"ended_by\" names " + d.endedBy().get() + ", a live session, which takes acts only once it has begun");
             }
         }
-        // 0.2.0: a beat's "along" and a drive's "props" name an earlier stint:set_props step
+        // 0.2.0: a beat's "along" and a drive's "props" name an earlier stint:set_props step; 0.23.0: a hammer's may be another mod's
         for (int i = 0; i < steps.size(); i++) {
             final Optional<String> named = propsStepNamed(steps.get(i));
             if (named.isEmpty()) continue;
+            final boolean others = steps.get(i).typeId().equals(dev.acemagex.stint.step.HammerStep.ID);
             boolean found = false;
-            for (int j = 0; j < i; j++) if (steps.get(j).id().equals(named.get()) && steps.get(j).typeId().equals(SET_PROPS)) found = true;
-            if (!found) return err(id, "step " + steps.get(i).id() + " names " + named.get() + ", which is not a stint:set_props step before it");
+            for (int j = 0; j < i; j++) if (steps.get(j).id().equals(named.get()) && (steps.get(j).typeId().equals(SET_PROPS) || others && !ownType(steps.get(j).typeId()))) found = true;
+            if (!found) return err(id, "step " + steps.get(i).id() + " names " + named.get() + ", which is not a stint:set_props step before it" + (others ? ", nor another mod's step" : ""));
         }
         boolean harvest = true;
         if (json.has("harvest")) {

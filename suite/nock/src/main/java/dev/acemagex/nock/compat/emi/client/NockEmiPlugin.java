@@ -5,6 +5,7 @@ import dev.acemagex.nock.Nock;
 import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.arrow.Fittings;
 import dev.acemagex.nock.arrow.Made;
+import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
 import dev.acemagex.nock.rules.Effect;
@@ -21,7 +22,6 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -103,6 +103,8 @@ public final class NockEmiPlugin implements EmiPlugin {
                 final Bow bow = s.get(NockItems.BOW.get());
                 return bow != null && bow.tillered(Figures.PLACEHOLDER);
             }));
+            // and so are a longbow and one without its string
+            registry.setDefaultComparison(NockItems.LONGBOW.get(), Comparison.compareData(s -> s.get(NockItems.UNSTRUNG.get()) != null));
             for (final Step s : all) registry.addRecipe(new StepRecipe(s.arrows() ? arrows : bows, s));
             parts(registry, "head", "nock.emi.as_head", Fittings.ARE_HEADS, id -> Fittings.head(id).does());
             parts(registry, "wood", "nock.emi.as_wood", Fittings.ARE_WOODS, id -> Fittings.wood(id).does());
@@ -137,11 +139,13 @@ public final class NockEmiPlugin implements EmiPlugin {
         final EmiStack stick = EmiStack.of(NockBlocks.TILLERING_STICK.get());
         final EmiStack rough = EmiStack.of(NockItems.ROUGH_BOW.get());
         final List<EmiStack> tillered = tillered();
+        final ItemStack longbow = NockItems.longbow(new Shot(1, 0.95));
         return List.of(
                 new Step(false, "rough_out", List.of(EmiStack.of(NockItems.BOW_STAVE.get())), List.of(knife), List.of(rough), "nock.emi.rough_out"),
                 new Step(false, "tiller", List.of(rough), List.of(knife, stick), tillered, "nock.emi.tiller"),
                 new Step(false, "string", List.of(EmiIngredient.of(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(each(tillered), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(stick),
                         Stream.of(0.95, 0.75, 0.45).map(trueness -> EmiStack.of(NockItems.longbow(new Shot(1, trueness)))).toList(), "nock.emi.string"),
+                new Step(false, "string_again", List.of(EmiStack.of(LongbowItem.withoutString(longbow)), EmiIngredient.of(NockItems.BOWSTRINGS)), List.of(stick), List.of(EmiStack.of(longbow)), "nock.emi.string_again"),
                 new Step(true, "arrow", Stream.of(Fittings.ARE_HEADS, Fittings.ARE_WOODS, Fittings.ARE_FEATHERS).map(tag -> EmiIngredient.of(tag, OF_EACH)).toList(), List.of(),
                         IntStream.rangeClosed(Flight.TRUE, Flight.CROOKED).mapToObj(NockEmiPlugin::sheaf).toList(), "nock.emi.fletch"));
     }
@@ -162,7 +166,7 @@ public final class NockEmiPlugin implements EmiPlugin {
 
     /** A bow that bears a full draw and is no truer than this: two of its parts are left stiffer and stiffer, as a bowyer leaves them who stops too soon. */
     static Bow bent(final double trueness, final Figures f) {
-        Bow bow = new Bow(new Limbs(Collections.nCopies(Limbs.PARTS, 1.0)), 0, 1);
+        Bow bow = new Bow(Limbs.even(1), 0, 1);
         for (int k = 1; k <= 100 && bow.trueness(f) > trueness; k++) {
             final double stiff = 1 + k / 100.0;
             bow = new Bow(new Limbs(IntStream.range(0, Limbs.PARTS).mapToObj(i -> i == 1 || i == 6 ? stiff : 1.0).toList()), 0, 1);

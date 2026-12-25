@@ -36,6 +36,11 @@ public record Limbs(List<Double> stiffness) {
         return new Limbs(List.of(out));
     }
 
+    /** Limbs that bend alike everywhere and ask for this much force at a full draw. */
+    public static Limbs even(final double weight) {
+        return new Limbs(Collections.nCopies(PARTS, weight));
+    }
+
     /** The same wood grown closer to even: every part goes this share of the way to the limbs' mean stiffness, from 0, none of it, to 1, all of it. */
     public Limbs evened(final double share) {
         if (!(share >= 0 && share <= 1)) throw new IllegalArgumentException("limbs are evened by 0 to 1, not " + share);

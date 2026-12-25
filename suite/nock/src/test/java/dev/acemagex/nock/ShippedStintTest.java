@@ -131,6 +131,7 @@ class ShippedStintTest {
         final var step = shipped().sequence(Nock.id("rough_bow")).orElseThrow(() -> new AssertionError(refused)).steps().getFirst();
         assertEquals("#nock:scrapers", step.needs().orElseThrow().source().getAsJsonObject().get("item").getAsString());
         assertEquals(OnFail.FAIL_STINT, step.onFail());
+        assertEquals(Optional.of("nock.stave.spoiled"), step.failText(), "and the player reads what went wrong");
     }
 
     /** Spoiled, it is no bow and no stave any more, but two sticks. */

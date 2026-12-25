@@ -278,6 +278,7 @@ The tillering stick with ready-made bows, a longbow to shoot, and arrows put tog
 |---|---|---|
 | `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
 | `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
+| `/nock setup unstrung` | A tillering stick two blocks ahead with an unstrung longbow on it, and three bowstrings, arrows and a longbow with one shot left in your pack. A string gives way in survival mode only. | op 2 |
 | `/nock setup stave` | Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode. | op 2 |
 | `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |
@@ -388,7 +389,8 @@ The author never types these; the test scripts do.
 | `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly. | test switch: cotter, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
-| `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
+| `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory and no sockets. | test switch: trellis, op 2 |
+| `/trellisc ring` | Plays the garden's rings of choices with a scripted player in a garden of its own, high above you, and takes pictures. Single player only; it empties your inventory. | client, test switch: trellis, anyone |
 | `/trellis test stake\|act\|plant\|buy\|hit\|tick\|view\|expire\|restart\|end\|seeds\|pest\|put\|lure\|probe\|watch ...` | The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value. | test switch: trellis, op 2 |
 
 ## In a terminal: sharing the computer, checking the pages

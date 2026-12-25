@@ -3,7 +3,7 @@ title: "Nock Testing & Verification"
 summary: "Nock's JUnit tests, the server rows with the faults that prove they bite, and what only a client can show."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/nock/src/test/java/**
   - suite/nock/testing/**
@@ -20,7 +20,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 
 | Test | Shows |
 |---|---|
-| `LimbsTest`, `BowTest` | Bend, limit and weight; strokes, slipping, trueness |
+| `LimbsTest`, `BowTest` | Bend, limit and weight, and limbs made from a weight; strokes, slipping, trueness |
 | `PullTest` | The creak comes in time before every crack and never without one; the string falls back to the last notch |
 | `BowyersTest` | Scripted bowyers on the shipped numbers: every rough bow can be finished, a careful one ends strong and true, one who scrapes at random does not |
 | `BowShapeTest`, `BowMeshTest` | The bend is drawn as the rule has it, and every face is whole |
@@ -38,7 +38,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `StavesTest` | A stave that is not set up says why |
 | `EmiPluginFirstLoadTest` | EMI can load the pages, a fault in them stays inside, they count as the shipped files do, a slot shows a bow of each grade, parts that do the same share a page, and EMI's two wrong repair pages for the longbow are taken out |
 | `PureTest` | No game class is named in `rules` |
-| `LangTest` | Every text the code, the words, the sounds and the IDs ask for stands in `en_us.json`, and none has a word after a count ("1 times") |
+| `LangTest` | Every text the code, Nock's Stint files, the words, the sounds and the IDs ask for stands in `en_us.json`, and none has a word after a count ("1 times") |
 | `ModelFilesTest` | Every model and picture of Nock's own that a model names is there, and the code gives what it goes by |
 
 ## Server Rows
@@ -63,6 +63,9 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `string-slips` | Too early, lost or swapped, the loop slips off and nothing is used up; nobody else has a hand on it |
 | `string-full` | With no room for it the finished bow lies at their feet, in creative mode too |
 | `string-strains`, `string-late` | Far past the loop it is strung and less true; a silent hand strings nothing; a late player's delay is taken off |
+| `string-gives` | The last shot flies and only the string is gone: name, shot and enchantment stay, in a save too, and neither a player nor a skeleton draws it. Creative mode wears no string, Unbreaking spares the last of one, and an enchantment that adds wear takes no bow |
+| `strings-again` | On the stick it is neither drawn nor scraped, comes off as it was, and falls as it was when the stick is broken; with a string it is the bow it was, however far it was bent. One that has its string is not laid on |
+| `string-anvil` | An anvil joins two longbows, but none with one that lost its string |
 | `fletches` | Tapped at the top of each swing a sheaf comes out true and of what was put in, at the bottom crooked |
 | `fletch-late` | A sheaf comes out as true for a player whose messages take 400 milliseconds |
 | `fletch-goes-on` | A sheaf left behind is finished by the first who taps it; a broken table drops the parts, and one taken away makes no arrow |
