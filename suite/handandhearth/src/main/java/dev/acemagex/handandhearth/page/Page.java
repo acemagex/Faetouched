@@ -123,7 +123,7 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         final Span right = dose.right();
         final boolean least = right.min() > 0;
         final boolean most = right.max() < dose.most();
-        final List<Gain> up = dose.gains().stream().filter(g -> g.add() > 0).toList();
+        final List<Gain> up = dose.gains().stream().filter(g -> g.add() > 0 && together(g, g, station)).toList();
         if (up.isEmpty() || !least && !most) return Optional.empty();
         final List<When> when = asked(up, station);
         if (dose.eats().isPresent()) {
@@ -161,7 +161,7 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
      */
     private static long fastest(final List<Gain> gains, final Station station, final int next, final List<Gain> held) {
         if (next == gains.size()) {
-            return held.stream().mapToLong(Gain::add).sum() + gains.stream().filter(g -> g.add() < 0 && follows(g, held)).mapToLong(Gain::add).sum();
+            return held.stream().mapToLong(Gain::add).sum() + gains.stream().filter(g -> g.add() < 0 && follows(g, held, station)).mapToLong(Gain::add).sum();
         }
         final Gain g = gains.get(next);
         final long without = fastest(gains, station, next + 1, held);
@@ -187,8 +187,10 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
     }
 
     /** Whether a line holds whenever all of these do. */
-    private static boolean follows(final Gain g, final List<Gain> held) {
-        return g.when().stream().allMatch(w -> held.stream().flatMap(h -> h.when().stream()).anyMatch(v -> v.of().equals(w.of()) && v.in().min() >= w.in().min() && v.in().max() <= w.in().max()))
+    private static boolean follows(final Gain g, final List<Gain> held, final Station station) {
+        return g.when().stream().allMatch(w -> held.stream().flatMap(h -> h.when().stream()).anyMatch(v -> v.of().equals(w.of()) ? v.in().min() >= w.in().min() && v.in().max() <= w.in().max()
+                // by day there is no moon: what the one asks for leaves the other at 0
+                : w.in().has(0) && !v.in().has(0) && apart(only(v, station), only(w, station))))
                 && (g.shortOf().isEmpty() || held.stream().anyMatch(h -> h.shortOf().equals(g.shortOf())));
     }
 

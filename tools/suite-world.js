@@ -595,11 +595,13 @@ function runFaults(opts, deps, folders) {
   const main = deps.mainFolder();
   const installed = deps.installedSuiteIds ? deps.installedSuiteIds(main) : [];
   const results = [];
-  const asked = new Set(beginSo(mods.flatMap((id) => modFaults(suiteDir, id, []).faults.map((f) => f.name)), opts.only));
+  // without the faults this run leaves out anyway: a group that holds no others must not go missing in silence
+  const here = (f) => !(opts.bareOnly && f.test !== undefined);
+  const asked = new Set(beginSo(mods.flatMap((id) => modFaults(suiteDir, id, []).faults.filter(here).map((f) => f.name)), opts.only));
   for (const id of mods) {
     const mod = deps.SUITE_MODS.find((m) => m.id === id);
     const set = modFaults(suiteDir, id, []);
-    const all = set.faults.filter((f) => asked.has(f.name) && !(opts.bareOnly && f.test !== undefined));
+    const all = set.faults.filter((f) => here(f) && asked.has(f.name));
     if (!all.length) continue;
     const faults = ofPart(all, opts.part);
     const need = deps.withRequirements(mod, deps.SUITE_MODS).map((m) => m.id);

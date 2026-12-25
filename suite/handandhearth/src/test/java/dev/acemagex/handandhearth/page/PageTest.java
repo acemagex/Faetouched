@@ -171,13 +171,22 @@ class PageTest {
         assertEquals(List.of(new Want.Takes(both, List.of(), true)), inTheSunAnd(1, "\"rain\": \"any\""), "it may rain in the sun");
         // the second line never holds at all, however much it would add
         assertEquals(List.of(new Want.Takes(apart, List.of(new When("sun", Span.ANY)), true)), inTheSunAnd(5, "\"moon\": \"any\", \"sun\": \"any\""));
+        assertEquals(List.of(new Want.Takes(apart, List.of(new When("rain", Span.ANY), new When("sun", Span.ANY)), true)),
+                underTheSky("{ \"add\": 1, \"when\": { \"rain\": \"any\", \"sun\": \"any\" } }, { \"add\": 5, \"when\": { \"moon\": \"any\", \"sun\": \"any\" } }"), "and it takes nothing from what the other asks for");
+        assertEquals(List.of(new Want.Takes(apart, List.of(new When("sun", Span.ANY)), true)),
+                underTheSky("{ \"add\": 2, \"when\": { \"sun\": \"any\" } }, { \"add\": -1, \"when\": { \"moon\": \"none\" } }"), "what is lost without a moon is lost by day");
     }
 
     /** What a dose of 16 hours wants that gains one in the sun, and so much while this holds. */
     private static List<Want> inTheSunAnd(final int add, final String when) {
+        return underTheSky("{ \"add\": 1, \"when\": { \"sun\": \"any\" } }, { \"add\": " + add + ", \"when\": { " + when + " } }");
+    }
+
+    /** What a dose of 16 hours wants with these gains, by the day clock: the sun is there by day alone, the moon by night alone. */
+    private static List<Want> underTheSky(final String gains) {
         final Read read = Read.of("{ \"format\": 1, \"clock\": \"day\", \"readings\": { \"sun\": { \"is\": 0, \"only\": \"day\" }, \"moon\": { \"is\": 0, \"only\": \"night\" }, \"rain\": { \"is\": 0 } } }",
-                "{ \"format\": 1, \"at\": [\"test:station\"], \"takes\": \"egg\", \"stages\": [{ \"name\": \"one\", \"doses\": [{ \"name\": \"time\", \"gains\": [{ \"add\": 1, \"when\": { \"sun\": \"any\" } }, "
-                        + "{ \"add\": " + add + ", \"when\": { " + when + " } }], \"right\": { \"min\": 16000 } }] }] }");
+                "{ \"format\": 1, \"at\": [\"test:station\"], \"takes\": \"egg\", \"stages\": [{ \"name\": \"one\", \"doses\": [{ \"name\": \"time\", \"gains\": [" + gains + "], "
+                        + "\"right\": { \"min\": 16000 } }] }] }");
         assertEquals(List.of(), read.errors);
         return Page.all(read.data()).getFirst().steps().getFirst().wants();
     }
