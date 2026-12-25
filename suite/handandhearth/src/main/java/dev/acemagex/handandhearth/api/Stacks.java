@@ -31,7 +31,7 @@ public final class Stacks {
 
     /**
      * Lays things on the stack at a place, one a layer; a heap begins there if the place is free and has ground under it. For a
-     * machine with nothing behind it to take what it made. Server only.
+     * machine with nothing behind it to take what it made: where the station's file keeps machines out, nothing is laid. Server only.
      *
      * @param stack    a block made by {@link #block}
      * @param simulate only answer; nothing is laid

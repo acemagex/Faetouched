@@ -6,6 +6,7 @@ import static dev.acemagex.handandhearth.test.Acts.hand;
 import static dev.acemagex.handandhearth.test.Acts.handler;
 import static dev.acemagex.handandhearth.test.Acts.of;
 import static dev.acemagex.handandhearth.test.Acts.pass;
+import static dev.acemagex.handandhearth.test.Acts.person;
 import static dev.acemagex.handandhearth.test.Acts.sweep;
 import static dev.acemagex.handandhearth.test.Acts.use;
 
@@ -35,6 +36,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -79,6 +81,13 @@ public final class SiteRows {
     private static final String LAID_FILE = """
             { "format": 1, "at": ["handandhearth:trial_clam"], "takes": "minecraft:brick", "stages": [{ "name": "lying", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }],
               "lift": { "right": { "item": "minecraft:flower_pot" } } }] }""";
+    /** The wheel again, with sticks to wind it up as well, and wool that is string after 100 ticks. */
+    private static final ResourceLocation SHUNS = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_shuns");
+    private static final String SHUNS_STATION = """
+            { "format": 1, "machines": %s, "pools": { "spin": { "holds": 200, "fills": [{ "item": "minecraft:stick", "gives": 20 }] } }, "handles": { "wheel": { "fills": "spin", "gives": 20 } } }""";
+    private static final String SHUNS_FILE = """
+            { "format": 1, "at": ["handandhearth:trial_wheel"], "takes": "minecraft:white_wool", "stages": [{ "name": "lying", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }],
+              "lift": { "right": { "item": "minecraft:string" } } }] }""";
     /** What whoever hears of the clay does; each once. */
     private static Runnable heard = () -> { };
 
@@ -104,6 +113,11 @@ public final class SiteRows {
         rows.put("reaps", SiteRows::reaps);
     }
 
+    /** After every older row, whose places stay where they were. */
+    public static void more(final Map<String, Consumer<Scene>> rows) {
+        rows.put("shuns-site", SiteRows::shuns);
+    }
+
     // ---- the place -----------------------------------------------------------------------------------------------------
 
     private static void set(final Scene s, final BlockState state, final Consumer<SiteEntity> then) {
@@ -124,12 +138,12 @@ public final class SiteRows {
         return new SurfaceId(SiteEntity.ASKER, here.getBlockPos());
     }
 
-    private static Use on(final SiteEntity here, final FakePlayer p, final String part) {
+    private static Use on(final SiteEntity here, final ServerPlayer p, final String part) {
         return new Use(p, id(here), part, Use.Phase.PRESS);
     }
 
     /** The use key held on a part for so many full holds, as Helve hands it over; how many of them it was let. */
-    private static int held(final SiteEntity here, final FakePlayer p, final String part, final int times) {
+    private static int held(final SiteEntity here, final ServerPlayer p, final String part, final int times) {
         final Use use = on(here, p, part);
         here.parts().beforeUse(use);
         if (!here.parts().mayUse(use).yes()) return -1;
@@ -143,7 +157,7 @@ public final class SiteRows {
         return n;
     }
 
-    private static ItemStack press(final SiteEntity here, final FakePlayer p) {
+    private static ItemStack press(final SiteEntity here, final ServerPlayer p) {
         held(here, p, "slot_0", 0);
         return p.getMainHandItem();
     }
@@ -249,6 +263,39 @@ public final class SiteRows {
             here.parts().used(use.at(Use.Phase.HELD));
             Acts.shut(s, s.at, TouchKind.INTERACT);
             s.check(!here.parts().mayUse(use.at(Use.Phase.HELD)).yes() && here.in("spin") == 20_000, "a guard who comes while it is turned does not stop it");
+            s.ok("");
+        });
+    }
+
+    // ---- for hands alone -----------------------------------------------------------------------------------------------
+
+    private static void let(final Scene s, final boolean machines) {
+        Acts.files(s, Map.of(ANVIL, SHUNS_STATION.formatted(machines)), Map.of(SHUNS, SHUNS_FILE), json -> DataResult.error(() -> "no outcomes here"));
+    }
+
+    /** Where the file keeps machines out none turns the handle, fills the pool or reaches a place, and its click is as on any other block; a hand works as ever. */
+    private static void shuns(final Scene s) {
+        let(s, false);
+        wheel(s, here -> {
+            final IItemHandler h = handler(s, s.at);
+            use(s, hand(s, ItemStack.EMPTY), s.at);
+            s.check(here.in("spin") == 0, "a machine turned it: " + here.in("spin"));
+            s.check(use(s, hand(s, of(Items.DIRT)), s.at).isEmpty() && s.level.getBlockState(s.at.above()).is(Blocks.DIRT), "a machine's dirt was not placed against it");
+            s.level.setBlock(s.at.above(), Blocks.AIR.defaultBlockState(), 3);
+            s.check(held(here, person(s, ItemStack.EMPTY), WHEEL, 1) == 1 && here.in("spin") == 20_000, "a hand turned it up to " + here.in("spin"));
+
+            s.check(use(s, hand(s, of(Items.STICK)), s.at).getCount() == 1 && h.insertItem(here.count(), of(Items.STICK), false).getCount() == 1 && here.in("spin") == 20_000, "a machine filled it up to " + here.in("spin"));
+            s.check(!h.isItemValid(here.count(), of(Items.STICK)), "a machine is told that sticks go into its pool");
+            s.check(use(s, person(s, of(Items.STICK)), s.at).isEmpty() && here.in("spin") == 40_000, "a hand filled it up to " + here.in("spin"));
+
+            s.check(h.insertItem(0, of(Items.WHITE_WOOL), false).getCount() == 1 && here.free(0), "a machine laid wool there");
+            s.check(press(here, person(s, of(Items.WHITE_WOOL))).isEmpty() && !here.free(0), "a hand laid no wool there");
+            pass(here, 100);
+            s.check(h.extractItem(0, 1, false).isEmpty() && press(here, person(s, ItemStack.EMPTY)).is(Items.STRING), "a machine took the string, or a hand did not");
+
+            let(s, true);
+            use(s, hand(s, ItemStack.EMPTY), s.at);
+            s.check(here.in("spin") == 60_000 && h.insertItem(here.count(), of(Items.STICK), false).isEmpty(), "let in again a machine turned it up to " + here.in("spin"));
             s.ok("");
         });
     }
