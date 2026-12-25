@@ -17,8 +17,8 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
@@ -29,6 +29,9 @@ import net.neoforged.neoforge.client.model.data.ModelData;
  * the stack, and lying on a station. The colour is worked out as it is drawn, so nothing is sent while a piece cools.
  */
 final class PieceDrawer extends BlockEntityWithoutLevelRenderer {
+
+    /** How much hotter than its edge the back of a blade lying by the fire is, in degrees: about two temper colours. For the drawing only. */
+    private static final double AHEAD = 45;
 
     private final Minecraft mc = Minecraft.getInstance();
     private final RandomSource random = RandomSource.create();
@@ -50,13 +53,14 @@ final class PieceDrawer extends BlockEntityWithoutLevelRenderer {
 
     /** The piece at the pose's origin, as an item is drawn there. */
     void draw(final Reading r, final ItemDisplayContext context, final PoseStack pose, final MultiBufferSource buffers, final int light) {
-        draw(r.work().look(), r.metal(), r.now().degrees(), context, pose, buffers, light);
-    }
-
-    private void draw(final Item look, final Metal metal, final double degrees, final ItemDisplayContext context, final PoseStack pose, final MultiBufferSource buffers, final int light) {
-        final ItemStack shown = new ItemStack(look);
+        final Metal metal = r.metal();
+        final double degrees = r.now().degrees();
+        final ItemStack shown = new ItemStack(r.work().look());
         final boolean left = context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
-        final int colour = metal.colour(degrees);
+        final int glowing = metal.colour(degrees);
+        final double peak = r.now().quenched().peak();
+        final int edge = r.now().quenched().hard() ? metal.temper().colour(peak, glowing) : glowing;
+        final int back = r.now().quenched().hard() ? metal.temper().colour(peak + AHEAD, glowing) : glowing;
         final int lit = lit(light, metal.glow(degrees));
         pose.pushPose();
         final BakedModel model = ClientHooks.handleCameraTransforms(pose, mc.getItemRenderer().getModel(shown, mc.level, null, 0), context, left);
@@ -64,17 +68,33 @@ final class PieceDrawer extends BlockEntityWithoutLevelRenderer {
         for (final BakedModel pass : model.getRenderPasses(shown, true)) {
             for (final RenderType type : pass.getRenderTypes(shown, true)) {
                 final VertexConsumer out = buffers.getBuffer(type);
-                for (final Direction side : Direction.values()) quads(pass, side, pose, out, colour, lit);
-                quads(pass, null, pose, out, colour, lit);
+                for (final Direction side : Direction.values()) quads(pass, side, pose, out, edge, back, lit);
+                quads(pass, null, pose, out, edge, back, lit);
             }
         }
         pose.popPose();
     }
 
-    private void quads(final BakedModel model, final Direction side, final PoseStack pose, final VertexConsumer out, final int colour, final int light) {
+    /** Each corner in its own colour: the back is the picture's top left, the edge its bottom right, as a blade is drawn from corner to corner. */
+    private void quads(final BakedModel model, final Direction side, final PoseStack pose, final VertexConsumer out, final int edge, final int back, final int light) {
         random.setSeed(42);
         for (final BakedQuad quad : model.getQuads(null, side, random, ModelData.EMPTY, null)) {
-            out.putBulkData(pose.last(), quad, (colour >> 16 & 0xFF) / 255f, (colour >> 8 & 0xFF) / 255f, (colour & 0xFF) / 255f, 1, light, OverlayTexture.NO_OVERLAY, true);
+            if (edge == back) {
+                out.putBulkData(pose.last(), quad, (edge >> 16 & 0xFF) / 255f, (edge >> 8 & 0xFF) / 255f, (edge & 0xFF) / 255f, 1, light, OverlayTexture.NO_OVERLAY, true);
+                continue;
+            }
+            final int[] data = quad.getVertices();
+            final int size = data.length / 4;
+            final Vec3i normal = quad.getDirection().getNormal();
+            for (int v = 0; v < 4; v++) {
+                final int i = v * size;
+                final float x = Float.intBitsToFloat(data[i]);
+                final float y = Float.intBitsToFloat(data[i + 1]);
+                final int colour = Metal.mix(edge, back, Math.clamp((1 - x + y) / 2, 0, 1));
+                out.addVertex(pose.last(), x, y, Float.intBitsToFloat(data[i + 2])).setColor(0xFF000000 | colour)
+                        .setUv(Float.intBitsToFloat(data[i + 4]), Float.intBitsToFloat(data[i + 5])).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                        .setNormal(pose.last(), normal.getX(), normal.getY(), normal.getZ());
+            }
         }
     }
 

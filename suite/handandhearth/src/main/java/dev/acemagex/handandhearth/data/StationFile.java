@@ -29,10 +29,12 @@ import net.minecraft.resources.ResourceLocation;
  * @param clock what it counts its time by
  * @param fills what a hand or a machine fills each pool with; a pool nothing fills is not named
  * @param handles what working each handle of a site does
+ * @param machines whether a machine may work here at all; if not it is for hands alone
  * @param reads the rule each reading is taken with, as the file has it: the server's alone, so empty on a client
  * @param colour what a vessel's contents are drawn in, where their stage says nothing: the server's alone
  */
-public record StationFile<I>(TimeClock clock, Station station, Map<String, List<Fill<I>>> fills, Map<String, Handle<I>> handles, Map<String, JsonElement> reads, Optional<Integer> colour) {
+public record StationFile<I>(TimeClock clock, Station station, Map<String, List<Fill<I>>> fills, Map<String, Handle<I>> handles, boolean machines,
+        Map<String, JsonElement> reads, Optional<Integer> colour) {
 
     /** One thing that fills a pool: how much of it there is in one, and what is left of that. */
     public record Fill<I>(What<I> item, long gives, Optional<I> leaves) { }
@@ -136,8 +138,9 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
                 Strict.field("levels", Strict.named(LEVEL, NAMES), Map.of()).forGetter(f -> f.station().levels()),
                 Strict.field("pools", Strict.named(stock(items), NAMES), Map.of()).forGetter(StationFile::stocks),
                 Strict.field("handles", Strict.named(handle(items), HANDLES), Map.of()).forGetter(StationFile::handles),
+                Strict.field("machines", Codec.BOOL, true).forGetter(StationFile::machines),
                 Strict.unsent("colour", Strict.COLOUR).forGetter(StationFile::colour)
-        ).apply(i, StationFile::of)), "clock", "readings", "levels", "pools", "handles", "colour");
+        ).apply(i, StationFile::of)), "clock", "readings", "levels", "pools", "handles", "machines", "colour");
     }
 
     public StationFile {
@@ -146,7 +149,8 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
         reads = Map.copyOf(reads);
     }
 
-    private static <I> StationFile<I> of(final TimeClock clock, final Map<String, Read> read, final Map<String, Level> levels, final Map<String, Stock<I>> stocks, final Map<String, Handle<I>> handles, final Optional<Integer> colour) {
+    private static <I> StationFile<I> of(final TimeClock clock, final Map<String, Read> read, final Map<String, Level> levels, final Map<String, Stock<I>> stocks, final Map<String, Handle<I>> handles,
+            final boolean machines, final Optional<Integer> colour) {
         final Map<String, Reading> readings = new HashMap<>();
         final Map<String, JsonElement> reads = new HashMap<>();
         read.forEach((name, r) -> {
@@ -159,7 +163,7 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
             pools.put(name, s.pool());
             if (!s.fills().isEmpty()) fills.put(name, List.copyOf(s.fills()));
         });
-        return new StationFile<>(clock, new Station(readings, levels, pools), fills, handles, reads, colour);
+        return new StationFile<>(clock, new Station(readings, levels, pools), fills, handles, machines, reads, colour);
     }
 
     private Map<String, Stock<I>> stocks() {

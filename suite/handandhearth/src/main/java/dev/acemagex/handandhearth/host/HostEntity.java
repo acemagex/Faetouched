@@ -82,6 +82,7 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     private static final int AHEAD = 64;
     private static final int AHEAD_SLOT = 4;
     private static final Component WANTS = Component.translatable("handandhearth.turning.wants");
+    private static final Verdict BY_HAND = Verdict.no(Component.translatable("handandhearth.station.by_hand"));
     /** Works for a station whose file is gone: it knows no process, so everything lifts as it is. */
     private static final Engine<Yield<Item>> NONE = new Engine<>(new Station(Map.of(), Map.of(), Map.of()), Map.of());
 
@@ -168,12 +169,28 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
 
     /** The one door to what lies here: every insert and every lift asks it first, a hand's or a machine's. */
     public final Verdict mayTouch(final TouchActor who, final TouchKind kind) {
-        return mayTouch(server(), worldPosition, who, kind, asker);
+        return mayTouch(server(), worldPosition, station(), who, kind, asker);
     }
 
     /** The same where a station is about to begin. */
-    public static Verdict mayTouch(final ServerLevel level, final BlockPos pos, final TouchActor who, final TouchKind kind, final ResourceLocation asker) {
+    public static Verdict mayTouch(final ServerLevel level, final BlockPos pos, final ResourceLocation station, final TouchActor who, final TouchKind kind, final ResourceLocation asker) {
+        if (!hand(who) && !machines(level, station)) return BY_HAND;
         return HeddleApi.actions().mayTouch(who, level, pos, kind, asker);
+    }
+
+    /** Whether somebody does it with their own hands. What clicks for a machine, such as a deployer, is a machine. */
+    private static boolean hand(final TouchActor who) {
+        return who instanceof TouchActor.Player(final ServerPlayer player) && !player.isFakePlayer();
+    }
+
+    /** Whether machines may work at such a station: they may, unless its file says no. */
+    public static boolean machines(final Level level, final ResourceLocation station) {
+        final StationFile<Item> file = HearthData.of(level).stations().get(station);
+        return file == null || file.machines();
+    }
+
+    public final boolean machines() {
+        return machines(level, station());
     }
 
     /** Whether this player may, as Helve has to be told. */

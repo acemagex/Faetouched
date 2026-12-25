@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anneal fuel file",
+  "description": "How steady a bloomery's flame burns on a fuel: data/<namespace>/anneal/fuel/<path>.json (suite/anneal/docs/data-formats.md). Whatever burns in the game's furnace is a fuel without one.",
+  "type": "object",
+  "required": [
+    "format",
+    "fuel",
+    "drift"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The format this file is written in."
+    },
+    "neoforge:conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ]
+      },
+      "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+    },
+    "fuel": {
+      "type": "string",
+      "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "not": {
+        "const": "minecraft:air"
+      },
+      "description": "The item, or with a # a tag of items. One file for each. A file that names the item counts before one that names a tag."
+    },
+    "drift": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5000,
+      "description": "How far the flame drifts up and down on it, at most, in degrees. 0 is as steady as a flame can be. It never drifts so low that a key held down at the bellows would form metal."
+    }
+  }
+}

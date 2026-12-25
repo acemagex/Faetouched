@@ -3,7 +3,7 @@ title: "Hand and Hearth Testing & Verification"
 summary: "Hand and Hearth's JUnit tests and their mutants, the schema checks, and the server rows with the faults that prove they bite."
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/handandhearth/src/test/java/**
   - suite/handandhearth/testing/**
@@ -106,13 +106,14 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `grows` | A clam half grown, in the dry, and done: what is read, drawn, counted and taken, by hand, by machine and as it breaks |
 | `anchors` | A clam the world set, with no word to the block that it was placed; one copied in a structure long after it was saved |
 | `reaps` | A listener that takes the clam away as its clay is made, and one that takes the clay; what grows by a file with another name, and a brick laid where the file is gone |
+| `shuns-stack`, `shuns-site`, `shuns-vessel` | Files that say `"machines": false`: hoppers, pipes and a stand-in's clicks move nothing, begin no heap and turn neither handle nor lid; a real player's hand does it all; with the word taken back they work at once |
 | `stores` | What Jade is told of a station: its pools and levels by name, what they hold, and of how much |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. No planted fault runs these two |
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Helve and Hand and Hearth jars, `--jvm-prop heddle.test=true` and `--commands suite/handandhearth/testing/world.json --then suite/handandhearth/testing/world-again.json` runs every row, the last on the same world started again.
-- The row `scripted` needs KubeJS and Rhino from the pack, so it is in a list of its own: the same run with their two jars beside, `--overlay suite/handandhearth/testing/scripts` and `--commands suite/handandhearth/testing/world-scripts.json`. It checks that a script's rack, heap, bench, tub and wheel are there as it made them, and take and finish work.
+- The row `scripted` needs KubeJS and Rhino from the pack, so it is in a list of its own: the same run with their two jars beside, `--overlay suite/handandhearth/testing/scripts` and `--commands suite/handandhearth/testing/world-scripts.json`. It checks that a script's rack, heap, bench, tub and wheel are there as it made them, and take and finish work. KubeJS brings the mod `betteradvancedtooltips` inside its own jar: the tool's check "Only the given mods are loaded" expects what a given jar brings. Should it name such a mod all the same, the run ends with exit code 1 and the row's own line judges it.
 - `node tools/suite.js world-faults --mod handandhearth` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server

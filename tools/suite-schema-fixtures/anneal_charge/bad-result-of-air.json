@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "ore": "minecraft:raw_iron",
+  "metal": "anneal:iron",
+  "forms": 400,
+  "burn": {
+    "limit": 60,
+    "warn": 20
+  },
+  "result": {
+    "item": "minecraft:air"
+  }
+}
