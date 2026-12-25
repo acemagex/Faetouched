@@ -76,7 +76,7 @@ public final class Builtins {
             this.json = json;
             for (final String k : json.keySet()) {
                 if (!allowed.contains(k)) {
-                    fail("unknown setting \"" + k + "\" (this piece reads " + String.join(", ", allowed.stream().sorted().toList()) + ")");
+                    fail("unknown setting \"" + k + "\" (it reads " + String.join(", ", allowed.stream().sorted().toList()) + ")");
                     break;
                 }
             }
@@ -131,6 +131,17 @@ public final class Builtins {
             final ResourceLocation r = ResourceLocation.tryParse(p.getAsString().contains(":") ? p.getAsString() : "cantrip:" + p.getAsString());
             if (r == null) fail("\"" + key + "\" is not an ID: " + p.getAsString());
             return Optional.ofNullable(r);
+        }
+
+        /** A word of small letters, digits and underscores. */
+        Optional<String> word(final String key) {
+            final JsonElement e = json.get(key);
+            if (e == null) return Optional.empty();
+            if (!(e instanceof JsonPrimitive p) || !p.isString() || !p.getAsString().matches("[a-z0-9_]{1,64}")) {
+                fail("\"" + key + "\" must be a word of small letters, digits and underscores");
+                return Optional.empty();
+            }
+            return Optional.of(p.getAsString());
         }
 
         <E extends Enum<E>> Optional<E> choice(final String key, final Class<E> type) {
@@ -453,7 +464,7 @@ public final class Builtins {
     }
 
     /** {@code upTo}: shields fill up to a number and do not add on [contract, "Ways of writing that need no rule"]. */
-    public record WardSettings(OptionalDouble amount, OptionalInt upTo) { }
+    public record WardSettings(OptionalInt amount, OptionalInt upTo) { }
 
     static final class Ward implements EffectPiece<WardSettings> {
         @Override public PieceKind kind() { return PieceKind.EFFECT; }
@@ -461,12 +472,12 @@ public final class Builtins {
         @Override
         public DataResult<WardSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("amount", "up_to"));
-            return in.done(new WardSettings(in.number("amount", 0, 64), in.whole("up_to", 1, 64)));
+            return in.done(new WardSettings(in.whole("amount", 0, 64), in.whole("up_to", 1, 64)));
         }
 
         @Override
         public void run(final WardSettings s, final PieceRun run) {
-            run.target().ifPresent(t -> run.ward(t, (int) either(s.amount(), run, StatDef.WARD, 1), s.upTo()));
+            run.target().ifPresent(t -> run.ward(t, s.amount().orElseGet(() -> (int) run.stat(StatDef.WARD).orElse(1)), s.upTo()));
         }
     }
 
@@ -487,7 +498,8 @@ public final class Builtins {
         }
     }
 
-    /** A free cast [contract 3.5]: from the target's place (or the point, or the caster), aimed by a rule within range. */
+    /** A free cast [contract 3.5]: from the target's place (or the point, or the caster), aimed by a rule within range. One
+     *  aimed at the target itself comes from the caster unless it says otherwise. */
     public enum From { TARGET, POINT, CASTER }
 
     public record CastSettings(ResourceLocation spell, AimRule aim, double range, From from) { }
@@ -501,13 +513,18 @@ public final class Builtins {
             final Optional<ResourceLocation> spell = in.id("spell");
             if (spell.isEmpty()) in.fail("a cast names its \"spell\"");
             spell.ifPresent(x -> { if (!env.isSpell(x)) in.fail("no spell " + x); });
-            return in.done(new CastSettings(spell.orElse(id("none")), in.choice("aim", AimRule.class).orElse(AimRule.NEAREST_ENEMY),
-                    in.number("range", 1, 128).orElse(12), in.choice("from", From.class).orElse(From.TARGET)));
+            final AimRule aim = in.choice("aim", AimRule.class).orElse(AimRule.NEAREST_ENEMY);
+            return in.done(new CastSettings(spell.orElse(id("none")), aim, in.number("range", 1, 128).orElse(12),
+                    in.choice("from", From.class).orElse(aim == AimRule.AT_TARGET ? From.CASTER : From.TARGET)));
         }
 
         @Override
         public void run(final CastSettings s, final PieceRun run) {
-            final Optional<net.minecraft.world.phys.Vec3> at = run.point();
+            final Optional<net.minecraft.world.phys.Vec3> at = switch (s.from()) {
+                case TARGET -> run.target().flatMap(run::place).or(run::point);
+                case POINT -> run.point();
+                case CASTER -> run.place(run.caster());
+            };
             if (at.isEmpty()) return;
             final Set<java.util.UUID> exclude = run.target().map(Set::of).orElse(Set.of());
             run.freeCast(s.spell(), at.get(), exclude, s.aim(), s.range());

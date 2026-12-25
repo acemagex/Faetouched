@@ -1,0 +1,16 @@
+{
+  "values": {
+    "minecraft:feather": {
+      "spread": 1,
+      "colour": "#FFFFFF"
+    },
+    "minecraft:phantom_membrane": {
+      "spread": 0.5,
+      "colour": "#B9C4D6"
+    },
+    "minecraft:paper": {
+      "spread": 1.5,
+      "colour": "#F4EFD8"
+    }
+  }
+}

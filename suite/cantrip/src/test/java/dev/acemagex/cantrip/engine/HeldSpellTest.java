@@ -33,6 +33,7 @@ class HeldSpellTest {
             "spell", "cantrip_test:jet", spell(",\"cast_time\":40,\"pulse\":10", "\"channel\":\"stream\",", BURST),
             "spell", "cantrip_test:slow", spell(",\"cast_time\":40", "", BURST),
             "spell", "cantrip_test:quick", spell("", "", BURST),
+            "spell", "cantrip_test:blast", spell("", "", "{\"piece\":\"cantrip:bolt\",\"on_hit\":[" + BURST + "]}"),
             "glyph", "cantrip_test:l_long", "{\"format\":1,\"paths\":\"cantrip_test:p\"}",
             "pair", "cantrip_test:long_quick", "{\"format\":1,\"spell\":\"cantrip_test:quick\",\"glyph\":\"cantrip_test:l_long\",\"stats\":{\"cast_time\":{\"flat\":25}}}",
             "status", "cantrip_test:t_plain", "{\"format\":1,\"duration\":\"permanent\",\"boon\":{\"triggers\":[{\"on\":\"hit\"," + WARD,
@@ -65,6 +66,11 @@ class HeldSpellTest {
                 h.run(10);
                 h.battle.pulse(s);
             }
+        }
+
+        /** Each delivery, and whether the caster's client has shown it at the press. */
+        List<String> shown() {
+            return h.pens.delivered.stream().map(d -> d.kind() + " " + d.atPress()).toList();
         }
 
         int charges() {
@@ -102,6 +108,16 @@ class HeldSpellTest {
         g.held(g.open(), 5);
         g.h.run(2);
         assertEquals(5, g.h.battle.statuses().wards(g.caster.id), "and one that does, each time");
+    }
+
+    @Test
+    void aPressShowsItsCasterTheFirstPieceAlone() {
+        final F f = new F("blast");
+        assertEquals(Battle.CastResult.CAST, f.h.battle.cast(f.caster, 0));
+        assertEquals(List.of("BOLT true", "BURST false"), f.shown(), "what a bolt lets go where it lands no client could show at the press");
+        final F g = new F("jet");
+        g.held(g.open(), 3);
+        assertEquals(List.of("BURST true", "BURST false", "BURST false"), g.shown(), "a later pulse is the server's to tell of");
     }
 
     @Test

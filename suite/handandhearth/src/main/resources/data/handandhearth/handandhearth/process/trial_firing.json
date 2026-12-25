@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "at": [
+    "handandhearth:trial_table"
+  ],
+  "takes": "minecraft:brick",
+  "stages": [
+    {
+      "name": "firing",
+      "doses": [
+        {
+          "name": "time",
+          "gains": 1,
+          "right": {
+            "min": 1200
+          }
+        }
+      ],
+      "lift": {
+        "right": {
+          "item": "minecraft:flower_pot"
+        }
+      }
+    }
+  ]
+}
