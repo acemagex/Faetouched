@@ -1,0 +1,16 @@
+# Issue 123: what suite/handandhearth registers; handandhearth is the mod ID of suite/handandhearth (gradle.properties),
+# not in reference/modlist.csv until it is installed. All of it is a trial: placeholders until the author's stations.
+# blocks (suite/handandhearth/src/main/java/dev/acemagex/handandhearth/HearthBlocks.java); all but trial_heap and trial_clam are items too
+handandhearth:trial_rack
+handandhearth:trial_heap
+handandhearth:trial_table
+handandhearth:trial_vessel
+handandhearth:trial_wheel
+handandhearth:trial_clam
+# block entity types
+handandhearth:stack
+handandhearth:surface
+handandhearth:site
+handandhearth:vessel
+# data component type (suite/handandhearth/src/main/java/dev/acemagex/handandhearth/host/Pieces.java)
+handandhearth:work

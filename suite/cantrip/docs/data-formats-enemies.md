@@ -153,6 +153,6 @@ What was last shown is kept with the creature (`shown` in its `cantrip:statuses`
 
 ## What Jade shows
 
-With Jade installed (optional, 0.8.0), looking at a creature shows its Kind, what it resists and is weak to **at this moment**, its statuses and a break counted, and its break meter in percent or the seconds it is still broken. The server works it out each time Jade asks. It is one switch in Jade's plugin settings (`cantrip:creature`). A pack that also shows resistances through displays says the same thing twice for a creature nothing has touched: leave one of the two out.
+With Jade installed (optional, 0.8.0), looking at a creature shows its Kind, what it resists and is weak to **at this moment**, its statuses and a break counted, and its break meter in percent or the seconds it is still broken. The server works it out each time Jade asks. It is one switch in Jade's plugin settings (`cantrip:creature`). A pack that also shows resistances through displays says the same thing twice for a creature nothing has touched: leave one of the two out. Of a spell's zone Jade says nothing: it names what stands behind it.
 
 A name is the translation of `cantrip.kind.<namespace>.<path>` or `cantrip.tag.<namespace>.<path>`, else the ID.

@@ -31,7 +31,7 @@ public final class Strict {
     private Strict() {
     }
 
-    static Codec<Double> number(final double min, final double max) {
+    public static Codec<Double> number(final double min, final double max) {
         return Codec.DOUBLE.validate(v -> v >= min && v <= max
                 ? DataResult.success(v) : DataResult.error(() -> v + " is not from " + plain(min) + " to " + plain(max)));
     }
@@ -46,7 +46,7 @@ public final class Strict {
     }
 
     /** Reads an object with {@code inner}, refusing a key it does not know; either spelling of a known key is taken, never both. */
-    static <T> Codec<T> object(final Codec<T> inner, final String... keys) {
+    public static <T> Codec<T> object(final Codec<T> inner, final String... keys) {
         final Set<String> known = Set.of(keys);
         return new Codec<>() {
             @Override

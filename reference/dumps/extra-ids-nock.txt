@@ -4,10 +4,15 @@
 nock:rough_bow
 nock:drawknife
 nock:bow
+# CR-19b (0.2.0): the finished bow and its string (the string's recipe has the same name); nock:shot is a data component type
+nock:longbow
+nock:bowstring
+nock:shot
 # the block, its item and its block entity type (stick/NockBlocks.java); its pick scene has the same name
 nock:tillering_stick
 # the item tag (data/nock/tags/item/scrapers.json) and the loot table (data/nock/loot_table/gameplay/cracked_bow.json)
 nock:scrapers
+nock:bowstrings
 nock:gameplay/cracked_bow
 # sounds (stick/NockSounds.java)
 nock:creak
@@ -16,3 +21,26 @@ nock:scrape
 nock:notch
 nock:full_draw
 nock:laid
+nock:string_on
+nock:string_off
+# CR-18 (0.3.0): the arrows (suite/nock/src/main/java/dev/acemagex/nock/arrow/). nock:arrow is the item, the entity type, the pick scene and the
+# sequence; nock:made a data component type; nock:true the step type; nock:fletch the outcome type; nock:fletching_table the target file
+nock:arrow
+nock:made
+nock:true
+nock:fletch
+nock:fletching_table
+# item tags and the data maps of the same names (data/nock/tags/item/, data/nock/data_maps/item/)
+nock:arrowheads
+nock:arrow_woods
+nock:fletchings
+# the block tag (data/nock/tags/block/arrow_tables.json)
+nock:arrow_tables
+nock:arrow_tap
+nock:arrow_settles
+nock:arrow_breaks
+# 0.4.0: the stave (suite/nock/src/main/java/dev/acemagex/nock/stave/). nock:bow_stave is the item, its recipe and the target file; nock:stave the target
+# kind; nock:rough_out the outcome type; nock:rough_bow also the sequence. Recipes: nock:drawknife, nock:tillering_stick
+nock:bow_stave
+nock:stave
+nock:rough_out

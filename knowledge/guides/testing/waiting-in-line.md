@@ -27,6 +27,7 @@ A command that waits for its slot by itself holds about 35 MB, and 15 to 20 MB m
 `add` returns at once and prints the job's name and where its output goes.
 
 - **What can queue:** `headless-test.js run`, `series` and `whole`, and what builds first (`suite.js`, `fixes.js`, `*-mutants.js`, `jobs.js run`). For a script of your own say `--kind pack`, `bare`, `build` or `whole`: the slot it takes first. The rest starts by itself: `hold`, `place`, `whole --first`, `--no-wait`, and anything inside a slot or a turn.
+- **Limits:** `whole` takes at most 120 minutes and `place` whole gigabytes only. `add --wait` limits the wait in the line, not the wait of the command itself. A turn booked for another program must carry exactly the name that program looks for.
 - **Same order, same rules:** the job's ticket is an ordinary one with the time of `add`. Its program takes over that place and gets its slot as every run does ([Headless Server & Slots](headless-server.md)). Only its first slot has the old place: a mutant set that queues again for its next build stands behind the others, as before.
 - **One of each kind waits as a program:** the first in the line, since it looks at memory, turns and the author's game.
 - **Your checkout must contain `tools/line.js`,** or the program would queue again at the end: `add` refuses then. It must also stay as it is until the job has ended.
