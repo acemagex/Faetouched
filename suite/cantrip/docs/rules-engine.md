@@ -33,7 +33,7 @@ Cantrip elements are **never** placed in vanilla elemental tags (`is_fire`, `is_
 
 ### Unified Tag Namespace
 
-Cantrip tags (`data/<ns>/cantrip/tag/`) use one membership-only namespace across spells, woods, frames, triggers, and creatures. Valid tag kinds are `element`, `school` (pack-defined playstyles), `theme`, `delivery` (shipped by Cantrip: `projectile`, `line`, `area`, `zone`, `summon`, `movement`, `self`), `creature_kind`, `creature_type`, `species`, and `other`. Each of a spell's `damage_types` must also be listed in its `tags`, or the file is refused.
+Cantrip tags (`data/<ns>/cantrip/tag/`) use one membership-only namespace across spells, woods, frames, triggers, and creatures. Valid tag kinds are `element`, `school` (pack-defined playstyles), `theme`, `delivery` (shipped by Cantrip: `projectile`, `line`, `area`, `zone`, `pool`, `summon`, `movement`, `self`), `creature_kind`, `creature_type`, `species`, and `other`. Each of a spell's `damage_types` must also be listed in its `tags`, or the file is refused.
 
 ## Stats & Resolution Pipeline
 
@@ -84,9 +84,19 @@ Every spell hit runs through one function carrying `(target, amount, element, ca
 
 Cantrip runs 18 events on its bus (no KubeJS mirror is built): `cast`, `hit_pre`, `hit`, `resisted`, `healed`, `kill`, `died`, `break`, `break_ended`, `warded`, `status_applied`, `status_ended`, `summon_made`, `summon_lost`, `ward_lost`, `hurt`, `moved`, `charges`.
 
-- **Inherited marks:** Every cast record propagates `free`, `periodic`, `minion`, `from_break`, and active curio `sources` across bolts, zones, statuses, summons, and queued actions. Triggers ignore `free`, `periodic`, `minion`, and `assist` events unless opted in (`include_*`).
-- **Depth & budgets:** Paid casts start at depth `0`; triggered work increments depth and drops past `max_depth` (`4`). Actions enqueue for end-of-tick (`64` queue cap per player), checked against `root_budget` (`48`, held until `600` ticks after last record holder ends), `player_tick_budget` (`24`), and `creature_tick_budget` (`8`, separate root and queue). One volley has at most `bolt_cap` bolts (`64`, a placeholder); one cut short counts as a drop. Cooldowns and `once_per_cast` spend only when admitted. A `range`, `radius`, `speed` or `knockback` that comes from a stat stops where a piece's own setting does (`256`, a blink's `128`; `32`; `10`; `16`, and `-16` for a pull). Pulses (`status.pulse`, `zone.each_pulse`) reject `cast`, `zone`, `summon`, and `blink` at load. Non-Cantrip `hurt` links into a recent attacker's chain within `hurt_link_window` (`20` ticks, stripping `periodic`/`minion`) to prevent hurt-bounce loops.
+- **Inherited marks:** Every cast record propagates `free`, `periodic`, `minion`, `from_break`, and active curio `sources` across bolts, zones, pools, statuses, summons, and queued actions. Triggers ignore `free`, `periodic`, `minion`, and `assist` events unless opted in (`include_*`).
+- **Depth & budgets:** Paid casts start at depth `0`; triggered work increments depth and drops past `max_depth` (`4`). Actions enqueue for end-of-tick (`64` queue cap per player), checked against `root_budget` (`48`, held until `600` ticks after last record holder ends), `player_tick_budget` (`24`), and `creature_tick_budget` (`8`, separate root and queue). One volley has at most `bolt_cap` bolts (`64`); one cut short counts as a drop. Cooldowns and `once_per_cast` spend only when admitted. A `range`, `radius`, `speed` or `knockback` that comes from a stat stops where a piece's own setting does (`256`, a blink's `128`; `32`; `10`; `16`, and `-16` for a pull). Pulses (`status.pulse`, a zone's or a pool's `each_pulse`) reject `cast`, `zone`, `pool`, `summon`, and `blink` at load. Non-Cantrip `hurt` links into a recent attacker's chain within `hurt_link_window` (`20` ticks, stripping `periodic`/`minion`) to prevent hurt-bounce loops.
 - **Curio pairing:** each worn `curio_source` joins the worn `curio_result`s of its `named_effect` into one trigger ([how worn curios meet](data-formats-staff-and-curios.md#a-curio-source-datanamespacecantripcurio_sourcepathjson)). Each result gets its own piece path, so hits of one element never collide in the cadence ledger. Dropped player actions flicker a HUD indicator (max 1/s) and log to `/cantrip budget`.
+
+## Settled by the Author
+
+Decisions of 2026-12-24:
+
+- **Bolts:** one volley has at most 64 (`bolt_cap`).
+- **Zones and pools** are [two things](playable-core.md#zones-and-pools): a zone may hang in the air, a pool always lies on the ground.
+- **Targets of a line:** the staff's `num_targets` beats the spell's own `max_targets`.
+- **A bonus whose number changes** (a Heddle quantity) is kept as it was read until the staff, a status or the data changes.
+- **An area root or silence** that hits everyone (`who: "all"`) also holds teammates, and players where PvP is off.
 
 ## Statuses & Crowd-Control Clarity
 

@@ -6,6 +6,7 @@ import dev.acemagex.cantrip.cast.SpellShape;
 import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.engine.Arena;
+import dev.acemagex.cantrip.engine.AreaKind;
 import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.engine.Combatant;
@@ -138,9 +139,9 @@ final class WorldArena implements Arena {
         return Shows.bolt(s.id(), Look.of(Cantrip.definitions(), s), s.gem().map(Cantrip.definitions().gems()::get).map(Defs.Gem::cut));
     }
 
-    /** Shows a zone the engine has made. */
-    void show(final Battle.ZoneMade z) {
-        final SpellZone e = new SpellZone(CantripEntities.ZONE.get(), world.level);
+    /** Shows a zone or a pool the engine has made. */
+    void show(final Battle.AreaMade z) {
+        final SpellArea e = new SpellArea(z.kind() == AreaKind.ZONE ? CantripEntities.ZONE.get() : CantripEntities.POOL.get(), world.level);
         e.show(z.point(), z.radius(), Shows.hues(world.level, z.record()), z.record().spell(), z.duration());
         world.level.addFreshEntity(e);
     }
@@ -150,7 +151,7 @@ final class WorldArena implements Arena {
 
     Optional<Placed> summonPlace(final UUID owner, final ResourceLocation entity, final Optional<Vec3> from) {
         final Optional<EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entity);
-        final Optional<Vec3> at = from.flatMap(p -> Aim.ground(world.level, p.add(0, 0.1, 0))).or(() -> aimPoint(owner, SpellShape.SUMMON_RANGE));
+        final Optional<Vec3> at = from.flatMap(this::ground).or(() -> aimGround(owner, SpellShape.SUMMON_RANGE));
         if (type.isEmpty()) Summons.notACreature(entity);
         if (type.isEmpty() || at.isEmpty()) return Optional.empty();
         if (!(type.get().create(world.level) instanceof Mob m)) {
@@ -181,7 +182,17 @@ final class WorldArena implements Arena {
 
     @Override
     public Optional<Vec3> aimPoint(final UUID caster, final double range) {
+        return world.living(caster).map(c -> Aim.point(world.level, c, c.getEyePosition(), c.getLookAngle(), range));
+    }
+
+    @Override
+    public Optional<Vec3> aimGround(final UUID caster, final double range) {
         return world.living(caster).flatMap(c -> Aim.place(world.level, c, c.getEyePosition(), c.getLookAngle(), range));
+    }
+
+    @Override
+    public Optional<Vec3> ground(final Vec3 at) {
+        return Aim.ground(world.level, at.add(0, 0.1, 0));
     }
 
     @Override

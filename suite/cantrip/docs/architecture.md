@@ -3,13 +3,13 @@ title: "Cantrip Architecture & Invariants"
 summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v5 payloads, configs, and public API."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/**
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.14.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.26.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.15.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.26.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 
@@ -54,7 +54,7 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
 | `cantrip:cut_gem` | Item stack component | `{ format: 1, spell }`, preserved alongside foreign components (e.g., Qualia grades). |
 | `cantrip:statuses` | Entity attachment (`LivingEntity`) | Active status stacks (applier record + ticks left), clarity, ward count, break fill/window/lockout/triggered players. Times stored as ticks remaining so chunk unloads pause timers. Not synced directly (rendered via mirrored mob effects & `show`/break outcomes). |
 | `cantrip:summon` | Entity attachment | Owner UUID only; unloaded/reloaded summons are dismissed on reload. |
-| `spell_bolt`, `spell_zone`, `wind_up` | Cantrip entities | **Not saved**; vanilla entity sync only. |
+| `spell_bolt`, `spell_zone`, `spell_pool`, `wind_up` | Cantrip entities | **Not saved**; vanilla entity sync only. |
 
 - **Definition sync channels (Heddle, `< 64 KiB` guidance):** Four channels (`cantrip:parts`, `cantrip:pairs`, `cantrip:curios`, `cantrip:making`) sent on join and `/reload`.
 - **Network payloads (version `5`):** Client→Server: `cantrip:cast`, `cantrip:select`, `cantrip:release`, `cantrip:station`. Server→Client: `cantrip:cast_answer`, `cantrip:charges`, `cantrip:loadout`, `cantrip:dropped` (at most 1/s), `cantrip:preview`.

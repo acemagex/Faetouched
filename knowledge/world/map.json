@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 348,
-  "total_kb": 2261.7,
+  "total_kb": 2264.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2355,8 +2355,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 12867,
-      "kb": 12.6,
+      "bytes": 13127,
+      "kb": 12.8,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2717,8 +2717,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9052,
-      "kb": 8.8,
+      "bytes": 9748,
+      "kb": 9.5,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -4804,7 +4804,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.14.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.15.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -5740,9 +5740,9 @@
       "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v5 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 8745,
-      "kb": 8.5,
+      "updated": "2026-12-24",
+      "bytes": 8759,
+      "kb": 8.6,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -5766,7 +5766,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11281,
+      "bytes": 11293,
       "kb": 11,
       "depth": 3,
       "covers": [
@@ -5814,9 +5814,9 @@
       "summary": "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 16203,
-      "kb": 15.8,
+      "updated": "2026-12-24",
+      "bytes": 16297,
+      "kb": 15.9,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5841,7 +5841,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 15131,
+      "bytes": 15153,
       "kb": 14.8,
       "depth": 3,
       "covers": [
@@ -5868,7 +5868,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9729,
+      "bytes": 9750,
       "kb": 9.5,
       "depth": 3,
       "covers": [
@@ -5886,7 +5886,7 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.14.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.15.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
@@ -5913,8 +5913,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6955,
-      "kb": 6.8,
+      "bytes": 7070,
+      "kb": 6.9,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/common.schema.json",
@@ -5936,8 +5936,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 10421,
-      "kb": 10.2,
+      "bytes": 11596,
+      "kb": 11.3,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -5982,8 +5982,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11513,
-      "kb": 11.2,
+      "bytes": 12108,
+      "kb": 11.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
@@ -6005,8 +6005,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8779,
-      "kb": 8.6,
+      "bytes": 9041,
+      "kb": 8.8,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",

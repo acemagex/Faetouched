@@ -55,6 +55,7 @@ public final class CantripClient {
             // Never skipped: the game stops where an entity type has no renderer.
             e.registerEntityRenderer(CantripEntities.BOLT.get(), BoltRenderer::new);
             e.registerEntityRenderer(CantripEntities.ZONE.get(), NoopRenderer::new);
+            e.registerEntityRenderer(CantripEntities.POOL.get(), NoopRenderer::new);
             e.registerEntityRenderer(CantripEntities.WIND_UP.get(), NoopRenderer::new);
         });
         modBus.addListener(RegisterGuiLayersEvent.class, e -> guard("the staff on the HUD", () -> e.registerAbove(VanillaGuiLayers.HOTBAR, Cantrip.id("staff"), StaffHud::render)));

@@ -50,18 +50,18 @@ Player inputs aimed at a stint target go to the stint and never miscast a spell:
 Any spell with `cast_time > 0` (base or via glyph) is a held spell driven independently of vanilla `useItem` so direct keys can hold casts while applying the same movement slowdown. Taking damage interrupts neither mode:
 
 - **`windup` (default):** Held for `cast_time` ticks, then fires and spends its charge on completion (releasing early cancels for free). Its look may have a [`charge`](looks-and-sounds.md), seen by all nearby while it is held.
-- **`stream`:** Spends one charge immediately, fires an ordinary hit on the first pulse, then repeats every `pulse` ticks as **periodic** hits until `cast_time` ends or released. Streams reject `zone`, `summon`, `blink`, and `cast` at load.
+- **`stream`:** Spends one charge immediately, fires an ordinary hit on the first pulse, then repeats every `pulse` ticks as **periodic** hits until `cast_time` ends or released. Streams reject `zone`, `pool`, `summon`, `blink`, and `cast` at load.
 
 ## Targeting & Built-In Effect Pieces
 
-All targeting resolves server-side from eye/look rays against block collision shapes (passing through grass, flowers, and gas clouds) and entity bounding boxes grown by a fixed `0.3` blocks (`Aim.ASSIST`; `0` for projectile bolts). Range is spherical; bursts check center-to-target collision LoS; zones, summons, and blinks ground-snap up to 4 blocks down. **Spells with no valid landing point refuse before spending a charge.**
+All targeting resolves server-side from eye/look rays against block collision shapes (passing through grass, flowers, and gas clouds) and entity bounding boxes grown by a fixed `0.3` blocks (`Aim.ASSIST`; `0` for projectile bolts). Range is spherical; bursts check center-to-target collision LoS; pools, summons, and blinks ground-snap up to 4 blocks down; a zone does not. **Spells with no valid landing point refuse before spending a charge.**
 
 | Piece | Kind | Behaviour & Key Tuning |
 |---|---|---|
 | `cantrip:bolt` | Delivery | Non-saved projectile (`cantrip:spell_bolt`), `speed`, `range`, `num_projectiles`, `spread`, `pierce`, `gravity`, `on_hit`; one that leaves the simulation distance is over |
 | `cantrip:line` | Delivery | Instant raycast stopped by collision shapes; hits every entity along `width` in distance order (`range`, `num_targets`) |
 | `cantrip:burst` | Delivery | LoS-checked sphere (`radius`, `range`, `needs_surface`, `who`) |
-| `cantrip:zone` | Delivery | Non-saved ground entity (`cantrip:spell_zone`) pulsing `each_pulse` every `pulse` for `duration` (`radius`, `who`) |
+| `cantrip:zone`, `cantrip:pool` | Delivery | [An area that stays](#zones-and-pools), pulsing `each_pulse` every `pulse` for `duration` (`radius`, `who`), shown by a non-saved entity (`cantrip:spell_zone`, `spell_pool`) |
 | `cantrip:summon` | Delivery | Spawns data-named entity owned by caster within 8 blocks (`num_summons`, `minion_*`, `max_active`) |
 | `cantrip:chain` | Delivery | Trigger/named-effect hop from initial target to nearest enemies within `range` (`targets`, default jump `5`) |
 | `cantrip:blink` | Delivery | Ground-snapped teleport with space check (`range`), firing `cantrip:moved` |
@@ -73,7 +73,17 @@ All targeting resolves server-side from eye/look rays against block collision sh
 | `cantrip:restore_charges` | Effect | Restores spell charges honoring `triggers` recharge permission |
 | `cantrip:outcome`, `modify_hit` | Effect | Runs any Heddle outcome (using Heddle player-action guards for blocks); `modify_hit` adjusts/cancels `hit_pre` |
 
-- **Friendly fire & `#cantrip:spared`:** Harmful areas (`who: "all"` default) hit every living entity in reach—including the caster's pets, summons, and PvP-enabled players—sparing only the caster (unless enabled), invulnerable/creative/spectator entities, and `#cantrip:spared`. Helpful pieces select `who: "allies"` (or `["self", "ally"]`). Spells changing blocks inside a held stint zone trigger Heddle's zone watch; hitting entities (e.g., garden pests) does not.
+### Zones and pools
+
+Two pieces with the same settings, which lie in different places (the author, 2026-12-24: "A zone can be any area, touching the ground or not. A pool always lays on the ground.").
+
+- **A zone** lies where it is laid, in the air or not, and stays there. A cast one lies where its caster looks, as a burst does: in the middle of the creature aimed at, at a block, or at the end of its `range`. One that a trigger or a curio lays lies where the event happened. So a zone always has a place.
+- **A pool** lies on the ground under that place. *Placeholder:* the ground is looked for at most 4 blocks down, as for a summon and a blink; with none so near a cast is refused and costs nothing, and a trigger lays none. A pool stays where it lies if the ground under it is dug away.
+- Both reach every creature within `radius` of their middle, above them too.
+
+### Whom spells reach
+
+- **Friendly fire & `#cantrip:spared`:** Harmful areas (`who: "all"` default) hit every living entity in reach—including the caster's pets, summons, and other players—sparing only the caster (unless enabled), invulnerable/creative/spectator entities, and `#cantrip:spared`. The game refuses their damage to a player where PvP is off, or to a teammate without friendly fire; [a root or a silence holds them all the same](rules-engine.md#settled-by-the-author). Helpful pieces select `who: "allies"` (or `["self", "ally"]`). Spells changing blocks inside a held stint zone trigger Heddle's zone watch; hitting entities (e.g., garden pests) does not.
 - **Summons:** Unified attachment and follow/attack goals; attacks route through Cantrip's damage function; drop no loot, and neither turn nor split into another creature; cap of `8` per player (`max_active` replaces oldest with reason `dismissed`); vanish on owner death, logout, or chunk unload.
 - **Per-dimension battles:** Each dimension maintains its own battle instance so coordinates never collide across levels.
 

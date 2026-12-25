@@ -32,8 +32,9 @@ var CP_STAVES = {
     faces: [['faetouched:s1', 'faetouched:l1'], ['faetouched:s2', 'faetouched:l4'], ['faetouched:s3', 'faetouched:l2'], ['faetouched:s4', 'faetouched:l6']] },
   '2': { frame: 'faetouched:f2', wood: 'faetouched:w2', enchantment: 'faetouched:n1',
     faces: [['faetouched:s1', 'faetouched:l5'], ['faetouched:s2', 'faetouched:l3'], ['faetouched:s3', 'faetouched:l1'], ['faetouched:s5', 'faetouched:l1']] },
-  // The two held spells: S7 is wound up, and has every moment of one effect (Cantrip 0.14.0), S8 is a stream. No glyphs.
-  '3': { frame: 'faetouched:f1', wood: 'faetouched:w1', enchantment: 'faetouched:n1', faces: [['faetouched:s7'], ['faetouched:s8']] }
+  // The two held spells: S7 is wound up, and has every moment of one effect (Cantrip 0.14.0), S8 is a stream. S9 is a zone, which hangs where you
+  // look, in the air too (0.15.0); staff 1's S4 is a pool, on the ground. No glyphs.
+  '3': { frame: 'faetouched:f1', wood: 'faetouched:w1', enchantment: 'faetouched:n1', faces: [['faetouched:s7'], ['faetouched:s8'], ['faetouched:s9']] }
 }
 
 function cpTell(player, text) { player.tell(Text.joinSep(Text.empty(), [Text.of('[Cantrip] ').gold(), Text.of(text).white()])) }

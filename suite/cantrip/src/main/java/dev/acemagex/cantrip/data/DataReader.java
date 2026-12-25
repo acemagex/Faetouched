@@ -95,7 +95,6 @@ public final class DataReader {
 
     private static final Map<String, DataFormat> FORMATS = formats();
 
-    private static final ResourceLocation ZONE = Builtins.id("zone");
     private static final ResourceLocation SLOWNESS = ResourceLocation.withDefaultNamespace("slowness");
     /** The game's Slowness takes 15% of speed a level and stops a creature at the seventh: amplifier 6. */
     private static final int SLOWNESS_STOPS = 6;
@@ -906,7 +905,7 @@ public final class DataReader {
                 throw bad("child list \"" + list + "\" of " + at.call().piece() + " at " + path + " is not open (open: "
                         + (piece == null ? "none" : String.join(", ", piece.openChildren().stream().sorted().toList())) + ")");
             }
-            final boolean inPulse = at.inPulse() || (at.call().piece().equals(ZONE) && list.equals("each_pulse"));
+            final boolean inPulse = at.inPulse() || Builtins.pulses(at.call().piece(), list);
             final JsonArray a = array(calls, "add_children." + path + "|" + list);
             if (a.isEmpty()) {
                 throw bad("add_children." + path + "|" + list + " adds at least one piece");
@@ -922,7 +921,7 @@ public final class DataReader {
         void walk(final Model.PieceCall c, final boolean inPulse, final Map<String, At> out) {
             out.put(c.path(), new At(c, inPulse));
             for (final Map.Entry<String, List<Model.PieceCall>> e : c.children().entrySet()) {
-                final boolean ip = inPulse || (c.piece().equals(ZONE) && e.getKey().equals("each_pulse"));
+                final boolean ip = inPulse || Builtins.pulses(c.piece(), e.getKey());
                 for (final Model.PieceCall kid : e.getValue()) {
                     walk(kid, ip, out);
                 }
@@ -945,7 +944,7 @@ public final class DataReader {
                 throw bad(path + ": no piece " + pid + " (registered: " + String.join(", ", env.pieces().keySet().stream().map(ResourceLocation::toString).sorted().toList()) + ")");
             }
             if (inPulse && Builtins.NOT_IN_PULSES.contains(pid)) {
-                throw bad(path + ": " + pid + " may not run inside a pulse (a status's pulse, a zone's each_pulse, a stream's cast): it leaves something behind or casts, and a pulse spends no budget");
+                throw bad(path + ": " + pid + " may not run inside a pulse (a status's pulse, a zone's or a pool's each_pulse, a stream's cast): it leaves something behind or casts, and a pulse spends no budget");
             }
             final JsonObject settings = o.deepCopy();
             settings.remove("piece");
@@ -956,7 +955,7 @@ public final class DataReader {
                 }
                 settings.remove(list);
                 final JsonArray a = array(o.get(list), path + "." + list);
-                final boolean ip = inPulse || (pid.equals(ZONE) && list.equals("each_pulse"));
+                final boolean ip = inPulse || Builtins.pulses(pid, list);
                 final List<Model.PieceCall> kids = new ArrayList<>();
                 for (int i = 0; i < a.size(); i++) {
                     kids.add(call(a.get(i), path + "/" + list + "/" + i, ip));
@@ -1333,7 +1332,7 @@ public final class DataReader {
             final Model.PieceCall deliver = call(need(o, "deliver"), id + "#deliver", false);
             final EffectPiece<?> piece = env.pieces().get(deliver.piece());
             if (piece.kind() != PieceKind.DELIVERY) {
-                throw bad("\"deliver\" is a delivery (a chain, a zone, a burst), not " + deliver.piece());
+                throw bad("\"deliver\" is a delivery (a chain, a zone, a pool, a burst), not " + deliver.piece());
             }
             final String results = text(need(o, "results"), "results");
             if (!piece.openChildren().contains(results)) {
@@ -1364,7 +1363,7 @@ public final class DataReader {
         Defs.CurioResult curioResult(final ResourceLocation id, final JsonObject o) {
             final Defs.Things items = things(need(o, "items"), "items", env.itemExists(), "item");
             final Defs.NamedEffect effect = effectOf(o);
-            final boolean pulses = effect.deliver().piece().equals(ZONE) && effect.results().equals("each_pulse");
+            final boolean pulses = Builtins.pulses(effect.deliver().piece(), effect.results());
             // Each call's path holds this file's ID, so two results of one effect are two hits to the ledger, never a repeat.
             final List<Model.PieceCall> actions = calls(need(o, "do"), id + "#do/", pulses, "do");
             noSpellToReadFrom(actions, "a curio");

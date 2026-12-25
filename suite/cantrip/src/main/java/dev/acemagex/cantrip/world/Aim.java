@@ -143,7 +143,12 @@ public final class Aim {
         return Optional.empty();
     }
 
-    /** Where an aimed place on the ground is: under what the ray meets, or under its end. */
+    /** Where a spell meant for a place lands (a burst, a zone): a creature's middle, a hair off a block, or the end of the range. */
+    public static Vec3 point(final Level level, @Nullable final Entity shooter, final Vec3 from, final Vec3 dir, final double range) {
+        return ray(level, shooter, from, dir, range, ASSIST).centre();
+    }
+
+    /** Where an aimed place on the ground is (a pool, a summon): under what the ray meets, or under its end. */
     public static Optional<Vec3> place(final Level level, @Nullable final Entity shooter, final Vec3 from, final Vec3 dir, final double range) {
         final Ray r = ray(level, shooter, from, dir, range, ASSIST);
         return ground(level, r.met().isPresent() ? r.met().get().creature().position().add(0, 0.1, 0) : r.centre());

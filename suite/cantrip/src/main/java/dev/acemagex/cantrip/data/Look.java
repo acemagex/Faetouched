@@ -21,9 +21,10 @@ import org.jetbrains.annotations.Nullable;
  */
 public record Look(Map<Moment, Cue> cues, Optional<ResourceLocation> item) {
 
-    /** As it leaves the hand; on its way; where it lands; while a zone lies; when it breaks a creature; while it is wound up. */
+    /** As it leaves the hand; on its way; where it lands; while a zone lies; when it breaks a creature; while it is wound up;
+     *  while a pool lies. */
     public enum Moment {
-        CAST("release"), TRAVEL("flight"), HIT("impact"), ZONE("linger"), BREAK(null), CHARGE("charge");
+        CAST("release"), TRAVEL("flight"), HIT("impact"), ZONE("linger"), BREAK(null), CHARGE("charge"), POOL("linger");
 
         /** Heddle's word for it in an effect file that holds a spell's moments; none for a break, which is no part of the cast. */
         private final @Nullable String part;

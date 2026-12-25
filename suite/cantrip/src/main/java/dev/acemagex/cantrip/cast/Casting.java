@@ -394,6 +394,8 @@ public final class Casting {
                 final Aim.Ray r = Aim.ray(p.level(), p, p.getEyePosition(), p.getLookAngle(), s.range(), Aim.ASSIST);
                 yield r.met().isPresent() || r.block().isPresent();
             }
+            // It lies wherever the look ends, in the air too.
+            case ZONE -> true;
             default -> Aim.place(p.level(), p, p.getEyePosition(), p.getLookAngle(), s.range()).isPresent();
         };
     }
