@@ -3,7 +3,7 @@ title: "Heddle Rules: Vanilla Predicates & Loot Bridge"
 summary: "Using vanilla predicates and number providers inside Heddle rules, plus heddle:rule and heddle:outcome in loot tables."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/rule/**
 depends_on:
@@ -41,7 +41,13 @@ Two bridges, both ways, built on vanilla's own loot machinery: a rule can use a 
 
 **A vanilla condition that reads one of the five parameters that never cross** (`damage_source_properties`, `survives_explosion`, `enchantment_active_check`, the number provider `enchantment_level`, a mod's condition on `block_entity`) **goes beside `heddle:rule` in a loot table, never inside a `predicate` rule**: inside, it is tested without that parameter and answers as vanilla does when it is missing, which differs by condition: `damage_source_properties` answers no; `survives_explosion` answers **yes** (with no explosion, everything survives); `enchantment_active_check` and the number provider `enchantment_level` read it with `getParam`, which throws, so the rule answers as the "vanilla throws" row below says (no, or 0, and an error in the log).
 
-**A tag belongs in a predicate file, never in an inline predicate** that is read as the server starts. The game's tags are not there yet at that moment, so vanilla answers `Missing tag: 'mypack:ground' in 'minecraft:block'` and the file holding the rule is refused (Trellis's plot, a target file's `ground`, B-211, 2026-12-16, on a bare server). Put the condition in `data/mypack/predicate/ground.json` and name it, `"predicate": "mypack:ground"`: predicate files are loaded the way loot tables are, which take a tag's name before its blocks are known.
+**A tag in an inline predicate depends on the mod that reads the file.** Data is read before the game fills its tags, so at a server's first start the lookup the mod gives Heddle decides:
+
+- **`HeddleApi.rules(event.getServerResources().getRegistryLookup())`** (in `AddReloadListenerEvent`) works. It is the lookup the game reads its recipes with: during a load it takes a tag's name, and the tag is filled afterwards. Qualia (since 0.11.1) and Instinct read this way.
+- **`HeddleApi.rules(event.getRegistryAccess())`** does not: vanilla answers `Missing tag: 'mypack:ground' in 'minecraft:block'`, and the file holding the rule is refused. A new tag that comes with a `/reload` is refused the same way. It can look like chance: once a recipe, a loot table or another file of the same load has named the tag, this lookup finds it too.
+- **With the first lookup a misspelled tag is not refused:** it counts as an empty tag, so a test for it is never true (and inside `minecraft:inverted` always true). The game names it in a warning in its log (`Not all defined tags for registry ... are present in data pack`).
+
+**In a pack, a predicate file works with every mod:** put the condition in `data/mypack/predicate/ground.json` and name it, `"predicate": "mypack:ground"`. The game loads those the way it loads loot tables.
 
 How each case answers:
 

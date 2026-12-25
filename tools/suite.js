@@ -25,10 +25,11 @@
 //                                                with what it requires and nothing else (B-124, B-144).
 //                                                --wait: how long each server waits for a slot and for the
 //                                                game to be closed (headless-test.js)
-//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>]
+//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare [--rows]]
 //                                                prove each world fault (rule 8, tools/suite-world.js) is caught
 //                                                by its own row, each in a copy: a console row on a bare server, a
-//                                                test-world row on the pack's server with the copy's suite jars
+//                                                test-world row on the pack's server with the copy's suite jars.
+//                                                --rows: only the clean rows that the faults use, no fault
 //   node tools/suite.js staves [--data <folder>] [--count <n>] [--damage <n>] [--cast <n>] [--charges <n>] [--held <n>] [--effects <n>] [--spent <n>]
 //                                                Cantrip's random-loadout test over a data folder (B-208): random
 //                                                staves of its parts, each fought for ten seconds, and a list, worst
@@ -169,8 +170,8 @@ const SUITE_MODS = [
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Hand and Hearth: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Hand and Hearth: being built, held out of the game until it has a block to work at.
+  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: it has no block yet' },
   // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Helve: being built, held out of the game until a player can use it.
@@ -1479,7 +1480,7 @@ function serverArgs(opts, main, jars) {
   return args;
 }
 
-// The world faults' run (B-169, rule 8; tools/suite-world.js): each fault in a copy of its own, its console rows on a
+// The world faults' run (B-169, rule 8; tools/suite-world.js): each fault alone in one copy of suite/, its console rows on a
 // bare server, its test-world rows on the pack's server (B-179).
 function worldFaults(opts) {
   // headless-test.js refuses while the game runs, as for `server`.
@@ -1631,15 +1632,20 @@ function parseArgs(argv) {
     // B-169: world-faults --mod <id> (one mod's faults) and --only <name prefix>
     else if (argv[i] === '--mod' && opts.command === 'world-faults' && i + 1 < argv.length) opts.mod = argv[++i];
     else if (argv[i] === '--only' && opts.command === 'world-faults' && i + 1 < argv.length) opts.only = argv[++i];
+    // --part <n>/<of>: one of several machines' share; --bare: only the faults whose rows a bare server runs
+    else if (argv[i] === '--part' && opts.command === 'world-faults' && i + 1 < argv.length) opts.part = argv[++i];
+    else if (argv[i] === '--bare' && opts.command === 'world-faults') opts.bareOnly = true;
+    else if (argv[i] === '--rows' && opts.command === 'world-faults') opts.rowsOnly = true;
     else if (argv[i] === '--data' && opts.command === 'staves' && i + 1 < argv.length) opts.data = argv[++i];
     else if (opts.command === 'staves' && argv[i].startsWith('--') && Object.hasOwn(STAVES, argv[i].slice(2)) && i + 1 < argv.length) {
       const name = argv[i].slice(2);
       opts[name] = number(argv[++i], name);
     } else throw new Error(`unknown option ${argv[i]}`);
   }
+  if (opts.rowsOnly && (!opts.bareOnly || opts.only || opts.part)) throw new Error('--rows plants no fault: it takes --bare, and neither --only nor --part');
   if (opts.noBuild && opts.java) throw new Error('--no-build builds nothing, so it takes no --java');
   if (!['build', 'check', 'mutants', 'server', 'world-faults', 'staves', 'install', 'remove', 'status', 'stamp'].includes(opts.command)) {
-    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
+    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare [--rows]]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
   }
   return opts;
 }
@@ -1667,4 +1673,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, SUITE_OPTIONAL, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, asBuilt, jarStamp, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };
+module.exports = { SUITE_MODS, SUITE_IDS, SUITE_LIBRARIES, SUITE_OPTIONAL, FIXTURE_MOD, LIBRARY, STAMP_KEY, MUTANTS, parseVersion, parseRange, inRange, rangeProblems, rangeAbove, workspaceVersions, staleRangeMutants, tableProblems, layoutProblems, withRequirements, sourceTree, asBuilt, jarStamp, compileJarArgs, installedModJar, shippedFiles, shippedProblems, readConstantPool, namedClasses, suiteMentions, tomlDependencies, checkModJar, suiteModOfJar, installedJars, makeMutantCopy, copySuite, serverArgs, installPlan, parseArgs, STAVES };

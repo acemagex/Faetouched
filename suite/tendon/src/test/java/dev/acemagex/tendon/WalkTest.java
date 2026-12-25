@@ -475,6 +475,50 @@ class WalkTest {
     }
 
     @Test
+    void theGroundIsLookedForAsFarAsItsSizeReaches() {
+        // size, how far the ground on its left lies from the floor it stands on, and how far from the floor that sole is wanted
+        for (final double[] c : new double[][] {{0.25, 1, 0}, {0.25, 0.25, 0.25}, {1, 1, 1}, {1, -1, -1}, {4, -4, -4}, {4, 2, 2}}) {
+            final Giant g = new Giant(0, 1.25);
+            g.ownSize = c[0];
+            final Ground ground = (x, z, highest, lowest) -> {
+                final double t = z > 0.5 ? 0 : c[1];
+                return t <= highest && t >= lowest ? t : Double.NaN;
+            };
+            final Vector3d at = new Vector3d(0, 0, 0.5);
+            for (int i = 0; i < 180; i++) {
+                g.animate(0);
+                for (final String b : new String[] {"left_leg", "right_leg", "left_shin", "right_shin", "body"}) {
+                    g.bone(b).updateRotation(0, 0, 0);
+                    g.bone(b).updatePosition(0, 0, 0);
+                }
+                g.fit(i / 60.0, at, YAW, true, true, ground);
+            }
+            final Vector3d left = g.sole("left", at, YAW);
+            final Vector3d right = g.sole("right", at, YAW);
+            assertEquals(c[2], (left.z < right.z ? left : right).y, 0.05 * c[0], "size " + c[0] + ", " + c[1] + " blocks up from its floor");
+            assertEquals(0, (left.z < right.z ? right : left).y, 0.05 * c[0], "size " + c[0] + ", on its floor");
+        }
+    }
+
+    @Test
+    void aSmallOneIsNotDrawnDeepInAStepItHasTaken() {
+        // up half a block at once, which is two of its own: its body trails no further than a big one's would, for its size
+        final double[] most = new double[2];
+        for (int k = 0; k < 2; k++) {
+            final double size = k == 0 ? 0.25 : 1;
+            final Giant g = new Giant(0, 1.25);
+            g.ownSize = size;
+            for (int i = 0; i < 120; i++) {
+                final double floor = i < 60 ? 0 : 2 * size;
+                g.animate(0.5);
+                g.fit(i / 60.0, new Vector3d(0, floor, 0.5), YAW, true, true, (x, z, highest, lowest) -> floor);
+                most[k] = Math.max(most[k], g.walker.lowered() / size);
+            }
+        }
+        assertEquals(most[1], most[0], 0.02, "how far too low it is drawn, in its own blocks");
+    }
+
+    @Test
     void theViewADrawingIsMadeFromDoesNotMatter() {
         final Giant g = new Giant(0, 1.25);
         g.modelSize = 1.5;
