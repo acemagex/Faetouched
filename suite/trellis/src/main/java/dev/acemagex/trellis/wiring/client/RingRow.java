@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.Tile;
 import dev.acemagex.trellis.core.world.GardeningTool;
+import dev.acemagex.trellis.core.world.SeedItem;
 import dev.acemagex.trellis.wiring.RingStage;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -65,6 +67,8 @@ public final class RingRow {
     private static final Tile MID = new Tile(7, 1);
     private static final List<Tile> ROW = IntStream.rangeClosed(3, 11).mapToObj(x -> new Tile(x, MID.z())).toList();
 
+    /** Whether the garden's row by the crosshair would be drawn now. */
+    private static BooleanSupplier barShown;
     private static RingRow running;
     private static boolean made;
     private static int loading;
@@ -90,13 +94,17 @@ public final class RingRow {
     private Runnable each = () -> { };
     /** The view as the ring opened. */
     private Vec3 opened = Vec3.ZERO;
+    /** Whether the ring had come by the second of two quick clicks: before it does, that click is one on the ground. */
+    private boolean came;
 
     private RingRow() {
         final BlockPos here = mc.player.blockPosition();
         corner = new BlockPos(here.getX(), Math.min(here.getY() + 80, mc.level.getMaxBuildHeight() - 20), here.getZ());
     }
 
-    public static void register() {
+    /** @param bar whether the garden's row by the crosshair would be drawn now */
+    public static void register(final BooleanSupplier bar) {
+        barShown = bar;
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> e.getDispatcher().register(Commands.literal("trellisc").then(Commands.literal("ring").executes(c -> {
             begin();
             return 1;
@@ -165,6 +173,8 @@ public final class RingRow {
         then(10, () -> hold(InteractionHand.MAIN_HAND, Mode.MATTOCK));
         nothing();
         pictures();
+        bar();
+        seeds();
         for (int k = 0; k < 4; k++) pick(k);
         for (final double away : new double[] {0.9, 1.5, 2.5, 3.4}) {
             again("two quick clicks, " + away + " from the tile", 5, () -> stand(MID, 0, -away), () -> look(tile(MID)));
@@ -219,6 +229,30 @@ public final class RingRow {
         }
     }
 
+    /** The garden's row by the crosshair makes way for a ring, and is back after it. */
+    private void bar() {
+        final boolean[] shown = new boolean[2];
+        ready(50);
+        then(1, () -> shown[0] = barShown.getAsBoolean());
+        open(() -> stand(MID, 0, -2.2));
+        then(8, () -> shown[1] = barShown.getAsBoolean());
+        click();
+        then(8, () -> {
+            final boolean after = barShown.getAsBoolean();
+            judge("the garden's row is away while a ring is open", shown[0] && !shown[1] && after, () -> "drawn before, during and after the ring: " + shown[0] + ", " + shown[1] + ", " + after);
+        });
+    }
+
+    /** As the game would draw them: a model of its own for each, and a colour. */
+    private void seeds() {
+        then(1, () -> {
+            final List<ItemStack> seeds = server(p -> RingStage.choices(p, corner)).species().stream().map(s -> SeedItem.of(s, 1)).toList();
+            final long shapes = seeds.stream().map(s -> mc.getItemRenderer().getModel(s, mc.level, mc.player, 0)).distinct().count();
+            final long colours = seeds.stream().map(s -> mc.getItemColors().getColor(s, 0)).distinct().count();
+            judge("the four seeds look different", seeds.size() == 4 && shapes == 4 && colours == 4, () -> seeds.size() + " seeds, " + shapes + " shapes, " + colours + " colours");
+        });
+    }
+
     /** A choice looked at and clicked is the one planted, and the click does nothing to the ground behind it. */
     private void pick(final int k) {
         final RingStage.Choices[] offered = new RingStage.Choices[1];
@@ -250,9 +284,9 @@ public final class RingRow {
     private void nothing() {
         ready(50);
         click();
-        then(SOONEST - CLICK, () -> mouse(true));
+        then(SOONEST - CLICK, this::second);
         then(CLICK, () -> mouse(false));
-        then(10, () -> judge("two quick clicks with nothing in the middle leave the ring open", ring().equals("seeds") && grew().isEmpty(), this::found));
+        then(10, () -> judge("two quick clicks with nothing in the middle leave the ring open", came && ring().equals("seeds") && grew().isEmpty(), this::foundAfterTwo));
     }
 
     private void past(final Gait g, final boolean follows, final int apart) {
@@ -290,12 +324,17 @@ public final class RingRow {
             mouse(true);
         });
         then(CLICK, () -> mouse(false));
-        then(apart - CLICK, () -> mouse(true));
+        then(apart - CLICK, this::second);
         then(CLICK, () -> mouse(false));
         then(10, () -> {
             still();
-            judge(name, grew().equals(List.of(MID + " " + last[0])) && ring().isEmpty(), () -> "wanted " + last[0] + "; " + found());
+            judge(name, grew().equals(List.of(MID + " " + last[0])) && ring().isEmpty(), () -> "wanted " + last[0] + "; " + foundAfterTwo());
         });
+    }
+
+    private void second() {
+        came = RingPress.ringOpen();
+        mouse(true);
     }
 
     /** As above: heard each time, the mode would move on by four. */
@@ -461,6 +500,10 @@ public final class RingRow {
 
     private String found() {
         return "found " + grew() + ", the ring open: \"" + ring() + "\"";
+    }
+
+    private String foundAfterTwo() {
+        return found() + (came ? "" : ", and the ring had not come by the second click");
     }
 
     private void judge(final String name, final boolean right, final Supplier<String> why) {

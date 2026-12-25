@@ -51,6 +51,8 @@ neoForge {
 // so that every build compiles it
 tasks.named('check') { dependsOn 'ringClasses' }
 tasks.named('runRing') {
+    // no tick of the game's own is left to end it after a loading error, or in a world that never gets ready
+    timeout = Duration.ofMinutes(25)
     doFirst {
         // a first start would ask about accessibility and wait for an answer
         def options = ringDir.get().file('options.txt').asFile
