@@ -17,6 +17,7 @@ import dev.acemagex.stint.api.InputReturn;
 import dev.acemagex.stint.api.OnFail;
 import dev.acemagex.stint.api.StepSettings;
 import dev.acemagex.stint.api.StepType;
+import dev.acemagex.stint.api.Workpieces;
 import dev.acemagex.stint.data.Defs.ClockDef;
 import dev.acemagex.stint.data.Defs.FinishDef;
 import dev.acemagex.stint.data.Defs.InputDef;
@@ -501,6 +502,8 @@ public final class Readers {
         if (!json.has("name")) return DataResult.success(Optional.empty());
         final String s = string(json.get("name"));
         if (s == null || !Subject.isValidName(s)) return DataResult.error(() -> "\"name\" is 1 to 64 lower-case letters, digits and underscores, not " + json.get("name"));
+        // 0.19.0
+        if (s.equals(Workpieces.PLACED_FROM)) return DataResult.error(() -> "\"name\" is not \"" + s + "\": rules read what a workpiece was placed from by that");
         return DataResult.success(Optional.of(s));
     }
 

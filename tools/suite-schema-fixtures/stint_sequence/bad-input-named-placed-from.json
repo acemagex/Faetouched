@@ -1,0 +1,1 @@
+{ "format": 1, "steps": [ { "id": "a", "type": "mypack:lay", "input": { "item": "minecraft:stick", "count": 1, "name": "placed_from" } } ] }
