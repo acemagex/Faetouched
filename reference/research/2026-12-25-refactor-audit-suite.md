@@ -6,7 +6,7 @@ What the knowledge refactor of 2026-12-20 changed or lost in the suite mods' pag
 
 - **The reference pages came through.** Data formats, rules, scripts and commands live on nearly word for word.
 - **The faults sit in the short pages written new:** each mod's architecture, testing and index page, and the bridge pages. The old contracts, sketches and testing pages went to the archive, and the new pages retell them.
-- **75 changed meanings, 57 useful things lost, 5 questions for you.** 13 of the changed meanings are not the refactor's doing: the old page was wrong already, or the mod moved on later.
+- **75 changed meanings, 58 useful things lost, 5 questions for you.** 13 of the changed meanings are not the refactor's doing: the old page was wrong already, or the mod moved on later.
 - **If you read only five:** 1 (a timed stint does not pause), 2 (gems are not cut by a recipe), 17 (how the Leshy holds a player), 3 (a part called unused that Stint needs) and 31 (what only a real game shows).
 
 **To answer:** the numbers run through the whole report. "Do all but 12 and 40" is enough, and the questions have letters. Every finding told in full has its proposed line in Appendix B.
@@ -61,7 +61,7 @@ Classes: **1** meaning changed, **2** lost, still true and useful, **3** lost, a
 | `ik-mod.md` | 49 KB | archive only | - | 1 | 6 | · | 60 |
 | `state-tree.md` | 71 KB | archive only | - | 3 | 2 | 2 | 90 |
 | `systems-suite-spike.md` | 47 KB | archive only | - | · | 1 | · | 45 |
-| `fixes-candidates.md` | 13 KB | archive only | - | · | · | · | 25 |
+| `fixes-candidates.md` | 13 KB | archive only | - | · | 1 | · | 25 |
 | `unium-port.md` | 19 KB | archive only | - | · | 4 | · | 40 |
 | Tempo README, timed strike | 9.9 KB | archive only | - | 1 | · | · | 26 |
 
@@ -153,7 +153,7 @@ More in Appendix A: 41 to 46 in full, 65 to 111 as a table of small ones.
 
 **35. Streams Reflowing's author forbids reading its code.** The general rule lives in a guide, and `hot-paths.js` keeps such jars closed. But the mod's own page doesn't say it is one of them, and it even gives a figure "inferred from bytecode". `jar.js` doesn't check.<br>Old: playbooks/faetouched-fixes.md. Today: the general rule only: guides/reading-mod-jars.md:69. **→ Put back on its page, and ask whether the bytecode figure should go.**
 
-More in Appendix A: 47 to 64 in full, 112 to 120 as a table of small ones.
+More in Appendix A: 47 to 64 in full, 112 to 121 as a table of small ones.
 
 ### 2c. Questions for you
 
@@ -314,6 +314,7 @@ A star marks the ones that are not the refactor's doing.
 | 118 | How to measure a drawing fix on a server: a control that must be worse, and the same Java for both runs. | playbooks/faetouched-fixes.md | nowhere | put back |
 | 119 | C2ME writes the OpenCL code it generates to `cache/c2me-dfc/cl/`, handy when that add-on fails. | playbooks/faetouched-fixes.md:57 | nowhere | put back |
 | 120 | Chunk data goes out on NeoForge's `Sent` event, not `Watch`. | suite-stint.md:278 | the choice without the reason: stint/docs/architecture.md:59 | leave out: NeoForge's own comment says it |
+| 121 | How to mend the clash of Structure Generation Improver with YUNG's API: take its wrapper off before YUNG's check. Only if the treehouse village keeps `aquifer_override` and a test world shows the fault. | archive/proposals/fixes-candidates.md:83 | the risk without the cure: technical/mods/worldgen/structure_generation_improver.md | put back |
 
 ## Appendix B: proposed lines
 
