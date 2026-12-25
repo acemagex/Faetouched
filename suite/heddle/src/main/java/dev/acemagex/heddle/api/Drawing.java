@@ -188,6 +188,9 @@ public sealed interface Drawing {
      * a sheet that faint still takes its room, so that nothing moves while one fades. Give words in the air a sheet: under a
      * shader pack, thin things vanish there with nothing solid behind them. A text is always fully lit, is seen from its
      * front alone, and lies above every {@link Layer}: {@link #layer} is fixed.
+     *
+     * <p>Do not change a line after handing it over: put a text with other lines. (A line that was appended to shows as it is
+     * now after the next put, and until then perhaps not.)
      */
     record Text(String key, Anchor at, PropPose pose, List<Component> lines, float width, float row, boolean centred, int argb, int backing) implements Drawing {
         public static final int MAX_LINES = 32;

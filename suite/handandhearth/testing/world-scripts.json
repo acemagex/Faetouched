@@ -1,0 +1,3 @@
+[
+  { "id": "handandhearth-scripted", "cmd": "handandhearth test row scripted", "waitFor": "\\[handandhearth-test\\] scripted ok", "failOn": "\\[handandhearth-test\\] scripted FAIL", "timeoutMin": 2 }
+]

@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 111,
   "entries": [
     {
       "id": "draw-in-front",
@@ -121,7 +120,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/bloomery.md",
-      "summary": "Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests."
+      "summary": "Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests."
     },
     {
       "id": "craft-designs",
@@ -158,6 +157,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/grades-in-use.md",
       "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed."
+    },
+    {
+      "id": "leaning-trees-drawn",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Leaning Trees, Drawn (Trial)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/leaning-trees-drawn.md",
+      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve."
     },
     {
       "id": "reusable-patterns",
@@ -242,6 +253,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "summary": "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings."
+    },
+    {
+      "id": "hand-and-hearth",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
     },
     {
       "id": "textiles",
@@ -398,18 +421,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/felling-by-the-lean.md",
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over."
-    },
-    {
-      "id": "hand-and-hearth",
-      "category": "gameplay",
-      "date": "2026-12-23",
-      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand..."
     },
     {
       "id": "builder-guidelines",

@@ -22,6 +22,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `alternate.js` | Two states that take turns within one run (scenes with `repeat`), with the range of the difference. |
 | `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. With `--ticks` the world's long ticks instead. |
 | `pieces.js` | Every piece of a run by itself, with the share of its time inside late frames. For broken rounds, and for a game that stands still. |
+| `pace.js` | How evenly the pictures come, round by round: the small steady stutter that late frames don't show. |
 | `asked.js` | Which code made the world wait for land that wasn't finished, over any number of runs. |
 | `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. It also lays the stops of the whole game that Snag counted beside Java's own log. |
 | `stutter.js` | Whether Snag's list of late pictures holds the ones `perfrecord` measured by the same rule, whether short planted hitches got their right cause, how much stays unknown, and what recording costs. Reads `scenes/snag-stutter.txt`. |
@@ -80,6 +81,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `snag-stutter.txt` | short planted hitches and the small steady stutter at the author's settings, Snag on and off in turns over known land, then new land |
 | `snag-first.txt` | a first full start with the exact jar somebody is about to get |
 | `snag-busy.txt` | a full computer planted six times, with spark's profiler off, for Snag to name |
+| `limits.txt` (written by `make-limits.js`) | the game's frame limit and vsync: both, each alone, neither |
 
 ```bash
 node prototypes/performance/run.js alt-ranks1 prototypes/performance/scenes/ranks.txt --world base --minutes 14

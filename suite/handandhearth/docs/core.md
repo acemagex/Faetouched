@@ -47,7 +47,7 @@ This order is the definition. The jumping below is only a faster way to the same
 
 A stage is **too much** if any dose is over its window, else **too little** if any is under it, else **right**. A dose without a window is always right, and so is a stage without doses.
 
-An empty slot of a station whose process starts by itself begins its first stage before step 1.
+An empty slot of a station whose process starts by itself begins its first stage before step 1. Where nothing lies, work that no file knows any more leaves its slot empty.
 
 ### Why it Always Ends
 
@@ -68,7 +68,7 @@ Between two events every number moves in a straight line. The core works out how
 
 The cost follows the number of events, not the time. A thousand days of sun and night are 2,000 jumps.
 
-`Engine.run` gives back the new state and the **turns**: which slot went from which stage to which, and when. `firstTurn` stops at the first, so a block knows when to wake. `ahead` is for a client: it runs the state it was sent on by itself, as one who is there, and nothing is sent while nothing changes. It always starts from the state that was sent and never from its own result: a client's clock is put back now and then, and each time would be counted again. Where a player sees a chunk the server does not tick, it shows more than has happened until the next look.
+`Engine.run` gives back the new state and the **turns**: which slot went from which stage to which, and when. `firstTurn` stops at the first, so a block knows when to wake. `ahead` is for a client: it runs the state it was sent on by itself, as one who is there, and nothing is sent while nothing changes. It always starts from the state that was sent and never from its own result: a client's clock is put back now and then, and each time would be counted again. `next` says when a slot goes on or comes to stand otherwise, if nothing around the station changes: what a player is told. Where a player sees a chunk the server does not tick, it shows more than has happened until the next look.
 
 ## Acts of a Hand
 
@@ -132,4 +132,4 @@ A gas comes later as one more reading, one more pool, or a dose the station give
 
 ## Not Here
 
-Blocks, shapes, items, drawing, what fills a pool and what a scraped layer gives, hoppers and the station hold. They come with the first hosts.
+Blocks, shapes, items, drawing, what fills a pool, and hoppers are the hosts' ([stacks](stack.md), [surfaces](surface.md)). What a scraped layer gives and the station hold are not built.
