@@ -14,6 +14,7 @@ How Faetouched changes are verified — from automated headless servers and test
 |---|---|
 | [Dev Loop & Author Playtest Rules](dev-loop-and-author-checks.md) | Reload vs restart matrix, reading game/crash logs, the 4 automation rules, the 9 author check-writing rules, and dev instance settings |
 | [Headless Server & Slots](headless-server.md) | Running `tools/headless-test.js`, slots & memory budgets, `--bare`, `--test-world`, `hold`, ID/recipe checks, and runtime traps |
+| [Waiting in Line](waiting-in-line.md) | `tools/line.js`: a job that waits is a file, not a program; being woken, results |
 | [While the Author Plays](while-the-author-plays.md) | What stands still beside Minecraft, and the choice for other heavy games |
 | [Where Jobs Run](where-jobs-run.md) | `tools/jobs.js`: this PC, GitHub or a cloud session; whose result counts, and the switch |
 | [Test Pack Tiers](test-packs.md) | Rules for `light`, `test`, and `full` tiers, `reference/testpack-tiers.json`, running `tools/testpack-list.ps1`, and open tier pins |

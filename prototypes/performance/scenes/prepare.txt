@@ -1,0 +1,70 @@
+# Makes the test world: seed 4242, a Create base, a pen of creatures, a gas hall, and the land around each place and the flight's start.
+# node run.js prepare scenes/prepare.txt --minutes 25 --keep perf_base=base
+world perf_base 4242
+waitworld
+state start
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd time set 6000
+cmd weather clear
+opt maxFps 260
+fly on
+phase base
+cmd tp @s 25 215 -12
+settle 90
+run base.commands
+wait 60
+run base-late.commands
+wait 100
+look 0 35
+wait 100
+state base
+shot base
+phase mobs
+cmd tp @s 420 212 -8
+settle 60
+run mobs.commands
+look 0 30
+wait 200
+state mobs
+shot mobs
+phase gas
+cmd tp @s 795 201 0
+settle 60
+run gas.commands
+wait 20
+cmd gas debug
+wait 200
+cmd tp @s 790 215 -12
+look 0 30
+wait 100
+state gas
+shot gas
+cmd tp @s 775 206 5
+look 180 0
+wait 40
+shot gashall
+phase forest
+goto biomesoplenty:rainforest
+settle 90
+state forest
+look 45 10
+wait 40
+shot forest
+phase nether
+cmd execute in minecraft:the_nether run tp @s 0 100 0
+settle 60
+state nether
+shot nether
+cmd execute in minecraft:overworld run tp @s -300 230 0
+settle 90
+look 90 20
+wait 40
+state flightstart
+shot flightstart
+phase save
+cmd save-all flush
+sleep 5
+leave
+sleep 10
+quit
