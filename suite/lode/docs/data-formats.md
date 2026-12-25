@@ -72,7 +72,8 @@ Any other key is refused, in the file and in `size`, `height` and each host line
   (`#minecraft:enderman_holdable`); it is not a Lode vein block, not in `#lode:not_cover` (empty in Lode; a pack may add
   blocks it wants treated as openings), and not a block generation left to be updated when the chunk starts ticking.
   Air, water, lava, glass, leaves, ice, sand, gravel, dirt and wood are not cover. A host that is not cover itself (sand)
-  can take a vein only where it is wrapped in cover; a host block with a block entity is never taken.
+  never takes a vein while `cover` is 1 or more, and nothing in the log says so: a vein starts only where every face
+  already has cover, and sand has sand beside it. A host block with a block entity is never taken.
 - **The vein block** must be a full opaque block with no fluid that does not fall, melt, hide a silverfish or catch fire
   from lava, and that blocks motion; a file naming another is refused as it is read, and the world does not load, naming
   the file. (The parts of the cover rule that need a place in a world, a block's flammability and the enderman tag, are
