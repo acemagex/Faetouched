@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -37,15 +38,22 @@ class LangTest {
         final Matcher subtitles = KEY.matcher(Files.readString(ASSETS.resolve("sounds.json")));
         while (subtitles.find()) asked.add(subtitles.group(1));
         for (final Word w : Word.values()) asked.add(w.key());
-        // the game names a block, an item and a tag by its ID; a block's item goes by the block's name, and a drawn bow's picture is no item
+        // the game names a block, an item and a tag by its ID; a block's item goes by the block's name, and the picture of a drawn or a tillered bow is no item
         final List<String> blocks = ids(ASSETS.resolve("blockstates"));
         blocks.forEach(id -> asked.add("block.nock." + id));
-        ids(ASSETS.resolve("models/item")).stream().filter(id -> !blocks.contains(id) && !id.matches(".*_pulling_[0-2]")).forEach(id -> asked.add("item.nock." + id));
+        ids(ASSETS.resolve("models/item")).stream().filter(id -> !blocks.contains(id) && !id.matches(".*_(pulling_[0-2]|tillered)")).forEach(id -> asked.add("item.nock." + id));
         ids(DATA.resolve("tags/item")).forEach(id -> asked.add("tag.item.nock." + id));
 
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         asked.removeIf(key -> words.has(key) || key.endsWith(".") && words.keySet().stream().anyMatch(k -> k.startsWith(key)));
         assertEquals(Set.of(), asked);
+    }
+
+    /** "Scraped 1 times": a count stands after its word, where one reads as well as many. */
+    @Test
+    void noWordFollowsACount() throws IOException {
+        final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
+        assertEquals(List.of(), words.entrySet().stream().filter(e -> e.getValue().getAsString().matches(".*%s [a-z]+s\\b.*")).map(Map.Entry::getKey).toList());
     }
 
     private static List<String> ids(final Path folder) throws IOException {

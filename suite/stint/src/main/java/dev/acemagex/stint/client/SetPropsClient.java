@@ -69,17 +69,13 @@ public final class SetPropsClient implements StepClient<SetProps.Place>, SceneLi
     @Override
     public void shown(final ClientStepQuery q) {
         final String key = q.record().identity().asKey();
-        final Minecraft mc = Minecraft.getInstance();
-        final boolean mine = mc.player != null && q.record().holders().contains(mc.player.getUUID());
-        // 0.3.0: every client draws what is asked (the ideal places), the holder alone gets the picks and the ghost
         if (q.step().state() != StepState.PENDING || q.step().shown().isEmpty()) {
-            // told for every set_props step of the record in turn: one that is done or not begun leaves another's scene alone
-            final Open held = open.get(key);
-            if (held == null || !held.step.id().equals(q.step().id())) return;
-            open.remove(key);
-            HeddleClientApi.scenes().remove(SetPropsPicks.SCENE, q.record().identity());
+            forgotten(q);
             return;
         }
+        // 0.3.0: every client draws what is asked (the ideal places), the holder alone gets the picks and the ghost
+        final Minecraft mc = Minecraft.getInstance();
+        final boolean mine = mc.player != null && q.record().holders().contains(mc.player.getUUID());
         final Open o = open.computeIfAbsent(key, k -> new Open());
         o.record = q.record();
         o.step = q.step();
@@ -90,7 +86,11 @@ public final class SetPropsClient implements StepClient<SetProps.Place>, SceneLi
 
     @Override
     public void forgotten(final ClientStepQuery q) {
-        if (open.remove(q.record().identity().asKey()) != null) HeddleClientApi.scenes().remove(SetPropsPicks.SCENE, q.record().identity());
+        // 0.18.0: told of every step of the record: one that is not the step drawn here ends nothing
+        final Open o = open.get(q.record().identity().asKey());
+        if (o == null || !o.step.id().equals(q.step().id())) return;
+        open.remove(q.record().identity().asKey());
+        HeddleClientApi.scenes().remove(SetPropsPicks.SCENE, q.record().identity());
     }
 
     /** Each client tick: the volumes chosen again once the player has moved a block. */
@@ -111,23 +111,28 @@ public final class SetPropsClient implements StepClient<SetProps.Place>, SceneLi
         final Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         final Vec3 eye = mc.player.getEyePosition();
-        final List<BlockPos> members = o.record.members();
-        final List<VeinFaces.FaceRef> faces = new ArrayList<>(VeinFaces.exposed(members, VeinFaces.full(mc.level)));
-        faces.sort(Comparator.comparingDouble(f -> new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F).world().distanceToSqr(eye)));
-        final List<PickVolume> volumes = new ArrayList<>();
         // 0.15.0: with sounding, the attack button taps the rock
         final PickInput input = o.step.shown().map(t -> t.getBoolean("sounding")).orElse(false) ? PickInput.click(PickButton.ATTACK, PickButton.USE) : PickInput.click(PickButton.USE);
-        for (final VeinFaces.FaceRef f : faces) {
-            if (!o.mine || volumes.size() >= Scene.MAX_PICKS) break;
-            volumes.add(new PickVolume(SetPropsPicks.key(f.member(), f.face()), new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F), PropPose.DEFAULT,
-                    new PickShape.Box(new AABB(0, 0, 0, 1, 1 / 64.0, 1)), input));
-        }
+        final List<PickVolume> volumes = o.mine ? volumes(o.record.members(), mc.level, eye, input) : List.of();
         o.volumes = volumes;
         o.builtAt = eye;
         Scene scene = Scene.of(o.record.identity()).withPicks(volumes).withDrawings(ideals(o));
         final Optional<PropLine> ghost = o.mine ? o.ghost.flatMap(at -> ghost(o, at)) : Optional.empty();
         if (ghost.isPresent()) scene = scene.withProps(List.of(ghost.get()));
         HeddleClientApi.scenes().put(SetPropsPicks.SCENE, scene);
+    }
+
+    /** A volume on each open face of the members, nearest the eye first, at most a scene's count. */
+    static List<PickVolume> volumes(final List<BlockPos> members, final net.minecraft.world.level.Level level, final Vec3 eye, final PickInput input) {
+        final List<VeinFaces.FaceRef> faces = new ArrayList<>(VeinFaces.exposed(members, VeinFaces.full(level)));
+        faces.sort(Comparator.comparingDouble(f -> new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F).world().distanceToSqr(eye)));
+        final List<PickVolume> out = new ArrayList<>();
+        for (final VeinFaces.FaceRef f : faces) {
+            if (out.size() >= Scene.MAX_PICKS) break;
+            out.add(new PickVolume(SetPropsPicks.key(f.member(), f.face()), new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F), PropPose.DEFAULT,
+                    new PickShape.Box(new AABB(0, 0, 0, 1, 1 / 64.0, 1)), input));
+        }
+        return out;
     }
 
     /** The ideal places not yet taken (0.3.0, with accuracy scoring), a faint mark each, the same on every client. */

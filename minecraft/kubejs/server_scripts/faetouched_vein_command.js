@@ -4,6 +4,7 @@
 //   /vein ear [size]   a deepslate vein marked at once for the test sequence worked by ear (issue 51), with the spikes and
 //                      a pickaxe to work it. Its target file is only ever begun here: a right-click asks the target files
 //                      in ID order, and vein/deepslate_tin, the live vein's, comes before vein/deepslate_tin_by_ear.
+//   /vein ear tin [size]   the same for the stone vein: one flaw found by ear, one blow, nothing given
 // A vein of a natural shape, grown face to face from the block directly above the head of whoever runs it (for a
 // player, the block holding the top of its box rounded up, so one standing on a slab, a path or snow is never inside
 // it; from a command block or the console, which have no entity, the position's block + 2; `execute positioned` keeps the player, so the player's rule): that block is always the vein's lowest,
@@ -74,8 +75,8 @@ function tinVeinBase(source) {
 }
 
 // Marks the vein at `base` for the player on the test target; null when it began, else why not (a Component).
-var TIN_VEIN_EAR_TARGET = 'faetouched:vein/deepslate_tin_by_ear'
-function tinVeinBeginByEar(player, base) {
+var TIN_VEIN_EAR_TARGETS = { tin: 'faetouched:vein/tin_by_ear', deepslate: 'faetouched:vein/deepslate_tin_by_ear' }
+function tinVeinBeginByEar(player, base, kind) {
   if (!Platform.isLoaded('stint')) return Text.of('Stint is not installed')
   var StintApi = Java.loadClass('dev.acemagex.stint.api.StintApi')
   var Touched = Java.loadClass('dev.acemagex.heddle.api.Touched$Block')
@@ -83,13 +84,13 @@ function tinVeinBeginByEar(player, base) {
   var Vec3 = Java.loadClass('net.minecraft.world.phys.Vec3')
   var Refused = Java.loadClass('dev.acemagex.stint.api.StintStart$Refused')
   var NotThis = Java.loadClass('dev.acemagex.stint.api.StintStart$NotThis')
-  var start = StintApi.stints().begin(player, TinVeinResourceLocation.parse(TIN_VEIN_EAR_TARGET), new Touched(base, Direction.DOWN, Vec3.atCenterOf(base)))
+  var start = StintApi.stints().begin(player, TinVeinResourceLocation.parse(TIN_VEIN_EAR_TARGETS[kind]), new Touched(base, Direction.DOWN, Vec3.atCenterOf(base)))
   if (start instanceof Refused) return start.reason()
   return start instanceof NotThis ? Text.of('The vein could not be marked') : null
 }
 
 ServerEvents.commandRegistry(function (event) {
-  var runEar = function (ctx, size) {
+  var runEar = function (ctx, kind, size) {
     var player = ctx.source.getPlayer()
     if (player == null) { ctx.source.sendFailure(Text.of('/vein ear needs a player to work the vein')); return 0 }
     var base = tinVeinBase(ctx.source)
@@ -97,12 +98,16 @@ ServerEvents.commandRegistry(function (event) {
     if (!level.isInWorldBounds(base)) { ctx.source.sendFailure(Text.of('No room above you for a vein')); return 0 }
     var ItemStack = Java.loadClass('net.minecraft.world.item.ItemStack')
     var give = function (id, n) { player.getInventory().placeItemBackInInventory(new ItemStack(TinVeinRegistries.ITEM.get(TinVeinResourceLocation.parse(id)), n)) }
-    var placed = tinVeinPlace(level, base, 'deepslate', size, new TinVeinRandom())
-    give('faetouched:spike', 4)
-    give('minecraft:iron_pickaxe', 1)
-    var why = tinVeinBeginByEar(player, base)
+    var placed = tinVeinPlace(level, base, kind, size, new TinVeinRandom())
+    if (kind == 'deepslate') {
+      give('faetouched:spike', 4)
+      give('minecraft:iron_pickaxe', 1)
+    }
+    var why = tinVeinBeginByEar(player, base, kind)
     if (why != null) { ctx.source.sendFailure(why); return 0 }
-    ctx.source.sendSystemMessage(Text.of('A deepslate tin vein of ' + placed + ' blocks to work by ear, directly above you, with spikes and a pickaxe. Left-click taps the rock, right-click sets a spike.'))
+    ctx.source.sendSystemMessage(Text.of(kind == 'deepslate'
+      ? 'A deepslate tin vein of ' + placed + ' blocks to work by ear, directly above you, with spikes and a pickaxe. Left-click taps the rock, right-click sets a spike.'
+      : 'A tin vein of ' + placed + ' blocks to work by ear, directly above you. Left-click taps the rock, right-click strikes: one blow takes the vein.'))
     return placed
   }
   var run = function (ctx, kind, size) {
@@ -131,9 +136,13 @@ ServerEvents.commandRegistry(function (event) {
   }
   event.register(kinds(TinVeinCommands.literal('vein').requires(function (src) { return src.hasPermission(2) }))
     .then(TinVeinCommands.literal('ear')
-      .executes(function (ctx) { return runEar(ctx, TIN_VEIN_DEFAULT_SIZE) })
+      .executes(function (ctx) { return runEar(ctx, 'deepslate', TIN_VEIN_DEFAULT_SIZE) })
       .then(TinVeinCommands.argument('size', TinVeinInt.integer(1, TIN_VEIN_MAX_SIZE))
-        .executes(function (ctx) { return runEar(ctx, TinVeinInt.getInteger(ctx, 'size')) }))))
+        .executes(function (ctx) { return runEar(ctx, 'deepslate', TinVeinInt.getInteger(ctx, 'size')) }))
+      .then(TinVeinCommands.literal('tin')
+        .executes(function (ctx) { return runEar(ctx, 'tin', TIN_VEIN_DEFAULT_SIZE) })
+        .then(TinVeinCommands.argument('size', TinVeinInt.integer(1, TIN_VEIN_MAX_SIZE))
+          .executes(function (ctx) { return runEar(ctx, 'tin', TinVeinInt.getInteger(ctx, 'size')) })))))
   // B-206: the old name, kept for one release; it says the new name and places nothing
   var gone = function (ctx) { ctx.source.sendFailure(Text.of('/tinvein is now /vein (the old name is going away in the next release)')); return 0 }
   event.register(TinVeinCommands.literal('tinvein').requires(function (src) { return src.hasPermission(2) })
