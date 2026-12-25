@@ -280,10 +280,10 @@ function buildLlmsTxt(root) {
     if (!sec.items.length) continue;
     out.push(`## ${sec.heading}`);
     out.push('');
+    // An empty line after each entry: git merges no two changes that touch, and most branches change a line here.
     for (const item of sec.items) {
-      out.push(`- [${item.title}](${item.rel})${item.summary ? `: ${item.summary}` : ''}`);
+      out.push(`- [${item.title}](${item.rel})${item.summary ? `: ${item.summary}` : ''}`, '');
     }
-    out.push('');
   }
   return out.join('\n');
 }
@@ -325,8 +325,7 @@ function buildTimeline(root) {
   return JSON.stringify({
     schemaVersion: 1,
     generator: 'tools/gen-docs-index.js',
-    count: entries.length,
-    entries,
+    entries, // no count of them: two branches that each add one would merge to a wrong one
   }, null, 2) + '\n';
 }
 
