@@ -526,7 +526,7 @@ const MUTANTS = [
   { name: '0.15.0 by ear: every blow good', file: JAVA + 'step/Wedges.java',
     from: "return struck - slackest <= s.even() + 1e-9;", to: "return true;", expect: 'EarTest' },
   { name: '0.15.0 by ear: the slackest never looked for', file: JAVA + 'step/Wedges.java',
-    from: "slackest = Math.min(slackest, t);", to: "", expect: 'EarTest' },
+    from: "slackest = Math.min(slackest, t);", to: ";", expect: 'EarTest' },
   { name: '0.15.0 by ear: a ring that climbs past home', file: JAVA + 'step/Wedges.java',
     from: "Math.min(1, tight / s.home())", to: "tight / s.home()", expect: 'EarTest' },
   { name: '0.15.0 by ear: grips all alike', file: JAVA + 'step/Wedges.java',
