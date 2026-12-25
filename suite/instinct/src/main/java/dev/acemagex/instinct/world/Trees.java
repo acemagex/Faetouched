@@ -28,6 +28,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EntityType;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -196,6 +197,12 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         }
         for (final Grown t : byCreature.values()) {
             final Grouped g = kinds.get(t.creature().toString());
+            for (final Tree.State s : t.tree().states.values()) {
+                for (final Tree.TaskSpec k : s.tasks) {
+                    if (!k.type.equals("summon")) continue;
+                    if (g == null || !g.group().kinds().contains(called(k).toString()) || !byCreature.containsKey(called(k))) LOG.warn("Instinct: {} calls in {}, which has no tree, or is in no group with it: nobody comes", t.file(), called(k));
+                }
+            }
             if (g == null) continue;
             for (final String a : attacks(t.tree())) {
                 if (g.group().attack(t.creature().toString(), a) == null) LOG.warn("Instinct: {} asks for its turn to \"{}\", which {} does not name for it: it always has it", t.file(), a, g.file());
@@ -203,6 +210,13 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         }
         groupFiles = read;
         groups = Map.copyOf(kinds);
+    }
+
+    /** The kind of creature that a `summon` calls in, or null where the game has none of that name. */
+    @Nullable
+    private static ResourceLocation called(final Tree.TaskSpec summon) {
+        final ResourceLocation id = ResourceLocation.tryParse(String.valueOf(summon.settings.get("kind")));
+        return id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id) ? id : null;
     }
 
     /** The attacks a tree asks for a turn to. */
@@ -263,6 +277,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         }
         for (final Tree.State s : r.tree().states.values()) {
             for (final Tree.TaskSpec k : s.tasks) {
+                if (k.type.equals("summon") && called(k) == null) faults.add("states." + k.at + ".kind: there is no creature " + k.settings.get("kind") + " in this game");
                 if (!k.type.equals("hit") || k.settings.get("then") == null) continue;
                 HeddleApi.rules(registries).outcome(JsonParser.parseString(Json.write(k.settings.get("then")))).error().ifPresent(e -> faults.add("states." + k.at + ".then: " + e.message()));
             }

@@ -14,6 +14,10 @@
         "snap_end": 10
       }
     },
+    "howl": {
+      "ticks": 24,
+      "marks": {}
+    },
     "gore": {
       "ticks": 30,
       "marks": {

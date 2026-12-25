@@ -36,6 +36,11 @@ public final class Kept {
     boolean loaded;
     final Set<String> told = new LinkedHashSet<>();
     @Nullable UUID caller;
+    /** Who called it in, for one that came by a `summon`; and for how many ticks it stays once they are gone and it hunts nobody. */
+    @Nullable UUID summoner;
+    int stays;
+    /** Ticks for which that has been so. */
+    int idle;
     @Nullable Life life;
 
     /** Memory of nobody has no value to write: its name stands in this list. */
@@ -66,6 +71,10 @@ public final class Kept {
         if (world != null) out.putString("world", world);
         if (!told.isEmpty()) out.put("told", texts(told));
         if (caller != null) out.putUUID("caller", caller);
+        if (summoner != null) {
+            out.putUUID("summoner", summoner);
+            out.putInt("stays", stays);
+        }
         return out;
     }
 
@@ -78,6 +87,8 @@ public final class Kept {
         k.loaded = true;
         for (final Tag t : tag.getList("told", Tag.TAG_STRING)) k.told.add(t.getAsString());
         if (tag.hasUUID("caller")) k.caller = tag.getUUID("caller");
+        if (tag.hasUUID("summoner")) k.summoner = tag.getUUID("summoner");
+        k.stays = tag.getInt("stays");
         return k;
     }
 

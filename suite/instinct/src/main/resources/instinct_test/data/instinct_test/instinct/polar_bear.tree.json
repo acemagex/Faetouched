@@ -32,6 +32,13 @@
     "size": {
       "type": "group_size"
     },
+    "calls": {
+      "type": "told",
+      "word": "call"
+    },
+    "helpers": {
+      "type": "helpers"
+    },
     "howled": {
       "type": "since_call",
       "call": "hunt"
@@ -46,10 +53,42 @@
       },
       "go": [
         {
+          "to": "call",
+          "when": "calls and helpers < 9"
+        },
+        {
           "to": "hunt",
           "when": "has(prey)"
         }
       ]
+    },
+    "call": {
+      "says": "Howls, and calls in ocelots.",
+      "rest": 60,
+      "while": {
+        "pace": "still",
+        "hunts": "prey"
+      },
+      "do": [
+        {
+          "type": "play",
+          "clip": "howl",
+          "call": "hunt"
+        },
+        {
+          "type": "summon",
+          "kind": "minecraft:ocelot",
+          "many": 3,
+          "most": 4,
+          "after": 20,
+          "every": 10,
+          "near": 6,
+          "within": 12,
+          "clear_of": 6,
+          "leave_after": 60
+        }
+      ],
+      "then": "calm"
     },
     "hunt": {
       "says": "Stands and hunts.",

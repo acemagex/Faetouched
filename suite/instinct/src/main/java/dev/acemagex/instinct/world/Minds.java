@@ -58,7 +58,7 @@ public final class Minds {
     private final Supplier<AttachmentType<Kept>> kept;
     final Share ways = new Share(WAYS);
     public final Trees trees = new Trees(this::loaded);
-    final Packs packs = new Packs(ways);
+    final Packs packs;
     /** Types already told of: thinking with the game's Brain, or with goals nothing holds still. */
     private final Set<EntityType<?>> told = new HashSet<>();
     private boolean again;
@@ -70,12 +70,17 @@ public final class Minds {
     public Minds(final Supplier<AttachmentType<Kept>> kept, final Supplier<AttachmentType<Look>> looks) {
         this.kept = kept;
         this.looks = looks;
+        packs = new Packs(ways, trees, kept);
     }
 
     public void register(final IEventBus bus) {
         bus.addListener(AddReloadListenerEvent.class, e -> {
             trees.registries = e.getServerResources().getRegistryLookup();
             e.addListener(trees);
+        });
+        // who was called in does not come back with its land: whoever called it may call again
+        bus.addListener(EventPriority.HIGHEST, false, EntityJoinLevelEvent.class, e -> {
+            if (e.loadedFromDisk() && e.getEntity().hasData(kept) && e.getEntity().getData(kept).summoner != null) e.setCanceled(true);
         });
         bus.addListener(EventPriority.LOWEST, false, EntityJoinLevelEvent.class, e -> {
             if (e.getEntity() instanceof Mob mob && !e.getLevel().isClientSide()) join(mob);

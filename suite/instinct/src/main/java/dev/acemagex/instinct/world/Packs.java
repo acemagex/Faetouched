@@ -16,18 +16,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -72,6 +76,8 @@ final class Packs {
     private final Map<UUID, Held> prey = new HashMap<>();
     private final RandomSource random = RandomSource.create();
     private final Share ways;
+    private final Trees trees;
+    private final Supplier<AttachmentType<Kept>> kept;
     private int now;
     /** Something went wrong: everyone hunts for itself until the files are loaded again. */
     private boolean off;
@@ -80,8 +86,10 @@ final class Packs {
     /** How many groups looked in this tick, for a test. */
     int looks;
 
-    Packs(final Share ways) {
+    Packs(final Share ways, final Trees trees, final Supplier<AttachmentType<Kept>> kept) {
         this.ways = ways;
+        this.trees = trees;
+        this.kept = kept;
     }
 
     // ---- who there is ----
@@ -149,7 +157,8 @@ final class Packs {
         now = t;
         try {
             for (final Member m : List.copyOf(members.values())) {
-                if (m.band == null) join(m);
+                if (m.life.kept.summoner != null && now % SEEKS == 0 && Summons.over(m.life, m.hunts != null, SEEKS)) leaves(m);
+                else if (m.band == null) join(m);
                 else if (now % SEEKS == 0) follow(m);
             }
             for (final Band b : bands) b.whom();
@@ -171,6 +180,13 @@ final class Packs {
             off = true;
         }
         Cost.packs(System.nanoTime() - from);
+    }
+
+    /** One that was called in has nothing left to stay for. */
+    private static void leaves(final Member m) {
+        final Mob mob = m.life.mob;
+        mob.level().broadcastEntityEvent(mob, EntityEvent.POOF);
+        mob.discard();
     }
 
     private Turns turns(final UUID of) {
@@ -236,6 +252,8 @@ final class Packs {
         private int still;
         /** Whether it hunts whom its group does. */
         private boolean with;
+        /** It has just come to a call, and is heard as it joins. */
+        private boolean answers;
         /** The last place it searched a way to, and whether one led there. */
         @Nullable private BlockPos asked;
         private boolean led;
@@ -316,6 +334,30 @@ final class Packs {
             return band == null ? 1 : band.in.size();
         }
 
+        /** How many it has: those of its group, and those that came to its call and still live, wherever they are by now. */
+        int helpers() {
+            int n = 0;
+            for (final Member m : members.values()) if (m != this && (band != null && m.band == band || id.equals(m.life.kept.summoner))) n++;
+            return n;
+        }
+
+        /** Whether creatures of this type would follow it: they have a mind, and its own group names them. */
+        boolean leads(final EntityType<?> type) {
+            final Trees.Grouped of = groups.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+            return of != null && of == groups.get(kind) && trees.of(type) != null;
+        }
+
+        /** One that it called in comes into the world as its own: it keeps to the same land, answers, and does not outlast it by more than so many ticks. */
+        boolean takes(final Mob one, final int stays) {
+            final Kept k = one.getData(kept);
+            k.summoner = id;
+            k.stays = stays;
+            k.home = life.kept.home;
+            if (!life.level().addFreshEntity(one)) return false;
+            if (k.life != null && k.life.member != null) k.life.member.answers = true;
+            return true;
+        }
+
         double lost() {
             final int t = band == null ? -1 : band.pack.lost();
             return t < 0 ? 999 : Math.min(999, t);
@@ -363,6 +405,8 @@ final class Packs {
             m.band = this;
             m.with = false;
             pack.join(m.id, m.kind, spot(m.life.mob.position()));
+            if (m.answers) pack.call(m.id, "answer");
+            m.answers = false;
         }
 
         void leave(final Member m, final boolean died) {

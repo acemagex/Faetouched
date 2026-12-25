@@ -38,6 +38,7 @@
     "my_place": {"gives": "place", "settings": {}, "says": "where that part is to be done"},
     "leader": {"gives": "creature", "settings": {}, "says": "whom it follows; nobody for one that leads or has no group"},
     "group_size": {"gives": "number", "range": [1, 64], "nobody": 1, "settings": {}, "says": "how many its group still has, itself among them"},
+    "helpers": {"gives": "number", "range": [0, 64], "nobody": 0, "settings": {}, "says": "how many it has: those of its group about it, and those that came to its `summon` and still live, however far off; 0 with no group"},
     "leader_lost": {"gives": "number", "unit": "ticks", "rare": true, "range": [0, 999], "nobody": 999, "settings": {}, "says": "ticks since its group's leader died; 999 while it has not"},
     "since_call": {"gives": "number", "unit": "ticks", "range": [0, 999], "nobody": 999, "settings": {"call": "word"}, "says": "ticks since it made this call itself: hunt, answer, cut_off, feint, lost, or an attack's name; 999 at most"},
     "caller": {"gives": "creature", "rare": true, "settings": {}, "says": "who last called it by command, until told otherwise"}
@@ -55,6 +56,7 @@
     "throw": {"ends": false, "settings": {"toward": "place", "at": "mark", "speed": "number", "wall_damage": "number=0"}, "says": "at the mark, lets go of whom it grips, flying toward a place; with none, the way it faces"},
     "float_ahead": {"ends": false, "settings": {"of": "creature", "toward": "place", "by": "number"}, "says": "floats so many blocks ahead of them on their way to a place"},
     "hold_turn": {"ends": false, "can_fail": true, "settings": {"attack": "word"}, "says": "begins this attack in its group's eyes, and gives the turn up as its state ends, however it ends; fails when it is not its turn. With no group it does nothing"},
+    "summon": {"ends": true, "ticks": 40, "settings": {"kind": "word", "many": "number", "most": "number=8", "after": "number=20", "every": "number=10", "near": "number=8", "within": "number=16", "clear_of": "number=8", "leave_after": "number=600"}, "says": "calls in so many creatures of a kind of its group, but no more than make `most` with the `helpers` it has. The first comes `after` ticks, the others `every` so many: from `near` to `within` blocks off where they could walk straight to it, no nearer to a player than `clear_of`, and out of sight if they can. Done when they are there or there is no more room; with no group nobody comes. They are its own: once it is dead or gone and they hunt nobody they leave, `leave_after` ticks later, and they do not come back with their land"},
     "give": {"ends": true, "ticks": 1, "settings": {"outcome": "rule"}, "says": "runs a Heddle outcome once"}
   },
   "aspects": {

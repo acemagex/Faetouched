@@ -37,6 +37,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.animal.Ocelot;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -120,6 +121,12 @@ final class Rows {
         rows.put("pack-alone", this::packAlone);
         rows.put("pack-meet", this::packMeet);
         rows.put("pack-many", this::packMany);
+        rows.put("summon", this::summon);
+        rows.put("summon-not", this::summonNot);
+        rows.put("summon-most", this::summonMost);
+        rows.put("summon-unseen", this::summonUnseen);
+        rows.put("summon-leaves", this::summonLeaves);
+        rows.put("summon-unload", this::summonUnload);
         rows.put("grip-not", this::gripNot);
         rows.put("grip", this::grip);
         rows.put("grip-ends", this::gripEnds);
@@ -1910,6 +1917,195 @@ final class Rows {
             for (final Mob o : ocelots) if (!life(o).member.part().equals("none") || state(o).equals("bite")) had.add(o);
             return had.size() == ocelots.size();
         }, () -> check(looks[0] >= 5, () -> "only " + looks[0] + " looks gave them all a part"));
+    }
+
+    /** A bear that calls in ocelots when told to, and whoever came to it. */
+    private final class Calling {
+        final Plot plot;
+        final List<Mob> came = new ArrayList<>();
+        /** Ticks from the beginning of its call at which they did. */
+        final List<Integer> at = new ArrayList<>();
+        Mob bear;
+        StandIn p;
+        private int now;
+        private int began = -1;
+        private int probes;
+
+        Calling(final Plot plot) {
+            this.plot = plot;
+        }
+
+        /** Somebody is near, so that it thinks in every tick; in creative nobody hunts them. */
+        void begin(final double x, final double of) {
+            bear = plot.put(EntityType.POLAR_BEAR, x);
+            p = plot.join("called upon", of);
+            p.player.setGameMode(GameType.CREATIVE);
+        }
+
+        void call() {
+            minds.tell(bear, "call", true);
+            came.clear();
+            at.clear();
+            now = 0;
+            began = -1;
+        }
+
+        /** Notes who came in this tick. Gives whether its call has begun and is over. */
+        boolean over() {
+            now++;
+            final boolean calls = state(bear).equals("call");
+            if (calls && began < 0) {
+                began = now;
+                minds.tell(bear, "call", false);
+            }
+            final int looked = life(bear).probes - probes;
+            probes += looked;
+            check(looked <= 1, () -> "it looks for " + looked + " places in one tick");
+            final List<Ocelot> next = plot.level.getEntitiesOfClass(Ocelot.class, bear.getBoundingBox().inflate(40), o -> !plot.mobs.contains(o));
+            check(next.size() <= 1, () -> next.size() + " come in one tick");
+            for (final Mob o : next) {
+                plot.mobs.add(o);
+                came.add(o);
+                at.add(now - began);
+                final double far = o.position().distanceTo(bear.position());
+                check(far > 5.5 && far < 12.6, () -> "one comes " + far + " blocks from it, at " + o.position().subtract(plot.at(0)));
+                check(o.distanceTo(p.player) >= 6, () -> "one comes " + o.distanceTo(p.player) + " blocks from a player");
+                check(Math.abs(o.getY() - Y - 1) < 0.01, () -> "one comes at height " + (o.getY() - Y));
+            }
+            return began >= 0 && !calls;
+        }
+    }
+
+    /** It howls, and a moment later they come, one after another, from round about: they answer, follow it, and keep to its land. */
+    private void summon(final Script s) {
+        final Calling c = new Calling(s.plot);
+        s.run(() -> {
+            s.plot.yard(LONG - 1);
+            c.begin(20, 34);
+            c.p.player.setGameMode(GameType.SURVIVAL);
+            c.call();
+        }).when("its call to be over", 120, c::over, () -> {
+            check(c.at.size() == 3 && c.at.get(0) >= 20 && c.at.get(0) <= 23, () -> "they came at " + c.at + " ticks, and three were to come from 20 on");
+            for (int i = 1; i < 3; i++) check(c.at.get(i) - c.at.get(i - 1) >= 10, () -> "they came at " + c.at + " ticks, and were to be 10 apart");
+            check((Double) life(c.bear).senses.read("howled") < 100, () -> "it did not howl");
+        }).after(4, () -> {
+            for (final Mob o : c.came) {
+                check(c.bear.getStringUUID().equals(life(o).senses.read("leader")), () -> "one does not follow it: " + s.plot.say());
+                check((Double) life(o).senses.read("answered") < 100, () -> "one came in silence");
+                check(life(o).kept.home.equals(life(c.bear).kept.home), () -> "one is at home at " + life(o).kept.home + ", and it at " + life(c.bear).kept.home);
+            }
+        }).when("all of them to hunt", 40, () -> c.came.stream().allMatch(o -> state(o).startsWith("hunt") || state(o).equals("bite")), () -> { });
+    }
+
+    /** Nobody comes through a wall, over an edge or right beside a player: with no such place the call is over, and nobody came. */
+    private void summonNot(final Script s) {
+        final Plot plot = s.plot;
+        final Calling c = new Calling(plot);
+        final ResourceLocation file = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/polar_bear.tree.json");
+        s.run(() -> {
+            plot.fill(3, 3, 1, 4, Blocks.STONE); // behind it, nearer than anyone comes
+            c.begin(8, 18);
+            c.call();
+        }).when("its call to be over", 120, c::over, () -> check(c.came.isEmpty(), () -> "one came where there was no room: " + plot.say())).after(65, () -> {
+            look(plot, c.p, 38);
+            c.call();
+        }).when("another call to be over", 120, c::over, () -> {
+            check(!c.came.isEmpty(), () -> "nobody came though the way is free: " + plot.say());
+            final Map<ResourceLocation, String> were = minds.trees.files;
+            final List<String> told = minds.trees.take(with(were, file, were.get(file).replace("minecraft:ocelot", "minecraft:no_such_creature")));
+            minds.trees.take(were);
+            check(told.size() == 1 && told.get(0).contains("no_such_creature"), () -> "a tree that calls in what does not exist was taken: " + told);
+        });
+    }
+
+    /** No more come than make the most it may have, and one that strayed still counts. */
+    private void summonMost(final Script s) {
+        final Plot plot = s.plot;
+        final Calling c = new Calling(plot);
+        s.run(() -> {
+            plot.yard(LONG - 1);
+            c.begin(20, 30);
+            for (int i = 0; i < 2; i++) plot.put(EntityType.OCELOT, plot.at(18).add(0, 0, 4 * i - 2), m -> { });
+        }).after(5, c::call).when("its call to be over", 120, c::over, () -> {
+            check(c.came.size() == 2, () -> c.came.size() + " came to the two it had, and four are the most");
+            place(plot, c.bear, 2);
+            place(plot, c.came.get(0), 39);
+            place(plot, c.came.get(1), 12);
+        }).when("one to have strayed", 60, () -> life(c.bear).senses.read("size").equals(4.0), () -> check(life(c.bear).senses.read("helpers").equals(4.0), () -> "it has " + life(c.bear).senses.read("helpers") + ", one of them far off"))
+                .after(65, c::call).when("another call to be over", 120, c::over, () -> check(c.came.isEmpty(), () -> c.came.size() + " more came: " + plot.say()));
+    }
+
+    /** They come up out of sight where they can. */
+    private void summonUnseen(final Script s) {
+        final Plot plot = s.plot;
+        final Calling c = new Calling(plot);
+        s.run(() -> {
+            plot.yard(LONG - 1);
+            // from where the player stands it hides what lies aside of the bear, and cuts no way from the bear to there
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(21, 1, WIDE / 2 + 3), plot.origin.offset(34, 4, WIDE / 2 + 3))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            c.begin(20, 36);
+            c.call();
+        }).when("the first two to come", 120, () -> {
+            c.p.player.setYRot(90);
+            c.p.player.setYHeadRot(90);
+            c.p.player.setXRot(0);
+            c.over();
+            return c.came.size() >= 2;
+        }, () -> {
+            for (final Mob o : c.came) check(!c.p.player.hasLineOfSight(o), () -> "one came in plain sight, at " + o.position().subtract(plot.at(0)));
+        });
+    }
+
+    /** They stay as long as it lives, and as long as they hunt. After that they leave: sooner where no player sees it, and one that came by itself stays. */
+    private void summonLeaves(final Script s) {
+        final Plot plot = s.plot;
+        final Calling c = new Calling(plot);
+        final Mob[] other = new Mob[1];
+        final int[] n = new int[1];
+        s.run(() -> {
+            plot.yard(LONG - 1);
+            c.begin(20, 32);
+            other[0] = plot.put(EntityType.OCELOT, 18);
+        }).after(5, c::call).when("its call to be over", 120, c::over, () -> check(c.came.size() == 3, () -> "only " + c.came.size() + " came")).after(145, () -> {
+            check(c.came.stream().noneMatch(Entity::isRemoved), () -> "one left though it lives: " + plot.say());
+            c.p.player.setGameMode(GameType.SURVIVAL);
+        }).when("all of them to hunt", 60, () -> c.came.stream().allMatch(o -> state(o).startsWith("hunt") || state(o).equals("bite")), () -> c.bear.discard()).when("150 ticks", 160, () -> {
+            c.p.player.setHealth(c.p.player.getMaxHealth());
+            return ++n[0] >= 150;
+        }, () -> {
+            check(c.came.stream().noneMatch(Entity::isRemoved), () -> "one left in the middle of its hunt: " + plot.say());
+            c.p.player.setGameMode(GameType.CREATIVE);
+            place(plot, c.came.get(0), 37); // behind them
+            place(plot, c.came.get(1), 24);
+            place(plot, c.came.get(2), 27);
+            look(plot, c.p, 32);
+            c.p.player.setYRot(90);
+            c.p.player.setXRot(0);
+        }).after(95, () -> {
+            check(c.came.get(0).isRemoved(), () -> "one that nobody sees is still there: " + plot.say());
+            check(!c.came.get(1).isRemoved() && !c.came.get(2).isRemoved(), () -> "one left before their eyes, or at once: " + plot.say());
+        }).when("the others to leave", 60, () -> c.came.stream().allMatch(Entity::isRemoved), () -> check(!other[0].isRemoved(), () -> "one that nobody called left with them"));
+    }
+
+    /** Their land unloads: it comes back, and they do not. */
+    private void summonUnload(final Script s) {
+        final Plot plot = s.plot;
+        final Calling c = new Calling(plot);
+        final Mob[] other = new Mob[1];
+        s.run(() -> {
+            plot.yard(LONG - 1);
+            c.begin(20, 32);
+            other[0] = plot.put(EntityType.OCELOT, 18);
+        }).after(5, c::call).when("its call to be over", 120, c::over, () -> {
+            check(c.came.size() == 3, () -> "only " + c.came.size() + " came");
+            c.p.leave();
+            plot.players.clear();
+            plot.force(false);
+        }).when("the plot to unload", 2400, () -> !plot.anyLoaded(), () -> { }).after(60, () -> plot.force(true))
+                .when("it to come back", 400, () -> plot.ticking() && plot.level.getEntity(c.bear.getUUID()) != null && plot.level.getEntity(other[0].getUUID()) != null, () -> { }).after(15, () -> {
+            check(plot.level.getEntity(c.bear.getUUID()) != c.bear, () -> "it was only out of sight");
+            for (final Mob o : c.came) check(plot.level.getEntity(o.getUUID()) == null, () -> "one that it called in came back too");
+        });
     }
 
     /** What forty hunters take of the server's time. The bound is a boss's budget each: the design asks a tenth of it. */

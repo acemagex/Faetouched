@@ -91,6 +91,7 @@ final class Senses implements Mind.Source {
         KNOWN.put("my_place", new Sense(1, (l, f, was) -> l.member == null ? null : l.member.place()));
         KNOWN.put("leader", new Sense(1, (l, f, was) -> l.member == null ? null : l.member.leader()));
         KNOWN.put("group_size", new Sense(1, (l, f, was) -> l.member == null ? 1.0 : l.member.size()));
+        KNOWN.put("helpers", new Sense(1, (l, f, was) -> l.member == null ? 0.0 : (double) l.member.helpers()));
         KNOWN.put("leader_lost", new Sense(1, (l, f, was) -> l.member == null ? 999.0 : l.member.lost()));
         KNOWN.put("since_call", new Sense(1, (l, f, was) -> l.member == null ? 999.0 : l.member.since(String.valueOf(f.get("call")))));
         KNOWN.put("rule", new Sense(2, (l, f, was) -> l.senses.rule(l, f)));
