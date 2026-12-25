@@ -23,18 +23,18 @@
         "named_effect", "curio_source", "curio_result", "kind", "type", "species", "resistance_display", "break_display"
       ],
       "names": [
-        "arcane", "area", "blink", "bolt", "break", "break_ended", "break_step", "broken", "burst", "carve_glyph", "cast",
+        "arcane", "area", "blink", "blink_away", "bolt", "break", "break_ended", "break_step", "broken", "burst", "carve_glyph", "cast",
         "cast_time", "chain", "charges", "clear_of_holds", "clear_of_silence", "cooldown", "cut_gem", "damage", "dark",
         "died", "duration", "enchant_staff", "fire", "give_status", "heal", "healed", "hit", "hit_pre", "holy", "hurt", "ice",
         "immobilize", "kill", "knockback", "knows_spell", "learn_spell", "lightning", "line", "make_staff", "max_charges", "minion_damage",
-        "minion_duration", "minion_health", "modify_hit", "moved", "movement", "num_projectiles", "num_summons",
+        "minion_duration", "minion_health", "modify_hit", "moved", "movement", "none", "num_projectiles", "num_summons",
         "num_targets", "outcome", "physical", "poison", "pool", "projectile", "pulse", "radius", "range", "recovery", "remove_status",
         "resistance", "resisted", "restore_charges", "self", "silence", "speed", "staff_takes", "status", "status_applied", "status_ended", "summon",
-        "summon_lost", "summon_made", "ward", "ward_lost", "warded", "zone"
+        "summon_lost", "summon_made", "turn_aside", "ward", "ward_lost", "warded", "zone"
       ],
       "rules": {
-        "why": "those of its names that are Heddle rules, the outcomes, the conditions and the quantities: a creature's tree of Instinct takes them too, as the Leshy's does (data/faetouched/instinct/)",
-        "files": { "instinct": [".tree.json", ".declares.json"] },
+        "why": "those of its names that are Heddle rules, the outcomes, the conditions and the quantities: a creature's tree of Instinct takes them too, as the Leshy's does (data/faetouched/instinct/), and so do Stint's sequences, as the staff's do (data/faetouched/stint/sequence/staff/)",
+        "files": { "instinct": [".tree.json", ".declares.json"], "stint": [".json"] },
         "names": [
           "break_step", "broken", "carve_glyph", "cut_gem", "enchant_staff", "give_status", "knows_spell", "learn_spell",
           "make_staff", "resistance", "restore_charges", "staff_takes"

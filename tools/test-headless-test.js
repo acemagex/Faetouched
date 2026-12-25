@@ -445,6 +445,8 @@ test('modNames: Cantrip\'s lists are the ones its source has (B-212)', () => {
   ];
   const names = new Set([
     ...all(/into\.accept\(id\("([a-z_]+)"\)/g, src('piece/Builtins.java'), 'piece'),
+    ...all(/into\.accept\(Builtins\.id\("([a-z_]+)"\)/g, src('piece/Behaviours.java'), 'behaviour'),
+    ...all(/ResourceLocation NOTHING = ResourceLocation\.fromNamespaceAndPath\("cantrip", "([a-z_]+)"\)/g, src('data/Look.java'), 'word for no sound and no effect'),
     ...all(/= add\("([a-z_]+)"/g, src('engine/StatDef.java'), 'stat'),
     ...all(/([A-Z_]+)/g, /enum EventKind \{([^}]*)\}/.exec(src('engine/Model.java'))[1], 'event').map((s) => s.toLowerCase()),
     ...rules,
