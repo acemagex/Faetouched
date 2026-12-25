@@ -81,6 +81,8 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 - **The thickest trunks,** 3 blocks wide, stand all but upright.
 - **Without Sodium** the game leaves no room around a section: leaves can vanish at the edge of the screen.
 - **A leaf's side against a solid block** is left out, as always, and shows as a gap where the leaf leans away from it.
+- **Earth beside a trunk on a slope** is dark where the trunk leans away from it: it is lit from the trunk's own block.
+- **Water beside a trunk as thick as its block** has no side there, so a thin gap shows where the trunk leans away.
 - **A tree that grows thicker than 10 pixels' radius** can show a seam, a pixel for each step it grew, until the sections above are built again.
 - **Loose twigs** and other plants at its foot do not lean.
 
