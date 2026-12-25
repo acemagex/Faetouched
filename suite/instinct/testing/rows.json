@@ -28,6 +28,7 @@
   {"id":"mind-cross","watches":["instinct/cross","instinct/cross-last","instinct/cross-over"],"cmd":"instinct test cross","waitFor":"\\[instinct-test\\] cross ok","failOn":"\\[instinct-test\\] cross FAIL","timeoutMin":2},
   {"id":"mind-cross-not","watches":["instinct/cross-gives-up","instinct/cross-area","instinct/cross-halt-ends"],"cmd":"instinct test cross-not","waitFor":"\\[instinct-test\\] cross-not ok","failOn":"\\[instinct-test\\] cross-not FAIL","timeoutMin":2},
   {"id":"mind-cross-halt","watches":["instinct/cross-halt"],"cmd":"instinct test cross-halt","waitFor":"\\[instinct-test\\] cross-halt ok","failOn":"\\[instinct-test\\] cross-halt FAIL","timeoutMin":2},
+  {"id":"mind-chase","watches":["instinct/chase"],"cmd":"instinct test chase","waitFor":"\\[instinct-test\\] chase ok","failOn":"\\[instinct-test\\] chase FAIL","timeoutMin":2},
   {"id":"mind-closing","watches":["instinct/closing"],"cmd":"instinct test closing","waitFor":"\\[instinct-test\\] closing ok","failOn":"\\[instinct-test\\] closing FAIL","timeoutMin":2},
   {"id":"mind-hit","watches":["instinct/clip-carries","instinct/hit","instinct/hit-once", "instinct/hit-pushes","instinct/hit-then","instinct/since-struck"],"cmd":"instinct test hit","waitFor":"\\[instinct-test\\] hit ok","failOn":"\\[instinct-test\\] hit FAIL","timeoutMin":2},
   {"id":"mind-hit-not","watches":["instinct/hit-through-nothing","instinct/hit-wide","instinct/carries-no-further"],"cmd":"instinct test hit-not","waitFor":"\\[instinct-test\\] hit-not ok","failOn":"\\[instinct-test\\] hit-not FAIL","timeoutMin":2},

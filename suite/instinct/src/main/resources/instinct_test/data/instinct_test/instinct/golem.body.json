@@ -3,7 +3,8 @@
   "paces": {
     "still": 0,
     "walk": 0.08,
-    "run": 0.2
+    "run": 0.2,
+    "chase": 0.32
   },
   "boxes": {
     "upright": [

@@ -276,6 +276,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "chase",
+      "says": "one who runs away a little slower than a creature runs is caught",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
       "name": "ways-shared",
       "says": "a crowd that sets out at once looks for its ways a few in a tick",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
