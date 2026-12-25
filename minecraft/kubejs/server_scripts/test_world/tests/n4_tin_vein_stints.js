@@ -44,7 +44,7 @@ TEST_WORLD_TESTS['N4'] = {
     }, 'faetouched:vein/tin and faetouched:vein/deepslate_tin load as ore targets')
     e.check('nothing of ours refused', function () {
       var text = String(data.refused())
-      var ours = ['faetouched:vein/tin', 'faetouched:vein/deepslate_tin', 'faetouched:vein/tier1', 'faetouched:vein/tier2', 'faetouched:vein/tier2_traced', 'faetouched:vein/tier2_chiselled', 'faetouched:vein/tier1_plain', 'faetouched:vein/tier2_plain']
+      var ours = ['faetouched:vein/tin', 'faetouched:vein/deepslate_tin', 'faetouched:vein/tier1', 'faetouched:vein/tier2', 'faetouched:vein/tier2_traced', 'faetouched:vein/tier2_chiselled', 'faetouched:vein/tier1_plain', 'faetouched:vein/tier2_plain', 'faetouched:vein/deep_by_ear', 'faetouched:vein/deepslate_tin_by_ear']
       return ours.every(function (id) { return text.indexOf(id) < 0 }) ? true : text
     }, 'neither vein target nor vein sequence is refused')
     e.check('the order', function () {
