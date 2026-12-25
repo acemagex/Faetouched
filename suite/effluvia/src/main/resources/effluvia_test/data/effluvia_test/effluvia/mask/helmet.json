@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "item": "minecraft:leather_helmet",
+  "gases": [
+    "effluvia_test:sinking"
+  ]
+}
