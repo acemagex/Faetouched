@@ -336,11 +336,12 @@ TEST_WORLD_TESTS['C3'] = {
     })
     step(5, 'the study', function () {
       var learned = knows()
+      seen.then = said()                                          // Cantrip says what was learned, so the pack's own word is gone
       delete SM_SAID[String(me.player.getStringUuid())]
       var again = touch(11, Direction.UP)
       var stands = recordAt(11).isPresent()
       if (stands) again += '; ' + trace(11, 'follow', [[0.25, 0.5], [0.75, 0.5]])
-      t.row('the study', !seen.before && learned && (!stands || recordAt(11).isPresent()) && seen.first == 'follow beside it' && said() == 'nothing' ? 'pass' : 'fail', 'S1 known before: ' + seen.before + ', after: ' + learned + '; it says ' + seen.first + ', then ' + said() + '; ' + seen.said.slice(0, 60) + '; again: ' + again.slice(0, 160))
+      t.row('the study', !seen.before && learned && (!stands || recordAt(11).isPresent()) && seen.first == 'follow beside it' && seen.then == 'nothing' && said() == 'nothing' ? 'pass' : 'fail', 'S1 known before: ' + seen.before + ', after: ' + learned + '; it says ' + seen.first + ', then ' + seen.then + ', the second time ' + said() + '; ' + seen.said.slice(0, 60) + '; again: ' + again.slice(0, 160))
     })
 
     // A slot of the bag as the menu numbers it: the three rows first, then the hotbar.
