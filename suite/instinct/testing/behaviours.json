@@ -286,6 +286,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "cross-comes-on",
+      "says": "one that stands while it looks comes on between its looks, and gives up only at the edge",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
       "name": "chase",
       "says": "one who runs away a little slower than a creature runs is caught",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"

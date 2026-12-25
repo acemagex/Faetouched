@@ -975,11 +975,16 @@ final class Rows {
             check(overs[0] == 1 && life(who[0]).stage().equals("none"), () -> "it was told " + overs[0] + " times that it is over, and is in " + life(who[0]).stage());
             minds.call(who[0], null);
             place(plot, who[0], 6);
-            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> {
-                if (ask.clear() < 3) ask.halt();
+            final boolean[] half = new boolean[1];
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> { // each look takes two ticks, in which it stands
+                if (ask.clear() >= 3) return;
+                half[0] = !half[0];
+                if (half[0]) ask.later(true);
+                else ask.halt();
             }, (mob, leg) -> { });
         }).when("it to be calm", 20, () -> state(who[0]).equals("calm"), () -> minds.call(who[0], p[0].player)).when("it to find no way", 300, () -> state(who[0]).equals("there"), () -> {
             check(who[0].getX() - plot.at(0).x < 15, () -> "it is across");
+            check(who[0].getX() - plot.at(0).x > 13.2, () -> "it gave up at " + (who[0].getX() - plot.at(0).x) + ", before the edge");
             asked[0] = life(who[0]).asked;
             check(asked[0] > 3 && asked[0] < 30, () -> "it asked " + asked[0] + " times");
         }).after(60, () -> {
