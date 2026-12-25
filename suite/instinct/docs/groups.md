@@ -38,6 +38,6 @@ The task `summon` brings creatures into the world for whoever does it: `{ "type"
 - **What it may take:** in one tick it looks along one way of 16, and makes one creature. No way is searched for.
 - **They are its own:** each answers as it joins (the group's call `answer`), and its home is that of whoever called it.
 - **The fact `helpers`** counts whom it has: its group, and those that came to its call and still live, however far off. A door that asks `helpers <= 1`, a `rest` on the state and `most` in the task keep calls from piling up.
-- **They leave** once whoever called them is dead or gone and they have hunted nobody for `leave_after` ticks: at the first moment in which no player sees them, at the latest after twice as long. Those that whoever called them outlives stay with it.
+- **They leave** once whoever called them is dead or gone and they have hunted nobody for `leave_after` ticks: at the first moment in which no player sees them, at the latest after twice as long. While their caller lives they stay with it.
 - **They don't come back with their land.** Whoever was called in is gone once it is unloaded; whoever called it may call again.
 - **One howl, not two:** a group calls `hunt` as its hunt begins. A leader that has just called it itself is not heard again, and the others answer.
