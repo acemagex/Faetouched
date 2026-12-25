@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip: shared definitions",
-  "description": "Definitions the kinds' schemas share (suite/cantrip/docs/data-formats.md): IDs, amounts, piece calls, bonuses, resistances, boons and triggers. Not a kind of file.",
+  "description": "Definitions the kinds' schemas share (suite/cantrip/docs/data-formats-spells.md): IDs, amounts, piece calls, bonuses, resistances, boons and triggers. Not a kind of file.",
   "$defs": {
     "id": {
       "type": "string",
