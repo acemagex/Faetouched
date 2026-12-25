@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip wood file",
-  "description": "A wood: data/<namespace>/cantrip/wood/<path>.json. What the log a staff is carved from gives: bonuses, global or on a tag, and resistances for its bearer (suite/cantrip/docs/data-formats.md).",
+  "description": "A wood: data/<namespace>/cantrip/wood/<path>.json. What the log a staff is carved from gives: bonuses, global or on a tag, and resistances for its bearer (suite/cantrip/docs/data-formats-staff-and-curios.md).",
   "type": "object",
   "required": [
     "format",

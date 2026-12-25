@@ -3,8 +3,10 @@ package dev.acemagex.cantrip;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.DataResult;
 import dev.acemagex.cantrip.api.EffectPiece;
 import dev.acemagex.cantrip.api.PieceReadEnv;
+import dev.acemagex.cantrip.api.SpeciesBehaviour;
 import dev.acemagex.cantrip.data.DataReader;
 import dev.acemagex.cantrip.data.ReadEnv;
 import dev.acemagex.cantrip.engine.Pipeline;
@@ -55,6 +57,9 @@ public final class TestEnv {
     /** The pipeline's re-reader over the built-in pieces and {@link #READ_ENV}. */
     public static final Pipeline.Reread REREAD = new Rereader(PIECES::get, READ_ENV);
 
+    /** Cantrip's behaviours, and another mod's that takes any settings: {@code other:hops}. */
+    public static final Map<ResourceLocation, SpeciesBehaviour<?>> BEHAVIOURS = behaviours();
+
     private TestEnv() {
     }
 
@@ -70,13 +75,25 @@ public final class TestEnv {
         return Map.copyOf(m);
     }
 
+    private static Map<ResourceLocation, SpeciesBehaviour<?>> behaviours() {
+        final Map<ResourceLocation, SpeciesBehaviour<?>> m = new HashMap<>();
+        dev.acemagex.cantrip.piece.Behaviours.register(m::put);
+        m.put(ResourceLocation.parse("other:hops"), new SpeciesBehaviour<JsonObject>() {
+            @Override
+            public DataResult<JsonObject> read(final JsonObject settings, final PieceReadEnv env) {
+                return DataResult.success(settings);
+            }
+        });
+        return Map.copyOf(m);
+    }
+
     /** Items, blocks, entity types and mob effects of the {@code minecraft} namespace exist; nothing else does. */
     public static ReadEnv env() {
         return env(1);
     }
 
     public static ReadEnv env(final long generation) {
-        return new ReadEnv(RULES, PIECES, TestEnv::minecraft, TestEnv::minecraft, TestEnv::minecraft, TestEnv::minecraft,
+        return new ReadEnv(RULES, PIECES, BEHAVIOURS, TestEnv::minecraft, TestEnv::minecraft, TestEnv::minecraft, TestEnv::minecraft,
                 id -> !id.getPath().equals("no_such"), generation);
     }
 

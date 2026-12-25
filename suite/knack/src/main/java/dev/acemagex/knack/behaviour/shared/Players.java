@@ -18,6 +18,11 @@ public final class Players {
     private Players() {
     }
 
+    /** A machine's stand-in, which Knack passes over (never under the test switch). */
+    public static boolean standIn(final ServerPlayer player) {
+        return !TEST && player instanceof FakePlayer;
+    }
+
     public static boolean actsFor(final ServerPlayer player) {
         return actsFor(TEST, player instanceof FakePlayer, player.gameMode.getGameModeForPlayer());
     }

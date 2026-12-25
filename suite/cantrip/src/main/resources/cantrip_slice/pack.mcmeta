@@ -1,6 +1,10 @@
 {
   "pack": {
     "pack_format": 48,
-    "description": "Cantrip's vertical slice (test data, loaded only with -Dcantrip.test=true)"
+    "description": "Cantrip's vertical slice (test data, loaded only with -Dcantrip.test=true)",
+    "supported_formats": [
+      34,
+      48
+    ]
   }
 }

@@ -3,6 +3,7 @@ package dev.acemagex.cantrip.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.cantrip.Cantrip;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -37,6 +38,11 @@ public final class CantripEntities {
     /** {@code cantrip:summon}: whose summon a creature is. Saved only so that one that comes back from a save, where no battle
      *  knows it, is seen to be one and taken away. */
     static final Supplier<AttachmentType<UUID>> SUMMON = ATTACHMENTS.register("summon", () -> AttachmentType.builder(() -> new UUID(0, 0)).serialize(OWNER).build());
+
+    /** {@code cantrip:told}: the words a mind that drives the creature was told, and until when. Saved with it, as they are: one
+     *  that was away when its time came is told so as it comes back. */
+    static final Supplier<AttachmentType<Map<String, Long>>> TOLD = ATTACHMENTS.register("told",
+            () -> AttachmentType.<Map<String, Long>>builder(() -> Map.of()).serialize(Told.CODEC).build());
 
     public static void register(final IEventBus modBus) {
         TYPES.register(modBus);
