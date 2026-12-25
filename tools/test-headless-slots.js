@@ -473,6 +473,71 @@ function writeLock(scratch, slot, lock) {
     }
   });
 
+  await test('a call without Gradle is ended at its limit too: a holder whose script sleeps on lets its slot go', () => {
+    const scratch = tmp();
+    fs.writeFileSync(path.join(scratch, '.faetouched-headless'), '');
+    const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
+    const pidFile = path.join(scratch, 'pid');
+    const wait = 'setInterval(() => {}, 1000);';
+    const sleeps = `const c = require('child_process').spawn(process.execPath, ['-e', '${wait}'], { stdio: 'inherit' }); require('fs').writeFileSync(process.argv[1], String(c.pid)); ${wait}`;
+    const before = spawn(process.execPath, ['-e', wait, 'before'], { stdio: 'ignore' }); // begun before the call
+    const deps = { scratch, env: {}, processes: () => [{ pid: process.pid, name: 'node.exe', cmd: 'node C:/x/tools/test-headless-slots.js' }], log: quiet, javaw: () => [], totalmem: () => 31, freemem: () => 20 };
+    try {
+      let lock = null;
+      const t = Date.now();
+      const r = s.withBuildSlot('x', () => {
+        lock = JSON.parse(fs.readFileSync(s.lockFile(scratch, 'build-1'), 'utf8'));
+        return spawnSync(process.execPath, ['-e', sleeps, '--', pidFile], { encoding: 'utf8', timeout: 90000 });
+      }, { ...deps, minutes: 0.05 });
+      assert.ok(Date.now() - t < 80000, 'the limit ended it, not this test');
+      assert.strictEqual(r.timedOut, true);
+      assert.strictEqual(alive(Number(fs.readFileSync(pidFile, 'utf8'))), false, 'what it started is gone too');
+      assert.strictEqual(alive(before.pid), true, 'what was there before the call is left alone');
+      assert.ok(!fs.existsSync(s.lockFile(scratch, 'build-1')), 'the slot is free');
+      assert.ok(Math.abs(Date.parse(lock.until) - t - 3000) < 5000, `the lock says when its time is over: ${lock.until}`);
+    } finally {
+      before.kill();
+    }
+  });
+
+  await test('the limit takes a marked Gradle alone, else what the call began; never the helper, older children or the line\'s runner', () => {
+    const p = (pid, ppid, born, cmd = 'x', name = 'node.exe') => ({ pid, ppid, born, cmd, name });
+    const list = [p(1, 0, 0), p(50, 1, 10), p(51, 50, 20, 'older'), p(52, 50, 30, 'the helper'), p(53, 52, 40, 'lists the processes'), p(54, 50, 35, 'x', 'powershell.exe'), p(55, 54, 36),
+      p(56, 55, 37, 'node C:/x/tools/line.js runner --scratch C:/y'), p(57, 56, 38, 'a job of the line'), p(60, 1, 35, 'a stranger')];
+    const ends = (procs) => s.pastLimit(procs, { tool: 50, slot: 'build-1', me: 52 }).its.map((x) => x.pid);
+    assert.deepStrictEqual(ends(list), [54, 55]);
+    assert.deepStrictEqual(ends([...list, p(58, 54, 39, 'java -Dfaetouched.build=build-1', 'java.exe'), p(59, 58, 40, 'worker', 'java.exe')]), [58, 59]);
+    assert.deepStrictEqual(ends([...list.slice(0, 5), p(61, 50, 36, 'java -Dfaetouched.build=build-12', 'java.exe')]), [61], 'another slot\'s mark is no Gradle of this one, but the call began it');
+    assert.deepStrictEqual(ends(list.slice(0, 5)), []);
+  });
+
+  await test('slots tells a holder that a whole turn waits for it, and everyone who is past its time meanwhile', () => {
+    const scratch = tmp();
+    const now = Date.now();
+    const iso = (min) => new Date(now + min * 60000).toISOString();
+    const tool = (pid, cmd = TOOL, ppid = 1) => ({ pid, ppid, name: 'node.exe', cmd, cpu: pid, born: now - 1e7 });
+    const procs = [tool(40), tool(50, 'node C:/x/place.js'), { ...tool(51, 'powershell -File y.ps1', 50), name: 'powershell.exe' }, tool(52, TOOL, 51), tool(60, 'node C:/x/suite.js'), tool(70)];
+    const build = (slot, toolPid, until, name) => writeLock(scratch, slot, { command: 'build', build: true, tool: name, what: name, toolPid, until });
+    build('build-1', 50, iso(-8), 'place.js');
+    build('build-2', 60, iso(5), 'suite.js');
+    const look = (pid) => s.status(scratch, { processes: () => procs, log: quiet, pid, ...roomy });
+    const yours = /^A WHOLE TURN WAITS FOR YOU: the whole turn of pid 40 \(a client\) can't begin while you hold build-1 \(pid 50\)/m;
+    const late = /^PAST ITS TIME by 8 min, and the whole turn of pid 40 \(a client\) waits for it: build-1: .*place\.js/m;
+    assert.doesNotMatch(look(52), /WHOLE TURN WAITS|PAST ITS TIME/, 'nobody waits');
+    writeLock(scratch, 'build-3', { command: 'whole', whole: 'w', collecting: true, what: 'a client', build: true, toolPid: 40 });
+    assert.match(look(52), yours);
+    assert.match(look(52), late);
+    assert.strictEqual(look(52).match(/PAST ITS TIME/g).length, 1, 'build-2 has time left');
+    assert.doesNotMatch(look(70), yours, 'one that holds nothing is not meant');
+    assert.match(look(70), late);
+    writeLock(scratch, 'build-3', { command: 'whole', whole: 'w', collecting: false, what: 'a client', build: true, toolPid: 40 });
+    assert.doesNotMatch(look(52), /WHOLE TURN WAITS|PAST ITS TIME/, 'the turn has begun: it waits for no one');
+    fs.rmSync(s.lockFile(scratch, 'build-3'));
+    fs.mkdirSync(path.join(scratch, 'slots', 'queue'), { recursive: true });
+    fs.writeFileSync(path.join(scratch, 'slots', 'queue', `whole-${String(now).padStart(15, '0')}-40-abc.json`), JSON.stringify({ id: 'w', toolPid: 40, what: 'a client' }));
+    assert.match(look(52), yours, 'one that has taken nothing yet waits as well');
+  });
+
   await test('a slot folder: libraries hard-linked (or copied) from the install, the EULA line carried, nothing redone', () => {
     const scratch = tmp();
     const lib = path.join(scratch, 'server', 'libraries', 'net', 'neoforged', 'neoforge', '21.1.265');
