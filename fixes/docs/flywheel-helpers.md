@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes: Flywheel's Helper Threads"
-summary: "The trial switch /flywheel_helpers: Flywheel's helper threads as they are, at priority 7, or not used, against hitches over new land, and what was measured."
+summary: "Flywheel's helper threads at priority 7 from every start, against hitches over new land; /flywheel_helpers to compare; and what was measured."
 kind: reference
 status: active
 updated: 2026-12-24
@@ -13,10 +13,10 @@ depends_on:
 
 # Flywheel's Helper Threads (`flywheel_helpers`)
 
-A trial, on the client only (the author's decision, 2026-12-23). The fix arms at every start and changes nothing until the command is used. The choice is forgotten when the game closes.
+On the client only. The helpers run at priority 7 from every start: the author's decision (2026-12-24), once [the proof flight](#the-proof-flight) had confirmed it. The command changes that until the game closes. The log says at every start what is on: `Flywheel has started its helper threads: higher (higher priority). 10 threads, priority 7.`
 
 - **Target:** `flywheel 1.0.6`, nested in Create `6.0.10`.
-- **Turn it off whole:** `flywheel_helpers=false` in `config/faetouched_fixes.properties`, or `-Dfaetouched.fixes.flywheel_helpers=false`. The command is then gone too.
+- **Turn it off for good:** `flywheel_helpers=false` in `config/faetouched_fixes.properties`, or `-Dfaetouched.fixes.flywheel_helpers=false`. The command is then gone too.
 
 ## The Problem
 
@@ -30,8 +30,8 @@ While all processors are busy, Windows can take the processor from a helper that
 
 | Command | What it does |
 |---|---|
-| `/flywheel_helpers flywheel` | As Flywheel has it. Every start begins here. |
-| `/flywheel_helpers higher` | The helpers work as before, at priority 7. |
+| `/flywheel_helpers flywheel` | As Flywheel has it. |
+| `/flywheel_helpers higher` | The helpers work as before, at priority 7. Every start begins here. |
 | `/flywheel_helpers none` | The helpers are not woken. The drawing thread does their work itself. |
 
 With a shader pack on there is nothing to switch: Flywheel turns itself off then (`fell back from 'flywheel:indirect' to 'flywheel:off'` in the log) and the command says that no helper threads have started. A state chosen meanwhile holds once they do.
@@ -57,6 +57,22 @@ Windows knows five steps for Java's ten priorities: 1-2, 3-4, 5-6, 7-8 and 9-10.
 | Load, priority 10 | 1.9 | 0.6 | 0 of 3 |
 
 7 is the lowest priority at which no late frame waited for the lock. The server's long ticks were the same at every priority. The helpers use 1 to 2% of one processor over open land, so raising them takes next to nothing from other threads there.
+
+## The Proof Flight
+
+Two things met in the bad hitches. [spark](https://spark.lucko.me)'s background profiler halted the whole game 100 times a second, and afterwards the helpers, at their low priority, probably got a processor again last, now and then while one of them held the lock. One flight over new land had all four cases in turn, in changing order (2026-12-24): four times 10 seconds each beside eight busy threads, twice 12 seconds each without them. Late frames are those over 50 ms.
+
+| spark's profiler | Helpers | Late, eight busy threads (40 s) | Longest | Late, quiet computer (24 s) | Longest |
+|---|---|---|---|---|---|
+| on | `flywheel` | 218 | 643 ms | 13 | 444 ms |
+| on | `higher` | 4 | 91 ms | 0 | |
+| off | `flywheel` | 2 | 93 ms | 1 | 77 ms |
+| off | `higher` | 0 | | 0 | |
+
+- **Either repair is enough against the bad hitches,** and each covers for the other. The pack has both: spark's profiler is off in its config, and `higher` still protects when somebody starts it.
+- **`higher` helps without spark too, a little.** In two more flights with the profiler off, beside twelve and eight busy threads, 16 frames were late in 152 seconds in `flywheel` and 3 in `higher`. The drawing thread waited for the helpers in 6 of the 16 (58 to 229 ms) and in none of the 3.
+- **The world pays a little on a quiet computer, perhaps.** With spark off, the average tick was 2.5, 3.6 and 2.0 ms longer in `higher` (10.3, 8.3 and 11.5 ms in `flywheel`), and the server still kept its 20 ticks a second. Beside busy threads it was longer once (24.1 against 19.5 ms) and a little shorter four times. The land differed from piece to piece, so this may be chance.
+- **Beside 16 busy threads** the game stands still while spark's profiler runs, in `higher` too.
 
 ## The Test Flights
 
@@ -89,13 +105,14 @@ Memory was short in all four flights (at times 2.0 to 3.1 GB free, least over ne
 
 - **The cause:** with the lock held by another thread, `execute` blocks as Flywheel has it, and returns in the state `none`.
 - **`none`:** all of 10,000 tasks run on the calling thread.
+- **The start:** the class, loaded anew, begins in `higher`.
 - **Switching while it works:** 2,000 frames of 40 tasks, half of them started from inside a task, while another thread changes the state without pause. Each task has run exactly once at each sync point.
 - **Going back:** priorities return to Flywheel's own, and the helpers wake again.
 - **The mixin's places:** the names in its annotations exist in Flywheel's jar, and the wake-up is there exactly once.
 
 ## When Flywheel Changes
 
-A new Flywheel version switches the fix off by itself (`Fix flywheel_helpers skipped`). Retire it once Flywheel wakes its helpers without a lock the drawing thread can wait at, or once the author has decided against it.
+A new Flywheel version switches the fix off by itself (`Fix flywheel_helpers skipped`). Retire it once Flywheel wakes its helpers without a lock the drawing thread can wait at.
 
 ## Sources
 

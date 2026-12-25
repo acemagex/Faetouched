@@ -1,12 +1,13 @@
 ---
 title: Hand and Hearth (Planned Phase 3b/4 Mod)
-summary: Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.
+summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.
 kind: proposal
 status: draft
-updated: 2026-12-22
+updated: 2026-12-23
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
+  - suite/handandhearth/docs/core.md
 relates_to:
   - knowledge/gameplay/factories.md
   - knowledge/gameplay/textiles.md
@@ -16,7 +17,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth` (an empty shell in `suite/handandhearth/`; **no content yet**).
+**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core and its data files ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page; no block exists yet.
 
 ## Capability Boundaries
 
@@ -27,7 +28,7 @@ relates_to:
 
 Blocks use non-ticking block entities settled on chunk load or player/hopper interaction (proven registerable from KubeJS `createCustom` in Phase 0 spike `C1`), declaring geometry/IDs at startup while reloading stages, rates, and rules cleanly:
 
-- **Event-stepping unloaded simulation:** Rather than simple scalar multiplication (which cannot handle 16 competing timers sharing one leaf pool), the core steps from event to event across elapsed time using **doses accumulated inside windows** (`too little`, `right`, `too much`).
+- **Event-stepping unloaded simulation (built):** the core steps from event to event across elapsed time, with **doses accumulated inside windows** (`too little`, `right`, `too much`) and many timers on one shared pool ([the core](../../../suite/handandhearth/docs/core.md)).
 - **Gas-coupled site modes (built against [Effluvia](effluvia.md)):**
   - `settled`: pure elapsed-time catch-up for sky/time/dry processes (seasoning stacks, sealed cementation).
   - `live`: asks for a Heddle [chunk hold](../../../suite/heddle/docs/chunk-holds.md) while running so live gas flow/venting simulates continuously (flax retting emitting `bog_miasma`, fae clams feeding on gas).
