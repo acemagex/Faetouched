@@ -23,7 +23,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -157,8 +156,7 @@ final class Packs {
         now = t;
         try {
             for (final Member m : List.copyOf(members.values())) {
-                if (m.life.kept.summoner != null && now % SEEKS == 0 && Summons.over(m.life, m.hunts != null, SEEKS)) leaves(m);
-                else if (m.band == null) join(m);
+                if (m.band == null) join(m);
                 else if (now % SEEKS == 0) follow(m);
             }
             for (final Band b : bands) b.whom();
@@ -180,13 +178,6 @@ final class Packs {
             off = true;
         }
         Cost.packs(System.nanoTime() - from);
-    }
-
-    /** One that was called in has nothing left to stay for. */
-    private static void leaves(final Member m) {
-        final Mob mob = m.life.mob;
-        mob.level().broadcastEntityEvent(mob, EntityEvent.POOF);
-        mob.discard();
     }
 
     private Turns turns(final UUID of) {

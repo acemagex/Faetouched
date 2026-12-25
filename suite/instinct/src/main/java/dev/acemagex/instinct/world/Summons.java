@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -20,10 +21,12 @@ import org.jetbrains.annotations.Nullable;
 
 /** Creatures that another calls in (docs/groups.md, "Calling others in"): where they come, and when they go again. */
 final class Summons {
-    /** Ways looked along for places, all round whoever calls. Placeholders, both. */
+    /** Ways looked along for places, all round whoever calls. Placeholders, all three. */
     static final int WAYS = 16;
     /** Blocks from which a player may see one come or go. */
     private static final double SEES = 64;
+    /** Ticks between two looks at whether one that was called in may go. */
+    private static final int SEEKS = 20;
 
     private Summons() {
     }
@@ -34,11 +37,13 @@ final class Summons {
      * all its work at once would hold the server up.
      */
     static final class Summon extends Tasks.Running {
-        /** @param off blocks to the nearest player */
-        private record Place(Vec3 at, boolean seen, double off) {
+        /**
+         * @param x and z: the way it lies along, a vector of length 1
+         * @param far blocks from whoever calls
+         * @param again whether one came up along the same way before
+         */
+        private record Place(Vec3 at, double x, double z, double far, boolean again) {
         }
-
-        private static final Comparator<Place> BEST = Comparator.comparing(Place::seen).thenComparing(Comparator.comparingDouble(Place::off).reversed());
 
         private final EntityType<?> kind;
         private final List<Place> places = new ArrayList<>();
@@ -47,6 +52,8 @@ final class Summons {
         private int looked;
         private int came;
         private int due;
+        /** Where one has just come up, or could not: the next may come along the same way, a little nearer. */
+        @Nullable private Place last;
         /** One that is not in the world yet, by whose size and steps the ways are looked along. The next to come. */
         @Nullable private Mob next;
 
@@ -63,32 +70,48 @@ final class Summons {
             if (came >= life.number(settings.get("many"), 1) || life.member.helpers() >= life.number(settings.get("most"), 8)) return Tasks.Ended.DONE;
             if (next == null) next = kind.create(life.level()) instanceof Mob m ? m : null;
             if (next == null) return Tasks.Ended.DONE;
-            if (looked < WAYS) look();
+            if (last != null) {
+                look(last.x(), last.z(), last.far() - Math.max(1, 2 * next.getBbWidth()), true);
+                last = null;
+            } else if (looked < WAYS) {
+                final double turn = (first + 5.0 * looked++ / WAYS) * Math.PI * 2;
+                look(Math.cos(turn), Math.sin(turn), life.number(settings.get("within"), 16), false);
+            }
             if (life.age < due) return null;
-            final Place to = places.stream().min(BEST).orElse(null);
+            final Place to = best();
             if (to == null) return looked < WAYS ? null : Tasks.Ended.DONE;
             places.remove(to);
+            last = to;
             if (comes(next, to.at())) {
                 next = null;
                 came++;
-                places.add(new Place(to.at(), true, 0)); // where there is only one way they come along it one behind the other
                 due = life.age + (int) life.number(settings.get("every"), 10);
             }
             return null;
         }
 
-        /** Along one more way: the farthest it could walk straight from whoever calls, and so back to them. */
-        private void look() {
+        /**
+         * The best place now: out of every player's sight if there is one, and they may have turned round since it was found;
+         * then one along whose way nobody came yet, then the farthest from any player.
+         */
+        @Nullable
+        private Place best() {
+            places.sort(Comparator.comparing(Place::again).thenComparing(Comparator.comparingDouble((Place p) -> off(p.at())).reversed()));
+            for (final Place p : places) if (!seen(life.level(), p.at().add(0, next.getBbHeight() / 2, 0))) return p;
+            return places.isEmpty() ? null : places.getFirst();
+        }
+
+        /** Along one way, so many blocks at the most: the farthest it could walk straight from whoever calls, and so back to them. */
+        private void look(final double x, final double z, final double most, final boolean again) {
+            final double near = life.number(settings.get("near"), 8);
+            if (most < near) return;
             life.probes++;
-            final double turn = (first + 5.0 * looked++ / WAYS) * Math.PI * 2;
-            final double x = Math.cos(turn);
-            final double z = Math.sin(turn);
             final Vec3 from = life.mob.position();
             next.moveTo(from.x, from.y, from.z, 0, 0);
-            final Line.Seen seen = new Ground(next).look(x, z, life.number(settings.get("within"), 16), Line.Steep.NEVER);
-            if (seen.far() < life.number(settings.get("near"), 8)) return;
+            final Line.Seen seen = new Ground(next).look(x, z, most, Line.Steep.NEVER);
+            if (seen.far() < near) return;
             final Vec3 at = new Vec3(from.x + x * seen.far(), seen.y(), from.z + z * seen.far());
-            if (clear(at)) places.add(new Place(at, seen(life.level(), at.add(0, next.getBbHeight() / 2, 0)), off(at)));
+            if (clear(at)) places.add(new Place(at, x, z, seen.far(), again));
         }
 
         /** Whether no player is too near to that place. */
@@ -120,10 +143,24 @@ final class Summons {
     }
 
     /**
+     * After a creature's tick: one that was called in goes once it has nothing left to stay for. It is asked itself and not its
+     * group, for it has none while creatures hunt each for itself. One that a player named or leads by a rope is theirs, and stays for good.
+     */
+    static void go(final Life life) {
+        final Mob mob = life.mob;
+        if (life.kept.summoner == null || mob.tickCount % SEEKS != 0 || !mob.isAlive()) return;
+        if (mob.hasCustomName() || mob.isLeashed()) life.kept.summoner = null;
+        else if (over(life, life.whom(life.held("hunts")) != null, SEEKS)) {
+            mob.level().broadcastEntityEvent(mob, EntityEvent.POOF);
+            mob.discard();
+        }
+    }
+
+    /**
      * Whether one that was called in has nothing left to stay for: whoever called it is dead or gone, and it has hunted nobody
      * for as long as it was to stay. Where a player would see it go it stays as long again.
      */
-    static boolean over(final Life life, final boolean hunts, final int ticks) {
+    private static boolean over(final Life life, final boolean hunts, final int ticks) {
         final Kept k = life.kept;
         k.idle = hunts || life.someone(k.summoner.toString()) != null ? 0 : k.idle + ticks;
         return k.idle > 0 && k.idle >= k.stays && (k.idle >= 2 * k.stays || !seen(life.level(), life.mob.getBoundingBox().getCenter()));
