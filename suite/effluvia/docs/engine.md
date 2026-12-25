@@ -33,7 +33,7 @@ The engine moves gas between cells and carries out its reactions. It names nothi
 2. **Go off,** if a blast has set it alight.
 3. **Thin out:** at its ceiling a rising gas loses a layer. A sinking gas that reaches the bottom of the world is gone.
 4. **React.**
-5. **Stay,** if it is held. When the hold runs out `GasLevel.endHolds` wakes it, which the service calls before each tick; `release` ends a hold at once.
+5. **Stay,** if it is held. When the hold runs out `GasLevel.endHolds` wakes it, which the service calls before each tick; `release` ends a hold at once. Both look at the cell right away, also if it waits for its time to settle by then.
 6. **Trade places** with a different gas ahead that it passes by density.
 7. **Go ahead,** through up to 64 permeable blocks. Into the very next cell it may drift: half goes diagonally.
 8. **Go diagonally ahead,** only along an open path, so gas never slips through a seam between wall and roof.

@@ -166,6 +166,11 @@ public final class GasLevel {
         return cells.read(x, y, z);
     }
 
+    /** The layers of a gas that would go into this cell alone. */
+    public int roomAt(final int x, final int y, final int z, final int gas) {
+        return Math.max(0, roomFor(Pos.of(x, y, z), cellAt(x, y, z), gas));
+    }
+
     /** Where gas put in at a cell goes, in order. */
     LongArrayList cellsToFill(final long pos, final int gas) {
         final LongArrayList cells = new LongArrayList(6);
@@ -332,15 +337,23 @@ public final class GasLevel {
             if (hold.getLongValue() <= now && ticks.test(Pos.chunk(hold.getLongKey()))) {
                 final long pos = hold.getLongKey();
                 all.remove();
-                wakeIfGas(pos, now);
+                goOn(pos, now);
             }
         }
+    }
+
+    /** Has gas that was held looked at now, also if it waits for something far off by now, such as its time to settle. */
+    private void goOn(final long pos, final long now) {
+        if (queue.due(pos, now) > now) {
+            queue.drop(pos);
+        }
+        wakeIfGas(pos, now);
     }
 
     /** Ends a hold early, or cleans up one that ran out, and wakes the gas there. */
     public void release(final int x, final int y, final int z, final long now) {
         heldUntil.remove(Pos.of(x, y, z));
-        wakeIfGas(x, y, z, now);
+        goOn(Pos.of(x, y, z), now);
     }
 
     /** Forgets all that waits, is held or was poured in at a cell. What gas is there stays, asleep until something wakes it. */

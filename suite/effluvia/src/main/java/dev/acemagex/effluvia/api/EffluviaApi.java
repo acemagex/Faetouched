@@ -30,11 +30,17 @@ public final class EffluviaApi {
 
         GasCell cellAt(ServerLevel level, BlockPos pos);
 
+        int roomAt(ServerLevel level, BlockPos pos, String gas);
+
         int move(ServerLevel level, BlockPos from, BlockPos to, int layers);
 
-        void hold(ServerLevel level, BlockPos pos, long until);
+        void hold(ServerLevel level, BlockPos pos, int ticks);
 
         void release(ServerLevel level, BlockPos pos);
+
+        String gasOf(String fluid);
+
+        boolean rises(String gas);
     }
 
     private static volatile Backend backend;
@@ -116,9 +122,21 @@ public final class EffluviaApi {
     }
 
     /**
+     * The layers of a gas that fit into exactly this cell now: none beside another gas, and none into a cell whose gas is on
+     * the move at this moment. What a collector would take is not counted: {@link #move} there and see.
+     *
+     * @throws IllegalArgumentException if Effluvia runs no gas of this id
+     */
+    public static int roomAt(final ServerLevel level, final BlockPos pos, final String gas) {
+        return backend().roomAt(level, pos, gas);
+    }
+
+    /**
      * Moves up to so many layers out of one cell into exactly another, with the value they carry. The two need not touch, and
      * nothing between them is looked at. Unlike {@link #add} it spills into no other cell: what has no room stays where it is.
      * Two gases never trade places. A cell whose gas is on the move at this moment gives nothing and has no room.
+     *
+     * <p>If a {@link #collector} stands at {@code to}, the gas goes into its tank, as far as its filter and the tank let it.
      *
      * @return the layers that moved
      */
@@ -127,18 +145,32 @@ public final class EffluviaApi {
     }
 
     /**
-     * Keeps the gas in a cell from moving by itself until a game time ({@code level.getGameTime()}), as in the current of a
-     * fan. It still reacts, takes in gas, thins out at its ceiling, and can be moved and taken. The hold is on the cell, so gas
-     * that comes there is held as well. Of several holds the longest counts. Afterwards the gas goes on by itself. Holds are
-     * not saved with the world.
+     * Keeps the gas in a cell from moving by itself for so many ticks, as in the current of a fan. It still reacts,
+     * takes in gas, thins out at its ceiling, and can be moved and taken. The hold is on the cell, so gas that comes there is
+     * held as well. Of several holds the one that ends last counts. Then the gas goes on by itself. Holds are not saved with
+     * the world.
      */
-    public static void hold(final ServerLevel level, final BlockPos pos, final long until) {
-        backend().hold(level, pos, until);
+    public static void hold(final ServerLevel level, final BlockPos pos, final int ticks) {
+        backend().hold(level, pos, ticks);
     }
 
     /** Ends every hold on a cell at once, and lets its gas go on. */
     public static void release(final ServerLevel level, final BlockPos pos) {
         backend().release(level, pos);
+    }
+
+    /** The id of the gas that a tank holds as this fluid, or null if Effluvia runs none. */
+    public static String gasOf(final String fluid) {
+        return backend().gasOf(fluid);
+    }
+
+    /**
+     * Whether a gas rises; if not, it sinks.
+     *
+     * @throws IllegalArgumentException if Effluvia runs no gas of this id
+     */
+    public static boolean rises(final String gas) {
+        return backend().rises(gas);
     }
 
     private static Backend backend() {

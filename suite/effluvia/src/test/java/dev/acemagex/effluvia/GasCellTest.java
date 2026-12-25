@@ -10,13 +10,9 @@ import org.junit.jupiter.api.Test;
 class GasCellTest {
 
     @Test
-    void roomIsInAirAndInACellOfTheSameGas() {
-        assertEquals(8, GasCell.OPEN.roomFor("a:steam"));
-        assertEquals(3, GasCell.of("a:steam", 5).roomFor("a:steam"));
-        assertEquals(0, GasCell.of("a:steam", 5).roomFor("a:smoke"));
-        assertEquals(0, GasCell.THROUGH.roomFor("a:steam"));
-        assertEquals(0, GasCell.BLOCKED.roomFor("a:steam"));
+    void aFullCellIsTheEngines() {
         assertEquals(CellAccess.MAX_LAYERS, GasCell.FULL);
+        assertEquals(GasCell.FULL, GasCell.of("a:steam", 8).layers());
     }
 
     @Test

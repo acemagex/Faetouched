@@ -110,6 +110,50 @@ class GasLevelTest {
         assertEquals(1 + 8, room.layers());
     }
 
+    /** A fan's current of five cells over two steps, as a machine makes it: downstream first, every cell held but the last. */
+    @Test
+    void aCurrentCarriesGasAlongAgainstItsRising() {
+        room.write(0, 1, 0, CellAccess.gas(0, 6), CellAccess.AIR);
+        room.write(1, 1, 0, CellAccess.gas(0, 2), CellAccess.AIR);
+        for (int now = 1; now <= 20; now++) {
+            level.endHolds(chunk -> true, now);
+            if (now % 10 == 1) {
+                for (int x = 3; x >= 0; x--) {
+                    level.move(Pos.of(x, 1, 0), Pos.of(x + 1, 1, 0), 8, now);
+                    level.hold(x, 1, 0, now + 12);
+                }
+            }
+            engine.tick(List.of(level), now);
+        }
+        assertEquals(CellAccess.gas(0, 6), room.read(2, 1, 0));
+        assertEquals(CellAccess.gas(0, 2), room.read(3, 1, 0));
+        assertEquals(8, room.layers());
+        for (int now = 21; now <= 40; now++) {
+            level.endHolds(chunk -> true, now);
+            engine.tick(List.of(level), now);
+        }
+        assertEquals(CellAccess.AIR, room.read(2, 1, 0), "the fan has stopped, and its gas hangs still");
+        assertEquals(CellAccess.AIR, room.read(3, 1, 0));
+        assertEquals(8, room.layers());
+    }
+
+    @Test
+    void theRoomInACellIsForItsOwnGas() {
+        final GasLevel two = level(new Gas("steam", true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0),
+                new Gas("smoke", true, -100, 1, 0, Gas.NO_CEILING, Map.of(), 0));
+        room.write(0, 1, 0, CellAccess.gas(0, 5), CellAccess.AIR);
+        room.write(2, 1, 0, CellAccess.BLOCKED, CellAccess.AIR);
+        assertEquals(3, two.roomAt(0, 1, 0, 0));
+        assertEquals(0, two.roomAt(0, 1, 0, 1));
+        assertEquals(8, two.roomAt(1, 1, 0, 1));
+        assertEquals(0, two.roomAt(2, 1, 0, 0));
+        room.told = () -> {
+            room.told = null;
+            assertEquals(0, two.roomAt(0, 1, 0, 0), "room in a cell that is about to be written over");
+        };
+        two.move(HERE, THERE, 5, 1);
+    }
+
     @Test
     void gasIsMovedOnlyWhereItCanBe() {
         final GasLevel two = level(new Gas("steam", true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0),
@@ -191,6 +235,26 @@ class GasLevelTest {
         assertEquals(1, level.queued(), "the gas waits, and the air does not");
         engine.tick(List.of(level), 20);
         assertFalse(room.read(0, 1, 0) >= 0, "it stayed when its hold had run out");
+    }
+
+    /** A full cell of a gas that settles waits a long time for it, and a waiting cell keeps its place in the queue. */
+    @Test
+    void settlingGasGoesOnWhenItsHoldEnds() {
+        for (final boolean early : new boolean[] {true, false}) {
+            final GasLevel dew = level(new Gas("dew", false, 600, 1, 0, Gas.NO_CEILING, Map.of(), 5000));
+            room.write(0, 9, 0, CellAccess.gas(0, 8), CellAccess.AIR);
+            dew.hold(0, 9, 0, 20);
+            dew.wake(0, 9, 0, 1);
+            engine.tick(List.of(dew), 1);
+            assertEquals(5001, dew.dueAt(0, 9, 0, -1), "it does not wait to settle");
+            if (early) {
+                dew.release(0, 9, 0, 20);
+            } else {
+                dew.endHolds(chunk -> true, 20);
+            }
+            engine.tick(List.of(dew), 20);
+            assertEquals(CellAccess.AIR, room.read(0, 9, 0), "it hangs still until it would settle");
+        }
     }
 
     @Test

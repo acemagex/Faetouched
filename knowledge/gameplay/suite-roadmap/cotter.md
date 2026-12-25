@@ -85,11 +85,11 @@ Effluvia's `EffluviaApi` has a call for each thing a fan does. Cotter lists Effl
 
 | Needed | Call | Why not the older ones |
 |---|---|---|
-| What a cell is: gas, open, let through, or blocked | `cellAt`, which gives a `GasCell`; its `roomFor` says how many layers fit | `gasAt` answers null for a wall and for air |
+| What a cell is: gas, open, let through, or blocked | `cellAt`, which gives a `GasCell`; `roomAt` says how many layers of a gas fit | `gasAt` answers null for a wall and for air |
 | Move so many layers into exactly this cell, with their grade | `move`, over any distance; it wakes what the gas's going frees | `add` spills to the sides |
-| Hold a cell until a time, and let it go | `hold` and `release`. A hold that runs out lets the gas go on by itself, so a fan whose chunk unloads leaves nothing hanging | A current overrides rising and sinking |
+| Hold a cell for so many ticks, and let it go | `hold` and `release`. A hold that runs out lets the gas go on by itself, so a fan whose chunk unloads leaves nothing hanging | A current overrides rising and sinking |
 
-**Collectors, proposed by Effluvia's side:** a fifth call, `collect(level, from, collector, layers)`, takes layers out of a cell into a collector and says how many went. The collector's filter and tank decide, as at its own turn. Cotter asks the collectors in its round, then moves the rest to the open faces. The kinetic gas vent stays a Multiblocked2 machine; one of our own (piece CC-2) is optional and no part of this design.
+**A nozzle hands gas to a collector** with `move` as well: with a collector at the target the gas goes into its tank, as far as its filter and the tank let it, and `move` says how much. To gas a collector is a blocked cell, so the nozzle tries its blocked outlets first, in turn, and then the open ones. A pipe's fill can't stand in for this: it goes past the filter. The kinetic gas vent stays a Multiblocked2 machine; one of our own (piece CC-2) is optional and no part of this design.
 
 ## Rules for patching Create
 
@@ -103,7 +103,7 @@ Create compiles from Maven (`maven.modrinth:LNytGWDc:UjX6dr61`, the same file as
 |---|---|---|
 | `0.1.0` | Create on the compile path, open pipe ends | Nothing |
 | `0.2.0` | The patching rules and their breaks, the five hooks | Nothing |
-| `0.3.0` | Fans and nozzles | The call for collectors above |
+| `0.3.0` | Fans and nozzles | Nothing |
 
 - **Built pieces:** their tests are listed in [grades](../../../suite/cotter/docs/grades.md#tests) and [pipe ends](../../../suite/cotter/docs/pipe-ends.md#tests). GitHub's server jobs run the rows and the planted faults, since Create comes from Maven.
 - **Not shown by a row yet:** a crafting recipe in a running mixer, a basin whose tanks are full, and a restart of the server between two steps of an assembly. Plain tests hold the sums behind the last two.

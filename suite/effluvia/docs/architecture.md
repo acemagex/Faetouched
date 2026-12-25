@@ -17,8 +17,8 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 | Package | Holds |
 |---|---|
-| `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, `collector`, `blankFilter` and `imprintedFilter` make the [gear](gear.md), and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file. For another mod's fans: `cellAt` says what a cell is (`GasCell`), `move` puts gas into exactly one cell, `hold` and `release` keep it there |
-| `compat/kubejs/` | The object `Effluvia` in server scripts, with those four; its [typings](../typings/effluvia.d.ts) |
+| `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, `collector`, `blankFilter` and `imprintedFilter` make the [gear](gear.md), and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file. For fans, nozzles and vents: `cellAt` says what a cell is (`GasCell`), `roomAt` how much fits, `move` puts gas into exactly one cell or a collector, `hold` and `release` keep it in place, `gasOf` names the gas of a tank's fluid, `rises` says which way it goes |
+| `compat/kubejs/` | The object `Effluvia` in server scripts: the same calls on gas, with nothing but numbers and strings; its [typings](../typings/effluvia.d.ts) |
 | `compat/qualia/` | Qualia's [values of gas](values.md), loaded only with Qualia |
 | `compat/jade/`, `compat/emi/`, `guide/` | The [lines and pages](viewers.md) of Jade and EMI, loaded only with those mods, and what the pages say |
 | `cloud/` | The block, its face hiding (`CloudFaces`), the wakes it gives (`Wakes`) and whom it tells of who is inside (`Insides`) |

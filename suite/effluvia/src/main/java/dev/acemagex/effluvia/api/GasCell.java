@@ -17,7 +17,7 @@ public record GasCell(Kind kind, String gas, int layers) {
         GAS,
         /** It holds no gas, but gas passes straight through it: a block of the tag {@code effluvia:permeable}. */
         THROUGH,
-        /** Gas neither enters nor passes. A chunk that does not tick is blocked too, whatever is there. */
+        /** Gas neither enters nor passes. So is a collector, and whatever is in a chunk that does not tick. */
         BLOCKED
     }
 
@@ -37,10 +37,5 @@ public record GasCell(Kind kind, String gas, int layers) {
 
     public static GasCell of(final String gas, final int layers) {
         return new GasCell(Kind.GAS, gas, layers);
-    }
-
-    /** The layers of a gas that would still go in here. */
-    public int roomFor(final String id) {
-        return kind == Kind.OPEN ? FULL : id.equals(gas) ? FULL - layers : 0;
     }
 }

@@ -8,13 +8,16 @@ import dev.acemagex.effluvia.engine.CellAccess;
 import dev.acemagex.effluvia.engine.Pos;
 import dev.acemagex.effluvia.gear.BlankFilterItem;
 import dev.acemagex.effluvia.gear.CollectorBlock;
+import dev.acemagex.effluvia.gear.CollectorEntity;
 import dev.acemagex.effluvia.gear.ImprintedFilterItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** The api over the running gas. The definitions are asked for before the level: that takes up a new data load. */
 public record ApiBackend(GasService service) implements EffluviaApi.Backend {
@@ -65,11 +68,14 @@ public record ApiBackend(GasService service) implements EffluviaApi.Backend {
     }
 
     @Override
+    public int roomAt(final ServerLevel level, final BlockPos pos, final String gas) {
+        final int number = number(gas);
+        return service.of(level).roomAt(pos.getX(), pos.getY(), pos.getZ(), number);
+    }
+
+    @Override
     public int add(final ServerLevel level, final BlockPos pos, final String gas, final int layers) {
-        final int number = service.definitions().gasIndex(gas);
-        if (number < 0) {
-            throw new IllegalArgumentException("Effluvia runs no gas " + gas);
-        }
+        final int number = number(gas);
         return layers - service.of(level).add(pos.getX(), pos.getY(), pos.getZ(), number, layers, level.getGameTime());
     }
 
@@ -82,19 +88,46 @@ public record ApiBackend(GasService service) implements EffluviaApi.Backend {
     @Override
     public int move(final ServerLevel level, final BlockPos from, final BlockPos to, final int layers) {
         service.definitions();
-        return service.of(level).move(Pos.of(from.getX(), from.getY(), from.getZ()), Pos.of(to.getX(), to.getY(), to.getZ()), layers, level.getGameTime());
+        final long source = Pos.of(from.getX(), from.getY(), from.getZ());
+        final int moved = service.of(level).move(source, Pos.of(to.getX(), to.getY(), to.getZ()), layers, level.getGameTime());
+        if (moved > 0) {
+            return moved;
+        }
+        final BlockState there = ReadyBlocks.at(level, to);
+        return there != null && there.hasBlockEntity() && level.getBlockEntity(to) instanceof final CollectorEntity collector
+                ? collector.draw(level, source, layers) : 0;
     }
 
     @Override
-    public void hold(final ServerLevel level, final BlockPos pos, final long until) {
+    public void hold(final ServerLevel level, final BlockPos pos, final int ticks) {
         service.definitions();
-        service.of(level).hold(pos.getX(), pos.getY(), pos.getZ(), until);
+        service.of(level).hold(pos.getX(), pos.getY(), pos.getZ(), level.getGameTime() + ticks);
     }
 
     @Override
     public void release(final ServerLevel level, final BlockPos pos) {
         service.definitions();
         service.of(level).release(pos.getX(), pos.getY(), pos.getZ(), level.getGameTime());
+    }
+
+    @Override
+    public String gasOf(final String fluid) {
+        final ResourceLocation id = ResourceLocation.tryParse(fluid);
+        final int number = id == null ? -1 : service.fluids().indexOf(BuiltInRegistries.FLUID.getOptional(id).orElse(null));
+        return number < 0 ? null : service.definitions().gases().get(number).id();
+    }
+
+    @Override
+    public boolean rises(final String gas) {
+        return service.definitions().gases().get(number(gas)).motion().rising();
+    }
+
+    private int number(final String gas) {
+        final int number = service.definitions().gasIndex(gas);
+        if (number < 0) {
+            throw new IllegalArgumentException("Effluvia runs no gas " + gas);
+        }
+        return number;
     }
 
     private int cell(final ServerLevel level, final BlockPos pos) {

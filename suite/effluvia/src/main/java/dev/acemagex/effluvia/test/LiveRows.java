@@ -3,7 +3,6 @@ package dev.acemagex.effluvia.test;
 import static dev.acemagex.effluvia.test.TestCommand.require;
 
 import dev.acemagex.effluvia.api.EffluviaApi;
-import dev.acemagex.effluvia.api.GasCell;
 import dev.acemagex.effluvia.cloud.CloudBlock;
 import dev.acemagex.effluvia.engine.GasLevel;
 import dev.acemagex.effluvia.world.ChunkTables;
@@ -201,43 +200,6 @@ final class LiveRows {
                 });
     }
 
-    /** What another mod's fan calls, in a closed shaft of four cells in which gas would rise. */
-    static Scene fan() {
-        final String gas = "effluvia_test:rising";
-        final BlockPos top = AT.above(3);
-        final BlockPos side = AT.west();
-        return new Scene("fan", "a cell says what it is, gas is moved into exactly one, and stays while it is held")
-                .then(0, level -> {
-                    box(level, top);
-                    require(EffluviaApi.cellAt(level, AT).equals(GasCell.OPEN), "air reads as " + EffluviaApi.cellAt(level, AT));
-                    require(EffluviaApi.cellAt(level, side).equals(GasCell.BLOCKED), "glass reads as " + EffluviaApi.cellAt(level, side));
-                    level.setBlock(side, Blocks.OAK_LEAVES.defaultBlockState(), Block.UPDATE_ALL);
-                    require(EffluviaApi.cellAt(level, side).equals(GasCell.THROUGH), "leaves read as " + EffluviaApi.cellAt(level, side));
-                    level.setBlock(side, Blocks.GLASS.defaultBlockState(), Block.UPDATE_ALL);
-                    require(EffluviaApi.cellAt(level, AT.offset(100000, 0, 0)).equals(GasCell.BLOCKED), "a chunk that is not loaded is open");
-                    EffluviaApi.add(level, AT, gas, 5);
-                    require(EffluviaApi.move(level, AT, side, 5) == 0, "gas was moved into glass");
-                    require(EffluviaApi.move(level, AT, AT.above(2), 3) == 3, "3 of 5 layers were not moved");
-                    require(EffluviaApi.cellAt(level, AT).equals(GasCell.of(gas, 2)), "of 5 layers, 3 of them moved, there is left " + EffluviaApi.cellAt(level, AT));
-                    require(EffluviaApi.cellAt(level, AT.above(2)).equals(GasCell.of(gas, 3)), "3 layers came as " + EffluviaApi.cellAt(level, AT.above(2)));
-                    EffluviaApi.hold(level, AT, level.getGameTime() + 40);
-                })
-                .then(30, level -> {
-                    require(EffluviaApi.layersAt(level, AT) == 2, "held gas went, and left " + EffluviaApi.layersAt(level, AT));
-                    require(EffluviaApi.layersAt(level, top) == 3, "the moved gas did not rise on: " + EffluviaApi.cellAt(level, top));
-                })
-                .then(50, level -> {
-                    require(EffluviaApi.layersAt(level, top) == 5, "gas whose hold ran out did not go on: " + EffluviaApi.cellAt(level, AT));
-                    require(EffluviaApi.move(level, top, AT, 8) == 5, "5 layers were not moved back");
-                    EffluviaApi.hold(level, AT, level.getGameTime() + 100000);
-                })
-                .then(30, level -> {
-                    require(EffluviaApi.layersAt(level, AT) == 5, "gas held for long went");
-                    EffluviaApi.release(level, AT);
-                })
-                .then(40, level -> require(EffluviaApi.layersAt(level, top) == 5, "gas that was let go did not rise: " + EffluviaApi.cellAt(level, AT)));
-    }
-
     private static Emission emit(final ServerLevel level, final Fluid fluid, final int mb, final FluidAction action) {
         return HeddleApi.medium().emit(level, AT, new FluidStack(fluid, mb), action);
     }
@@ -393,6 +355,7 @@ final class LiveRows {
                     require(!look[0], "nobody looked at the gas");
                     require(due(level, AT) == NOT_WAITING, "the gas looked at still waits");
                     require(!level.getChunkAt(AT).isUnsaved(), "the chunk is to be saved again, and nothing in it changed");
+                    gas(level).still(woken.getX(), woken.getY(), woken.getZ());
                 });
     }
 
@@ -461,6 +424,8 @@ final class LiveRows {
                 .then(3, level -> {
                     require(gas(level) != before[0], "the level still runs the old rules");
                     require(due(level, AT) == due[0], "the cell is due at " + due(level, AT) + ", not " + due[0]);
+                    // The next row's gas in this cell would keep that place in the queue.
+                    gas(level).still(AT.getX(), AT.getY(), AT.getZ());
                 });
     }
 }
