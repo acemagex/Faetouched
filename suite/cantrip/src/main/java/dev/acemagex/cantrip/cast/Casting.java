@@ -24,6 +24,7 @@ import dev.acemagex.cantrip.staff.StaffData;
 import dev.acemagex.cantrip.staff.Staves;
 import dev.acemagex.cantrip.world.Aim;
 import dev.acemagex.cantrip.world.Shows;
+import dev.acemagex.cantrip.world.WindUp;
 import dev.acemagex.cantrip.world.World;
 import dev.acemagex.cantrip.world.Worlds;
 import dev.acemagex.heddle.api.Activity;
@@ -89,6 +90,8 @@ public final class Casting {
         final long endsAt;
         long nextPulse;
         Optional<Battle.Stream> stream = Optional.empty();
+        /** What shows it being wound up, for a spell that has a look for that. */
+        Optional<WindUp> shown = Optional.empty();
         Activity activity;
 
         Held(final Press press, final ResolvedSpell spell, final StaffData staff, final boolean spends, final long now) {
@@ -98,6 +101,11 @@ public final class Casting {
             this.spends = spends;
             this.endsAt = now + spell.whole(StatDef.CAST_TIME, 1);
             this.nextPulse = now + spell.whole(StatDef.PULSE, 1);
+        }
+
+        void end() {
+            activity.end();
+            shown.ifPresent(WindUp::discard);
         }
     }
 
@@ -266,13 +274,13 @@ public final class Casting {
         final Vec3 eye = p.getEyePosition();
         final Vec3 way = p.getLookAngle();
         final Battle.CastResult result = w.pressed(m.press(), () -> w.battle().cast(w.combatant(p), m.slot(), spends));
-        if (result == Battle.CastResult.CAST) Shows.cast(p.serverLevel(), eye, way, spell.spell(), shape.kind(), p);
+        if (result == Battle.CastResult.CAST) Shows.cast(p, eye, way, spell.spell(), shape.kind(), p);
         return new Tried(KeptPresses.of(result), 0);
     }
 
     /** @param shown whose client has shown it already, or null */
     private static void show(final ServerPlayer p, final ResolvedSpell spell, @Nullable final ServerPlayer shown) {
-        Shows.cast(p.serverLevel(), p.getEyePosition(), p.getLookAngle(), spell.spell(), SpellShape.of(spell).kind(), shown);
+        Shows.cast(p, p.getEyePosition(), p.getLookAngle(), spell.spell(), SpellShape.of(spell).kind(), shown);
     }
 
     // ---- a spell that is held [contract 3.3; the sketch of 0.5.0, section 7] -------------------------------------------------
@@ -287,7 +295,7 @@ public final class Casting {
         if (spell.held().get() == Defs.Channel.STREAM) {
             final Battle.Opened o = w.pressed(press.asked().press(), () -> w.battle().open(w.combatant(p), press.asked().slot(), spends));
             if (o.stream().isEmpty()) {
-                h.activity.end();
+                h.end();
                 return new Tried(KeptPresses.of(o.result()), 0);
             }
             h.stream = o.stream();
@@ -299,7 +307,9 @@ public final class Casting {
             over(p, c, true);
             return new Tried(Answer.DROPPED, 0);
         }
-        return new Tried(Answer.CHANNEL, spell.whole(StatDef.CAST_TIME, 1));
+        final int ticks = spell.whole(StatDef.CAST_TIME, 1);
+        if (h.stream.isEmpty()) h.shown = Shows.windUp(p, spell.spell(), ticks);
+        return new Tried(Answer.CHANNEL, ticks);
     }
 
     /** Once a tick while one runs: what breaks it off, its pulses, its end. */
@@ -326,7 +336,7 @@ public final class Casting {
         }
         if (now < h.endsAt) return;
         c.held = null;
-        h.activity.end();
+        h.end();
         c.hits = 0;
         final long since = System.nanoTime();
         final Optional<ResolvedSpell> spell = w.battle().resolve(p.getUUID(), m.slot());
@@ -338,7 +348,7 @@ public final class Casting {
     private void over(final ServerPlayer p, final Caster c, final boolean broken) {
         final Held h = c.held;
         c.held = null;
-        h.activity.end();
+        h.end();
         h.stream.ifPresent(s -> worlds.at(p.serverLevel()).battle().close(s));
         staves.write(p);
         answer(p, h.press, new Tried(Answer.ENDED, broken ? 1 : 0), 0);
@@ -384,6 +394,8 @@ public final class Casting {
                 final Aim.Ray r = Aim.ray(p.level(), p, p.getEyePosition(), p.getLookAngle(), s.range(), Aim.ASSIST);
                 yield r.met().isPresent() || r.block().isPresent();
             }
+            // It lies wherever the look ends, in the air too.
+            case ZONE -> true;
             default -> Aim.place(p.level(), p, p.getEyePosition(), p.getLookAngle(), s.range()).isPresent();
         };
     }
@@ -412,7 +424,7 @@ public final class Casting {
 
     /** The staff as it works out on this player now: twice a second, since a bonus may hang on anything. */
     private void view(final ServerPlayer p, final Caster c) {
-        final LoadoutView now = new LoadoutView(staves.bearing(p.getUUID()).isEmpty() ? List.of() : faces(p));
+        final LoadoutView now = staves.bearing(p.getUUID()).isEmpty() ? LoadoutView.NONE : new LoadoutView(faces(p), Shows.wood(p.serverLevel(), p.getUUID()));
         if (now.equals(c.view)) return;
         c.view = now;
         send(p, now);

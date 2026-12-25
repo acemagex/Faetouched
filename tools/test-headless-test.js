@@ -439,7 +439,10 @@ test('modNames: Cantrip\'s lists are the ones its source has (B-212)', () => {
     const dir = path.join(main, 'resources', 'data', 'cantrip', 'cantrip', k);
     return fs.existsSync(dir) ? fs.readdirSync(dir).map((f) => path.basename(f, '.json')) : [];
   });
-  const rules = ['world/Worlds.java', 'staff/Making.java'].flatMap((f) => all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src(f), 'outcome or quantity'));
+  const rules = [
+    ...['world/Worlds.java', 'staff/Making.java'].flatMap((f) => all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src(f), 'outcome or quantity')),
+    ...all(/static final String [A-Z]+ = "([a-z_]+)";/g, src('staff/AskSettings.java'), 'condition that asks'),
+  ];
   const names = new Set([
     ...all(/into\.accept\(id\("([a-z_]+)"\)/g, src('piece/Builtins.java'), 'piece'),
     ...all(/= add\("([a-z_]+)"/g, src('engine/StatDef.java'), 'stat'),

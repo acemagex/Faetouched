@@ -1,7 +1,23 @@
 {
+  "ignoreIds": {
+    "faetouched:cantrip_spark": "an effect file (kubejs/assets/faetouched/heddle_effects/cantrip_spark.json) named by the test magic. No registry holds one, a server never reads the folder, and a client says in its log what is missing",
+    "faetouched:cantrip_burn": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_shatter": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_flame": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_mire": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_arrive": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_ember": "as faetouched:cantrip_spark",
+    "faetouched:k1": "one of Cantrip's parts, a file under kubejs/data/faetouched/cantrip/ written by prototypes/magic/pack-slice.js. No registry holds one, Cantrip refuses a name with no file, and C1 checks they load",
+    "faetouched:y4": "as faetouched:k1",
+    "faetouched:s9": "as faetouched:k1",
+    "faetouched:staff/carve": "a work of the way from a log to a staff: files of Stint's under kubejs/data/faetouched/stint/{target,sequence}/staff/. No registry holds one, and C3 plays them",
+    "faetouched:staff/glyph": "as faetouched:staff/carve",
+    "faetouched:staff/study": "as faetouched:staff/carve",
+    "faetouched:staff_making": "the cause server_scripts/faetouched_staff_making.js gives when the carving tool takes a log, and the folder of its recipes"
+  },
   "modNames": {
     "cantrip": {
-      "why": "every name Cantrip itself defines (B-212): its effect pieces, stats, trigger events, its seven outcomes, its condition and its quantities, and the tags, elements, statuses and control groups its jar ships. No registry holds them. test-headless-test.js compares both lists with suite/cantrip's source, so a name added there is added here",
+      "why": "every name Cantrip itself defines (B-212): its effect pieces, stats, trigger events, its seven outcomes, its conditions and its quantities, and the tags, elements, statuses and control groups its jar ships. No registry holds them. test-headless-test.js compares both lists with suite/cantrip's source, so a name added there is added here",
       "folders": [
         "tag", "element", "recharge", "status", "control_group", "gem", "spell", "glyph", "pair", "frame", "wood", "enchantment",
         "named_effect", "curio_source", "curio_result", "kind", "type", "species", "resistance_display", "break_display"
@@ -10,18 +26,18 @@
         "arcane", "area", "blink", "bolt", "break", "break_ended", "break_step", "broken", "burst", "carve_glyph", "cast",
         "cast_time", "chain", "charges", "clear_of_holds", "clear_of_silence", "cooldown", "cut_gem", "damage", "dark",
         "died", "duration", "enchant_staff", "fire", "give_status", "heal", "healed", "hit", "hit_pre", "holy", "hurt", "ice",
-        "immobilize", "kill", "knockback", "learn_spell", "lightning", "line", "make_staff", "max_charges", "minion_damage",
+        "immobilize", "kill", "knockback", "knows_spell", "learn_spell", "lightning", "line", "make_staff", "max_charges", "minion_damage",
         "minion_duration", "minion_health", "modify_hit", "moved", "movement", "num_projectiles", "num_summons",
-        "num_targets", "outcome", "physical", "poison", "projectile", "pulse", "radius", "range", "recovery", "remove_status",
-        "resistance", "resisted", "restore_charges", "self", "silence", "speed", "status", "status_applied", "status_ended", "summon",
+        "num_targets", "outcome", "physical", "poison", "pool", "projectile", "pulse", "radius", "range", "recovery", "remove_status",
+        "resistance", "resisted", "restore_charges", "self", "silence", "speed", "staff_takes", "status", "status_applied", "status_ended", "summon",
         "summon_lost", "summon_made", "ward", "ward_lost", "warded", "zone"
       ],
       "rules": {
-        "why": "those of its names that are Heddle rules, the outcomes, the condition and the quantities: a creature's tree of Instinct takes them too, as the Leshy's does (data/faetouched/instinct/)",
+        "why": "those of its names that are Heddle rules, the outcomes, the conditions and the quantities: a creature's tree of Instinct takes them too, as the Leshy's does (data/faetouched/instinct/)",
         "files": { "instinct": [".tree.json", ".declares.json"] },
         "names": [
-          "break_step", "broken", "carve_glyph", "cut_gem", "enchant_staff", "give_status", "learn_spell", "make_staff",
-          "resistance", "restore_charges"
+          "break_step", "broken", "carve_glyph", "cut_gem", "enchant_staff", "give_status", "knows_spell", "learn_spell",
+          "make_staff", "resistance", "restore_charges", "staff_takes"
         ]
       }
     }

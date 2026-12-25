@@ -106,6 +106,8 @@ class StaffDataTest {
         final String summon = "{'piece':'summon','entity':'minecraft:wolf'}";
         refused("may not run inside a pulse", "curio_result", "cantrip_test:r9", result("linger", summon));
         clean("curio_result", "cantrip_test:r9", result("chain", summon));
+        refused("may not run inside a pulse", "named_effect", "cantrip_test:mire", "{'format':1,'deliver':{'piece':'pool','radius':2,'duration':80,'pulse':20},'results':'each_pulse'}",
+                "curio_result", "cantrip_test:r9", result("mire", summon));
     }
 
     @Test

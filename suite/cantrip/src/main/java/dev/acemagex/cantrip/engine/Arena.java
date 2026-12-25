@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The world as deliveries see it, across levels (sketch 5): the core over real levels (raycasts, bursts with line of
- * sight, its bolt and zone entities), the tests over pens of stand-ins. Every list comes back in a fixed order.
+ * sight, its entities), the tests over pens of stand-ins. Every list comes back in a fixed order.
  */
 public interface Arena {
 
@@ -28,8 +28,14 @@ public interface Arena {
     /** Makes a minion owned by the request's caster; returns its combatant (absent if it could not be placed). */
     Optional<Combatant> summon(SummonRequest request);
 
-    /** The point a caster aims at within range (a zone's place, a summon's), ground-snapped where the core does so. */
+    /** Where a caster's look ends within range (a zone's place): in a creature's middle, at a block, or in the air. */
     Optional<Vec3> aimPoint(UUID caster, double range);
+
+    /** The ground at or under what a caster looks at within range (a pool's place, a summon's); empty where there is none near. */
+    Optional<Vec3> aimGround(UUID caster, double range);
+
+    /** The ground at or under a point; empty where there is none near. */
+    Optional<Vec3> ground(Vec3 at);
 
     /** Removes a summon past its end. */
     void unsummon(UUID summon);
@@ -64,8 +70,20 @@ public interface Arena {
         public enum Kind { BOLT, LINE, BURST }
     }
 
-    /** One landing: the instance (a bolt's index), what it hit in order, and where. */
-    record Landing(int instance, List<UUID> targets, Vec3 point) { }
+    /** One landing: the instance (a bolt's index), what it hit in order, and where. {@code met}: for a line, which runs on
+     *  past whom it strikes, where it met each of them; empty for the others. */
+    record Landing(int instance, List<UUID> targets, Vec3 point, List<Vec3> met) {
+
+        public Landing(final int instance, final List<UUID> targets, final Vec3 point) {
+            this(instance, targets, point, List.of());
+        }
+
+        /** Where it struck this one. */
+        Vec3 at(final UUID target) {
+            final int i = targets.indexOf(target);
+            return i < 0 || met.isEmpty() ? point : met.get(i);
+        }
+    }
 
     /** What a landing of a bolt or a line came to, before it does it: whom it acts on, none of those merely in its way. Also a
      *  chain's each further creature, and a blink's caster where they have come to. For looks alone; a burst shows itself. */

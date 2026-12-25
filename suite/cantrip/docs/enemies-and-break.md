@@ -49,7 +49,7 @@ At load time, the engine works out and logs the one deepest weakness any creatur
 An enchantment file (`data/<ns>/cantrip/enchantment/`) carries a list of effect pieces (`break_effect`) and an optional per-player `cooldown` (ticks, default `0`).
 
 - **Once per player per break:** Fires on each player's first qualifying hit against the broken creature. In co-op, every player fires their own staff's break effect independently.
-- **Qualifying hits:** Any hit (`>= 1`) from a spell currently socketed on the player's attuned staff—including paid casts, free casts, zone/status pulses, and minion attacks. Excludes curio hits, non-staff hits, weapon hits (until weapons carry enchantments), and anything marked `from_break`.
+- **Qualifying hits:** Any hit (`>= 1`) from a spell currently socketed on the player's attuned staff—including paid casts, free casts, the pulses of zones, pools and statuses, and minion attacks. Excludes curio hits, non-staff hits, weapon hits (until weapons carry enchantments), and anything marked `from_break`.
 - **Execution order:** Admitted at step 6b (after `cantrip:break` triggers), adding the player to the break's triggered set and queueing the pieces for end-of-tick at the broken creature's position (at **broken** resistance values). Refusal due to cooldown, depth, or budget leaves the player eligible to trigger on their next qualifying hit.
 - **No break chaining:** Everything caused by a break effect inherits `from_break` and can never fire another break effect (though its hits may still fill and break nearby enemies for the player's next qualifying hit).
 
