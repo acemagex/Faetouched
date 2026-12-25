@@ -3114,7 +3114,7 @@
       "summary": "All-in-one mod that improves performance, reduces memory use and fixes many bugs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "minecraft/config/modernfix-common.toml",
