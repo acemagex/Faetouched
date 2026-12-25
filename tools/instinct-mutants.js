@@ -271,6 +271,8 @@ const MUTANTS = [
     from: 'to == null && land.stands(m.id, s)', to: 'to == null && land.stands(s)', expect: 'GroupTest' },
   { name: 'group: one runs off as high as the prey', file: PACK,
     from: 'if (land.stands(m.id, s) && land.reaches(m.id, s)) return s;', to: 'if (land.stands(s) && land.reaches(m.id, s)) return s;', expect: 'GroupTest' },
+  { name: 'group: a pack falls apart over and over', file: PACK,
+    from: 'if (disorder) return; // it does not scatter anew', to: '', expect: 'GroupTest' },
   { name: 'group: a scattered pack looks for ever', file: PACK,
     from: '!scattering() && members.values()', to: 'members.isEmpty() && members.values()', expect: 'GroupTest' },
   { name: 'group: a scattered pack keeps its parts', file: PACK,
