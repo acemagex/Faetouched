@@ -65,7 +65,7 @@ depends_on:
 | `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
 | `data` | A reload reads the test files again, and each wrong one is left out for the right reasons; read as a client reads them, they say the same, and a gas with another mod's cloud is not shown |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
-| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, without gas and with what the command puts at 36 spots of a glass box. On the pack's server `testing/pack-times.json` times the live script's steam and a test gas in turn, three times each: `node tools/headless-test.js run --extra-mod <effluvia jar> --jvm-prop effluvia.test=true --commands suite/effluvia/testing/pack-times.json`. The two gases differ in pace and rules, so it compares sizes, not percent |
+| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, without gas and with what the command puts at 36 spots of a glass box |
 | `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart. Both clouds keep their value |
 
 A run with C2ME always fails two of the server's own checks: its client mixins ask for client classes on a server, and it lists its nested mods. `suite-rows.js` says so and judges the run by its rows.
@@ -96,4 +96,4 @@ A run with C2ME always fails two of the server's own checks: its client mixins a
 
 ## In the Pack
 
-The pack's startup script registers its clouds, collector and filters. Test E1 of the pack's test world asks on the full pack whether every cloud and the collector are Effluvia's, and whether Effluvia runs every gas: `node tools/headless-test.js tests E1`, with `--mods` in a worktree, which has no mods folder. A cloud that the script engine saved loads unchanged, since its id and state are the same.
+The pack's startup script registers its clouds, collector and filters. Test E1 of the pack's test world asks on the full pack whether every cloud and the collector are Effluvia's, and whether Effluvia runs every gas: `node tools/headless-test.js run --test-world E1 --extra-mod suite/effluvia/build/libs/<jar>`, with `--mods <the main folder's mods>` in a worktree, which has none. A cloud that the script engine saved loads unchanged, since its id and state are the same.
