@@ -7,7 +7,7 @@
     },
     {
       "name": "carve-wet-member",
-      "says": "a waterlogged block chipped away leaves the target with its water still there, and the stint goes on (0.16.1)",
+      "says": "a waterlogged block chipped away leaves the target with its water still there, and the stint goes on (0.16.2)",
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
     },
     {
