@@ -54,9 +54,11 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.5.0`: LDLib2 workstation & codex screens, gem cutting, two-staff preview, worn curios via Heddle, held spells (`windup` / `stream`), `#cantrip:recharge_sites`, network v2.
 - `0.7.0`: The outcomes `cantrip:make_staff`, `carve_glyph`, `enchant_staff`, `cut_gem` and `learn_spell`, and the broken staff item.
 - `0.8.0`: Resistance displays run, with `cantrip:resistance`; a creature's Kind, resistances and break meter in Jade.
+- `0.9.0`: A spell's and an element's own `look`: a sound and an effect for each moment; network v3.
+- `0.10.0`: The caster's own bolts are drawn at the press and handed over to the server's; network v4.
 
 **Remaining segments:**
-- **Segment 5 (Real Enemies & Polish):** Registered Species Java behaviours, real pack Kinds/Types/Species balanced against full staves, custom per-spell audio/VFX, client-predicted bolt visuals.
+- **Segment 5 (Real Enemies & Polish):** Registered Species Java behaviours, real pack Kinds/Types/Species balanced against full staves.
 - **Segment 6 (Survival Acquisition):** Gem veins, dungeon cut unlocks, Stint stave carving & dedicated tracing station sequences, glyph & enchantment acquisition systems, EMI pages.
 - **Segment 7 (Final Pack Roster):** Authoring final spells, glyphs, frames, woods, enchantments, and curios from scratch, audited via `tools/suite.js staves`.
 

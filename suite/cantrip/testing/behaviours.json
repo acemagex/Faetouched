@@ -224,6 +224,51 @@
       "name": "what-is-seen-of-a-creature",
       "says": "looking at a creature shows its Kind, what it resists now and its break meter",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/CreatureView.java"
+    },
+    {
+      "name": "a-press-is-shown-once",
+      "says": "the caster's client, which has shown the press itself, is sent nothing of it",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "a-bolt-is-drawn-as-its-look-says",
+      "says": "a bolt is drawn as the item its spell's look names, else as its cut gem",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
+    },
+    {
+      "name": "a-landing-is-shown-to-all",
+      "says": "where a bolt or a line lands is shown to everyone, its caster too",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "a-spell-with-no-look-shows-the-usual",
+      "says": "a spell with no look of its own or its element's shows what every spell of its delivery does",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
+    },
+    {
+      "name": "a-zone-names-its-spell",
+      "says": "a zone carries its spell, which each client shows it by",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellZone.java"
+    },
+    {
+      "name": "a-summon-is-shown-as-it-comes",
+      "says": "a summon is shown where it arrives",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "a-break-is-shown",
+      "says": "a creature a hit has just broken is shown by the look of the spell or the element",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/World.java"
+    },
+    {
+      "name": "a-bolt-names-its-press",
+      "says": "a bolt carries the number of the press that let it go and which of its bolts it is, for the client that drew it already; any other carries 0",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "a-bolt-past-the-ticking-world-is-over",
+      "says": "a bolt that flies out of the chunks where creatures move is over, and does not hang there till somebody comes near",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java"
     }
   ]
 }

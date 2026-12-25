@@ -31,7 +31,8 @@ Packs register their own item IDs using Cantrip's public item classes (`api.item
   - A cast hitting **recovery** holds the click instead of passing so continuous casting does not flash an off-hand shield.
 - **Keys & scrolling:** Four optional direct cast keys (cast faces 1–4 regardless of selection, ignoring blocks/off-hand; works with staff in either hand), a cycle key, and **sneak + scroll** while holding the attuned staff.
 - **Input buffering (`cast_buffer`, default `10` ticks):** Presses arriving during recovery or the final ticks of a cooldown queue cleanly (one per face in press order) and re-validate when their turn arrives; putting the staff away clears buffered presses.
-- **Client prediction:** On press, the client immediately plays cast sound, hand swing, local line/burst visuals, and tentative charge deduction, reconciling against the server's `cantrip:cast_answer`. Hits are **never** decided on clients.
+- **Client prediction:** On press, the client immediately plays the cast's sound and effect, hand swing, local line/burst visuals ([by the spell's look](looks-and-sounds.md)), and tentative charge deduction, reconciling against the server's `cantrip:cast_answer`. Hits are **never** decided on clients.
+- **The caster's own bolts (`0.10.0`)** are drawn at the press as well, by the client alone. The server's bolt says which press it is of, and while the client's flies it is not drawn: the client's is drawn ahead of it by a gap that closes at half a bolt's speed, so it never leaps back. At what it meets on the client it only vanishes; the hit is shown when the server says so, and a bolt that missed on the server is seen again past that place. A press the server refuses or keeps for later takes its bolts away. `bolts_at_once = false` in `cantrip-client.toml` draws only the server's. Everyone else sees the server's bolts.
 - **Zero charges:** Hard refusal—no fallback attack, no cooldown touched, quiet refusal sound, and one action-bar notice per press.
 - **Creative mode:** Casts without spending charges when enabled in `cantrip-server.toml`. Fake players never cast.
 
@@ -57,7 +58,7 @@ All targeting resolves server-side from eye/look rays against block collision sh
 
 | Piece | Kind | Behaviour & Key Tuning |
 |---|---|---|
-| `cantrip:bolt` | Delivery | Non-saved projectile (`cantrip:spell_bolt`), `speed`, `range`, `num_projectiles`, `spread`, `pierce`, `gravity`, `on_hit` |
+| `cantrip:bolt` | Delivery | Non-saved projectile (`cantrip:spell_bolt`), `speed`, `range`, `num_projectiles`, `spread`, `pierce`, `gravity`, `on_hit`; one that leaves the simulation distance is over |
 | `cantrip:line` | Delivery | Instant raycast stopped by collision shapes; hits every entity along `width` in distance order (`range`, `num_targets`) |
 | `cantrip:burst` | Delivery | LoS-checked sphere (`radius`, `range`, `needs_surface`, `who`) |
 | `cantrip:zone` | Delivery | Non-saved ground entity (`cantrip:spell_zone`) pulsing `each_pulse` every `pulse` for `duration` (`radius`, `who`) |

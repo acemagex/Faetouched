@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "tags": [],
+  "recharge": "cantrip_test:heavy",
+  "cast": {
+    "piece": "cantrip:bolt"
+  },
+  "look": {
+    "land": {
+      "sound": "minecraft:item.shield.break"
+    }
+  }
+}
