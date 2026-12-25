@@ -80,7 +80,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
      * The state: the paths as fixed when the step began (world points, flattened x, y, z; normals as a face byte each, 6
      * for none), each path's point count, the covered stations, samples and on-samples, and the last on-sample (stroke,
      * path, distance along it, point) for joining; its one stroke, once begun, when it has only one (0.16.0); and the surface
-     * the source gave with the paths, if any (0.17.0).
+     * the source gave with the paths, if any (0.23.0).
      */
     public record State(List<Double> points, List<Integer> counts, List<Byte> faces, long[] covered, int samples, int on,
                         int lastStroke, int lastPath, double lastAlong, List<Double> lastAt, int countedStroke, List<Double> countedAt,
@@ -144,7 +144,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
             this(stroke, point, OptionalInt.empty(), false);
         }
 
-        /** 0.17.0: on the surface a source gave, by the cell that was hit. */
+        /** 0.23.0: on the surface a source gave, by the cell that was hit. */
         static Sample on(final int stroke, final int cell) {
             return new Sample(stroke, Vec3.ZERO, OptionalInt.of(cell), false);
         }
@@ -270,7 +270,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
 
     /**
      * 0.16.0: a stroke that a restart cut off, no session left to end it, ends as one whose player left. A touch while they draw
-     * comes here too, and leaves the stroke and the paths it is drawn on alone. 0.17.0: with none begun, a source that goes by
+     * comes here too, and leaves the stroke and the paths it is drawn on alone. 0.23.0: with none begun, a source that goes by
      * where the player stands draws its paths again for whoever takes the stint up, until some of them is traced. Where it has
      * none to give from there, those that lie stay.
      */
@@ -286,7 +286,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         return state.stroke().isEmpty() && BitSet.valueOf(state.covered()).isEmpty();
     }
 
-    /** 0.17.0: the source's own surface; none, and so the block faces, when it gives none or fails. */
+    /** 0.23.0: the source's own surface; none, and so the block faces, when it gives none or fails. */
     private Optional<TraceSurface> surface(final StepContext<Settings, State> ctx) {
         try {
             return sources.apply(ctx.settings().source()).flatMap(s -> s.surface(ctx, ctx.settings().sourceSettings()));
@@ -297,7 +297,7 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     }
 
     /**
-     * 0.17.0: {@code face}, the side every path lies on (the game's 3D data value), when it is one side; {@code wide} and {@code high}, the size in blocks of a surface its source gave;
+     * 0.23.0: {@code face}, the side every path lies on (the game's 3D data value), when it is one side; {@code wide} and {@code high}, the size in blocks of a surface its source gave;
      * {@code accuracy}, the share of the samples that kept to the paths, once there is one: those past what one pass along them brings do not count, or going over a line again would hide what went astray.
      */
     @Override

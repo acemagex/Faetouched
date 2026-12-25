@@ -9,7 +9,7 @@ covers:
 ---
 # Stint Architecture & Library Contract
 
-Stint (`stint`, package `dev.acemagex.stint`, current version `0.17.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.23.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
 
 ## Core Model: Act-Driven vs Live Stints
 
@@ -57,6 +57,7 @@ The server owns the record; every watching client renders identical props, outli
 | Trigger | Server Sync Behaviour |
 |---|---|
 | `ChunkWatchEvent.Sent` | Sends summaries (capped at `8 KiB`) for indexed block/zone targets the player does not yet hold. |
+| `PlayerChangedDimensionEvent` | Counts anew what the player holds from the chunks they still have (none on an ordinary change; those in view beside Immersive Portals), and sends a forget for the rest (`0.16.1`). |
 | `ChunkWatchEvent.UnWatch` | Server sends nothing; client drops a target once none of its chunks remain watched. |
 | Entity start/stop tracking | Sends entity target summary on start; client drops on stop. |
 | Record change | Sends updated summary (at most once per record per tick) plus current holders to all watching players. |
@@ -86,12 +87,12 @@ System mods that declare `stint` as a required dependency may import **`dev.acem
 | Register step types / trace paths / live mechanics | `RegisterStintEvent` (`StepType<S, T, A>`, `TracePathSource`, `LiveMechanic<M, C, A, L>`) | Single context object (`StepContext`, `LiveContext`) per call so new fields stay source-compatible. |
 | Client rendering & input halves | `RegisterStintClientEvent` (`api.client`, `StepClient`, `LiveClient`) | Registered apart under `Dist.CLIENT` so dedicated servers never load client classes. |
 | Begin, act, inspect, workpieces | `StintApi.stints()`, `StintApi.records(server)`, `StintApi.workpieces()` | Read-only `RecordView`; records mutate only through steps, live mechanics, or `worldAct`. |
-| Tell others how a step went (`0.17.0`) | `StepType.numbers(settings, state)`, `StepView.numbers()` | Small named figures beside the score, for an outcome or another mod to read from the record. `stint:trace` tells `face`, the one side its paths lie on (the game's 3D data value), `wide` and `high`, the size of a surface its source gave, and `accuracy`, the share of the samples that kept to them. Of those that did, no more count than one pass along the paths brings, so going over a line again hides nothing that went astray. A ray past the surface's edge or out of reach is no sample and counts neither way. The step's score still counts them all. |
-| Say that a target may be gone (`0.17.0`) | `Stints.recheck` | Looked at when the tick ends, and the stint ended if so. For what takes a target without breaking a member: a tree chopped above its foot. |
-| Trace on what is no block face (`0.17.0`) | `TracePathSource.surface`, `TraceSurface` | A flat rectangle anywhere, up to 4 by 4 blocks (a round trunk's side), picked in cells of 1/32 block. `Stints.trace` gives a sample from the server. |
-| Strike from the server (`0.17.0`) | `Stints.strike` | One blow of an open `stint:hammer` step on one of its props. |
-| Trace by where the player stands (`0.17.0`) | `TracePathSource.againUntilTraced` | The paths are worked out afresh for whoever takes the stint up, until some of them is traced. |
-| Pay with the target itself (`0.17.0`) | A sequence with `"harvest": false` | While the stint pays, its yield's outcome may break the target for the player paid; Stint's guard refuses everyone else and every blast, and refuses it before then. An outcome that finds it may not take the target says `Stints.unpaid`: nothing is given, and the stint waits for the next touch to pay again. |
+| Tell others how a step went (`0.23.0`) | `StepType.numbers(settings, state)`, `StepView.numbers()` | Small named figures beside the score, for an outcome or another mod to read from the record. `stint:trace` tells `face`, the one side its paths lie on (the game's 3D data value), `wide` and `high`, the size of a surface its source gave, and `accuracy`, the share of the samples that kept to them. Of those that did, no more count than one pass along the paths brings, so going over a line again hides nothing that went astray. A ray past the surface's edge or out of reach is no sample and counts neither way. The step's score still counts them all. |
+| Say that a target may be gone (`0.23.0`) | `Stints.recheck` | Looked at when the tick ends, and the stint ended if so. For what takes a target without breaking a member: a tree chopped above its foot. |
+| Trace on what is no block face (`0.23.0`) | `TracePathSource.surface`, `TraceSurface` | A flat rectangle anywhere, up to 4 by 4 blocks (a round trunk's side), picked in cells of 1/32 block. `Stints.trace` gives a sample from the server. |
+| Strike from the server (`0.23.0`) | `Stints.strike` | One blow of an open `stint:hammer` step on one of its props. |
+| Trace by where the player stands (`0.23.0`) | `TracePathSource.againUntilTraced` | The paths are worked out afresh for whoever takes the stint up, until some of them is traced. |
+| Pay with the target itself (`0.23.0`) | A sequence with `"harvest": false` | While the stint pays, its yield's outcome may break the target for the player paid; Stint's guard refuses everyone else and every blast, and refuses it before then. An outcome that finds it may not take the target says `Stints.unpaid`: nothing is given, and the stint waits for the next touch to pay again. |
 | Lifecycle events | `StintBegunEvent`, `StepResolvedEvent`, `StintEndedEvent` | Mirrored into optional KubeJS server scripts (`StintEvents`, read-only `Stint`). |
 | Datapack schemas | `data/<ns>/stint/{target,sequence,pattern}/` | JSON Schemas shipped in jar (`META-INF/stint/schemas/`); see [data-formats.md](data-formats-targets-and-sequences.md). |
 

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
-/** 0.17.0: where a hammer strikes a prop: on the prop's own shape when it has one, else close round where it stands. */
+/** 0.23.0: where a hammer strikes a prop: on the prop's own shape when it has one, else close round where it stands. */
 class StruckShapeTest {
 
     private static final PickInput BLOW = PickInput.click(PickButton.ATTACK);

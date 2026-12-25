@@ -8,7 +8,7 @@ Try it: take an axe, a plumb line and four felling wedges, hang the plumb line o
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.24`, Stint `>= 0.17`, [Dynamic Trees](https://modrinth.com/mod/dynamictrees) `>= 1.7.2`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.24`, Stint `>= 0.23`, [Dynamic Trees](https://modrinth.com/mod/dynamictrees) `>= 1.7.2`
 - **Optional:** Qualia `>= 0.11`, which writes how good the wood is on the logs and staves (data files only)
 
 ## Documentation (`docs/`)

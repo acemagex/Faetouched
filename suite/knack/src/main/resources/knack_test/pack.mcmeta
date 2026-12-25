@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "Knack's test data (loaded only with -Dknack.test=true)"
+  }
+}

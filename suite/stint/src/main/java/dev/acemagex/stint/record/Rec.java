@@ -127,10 +127,10 @@ public final class Rec {
     /** 0.14.0: being paid out this moment, so a touch from inside that does not pay it again. Never saved. */
     public boolean paying;
 
-    /** 0.17.0: whom it pays while it does; null otherwise. Never saved. */
+    /** 0.23.0: whom it pays while it does; null otherwise. Never saved. */
     public UUID payee;
 
-    /** 0.17.0: what it pays with could not be taken, as its yield said while it paid. Never saved. */
+    /** 0.23.0: what it pays with could not be taken, as its yield said while it paid. Never saved. */
     public boolean unpaid;
 
     /** 0.14.0: the workpiece that was given back with this record on it, inputs and all: once it no longer stands, they are not dropped

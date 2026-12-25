@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * A {@link TraceSurface} as something to pick (0.17.0): one layer of cells, {@link #RESOLUTION} to a block, its front on the
+ * A {@link TraceSurface} as something to pick (0.23.0): one layer of cells, {@link #RESOLUTION} to a block, its front on the
  * surface. Heddle's pick reports a point of a face volume only within that face's block, but the cell hit whatever its size,
  * so the server works the point out from the cell alone. The same on both sides. Internal.
  */
