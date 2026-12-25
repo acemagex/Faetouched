@@ -3,10 +3,13 @@ package dev.acemagex.stint.test;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.TargetIdentity;
+import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.stint.Stint;
 import dev.acemagex.stint.api.InputReturn;
 import dev.acemagex.stint.api.RecordView;
+import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StintEndReason;
+import dev.acemagex.stint.api.WorkpieceResult;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.record.PropStore;
 import dev.acemagex.stint.record.Rec;
@@ -14,6 +17,7 @@ import dev.acemagex.stint.run.Engine;
 import dev.acemagex.stint.run.Sessions;
 import dev.acemagex.stint.step.HammerStep;
 import dev.acemagex.stint.step.PopOrder;
+import dev.acemagex.stint.work.WorkpiecesImpl;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -22,6 +26,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +34,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -44,6 +50,7 @@ final class FinishRows {
     /** Gives itself to any tool: the harvest uses none, and a block that asks for one would pay nothing. */
     private static final Block VEIN = Blocks.BAMBOO_MOSAIC;
     private static final int SLOT = 17;
+    private static final int PLACED_SLOT = 51;
     private static final int BLOCKS = 36;
     private static final int LIGHT = 10;
     private static final int POP = 72;
@@ -68,6 +75,7 @@ final class FinishRows {
             case "finish-reset" -> reset(level, row);
             case "finish-reload" -> reload(level, row);
             case "finish-unloaded" -> unloaded(level, row);
+            case "finish-placed" -> placed(level, row);
             default -> {
                 return false;
             }
@@ -444,6 +452,36 @@ final class FinishRows {
                 return s.items() == BLOCKS * 2 && s.count(Items.STICK) == 3 ? null : "the player holds " + s.items() + " items, not " + BLOCKS * 2 + ", and " + s.count(Items.STICK) + " of 3 sticks";
             });
         }));
+    }
+
+    // ---- finish-placed: a popped workpiece's yield reads what that piece was placed from (0.19.0) -----------------------------
+
+    /** Two pieces side by side, of two woods; their traced line is taken for drawn, and a touch sends them off one by one. */
+    private static void placed(final ServerLevel level, final String row) {
+        final BlockPos at = CarveRows.place(level, PLACED_SLOT);
+        final ResourceLocation file = ResourceLocation.fromNamespaceAndPath("stint", "test/worked_popped");
+        final FakePlayer p = CraftRows.player(level, at);
+        final List<net.minecraft.world.item.Item> logs = List.of(Items.OAK_LOG, Items.BIRCH_LOG);
+        for (int i = 0; i < 2; i++) {
+            final WorkpieceResult put = WorkpiecesImpl.INSTANCE.placeFrom(p, at.east(i), net.minecraft.core.Direction.UP, new ItemStack(logs.get(i)), false, Optional.empty());
+            if (put != WorkpieceResult.DONE) {
+                CarveRows.fail(row, "a piece did not place: " + put);
+                return;
+            }
+        }
+        Stint.engine().begin(p, file, new Touched.Block(at, net.minecraft.core.Direction.SOUTH, Vec3.atCenterOf(at)));
+        final Optional<Rec> r = Stint.engine().file().at(level.dimension(), at);
+        if (r.isEmpty() || r.get().target.members().size() != 2) {
+            CarveRows.fail(row, "no stint began on both pieces");
+            return;
+        }
+        r.get().steps.get(1).state = StepState.PASSED;
+        TestName.READ.clear();
+        CarveRows.mark(Stint.engine(), p, at, net.minecraft.core.Direction.SOUTH);
+        CarveRows.later(row, 40, () -> {
+            if (!level.getBlockState(at).isAir() || !level.getBlockState(at.east()).isAir()) return "the pieces were not taken, so this shows nothing";
+            return TestName.READ.stream().sorted().toList().equals(List.of("birch_log", "oak_log")) ? null : "the yields read " + TestName.READ + ", not each piece's own log";
+        });
     }
 
     // ---- finish-unloaded: its chunks go and come back ------------------------------------------------------------------------
