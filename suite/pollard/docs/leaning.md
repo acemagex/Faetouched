@@ -3,7 +3,7 @@ title: "Pollard: Trees Drawn as They Lean"
 summary: "How a leaning tree is drawn: how far each part goes, which block belongs to which tree, the falling tree, the player's switch, and what is not drawn right."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/pollard/src/main/java/dev/acemagex/pollard/client/lean/**
   - suite/pollard/src/main/java/dev/acemagex/pollard/client/mixin/**
@@ -19,7 +19,7 @@ relates_to:
 
 # Trees Drawn as They Lean
 
-Every Dynamic Trees tree is drawn leaning by [its lean](tree-and-fall.md#the-lean), 0 to 7 degrees. Only the drawing changes: its blocks stand where they stand, for walking, clicking, building and falling. A plumb line tells the same lean, and it is needed: 3 degrees are hard to see.
+Every Dynamic Trees tree is drawn leaning by [its lean](tree-and-fall.md#the-lean), 0 to 7 degrees. Only the drawing changes: its blocks stand where they stand, for walking, clicking, building and falling. A plumb line tells the same lean, and it is needed: 3 degrees are hard to see. The author chose it ("Yes, up to 7 degrees") after [a trial in a client](../../../knowledge/archive/proposals/leaning-trees-drawn.md).
 
 **No client has shown this yet.** What is proven without one is under [Tests](#tests).
 
@@ -85,7 +85,8 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 ## What It Costs
 
 - **A frame:** nothing for standing trees. A falling tree has its faces made anew each frame until it has turned by 45 degrees.
-- **Building a section:** a look for the foot for each tree block. What is found is kept for half a second for each building thread. The time is not measured in a client; the server row `rooted` writes how long a whole oak takes.
+- **Building a section:** a look for the foot for each tree block. What is found is kept for half a second for each building thread. The server row `rooted` writes how long a whole oak takes.
+- **Measured in the trial,** whose code slanted the wood and moved the leaves whole as this does, with Sodium and Iris, in a wood of 324 trees: no difference in a frame, with shaders or without, and 3 to 6 ms more to build all 196 sections in view, on top of about 40. Pollard's own code, the whole pack and a flight through new land are not measured.
 
 ## Tests
 

@@ -77,8 +77,6 @@
 
 - [Grades in Use](knowledge/gameplay/professions/grades-in-use.md): Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed.
 
-- [Leaning Trees, Drawn (Trial)](knowledge/gameplay/professions/leaning-trees-drawn.md): Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.
-
 - [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,...
 
 - [Smithing by Colour (Bloomery, Anvil, Quench, Tempering)](knowledge/gameplay/professions/smithing-by-colour.md): Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.

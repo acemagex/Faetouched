@@ -1094,23 +1094,6 @@
         "knowledge/gameplay/processing/index.md"
       ]
     },
-    "knowledge/gameplay/professions/leaning-trees-drawn.md": {
-      "id": "knowledge/gameplay/professions/leaning-trees-drawn.md",
-      "title": "Leaning Trees, Drawn (Trial)",
-      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.",
-      "kind": "proposal",
-      "status": "draft",
-      "updated": "2026-12-24",
-      "depth": 2,
-      "covers": [],
-      "depends_on": [
-        "knowledge/gameplay/professions/felling-by-the-lean.md"
-      ],
-      "relates_to": [
-        "knowledge/lessons/client-drawing.md",
-        "suite/pollard/docs/index.md"
-      ]
-    },
     "knowledge/gameplay/professions/reusable-patterns.md": {
       "id": "knowledge/gameplay/professions/reusable-patterns.md",
       "title": "Reusable Profession Structural Patterns",
