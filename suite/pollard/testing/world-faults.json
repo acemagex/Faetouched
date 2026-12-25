@@ -549,7 +549,7 @@
       "to": ""
     },
     {
-      "name": "log: whoever dies or goes keeps their log",
+      "name": "moved log, whoever dies or goes keeps it",
       "key": "pollard/let-go-it-is-there-once",
       "row": "pollard-letgo",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java",
@@ -557,7 +557,7 @@
       "to": "load.by.level()"
     },
     {
-      "name": "log: it is laid where nothing bears it",
+      "name": "moved log, it is laid where nothing bears it",
       "key": "pollard/let-go-it-is-there-once",
       "row": "pollard-abyss",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java",
@@ -565,7 +565,7 @@
       "to": ""
     },
     {
-      "name": "log: two may carry one",
+      "name": "moved log, two may carry one",
       "key": "pollard/one-carries-it",
       "row": "pollard-contended",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java",
@@ -573,7 +573,7 @@
       "to": ""
     },
     {
-      "name": "log: it is saved where its far end is",
+      "name": "moved log, it is saved where its far end is",
       "key": "pollard/saved-it-lies",
       "row": "pollard-kept",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
