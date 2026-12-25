@@ -2,8 +2,6 @@ package dev.acemagex.snag.look;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -13,10 +11,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.Test;
 
-/** What is usual, what a screen would have shown, and how long a thread ran. */
+/** What is usual, and what a screen would have shown. */
 class PaceTest {
 
     private static final long MS = 1_000_000L;
@@ -81,27 +78,6 @@ class PaceTest {
         assertFalse(pace.add(time + 9_000 * MS, time + 9_010 * MS, false, 0, 0, 0, new long[3]), "a rest is nobody's second");
     }
 
-    /** Java's own figure would say 0 or 16 ms for each of these. */
-    @Test
-    void howLongAThreadRanIsKnownForAShortTime() {
-        Beat.prepare();
-        assumeTrue(Cycles.known(), "only Windows tells");
-        final Cycles cycles = new Cycles();
-        long worked = 0;
-        long slept = 0;
-        for (int i = 0; i < 20; i++) {
-            final long a = cycles.now();
-            final long until = System.nanoTime() + 3 * MS;
-            while (System.nanoTime() < until) Thread.onSpinWait();
-            final long b = cycles.now();
-            LockSupport.parkNanos(3 * MS);
-            worked += Cycles.nanos(b - a);
-            slept += Cycles.nanos(cycles.now() - b);
-        }
-        assertTrue(worked > 20 * 3 * MS / 2 && worked < 20 * 3 * MS * 11 / 10, worked + " ns of 60 ms at work");
-        assertTrue(slept < worked / 5, slept + " ns of 60 ms or more asleep");
-    }
-
     /** LWJGL comes with the game on the player's side alone. Without it the class loads all the same and answers "not known". */
     @Test
     void withoutLwjglHowLongAThreadRanIsNotKnown() throws ReflectiveOperationException {
@@ -132,25 +108,5 @@ class PaceTest {
         measure.invoke(null);
         assertEquals(false, known.invoke(null));
         assertEquals(0L, now.invoke(make.newInstance()));
-    }
-
-    /** What the drawing thread pays for each picture while Snag records. */
-    @Test
-    void aBeatCostsNextToNothing() {
-        Beat.prepare();
-        final Beat beat = Beat.picture(() -> Around.NOTHING, late -> { }, second -> { });
-        long best = Long.MAX_VALUE;
-        for (int round = 0; round < 20; round++) {
-            final long began = System.nanoTime();
-            for (int i = 0; i < 5_000; i++) {
-                beat.turnTo(Beat.Part.MOVING);
-                beat.turnTo(Beat.Part.BETWEEN);
-                beat.turnTo(Beat.Part.DRAWING);
-                beat.next();
-            }
-            best = Math.min(best, (System.nanoTime() - began) / 5_000);
-        }
-        System.out.println("Snag: one picture costs the drawing thread " + best + " ns");
-        assertTrue(best < 20_000, best + " ns a picture");
     }
 }

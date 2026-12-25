@@ -189,11 +189,16 @@ test('rulesWatch names a changed and a missing file; movedReason is null when no
   assert.strictEqual(movedReason('suite/', 'a', 'a', []), null);
 });
 
-// Each mutant comes from the clean copy, which the clean run tested, never from the folder again.
-test('the mutant tools copy suite/ once', () => {
-  for (const id of ['knack', 'stint', 'trellis']) {
+// Each mutant is planted in the copy that the clean run tested, never in a new one of the folder, and is taken out again.
+test('the mutant tools copy suite/ once, before the clean run, and put each file back', () => {
+  for (const id of ['anneal', 'cantrip', 'handandhearth', 'knack', 'stint', 'trellis']) {
     const text = fs.readFileSync(path.join(__dirname, `${id}-mutants.js`), 'utf8');
-    assert.deepStrictEqual([...text.matchAll(/^ +(copySuite\([^)]*\));/gm)].map((m) => m[1]), ['copySuite(clean)', 'copySuite(dir, clean)'], id);
+    const copies = [...text.matchAll(/^ +copySuite\(.*\);/gm)];
+    assert.strictEqual(copies.length, 1, `${id} copies once`);
+    const clean = text.indexOf('the clean copy passes');
+    assert.ok(copies[0].index < clean, `${id} copies before the clean run`);
+    const [, planted, back] = /fs\.writeFileSync\(file, (\w+)\b[^\n]*\.join\(m\.to\)\);[^]*?fs\.writeFileSync\(file, (\w+)\);/.exec(text) || [];
+    assert.ok(planted && planted === back, `${id} puts the clean text back`);
   }
 });
 
