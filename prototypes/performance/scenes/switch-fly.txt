@@ -1,0 +1,108 @@
+# New land, on a quiet computer and beside a load of eight threads, with the helpers in every state. About 11 minutes.
+#   node load.js 8 25 --when <work>/client/perf.marker -- node run.js <label> scenes/switch-fly.txt --world base --add <jar> --minutes 13
+# Written by make-switch.js: change it there.
+marker off
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+client flywheel_helpers
+forward on
+sprint on
+measure warm 20
+client flywheel_helpers flywheel
+measure calm-flywheel 10
+client flywheel_helpers none
+measure calm-none 10
+marker on
+client flywheel_helpers flywheel
+measure full-flywheel 10
+client flywheel_helpers higher
+measure full-higher 10
+client flywheel_helpers none
+measure full-none 10
+client flywheel_helpers none
+measure full-none 10
+client flywheel_helpers higher
+measure full-higher 10
+client flywheel_helpers flywheel
+measure full-flywheel 10
+marker off
+client flywheel_helpers none
+measure calm-none 10
+client flywheel_helpers flywheel
+measure calm-flywheel 10
+client flywheel_helpers none
+measure calm-none 10
+client flywheel_helpers flywheel
+measure calm-flywheel 10
+marker on
+client flywheel_helpers higher
+measure full-higher 10
+client flywheel_helpers none
+measure full-none 10
+client flywheel_helpers flywheel
+measure full-flywheel 10
+client flywheel_helpers flywheel
+measure full-flywheel 10
+client flywheel_helpers none
+measure full-none 10
+client flywheel_helpers higher
+measure full-higher 10
+marker off
+client flywheel_helpers flywheel
+measure calm-flywheel 10
+client flywheel_helpers none
+measure calm-none 10
+client flywheel_helpers flywheel
+measure calm-flywheel 10
+client flywheel_helpers none
+measure calm-none 10
+marker on
+client flywheel_helpers none
+measure full-none 10
+client flywheel_helpers flywheel
+measure full-flywheel 10
+client flywheel_helpers higher
+measure full-higher 10
+client flywheel_helpers higher
+measure full-higher 10
+client flywheel_helpers flywheel
+measure full-flywheel 10
+client flywheel_helpers none
+measure full-none 10
+marker off
+client flywheel_helpers none
+measure calm-none 10
+client flywheel_helpers flywheel
+measure calm-flywheel 10
+client flywheel_helpers none
+measure calm-none 10
+client flywheel_helpers flywheel
+measure calm-flywheel 10
+marker on
+client flywheel_helpers flywheel
+measure full-flywheel 10
+client flywheel_helpers none
+measure full-none 10
+client flywheel_helpers higher
+measure full-higher 10
+client flywheel_helpers higher
+measure full-higher 10
+client flywheel_helpers none
+measure full-none 10
+client flywheel_helpers flywheel
+measure full-flywheel 10
+marker off
+client flywheel_helpers flywheel
+measure calm-flywheel 10
+client flywheel_helpers none
+measure calm-none 10
+forward off
+sprint off
+client flywheel_helpers flywheel
+sleep 2
+quit

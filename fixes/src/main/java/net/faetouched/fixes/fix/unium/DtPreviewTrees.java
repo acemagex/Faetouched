@@ -186,7 +186,8 @@ public final class DtPreviewTrees {
             return highest;
         } catch (Throwable t) {
             broken = true;
-            FixesMixinPlugin.LOG.error("Fix {}: distant previews go back to Unium's own crowns for this run", FIX_ID, t);
+            FixesMixinPlugin.LOG.error("Fix {}: distant previews go back to Unium's own crowns until the world is left "
+                    + "or /reload", FIX_ID, t);
             return UNIUM;
         } finally {
             nanos.add(System.nanoTime() - t0);
@@ -622,12 +623,22 @@ public final class DtPreviewTrees {
         return on;
     }
 
-    /** Forgets what one world taught it (a stopped server). */
+    /** Forgets what one world taught it (a stopped server), a failure included. */
     public static void clear() {
+        forgetTrees();
+        DiscSource.clear();
+    }
+
+    /**
+     * Forgets the decided trees and their shapes, and paints again after a failure. A {@code /reload} empties and refills
+     * Dynamic Trees' species tables and tree codes: what was decided before is of the old ones, and a preview built while
+     * they are being filled can fail. The disc layouts are kept: the trees stand where they stood.
+     */
+    static void forgetTrees() {
         MEMO.clear();
         DECIDED.clear();
-        DiscSource.clear();
         SHAPES.clear();
+        broken = false;
     }
 
     /** One line for the log. */

@@ -17,6 +17,7 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import net.minecraft.resources.ResourceLocation;
 
 /** Every metal, work and fire that loaded: what a client is sent too, so both sides work a temperature out alike. */
@@ -69,11 +70,12 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
     /**
      * Reads every file, the metals first. A file that fails is refused with one line naming it and why, and the rest load.
      *
+     * @param stacks how many of an item one stack holds
      * @param finish reads a work's {@code finish}
      * @param holds  whether an object's {@link #CONDITIONS} hold; throws for ones that cannot be read
      * @param log    takes one line for each file refused
      */
-    public static <I, F> Loaded<I, F> read(final Files files, final Codec<I> items, final Function<JsonElement, DataResult<F>> finish,
+    public static <I, F> Loaded<I, F> read(final Files files, final Codec<I> items, final ToIntFunction<I> stacks, final Function<JsonElement, DataResult<F>> finish,
             final Predicate<JsonObject> holds, final Consumer<String> log) {
         final int[] refused = {0};
         final Consumer<String> refuse = line -> {
@@ -93,6 +95,8 @@ public record Definitions<I>(Map<ResourceLocation, Metal> metals, Map<ResourceLo
             final DataResult<WorkFile<I>> read = one(e.getValue(), id, WORK, WorkFile.codec(items), "finish").flatMap(w -> {
                 if (!metals.containsKey(w.metal())) return DataResult.error(() -> "metal: no metal file " + w.metal() + " has loaded");
                 if (blanks.containsKey(w.blank())) return DataResult.error(() -> "blank: " + w.blank() + " is the blank of " + blanks.get(w.blank()) + " already");
+                final int stack = stacks.applyAsInt(w.result().item());
+                if (w.result().count() > stack) return DataResult.error(() -> "result: " + w.result().count() + " of " + w.result().item() + ", but a stack of it holds " + stack);
                 return DataResult.success(w);
             });
             final DataResult<Optional<F>> end = ends.flatMap(json -> json.isEmpty() ? DataResult.success(Optional.<F>empty()) : finish.apply(json.get()).map(Optional::of))
