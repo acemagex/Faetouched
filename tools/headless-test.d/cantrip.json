@@ -9,6 +9,7 @@
     "faetouched:cantrip_ember": "as faetouched:cantrip_spark",
     "faetouched:k1": "one of Cantrip's parts, a file under kubejs/data/faetouched/cantrip/ written by prototypes/magic/pack-slice.js. No registry holds one, Cantrip refuses a name with no file, and C1 checks they load",
     "faetouched:y4": "as faetouched:k1",
+    "faetouched:s9": "as faetouched:k1",
     "faetouched:staff/carve": "a work of the way from a log to a staff: files of Stint's under kubejs/data/faetouched/stint/{target,sequence}/staff/. No registry holds one, and C3 plays them",
     "faetouched:staff/glyph": "as faetouched:staff/carve",
     "faetouched:staff/study": "as faetouched:staff/carve",
@@ -28,7 +29,7 @@
         "died", "duration", "enchant_staff", "fire", "give_status", "heal", "healed", "hit", "hit_pre", "holy", "hurt", "ice",
         "immobilize", "kill", "knockback", "knows_spell", "learn_spell", "lightning", "line", "make_staff", "max_charges", "minion_damage",
         "minion_duration", "minion_health", "modify_hit", "moved", "movement", "num_projectiles", "num_summons",
-        "num_targets", "outcome", "physical", "poison", "projectile", "pulse", "radius", "range", "recovery", "remove_status",
+        "num_targets", "outcome", "physical", "poison", "pool", "projectile", "pulse", "radius", "range", "recovery", "remove_status",
         "resistance", "resisted", "restore_charges", "self", "silence", "speed", "staff_takes", "status", "status_applied", "status_ended", "summon",
         "summon_lost", "summon_made", "ward", "ward_lost", "warded", "zone"
       ]

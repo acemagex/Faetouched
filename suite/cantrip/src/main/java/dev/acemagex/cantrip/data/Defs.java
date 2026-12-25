@@ -192,7 +192,7 @@ public final class Defs {
      * @param chance   in percent, each time it might answer
      * @param cooldown ticks after an answer before it answers again
      * @param elements what it answers; empty for all
-     * @param periodic whether a status's and a zone's pulses count as blows
+     * @param periodic whether a status's, a zone's and a pool's pulses count as blows
      * @param show     run on the creature as it answers
      */
     public record Behaviour(ResourceLocation id, SpeciesBehaviour<?> does, Object read, int chance, int cooldown, List<ResourceLocation> elements, Optional<Condition> when,

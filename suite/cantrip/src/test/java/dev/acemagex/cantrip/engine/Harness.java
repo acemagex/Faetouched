@@ -219,6 +219,17 @@ public final class Harness {
             return e.isEmpty() ? Optional.empty() : Optional.of(e.get(0).pos);
         }
 
+        @Override
+        public Optional<Vec3> aimGround(final UUID caster, final double range) {
+            return aimPoint(caster, range).flatMap(this::ground);
+        }
+
+        /** The ground is at 0, and looked for 4 blocks down, as in the game. */
+        @Override
+        public Optional<Vec3> ground(final Vec3 at) {
+            return at.y >= 0 && at.y <= 4 ? Optional.of(new Vec3(at.x, 0, at.z)) : Optional.empty();
+        }
+
         /** Bolts let fly so far, and times a place for a summon was looked for; with none, none is made. */
         int bolts;
         int tries;

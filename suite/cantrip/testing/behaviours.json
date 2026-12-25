@@ -256,9 +256,19 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
     },
     {
-      "name": "a-zone-names-its-spell",
-      "says": "a zone carries its spell, which each client shows it by",
-      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellZone.java"
+      "name": "an-area-names-its-spell",
+      "says": "a zone and a pool carry their spell, which each client shows them by",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellArea.java"
+    },
+    {
+      "name": "a-zone-lies-where-it-was-laid",
+      "says": "a zone lies where its caster looks, in the air too, stays there, and reaches who is up there and nobody on the ground below",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "a-pool-lies-on-the-ground",
+      "says": "a pool lies on the ground under what its caster looks at, 4 blocks down at most; with none so near it is refused and costs nothing",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
     },
     {
       "name": "a-wind-up-is-shown-while-it-is-held",

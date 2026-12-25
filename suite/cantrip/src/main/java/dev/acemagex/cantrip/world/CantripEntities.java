@@ -27,11 +27,16 @@ public final class CantripEntities {
 
     public static final Supplier<EntityType<SpellBolt>> BOLT = TYPES.register("spell_bolt", () -> EntityType.Builder.<SpellBolt>of(SpellBolt::new, MobCategory.MISC)
             .sized(0.25F, 0.25F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(10).build("cantrip:spell_bolt"));
-    public static final Supplier<EntityType<SpellZone>> ZONE = TYPES.register("spell_zone", () -> EntityType.Builder.<SpellZone>of(SpellZone::new, MobCategory.MISC)
-            .sized(0.1F, 0.1F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(Integer.MAX_VALUE).build("cantrip:spell_zone"));
+    public static final Supplier<EntityType<SpellArea>> ZONE = area("spell_zone");
+    public static final Supplier<EntityType<SpellArea>> POOL = area("spell_pool");
     /** Where it is each client works out from its caster. */
     public static final Supplier<EntityType<WindUp>> WIND_UP = TYPES.register("wind_up", () -> EntityType.Builder.<WindUp>of(WindUp::new, MobCategory.MISC)
             .sized(0.1F, 0.1F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(Integer.MAX_VALUE).build("cantrip:wind_up"));
+
+    private static Supplier<EntityType<SpellArea>> area(final String name) {
+        return TYPES.register(name, () -> EntityType.Builder.<SpellArea>of(SpellArea::new, MobCategory.MISC)
+                .sized(0.1F, 0.1F).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(Integer.MAX_VALUE).build("cantrip:" + name));
+    }
 
     /** Format 1: {@code { "format": 1, "owner": <uuid> }}. */
     private static final Codec<UUID> OWNER = RecordCodecBuilder.create(i -> i.group(

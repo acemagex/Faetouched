@@ -77,7 +77,7 @@ What the log a staff is carved from gives.
 
 ## An enchantment: `data/<namespace>/cantrip/enchantment/<path>.json`
 
-A staff's break effect, and nothing else. It fires once for each player on each break: on the hit that breaks a creature, or that player's first hit on it while it is broken, if the hit is of a spell on their staff (a zone's pulses and a minion's attacks count; a curio's do not). It runs after that hit, at the broken values, and nothing it causes fires another.
+A staff's break effect, and nothing else. It fires once for each player on each break: on the hit that breaks a creature, or that player's first hit on it while it is broken, if the hit is of a spell on their staff (a zone's or a pool's pulses and a minion's attacks count; a curio's do not). It runs after that hit, at the broken values, and nothing it causes fires another.
 
 <!-- schema: cantrip_enchantment -->
 ```json
@@ -216,7 +216,7 @@ A trigger subscribes the bearer to events:
 - **A kill is a kill.** A trigger on `kill`, `died` or `summon_lost` answers every one, your own minions' included; one that means a sort says so with `relation`. The other party is, for the event's caster, what it was done to; for its target, who did it; for one `near`, whom it happened to; for the `owner` of a lost summon, who killed it (an own spell is `self`). An ally is never the bearer itself.
 - `when`: a Heddle condition.
 - `include_free`, `include_periodic`, `include_minions`, `include_assists`: whether events no player's cast made, events from pulses, a minion's attacks (and kills), and assists also answer (each default false). Each mark is inherited by everything its event causes.
-- `once_per_cast`: it acts once for each paid cast, whatever the cast leaves behind: its bolts, its zone's pulses and its free casts together count as one (default false).
+- `once_per_cast`: it acts once for each paid cast, whatever the cast leaves behind: its bolts, its zone's or pool's pulses and its free casts together count as one (default false).
 - `cooldown`: ticks before it acts again for the bearer (default 0). A cooldown and a once-a-cast are spent only when the action is let through: one dropped for a budget costs nothing.
 - `any_spell`: for a pair's trigger, whether it also sees events of other spells (default false).
 - `do`: the pieces to run (required, at least one). A `hit_pre` trigger may hold only `cantrip:modify_hit`, which changes or cancels the hit. A hit cancelled, or taken to 0, fires `resisted` with the reason `cancelled` or `hit_pre`. What a creature does at its own death (`died`, as `target`) still runs, but a dead creature casts no spell.

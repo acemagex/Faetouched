@@ -57,7 +57,7 @@ A [layered effect file](../../heddle/docs/effect-files.md) holds all of a spell'
 | `cast` | `x:firebolt/release` | `release` |
 | `travel` | `x:firebolt/flight` | `flight` |
 | `hit` | `x:firebolt/impact` | `impact`, and `fade` by itself after it |
-| `zone` | `x:firebolt/linger` | `linger`, and `fade` by itself after it |
+| `zone`, `pool` | `x:firebolt/linger` | `linger`, and `fade` by itself after it |
 
 - A moment that names an `effect` of its own plays that one.
 - It is the whole show: a moment the file lacks shows nothing, not the element's effect or Cantrip's own.
@@ -73,11 +73,12 @@ A [layered effect file](../../heddle/docs/effect-files.md) holds all of a spell'
 | `cast` | A player's own cast, at the hand; for a stream, each pulse. A trigger's free cast has none. | A sound by delivery, and the caster's own small flash. |
 | `travel` | A bolt: from its start until it is gone, on the bolt. A line: along it, from the hand to where it ends; its `sound` is not used. | A trail of dust; the effect `cantrip:line`. |
 | `hit` | A bolt or a line: on each creature it acts on, else where it ended. A burst: at its middle, the effect scaled by its radius. A chain: on each further creature. A summon or a blink: where it arrives. A burst that a bolt or a line sets off shows its own besides theirs. | Nothing; for a burst the effect `cantrip:burst`. |
-| `zone` | While a zone lies, at its middle, the effect scaled by its radius. | A ring of dust. |
+| `zone` | While a zone lies, at its middle, the effect scaled by its radius. | A ball of dust. |
+| `pool` | While a pool lies, on the ground, the effect scaled by its radius (0.15.0). | A ring of dust. |
 | `break` | On a creature whose break meter the hit has just filled, a weapon's hit too. | Nothing. |
 
 - `sound`: a sound's ID (the game's, a mod's or a resource pack's), or `{ "id", "volume", "pitch" }`: `volume` 0 to 4, `pitch` 0.5 to 2, each 1 when left out. A sound at several places at once, as of a line through three creatures, is heard at the first; each further creature of a chain and each one summoned sounds for itself.
-- `effect`: a [Heddle effect](../../heddle/docs/scenes-picking-and-effects.md), a client's file at `assets/<namespace>/heddle_effects/<path>.json`. It is played in the spell's colour, for whatever in it takes a tint, and with the [colour of the staff's wood](data-formats-staff-and-curios.md) for layers that ask for `"wood"`. That is the staff the caster bears at that moment; a weapon's break has none. A bolt's and a zone's effect are held for as long as the bolt or the zone is there, so give those a `repeat` or a `rate`. A `charge` lasts the spell's `cast_time` with all the staff does to it, so what grows over the effect's length is full as the spell is cast.
+- `effect`: a [Heddle effect](../../heddle/docs/scenes-picking-and-effects.md), a client's file at `assets/<namespace>/heddle_effects/<path>.json`. It is played in the spell's colour, for whatever in it takes a tint, and with the [colour of the staff's wood](data-formats-staff-and-curios.md) for layers that ask for `"wood"`. That is the staff the caster bears at that moment; a weapon's break has none. A bolt's, a zone's and a pool's effect are held for as long as it is there, so give those a `repeat` or a `rate`. A `charge` lasts the spell's `cast_time` with all the staff does to it, so what grows over the effect's length is full as the spell is cast.
 - `item`, in `travel` only: the item a bolt is drawn as, in place of its spell's cut gem.
 
 ## Whose word counts
@@ -94,7 +95,7 @@ So an element's file is enough to make all of its spells look alike, and a spell
 
 ## Who shows it
 
-The caster's client plays its own press at once and is sent nothing of it again; the server sends the press to everyone else. What only the server can know, which is what was hit, what broke and what a spell lets go where it lands, goes to everyone. A bolt, a zone and a wind-up are shown by each client from an entity, the caster's own bolts and wind-up from the press on. Effect and sound of these end with the entity. None of it changes what a spell does.
+The caster's client plays its own press at once and is sent nothing of it again; the server sends the press to everyone else. What only the server can know, which is what was hit, what broke and what a spell lets go where it lands, goes to everyone. A bolt, a zone, a pool and a wind-up are shown by each client from an entity, the caster's own bolts and wind-up from the press on. Effect and sound of these end with the entity. None of it changes what a spell does.
 
 ## When something is wrong
 

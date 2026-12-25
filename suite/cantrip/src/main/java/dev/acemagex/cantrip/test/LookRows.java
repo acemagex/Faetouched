@@ -13,8 +13,8 @@ import dev.acemagex.cantrip.staff.StaffData;
 import dev.acemagex.cantrip.test.Rows.Row;
 import dev.acemagex.cantrip.world.CantripEntities;
 import dev.acemagex.cantrip.world.Shows;
+import dev.acemagex.cantrip.world.SpellArea;
 import dev.acemagex.cantrip.world.SpellBolt;
-import dev.acemagex.cantrip.world.SpellZone;
 import dev.acemagex.cantrip.world.WindUp;
 import java.util.ArrayList;
 import java.util.List;
@@ -150,7 +150,7 @@ final class LookRows {
         });
     }
 
-    /** A zone says whose it is, for a client to show it by; its cast is written to make no sound. */
+    /** A pool and a zone say whose they are, for a client to show them by; the pool's cast is written to make no sound. */
     private static void zone(final Row r) {
         final Two t = two(r, "s4");
         r.then(2, () -> {
@@ -158,10 +158,16 @@ final class LookRows {
             forget(t);
             press(t.by.player);
             r.equal(List.of(), shown(t.on), "shown of a press with no sound");
-            final List<SpellZone> z = r.level.getEntities(CantripEntities.ZONE.get(), new AABB(r.floor).inflate(40), x -> true);
-            r.equal(1, z.size(), "zones");
-            r.equal(slice("s4"), r.keep(z.get(0)).spell(), "the spell it names");
+            r.equal(List.of(slice("s4")), lying(r, CantripEntities.POOL.get()).stream().map(SpellArea::spell).toList(), "the spell a pool names");
+            give(r, t.by.player, data("s9"));
+        }).then(12, () -> {
+            press(t.by.player);
+            r.equal(List.of(slice("s9")), lying(r, CantripEntities.ZONE.get()).stream().map(SpellArea::spell).toList(), "the spell a zone names");
         });
+    }
+
+    private static List<SpellArea> lying(final Row r, final EntityType<SpellArea> type) {
+        return r.level.getEntities(type, new AABB(r.floor).inflate(40), x -> true).stream().map(r::keep).toList();
     }
 
     private static List<WindUp> windUps(final Row r) {
@@ -210,7 +216,7 @@ final class LookRows {
                 .map(m -> SECOND.matcher(((ClientboundCustomPayloadPacket) m).payload().toString())).filter(Matcher::find).map(m -> Integer.parseInt(m.group(1))).toList();
     }
 
-    /** W1 has a colour and W2 none: an effect sent, a bolt, a zone, and what the caster's own client plays by. */
+    /** W1 has a colour and W2 none: an effect sent, a bolt, a pool, and what the caster's own client plays by. */
     private static void wood(final Row r) {
         final int brown = 0xFFC98A4B;
         final Two t = two(r, data("s2").withWood(Optional.of(slice("w1"))));
@@ -233,9 +239,7 @@ final class LookRows {
             look(t.by.player, r.floor.getBottomCenter().add(0, 1, 5));
         }).then(12, () -> {
             press(t.by.player);
-            final List<SpellZone> z = r.level.getEntities(CantripEntities.ZONE.get(), new AABB(r.floor).inflate(40), x -> true);
-            r.equal(1, z.size(), "zones");
-            r.equal(brown, z.get(0).hues().wood(), "the wood a zone carries");
+            r.equal(List.of(brown), lying(r, CantripEntities.POOL.get()).stream().map(x -> x.hues().wood()).toList(), "the wood a pool carries");
         });
     }
 

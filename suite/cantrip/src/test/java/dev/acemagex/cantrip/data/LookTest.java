@@ -60,11 +60,12 @@ class LookTest {
     void eachPartIsTheSpellsThenItsFirstElements() {
         final Definitions d = clean("element", "cantrip:fire", String.format(FIRE, "{'cast':{'sound':'a:fire','effect':'a:fire'},'travel':{'item':'minecraft:coal'},'hit':{'effect':'a:burn'}}"),
                 "element", "cantrip:ice", String.format(ICE, "{'hit':{'sound':'a:ice','effect':'a:ice'}}"),
-                "spell", "cantrip_test:x", String.format(SPELL, "'cantrip:fire','cantrip:ice'", "'cantrip:fire','cantrip:ice'", "{'cast':{'sound':'a:own'},'zone':{'effect':'a:own'}}"));
+                "spell", "cantrip_test:x", String.format(SPELL, "'cantrip:fire','cantrip:ice'", "'cantrip:fire','cantrip:ice'", "{'cast':{'sound':'a:own'},'zone':{'effect':'a:own'},'pool':{'effect':'a:under'}}"));
         final Look l = of(d, "cantrip_test:x");
         assertEquals(cue("a:own", "a:fire"), l.cue(Moment.CAST), "its own sound beside its element's effect");
         assertEquals(cue(null, "a:burn"), l.cue(Moment.HIT), "the first element's, and nothing of the second's");
         assertEquals(cue(null, "a:own"), l.cue(Moment.ZONE));
+        assertEquals(cue(null, "a:under"), l.cue(Moment.POOL), "a pool's is its own, and not the zone's");
         assertEquals(Cue.NONE, l.cue(Moment.TRAVEL), "an item is no effect");
         assertEquals(Optional.of(id("minecraft:coal")), l.item());
         assertEquals(l, PartsValue.of(d).look(id("cantrip_test:x")), "what a client is told");
@@ -104,6 +105,7 @@ class LookTest {
         assertEquals(cue(null, "a:whole/flight"), l.cue(Moment.TRAVEL), "also of a moment that names something else");
         assertEquals(cue(null, "a:own"), l.cue(Moment.HIT), "a moment's own goes before it");
         assertEquals(cue(null, "a:whole/linger"), l.cue(Moment.ZONE));
+        assertEquals(cue(null, "a:whole/linger"), l.cue(Moment.POOL));
         assertEquals(cue(null, "a:whole/charge"), l.cue(Moment.CHARGE));
         assertEquals(cue(null, "a:broken"), l.cue(Moment.BREAK), "no part of the cast: its element's");
         assertEquals(cue("a:fire", "cantrip:none"), of(d, "cantrip_test:y").cue(Moment.CAST), "none at all");
@@ -150,7 +152,7 @@ class LookTest {
 
     @Test
     void whatALookMayNotSay() {
-        refused("unknown key \"land\": a look holds effect, cast, travel, hit, zone, break, charge", "{'land':{'sound':'a:b'}}");
+        refused("unknown key \"land\": a look holds effect, cast, travel, hit, zone, break, charge, pool", "{'land':{'sound':'a:b'}}");
         refused("unknown key \"item\": \"look.hit\" holds sound, effect", "{'hit':{'item':'minecraft:coal'}}");
         refused("\"look.cast\" says nothing: leave it out", "{'cast':{}}");
         refused("no item other:thing", "{'travel':{'item':'other:thing'}}");

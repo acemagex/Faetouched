@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** What a spell shows, on either side: the caster's client plays its own at the press, and the server plays each for
  *  everyone else, and for the caster too where no press of theirs showed it: a trigger's cast, a pulse after the first, and
- *  whatever only the server can know, which is what was hit. A bolt, a zone and a wind-up are shown by each client from the
+ *  whatever only the server can know, which is what was hit. A bolt, a zone, a pool and a wind-up are shown by each client from the
  *  entity. */
 public final class Shows {
 

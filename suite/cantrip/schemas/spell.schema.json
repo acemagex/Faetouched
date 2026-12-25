@@ -58,7 +58,7 @@
         "windup",
         "stream"
       ],
-      "description": "How a spell with the stat cast_time is held: \"windup\" (the default), held that long and then cast; \"stream\", cast at once and again each \"pulse\" while held. A stream's cast may hold no zone, summon, blink or free cast."
+      "description": "How a spell with the stat cast_time is held: \"windup\" (the default), held that long and then cast; \"stream\", cast at once and again each \"pulse\" while held. A stream's cast may hold no zone, pool, summon, blink or free cast."
     },
     "cast": {
       "$ref": "common.schema.json#/$defs/pieceCall",
