@@ -57,6 +57,25 @@ class BoltLeadTest {
         }
     }
 
+    /** The game sends no motion above 3.9 a tick, and a place every tenth: a faster bolt is seen to go at that, then to leap on. */
+    @Test
+    void oneFasterThanTheGameSendsNeverGoesBack() {
+        for (final double speed : new double[] {5, 8, 10}) {
+            final Vec3 way = new Vec3(speed, 0, 0);
+            final BoltLead b = new BoltLead(Vec3.ZERO, 1000);
+            double was = 0;
+            double seen = 0;
+            for (int t = 1; t <= 60; t++) {
+                final int of = t - 4;
+                if (of > 0) seen = of % 10 == 0 ? of * speed : seen + 3.9;
+                b.tick(way, of > 0 ? Optional.of(at(seen)) : Optional.empty(), FREE);
+                assertTrue(b.at().x - was >= 1.95 - 1.0E-9, speed + " a tick: from " + was + " to " + b.at().x + " at " + t);
+                was = b.at().x;
+            }
+            assertEquals(seen, was, 1.0E-6, speed + " a tick");
+        }
+    }
+
     @Test
     void oneThatFellBehindTheServersCatchesUp() {
         final BoltLead b = new BoltLead(Vec3.ZERO, 200);

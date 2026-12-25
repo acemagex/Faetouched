@@ -69,7 +69,7 @@ All targeting resolves server-side from eye/look rays against block collision sh
 | `cantrip:damage` | Effect | Routes hit(s) through damage function (`damage`/`amount`, `element`, `knockback`, `from`) |
 | `cantrip:status`, `remove_status` | Effect | Applies or clears statuses (never removes `blocks`/clarity statuses) |
 | `cantrip:ward`, `heal` | Effect | Adds wards (optionally capped with `up_to`) or restores health up to missing HP |
-| `cantrip:cast` | Effect | Free cast of a named spell (`nearest_enemy`, `away`, `random`) |
+| `cantrip:cast` | Effect | Free cast of a named spell (`nearest_enemy`, `away`, `random`, `at_target`) |
 | `cantrip:restore_charges` | Effect | Restores spell charges honoring `triggers` recharge permission |
 | `cantrip:outcome`, `modify_hit` | Effect | Runs any Heddle outcome (using Heddle player-action guards for blocks); `modify_hit` adjusts/cancels `hit_pre` |
 
