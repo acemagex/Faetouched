@@ -2,9 +2,10 @@
 // 125). The items are startup_scripts/faetouched_staff_making.js, the works data/faetouched/stint/{target,sequence}/staff/, and
 // knowledge/technical/suite-bridges/cantrip-log-to-cast.md says what belongs to this and how to take it out.
 //
-//   1  the carving tool used on a stripped log with room above it: the log becomes a stave to carve, two blocks high
+//   1  the carving tool used on a stripped log with room above it: the log becomes a stave to carve, two blocks high, and the
+//      carving begins with the same click
 //   2  carved free, it is a staff; a chip out of the stave leaves a broken one
-//   3  the staff used on the tracing table, and the line on it followed: a glyph
+//   3  the staff used on the tracing table, which shows it from then on, and the line on it followed: a glyph
 //   4  the line on the study followed: a cut learned
 //   5  the workstation: the raw gem cut, set, and the staff made one's own
 
@@ -18,12 +19,108 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
   var SmOptional = Java.loadClass('java.util.Optional')
   var SmLocation = Java.loadClass('net.minecraft.resources.ResourceLocation')
   var SmStack = Java.loadClass('net.minecraft.world.item.ItemStack')
+  var SmBlockPos = Java.loadClass('net.minecraft.core.BlockPos')
   var SmCollision = Java.loadClass('net.minecraft.world.phys.shapes.CollisionContext')
   var SmPiece = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(SmLocation.parse('stint:workpiece'))
+  var SmTouched = Java.loadClass('dev.acemagex.heddle.api.Touched$Block')
+  var SmVec = Java.loadClass('net.minecraft.world.phys.Vec3')
   var SM_BEGUN = {}                             // a player's UUID, the tick they last used the tool on a log
+  var SM_SAID = {}                              // a player's UUID, the last word they were told: { word, beside, id }
+  var SM_TABLE = 'faetouched:cantrip_tracing_table'
+  var SM_LAID = {}                              // a tracing table's place, true while the staff in it is shown
+  var SM_LAID_TAG = 'faetouched_staff_making'
+  // What a finished step says and sounds like, by its sequence. The study's word is Cantrip's own.
+  var SM_DONE = {
+    'faetouched:staff/carve': { word: 'carved', sound: 'minecraft:block.amethyst_block.chime' },
+    'faetouched:staff/glyph': { word: 'traced', part: 'cantrip.glyph.faetouched.l1', sound: 'minecraft:block.enchantment_table.use' },
+    'faetouched:staff/study': { sound: 'minecraft:block.enchantment_table.use' }
+  }
 
   // Each function here is a var on purpose: KubeJS's Rhino never defines one that is declared inside an if block.
-  var smTell = function (player, word) { player.displayClientMessage(Text.translate('message.faetouched.staff_making.' + word), true) }
+
+  // A word stands beside the block it is about, at the reader's right, short and never behind anything (the author's rule,
+  // knowledge/gameplay/diegetic-ui/index.md). It is a text that only this player's client is told of, for four seconds, so nothing
+  // of it is ever in the world. What takes it away is made before it is sent: one that could not go again is not shown.
+  var smBeside = function (player, level, pos, json) {
+    var game = 'net.minecraft.network.protocol.game.'
+    var Display = Java.loadClass('net.minecraft.world.entity.Display$TextDisplay')
+    var TEXT = Java.loadClass('net.minecraft.world.entity.EntityType').TEXT_DISPLAY
+    var text = new Display(TEXT, level)
+    text.load(Java.loadClass('net.minecraft.nbt.TagParser').parseTag('{text:\'' + json + '\',billboard:"center",see_through:1b,line_width:110,background:'
+      + (0x90000000 | 0) + ',brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.4f,0.4f,0.4f]}}'))
+    var id = Number(text.getId())
+    var gone = new (Java.loadClass(game + 'ClientboundRemoveEntitiesPacket'))(Java.loadClass('it.unimi.dsi.fastutil.ints.IntList')['of(int)'](id))
+    var look = player.getLookAngle()
+    var flat = Math.sqrt(look.x() * look.x() + look.z() * look.z()) || 1
+    var y = Math.min(Math.max(Number(player.getEyeY()) - 0.4, pos.y + 0.5), pos.y + 1.4)
+    var come = new (Java.loadClass(game + 'ClientboundAddEntityPacket'))(id, Java.loadClass('java.util.UUID').randomUUID(),
+      pos.x + 0.5 - look.z() / flat * 1.15, y, pos.z + 0.5 + look.x() / flat * 1.15, 0, 0, TEXT, 0, SmVec.ZERO, 0)
+    var what = new (Java.loadClass(game + 'ClientboundSetEntityDataPacket'))(id, text.getEntityData().getNonDefaultValues())
+    player.connection.send(come)
+    player.connection.send(what)
+    level.getServer().scheduleInTicks(80, function () { player.connection.send(gone) })
+    return { id: id, gone: gone }
+  }
+  // Over the hotbar only when it cannot stand there. The one before it goes at once.
+  var smTell = function (player, level, pos, word, part) {
+    var key = 'message.faetouched.staff_making.' + word
+    var who = String(player.getStringUuid())
+    var said = { word: word, beside: false }
+    try {
+      var last = SM_SAID[who]
+      if (last != null && last.gone != null) player.connection.send(last.gone)
+      said.gone = smBeside(player, level, pos, '{"translate":"' + key + '"' + (part ? ',"with":[{"translate":"' + part + '"}]' : '') + '}').gone
+      said.beside = true
+    } catch (err) {
+      if (!SM_SAID.failed) console.warn('staff making: a word could not stand beside its block, so it is over the hotbar: ' + err)
+      SM_SAID.failed = true
+      player.displayClientMessage(part ? Text.translate(key, Text.translate(part)) : Text.translate(key), true)
+    }
+    SM_SAID[who] = said
+  }
+
+  // ---- the staff in the tracing table --------------------------------------------------------------------------------------
+
+  // The table takes the staff for as long as its line is followed, and shows it floating above itself. What is shown is asked of
+  // Stint's record, so a staff left there stays in sight, and one that comes back goes from above in the same tick.
+  var smLift = function (server, dimension, x, y, z) {
+    delete SM_LAID[dimension + ' ' + x + ',' + y + ',' + z]
+    server.runCommandSilent('execute in ' + dimension + ' run kill @e[type=minecraft:item_display,tag=' + SM_LAID_TAG + ',x=' + x + ',y=' + (y + 1) + ',z=' + z + ',dx=0,dy=0,dz=0]')
+  }
+  var smLay = function (player, level, pos) {
+    var dimension = String(level.getDimension())
+    var at = dimension + ' ' + pos.x + ',' + pos.y + ',' + pos.z
+    if (SM_LAID[at]) return
+    var record = SmStint.records(level.getServer()).at(level.getDimensionKey(), pos).orElse(null)
+    if (record == null || record.inputs().isEmpty()) return
+    smLift(level.getServer(), dimension, pos.x, pos.y, pos.z)
+    SM_LAID[at] = true
+    level.getServer().runCommandSilent('execute in ' + dimension + ' run summon minecraft:item_display ' + (pos.x + 0.5) + ' ' + (pos.y + 1.7) + ' ' + (pos.z + 0.5)
+      + ' {Tags:["' + SM_LAID_TAG + '"],billboard:"vertical",item_display:"fixed",item:' + record.inputs().get(0).save(level.registryAccess())
+      + ',transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]}}')
+    // An earlier "carry only the staff" would stay over the hotbar while the line is followed.
+    if (player != null) player.displayClientMessage(Text.of(''), true)
+  }
+
+  // A record's place, out of its key: "heddle:block|minecraft:overworld|b:1,2,3", for a stave its lower block.
+  var smPlace = function (key) {
+    var m = /^[^|]*\|([^|]+)\|b:(-?\d+),(-?\d+),(-?\d+)$/.exec(String(key))
+    return m == null ? null : { dimension: m[1], x: Number(m[2]), y: Number(m[3]), z: Number(m[4]) }
+  }
+  StintEvents.completed(function (e) {
+    var done = SM_DONE[String(e.record.sequence)]
+    var at = smPlace(e.target)
+    if (done == null || at == null || e.player == null) return
+    var level = e.player.level
+    if (done.word) smTell(e.player, level, new SmBlockPos(at.x, at.y, at.z), done.word, done.part)
+    level.getServer().runCommandSilent('execute in ' + at.dimension + ' run playsound ' + done.sound + ' player @a[x=' + at.x + ',y=' + at.y + ',z=' + at.z + ',distance=..16] ' + (at.x + 0.5) + ' ' + (at.y + 0.5) + ' ' + (at.z + 0.5))
+  })
+  StintEvents.ended(function (e) {
+    var at = smPlace(e.target)
+    if (at != null && String(e.record.file) == 'faetouched:staff/glyph') smLift(Java.loadClass('net.neoforged.neoforge.server.ServerLifecycleHooks').getCurrentServer(), at.dimension, at.x, at.y, at.z)
+  })
+
+  // ---- the stave ----------------------------------------------------------------------------------------------------------
 
   // Why no stave can stand here, or null: all of it asked before the log is touched. Two staves side by side are one piece to Stint,
   // too large for its work, so a second one cannot be begun beside the first.
@@ -42,16 +139,18 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
   var smBegin = function (player, level, pos) {
     var state = level.getBlockState(pos)
     var why = smInTheWay(player, level, pos)
-    if (why != null) { smTell(player, why); return }
+    if (why != null) { smTell(player, level, pos, why); return }
     var broken = Heddle.actions.breakBlock(player, [pos.x, pos.y, pos.z], SM_CAUSE, { anyTool: true, collectDrops: true })
-    if (String(broken).indexOf('Broken[') != 0) { smTell(player, 'refused'); return }
+    if (String(broken).indexOf('Broken[') != 0) { smTell(player, level, pos, 'refused'); return }
     var log = new SmStack(state.getBlock())
     var result = String(SmStint.workpieces().placeFrom(player, pos, SmDirection.UP, log, true, SmOptional.of(SmLocation.parse(SM_PATTERN))))
     if (result != 'DONE') {
       level.setBlockAndUpdate(pos, state)
-      smTell(player, SM_WORDS[result] || 'refused')
+      smTell(player, level, pos, SM_WORDS[result] || 'refused')
       return
     }
+    // The tool is in the hand, so the carving begins here: the left button takes chips from now on.
+    SmStint.stints().touch(player, new SmTouched(pos, SmDirection.UP, SmVec.atCenterOf(pos)))
     // One log is in the stave. Whatever else the block dropped (another mod's loot, a second log) is still the player's.
     var same = new SmStack(state.getBlock())
     var held = false
@@ -76,7 +175,17 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
       if (smJustBegan(player)) e.cancel()
       return
     }
-    if (e.item == null || String(e.item.id) != SM_TOOL || !e.block.hasTag('c:stripped_logs')) return
+    if (String(e.block.id) == SM_TABLE) {
+      // A tick later the game has handed the click on to Stint, and the staff is in the table or it is not.
+      var level = e.block.level, pos = e.block.pos
+      level.getServer().scheduleInTicks(2, function () { smLay(player, level, pos) })
+      return
+    }
+    if (e.item == null || String(e.item.id) != SM_TOOL) return
+    if (!e.block.hasTag('c:stripped_logs')) {
+      if (e.block.hasTag('minecraft:logs') && !e.block.hasTag('c:stripped_woods')) smTell(player, e.block.level, e.block.pos, 'strip_first')
+      return
+    }
     SM_BEGUN[String(player.getStringUuid())] = Number(player.level.getTime())
     smBegin(player, e.block.level, e.block.pos)
     e.cancel()

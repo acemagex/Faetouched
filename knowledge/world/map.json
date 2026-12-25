@@ -1093,6 +1093,23 @@
         "knowledge/gameplay/processing/index.md"
       ]
     },
+    "knowledge/gameplay/professions/leaning-trees-drawn.md": {
+      "id": "knowledge/gameplay/professions/leaning-trees-drawn.md",
+      "title": "Leaning Trees, Drawn (Trial)",
+      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/felling-by-the-lean.md"
+      ],
+      "relates_to": [
+        "knowledge/lessons/client-drawing.md",
+        "suite/pollard/docs/index.md"
+      ]
+    },
     "knowledge/gameplay/professions/reusable-patterns.md": {
       "id": "knowledge/gameplay/professions/reusable-patterns.md",
       "title": "Reusable Profession Structural Patterns",
@@ -1377,7 +1394,7 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and stack built, hosts planned, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
@@ -1386,7 +1403,8 @@
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
         "knowledge/gameplay/suite-roadmap/index.md",
-        "suite/handandhearth/docs/core.md"
+        "suite/handandhearth/docs/core.md",
+        "suite/handandhearth/docs/stack.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -2049,6 +2067,23 @@
         "knowledge/lessons/archive/index.md"
       ]
     },
+    "knowledge/lessons/client-drawing.md": {
+      "id": "knowledge/lessons/client-drawing.md",
+      "title": "Lessons: Client Drawing & Hidden-Client Trials",
+      "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 1,
+      "covers": [
+        "suite/**/client/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ]
+    },
     "knowledge/lessons/gases-prototype.md": {
       "id": "knowledge/lessons/gases-prototype.md",
       "title": "Lessons: Gas Prototype Stubs & Controls",
@@ -2072,7 +2107,7 @@
       "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -3100,7 +3135,7 @@
       "summary": "Free and open-source game-logic optimisation mod with many performance improvements.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "minecraft/config/lithium.properties"
@@ -3114,7 +3149,7 @@
       "summary": "All-in-one mod that improves performance, reduces memory use and fixes many bugs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "minecraft/config/modernfix-common.toml",
@@ -3506,11 +3541,12 @@
       "summary": "The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
         "minecraft/kubejs/server_scripts/faetouched_staff_making.js",
+        "minecraft/kubejs/client_scripts/faetouched_staff_making.js",
         "minecraft/kubejs/data/faetouched/stint/sequence/staff/**",
         "minecraft/kubejs/data/faetouched/stint/target/staff/**",
         "minecraft/kubejs/data/faetouched/stint/pattern/**"
@@ -3538,11 +3574,12 @@
       "summary": "Faetouched pack integration notes for Cantrip (0.15.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
-        "minecraft/kubejs/startup_scripts/faetouched_cantrip.js"
+        "minecraft/kubejs/startup_scripts/faetouched_cantrip.js",
+        "prototypes/magic/pack-slice.js"
       ],
       "depends_on": [
         "suite/cantrip/docs/index.md"

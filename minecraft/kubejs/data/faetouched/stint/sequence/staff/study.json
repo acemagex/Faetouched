@@ -35,7 +35,12 @@
           ]
         },
         "tolerance": 0.12,
-        "complete": 0.8
+        "complete": 0.8,
+        "look": {
+          "guide_colour": 4280887858,
+          "stroke_colour": 4294941732,
+          "width": 0.07
+        }
       }
     }
   ],

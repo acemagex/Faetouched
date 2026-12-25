@@ -1,13 +1,15 @@
 // From a log to a cast in survival (issue 125, Cantrip 0.13.0 and Stint 0.14.0), worked by a stand-in player through what a real one
 // does: server_scripts/faetouched_staff_making.js and the stints data/faetouched/stint/sequence/staff/. All placeholders.
 //   the recipes        the six are there; a broken staff burns
-//   refused            a log with no room above it stays a log
-//   the stave          the carving tool used on a stripped log makes a stave two blocks high, and a bare hand takes no chip of it
+//   refused            a log that is not stripped stays a log, and so does one with no room above it; each says why beside itself
+//   a bare hand        it takes no chip of a stave nobody has begun (the control)
+//   the stave          the carving tool used on a stripped log makes a stave two blocks high, and it can be carved at once
 //   side by side       a log beside that stave stays a log (the control)
 //   ruined             a chip out of the stave itself gives a broken staff and no staff (the control)
 //   carved             every chip around the stave taken gives a staff with the frame F1, and with Stint 0.19.0 of its log's wood
-//   two staves         the tracing table does not begin while two are carried (the control)
-//   the glyph          the line followed: the same staff has L1
+//   two staves         the tracing table does not begin while two are carried, and shows none (the control)
+//   on the table       the staff it took is seen above it, once
+//   the glyph          the line followed: the same staff has L1, and none is seen above the table
 //   the study          the line followed: S1 is known; a second time it does not begin
 //   the workstation    the raw gem cut into S1, set on face 1, the staff attuned
 //   the cast           face 1 pressed at a cow, which it hurts
@@ -61,6 +63,7 @@ TEST_WORLD_TESTS['C3'] = {
       ticking = false
       try { me.leave() } catch (err) { t.log('leave: ' + err) }
       run('kill @e[type=minecraft:cow,tag=c3]')
+      run('kill @e[type=minecraft:item_display,tag=faetouched_staff_making,x=' + X + ',y=' + Y + ',z=' + Z + ',dx=15,dy=4,dz=15]')
       run('fill ' + X + ' ' + Y + ' ' + Z + ' ' + (X + 15) + ' ' + (Y + 4) + ' ' + (Z + 15) + ' minecraft:air')
       run('kill @e[type=minecraft:item,x=' + X + ',y=' + Y + ',z=' + Z + ',dx=15,dy=4,dz=15]')
       run('forceload remove ' + X + ' ' + Z)
@@ -146,6 +149,16 @@ TEST_WORLD_TESTS['C3'] = {
       return last
     }
     var seen = {}
+    // The last word the pack told this player, and whether it stood beside its block or fell back to the hotbar.
+    var said = function () {
+      var last = typeof SM_SAID == 'undefined' ? null : SM_SAID[String(me.player.getStringUuid())]
+      return last == null ? 'nothing' : last.word + (last.beside ? ' beside it' : ' over the hotbar')
+    }
+    var laid = function () {
+      var n = 0
+      lab.getAllEntities().forEach(function (e) { if (e.getTags().contains('faetouched_staff_making')) n++ })
+      return n
+    }
 
     run('forceload add ' + X + ' ' + Z)
     step(40, 'a stand-in', function () {
@@ -168,34 +181,48 @@ TEST_WORLD_TESTS['C3'] = {
     })
 
     step(5, 'refused', function () {
-      put(1, 0, 'minecraft:stripped_oak_log')
-      put(1, 1, 'minecraft:stone')
+      put(1, 0, 'minecraft:oak_log')
       stand(1)
       hold(TOOL)
       use(1)
-      t.row('refused', blockAt(1) == 'minecraft:stripped_oak_log' ? 'pass' : 'fail', 'with a stone above it the log is ' + blockAt(1))
+      var whole = blockAt(1), first = said()
+      put(1, 0, 'minecraft:stripped_oak_log')
+      put(1, 1, 'minecraft:stone')
+      use(1)
+      t.row('refused', whole == 'minecraft:oak_log' && first == 'strip_first beside it' && blockAt(1) == 'minecraft:stripped_oak_log' && said() == 'no_room beside it' ? 'pass' : 'fail',
+        'not stripped it is ' + whole + ' and says ' + first + '; with a stone above it it is ' + blockAt(1) + ' and says ' + said())
+      put(1, 1, 'minecraft:air')
+      put(1, 0, 'minecraft:air')
+    })
+
+    // Placed by Stint and not by the tool, which would begin it. Stint keeps a record of a touch it refused, so a chip tells.
+    step(5, 'a bare hand', function () {
+      var placed = String(Java.loadClass('dev.acemagex.stint.api.StintApi').workpieces().placeFrom(me.player, pos(1), Direction.UP, Item.of('minecraft:stripped_oak_log'), true, Opt.of(twRl('faetouched:stave_1'))))
+      var grid = Workpiece.at(lab, pos(1)).get().grid()
+      var corner = grid.index(0, 0, 15)
+      emptyHand()
+      touch(1, Direction.SOUTH)
+      stroke++
+      chip(1, corner, Direction.SOUTH, 100)
+      var bare = !Workpiece.at(lab, pos(1)).get().grid().solid(corner)
+      t.row('a bare hand', placed == 'DONE' && !bare ? 'pass' : 'fail', 'the stave: ' + placed + '; a chip taken with a bare hand: ' + bare)
+      put(1, 1, 'minecraft:air')
+      put(1, 0, 'minecraft:air')
     })
 
     step(5, 'the stave', function () {
       put(3, 0, 'minecraft:stripped_oak_log')
       stand(3)
+      hold(TOOL)
       use(3)
       var tall = Workpiece.at(lab, pos(3)).isPresent() && Workpiece.at(lab, pos(3).above()).isPresent()
       if (!tall) throw new Error('the tool made no stave of a log with room above it: ' + blockAt(3) + ' stands there')
-      // Stint keeps a record of a touch it refused, so a chip tells whether the carve began: with a bare hand it takes nothing.
-      var grid = Workpiece.at(lab, pos(3)).get().grid()
-      var corner = grid.index(0, 0, 15)
-      emptyHand()
-      touch(3, Direction.SOUTH)
-      stroke++
-      chip(3, corner, Direction.SOUTH, 100)
-      var bare = !Workpiece.at(lab, pos(3)).get().grid().solid(corner)
-      hold(TOOL)
-      var begun = touch(3, Direction.SOUTH)
+      // No second click: the tool's own has begun the carving.
+      var corner = Workpiece.at(lab, pos(3)).get().grid().index(0, 0, 15)
       stroke++
       chip(3, corner, Direction.SOUTH, 100)
       var tool = !Workpiece.at(lab, pos(3)).get().grid().solid(corner)
-      t.row('the stave', tall && !bare && tool ? 'pass' : 'fail', 'two blocks of stave: ' + tall + '; a chip taken with a bare hand: ' + bare + '; with the tool: ' + tool + ' (' + begun.slice(0, 60) + ')')
+      t.row('the stave', tall && tool ? 'pass' : 'fail', 'two blocks of stave: ' + tall + '; a chip taken at once: ' + tool)
     })
     // A second stave beside the first would be one piece with it, which Stint does not begin: its log stays a log.
     step(5, 'side by side', function () {
@@ -221,7 +248,6 @@ TEST_WORLD_TESTS['C3'] = {
       stand(5)
       hold(TOOL)
       use(5)
-      touch(5, Direction.SOUTH)
       if (!recordAt(5).isPresent()) throw new Error('the carve did not begin')
       seen.millis = 0
       seen.rounds = 0
@@ -250,7 +276,7 @@ TEST_WORLD_TESTS['C3'] = {
       var i = bag(STAFF)
       var what = i < 0 ? 'no staff' : parts(inv().getItem(i))
       var oak = what.indexOf('faetouched:w1') >= 0
-      t.row('carved', count(STAFF) == 1 && count(BROKEN) == 1 && what.indexOf('faetouched:f1') >= 0 && oak == namesLog && blockAt(5) == 'minecraft:air' ? 'pass' : 'fail', 'after ' + seen.rounds + ' rounds: staves ' + count(STAFF) + '; of the log\'s wood: ' + oak + ' (wanted ' + namesLog + ', by what this Stint can tell); ' + what.slice(0, 200))
+      t.row('carved', count(STAFF) == 1 && count(BROKEN) == 1 && what.indexOf('faetouched:f1') >= 0 && oak == namesLog && blockAt(5) == 'minecraft:air' && said() == 'carved beside it' ? 'pass' : 'fail', 'after ' + seen.rounds + ' rounds: staves ' + count(STAFF) + ', and it says ' + said() + '; of the log\'s wood: ' + oak + ' (wanted ' + namesLog + ', by what this Stint can tell); ' + what.slice(0, 200))
       if (i < 0) finish('from a log to a cast: no staff came of the carving')
     })
 
@@ -261,11 +287,15 @@ TEST_WORLD_TESTS['C3'] = {
     })
     step(5, 'two staves', function () {
       hold(STAFF)
-      var said = touch(8, Direction.UP)
-      if (recordAt(8).isPresent()) said += '; ' + trace(8, 'trace', [[0.25, 0.25], [0.75, 0.5], [0.25, 0.75]])
+      use(8)
+      seen.told = touch(8, Direction.UP)
+    })
+    step(5, 'two staves', function () {
+      var above = laid()
+      if (recordAt(8).isPresent()) seen.told += '; ' + trace(8, 'trace', [[0.25, 0.25], [0.75, 0.5], [0.25, 0.75]])
       var glyphs = 0
       for (var i = 0; i < 36; i++) if (parts(inv().getItem(i)).indexOf('faetouched:l1') >= 0) glyphs++
-      t.row('two staves', count(STAFF) == 2 && glyphs == 0 ? 'pass' : 'fail', 'staves ' + count(STAFF) + ', with a glyph ' + glyphs + '; ' + said.slice(0, 160))
+      t.row('two staves', count(STAFF) == 2 && glyphs == 0 && above == 0 ? 'pass' : 'fail', 'staves ' + count(STAFF) + ', with a glyph ' + glyphs + ', seen above the table ' + above + '; ' + seen.told.slice(0, 160))
       // The plain one goes: the carved one names its frame.
       for (var k = 0; k < 36; k++) {
         var stack = inv().getItem(k)
@@ -275,12 +305,16 @@ TEST_WORLD_TESTS['C3'] = {
     step(5, 'the glyph', function () {
       hold(STAFF)
       touch(8, Direction.UP)
+      use(8)
+    })
+    step(5, 'on the table', function () {
+      t.row('on the table', laid() == 1 && count(STAFF) == 0 ? 'pass' : 'fail', 'seen above the table: ' + laid() + '; staves still carried: ' + count(STAFF))
       seen.said = trace(8, 'trace', [[0.25, 0.25], [0.75, 0.5], [0.25, 0.75]])
     })
     step(5, 'the glyph', function () {
       var i = bag(STAFF)
       var what = i < 0 ? 'no staff' : parts(inv().getItem(i))
-      t.row('the glyph', count(STAFF) == 1 && what.indexOf('faetouched:l1') >= 0 && what.indexOf('faetouched:f1') >= 0 && blockAt(8) == 'faetouched:cantrip_tracing_table' ? 'pass' : 'fail', seen.said.slice(0, 80) + '; staves ' + count(STAFF) + '; ' + what.slice(0, 200))
+      t.row('the glyph', count(STAFF) == 1 && what.indexOf('faetouched:l1') >= 0 && what.indexOf('faetouched:f1') >= 0 && blockAt(8) == 'faetouched:cantrip_tracing_table' && laid() == 0 && said() == 'traced beside it' ? 'pass' : 'fail', seen.said.slice(0, 80) + '; staves ' + count(STAFF) + '; seen above the table ' + laid() + '; it says ' + said() + '; ' + what.slice(0, 200))
     })
 
     var knows = function () { return Items.CASTER.get(me.player).known().contains(twRl('faetouched:s1')) }

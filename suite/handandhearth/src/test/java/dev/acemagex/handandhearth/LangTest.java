@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +32,7 @@ class LangTest {
         }
         assertFalse(asked.isEmpty());
         final JsonObject words = JsonParser.parseString(Files.readString(Path.of(System.getProperty("handandhearth.data"), "../assets/handandhearth/lang/en_us.json"))).getAsJsonObject();
-        assertEquals(asked, new TreeSet<>(words.keySet()));
+        // a block's own name is asked for by the game
+        assertEquals(asked, words.keySet().stream().filter(k -> !k.startsWith("block.")).collect(Collectors.toCollection(TreeSet::new)));
     }
 }

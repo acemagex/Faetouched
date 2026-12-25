@@ -20,7 +20,9 @@ public final class CantripJadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(final IWailaClientRegistration registration) {
         registration.registerEntityComponent(CreatureLines.INSTANCE, LivingEntity.class);
-        // It hangs before its caster's own eyes, and Jade does not ask an entity whether it can be picked.
+        // Jade does not ask an entity whether it can be picked. A wind-up hangs before its caster's own eyes, and a zone covers what
+        // a player looks at through it.
         registration.hideTarget(CantripEntities.WIND_UP.get());
+        registration.hideTarget(CantripEntities.ZONE.get());
     }
 }

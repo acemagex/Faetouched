@@ -20,6 +20,13 @@ def unpackCreate = tasks.register('unpackCreate', Sync) {
     into createInside
 }
 
+// Create's jar where tools/suite.js check looks up what the patches aim at (tools/suite-patches.js).
+def patched = tasks.register('patched', Sync) {
+    from(configurations.createShell) { rename { 'create.jar' } }
+    into layout.buildDirectory.dir('patched')
+}
+tasks.named('jar') { dependsOn patched }
+
 dependencies {
     implementation project(':heddle')
     createShell modDep('createJar', create_modrinth_coord)

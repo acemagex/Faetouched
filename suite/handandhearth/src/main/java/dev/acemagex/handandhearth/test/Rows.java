@@ -14,6 +14,7 @@ import dev.acemagex.handandhearth.rules.Span;
 import dev.acemagex.handandhearth.rules.Stage;
 import dev.acemagex.handandhearth.rules.State;
 import dev.acemagex.handandhearth.rules.Station;
+import dev.acemagex.handandhearth.stack.StackRows;
 import dev.acemagex.handandhearth.world.Looks;
 import dev.acemagex.handandhearth.world.WorldClock;
 import dev.acemagex.heddle.api.Outcome;
@@ -49,6 +50,7 @@ public final class Rows {
         ROWS.put("clocks", Rows::clocks);
         ROWS.put("sees", Rows::sees);
         ROWS.put("alone", Rows::alone);
+        StackRows.all(ROWS);
     }
 
     private Rows() {
