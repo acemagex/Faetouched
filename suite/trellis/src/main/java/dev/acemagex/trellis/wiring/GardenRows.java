@@ -8,6 +8,15 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Activity;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.Touched;
+import dev.acemagex.helve.api.Answer;
+import dev.acemagex.helve.api.Fan;
+import dev.acemagex.helve.api.FanChoice;
+import dev.acemagex.helve.api.FanHandle;
+import dev.acemagex.helve.api.FanOwner;
+import dev.acemagex.helve.api.Fans;
+import dev.acemagex.helve.api.HelveApi;
+import dev.acemagex.helve.api.SurfaceId;
+import dev.acemagex.helve.api.Use;
 import dev.acemagex.stint.api.ActSource;
 import dev.acemagex.stint.api.LiveAct;
 import dev.acemagex.stint.api.LiveContext;
@@ -22,12 +31,17 @@ import dev.acemagex.trellis.core.rules.GardenSession;
 import dev.acemagex.trellis.core.rules.GardenState;
 import dev.acemagex.trellis.core.rules.GardenView;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
+import dev.acemagex.trellis.core.rules.Kinds.Purchase;
+import dev.acemagex.trellis.core.rules.Rings;
 import dev.acemagex.trellis.core.rules.PestState;
 import dev.acemagex.trellis.core.rules.Tile;
 import dev.acemagex.trellis.core.rules.TileState;
 import dev.acemagex.trellis.core.rules.TileState.Top;
 import dev.acemagex.trellis.core.world.BoardWorld;
+import dev.acemagex.trellis.core.world.GardeningTool;
+import dev.acemagex.trellis.core.world.LastPlanted;
 import dev.acemagex.trellis.core.world.PestEntity;
+import dev.acemagex.trellis.core.world.Pressed;
 import dev.acemagex.trellis.core.world.SeedItem;
 import dev.acemagex.trellis.core.world.TileBlocks;
 import dev.acemagex.trellis.core.world.TileEntity;
@@ -55,12 +69,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -109,6 +125,7 @@ final class GardenRows {
     private static final List<String> QUICK = ids("trellis_test_quick", "ash", "bell", "clover", "dill");
     private static final String ELDER = "trellis_test_quick:elder";
     private static final String NIBBLER = "trellis_test:nibbler";
+    private static final String GRUBLING = "trellis_test:grubling";
 
     private GardenRows() {
     }
@@ -130,7 +147,7 @@ final class GardenRows {
         NeoForge.EVENT_BUS.addListener(StintEndedEvent.class, e -> ENDS.put(e.record().identity().asKey(), e.reason() + e.detail().map(d -> " " + key(d)).orElse("")));
     }
 
-    /** A garden of Stint's begun by the player who types it, until the begin screen (segment 10). */
+    /** A garden of Stint's begun by the player who types it, with no plot staked and no sockets. */
     private static int garden(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         final Optional<Component> why = GardenBegins.begin(c.getSource().getPlayerOrException(), BlockPosArgument.getLoadedBlockPos(c, "from"),
                 BlockPosArgument.getLoadedBlockPos(c, "to"), List.of(StringArgumentType.getString(c, "species").trim().split(" +")));
@@ -492,6 +509,13 @@ final class GardenRows {
             case "garden-changed" -> changed(s, plot(s, level, 12, 12), plot(s, level, 12, 12), plot(s, level, 12, 12));
             case "garden-finished" -> finished(s, plot(s, level, 12, 12), plot(s, level, 12, 12));
             case "garden-pests" -> pests(s, plot(s, level, 14, 14));
+            case "garden-unseen" -> unseen(s, plot(s, level, 12, 12));
+            case "garden-caught" -> caught(s, plot(s, level, 12, 12));
+            case "garden-pace" -> pace(s, plot(s, level, 14, 14));
+            case "garden-dug" -> dug(s, plot(s, level, 12, 12));
+            case "garden-sockets" -> sockets(s, plot(s, level, 12, 12));
+            case "garden-ring" -> ring(s, plot(s, level, 14, 14));
+            case "garden-mana" -> manaRing(s, plot(s, level, 12, 12));
             case "garden-nodata" -> nodata(s, plot(s, level, 12, 12));
             default -> false;
         };
@@ -785,8 +809,8 @@ final class GardenRows {
             check(gone < 0.1, () -> "with nobody there its pest walked " + gone + " blocks");
             click(plot, b, Mode.FIST, new Tile(0, 0));
             check(plot.board().holds(b), () -> "a second gardener could not take it up");
-        }).after(40, () -> {
-            check(plot.session().now() >= at[0] + 35, () -> "taken up again it ticked " + (plot.session().now() - at[0]) + " times in 40");
+        }).after(60, () -> {   // longer than a pest may stand before it looks for a way again
+            check(plot.session().now() >= at[0] + 55, () -> "taken up again it ticked " + (plot.session().now() - at[0]) + " times in 60");
             final double gone = plot.pests().get(0).position().distanceTo(stood[0]);
             check(gone > 0.7, () -> "taken up again its pest walked " + gone + " blocks");
             plot.agrees();
@@ -892,26 +916,37 @@ final class GardenRows {
         }).after(20, () -> {
             check(plot.find().isPresent(), () -> "a punch lost the garden");
             plot.agrees();
+            plot.next(g -> g.testPutPlant(new Tile(5, 5), QUICK.get(0)));
+        }).after(5, () -> {
+            check(plot.level.getBlockState(plot.origin.offset(5, 1, 5)).getBlock() instanceof TileBlocks.Plant, () -> "no plant stands on the tile that is changed");
             plot.level.setBlock(plot.origin.offset(5, 0, 5), Blocks.STONE.defaultBlockState(), 3);
         }).when("the garden to be lost", 100, () -> plot.find().isEmpty(), () -> { }).after(GONE, () -> {
             plot.over();
             check(plot.end().startsWith("FAILED stint.zone.disturbed"), () -> "it ended as " + plot.end());
             check(plot.level.getBlockState(plot.origin.offset(5, 0, 5)).is(Blocks.STONE), () -> "the block that was changed was changed again");
+            check(plot.level.getBlockState(plot.origin.offset(5, 1, 5)).isAir(), () -> "the plant whose soil was taken hangs in the air");
             check(HeddleApi.activities().list(a).isEmpty(), () -> "its gardener's session still runs");
             check(QUICK.stream().allMatch(q -> seeds(a, q) == 0), () -> "seeds came back");
             // and what nobody holds breaks like any block
             a.gameMode.destroyBlock(plot.origin.offset(2, 0, 2));
             check(plot.level.getBlockState(plot.origin.offset(2, 0, 2)).isAir(), () -> "a tile of a garden that is over does not break");
-            // another, changed while nobody watched it: its end is heard with no loading before it
+            // another, changed while nobody watched it: its end is heard with no loading before it, and long after the change,
+            // so nothing but the garden's own end takes the plant that stood there
             a.moveTo(away.origin.getX() - 1.5, Y + 1, away.origin.getZ() - 1.5);
             begun(away, a, QUICK);
             stocked(away);
-        }).after(10, () -> {
+        }).after(10, () -> away.next(g -> {
+            g.testPutPlant(new Tile(5, 5), QUICK.get(0));
+            // an obstacle cleared beside it would make the plant fall by itself
+            for (final Tile t : List.of(new Tile(4, 5), new Tile(6, 5), new Tile(5, 4), new Tile(5, 6))) g.testEmpty(t);
+        })).after(5, () -> {
             restart(away);
             away.level.setBlock(away.origin.offset(5, 0, 5), Blocks.STONE.defaultBlockState(), 2);
+            check(away.level.getBlockState(away.origin.offset(5, 1, 5)).getBlock() instanceof TileBlocks.Plant, () -> "no plant stands on the tile that is changed unseen");
         }).when("the second garden to be lost", 100, () -> away.find().isEmpty(), () -> { }).after(GONE, () -> {
             away.over();
             check(away.end().equals("FAILED stint.zone.changed_while_down"), () -> "the second ended as " + away.end());
+            check(away.level.getBlockState(away.origin.offset(5, 1, 5)).isAir(), () -> "the plant whose soil was taken unseen hangs in the air");
             // and one taken from under its tiles by an operator: they stay held, and break by hand
             a.moveTo(pruned.origin.getX() - 1.5, Y + 1, pruned.origin.getZ() - 1.5);
             leave(a);
@@ -1015,6 +1050,362 @@ final class GardenRows {
 
     private static void punch(final PestEntity e, final ServerPlayer by) {
         e.hurt(by.damageSources().playerAttack(by), 1);
+    }
+
+    /** Stands in for Helve, which opens nothing for a stand-in player: the ring opened last, and what was said of it since. */
+    private static final class Shown implements Fans, FanHandle {
+        private Fan fan;
+        private FanOwner owner;
+        private ServerPlayer player;
+        private boolean live;
+        int opened;
+        final Map<String, FanChoice> drawn = new HashMap<>();
+        final Map<String, FanChoice> changed = new HashMap<>();
+
+        @Override
+        public Optional<FanHandle> open(final ServerPlayer to, final Fan what, final FanOwner by) {
+            close();
+            fan = what;
+            owner = by;
+            player = to;
+            live = true;
+            opened++;
+            drawn.clear();
+            changed.clear();
+            return Optional.of(this);
+        }
+
+        @Override
+        public Optional<FanHandle> of(final ServerPlayer whose) {
+            return live && whose == player ? Optional.of(this) : Optional.empty();
+        }
+
+        @Override
+        public ResourceLocation kind() {
+            return fan.kind();
+        }
+
+        @Override
+        public boolean live() {
+            return live;
+        }
+
+        @Override
+        public void draw(final FanChoice c) {
+            drawn.put(c.key(), c);
+        }
+
+        @Override
+        public void changed(final FanChoice c) {
+            changed.put(c.key(), c);
+        }
+
+        @Override
+        public void close() {
+            if (!live) return;
+            live = false;
+            owner.closed(player);
+        }
+
+        void pick(final String key) {
+            check(live && fan.choices().stream().anyMatch(c -> c.key().equals(key)), () -> "no ring with " + key + " is open");
+            live = false;
+            owner.picked(player, key);
+        }
+
+        boolean shows(final ResourceLocation kind) {
+            return live && fan.kind().equals(kind);
+        }
+
+        /** What stands under a choice now. */
+        Component tag(final String key) {
+            final FanChoice opened = fan.choices().stream().filter(c -> c.key().equals(key)).findFirst().orElseThrow(() -> new Failed("no choice " + key));
+            return changed.getOrDefault(key, drawn.getOrDefault(key, opened)).tag();
+        }
+
+        Optional<String> middle() {
+            return fan.choices().stream().filter(FanChoice::middle).map(FanChoice::key).findFirst();
+        }
+    }
+
+    private static Shown shown(final Script s) {
+        final Shown out = new Shown();
+        GardenRings.fans = () -> out;
+        s.cleanup.add(() -> GardenRings.fans = HelveApi::fans);
+        return out;
+    }
+
+    /** What a gardener's game sends of a press on a tile, standing beside it. */
+    private static void press(final Plot plot, final FakePlayer p, final Mode mode, final Tile t, final boolean held) {
+        hold(p, mode);
+        p.moveTo(plot.origin.getX() + t.x() + 0.5, Y + 1, plot.origin.getZ() + t.z() - 0.5, 0F, 0F);
+        GardeningTool.pressed(p, new Pressed(plot.at(t), held));
+    }
+
+    private static boolean grows(final Plot plot, final Tile t) {
+        return plot.session().tile(t).top() instanceof Top.Plant;
+    }
+
+    /** A press on an empty tilled tile opens the ring of seeds, a second one plants the kind planted last, a hold leaves it, and a tile that is taken closes it. */
+    private static boolean ring(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_ring");
+        final FakePlayer b = standIn(plot, "garden_ring_b");
+        final Shown shown = shown(s);
+        s.cleanup.add(() -> List.of(a, b).forEach(p -> LastPlanted.forget(p.getUUID())));
+        final List<Tile> t = new ArrayList<>();
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            t.addAll(plot.free(3));
+            for (final Tile k : t) press(plot, a, Mode.MATTOCK, k, false);
+        }).after(2, () -> {
+            for (final Tile k : t) check(plot.session().tile(k).tilled(), () -> "a press did not till " + k);
+            check(shown.opened == 0, () -> "a ring opened over untilled ground");
+            press(plot, a, Mode.MATTOCK, t.get(0), false);
+            check(shown.shows(GardenRings.SEEDS) && shown.fan.choices().size() == 4, () -> "a press on an empty tilled tile opened no ring of the four seeds");
+            check(shown.middle().isEmpty() && !grows(plot, t.get(0)), () -> "something was chosen before the player chose");
+            for (final Rings.SeedChoice c : Rings.seeds(plot.session().seeds(), null)) {
+                check(shown.tag(c.key()).equals(GardenRings.count(c.left())), () -> "under " + c.key() + " stands " + shown.tag(c.key()).getString() + ", and " + c.left() + " are left");
+            }
+            press(plot, a, Mode.MATTOCK, t.get(0), false);
+            check(shown.live && shown.opened == 1 && !grows(plot, t.get(0)), () -> "a second press with nothing in the middle did something");
+            shown.pick(shown.fan.choices().get(0).key());
+            check(grows(plot, t.get(0)), () -> "the seed picked was not planted");
+        }).after(2, () -> {
+            press(plot, a, Mode.MATTOCK, t.get(1), false);
+            check(shown.middle().equals(Optional.of(shown.fan.choices().get(0).key())), () -> "the kind planted last is not in the middle: " + shown.middle());
+            final int before = shown.opened;
+            press(plot, a, Mode.MATTOCK, t.get(1), false);
+            check(!shown.live && shown.opened == before && grows(plot, t.get(1)), () -> "a second press did not plant the kind in the middle");
+            check(plot.session().tile(t.get(1)).top() instanceof Top.Plant p && p.species().equals(LastPlanted.of(a)), () -> "another kind was planted");
+        }).after(2, () -> {
+            press(plot, a, Mode.MATTOCK, t.get(2), false);
+            check(shown.shows(GardenRings.SEEDS), () -> "no ring over the third tile");
+            final int before = shown.opened;
+            press(plot, a, Mode.MATTOCK, t.get(2), true);
+            check(shown.shows(GardenRings.SEEDS) && shown.opened == before, () -> "a hold that began before the ring was seen put another in its place");
+            press(plot, b, Mode.MATTOCK, t.get(0), true);
+            check(shown.opened == before, () -> "one who is no gardener here was offered the garden's mana");
+            // b joins with a click of the tool in the other hand, which opens no ring: it plants the first seed there is
+            final ItemStack tool = b.getMainHandItem().copy();
+            b.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            b.setItemInHand(InteractionHand.OFF_HAND, tool);
+            final BlockPos at = plot.at(t.get(2));
+            tool.useOn(new UseOnContext(b, InteractionHand.OFF_HAND, new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false)));
+            check(shown.opened == before, () -> "the tool in the other hand opened a ring, which goes at once");
+        }).after(3, () -> {
+            check(grows(plot, t.get(2)), () -> "the tool in the other hand planted nothing");
+            check(plot.session().tile(t.get(2)).top() instanceof Top.Plant p && p.species().equals(LastPlanted.of(b)), () -> "what the tool in the other hand planted is not the kind planted last: " + LastPlanted.of(b));
+            check(!shown.live, () -> "the ring stays open over a tile that is taken");
+            final int before = shown.opened;
+            hold(a, Mode.MATTOCK);
+            a.moveTo(plot.origin.getX() - 20, Y + 1, plot.origin.getZ() - 20, 0F, 0F);
+            GardeningTool.pressed(a, new Pressed(plot.at(t.get(0)), true));
+            check(shown.opened == before, () -> "a press from twenty blocks away was taken");
+        });
+        return true;
+    }
+
+    /** A press on a part of the sockets, held as long as it asks, as Helve hands one over; what it was refused for, or "done". */
+    private static String work(final Plot plot, final FakePlayer p, final String part) {
+        final SeedSockets s = SeedSockets.of(p).orElseThrow(() -> new Failed("there are no sockets to press " + part));
+        final Use u = new Use(p, new SurfaceId(dev.acemagex.trellis.Trellis.id("row"), plot.origin), part, Use.Phase.PRESS);
+        final Answer may = s.mayUse(u);
+        if (!may.yes()) return may.reason().map(GardenRows::key).orElse("no");
+        final boolean held = s.hold(u).ticks() > 0;
+        s.used(u);
+        if (held) s.used(u.at(Use.Phase.HELD));
+        s.used(u.at(Use.Phase.END));
+        return "done";
+    }
+
+    private static void works(final Plot plot, final FakePlayer p, final String part, final String expected) {
+        final String said = work(plot, p, part);
+        check(said.equals(expected), () -> "a press on " + part + " was " + said + ", not " + expected);
+    }
+
+    /**
+     * Two clicks stake a plot and hang its sockets; four marks and the tool held begin the garden there, and the seeds go
+     * only then. Each part in one tick, since Helve keeps nothing for a stand-in longer.
+     */
+    private static boolean sockets(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_sockets");
+        s.run(() -> {
+            give(a, QUICK, 1);
+            click(plot, a, Mode.MATTOCK, new Tile(0, 0));
+            check(SeedSockets.of(a).isEmpty(), () -> "one corner hung the sockets");
+            final BlockPos stone = plot.origin.offset(2, 0, 2);
+            final BlockState was = plot.level.getBlockState(stone);
+            plot.level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+            click(plot, a, Mode.MATTOCK, new Tile(2, 2));
+            plot.level.setBlockAndUpdate(stone, was);
+            click(plot, a, Mode.MATTOCK, new Tile(plot.width - 1, plot.depth - 1));
+            works(plot, a, "seed_0", "trellis.refuse.socket.hand");
+            works(plot, a, "begin", "trellis.refuse.begin.four");
+            final java.util.function.IntConsumer mark = k -> {
+                a.getInventory().selected = k;
+                works(plot, a, "seed_" + k, "done");
+            };
+            for (int k = 0; k < 3; k++) mark.accept(k);
+            works(plot, a, "seed_3", "trellis.refuse.begin.different");
+            mark.accept(3);
+            mark.accept(0);
+            works(plot, a, "begin", "trellis.refuse.begin.four");
+            mark.accept(0);
+            for (final String sp : QUICK) check(seeds(a, sp) == 1, () -> "a mark took a seed of " + sp);
+            check(plot.find().isEmpty(), () -> "a garden began by itself");
+            works(plot, a, "begin", "done");
+            plot.key = plot.board().identity().asKey();
+            for (final String sp : QUICK) check(seeds(a, sp) == 0, () -> "a seed of " + sp + " was not taken");
+            check(SeedSockets.of(a).isEmpty(), () -> "the sockets stay over the garden");
+        }).after(2, () -> {
+            check(plot.find().isPresent(), () -> "the garden is gone");
+            SeedSockets.open(a, plot.origin, plot.far());
+            a.moveTo(plot.origin.getX() - 20, Y + 1, plot.origin.getZ() - 20, 0F, 0F);
+            SeedSockets.tickAll();
+            check(SeedSockets.of(a).isEmpty(), () -> "the sockets stay as their player walks away");
+        });
+        return true;
+    }
+
+    /** The button held opens the ring of what mana buys: kept true to the garden, and closed as the tool goes away. */
+    private static boolean manaRing(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_mana");
+        final Shown shown = shown(s);
+        final int[] had = new int[2];
+        final Tile t = new Tile(3, 3);
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            press(plot, a, Mode.MATTOCK, t, true);
+            check(shown.shows(GardenRings.PURCHASES) && shown.fan.choices().size() == plot.session().offers().size(), () -> "the button held opened no ring of what mana buys");
+            check(shown.fan.choices().stream().noneMatch(c -> c.key().equals("summon") && c.grey()), () -> "a seed is grey with " + plot.session().mana() + " mana");
+            press(plot, a, Mode.MATTOCK, t, true);
+            check(shown.opened == 1, () -> "a hold that began before the ring was seen put another in its place");
+            StintApi.stints().act(a, plot.board().identity(), TrellisWiring.STEP, new GardenAct.Buy(Purchase.RAISE, Mode.SCYTHE));
+            accepted(plot, "the raise");
+        }).after(2, () -> {
+            for (final Rings.Offer o : plot.session().offers()) {
+                check(shown.tag(o.key()).equals(GardenRings.cost(o.price())), () -> "under " + o.key() + " stands " + shown.tag(o.key()).getString() + ", and it costs " + o.price());
+            }
+            check(shown.changed.keySet().equals(java.util.Set.of("raise_scythe")), () -> "the raise that costs more now was not made another offer: " + shown.changed.keySet());
+            check(shown.drawn.containsKey("summon") && shown.drawn.get("summon").grey(), () -> "a seed is not grey with " + plot.session().mana() + " mana");
+            a.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }).after(2, () -> {
+            check(!shown.live, () -> "the ring stays open with the tool put away");
+            plot.next(g -> g.testMana(50));
+        }).after(2, () -> {
+            had[0] = plot.session().view().hand().stream().mapToInt(GardenView.Seeds::count).sum();
+            had[1] = plot.session().shownMana();
+            press(plot, a, Mode.FIST, t, true);
+            shown.pick("summon");
+            check(plot.session().view().hand().stream().mapToInt(GardenView.Seeds::count).sum() == had[0] + 1, () -> "no seed came");
+            check(plot.session().shownMana() < had[1], () -> "it cost nothing");
+            plot.next(g -> g.testMana(50));
+        }).after(2, () -> {
+            press(plot, a, Mode.FIST, t, true);
+            // another gardener's raise, in the tick of the pick: the ring still shows the old price
+            StintApi.stints().act(a, plot.board().identity(), TrellisWiring.STEP, new GardenAct.Buy(Purchase.RAISE, Mode.MATTOCK));
+            accepted(plot, "the raise before the pick");
+            had[1] = plot.session().shownMana();
+            check(had[1] >= 20, () -> "too little mana is left to tell: " + had[1]);
+            shown.pick("raise_mattock");
+            check(plot.session().shownMana() == had[1], () -> "a purchase cost more than its player was shown");
+        });
+        return true;
+    }
+
+    /** Under the ground a burrower takes no click, on the server and on a client, which has no garden to ask: what is sent to it must say so. */
+    private static boolean unseen(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_unseen");
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            plot.next(g -> g.testAddPest(GRUBLING, 3, 3));
+        }).after(5, () -> {
+            check(plot.session().pests().iterator().next().under(), () -> "it did not begin under the ground");
+            check(!plot.pests().get(0).isPickable(), () -> "the server lets a click hit it under the ground");
+            check(!asSent(plot).isPickable(), () -> "a client lets a click hit it under the ground");
+            plot.next(g -> g.testPutPlant(new Tile(4, 3), QUICK.get(0)));
+        }).when("it to come up beside a plant", 100, () -> !plot.session().pests().iterator().next().under(), () -> { }).after(2, () -> {
+            check(plot.pests().get(0).isPickable(), () -> "the server lets no click hit it as it eats");
+            check(asSent(plot).isPickable(), () -> "a client lets no click hit it as it eats");
+        });
+        return true;
+    }
+
+    /** The plot's one pest as a client has it: made anew from what is sent of it, and bound to no garden. */
+    private static PestEntity asSent(final Plot plot) {
+        final PestEntity e = plot.pests().get(0);
+        final PestEntity seen = (PestEntity) java.util.Objects.requireNonNull(e.getType().create(plot.level));
+        final var sent = e.getEntityData().getNonDefaultValues();
+        if (sent != null) seen.getEntityData().assignValues(sent);
+        return seen;
+    }
+
+    /** Nobody leads a pest away, and no boat takes it up. */
+    private static boolean caught(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_caught");
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            plot.next(g -> g.testAddPest(NIBBLER, 3, 3));
+        }).after(5, () -> {
+            final PestEntity e = plot.pests().get(0);
+            a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LEAD));
+            e.interact(a, InteractionHand.MAIN_HAND);
+            check(!e.isLeashed(), () -> "a lead holds it");
+            check(a.getMainHandItem().getCount() == 1, () -> "the lead is gone");
+            final Boat boat = new Boat(plot.level, e.getX(), e.getY(), e.getZ());
+            plot.level.addFreshEntity(boat);
+            s.cleanup.add(boat::discard);
+        }).after(20, () -> check(!plot.pests().get(0).isPassenger(), () -> "a boat took it up"));
+        return true;
+    }
+
+    /**
+     * A pest looks about once a second: more often is paths found for nothing, less often is a pest that seems asleep.
+     * Counted by the ways it sets out on, not by what it reports; and played before the rows that need a pest in time.
+     */
+    private static boolean pace(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_pace");
+        final int[] before = new int[1];
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            plot.next(g -> {
+                g.testPutPlant(new Tile(12, 12), QUICK.get(0));
+                g.testAddPest(NIBBLER, 1, 1);
+            });
+        }).after(40, () -> before[0] = PestEntity.pathsStarted()).after(100, () -> {
+            final int looks = PestEntity.pathsStarted() - before[0];
+            check(looks >= 4 && looks <= 6, () -> "it looked about " + looks + " times in 100 ticks, not 5");
+        });
+        return true;
+    }
+
+    /** What grew in a garden stands on its ground afterwards: dug away below, a plant falls with what it leaves, and grass goes. */
+    private static boolean dug(final Script s, final Plot plot) {
+        final BlockPos grown = plot.at(new Tile(3, 3));
+        final BlockPos grass = plot.at(new Tile(6, 3));
+        final BlockPos left = plot.at(new Tile(9, 3));
+        final BlockPos held = plot.at(new Tile(3, 7));
+        s.run(() -> {
+            for (final BlockPos p : List.of(grown, grass, left, held)) {
+                plot.level.setBlockAndUpdate(p, TrellisRegistry.SOIL.get().defaultBlockState().setValue(TileBlocks.HELD, p == held));
+                plot.level.setBlockAndUpdate(p.above(), p == grass ? TrellisRegistry.GRASS.get().defaultBlockState()
+                        : TrellisRegistry.PLANT.get().defaultBlockState().setValue(TileBlocks.STAGE, 3).setValue(TileBlocks.HELD, p == held));
+                if (plot.level.getBlockEntity(p.above()) instanceof TileEntity e) e.id(QUICK.get(0));
+            }
+            // beside the one that stays, a block that changes: nothing to it
+            plot.level.setBlockAndUpdate(left.above().east(), Blocks.STONE.defaultBlockState());
+            for (final BlockPos p : List.of(grown, grass, held)) plot.level.destroyBlock(p, false);
+        }).after(5, () -> {
+            check(plot.level.getBlockState(grown.above()).isAir(), () -> "the plant hangs in the air");
+            check(plot.level.getBlockState(grass.above()).isAir(), () -> "the grass hangs in the air");
+            check(plot.level.getBlockState(left.above()).getBlock() instanceof TileBlocks.Plant, () -> "a plant on its own soil fell");
+            check(plot.level.getBlockState(held.above()).getBlock() instanceof TileBlocks.Plant, () -> "a plant in play fell by itself: that is the garden's to say");
+            final int seeds = plot.level.getEntitiesOfClass(ItemEntity.class, new AABB(grown).inflate(2)).stream().map(ItemEntity::getItem)
+                    .filter(i -> QUICK.get(0).equals(SeedItem.species(i))).mapToInt(ItemStack::getCount).sum();
+            check(seeds == 2, () -> "the plant that fell left " + seeds + " seed(s), not 2");
+            plot.level.getEntitiesOfClass(ItemEntity.class, new AABB(grown).inflate(8)).forEach(Entity::discard);
+        });
+        return true;
     }
 
     /** The garden's seeds gone from the data: it stands still, comes back with them, and otherwise is lost in good order. */

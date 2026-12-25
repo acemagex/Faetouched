@@ -14,9 +14,11 @@ import dev.acemagex.trellis.TestData;
 import dev.acemagex.trellis.core.data.TrellisReaders;
 import dev.acemagex.trellis.core.rules.GardenAct.Brush;
 import dev.acemagex.trellis.core.rules.GardenAct.Plant;
+import dev.acemagex.trellis.core.rules.GardenAct.Trowel;
 import dev.acemagex.trellis.core.rules.GardenAct.Use;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.TileState.Top;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -37,6 +39,17 @@ class TickTest {
             b.ticks(20);
             assertEquals(20L * (1 + 2 * weeds), before - pl.water, weeds + " weeds");
         }
+    }
+
+    @Test
+    void theTileAcrossTheBoardIsNoNeighbour() {
+        final Boards b = Boards.tier1();
+        final int last = b.s.width - 1;
+        final GardenSession.Plant pl = b.plant(last, 5, "hushmoss", false);
+        b.top(0, 6, new Top.Weed(TestData.id("thornrush"), 2));   // the next one, counted row by row
+        final long before = pl.water;
+        b.ticks(20);
+        assertEquals(20L, before - pl.water);
     }
 
     @Test
@@ -187,8 +200,12 @@ class TickTest {
     void aDefendedPlantEatenEndsItsDefenceWithNoLoss() {
         final Boards b = Boards.tier1().tilled(5, 5).seeds("moonbell", true, 1, 1);
         b.act(new Plant(t(5, 5), TestData.id("moonbell"), true));
+        b.ticks(GardenSession.VIEW_EVERY);
+        assertTrue(b.host.views.getLast().defence(), "the view says it is defended");
         b.s.kill(b.s.index(t(5, 5)));
         assertFalse(b.s.defenceRuns());
+        b.ticks(GardenSession.VIEW_EVERY);
+        assertFalse(b.host.views.getLast().defence(), "and that it is no more");
         assertNull(b.host.failed);
         assertFalse(b.s.over());
     }
@@ -320,6 +337,62 @@ class TickTest {
         }
         final int sent = b.host.views.size() - quiet;
         assertTrue(sent <= 7, "not each tick: " + sent);
+    }
+
+    /** The rules look at a tile, and at the view, only when something may have changed: over whole gardens, nothing that did is missed. */
+    @Test
+    void theTilesAndTheViewAreTrueAfterEveryTick() {
+        final String[][] fours = { { "saltreed", "dewcap", "glimmerbean", "thimbleroot" }, { "glimmerbean", "brindlewort", "ashblossom", "starglass" } };
+        for (final String[] four : fours) {
+            final FakeHost host = new FakeHost();
+            final GardenSession s = GardenSession.begin(TestData.ids(four), 12, 12, 1000, TestData.data(), host).session();
+            final long[] sent = { 0, host.views.size() };
+            ScriptedPlayer.play(s, ScriptedPlayer.Style.PROMPT, 0, (int) s.tierDef.timer(), () -> {
+                for (int i = 0; i < s.cells.length; i++) {
+                    final Tile at = s.at(i);
+                    assertEquals(s.state(i), host.board.get(at), () -> "the tile " + at + " at tick " + s.now());
+                }
+                if (host.views.size() != sent[1]) {
+                    sent[0] = s.now();
+                    sent[1] = host.views.size();
+                }
+                if (s.now() - sent[0] >= GardenSession.VIEW_EVERY) assertEquals(bare(s.view()), bare(host.views.getLast()), "the view at tick " + s.now());
+            });
+            assertTrue(sent[1] > 20, "a garden that was played: " + sent[1] + " views");
+        }
+    }
+
+    /** Each thing a view says, changed with nothing else beside it: the scripted gardens change most of them only in company. */
+    @Test
+    void aChangeOfAnyOneThingIsTold() {
+        final Boards b = Boards.tier5().tilled(6, 6);
+        b.plant(5, 5, "dewcap", false);
+        b.s.trowelUses = 2;
+        toldSoon(b, "two uses of the trowel");
+        assertTrue(b.act(new Trowel(t(5, 5), t(6, 6))).applied());
+        toldSoon(b, "one use of it");
+        b.s.charges[0].cap++;
+        toldSoon(b, "a raised cap");
+        b.s.bestRound++;
+        toldSoon(b, "a better round");
+        for (final GardenSession.Seed only : List.of(new GardenSession.Seed(TestData.id("dewcap"), false, 0), new GardenSession.Seed(TestData.id("moonbell"), false, 0),
+                new GardenSession.Seed(TestData.id("moonbell"), true, 0), new GardenSession.Seed(TestData.id("moonbell"), true, 1))) {
+            b.s.hand.clear();
+            b.s.hand.put(only, 1);
+            toldSoon(b, "one seed, " + only);
+        }
+    }
+
+    private static void toldSoon(final Boards b, final String what) {
+        b.ticks(GardenSession.VIEW_EVERY);
+        assertEquals(bare(b.s.view()), bare(b.host.views.getLast()), what);
+    }
+
+    /** What a view says, without how long each charge still takes. */
+    private static List<Object> bare(final GardenView v) {
+        final List<Object> out = new ArrayList<>(List.of(v.mana(), v.trowelUses(), v.bestRound(), v.hand(), v.defence(), v.over()));
+        for (final GardenView.Charges c : v.charges()) out.add(List.of(c.available(), c.cap(), c.spares(), c.returning().size()));
+        return out;
     }
 
     private static void keepWatered(final Boards b, final long ticks, final Tile t) {
