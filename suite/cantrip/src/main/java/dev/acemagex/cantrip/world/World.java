@@ -8,6 +8,7 @@ import dev.acemagex.cantrip.data.Nature;
 import dev.acemagex.cantrip.engine.Arena;
 import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.Combatant;
+import dev.acemagex.cantrip.engine.Model;
 import dev.acemagex.cantrip.engine.Services;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.piece.Rereader;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -87,6 +89,9 @@ public final class World {
         this.mirror = new StatusMirror(this);
         battle.onStatus(mirror::changed);
         battle.onZone(arena::show);
+        battle.onEvent(x -> {
+            if (x.kind() == Model.EventKind.BREAK) x.target().flatMap(this::living).ifPresent(b -> Shows.broken(level, Aim.middle(b), x.record(), x.fields().element().orElseThrow()));
+        });
         battle.onHit(h -> {
             if (!h.hit().minion()) struck(h.hit().record().caster(), h.target());
         });
@@ -127,6 +132,16 @@ public final class World {
 
     public ServerLevel level() {
         return level;
+    }
+
+    /** Casts, as one player's press: a bolt of it says so, for the client that drew it at the press to know it by. */
+    public <T> T pressed(final int press, final Supplier<T> cast) {
+        arena.press = press;
+        try {
+            return cast.get();
+        } finally {
+            arena.press = 0;
+        }
     }
 
     public Battle battle() {

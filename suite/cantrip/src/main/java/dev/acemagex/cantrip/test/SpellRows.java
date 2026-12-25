@@ -111,7 +111,7 @@ final class SpellRows {
     }
 
     private static Arena.Delivery delivery(final Entity by, final int count, final double spread, final double range, final int pierce) {
-        return new Arena.Delivery(Arena.Delivery.Kind.BOLT, by.getUUID(), Optional.empty(), Optional.empty(), range, 0, count, spread, 1.5, false, pierce, false, CastRecord.reactive(1, by.getUUID()));
+        return new Arena.Delivery(Arena.Delivery.Kind.BOLT, by.getUUID(), Optional.empty(), Optional.empty(), range, 0, count, spread, 1.5, false, pierce, false, CastRecord.reactive(1, by.getUUID()), false);
     }
 
     /** Three in a level fan: each its own instance, the middle one straight ahead; one that meets nothing lands at its range. */

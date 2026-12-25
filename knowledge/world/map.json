@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
-  "doc_count": 346,
-  "total_kb": 2248.4,
+  "doc_count": 347,
+  "total_kb": 2255.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1121,8 +1121,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8427,
-      "kb": 8.2,
+      "bytes": 8488,
+      "kb": 8.3,
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1805,7 +1805,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6862,
+      "bytes": 6911,
       "kb": 6.7,
       "depth": 2,
       "covers": [],
@@ -1927,7 +1927,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6109,
+      "bytes": 6110,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -4814,11 +4814,11 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.8.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.10.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4321,
+      "bytes": 4323,
       "kb": 4.2,
       "depth": 2,
       "covers": [
@@ -4885,7 +4885,7 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.3): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4935,7 +4935,7 @@
     "knowledge/technical/suite-bridges/suite-qualia.md": {
       "id": "knowledge/technical/suite-bridges/suite-qualia.md",
       "title": "Qualia (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Qualia (0.11.1), linking its canonical standalone docs under suite/qualia/docs/.",
+      "summary": "Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
@@ -5747,11 +5747,11 @@
     "suite/cantrip/docs/architecture.md": {
       "id": "suite/cantrip/docs/architecture.md",
       "title": "Cantrip Architecture & Invariants",
-      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v2 payloads, configs, and public API.",
+      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v4 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8093,
+      "bytes": 8111,
       "kb": 7.9,
       "depth": 3,
       "covers": [
@@ -5821,9 +5821,9 @@
       "summary": "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 15469,
-      "kb": 15.1,
+      "updated": "2026-12-23",
+      "bytes": 15710,
+      "kb": 15.3,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5836,7 +5836,9 @@
         "suite/cantrip/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "suite/cantrip/docs/looks-and-sounds.md"
+      ],
       "related_by": []
     },
     "suite/cantrip/docs/data-formats-staff-and-curios.md": {
@@ -5889,12 +5891,12 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.8.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.10.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 2458,
-      "kb": 2.4,
+      "bytes": 2620,
+      "kb": 2.6,
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5909,6 +5911,28 @@
         "knowledge/gameplay/magic.md"
       ]
     },
+    "suite/cantrip/docs/looks-and-sounds.md": {
+      "id": "suite/cantrip/docs/looks-and-sounds.md",
+      "title": "Cantrip Data Formats: Looks & Sounds",
+      "summary": "The look key of a Cantrip spell or element: its sound and effect at each moment, whose word counts where one is left out, and how to have none.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 4784,
+      "kb": 4.7,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/schemas/common.schema.json",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/data-formats-spells.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/cantrip/docs/playable-core.md": {
       "id": "suite/cantrip/docs/playable-core.md",
       "title": "Cantrip Playable Core, Workstation & Client UX",
@@ -5916,8 +5940,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9580,
-      "kb": 9.4,
+      "bytes": 10318,
+      "kb": 10.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -5962,8 +5986,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8080,
-      "kb": 7.9,
+      "bytes": 8225,
+      "kb": 8,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",
@@ -5983,8 +6007,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3995,
-      "kb": 3.9,
+      "bytes": 4208,
+      "kb": 4.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -6805,7 +6829,7 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.2), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.3), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -6830,8 +6854,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7896,
-      "kb": 7.7,
+      "bytes": 8046,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/knack.schema.json",
@@ -6850,9 +6874,9 @@
       "summary": "Schema-validated JSON settings for knack:ramp: active-mining buildup, grace window, block bonus ticks, worn cap, and server HUD bar.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7756,
-      "kb": 7.6,
+      "updated": "2026-12-23",
+      "bytes": 8156,
+      "kb": 8,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/settings/ramp.schema.json",
@@ -6913,13 +6937,14 @@
       "summary": "Plain JUnit tests, behaviour mutants, schema and KubeJS typing validation, bare-server runs, and -Dknack.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2570,
-      "kb": 2.5,
+      "updated": "2026-12-23",
+      "bytes": 3174,
+      "kb": 3.1,
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
-        "tools/knack-mutants.js"
+        "tools/knack-mutants.js",
+        "suite/knack/testing/**"
       ],
       "depends_on": [
         "suite/knack/docs/behaviours.md"
@@ -7256,7 +7281,7 @@
     "suite/qualia/docs/index.md": {
       "id": "suite/qualia/docs/index.md",
       "title": "Qualia Documentation",
-      "summary": "Canonical standalone technical documentation for Qualia (0.11.1), data-driven properties on items, fluids, gases, and entities.",
+      "summary": "Canonical standalone technical documentation for Qualia (0.11.2), data-driven properties on items, fluids, gases, and entities.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
@@ -7429,9 +7454,9 @@
       "summary": "Built-in shapes (levels, percentage, number, labels with strength groups) and registering custom shapes via RegisterShapesEvent.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6261,
-      "kb": 6.1,
+      "updated": "2026-12-24",
+      "bytes": 6384,
+      "kb": 6.2,
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/shape/**"
