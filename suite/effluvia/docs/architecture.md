@@ -61,6 +61,7 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 - It can be replaced, has no shape and no collision, drops nothing, and is destroyed by pistons and explosions. Flowing water and lava stop at it. It gives its gas's light.
 - The mod registers no gas of its own. A pack script does, under its own namespace: `e.createCustom(id, () => EffluviaApi.cloud(...))`. The property is vanilla's `layers`, so a world saved with another block class under the same ID and property loads unchanged.
 - **Faces between two cells of one gas:** a side face is hidden when the cell beside it has as many layers or more. The face the gas rests on is hidden against a full cell, and the open face is hidden only when this cell is full. Everything goes through `skipRendering`, which vanilla, Sodium 0.8.15 and More Culling 1.0.11 all ask first. Clouds never hide the faces of other blocks.
+- **From inside, the view is tinted** (`client/GasView`, `GasViewDraw`), since a body of gas has no faces in it. The colour and cover are the mean of the cloud's own texture (its model's `particle`) in the gas's tint, about as bright as the light there; one layer tints about 40% of what eight do. As the eye goes through a face, the tint takes over what that face covered, so the edge makes no jump; every other change eases. It is drawn once the level is finished, after a shader pack's last pass, and with the interface hidden too.
 
 ## Cells
 

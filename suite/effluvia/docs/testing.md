@@ -101,4 +101,4 @@ The pack's startup script registers its clouds, collector and filters. Test E1 o
 
 ## Only a Person Can Judge
 
-How clouds look, with and without shaders. Put `/setblock ~ ~ ~ <cloud>[layers=3]` and a larger body beside it. A cloud draws no face between two equal cells, so a body of gas is seen from outside only: with the eyes inside a full one nothing of it shows (seen in a hidden client, 2026-12-25).
+How clouds look, with and without shaders. Put `/setblock ~ ~ ~ <cloud>[layers=3]` and a larger body beside it. Then step into it: the view takes the gas's colour, stronger with more layers, and the edge should not flash.
