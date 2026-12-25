@@ -1,10 +1,15 @@
 {
   "format": 1,
   "readings": {
-    "below": { "is": { "type": "light", "kind": "block" }, "away": 0 }
+    "glow": { "is": { "type": "light", "kind": "block" }, "away": 0 },
+    "lid": { "is": { "type": "handandhearth:lid" } }
   },
   "pools": {
-    "fuel": { "holds": 8000, "drains": 1 }
+    "fuel": {
+      "holds": 8000,
+      "drains": 1,
+      "fills": [{ "item": "minecraft:stick", "gives": 100 }, { "item": "#minecraft:coals", "gives": 1600 }]
+    }
   },
   "levels": {
     "heat": {
@@ -13,7 +18,7 @@
       "falls": 0.1,
       "towards": [
         { "to": 95, "when": { "fuel": "any" } },
-        { "to": 40, "when": { "below": { "min": 8 } } },
+        { "to": 40, "when": { "glow": { "min": 8 } } },
         { "to": 20 }
       ]
     }
