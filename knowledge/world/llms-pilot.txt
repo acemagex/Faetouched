@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 345 canonical v2 docs (2240.1 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 347 canonical v2 docs (2251.4 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.5 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -23,7 +23,7 @@
 - `knowledge/decisions/index.md` (router, 4.1 KB): Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
 
 ## Faetouched Fixes Router
-- `fixes/docs/index.md` (router, 5.3 KB): Router and status matrix for Faetouched Fixes (1.22.1): 12 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
+- `fixes/docs/index.md` (router, 6 KB): Router and status matrix for Faetouched Fixes (1.25.0): 16 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 - `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 4.2 KB): Faetouched pack integration notes for Cantrip (0.8.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js] [used_by: 1]
@@ -32,7 +32,7 @@
 - `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3.5 KB): Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**] [used_by: 1]
 - `knowledge/technical/suite-bridges/suite-lode.md` (reference, 3.4 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...] [used_by: 2]
 - `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 4.1 KB): Faetouched pack integration notes for Qualia (0.11.1), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md] [used_by: 1]
-- `knowledge/technical/suite-bridges/suite-stint.md` (reference, 4.9 KB): Faetouched pack integration notes for Stint (0.19.0): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**] [used_by: 2]
+- `knowledge/technical/suite-bridges/suite-stint.md` (reference, 4.9 KB): Faetouched pack integration notes for Stint (0.20.0): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**] [used_by: 2]
 - `knowledge/technical/suite-bridges/suite-tendon.md` (reference, 2.7 KB): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes. [covers: suite/tendon/gradle.properties, minecraft/kubejs/assets/faetouched/tendon/**]
 - `knowledge/technical/suite-bridges/suite-trellis.md` (reference, 5.2 KB): Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/. [covers: suite/trellis/gradle.properties, suite/trellis/docs/index.md]
 
