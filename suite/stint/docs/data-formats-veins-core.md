@@ -29,12 +29,13 @@ Four step types on Stint's shelf, for ores and anything shaped like them. Each t
 | `set_ticks` | 6 | How long a set prop takes to settle, 0 to 40 |
 | `sound` | none | A sound event, played where a prop is set |
 | `draw` (0.3.0) | `"at_begin"` | `"at_begin"`: the input is drawn whole when the step begins; `"each"`: one is drawn as each prop is set (the player needs one to begin, and is refused "you need another" when out) |
-| `take_back` (0.3.0) | `true` | Whether a click on a set prop takes it back; `false`: the click is refused ("there is one there already") |
+| `take_back` (0.3.0) | `true` | Whether a click on a set prop takes it back: its accuracy leaves the score, its ideal place is free again, and an input drawn for it (`"each"`) serves the next prop; `false`: the click is refused ("there is one there already") |
 | `min_count` (0.3.0) | 0 | The least props before the step may complete, 0 to 8: the count wanted is the larger of this and `count`. With an input it needs `draw: "each"` (the load refuses otherwise) |
 | `placement` (0.3.0) | `"strict"` | `"strict"` refuses a prop too close or too far over the faces; `"lenient"` sets it, scored by where it stands, so a step with no take-back is never stranded (a buried face or a cell already taken is still refused) |
 | `score` (0.3.0) | `"set"` | The step's score: `"set"`, 1 once complete (0.2.0's meaning); `"accuracy"`, the mean of its props' accuracy over the count wanted |
 | `accuracy_radius` (0.3.0) | 1 | Blocks from an ideal place at which a prop's accuracy falls to 0, 0.05 to 8 |
 | `layout` (0.8.0) | `"spread"` | Where the ideal places lie: `"spread"`, as far apart over the open faces as they allow; `"sphere"`, evenly round the whole target's outer shell, buried faces included, whatever is dug. A prop still goes on an open face only: an ideal place under rock is reached by digging |
+| `sounding` (0.15.0) | none | Hides the ideal places, to be found by tapping: [a vein by ear](data-formats-veins-ear.md) |
 
 A refusal says why: the face is buried (a full block or another member beside it), too close to another, too far from the last over the faces, not part of it. Before the step begins, a vein whose exposed faces cannot take `count` props at the spacing refuses it ("uncover more of it"), so nothing is drawn; under `"lenient"` placement the check needs only free cells.
 
