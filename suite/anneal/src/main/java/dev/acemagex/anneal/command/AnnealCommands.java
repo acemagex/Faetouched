@@ -13,6 +13,7 @@ import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.StationBlock;
+import dev.acemagex.anneal.station.TroughEntity;
 import dev.acemagex.anneal.test.Rows;
 import dev.acemagex.heddle.api.TestSwitch;
 import net.minecraft.commands.CommandSourceStack;
@@ -29,6 +30,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 
 /** {@code /anneal}: for trying the mod out and for checking what the server holds. Operators only. */
 public final class AnnealCommands {
@@ -75,7 +79,7 @@ public final class AnnealCommands {
         return 1;
     }
 
-    /** A small forge three blocks ahead, a hammer and blanks, and survival mode, which the anvil's visits need. */
+    /** A small forge three blocks ahead, a hammer and blanks, and survival mode, which the visits need. */
     private static int setup(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         final ServerPlayer player = c.getSource().getPlayerOrException();
         final ServerLevel level = player.serverLevel();
@@ -83,18 +87,20 @@ public final class AnnealCommands {
         final BlockPos middle = player.blockPosition().relative(ahead, 3);
         final BlockPos hearth = middle.relative(ahead.getCounterClockWise());
         final BlockPos anvil = middle.relative(ahead.getClockWise());
-        for (final BlockPos pos : new BlockPos[] {hearth, anvil}) {
+        for (final BlockPos pos : new BlockPos[] {hearth, middle, anvil}) {
             if (!level.getBlockState(pos).canBeReplaced() || !level.getBlockState(pos.above()).canBeReplaced()) {
                 c.getSource().sendFailure(Component.translatable("anneal.command.no_space"));
                 return 0;
             }
         }
-        for (final BlockPos pos : new BlockPos[] {hearth, anvil}) {
+        for (final BlockPos pos : new BlockPos[] {hearth, middle, anvil}) {
             if (level.getBlockState(pos.below()).canBeReplaced()) level.setBlockAndUpdate(pos.below(), Blocks.STONE_BRICKS.defaultBlockState());
             level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
         }
         level.setBlockAndUpdate(hearth, AnnealBlocks.FORGE_HEARTH.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getOpposite()));
         level.setBlockAndUpdate(anvil, AnnealBlocks.SMITHS_ANVIL.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getClockWise()));
+        level.setBlockAndUpdate(middle, AnnealBlocks.QUENCH_TROUGH.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getOpposite()));
+        if (level.getBlockEntity(middle) instanceof TroughEntity trough) trough.fill(new FluidStack(Fluids.WATER, FluidType.BUCKET_VOLUME));
         player.setGameMode(GameType.SURVIVAL);
         for (final ItemStack stack : new ItemStack[] {new ItemStack(AnnealItems.SMITHS_HAMMER.get()), new ItemStack(AnnealItems.BLADE_BLANK.get(), 8)}) {
             if (!player.getInventory().add(stack)) player.drop(stack, false);

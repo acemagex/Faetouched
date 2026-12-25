@@ -4,7 +4,7 @@
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { parsePart, ofPart } = require('./parts.js');
+const { parsePart, ofPart, beginSo } = require('./parts.js');
 
 const list = Array.from({ length: 23 }, (_, i) => i);
 for (const of of [1, 2, 7, 23]) {
@@ -16,6 +16,15 @@ for (const of of [1, 2, 7, 23]) {
 assert.strictEqual(ofPart(list, undefined), list);
 assert.throws(() => ofPart([1, 2], '3/3'), /part 3\/3 of 2 is empty/);
 for (const bad of [undefined, '', '0/2', '3/2', '1', '1/2/3', 'a/b', '1/0', ' 1/2', '1/100']) assert.throws(() => parsePart(bad), /--part takes/, String(bad));
+
+const names = ['a cut', 'a cut, twice', 'a hit', 'one more'];
+assert.strictEqual(beginSo(names, undefined), names);
+assert.deepStrictEqual(beginSo(names, 'a c'), ['a cut', 'a cut, twice']);
+assert.deepStrictEqual(beginSo(names, 'a h,o'), ['a hit', 'one more'], 'either beginning');
+assert.deepStrictEqual(beginSo(names, 'a cut, t'), ['a cut, twice'], 'a comma of the name itself');
+assert.deepStrictEqual(beginSo(names, 'a,a c'), names.slice(0, 3), 'each name once');
+assert.deepStrictEqual(beginSo(names, 'x'), []);
+for (const bad of ['a h,x', 'a h,', ',']) assert.throws(() => beginSo(names, bad), /no name begins with/, bad);
 
 // Each mutant tool reads --part before it builds anything.
 for (const mod of ['cantrip', 'knack', 'stint', 'trellis']) {

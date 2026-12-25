@@ -44,6 +44,10 @@ public final class PieceItem extends Item {
         final Reading r = read.get();
         lines.add(r.colourLine());
         lines.add(Component.translatable("anneal.piece.blows", r.now().blows(), r.work().shaping().blows()).withStyle(ChatFormatting.GRAY));
+        if (r.wantsQuench()) lines.add(Component.translatable("anneal.piece.wants_quench").withStyle(ChatFormatting.GRAY));
+        if (r.now().quenched().hard()) lines.add(Component.translatable("anneal.piece.hardness", Math.round(r.now().quenched().hardness() * 100)).withStyle(ChatFormatting.GRAY));
+        final long warp = Math.round(r.now().quenched().warp() * 100);
+        if (warp > 0) lines.add(Component.translatable("anneal.piece.warp", warp).withStyle(ChatFormatting.GRAY));
         if (r.now().heats() > 0) lines.add(Component.translatable("anneal.piece.heats", r.now().heats()).withStyle(ChatFormatting.GRAY));
         if (r.now().cracks() > 0) lines.add(Component.translatable("anneal.piece.cracks", r.now().cracks(), r.work().shaping().crack().most()).withStyle(ChatFormatting.GRAY));
         if (r.now().burnt() > 0) lines.add(Component.translatable("anneal.piece.burnt", r.burntShare()).withStyle(ChatFormatting.GRAY));

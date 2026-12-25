@@ -90,7 +90,8 @@ class DefinitionsTest {
         assertEquals(1, l.definitions().metals().size());
         assertEquals(1, l.definitions().works().size());
         assertEquals(1, l.definitions().fires().size());
-        assertEquals("qualia:set_quale_from_score", l.finishes().get(BLADE).getAsJsonObject().get("type").getAsString());
+        assertEquals(2, l.definitions().baths().size());
+        assertEquals("sequence", l.finishes().get(BLADE).getAsJsonObject().get("type").getAsString());
         assertTrue(!l.finishes().get(BLADE).getAsJsonObject().has(Definitions.CONDITIONS), "the outcome is read without them");
         assertEquals(BLADE, l.definitions().ofBlank("anneal:blade_blank").orElseThrow());
         assertTrue(l.definitions().ofBlank("minecraft:stick").isEmpty());
@@ -121,6 +122,54 @@ class DefinitionsTest {
         metal(band(4, "burns", "true").andThen(band(5, "burns", "false")), "\"white\" is hotter than a band that burns");
     }
 
+    private static Consumer<JsonObject> temper(final String json) {
+        return put("temper", "{ " + json + " }");
+    }
+
+    @Test
+    void aBadTemperIsRefused() {
+        metal(o -> o.remove("temper"), "temper: missing");
+        metal(band(2, "hardens", "false"), "temper: no band has \"hardens\": true");
+        metal(temper("\"colours\": [], \"gone\": 320"));
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 200, \"colour\": \"#E8C860\" } ]"), "gone");
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 200, \"colour\": \"#E8C860\" } ], \"gone\": 200"), "gone: 200.0 is not above the last colour at 200.0");
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 200, \"colour\": \"#E8C860\" } ], \"gone\": 781"), "gone: 781.0 is above 780.0", "it must be soft by then");
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 20, \"colour\": \"#E8C860\" } ], \"gone\": 320"), "\"straw\" starts at 20.0, not above 20.0");
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 200, \"colour\": \"#E8C860\" }, { \"name\": \"straw\", \"from\": 230, \"colour\": \"#E8C860\" } ], \"gone\": 320"), "\"straw\" is there twice");
+        metal(band(4, "hardens", "true"), "\"yellow\" hardens and a duller band between it and \"cherry\" does not");
+        metal(band(3, "hardens", "true").andThen(band(4, "hardens", "true")).andThen(band(5, "hardens", "true")), "\"white\" burns, so it cannot be the colour to quench from");
+        metal(put("air", "{ \"degrees\": 790, \"slow\": 600 }"), "air: at 790.0 degrees the metal would harden with no heat at all");
+    }
+
+    @Test
+    void aTemperInTheOtherSpellingIsTheSame() {
+        final Files f = with(o -> {
+            final JsonObject temper = o.getAsJsonObject("temper");
+            temper.getAsJsonArray("colours").forEach(c -> c.getAsJsonObject().add("color", c.getAsJsonObject().remove("colour")));
+            temper.add("colors", temper.remove("colours"));
+        }, same(), same());
+        assertEquals(Shipped.definitions(), read(f).definitions());
+        assertEquals(List.of(), log);
+    }
+
+    private void bath(final String key, final String json, final String... why) {
+        final Files f = Shipped.files();
+        put(key, json).accept(f.baths().get(ResourceLocation.parse("anneal:oil")).getAsJsonObject());
+        refused(f, "bath file anneal:oil", why);
+    }
+
+    @Test
+    void aBadBathIsRefused() {
+        bath("fluid", "\"oil\"", "\"oil\" is not a fluid (write \"namespace:path\", or \"#namespace:path\" for a tag)");
+        bath("fluid", "\"#Bad:oil\"", "is not a fluid");
+        final Files twice = Shipped.files();
+        put("fluid", "\"#minecraft:water\"").accept(twice.baths().get(ResourceLocation.parse("anneal:oil")).getAsJsonObject());
+        refused(twice, "bath file anneal:water", "fluid: #minecraft:water is the bath anneal:oil already");
+        bath("hardness", "0", "0.0 is not from 0.01 to 1");
+        bath("forgives", "-1");
+        bath("cost", "10", "unknown key \"cost\"");
+    }
+
     @Test
     void aMetalMayHaveBandsColderThanTheAir() {
         final Metal metal = read(with(band(0, "from", "-100").andThen(band(1, "from", "0")), same(), same())).definitions().metals().get(IRON);
@@ -133,6 +182,8 @@ class DefinitionsTest {
 
     @Test
     void aBadFireIsRefused() {
+        fire(put("beside", "{ \"steady\": 900 }"), "soak");
+        fire(put("beside", "{ \"steady\": 900, \"soak\": 0 }"), "0.0 is not from 1 to 72000");
         fire(put("fuel", "\"coal\""), "unknown key \"fuel\"");
         fire(o -> o.remove("steady"), "steady");
         fire(put("soak", "0"), "0.0 is not from 1 to 72000");
@@ -152,12 +203,14 @@ class DefinitionsTest {
         work(put("result", "{ \"item\": \"anneal:plain_blade\", \"count\": 3 }"), "result: 3 of anneal:plain_blade", "a stack of it holds 1");
         work(put("finish", "3"), "finish: an outcome is an object");
         work(o -> o.remove("forging"), "forging");
+        work(put("quench", "{ \"soft\": 0.3 }"), "warp");
+        work(put("quench", "{ \"soft\": 2, \"warp\": 0 }"), "2.0 is not from 0 to 1");
     }
 
     @Test
     void aFileThatIsNoJsonIsCountedToo() {
         final Files f = Shipped.files();
-        refused(new Files(f.metals(), f.works(), f.fires(), List.of("Anneal: work file anneal:torn refused: it could not be read")), "work file anneal:torn", "could not be read");
+        refused(new Files(f.metals(), f.works(), f.fires(), f.baths(), List.of("Anneal: work file anneal:torn refused: it could not be read")), "work file anneal:torn", "could not be read");
     }
 
     @Test
@@ -166,6 +219,21 @@ class DefinitionsTest {
         assertEquals(2, l.refused());
         assertTrue(l.definitions().works().isEmpty() && l.finishes().isEmpty());
         assertEquals(1, l.definitions().fires().size(), "the rest still load");
+    }
+
+    @Test
+    void aWorkIsQuenchedOnlyWhenItsMetalHardens() {
+        final Consumer<JsonObject> soft = band(2, "hardens", "false").andThen(o -> o.remove("temper"));
+        refused(with(soft, same(), same()), "work file anneal:plain_blade", "quench: no band of the metal anneal:iron has \"hardens\": true");
+        read(with(soft, o -> o.remove("quench"), same()));
+        assertEquals(List.of(), log, "without one it is only forged");
+    }
+
+    @Test
+    void aFireThatDoesNotSayWhereAHardPieceLiesTempersAsTheShippedOneDoes() {
+        final Loaded<String, JsonElement> l = read(with(same(), same(), o -> o.remove("beside")));
+        assertEquals(List.of(), log);
+        assertEquals(Shipped.definitions().fires(), l.definitions().fires());
     }
 
     @Test
@@ -192,7 +260,7 @@ class DefinitionsTest {
         final Files f = Shipped.files();
         final Map<ResourceLocation, JsonElement> works = new TreeMap<>(f.works());
         works.put(ResourceLocation.parse("anneal:second"), f.works().get(BLADE).deepCopy());
-        refused(new Files(f.metals(), works, f.fires(), List.of()), "work file anneal:second", "blank: anneal:blade_blank is the blank of anneal:plain_blade already");
+        refused(new Files(f.metals(), works, f.fires(), f.baths(), List.of()), "work file anneal:second", "blank: anneal:blade_blank is the blank of anneal:plain_blade already");
     }
 
     @Test

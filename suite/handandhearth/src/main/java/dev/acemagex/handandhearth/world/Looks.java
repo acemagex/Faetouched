@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -32,25 +33,31 @@ public final class Looks {
         return file(station).map(f -> State.empty(clock(f, level), level.getGameTime(), slots).seeing(readings(level, from, station)));
     }
 
+    /** A station that was saved at another place, in a structure perhaps; empty while its file is not loaded. */
+    public static Optional<State> elsewhere(final ServerLevel level, final BlockPos from, final ResourceLocation station, final State state) {
+        return file(station).map(f -> state.elsewhere(clock(f, level), level.getGameTime()).seeing(readings(level, from, station)));
+    }
+
     /**
      * The station now, and what turned since the last look. One whose file is not loaded stays as it was.
      *
-     * @param from where its readings are taken: for a block no light gets into, the place above it
+     * @param from  where its readings are taken: for a block no light gets into, the place above it
+     * @param taken the slots where nothing begins by itself
      */
-    public static Ran look(final ServerLevel level, final BlockPos from, final ResourceLocation station, final State state) {
+    public static Ran look(final ServerLevel level, final BlockPos from, final ResourceLocation station, final State state, final IntPredicate taken) {
         final Definitions<Item> data = HearthData.of(level);
-        final Optional<StationFile> file = file(station);
+        final Optional<StationFile<Item>> file = file(station);
         if (file.isEmpty()) return new Ran(state, List.of(), 0);
-        final Ran ran = data.engine(station).orElseThrow().run(state, clock(file.get(), level), level.getGameTime());
+        final Ran ran = data.engine(station).orElseThrow().run(state, clock(file.get(), level), level.getGameTime(), taken);
         return new Ran(ran.state().seeing(readings(level, from, station)), ran.turns(), ran.looks());
     }
 
     /** The clock a station's file names. */
-    private static WorldClock clock(final StationFile file, final ServerLevel level) {
+    private static WorldClock clock(final StationFile<Item> file, final ServerLevel level) {
         return new WorldClock(file.clock(), level);
     }
 
-    private static Optional<StationFile> file(final ResourceLocation station) {
+    private static Optional<StationFile<Item>> file(final ResourceLocation station) {
         return Optional.ofNullable(HearthData.server().definitions().stations().get(station));
     }
 
