@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.rules.Quenched;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -15,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /** The piece's component: saved, sent and read back whole, to the last bit of its temperature. */
 class PieceStateTest {
 
-    private static final PieceState FULL = new PieceState(ResourceLocation.parse("anneal:plain_blade"), new Piece(1093.7251893, 123_456_789_012L, 41, 2, false, 11, 3, 123_456_788_999L));
+    private static final PieceState FULL = new PieceState(ResourceLocation.parse("anneal:plain_blade"), new Piece(1093.7251893, 123_456_789_012L, 41, 2, false, 11, 3, 123_456_788_999L, new Quenched(0.123456789, 0.85, 241.70000001)));
 
     @Test
     void savedAndReadBack() {

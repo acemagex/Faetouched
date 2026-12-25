@@ -24,3 +24,34 @@ anneal:colour
 anneal:ruined
 anneal:laid
 anneal:finished
+# CR-14, the quench and tempering: the trough (block, its item and block entity type), its two sounds
+anneal:quench_trough
+anneal:quench_water
+anneal:quench_oil
+# the baths (data/anneal/anneal/bath/) and the tag of oils (data/anneal/tags/fluid/quenching_oil.json)
+anneal:water
+anneal:oil
+anneal:quenching_oil
+# the Stint step type (quench/QuenchStep.java) and the sequence of the same name, and the path source of its line (quench/PlungeLine.java)
+anneal:quench
+anneal:plunge_line
+# CR-14b, the bloomery: the block, its item and block entity type, its data file (data/anneal/anneal/bloomery/bloomery.json); the
+# half-smelted charge (item); its data component type; the charge file (data/anneal/anneal/charge/bog_iron.json); its four sounds, and the one of fuel
+anneal:bloomery
+anneal:half_smelted_charge
+anneal:charge
+anneal:bog_iron
+anneal:bloomery_forms
+anneal:bloomery_sinks
+anneal:bloomery_ready
+anneal:bloomery_lit
+anneal:fuel
+# what the bloomery gives (item), hammered clean first by the work of the same name (data/anneal/anneal/work/raw_lump.json); the fuels that
+# burn steadier than others (data/anneal/anneal/fuel/)
+anneal:raw_lump
+anneal:charcoal
+anneal:coal
+# the mark of the bloomery on a piece (component), the quale (data/anneal/qualia/quale/purity.json) and the quantity (piece/PurityQuantity.java)
+anneal:purity
+# the quale (data/anneal/qualia/quale/temper.json) and the Heddle quantity of the same name (piece/TemperQuantity.java)
+anneal:temper

@@ -9,6 +9,7 @@ import static dev.acemagex.handandhearth.test.Acts.in;
 import static dev.acemagex.handandhearth.test.Acts.of;
 import static dev.acemagex.handandhearth.test.Acts.offhand;
 import static dev.acemagex.handandhearth.test.Acts.pass;
+import static dev.acemagex.handandhearth.test.Acts.person;
 import static dev.acemagex.handandhearth.test.Acts.sneaking;
 import static dev.acemagex.handandhearth.test.Acts.sweep;
 import static dev.acemagex.handandhearth.test.Acts.use;
@@ -66,6 +67,12 @@ public final class StackRows {
             { "format": 1, "at": ["handandhearth:trial_heap"], "takes": "minecraft:white_carpet", "stages": [{ "name": "setting",
               "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }],
               "lift": { "right": { "item": "minecraft:brick" } } }] }""";
+    /** String on a rack and on a heap, a brick after 100 ticks; on the ground it is a tripwire. */
+    private static final ResourceLocation SHUNS = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_shuns");
+    private static final String SHUNS_FILE = """
+            { "format": 1, "at": ["handandhearth:trial_rack", "handandhearth:trial_heap"], "takes": "minecraft:string", "stages": [{ "name": "setting",
+              "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }],
+              "lift": { "right": { "item": "minecraft:brick" } } }] }""";
     /** How often {@code run} ran and the made event was heard, and what its listener does besides. */
     private static int runs;
     private static int heard;
@@ -94,6 +101,11 @@ public final class StackRows {
         rows.put("unloads", StackRows::unloads);
         rows.put("restart-before", StackRows::before);
         rows.put("restart-after", StackRows::after);
+    }
+
+    /** After every older row, whose places stay where they were. */
+    public static void more(final Map<String, Consumer<Scene>> rows) {
+        rows.put("shuns-stack", StackRows::shuns);
     }
 
     /** Hears of what is made, for the row about that. */
@@ -637,5 +649,45 @@ public final class StackRows {
         s.check(at(s, pos).layers() == 2 && at(s, pos).work(0).orElseThrow().dose("time") == since * 1000, "the lowest layer is not what it was");
         s.check(at(s, pos).work(1).orElseThrow().dose("time") == since * 1000, "of " + since + " ticks watched, what waits has " + at(s, pos).work(1).orElseThrow().dose("time") / 1000);
         s.ok(since + " ticks");
+    }
+
+    // ---- for hands alone -----------------------------------------------------------------------------------------------
+
+    /** Rack and heap with files that let machines work there, or keep them out. */
+    private static void let(final Scene s, final boolean machines) {
+        final String station = "{ \"format\": 1, \"machines\": " + machines + " }";
+        Acts.files(s, Map.of(ResourceLocation.fromNamespaceAndPath("handandhearth", "trial_rack"), station, ResourceLocation.fromNamespaceAndPath("handandhearth", "trial_heap"), station),
+                Map.of(SHUNS, SHUNS_FILE), json -> DataResult.error(() -> "no outcomes here"));
+    }
+
+    /** Where the file keeps machines out no hopper, pipe or deployer moves anything and none begins a heap, while a hand works as ever; once the file lets them they work at once. */
+    private static void shuns(final Scene s) {
+        let(s, false);
+        final StackEntity rack = rack(s, s.at);
+        final IItemHandler h = handler(s, s.at);
+        s.check(use(s, hand(s, of(Items.STRING)), s.at).getCount() == 1 && h.insertItem(0, of(Items.STRING), false).getCount() == 1 && rack.layers() == 0, "a machine laid something");
+        s.check(!h.isItemValid(0, of(Items.STRING)), "a machine is told that string goes there");
+        s.check(use(s, person(s, of(Items.STRING)), s.at).isEmpty() && rack.layers() == 1, "a hand laid nothing");
+        pass(rack, 100);
+        s.check(use(s, hand(s, ItemStack.EMPTY), s.at).isEmpty() && h.extractItem(0, 1, false).isEmpty() && rack.layers() == 1, "a machine took something");
+        s.check(h.getStackInSlot(0).is(Items.BRICK), "a machine that only looks sees " + h.getStackInSlot(0));
+        s.check(use(s, person(s, ItemStack.EMPTY), s.at).is(Items.BRICK) && rack.layers() == 0, "a hand took nothing");
+
+        final Block heap = HearthBlocks.TRIAL_HEAP.get();
+        final BlockPos ground = s.at.offset(2, 0, 0);
+        s.check(Stacks.pile(s.level, ground, heap, of(Items.STRING), false).getCount() == 1 && s.level.getBlockState(ground).isAir(), "a machine piled a heap up");
+        s.check(use(s, hand(s, of(Items.STRING)), ground.below()).isEmpty() && s.level.getBlockState(ground).is(Blocks.TRIPWIRE), "a machine's string is not a tripwire but " + s.level.getBlockState(ground));
+        s.level.setBlock(ground, Blocks.AIR.defaultBlockState(), 3);
+        s.check(use(s, person(s, of(Items.STRING)), ground.below()).isEmpty(), "a hand began no heap");
+        layers(s, ground, 1, Stands.TOO_LITTLE, "begun by hand");
+        s.check(Stacks.pile(s.level, ground, heap, of(Items.STRING), false).getCount() == 1 && use(s, hand(s, of(Items.STRING)), ground).getCount() == 1, "a machine added to a heap");
+
+        final HopperBlockEntity above = hopper(s, s.at.above());
+        above.setItem(0, new ItemStack(Items.STRING, 2));
+        s.later(60, () -> {
+            s.check(above.getItem(0).getCount() == 2 && rack.layers() == 0, "a hopper laid something: " + rack.layers());
+            let(s, true);
+            s.until(60, () -> above.isEmpty() && rack.layers() == 2, "a hopper that is let in again", () -> s.ok(""));
+        });
     }
 }
