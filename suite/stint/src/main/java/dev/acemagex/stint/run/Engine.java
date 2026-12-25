@@ -1308,8 +1308,7 @@ public final class Engine implements Stints, StintRecords {
             final StepType next = later.type();
             if (source == ActSource.CLIENT && !checkedClient && !next.clientActs(later.settings())) return new ActResult.Refused(Component.translatable("stint.act.server_only", step));
             if (!next.actType(later.settings()).isInstance(act)) return new ActResult.Refused(Component.translatable("stint.act.wrong_type", step));
-            // 0.24.0: without the tool it ends nothing either
-            final Optional<Component> no = mayAct(r, i, later, player.get(), act).or(() -> lacks(later, player.get()));
+            final Optional<Component> no = mayAct(r, i, later, player.get(), act);
             if (no.isPresent()) return new ActResult.Refused(no.get());
             sessions.touch(player.get(), r);
             // ending a step cannot be taken back, and one click may be a slip: the first only says so, the next one means it;

@@ -116,7 +116,7 @@ final class ToolRows {
         if (wrong != null) return wrong;
         hold(p, Items.SHEARS);
         CarveRows.mark(e, p, pos, Direction.SOUTH);
-        return !shown(e, r, 1).contains(HandRule.WAITS) ? null : "with the shears in hand the carving still waits: " + CarveRows.lastStart;
+        return HandRule.begun(e.shown(e.recordByKey(r.identity().asKey()).orElseThrow(), 1)) ? null : "with the shears in hand the carving still waits: " + CarveRows.lastStart;
     }
 
     private static WorkpieceResult put(final FakePlayer p, final BlockPos pos, final net.minecraft.world.item.Item from) {

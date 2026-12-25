@@ -75,7 +75,7 @@ A step type may ask for the tool again at each act of a player's (0.24.0, `StepT
 - **Refused before the step hears of it,** an act takes no cell, scores nothing and is no failure. The player keeps the stint and may put the piece aside.
 - **The client asks the same rules itself,** sent with what the step shows, so without the tool no chip is shown as cut. Chips cut just before it left the hand reach the server after that: for five ticks and the player's ping they still count.
 - **Don't draw the tool itself as an `input`.** The held stack is drawn first, so a player with one of it would have none in hand from the first chip on.
-- **Several files for one piece** that ask equally much of it but name different tools: nothing is said of a tool before the work has begun. Say [which workpieces](#which-workpieces-a-target-file-is-for) each is for.
+- **Several files for one piece** that ask equally much of it but name different tools: nothing is said of a tool before the work has begun. One that asks more speaks for the piece, though it may then refuse it for its size. Say [which workpieces](#which-workpieces-a-target-file-is-for) each is for.
 - **A worker that replays a recording** ([acts and replay](acts-and-replay.md)) must hold the tool too.
 
 ## Which workpieces a target file is for
