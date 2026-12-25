@@ -29,7 +29,7 @@ modBus.addListener(RegisterHeddleClientEvent.class, e -> e.scene(MY_SCENES, new 
 HeddleClientApi.scenes().put(MY_SCENES, scene);
 ```
 
-`put` refuses an ID nobody registered and a zone point in a scene whose target is not a zone. Putting a scene again replaces the last one for that target; a drawing whose key and form did not change keeps what this client did to it (points appended to a ribbon, marks, a meter's override). `SceneHandle.putDrawing` stamps a drawing on this client alone (a crack under the player's own hit, shown before the server's word) until the next `put`.
+`put` refuses an ID nobody registered and a zone point in a scene whose target is not a zone. Putting a scene again replaces the last one for that target; a drawing whose key and form did not change keeps what this client did to it (points appended to a ribbon, marks, a meter's override). `SceneHandle.putDrawing` stamps a drawing on this client alone (a crack under the player's own hit, shown before the server's word) until the next `put`; another drawing stamped under the same key replaces it, appended points included.
 
 ## Frames
 
@@ -114,7 +114,8 @@ TextSize size = HeddleClientApi.scenes().size(label);   // size.height(): how fa
 - **In the air give it a backing.** Under a shader pack, thin things vanish there with nothing solid behind them. See-through words nearly vanish on a pale wall by day.
 - **What is behind words:** solid blocks, other words and most drawings show through a backing. It hides water and stained-glass blocks, and with Iris every prop and mob. Without Iris, words behind a see-through prop (a ghost) are not drawn.
 - It is always fully lit, is seen from its front alone, and lies over every layer. Texts are drawn from the farthest middle to the nearest, so one shows through the sheet of another. A small one just in front of a large one can come first and hide what is behind it: put labels beside a page, not over it.
-- `Scenes.size(text)` gives the rows, the edges and the height with this player's font and language. Ask again rather than keep it.
+- `Scenes.size(text)` gives the rows, the edges and the height with this player's font and language. Ask again whenever you place things, but not every frame: it lays the words out anew.
+- **Cost:** Heddle keeps a text's rows (since 0.26.1) until its words, their style, its size or the font change, also across a `put`. Moving a text or changing its `argb` is cheap. Don't change a line after handing it over.
 - `/heddle test draw text` shows words on a face, on nothing and in the air.
 
 ## Bodies of cells (0.13.0)
