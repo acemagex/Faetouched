@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip kind file",
-  "description": "A Kind: data/<namespace>/cantrip/kind/<path>.json. A creature has one, and its immunities stand in place of the creature's whole resistance. Needs a Cantrip tag of kind creature_kind under the same ID (suite/cantrip/docs/data-formats.md).",
+  "description": "A Kind: data/<namespace>/cantrip/kind/<path>.json. A creature has one, and its immunities stand in place of the creature's whole resistance. Needs a Cantrip tag of kind creature_kind under the same ID (suite/cantrip/docs/data-formats-enemies.md).",
   "type": "object",
   "required": [
     "format"
