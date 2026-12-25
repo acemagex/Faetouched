@@ -344,10 +344,12 @@ class BurnTest {
     @Test
     void theFireAloneFormsNoMetalHoweverHotAFileMakesIt() {
         final Bloomery hot = new Bloomery(5000, 500, 0, 100, 400, 300, 12, 150, 4, 100, 1);
-        for (int seed = 0; seed < 50; seed++) {
-            Burn burn = Burn.lit(Charge.of(4, seed), PLENTY, STEADY);
-            for (int t = 0; t < 2000; t++) burn = burn.step(hot, IRON);
-            assertEquals(0, burn.charge().right() + burn.charge().white());
+        for (final double drift : new double[] {STEADY, WILD, 5000}) {
+            for (int seed = 0; seed < 50; seed++) {
+                Burn burn = Burn.lit(Charge.of(4, seed), PLENTY, drift);
+                for (int t = 0; t < 2000; t++) burn = burn.step(hot, IRON);
+                assertEquals(0, burn.charge().right() + burn.charge().white(), "on a drift of " + drift + ", seed " + seed);
+            }
         }
     }
 
