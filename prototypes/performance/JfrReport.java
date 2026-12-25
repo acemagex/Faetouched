@@ -15,7 +15,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Shares of a flight recording by mod. java JfrReport.java <file.jfr> [cpu|alloc|gen|lines <text>] [rows]
+ * Shares of a flight recording by mod. java JfrReport.java <file.jfr> [cpu|alloc|gen|lines <text>] [rows] [--from <epoch ms> --to <epoch ms>]
+ * A recording file also holds what Java still had from before its start, so give the part that was measured (phases.csv, startMs).
  * cpu: what ran, by thread group and mod. alloc: who allocated. gen: the world generation threads by stage, feature and mod.
  * lines <text>: the callers of every line that holds the text. The rule for whose a line is stands in owner.js; keep both alike.
  */
@@ -72,12 +73,22 @@ public class JfrReport {
         return fr.get(0);
     }
 
+    static long option(List<String> args, String name, long none) {
+        int at = args.indexOf(name);
+        if (at < 0) return none;
+        args.remove(at);
+        return Long.parseLong(args.remove(at));
+    }
+
     static String group(RecordedThread t) {
         String n = t == null || t.getJavaName() == null ? "(other)" : t.getJavaName();
         return n.replaceAll("[-# ]*\\d+", "");
     }
 
-    public static void main(String[] a) throws Exception {
+    public static void main(String[] given) throws Exception {
+        List<String> rest = new ArrayList<>(List.of(given));
+        long from = option(rest, "--from", Long.MIN_VALUE), to = option(rest, "--to", Long.MAX_VALUE);
+        String[] a = rest.toArray(String[]::new);
         String mode = a.length > 1 ? a[1] : "cpu", text = mode.equals("lines") ? a[2] : null;
         int r = mode.equals("lines") ? 3 : 2;
         if (a.length > r) rows = Integer.parseInt(a[r]);
@@ -85,14 +96,23 @@ public class JfrReport {
         Map<String, Double> groupTotal = new HashMap<>();
         double all = 0;
         long cut = 0, first = Long.MAX_VALUE, last = 0;
+        double before = 0;
+        Set<Long> met = new LinkedHashSet<>();
         try (RecordingFile f = new RecordingFile(Path.of(a[0]))) {
             while (f.hasMoreEvents()) {
                 RecordedEvent e = f.readEvent();
                 String type = e.getEventType().getName();
+                long at = e.getStartTime().toEpochMilli();
+                if (at < from || at > to) continue;
                 first = Math.min(first, e.getStartTime().toEpochMilli());
                 last = Math.max(last, e.getStartTime().toEpochMilli());
                 boolean cpu = type.equals("jdk.ExecutionSample") || type.equals("jdk.NativeMethodSample"), alloc = type.equals("jdk.ObjectAllocationSample");
                 if (mode.equals("alloc") ? !alloc : !cpu) continue;
+                // A sample weighs all its thread has asked for since its last one: a thread's first also counts the time before.
+                if (alloc && e.getThread() != null && met.add(e.getThread().getId())) {
+                    before += e.getLong("weight");
+                    continue;
+                }
                 RecordedStackTrace st = e.getStackTrace();
                 if (st == null) continue;
                 List<RecordedFrame> fr = new ArrayList<>();
@@ -145,7 +165,7 @@ public class JfrReport {
             }
         }
         double secs = (last - first) / 1000.0;
-        System.out.printf("%s: %.0f s, %s%s, %d stacks cut off%n", Path.of(a[0]).getFileName(), secs, mode.equals("alloc") ? String.format("%.0f MB/s allocated (sampled weight)", all / secs / 1e6) : String.format("%.0f samples", all), "", cut);
+        System.out.printf("%s: %.0f s, %s%s, %d stacks cut off%n", Path.of(a[0]).getFileName(), secs, mode.equals("alloc") ? String.format("%.0f MB/s allocated (sampled weight; first samples of %d threads, %.0f MB, left out)", all / secs / 1e6, met.size(), before / 1e6) : String.format("%.0f samples", all), "", cut);
         final double total = all;
         if (mode.equals("alloc") && all > 0) groupTotal.put(EVERY, all);
         groupTotal.entrySet().stream().sorted((x, y) -> Double.compare(y.getValue(), x.getValue())).limit(mode.equals("lines") ? 4 : 8).forEach(e -> {
