@@ -35,9 +35,9 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `GradeTest` | The word for a bow agrees with how far its arrows stray, and with the percentage beside it |
 | `ShippedStintTest` | Stint takes every shipped target, sequence and pattern; the bow in a stave is one piece that a knife can reach; what a spoiled one leaves |
 | `StavesTest` | A stave that is not set up says why |
-| `EmiPluginFirstLoadTest` | EMI can load the pages, a fault in them stays inside, they count as the shipped files do, and a slot shows a bow of each grade |
+| `EmiPluginFirstLoadTest` | EMI can load the pages, a fault in them stays inside, they count as the shipped files do, a slot shows a bow of each grade, and EMI's two wrong repair pages for the longbow are taken out |
 | `PureTest` | No game class is named in `rules` |
-| `LangTest` | Every text the code, the words, the sounds and the IDs ask for stands in `en_us.json` |
+| `LangTest` | Every text the code, the words, the sounds and the IDs ask for stands in `en_us.json`, and none has a word after a count ("1 times") |
 | `ModelFilesTest` | Every model and picture of Nock's own that a model names is there, and the code gives what it goes by |
 
 ## Server Rows

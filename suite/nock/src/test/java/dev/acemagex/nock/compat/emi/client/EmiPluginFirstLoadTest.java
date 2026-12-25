@@ -37,11 +37,14 @@ class EmiPluginFirstLoadTest {
     private static final Supplier<List<Step>> STEPS = NockEmiPlugin.steps;
     private static final Path DATA = Path.of(System.getProperty("nock.data"));
 
+    /** The two pages of EMI's own that show what the game refuses. */
+    private static final List<String> REMOVED = List.of("removes emi:/crafting/repairing/nock/longbow", "removes emi:/grindstone/repairing/nock/longbow");
+
     private final List<String> calls = new ArrayList<>();
 
     private EmiRegistry registry() {
         return (EmiRegistry) Proxy.newProxyInstance(EmiRegistry.class.getClassLoader(), new Class<?>[] {EmiRegistry.class}, (proxy, method, args) -> {
-            calls.add(method.getName());
+            calls.add(method.getName().equals("removeRecipes") ? "removes " + args[0] : method.getName());
             return method.getReturnType() == boolean.class ? false : method.getReturnType() == int.class ? 0 : null;
         });
     }
@@ -56,7 +59,7 @@ class EmiPluginFirstLoadTest {
         NockEmiPlugin.steps = List::of;
         final NockEmiPlugin plugin = assertDoesNotThrow(NockEmiPlugin::new);
         assertDoesNotThrow(() -> plugin.register(registry()));
-        assertEquals(List.of(), calls);
+        assertEquals(REMOVED, calls);
     }
 
     @Test
@@ -68,7 +71,7 @@ class EmiPluginFirstLoadTest {
         };
         assertDoesNotThrow(() -> new NockEmiPlugin().register(registry()));
         assertTrue(asked[0]);
-        assertEquals(List.of(), calls);
+        assertEquals(REMOVED, calls);
     }
 
     private static JsonObject shipped(final String file) throws IOException {

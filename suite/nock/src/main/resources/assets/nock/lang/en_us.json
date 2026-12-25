@@ -5,7 +5,7 @@
   "item.nock.drawknife": "Drawknife",
   "tag.item.nock.scrapers": "Scraping Knives",
   "nock.bow.untouched": "Not yet scraped",
-  "nock.bow.strokes": "Scraped %s times",
+  "nock.bow.strokes": "Scrapes: %s",
   "nock.word.creaks": "It creaks! Let go",
   "nock.word.slipped": "Too uneven now: the string slipped back",
   "nock.word.full": "It holds a full draw",
