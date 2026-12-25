@@ -56,8 +56,10 @@ class LinesTest {
     @Test
     void aStrokeCutShortFitsWithEveryReasonAndDanger() {
         final List<String> dangers = List.of(say("anneal.danger.spent.cut"), say("anneal.danger.cracking.short", 3, 4));
-        for (final String reason : List.of("released", "out_of_time", "looked_away", "interrupted", "left")) {
-            final String why = say("stint.trace.stroke." + reason);
+        final List<String> reasons = LANG.keySet().stream().filter(key -> key.startsWith("stint.trace.stroke.")).toList();
+        assertTrue(reasons.size() >= 5, "Stint names its reasons otherwise: " + reasons);
+        for (final String reason : reasons) {
+            final String why = say(reason);
             for (final String danger : dangers) {
                 fits(say("anneal.quench.hardened.cut", why, 100) + ". " + danger);
                 fits(say("anneal.quench.soft.cut", why, say("anneal.band.cherry")) + ". " + danger);

@@ -4,7 +4,8 @@
   "kinds": {
     "cantrip_element": {
       "schema": "element.schema.json",
-      "pack": "suite/cantrip/src/main/resources/data/cantrip/cantrip/element"
+      "pack": "suite/cantrip/src/main/resources/data/cantrip/cantrip/element",
+      "world": ["look"]
     },
     "cantrip_tag": {
       "schema": "tag.schema.json",
@@ -18,7 +19,7 @@
     "cantrip_spell": {
       "schema": "spell.schema.json",
       "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/spell",
-      "world": ["cast", "channel"]
+      "world": ["cast", "channel", "look"]
     },
     "cantrip_glyph": {
       "schema": "glyph.schema.json",

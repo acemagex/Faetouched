@@ -3,7 +3,7 @@ title: "Cantrip Data Formats: Elements, Gems, Spells & Glyphs"
 summary: "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/cantrip/schemas/element.schema.json
   - suite/cantrip/schemas/tag.schema.json
@@ -15,7 +15,7 @@ depends_on:
 ---
 # Cantrip's data files
 
-For pack makers, at Cantrip 0.6.0. Every Cantrip file lives under `data/<namespace>/cantrip/<kind>/<path>.json`, carries `"format": 1`, and has a JSON Schema in `suite/cantrip/schemas/`, which also travels in the jar at `META-INF/cantrip/schemas/` (`suite/README.md`, rule 7). A file that fails to read is refused whole, with one line in the log naming it and why; every file that names a refused file is refused in turn and says so, round after round, until nothing more changes. See [architecture.md](architecture.md) and [rules-engine.md](rules-engine.md) for engine invariants.
+For pack makers, at Cantrip 0.6.0. Every Cantrip file lives under `data/<namespace>/cantrip/<kind>/<path>.json`, carries `"format": 1`, and has a JSON Schema in `suite/cantrip/schemas/`, which also travels in the jar at `META-INF/cantrip/schemas/` (`suite/README.md`, rule 7). A file that fails to read is refused whole, with one line in the log naming it and why (for text that is not JSON, the line and column); every file that names a refused file is refused in turn and says so, round after round, until nothing more changes. See [architecture.md](architecture.md) and [rules-engine.md](rules-engine.md) for engine invariants.
 
 **Spelling.** `color`, `behavior` and `behaviors` are read as `colour`, `behaviour` and `behaviours` (since 0.5.1); a file that gives both spellings of one key is refused.
 
@@ -56,6 +56,7 @@ A kind of damage. Cantrip ships eight under `cantrip:` (Fire, Ice, Lightning, Ar
 
 - `damage_type`: the game damage type a hit of this element is dealt as, so armour, other mods and death messages see an ordinary typed hit.
 - `colour`: `#RRGGBB`, for tints and the HUD. Cantrip's eight carry placeholder colours.
+- `look`: how its spells look and sound ([looks-and-sounds.md](looks-and-sounds.md)).
 - `default_resistance`: the whole percentage every resistance to it starts from, before a creature's Types, Species and statuses add to it. 100 is immunity, a negative number a weakness (−100 doubles a hit); past 100 a hit heals the creature by the same formula. **A hit is rounded once,** up, after its resistance and every percentage on it (3 at 50% lands 2); a heal rounds toward zero (3 at 150% heals 1); the server setting `rounding` can make hits round toward zero too. There is no clamp by default: the server settings `resistance_floor` and `resistance_ceiling` can set one. A player, and a player's summon, are held at `player_resistance_ceiling` (100).
 
 An element needs a tag of kind `element` under the same ID (see the next section), or it is refused.
@@ -107,6 +108,7 @@ A raw gem is cut into one spell its type allows. The cuts of a type are the spel
 - `stats`: the spell's base stats, a stat to a number. The stats are `damage`, `range`, `radius`, `duration`, `max_charges`, `cooldown`, `recovery`, `num_targets`, `num_projectiles`, `num_summons`, `minion_health`, `minion_damage`, `minion_duration`, `pulse`, `speed`, `knockback`, `cast_time`, `heal` and `ward`. Any other name refuses the file. A stat the spell does not list does not exist on it: a bonus to it does nothing, and a source that asks for it (`has_stat`) does not answer. So write an area's `radius` here, not in its piece, if a wood or a curio should find it. A volley has at most `bolt_cap` bolts, a setting of `cantrip-server.toml` (`64`, a placeholder), whatever `num_projectiles` comes to, and `range`, `radius`, `speed` and `knockback` reach no further than a piece may write them (256, or 128 for a blink; 32; 10; 16, or -16 for a pull). Every stat is rounded up to a whole number once the staff's bonuses are summed, but `radius`, `speed` and `knockback`, kept to 0.01.
 - `recharge`: the recharge profile file that says how its charges come back (required).
 - `cast`: the root of the spell's tree (required). See "A piece call" below.
+- `look`: how it looks and sounds, else as its element does ([looks-and-sounds.md](looks-and-sounds.md)).
 - `channel`: how a spell with the stat `cast_time` is held (0.5.0). `"windup"`, the default: the button or key is held for `cast_time` ticks and the spell is then cast; let go before, nothing happens and nothing is spent. `"stream"`: it is cast at once and again every `pulse` ticks for as long as it is held, `cast_time` at most (60 by 10 is six times), for one charge; it needs the stat `pulse`, and its tree may hold nothing a pulse may not ("Pulses" below). Its first pulse is an ordinary hit, the later ones count as a zone's pulses do for `include_periodic`. Without `cast_time` the key is refused. A pair that gives a spell a `cast_time` makes it a wind-up.
 
 ## A piece call
