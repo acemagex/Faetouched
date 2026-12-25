@@ -64,6 +64,7 @@ Roots, the cactus and the giant mushrooms of Dynamic Trees Plus, wood with no fo
 - The game refuses to start with a solid block that is drawn beside its place. `SolidBlockMixin` lets tree wood by.
 - The game leaves out the side of a block that a solid one beside it covers: the ground under a trunk as thick as its block, or the earth beside it on a slope. Wood that leans moves off it, so to the game it covers nothing. Sodium and More Culling ask the same.
 - `client/lean/SlantedWood` stands around Dynamic Trees' models of wood and slants their faces.
+- **With smooth lighting off** the game lights a side from the block before it only if it lies on the edge of its own, and a slanted one doesn't. In a trunk as thick as its block it would be all but black. `client/lean/FlatLight` gives each such side the light before it.
 
 When the client starts, all of it is tried on one block. **If another mod keeps it from working, trees stand upright** and the log says `trees are drawn upright`. A block whose place cannot be worked out is drawn upright, and the first one is logged.
 
@@ -84,7 +85,7 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 - **Earth beside a trunk on a slope** is dark where the trunk leans away from it: it is lit from the trunk's own block.
 - **Water beside a trunk as thick as its block** has no side there, so a thin gap shows where the trunk leans away.
 - **With shaders, the shade at noon** under a leaning tree is solid, and under an upright one dappled: 19% darker on the one tree measured, no darker in the morning. Why is not known.
-- **A limb chopped off** can be missing for one frame: Dynamic Trees draws a falling piece only from its first tick on.
+- **A falling tree or a limb chopped off** can be missing for a frame: Dynamic Trees draws a falling piece only from its first tick on. Seen in two of seven limbs, both sent to the client in the middle of a tick.
 - **A tree that grows thicker than 10 pixels' radius** can show a seam, a pixel for each step it grew, until the sections above are built again.
 - **Loose twigs** and other plants at its foot do not lean.
 
@@ -93,12 +94,12 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 - **A frame:** nothing for standing trees. A falling tree has its faces made anew each frame until it has turned by 45 degrees.
 - **Building a section:** a look for the foot for each tree block. What is found is kept for half a second for each building thread. The server row `rooted` writes how long a whole oak takes. A leaf with neither wood nor better leaves beside it is the dearest: it looks through up to 729 places.
 - **The sides drawn beside leaning wood** add 0.04% to what Sodium holds, in a wood of 324 trees on flat ground, and nothing to a frame. On a steep slope it is more.
-- **Measured in the trial,** whose code slanted the wood and moved the leaves whole as this does, with Sodium and Iris, in a wood of 324 trees: no difference in a frame, with shaders or without, and 3 to 6 ms more to build all 196 sections in view, on top of about 40. Pollard's own code, the whole pack and a flight through new land are not measured.
+- **Measured on 2026-12-25,** with Sodium and Iris, in a wood of 324 trees with 141 sections in view. **A frame:** 0.358 ms instead of 0.346, and with shaders no difference. **Building all sections anew:** 45 ms instead of 34, and with shaders 127 instead of 118. The whole pack and a flight through new land are not measured.
 
 ## Tests
 
-- **JUnit:** `BendTest`, `RootwardTest`, `ShearTest` (blocks of a trunk meet without a step) and `LeanHookTest` (without the mixins nothing leans; wood that leans covers nothing).
+- **JUnit:** `BendTest`, `RootwardTest`, `ShearTest` (blocks of a trunk meet without a step), `FlatLightTest` (the game's own renderer lights a leaning trunk as an upright one) and `LeanHookTest` (without the mixins nothing leans; wood that leans covers nothing).
 - **Server rows:** `rooted`, `hangs`, `bark` and `remnant` check on Dynamic Trees' own trees which tree each block belongs to.
 - **The suite's build** checks that each mixin's target is in NeoForge's game classes.
-- **Seen in a client** on 2026-12-25, with the pack's Sodium and Iris: five leans, the switch, the foot from all sides and on a slope (with More Culling too), the light with and without shaders, the start of the fall, a chopped limb, the cracks of a block, the marks on a log's limbs, the edge of the screen, and what hangs on a tree.
-- **Not seen yet:** the notch, the back cut and the wedges on a leaning trunk, a slope with smooth lighting off, portals, and the whole pack.
+- **Seen in a client** on 2026-12-25, with the pack's Sodium and Iris: five leans, the switch, the foot from all sides and on a slope (with More Culling too, and with smooth lighting off), the light with and without shaders, the start of the fall, chopped limbs, the cracks of a block, the edge of the screen, and what hangs on a tree. By hand, with the lean and against it: the plumb line, the notch, the back cut, the wedges, the limbs, the rings and the split.
+- **Not seen yet:** a trunk as thick as its block and a thicker one with smooth lighting off since it was mended, portals, and the whole pack.

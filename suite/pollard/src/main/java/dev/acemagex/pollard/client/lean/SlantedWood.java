@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -30,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
 final class SlantedWood extends BakedModelWrapper<BakedModel> {
 
     private static final ModelProperty<Slant> SLANT = new ModelProperty<>();
+    private static final ModelProperty<FlatLight> LIGHT = new ModelProperty<>();
 
     private SlantedWood(final BakedModel wood) {
         super(wood);
@@ -52,13 +54,18 @@ final class SlantedWood extends BakedModelWrapper<BakedModel> {
     public ModelData getModelData(final BlockAndTintGetter level, final BlockPos at, final BlockState state, final ModelData data) {
         final ModelData own = super.getModelData(level, at, state, data);
         final Optional<Slant> slant = Leaning.INSTANCE.slant(state, level, at);
-        return slant.isEmpty() ? own : own.derive().with(SLANT, slant.get()).build();
+        if (slant.isEmpty()) return own;
+        final ModelData.Builder leaning = own.derive().with(SLANT, slant.get());
+        if (!Minecraft.useAmbientOcclusion()) FlatLight.of(state, level, at).ifPresent(light -> leaning.with(LIGHT, light));
+        return leaning.build();
     }
 
     @Override
     public List<BakedQuad> getQuads(@Nullable final BlockState state, @Nullable final Direction side, final RandomSource random, final ModelData data, @Nullable final RenderType type) {
         final List<BakedQuad> faces = super.getQuads(state, side, random, data, type);
         final Slant slant = data.get(SLANT);
-        return slant == null || faces.isEmpty() ? faces : faces.stream().map(f -> Shear.moved(f, slant::at)).toList();
+        if (slant == null || faces.isEmpty()) return faces;
+        final FlatLight light = data.get(LIGHT);
+        return faces.stream().map(f -> Shear.moved(f, slant::at)).map(f -> light == null ? f : light.on(f)).toList();
     }
 }
