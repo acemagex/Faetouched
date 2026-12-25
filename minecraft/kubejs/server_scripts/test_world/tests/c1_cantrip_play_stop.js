@@ -30,7 +30,7 @@ TEST_WORLD_TESTS['C1'] = {
     var lab = twLevel(server, CP_LAB)
     var defs = Cantrip.definitions()
     var id = function (s) { return twRl(s) }
-    t.row('the files', defs.spells().size() == 8 && defs.species().size() == 1 && defs.breakDisplay().isPresent() ? 'pass' : 'fail',
+    t.row('the files', defs.spells().size() == 8 && defs.species().size() == 3 && defs.breakDisplay().isPresent() ? 'pass' : 'fail',
       defs.spells().size() + ' spells, ' + defs.species().size() + ' species, break display ' + defs.breakDisplay().isPresent())
 
     var me = null
