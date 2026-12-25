@@ -19,8 +19,11 @@ public final class Wakes {
     private Wakes() {
     }
 
-    public static void sink(final WakeSink s) {
+    /** @return where they went until now */
+    public static WakeSink sink(final WakeSink s) {
+        final WakeSink before = sink;
         sink = Objects.requireNonNull(s);
+        return before;
     }
 
     static void wake(final Level level, final BlockPos pos) {
