@@ -25,6 +25,8 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `BowyersTest` | Scripted bowyers on the shipped numbers: every rough bow can be finished, a careful one ends strong and true, one who scrapes at random does not |
 | `BowShapeTest`, `BowMeshTest` | The bend is drawn as the rule has it, and every face is whole |
 | `WordPlaceTest` | A word stands over its place, on the screen and never on the crosshair, and goes when its place leaves the screen to the side |
+| `StringingTest` | The tip meets the loop at the right tick and at an even pace; too early slips, well past it strains, and only a little |
+| `ShotTest`, `ShotFormTest` | Heavier is faster and slower to draw, truer strays less; a shot survives being saved and sent |
 | `StickFrameTest` | The bow lies before the post whichever way it faces, and what is picked is where it is drawn |
 | `BowFormTest` | The bow survives being saved and sent; a wrong one is refused |
 | `PureTest` | No game class is named in `rules` |
@@ -41,12 +43,17 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `creaks`, `cracks` | A second to let go after the creak, then the break, and sticks once |
 | `scrapes`, `slips` | One stroke takes from one part and wears the knife by one; too uneven, the string slips back |
 | `walks-off`, `falls-silent`, `two-bowyers` | A bowyer who leaves, or whose client is not heard from, lets go; one draws at a time, and anyone goes on |
-| `broken`, `saved` | The bow falls once, both halves go together; a pull is not saved |
+| `broken`, `saved` | The bow falls once, both halves go together; a pull is not saved, and a save changed under a hand (`/data`) takes the hand off |
 | `shown` | The packets a client gets tell of a pull, its end and an empty stick |
-| `guarded` | In adventure mode nothing is laid, drawn, scraped or lifted |
+| `guarded` | In adventure mode nothing is laid, drawn, strung, scraped or lifted |
 | `far-hands` | A client that names a stick out of reach or in another dimension gets nothing done |
 | `held-key`, `sneaks` | A key held down lifts or lays, never both; the off hand may hold anything |
 | `missed` | A knife beside the bow leaves the stick standing; in creative it drops nothing |
+| `shoots` | Sixty arrows each from the game's bow and a plain, a heavy and a light longbow: their speed, their spread, and when a draw is full. Two worn ones make no plain one |
+| `strings` | Let go in time, the bow is a longbow with its shot and its name, and one string is used up; a rough one takes none |
+| `string-slips` | Too early, lost or swapped, the loop slips off and nothing is used up; nobody else has a hand on it |
+| `string-full` | With no room for it the finished bow lies at their feet, in creative mode too |
+| `string-strains`, `string-late` | Far past the loop it is strung and less true; a silent hand strings nothing; a late player's delay is taken off |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
 - `node tools/suite.js world-faults --mod nock --bare --rows` builds the suite and runs every row on a bare server.
@@ -57,3 +64,5 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 - How the bow and the words are drawn, the sounds, and whether the flat place can be seen.
 - That a real mouse button reaches the picks. The rows hand Nock what Heddle hands over after its own checks.
 - What the client works out: compare `/nockc look` with `/nock look`.
+- A player's real delay. The row `string-late` gives a stand-in one of 200 milliseconds; only two computers show how it is to play with.
+- That dying or logging out in the middle of it lets go. Only walking off has a row.

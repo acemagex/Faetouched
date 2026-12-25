@@ -54,5 +54,23 @@
         "type": "event"
       }
     ]
+  },
+  "string_on": {
+    "subtitle": "nock.subtitle.string_on",
+    "sounds": [
+      {
+        "name": "minecraft:block.tripwire.attach",
+        "type": "event"
+      }
+    ]
+  },
+  "string_off": {
+    "subtitle": "nock.subtitle.string_off",
+    "sounds": [
+      {
+        "name": "minecraft:block.tripwire.detach",
+        "type": "event"
+      }
+    ]
   }
 }

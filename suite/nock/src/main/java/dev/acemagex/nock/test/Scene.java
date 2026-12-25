@@ -26,9 +26,13 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -226,6 +230,25 @@ final class Scene {
         pick(p, StickPicks.STRING, PickButton.USE, PickPhase.PRESS);
     }
 
+    /** From now on what they are told and what they tell takes so long to come and go, in milliseconds. Nothing is sent to them. */
+    void late(final FakePlayer p, final int latency) {
+        // it takes the place of the stand-in's own, over the same connection to nobody
+        new ServerGamePacketListenerImpl(level.getServer(), p.connection.getConnection(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+            @Override
+            public int latency() {
+                return latency;
+            }
+
+            @Override
+            public void send(final Packet<?> packet) {
+            }
+
+            @Override
+            public void send(final Packet<?> packet, final PacketSendListener then) {
+            }
+        };
+    }
+
     /** The hand is heard from no more, and its letting go is lost on the way. */
     void goesSilent(final FakePlayer p) {
         hands.remove(p);
@@ -234,6 +257,12 @@ final class Scene {
     void letGo(final FakePlayer p) {
         hands.remove(p);
         pick(p, StickPicks.STRING, PickButton.USE, PickPhase.RELEASE);
+    }
+
+    /** The client takes the hand off without a letting go, as when it loses sight of the stick. */
+    void loses(final FakePlayer p) {
+        hands.remove(p);
+        pick(p, StickPicks.STRING, PickButton.USE, PickPhase.CANCEL);
     }
 
     void scrape(final FakePlayer p, final int part) {
