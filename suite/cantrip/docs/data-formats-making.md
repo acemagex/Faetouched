@@ -123,10 +123,12 @@ The second takes that staff at a station, asks before the line begins, and gives
   "steps": [ { "id": "trace", "type": "stint:trace",
     "needs": { "type": "cantrip:staff_takes", "glyph": "mypack:split" },
     "input": { "item": "mypack:staff", "count": 1, "name": "old" },
-    "settings": { "path": { "type": "stint:points", "paths": [ { "points": [[0.25, 1.001, 0.5], [0.75, 1.001, 0.5]], "face": "up" } ] }, "tolerance": 0.12, "complete": 0.85 } } ],
+    "settings": { "path": { "type": "stint:points", "paths": [ { "points": [[0.25, 1.001, 0.5], [0.75, 1.001, 0.5]], "face": "up" } ] }, "tolerance": 0.12, "complete": 0.8 } } ],
   "results": [ { "id": "mypack:staff", "name": "carved" } ],
   "yield": [ { "run": { "type": "cantrip:carve_glyph", "glyph": "mypack:split", "from": "old", "subject": "carved" } } ] }
 ```
+
+A line is covered in pieces as long as its `tolerance`. This one is half a block long and so has five: at 0.8, one of them may be missing. At 0.85 all five would be needed, and a stroke that stops exactly at the end of the line leaves the short last one out.
 
 ## Mistakes in a file
 
