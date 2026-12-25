@@ -6,6 +6,11 @@
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveFrames.java"
     },
     {
+      "name": "carve-wet-member",
+      "says": "a waterlogged block chipped away leaves the target with its water still there, and the stint goes on (0.14.1)",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
+    },
+    {
       "name": "finish-paid-each",
       "says": "a finish's block breaks, pays and leaves the record in one tick: its place is nobody's at once (0.11.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Finishes.java"
