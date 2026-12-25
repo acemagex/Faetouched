@@ -1644,7 +1644,7 @@ final class Rows {
         final int[] places = new int[1];
         s.run(() -> {
             s.plot.yard(25);
-            h.p = s.plot.join("with the edge behind", 24);
+            h.p = s.plot.join("at the edge", 24);
         }).after(SPARED, h::begin).when("all to hunt", 60, () -> h.ocelots.stream().allMatch(o -> state(o).startsWith("hunt")), () -> { }).when("a hundred ticks", 120, () -> {
             h.watch();
             for (final Mob o : h.ocelots) {
