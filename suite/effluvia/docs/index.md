@@ -22,4 +22,5 @@ It requires Heddle `>= 0.20.0` and loads on both sides. It has the cloud block a
 - [Data formats](data-formats.md): the seven kinds of file, what makes one bad, and where the pack's come from.
 - [Gear](gear.md): collectors, filters, masks, detectors and sensors.
 - [Values of gas](values.md): Qualia's values cell by cell, in tanks and saved.
+- [Jade and EMI](viewers.md): the lines and pages they show, and how a client gets the data files.
 - [Testing](testing.md): the plain tests, the server rows, and what only a person can judge.
