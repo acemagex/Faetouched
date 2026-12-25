@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -59,6 +60,14 @@ final class Crossings {
         return life.held("ways") instanceof List<?> ways && ways.stream().anyMatch(w -> !"walk".equals(w)) && KNOWN.containsKey(type(life));
     }
 
+    /** Its way in each tick from now on, as fast as in the last: along the line it is sent, which may have been laid in this very tick. */
+    private static Vec3 step(final Life life) {
+        final Path path = life.mob.getNavigation().getPath();
+        if (path == null || path.isDone()) return life.moved;
+        final Vec3 line = path.getNextEntityPos(life.mob).subtract(life.mob.position()).multiply(1, 0, 1);
+        return line.normalize().scale(life.overGround);
+    }
+
     /** Looks for a crossing from where it is, or goes on with the look it began: {@link Life#thinks} says whether that is done. */
     @Nullable
     static Offer look(final Life life, final Vec3 to, final double clear) {
@@ -107,6 +116,16 @@ final class Crossings {
                 @Override
                 public double speed() {
                     return life.overGround;
+                }
+
+                @Override
+                public double stepX() {
+                    return step(life).x;
+                }
+
+                @Override
+                public double stepZ() {
+                    return step(life).z;
                 }
 
                 @Override

@@ -301,6 +301,16 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "cross-ahead",
+      "says": "a look is told how far its creature comes in a tick, along the line that it is sent",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-turns",
+      "says": "one whose goal has moved aside turns to it before it looks anew",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
       "name": "cross-round",
       "says": "one whose long looks were in vain takes the way round at once",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
