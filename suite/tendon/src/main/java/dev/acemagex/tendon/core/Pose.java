@@ -15,6 +15,9 @@ import org.joml.Vector3d;
  */
 public final class Pose {
 
+    /** What a scale of 0 is read as: a bone with no size at all has no turn to be read, and what is not a number stays in all that follows it. */
+    private static final double NOTHING = 1e-6;
+
     /** One bone. {@code parent} is an index into the pose, or -1 for a bone right under the top bone. */
     public static final class Joint {
         public final int parent;
@@ -62,6 +65,7 @@ public final class Pose {
         for (int i = 0; i < joints.length; i++) {
             final Joint j = joints[i];
             j.open = false;
+            for (int k = 0; k < 3; k++) if (j.scale.get(k) == 0) j.scale.setComponent(k, NOTHING);
             final double sx = Math.sin(j.rot.x);
             final double cx = Math.cos(j.rot.x);
             final double sy = Math.sin(j.rot.y);
