@@ -1,6 +1,6 @@
 ---
 title: "Stint Woodcutting Design, Companion Systems & Open Items"
-summary: "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.14.0 status, and open technical questions."
+summary: "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.17.0 status, and open technical questions."
 kind: spec
 status: active
 updated: 2026-12-22
