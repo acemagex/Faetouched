@@ -41,4 +41,4 @@ The author's call, 2026-12-24. Each switches off work that nothing in the pack u
 
 `mixin.perf.biome=false` in [zfastnoise.mixin.properties](../../../../minecraft/config/zfastnoise.mixin.properties). With it on, Fast Noise 1.0.13 stores a 16-high layer where nine or more biomes meet in a form the player's side can't read, and that piece of new land is lost. The disconnects of November 2026 on new land very likely had the same cause. Off, the game stores biomes itself, for at most 0.05 ms more per chunk. `mixin.perf.noise`, the faster terrain noise, stays on. Proof and numbers: [issue 381](https://github.com/acemagex/Faetouched/issues/381). Turn it on again only when a newer Fast Noise mends it.
 
-**What every mod does each tick and frame** (read, not measured), with the twenty worst: [the audit of 2026-12-24](../../../../reference/research/2026-12-24-tick-and-frame-audit.md).
+**What every mod does each tick and frame:** [measured in seven places](../../../../reference/research/2026-12-25-what-each-mod-costs.md) (2026-12-25), and [read in their code](../../../../reference/research/2026-12-24-tick-and-frame-audit.md), with the twenty worst (2026-12-24).

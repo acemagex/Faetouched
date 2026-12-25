@@ -308,7 +308,7 @@ Tendon, which fits creatures' legs to the ground and folds their arms out of the
 
 ## Find out why the game stuttered
 
-Snag, the hitch recorder. It isn't in the game yet.
+Snag, the hitch recorder.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -402,7 +402,8 @@ Typed in PowerShell in the project folder, not in the game. Test servers and bui
 | `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
 | `node tools/headless-test.js slots --other-games <off\|gentle\|still>` | Your choice of what a heavy game other than Minecraft does: nothing (off, until you choose), only small builds and servers at the lowest priority (gentle), or everything waits as beside Minecraft (still). |
 | `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
-| `node tools/line.js add [--what "<text>"] -- <command>` | Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes. |
+| `node tools/line.js add [--what "<text>"] [--not-after <HH:MM>] -- <command>` | Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes. --not-after: it never begins later than that. |
+| `node tools/line.js longer <job> --until <HH:MM>\|--minutes <n> [--anyone]` | Lets a job that still waits in the lean line give up later; it keeps its place. Another session's job only with --anyone. |
 | `node tools/line.js list\|show <job>\|cancel <job>` | Shows the jobs of the lean line, how one ended with its last lines and exit code, or takes one back. |
 | `sh tools/line-wait.sh <job> [<job>...]` | Sleeps until the first of these jobs has ended, then says so and ends with its exit code: run it in the background to be woken. |
 | `node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>` | Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once. |
