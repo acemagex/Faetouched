@@ -3,7 +3,7 @@ title: Deferred Suite Features, Compat Mods & Parked Work
 summary: Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.
 kind: proposal
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 depends_on:
   - knowledge/gameplay/suite-roadmap/index.md
 relates_to:
@@ -37,7 +37,7 @@ Each item below is intentionally deferred until its first real consumer arrives:
 Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, and FTB Teams stay optional hooks inside each suite mod; **separate compatibility mods** exist only where version-pinned mixins or hard hooks touch a large external mod:
 
 - **Cotter (`cotter`, Create `6.0.10`, [design](cotter.md)):** Built and held out of the game: gas from open pipe ends (`0.1.0`), and grades carried through Create's machines (`0.2.0`), in place of the rejected 3×3 generated recipe variants. Planned: (1) the rest of Effluvia's Create half (fans, nozzles); later (2) an *"at least X"* Qualia attribute for Create's filter and Factory Gauge, and (3) blending where fluids of differing grades meet in tanks and pipes. The kinetic gas vent stays a Multiblocked2 machine.
-- **Pollard (`pollard`, [#52](https://github.com/acemagex/Faetouched/issues/52)):** One mod for woodcutting, in place of the two planned before. It requires Heddle, Stint and Dynamic Trees, and brings the tree as a target, its lean, the 4-way branch rule, the felling steps and the log a felled tree leaves, limbed and cut into lengths on the ground ([Felling by the Lean](../professions/felling-by-the-lean.md)). Later: moving a length, and the Carpenter's reading of timber (`bole`, `crook`, `fork`, `burl`).
+- **Pollard (`pollard`, [#52](https://github.com/acemagex/Faetouched/issues/52)):** One mod for woodcutting, in place of the two planned before. It requires Heddle, Stint and Dynamic Trees, and brings the tree as a target, its lean, the 4-way branch rule, the felling steps and the log a felled tree leaves, limbed, cut into lengths and carried or dragged away ([Felling by the Lean](../professions/felling-by-the-lean.md)). Later: the Carpenter's reading of timber (`bole`, `crook`, `fork`, `burl`).
 - **AgriCraft Compatibility Mod (Conditional):** Built only if AgriCraft remains beside Trellis and needs native `AgriGrowthConditionRegistry` / Qualia / Effluvia bridges.
 - **Exception-Only Pack Java Jar (Reserve Only):** Unpublished pack-only jar created *only* if single-profession Java fits no reusable mechanism mod; registers strictly into suite registries.
 

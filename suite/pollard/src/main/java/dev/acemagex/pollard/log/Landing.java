@@ -2,6 +2,13 @@ package dev.acemagex.pollard.log;
 
 import com.dtteam.dynamictrees.entity.FallingTreeEntity;
 import dev.acemagex.pollard.rules.Timber;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.DoubleStream;
+import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +26,8 @@ public final class Landing {
     private static final String LEAVES = "pollard:log";
     /** How many blocks it may come to lie higher than it fell, over what is in its way. */
     private static final int RISE = 2;
+    /** How far from where it was meant a log may be put down, in blocks: along it (x) and to its sides (z), the nearest first. */
+    private static final List<BlockPos> ASTRAY = BlockPos.betweenClosedStream(-2, 0, -1, 2, 0, 1).map(BlockPos::immutable).sorted(Comparator.comparingInt(off -> off.distManhattan(BlockPos.ZERO))).toList();
 
     private Landing() {
     }
@@ -53,5 +62,30 @@ public final class Landing {
             }
         }
         return false;
+    }
+
+    /** A place where a log could lie: its wood turned that way, and where its butt would be. */
+    record Spot(Timber timber, Vec3 at) {
+    }
+
+    /** How this wood would lie with the middle of its stem here, pointing that way. */
+    static Spot about(final Timber timber, final Vec3 middle, final Direction way) {
+        return new Spot(timber.turned(way), middle.relative(way, -timber.length() / 2.0));
+    }
+
+    /**
+     * Where a log that is moved could be put down with its middle about here: as near as may be to the way it points, and then
+     * as near as may be to the place, on the ground there or on top of what is in its way. None when there is no room.
+     */
+    static Optional<Spot> room(final FelledLog log, final Vec3 middle, final Vec3 points, final double high) {
+        final Timber timber = log.timber().orElseThrow();
+        return ways(points).flatMap(way -> ASTRAY.stream().map(off -> middle.relative(way, off.getX()).relative(way.getClockWise(), off.getZ()))
+                .flatMap(at -> DoubleStream.iterate(0, up -> up <= high + RISE, up -> up + 1).mapToObj(up -> about(timber, at.add(0, up, 0), way))))
+                .filter(spot -> log.loaded(spot.timber().whole().move(spot.at())) && log.fits(spot.timber(), spot.at())).findFirst();
+    }
+
+    /** The four ways a log may lie, the one nearest to this first. */
+    static Stream<Direction> ways(final Vec3 points) {
+        return Direction.Plane.HORIZONTAL.stream().sorted(Comparator.comparingDouble(d -> -(d.getStepX() * points.x + d.getStepZ() * points.z)));
     }
 }

@@ -40,6 +40,9 @@ import org.jetbrains.annotations.Nullable;
  * A felled tree's wood lying on the ground: solid to walk on, saved with the world, and there until somebody works it up or
  * chops it to pieces. It stands at the middle of its butt, at the height of its underside, and is touched and walked on by a
  * few boxes along its stem. Lying still it only looks now and then whether something still bears it.
+ *
+ * <p>While somebody moves it ({@link Carriers}) it is the same thing in the same level still, and goes where they go: nothing
+ * can touch it, and who holds it is never saved. So whatever becomes of them, there is one log, and it lies where they were.
  */
 public final class FelledLog extends Entity {
 
@@ -47,18 +50,25 @@ public final class FelledLog extends Entity {
     static final int BOLES = 4;
 
     private static final EntityDataAccessor<CompoundTag> TIMBER = SynchedEntityData.defineId(FelledLog.class, EntityDataSerializers.COMPOUND_TAG);
+    /** Who holds it, by the number the game gives an entity while it is loaded; 0 while it lies. */
+    private static final EntityDataAccessor<Integer> HOLDER = SynchedEntityData.defineId(FelledLog.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> GRIP = SynchedEntityData.defineId(FelledLog.class, EntityDataSerializers.BYTE);
     private static final String WOOD = "timber";
     private static final String CHOPPED = "chopped";
     /** The ticks between two looks at what bears it. */
     private static final int LOOKS = 20;
     private static final double GRAVITY = 0.04;
     private static final double FASTEST = 2;
-    /** Less than this it does not count as falling. */
+    /** Less than this it does not count as falling, or as moved. */
     private static final double A_HAIR = 1e-3;
+    /** A client whose button is held down clicks again every 4 ticks: a click so soon after another is no new one. */
+    private static final int HELD_DOWN = 6;
     /** The game's own allowance between two things that touch: more, and what bears the log would be let through. */
     private static final double TOUCHING = 1e-7;
     /** From how far it is drawn, in blocks, at the game's own distance for entities. */
     private static final double SEEN = 96;
+    /** How far a log that is held may be drawn from the line between whoever holds it and where it is, and one on a shoulder by its length more. */
+    private static final double ABOUT = 4;
     private static final AABB NOWHERE = new AABB(Vec3.ZERO, Vec3.ZERO);
 
     private final Bole[] boles = new Bole[BOLES];
@@ -68,6 +78,10 @@ public final class FelledLog extends Entity {
     private double falls;
     /** The share of the blows that take it to pieces that it has had, 0 to 1. */
     private double chopped;
+    /** While it is held: where its butt would lie, and which way it would, were it let go now. What is saved of it. */
+    private Vec3 butt = Vec3.ZERO;
+    private Direction way = Direction.NORTH;
+    private long clicked;
 
     public FelledLog(final EntityType<? extends FelledLog> type, final Level level) {
         super(type, level);
@@ -96,11 +110,14 @@ public final class FelledLog extends Entity {
     @Override
     protected void defineSynchedData(final SynchedEntityData.Builder builder) {
         builder.define(TIMBER, new CompoundTag());
+        builder.define(HOLDER, 0);
+        builder.define(GRIP, (byte) 0);
     }
 
     @Override
     public void onSyncedDataUpdated(final EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
+        if (HOLDER.equals(key)) for (final Bole bole : boles) bole.blocksBuilding = !held();
         if (!TIMBER.equals(key)) return;
         timber = Timber.read(entityData.get(TIMBER)).orElse(null);
         whole = timber == null ? NOWHERE : timber.whole();
@@ -111,8 +128,10 @@ public final class FelledLog extends Entity {
 
     @Override
     protected void addAdditionalSaveData(final CompoundTag tag) {
-        if (timber != null) tag.put(WOOD, timber.write());
+        if (timber != null) tag.put(WOOD, (held() ? timber.turned(way) : timber).write());
         tag.putDouble(CHOPPED, chopped);
+        // the game has written where it is held; read back, nobody holds it
+        if (held()) tag.put("Pos", newDoubleList(butt.x, butt.y, butt.z));
     }
 
     @Override
@@ -165,6 +184,55 @@ public final class FelledLog extends Entity {
         discard();
     }
 
+    // ---- in somebody's hands ---------------------------------------------------------------------------------------------
+
+    /** Whether somebody is moving it. */
+    public boolean held() {
+        return entityData.get(HOLDER) != 0;
+    }
+
+    /** Whoever moves it, where this side knows them. */
+    @Nullable
+    public Entity holder() {
+        return held() ? level().getEntity(entityData.get(HOLDER)) : null;
+    }
+
+    public Grip grip() {
+        return Grip.values()[entityData.get(GRIP)];
+    }
+
+    void take(final Entity by, final Grip grip) {
+        entityData.set(GRIP, (byte) grip.ordinal());
+        entityData.set(HOLDER, by.getId());
+    }
+
+    /** Whether this click, to take it up or put it down, comes from a button that is still held down after the last one. */
+    boolean clickedAgain() {
+        final long last = clicked;
+        clicked = level().getGameTime();
+        return clicked - last <= HELD_DOWN;
+    }
+
+    /** It is moved along with whoever holds it to here, and let go now it would lie so. */
+    void carry(final Vec3 at, final Vec3 lies, final Direction toward) {
+        butt = lies;
+        way = toward;
+        // the clients hear of it at once and not only now and then
+        if (at.distanceToSqr(position()) > A_HAIR * A_HAIR) hasImpulse = true;
+        setPos(at);
+    }
+
+    /** It is let go, and lies here as this wood does: the same wood, turned. */
+    void lay(final Timber turned, final Vec3 at) {
+        timber(turned);
+        setPos(at);
+        entityData.set(HOLDER, 0);
+        entityData.set(GRIP, (byte) Grip.NONE.ordinal());
+        // it looks at once whether something bears it
+        falls = A_HAIR;
+        hasImpulse = true;
+    }
+
     // ---- where it lies ---------------------------------------------------------------------------------------------------
 
     @Override
@@ -180,13 +248,21 @@ public final class FelledLog extends Entity {
 
     /** Whether there is room for it where it is: nothing solid but leaves, and no other log. */
     boolean fits() {
-        for (final Bole bole : boles) if (bole.lies != null && !solid(bole.getBoundingBox().deflate(TOUCHING)).isEmpty()) return false;
+        return timber == null || fits(timber, position());
+    }
+
+    /** The same for this wood here. */
+    boolean fits(final Timber wood, final Vec3 at) {
+        for (final AABB box : wood.boxes(BOLES)) if (!solid(box.move(at).deflate(TOUCHING)).isEmpty()) return false;
         return true;
     }
 
     /** Whether all the ground it lies on is loaded. */
     private boolean loaded() {
-        final AABB on = whole.move(position());
+        return loaded(whole.move(position()));
+    }
+
+    boolean loaded(final AABB on) {
         // by columns: asked by places, the game says no wherever there is no building, and what lies under the world would hang there
         return level().hasChunksAt(Mth.floor(on.minX), Mth.floor(on.minZ), Mth.floor(on.maxX), Mth.floor(on.maxZ));
     }
@@ -212,6 +288,8 @@ public final class FelledLog extends Entity {
             discard();
             return;
         }
+        // whoever holds it moves it
+        if (held()) return;
         if (falls > 0 || tickCount <= 1 || (tickCount + getId()) % LOOKS == 0) settle();
         checkBelowWorld();
     }
@@ -245,7 +323,8 @@ public final class FelledLog extends Entity {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return whole.move(position());
+        final Entity by = holder();
+        return by == null ? whole.move(position()) : new AABB(position(), by.position()).inflate(ABOUT + (timber == null || grip() != Grip.SHOULDER ? 0 : timber.length()));
     }
 
     @Override
@@ -279,8 +358,10 @@ public final class FelledLog extends Entity {
     /** With an axe and sneaking, work on it is begun or gone on with. The server decides; the client only keeps the click from doing something else as well. */
     private InteractionResult touched(final Player player, final InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || timber == null) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer there) return Handling.begin(this, there) ? InteractionResult.CONSUME : InteractionResult.PASS;
-        return player.isSecondaryUseActive() && player.getMainHandItem().is(ItemTags.AXES) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        final Vec3 on = position().add(whole.getCenter().x, whole.maxY, whole.getCenter().z);
+        if (player instanceof ServerPlayer there) return Carriers.put(there, on) || Carriers.take(this, there) || Handling.begin(this, there) ? InteractionResult.CONSUME : InteractionResult.PASS;
+        final ItemStack held = player.getMainHandItem();
+        return player.isSecondaryUseActive() && (held.isEmpty() || held.is(ItemTags.AXES) || Carriers.moves(player)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     /** One of the boxes along its stem: what is walked on, looked at, clicked and struck. All of it is the log's. */
@@ -320,12 +401,12 @@ public final class FelledLog extends Entity {
 
         @Override
         public boolean isPickable() {
-            return lies != null;
+            return lies != null && !getParent().held();
         }
 
         @Override
         public boolean canBeCollidedWith() {
-            return lies != null && !getParent().isRemoved();
+            return lies != null && !getParent().isRemoved() && !getParent().held();
         }
 
         @Override

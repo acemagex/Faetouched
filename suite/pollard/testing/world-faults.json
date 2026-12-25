@@ -369,7 +369,7 @@
       "key": "pollard/log-lies",
       "row": "pollard-lies",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
-      "from": "if (timber != null) tag.put(WOOD, timber.write());",
+      "from": "if (timber != null) tag.put(WOOD, (held() ? timber.turned(way) : timber).write());",
       "to": ""
     },
     {
@@ -549,6 +549,38 @@
       "to": ""
     },
     {
+      "name": "log: whoever dies or goes keeps their log",
+      "key": "pollard/let-go-it-is-there-once",
+      "row": "pollard-letgo",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java",
+      "from": "able(load.by) && load.by.level()",
+      "to": "load.by.level()"
+    },
+    {
+      "name": "log: whoever falls out of the world takes it along",
+      "key": "pollard/let-go-it-is-there-once",
+      "row": "pollard-abyss",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java",
+      "from": "borne(load, load.middle()) ? load.middle() : load.stood",
+      "to": "load.middle()"
+    },
+    {
+      "name": "log: two may carry one",
+      "key": "pollard/one-carries-it",
+      "row": "pollard-contended",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java",
+      "from": "if (log.held()) return Optional.of(Component.translatable(\"pollard.log.carried\"));",
+      "to": ""
+    },
+    {
+      "name": "log: it is saved where its far end is",
+      "key": "pollard/saved-it-lies",
+      "row": "pollard-kept",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "if (held()) tag.put(\"Pos\", newDoubleList(butt.x, butt.y, butt.z));",
+      "to": ""
+    },
+    {
       "name": "log: anybody may chop what another works on",
       "key": "pollard/log-is-one-persons",
       "row": "pollard-shared",
@@ -641,8 +673,8 @@
       "key": "pollard/stem-is-split",
       "row": "pollard-split",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java",
-      "from": "!armed(ctx) || state.at() == Cuts.ALONG && !wedge(ctx)",
-      "to": "!armed(ctx)"
+      "from": "|| state.at() == Cuts.ALONG && !wedge(ctx)",
+      "to": ""
     },
     {
       "name": "split: what it is split into is left in the wood too",
