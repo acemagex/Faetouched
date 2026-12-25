@@ -1,4 +1,5 @@
 {
+  "entity.haftandhelm.flying_head": "Tool Head",
   "haftandhelm.bench.back": "%s is back in your pack",
   "haftandhelm.bench.cannot_keep": "%s cannot be left here",
   "haftandhelm.bench.hand_full": "Take it with an empty hand",

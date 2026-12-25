@@ -20,6 +20,8 @@ The finder is [`tools/missing-assets.js`](../../tools/missing-assets.js). It rea
 
 ## List 1: what a player sees or hears
 
+**Mended on 2026-12-25** by the pack's own small files ([Client Resource Overrides](../../knowledge/technical/mods/client-resources.md)): numbers 1 to 8 and 10, and of the seldom seen the framed tank, the hard fall's subtitle, the names of things thrown, our own tool head, and Easy Model Entities. Number 9 and the two like it wait for Jade's hide list.
+
 "Sure" says how it was found out. Nothing here was looked at in a running game. **Code** = read in the installed jar: the file is missing or wrong, and the code that shows it was read too. **File** = the file is wrong, and what the game does then is the game's known way.
 
 ### Seen by any player
@@ -109,7 +111,7 @@ Recommended order: 1 and 2 together, then 3 before any sound is made.
 
 ## Questions for the author
 
-1. **Shall the names and the crumbs be mended?** A. Yes, both (recommended). B. Only the names. C. Leave it.
+1. **Shall the names and the crumbs be mended?** A. Yes, both (recommended). B. Only the names. C. Leave it. **Answered 2026-12-25: A.**
 2. **Cantrip's broken staff.** Three pages say it is what remains of a ruined carving; the code has no such item. A. Build it when the staff workshop is built (recommended). B. Build it now. C. Drop it from the pages.
 3. **`new.sm`, the machine left in your own instance.** A. You delete it (recommended if you don't know it). B. It is wanted; leave it.
 

@@ -68,6 +68,12 @@ const OWN = {
   haftandhelm: 'own mod: suite/haftandhelm/ in this repository',
   anneal: 'own mod: suite/anneal/ in this repository',
   snag: 'own mod: suite/snag/ in this repository',
+  cotter: 'own mod: suite/cotter/ in this repository',
+  effluvia: 'own mod: suite/effluvia/ in this repository',
+  handandhearth: 'own mod: suite/handandhearth/ in this repository',
+  helve: 'own mod: suite/helve/ in this repository',
+  nock: 'own mod: suite/nock/ in this repository',
+  pollard: 'own mod: suite/pollard/ in this repository',
 };
 
 // ---------- small helpers ----------

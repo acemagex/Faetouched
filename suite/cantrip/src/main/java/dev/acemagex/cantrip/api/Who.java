@@ -3,7 +3,7 @@ package dev.acemagex.cantrip.api;
 import java.util.Set;
 
 /**
- * Whom an area, a zone or a line reaches (the contract, 2.13 and 3.5): everything in its way, or only what stands in one
+ * Whom a burst, a zone, a pool or a line reaches (the contract, 2.13 and 3.5): everything in its way, or only what stands in one
  * of these relations to the caster. "Allies" never means the caster itself (the author, 2026-12-16, 151 B): a file that
  * wants both names both, {@code ["self", "ally"]}.
  *
