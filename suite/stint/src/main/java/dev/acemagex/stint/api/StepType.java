@@ -169,6 +169,14 @@ public interface StepType<S, T, A> {
     }
 
     /**
+     * What other mods may read of a step in this state, as small named figures (Stint 0.23.0): which side a cut is on, how
+     * much of a hinge is left. Read through {@link StepView#numbers()}, worked out when asked for. None by default.
+     */
+    default java.util.Map<String, Double> numbers(final S settings, final T state) {
+        return java.util.Map.of();
+    }
+
+    /**
      * This step's state once its workpiece has been lifted off and put down {@code by} away (Stint 0.14.0): every place in the
      * world that the state holds, moved; the state itself when it holds none. Empty, as by default: it cannot go along, so a
      * piece is not lifted while such a step is begun and not yet resolved.
