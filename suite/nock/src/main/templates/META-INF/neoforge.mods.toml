@@ -33,7 +33,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="stint"
 type="required"
-versionRange="[0.14,)"
+versionRange="[0.22,)"
 ordering="AFTER"
 side="BOTH"
 

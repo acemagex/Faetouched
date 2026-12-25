@@ -3,7 +3,7 @@ title: Cascadeur Audit Gates, Failure Modes & Repair
 summary: Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-25
 covers:
   - tools/cascadeur-rig-audit.py
   - tools/cascadeur-leshy-audit.py
@@ -30,7 +30,7 @@ AUDIT_REST_SHOULDERS = {"left_arm": [81.25, 68.75, 0.0], "right_arm": [-81.25, 6
 exec(open(r"<repo>\tools\cascadeur-rig-audit.py", encoding="utf-8").read())
 ```
 
-Any joint missing from the rig lands in `skipped` and forces `ok: False`. Default walk thresholds (override via `AUDIT_MAX_*` for faster gaits — e.g., jog/sprint need `~26°/f` step and `~105°` wrist — and record the limits used):
+Any joint missing from the rig lands in `skipped` and forces `ok: False`. The default thresholds are set on the walk. A good jog or sprint exceeds them (faster joints, and wrists bent by a palm on the ground), so set `AUDIT_MAX_*` for each gait from what an approved clip of that gait measures, and record the limits used with their result. For a clip that crosses its arms on purpose, set `AUDIT_CHECK_ELBOW_FLIP = False`.
 
 | Check | Walk Failure Threshold | Catches |
 |---|---|---|
@@ -58,7 +58,7 @@ Render clean shaded contact sheets (`cell_width >= 360`; for long travelling mov
 1. **`front`** — exposes shoulder pauldron twist, chest clipping, arm flare, wrist orientation, level footing, and skull alignment (include dense frames over a swing reversal).
 2. **`three_quarter`** — checks silhouette, contrapposto, shoulder corners, and claw/secondary-bone readability.
 3. **`right` (or `left`) side** — checks hunch, elbow/knee bend direction, pendulum swing, and ground clearance.
-4. **Foot close-up (side)** — aim directly at the planted stride's feet to verify heel strike, flat slap, carry, push-off, and shin-to-ankle overlap.
+4. **Foot close-up (side)** — aim the viewport at the feet of a planted stride (`camera.set`, then the sheet with `camera_preset="current"`), with frames from heel strike to push-off, to verify heel strike, flat slap, carry, push-off, and shin-to-ankle overlap.
 
 ## Failure Modes Catalog (16 Known Traps)
 
@@ -85,7 +85,8 @@ Render clean shaded contact sheets (`cell_width >= 360`; for long travelling mov
 
 - **Broken rig / collapsed shoulders:** Re-export `.glb`/`.qrigcasc` with default `--autopose-rig`, open a fresh tab (`scene.new`), close the old tab (`scene.close`), rebuild via `build_minecraft_biped_rig`, verify rest `LimbDir` points `-Z`, overwrite `<mob>.casc`.
 - **Elbow-pole shoulder snaps:** Re-author sparse beats from clean `<mob>.casc` using 2-pass `rig_mod.exact_elbow(..., out_bias=0.12)`, re-tile, wait for `Autophysics core finished`, snap, re-audit.
-- **Manual wrist/head twist fix in Cascadeur UI:** Jump to keyframe (`Shift+A` / `Shift+D`), switch to **Box Controller** mode, rotate `*_hand_Box` / `head_Box` with `E` (keeps companion points rigidly locked), then refine reach in **Point Controller** mode (`W`).
+- **Manual wrist/head twist fix in Cascadeur UI:** Jump to keyframe (`Shift+A` / `Shift+D`), switch to **Box Controller** mode, rotate `*_hand_Box` / `head_Box` with `E` (keeps companion points rigidly locked), then refine reach in **Point Controller** mode (`W`). An elbow turns the same way with `*_forearm_Box`.
+- **Editing frame 0 of a loop:** copy the pose to the last frame too, or the cycle no longer closes.
 
 | Action | Shortcut / Mouse |
 |---|---|

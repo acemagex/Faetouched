@@ -1,10 +1,12 @@
 package dev.acemagex.stint.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.stint.TestEnv;
 import dev.acemagex.stint.data.Defs.InputDef;
+import dev.acemagex.stint.data.Defs.PieceRule;
 import dev.acemagex.stint.data.Defs.ResultDef;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.data.Defs.TargetFile;
@@ -14,14 +16,22 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Predicate;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import org.junit.jupiter.api.Test;
 
-/** Reading what a craft needs (0.14.0): a list of inputs, results, and a target's own session limits. */
+/** Reading what a craft needs (0.14.0): a list of inputs, results, a target's own session limits, and which workpieces it is for (0.21.0). */
 class CraftReadTest {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");
     private static final ResourceLocation T = ResourceLocation.parse("mypack:target");
+    private static final ResourceLocation OAK = ResourceLocation.parse("minecraft:oak_log");
+    private static final ResourceLocation BOW = ResourceLocation.parse("mypack:bow");
+    private static final TagKey<Item> BIRCHES = TagKey.create(Registries.ITEM, ResourceLocation.parse("minecraft:birch_logs"));
     private static final String PLAIN = "{ \"id\": \"a\", \"type\": \"test:plain\" }";
     /** Knows every item but {@code mypack:gone}. */
     private static final Readers.Env ENV = new Readers.Env(TestEnv.ENV.rules(), TestEnv.ENV.types(), TestEnv.ENV.targets(), id -> !id.getPath().equals("gone"));
@@ -120,6 +130,57 @@ class CraftReadTest {
         for (final String wrong : List.of("{}", "7", "{ \"idle_ticks\": 0 }", "{ \"idle_ticks\": 1.5 }", "{ \"idle_ticks\": 72001 }", "{ \"max_distance\": -1 }", "{ \"max_distance\": 65 }", "{ \"reach\": 3 }")) {
             assertTrue(target(", \"session\": " + wrong, PLAIN, "block", log).isEmpty(), wrong);
         }
+    }
+
+    /** Which workpieces a file is for (0.21.0): the item one was placed from, its pattern, or both. */
+    @Test
+    void aTargetSaysWhichWorkpiecesItIsFor() {
+        final List<String> log = new ArrayList<>();
+        assertEquals(PieceRule.ANY, target("", PLAIN, "block_blob", log).orElseThrow().pieces());
+        final PieceRule one = target(", \"placed_from\": \"minecraft:oak_log\"", PLAIN, "block_blob", log).orElseThrow().pieces();
+        assertEquals(new PieceRule(Set.of(OAK), Set.of(), Set.of()), one);
+        final PieceRule both = target(", \"placed_from\": [\"minecraft:oak_log\", \"#minecraft:birch_logs\"], \"pattern\": [\"mypack:bow\", \"mypack:staff\"]", PLAIN, "block", log).orElseThrow().pieces();
+        assertEquals(new PieceRule(Set.of(OAK), Set.of(BIRCHES), Set.of(BOW, ResourceLocation.parse("mypack:staff"))), both);
+        assertEquals(List.of(), log);
+        for (final String wrong : List.of("\"placed_from\": []", "\"placed_from\": 7", "\"placed_from\": \"\"", "\"placed_from\": \"Oak\"", "\"placed_from\": \"mypack:gone\"", "\"placed_from\": [\"minecraft:oak_log\", 1]",
+                "\"pattern\": \"#mypack:bows\"", "\"pattern\": []", "\"pattern\": {}")) {
+            assertTrue(target(", " + wrong, PLAIN, "block", log).isEmpty(), wrong);
+        }
+        log.clear();
+        assertTrue(target(", \"pattern\": \"mypack:bow\"", PLAIN, "zone", log).isEmpty());
+        assertTrue(log.get(0).contains("ask about a workpiece"), log.toString());
+    }
+
+    @Test
+    void aWorkpieceFitsByItsItemAndItsPattern() {
+        final Predicate<TagKey<Item>> birch = BIRCHES::equals;
+        final Predicate<TagKey<Item>> none = t -> false;
+        assertTrue(PieceRule.ANY.fits(Optional.empty(), none, Optional.empty()));
+        final PieceRule wood = new PieceRule(Set.of(OAK), Set.of(BIRCHES), Set.of());
+        assertTrue(wood.fits(Optional.of(OAK), none, Optional.empty()));
+        assertTrue(wood.fits(Optional.of(ResourceLocation.parse("minecraft:birch_log")), birch, Optional.of(BOW)));
+        assertFalse(wood.fits(Optional.of(ResourceLocation.parse("minecraft:spruce_log")), none, Optional.empty()));
+        assertFalse(wood.fits(Optional.empty(), none, Optional.empty()), "a piece placed by code has no item");
+        final PieceRule bow = new PieceRule(Set.of(), Set.of(), Set.of(BOW));
+        assertTrue(bow.fits(Optional.empty(), none, Optional.of(BOW)));
+        assertFalse(bow.fits(Optional.empty(), none, Optional.empty()), "a piece with no pattern of its own");
+        assertFalse(bow.fits(Optional.empty(), none, Optional.of(OAK)));
+        final PieceRule both = new PieceRule(Set.of(OAK), Set.of(), Set.of(BOW));
+        assertTrue(both.fits(Optional.of(OAK), none, Optional.of(BOW)));
+        assertFalse(both.fits(Optional.of(OAK), none, Optional.empty()));
+        assertFalse(both.fits(Optional.empty(), none, Optional.of(BOW)));
+    }
+
+    /** A file that takes every workpiece would leave none to one that names its wood, were it asked first. */
+    @Test
+    void theFileThatAsksMoreIsAskedFirst() {
+        final Map<ResourceLocation, com.google.gson.JsonElement> files = new java.util.HashMap<>();
+        final Map<String, String> asks = Map.of("a", "", "b", ", \"pattern\": \"mypack:bow\"", "c", ", \"placed_from\": \"minecraft:oak_log\", \"pattern\": \"mypack:bow\"", "d", "", "e", ", \"placed_from\": \"minecraft:oak_log\"");
+        asks.forEach((id, rest) -> files.put(ResourceLocation.parse("mypack:" + id), TestEnv.json("{ \"format\": 1, \"kind\": \"block\", \"floor\": \"none\", \"sequence\": \"mypack:seq\"" + rest + " }")));
+        final List<String> log = new ArrayList<>();
+        final StintData d = StintData.readAll(files, Map.of(S, TestEnv.json(sequence(PLAIN, ""))), ENV, log::add);
+        assertEquals(List.of("c", "b", "e", "a", "d"), d.asked().stream().map(t -> t.id().getPath()).toList(), log.toString());
+        assertEquals(List.of("a", "b", "c", "d", "e"), d.targets().keySet().stream().map(ResourceLocation::getPath).toList());
     }
 
     @Test

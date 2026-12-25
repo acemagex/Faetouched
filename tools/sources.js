@@ -67,6 +67,7 @@ const OWN = {
   instinct: 'own mod: suite/instinct/ in this repository',
   haftandhelm: 'own mod: suite/haftandhelm/ in this repository',
   anneal: 'own mod: suite/anneal/ in this repository',
+  snag: 'own mod: suite/snag/ in this repository',
 };
 
 // ---------- small helpers ----------
