@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
-  "generated_at": "2026-12-24",
+  "generated_at": "2026-12-25",
   "doc_count": 340,
-  "total_kb": 2191.9,
+  "total_kb": 2192,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -6854,8 +6854,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 10545,
-      "kb": 10.3,
+      "bytes": 10659,
+      "kb": 10.4,
       "depth": 3,
       "covers": [
         "suite/lode/schemas/vein.schema.json",
