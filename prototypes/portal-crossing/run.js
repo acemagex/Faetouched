@@ -1,0 +1,150 @@
+// Walks a hidden client through a portal, with and without our fixes, and judges what mods were told. See README.md.
+//
+//   node run.js build    compile the test mod only
+//   node run.js          compile, play the scenes in two or three small clients one after another, judge them
+//
+//   --fixes <jar> --heddle <jar> --stint <jar>   default: this checkout's own build
+//   --stint-before <jar>                         a Stint older than 0.14.1, to show the fault it mends (a third client)
+//   --work <folder>                              results and the small game folder (default ~/faetouched-portal-crossing)
+//
+// The clients need a turn of the whole computer:
+//   node tools/line.js add --what "..." -- node tools/headless-test.js whole --minutes 20 -- node prototypes/portal-crossing/run.js
+// Nothing is written into the author's game. Exit code 6: the author's game or another client runs; 7: too little free memory.
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn, spawnSync } = require('child_process');
+const env = require('../performance/env.js');
+const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
+
+const argv = process.argv.slice(2);
+const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : path.resolve(argv[i + 1] || env.fail(`--${k} wants a value`)); };
+const work = option('work') || path.join(os.homedir(), 'faetouched-portal-crossing');
+if (path.resolve(work).startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
+const game = path.join(work, 'game');
+const NEEDS_GB = 7.5; // 2 of heap, about 1.5 beside it, 4 to spare
+const MINUTES = 7;
+const slash = (p) => p.split(path.sep).join('/');
+
+function built(folder, name) {
+  const version = /^mod_version=(.+)$/m.exec(fs.readFileSync(path.join(env.repo, folder, 'gradle.properties'), 'utf8'))[1].trim();
+  return path.join(env.repo, folder, 'build/libs', `${name}-${version}.jar`);
+}
+const jars = {
+  fixes: option('fixes') || built('fixes', 'faetouched_fixes'),
+  heddle: option('heddle') || built('suite/heddle', 'heddle'),
+  stint: option('stint') || built('suite/stint', 'stint'),
+  before: option('stint-before'),
+};
+for (const j of Object.values(jars)) if (j && !fs.existsSync(j)) env.fail('no such jar: ' + j);
+function packJar(start) {
+  const hit = fs.readdirSync(path.join(env.main, 'minecraft/mods')).filter((f) => f.startsWith(start) && f.endsWith('.jar'));
+  if (hit.length !== 1) env.fail(`${hit.length} jars in the pack start with ${start}`);
+  return path.join(env.main, 'minecraft/mods', hit[0]);
+}
+const fromPack = ['immersive_portals-', 'cloth-config-', 'sodium-neoforge-'].map(packJar);
+
+function build() {
+  const artifacts = path.join(env.main, 'suite/heddle/build/moddev/artifacts');
+  const merged = fs.existsSync(artifacts) && fs.readdirSync(artifacts).find((f) => f.endsWith('-merged.jar'));
+  if (!merged) env.fail(`no *-merged.jar in ${artifacts}: run "node tools/suite.js gradle :heddle:compileJava" in the main checkout first`);
+  const cp = [path.join(artifacts, merged), fromPack[0], jars.heddle, jars.stint];
+  const walk = (d) => {
+    for (const e of fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (p.endsWith('.jar') && !/natives|srg|sources|slim|extra/.test(p)) cp.push(p);
+    }
+  };
+  for (const d of ['org/lwjgl', 'org/slf4j', 'org/joml', 'it/unimi/dsi/fastutil', 'net/neoforged/bus', 'net/neoforged/fancymodloader', 'net/neoforged/mergetool', 'net/fabricmc/sponge-mixin',
+    'com/mojang/authlib', 'com/mojang/brigadier', 'com/mojang/datafixerupper', 'com/mojang/logging', 'io/netty', 'com/google/guava', 'com/google/code/gson', 'org/jetbrains']) walk(path.join(env.libraries, d));
+  const out = path.join(work, 'classes'), src = path.join(__dirname, 'mod/src/portalcross'), args = path.join(work, 'javac.args'), jar = path.join(work, 'portalcross.jar');
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(args, ['-proc:none', '-nowarn', '--release', '21', '-d', `"${slash(out)}"`, '-cp', `"${cp.map(slash).join(';')}"`, ...fs.readdirSync(src).map((f) => `"${slash(path.join(src, f))}"`)].join('\n'));
+  let r = spawnSync(path.join(env.jdk, 'bin/javac.exe'), ['@' + args], { encoding: 'utf8' });
+  if (r.status !== 0) env.fail('javac failed\n' + String(r.stderr || r.error).slice(0, 6000));
+  fs.cpSync(path.join(__dirname, 'mod/res'), out, { recursive: true });
+  r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['--create', '--file', jar, '-C', out, '.'], { encoding: 'utf8' });
+  if (r.status !== 0) env.fail('jar failed\n' + r.stderr);
+  console.log('built ' + jar);
+  return jar;
+}
+
+/** A fresh game folder: only these mods, silent, with low distances, asking nobody anything. */
+function prepare(mods) {
+  fs.rmSync(game, { recursive: true, force: true });
+  fs.mkdirSync(path.join(game, 'mods'), { recursive: true });
+  fs.mkdirSync(path.join(game, 'config'));
+  for (const j of mods) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
+  fs.writeFileSync(path.join(game, 'options.txt'), ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true',
+    'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', 'renderDistance:6', 'simulationDistance:5', 'maxFps:60', ''].join('\n'));
+  fs.writeFileSync(path.join(game, 'config/immersive_portals.json'), JSON.stringify({ checkModInfoFromInternet: false, enableUpdateNotification: false, initialScreenShown: true }, null, 2));
+}
+
+/** What Prism's launcher hands to Java, from the installer and the metadata Prism downloaded. No account is read: an offline test name. */
+function commandLine(label, props) {
+  const base = slash(env.libraries), forge = path.join(env.libraries, 'net/neoforged/neoforge/21.1.265');
+  const r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['xf', path.join(forge, 'neoforge-21.1.265-installer.jar'), 'version.json'], { cwd: work });
+  if (r.status !== 0) env.fail('could not read version.json from NeoForge\'s installer');
+  const v = JSON.parse(fs.readFileSync(path.join(work, 'version.json'), 'utf8'));
+  const cp = new Set(v.libraries.map((l) => `${base}/${l.downloads.artifact.path}`));
+  for (const f of ['net.minecraft/1.21.1.json', 'org.lwjgl3/3.3.3.json']) {
+    for (const l of JSON.parse(fs.readFileSync(path.join(env.prism, 'meta', f), 'utf8')).libraries) {
+      if (l.rules && !l.rules.some((x) => x.action === 'allow' && (!x.os || x.os.name === 'windows'))) continue;
+      if (!(l.downloads && l.downloads.artifact)) continue;
+      const [g, n, ver, cl] = l.name.split(':'), dir = `${base}/${g.split('.').join('/')}/${n}/`;
+      const p = `${dir}${ver}/${n}-${ver}${cl ? '-' + cl : ''}.jar`;
+      if (fs.existsSync(p) && (cl || ![...cp].some((x) => x.startsWith(dir)))) cp.add(p);
+    }
+  }
+  cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
+  const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
+  return ['-Xms512m', '-Xmx2g', '-Dportalcross.run=' + label, '-Dstint.test=true', ...props, ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+    '--username', 'PortalTest', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
+    '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
+}
+
+// Prism runs the author's game as javaw.exe; ours is java.exe
+const authorPlays = () => (spawnSync('tasklist', ['/FI', 'IMAGENAME eq javaw.exe', '/NH'], { encoding: 'utf8' }).stdout || '').toLowerCase().includes('javaw.exe');
+const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
+
+async function play(label, mods, props) {
+  if (authorPlays() || otherClient()) { console.log(label + ': NOT STARTED, a game client is running'); process.exit(6); }
+  const free = os.freemem() / 2 ** 30;
+  if (free < NEEDS_GB) { console.log(`${label}: NOT STARTED, ${free.toFixed(1)} GB free, wants ${NEEDS_GB}`); process.exit(7); }
+  prepare(mods);
+  const out = path.join(work, 'runs', label), begun = Date.now();
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(label, props), { cwd: game, stdio: ['ignore', fs.openSync(path.join(out, 'console.log'), 'w'), fs.openSync(path.join(out, 'stderr.log'), 'w')] });
+  const end = () => java.kill();
+  process.on('exit', end);
+  let why = '';
+  const guard = setInterval(() => { if (!why && authorPlays()) { why = 'the author started the game'; end(); } }, 5000);
+  const limit = setTimeout(() => {
+    why = `over ${MINUTES} minutes`;
+    spawnSync(path.join(env.jdk, 'bin/jstack.exe'), [String(java.pid)], { stdio: ['ignore', fs.openSync(path.join(out, 'jstack.txt'), 'w'), 'ignore'] });
+    end();
+  }, MINUTES * 60000);
+  const code = await new Promise((r) => java.on('exit', r));
+  clearInterval(guard);
+  clearTimeout(limit);
+  process.off('exit', end);
+  for (const f of ['logs/latest.log', 'logs/debug.log', 'crash-reports']) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
+  console.log(`${label}: exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free${why ? ', STOPPED: ' + why : ''}${fs.existsSync(path.join(out, 'crash-reports')) ? ', CRASH REPORT' : ''}`);
+  if (/author/.test(why)) process.exit(6);
+  return out;
+}
+
+(async () => {
+  fs.mkdirSync(work, { recursive: true });
+  const test = build();
+  if (argv[0] === 'build') return;
+  const base = [...fromPack, jars.fixes, jars.heddle, test];
+  const runs = [await play('on', [...base, jars.stint], []),
+    await play('off', [...base, jars.stint], ['-Dportalcross.scenes=events', '-Dfaetouched.fixes.immersive_portals_crossing_events=false'])];
+  if (jars.before) runs.push(await play('stint-before', [...base, jars.before], ['-Dportalcross.scenes=stint']));
+  process.exitCode = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), ...runs], { stdio: 'inherit' }).status;
+})();
