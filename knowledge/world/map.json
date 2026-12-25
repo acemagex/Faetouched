@@ -77,10 +77,10 @@
     "fixes/docs/immersive-portals.md": {
       "id": "fixes/docs/immersive-portals.md",
       "title": "Faetouched Fixes: Immersive Portals",
-      "summary": "Six fixes that run Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and what they cannot mend.",
+      "summary": "Seven fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and for mods that listen for a crossing.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**",
@@ -97,7 +97,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.25.2): 18 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.26.0): 18 active fixes, 7 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
@@ -3116,7 +3116,7 @@
     "knowledge/technical/mods/performance/immersive_portals.md": {
       "id": "knowledge/technical/mods/performance/immersive_portals.md",
       "title": "Immersive Portals",
-      "summary": "See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0, and 1.20.0 for Unium's far land.",
+      "summary": "See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0; 1.20.0 for far land, 1.26.0 for crossing events.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
