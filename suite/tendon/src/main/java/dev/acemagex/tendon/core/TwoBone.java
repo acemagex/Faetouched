@@ -51,8 +51,9 @@ public final class TwoBone {
         if (upper < 1e-6 || lower < 1e-6 || asked < 1e-6) return 0;
         k.div(asked);
         // as far as it may fold, or as its animation has it folded already
-        final double least = Math.min(a.distance(c), Math.sqrt(upper * upper + lower * lower + 2 * upper * lower * Math.cos(limb.fold)));
-        final double r = Math.clamp(asked, least, (upper + lower) * STRAIGHTEST);
+        final double most = (upper + lower) * STRAIGHTEST;
+        final double least = Math.min(Math.min(a.distance(c), most), Math.sqrt(upper * upper + lower * lower + 2 * upper * lower * Math.cos(limb.fold)));
+        final double r = Math.clamp(asked, least, most);
 
         final Quaterniond upperTurn = pose.turn(limb.upper, new Quaterniond());
         final Quaterniond lowerTurn = pose.turn(limb.lower, new Quaterniond());
