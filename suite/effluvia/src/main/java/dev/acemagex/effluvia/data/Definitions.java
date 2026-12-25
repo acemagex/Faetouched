@@ -4,6 +4,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * Everything the loaded data files say. It never changes; a reload makes a new one.
@@ -35,6 +37,13 @@ public record Definitions(List<GasFile> gases, List<Reaction> reactions, List<In
             }
         }
         return -1;
+    }
+
+    /** These definitions with only some of the gases, and only the reactions that need no other. */
+    public Definitions only(final Predicate<GasFile> kept) {
+        final List<GasFile> some = gases.stream().filter(kept).toList();
+        final Set<String> ids = some.stream().map(GasFile::id).collect(Collectors.toSet());
+        return new Definitions(some, reactions.stream().filter(r -> ids.containsAll(r.gases())).toList(), intakes, sensors, masks, detectors, bleaches);
     }
 
     /**

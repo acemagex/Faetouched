@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.14.1: what a player is told after a change of dimension. */
+/** Stint 0.16.1: what a player is told after a change of dimension. */
 class RecountTest {
 
     @Test

@@ -36,7 +36,7 @@
 - [The Lobby World](knowledge/gameplay/lobby-world.md): A walkable fae castle in place of the title menu, running beside the world that loads.
 - [Magic (Faetouched Pack Design)](knowledge/gameplay/magic.md): Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,...
 - [Backbone Chains & Material Catalogue](knowledge/gameplay/materials/chains-and-catalogue.md): Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions.
-- [Metals, Ores & Live Veins](knowledge/gameplay/materials/metals-and-ores.md): Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
+- [Metals, Ores & Live Veins](knowledge/gameplay/materials/metals-and-ores.md): Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
 - [Processing — Extraction, Binding & Thermal (24)](knowledge/gameplay/processing/techniques-extraction-and-thermal.md): First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques.
 - [Processing — Shaping, Surfaces, Growth & Attunement (19)](knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md): Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.
 - [The Bloomery (First Act of Smithing)](knowledge/gameplay/professions/bloomery.md): Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.
@@ -136,7 +136,7 @@
 - [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
 - [Lode (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-lode.md): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.
 - [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.11.1), linking its canonical standalone docs under suite/qualia/docs/.
-- [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.14.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.
+- [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.16.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.
 - [Tendon (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-tendon.md): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.
 - [Trellis (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-trellis.md): Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.
 - [Curated Third-Party Mods](knowledge/technical/mods/index.md): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
@@ -152,7 +152,7 @@
 - [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.1.0), smithing by colour: a hot piece that keeps its own heat, a forge hearth and a smith's anvil.
 - [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.8.0), the carved-staff real-time magic and enemy-break mod.
 - [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.0.1): an empty shell that loads and registers nothing yet.
-- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, data files, the engine and the saved gas table. Nothing runs the engine yet.
+- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.2.0): tools of parts that wear through named states, show it, and are mended by hand.
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Standalone technical documentation for Hand and Hearth (0.1.0): the core that works out what went on at a station while nobody looked. No blocks yet.
 - [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.26.0), the shared library beneath the systems suite.
@@ -163,10 +163,10 @@
 - [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.0.1): an empty shell that loads and registers nothing yet.
 - [Pollard Documentation](suite/pollard/docs/index.md): Standalone technical documentation for Pollard (0.1.0): a Dynamic Trees tree as a target, its lean, and an outcome that fells it one of four ways.
 - [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.1), data-driven properties on items, fluids, gases, and entities.
-- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.14.1), the library for in-world physical crafting and gathering stints.
+- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.16.1), the library for in-world physical crafting and gathering stints.
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod.
-- [Faetouched Fixes](fixes/docs/index.md): Router and status matrix for Faetouched Fixes (1.25.0): 16 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router and status matrix for Faetouched Fixes (1.25.1): 17 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.
 
 ## Contributor & Workflow Guides (v2)
 

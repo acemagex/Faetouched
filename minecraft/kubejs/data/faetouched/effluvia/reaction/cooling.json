@@ -20,5 +20,9 @@
   "result": {
     "gas": "faetouched:steam",
     "layers": "same"
+  },
+  "rig": {
+    "block": "minecraft:ice",
+    "expect": "the Ice melts into a Water source first (R39), and the Water cools the rest of the Scalding Steam into Steam"
   }
 }
