@@ -66,6 +66,15 @@
       }
     ]
   },
+  "fuel": {
+    "subtitle": "anneal.subtitle.fuel",
+    "sounds": [
+      {
+        "name": "minecraft:block.gravel.place",
+        "type": "event"
+      }
+    ]
+  },
   "finished": {
     "subtitle": "anneal.subtitle.finished",
     "sounds": [

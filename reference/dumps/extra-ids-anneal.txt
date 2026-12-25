@@ -36,7 +36,7 @@ anneal:quenching_oil
 anneal:quench
 anneal:plunge_line
 # CR-14b, the bloomery: the block, its item and block entity type, its data file (data/anneal/anneal/bloomery/bloomery.json); the
-# half-smelted charge (item); its data component type; the charge file (data/anneal/anneal/charge/bog_iron.json); its four sounds
+# half-smelted charge (item); its data component type; the charge file (data/anneal/anneal/charge/bog_iron.json); its four sounds, and the one of fuel
 anneal:bloomery
 anneal:half_smelted_charge
 anneal:charge
@@ -45,6 +45,7 @@ anneal:bloomery_forms
 anneal:bloomery_sinks
 anneal:bloomery_ready
 anneal:bloomery_lit
+anneal:fuel
 # the mark of the bloomery on a piece (component), the quale (data/anneal/qualia/quale/purity.json) and the quantity (piece/PurityQuantity.java)
 anneal:purity
 # the quale (data/anneal/qualia/quale/temper.json) and the Heddle quantity of the same name (piece/TemperQuantity.java)

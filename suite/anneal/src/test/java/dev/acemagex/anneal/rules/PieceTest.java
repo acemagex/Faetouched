@@ -161,4 +161,12 @@ class PieceTest {
             assertTrue(Math.abs(IRON.glow(d + 1) - IRON.glow(d)) < 0.05, "the glow jumps at " + d);
         }
     }
+
+    /** White laid over a dark picture leaves it dark: near white heat it goes over to white by itself, and nowhere else. */
+    @Test
+    void onlyNearWhiteHeatDoesAThingTurnWhite() {
+        assertEquals(0, IRON.whiteness(20), "cold and grey");
+        for (int i = 0; i < 5; i++) assertTrue(IRON.whiteness(IRON.bands().get(i + 1).from() - IRON.blend() - 1) < 0.1, IRON.bands().get(i).name());
+        assertTrue(IRON.whiteness(IRON.bands().get(5).from() + IRON.blend() + 1) > 0.8, "white");
+    }
 }
