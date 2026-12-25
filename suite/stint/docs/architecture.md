@@ -9,7 +9,7 @@ covers:
 ---
 # Stint Architecture & Library Contract
 
-Stint (`stint`, package `dev.acemagex.stint`, current version `0.16.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.16.1`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
 
 ## Core Model: Act-Driven vs Live Stints
 
@@ -57,6 +57,7 @@ The server owns the record; every watching client renders identical props, outli
 | Trigger | Server Sync Behaviour |
 |---|---|
 | `ChunkWatchEvent.Sent` | Sends summaries (capped at `8 KiB`) for indexed block/zone targets the player does not yet hold. |
+| `PlayerChangedDimensionEvent` | Counts anew what the player holds from the chunks they still have (none on an ordinary change; those in view beside Immersive Portals), and sends a forget for the rest (`0.16.1`). |
 | `ChunkWatchEvent.UnWatch` | Server sends nothing; client drops a target once none of its chunks remain watched. |
 | Entity start/stop tracking | Sends entity target summary on start; client drops on stop. |
 | Record change | Sends updated summary (at most once per record per tick) plus current holders to all watching players. |
