@@ -64,6 +64,35 @@ class BadFilesTest {
         return read(kind, text).refused().getOrDefault(kind + " t:zz", List.of());
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
+            "block":"t:b"             | "block":"t:none"           | rig.block: there is no block
+            "block":"t:b"             | "block":"#t:b"             | rig.block: must be an id
+            "block":"t:b"             | "block":"t:b","gas":"t:down" | rig: can name only one of gas, block, fluid
+            "block":"t:b",            | "fluid":"t:vapour",        | rig.fluid: t:vapour has no block
+            "block":"t:b",            | "gas":"t:gone",            | rig.gas: there is no gas t:gone
+            "block":"t:b",            | "state":{"lit":true},      | rig.state: needs block
+            "block":"t:b"             | "block":"t:b","layers":2   | rig.layers: needs gas
+            "block":"t:b"             | "block":"t:b","state":{"litt":true} | rig.state: t:b cannot have litt=true
+            "floor":"t:f"             | "floor":"t:none"           | rig.floor: there is no block
+            "cells":2                 | "cells":5                  | rig.cells: must be a whole number from 1 to 4
+            "expect":"it goes"        | "expect":""                | rig.expect: must be 1 to 300 plain characters
+            "with":[{"block":"#t:b"}] | "when":["sky"]             | rig.block: is for a rule with partners
+            """)
+    void rig(final String from, final String to, final String fault) {
+        expectOne("reaction", "{\"format\":1,\"order\":1,\"gas\":\"t:up\",\"with\":[{\"block\":\"#t:b\"}],\"consume\":1,"
+                + "\"rig\":{\"block\":\"t:b\",\"floor\":\"t:f\",\"cells\":2,\"expect\":\"it goes\"}}", from, to, fault);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
+            "expect":"it goes"        | "floor":"t:f"              | rig.floor: is for a rule with partners
+            "expect":"it goes"        | "cells":2                  | rig.cells: is for a rule with partners
+            """)
+    void rigAlone(final String from, final String to, final String fault) {
+        expectOne("reaction", "{\"format\":1,\"order\":1,\"gas\":\"t:up\",\"when\":[\"sky\"],\"consume\":1,\"rig\":{\"expect\":\"it goes\"}}", from, to, fault);
+    }
+
     /** Changes one thing in a good file and expects one fault that begins so. */
     private static void expectOne(final String kind, final String good, final String from, final String to, final String fault) {
         assertEquals(List.of(), faults(kind, good), "the good file");

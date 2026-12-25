@@ -43,8 +43,6 @@ import org.slf4j.Logger;
 public final class WorldSurroundings implements Surroundings {
 
     private static final Logger LOG = LogUtils.getLogger();
-    /** Vanilla crops grow only in this much light, so gas beside a darker one would tick it for nothing. */
-    private static final int LIGHT_TO_GROW = 9;
     private static final float WARM = 1.0F;
     /** Blocks above a cell looked through for shade, from the top. */
     private static final int SHADE_REACH = 64;
@@ -130,7 +128,7 @@ public final class WorldSurroundings implements Surroundings {
 
     private boolean isGrowing(final BlockPos pos, final BlockState state) {
         try {
-            return state.getBlock() instanceof final BonemealableBlock crop && level.getRawBrightness(pos, 0) >= LIGHT_TO_GROW
+            return state.getBlock() instanceof final BonemealableBlock crop && level.getRawBrightness(pos, 0) >= Reaction.LIGHT_TO_GROW
                     && crop.isValidBonemealTarget(level, pos, state);
         } catch (final RuntimeException e) {
             warnOnce("asking whether a crop can grow", pos, e);

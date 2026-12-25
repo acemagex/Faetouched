@@ -17,11 +17,13 @@ import java.util.stream.Stream;
  * The pack's own gas files, read as the game reads them but with every name taken for a real one, and what they are held
  * against.
  *
+ * @param files  the files themselves, by kind and id
+ * @param names  what they were read with
  * @param traces the folder of the recorded runs
  * @param tables the live script's tables at the time of those
  * @param prefix the pack's namespace and its colon, as the files give it
  */
-public record PackFiles(DefinitionReader.Loaded loaded, Path traces, JsonObject tables, String prefix) {
+public record PackFiles(DefinitionReader.Loaded loaded, Map<String, Map<String, JsonElement>> files, GameNames names, Path traces, JsonObject tables, String prefix) {
 
     public static PackFiles read() throws IOException {
         final Path traces = Path.of(System.getProperty("effluvia.traces"));
@@ -45,7 +47,8 @@ public record PackFiles(DefinitionReader.Loaded loaded, Path traces, JsonObject 
             final JsonObject g = e.getAsJsonObject();
             clouds.put(prefix + g.get("key").getAsString() + "_cloud", g.get("dir").getAsInt() > 0 ? GameNames.Cloud.RISING : GameNames.Cloud.SINKING);
         }
-        return new PackFiles(DefinitionReader.read(files, Map.of(), new AnyNames(clouds)), traces, tables, prefix);
+        final GameNames names = new AnyNames(clouds);
+        return new PackFiles(DefinitionReader.read(files, Map.of(), names), files, names, traces, tables, prefix);
     }
 
     public static JsonElement json(final Path p) throws IOException {

@@ -20,6 +20,40 @@ class GasLevelTest {
     private final GasEngine engine = new GasEngine(() -> 0.5);
 
     @Test
+    void theRoomAroundACellIsWhatAddingFills() {
+        room.write(0, 1, 0, CellAccess.gas(0, 5), CellAccess.AIR);
+        room.write(0, 2, 0, CellAccess.gas(0, 8), CellAccess.AIR);
+        // A blocked side takes nothing, and takes nothing away from the rest.
+        room.write(1, 1, 0, CellAccess.BLOCKED, CellAccess.AIR);
+        assertEquals(3 + 3 * 8, level.roomAround(0, 1, 0, 0));
+        assertEquals(CellAccess.gas(0, 5), level.cellAt(0, 1, 0), "asking changed the cell");
+        assertEquals(13, level.add(0, 1, 0, 0, 40, 1));
+        assertEquals(0, level.roomAround(0, 1, 0, 0));
+    }
+
+    @Test
+    void aStilledCellForgetsAllItWaitedFor() {
+        room.write(0, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        room.write(3, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        level.wake(0, 1, 0, 1);
+        level.wake(3, 1, 0, 1);
+        level.pour(0, 1, 0, 0, 1000);
+        level.still(0, 1, 0);
+        assertEquals(1, level.queued());
+        assertEquals(-1, level.dueAt(0, 1, 0, -1));
+        assertEquals(0, level.pouredAt(0, 1, 0, 0));
+        engine.tick(List.of(level), 1);
+        assertEquals(CellAccess.gas(0, 4), room.read(0, 1, 0), "a stilled cell moved");
+        assertEquals(CellAccess.AIR, room.read(3, 1, 0), "the other cell did not move");
+        level.still(0, 1, 0);
+        level.hold(0, 1, 0, 100);
+        level.still(0, 1, 0);
+        level.wake(0, 1, 0, 2);
+        engine.tick(List.of(level), 2);
+        assertEquals(CellAccess.AIR, room.read(0, 1, 0), "a stilled cell was still held when it was woken again");
+    }
+
+    @Test
     void pouringNothingOrLessIsIgnored() {
         level.pour(0, 1, 0, 0, 100);
         level.pour(0, 1, 0, 0, 0);
@@ -173,12 +207,95 @@ class GasLevelTest {
         assertEquals(75, level.pouredAt(9, 1, 0, 0));
     }
 
+    /**
+     * A block told that gas appeared beside it may take gas or put some in at once, while the cell that gas comes from still
+     * holds all of it. That cell is closed until the move is done, or what is taken is there twice and what is put in is lost.
+     */
+    @Test
+    void aBlockToldOfAMoveCannotTouchTheGasThatMoves() {
+        room.write(0, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        level.wake(0, 1, 0, 1);
+        room.told = () -> {
+            room.told = null;
+            assertEquals(CellAccess.gas(0, 4), room.read(0, 1, 0), "the cell was told of too late to show anything");
+            assertEquals(0, level.take(0, 1, 0, 3, 1), "gas was taken that had moved on");
+            assertEquals(4 + 4 * 8, level.roomAround(0, 1, 0, 0), "the room asked for is not the room there is");
+            assertEquals(0, level.add(0, 1, 0, 0, 2, 1));
+            assertEquals(4, level.take(0, 2, 0, 4, 1), "gas that has arrived is anyone's");
+        };
+        engine.tick(List.of(level), 1);
+        assertEquals(2, room.layers(), "4 layers, 2 more, and 4 taken");
+    }
+
+    @Test
+    void aCellIsOpenAgainAsSoonAsItsGasIsGone() {
+        room.write(0, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        level.wake(0, 1, 0, 1);
+        final int[] writes = {0};
+        room.told = () -> {
+            if (++writes[0] == 2) {
+                assertEquals(0, level.add(0, 1, 0, 0, 3, 1));
+            }
+        };
+        engine.tick(List.of(level), 1);
+        room.told = null;
+        assertEquals(CellAccess.gas(0, 3), room.read(0, 1, 0));
+        // One that finds nowhere to go is open too.
+        room.floor = true;
+        room.write(0, 1, 0, CellAccess.gas(0, 8), CellAccess.AIR);
+        room.write(0, 2, 0, CellAccess.BLOCKED, CellAccess.AIR);
+        engine.tick(List.of(level), 5);
+        assertEquals(2, level.take(0, 1, 0, 2, 5));
+    }
+
+    @Test
+    void aBlockToldOfDriftingGasMayTakeWhatLiesAhead() {
+        final GasLevel drifting = level(new Gas("steam", true, -600, 1, 1, Gas.NO_CEILING, Map.of(), 0));
+        room.write(0, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        room.write(0, 2, 0, CellAccess.gas(0, 3), CellAccess.AIR);
+        drifting.wake(0, 1, 0, 1);
+        room.told = () -> {
+            room.told = null;
+            assertEquals(3, drifting.take(0, 2, 0, 8, 1));
+        };
+        engine.tick(List.of(drifting), 1);
+        assertEquals(4, room.layers(), "7 layers, and 3 taken");
+    }
+
+    @Test
+    void gasThatTradesPlacesIsClosedUntilBothHaveMoved() {
+        final GasLevel two = level(new Gas("steam", true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0),
+                new Gas("smoke", true, -100, 1, 0, Gas.NO_CEILING, Map.of(), 0));
+        room.write(0, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        room.write(0, 2, 0, CellAccess.gas(1, 5), CellAccess.AIR);
+        two.wake(0, 1, 0, 1);
+        final int[] taken = {0};
+        room.told = () -> {
+            // Told by the second write too: whichever cell is asked, no more may come out than there is.
+            taken[0] += two.take(0, 1, 0, 1, 1) + two.take(0, 2, 0, 1, 1);
+        };
+        engine.tick(List.of(two), 1);
+        room.told = null;
+        assertEquals(CellAccess.gas(1, 5), room.read(0, 1, 0), "the two gases did not trade places");
+        assertEquals(CellAccess.gas(0, 4), room.read(0, 2, 0));
+        assertEquals(0, taken[0]);
+        assertEquals(1, two.take(0, 2, 0, 1, 1), "closed after the trade");
+    }
+
+    private GasLevel level(final Gas... gases) {
+        return new GasLevel(room, NoSurroundings.INSTANCE, Rules.none(List.of(gases)), "a:world", 0, 100, false);
+    }
+
     /** Open air, over a floor if asked for. */
     private static final class Room implements CellAccess {
         private final Map<Long, Integer> cells = new HashMap<>();
         private final List<Long> settled = new ArrayList<>();
         private boolean floor;
         private Runnable told;
+
+        int layers() {
+            return cells.values().stream().mapToInt(CellAccess::layersOf).sum();
+        }
 
         @Override
         public int read(final int x, final int y, final int z) {

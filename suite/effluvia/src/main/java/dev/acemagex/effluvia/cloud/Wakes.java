@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 public final class Wakes {
 
     private static volatile WakeSink sink = WakeSink.NONE;
+    private static volatile WakeSink gone = WakeSink.NONE;
     /** Read and written on the server thread only. */
     private static boolean quiet;
 
@@ -26,9 +27,20 @@ public final class Wakes {
         return before;
     }
 
+    /** Where it is told that something other than the engine took a cloud away. */
+    public static void goneSink(final WakeSink s) {
+        gone = Objects.requireNonNull(s);
+    }
+
     static void wake(final Level level, final BlockPos pos) {
         if (level instanceof ServerLevel server && server.getServer().isSameThread() && !quiet) {
             sink.wake(server, pos.immutable());
+        }
+    }
+
+    static void gone(final Level level, final BlockPos pos) {
+        if (level instanceof ServerLevel server && server.getServer().isSameThread() && !quiet) {
+            gone.wake(server, pos.immutable());
         }
     }
 
