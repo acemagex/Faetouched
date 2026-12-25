@@ -28,6 +28,8 @@ The author, 2026-12-24: *"We will pick how a machine affects replacing a handwor
 3. **Upgrades lift the limit.** Frames, fillers and modules ([Factories](../factories.md#factory-module-design-author-spec)) raise the best grade a machine can make.
 4. **Up to full replacement.** With its last upgrades, a machine makes every grade of a process that may be automated.
 
+**The first pick** (the author, 2026-12-24): the first machines make [only stock](grades-by-craft.md#machines), and everything finished stays handmade.
+
 **In a craft's design,** say which of its processes may be automated, the grade limit of the first machine, and which upgrades lift it. Until the author has picked, write "not picked yet" and take neither answer for granted. A [golem](golem-assessment.md) that repeats a player's own recording is not such a machine; what grade it reaches is a question of its own.
 
 ## Core Design Principles
