@@ -3683,7 +3683,7 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.16.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.16.2): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
@@ -5717,7 +5717,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.16.1), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.16.2), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -5751,7 +5751,7 @@
       "summary": "Plain JUnit tests, stint mutants, Rule 8 world-fault rows, schema and typing checks, bare-server runs, and /stint test.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",
@@ -5798,7 +5798,7 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.14.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.16.2 status, and open technical questions.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",

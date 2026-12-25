@@ -73,7 +73,11 @@ public final class SetPropsClient implements StepClient<SetProps.Place>, SceneLi
         final boolean mine = mc.player != null && q.record().holders().contains(mc.player.getUUID());
         // 0.3.0: every client draws what is asked (the ideal places), the holder alone gets the picks and the ghost
         if (q.step().state() != StepState.PENDING || q.step().shown().isEmpty()) {
-            if (open.remove(key) != null) HeddleClientApi.scenes().remove(SetPropsPicks.SCENE, q.record().identity());
+            // told for every set_props step of the record in turn: one that is done or not begun leaves another's scene alone
+            final Open held = open.get(key);
+            if (held == null || !held.step.id().equals(q.step().id())) return;
+            open.remove(key);
+            HeddleClientApi.scenes().remove(SetPropsPicks.SCENE, q.record().identity());
             return;
         }
         final Open o = open.computeIfAbsent(key, k -> new Open());
