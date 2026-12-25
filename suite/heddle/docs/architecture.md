@@ -1,6 +1,6 @@
 ---
 title: "Heddle Architecture & Settled Invariants"
-summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.26.2."
+summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.26.4."
 kind: spec
 status: active
 updated: 2026-12-24
@@ -9,7 +9,7 @@ covers:
 ---
 # Heddle Architecture & Settled Invariants
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.26.2`, network version `"11"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
+Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.26.4`, network version `"11"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
 
 ## Core Principles
 
@@ -74,7 +74,7 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 
 | Status | Services |
 |---|---|
-| **Built (`0.2.0`–`0.26.2`)** | Registries & late-bound rules, named subjects & random seeds, vanilla predicate/loot bridge, `DataFormat`, `Mergers` + remainders, `MadeEvent`, `SyncChannel` + clear hook, `Medium` + KubeJS plugin/typings, `ToolRules`, `PlayerActions` + `TouchGuard` + `ZoneWatches`, `ChunkHolds`, `TimeClock` + `TimeCurve`, `StackParts`, `UnusedUseEvent`, `Activities` + player clock, `PlayerData`, `TimedInputs` + calibration/readout, `Targets` (`block`, `block_blob`, `zone`, `entity`), `Spelling`, `Describers`, `Scenes` + picking + `Effects`/`EffectRun`, `InputClaims`, `Worn`, `CellGrid` carving/planing, block & face-set outlines, `Blend.DARKEN` + grain, in-game test switch |
+| **Built (`0.2.0`–`0.26.4`)** | Registries & late-bound rules, named subjects & random seeds, vanilla predicate/loot bridge, `DataFormat`, `Mergers` + remainders, `MadeEvent`, `SyncChannel` + clear hook, `Medium` + KubeJS plugin/typings, `ToolRules`, `PlayerActions` + `TouchGuard` + `ZoneWatches`, `ChunkHolds`, `TimeClock` + `TimeCurve`, `StackParts`, `UnusedUseEvent`, `Activities` + player clock, `PlayerData`, `TimedInputs` + calibration/readout, `Targets` (`block`, `block_blob`, `zone`, `entity`), `Spelling`, `Describers`, `Scenes` + picking + `Effects`/`EffectRun`, `InputClaims`, `Worn`, `CellGrid` carving/planing, block & face-set outlines, `Blend.DARKEN` + grain, in-game test switch |
 | **Planned (deferred to first caller)** | Rule-watch server-to-client service; station hold & station stint contract (Phase 4); rooms & fields (when first profession needs them) |
 
 ## Open Items
