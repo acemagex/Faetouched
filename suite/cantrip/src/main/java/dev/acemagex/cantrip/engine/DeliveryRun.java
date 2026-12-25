@@ -17,6 +17,9 @@ public interface DeliveryRun extends PieceRun {
     /** N bolts from the caster along its aim, each its own instance; each runs {@code child} where it lands. */
     void bolts(int count, double spreadDegrees, double speed, double range, boolean gravity, int pierce, String child);
 
+    /** How many of the bolts asked for one volley may have: at least one, and no more than the settings' most; what is cut is told. */
+    int volley(int asked);
+
     /** A line from the caster's eye for {@code range}, stopping at the first wall, every living thing crossed in turn. */
     void line(double range, double width, int maxTargets, Who who, String child);
 

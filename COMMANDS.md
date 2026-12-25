@@ -11,11 +11,12 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Heddle test switch | `/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side. | the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches |
 | Stint test switch | `-Dstint.test=true`, or Heddle's switch above. | `/stint test ...` |
 | Qualia test switch | `-Dqualia.test=true` (Java argument only). | `/qualia test row` and the test qualia |
+| Knack test switch | `-Dknack.test=true` (Java argument only). | `/knack test row`, the test behaviours, a test knack, and stand-in players counted as real |
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
 | Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the seven test tools and the test bench |
-| Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...` and two test clouds, used by the headless tests |
+| Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
 
@@ -61,6 +62,11 @@ The `/heddle` probes answer in chat, log the same line, and return a number a sc
 | `/heddle medium emit <fluid> <amount> [simulate]` | Offers a fluid to the medium at the command's position. | op 2 |
 | `/heddle medium read\|simulating\|engine` | The stacks at the position, whether it simulates, and which engine answers. | op 2 |
 | `/heddle describe` | Prints the described lines of the item in your main hand. | client, anyone |
+| `/heddle effects preview <effect> [<gem> [<wood>]]` | Shows a layered effect over and over, six blocks ahead, in two colours of six hex digits; a saved file plays at once, with what it costs above the hotbar. Example: `/heddle effects preview heddle:example_bolt` | client, anyone |
+| `/heddle effects stop` | Ends the effect preview. | client, anyone |
+| `/heddle effects list` | The layered effects there are, with their moments. | client, anyone |
+| `/heddle effects cost <effect>` | What each moment of a layered effect costs at its most. Example: `/heddle effects cost heddle:example_bolt` | client, anyone |
+| `/heddle effects live on\|off` | Reads saved effect files at once, or only at a resource reload. | client, anyone |
 | `/heddle cue test [all] [<AARRGGBB>]` | Shows a test beat cue on the face you look at (`all`: every face). | client, anyone |
 | `/heddle cue miss\|clear` | `miss` flashes the cue red; `clear` removes it. | client, anyone |
 
@@ -80,13 +86,15 @@ The author's in-game checks of Heddle's drawing, carving and timed input. They e
 | `/heddle test draw hud [on\|off]` | The HUD row's test bar (off until asked for). | client, test switch: heddle, anyone |
 | `/heddle test draw dark` | Strips that darken the block face you look at, beside a plain tint. | client, test switch: heddle, anyone |
 | `/heddle test draw text` | Words on the block face you look at, on nothing above it, and as labels in the air in front of it. | client, test switch: heddle, anyone |
+| `/heddle test draw front [nine] [usual]` | A small ring of items ahead of you, drawn in front of the world; usual draws it among the blocks, nine is the larger one for the cost. | client, test switch: heddle, anyone |
+| `/heddle test draw front cost` | What scenes in front, and scenes among the blocks, took in the last frames. | client, test switch: heddle, anyone |
 | `/heddle test draw faces [near\|facing\|all]` | Outlines the faces of the blocks like the one you look at; the word picks which edges. | client, test switch: heddle, anyone |
 | `/heddle test draw faces grid [near\|facing\|all]` | The same outline drawn as a grid. | client, test switch: heddle, anyone |
 | `/heddle test draw faces over` | The same outline with a test spike, ribbon and block outline on it, which must lie over its lines. | client, test switch: heddle, anyone |
 | `/heddle test draw faces off` | Takes the face outline away. | client, test switch: heddle, anyone |
 | `/heddle test draw clear` | Clears every test scene. | client, test switch: heddle, anyone |
 | `/heddle test chip [<1-3>\|plane]` | Shows or sets the carving test chip size. | client, test switch: heddle, anyone |
-| `/heddle test scene here\|trace\|entity\|effect\|clear` | The same test scenes sent to every player watching, so two players can compare. | test switch: heddle, op 2 |
+| `/heddle test scene here\|trace\|entity\|effect [<effect> [<ticks>]]\|clear` | The same test scenes sent to every player watching, so two players can compare; `effect <effect>` plays any effect on the face you look at, by the way a spell's goes. | test switch: heddle, op 2 |
 | `/heddle test carve here\|ride [block\|log [rough]]` | Places the carving test workpiece here (or one you can ride) as a block or a log, rough or smooth. | test switch: heddle, op 2 |
 | `/heddle test carve block\|reset\|clear\|status` | Places the walkable carved test block; resets, clears, or reports the carving round. | test switch: heddle, op 2 |
 | `/heddle test timed start [<beats>]` | Starts the test timed input. | test switch: heddle, op 2 |
@@ -121,7 +129,7 @@ Every `/qualia` command answers in chat, logs, and returns a number. A carrier i
 | `/qualia ingredient check <item> <json>` | Tests a `qualia:quale` ingredient given as text on an item. | op 2 |
 | `/qualia recipe index [network]` | Builds the recipe viewer's index and gives its summary. | op 2 |
 | `/qualia recipe demands <recipe> [network]` | One recipe's demands as the index finds them. | op 2 |
-| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, or a drowned as tough as the zombie was. | test switch: qualia, op 2 |
+| `/qualia test row describer\|gas\|effect-follows\|conversion-keeps\|inline-tag` | Runs one of Qualia's rows on a bare server: its lines through Heddle, a gas in a tank and in a rule, a mob's attack following a quale, a drowned as tough as the zombie was, or a tag named in a file's own predicate. | test switch: qualia, op 2 |
 | `/qualia lines <carrier>` | The lines Qualia draws for a carrier, as text. | op 2 |
 | `/qualia lines item\|fluid\|entity\|block ...` | The same for an item, fluid, entity or a block's tanks. | op 2 |
 | `/qualia sync [client]` | The definitions sent to clients; `client`: how many this game received. | op 2 |
@@ -138,6 +146,7 @@ Confer, remove and end knacks on a player. The open ones (list, held, state, end
 | `/knack remove <player> <slot>` | Takes the slot's conferred knack off the main-hand stack. | op 2 |
 | `/knack stop <player> <knack>` | Ends the player's run of that knack. | op 2 |
 | `/knack cooldown <player> <knack> clear` | Clears the player's cooldown of that knack. | op 2 |
+| `/knack test row <name>` | Runs one of Knack's own test rows. | test switch: knack, op 2 |
 
 ## Cantrip: staves and spells
 
@@ -227,8 +236,14 @@ The Java gas engine being built beside the live one. Its test commands need its 
 | Command | What it does | Needs |
 |---|---|---|
 | `/effluvia data` | What Effluvia read from the data packs, and each file it left out with why. | op 2 |
-| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|blocks\|ticks\|bleach\|bursts\|conditions\|making\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia rig all\|solo\|density\|side\|permeable\|reactions\|blasts` | Builds glass test chambers 3 blocks east of you, in place of what stands there: each gas, pair or reaction, asleep until you break its red block. The next build takes it away. `all` is too big for one build in the pack; the answer says so. | op 2 |
+| `/effluvia rig gas <gas>` | Every test chamber that has this gas. Example: `/effluvia rig gas faetouched:rime` | op 2 |
+| `/effluvia rig rule <reaction>` | The test chamber of one reaction. Example: `/effluvia rig rule faetouched:freezing` | op 2 |
+| `/effluvia rig clear [force]` | Takes away the last rig built in this dimension. `force` empties its box even if the rig is gone. | op 2 |
+| `/effluvia put <gas> <layers>` | Puts 1 to 48 layers of a gas 3 blocks above you. Example: `/effluvia put faetouched:steam 8` | op 2 |
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|blocks\|ticks\|bleach\|bursts\|conditions\|making\|throwing\|runs\|hands\|inside\|collector\|filter\|mask\|lamp\|sensor\|values\|chain\|keep\|between\|medium\|api\|fan\|rig\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
 | `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
+| `/effluvia test ticktime <ticks> <command>` | Times all listeners of a server tick together, without gas and with what a gas command puts at 36 spots of a glass box. | test switch: effluvia, op 2 |
 
 ## Anneal: smithing by colour
 
@@ -236,10 +251,40 @@ The forge hearth and the smith's anvil, with one test blade.
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/anneal setup` | A hearth and an anvil ahead of you, a hammer and 8 blanks in your pack, and survival mode. | op 2 |
+| `/anneal setup` | A bloomery, a burning hearth, a trough of water and an anvil ahead of you; a hammer, 4 raw lumps, 8 blanks, raw iron, charcoal, coal and flint and steel in your pack; and survival mode. | op 2 |
 | `/anneal piece <work> [<degrees>]` | A piece of that work in your pack, at that heat or cold. Example: `/anneal piece anneal:plain_blade 1080` | op 2 |
 | `/anneal look` | What the server makes of the station you look at, or the piece you hold: heat, colour, blows, cracks, burning. | op 2 |
 | `/annealc look` | The same line as `/anneal look`, worked out by your own game: the two should agree. | client, anyone |
+
+## Hand and Hearth: stations
+
+Blocks worked by hand and left to go on alone. Being built: the layered stack, the slotted surface and the vessel are there, with placeholders to try them.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/handandhearth list` | The stations and processes the server holds, how many files it left out, and what runs where. | op 2 |
+| `/handandhearth look` | Of each thing on the station you look at: what it is, its stage and how far along it is; and what its pools hold. | op 2 |
+| `/handandhearth trial` | Sets three racks before you, one with a finished hide and one whose hide soon cracks, and hands you hides, string and shears. | op 2 |
+| `/handandhearth trial surface` | Sets a table before you with beef that wants salt, and beside it a rack whose bricks one click sends over, and hands you beef, sugar, honey and clay. | op 2 |
+| `/handandhearth trial vessel` | Sets two pots before you, one shut over potatoes that are nearly done, and hands you potatoes, carrots, ice, coal and buckets. | op 2 |
+| `/handandhearth trial site` | Sets a wheel before you with wool on it to spin, and a clam in water beside it whose crystals are done in about ten seconds, and hands you wool. | op 2 |
+
+## Nock: bows and arrows
+
+The tillering stick with ready-made bows, a longbow to shoot, and arrows put together on a fletching table.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
+| `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
+| `/nock setup stave` | Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode. | op 2 |
+| `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
+| `/nock bow` | A rough bow in your pack. | op 2 |
+| `/nock longbow <weight> <trueness>` | A longbow with that shot: weight 0.1 to 2, trueness 0 to 1. Example: `/nock longbow 1.15 0.9` | op 2 |
+| `/nock look` | What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness; of a longbow, what its shot does. | op 2 |
+| `/nock arrows` | What the server holds of the nearest arrow being made: how far each part is off, and the taps so far. | op 2 |
+| `/nockc look` | The same line as `/nock look`, worked out by your own game: the two should agree. | client, anyone |
+| `/nockc arrows` | Every arrow being made that your own game knows: how far each part is off, and how far it is drawn. | client, anyone |
 
 ## Pollard: felling by the lean
 
@@ -261,6 +306,16 @@ Tendon, which fits creatures' legs to the ground and folds their arms out of the
 | `/tendon record start\|stop` | Counts how the fitted creatures' feet stand, and writes it to `tendon-records/` in the game folder. | client, anyone |
 | `/tendon cost` | The time Tendon takes in a frame, and for how many creatures. | client, anyone |
 
+## Find out why the game stuttered
+
+Snag, the hitch recorder. It isn't in the game yet.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/snag` | Says how many pictures come late and what holds them up most, shows the last five standstills with their causes, and links to the page with everything (`logs/snag/latest.html`). | client, anyone |
+| `/snag costs [<seconds>] [<name>]` | Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick. The name stands above it; the page keeps the last twelve. Example: `/snag costs 60` | client, anyone |
+| `/snag on\|off` | Looks for hitches, or stops until you restart the game. | client, anyone |
+
 ## Pack tools
 
 Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
@@ -268,12 +323,14 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | Command | What it does | Needs |
 |---|---|---|
 | `/flywheel_helpers` | Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority. | client, anyone |
-| `/flywheel_helpers flywheel\|higher\|none` | Changes it until the game closes: as Flywheel has it (every start), at a higher priority, or not used, so the drawing thread does their work. A trial against hitches over new land. Example: `/flywheel_helpers higher` | client, anyone |
+| `/flywheel_helpers flywheel\|higher\|none` | Changes it until the game closes: as Flywheel has it, at a higher priority (every start), or not used, so the drawing thread does their work. For comparing hitches over new land. Example: `/flywheel_helpers flywheel` | client, anyone |
 | `/gas <layers> [<gas>]` | Places a gas cloud of that many layers (steam when no gas is named) at your feet. Example: `/gas 8 steam` | op 2 |
 | `/gas debug [<section>]` | Prints the gas engine's state, a section at a time. | op 2 |
 | `/gas debug gas\|rule [<key>]` | Focuses the debug print on one gas or one rule. | op 2 |
 | `/gas debug clear [force]` | Clears the gas test rig recorded in this dimension. | op 2 |
 | `/vein [tin\|deepslate] [<size>]` | Places a test vein directly above you. Example: `/vein deepslate 40` | op 2 |
+| `/vein ear [<size>]` | Places a deepslate tin vein above you, marked for the test sequence worked by ear, with spikes and a pickaxe. Example: `/vein ear` | op 2 |
+| `/vein ear tin [<size>]` | Places a stone tin vein above you, marked for the test sequence worked by ear: one flaw to find by tapping, one blow. Example: `/vein ear tin` | op 2 |
 | `/leshy spawn` | Puts a Leshy eight blocks in front of you, facing you. It hunts any player in survival that it senses (30 blocks, 10 crouching, 5 crouching behind it), within 48 blocks of where it was put. | op 2 |
 | `/leshy come\|stay` | The nearest Leshy within 64 blocks comes to you, sprinting from far, jogging nearer and walking the last of it (in survival it hunts you instead); or is calm: it hunts nobody and strolls, until come or auto. | op 2 |
 | `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |
@@ -317,12 +374,18 @@ The author never types these; the test scripts do.
 | `/heddle test row parts` | Runs the row of stacks in a stack on a bare server: a bundle in a bundle, found by its path, and a stack that says it contains itself. | test switch: heddle, op 2 |
 | `/heddle test row text` | Runs the row of a scene's text on a bare server: its styled words and colours survive being stored and being sent. | test switch: heddle, op 2 |
 | `/heddle test row stroke-crossing` | Runs the row of a stroke held across dimensions: it must end with one cancel. From the console a stand-in player crosses; run as a player, it waits a minute for you to cross. | test switch: heddle, op 2 |
+| `/heddle test row stroke-refused` | Runs the row of a held stroke whose release the server refuses, with a stand-in player: its handler must hear one cancel. | test switch: heddle, op 2 |
+| `/heddle test row stroke-late` | Runs the row of a held stroke the server reads all at once, as after a hitch, with a stand-in player: its handler must hear all of it. | test switch: heddle, op 2 |
 | `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/anneal test row <name>` | Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players. | test switch: heddle, op 2 |
+| `/nock test row <name>` | Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players. | test switch: heddle, op 2 |
+| `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, time with nobody there, and what hands and machines do at a stack, a surface, a vessel and a site. | test switch: heddle, op 2 |
+| `/nock test stand <part> <pixels>` | Puts one part (head, wood or feathers) of the arrow you are making that far off and the others true, for pictures and tests. | test switch: heddle, op 2 |
 | `/pollard test row <name>` | Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted. | test switch: heddle, op 2 |
+| `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly. | test switch: heddle, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
 | `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
@@ -340,9 +403,13 @@ Typed in PowerShell in the project folder, not in the game. Test servers and bui
 | `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
 | `node tools/headless-test.js slots --other-games <off\|gentle\|still>` | Your choice of what a heavy game other than Minecraft does: nothing (off, until you choose), only small builds and servers at the lowest priority (gentle), or everything waits as beside Minecraft (still). |
 | `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
+| `node tools/line.js add [--what "<text>"] -- <command>` | Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes. |
+| `node tools/line.js list\|show <job>\|cancel <job>` | Shows the jobs of the lean line, how one ended with its last lines and exit code, or takes one back. |
+| `sh tools/line-wait.sh <job> [<job>...]` | Sleeps until the first of these jobs has ended, then says so and ends with its exit code: run it in the background to be woken. |
 | `node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>` | Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once. |
 | `node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>` | Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears. |
-| `node tools/jobs.js run <job>` | Runs a test job (suite-tests, fixes-tests, anneal-mutants and others) on this PC in the usual line, and beside it on GitHub where that is possible, to compare the two. |
+| `node tools/jobs.js run <job>` | Runs a test job (suite-tests, fixes-tests, stint-mutants and others): on GitHub where its result has proven to match, else on this PC in the usual line, with GitHub beside it to compare. |
+| `node tools/jobs.js github <mod>` | Runs a suite mod's rows on GitHub's machines, then its planted faults, for the branch as pushed; prints what failed. Works from a cloud session too, and uses nothing of this PC. |
 | `node tools/jobs.js status` | Shows the line on this PC, GitHub's runs, how many compared pairs agree for each job, and whose result counts. |
 
 ## Old names

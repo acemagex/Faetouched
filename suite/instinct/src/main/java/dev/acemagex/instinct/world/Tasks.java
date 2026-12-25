@@ -358,7 +358,7 @@ final class Tasks {
                 final double turn = mob.getRandom().nextDouble() * Math.PI * 2;
                 final double far = within * Math.sqrt(mob.getRandom().nextDouble());
                 final BlockPos at = BlockPos.containing(round.x + Math.cos(turn) * far, mob.getY(), round.z + Math.sin(turn) * far);
-                if (!mob.level().isLoaded(at) || !life.inArea(Vec3.atBottomCenterOf(at))) continue;
+                if (!mob.level().isLoaded(at) || !Ground.ready(mob.level(), at.getX() >> 4, at.getZ() >> 4) || !life.inArea(Vec3.atBottomCenterOf(at))) continue;
                 final Path path = mob.getNavigation().createPath(at, 1);
                 if (path != null && path.getNodeCount() > 1 && within >= flat(path.getTarget(), round) && mob.getNavigation().moveTo(path, 1.0)) return true;
             }

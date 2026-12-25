@@ -110,4 +110,15 @@ class PointAnchorTest {
         assertThrows(IllegalArgumentException.class, () -> new Anchor.Point(NETHER, Vec3.ZERO, Optional.of(Vec3.ZERO)), "a zero normal");
         assertThrows(IllegalArgumentException.class, () -> new Anchor.Point(NETHER, new Vec3(Double.NaN, 0, 0)), "a position not finite");
     }
+
+    /** A stored point its constructor refuses is a codec error (a bad file or save is reported), never an exception out of the codec. */
+    @Test
+    void aBadStoredPointIsAnErrorNotAThrow() {
+        for (final String bad : new String[] {
+                "{\"type\":\"point\",\"dimension\":\"minecraft:the_nether\",\"pos\":[1,2,3],\"normal\":[0,0,0]}",
+                "{\"type\":\"point\",\"dimension\":\"minecraft:the_nether\",\"pos\":[1e999,2,3]}"}) {
+            final var read = Anchor.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(bad));
+            assertTrue(read.error().isPresent(), bad);
+        }
+    }
 }

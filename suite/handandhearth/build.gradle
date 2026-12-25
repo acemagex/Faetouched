@@ -1,4 +1,4 @@
-// Hand and Hearth: requires Heddle and may name only its api package (tools/suite.js check enforces it on the built classes).
+// Hand and Hearth: requires Heddle and Helve, and may name only their api packages (tools/suite.js check enforces it on the built classes).
 // Shared settings are in suite/build.gradle; this file holds only what is Hand and Hearth's own.
 
 // Plain Java tests (no game): run by every build. They get the mod's own classpath.
@@ -9,12 +9,25 @@ configurations {
 
 dependencies {
     implementation project(':heddle')
+    implementation project(':helve')
+    // optional: compiled against alone, never shipped (suite/gradle.properties pins them)
+    compileOnly modDep('kubejsJar', kubejs_modrinth_coord)
+    compileOnly modDep('rhinoJar', rhino_modrinth_coord)
+    compileOnly modDep('jadeJar', jade_modrinth_coord)
+    compileOnly modDep('emiJar', emi_modrinth_coord)
+    testImplementation modDep('emiJar', emi_modrinth_coord)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+    // the tests run in build/test-run, not here: they read the sources and the shipped files by these
+    systemProperty 'handandhearth.sources', file('src/main/java').absolutePath
+    systemProperty 'handandhearth.data', file('src/main/resources/data').absolutePath
+    // the slowest takes a quarter of a minute. A planted fault can make the engine go round for ever: that is a failure too
+    systemProperty 'junit.jupiter.execution.timeout.default', '2 m'
+    systemProperty 'junit.jupiter.execution.timeout.thread.mode.default', 'SEPARATE_THREAD'
     testLogging {
         events 'failed'
         exceptionFormat 'full'

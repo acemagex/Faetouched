@@ -29,9 +29,12 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -159,6 +162,39 @@ public final class TestScenes {
     /** A label upright in the air, turned to {@code yaw}: the middle of its top edge is at {@code pos}. */
     public static Drawing.Text label(final String key, final ResourceKey<Level> dimension, final Vec3 pos, final float yaw, final Component words) {
         return Drawing.Text.of(key, new Anchor.Point(dimension, pos), List.of(words), 0.5F, 0.08F).withPose(PropPose.DEFAULT.withTurn(new Vector3f(90, yaw, 0))).withCentred(true).withBacking(SHEET);
+    }
+
+    /**
+     * 0.27.0: a ring of choices in the air round {@code middle}, turned to {@code yaw}: each an item before a thin dark sheet with
+     * a price under it. Three of them, an enchanted sword, a block and a grey apple; or, for the cost, {@code nine} enchanted swords.
+     */
+    public static Scene ring(final ResourceKey<Level> dimension, final Vec3 middle, final float yaw, final boolean nine) {
+        final Anchor.Point at = new Anchor.Point(dimension, middle);
+        final ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        final int n = nine ? 9 : 3;
+        final double radius = nine ? 0.75 : 0.35;
+        final List<PropLine> props = new ArrayList<>();
+        final List<Drawing> prices = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            final double angle = 2 * Math.PI * i / n;
+            final Vec3 place = new Vec3(radius * Math.sin(angle), radius * Math.cos(angle), 0);
+            final PropModel model = nine || i == 0 ? new PropModel.Item(sword)
+                    : i == 1 ? new PropModel.Block(Blocks.GRASS_BLOCK.defaultBlockState()) : new PropModel.Item(new ItemStack(Items.APPLE));
+            props.add(PropLine.of("sheet" + i, new PropModel.Model(RING_SHEET), at, ringPose(place.add(0, 0, -0.14), yaw, 0.34F), "").withAlpha(0.75F));
+            props.add(PropLine.of("choice" + i, model, at, ringPose(place, yaw, i == 1 && !nine ? 0.18F : 0.28F), "").withAlpha(i == 2 && !nine ? 0.35F : 1));
+            final Drawing.Text price = label("price" + i, dimension, middle, yaw, Component.literal(i + 1 + " mana")).withBacking(0xC0101010);
+            prices.add(price.withPose(price.pose().withOffset(turned(price, place.add(0, -0.19, 0.02)))));
+        }
+        return Scene.of(atBlock(dimension, BlockPos.containing(middle))).withProps(props).withDrawings(prices);
+    }
+
+    /** The thin plate behind a choice of the test ring: a placeholder model. */
+    private static final ResourceLocation RING_SHEET = ResourceLocation.fromNamespaceAndPath("heddle", "heddle_prop/test_sheet");
+
+    /** A model standing with its middle at {@code step} from the ring's, right, up and toward the reader. */
+    private static PropPose ringPose(final Vec3 step, final float yaw, final float scale) {
+        return new PropPose(step.yRot((float) Math.toRadians(yaw)), new Vector3f(0, yaw, 0), scale, new Vec3(0.5, 0.5, 0.5));
     }
 
     /** A step right, up and toward the reader of an upright label, in the world's directions. */

@@ -7,6 +7,7 @@ import dev.acemagex.stint.api.StepReason;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StintProp;
 import dev.acemagex.stint.api.StepView;
+import dev.acemagex.stint.api.StrokeView;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.seq.Progress;
@@ -19,6 +20,7 @@ import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -29,7 +31,7 @@ public final class Views {
     }
 
     public record Step(String id, ResourceLocation type, boolean optional, OptionalLong length, StepState state, OptionalDouble score,
-                       OptionalLong deadline, Optional<StepReason> reason) implements StepView { }
+                       OptionalLong deadline, Optional<StepReason> reason, Optional<StrokeView> stroke) implements StepView { }
 
     public record Record(TargetIdentity identity, ResourceLocation targetFile, Target target, Map<String, Double> numbers, boolean released,
                          Optional<ResourceLocation> sequence, List<StepView> steps, OptionalInt current, List<ItemStack> inputs,
@@ -40,8 +42,11 @@ public final class Views {
         }
     }
 
-    /** A snapshot of {@code r}; {@code seq} gives each step's marks (null when the sequence no longer loads: every step taken as required). */
-    public static RecordView of(final Rec r, final SequenceFile seq, final Set<UUID> holders, final List<StintProp> props) {
+    /**
+     * A snapshot of {@code r}; {@code seq} gives each step's marks (null when the sequence no longer loads: every step taken as
+     * required), {@code strokes} each step's one stroke, for a trace that has one (0.16.0).
+     */
+    static RecordView of(final Rec r, final SequenceFile seq, final Set<UUID> holders, final List<StintProp> props, final IntFunction<Optional<StrokeView>> strokes) {
         final List<StepView> steps = new ArrayList<>();
         final List<Boolean> optional = new ArrayList<>();
         for (int i = 0; i < r.steps.size(); i++) {
@@ -51,7 +56,7 @@ public final class Views {
             // a time-gated step's length is known once it opens (a quantity, worked out then)
             final OptionalLong length = s.opened.isPresent() && s.deadline.isPresent() ? OptionalLong.of(s.deadline.getAsLong() - s.opened.getAsLong()) : OptionalLong.empty();
             optional.add(opt);
-            steps.add(new Step(s.id, s.type, opt, length, s.state, s.score, s.deadline, s.reason));
+            steps.add(new Step(s.id, s.type, opt, length, s.state, s.score, s.deadline, s.reason, strokes.apply(i)));
         }
         OptionalInt current = OptionalInt.empty();
         if (!r.released && !steps.isEmpty() && !optional.get(optional.size() - 1)) {

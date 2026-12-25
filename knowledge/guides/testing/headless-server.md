@@ -24,7 +24,7 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 ## Slots, Queuing & Memory Budget (`tools/headless-slots.js`)
 
 - **Isolated folders & ports:** Three pack slots (`pack-1..3`, ports `25571..25573`) and three bare slots (`bare`, `bare-2` and `bare-3`, ports `25574`, `25576` and `25577`) each run in `<scratch>/slots/<slot>/server` so concurrent runs never collide. Check status with `node tools/headless-test.js slots`; cap concurrency with `slots --pack-slots <1-3>`.
-- **Queueing:** Use `--wait <min>` (default 240, `whole` and `series` 900; `--no-wait` exits 2 immediately) rather than custom shell polling loops. Runs queue oldest-first until both a slot and memory are available. The time the author's game is open does not count against the wait.
+- **Queueing:** Long waits: [lean line](waiting-in-line.md). `--wait <min>` (default 240, `whole` and `series` 900; `--no-wait` exits 2 immediately), no shell loops. Runs queue oldest-first until both a slot and memory are available. The time the author's game is open does not count against the wait.
 - **Giving up:** a wait that runs out ends with the line `GAVE UP: never ran, waited <n> min, <n> ahead` and exit code 75, so a script around it must pass that code on. `slots` shows when each waiting one gives up.
 - **Memory rule:** Each server reserves `heap + 1.5 GB`, a bare one `heap + 0.75 GB` (`hold` reserves `heap + 2 GB`). A bare server's heap is 1 GB: if one logs `OutOfMemoryError`, give it `--memory 2`. Combined reserves stay under `RAM - 8 GB`, and a new server requires `reserve + 4 GB` free after accounting for growth of active servers.
 - **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to 4 hours. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. A mutant tool keeps its slot for 4 minutes of short builds, then queues again. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
@@ -97,7 +97,7 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 
 - **ID check:** Validates every quoted `namespace:path` in `kubejs/` and `datapacks/` against server registries, and checks template-pool `location` targets against `data/<ns>/structure/<path>.nbt`.
   - Non-registry or gated strings go under `ignoreIds` in `tools/headless-test.d/<mod or system>.json` (with explanation). Each mod or pack system has its own file, read together with `tools/headless-test.json`.
-  - Custom suite data-file names (e.g., Cantrip effect pieces, stats, events) go under `modNames` in the same file (cross-checked against mod source by `tools/test-headless-test.js`).
+  - A suite mod's own names (e.g., Cantrip's effect pieces) go under `modNames` there (`tools/test-headless-test.js` checks its source); a part the pack writes for it counts by its file.
 - **Recipe check:** Verifies every explicit `.id('...')` in KubeJS scripts (excluding `server_scripts/test_world/tests/`). Scripts gated on `local/suite-test.json` are excluded when the gate is absent and checked when present via `--overlay`.
 - **Fail-on rule:** Any `--commands` entry whose `waitFor` matches `FAIL` must also include `FAIL` in `failOn`. Lines matching `[<mod>-test] ... FAIL` fail runs automatically.
 

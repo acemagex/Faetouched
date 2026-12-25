@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -77,6 +78,17 @@ public final class AnnealData {
         return Optional.ofNullable(server.finishes().get(work));
     }
 
+    /** Does something as if other files had loaded: for the server's own rows, on the server's thread. No client hears of it. */
+    public static void tried(final UnaryOperator<Definitions<Item>> as, final Runnable what) {
+        final Loaded<Item, Outcome> was = server;
+        server = new Loaded<>(as.apply(was.definitions()), was.finishes(), was.refused());
+        try {
+            what.run();
+        } finally {
+            server = was;
+        }
+    }
+
     private static final class Loader extends SimplePreparableReloadListener<Files> {
         private final RegistryAccess registries;
 
@@ -87,7 +99,9 @@ public final class AnnealData {
         @Override
         protected Files prepare(final ResourceManager resources, final ProfilerFiller profiler) {
             final List<String> unread = new ArrayList<>();
-            return new Files(scan(resources, Definitions.METALS, unread), scan(resources, Definitions.WORKS, unread), scan(resources, Definitions.FIRES, unread), unread);
+            return new Files(scan(resources, Definitions.METALS, unread), scan(resources, Definitions.WORKS, unread), scan(resources, Definitions.FIRES, unread),
+                    scan(resources, Definitions.BATHS, unread), scan(resources, Definitions.BLOOMERIES, unread),
+                    scan(resources, Definitions.CHARGES, unread), scan(resources, Definitions.FUELS, unread), unread);
         }
 
         private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String folder, final List<String> unread) {
@@ -105,10 +119,12 @@ public final class AnnealData {
 
         @Override
         protected void apply(final Files files, final ResourceManager resources, final ProfilerFiller profiler) {
-            server = Definitions.read(files, ITEM, json -> HeddleApi.rules(registries).outcome(json),
+            server = Definitions.read(files, ITEM, Item::getDefaultMaxStackSize, json -> HeddleApi.rules(registries).outcome(json),
                     json -> ICondition.conditionsMatched(makeConditionalOps(), json), LOG::error);
             final Definitions<Item> d = server.definitions();
-            LOG.info("Anneal: {} metal(s), {} work(s) and {} fire(s) loaded, {} file(s) refused", d.metals().size(), d.works().size(), d.fires().size(), server.refused());
+            LOG.info("Anneal: {} metal(s), {} work(s), {} fire(s), {} bath(s), {} bloomery file(s), {} charge(s) and {} fuel(s) loaded, {} file(s) refused",
+                    d.metals().size(), d.works().size(), d.fires().size(), d.baths().size(), d.bloomeries().size(), d.charges().size(), d.fuels().size(),
+                    server.refused());
         }
     }
 }

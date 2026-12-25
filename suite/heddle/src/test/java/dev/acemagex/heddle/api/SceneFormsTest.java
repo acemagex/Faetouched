@@ -338,12 +338,33 @@ class SceneFormsTest {
     @Test
     void effectCallsRoundTrip() {
         final EffectCall c = new EffectCall(ResourceLocation.fromNamespaceAndPath("heddle", "test_burst"), ZONE,
-                new Anchor.ZonePoint(new Vec3(1, 1, 1), Direction.UP), 0xFF20C0FF, 2F);
+                new Anchor.ZonePoint(new Vec3(1, 1, 1), Direction.UP), 0xFF20C0FF, 2F).withSecond(0xFFC98A4B);
+        assertEquals(0xFFC98A4B, c.withColour(1).withScale(3F).second(), "another colour or scale keeps the second");
+        final com.google.gson.JsonObject old = EffectCall.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, c).getOrThrow().getAsJsonObject();
+        assertTrue(old.has("second"));
+        old.remove("second");
+        assertEquals(c.withSecond(0), EffectCall.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, old).getOrThrow(), "one stored before 0.26.0");
         assertEquals(c, nbt(EffectCall.CODEC, c));
         assertEquals(c, json(EffectCall.CODEC, c));
         final ByteBuf b = Unpooled.buffer();
         EffectCall.STREAM_CODEC.encode(b, c);
         assertEquals(c, EffectCall.STREAM_CODEC.decode(b));
         assertThrows(IllegalArgumentException.class, () -> new EffectCall(c.effect(), ZONE, c.at(), 0, 100F));
+    }
+
+    /** What a form's constructor and its sent form take ("above 0"), its stored form takes too: a prop that grows from next to nothing can be saved. */
+    @Test
+    void aVerySmallSizeCanBeStored() {
+        final float tiny = 0.0005F;
+        final PropPose pose = new PropPose(Vec3.ZERO, new Vector3f(), tiny, Vec3.ZERO);
+        final Anchor at = face(10, Direction.UP, 0.5F, 0.5F);
+        assertEquals(pose, PropPose.CODEC.parse(JsonOps.INSTANCE, PropPose.CODEC.encodeStart(JsonOps.INSTANCE, pose).getOrThrow()).getOrThrow());
+        for (final Drawing d : new Drawing[] {
+                new Drawing.Decal("d", at, ResourceLocation.fromNamespaceAndPath("heddle", "x"), tiny, 0, -1, Layer.values()[0], Blend.values()[0]),
+                new Drawing.Meter("m", at, tiny, tiny, new Vector2f(1, 0), new Drawing.MeterFill.Fixed(0.5F), 0, 0, Layer.values()[0])}) {
+            assertEquals(d, Drawing.CODEC.parse(NbtOps.INSTANCE, Drawing.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow()).getOrThrow());
+        }
+        assertThrows(IllegalArgumentException.class, () -> new PropPose(Vec3.ZERO, new Vector3f(), 0, Vec3.ZERO));
+        assertTrue(PropPose.CODEC.parse(JsonOps.INSTANCE, com.google.gson.JsonParser.parseString("{\"scale\":0}")).isError(), "nothing at all is still refused");
     }
 }

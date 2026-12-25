@@ -6,6 +6,7 @@ import dev.acemagex.heddle.api.FindContext;
 import dev.acemagex.heddle.api.Harvest;
 import dev.acemagex.heddle.api.HarvestContext;
 import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.MadeEvent;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.StillThere;
@@ -36,15 +37,19 @@ import dev.acemagex.stint.api.StintEndedEvent;
 import dev.acemagex.stint.api.StintRecords;
 import dev.acemagex.stint.api.StintStart;
 import dev.acemagex.stint.api.Stints;
+import dev.acemagex.stint.api.Workpieces;
 import dev.acemagex.stint.data.Defs.InputDef;
+import dev.acemagex.stint.data.Defs.ResultDef;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.data.Defs.StepDef;
 import dev.acemagex.stint.data.Defs.TargetFile;
 import dev.acemagex.stint.data.Defs.YieldDef;
+import dev.acemagex.stint.data.Readers;
 import dev.acemagex.stint.data.StintData;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.record.RecordFile;
 import dev.acemagex.stint.seq.Progress;
+import dev.acemagex.stint.work.Placed;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -169,6 +174,13 @@ public final class Engine implements Stints, StintRecords {
     /** Registry-aware NBT ops, for item stacks and prop lines in records. */
     public net.minecraft.resources.RegistryOps<net.minecraft.nbt.Tag> ops() {
         return net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, server.registryAccess());
+    }
+
+    /** 0.20.0: who hears of each act a step takes: nobody, outside the golem proofs' rows. */
+    private ActNotice notice = ActNotice.NONE;
+
+    public void notice(final ActNotice n) {
+        this.notice = java.util.Objects.requireNonNull(n, "n");
     }
 
     public void listener(final Listener l) {
@@ -301,8 +313,28 @@ public final class Engine implements Stints, StintRecords {
     // ---- reading ---------------------------------------------------------------------------------------------------
 
     public RecordView view(final Rec r) {
-        return Views.of(r, sequenceOf(r), sessions.holders(r), dev.acemagex.stint.record.PropStore.all(r, ops()));
+        final SequenceFile seq = sequenceOf(r);
+        return Views.of(r, seq, sessions.holders(r), dev.acemagex.stint.record.PropStore.all(r, ops()), i -> stroke(r, seq, i));
     }
+
+    /** 0.16.0: the one stroke of a trace that has one. */
+    private Optional<dev.acemagex.stint.api.StrokeView> stroke(final Rec r, final SequenceFile seq, final int i) {
+        if (seq == null || r.released || i >= seq.steps().size()) return Optional.empty();
+        final StepDef d = seq.steps().get(i);
+        if (!(d.settings() instanceof dev.acemagex.stint.step.TraceStep.Settings t) || t.within().isEmpty()) return Optional.empty();
+        // state() gives a step its first state, and one that has a state has begun: a view must not begin it
+        if (!begun(r.steps.get(i))) return NOT_DRAWN;
+        try {
+            return Optional.of(((dev.acemagex.stint.step.TraceStep.State) state(r, i, d)).view());
+        } catch (final RuntimeException ex) {
+            // every path takes a view, a tick's deadlines and a reset among them: a state this version cannot read stops none
+            if (strokeLogged.add(r.identity().asKey())) LOG.error("Stint: the stroke of step {} of {} cannot be read: {}", d.id(), r.identity().asKey(), ex.toString());
+            return NOT_DRAWN;
+        }
+    }
+
+    private static final Optional<dev.acemagex.stint.api.StrokeView> NOT_DRAWN = Optional.of(new dev.acemagex.stint.api.StrokeView(OptionalLong.empty(), Optional.empty()));
+    private final Set<String> strokeLogged = new java.util.HashSet<>();
 
     /**
      * The sequence a record plays, or null when it no longer loads or has changed since the stint began (its steps' IDs
@@ -324,6 +356,17 @@ public final class Engine implements Stints, StintRecords {
     boolean sequenceChanged(final Rec r) {
         return r.sequence != null && data().sequence(r.sequence).map(s -> !matches(r, s)).orElse(false);
     }
+
+    /**
+     * 0.14.0: whether a record's target is a station: a block that is a target alone ({@code heddle:block}), which its
+     * sequence leaves standing. Such a block is somebody's table or anvil, not ore: a touch must not shut it for good.
+     */
+    boolean station(final Rec r) {
+        return r.identity().kind().equals(STATION) && data().target(r.file)
+                .flatMap(tf -> data().sequence(r.sequence != null ? r.sequence : tf.sequence())).filter(s -> !s.harvest()).isPresent();
+    }
+
+    private static final ResourceLocation STATION = ResourceLocation.fromNamespaceAndPath("heddle", "block");
 
     Optional<TargetSpec> spec(final Rec r) {
         return data().target(r.file).map(TargetFile::spec);
@@ -422,7 +465,9 @@ public final class Engine implements Stints, StintRecords {
         if (existing.isPresent()) return takeUp(player, existing.get());
         // a file that cannot take the target does not speak for the next: two may share a block and differ in size (B-216)
         StintStart refused = null;
-        for (final TargetFile tf : data().targets().values()) {
+        // 0.14.0: a piece put down half worked goes on under the file it began under, whichever others could take it
+        final Optional<TargetFile> own = touched instanceof Touched.Block b ? workFile(player.serverLevel(), b.pos()) : Optional.empty();
+        for (final TargetFile tf : own.isPresent() ? List.of(own.get()) : data().targets().values()) {
             final TargetFound found;
             try {
                 found = tf.spec().find(new FindContext(player.serverLevel(), Optional.of(player), touched));
@@ -558,7 +603,7 @@ public final class Engine implements Stints, StintRecords {
 
     /** What a touch answers when the stint ended inside it: that it failed (0.9.0), or the record as it was. */
     private StintStart gone(final Rec r, final SequenceFile seq, final int failedIn) {
-        return failures == failedIn ? new StintStart.Resumed(Views.of(r, seq, Set.of(), List.of())) : new StintStart.Refused(lastFailure);
+        return failures == failedIn ? new StintStart.Resumed(Views.of(r, seq, Set.of(), List.of(), i -> stroke(r, seq, i))) : new StintStart.Refused(lastFailure);
     }
 
     private final Set<String> mismatchLogged = new java.util.HashSet<>();
@@ -632,12 +677,15 @@ public final class Engine implements Stints, StintRecords {
     private StintStart start(final ServerPlayer player, final TargetFile tf, final Target target, final Rec released) {
         final Optional<Component> refused = refuseStart(player, tf, target, released);
         if (refused.isPresent()) return new StintStart.Refused(refused.get());
+        final Optional<StintStart> again = goOn(player, tf, target);
+        if (again.isPresent()) return again.get();
         final Optional<SequenceFile> seqOpt = data().sequence(tf.sequence());
         if (seqOpt.isEmpty()) return new StintStart.Refused(Component.translatable("stint.begin.sequence_gone", tf.sequence().toString()));
         final SequenceFile seq = seqOpt.get();
         final Rec r = released != null ? released : new Rec(target, tf.id(), now());
         if (released == null) draw(r, tf, player);
         r.released = false;
+        r.plays++;
         r.begun = now();
         r.file = tf.id();
         r.sequence = seq.id();
@@ -675,14 +723,14 @@ public final class Engine implements Stints, StintRecords {
             return new StintStart.Begun(view(r));
         }
         // 0.9.0: a stint that failed while it began did not begin; one that completed at once did
-        return failedIn == failures ? new StintStart.Begun(Views.of(r, seq, Set.of(), List.of())) : new StintStart.Refused(lastFailure);
+        return failedIn == failures ? new StintStart.Begun(Views.of(r, seq, Set.of(), List.of(), i -> stroke(r, seq, i))) : new StintStart.Refused(lastFailure);
     }
 
     /** The numbers drawn once: each target file quantity, with the target (and the kind's live numbers) in the context. */
     private void draw(final Rec r, final TargetFile tf, final ServerPlayer player) {
         final Map<String, Double> live = tf.spec().numbers(new TargetQuery(server, r.target));
         for (final Map.Entry<String, dev.acemagex.heddle.api.Quantity> e : tf.numbers().entrySet()) {
-            final RuleContext ctx = RuleContext.of(player.serverLevel()).actor(player).target(TargetView.of(r.identity(), live)).build();
+            final RuleContext ctx = named(RuleContext.of(player.serverLevel()).actor(player).target(TargetView.of(r.identity(), live)), placed(r, player.serverLevel())).build();
             double v;
             try {
                 v = e.getValue().value(ctx);
@@ -885,9 +933,13 @@ public final class Engine implements Stints, StintRecords {
             player.get().displayClientMessage(no.get(), true);
             return;
         }
-        if (d.input().isPresent() && !drawsItself(d)) {
-            final int want = inputsWanted(r, d, level.get(), player);
-            if (want > 0) take(r, d, player.get(), want);
+        if (!d.inputs().isEmpty() && !Readers.drawsItself(d)) {
+            final Optional<Component> lacking = drawAll(r, d, level.get(), player.get(), true);
+            if (lacking.isPresent()) {
+                // a count that came out higher than when it was asked about above (a random one)
+                player.get().displayClientMessage(lacking.get(), true);
+                return;
+            }
         }
         setState(r, i, d, d.type().state().initial());
         call(r, seq, i, player, c -> beginRaw(d.type(), c));
@@ -903,18 +955,42 @@ public final class Engine implements Stints, StintRecords {
         // 0.2.0: the type's own readiness, before any input is drawn (a vein too buried for its spikes)
         final Optional<Component> notReady = ready(r, i, d, level, p);
         if (notReady.isPresent()) return notReady;
-        if (d.input().isPresent() && !drawsItself(d)) {
-            final int want = inputsWanted(r, d, level, p);
-            final int have = count(player, d.input().get());
-            if (want > 0 && have < want) return Optional.of(Component.translatable("stint.step.inputs_lacking", have, want));
-        }
+        if (!d.inputs().isEmpty() && !Readers.drawsItself(d)) return drawAll(r, d, level, player, false);
         return Optional.empty();
     }
 
-    /** 0.3.0: whether a step draws its own inputs, by its settings ({@code StepType.drawsInputsItself(S)}). */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    static boolean drawsItself(final StepDef d) {
-        return ((StepType) d.type()).drawsInputsItself(d.settings());
+    /**
+     * 0.14.0: all of a step's inputs drawn at once into the record, or none and why not. Without {@code take} it only asks.
+     * One stack never counts for two inputs ({@link Inputs#allot}).
+     */
+    private Optional<Component> drawAll(final Rec r, final StepDef d, final ServerLevel level, final ServerPlayer p, final boolean take) {
+        final List<InputDef> ins = d.inputs();
+        final List<ItemStack> from = new ArrayList<>(p.getInventory().items);
+        from.addAll(p.getInventory().offhand);
+        final int[] wants = ins.stream().mapToInt(in -> inputsWanted(r, d, in, level, Optional.of(p))).toArray();
+        final int[] held = from.stream().mapToInt(ItemStack::getCount).toArray();
+        final Inputs.Allotted a = Inputs.allot(wants, k -> ins.get(k).item().isPresent(), held, (k, slot) -> matches(ins.get(k), from.get(slot)));
+        if (a.lacking() >= 0) {
+            final int k = a.lacking();
+            return Optional.of(ins.size() == 1 ? Component.translatable("stint.step.inputs_lacking", a.have(), wants[k])
+                    : Component.translatable("stint.step.input_lacking", a.have(), wants[k], named(ins.get(k))));
+        }
+        if (!take) return Optional.empty();
+        for (int k = 0; k < ins.size(); k++) {
+            for (int slot = 0; slot < held.length; slot++) {
+                final int n = a.taken()[k][slot];
+                if (n > 0) r.inputs.add(new Rec.Input(from.get(slot).split(n), d.id(), ins.get(k).returns(), ins.get(k).name()));
+            }
+        }
+        p.getInventory().setChanged();
+        file().setDirty();
+        return Optional.empty();
+    }
+
+    /** What an input asks for, in the player's language: the item's name, or the tag's where some mod names it. */
+    private static Component named(final InputDef in) {
+        if (in.tag().isPresent()) return Component.translatableWithFallback(net.neoforged.neoforge.common.Tags.getTagTranslationKey(in.tag().get()), "#" + in.tag().get().location());
+        return BuiltInRegistries.ITEM.getOptional(in.item().orElseThrow()).map(net.minecraft.world.item.Item::getDescription).orElse(Component.literal(in.item().get().toString()));
     }
 
     /** {@code StepType.ready}, asked with a context whose resolutions are ignored (a step not begun cannot resolve); a throw is logged and refuses. */
@@ -941,7 +1017,7 @@ public final class Engine implements Stints, StintRecords {
         type.begin(c);
     }
 
-    /** 0.9.0: a pending step's deadline set anew, {@code ticks} from now (a live mechanic's own length). */
+    /** 0.9.0: a pending step's deadline set anew, {@code ticks} from now (a live mechanic's own length; 0.16.0 any step's). */
     void deadlineIn(final Rec r, final int i, final long ticks) {
         final Rec.Step s = r.steps.get(i);
         final String key = r.identity().asKey();
@@ -1135,6 +1211,11 @@ public final class Engine implements Stints, StintRecords {
             return new ActResult.Refused(Component.translatable("stint.act.wrong_type", step));
         }
         player.ifPresent(p -> sessions.touch(p, r));
+        try {
+            notice.taken(r, d, player, act);
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: who hears of the acts on {} threw: {}", r.identity().asKey(), ex.toString(), ex);
+        }
         call(r, seq, i, player, c -> actRaw(type, c, act, source));
         return new ActResult.Taken();
     }
@@ -1192,11 +1273,7 @@ public final class Engine implements Stints, StintRecords {
                 resolveDue(r.get());
             }
         }
-        if (!recheck.isEmpty()) {
-            final List<TargetIdentity> ids = new ArrayList<>(recheck.values());
-            recheck.clear();
-            for (final TargetIdentity k : ids) file().get(k).ifPresent(this::checkThere);
-        }
+        recheckAll();
         zones.tick();
         lives.tick();
         if (!playing.isEmpty()) endChoreographies(now);
@@ -1317,11 +1394,164 @@ public final class Engine implements Stints, StintRecords {
     /** A chunk unloaded: a held zone touching it stops being watched, and is compared and watched again when all of it is back. */
     public void chunkUnloaded(final ServerLevel level, final ChunkPos pos) {
         for (final Rec r : file().inChunk(level.dimension(), pos)) {
+            // asked what it gives, but it stands: unloading removes its block entity too, and that is no going
+            if (!wentAlong(r)) r.carried = null;
             if (r.released || r.expected == null) continue;
             // 0.9.0: at the first of its chunks a live session's mechanic is told, and its state written
             lives.unloading(r);
             zones.unloaded(r);
         }
+    }
+
+    /** Whether a stint is under way on the block there: a record, and not one a reset released. */
+    public boolean underWay(final ServerLevel level, final BlockPos pos) {
+        return file().at(level.dimension(), pos).filter(r -> !r.released).isPresent();
+    }
+
+    // ---- 0.14.0: a workpiece lifted off with its stint, and put down again -------------------------------------------
+
+    /** The piece the break event is being asked about for a lifting, so that Stint's own guard lets it go; null otherwise. */
+    private dev.acemagex.stint.work.Workpiece.Entity lifting;
+
+    public void lifting(final dev.acemagex.stint.work.Workpiece.Entity piece) {
+        lifting = piece;
+    }
+
+    private Optional<Rec> inPlay(final ServerLevel level, final BlockPos pos) {
+        return file().at(level.dimension(), pos).filter(r -> !r.released);
+    }
+
+    /**
+     * Whether a stint can go with its piece: only what is in its steps and inputs does. Props, a live mechanic, a
+     * choreography, a watch and a harvest under way belong to the place, and so does a begun step whose type cannot move its
+     * state ({@link StepType#moved}).
+     */
+    private boolean carries(final Rec r) {
+        if (!r.props.isEmpty() || r.live != null || r.playing != null || r.expected != null || r.finish != null || r.paying) return false;
+        final SequenceFile seq = sequenceOf(r);
+        // its file gone or changed: no step of it plays until it is reset, here or elsewhere
+        if (seq == null) return true;
+        for (int i = 0; i < r.steps.size(); i++) {
+            final Rec.Step s = r.steps.get(i);
+            if (s.state == StepState.PENDING && begun(s) && moved(r, i, seq.steps().get(i), net.minecraft.core.Vec3i.ZERO).isEmpty()) return false;
+        }
+        return true;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private Optional<Object> moved(final Rec r, final int i, final StepDef d, final net.minecraft.core.Vec3i by) {
+        try {
+            return ((StepType) d.type()).moved(d.settings(), state(r, i, d), by);
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: moving the state of step {} of {} threw: {}", d.id(), r.identity().asKey(), ex.toString());
+            return Optional.empty();
+        }
+    }
+
+    /** The target file a half-worked piece's stint began under, while nobody has taken it up again; empty for any other, or when that file is gone. */
+    private Optional<TargetFile> workFile(final ServerLevel level, final BlockPos pos) {
+        if (!level.isLoaded(pos)) return Optional.empty();
+        return dev.acemagex.stint.work.Workpiece.at(level, pos).flatMap(dev.acemagex.stint.work.Workpiece.Entity::work)
+                .map(t -> ResourceLocation.tryParse(t.getString("file"))).flatMap(id -> data().target(id));
+    }
+
+    /** Whether a record went with its piece: given back with it, and that piece stands there no more. */
+    private boolean wentAlong(final Rec r) {
+        return r.carried != null && r.carried.isRemoved();
+    }
+
+    /** Before a piece is set where none stands: a record left there this tick, its target gone, ends now and not on the new piece. */
+    public void settleAt(final ServerLevel level, final BlockPos pos) {
+        if (!level.isLoaded(pos)) return;
+        file().at(level.dimension(), pos).filter(r -> r.identity().id() instanceof TargetId.AtBlock).ifPresent(this::checkThere);
+    }
+
+    /** Whether somebody else is working on what stands there. */
+    public boolean heldByOther(final ServerLevel level, final BlockPos pos, final ServerPlayer player) {
+        return inPlay(level, pos).filter(r -> !sessions.holders(r).isEmpty() && !sessions.holds(player, r)).isPresent();
+    }
+
+    /** Whether the stint on a piece, if there is one, lets this player lift it: their own, or one nobody is at. */
+    public boolean mayLift(final ServerLevel level, final BlockPos pos, final ServerPlayer player) {
+        return inPlay(level, pos).filter(r -> !carries(r)).isEmpty() && !heldByOther(level, pos, player);
+    }
+
+    /** Whether Stint's guard lets a player break a piece in work: one being lifted, or one nobody is at that gives itself back. */
+    boolean mayBreakPiece(final Rec r, final ServerLevel level, final BlockPos pos) {
+        final dev.acemagex.stint.work.Workpiece.Entity e = dev.acemagex.stint.work.Workpiece.at(level, pos).orElse(null);
+        return e != null && (e == lifting || sessions.holders(r).isEmpty() && carries(r) && e.liftable());
+    }
+
+    /** The stint under way on a piece that is going, as the item carries it; empty when there is none, or it cannot go along. */
+    public Optional<CompoundTag> carry(final ServerLevel level, final dev.acemagex.stint.work.Workpiece.Entity piece) {
+        final Rec r = inPlay(level, piece.getBlockPos()).filter(this::carries).orElse(null);
+        if (r == null) return Optional.empty();
+        final CompoundTag t = r.save(ops());
+        // marked only once it is saved; and whatever breaks the piece may ask no guard, so the check is asked for here
+        // the piece that stands there, should a copy of it be asked
+        r.carried = dev.acemagex.stint.work.Workpiece.at(level, piece.getBlockPos()).orElse(piece);
+        recheck.put(r.identity().asKey(), r.identity());
+        return Optional.of(t);
+    }
+
+    /** A piece was lifted off: its record ends in the same tick. */
+    public void lifted(final ServerLevel level, final BlockPos pos, final ServerPlayer player) {
+        file().at(level.dimension(), pos).ifPresent(r -> end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.of(player)));
+    }
+
+    /**
+     * A touch on a piece that was put down with its stint: the record again, on the new place, and taken up as any other.
+     * Empty when the piece has none, or its target file is gone: nothing could go on, so what it had drawn is dropped and a
+     * new stint may begin. Another target file than the one it began under does not get it.
+     */
+    private Optional<StintStart> goOn(final ServerPlayer player, final TargetFile tf, final Target target) {
+        if (!(target.identity().id() instanceof TargetId.AtBlock)) return Optional.empty();
+        final dev.acemagex.stint.work.Workpiece.Entity e = dev.acemagex.stint.work.Workpiece.whole(player.serverLevel(), target.members()).orElse(null);
+        final CompoundTag t = e == null ? null : e.work().orElse(null);
+        if (t == null) return Optional.empty();
+        final ResourceLocation file = ResourceLocation.tryParse(t.getString("file"));
+        final boolean gone = file == null || data().target(file).isEmpty();
+        if (!gone && !tf.id().equals(file)) return Optional.of(new StintStart.NotThis());
+        final Rec r;
+        final net.minecraft.core.Vec3i by;
+        try {
+            final Target was = Target.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, t.get("target")).getOrThrow();
+            by = ((TargetId.AtBlock) target.identity().id()).pos().subtract(((TargetId.AtBlock) was.identity().id()).pos());
+            t.put("target", Target.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, target).getOrThrow());
+            r = Rec.load(t, ops());
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: the stint on a half-worked piece at {} did not read: {}", target.identity().asKey(), ex.toString());
+            return Optional.of(new StintStart.Refused(Component.translatable("stint.piece.unreadable")));
+        }
+        if (gone) {
+            LOG.warn("Stint: the stint on a half-worked piece at {} began under {}, which is gone: it is dropped", target.identity().asKey(), file);
+            dropInputs(r);
+            e.takenUp();
+            return Optional.empty();
+        }
+        // with its sequence gone or changed nothing can be moved; it goes on all the same, as only a record can be reset
+        final SequenceFile seq = sequenceOf(r);
+        for (int i = 0; seq != null && i < r.steps.size(); i++) {
+            if (r.steps.get(i).data == null) continue;
+            final int at = i;
+            moved(r, i, seq.steps().get(i), by).ifPresent(v -> setState(r, at, seq.steps().get(at), v));
+        }
+        file().put(r);
+        places.sync(r);
+        for (final Rec.Step s : r.steps) {
+            if (s.state == StepState.PENDING && s.deadline.isPresent()) deadlines.add(new Due(s.deadline.getAsLong(), r.identity(), s.id));
+        }
+        r.clock.ifPresent(at -> deadlines.add(new Due(at, r.identity(), CLOCK)));
+        e.takenUp();
+        return Optional.of(takeUp(player, r));
+    }
+
+    /** The records whose members may have been broken, checked now: each tick, and before the server stops. */
+    public void recheckAll() {
+        if (recheck.isEmpty()) return;
+        final List<TargetIdentity> ids = new ArrayList<>(recheck.values());
+        recheck.clear();
+        for (final TargetIdentity k : ids) file().get(k).ifPresent(this::checkThere);
     }
 
     /** A member may have been broken: check the record at the end of the tick. */
@@ -1357,6 +1587,12 @@ public final class Engine implements Stints, StintRecords {
 
     private void checkThere(final Rec r) {
         if (!finishes.settle(r)) return;
+        if (wentAlong(r)) {
+            end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.empty());
+            return;
+        }
+        // asked for, but it stands
+        r.carried = null;
         final boolean zoneInPlay = !r.released && r.identity().id() instanceof TargetId.Zone;
         if (!zoneInPlay && stillThere(r) == StillThere.GONE) {
             end(r, StintEndReason.TARGET_GONE, Optional.empty(), Optional.empty());
@@ -1373,8 +1609,16 @@ public final class Engine implements Stints, StintRecords {
      * answers in its place, over the ticks to come (0.11.0, {@link Finishes}).
      */
     void complete(final Rec r, final Optional<ServerPlayer> player) {
-        if (!alive(r) || finishes.complete(r, player)) return;
+        if (!alive(r)) return;
+        useWorkpieces(r);
+        if (finishes.complete(r, player)) return;
         completeNow(r, player);
+    }
+
+    /** 0.14.0: a stint that completed or failed on a workpiece used it up: neither its harvest nor a break gives back what it was placed from. */
+    private void useWorkpieces(final Rec r) {
+        if (!(r.identity().id() instanceof TargetId.AtBlock)) return;
+        level(r).ifPresent(l -> dev.acemagex.stint.work.Workpiece.use(l, r.target.members().stream().filter(l::isLoaded).toList()));
     }
 
     /** Whether a player may harvest in a level: there, and neither in creative (whose breaks drop nothing) nor a spectator. */
@@ -1382,8 +1626,18 @@ public final class Engine implements Stints, StintRecords {
         return p.level() == level && !p.isCreative() && !p.isSpectator();
     }
 
-    /** The whole target harvested, paid and ended at once. */
+    /** The whole target harvested, paid and ended at once; never from inside its own paying (0.14.0). */
     private void completeNow(final Rec r, final Optional<ServerPlayer> player) {
+        if (r.paying) return;
+        r.paying = true;
+        try {
+            pay(r, player);
+        } finally {
+            r.paying = false;
+        }
+    }
+
+    private void pay(final Rec r, final Optional<ServerPlayer> player) {
         final SequenceFile seq = sequenceOf(r);
         final Optional<ServerLevel> level = level(r);
         // the harvest needs the whole target loaded and a survival-like player there (a creative break drops nothing);
@@ -1396,21 +1650,47 @@ public final class Engine implements Stints, StintRecords {
             return;
         }
         final ServerPlayer p = player.get();
+        // 0.19.0: read before the harvest takes the piece
+        final Placed placed = placed(r, level.get());
         Harvest h = Harvest.NOTHING;
+        final int play = r.plays;
+        boolean whole = !seq.harvest();
         if (seq.harvest()) {
             final Optional<TargetSpec> spec = spec(r);
             if (spec.isPresent()) {
                 try {
                     final Target ht = harvestTarget(r);
-                    if (ht != null) h = spec.get().harvest(new HarvestContext(p, ht, HARVEST));
+                    if (ht != null) {
+                        h = spec.get().harvest(new HarvestContext(p, ht, HARVEST));
+                        whole = h.refused() == 0;
+                    }
                 } catch (final RuntimeException ex) {
                     LOG.error("Stint: the harvest of {} threw: {}", r.identity().asKey(), ex.toString());
                 }
             }
         }
-        final Outputs outputs = Outputs.ofItems(new ArrayList<>(h.drops()));
-        for (final YieldDef y : seq.yields()) {
-            final RuleContext.Builder b = context(r, level.get(), player);
+        // 0.14.0: the results are made only of a target taken whole (what stands could be worked again), and of a stint that
+        // nothing ended inside the harvest
+        final List<BlockPos> remaining = r.identity().id() instanceof TargetId.AtBlock ? standing(r, level.get()) : List.of();
+        // a member can go with its neighbour, as a tall workpiece's upper block does (B-197): refused, and yet nothing stands
+        if (r.identity().id() instanceof TargetId.AtBlock && remaining.isEmpty()) whole = true;
+        final boolean made = whole && alive(r) && !r.released && r.plays == play;
+        final boolean allBack = !made && !seq.results().isEmpty();
+        final RuleContext ctx = context(r, level.get(), player, placed).build();
+        // off the record before anything of another mod's runs: a reset from inside it finds none to drop
+        final List<Rec.Input> used = List.copyOf(r.inputs);
+        r.inputs.clear();
+        final Outputs.Builder ob = Outputs.builder();
+        for (final ItemStack st : h.drops()) ob.item(st);
+        for (final ResultDef rd : seq.results()) {
+            final ItemStack st = new ItemStack(BuiltInRegistries.ITEM.get(rd.item()), rd.count());
+            if (rd.name().isPresent()) ob.item(rd.name().get(), st);
+            else ob.item(st);
+        }
+        final Outputs outputs = ob.build();
+        // a craft that made nothing runs none: its inputs go back, so an outcome that acts on the world could be had for free
+        for (final YieldDef y : allBack ? List.<YieldDef>of() : seq.yields()) {
+            final RuleContext.Builder b = ctx.toBuilder();
             final double s = weighted(r, seq, y.score());
             if (!Double.isNaN(s)) b.score(s);
             try {
@@ -1419,23 +1699,34 @@ public final class Engine implements Stints, StintRecords {
                 LOG.error("Stint: a yield outcome of {} threw: {}", r.identity().asKey(), ex.toString());
             }
         }
-        for (final ItemStack st : new ArrayList<>(outputs.items())) giveTo(p, st);
-        giveInputs(r, p);
+        if (made && !seq.results().isEmpty()) {
+            final List<ItemStack> spent = new ArrayList<>(placed.spent());
+            used.stream().filter(in -> in.returns() == InputReturn.NEVER).map(Rec.Input::stack).forEach(spent::add);
+            try {
+                MadeEvent.post(seq.id(), spent, List.of(), outputs, ctx);
+            } catch (final RuntimeException ex) {
+                LOG.error("Stint: a listener of what {} made threw: {}", r.identity().asKey(), ex.toString());
+            }
+        }
+        final List<ItemStack> give = new ArrayList<>(outputs.items().subList(0, h.drops().size()));
+        if (made) {
+            for (final ItemStack st : outputs.items().subList(h.drops().size(), outputs.items().size())) give.addAll(stacks(st));
+            for (final String n : outputs.names()) outputs.item(n).ifPresent(st -> give.addAll(stacks(st)));
+        } else if (allBack) {
+            LOG.warn("Stint: {} was not taken whole, or was ended meanwhile, so {} gives no result, and its inputs go back", r.identity().asKey(), seq.id());
+        }
+        for (final Rec.Input in : used) if (allBack || in.returns() == InputReturn.ON_COMPLETE) give.add(in.stack().copy());
+        for (final ItemStack st : give) giveTo(p, st);
         if (h.experience() > 0) ExperienceOrb.award(p.serverLevel(), p.position(), h.experience());
         if (seq.handOff().isPresent()) for (final Target t : h.handedOff()) handOff(level.get(), t, seq.handOff().get());
         else if (!h.handedOff().isEmpty()) LOG.warn("Stint: the harvest of {} handed off {} target(s), and its sequence names no hand_off: not recorded", r.identity().asKey(), h.handedOff().size());
         // the harvest was given the live members only (harvestTarget), so every refusal is a real one
         final boolean partly = h.refused() > 0;
+        // reset and begun again from inside a listener: the new stint is not this one's to end
+        if (r.plays != play) return;
         end(r, StintEndReason.COMPLETED, Optional.empty(), player);
         if (partly) {
             // members the harvest could not take keep a released record with the same numbers: never a new fill or draw
-            final List<BlockPos> remaining = new ArrayList<>();
-            for (final BlockPos m : r.liveMembers()) {
-                if (!level.get().isLoaded(m)) continue;
-                final net.minecraft.world.level.block.state.BlockState st = level.get().getBlockState(m);
-                // air, or only the fluid a harvested waterlogged member leaves, is not a member left
-                if (!st.isAir() && !(st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) remaining.add(m);
-            }
             if (!(r.identity().id() instanceof TargetId.AtBlock)) {
                 LOG.warn("Stint: the harvest of {} refused {} member(s); only a blob's members keep a record", r.identity().asKey(), h.refused());
             } else if (remaining.isEmpty()) {
@@ -1445,6 +1736,17 @@ public final class Engine implements Stints, StintRecords {
                 keepReleased(r, level.get(), remaining, true);
             }
         }
+    }
+
+    /** The members a harvest left: air, or only the fluid a harvested waterlogged member leaves, is not a member left. */
+    private static List<BlockPos> standing(final Rec r, final ServerLevel level) {
+        final List<BlockPos> out = new ArrayList<>();
+        for (final BlockPos m : r.liveMembers()) {
+            if (!level.isLoaded(m)) continue;
+            final net.minecraft.world.level.block.state.BlockState st = level.getBlockState(m);
+            if (!st.isAir() && !(st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) out.add(m);
+        }
+        return out;
     }
 
     /** The inputs to be returned at completion, given; the rest are spent. */
@@ -1507,7 +1809,15 @@ public final class Engine implements Stints, StintRecords {
         return total > 0 ? sum / total : Double.NaN;
     }
 
-    static void giveTo(final ServerPlayer p, final ItemStack stack) {
+    /** A result as stacks a slot may hold (three swords are three). */
+    private static List<ItemStack> stacks(final ItemStack result) {
+        final ItemStack left = result.copy();
+        final List<ItemStack> out = new ArrayList<>();
+        while (!left.isEmpty()) out.add(left.split(left.getMaxStackSize()));
+        return out;
+    }
+
+    public static void giveTo(final ServerPlayer p, final ItemStack stack) {
         if (stack.isEmpty()) return;
         if (!p.getInventory().add(stack) && !stack.isEmpty()) {
             final ItemEntity e = new ItemEntity(p.level(), p.getX(), p.getY(), p.getZ(), stack);
@@ -1523,8 +1833,11 @@ public final class Engine implements Stints, StintRecords {
         if (!lives.ending(r, reason, detail, player)) return;
         if (reason == StintEndReason.FAILED) {
             failures++;
+            useWorkpieces(r);
             lastFailure = Component.translatable("stint.failed", detail.orElse(Component.translatable("stint.failed.no_detail")));
         }
+        // 0.19.0: read before a listener of the event can take the piece
+        final Placed placed = reason == StintEndReason.FAILED ? level(r).map(l -> placed(r, l)).orElse(Placed.NONE) : Placed.NONE;
         final RecordView last = view(r);
         LOG.info("Stint: {} ended {}{}", r.identity().asKey(), reason, detail.map(d -> ": " + d.getString()).orElse(""));
         zones.stop(r);
@@ -1535,7 +1848,7 @@ public final class Engine implements Stints, StintRecords {
         deadlines.removeIf(d -> d.key().equals(key));
         waiting.removeIf(d -> d.key().equals(key));
         ending.keySet().removeIf(k -> k.startsWith(key + " "));
-        if ((reason == StintEndReason.RESET_BY_COMMAND || reason == StintEndReason.TARGET_GONE) && !r.inputs.isEmpty()) dropInputs(r);
+        if ((reason == StintEndReason.RESET_BY_COMMAND || reason == StintEndReason.TARGET_GONE) && !r.inputs.isEmpty() && !wentAlong(r)) dropInputs(r);
         // the record changes first, then the event (sketch 4.10: after the record changes, before the change is sent)
         // 0.11.0: one reset halfway through its finish is no longer the target it was: what stands gets a record of its own
         final List<BlockPos> standing = reason == StintEndReason.RESET_BY_COMMAND && r.finish != null ? r.liveMembers() : List.of();
@@ -1569,7 +1882,7 @@ public final class Engine implements Stints, StintRecords {
         // 0.7.0: what a failed stint leaves (remains), after the event, so a listener still sees the target in place
         if (reason == StintEndReason.FAILED) {
             try {
-                leaveRemains(r, player);
+                leaveRemains(r, player, placed);
             } catch (final RuntimeException ex) {
                 LOG.error("Stint: the remains of {} threw: {}", r.identity().asKey(), ex.toString(), ex);
             }
@@ -1588,7 +1901,7 @@ public final class Engine implements Stints, StintRecords {
      * at the target; then the target is consumed when the sequence says so (members destroyed with no drops, an entity
      * discarded; never a zone, refused at load).
      */
-    private void leaveRemains(final Rec r, final Optional<ServerPlayer> player) {
+    private void leaveRemains(final Rec r, final Optional<ServerPlayer> player, final Placed placed) {
         final SequenceFile seq = sequenceOf(r);
         if (seq == null || seq.remains().isEmpty()) return;
         final dev.acemagex.stint.data.Defs.RemainsDef rd = seq.remains().get();
@@ -1608,7 +1921,7 @@ public final class Engine implements Stints, StintRecords {
         }
         final Outputs outputs = Outputs.ofItems(stacks);
         for (final YieldDef y : rd.run()) {
-            final RuleContext.Builder b = context(r, level.get(), player);
+            final RuleContext.Builder b = context(r, level.get(), player, placed);
             final double s = weighted(r, seq, y.score());
             if (!Double.isNaN(s)) b.score(s);
             try {
@@ -1739,12 +2052,30 @@ public final class Engine implements Stints, StintRecords {
 
     // ---- what a context does ---------------------------------------------------------------------------------------
 
-    /** A rule context over the record: the level, the player as actor with their main-hand stack as the item, the target with drawn and live numbers. */
+    /** A rule context over the record as it stands: the level, the player as actor with their main-hand stack as the item, the target with drawn and live numbers. */
     RuleContext.Builder context(final Rec r, final ServerLevel level, final Optional<ServerPlayer> player) {
+        return context(r, level, player, placed(r, level));
+    }
+
+    /** 0.19.0: what the target's workpieces were placed from, read now. */
+    private static Placed placed(final Rec r, final ServerLevel level) {
+        return r.identity().id() instanceof TargetId.AtBlock ? Placed.of(level, r.liveMembers()) : Placed.NONE;
+    }
+
+    private static RuleContext.Builder named(final RuleContext.Builder b, final Placed placed) {
+        placed.first().ifPresent(s -> b.itemSubject(Workpieces.PLACED_FROM, s));
+        return b;
+    }
+
+    /** The same, with what the workpieces were placed from as it was read before they went. */
+    RuleContext.Builder context(final Rec r, final ServerLevel level, final Optional<ServerPlayer> player, final Placed placed) {
         final Map<String, Double> numbers = new HashMap<>(spec(r).map(s -> s.numbers(new TargetQuery(server, r.target))).orElse(Map.of()));
         numbers.putAll(r.numbers);
-        final RuleContext.Builder b = RuleContext.of(level).target(TargetView.of(r.identity(), numbers));
+        final RuleContext.Builder b = named(RuleContext.of(level).target(TargetView.of(r.identity(), numbers)), placed);
         player.ifPresent(p -> b.actor(p).item(p.getMainHandItem()));
+        // 0.14.0: what was drawn, by its input's name; of several stacks the first
+        final Set<String> named = new java.util.HashSet<>();
+        for (final Rec.Input in : r.inputs) if (in.name().isPresent() && named.add(in.name().get())) b.itemSubject(in.name().get(), in.stack());
         return b;
     }
 
@@ -1786,9 +2117,12 @@ public final class Engine implements Stints, StintRecords {
     }
 
     int inputsWanted(final Rec r, final StepDef d, final ServerLevel level, final Optional<ServerPlayer> player) {
-        if (d.input().isEmpty() || player.isEmpty()) return 0;
+        return d.input().isEmpty() || player.isEmpty() ? 0 : inputsWanted(r, d, d.input().get(), level, player);
+    }
+
+    private int inputsWanted(final Rec r, final StepDef d, final InputDef in, final ServerLevel level, final Optional<ServerPlayer> player) {
         try {
-            final double v = d.input().get().count().value(context(r, level, player).build());
+            final double v = in.count().value(context(r, level, player).build());
             return Double.isFinite(v) ? Math.max(0, (int) Math.round(v)) : 0;
         } catch (final RuntimeException ex) {
             LOG.error("Stint: the input count of step {} threw: {}", d.id(), ex.toString());
@@ -1821,7 +2155,7 @@ public final class Engine implements Stints, StintRecords {
             final ItemStack split = st.split(Math.min(left, st.getCount()));
             left -= split.getCount();
             taken.add(split.copy());
-            r.inputs.add(new Rec.Input(split, d.id(), in.returns()));
+            r.inputs.add(new Rec.Input(split, d.id(), in.returns(), in.name()));
         }
         p.getInventory().setChanged();
         file().setDirty();
@@ -1862,7 +2196,7 @@ public final class Engine implements Stints, StintRecords {
             final Map<String, Double> live = tf.get().spec().numbers(new TargetQuery(server, target));
             for (final Map.Entry<String, dev.acemagex.heddle.api.Quantity> e : tf.get().numbers().entrySet()) {
                 try {
-                    r.numbers.put(e.getKey(), e.getValue().value(RuleContext.of(level).target(TargetView.of(target.identity(), live)).build()));
+                    r.numbers.put(e.getKey(), e.getValue().value(named(RuleContext.of(level).target(TargetView.of(target.identity(), live)), placed(r, level)).build()));
                 } catch (final RuntimeException ex) {
                     r.numbers.put(e.getKey(), 0.0);
                 }
@@ -1914,6 +2248,7 @@ public final class Engine implements Stints, StintRecords {
         stopClock(r);
         file().setDirty();
         // 0.11.0: at once, a finish under way included: what it has left is harvested together (nothing left: it ends here)
+        useWorkpieces(r);
         if (finishes.settle(r)) completeNow(r, player);
     }
 }

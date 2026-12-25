@@ -120,6 +120,8 @@ public final class Rows {
         WornRows.add(ROWS);
         MakeRows.add(ROWS);
         ShownRows.add(ROWS);
+        LookRows.add(ROWS);
+        SpeciesRows.add(ROWS);
     }
 
     private final Staves staves;

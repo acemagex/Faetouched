@@ -13,5 +13,9 @@
   "result": {
     "block": "minecraft:ice",
     "at": "self"
+  },
+  "rig": {
+    "gas": "faetouched:rime",
+    "expect": "the full cell freezes into ice; 6 layers of condensate and 7 of rime stay"
   }
 }

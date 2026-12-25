@@ -3,7 +3,7 @@ title: "Stint Carving, Patterns & Tracing"
 summary: "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/work/**
   - suite/stint/src/main/java/dev/acemagex/stint/pattern/**
@@ -22,7 +22,20 @@ Stint provides two general-purpose crafting mechanics — **`stint:carve`** (chi
 - **Exact collision:** Placed workpieces compute exact cell-level collision shapes for players, mobs, and dropped items on both server and client, rebuilt as chips land. (Future entity-mounted workpieces keep a plain bounding box until the carved item is freed.)
 - **Rendering:** Every loaded workpiece renders via the registered client scene `stint:workpiece` using Heddle's GPU-buffered `CellMesher`, rebuilding only when cells change.
 - **Target matching:** A target file matches a placed workpiece with `heddle:block_blob` and `max_size: 1`.
-- **Public access:** System mods interact with workpieces through `StintApi.workpieces()` (`place`, `is`, `cells`).
+- **Public access:** System mods interact with workpieces through `StintApi.workpieces()` (`place`, `placeFrom`, `take`, `placedFrom`, `is`, `cells`).
+
+### Placed From an Item & Taken Back (`0.14.0`)
+
+The block has no item of its own while it is whole. A mod decides which item starts a carving and calls `placeFrom` when a player uses it; the piece, one block or two tall, keeps a copy of that one item, components and all, in its block entity.
+
+- **Placing** follows a block item's rules: it refuses a place that is not replaceable, that a player or mob stands in, or where the player may not build, and it asks the game's place event, so protection mods and Heddle's guards can refuse it. A refused placing changes neither the world nor the stack, and a placing that answers `DONE` is final, also inside an item's own `useOn`. The order is fixed (`WorkpiecesImpl.set`): set all its blocks, ask the event, then tell the neighbours. With normal updates the first half removes itself, or parts the tall grass it stands in, before the second is there. Test a change here over tall grass, since short grass hides it.
+- **Unused**, the piece gives its item back exactly once: dropped when a player, an explosion or a machine breaks either block, or lifted off by hand.
+- **Half worked**, it comes back as `stint:half_worked`, a stack of one that holds the first item, the cells left and the stint with its scores and inputs. It is an item of its own, so a half-carved log cannot be placed or crafted with as a log and come back whole. Used on a block it is that piece again, and the stint goes on at the next touch. It goes on under the target file it began under, and what a step holds of the world (a line to trace) moves with it. With that file gone, what the stint drew is dropped and a new stint may begin. Deadlines run on while it is carried.
+- **Used**, it gives nothing: a stint completed or failed on it, so a harvest or `remains` never comes on top of the item.
+- **Lifting off** is a sneaking right-click with an empty main hand (`take`). What the off hand holds does not matter, and while a player could lift the piece its outline is the full block, since sneaking lowers the eye and a thin piece would slip out of the crosshair. It goes into the empty hand, so a full inventory does not stop it, and rests there until half a second after the click is let go, so a held click does not set it down again. Tracing and chiselling with an empty hand therefore need the player to stand up.
+- **In work**, only the player at it lifts it, which ends the stint there (`TARGET_GONE`); a second player is told why not. Nobody breaks it by hand until that player has left. Explosions leave it alone until its stint ends or is reset. What asks no guard (a machine that breaks blocks, a command) breaks it even so: it then drops half worked, its stint and what that drew in it (or, where the stint cannot go along, its cells alone, and what was drawn beside it). A creative player may break it at any time.
+- **A stint with props, a choreography, a live mechanic or a finish under way** belongs to its place: its piece is not lifted or broken by hand until that is over. So does one in a step that cannot move its state (`StepType.moved`, by default none can; carving, tracing and chiselling can).
+- `placedFrom` reads the item, used or not, so that what is made can depend on it. In data a rule reads it by the name [`placed_from`](data-formats-crafts.md) (0.19.0), also once the piece is gone. Clients are not sent it. A creative break drops nothing, and a piece placed by code (`place`) has no item.
 
 ## Carving (`stint:carve`)
 
@@ -67,6 +80,7 @@ Carving guides can be declared inline (`guide.boxes` / `guide.blocks`) or refere
   - `stint:web` (outer-shell vein web, `0.8.0`)
   - Custom sources registered by system mods.
 - **Persistent strokes (`0.11.0`):** Players may draw across any number of strokes; all drawn progress persists until the step resolves. (The older `legs` setting was removed in `0.11.0` and is refused at load.)
+- **One stroke (`0.16.0`):** With a `"stroke"` the first stroke is the only one. A fresh press begins it; a button already held does not, nor does the click that lifts a piece (sneaking, with an empty main hand), which is left to the block. It ends once: at the end of the line, when the button comes up, when the server's ticks since the press run out, after four ticks of looking away, when a screen opens, when the other button begins a held stroke elsewhere (since Heddle 0.24.1), when the next step ends it (`ended_by`, a `clock`), or when the player leaves. The step then passes with what was covered, and a player who is still there is told why if it was cut short. One cut off by a restart ends as left. Left before the press, the line waits. `StepView.stroke()` tells another mod when it began and how it ended (`StrokeView`, `StrokeEnd`).
 - **Sampling & scoring:** While use is held, the client samples crosshair hits in the target's local `(u, v)` frame (~20 quantised samples/sec) and stamps a growing Heddle ribbon stroke (`TraceStroke`, isolated from scene rebuilds so server updates never abort active strokes). The server validates timing and geometry against the path within tolerance, passing once required coverage is met and scoring `coverage * accuracy`.
 - **Wall outline:** On block-face wall traces, the holder sees a depth-tested face outline framing the trace area; carved workpieces omit it.
 - **Two-block workpieces:** `stint:trace` currently refuses two-block-tall `stint:workpiece` blocks.

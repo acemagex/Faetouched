@@ -74,7 +74,7 @@ class FormsTest {
     void theClientsPartsComeThroughTheWireAndSayWhatHasADesign() {
         final ResourceLocation s1 = ResourceLocation.parse("a:s1");
         final ResourceLocation j1 = ResourceLocation.parse("a:j1");
-        final PartsValue v = new PartsValue(new TreeMap<>(Map.of(s1, new PartsValue.Spell(0x4A7FD6, Optional.of(j1), 2))),
+        final PartsValue v = new PartsValue(new TreeMap<>(Map.of(s1, new PartsValue.Spell(0x4A7FD6, Optional.of(j1), 2, dev.acemagex.cantrip.data.Look.NONE))),
                 new TreeMap<>(Map.of(j1, new PartsValue.Gem(new Defs.Things(List.of(), Optional.of(ResourceLocation.parse("a:raw"))), ResourceLocation.parse("a:cut"), 5))),
                 new TreeSet<>(Set.of(ResourceLocation.parse("a:l1"))), Set.of("a:s1|a:l1"));
         final ByteBuf b = Unpooled.buffer();
@@ -96,6 +96,11 @@ class FormsTest {
         assertEquals(PairWords.of(defs), PairWords.STREAM_CODEC.decode(b));
         CurioParts.STREAM_CODEC.encode(b, CurioParts.of(defs));
         assertEquals(CurioParts.of(defs), CurioParts.STREAM_CODEC.decode(b));
+        final MadeParts made = MadeParts.of(defs);
+        assertEquals(List.of(defs.spells().size(), defs.frames().size(), defs.woods().size(), defs.enchantments().size()),
+                List.of(made.cuts().size(), made.frames().size(), made.woods().size(), made.enchantments().size()));
+        MadeParts.STREAM_CODEC.encode(b, made);
+        assertEquals(made, MadeParts.STREAM_CODEC.decode(b));
         assertEquals(0, b.readableBytes());
     }
 

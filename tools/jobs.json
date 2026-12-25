@@ -1,4 +1,6 @@
 {
-  "githubDecides": false,
-  "pairsNeeded": 10
+  "githubDecides": { "gradle": true, "servers": true },
+  "pairsNeeded": 1,
+  "onePairForAll": ["servers"],
+  "settled": []
 }

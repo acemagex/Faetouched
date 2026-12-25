@@ -1,12 +1,18 @@
 ---
 title: Hand and Hearth (Planned Phase 3b/4 Mod)
-summary: Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.
+summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.
 kind: proposal
 status: draft
-updated: 2026-12-22
+updated: 2026-12-25
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
+  - suite/handandhearth/docs/core.md
+  - suite/handandhearth/docs/stack.md
+  - suite/handandhearth/docs/surface.md
+  - suite/handandhearth/docs/vessel.md
+  - suite/handandhearth/docs/site.md
+  - suite/handandhearth/docs/scripts-and-viewers.md
 relates_to:
   - knowledge/gameplay/factories.md
   - knowledge/gameplay/textiles.md
@@ -16,7 +22,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth` (an empty shell in `suite/handandhearth/`; **no content yet**).
+**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page.
 
 ## Capability Boundaries
 
@@ -27,16 +33,18 @@ relates_to:
 
 Blocks use non-ticking block entities settled on chunk load or player/hopper interaction (proven registerable from KubeJS `createCustom` in Phase 0 spike `C1`), declaring geometry/IDs at startup while reloading stages, rates, and rules cleanly:
 
-- **Event-stepping unloaded simulation:** Rather than simple scalar multiplication (which cannot handle 16 competing timers sharing one leaf pool), the core steps from event to event across elapsed time using **doses accumulated inside windows** (`too little`, `right`, `too much`).
+- **Event-stepping unloaded simulation (built):** the core steps from event to event across elapsed time, with **doses accumulated inside windows** (`too little`, `right`, `too much`) and many timers on one shared pool ([the core](../../../suite/handandhearth/docs/core.md)).
+- **Work is safe while nobody is there (built):** the author's "Only if set" (2026-12-25). Time away spoils nothing unless the process file says `"spoils_away": true`: a dose that could go over its window [stops halfway through it](../../../suite/handandhearth/docs/core.md) and waits for whoever comes back.
+- **Hands alone, where a file says so (built):** `"machines": false` in a [station file](../../../suite/handandhearth/docs/data-formats.md) shuts out hoppers, pipes and deployers. The author's "Only stock" for the first machines (2026-12-24) is then a pack's data: a station whose work is a finished thing gets that line.
 - **Gas-coupled site modes (built against [Effluvia](effluvia.md)):**
   - `settled`: pure elapsed-time catch-up for sky/time/dry processes (seasoning stacks, sealed cementation).
   - `live`: asks for a Heddle [chunk hold](../../../suite/heddle/docs/chunk-holds.md) while running so live gas flow/venting simulates continuously (flax retting emitting `bog_miasma`, fae clams feeding on gas).
   - `frozen`: past the server's cap (`[chunk_holds]` in `heddle-server.toml`), it pauses while its chunk is unloaded, goes on while somebody is near, and tells the player why.
 - **Four generic host block kinds:**
-  1. **Layered stack:** Real per-layer collision/visual height (1–8 layers), shear/tool harvesting, direct machine handoff (Tailor fibre layers, Carpenter seasoning stacks, Alchemy salt pans).
-  2. **Slotted surface:** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
-  3. **Vessel:** Sealed or watched containers tracking heat/contents/colour stages over time (flax retting vat, cementation chest, Alchemy Great Work 4-colour vessel, Carpenter casks/vats).
-  4. **Process site:** World-placed interactive stations and anchor blocks (underwater fae clam host, hand spinning wheel, annealing bed, quench trough, grindstone, drawing circle).
+  1. **Layered stack ([built](../../../suite/handandhearth/docs/stack.md)):** Real per-layer collision/visual height (1–8 layers), shear/tool harvesting, direct machine handoff (Tailor fibre layers, Carpenter seasoning stacks, Alchemy salt pans).
+  2. **Slotted surface ([built](../../../suite/handandhearth/docs/surface.md)):** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
+  3. **Vessel ([built](../../../suite/handandhearth/docs/vessel.md)):** Sealed or watched containers tracking heat/contents/colour stages over time (flax retting vat, cementation chest, Alchemy Great Work 4-colour vessel, Carpenter casks/vats).
+  4. **Process site ([built](../../../suite/handandhearth/docs/site.md)):** Interactive stations and world-placed anchors (underwater fae clam host, hand spinning wheel, annealing bed, quench trough, grindstone, drawing circle).
 - **EntityJS site query:** Exposes a *"nearest site of this kind"* query so EntityJS creatures (wild moon moths seeking leaf-lined frames, brownies seeking worn tools) can find `Hand and Hearth` blocks cleanly without hardcoding mod IDs.
 
 ## Phased Delivery & Pack Clients
@@ -51,9 +59,9 @@ Services designed on paper in the gameplan and scheduled for Heddle only when `H
 - **Station hold & station-stint contract:** Reserves a station against hoppers and other players while a Stint runs on it, reading/writing station slots through Heddle quantities and outcomes.
 - **Rooms & spatial fields (Phase 4):** Capped flood-fill room detection (*roofed & airy*) and spatial fields (`Iron Shadow`, hearth warmth, ward reach).
 
-## Open Questions
+## In EMI and Jade
 
-1. How `Hand and Hearth` processes surface timing windows, fouling conditions, and multi-slot states cleanly in EMI and Jade (Pillar 5).
+EMI has a page for each process at each station, with every stage's time window, conditions and what it becomes. Jade tells pools and levels; how a piece stands is read on the piece itself ([scripts and viewers](../../../suite/handandhearth/docs/scripts-and-viewers.md)).
 
 ## Sources
 

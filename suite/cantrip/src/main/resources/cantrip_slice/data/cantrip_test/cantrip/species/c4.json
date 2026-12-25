@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:cow"
+  ],
+  "kind": "cantrip_test:k2",
+  "behaviours": [
+    {
+      "behaviour": "cantrip:blink_away",
+      "cooldown": 100,
+      "range": 6,
+      "least": 4,
+      "tells": "guard",
+      "tells_for": 30
+    }
+  ]
+}

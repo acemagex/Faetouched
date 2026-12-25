@@ -96,6 +96,8 @@ public final class Knack {
                 e -> dev.acemagex.knack.command.KnackCommands.register(e.getDispatcher(), DEFINITIONS, KNACKS_IMPL, RUNNING));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent.class, e -> COSTS.forget(e.getEntity().getUUID()));
         new Lifecycle(RUNNING, DEFINITIONS, Knack::real).register(NeoForge.EVENT_BUS);
+        // whatever the cause, a server's reload or a client's packet: the row tags-reload can send only the second
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.TagsUpdatedEvent.class, e -> KNACKS_IMPL.tagsChanged());
         modBus.addListener(RegisterPayloadHandlersEvent.class, FormatPayload::register);
         modBus.addListener(RegisterHeddleEvent.class, Knack::registerHeddle);
         modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(Knack::postRegistration));
@@ -106,10 +108,13 @@ public final class Knack {
                 e.behaviour(id("test_flat"), new TestFlat());
                 e.behaviour(id("test_mode"), new TestMode());
             });
+            NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.RegisterCommandsEvent.class, e -> dev.acemagex.knack.test.KnackRows.register(e.getDispatcher()));
+            modBus.addListener(net.neoforged.neoforge.event.AddPackFindersEvent.class, dev.acemagex.knack.test.TestPack::onAddPackFinders);
             LOG.warn("Knack: -Dknack.test=true: the test behaviours are on, and stand-in players count as real");
         }
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(
-                new DefinitionsLoader(DEFINITIONS, side -> env(side, e.getRegistryAccess()), Knack::checkSize)));
+                // the lookup the game reads its recipes with: at a server's first start it knows a tag before the tag is filled
+                new DefinitionsLoader(DEFINITIONS, side -> env(side, e.getServerResources().getRegistryLookup()), Knack::checkSize)));
         LOG.info("Knack {} loaded", container.getModInfo().getVersion());
     }
 
