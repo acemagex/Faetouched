@@ -1,6 +1,6 @@
 ---
 title: "Cantrip Architecture & Invariants"
-summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v3 payloads, configs, and public API."
+summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v4 payloads, configs, and public API."
 kind: spec
 status: active
 updated: 2026-12-23
@@ -9,7 +9,7 @@ covers:
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.9.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.21.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.10.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.21.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 
@@ -57,8 +57,8 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
 | `spell_bolt`, `spell_zone` | Cantrip entities | **Not saved**; vanilla entity sync only. |
 
 - **Definition sync channels (Heddle, `< 64 KiB` guidance):** Three channels (`cantrip:parts`, `cantrip:pairs`, `cantrip:curios`) sent on join and `/reload`.
-- **Network payloads (version `3`):** Client→Server: `cantrip:cast`, `cantrip:select`, `cantrip:release`, `cantrip:station`. Server→Client: `cantrip:cast_answer`, `cantrip:charges`, `cantrip:loadout`, `cantrip:dropped` (at most 1/s), `cantrip:preview`.
-- **Configs:** `config/cantrip-server.toml` (budgets, caps, `hits_per_target_tick`, `combat_linger`, `cast_buffer`, summon cap, creative casting, `rounding`, `break_*`, `physical_ceiling`, `physical_elements`, `resistance_floor`/`ceiling`) and `config/cantrip-client.toml` (HUD position & scale).
+- **Network payloads (version `4`):** Client→Server: `cantrip:cast`, `cantrip:select`, `cantrip:release`, `cantrip:station`. Server→Client: `cantrip:cast_answer`, `cantrip:charges`, `cantrip:loadout`, `cantrip:dropped` (at most 1/s), `cantrip:preview`.
+- **Configs:** `config/cantrip-server.toml` (budgets, caps, `hits_per_target_tick`, `combat_linger`, `cast_buffer`, summon cap, creative casting, `rounding`, `break_*`, `physical_ceiling`, `physical_elements`, `resistance_floor`/`ceiling`) and `config/cantrip-client.toml` (HUD position & scale, `bolts_at_once`).
 
 ## Public API & Suite Boundaries
 

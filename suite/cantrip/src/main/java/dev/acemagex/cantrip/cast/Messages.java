@@ -216,7 +216,7 @@ public final class Messages {
     }
 
     public static void register(final RegisterPayloadHandlersEvent e, final Casting casting) {
-        final PayloadRegistrar r = e.registrar("3");
+        final PayloadRegistrar r = e.registrar("4");
         r.playToServer(CastRequest.TYPE, CastRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) casting.request(p, m); });
         r.playToServer(SelectRequest.TYPE, SelectRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) casting.select(p, m.slot()); });
         r.playToServer(ReleaseRequest.TYPE, ReleaseRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) casting.release(p, m.press()); });

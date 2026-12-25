@@ -22,7 +22,7 @@ Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`
 
 - **Data loaders & forms:** `DataReaderTest`, `DefinitionsLoaderTest` (a file that is not JSON), `EnemyDataTest`, `LookTest` (whose sound and effect a spell shows), `FormsTest`, `CodexTest` (all 21 data kinds, transitive refusal on broken references).
 - **What a pack writes & what a player reads:** `MakeSettingsTest` (the settings of the five making outcomes), `LangTest` (every text the code asks for is in `en_us.json`).
-- **Rules engine & enemy rules:** `EngineRulesTest`, `EnemyRulesTest`, `PlayableRulesTest`, `HeldSpellTest`, `HeldCountTest`, `HandCountTest`, `KeepingTest`, `LandedTest` (whom a landing is shown on), `ShownTest` (which resistance displays run, and when), `KeptPressesTest`.
+- **Rules engine & enemy rules:** `EngineRulesTest`, `EnemyRulesTest`, `PlayableRulesTest`, `HeldSpellTest`, `HeldCountTest`, `HandCountTest`, `BoltLeadTest` (a bolt drawn at the press and the server's that comes after it), `KeepingTest`, `LandedTest` (whom a landing is shown on), `ShownTest` (which resistance displays run, and when), `KeptPressesTest`.
 - **Balance & ceiling verification:** `SliceFiguresTest` and `RandomLoadoutTest` simulate 2,000+ seeded staves over the built-in vertical slice and enforce deterministic oracle outputs, runaway ceilings, CC clarity limits, and 10 negative controls (see [slice-and-roadmap.md](slice-and-roadmap.md)).
 
 ## 2. Mutants, Schemas & Balance Audits
