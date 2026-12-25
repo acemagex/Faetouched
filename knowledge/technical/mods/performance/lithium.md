@@ -3,7 +3,7 @@ title: Lithium
 summary: Free and open-source game-logic optimisation mod with many performance improvements.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/lithium.properties
 ---
@@ -32,7 +32,7 @@ No pack-specific role decided yet.
 
 ## Integration points
 
-- None found.
+- **Solid entity parts are walked through.** NeoForge's `PartEntity` boxes sit in no entity section, and Lithium's collision mixins (`mixin.entity.collisions.movement` and `.intersection`) look for solid entities in the sections only. An entity that overrides `canCollideWith` still gets the game's own search, parts included. So a mod's solid parts hold up nothing else in the pack, though its rows on a bare server pass: run such a row once with Lithium added. Read in the jar on 2026-12-24, not tried in a game.
 
 ## Test pack
 

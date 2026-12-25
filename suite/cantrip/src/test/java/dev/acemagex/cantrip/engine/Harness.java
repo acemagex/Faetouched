@@ -164,14 +164,15 @@ public final class Harness {
         }
 
         /** Every living stand but the shooter (its allies are in the way like anything else) whose centre lies within
-         *  {@code half} of the ray from {@code from} along {@code dir}, ahead of it and within range, nearest first. */
-        private List<Stand> along(final Vec3 from, final Vec3 dir, final double range, final double half, final UUID shooter) {
+         *  {@code half} of the ray from {@code from} along {@code dir}, there or ahead of it and within range, nearest first; none
+         *  of those it passes. */
+        private List<Stand> along(final Vec3 from, final Vec3 dir, final double range, final double half, final UUID shooter, final Set<UUID> passes) {
             final List<Stand> out = new ArrayList<>();
             for (final Stand s : stands.values()) {
-                if (!s.alive() || s.id.equals(shooter)) continue;
+                if (!s.alive() || s.id.equals(shooter) || passes.contains(s.id)) continue;
                 final Vec3 rel = s.pos.subtract(from);
                 final double t = rel.dot(dir);
-                if (t <= 0 || t > range) continue;
+                if (t < 0 || t > range) continue;
                 final double off = rel.subtract(dir.scale(t)).length();
                 if (off <= half) out.add(s);
             }
@@ -193,7 +194,7 @@ public final class Harness {
                 case LINE -> {
                     if (aim.isEmpty()) return;
                     final Vec3 dir = aim.get().subtract(from).normalize();
-                    final List<UUID> hits = along(from, dir, d.range(), d.radiusOrWidth() / 2 + 0.3, d.caster()).stream().map(s -> s.id).toList();
+                    final List<UUID> hits = along(from, dir, d.range(), d.radiusOrWidth() / 2 + 0.3, d.caster(), d.passes()).stream().map(s -> s.id).toList();
                     landed.accept(new Landing(0, hits, from.add(dir.scale(d.range()))));
                 }
                 case BOLT -> {
@@ -204,7 +205,7 @@ public final class Harness {
                         final double deg = (i - (d.count() - 1) / 2.0) * d.spread();
                         final double rad = Math.toRadians(deg);
                         final Vec3 dir = new Vec3(base.x * Math.cos(rad) - base.z * Math.sin(rad), 0, base.x * Math.sin(rad) + base.z * Math.cos(rad)).normalize();
-                        final List<Stand> hit = along(from, dir, d.range(), 0.6, d.caster());
+                        final List<Stand> hit = along(from, dir, d.range(), 0.6, d.caster(), d.passes());
                         final List<UUID> ids = hit.stream().limit(1L + d.pierce()).map(s -> s.id).toList();
                         landed.accept(new Landing(i, ids, ids.isEmpty() ? from.add(dir.scale(d.range())) : stands.get(ids.get(0)).pos));
                     }
