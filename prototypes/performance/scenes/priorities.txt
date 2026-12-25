@@ -1,0 +1,280 @@
+# Thread priorities over new land, five states in turn: as the pack has them (today), C2ME's workers raised (land), what ModernFix lowers put
+# back (game), Flywheel's helpers raised (helpers), and all of it (all). Beside twelve busy threads, then eight, then none. About 12 minutes.
+#   node load.js 12,8 16 --when <work>/client/perf.marker -- node run.js <label> scenes/priorities.txt --world base --minutes 14
+#   node alternate.js <label> --a p12-today --b p12-all, and so on for each pair; node stops.js <label> for the longest stops
+# spark's background profiler is off all the time: its stops would cover the rest. Written by make-priorities.js: change it there.
+marker off
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 5
+cmd spark profiler cancel
+sleep 2
+forward on
+sprint on
+measure warm 15
+marker on
+sleep 3
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-today 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-land 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-game 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p12-helpers 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p12-all 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p12-all 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p12-helpers 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-game 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-land 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-today 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p12-all 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p12-helpers 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-game 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-land 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-today 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-today 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-land 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p12-game 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p12-helpers 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p12-all 10
+marker off
+sleep 3
+marker on
+sleep 3
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-today 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-land 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-game 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p8-helpers 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p8-all 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p8-all 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p8-helpers 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-game 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-land 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-today 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p8-all 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p8-helpers 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-game 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-land 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-today 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-today 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-land 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p8-game 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p8-helpers 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p8-all 10
+marker off
+sleep 5
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p0-today 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p0-land 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p0-game 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p0-helpers 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p0-all 10
+priority 5 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 7 Flywheel Task Executor
+measure p0-all 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 7 Flywheel Task Executor
+measure p0-helpers 10
+priority 4 c2me-worker
+priority 8 Server thread
+priority 5 Worker-Main
+priority 3 Flywheel Task Executor
+measure p0-game 10
+priority 5 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p0-land 10
+priority 4 c2me-worker
+priority 4 Server thread
+priority 4 Worker-Main
+priority 3 Flywheel Task Executor
+measure p0-today 10
+forward off
+sprint off
+sleep 2
+quit

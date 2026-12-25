@@ -1,9 +1,9 @@
 ---
 title: "Stint (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Stint (0.13.2): tin vein sequences, block protection checks, and Cantrip broken staff hook."
+summary: "Faetouched pack integration notes for Stint (0.16.0): tin vein sequences, block protection checks, and Cantrip broken staff hook."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/stint/gradle.properties
   - minecraft/kubejs/data/faetouched/stint/**
@@ -13,7 +13,7 @@ depends_on:
 
 # Stint (Pack Integration)
 
-Stint (`stint`, package `dev.acemagex.stint`, version `0.13.2`, requiring Heddle `>= 0.21.0`) is the suite's library for in-world physical crafting and gathering sequences. System mods such as [Trellis](suite-trellis.md) depend on `dev.acemagex.stint.api`, while tiered ore mining runs purely through Faetouched datapacks on Stint's built-in step types.
+Stint (`stint`, package `dev.acemagex.stint`, version `0.16.0`, requiring Heddle `>= 0.21.0`) is the suite's library for in-world physical crafting and gathering sequences. System mods such as [Trellis](suite-trellis.md) depend on `dev.acemagex.stint.api`, while tiered ore mining runs purely through Faetouched datapacks on Stint's built-in step types.
 
 > **Canonical standalone technical docs:** [suite/stint/docs/index.md](../../../suite/stint/docs/index.md) ([README](../../../suite/stint/README.md)).
 > **Historical Phase 2b contract & build diary:** [archive/apis/suite-stint-legacy.md](../../archive/apis/suite-stint-legacy.md), [archive/suite-v1-mods/stint.md](../../archive/suite-v1-mods/stint.md), and deprecated [archive/apis/suite-first-vein-stint.md](../../archive/apis/suite-first-vein-stint.md).
@@ -23,7 +23,7 @@ Stint (`stint`, package `dev.acemagex.stint`, version `0.13.2`, requiring Heddle
 | Area | Canonical Docs |
 |---|---|
 | Core & mechanics | [architecture.md](../../../suite/stint/docs/architecture.md), [veins.md](../../../suite/stint/docs/veins.md), [carving-and-tracing.md](../../../suite/stint/docs/carving-and-tracing.md), [pattern-editor.md](../../../suite/stint/docs/pattern-editor.md), [woodcutting-and-roadmap.md](../../../suite/stint/docs/woodcutting-and-roadmap.md) |
-| Data formats & tests | [data-formats-targets-and-sequences.md](../../../suite/stint/docs/data-formats-targets-and-sequences.md), [data-formats-veins-core.md](../../../suite/stint/docs/data-formats-veins-core.md), [data-formats-veins-order.md](../../../suite/stint/docs/data-formats-veins-order.md), [data-formats-carving-and-patterns.md](../../../suite/stint/docs/data-formats-carving-and-patterns.md), [typings.md](../../../suite/stint/docs/typings.md), [testing.md](../../../suite/stint/docs/testing.md) |
+| Data formats & tests | [data-formats-targets-and-sequences.md](../../../suite/stint/docs/data-formats-targets-and-sequences.md), [data-formats-crafts.md](../../../suite/stint/docs/data-formats-crafts.md), [data-formats-veins-core.md](../../../suite/stint/docs/data-formats-veins-core.md), [data-formats-veins-order.md](../../../suite/stint/docs/data-formats-veins-order.md), [data-formats-carving-and-patterns.md](../../../suite/stint/docs/data-formats-carving-and-patterns.md), [typings.md](../../../suite/stint/docs/typings.md), [testing.md](../../../suite/stint/docs/testing.md) |
 
 ## Faetouched Pack Integration Notes
 

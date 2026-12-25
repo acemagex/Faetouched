@@ -54,6 +54,13 @@ class RecallRulesTest {
     }
 
     @Test
+    void aFramesTimeKeepsItsPartialTickInAnOldWorld() {
+        assertEquals(20000001.5, Recall.time(20_000_001L, 0.5F), 0, "about 11 days of play: exact, not to the nearest 2 ticks");
+        // a flash that ends at 20,000,004 is still lit half a tick before (the old sum rounded up to its end: dark)
+        assertEquals(0, Recall.litAt(Recall.time(20_000_003L, 0.5F), 19_999_994L, 1, 10, 6));
+    }
+
+    @Test
     void anAnswerIsJudgedOnItsFaceOrWithinTheRadius() {
         final Anchor.Face notch = new Anchor.Face(BlockPos.ZERO, Direction.UP, 0.5F, 0.5F);
         final Anchor.Face near = new Anchor.Face(BlockPos.ZERO, Direction.UP, 0.75F, 0.5F);   // 0.25 away

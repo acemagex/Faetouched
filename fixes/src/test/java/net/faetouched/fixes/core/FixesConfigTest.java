@@ -33,6 +33,15 @@ class FixesConfigTest {
         assertFalse(FixesConfig.load(dir, FIXES).isEnabled("a_fix"));
     }
 
+    /** Windows PowerShell 5.1 starts a UTF-8 file with a byte-order mark: the first line must still count. */
+    @Test
+    void aFileThatStartsWithAByteOrderMarkTurnsItsFirstFixOff(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve(FixesConfig.FILE_NAME), (char) 0xFEFF + "a_fix=false\n");
+        FixesConfig c = FixesConfig.load(dir, FIXES);
+        assertFalse(c.isEnabled("a_fix"), c.warnings().toString());
+        assertTrue(c.warnings().isEmpty(), c.warnings().toString());
+    }
+
     @Test
     void aSystemPropertyOverridesTheFileEitherWay() {
         FixesConfig fileOff = FixesConfig.parse("a_fix=false\n", FIXES);

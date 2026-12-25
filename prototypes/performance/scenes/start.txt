@@ -1,0 +1,20 @@
+# The start of the game, then of a new world, then of a made one. --world base; for the shares by mod add
+# --jvm -XX:StartFlightRecording=settings=profile,filename=perf-start.jfr
+phase menu
+sleep 5
+phase newworld
+world perf_new 777
+waitworld
+phase newworld-in
+sleep 30
+state new
+leave
+sleep 8
+phase open
+open base
+waitworld
+phase open-in
+sleep 30
+state open
+gc start
+quit
