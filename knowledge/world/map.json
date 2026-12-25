@@ -1527,7 +1527,7 @@
       "summary": "File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/mob-export.js",
@@ -1548,7 +1548,7 @@
       "summary": "Installing Blockbench and the MCP plugin, navigating tool quirks, running isolated profile copies, and sharing the editor safely across agents and humans.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         ".mcp.json",
@@ -1568,7 +1568,7 @@
       "summary": "Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/cascadeur-rig-audit.py",
@@ -1600,7 +1600,7 @@
       "summary": "Sparse 2-pass AutoPosing, articulated foot beats, 4-stride AutoPhysics baking, one-shot moves and overlays, and GeckoLib 4.9.6 export via mob-export.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/gltf-to-geckolib.js",
@@ -1625,7 +1625,7 @@
       "summary": "Installing Cascadeur 2026.3.2 with CLI/MCP control, exporting AutoPosing-ready .glb rigs from .bbmodel, and building calibrated walk/jog/sprint biped rigs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/bbmodel-to-cascadeur-gltf.js",
