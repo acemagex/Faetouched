@@ -1,6 +1,6 @@
 // An editor's part of the dev server. For an editor at /__garden:
 //   GET  /__garden            what the page needs, in the editor's own form
-//   POST /__garden/save       { changes }   writes them all, or none and says why
+//   POST /__garden/save       { changes }   writes them all, or none and says why; with live: true, for a save at each edit
 //   GET  /__garden/saves      the last saves, and what taking each back would write
 //   POST /__garden/take-back  { id }        puts back what that save replaced
 // Only the page itself may post, at this computer's own address: another site open in the browser could reach it too.
@@ -43,7 +43,7 @@ const isOwn = (headers: { host?: string; origin?: string; 'content-type'?: strin
 export function editorHandler({ at, desk, load, saved, more }: EditorServer): Connect.NextHandleFunction {
   // After taking back, the page reads everything again by itself.
   const posts: Record<string, { run(body: Record<string, unknown>): SaveAnswer; then(): object }> = {
-    [`${at}/save`]: { run: (body) => saveFiles(desk, body.changes), then: saved },
+    [`${at}/save`]: { run: (body) => saveFiles(desk, body.changes, body.live === true), then: saved },
     [`${at}/take-back`]: { run: (body) => takeBack(desk, body.id), then: () => ({}) },
   }
   const gets: Record<string, () => object> = { [at]: load, [`${at}/saves`]: () => ({ ok: true, saves: keptSaves(desk) }) satisfies SavesReply }
