@@ -14,8 +14,11 @@ import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 import com.mojang.datafixers.util.Either;
+import dev.worldgen.lithostitched.api.worldgen.biomeinjector.BiomeInjector;
 import net.faetouched.fixes.core.FixSwitches;
 import net.faetouched.fixes.core.VerifyCounter;
+import net.minecraft.util.InclusiveRange;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,6 +61,13 @@ public final class ParameterOrder {
     private static volatile boolean warned;
 
     private ParameterOrder() {
+    }
+
+    /** A map that knows its fixed order, for whoever walks its conditions another way ({@link LeanLookup}). */
+    public interface Holder {
+
+        /** The entries in the fixed order, or null when the map keeps Lithostitched's. */
+        Ordered<Either<BiomeInjector.ClimateParameter, DensityFunction>, InclusiveRange<Double>> faetouched_fixes$ordered();
     }
 
     /** Whether {@code matches}, now, walks the fixed order: always, except in verify mode outside the ordered pass. */
