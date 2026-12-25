@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code stint:set_props}' {@code sounding} (0.15.0): the ideal places are hidden flaws, and a tap on the rock answers with
+ * {@code stint:set_props}' and {@code stint:sound}'s {@code sounding} (0.15.0): the ideal places are hidden flaws, and a tap on the rock answers with
  * how far it landed from the nearest one no prop has taken, as a sound and a little dust. The answer is a band and nothing
  * finer, and it is all a client is ever sent: the places stay in the record's state on the server.
  */
@@ -58,8 +58,8 @@ public final class Sounding {
             new Band(Double.MAX_VALUE, VeinSounds.RING, 1.4F, 0, false, false), 6);
 
     static Settings read(final JsonElement e, final StepSettings in) {
-        final String type = "stint:set_props sounding";
-        if (!e.isJsonObject()) throw new IllegalArgumentException("stint:set_props: \"sounding\" is an object ({} for its defaults)");
+        final String type = "sounding";
+        if (!e.isJsonObject()) throw new IllegalArgumentException("\"sounding\" is an object ({} for its defaults)");
         final Json j = new Json(type, e.getAsJsonObject(), in.rules());
         j.only(KEYS);
         final List<Band> bands = new ArrayList<>();
@@ -95,7 +95,7 @@ public final class Sounding {
     }
 
     private static ResourceLocation sound(final Json k) {
-        return k.id("sound").orElseThrow(() -> new IllegalArgumentException("stint:set_props sounding: an answer names its \"sound\""));
+        return k.id("sound").orElseThrow(() -> new IllegalArgumentException("sounding: an answer names its \"sound\""));
     }
 
     /**
@@ -135,18 +135,17 @@ public final class Sounding {
         return false;
     }
 
-    /** A tap answered: played and shown to everyone near, from the server. */
-    static void tap(final StepContext<SetProps.Settings, SetProps.State> ctx, final SetProps.Place p) {
-        final Settings s = ctx.settings().sounding().orElseThrow();
+    /** A tap answered: played and shown to everyone near, from the server; false for one that gets no answer. */
+    static boolean tap(final StepContext<?, ?> ctx, final Settings s, final int grid, final List<Anchor.Face> flaws, final List<Integer> taken, final SetProps.Place p) {
         final ServerPlayer player = ctx.player().orElse(null);
-        if (player == null || !(p.u() >= 0 && p.u() <= 1 && p.v() >= 0 && p.v() <= 1)) return;
+        if (player == null || !(p.u() >= 0 && p.u() <= 1 && p.v() >= 0 && p.v() <= 1)) return false;
         final Set<BlockPos> members = new java.util.HashSet<>(VeinFaces.members(ctx));
         final Predicate<BlockPos> full = VeinFaces.full(ctx.level());
-        if (!members.contains(p.pos()) || !VeinFaces.exposed(members, full, p.pos(), p.face())) return;
-        if (tooSoon(player.getUUID(), ctx.now(), s.everyTicks())) return;
+        if (!members.contains(p.pos()) || !VeinFaces.exposed(members, full, p.pos(), p.face())) return false;
+        if (tooSoon(player.getUUID(), ctx.now(), s.everyTicks())) return false;
         ctx.touch();
         final Vec3 at = new Anchor.Face(p.pos(), p.face(), p.u(), p.v()).world();
-        final Band b = answer(s, ctx.state().ideals(), ctx.state().taken(), judged(p.pos(), p.face(), p.u(), p.v(), ctx.settings().grid()), f -> VeinFaces.exposed(members, full, f.pos(), f.face()));
+        final Band b = answer(s, flaws, taken, judged(p.pos(), p.face(), p.u(), p.v(), grid), f -> VeinFaces.exposed(members, full, f.pos(), f.face()));
         final Vec3 out = at.add(p.face().getStepX() * 0.05, p.face().getStepY() * 0.05, p.face().getStepZ() * 0.05);
         BuiltInRegistries.SOUND_EVENT.getOptional(b.sound()).ifPresent(snd -> ctx.level().playSound(null, at.x, at.y, at.z, snd, SoundSource.BLOCKS, 1F, b.pitch()));
         final BlockState rock = ctx.level().getBlockState(p.pos());
@@ -154,6 +153,7 @@ public final class Sounding {
         else ctx.level().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, rock), out.x, out.y, out.z, b.dust(), 0.03, 0.03, 0.03, 0.02);
         if (b.runs()) ctx.level().sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, rock), out.x, out.y, out.z, b.dust(), 0.06, 0.02, 0.06, 0);
         if (dev.acemagex.stint.Stint.TEST) TEST_HEARD.add(ctx.record().identity().asKey() + " " + b.sound() + " " + b.pitch());
+        return true;
     }
 
     /** Test only: the answers given, "<identity key> <sound> <pitch>"; filled only under the test switch. */

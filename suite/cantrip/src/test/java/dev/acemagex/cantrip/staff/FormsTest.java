@@ -96,6 +96,11 @@ class FormsTest {
         assertEquals(PairWords.of(defs), PairWords.STREAM_CODEC.decode(b));
         CurioParts.STREAM_CODEC.encode(b, CurioParts.of(defs));
         assertEquals(CurioParts.of(defs), CurioParts.STREAM_CODEC.decode(b));
+        final MadeParts made = MadeParts.of(defs);
+        assertEquals(List.of(defs.spells().size(), defs.frames().size(), defs.woods().size(), defs.enchantments().size()),
+                List.of(made.cuts().size(), made.frames().size(), made.woods().size(), made.enchantments().size()));
+        MadeParts.STREAM_CODEC.encode(b, made);
+        assertEquals(made, MadeParts.STREAM_CODEC.decode(b));
         assertEquals(0, b.readableBytes());
     }
 

@@ -21,17 +21,17 @@
 
 - `suite/tendon/docs/index.md` (router, 2 KB): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance. [covers: suite/tendon/src/**, suite/tendon/schemas/**]
 
-- `suite/stint/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Stint (0.17.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
+- `suite/stint/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Stint (0.23.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
 
 - `suite/qualia/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Qualia (0.11.2), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**]
 
 - `suite/lode/docs/index.md` (router, 1 KB): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods. [covers: suite/lode/gradle.properties, suite/lode/src/main/java/dev/acemagex/lode/api/**]
 
-- `suite/knack/docs/index.md` (router, 2 KB): Canonical standalone technical documentation for Knack (0.4.3), data-driven tool abilities with unused-right-click activation. [covers: suite/knack/gradle.properties, suite/knack/src/main/java/dev/acemagex/knack/api/**]
+- `suite/knack/docs/index.md` (router, 2 KB): Canonical standalone technical documentation for Knack (0.4.4), data-driven tool abilities with unused-right-click activation. [covers: suite/knack/gradle.properties, suite/knack/src/main/java/dev/acemagex/knack/api/**]
 
-- `suite/heddle/docs/index.md` (router, 5 KB): Canonical standalone technical documentation for Heddle (0.26.0), the shared library beneath the systems suite. [covers: suite/heddle/gradle.properties, suite/heddle/src/main/java/dev/acemagex/heddle/api/**]
+- `suite/heddle/docs/index.md` (router, 5 KB): Canonical standalone technical documentation for Heddle (0.26.4), the shared library beneath the systems suite. [covers: suite/heddle/gradle.properties, suite/heddle/src/main/java/dev/acemagex/heddle/api/**]
 
-- `suite/cantrip/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Cantrip (0.11.1), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**]
+- `suite/cantrip/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Cantrip (0.12.0), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**]
 
 ## Decisions Router
 
@@ -39,23 +39,23 @@
 
 ## Faetouched Fixes Router
 
-- `fixes/docs/index.md` (router, 6 KB): Router and status matrix for Faetouched Fixes (1.25.2): 18 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
+- `fixes/docs/index.md` (router, 6 KB): Router and status matrix for Faetouched Fixes (1.26.0): 18 active fixes, 7 for Immersive Portals, 1 dormant and 3 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
-- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 4 KB): Faetouched pack integration notes for Cantrip (0.11.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js]
+- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 4 KB): Faetouched pack integration notes for Cantrip (0.12.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js]
 
 - `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 4 KB): How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
 
-- `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 5 KB): Faetouched pack integration notes for Heddle (0.26.0), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md]
+- `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 5 KB): Faetouched pack integration notes for Heddle (0.26.4), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md]
 
-- `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3 KB): Faetouched pack integration notes for Knack (0.4.3): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**]
+- `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3 KB): Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**]
 
 - `knowledge/technical/suite-bridges/suite-lode.md` (reference, 3 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...]
 
 - `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 4 KB): Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
 
-- `knowledge/technical/suite-bridges/suite-stint.md` (reference, 5 KB): Faetouched pack integration notes for Stint (0.17.0): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**]
+- `knowledge/technical/suite-bridges/suite-stint.md` (reference, 5 KB): Faetouched pack integration notes for Stint (0.23.0): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**]
 
 - `knowledge/technical/suite-bridges/suite-tendon.md` (reference, 3 KB): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes. [covers: suite/tendon/gradle.properties, minecraft/kubejs/assets/faetouched/tendon/**]
 

@@ -7,7 +7,7 @@
     },
     {
       "name": "carve-wet-member",
-      "says": "a waterlogged block chipped away leaves the target with its water still there, and the stint goes on (0.16.1)",
+      "says": "a waterlogged block chipped away leaves the target with its water still there, and the stint goes on (0.16.2)",
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
     },
     {
@@ -431,13 +431,33 @@
       "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
     },
     {
+      "name": "sound-flaw-secret",
+      "says": "no client is sent where a sounding step's flaw is",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-blow-after-a-tap",
+      "says": "a sounding step takes no blow until a tap has been answered since the target was taken up, so the click that took it up cannot run on into it",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-blow-on-an-open-face",
+      "says": "a sounding step takes no blow on a covered face",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-flaws-differ",
+      "says": "targets of one shape hide their flaw in different places, and a target keeps its own through a player leaving and another taking over",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
       "name": "pays-with-its-target",
-      "says": "while a stint that harvests nothing pays, an outcome may take its target for the player paid, and for nobody else (0.17.0)",
+      "says": "while a stint that harvests nothing pays, an outcome may take its target for the player paid, and for nobody else (0.23.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
     },
     {
       "name": "unpaid-is-not-over",
-      "says": "a stint whose own pay could not be taken gives nothing, keeps what was laid in and waits for the next touch (0.17.0)",
+      "says": "a stint whose own pay could not be taken gives nothing, keeps what was laid in and waits for the next touch (0.23.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     }
   ]

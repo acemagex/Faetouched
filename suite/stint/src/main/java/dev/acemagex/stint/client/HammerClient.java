@@ -110,7 +110,7 @@ public final class HammerClient implements SceneListener {
     }
 
     /**
-     * Where a blow takes a prop: close round where it stands on its face; 0.17.0: one with a shape of its own on that, posed as
+     * Where a blow takes a prop: close round where it stands on its face; 0.23.0: one with a shape of its own on that, posed as
      * the prop is, as Heddle has a prop's shape (a wedge in a trunk's bark, off its block's face). None for a prop of another
      * mod's at a free point, which Heddle picks nothing on.
      */

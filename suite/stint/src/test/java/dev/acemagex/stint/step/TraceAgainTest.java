@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** 0.17.0: a trace whose source goes by where the player stands, taken up again: drawn afresh until some of it is traced, and what is traced never lost. */
+/** 0.23.0: a trace whose source goes by where the player stands, taken up again: drawn afresh until some of it is traced, and what is traced never lost. */
 class TraceAgainTest {
 
     private static final ResourceLocation SOURCE = ResourceLocation.parse("mypack:from_here");

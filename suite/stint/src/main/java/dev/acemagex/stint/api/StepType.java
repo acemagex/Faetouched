@@ -158,7 +158,7 @@ public interface StepType<S, T, A> {
     }
 
     /**
-     * What other mods may read of a step in this state, as small named figures (Stint 0.17.0): which side a cut is on, how
+     * What other mods may read of a step in this state, as small named figures (Stint 0.23.0): which side a cut is on, how
      * much of a hinge is left. Read through {@link StepView#numbers()}, worked out when asked for. None by default.
      */
     default java.util.Map<String, Double> numbers(final S settings, final T state) {
