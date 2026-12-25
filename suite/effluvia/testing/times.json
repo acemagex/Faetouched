@@ -1,0 +1,6 @@
+[
+  { "id": "effluvia-ticktime", "cmd": "effluvia test ticktime 400 effluvia put effluvia_test:rising 48", "waitFor": "\\[effluvia-test\\] ticktime ok", "failOn": "\\[effluvia-test\\] ticktime FAIL", "timeoutMin": 5 },
+  { "id": "effluvia-tablecost", "cmd": "effluvia test tablecost", "waitFor": "\\[effluvia-test\\] tablecost ok", "failOn": "\\[effluvia-test\\] tablecost FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-cost", "cmd": "effluvia test cost effluvia:test_sinking", "waitFor": "\\[effluvia-test\\] cost ok", "failOn": "\\[effluvia-test\\] cost FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-cost-light", "cmd": "effluvia test cost effluvia:test_rising", "waitFor": "\\[effluvia-test\\] cost ok", "failOn": "\\[effluvia-test\\] cost FAIL", "timeoutMin": 2 }
+]
