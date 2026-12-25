@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "order": 20,
+  "gas": "effluvia_test:burning",
+  "with": [
+    {
+      "block": "minecraft:fire"
+    }
+  ],
+  "consume": "all",
+  "burst": {
+    "power_per_layer": 0.1,
+    "max_power": 1,
+    "breaks_blocks": false
+  }
+}

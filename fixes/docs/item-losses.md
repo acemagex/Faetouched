@@ -1,6 +1,6 @@
 ---
 title: "Fixes for Lost Items"
-summary: "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's chest boats and packages sent to a Bulk Fermenter."
+summary: "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's boats and packages sent to a Bulk Fermenter."
 kind: reference
 status: active
 updated: 2026-12-24
@@ -24,8 +24,14 @@ Faults that delete players' items without a crash or a line in the log. Items lo
 - **Problem:** `ChestBoatBOP` replaces the game's two save methods and writes only its wood. A chest boat of Biomes O' Plenty is empty after its chunk unloads, the world closes or it goes through a portal ([#2025](https://github.com/Glitchfiend/BiomesOPlenty/issues/2025), open).
 - **Fix:** at the end of both methods, the calls the game's own chest boat makes there (`addChestVehicleSaveData`, `readChestVehicleSaveData`). A loot table not opened yet is kept the same way.
 - **Without the fix again:** the boat ignores the saved contents, and its next save deletes them.
-- **Not mended:** the boats, with a chest or without, also forget that they are leashed.
 - **Remove when:** `theBoatAloneForgetsItsContents` fails: the mod then saves the contents itself.
+
+## `bop_boat_leash` (both sides)
+
+- **Targets:** `biomesoplenty 21.1.0.14`.
+- **Problem:** the save methods of `BoatBOP` and `ChestBoatBOP` also leave out the leash. A leashed boat is loose after its chunk unloads or the world closes, and the lead is gone.
+- **Fix:** at the end of both methods of both boats, the calls the game's own boat makes there (`writeLeashData`, `readLeashData`). What happens to the lead from then on is the game's own code.
+- **Remove when:** `theBoatAloneForgetsItsLeash` fails: the mod then saves the leash itself.
 
 ## `fermenter_packages` (both sides)
 
@@ -39,7 +45,7 @@ Faults that delete players' items without a crash or a line in the log. Items lo
 
 ## Showing a loss
 
-The fault mod ([development.md](development.md)) does in a real server what loses the items, and counts them: `-Dfaetouched.loss=chest_boat` on a bare server with Biomes O' Plenty, GlitchCore and TerraBlender, `fermenter` with Create and Create Diesel Generators. Its `LOSS` lines end in `LOST` or `KEPT`, or say `FAILED` (a package wrongly refused, or an error); turn the fix off with `-Dfaetouched.fixes.<id>=false` for the control.
+The fault mod ([development.md](development.md)) does in a real server what loses the items, and counts them: `-Dfaetouched.loss=chest_boat` or `boat_leash` on a bare server with Biomes O' Plenty, GlitchCore and TerraBlender, `fermenter` with Create and Create Diesel Generators. Its `LOSS` lines end in `LOST` or `KEPT`, or say `FAILED` (a package wrongly refused, or an error); the game's own boat in `boat_leash` must always be `KEPT`. Turn the fix off with `-Dfaetouched.fixes.<id>=false` for the control.
 
 ## Sources
 
