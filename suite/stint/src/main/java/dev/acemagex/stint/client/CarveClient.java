@@ -78,6 +78,8 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
     /** What this client knows of one open carve step. */
     private static final class Open {
         ClientRecord record;
+        /** The step's ID: a record's client half is told of every carve step it has. */
+        String step;
         int res;
         BlockPos origin;
         List<int[]> boxes = List.of();
@@ -173,13 +175,15 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         final String key = q.record().identity().asKey();
         final ClientStep step = q.step();
         if (step.state() != StepState.PENDING || step.shown().isEmpty()) {
-            close(key);
+            final Open other = open.get(key);
+            if (other != null && other.step.equals(step.id())) close(key);
             return;
         }
         final Minecraft mc = Minecraft.getInstance();
         final CompoundTag t = step.shown().get();
         final Open o = open.computeIfAbsent(key, k -> new Open());
         o.record = q.record();
+        o.step = step.id();
         o.mine = mc.player != null && q.record().holders().contains(mc.player.getUUID());
         o.res = t.getInt("res");
         o.removed = t.getLong("removed");

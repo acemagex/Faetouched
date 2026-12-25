@@ -201,7 +201,7 @@ final class Picker implements Picks {
      * the player's ray in the wrong world, and its answer would be the frame's last. What was found in the player's own
      * level stands meanwhile.
      */
-    private static boolean elsewhere() {
+    static boolean elsewhere() {
         final Minecraft mc = Minecraft.getInstance();
         return mc.player != null && mc.level != null && mc.level != mc.player.level();
     }
@@ -406,40 +406,73 @@ final class Picker implements Picks {
     void onMouse(final InputEvent.MouseButton.Pre e) {
         final Minecraft mc = Minecraft.getInstance();
         if (e.getAction() != InputConstants.PRESS || mc.screen != null) return;
-        if (mc.options.keyAttack.matchesMouse(e.getButton())) fresh[0] = true;
-        if (mc.options.keyUse.matchesMouse(e.getButton())) fresh[1] = true;
+        if (mc.options.keyAttack.matchesMouse(e.getButton())) down(PickButton.ATTACK);
+        if (mc.options.keyUse.matchesMouse(e.getButton())) down(PickButton.USE);
     }
 
     void onKey(final InputEvent.Key e) {
         final Minecraft mc = Minecraft.getInstance();
         if (e.getAction() != InputConstants.PRESS || mc.screen != null) return;
-        if (mc.options.keyAttack.matches(e.getKey(), e.getScanCode())) fresh[0] = true;
-        if (mc.options.keyUse.matches(e.getKey(), e.getScanCode())) fresh[1] = true;
+        if (mc.options.keyAttack.matches(e.getKey(), e.getScanCode())) down(PickButton.ATTACK);
+        if (mc.options.keyUse.matches(e.getKey(), e.getScanCode())) down(PickButton.USE);
+    }
+
+    /** What an event of a key is to the picker: a press, a repeat of the press a volume took, or none of a volume's. */
+    enum Press { NEW, REPEAT, OTHER }
+
+    /**
+     * Tells them apart. {@code fresh}: the key went down since its last event; {@code held}: a volume took its last press, and no
+     * tick has seen the key up since. A key that came up and went down again between two ticks is both, and is a press.
+     */
+    static Press press(final boolean fresh, final boolean held) {
+        if (fresh) return Press.NEW;
+        return held ? Press.REPEAT : Press.OTHER;
+    }
+
+    /** What this event of a button's key is. A press that finds the last one still held ends it first: the key came up in between, and no tick saw it. */
+    Press event(final PickButton button) {
+        final int b = button.ordinal();
+        final boolean held = taken[b] || (stroke != null && stroke.button == button);
+        final Press press = press(fresh[b], held);
+        fresh[b] = false;
+        if (press == Press.NEW && held) up(button);
+        return press;
+    }
+
+    /** A button's key went down. */
+    void down(final PickButton button) {
+        fresh[button.ordinal()] = true;
     }
 
     /** {@code InteractionKeyMappingTriggered}, at {@code HIGH}: a fresh press goes to the nearest volume under the crosshair taking that button; its repeats too. */
     void onInteraction(final InputEvent.InteractionKeyMappingTriggered e) {
         final PickButton button = e.isAttack() ? PickButton.ATTACK : e.isUseItem() ? PickButton.USE : null;
         if (button == null) return;
-        final int b = button.ordinal();
-        final boolean wasFresh = fresh[b];
-        fresh[b] = false;
+        final Press press = event(button);
         final Minecraft mc = Minecraft.getInstance();
-        if (taken[b] || (stroke != null && stroke.button == button)) {
+        if (press == Press.REPEAT) {
             cancelRepeat(e, mc);   // a repeat of a press a volume took: the volume's, wherever the crosshair is
             return;
         }
-        if (!wasFresh) return;
+        if (press == Press.OTHER) return;
         pick(1F);   // the tick re-picked the game's hit just before the key bindings; so do we
-        final Target t = pressable[b];
+        final Target t = pressable[button.ordinal()];
         if (t == null) return;
         if (button == PickButton.ATTACK && mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK && timed.claims(bh)) return;   // the beat first
-        e.setCanceled(true);
-        e.setSwingHand(button == PickButton.ATTACK);
-        if (button == PickButton.ATTACK && mc.gameMode != null && mc.gameMode.isDestroying()) mc.gameMode.stopDestroyBlock();
-        taken[b] = true;
+        press(t, button, () -> {
+            e.setCanceled(true);
+            e.setSwingHand(button == PickButton.ATTACK);
+            if (button == PickButton.ATTACK && mc.gameMode != null && mc.gameMode.isDestroying()) mc.gameMode.stopDestroyBlock();
+        });
+    }
+
+    /** A fresh press a volume took: {@code take} keeps it from the game, the key is the volume's own until it comes up, and a hold volume's stroke begins. */
+    void press(final Target t, final PickButton button, final Runnable take) {
         final long now = System.nanoTime();
         final PickSample first = sample(t, 0);
+        if (first.at().isEmpty()) return;   // no report can carry its point, and the server takes no press without one (0.26.3): the click stays the game's
+        take.run();
+        taken[button.ordinal()] = true;
         final int number = ++strokes;
         if (t.input.mode() == PickMode.HOLD) {
             endStroke(PickPhase.CANCEL);   // one held with the other button, if any: two are never open at once
@@ -455,12 +488,34 @@ final class Picker implements Picks {
         if (e.isAttack() && mc.gameMode != null && mc.gameMode.isDestroying()) mc.gameMode.stopDestroyBlock();
     }
 
-    /** Each client tick: a key that came up ends what it took (a held stroke releases); a screen that opened cancels a stroke. */
+    /** Each client tick: a screen that opened cancels a held stroke; a key that came up ends what it took (a held stroke releases). */
     void onTick() {
         final Minecraft mc = Minecraft.getInstance();
-        if (taken[0] && !mc.options.keyAttack.isDown()) up(PickButton.ATTACK);
-        if (taken[1] && !mc.options.keyUse.isDown()) up(PickButton.USE);
-        if (stroke != null && mc.screen != null) endStroke(PickPhase.CANCEL);
+        onTick(mc.screen != null, mc.options.keyAttack.isDown(), mc.options.keyUse.isDown());
+    }
+
+    void onTick(final boolean screen, final boolean attackDown, final boolean useDown) {
+        if (screen) endStroke(PickPhase.CANCEL);   // for a screen laid with no event, such as a mod's GUI layer
+        keys(attackDown, useDown);
+    }
+
+    /**
+     * A screen is opening (0.26.1). The keys are still as the player has them, and the game lifts every one right after,
+     * which is no release: one let go since the last tick releases, what is still held is cancelled.
+     */
+    void onScreen() {
+        final Minecraft mc = Minecraft.getInstance();
+        onScreen(mc.options.keyAttack.isDown(), mc.options.keyUse.isDown());
+    }
+
+    void onScreen(final boolean attackDown, final boolean useDown) {
+        keys(attackDown, useDown);
+        endStroke(PickPhase.CANCEL);
+    }
+
+    private void keys(final boolean attackDown, final boolean useDown) {
+        if (taken[0] && !attackDown) up(PickButton.ATTACK);
+        if (taken[1] && !useDown) up(PickButton.USE);
     }
 
     private void up(final PickButton button) {

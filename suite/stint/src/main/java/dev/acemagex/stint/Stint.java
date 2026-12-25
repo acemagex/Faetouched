@@ -102,6 +102,7 @@ public final class Stint {
         StintApi.install(new Services());
         // 0.7.0: the workpiece block, always; the test remains item only under the test switch
         dev.acemagex.stint.work.Workpiece.register(modBus);
+        dev.acemagex.stint.step.VeinSounds.register(modBus);
         dev.acemagex.stint.work.HalfWorked.register(modBus);
         dev.acemagex.stint.pattern.PatternServer.register(modBus, container);
         if (TEST) {
@@ -163,7 +164,7 @@ public final class Stint {
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> {
             final Sender s = sender;
-            if (s != null && e.getEntity() instanceof ServerPlayer p) s.forgetPlayer(p);
+            if (s != null && e.getEntity() instanceof ServerPlayer p) s.moved(p);
         });
         // a chunk loading may come from a worker thread: the engine only notes it, and acts at the next tick
         NeoForge.EVENT_BUS.addListener(ChunkEvent.Load.class, e -> {

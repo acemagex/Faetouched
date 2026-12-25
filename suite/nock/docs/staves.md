@@ -79,7 +79,9 @@ A bow **bends evenly** from a trueness of 90%, **a little unevenly** from 65%, a
 
 ## Pages in EMI
 
-`compat/emi/client/` is loaded by EMI alone. It adds a tab for bow making (carving, tillering, stringing) and one for fletching, each with its workstation. A page shows what goes in, the knife where one is needed, what comes of it in its three grades one after the other, and in a few words what the hands do. A rough bow and a tillered one are one item, and each leads to its own page.
+`compat/emi/client/` is loaded by EMI alone. It adds a tab for bow making (carving, tillering, stringing) and one for fletching, whose workstation is the fletching table. A page shows what goes in, the knife and the tillering stick where they are needed (a stave is carved on the ground, so its page has no stick), what comes of it in its three grades one after the other, and in a few words what the hands do. A rough bow and a tillered one are one item, and each leads to its own page.
+
+EMI writes a repair page for each thing that wears, also where the game refuses it. The plugin takes out two of the longbow's: the crafting grid's, since two longbows make nothing there, and the grindstone's, which uses one up and mends nothing. The anvil's stays: it joins two and keeps the first one's shot.
 
 Everything that may be a part of an arrow has a page of EMI's own information kind, which says what it does as that part. Parts that do the same share a page, so a pack's hundred kinds of planks have one. The figures are the data maps' own.
 

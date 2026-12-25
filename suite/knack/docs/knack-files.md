@@ -3,7 +3,7 @@ title: "Knack Data Formats: Knacks & Tool Types"
 summary: "Schema-validated JSON formats for data/<ns>/knack/knack/ and data/<ns>/knack/tool_type/ files, slots, and activation costs."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-25
 covers:
   - suite/knack/schemas/knack.schema.json
   - suite/knack/schemas/tool_type.schema.json
@@ -56,6 +56,8 @@ It declares the knack `<namespace>:<path>`: one behaviour (Java, from a mod) wit
   ]
 }
 ```
+
+**A tag in a rule's own vanilla predicate** (`"items": "#mypack:picks"` in a `match_tool`) is known from a server's first start (since 0.4.4). A misspelled tag is not refused: it counts as an empty one, and the game names it in its log.
 
 **Refused when it loads** (the log line names the knack): text that is not JSON; an empty `name` or an empty `cost` list; no `behaviour`, or one nobody registered (the line lists the registered ones); an unknown key; `settings` that are not an object or that the behaviour refuses; a `cost.when` the behaviour does not take, or two costs with one `when`; a `cost.amount` that does not read; a sound or cue key the behaviour does not name, a sound event that does not exist, a colour that does not read; `on_activate` on a behaviour that is never activated; the namespaces `minecraft` and `knack`.
 
