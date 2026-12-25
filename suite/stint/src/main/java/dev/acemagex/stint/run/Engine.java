@@ -594,7 +594,7 @@ public final class Engine implements Stints, StintRecords {
 
     /** What a touch answers when the stint ended inside it: that it failed (0.9.0), or the record as it was. */
     private StintStart gone(final Rec r, final SequenceFile seq, final int failedIn) {
-        return failures == failedIn ? new StintStart.Resumed(Views.of(r, seq, Set.of(), List.of())) : new StintStart.Refused(lastFailure);
+        return failures == failedIn ? new StintStart.Resumed(Views.of(r, seq, Set.of(), List.of(), i -> stroke(r, seq, i))) : new StintStart.Refused(lastFailure);
     }
 
     private final Set<String> mismatchLogged = new java.util.HashSet<>();
@@ -714,7 +714,7 @@ public final class Engine implements Stints, StintRecords {
             return new StintStart.Begun(view(r));
         }
         // 0.9.0: a stint that failed while it began did not begin; one that completed at once did
-        return failedIn == failures ? new StintStart.Begun(Views.of(r, seq, Set.of(), List.of())) : new StintStart.Refused(lastFailure);
+        return failedIn == failures ? new StintStart.Begun(Views.of(r, seq, Set.of(), List.of(), i -> stroke(r, seq, i))) : new StintStart.Refused(lastFailure);
     }
 
     /** The numbers drawn once: each target file quantity, with the target (and the kind's live numbers) in the context. */
