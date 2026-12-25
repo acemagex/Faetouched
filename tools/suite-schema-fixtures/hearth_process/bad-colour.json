@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "at": [
+    "mypack:vat"
+  ],
+  "takes": {
+    "items": [
+      {
+        "item": "mypack:flax"
+      }
+    ],
+    "fluid": {
+      "fluid": "minecraft:water",
+      "amount": 250
+    },
+    "most": 8
+  },
+  "stages": [
+    {
+      "name": "wet",
+      "colour": "brown"
+    }
+  ]
+}

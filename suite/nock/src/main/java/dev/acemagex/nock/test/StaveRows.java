@@ -162,7 +162,16 @@ final class StaveRows {
         s.check(StintApi.workpieces().placeFrom(p, s.at, Direction.UP, begun, true, Optional.empty()) == WorkpieceResult.DONE, "it can be set down again");
         told.clear();
         click(p, s.at, knife());
-        s.check(carved(s, s.at) && told.equals(List.of("nock.stave.carve")), "whoever goes on with a stave half carved is told too: " + told);
+        s.check(carved(s, s.at) && told.equals(List.of("nock.stave.carve")), "whoever sets a stave half carved down again is told too: " + told);
+        // a player works one stave at a time, so the second takes them off the first, which stays as it is
+        final BlockPos beside = s.at.east();
+        place(s, p, beside, stave());
+        click(p, beside, knife());
+        s.check(carved(s, beside) && record(s, s.at).get().holders().isEmpty(), "they have gone over to another stave: " + record(s, s.at));
+        told.clear();
+        click(p, s.at, knife());
+        s.check(told.equals(List.of("nock.stave.carve")) && record(s, s.at).get().holders().contains(p.getUUID()), "and whoever comes back to one that still stands is told too: " + told);
+        take(s, p, beside);
         take(s, p, s.at);
         s.ok("");
     }
