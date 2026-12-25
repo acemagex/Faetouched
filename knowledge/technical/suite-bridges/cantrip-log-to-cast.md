@@ -43,7 +43,7 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 
 ## What refuses, and when
 
-- The carving tool must be in the hand when the carving begins.
+- The carving tool must be in the hand when the carving begins, and only then: Stint's carve asks once. A bare hand goes on as well as the tool does, and since the tool's own click begins the carving, a player hardly ever sees that refusal.
 - A log stays a log when there is no room above it, when somebody stands in the way, or when another stave touches the place: two staves side by side are one piece to Stint, and too large.
 - The tracing table asks [`cantrip:staff_takes`](../../../suite/cantrip/docs/data-formats-making.md) before the line begins, so a staff with no free face costs nothing.
 - The tracing table wants exactly one staff carried (`faetouched:carries_one`, in the server script). Stint takes a step's input from the first stack that fits, not from the hand, so with two staves the wrong one could get the glyph.
