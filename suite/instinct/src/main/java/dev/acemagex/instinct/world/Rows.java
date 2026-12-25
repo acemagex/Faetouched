@@ -986,6 +986,7 @@ final class Rows {
         final StandIn[] p = new StandIn[1];
         final int[] overs = new int[1];
         final int[] asked = new int[1];
+        final int[] pause = {999};
         s.run(() -> {
             leaps("minecraft:iron_golem", overs, 1);
             plot.fill(14, 18, 0, 0, Blocks.AIR);
@@ -995,11 +996,15 @@ final class Rows {
             check(overs[0] == 1 && life(who[0]).stage().equals("none"), () -> "it was told " + overs[0] + " times that it is over, and is in " + life(who[0]).stage());
             minds.call(who[0], null);
             place(plot, who[0], 6);
-            final int[] looked = new int[1];
+            final int[] looked = new int[2];
             InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> { // each look takes seven ticks, longer than the pause after it, and it stands meanwhile
+                if (!ask.goesOn()) {
+                    if (looked[1] > 0) pause[0] = Math.min(pause[0], mob.tickCount - looked[1]);
+                    looked[0] = 0;
+                }
+                looked[1] = mob.tickCount;
                 if (ask.clear() >= 3) return;
-                looked[0] = ask.goesOn() ? looked[0] + 1 : 1;
-                if (looked[0] < 7) ask.later(true);
+                if (++looked[0] < 7) ask.later(true);
                 else ask.halt();
             }, (mob, leg) -> { });
         }).when("it to be calm", 20, () -> state(who[0]).equals("calm"), () -> minds.call(who[0], p[0].player)).when("it to find no way", 300, () -> state(who[0]).equals("there"), () -> {
@@ -1007,6 +1012,7 @@ final class Rows {
             check(who[0].getX() - plot.at(0).x > 13.2, () -> "it gave up at " + (who[0].getX() - plot.at(0).x) + ", before the edge");
             asked[0] = life(who[0]).asked;
             check(asked[0] > 3 && asked[0] < 30, () -> "it asked " + asked[0] + " times");
+            check(pause[0] >= 5, () -> "it began a look " + pause[0] + " ticks after the one before");
         }).after(60, () -> {
             check(life(who[0]).asked - asked[0] < 3, () -> "it asks on and on: " + (life(who[0]).asked - asked[0]) + " times in 60 ticks");
             who[0].discard();
