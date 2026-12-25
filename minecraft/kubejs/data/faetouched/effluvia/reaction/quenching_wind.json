@@ -11,5 +11,8 @@
   "result": {
     "gas": "faetouched:steam",
     "layers": "same"
+  },
+  "rig": {
+    "fluid": "minecraft:lava"
   }
 }
