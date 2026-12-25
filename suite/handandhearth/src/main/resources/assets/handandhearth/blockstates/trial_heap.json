@@ -1,0 +1,85 @@
+{
+  "variants": {
+    "layers=1,stands=too_little": {
+      "model": "handandhearth:block/trial_heap_1_too_little"
+    },
+    "layers=2,stands=too_little": {
+      "model": "handandhearth:block/trial_heap_2_too_little"
+    },
+    "layers=3,stands=too_little": {
+      "model": "handandhearth:block/trial_heap_3_too_little"
+    },
+    "layers=4,stands=too_little": {
+      "model": "handandhearth:block/trial_heap_4_too_little"
+    },
+    "layers=5,stands=too_little": {
+      "model": "handandhearth:block/trial_heap_5_too_little"
+    },
+    "layers=6,stands=too_little": {
+      "model": "handandhearth:block/trial_heap_6_too_little"
+    },
+    "layers=7,stands=too_little": {
+      "model": "handandhearth:block/trial_heap_7_too_little"
+    },
+    "layers=8,stands=too_little": {
+      "model": "handandhearth:block/trial_heap_8_too_little"
+    },
+    "layers=1,stands=right": {
+      "model": "handandhearth:block/trial_heap_1_right"
+    },
+    "layers=2,stands=right": {
+      "model": "handandhearth:block/trial_heap_2_right"
+    },
+    "layers=3,stands=right": {
+      "model": "handandhearth:block/trial_heap_3_right"
+    },
+    "layers=4,stands=right": {
+      "model": "handandhearth:block/trial_heap_4_right"
+    },
+    "layers=5,stands=right": {
+      "model": "handandhearth:block/trial_heap_5_right"
+    },
+    "layers=6,stands=right": {
+      "model": "handandhearth:block/trial_heap_6_right"
+    },
+    "layers=7,stands=right": {
+      "model": "handandhearth:block/trial_heap_7_right"
+    },
+    "layers=8,stands=right": {
+      "model": "handandhearth:block/trial_heap_8_right"
+    },
+    "layers=1,stands=too_much": {
+      "model": "handandhearth:block/trial_heap_1_too_much"
+    },
+    "layers=2,stands=too_much": {
+      "model": "handandhearth:block/trial_heap_2_too_much"
+    },
+    "layers=3,stands=too_much": {
+      "model": "handandhearth:block/trial_heap_3_too_much"
+    },
+    "layers=4,stands=too_much": {
+      "model": "handandhearth:block/trial_heap_4_too_much"
+    },
+    "layers=5,stands=too_much": {
+      "model": "handandhearth:block/trial_heap_5_too_much"
+    },
+    "layers=6,stands=too_much": {
+      "model": "handandhearth:block/trial_heap_6_too_much"
+    },
+    "layers=7,stands=too_much": {
+      "model": "handandhearth:block/trial_heap_7_too_much"
+    },
+    "layers=8,stands=too_much": {
+      "model": "handandhearth:block/trial_heap_8_too_much"
+    },
+    "layers=0,stands=too_little": {
+      "model": "handandhearth:block/trial_heap_1_right"
+    },
+    "layers=0,stands=right": {
+      "model": "handandhearth:block/trial_heap_1_right"
+    },
+    "layers=0,stands=too_much": {
+      "model": "handandhearth:block/trial_heap_1_right"
+    }
+  }
+}

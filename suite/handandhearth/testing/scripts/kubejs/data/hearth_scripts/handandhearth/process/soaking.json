@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "at": ["hearth_scripts:tub"],
+  "takes": { "items": [{ "item": "minecraft:brick" }] },
+  "stages": [
+    { "name": "firing", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "lift": { "right": { "item": "minecraft:flower_pot" } } }
+  ]
+}
