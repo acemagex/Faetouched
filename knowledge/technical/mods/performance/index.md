@@ -27,7 +27,7 @@ Research: [every performance mod for 1.21.1](../../../../reference/research/2026
 
 ## Settings Kept for Smoothness
 
-The author's call, 2026-12-24. Each switches off work that nothing in the pack uses.
+The author's call, 2026-12-24. Each switches off work that nothing in the pack uses, or that costs more than it brings.
 
 | Setting | What it saves | What is lost |
 |---|---|---|
@@ -35,5 +35,6 @@ The author's call, 2026-12-24. Each switches off work that nothing in the pack u
 | `cloudBlockPrecipitationDistance = 0` in [twilightforest-common.toml](../../../../minecraft/config/twilightforest-common.toml) and [-client.toml](../../../../minecraft/config/twilightforest-client.toml) | The search for Twilight Forest's own cloud blocks: around the camera twice a second, and up to 32 blocks upwards whenever the game asks whether it rains somewhere and it does not. | Rain and snow falling out of those blocks. Normal weather stays the game's own ([why](../mobs-and-combat/twilightforest.md#config)). |
 | `"forceMobsToPickUp": false` in [immersive_melodies.json](../../../../minecraft/config/immersive_melodies.json) | For every creature on every tick, the question whether it may take an instrument from the ground, and for zombies, skeletons and piglins a search for dropped items. | They no longer go for dropped instruments. Some still appear with one. |
 | `cacheRetentionTicks = 10000` in [incontrol-server.toml](../../../../minecraft/config/incontrol-server.toml) | In Control counts every creature every 10 ticks, for rules that count; the pack has no rules. | Nothing. **Back to 10 before writing a rule that counts.** |
+| `mixin.perf.thread_priorities=false` in [modernfix-mixins.properties](../../../../minecraft/config/modernfix-mixins.properties) | ModernFix gives the server thread and Minecraft's workers a low rank. On a busy computer they then wait for a processor, and the average tick takes two to six times as long ([figures](../../../../reference/research/2026-12-24-spark-and-thread-ranks.md#modernfixs-switch-with-raised-helpers)). | The picture's right of way over the world. In three flights it brought no fewer late pictures. |
 
 **What every mod does each tick and frame** (read, not measured), with the twenty worst: [the audit of 2026-12-24](../../../../reference/research/2026-12-24-tick-and-frame-audit.md).

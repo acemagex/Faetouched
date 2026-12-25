@@ -114,6 +114,38 @@ test('a pair is found by its commit, also when GitHub has begun a hundred runs s
   }
 });
 
+test('a log is read by a gh that knows the flag for colour codes and by one that does not', () => {
+  const text = t.resultLines({ job: 'suite-tests', only: null, commit: 'c', exit: 0 }, { verdicts: new Map([['a', 'passes']]), done: true }).join('\n');
+  for (const knows of [true, false]) {
+    const asked = [];
+    const gh = (args) => {
+      if (args[1] === '--help') return knows ? 'FLAGS\n      --allow-escape-sequences   Allow them\n' : 'FLAGS\n  -X, --method string\n';
+      asked.push(args);
+      if (/\/jobs\?/.test(args[1])) return '{"jobs":[{"id":1}]}';
+      const flagged = args.includes('--allow-escape-sequences');
+      if (flagged && !knows) throw new Error('unknown flag: --allow-escape-sequences');
+      if (!flagged && knows) throw new Error('the response contains terminal escape sequences');
+      return text;
+    };
+    assert.strictEqual(t.theirResult('suite-tests', { databaseId: 9, url: 'u' }, gh).done, true, String(knows));
+    assert.match(asked[1][asked[1].length - 1], /actions\/jobs\/1\/logs$/);
+  }
+});
+
+test('a set in many parts works on three machines at a time, and is counted so', () => {
+  assert.strictEqual(t.machinesOf({ job: 'stint-mutants' }), 3);
+  assert.strictEqual(t.machinesOf({ job: 'knack-mutants' }), 2);
+  assert.strictEqual(t.machinesOf({ job: 'stint-mutants', only: 'x' }), 1);
+  const busy = (...states) => t.busyMachines(() => JSON.stringify({ jobs: states.map((status) => ({ status })) }), [{ databaseId: 1, status: 'in_progress' }]);
+  assert.strictEqual(busy('in_progress', 'in_progress', 'in_progress', 'queued', 'queued', 'completed'), 3);
+  assert.strictEqual(busy('in_progress', 'in_progress', 'in_progress', 'in_progress', 'queued'), 4, 'a run from before the limit');
+  assert.strictEqual(busy('queued', 'completed', 'completed'), 1);
+  assert.strictEqual(busy('queued', 'queued', 'queued', 'queued'), 3);
+  const yml = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'twin.yml'), 'utf8');
+  assert.strictEqual(Number(/^ {6}max-parallel: (\d+)/m.exec(yml)[1]), t.AT_ONCE);
+  assert.ok(fs.readFileSync(path.join(__dirname, 'github-twin.js'), 'utf8').includes('need: machinesOf(opts)'));
+});
+
 test('only known jobs and plain words get through', () => {
   assert.deepStrictEqual(t.parseArgs(['start', 'anneal-mutants', '--only', "a finish that's read"]), { command: 'start', job: 'anneal-mutants', only: "a finish that's read" });
   for (const bad of [[], ['start'], ['start', 'constructor'], ['start', 'x'], ['local', 'anneal-mutants', '--again'], ['pairs', 'x'], ['start', 'anneal-mutants', '--only'], ['start', 'anneal-mutants', '--only', 'a$(x)'], ['start', 'anneal-mutants', '--only', '-x']]) assert.throws(() => t.parseArgs(bad), Error, bad.join(' '));

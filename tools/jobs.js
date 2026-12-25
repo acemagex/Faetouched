@@ -205,7 +205,7 @@ async function viaGithub(opts, github, sleep, log, fullMinutes = FULL_MINUTES) {
 }
 
 // GitHub alone: this PC takes no part, so nothing here waits in its line. The faults start only if the rows pass, so that
-// one broken row does not hold eight machines. Exit: 0 all passed, 1 something failed, 3 no result.
+// one broken row does not hold three machines. Exit: 0 all passed, 1 something failed, 3 no result.
 async function onGithub({ jobs, only }, deps = {}) {
   const { github = twin, log = console.log, sleep = wait, given = readSwitch(), commit = headCommit() } = deps;
   for (const job of jobs) {
@@ -302,7 +302,7 @@ function whereText(opts, state) {
   return [
     `${opts.job}: ${job.what}`,
     `  this PC   yes, ${state.line} build(s) and whole turn(s) wait in its line`,
-    `  GitHub    ${job.notOnGithub ? `no: ${job.notOnGithub}` : THERE.test(state.github || '') ? 'it has run this commit already, or is at it' : state.github ? `not now: ${state.github}` : `yes, at once${twin.partsOf(opts).length > 1 ? `, on ${twin.partsOf(opts).length} machines` : ''}`}`,
+    `  GitHub    ${job.notOnGithub ? `no: ${job.notOnGithub}` : THERE.test(state.github || '') ? 'it has run this commit already, or is at it' : state.github ? `not now: ${state.github}` : `yes, at once${twin.partsOf(opts).length > 1 ? `, in ${twin.partsOf(opts).length} parts, ${twin.machinesOf(opts)} at a time` : ''}`}`,
     `  cloud     ${job.notOnGithub ? `no: ${job.notOnGithub}` : 'only as a session that someone starts (node tools/jobs.js brief): it costs plan usage, its result is not proven, and nobody has tried it yet'}`,
     `  now: ${at.counts === 'github' ? 'GitHub' : at.beside ? 'this PC, and GitHub beside it' : 'this PC'}. ${at.why.join('; ')}`,
   ].join('\n');
