@@ -45,13 +45,14 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
 
   // A word stands beside the block it is about, at the reader's right, short and never behind anything (the author's rule,
   // knowledge/gameplay/diegetic-ui/index.md). It is a text that only this player's client is told of, for four seconds, so nothing
-  // of it is ever in the world. What takes it away is made before it is sent: one that could not go again is not shown.
+  // of it is ever in the world. What takes it away is made before it is sent: one that could not go again is not shown. The alignment
+  // is the default, but the game logs an error for a text without it.
   var smBeside = function (player, level, pos, json) {
     var game = 'net.minecraft.network.protocol.game.'
     var Display = Java.loadClass('net.minecraft.world.entity.Display$TextDisplay')
     var TEXT = Java.loadClass('net.minecraft.world.entity.EntityType').TEXT_DISPLAY
     var text = new Display(TEXT, level)
-    text.load(Java.loadClass('net.minecraft.nbt.TagParser').parseTag('{text:\'' + json + '\',billboard:"center",see_through:1b,line_width:110,background:'
+    text.load(Java.loadClass('net.minecraft.nbt.TagParser').parseTag('{text:\'' + json + '\',billboard:"center",alignment:"center",see_through:1b,line_width:110,background:'
       + (0x90000000 | 0) + ',brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.4f,0.4f,0.4f]}}'))
     var id = Number(text.getId())
     // By its signature: Rhino cannot choose between the one with an IntList and this.
@@ -67,14 +68,20 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
     level.getServer().scheduleInTicks(80, function () { player.connection.send(gone) })
     return gone
   }
+  // The word that still stands beside a block goes at once.
+  var smHush = function (player) {
+    var who = String(player.getStringUuid())
+    var last = SM_SAID[who]
+    if (last != null && last.gone != null) player.connection.send(last.gone)
+    delete SM_SAID[who]
+  }
   // Over the hotbar only when it cannot stand there. The one before it goes at once.
   var smTell = function (player, level, pos, word, part) {
     var key = 'message.faetouched.staff_making.' + word
     var who = String(player.getStringUuid())
     var said = { word: word, beside: false }
     try {
-      var last = SM_SAID[who]
-      if (last != null && last.gone != null) player.connection.send(last.gone)
+      smHush(player)
       said.gone = smBeside(player, level, pos, '{"translate":"' + key + '"' + (part ? ',"with":[{"translate":"' + part + '"}]' : '') + '}')
       said.beside = true
     } catch (err) {
@@ -124,7 +131,9 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
     var at = smPlace(e.target)
     if (done == null || at == null || e.player == null) return
     var level = e.player.level
+    // Where another mod says it, "follow the line" would still stand next to that.
     if (done.word) smTell(e.player, level, new SmBlockPos(at.x, at.y, at.z), done.word, done.part)
+    else smHush(e.player)
     level.getServer().runCommandSilent('execute in ' + at.dimension + ' run playsound ' + done.sound + ' player @a[x=' + at.x + ',y=' + at.y + ',z=' + at.z + ',distance=..16] ' + (at.x + 0.5) + ' ' + (at.y + 0.5) + ' ' + (at.z + 0.5))
   })
   StintEvents.ended(function (e) {

@@ -21,6 +21,7 @@ var CP_Z = 1024                // far from the test plots and the showcase
 var CP_PITCH = 12              // a pen's 9 inside, its two walls and the space after it
 var CP_KEY = 'faetouched_cantrip_pens'
 var CP_REFILL = 100            // ticks an emptied pen stays empty
+var CP_ARRIVE = 20             // ticks until you are put on the lane: a chunk sent before its light is worked out stays dark for you
 var CP_PENS = [
   { id: 'faetouched:cantrip_e1', count: 1, says: 'E1, quick, and it blinks away from a blow (out of its pen, it is put back)' },
   { id: 'faetouched:cantrip_e2', count: 1, says: 'E2, heavy' },
@@ -147,10 +148,14 @@ function cpPens(ctx, what) {
   cpSave(server, state)
   cpChunks(server, true)
   if (what != 'again') {
-    twCmd(server, CP_LAB, 'gamemode survival ' + name)
     cpBuild(server)
     if (!cpHasSword(player)) player.give(Item.of('minecraft:iron_sword'))
-    twTeleport(server, name, { dim: CP_LAB, x: CP_X + 17.5, y: CP_Y + 3, z: CP_Z - 1.5, look: ' 0 35' })
+    server.scheduleInTicks(CP_ARRIVE, function () {
+      if (!cpState(server).contains('on')) return           // emptied again meanwhile
+      player.resetFallDistance()
+      twCmd(server, CP_LAB, 'gamemode survival ' + name)
+      twTeleport(server, name, { dim: CP_LAB, x: CP_X + 17.5, y: CP_Y + 3, z: CP_Z - 1.5, look: ' 0 35' })
+    })
     cpTell(player, 'Four pens along the lane: ' + CP_PENS.map(function (p) { return p.says }).join('; ') + '. An emptied one fills again after 5 seconds, and your staff every 10.')
   }
   return 1
@@ -199,7 +204,11 @@ function cpStation(ctx) {
   if (player == null) return 0
   var server = ctx.source.getServer()
   var name = String(player.getGameProfile().getName())
-  if (!cpState(server).contains('on') && cpPens(ctx, 'up') == 0) return 0
+  var wait = 0                                              // where the pens come up first, all of it waits until you stand there
+  if (!cpState(server).contains('on')) {
+    if (cpPens(ctx, 'up') == 0) return 0
+    wait = CP_ARRIVE
+  }
   var x = CP_X + 20, y = CP_Y + 3, z = CP_Z - 4
   twCmd(server, CP_LAB, 'setblock ' + x + ' ' + y + ' ' + z + ' faetouched:cantrip_workstation')
   var station = null
@@ -209,17 +218,17 @@ function cpStation(ctx) {
     station.stacks().setItem(place, inv.getItem(inv.selected))
     inv.setItem(inv.selected, Item.of('minecraft:air'))
   }
-  server.scheduleInTicks(2, function () {
+  server.scheduleInTicks(wait + 2, function () {
     station = twLevel(server, CP_LAB).getBlockEntity(new (Java.loadClass('net.minecraft.core.BlockPos'))(x, y, z))
     if (station == null) { cpTell(player, 'No workstation could be put there: this needs Cantrip 0.5.0.'); return }
     if (cpStaff(ctx, '2') == 0) station = null
   })
-  server.scheduleInTicks(4, function () {
+  server.scheduleInTicks(wait + 4, function () {
     if (station == null) return
     take(1)
     if (cpStaff(ctx, '1') == 0) station = null
   })
-  server.scheduleInTicks(6, function () {
+  server.scheduleInTicks(wait + 6, function () {
     if (station == null) return
     take(0)
     server.runCommandSilent('execute as ' + name + ' at @s run cantrip learn all')
