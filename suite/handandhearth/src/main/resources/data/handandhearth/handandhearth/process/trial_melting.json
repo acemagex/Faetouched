@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "at": [
+    "handandhearth:trial_vessel"
+  ],
+  "takes": {
+    "items": [
+      {
+        "item": "minecraft:ice"
+      }
+    ],
+    "most": 4
+  },
+  "stages": [
+    {
+      "name": "melting",
+      "doses": [
+        {
+          "name": "melted",
+          "gains": [
+            {
+              "add": 1,
+              "when": {
+                "heat": {
+                  "min": 30
+                }
+              }
+            }
+          ],
+          "right": {
+            "min": 400
+          }
+        }
+      ],
+      "lift": {
+        "right": {
+          "fluid": {
+            "fluid": "minecraft:water",
+            "amount": 1000
+          }
+        }
+      }
+    }
+  ]
+}
