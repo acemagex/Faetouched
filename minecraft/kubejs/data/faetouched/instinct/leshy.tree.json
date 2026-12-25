@@ -45,7 +45,7 @@
     "howl_brings": { "value": 3, "says": "hounds that come to one howl (placeholder)" },
     "howl_most": { "value": 4, "says": "hounds it has at the most once they have come, those that strayed counted (placeholder)" },
     "howl_left": { "value": 1, "says": "it howls only when it has no more hounds than this left (placeholder)" },
-    "howl_calm": { "value": 300, "says": "ticks without a hunt after which one that begins is a new one: a stagger or a fall in the middle of a fight brings no howl. More than any part of a fight takes (placeholder)" },
+    "howl_calm": { "value": 600, "says": "ticks since it last hunted after which a hunt is a new one: a stagger or a fall in the middle of a fight brings no howl. No fewer than a gore, a grab with its carry and a stagger take one after another, about 560 (placeholder)" },
     "howl_rest": { "value": 1200, "says": "ticks from one howl to the next at the least: a minute (placeholder)" },
     "howl_ahead": { "value": 24, "says": "ticks from the howl to the first hound: a little over a second to be warned in (placeholder)" },
     "howl_apart": { "value": 8, "says": "ticks from one hound to the next (placeholder)" },
