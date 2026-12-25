@@ -101,6 +101,7 @@ final class Rows {
         rows.put("cross-halt", this::crossHalt);
         rows.put("cross-late", this::crossLate);
         rows.put("cross-while", this::crossWhile);
+        rows.put("cross-ahead", this::crossAhead);
         rows.put("cross-round", this::crossRound);
         rows.put("closing", this::closing);
         rows.put("chase", this::chase);
@@ -1315,6 +1316,40 @@ final class Rows {
             look(plot, p[0], 13);
         }).when("it to come to one who came over", 100, () -> state(golem[0]).equals("there"), () -> {
             check(golem[0].distanceTo(p[0].player) < 4, () -> "it is " + golem[0].distanceTo(p[0].player) + " blocks from them");
+            InstinctApi.crosses("minecraft:iron_golem", null, null);
+        });
+    }
+
+    /** A look is told where its creature will be ten ticks on, along a line that no axis runs along, and along the one laid anew once its goal has moved aside. */
+    private void crossAhead(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final int[] begun = new int[2]; // how many looks, and when the last of them
+        final Vec3[] ahead = new Vec3[1];
+        final double[] off = {-1, -1};
+        s.run(() -> {
+            InstinctApi.crosses("minecraft:iron_golem", (mob, ask) -> { // never done, and it runs on meanwhile
+                if (begun[0] == 0 && ask.clear() > 14) return; // it is not up to its pace yet
+                if (!ask.goesOn()) {
+                    begun[0]++;
+                    begun[1] = mob.tickCount;
+                    ahead[0] = mob.position().add(ask.stepX() * 10, 0, ask.stepZ() * 10);
+                }
+                if (mob.tickCount == begun[1] + 10 && begun[0] <= 2) off[begun[0] - 1] = mob.position().distanceTo(ahead[0]);
+                ask.later(false);
+            }, (mob, leg) -> { });
+            plot.fill(24, 28, 0, 0, Blocks.AIR);
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 6);
+            p[0] = plot.join("beyond the gap", 31);
+            p[0].player.teleportTo(plot.at(31).x, plot.at(31).y, plot.at(31).z - 1.9);
+        }).after(5, () -> minds.call(golem[0], p[0].player)).when("ten ticks of its look", 100, () -> off[0] >= 0, () -> {
+            check(begun[0] == 1, () -> "it is in its look number " + begun[0] + ", not 1");
+            p[0].player.teleportTo(plot.at(31).x, plot.at(31).y, plot.at(31).z + 3);
+        }).when("ten ticks of the look for where they are now", 30, () -> off[1] >= 0, () -> {
+            LOG.info("[instinct-test] cross-ahead: {} and {} blocks from where its looks were told that it would be", off[0], off[1]);
+            check(golem[0].getZ() > plot.at(0).z, () -> "it runs on to where they were: " + plot.say());
+            for (final double o : off) check(o < 0.15, () -> "it is " + o + " blocks from where its look was told that it would be ten ticks on");
             InstinctApi.crosses("minecraft:iron_golem", null, null);
         });
     }

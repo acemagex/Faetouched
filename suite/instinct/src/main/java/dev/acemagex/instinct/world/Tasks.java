@@ -139,7 +139,7 @@ final class Tasks {
         private double edge;
         /** It keeps to the straight line up to what cuts it, to cross that: walking leads nowhere, or a long way round. */
         private boolean crosses;
-        /** Its goal has moved aside, so the line it is on is to be laid anew before its look is done. No other look turns it: one tells where it will be. */
+        /** Its goal has moved aside, so the line it is on is laid anew before the look for there. No other look turns it: one tells where it will be. */
         private boolean turns;
         /** How far the line was clear when it last stood because a look asked for that. */
         private double halted;
@@ -207,13 +207,13 @@ final class Tasks {
          */
         private boolean across(final Vec3 to, final double gap) {
             final Mob mob = life.mob;
-            life.offer = Crossings.look(life, to, clear);
-            final boolean moved = turns;
+            if (turns) toEdge(to, gap);
             turns = false;
+            life.offer = Crossings.look(life, to, clear);
             if (life.thinks == life.age) { // it is not done: until then it goes on as it went, so that a look can tell where it will be
                 open = clear > (open ? 7 : 12);
                 if (life.stands || clear < 1) mob.getNavigation().stop();
-                else if (moved || mob.getNavigation().isDone()) make(mob.getX() + (to.x - mob.getX()) / gap * clear, edge, mob.getZ() + (to.z - mob.getZ()) / gap * clear);
+                else if (mob.getNavigation().isDone()) toEdge(to, gap);
                 return true;
             }
             // one that is offered and not taken is in vain too
@@ -229,9 +229,16 @@ final class Tasks {
             open = clear > (open ? 7 : 12);
             final boolean halts = life.halts && clear <= halted - NEARER;
             if (halts) halted = clear;
-            if (clear < 1 || halts) mob.getNavigation().stop(); // it stands, at the edge or where the look wants it to
-            else make(mob.getX() + (to.x - mob.getX()) / gap * clear, edge, mob.getZ() + (to.z - mob.getZ()) / gap * clear);
+            if (halts) mob.getNavigation().stop(); // it stands where the look wants it to
+            else toEdge(to, gap);
             return true;
+        }
+
+        /** Along the straight line to what cuts it, where it stands. */
+        private void toEdge(final Vec3 to, final double gap) {
+            final Mob mob = life.mob;
+            if (clear < 1) mob.getNavigation().stop();
+            else make(mob.getX() + (to.x - mob.getX()) / gap * clear, edge, mob.getZ() + (to.z - mob.getZ()) / gap * clear);
         }
 
         /** Whether whom it goes to is no longer where its look leads: well aside of the line it is on, behind it, or before what cuts it. */
@@ -371,7 +378,7 @@ final class Tasks {
             partly = path != null && !path.canReach();
             if (off > 0.5 && Crossings.may(life) && mayTry(to, path != null && !partly) && (path == null || partly || length(path) > off * 1.5 + 2)) {
                 crosses = true;
-                way.stop(); // the way it was on is not the straight line
+                toEdge(to, off); // off the way it was on, before a look that takes its time
                 open = false;
                 halted = Double.MAX_VALUE;
                 vain = 0;
