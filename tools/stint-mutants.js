@@ -427,6 +427,13 @@ const MUTANTS = [
     from: 'in.values().removeIf(runs.negate());', to: '', expect: 'HoldersTest' },
   { name: '0.9.0 live: a client half not told of a reset', file: JAVA + 'net/LiveKnown.java',
     from: 'gone.removeAll(now);', to: 'gone.clear();', expect: 'LiveKnownTest' },
+  // 0.19.0: what a workpiece was placed from
+  { name: '0.19.0 placed: told while the piece stands', file: JAVA + 'work/Placed.java',
+    from: ".filter(p -> !p.stands().getAsBoolean())", to: "", expect: 'PlacedTest' },
+  { name: '0.19.0 placed: the last piece\'s item is read', file: JAVA + 'work/Placed.java',
+    from: "pieces.stream().findFirst()", to: "pieces.stream().reduce((a, b) -> b)", expect: 'PlacedTest' },
+  { name: '0.19.0 placed: an input may take its name', file: JAVA + 'data/Readers.java',
+    from: "if (s.equals(Workpieces.PLACED_FROM)) return", to: "if (false) return", expect: 'CraftReadTest' },
   // 0.18.0: one flaw and one blow. Run them alone with --only "0.18.0".
   { name: '0.18.0 sound: a step not yet begun ends the one that is drawn', file: JAVA + 'client/SoundClient.java',
     from: "if (o == null || !o.step.id().equals(q.step().id())) return;", to: "if (o == null) return;", expect: 'TwoStepsTest' },
