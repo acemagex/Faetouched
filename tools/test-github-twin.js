@@ -65,7 +65,7 @@ test('GitHub\'s side starts once per commit, never on a ninth machine, and after
   assert.strictEqual(no([run('completed', 'cancelled', title)]), null);
   assert.strictEqual(no([run('completed', 'success', title)], [], true), null);
   assert.strictEqual(no([], [], false, t.MAX_MACHINES - 4, 4), null);
-  assert.match(no([], [], true, t.MAX_MACHINES - 3, 4), /5 machine\(s\) are busy.*takes 4, and 8 is the most: try again/);
+  assert.match(no([], [], true, t.MAX_MACHINES - 3, 4), /11 machine\(s\) are busy.*takes 4, and 14 is the most: try again/);
   assert.match(no([], [run('queued')]), /go first/);
   assert.strictEqual(no([], [run('in_progress'), run('completed', 'success')]), null);
 });
