@@ -9,7 +9,7 @@ covers:
 ---
 # Stint Architecture & Library Contract
 
-Stint (`stint`, package `dev.acemagex.stint`, current version `0.14.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.16.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
 
 ## Core Model: Act-Driven vs Live Stints
 
@@ -66,7 +66,7 @@ The server owns the record; every watching client renders identical props, outli
 
 ## World Clock, Sessions & Input Priority
 
-- **World clock:** Step deadlines and live-session outer timers run on **overworld game time** (shared across dimensions; immune to sleeping and `/time set`; stops when the server stops or single-player pauses; obeys `/tick freeze` and `/tick rate`). Deadlines advance while chunks are unloaded and resolve on next touch or chunk load. Timed beats (`stint:beat`) use Heddle's real-time window instead.
+- **World clock:** Step deadlines and live-session outer timers run on **overworld game time** (shared across dimensions; immune to sleeping and `/time set`; stops when the server stops or single-player pauses; obeys `/tick freeze` and `/tick rate`). Deadlines advance while chunks are unloaded and resolve on next touch or chunk load. A step type may set its own at any time (`StepContext.deadlineIn`, `0.16.0`). Timed beats (`stint:beat`) use Heddle's real-time window instead.
 - **Sessions:** Act-driven stints hold one player via Heddle activity `stint:session` at **priority 20**, claiming `heddle:attack`, `heddle:beat`, and `heddle:use` (ending lower-priority spell channels). Sessions end on idle (`1,200` ticks), distance (`8` blocks; a target file's `session` sets its own), death, logout, dimension change, or leaving survival. Live sessions (`stint:live`) support a capped party of holders, each running an activity anchored around the zone.
 - **Input priority:** Stint registers input claims with Heddle (`stint:mark` at `HIGH` on unused right-click) for target-starting blocks and active record footprints. A touch aimed at a stint target goes to Stint ahead of Knack and ahead of spells; non-target blocks and air clicks pass through untouched.
 - **Zone disturbance rule:** Held zones register a Heddle zone watch (no mixins). A block change differing from `expected` (whether live or detected across chunk unload / server restart) fails the stint immediately, consuming inputs and lifting guards. A change without a known cause counts only when it replaces an expected block or its fluid: one in expected air, or of a block's properties alone, does not ([change rules](data-formats-targets-and-sequences.md)). Players or entities walking through the zone do not count as a disturbance.
