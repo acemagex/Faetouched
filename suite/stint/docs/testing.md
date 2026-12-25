@@ -18,11 +18,11 @@ Stint is verified across JUnit tests, dedicated mechanic mutants, schema/typing 
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :stint:test` or `node tools/suite.js check`. Fifty-one test classes verify:
+Run with `./suite/gradlew -p suite :stint:test` or `node tools/suite.js check`. Fifty-six test classes verify:
 
 - **Core library & persistence:** Target/sequence readers (`StintLoaderTest`: a file that is not JSON is refused by name), builder's floor validation, `stint_records.dat` serialization & forward-version freeze, sync summary size caps (`≤ 8 KiB`), world clock deadlines, input draw/return, held-zone failure rules, and live-session `ActBucketsTest`.
 - **Vein mechanics:** `BeatAndDriveTest`, `RecallTest`, `SetPropsTest`, `ChiselTest` (click radius, progressive spread, cut grain), `ClockTest`, `FinishReadTest` (lit-web block-by-block completion), sphere layout & web wrapping.
-- **Carving, tracing & patterns:** `CarveDataTest`, `CarvingTest`, `CarvedIdentityTest`, `CarveDragPredictTest`, `CarveSweepTest` (walking drag face-skip regression), `CarveShownAndLoadTest`, `TraceStrokeTest`, `EditorInputTest` (box/push-pull/undo), `PortalFrameTest` (a portal's view of another dimension changes no stroke), and `SceneRegistrationTest` (source check ensuring every client scene Stint renders is registered).
+- **Carving, tracing & patterns:** `CarveDataTest`, `CarvingTest`, `CarvedIdentityTest`, `CarveDragPredictTest`, `CarveSweepTest` (walking drag face-skip regression), `CarveShownAndLoadTest`, `TraceStrokeTest`, `StrokeTest` (a trace of one stroke), `OptionalTraceTest`, `EditorInputTest` (box/push-pull/undo), `PortalFrameTest` (a portal's view of another dimension changes no stroke), and `SceneRegistrationTest` (source check ensuring every client scene Stint renders is registered).
 
 A plain test that starts the registries (`Bootstrap.bootStrap()`) gives the game an empty mod list first, `LoadingModList.of(...)`, or `FeatureFlagLoader` fails for want of one (`PortalFrameTest`).
 

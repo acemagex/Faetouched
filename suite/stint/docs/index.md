@@ -1,6 +1,6 @@
 ---
 title: "Stint Documentation"
-summary: "Canonical standalone technical documentation for Stint (0.15.0), the library for in-world physical crafting and gathering stints."
+summary: "Canonical standalone technical documentation for Stint (0.16.2), the library for in-world physical crafting and gathering stints."
 kind: router
 status: active
 updated: 2026-12-20
@@ -9,7 +9,7 @@ covers:
   - suite/stint/src/main/java/dev/acemagex/stint/api/**
 ---
 
-# Stint (`0.15.0`)
+# Stint (`0.16.2`)
 
 Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network version `"4"`, requires Heddle `>= 0.21.0`, MIT). Powers both data-only stints (tiered ore veins, carving, tracing) and system mods requiring `dev.acemagex.stint.api` (such as Trellis live sessions).
 
@@ -34,4 +34,4 @@ Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network versi
 | [data-formats-crafts.md](data-formats-crafts.md) | reference | A craft's inputs, names, `results`, and a target's own idle time and distance |
 | [data-formats-carving-and-patterns.md](data-formats-carving-and-patterns.md) | reference | Settings for `stint:carve`, `stint:trace`, `remains`, and `stint:pattern` files |
 | [typings.md](typings.md) | reference | Embedded KubeJS typings (`META-INF/stint/typings/stint.d.ts`) |
-| [testing.md](testing.md) | guide | 51 JUnit classes, `stint-mutants.js`, Rule 8 world faults, schemas, and `/stint test` |
+| [testing.md](testing.md) | guide | 56 JUnit classes, `stint-mutants.js`, Rule 8 world faults, schemas, and `/stint test` |
