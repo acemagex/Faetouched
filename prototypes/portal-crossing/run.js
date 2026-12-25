@@ -62,7 +62,7 @@ function build() {
   const out = path.join(work, 'classes'), src = path.join(__dirname, 'mod/src/portalcross'), args = path.join(work, 'javac.args'), jar = path.join(work, 'portalcross.jar');
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(args, ['-proc:none', '-nowarn', '--release', '21', '-d', `"${slash(out)}"`, '-cp', `"${cp.map(slash).join(';')}"`, ...fs.readdirSync(src).map((f) => `"${slash(path.join(src, f))}"`)].join('\n'));
+  fs.writeFileSync(args, ['-proc:none', '-nowarn', '--release', '21', '-d', `"${slash(out)}"`, '-sourcepath', `"${slash(path.dirname(src))}"`, '-cp', `"${cp.map(slash).join(';')}"`, ...fs.readdirSync(src).map((f) => `"${slash(path.join(src, f))}"`)].join('\n'));
   let r = spawnSync(path.join(env.jdk, 'bin/javac.exe'), ['@' + args], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('javac failed\n' + String(r.stderr || r.error).slice(0, 6000));
   fs.cpSync(path.join(__dirname, 'mod/res'), out, { recursive: true });
