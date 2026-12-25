@@ -1310,6 +1310,7 @@ final class Rows {
         final Mob[] golem = new Mob[1];
         final StandIn[] p = new StandIn[1];
         final int[] begun = new int[2]; // how many looks, and when the last of them
+        final Vec3[] from = new Vec3[1];
         final Vec3[] ahead = new Vec3[1];
         final double[] off = {-1, -1};
         s.run(() -> {
@@ -1318,7 +1319,8 @@ final class Rows {
                 if (!ask.goesOn()) {
                     begun[0]++;
                     begun[1] = mob.tickCount;
-                    ahead[0] = mob.position().add(ask.stepX() * 10, 0, ask.stepZ() * 10);
+                    from[0] = mob.position();
+                    ahead[0] = from[0].add(ask.stepX() * 10, 0, ask.stepZ() * 10);
                 }
                 if (mob.tickCount == begun[1] + 10 && begun[0] <= 2) off[begun[0] - 1] = mob.position().distanceTo(ahead[0]);
                 ask.later(false);
@@ -1332,8 +1334,8 @@ final class Rows {
             p[0].player.teleportTo(plot.at(31).x, plot.at(31).y, plot.at(31).z + 3);
         }).when("ten ticks of the look for where they are now", 30, () -> off[1] >= 0, () -> {
             LOG.info("[instinct-test] cross-ahead: {} and {} blocks from where its looks were told that it would be", off[0], off[1]);
-            check(golem[0].getZ() > plot.at(0).z, () -> "it runs on to where they were: " + plot.say());
-            for (final double o : off) check(o < 0.15, () -> "it is " + o + " blocks from where its look was told that it would be ten ticks on");
+            check(off[0] < 0.15 && off[1] < 0.15, () -> "it is " + off[0] + " and " + off[1] + " blocks from where its looks were told that it would be ten ticks on");
+            check(golem[0].getZ() > from[0].z + 0.1, () -> "it runs on to where they were: " + from[0].subtract(plot.at(0)) + " as the look began; " + plot.say());
             InstinctApi.crosses("minecraft:iron_golem", null, null);
         });
     }
