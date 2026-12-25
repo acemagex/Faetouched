@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 345,
-  "total_kb": 2239.4,
+  "total_kb": 2239.8,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1856,8 +1856,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 6008,
-      "kb": 5.9,
+      "bytes": 6443,
+      "kb": 6.3,
       "depth": 2,
       "covers": [],
       "depends_on": [
