@@ -54,18 +54,18 @@ const JOBS = {
 };
 
 // Two jobs per mod with planted faults for its server rows (suite/<mod>/testing/world-faults.json), found and not listed,
-// so a new mod's faults need no change here: rows-<mod>, the rows those faults use on the code as it is, and
-// faults-<mod>. Without the faults whose row needs the whole pack: no other machine has it.
+// so a new mod's faults need no change here: rows-<mod>, the mod's own rows file and those the faults use, on the code as
+// it is, and faults-<mod>, if it has any. Without the faults whose row needs the whole pack: no other machine has it.
 function faultJobs(suite = path.join(ROOT, 'suite')) {
   const jobs = {};
   for (const mod of fs.readdirSync(suite).sort()) {
     const file = path.join(suite, mod, 'testing', 'world-faults.json');
     if (!fs.existsSync(file)) continue;
-    const { faults } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const { faults, commands } = JSON.parse(fs.readFileSync(file, 'utf8'));
     const bare = faults.filter((f) => f.test === undefined).length;
-    if (!bare) continue;
+    if (!bare && !commands) continue;
     jobs[`rows-${mod}`] = { what: `${mod}'s rows on bare servers, no fault planted`, kind: 'servers', command: ['tools/suite-server.js', '--rows', mod], read: faultVerdicts };
-    jobs[`faults-${mod}`] = { what: `${mod}'s ${bare} planted faults on bare servers`, kind: 'servers', command: ['tools/suite-server.js', '--faults', mod], only: true, read: faultVerdicts, parts: Math.min(MAX_PARTS, Math.ceil(bare / FAULTS_A_MACHINE)) };
+    if (bare) jobs[`faults-${mod}`] = { what: `${mod}'s ${bare} planted faults on bare servers`, kind: 'servers', command: ['tools/suite-server.js', '--faults', mod], only: true, read: faultVerdicts, parts: Math.min(MAX_PARTS, Math.ceil(bare / FAULTS_A_MACHINE)) };
   }
   return jobs;
 }
