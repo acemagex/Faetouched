@@ -56,6 +56,11 @@ public abstract class PestEntity extends PathfinderMob {
         setPersistenceRequired();
     }
 
+    /** How often any pest has set out since the server started: once a look while its plant is out of reach. For the test host's rows. */
+    public static int pathsStarted() {
+        return pathsStarted;
+    }
+
     public static AttributeSupplier.Builder attributes() {
         // follow range 40: a path across a 26 x 26 board's diagonal (about 37 blocks); vanilla's default 16 refuses it
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, WALK_ATTRIBUTE).add(Attributes.FLYING_SPEED, FLY_ATTRIBUTE)

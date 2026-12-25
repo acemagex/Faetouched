@@ -912,16 +912,19 @@ final class GardenRows {
             // and what nobody holds breaks like any block
             a.gameMode.destroyBlock(plot.origin.offset(2, 0, 2));
             check(plot.level.getBlockState(plot.origin.offset(2, 0, 2)).isAir(), () -> "a tile of a garden that is over does not break");
-            // another, changed while nobody watched it: its end is heard with no loading before it
+            // another, changed while nobody watched it: its end is heard with no loading before it, and long after the change,
+            // so nothing but the garden's own end takes the plant that stood there
             a.moveTo(away.origin.getX() - 1.5, Y + 1, away.origin.getZ() - 1.5);
             begun(away, a, QUICK);
             stocked(away);
-        }).after(10, () -> {
+        }).after(10, () -> away.next(g -> g.testPutPlant(new Tile(5, 5), QUICK.get(0)))).after(5, () -> {
             restart(away);
             away.level.setBlock(away.origin.offset(5, 0, 5), Blocks.STONE.defaultBlockState(), 2);
+            check(away.level.getBlockState(away.origin.offset(5, 1, 5)).getBlock() instanceof TileBlocks.Plant, () -> "no plant stands on the tile that is changed unseen");
         }).when("the second garden to be lost", 100, () -> away.find().isEmpty(), () -> { }).after(GONE, () -> {
             away.over();
             check(away.end().equals("FAILED stint.zone.changed_while_down"), () -> "the second ended as " + away.end());
+            check(away.level.getBlockState(away.origin.offset(5, 1, 5)).isAir(), () -> "the plant whose soil was taken unseen hangs in the air");
             // and one taken from under its tiles by an operator: they stay held, and break by hand
             a.moveTo(pruned.origin.getX() - 1.5, Y + 1, pruned.origin.getZ() - 1.5);
             leave(a);
@@ -1073,23 +1076,23 @@ final class GardenRows {
         return true;
     }
 
-    /** A pest looks about once a second: more often is paths found for nothing, less often is a pest that seems asleep. */
+    /**
+     * A pest looks about once a second: more often is paths found for nothing, less often is a pest that seems asleep.
+     * Counted by the ways it sets out on, not by what it reports; and played before the rows that need a pest in time.
+     */
     private static boolean pace(final Script s, final Plot plot) {
         final FakePlayer a = standIn(plot, "garden_pace");
-        final double[] last = {-1};
-        final int[] seen = new int[2];
+        final int[] before = new int[1];
         s.run(() -> {
             begun(plot, a, QUICK);
             plot.next(g -> {
                 g.testPutPlant(new Tile(12, 12), QUICK.get(0));
                 g.testAddPest(NIBBLER, 1, 1);
             });
-        }).after(40, () -> last[0] = plot.session().pests().iterator().next().x()).when("a hundred ticks", 110, () -> {
-            final double x = plot.session().pests().iterator().next().x();
-            if (x != last[0]) seen[1]++;
-            last[0] = x;
-            return ++seen[0] >= 100;
-        }, () -> check(seen[1] >= 4 && seen[1] <= 6, () -> "it looked about " + seen[1] + " times in 100 ticks, not 5"));
+        }).after(40, () -> before[0] = PestEntity.pathsStarted()).after(100, () -> {
+            final int looks = PestEntity.pathsStarted() - before[0];
+            check(looks >= 4 && looks <= 6, () -> "it looked about " + looks + " times in 100 ticks, not 5");
+        });
         return true;
     }
 
