@@ -66,7 +66,6 @@
     {"name":"a clip that calls is silent","key":"instinct/play-calls","row":"mind-pack","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"if (settings.get(\"call\") != null && life.member != null)","to":"if (settings.get(\"call\") == null && life.member != null)"},
     {"name":"a push of 0 still pushes","key":"instinct/hit-no-push","row":"mind-pack","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"                who.setDeltaMovement(went);\n","to":""},
     {"name":"places over the edge","key":"instinct/pack-land","row":"mind-pack","file":"instinct/src/main/java/dev/acemagex/instinct/world/Packs.java","from":"return !Double.isNaN(floor(at, y));","to":"return true;"},
-    {"name":"whoever hunts beside a dead leader hunts on","key":"instinct/pack-beside","row":"mind-pack-beside","file":"instinct/src/main/java/dev/acemagex/instinct/world/Packs.java","from":"if (b.beside(m)) b.fall(m);","to":"if (b.beside(m)) b.due();"},
     {"name":"a dead leader only left","key":"instinct/pack-lost","row":"mind-pack-lost","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"packs.gone(life, true);","to":"packs.gone(life, false);"},
     {"name":"no leader is ever found later","key":"instinct/pack-follows","row":"mind-pack-alone","file":"instinct/src/main/java/dev/acemagex/instinct/world/Packs.java","from":"if (in.led()) return;","to":"if (in != null) return;"},
     {"name":"no groups before a reload","key":"instinct/pack-first","row":"mind-pack-first","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"            packs.files(trees.groups()); // the first","to":"            // the first"},
@@ -88,6 +87,7 @@
     {"name":"what is left along a wall hides the blow","key":"instinct/throw-aslant","row":"mind-throw-aslant","file":"instinct/src/main/java/dev/acemagex/instinct/way/Flight.java","from":"x.stops(alongX);\n        final boolean stopsZ = z.stops(alongZ);","to":"x.stops(gone);\n        final boolean stopsZ = z.stops(gone);"},
     {"name":"a step is a wall","key":"instinct/wall-near","row":"mind-throw","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"if (up == high && far >= NEAREST)","to":"if (far >= NEAREST)"},
     {"name":"its seat stays in its hand","key":"instinct/grip-seat","row":"mind-grip","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"if (seat != null) seat.discard();","to":"if (seat == null) return;"},
-    {"name":"a tick without a way each time its goal has moved on","key":"instinct/chase","row":"mind-chase","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"way.isDone() || runsOut(to) ? 2","to":"way.isDone() ? 2"}
+    {"name":"a tick without a way each time its goal has moved on","key":"instinct/chase","row":"mind-chase","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"way.isDone() || runsOut(to) ? 2","to":"way.isDone() ? 2"},
+    {"name":"whoever hunts beside a dead leader hunts on","key":"instinct/pack-beside","row":"mind-pack-beside","file":"instinct/src/main/java/dev/acemagex/instinct/world/Packs.java","from":"if (b.beside(m)) b.fall(m);","to":"if (b.beside(m)) b.due();"}
   ]
 }
