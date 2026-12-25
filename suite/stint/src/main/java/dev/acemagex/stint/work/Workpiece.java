@@ -272,6 +272,30 @@ public final class Workpiece {
         }
     }
 
+    /** What a right-click would do on a piece that no stint is on (0.22.0). */
+    public enum Next {
+        NOTHING, START, GO_ON;
+
+        private static final Next[] ALL = values();
+
+        /**
+         * Nothing is said of a piece that is used up, most often ruined or done. One placed by code keeps no word of that, so of
+         * those only a whole one is spoken of.
+         *
+         * @param placed whether it was placed from an item
+         * @param fresh whether it is whole, and keeps no stint it was lifted off with
+         * @param taken whether some target file would take it, asked last
+         */
+        static Next of(final boolean placed, final boolean used, final boolean fresh, final java.util.function.BooleanSupplier taken) {
+            if (used || !placed && !fresh || !taken.getAsBoolean()) return NOTHING;
+            return fresh ? START : GO_ON;
+        }
+
+        static Next read(final int sent) {
+            return sent >= 0 && sent < ALL.length ? ALL[sent] : NOTHING;
+        }
+    }
+
     /** The cells' shape in each block of a piece ({@code upper}: empty for a single one). */
     record Shaped(VoxelShape lower, VoxelShape upper) {
         static Shaped of(final CellGrid g) {
@@ -301,6 +325,10 @@ public final class Workpiece {
         private CompoundTag work;
         /** Client only: what the server last said of {@link #liftable}. */
         private boolean told;
+        /** Sent to clients beside it (0.22.0): what a right-click would do here, as {@link Next}'s number. */
+        private static final String NEXT = "next";
+        /** Client only: what the server last said of {@link #next}. */
+        private Next toldNext = Next.NOTHING;
         /** Client only: cells this client has chipped and the server has not yet confirmed, with when. Client thread. */
         private final java.util.Map<Integer, Long> predicted = new java.util.HashMap<>();
         /** The changes since the last update packet was built (the server's half): sent beside the whole grid. */
@@ -366,6 +394,13 @@ public final class Workpiece {
         public boolean liftable() {
             if (level != null && level.isClientSide()) return told;
             return !used && !from.isEmpty() && grid.solidCount() > 0;
+        }
+
+        /** What a right-click would do while no stint is on it (0.22.0), for the words beside it. On a client, as last told. */
+        public Next next() {
+            if (level != null && level.isClientSide()) return toldNext;
+            final Engine engine = Stint.engine();
+            return engine == null ? Next.NOTHING : Next.of(!from.isEmpty(), used, work == null && grid.solidCount() == grid.size(), () -> engine.takes(this));
         }
 
         /** Server: it did not go after all. */
@@ -465,6 +500,7 @@ public final class Workpiece {
             used = tag.getBoolean(USED);
             work = tag.contains(WORK, Tag.TAG_COMPOUND) ? tag.getCompound(WORK).copy() : null;
             told = tag.getBoolean(LIFTABLE);
+            toldNext = Next.read(tag.getByte(NEXT));
             final Tag t = tag.get("cells");
             if (t == null) return;
             CellGrid.CODEC.parse(NbtOps.INSTANCE, t).resultOrPartial(e -> LOG.warn("Stint: a workpiece's cells at {} did not read ({}); it reads as whole", worldPosition, e))
@@ -490,6 +526,7 @@ public final class Workpiece {
             tag.remove(USED);
             tag.remove(WORK);
             tag.putBoolean(LIFTABLE, liftable());
+            tag.putByte(NEXT, (byte) next().ordinal());
             return tag;
         }
 
@@ -508,6 +545,7 @@ public final class Workpiece {
             recent.clear();
             tag.put("changes", list);
             tag.putBoolean(LIFTABLE, liftable());
+            tag.putByte(NEXT, (byte) next().ordinal());
             return tag;
         }
 
@@ -520,6 +558,7 @@ public final class Workpiece {
         public void onDataPacket(final Connection net, final ClientboundBlockEntityDataPacket pkt, final HolderLookup.Provider registries) {
             final CompoundTag tag = pkt.getTag();
             told = tag.getBoolean(LIFTABLE);
+            toldNext = Next.read(tag.getByte(NEXT));
             final List<CellChanges> changes = new ArrayList<>();
             for (final Tag t : tag.getList("changes", Tag.TAG_COMPOUND)) CellChanges.CODEC.parse(NbtOps.INSTANCE, t).result().ifPresent(changes::add);
             final Tag whole = tag.get("cells");

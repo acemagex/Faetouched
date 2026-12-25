@@ -19,9 +19,10 @@ Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network versi
 |---|---|---|
 | [architecture.md](architecture.md) | spec | Act-driven vs live stints, world records, multiplayer sync, world clock, held zones, public API |
 | [veins.md](veins.md) | spec | Tiered ore vein mechanics: wireframe reveal, outer-shell recall, sphere spikes, chisel, hammer, lit finish |
-| [carving-and-tracing.md](carving-and-tracing.md) | spec | `stint:workpiece` exact voxel collision, `stint:carve`, x-ray guides, ruin/`remains`, patterns, `stint:trace` |
+| [carving-and-tracing.md](carving-and-tracing.md) | spec | `stint:workpiece` exact voxel collision, `stint:carve`, x-ray guides, the words beside the work, ruin/`remains`, patterns, `stint:trace` |
+| [acts-and-replay.md](acts-and-replay.md) | spec | The golem proofs: a carving's acts recorded, and replayed at a piece turned another way; internal |
 | [pattern-editor.md](pattern-editor.md) | guide | In-game `stint:pattern_editor` block controls and `/stint pattern` commands |
-| [woodcutting-and-roadmap.md](woodcutting-and-roadmap.md) | spec | Settled woodcutting branch-break rules, companion system mods, `0.13.0` status, and open items |
+| [woodcutting-and-roadmap.md](woodcutting-and-roadmap.md) | spec | Settled woodcutting branch-break rules, companion system mods, `0.22.0` status, and open items |
 
 ## Data Formats, Typings & Testing
 
@@ -31,7 +32,7 @@ Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network versi
 | [data-formats-veins-core.md](data-formats-veins-core.md) | reference | Step settings for `stint:set_props`, `stint:beat`, `stint:drive`, and `stint:recall` (deprecated) |
 | [data-formats-veins-order.md](data-formats-veins-order.md) | reference | Wrapped webs, `stint:hammer`, sequence clocks, `stint:chisel` (spread/grain), and `finish` |
 | [data-formats-veins-ear.md](data-formats-veins-ear.md) | reference | A vein worked by ear: `sounding` for hidden flaws, `wedge` for wedges judged by their ring, and `stint:sound`, one flaw and one blow |
-| [data-formats-crafts.md](data-formats-crafts.md) | reference | A craft's inputs, names, `results`, and a target's own idle time and distance |
+| [data-formats-crafts.md](data-formats-crafts.md) | reference | A craft's inputs, names, `results`, a first step that refuses, which workpieces a target file is for, and a target's own idle time and distance |
 | [data-formats-carving-and-patterns.md](data-formats-carving-and-patterns.md) | reference | Settings for `stint:carve`, `stint:trace`, `remains`, and `stint:pattern` files |
 | [typings.md](typings.md) | reference | Embedded KubeJS typings (`META-INF/stint/typings/stint.d.ts`) |
-| [testing.md](testing.md) | guide | 59 JUnit classes, `stint-mutants.js`, Rule 8 world faults, schemas, and `/stint test` |
+| [testing.md](testing.md) | guide | 68 JUnit classes, `stint-mutants.js`, Rule 8 world faults, schemas, and `/stint test` |

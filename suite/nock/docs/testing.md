@@ -3,7 +3,7 @@ title: "Nock Testing & Verification"
 summary: "Nock's JUnit tests, the server rows with the faults that prove they bite, and what only a client can show."
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/nock/src/test/java/**
   - suite/nock/testing/**
@@ -32,8 +32,13 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `TruingTest` | A tap at the top of a swing brings a part nearer, at the bottom further out; a watchful maker ends true, a careless one does not |
 | `ArrowShapeTest` | Of a part one pixel off only its own stretch swings |
 | `FlightTest` | What the making does to the flight, and how often an arrow breaks |
+| `GradeTest` | The word for a bow agrees with how far its arrows stray, and with the percentage beside it |
+| `ShippedStintTest` | Stint takes every shipped target, sequence and pattern; the bow in a stave is one piece that a knife can reach; what a spoiled one leaves |
+| `StavesTest` | A stave that is not set up says why |
+| `EmiPluginFirstLoadTest` | EMI can load the pages, a fault in them stays inside, they count as the shipped files do, a slot shows a bow of each grade, and EMI's two wrong repair pages for the longbow are taken out |
 | `PureTest` | No game class is named in `rules` |
-| `LangTest` | Every text the code, the words, the sounds and the IDs ask for stands in `en_us.json` |
+| `LangTest` | Every text the code, the words, the sounds and the IDs ask for stands in `en_us.json`, and none has a word after a count ("1 times") |
+| `ModelFilesTest` | Every model and picture of Nock's own that a model names is there, and the code gives what it goes by |
 
 ## Server Rows
 
@@ -62,6 +67,10 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `fletch-goes-on` | A sheaf left behind is finished by the first who taps it; a broken table drops the parts, and one taken away makes no arrow |
 | `fletch-guards` | Creative mode, no room over the table, a far hand, adventure mode |
 | `arrow-flies`, `arrow-lasts`, `arrow-dispensed` | What each part does to a shot, how many break in a wall (and press a button first), and a dispenser's arrow |
+| `stave-stands` | A stave stands two blocks high where there is room; an empty hand leaves it a stave, a knife alone begins it; taken along half carved it holds its stave and goes on; another mod's workpiece is no stave |
+| `staves-apart` | Two staves side by side are begun each on its own |
+| `roughs-out` | A stave whose sequence is done is one rough bow with its name and components, and nothing of it is left. One click stands for the carving |
+| `recipes`, `bow-words` | Each recipe gives its one thing; what a bow's tooltip says, and that it says nothing of how true it is too early |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
 - `node tools/suite.js world-faults --mod nock --bare --rows` builds the suite and runs every row on a bare server.
@@ -70,6 +79,8 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 ## Not Covered by a Server
 
 - How the bow, the arrow and the words are drawn, the sounds, and whether the flat place or the swinging part can be seen.
+- Carving a stave with a real knife. The carving is Stint's and has Stint's rows; that this guide can be reached and seen shows only in a client.
+- How the pages look in EMI.
 - That a real mouse button reaches the picks. The rows hand Nock what Heddle hands over after its own checks.
 - What the client works out: compare `/nockc look` with `/nock look`, and `/nockc arrows` with `/nock arrows`.
 - A player's real delay. The rows `string-late` and `fletch-late` give a stand-in one; only two computers show how it is to play with.

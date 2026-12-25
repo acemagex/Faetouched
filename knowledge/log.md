@@ -2,8 +2,25 @@
 
 New entries go at the top. Full October–December 2026 history is preserved in [archive/log-2026-q4.md](archive/log-2026-q4.md).
 
+## 2026-12-25
+
+- **GitHub skips the build of the mods for documents alone (the author's call):** about 5 minutes a pull request in the merge queue.
+- **Testing is lean from now on (the author's call):** a test shows that a thing works, and runs once; planted faults are for tests that guard items and saves, full sets wait for a release, and `suite.js check` no longer asks for a fault per mark ([How Much Is Tested](guides/testing/how-much-is-tested.md)). ShipCoop made the same choice the same morning.
+- **Installed about 07:43:** Faetouched Fixes 1.26.0, after a first full start with the author's mods: no item of Create's missing, no fix failed, the world opened and closed twice. New since 1.22.0: Create loses no items while the game starts (1.23.0), Structurify's cache lets finished chunks go and cancelled hits leave a creature's memory (1.24), Biomes O' Plenty's chest boats keep their contents and boats their leash, a Bulk Fermenter keeps every stack (1.25), and other mods hear of a crossing through a portal (1.26.0). Our display by the crosshair is on again (the author's call).
+- **What still stutters (measured):** Java stopping the game to clear its memory makes about 80% of the late pictures while land loads and 95% without. Another way to clear it (ZGC) is compared next.
+- **The author's calls:** a half-worked piece spoils while nobody is there only if its file says so; a Leshy howls for its hounds; a worn-out longbow loses its string; the author plays without a frame limit or VSync.
+- **Merged since the evening before:** Anneal whole (303, 324, 335, 347), Nock to 0.4.0 (279, 280, 306), Heddle 0.26.1 to 0.27.0 (a scene can be drawn in front of the world), Knack 0.4.3 and 0.4.4, Cantrip 0.12.0 (pages in EMI), Stint 0.16.1 to 0.18.0 (a vein worked by ear), Hand and Hearth 0.2.0 to 0.6.0 and Cotter 0.2.0.
+- **From inside, Effluvia's gas can't be seen** (pull request 370): the look is the author's to choose before the switch from the gas script.
+
 ## 2026-12-24
 
+- **The author's calls on craft:** a vein's Cut pays off in the furnace and in crushing, in metal and time; the next grade is blade and tool head; a bloomery gives a raw lump that is hammered clean; good fuel burns steadier; a blow wears every garment worn; tools keep the name of their first piece; garments come apart only at a bench.
+- **Machines and handwork (the author's call):** at first machines can't reach the best grades; with later upgrades a machine can replace every handwork that is meant to be automated.
+- **Zones and pools are two things (the author's call):** a zone is any area, on the ground or not; a pool always lies on the ground. Area magic touches everyone.
+- **Leaning trees** may tilt up to 7 degrees when felled (the author's call; pull request 361).
+- **GitHub takes over the bare test servers** job by job once compared with this PC, 14 machines at once, and may accept Minecraft's licence there (the author's call).
+- **Bug hunts** by cloud sessions went through every suite mod and the pack's scripts; their mends are merged.
+- **ModernFix no longer lowers the server thread's rank** (367): the average tick fell from 22.5 to 7.0 ms on a busy PC.
 - **Installed on 2026-12-24, about 05:41:** Faetouched Fixes 1.22.0 with `/flywheel_helpers`, off by default (pull request 228). Four hidden flights passed: over new land beside a busy PC, frames over 50 ms fell from 293 to 1.6 a minute with Flywheel's helpers at the higher priority, and to 11 without helpers ([figures](../fixes/docs/flywheel-helpers.md)). The author compares and chooses.
 - **Twenty points for the night (the author's list):** performance (Flywheel, performance mods, Java memory, a code audit of every mod, graphics-card terrain), known bugs, missing assets, newer Minecraft, creature movement, in-world interface, hand crafting, teaching without text, folklore, and seven tools. The research pages are merged; their proposals wait for the author.
 - **A cloud session's harmless line blocked every merge on this PC:** GitHub's secret check was more lenient than the local one. The line is mended (pull request 237), and pull request 238 makes both checks agree.

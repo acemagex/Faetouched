@@ -80,7 +80,7 @@
       "summary": "Seven fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and for mods that listen for a crossing.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**",
@@ -1028,6 +1028,7 @@
       "covers": [],
       "depends_on": [
         "suite/stint/docs/architecture.md",
+        "suite/stint/docs/acts-and-replay.md",
         "suite/heddle/docs/activities.md"
       ],
       "relates_to": [
@@ -1397,7 +1398,7 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1526,7 +1527,7 @@
       "summary": "File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/mob-export.js",
@@ -1547,7 +1548,7 @@
       "summary": "Installing Blockbench and the MCP plugin, navigating tool quirks, running isolated profile copies, and sharing the editor safely across agents and humans.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         ".mcp.json",
@@ -1567,7 +1568,7 @@
       "summary": "Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/cascadeur-rig-audit.py",
@@ -1599,7 +1600,7 @@
       "summary": "Sparse 2-pass AutoPosing, articulated foot beats, 4-stride AutoPhysics baking, one-shot moves and overlays, and GeckoLib 4.9.6 export via mob-export.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/gltf-to-geckolib.js",
@@ -1624,7 +1625,7 @@
       "summary": "Installing Cascadeur 2026.3.2 with CLI/MCP control, exporting AutoPosing-ready .glb rigs from .bbmodel, and building calibrated walk/jog/sprint biped rigs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/bbmodel-to-cascadeur-gltf.js",
@@ -1810,7 +1811,7 @@
       "summary": "Post-mod-change workflow for regenerating modlist.csv, Prism .pw.toml indexes, registry dumps, mod-meta.json, testpack tiers, source clones, and docs indexes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "tools/modlist.ps1",
@@ -1923,7 +1924,7 @@
       "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -1940,13 +1941,33 @@
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
+    "knowledge/guides/testing/how-much-is-tested.md": {
+      "id": "knowledge/guides/testing/how-much-is-tested.md",
+      "title": "How Much Is Tested",
+      "summary": "Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "tools/suite-world.js",
+        "tools/needs-build.js",
+        "tools/*-mutants.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/where-jobs-run.md",
+        "knowledge/guides/testing/dev-loop-and-author-checks.md",
+        "knowledge/lessons/rows-faults-and-clients.md"
+      ]
+    },
     "knowledge/guides/testing/index.md": {
       "id": "knowledge/guides/testing/index.md",
       "title": "Testing & Verification",
       "summary": "Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1978,7 +1999,7 @@
       "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/line.js",
@@ -1996,7 +2017,7 @@
       "summary": "One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2008,7 +2029,8 @@
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/how-much-is-tested.md"
       ]
     },
     "knowledge/guides/testing/while-the-author-plays.md": {
@@ -2077,7 +2099,7 @@
       "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -2229,7 +2251,7 @@
       "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -2241,7 +2263,8 @@
       "relates_to": [
         "knowledge/lessons/index.md",
         "knowledge/lessons/suite-and-testing.md",
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/how-much-is-tested.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {
@@ -2265,7 +2288,7 @@
       "summary": "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "suite/**",
@@ -2358,7 +2381,7 @@
       "summary": "Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "tools/out-file.js",
@@ -3093,7 +3116,7 @@
       "summary": "A NeoForge mod that improves chunk loading and world generation performance (C2ME).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "minecraft/config/c2me.toml"
@@ -3135,7 +3158,7 @@
       "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3405,7 +3428,7 @@
       "summary": "Adds flowing streams, rivers and lakes to any terrain.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "minecraft/config/streamsreflowing/**",
@@ -3462,7 +3485,7 @@
       "summary": "Overhauls overworld terrain and adds 95 biomes built from vanilla blocks, through Lithostitched.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "minecraft/config/terralith.json"
@@ -3613,7 +3636,7 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.26.4), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.27.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -4143,7 +4166,7 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**",
@@ -4497,7 +4520,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.26.4.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.27.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
@@ -4662,7 +4685,7 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.26.4), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.27.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
@@ -4799,6 +4822,24 @@
       ],
       "depends_on": [
         "suite/heddle/docs/rules-context.md"
+      ],
+      "relates_to": []
+    },
+    "suite/heddle/docs/scenes-in-front.md": {
+      "id": "suite/heddle/docs/scenes-in-front.md",
+      "title": "Heddle Scenes in Front of the World",
+      "summary": "SceneLook: a scene nothing in the world covers, and props in full light; what goes in front, the order within, portals and cost.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/client/SceneLook.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/FrontDraw.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/FrontPass.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scenes-props-and-drawings.md"
       ],
       "relates_to": []
     },
@@ -5597,6 +5638,24 @@
       ],
       "relates_to": []
     },
+    "suite/stint/docs/acts-and-replay.md": {
+      "id": "suite/stint/docs/acts-and-replay.md",
+      "title": "Stint Acts: Recorded and Replayed",
+      "summary": "The two golem proofs (0.20.0): a log of a carving's acts, and its replay at a piece turned another way. Internal, and off outside the test rows.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/replay/**",
+        "suite/stint/src/main/java/dev/acemagex/stint/run/ActNotice.java"
+      ],
+      "depends_on": [
+        "suite/stint/docs/architecture.md",
+        "suite/stint/docs/carving-and-tracing.md"
+      ],
+      "relates_to": []
+    },
     "suite/stint/docs/architecture.md": {
       "id": "suite/stint/docs/architecture.md",
       "title": "Stint Architecture & Public Library API",
@@ -5617,7 +5676,7 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -5651,7 +5710,7 @@
       "summary": "How a Stint sequence takes several inputs and gives results, how rules read them by name, and a target's own idle time and distance.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/stint/schemas/sequence.schema.json",
