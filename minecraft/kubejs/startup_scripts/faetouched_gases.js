@@ -78,7 +78,9 @@ if (GAS_ON) {
       if (level.isClientSide()) return
       // The area is the mouth's cell stretched downward, so its top is the cell.
       var pos = BlockPos.containing(aabb.minX, aabb.maxY - 1, aabb.minZ)
-      var gas = String(GasRegistries.FLUID.getKey(stack.getFluid()))
+      var known = GasApi.gasOf(String(GasRegistries.FLUID.getKey(stack.getFluid())))
+      if (known == null) return // its file was left out, and add would throw
+      var gas = String(known)
       var key = 'pipe ' + level.getDimension() + ' ' + pos.getX() + ' ' + pos.getY() + ' ' + pos.getZ() + ' ' + gas
       var had = global.faetouchedGasShared.get(key)
       var mb = Math.min((had == null ? 0 : Number(had)) + Number(stack.getAmount()), GAS_PIPE_WAITS_MB)

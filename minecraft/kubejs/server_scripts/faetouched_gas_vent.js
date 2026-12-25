@@ -33,8 +33,10 @@ function ventRelease(level, pos, front, rpm, tank) {
   var held = tank.getFluid()
   if (held.isEmpty() || held.getAmount() < VENT_LAYER_MB) return
   var fluid = held.getFluid()
-  var gas = String(VentFluids.getKey(fluid)) // the pack gives a gas and its fluid the same id
-  var cells = [Number(fluid.getFluidType().getDensity()) < 0 ? pos.above() : pos.below()]
+  var known = Effluvia.gasOf(String(VentFluids.getKey(fluid)))
+  if (known == null) return // its file was left out: the tank keeps it, and roomAt and add would throw
+  var gas = String(known)
+  var cells = [Effluvia.rises(gas) == true ? pos.above() : pos.below()]
   var shaft = VENT_SIDES.indexOf(front) % 2
   VENT_SIDES.forEach((side, i) => { if (shaft < 0 || i % 2 != shaft) cells.push(pos.relative(Direction[side.toUpperCase()])) })
   var left = Math.min(ventLayers(level.getDimension() + ' ' + pos.toShortString(), rpm), Math.floor(held.getAmount() / VENT_LAYER_MB))
