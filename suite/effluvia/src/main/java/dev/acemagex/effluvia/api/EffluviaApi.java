@@ -3,7 +3,9 @@ package dev.acemagex.effluvia.api;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /** What a pack or another mod may call. */
 public final class EffluviaApi {
@@ -11,6 +13,12 @@ public final class EffluviaApi {
     /** Effluvia's side of this api. Only Effluvia implements it, once, at startup. */
     public interface Backend {
         Block cloud(CloudLook look);
+
+        Block collector(BlockBehaviour.Properties properties);
+
+        Item blankFilter(Item.Properties properties, String imprinted);
+
+        Item imprintedFilter(Item.Properties properties);
 
         String gasAt(ServerLevel level, BlockPos pos);
 
@@ -40,6 +48,28 @@ public final class EffluviaApi {
      */
     public static Block cloud(final boolean rising, final int tint, final int light) {
         return backend().cloud(new CloudLook(rising, tint, light));
+    }
+
+    /**
+     * A new gas collector, for the caller to register as it does a {@link #cloud}. It draws gas from the clouds against it,
+     * and from the blocks of the intake files, into a tank of 4000 mB that pipes reach from every side.
+     */
+    public static Block collector(final BlockBehaviour.Properties properties) {
+        return backend().collector(properties);
+    }
+
+    /**
+     * A new blank filter. Used on a gas in reach, one becomes an imprinted filter for it and the cloud loses a layer.
+     *
+     * @param imprinted the id of the item it becomes, made by {@link #imprintedFilter}
+     */
+    public static Item blankFilter(final Item.Properties properties, final String imprinted) {
+        return backend().blankFilter(properties, imprinted);
+    }
+
+    /** A new imprinted filter. A collector that holds one draws only its gas. */
+    public static Item imprintedFilter(final Item.Properties properties) {
+        return backend().imprintedFilter(properties);
     }
 
     /** The id of the gas in a cell, or null for none. A chunk that does not tick has none. */

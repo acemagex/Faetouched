@@ -17,11 +17,11 @@ depends_on:
 
 ## Plain Tests
 
-`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. The rig's test runs each of its chambers for the pack's gases with the real engine, shut and then opened: the rule on the sign fires, and of two gases the denser gets under the other. Two that react, settle or change by themselves need only not end upside down. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
+`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `GearTest` covers the collector's turn, a sensor's reading and what a look meets. The rig's test runs each of its chambers for the pack's gases with the real engine, shut and then opened: the rule on the sign fires, and of two gases the denser gets under the other. Two that react, settle or change by themselves need only not end upside down. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
 
 ## Server Rows
 
-`-Deffluvia.test=true` registers three test clouds, a block that throws, and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. `testing/world.json` runs these rows, and `testing/world-again.json` runs `reload` after a restart. `node tools/suite.js world-faults --mod effluvia` breaks each marked behaviour and expects its row to fail.
+`-Deffluvia.test=true` registers three test clouds, a collector with its filters, a block that throws, and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. `testing/world.json` runs these rows, and `testing/world-again.json` runs `reload` after a restart. `node tools/suite.js world-faults --mod effluvia` breaks each marked behaviour and expects its row to fail.
 
 | Row | Shows |
 |---|---|
@@ -33,6 +33,11 @@ depends_on:
 | `runs` | Gas placed by `/setblock` rises whole, comes to rest, and rises on whole when `/setblock` opens the roof |
 | `hands` | A block placed or broken by a player wakes gas that it does not touch |
 | `inside` | A pig in a cloud is poisoned, and hurt no more often than the gas says |
+| `collector` | A layer a turn from a cloud and one from ice, which sides reach the tank and the filter, and both saved |
+| `filter` | A blank filter takes on the gas in sight; a collector with it leaves another gas alone, draws its own, and drops it when broken |
+| `mask` | A pig in the cloud of `inside` is not touched with the mask on, and is with it off |
+| `lamp` | A lantern turns blue for a gas at the edge of what it sees, and back when the gas is a block farther |
+| `sensor` | A furnace is lit while its gas is against it, and keeps the reading |
 | `chain` | A blast clears a cloud and spares three that explode, and each goes off by itself |
 | `keep` | A data load gives the level new rules and keeps the cell that waits |
 | `medium` | Another mod hands gas in and reads it back through Heddle: whole layers only, and asking changes nothing |
@@ -54,7 +59,7 @@ Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run
 
 `save` does not write a table while C2ME's worker is saving that chunk, so it is no proof of thread safety. The rules in [Architecture](architecture.md) are what keeps that safe.
 
-**No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes. Nor does one show a player's client, or gas in the pack.
+**No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes. Nor does one show a player's client (the collector's screen, clicks as a client sends them, the line above the hotbar), a mask in a Curios slot, or gas in the pack.
 
 ## The Test Rig
 

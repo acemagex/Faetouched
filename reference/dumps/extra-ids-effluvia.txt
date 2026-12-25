@@ -10,5 +10,14 @@ effluvia:test_sinking
 effluvia:test_burning
 effluvia:test_throwing
 
+# EFF-6: registered by the mod only under -Deffluvia.test=true (TestClouds.java)
+effluvia:test_collector
+effluvia:test_filter
+effluvia:test_filter_imprinted
+
+# EFF-6: the collector's block entity and menu type, and the data component of a filter (GearTypes.java)
+effluvia:collector
+effluvia:filters
+
 # EFF-0: the chunk attachment (ChunkTables.java)
 effluvia:gas

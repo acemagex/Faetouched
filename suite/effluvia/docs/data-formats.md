@@ -3,20 +3,21 @@ title: "Effluvia Data Formats"
 summary: "Effluvia's seven kinds of data file (gas, reaction, intake, sensor, mask, detector, bleach), what makes a file bad, and how the pack's own are exported."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/data/**
   - suite/effluvia/schemas/**
   - tools/effluvia-export.js
 relates_to:
   - suite/effluvia/docs/engine.md
+  - suite/effluvia/docs/gear.md
 ---
 
 # Effluvia Data Formats
 
 Files lie in `data/<namespace>/effluvia/<kind>/<path>.json` and are read on every data load, `/reload` included. The schemas in `suite/effluvia/schemas/` describe every key with its range and default; this page says what they cannot.
 
-The [engine](engine.md) carries out gases, their `effects`, reactions and bleaching. Intakes, sensors, masks and detectors are read and checked, and nothing acts on them yet: a mask does not protect.
+The [engine](engine.md) carries out gases, reactions and bleaching. What intakes, sensors, masks and detectors do is in [Gear](gear.md).
 
 ## When a File Is Bad
 

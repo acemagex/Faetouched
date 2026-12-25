@@ -2,6 +2,7 @@ package dev.acemagex.effluvia;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.effluvia.api.EffluviaApi;
+import dev.acemagex.effluvia.gear.GearTypes;
 import dev.acemagex.effluvia.rig.RigCommand;
 import dev.acemagex.effluvia.test.TestClouds;
 import dev.acemagex.effluvia.world.ApiBackend;
@@ -30,6 +31,7 @@ public final class Effluvia {
 
     public Effluvia(final IEventBus modBus, final ModContainer container) {
         ChunkTables.register(modBus);
+        GearTypes.register(modBus);
         EffluviaApi.install(new ApiBackend(GasService.INSTANCE));
         GasService.INSTANCE.register();
         modBus.addListener(RegisterHeddleEvent.class, GasMedium::register);

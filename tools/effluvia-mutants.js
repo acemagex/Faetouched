@@ -24,6 +24,9 @@ const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'effluvia/src/main/java/dev/acemagex/effluvia/';
 const ENGINE = JAVA + 'engine/GasEngine.java';
 const LEVEL = JAVA + 'engine/GasLevel.java';
+const COLLECTING = JAVA + 'engine/Collecting.java';
+const READING = JAVA + 'engine/Reading.java';
+const SIGHT = JAVA + 'engine/Sight.java';
 const REACT = JAVA + 'engine/Reactions.java';
 const RULE = JAVA + 'engine/Rule.java';
 const RULES = JAVA + 'engine/Rules.java';
@@ -264,6 +267,28 @@ const MUTANTS = [
   { name: 'every reaction kept', file: DEFS, from: 'reactions.stream().filter(r -> ids.containsAll(r.gases())).toList()', to: 'reactions', expect: 'ReactionsTest' },
   { name: 'a partner gas not named', file: REACTION, from: '                named.add(g.gas);\n            }\n        });', to: '            }\n        });', expect: 'ReactionsTest' },
   { name: 'a product gas not named', file: REACTION, from: '        if (result instanceof final MakeGas g) {', to: '        if (false && result instanceof final MakeGas g) {', expect: 'ReactionsTest' },
+  { name: "a filter nobody minds", file: COLLECTING, from: "(only == ANY || only == gas)", to: "true", expect: 'GearTest' },
+  { name: "a tank nobody asks", file: COLLECTING, from: " && tank.takes(gas)", to: "", expect: 'GearTest' },
+  { name: "gas the world refused, in the tank all the same", file: COLLECTING, from: " && level.take(atX, atY, atZ, 1, now) == 1", to: " && level.take(atX, atY, atZ, 1, now) >= 0", expect: 'GearTest' },
+  { name: "two layers a face", file: COLLECTING, from: "level.take(atX, atY, atZ, 1, now) == 1", to: "level.take(atX, atY, atZ, 2, now) >= 1", expect: 'GearTest' },
+  { name: "an intake that needs no luck", file: COLLECTING, from: " && random.getAsDouble() < s.chance", to: "", expect: 'GearTest' },
+  { name: "an intake that needs no weather", file: COLLECTING, from: "\n                    && s.when.stream().allMatch(c -> level.around.holds(x, y, z, c))", to: "", expect: 'GearTest' },
+  { name: "an intake that needs no block", file: COLLECTING, from: " && level.around.matches(x, y, z, s.block)", to: "", expect: 'GearTest' },
+  { name: "every intake of one face", file: COLLECTING, from: "                tank.add(s.gas);\n                return;\n", to: "                tank.add(s.gas);\n", expect: 'GearTest' },
+  { name: "an intake at a tenth of its pace", file: COLLECTING, from: "(double) EVERY / i.every()", to: "1.0 / i.every()", expect: 'GearTest' },
+  { name: "an intake of a gas that is not run", file: COLLECTING, from: "            if (d.gasIndex(i.gas()) < 0) {\n                continue;\n            }\n", to: "", expect: 'GearTest' },
+  { name: "an intake's dear conditions first", file: COLLECTING, from: ".sorted(Comparator.comparingInt(c -> c.cost))", to: "", expect: 'GearTest' },
+  { name: "a reading that counts thin gas", file: READING, from: "hit.layers >= ask.minLayers", to: "hit.layers > 0", expect: 'GearTest' },
+  { name: "a reading of one face too few", file: READING, from: "hits.size() < ask.minFaces", to: "hits.size() < ask.minFaces - 1", expect: 'GearTest' },
+  { name: "a reading short of gas, met", file: READING, from: " || layers < ask.spend", to: "", expect: 'GearTest' },
+  { name: "the thinnest cell first", file: READING, from: ".reversed()", to: "", expect: 'GearTest' },
+  { name: "a reading that spends nothing", file: READING, from: "spent += level.take(hit.x, hit.y, hit.z, ask.spend - spent, now);", to: "spent = ask.spend;", expect: 'GearTest' },
+  { name: "a reading whose gas was refused, met", file: READING, from: "new Reading(spent == ask.spend,", to: "new Reading(true,", expect: 'GearTest' },
+  { name: "a reading of any gas", file: READING, from: " && ask.gases.contains(CellAccess.gasOf(cell))", to: "", expect: 'GearTest' },
+  { name: "a look with no end", file: SIGHT, from: " && gone <= range", to: "", expect: 'GearTest' },
+  { name: "a look through walls", file: SIGHT, from: "            if (cell == CellAccess.BLOCKED) {\n                return null;\n            }\n", to: "", expect: 'GearTest' },
+  { name: "a look that goes one way", file: SIGHT, from: "d > 0 ? at[a] + 1 - eye[a] : eye[a] - at[a]", to: "at[a] + 1 - eye[a]", expect: 'GearTest' },
+  { name: "a look of the length it was given", file: SIGHT, from: "look[a] / length", to: "look[a]", expect: 'GearTest' },
 ];
 
 /** Mutants run in one turn of a build slot. */
@@ -290,6 +315,8 @@ function main() {
   const only = opt('--only') && opt('--only').split(',');
   const chosen = MUTANTS.slice(first).filter((m) => !only || only.some((o) => m.name.includes(o)));
   if (!chosen.length) throw new Error('no mutant has that in its name');
+  const twice = MUTANTS.find((m, i) => MUTANTS.findIndex((o) => o.name === m.name) !== i);
+  if (twice) throw new Error(`two mutants are called "${twice.name}"`);
   const java = findJdk(opt('--java') || undefined).home;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'effluvia-mutants-'));
   const suite = path.join(tmp, 'suite');

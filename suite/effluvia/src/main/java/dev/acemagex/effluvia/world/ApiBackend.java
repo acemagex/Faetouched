@@ -4,9 +4,15 @@ import dev.acemagex.effluvia.api.CloudLook;
 import dev.acemagex.effluvia.api.EffluviaApi;
 import dev.acemagex.effluvia.cloud.CloudBlock;
 import dev.acemagex.effluvia.engine.CellAccess;
+import dev.acemagex.effluvia.gear.BlankFilterItem;
+import dev.acemagex.effluvia.gear.CollectorBlock;
+import dev.acemagex.effluvia.gear.ImprintedFilterItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /** The api over the running gas. The definitions are asked for before the level: that takes up a new data load. */
 public record ApiBackend(GasService service) implements EffluviaApi.Backend {
@@ -14,6 +20,21 @@ public record ApiBackend(GasService service) implements EffluviaApi.Backend {
     @Override
     public Block cloud(final CloudLook look) {
         return new CloudBlock(look);
+    }
+
+    @Override
+    public Block collector(final BlockBehaviour.Properties properties) {
+        return new CollectorBlock(properties);
+    }
+
+    @Override
+    public Item blankFilter(final Item.Properties properties, final String imprinted) {
+        return new BlankFilterItem(properties, ResourceLocation.parse(imprinted));
+    }
+
+    @Override
+    public Item imprintedFilter(final Item.Properties properties) {
+        return new ImprintedFilterItem(properties);
     }
 
     @Override

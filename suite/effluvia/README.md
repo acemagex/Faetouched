@@ -2,7 +2,7 @@
 
 A gas engine: clouds that drift, settle and react, block by block, with every gas and reaction read from data files. NeoForge 1.21.1 (`effluvia`, package `dev.acemagex.effluvia`, version `0.0.1`, MIT).
 
-**Status:** being built, and not installed in the game. It has the cloud block, the data files, the engine that moves gas and carries out reactions, what gas does to whoever stands in it, the saved queue of each chunk, an api for scripts and mods, an answer to Heddle's medium, and a test rig. It runs only gases whose cloud block it made.
+**Status:** being built, and not installed in the game. It has the cloud block, the data files, the engine that moves gas and carries out reactions, what gas does to whoever stands in it, the saved queue of each chunk, a collector and other gear that the pack registers, an api for scripts and mods, an answer to Heddle's medium, and a test rig. It runs only gases whose cloud block it made.
 
 ## Dependencies
 

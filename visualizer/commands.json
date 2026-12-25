@@ -9,7 +9,7 @@
     { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
     { "id": "haftandhelm", "name": "Haft and Helm test switch", "how": "`-Dhaftandhelm.test=true` (Java argument only).", "gates": "`/haftandhelm test ...`, the seven test tools and the test bench" },
-    { "id": "effluvia", "name": "Effluvia test switch", "how": "`-Deffluvia.test=true` (Java argument only).", "gates": "`/effluvia test ...`, three test clouds and a block that throws, used by the headless tests" },
+    { "id": "effluvia", "name": "Effluvia test switch", "how": "`-Deffluvia.test=true` (Java argument only).", "gates": "`/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests" },
     { "id": "instinct", "name": "Instinct test switch", "how": "`-Dinstinct.test=true` (Java argument only).", "gates": "`/instinct test ...` and the minds of its three test creatures (husk, cow, villager)" },
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
   ],
@@ -286,7 +286,7 @@
         { "cmd": "/effluvia rig rule <reaction>", "does": "The test chamber of one reaction.", "side": "server", "op": 2, "use": "check", "example": "/effluvia rig rule faetouched:freezing" },
         { "cmd": "/effluvia rig clear [force]", "does": "Takes away the last rig built in this dimension. `force` empties its box even if the rig is gone.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/effluvia put <gas> <layers>", "does": "Puts 1 to 48 layers of a gas 3 blocks above you.", "side": "server", "op": 2, "use": "check", "example": "/effluvia put faetouched:steam 8" },
-        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|blocks|ticks|bleach|bursts|conditions|making|throwing|runs|hands|inside|chain|keep|between|medium|api|rig|data|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
+        { "cmd": "/effluvia test cloud|wakes|liquid|blast|cells|blocks|ticks|bleach|bursts|conditions|making|throwing|runs|hands|inside|collector|filter|mask|lamp|sensor|chain|keep|between|medium|api|rig|data|tablecost|save|reload", "does": "Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" },
         { "cmd": "/effluvia test cost <block>", "does": "Times 1,000 moves and 1,000 layer changes of a cloud block.", "side": "server", "op": 2, "use": "check", "switch": "effluvia" }
       ]
     },
