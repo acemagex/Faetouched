@@ -37,5 +37,5 @@
   { "id": "pollard-split", "watches": ["pollard/stem-is-split"], "cmd": "pollard test row split", "waitFor": "\\[pollard-test\\] split ok", "failOn": "\\[pollard-test\\] split FAIL", "timeoutMin": 3 },
   { "id": "pollard-rooted", "watches": ["pollard/every-part-has-its-tree"], "cmd": "pollard test row rooted", "waitFor": "\\[pollard-test\\] rooted ok", "failOn": "\\[pollard-test\\] rooted FAIL", "timeoutMin": 2 },
   { "id": "pollard-hangs", "watches": ["pollard/what-hangs-goes-along"], "cmd": "pollard test row hangs", "waitFor": "\\[pollard-test\\] hangs ok", "failOn": "\\[pollard-test\\] hangs FAIL", "timeoutMin": 2 },
-  { "id": "pollard-cut_from", "watches": ["pollard/falls-as-it-stood"], "cmd": "pollard test row cut_from", "waitFor": "\\[pollard-test\\] cut_from ok", "failOn": "\\[pollard-test\\] cut_from FAIL", "timeoutMin": 2 }
+  { "id": "pollard-remnant", "watches": ["pollard/falls-as-it-stood"], "cmd": "pollard test row remnant", "waitFor": "\\[pollard-test\\] remnant ok", "failOn": "\\[pollard-test\\] remnant FAIL", "timeoutMin": 2 }
 ]

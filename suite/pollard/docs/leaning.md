@@ -90,6 +90,6 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 ## Tests
 
 - **JUnit:** `BendTest`, `RootwardTest`, `ShearTest` (blocks of a trunk meet without a step) and `LeanHookTest` (without the mixins nothing leans).
-- **Server rows:** `rooted`, `hangs` and `cut_from` check on Dynamic Trees' own trees which tree each block belongs to.
+- **Server rows:** `rooted`, `hangs` and `remnant` check on Dynamic Trees' own trees which tree each block belongs to.
 - **The suite's build** checks that each mixin's target is in NeoForge's game classes.
 - **Only a client shows** the picture itself, Sodium, shaders and portals.

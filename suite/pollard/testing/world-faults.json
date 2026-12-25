@@ -695,7 +695,7 @@
     {
       "name": "lean: a cut top leans as a tree of its own",
       "key": "pollard/falls-as-it-stood",
-      "row": "pollard-cut_from",
+      "row": "pollard-remnant",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
       "from": "if (grid.wood(left, left) > 0) return",
       "to": "if (falling.cutDir != Direction.DOWN) return"
@@ -703,7 +703,7 @@
     {
       "name": "lean: a felled tree has no foot",
       "key": "pollard/falls-as-it-stood",
-      "row": "pollard-cut_from",
+      "row": "pollard-remnant",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
       "from": "return falling.cutDir == Direction.DOWN ? Optional.of(",
       "to": "return Trunk.isFoot(level, falling.cutPos) ? Optional.of("

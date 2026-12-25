@@ -44,7 +44,7 @@ final class LeanRows {
     static void add(final Map<String, Consumer<Scene>> rows) {
         rows.put("rooted", LeanRows::rooted);
         rows.put("hangs", LeanRows::hangs);
-        rows.put("cut_from", LeanRows::cutFrom);
+        rows.put("remnant", LeanRows::remnant);
     }
 
     private static Optional<Rooted.Place> place(final Scene s, final BlockPos at, final Map<BlockPos, BlockPos> known) {
@@ -128,7 +128,7 @@ final class LeanRows {
     }
 
     /** What falls knows the tree it was cut from: a limb, the top of a trunk, and the whole of it. */
-    private static void cutFrom(final Scene s) {
+    private static void remnant(final Scene s) {
         Rows.wholeOak(s);
         cut(s, s.base.offset(2, 4, 0), () -> cut(s, s.base.above(6), () -> cut(s, s.base, s::ok)));
     }
