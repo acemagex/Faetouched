@@ -326,14 +326,39 @@
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
     },
     {
-      "name": "station-broken-by-hand",
-      "says": "a station is broken by the player at it, or by anyone once nobody is, and what was laid in lies there; a harvested target stays shut",
-      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
-    },
-    {
       "name": "paying-ends-its-own",
       "says": "a stint begun from inside another's paying on the same target is neither ended nor emptied by it",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "flaws-kept-secret",
+      "says": "no client is sent where a hidden flaw is, nor how near a prop came to one",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
+    },
+    {
+      "name": "flaws-differ",
+      "says": "veins of one shape hide their flaws in different places, and a vein keeps its own through a player leaving and another taking over",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
+    },
+    {
+      "name": "sound-flaw-secret",
+      "says": "no client is sent where a sounding step's flaw is",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-blow-after-a-tap",
+      "says": "a sounding step takes no blow until a tap has been answered since the target was taken up, so the click that took it up cannot run on into it",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-blow-on-an-open-face",
+      "says": "a sounding step takes no blow on a covered face",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+    },
+    {
+      "name": "sound-flaws-differ",
+      "says": "targets of one shape hide their flaw in different places, and a target keeps its own through a player leaving and another taking over",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
     },
     {
       "name": "stroke-only-where-named",
@@ -421,34 +446,9 @@
       "file": "stint/src/main/java/dev/acemagex/stint/seq/Progress.java"
     },
     {
-      "name": "flaws-kept-secret",
-      "says": "no client is sent where a hidden flaw is, nor how near a prop came to one",
-      "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
-    },
-    {
-      "name": "flaws-differ",
-      "says": "veins of one shape hide their flaws in different places, and a vein keeps its own through a player leaving and another taking over",
-      "file": "stint/src/main/java/dev/acemagex/stint/step/SetProps.java"
-    },
-    {
-      "name": "sound-flaw-secret",
-      "says": "no client is sent where a sounding step's flaw is",
-      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
-    },
-    {
-      "name": "sound-blow-after-a-tap",
-      "says": "a sounding step takes no blow until a tap has been answered since the target was taken up, so the click that took it up cannot run on into it",
-      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
-    },
-    {
-      "name": "sound-blow-on-an-open-face",
-      "says": "a sounding step takes no blow on a covered face",
-      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
-    },
-    {
-      "name": "sound-flaws-differ",
-      "says": "targets of one shape hide their flaw in different places, and a target keeps its own through a player leaving and another taking over",
-      "file": "stint/src/main/java/dev/acemagex/stint/step/SoundStep.java"
+      "name": "station-broken-by-hand",
+      "says": "a station is broken by the player at it, or by anyone once nobody is, and what was laid in lies there; a harvested target stays shut",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Sessions.java"
     }
   ]
 }
