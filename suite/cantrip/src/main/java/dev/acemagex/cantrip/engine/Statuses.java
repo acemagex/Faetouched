@@ -75,7 +75,7 @@ public final class Statuses {
 
     /** Gives wards; with {@code upTo}, only as many as bring the bearer to that number. Returns how many were given. */
     public int addWards(final UUID who, final int n, final java.util.OptionalInt upTo) {
-        final int given = upTo.isPresent() ? Math.min(n, upTo.getAsInt() - wards(who)) : n;
+        final int given = Math.min(n, upTo.orElse(Integer.MAX_VALUE) - wards(who));
         if (given <= 0) return 0;
         bearer(who).wards += given;
         return given;

@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 345,
-  "total_kb": 2239.8,
+  "total_kb": 2250.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -132,11 +132,11 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.25.0): 16 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.25.2): 18 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6110,
+      "bytes": 6119,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -155,17 +155,19 @@
     "fixes/docs/item-losses.md": {
       "id": "fixes/docs/item-losses.md",
       "title": "Fixes for Lost Items",
-      "summary": "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's chest boats.",
+      "summary": "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's boats and packages sent to a Bulk Fermenter.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 1936,
-      "kb": 1.9,
+      "bytes": 4248,
+      "kb": 4.1,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/biomesoplenty/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/biomesoplenty/**",
-        "fixes/src/faultmod/java/net/faetouched/faults/Losses.java"
+        "fixes/src/main/java/net/faetouched/fixes/fix/dieselgenerators/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/dieselgenerators/**",
+        "fixes/src/faultmod/java/net/faetouched/faults/*Loss*.java"
       ],
       "depends_on": [
         "fixes/docs/architecture.md"
@@ -1187,16 +1189,17 @@
     "knowledge/gameplay/materials/metals-and-ores.md": {
       "id": "knowledge/gameplay/materials/metals-and-ores.md",
       "title": "Metals, Ores & Live Veins",
-      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
+      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8420,
-      "kb": 8.2,
+      "bytes": 8708,
+      "kb": 8.5,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_metals.js",
         "minecraft/kubejs/server_scripts/faetouched_metals.js",
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js",
         "minecraft/kubejs/startup_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_ore_excavation.js",
@@ -1328,9 +1331,9 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 5480,
-      "kb": 5.4,
+      "updated": "2026-12-23",
+      "bytes": 6734,
+      "kb": 6.6,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1338,7 +1341,8 @@
       ],
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
-        "knowledge/gameplay/professions/smithing-by-colour.md"
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "suite/nock/docs/architecture.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1458,10 +1462,12 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 3811,
-      "kb": 3.7,
+      "bytes": 3927,
+      "kb": 3.8,
       "depth": 2,
-      "covers": [],
+      "covers": [
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js"
+      ],
       "depends_on": [
         "knowledge/gameplay/materials/metals-and-ores.md",
         "suite/qualia/docs/recipes.md"
@@ -1822,8 +1828,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 6338,
-      "kb": 6.2,
+      "bytes": 6297,
+      "kb": 6.1,
       "depth": 2,
       "covers": [
         "reference/research/2026-11-27-gas-mod-plans/compared.md"
@@ -2355,8 +2361,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 12867,
-      "kb": 12.6,
+      "bytes": 13448,
+      "kb": 13.1,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2717,8 +2723,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9052,
-      "kb": 8.8,
+      "bytes": 10449,
+      "kb": 10.2,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2767,8 +2773,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8809,
-      "kb": 8.6,
+      "bytes": 9146,
+      "kb": 8.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2881,8 +2887,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6642,
-      "kb": 6.5,
+      "bytes": 7011,
+      "kb": 6.8,
       "depth": 1,
       "covers": [
         "knowledge/**",
@@ -2904,8 +2910,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11896,
-      "kb": 11.6,
+      "bytes": 12736,
+      "kb": 12.4,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2928,8 +2934,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8073,
-      "kb": 7.9,
+      "bytes": 8405,
+      "kb": 8.2,
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
@@ -2951,8 +2957,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7579,
-      "kb": 7.4,
+      "bytes": 7913,
+      "kb": 7.7,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -3012,8 +3018,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11724,
-      "kb": 11.4,
+      "bytes": 12172,
+      "kb": 11.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4851,7 +4857,7 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.3): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -5788,8 +5794,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15185,
-      "kb": 14.8,
+      "bytes": 15469,
+      "kb": 15.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5882,8 +5888,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9530,
-      "kb": 9.3,
+      "bytes": 9580,
+      "kb": 9.4,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -5905,8 +5911,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11246,
-      "kb": 11,
+      "bytes": 11513,
+      "kb": 11.2,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
@@ -5927,12 +5933,13 @@
       "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 7734,
-      "kb": 7.6,
+      "updated": "2026-12-24",
+      "bytes": 8080,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
-        "suite/cantrip/src/main/resources/cantrip_slice/**"
+        "suite/cantrip/src/main/resources/cantrip_slice/**",
+        "suite/cantrip/src/main/resources/cantrip_rows/**"
       ],
       "depends_on": [
         "suite/cantrip/docs/architecture.md"
@@ -5948,8 +5955,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3931,
-      "kb": 3.8,
+      "bytes": 3995,
+      "kb": 3.9,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -6388,7 +6395,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11096,
+      "bytes": 11105,
       "kb": 10.8,
       "depth": 3,
       "covers": [
@@ -6770,7 +6777,7 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.2), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.3), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -6795,8 +6802,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7896,
-      "kb": 7.7,
+      "bytes": 8046,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/knack.schema.json",
@@ -6815,9 +6822,9 @@
       "summary": "Schema-validated JSON settings for knack:ramp: active-mining buildup, grace window, block bonus ticks, worn cap, and server HUD bar.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 7756,
-      "kb": 7.6,
+      "updated": "2026-12-23",
+      "bytes": 8156,
+      "kb": 8,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/settings/ramp.schema.json",
@@ -6878,13 +6885,14 @@
       "summary": "Plain JUnit tests, behaviour mutants, schema and KubeJS typing validation, bare-server runs, and -Dknack.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 2570,
-      "kb": 2.5,
+      "updated": "2026-12-23",
+      "bytes": 3174,
+      "kb": 3.1,
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
-        "tools/knack-mutants.js"
+        "tools/knack-mutants.js",
+        "suite/knack/testing/**"
       ],
       "depends_on": [
         "suite/knack/docs/behaviours.md"

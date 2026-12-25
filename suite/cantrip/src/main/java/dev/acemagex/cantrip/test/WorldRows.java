@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -68,6 +69,7 @@ final class WorldRows {
         rows.put("ground-deep", WorldRows::groundDeep);
         rows.put("shot-from-afar", WorldRows::shotFromAfar);
         rows.put("join-refused", WorldRows::joinRefused);
+        rows.put("inline-tag", WorldRows::inlineTag);
         rows.put("reload", WorldRows::reload);
         rows.put("not-spared", WorldRows::spared);
     }
@@ -525,6 +527,23 @@ final class WorldRows {
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(no);
         }).then(5, System::gc).then(5, System::gc).then(5, () -> r.check(refs.stream().filter(x -> x.get() != null).count() <= 2,
                 refs.stream().filter(x -> x.get() != null).count() + " of 20 refused creatures are still held"));
+    }
+
+    /** A file that names a tag in a predicate of its own is read at the server's first start, and the tag is known where it is
+     *  asked for. First of the rows: a reload before it would have read the file again, with every tag there. */
+    private static void inlineTag(final Row r) {
+        final ResourceLocation tagged = slice("cantrip_rows:tagged");
+        final Mob[] m = new Mob[2];
+        r.check(Cantrip.definitions().statuses().containsKey(tagged), "the file was refused");
+        r.then(5, () -> {
+            m[0] = mob(r, EntityType.ZOMBIE, 0, 3);
+            m[1] = mob(r, EntityType.COW, 3, 0);
+        }).then(2, () -> {
+            for (final Mob x : m) world(r).battle().give(world(r).combatant(x), tagged, Optional.empty());
+        }).then(3, () -> {
+            r.check(world(r).battle().statuses().get(m[0].getUUID(), slice("honed")).isPresent(), "one in the tag is not found in it");
+            r.check(world(r).battle().statuses().get(m[1].getUUID(), slice("honed")).isEmpty(), "one outside the tag is found in it");
+        });
     }
 
     /** A reload's files reach every level's battle. */

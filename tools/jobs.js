@@ -20,6 +20,8 @@
 //          once more, and after that this PC runs the job as before. One commit in sixteen still runs in both places. One
 //          difference in any job of the kind, and the whole kind runs in both places again, this PC's result counting,
 //          until the GitHub run's number stands under "settled".
+// "onePairForAll" names the kinds whose jobs all run through the same code: there one matching whole run of any job stands
+// for the rest. A pair on broken code is needed in every kind: two places that call everything sound would agree too.
 // A cloud session's result never counts by itself: nothing has compared one with this PC yet.
 // Test: node tools/test-jobs.js
 
@@ -30,11 +32,13 @@ const { spawn, spawnSync } = require('child_process');
 const twin = require('./github-twin.js');
 const { GAVE_UP } = require('./headless-slots.js');
 const { parsePart } = require('./parts.js');
+const { isLimited, limitText } = require('./gh-limit.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
 const NO_RESULT = 3; // the job began, or tried to, and gave no verdict
 const FULL_MINUTES = 60; // the longest wait for GitHub's machines before this PC takes the job
+const ASK_MINUTES = 5; // between two questions to a full GitHub
 const LONG_MINUTES = 240; // the same for `github`, which has no other place to go
 const SOON = /try again/; // what tools/github-twin.js says when GitHub is only busy
 const THERE = /has its twin already/;
@@ -46,21 +50,24 @@ const readSwitch = (file = path.join(__dirname, 'jobs.json')) => {
   const given = j.githubDecides && typeof j.githubDecides === 'object' ? Object.keys(j.githubDecides).sort() : [];
   if (given.join() !== kinds.join() || Object.values(j.githubDecides).some((v) => typeof v !== 'boolean')) throw new Error(`${file}: githubDecides says true or false for each of ${kinds.join(', ')}`);
   if (!Number.isInteger(j.pairsNeeded) || j.pairsNeeded < 1) throw new Error(`${file}: pairsNeeded is a whole number from 1`);
+  if (!Array.isArray(j.onePairForAll) || j.onePairForAll.some((k) => !kinds.includes(k))) throw new Error(`${file}: onePairForAll is a list of kinds (${kinds.join(', ')})`);
   if (!Array.isArray(j.settled) || j.settled.some((n) => !Number.isInteger(n))) throw new Error(`${file}: settled is a list of GitHub run numbers`);
   return j;
 };
 
 // ---------- where ----------
 
-// Whether a job has shown that both sides agree: { ok, why }. Its own whole runs prove it; a difference anywhere in its
-// kind, or a kind that never agreed on failing code, holds it back.
-function proven(job, pairs, { pairsNeeded, settled = [] }) {
+// Whether a job has shown that both sides agree: { ok, why }. Its own whole runs prove it, or its kind's where one stands
+// for all; a difference anywhere in its kind, or a kind that never agreed on broken code, holds it back.
+function proven(job, pairs, { pairsNeeded, onePairForAll = [], settled = [] }) {
+  const asOne = onePairForAll.includes(JOBS[job].kind);
   const last = [...new Map(pairs.map((p) => [p.run, p])).values()].filter((p) => JOBS[p.job] && JOBS[p.job].kind === JOBS[job].kind && !settled.includes(p.run));
   const differ = last.filter((p) => p.differ.length);
-  const own = last.filter((p) => p.job === job && !p.only && !p.differ.length).length;
-  const failing = last.filter((p) => p.failing && !p.differ.length).length;
+  const own = last.filter((p) => (asOne || p.job === job) && !p.only && !p.differ.length).length;
+  // A test or server that failed in both, or a planted fault that both caught.
+  const failing = last.filter((p) => (p.failing || p.caught) && !p.differ.length).length;
   const why = differ.length ? `the two places differed: ${differ.map((p) => `${p.job}, run ${p.run}`).join('; ')}`
-    : `${own} matching pair(s) of its own, ${pairsNeeded} needed; its kind matched ${last.length} times, ${failing} on failing code`;
+    : `${own} matching pair(s) of ${asOne ? 'its kind' : 'its own'}, ${pairsNeeded} needed; its kind matched ${last.length} times, ${failing} on broken code`;
   return { ok: own >= pairsNeeded && !differ.length && failing > 0, why };
 }
 
@@ -78,7 +85,7 @@ function route({ job, where, github, evidence, githubDecides, commit }) {
   if (JOBS[job].notOnGithub) why.push(`GitHub never runs it: ${JOBS[job].notOnGithub}`);
   else if (has) why.push('GitHub has run this commit already, or is at it');
   else if (github) why.push(`GitHub can't take it now: ${github}`);
-  if (!JOBS[job].notOnGithub && mayDecide && where !== 'pc' && (there || has || SOON.test(github))) {
+  if (!JOBS[job].notOnGithub && mayDecide && where !== 'pc' && (there || has || SOON.test(github) || isLimited(github))) {
     return { counts: 'github', beside: false, why: [`GitHub's results count for this job (${evidence.why})`, ...why] };
   }
   why.unshift(where === 'pc' ? 'this PC was asked for' : mayDecide ? 'GitHub can\'t run it: this PC does' : `this PC's result counts (${spot ? 'one commit in sixteen runs in both places, to see that they still agree' : decides ? evidence.why : 'the switch in tools/jobs.json is off for this kind'})`);
@@ -169,17 +176,22 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function viaGithub(opts, github, sleep, log, fullMinutes = FULL_MINUTES) {
   for (const again of [false, true]) {
     let after = null;
-    for (let waited = 0; after === null; waited += 2) {
+    for (let waited = 0; after === null; waited += ASK_MINUTES) {
       try {
         after = github.start({ ...opts, again });
       } catch (e) {
         if (THERE.test(e.message)) after = 0; // that run's result is as good
-        else if (!SOON.test(e.message) || waited >= fullMinutes) {
+        else if (isLimited(e.message) && waited < fullMinutes) {
+          const ms = github.limitMs();
+          log(`jobs: ${limitText(ms)}`);
+          await sleep(ms);
+          waited += ms / 60000 - ASK_MINUTES; // what it really was
+        } else if (!SOON.test(e.message) || waited >= fullMinutes) {
           log(`jobs: GitHub: ${e.message}`);
           return null;
         } else {
           if (!waited) log(`jobs: GitHub is busy, waiting up to ${fullMinutes} minutes: ${e.message}`);
-          await sleep(120000);
+          await sleep(ASK_MINUTES * 60000);
         }
       }
     }
@@ -195,7 +207,7 @@ async function viaGithub(opts, github, sleep, log, fullMinutes = FULL_MINUTES) {
 // GitHub alone: this PC takes no part, so nothing here waits in its line. The faults start only if the rows pass, so that
 // one broken row does not hold eight machines. Exit: 0 all passed, 1 something failed, 3 no result.
 async function onGithub({ jobs, only }, deps = {}) {
-  const { github = twin, log = console.log, sleep = wait, githubDecides = readSwitch().githubDecides } = deps;
+  const { github = twin, log = console.log, sleep = wait, given = readSwitch(), commit = headCommit() } = deps;
   for (const job of jobs) {
     const result = await viaGithub({ job, ...(only ? { only } : {}) }, github, sleep, log, LONG_MINUTES);
     if (!result) {
@@ -206,8 +218,11 @@ async function onGithub({ jobs, only }, deps = {}) {
     for (const line of result.failed && result.exit ? result.failed : []) log(line);
     for (const [name, v] of bad) log(`FAILS ${name}: ${v}`);
     log(`jobs: ${job} on GitHub: ${result.verdicts.size} verdict(s), ${bad.length} failed, exit ${result.exit}${result.url ? ` (${result.url})` : ''}`);
-    log(githubDecides[JOBS[job].kind] ? 'jobs: GitHub counts for this kind of job, once one run of this very job has matched on the maintainer\'s PC'
-      : 'jobs: an early look: for this kind of job the maintainer\'s PC still has to say the same');
+    const { kind } = JOBS[job];
+    log(!given.githubDecides[kind] ? 'jobs: an early look: for this kind of job the maintainer\'s PC still has to say the same'
+      : /^0/.test(commit || '') ? 'jobs: one commit in sixteen runs on the maintainer\'s PC too, and this is one: say so in the pull request'
+      : given.onePairForAll.includes(kind) ? 'jobs: this result counts'
+      : 'jobs: GitHub counts for this kind of job, once one run of this very job has matched on the maintainer\'s PC');
     if (result.exit) return result.exit;
   }
   return 0;
