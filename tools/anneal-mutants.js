@@ -116,6 +116,8 @@ const MUTANTS = [
     from: 'stroke.began().isPresent() && stroke.end().isEmpty()', to: 'stroke.began().isPresent()', expect: 'VisitTest' },
   { name: 'at the trough burning hides the cracks', file: JAVA + 'piece/Reading.java',
     from: 'final Optional<Component> danger = crackingApart()', to: 'final Optional<Component> danger = burnWord().isEmpty() && crackingApart()', expect: 'ReadingTest' },
+  { name: 'a danger is said in full after the reason', file: JAVA + 'piece/Reading.java',
+    from: 'brief ? "anneal.danger.spent.cut" : ', to: '', expect: 'PlungesTest' },
   { name: 'a stroke cut short is told only of a piece that hardened', file: JAVA + 'quench/Plunges.java',
     from: 'line("anneal.quench.soft", cut, after.hardening())', to: 'line("anneal.quench.soft", Optional.empty(), after.hardening())', expect: 'PlungesTest' },
   { name: 'a crack hides why the stroke was cut short', file: JAVA + 'quench/Plunges.java',

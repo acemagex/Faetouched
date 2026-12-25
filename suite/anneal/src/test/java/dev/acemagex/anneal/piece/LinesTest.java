@@ -24,17 +24,20 @@ class LinesTest {
     /** The game's own font: what is not 6 wide, the gap after it included. */
     private static final Map<Integer, String> WIDTHS = Map.of(2, "!',.:;i|", 3, "`l", 4, " \"()*I[]t{}", 5, "<>fk", 7, "@~");
 
-    private static JsonObject lang;
+    private static final JsonObject LANG = new JsonObject();
 
+    /** Anneal's words, and Stint's: why a stroke was cut short is one of them. */
     @BeforeAll
     static void read() throws IOException {
-        try (Reader in = new InputStreamReader(LinesTest.class.getResourceAsStream("/assets/anneal/lang/en_us.json"), StandardCharsets.UTF_8)) {
-            lang = JsonParser.parseReader(in).getAsJsonObject();
+        for (final String mod : List.of("anneal", "stint")) {
+            try (Reader in = new InputStreamReader(LinesTest.class.getResourceAsStream("/assets/" + mod + "/lang/en_us.json"), StandardCharsets.UTF_8)) {
+                JsonParser.parseReader(in).getAsJsonObject().entrySet().forEach(e -> LANG.add(e.getKey(), e.getValue()));
+            }
         }
     }
 
     private static String say(final String key, final Object... with) {
-        return String.format(lang.get(key).getAsString(), with);
+        return String.format(LANG.get(key).getAsString(), with);
     }
 
     private static int width(final String line) {
@@ -49,6 +52,30 @@ class LinesTest {
     @Test
     void theFontIsMeasuredAsTheGameDoes() {
         assertEquals(420, width("Plain Blade finished, forged at 55% (at most 70% at this Purity), tempered to bronze"));
+    }
+
+    /** What is said after a plunge: the reason first, then what became of the piece, then the danger it is in. */
+    @Test
+    void aStrokeCutShortFitsWithEveryReasonAndDanger() {
+        final List<String> dangers = List.of(say("anneal.danger.spent.cut"), say("anneal.danger.cracking.short", 3, 4));
+        for (final String reason : List.of("released", "out_of_time", "looked_away", "interrupted", "left")) {
+            final String why = say("stint.trace.stroke." + reason);
+            for (final String danger : dangers) {
+                fits(say("anneal.quench.hardened.cut", why, 100) + ". " + danger);
+                fits(say("anneal.quench.soft.cut", why, say("anneal.band.cherry")) + ". " + danger);
+            }
+            fits(say("anneal.quench.cracked.cut", why, 2, 4));
+            fits(say("anneal.quench.cracked.near.cut", why, 3, 4));
+        }
+    }
+
+    @Test
+    void aWholeStrokeFitsWithEveryDanger() {
+        for (final String danger : List.of(say("anneal.danger.spent.short"), say("anneal.danger.cracking.short", 3, 4))) {
+            fits(say("anneal.quench.hardened", 100) + ". " + danger);
+            fits(say("anneal.quench.soft", say("anneal.band.cherry")) + ". " + danger);
+        }
+        fits(say("anneal.quench.cracked.near", 3, 4));
     }
 
     @Test
