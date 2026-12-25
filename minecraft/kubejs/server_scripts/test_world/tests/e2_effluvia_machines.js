@@ -2,6 +2,7 @@
 // not get there by itself. Rows:
 //   push     a fan facing up lifts a sinking gas to the top of its shaft
 //   pull     a fan facing up draws a rising gas down to itself
+//            (both turn slowly, a step in 11 ticks: gas they did not hold would drift back in between)
 //   nozzle   a pulling nozzle passes gas through the fan into a collector that no cloud touches
 //   vent     without a turning shaft, a rising gas goes out above and a sinking one below, and the tank empties by as much
 //   pipe     an open pipe end puts gas into the cell at its mouth
@@ -11,6 +12,7 @@ var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_
 
 var E2_EVERY = 5      // ticks between two looks
 var E2_CEILING = 600  // ticks until what has not happened has failed
+var E2_SLOW = 32      // RPM of the two fans without a nozzle
 
 TEST_WORLD_TESTS['E2'] = {
   id: 'E2',
@@ -56,9 +58,9 @@ TEST_WORLD_TESTS['E2'] = {
     t.cmd('fill ' + t.x + ' ' + y + ' ' + (z - 1) + ' ' + (t.x + 15) + ' ' + (y + 8) + ' ' + (z + 1) + ' minecraft:glass')
     var push = t.x + 1, pull = t.x + 4, nozzle = t.x + 7, up = t.x + 11, down = t.x + 13
     air(push, y + 2, y + 6)
-    fan(push, 256)
-    air(pull, y + 2, y + 6)
-    fan(pull, -256)
+    fan(push, E2_SLOW)
+    air(pull, y + 2, y + 5) // as far as it reaches at this speed
+    fan(pull, -E2_SLOW)
     air(nozzle, y + 3, y + 5)
     fan(nozzle, -256)
     t.setblock(nozzle, y + 2, z, 'create:nozzle[facing=up]')
@@ -88,7 +90,7 @@ TEST_WORLD_TESTS['E2'] = {
         return [top >= 6 && all == 8, top + ' of ' + all + ' layers in the top two cells; ' + turns(push)]
       },
       pull: () => {
-        var low = layers(pull, y + 2, y + 3, RISING), all = layers(pull, y + 2, y + 6, RISING)
+        var low = layers(pull, y + 2, y + 3, RISING), all = layers(pull, y + 2, y + 5, RISING)
         return [low >= 6 && all == 8, low + ' of ' + all + ' layers in the lowest two cells; ' + turns(pull)]
       },
       nozzle: () => {
@@ -107,7 +109,7 @@ TEST_WORLD_TESTS['E2'] = {
     // The gas goes in once the machines have started.
     t.after(20, function () {
       put(push, y + 2, SINKING)
-      put(pull, y + 6, RISING)
+      put(pull, y + 5, RISING)
       put(nozzle, y + 5, RISING)
       vents.forEach(v => { ventTank(t.be(v[0], y + 4, z)).fill(stack(v[2], 500), TwFluidAction.EXECUTE) })
       t.log('the pipe\'s tank took ' + t.fill(t.x + 2, y + 1, pz, stack(RISING, 8000)) + ' mB')

@@ -19,6 +19,7 @@ A command that waits for its slot by itself holds about 35 MB, and 15 to 20 MB m
 | To | Command |
 |---|---|
 | Queue a command | `node tools/line.js add [--what "<text>"] [--wait <min>] -- <the same command as before>` |
+| Run by night only | `--wait` on `add` ends with the line: the command then waits again by its own `--wait` (`whole`: 900 min), and can start by day. Give both, and have the command look at the clock |
 | Be woken when it ends | `sh tools/line-wait.sh <job> [<job>...]`, in the background. One for all your jobs: it ends with the first of them |
 | See every job | `node tools/line.js list` |
 | Read a result | `node tools/line.js show <job>`: its last lines, and its exit code |
