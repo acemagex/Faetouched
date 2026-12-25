@@ -4,7 +4,7 @@ summary: Design for what a grade does once an item has it, starting with a vein'
 kind: proposal
 status: draft
 date: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 depends_on:
   - knowledge/gameplay/materials/metals-and-ores.md
   - suite/qualia/docs/recipes.md
@@ -40,7 +40,7 @@ Raw tin from a deepslate vein is cut `rough`, `fair` or `clean`, by how well the
 | Source | Cut |
 |---|---|
 | Deepslate vein, worked by hand | By the work: the spikes and the chiselling today, the wedges too once [the vein by ear](vein-by-ear.md) is live |
-| Stone vein | Rough, until its one blow by ear is built |
+| Stone vein | By its one blow: how near it falls to the flaw found [by ear](vein-by-ear.md#the-small-vein) |
 | Loose tin ore | Rough |
 | Drilled tin, once a drill gives any | Rough at first |
 

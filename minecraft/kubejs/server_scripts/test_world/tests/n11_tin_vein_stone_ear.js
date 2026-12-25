@@ -1,7 +1,7 @@
-// The stone vein by ear, the test sequence behind /vein ear tin (issue 51; knowledge/gameplay/professions/vein-by-ear.md),
+// The stone vein by ear, through /vein ear tin: the live stone vein's sequence on a target file of its own (issue 51; knowledge/gameplay/professions/vein-by-ear.md),
 // on the pack's own files. Needs -Dstint.test=true and -Dheddle.test=true; without them the row says skipped. Helpers:
 // v0a_stint_vein_common.js (module V's), tinStandBy in n4_tin_vein_stints.js.
-//   N11 command  /vein ear tin 12 run by a stand-in: the vein stands and is marked on the test sequence
+//   N11 command  /vein ear tin 12 run by a stand-in: the vein stands and is marked
 //   N11 tapless  a right-click before any tap breaks nothing
 //   N11 hollow   a tap on the flaw rings hollow, and breaks nothing
 //   N11 struck   the blow there pays one raw tin a block, clean in Cut
@@ -62,7 +62,7 @@ TEST_WORLD_TESTS['N11'] = {
         var ids = []
         rec().get().steps().forEach(function (s) { ids.push(String(s.id())) })
         return size == 12 && String(rec().get().targetFile()) == 'faetouched:vein/tin_by_ear' && ids.join(' ') == 'mark sound' ? true : size + ' blocks, ' + rec().get().targetFile() + ': ' + ids.join(' ')
-      }, '/vein ear tin 12 places the vein over the head and marks it on the test sequence: mark, sound')
+      }, '/vein ear tin 12 places the vein over the head and marks it: mark, sound')
       var flaw = key == null ? null : e.VeinTest.flaw(key, 'sound')
       if (flaw == null) { t.row('flaw', 'fail', 'no hidden flaw'); t.fromRows('stone vein by ear'); return true }
       e.check('tapless', function () {
