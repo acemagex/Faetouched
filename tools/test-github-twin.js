@@ -70,6 +70,15 @@ test('GitHub\'s side starts once per commit, never on a ninth machine, and after
   assert.strictEqual(no([], [run('in_progress'), run('completed', 'success')]), null);
 });
 
+test('the costly question is asked last, and only if nothing else stands in the way', () => {
+  const none = () => { throw new Error('asked for the busy machines'); };
+  const run = (status, displayTitle = 'x') => ({ status, conclusion: '', displayTitle, url: 'u' });
+  assert.match(t.refusal({ title: 't', runs: [run('in_progress', 't')], checks: [], busy: none, need: 1 }), /twin already/);
+  assert.match(t.refusal({ title: 't', runs: [], checks: [run('queued')], busy: none, need: 1 }), /go first/);
+  assert.match(t.refusal({ title: 't', runs: [], checks: [], busy: () => t.MAX_MACHINES, need: 1 }), /8 is the most/);
+  assert.ok(fs.readFileSync(path.join(__dirname, 'github-twin.js'), 'utf8').includes('busy: () => busyMachines('));
+});
+
 test('only known jobs and plain words get through', () => {
   assert.deepStrictEqual(t.parseArgs(['start', 'anneal-mutants', '--only', "a finish that's read"]), { command: 'start', job: 'anneal-mutants', only: "a finish that's read" });
   for (const bad of [[], ['start'], ['start', 'constructor'], ['start', 'x'], ['local', 'anneal-mutants', '--again'], ['pairs', 'x'], ['start', 'anneal-mutants', '--only'], ['start', 'anneal-mutants', '--only', 'a$(x)'], ['start', 'anneal-mutants', '--only', '-x']]) assert.throws(() => t.parseArgs(bad), Error, bad.join(' '));
