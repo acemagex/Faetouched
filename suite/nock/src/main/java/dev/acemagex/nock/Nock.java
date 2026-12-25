@@ -2,6 +2,7 @@ package dev.acemagex.nock;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
+import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.command.NockCommands;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.stick.NockBlocks;
@@ -18,7 +19,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.slf4j.Logger;
 
 /**
- * Nock's entry on both sides: the tillering stick and the bow made on it (docs/index.md). The client half is
+ * Nock's entry on both sides: the tillering stick and the bow made on it, and the arrows made at the fletching table (docs/index.md). The client half is
  * {@code dev.acemagex.nock.client.NockClient}.
  */
 @Mod(Nock.MOD_ID)
@@ -31,6 +32,7 @@ public final class Nock {
         NockBlocks.register(modBus);
         NockItems.register(modBus);
         NockSounds.register(modBus);
+        Arrows.register(modBus);
         modBus.addListener(RegisterHeddleEvent.class, e -> e.pickHandler(StickPicks.SCENE, new StickPicks()));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> NockCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, StickBlock::usedSneaking);
