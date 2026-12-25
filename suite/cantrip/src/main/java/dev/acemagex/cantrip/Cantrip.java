@@ -81,7 +81,9 @@ public final class Cantrip {
             LOG.warn("Cantrip: -Dcantrip.test=true: the vertical slice's datapack is added");
         }
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(
-                new DefinitionsLoader(generation -> env(e.getRegistryAccess(), generation), d -> definitions = d)));
+                // At a server's first start the other lookup, e.getRegistryAccess(), has no tags yet, and a file that names one in a
+                // predicate of its own would be refused.
+                new DefinitionsLoader(generation -> env(e.getServerResources().getRegistryLookup(), generation), d -> definitions = d)));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> { if (e.getEntity() instanceof ServerPlayer p) STAVES.arrive(p); });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> { if (e.getEntity() instanceof ServerPlayer p) STAVES.arrive(p); });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> { if (e.getEntity() instanceof ServerPlayer p) STAVES.leave(p); });

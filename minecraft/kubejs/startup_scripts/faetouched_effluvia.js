@@ -2,7 +2,8 @@
 //
 // Two placeholder clouds are registered from the Java mod's block class, only when Effluvia is loaded and the gate file
 // minecraft/local/effluvia.json exists (git-ignored; never commit it). They hold no gas: nothing moves them. They are here
-// to be looked at beside the live clouds and for test E1. The live gases, faetouched_gases.js, know nothing of them.
+// to be looked at beside the live clouds and for test E1. The live gases, faetouched_gases.js, know nothing of them,
+// but while the gate is open Effluvia answers for Heddle's medium in their place, and refuses every emission.
 // A missing file reads as the text "null", and an unreadable one keeps the gate shut.
 
 var EFFLUVIA_CLOUDS_ON = Platform.isLoaded('effluvia') && (function () {
