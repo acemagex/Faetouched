@@ -46,7 +46,7 @@ Not installed; weighed only if a profile points at the cost they address (the au
 
 ## Known fault: hitches from its drawing library
 
-Flywheel, inside Create's jar, makes the drawing thread wait for low-priority helper threads whenever the processors are busy, above all over new land and with no machine near. Cause, reports and repairs: [Flywheel's hitches](../../../../reference/research/2026-12-24-flywheel-hitches.md). With a shader pack on, Flywheel turns itself off and the fault is gone.
+Flywheel, inside Create's jar, gives its helper threads a low priority. By itself that makes the drawing thread wait for them whenever the processors are busy, above all over new land and with no machine near. [Faetouched Fixes raises them](../../../../fixes/docs/flywheel-helpers.md) at every start. Cause, reports and repairs: [Flywheel's hitches](../../../../reference/research/2026-12-24-flywheel-hitches.md). With a shader pack on, Flywheel turns itself off and the fault is gone.
 
 ## Open questions
 

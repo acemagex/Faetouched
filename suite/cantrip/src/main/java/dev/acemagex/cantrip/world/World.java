@@ -8,6 +8,7 @@ import dev.acemagex.cantrip.data.Nature;
 import dev.acemagex.cantrip.engine.Arena;
 import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.Combatant;
+import dev.acemagex.cantrip.engine.Model;
 import dev.acemagex.cantrip.engine.Services;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.piece.Rereader;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,6 +59,8 @@ public final class World {
     final WorldArena arena;
     private final StatusMirror mirror;
     private final HeddleRules rules;
+    /** How the creatures here answer spells and blows, by their Species. */
+    final Behaves behaves = new Behaves(this);
     private final Deque<Dealing> dealing = new ArrayDeque<>();
     private final Map<EntityType<?>, Nature> natures = new HashMap<>();
     /** Whether a heal of Cantrip's own is being given: the battle tells of those itself. */
@@ -87,8 +91,12 @@ public final class World {
         this.mirror = new StatusMirror(this);
         battle.onStatus(mirror::changed);
         battle.onZone(arena::show);
+        battle.onEvent(x -> {
+            behaves.heard(x);
+            if (x.kind() == Model.EventKind.BREAK) x.target().flatMap(this::living).ifPresent(b -> Shows.broken(level, Aim.middle(b), x.record(), x.fields().element().orElseThrow()));
+        });
         battle.onHit(h -> {
-            if (!h.hit().minion()) struck(h.hit().record().caster(), h.target());
+            if (h.hit().minion().isEmpty()) struck(h.hit().record().caster(), h.target());
         });
     }
 
@@ -129,6 +137,16 @@ public final class World {
         return level;
     }
 
+    /** Casts, as one player's press: a bolt of it says so, for the client that drew it at the press to know it by. */
+    public <T> T pressed(final int press, final Supplier<T> cast) {
+        arena.press = press;
+        try {
+            return cast.get();
+        } finally {
+            arena.press = 0;
+        }
+    }
+
     public Battle battle() {
         return battle;
     }
@@ -139,6 +157,7 @@ public final class World {
         generation = Cantrip.definitions().generation();
         natures.clear();
         battle.definitions(Cantrip.definitions());
+        behaves.reread();
         reread = true;
     }
 
@@ -194,6 +213,10 @@ public final class World {
         }
     }
 
+    HeddleRules rules() {
+        return rules;
+    }
+
     Nature nature(final EntityType<?> type) {
         return natures.computeIfAbsent(type, t -> Cantrip.definitions().nature(EntityType.getKey(t),
                 tag -> t.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, tag))));
@@ -231,6 +254,7 @@ public final class World {
     void leaving(final LivingEntity e) {
         final Entity now = level.getEntity(e.getUUID());
         if (now != null && now != e) return;
+        behaves.gone(e.getUUID());
         if (e.isDeadOrDying()) {                                                          // dead things keep nothing, and some remove themselves as they die
             if (battle.inFlight().filter(h -> h.target().equals(e.getUUID())).isEmpty()) battle.gone(e.getUUID());
             return;

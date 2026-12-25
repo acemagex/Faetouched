@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "gem": "cantrip_test:j5",
+  "tags": [
+    "cantrip:summon"
+  ],
+  "damage_types": [],
+  "level": 1,
+  "stats": {
+    "minion_health": 20,
+    "minion_duration": 400,
+    "max_charges": 3,
+    "recovery": 10
+  },
+  "recharge": "cantrip_test:heavy",
+  "cast": {
+    "piece": "cantrip:summon",
+    "entity": "minecraft:slime",
+    "element": "cantrip:physical"
+  }
+}

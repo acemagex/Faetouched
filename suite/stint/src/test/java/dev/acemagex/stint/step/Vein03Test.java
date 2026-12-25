@@ -114,6 +114,18 @@ class Vein03Test {
     }
 
     @Test
+    void aTargetOnTheMemoryStepIsNamedAsDeprecated() {
+        final String recall = "{ \"id\": \"memory\", \"type\": \"stint:recall\", \"settings\": { \"length\": 4 } }";
+        final StintData on = load(seq(recall), new ArrayList<>());
+        assertTrue(on.target(T).isPresent(), "it still loads and plays");
+        assertEquals(1, on.deprecated().size());
+        assertTrue(on.deprecated().get(0).contains("mypack:vein") && on.deprecated().get(0).contains("mypack:seq"), on.deprecated().toString());
+        assertEquals(List.of(), load(seq(SPIKES_EACH), new ArrayList<>()).deprecated());
+        // kept for stints already begun, named by no target: nothing to say
+        assertEquals(List.of(), StintData.readAll(Map.of(), Map.of(S, TestEnv.json(seq(recall))), TestEnv.ENV, m -> { }).deprecated());
+    }
+
+    @Test
     void recallsLoopIsOffByDefault() {
         // 0.4.0: a recall with no loop settings plays its showing once, as 0.3.x's did
         final RecallStep type = new RecallStep();

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip curio source file",
-  "description": "A curio source: data/<namespace>/cantrip/curio_source/<path>.json. A worn item that makes a named effect when its condition holds: a trigger with no action of its own (suite/cantrip/docs/data-formats.md).",
+  "description": "A curio source: data/<namespace>/cantrip/curio_source/<path>.json. A worn item that makes a named effect when its condition holds: a trigger with no action of its own (suite/cantrip/docs/data-formats-staff-and-curios.md).",
   "type": "object",
   "required": [
     "format",

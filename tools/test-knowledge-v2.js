@@ -6,8 +6,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { validateV2, DEFAULT_PILOT_TARGETS, DEFAULT_LEGACY_FORBIDDEN } = require('./check-knowledge-v2.js');
-const { buildMap, detectDrift } = require('./gen-knowledge-v2-map.js');
+const { buildMap, renderMap, renderLlmsPilot, detectDrift } = require('./gen-knowledge-v2-map.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const tests = [];
@@ -88,6 +89,36 @@ test('integration: live world + suite/tendon + ADRs 0011/0012/0016 pass v2 valid
   assert.equal(r.ok, true, 'Validation errors:\n' + r.errors.join('\n'));
   assert.ok(r.stats.files >= 25, 'expected >=25 canonical v2 pilot docs, got ' + r.stats.files);
   assert.ok(r.stats.coversMatched >= 300, 'expected >=300 real repo files bound by covers:, got ' + r.stats.coversMatched);
+});
+
+test('map.json and llms-pilot.txt: branches that change different pages merge by themselves, to what the generator writes', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv2-merge-'));
+  const TARGETS = ['knowledge/world', 'suite/loom/docs', 'suite/mill/docs'];
+  const put = (rel, summary, more = [], size = 100) => {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), ['---', `title: ${rel}`, `summary: ${summary}`, `kind: ${rel.endsWith('index.md') ? 'router' : 'spec'}`, ...more, '---', 'x'.repeat(size)].join('\n'));
+  };
+  const base = () => {
+    fs.rmSync(dir, { recursive: true, force: true });
+    for (const d of ['knowledge/world', 'knowledge/world/bogs', 'knowledge/world/caves', 'suite/loom/docs', 'suite/mill/docs']) put(`${d}/index.md`, `Router of ${d} (0.1.0).`);
+    put('knowledge/world/bogs/old.md', 'An old page.');
+  };
+  // Each adds a page that depends on the same router, changes a mod whose line stands next to the other's, and edits one more
+  // page that the other edits too (its size alone tells the two apart here).
+  const shared = (size) => put('knowledge/world/bogs/old.md', 'An old page.', [], size);
+  const depends = ['depends_on:', '  - knowledge/world/index.md'];
+  const one = () => { put('knowledge/world/bogs/peat.md', 'What peat is.', depends, 5000); put('suite/loom/docs/index.md', 'Router of suite/loom/docs (0.2.0).', [], 3000); shared(180); };
+  const two = () => { put('knowledge/world/caves/moss.md', 'What moss is.', depends, 9000); put('suite/mill/docs/index.md', 'Router of suite/mill/docs (0.3.0).', [], 7000); shared(260); };
+  const made = (...changes) => { base(); changes.forEach((c) => c()); const map = buildMap(dir, TARGETS); return { 'map.json': renderMap(map), 'llms-pilot.txt': renderLlmsPilot(map) }; };
+  try {
+    const before = made(), ours = made(one), theirs = made(two), both = made(one, two);
+    for (const list of Object.keys(both)) {
+      const files = [ours, before, theirs].map((m, i) => { const f = path.join(dir, `${i}-${list}`); fs.writeFileSync(f, m[list]); return f; });
+      const r = spawnSync('git', ['merge-file', '-p', ...files], { encoding: 'utf8' });
+      assert.equal(r.status, 0, `${list} conflicts:\n${r.stdout || r.error}`);
+      assert.equal(r.stdout, both[list], `${list} merges to something the generator does not write`);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('integration: covers-drift pinpoints exact affected docs + transitive used_by backlinks', () => {

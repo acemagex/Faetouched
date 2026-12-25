@@ -162,7 +162,7 @@ JourneyMap, unread here, is 2.3% of the looks at the drawing thread and fills 61
 | Anneal | small | tick | code | One small step for each station block. |
 | Apothic Attributes | small | tick | code | Per entity per tick one check for stored damage data. |
 | AppleSkin | small | tick | code | One type check per living entity per tick, two map lookups per player on the server and a packet when hunger values changed; its bars are drawn with the HUD each frame. |
-| Astages | small | tick | code | The pack defines no stages or restrictions, so the loops over restrictions are empty and no file is touched each tick: a player's stages are read from disk once and then kept in a map. |
+| Astages | small | tick | code | The pack defines no stages or restrictions, so the loops over restrictions are empty and no file is touched each tick: a player's stages are read from disk once and then kept in a map. **Added by the performance session, 2026-12-24:** its hook into every block lookup (`LevelChunkSection.getBlockState`) asks on each call which thread group it is in, before it reads its own setting, so the check is paid with the feature off. One flight put the mod at about 1.3 of 9.5 ms a tick in a forest, an estimate from looks; a flight with and without the hook is still to come. |
 | Athena | small | frame | scan | 1 entry point; the dearest is ModelBakery.lambda$bakeModels$6, with little behind it. |
 | Azimuth API | small | block changed | scan | At each block change it looks whether a machine stood there. The pack has a page about this mod. |
 | Bad Wither No Cookie Reloaded | small | now and then | code | For each sound that starts it copies its settings, builds a debug text even with debug off, and compares the sound with 6 names and a short list. |
