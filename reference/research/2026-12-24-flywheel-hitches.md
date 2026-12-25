@@ -8,7 +8,7 @@ updated: 2026-12-24
 
 # Flywheel's Hitches: Cause, Known Reports, Repairs
 
-**In short.** Most hitches over new land come from one lock in Flywheel, the drawing library inside Create. The drawing thread waits there for a helper thread that Windows has just put aside. It is a known fault that Flywheel hasn't repaired. **My advice: give the helpers a higher priority from every start.** In the full pack, beside a load, that turned 293 hitches a minute into 1.6. A switch to compare it while playing is ready: `/flywheel_helpers` in Faetouched Fixes 1.22.0.
+**In short.** Most hitches over new land come from one lock in Flywheel, the drawing library inside Create. The drawing thread waits there for a helper thread that Windows has just put aside. It is a known fault that Flywheel hasn't repaired. **My advice: give the helpers a higher priority from every start.** In the full pack, beside a load, that turned 293 hitches a minute into 1.6. The author took it, and Faetouched Fixes 1.22.1 does it. **The lock is only half of the cause:** the many hitches came when spark's background profiler ran as well, which halted the whole game 100 times a second. With the profiler off and nothing else changed, 218 late frames in 40 seconds became 2 ([the proof flight](../../fixes/docs/flywheel-helpers.md#the-proof-flight)). Every figure on this page was measured with the profiler on.
 
 ## The Cause
 
@@ -90,13 +90,13 @@ Sodium had the same construction until 2023 and [replaced the lock][sodium] by o
 4. **Taking in Bons and Furious.** The same repair as 3, with 567 other switches that would all have to be judged. Not advised.
 5. **Waiting for Flywheel.** The pull request has been open since October without an answer. Not a plan, but a reason to look at it again with every new version, and to take our repair out once theirs is in.
 
-spark's stops are a matter of their own: none of these repairs touches them.
+spark's stops need a repair of their own, and have it: the pack's config turns the background profiler off.
 
 ## What Could Not Be Checked
 
 - Whether Windows' own help for a thread that holds a lock reaches Java's locks. Microsoft describes it for [Windows' own kinds of lock][inversion]; the measurements say it doesn't.
 - **Waking without the lock (proposal 3), in figures.** It was read in others' source, not flown here. A test with bare threads that compares it with the other repairs is written, but hasn't had its turn on the computer.
-- How the author's evening play feels with each state: that is what the switch is for.
+- How the author's evening play feels with each state. The switch stays for that.
 - Other computers. With more free processors the fault is rarer, with fewer it is worse.
 
 [executor]: https://github.com/Engine-Room/Flywheel/blob/26.1.2/dev/common/src/main/java/dev/engine_room/flywheel/impl/task/ParallelTaskExecutor.java

@@ -230,6 +230,12 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
         return STATE;
     }
 
+    /** 0.14.0: a workpiece's cells are its own wherever it stands; a carving of real blocks stays with them. */
+    @Override
+    public Optional<State> moved(final Settings settings, final State state, final net.minecraft.core.Vec3i by) {
+        return state.members().isEmpty() ? Optional.of(state) : Optional.empty();
+    }
+
     @Override
     public StreamCodec<RegistryFriendlyByteBuf, Chips> acts() {
         return NO_WIRE;

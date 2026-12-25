@@ -3,7 +3,7 @@ title: "Stint Data Formats: Carving, Tracing & Patterns"
 summary: "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/stint/schemas/pattern.schema.json
   - suite/stint/schemas/sequence.schema.json
@@ -42,7 +42,7 @@ At resolution 1, a member another way removed (a player mining it) counts as gon
 
 **What a chip's break takes along** in the same moment, such as the other half of a door or of a tall plant, counts as chipped too: it leaves the target, and a guide cell among it fails the step. A member that only turned into another block stays. One that falls a tick or more later (sugar cane, sand over a chipped block) isn't covered: the next touch ends the stint as `TARGET_GONE`, so leave such blocks out of `blocks`.
 
-The workpiece's target file finds the block like any blob. A workpiece is one block, and two side by side are one blob too large and refused by `max_size`; one two blocks tall needs `"max_size": 2`, and the step then takes nothing but the two blocks of one tall piece, or a single one:
+The workpiece's target file finds the block like any blob. A workpiece is one block, and as a `heddle:block_blob` two side by side are one blob too large and refused by `max_size` (one-block pieces as `heddle:block` are a target each); one two blocks tall needs `"max_size": 2`, and the step then takes nothing but the two blocks of one tall piece, or a single one:
 
 <!-- schema: stint_target -->
 ```json
@@ -50,7 +50,7 @@ The workpiece's target file finds the block like any blob. A workpiece is one bl
   "sequence": "mypack:staff/carve" }
 ```
 
-`stint:workpiece` has no block item: a mod places one with `StintApi.workpieces().place(level, pos)`. It drops nothing when broken (a pack may add `data/stint/loot_table/blocks/workpiece.json`). A carving's target is never ore: a stint that can fail is refused on `"floor": "ore"`.
+`stint:workpiece` has no block item: a mod places one with `StintApi.workpieces().placeFrom(...)` from an item, or `place(level, pos)` from none. It gives back the item it was placed from, half worked if anything was done to it, until it is used ([Placed From an Item](carving-and-tracing.md#placed-from-an-item--taken-back-0140)), and otherwise drops nothing (a pack may add `data/stint/loot_table/blocks/workpiece.json`, which every broken piece then pays, an unused one beside its item). A carving's target is never ore: a stint that can fail is refused on `"floor": "ore"`.
 
 At resolution 1 the target is a real blob, for instance a block of ore round a gold seam:
 
