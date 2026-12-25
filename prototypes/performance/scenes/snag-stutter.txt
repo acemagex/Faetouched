@@ -224,14 +224,14 @@ measure known-off 10
 forward off
 sprint off
 client snag on
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
 sleep 1
 measure newland 80
-look 0 20
+look -90 20
 sleep 1
 measure back 40
 forward off

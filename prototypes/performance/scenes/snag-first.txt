@@ -6,8 +6,8 @@ open base
 waitworld
 window active
 fly on
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 settle 20
 sleep 3
 client snag
@@ -21,8 +21,8 @@ sprint on
 measure newland 40
 forward off
 sprint off
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
@@ -31,8 +31,8 @@ sleep 10
 forward off
 sprint off
 client snag on
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
@@ -41,8 +41,8 @@ measure known-on 10
 forward off
 sprint off
 client snag off
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
@@ -51,8 +51,8 @@ measure known-off 10
 forward off
 sprint off
 client snag off
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
@@ -61,8 +61,8 @@ measure known-off 10
 forward off
 sprint off
 client snag on
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
@@ -71,8 +71,8 @@ measure known-on 10
 forward off
 sprint off
 client snag off
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
@@ -81,8 +81,8 @@ measure known-off 10
 forward off
 sprint off
 client snag on
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
@@ -91,8 +91,8 @@ measure known-on 10
 forward off
 sprint off
 client snag on
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
@@ -101,8 +101,8 @@ measure known-on 10
 forward off
 sprint off
 client snag off
-cmd tp @s -300 150 0
-look 180 20
+cmd tp @s -300 230 3000
+look 90 20
 sleep 3
 forward on
 sprint on
