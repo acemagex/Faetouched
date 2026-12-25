@@ -43,7 +43,7 @@
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
-- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 5 KB): Faetouched pack integration notes for Cantrip (0.13.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js]
+- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 5 KB): Faetouched pack integration notes for Cantrip (0.13.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
 
 - `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 4 KB): How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
 

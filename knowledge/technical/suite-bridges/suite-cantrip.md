@@ -3,10 +3,11 @@ title: "Cantrip (Faetouched Pack Integration)"
 summary: "Faetouched pack integration notes for Cantrip (0.13.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/cantrip/gradle.properties
   - minecraft/kubejs/startup_scripts/faetouched_cantrip.js
+  - prototypes/magic/pack-slice.js
 depends_on:
   - suite/cantrip/docs/index.md
 ---
