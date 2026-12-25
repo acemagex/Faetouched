@@ -260,6 +260,17 @@ Blocks worked by hand and left to go on alone. Being built: no block yet.
 |---|---|---|
 | `/handandhearth list` | The stations and processes the server holds, how many files it left out, and what runs where. | op 2 |
 
+## Nock: bows by the bend
+
+The tillering stick, with ready-made rough bows.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
+| `/nock bow` | A rough bow in your pack. | op 2 |
+| `/nock look` | What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness. | op 2 |
+| `/nockc look` | The same line as `/nock look`, worked out by your own game: the two should agree. | client, anyone |
+
 ## Pollard: felling by the lean
 
 Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.
@@ -340,6 +351,7 @@ The author never types these; the test scripts do.
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/anneal test row <name>` | Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players. | test switch: heddle, op 2 |
+| `/nock test row <name>` | Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players. | test switch: heddle, op 2 |
 | `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, and time with nobody there. | test switch: heddle, op 2 |
 | `/pollard test row <name>` | Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted. | test switch: heddle, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
