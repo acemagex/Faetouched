@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip frame file",
-  "description": "A frame: data/<namespace>/cantrip/frame/<path>.json. What a stave pattern gives: bonuses, global or on a school tag, and resistances for its bearer. Every staff has four faces, whatever its frame (suite/cantrip/docs/data-formats.md).",
+  "description": "A frame: data/<namespace>/cantrip/frame/<path>.json. What a stave pattern gives: bonuses, global or on a school tag, and resistances for its bearer. Every staff has four faces, whatever its frame (suite/cantrip/docs/data-formats-staff-and-curios.md).",
   "type": "object",
   "required": [
     "format",

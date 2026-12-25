@@ -1,8 +1,10 @@
 package dev.acemagex.cantrip.world;
 
+import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.staff.CantripItems;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -11,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.ItemSupplier;
@@ -36,18 +39,29 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         void at(Optional<Aim.Met> met, Vec3 point);
     }
 
+    /** Which bolt of which press it is, as its caster's client counts them; 0 and 0 for one no press let go. */
+    public record Press(int number, int nth) {
+        static final Press NONE = new Press(0, 0);
+    }
+
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Integer> COLOUR = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FALLS = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.BOOLEAN);
     /** Its spell, by whose look a client shows it; empty for a bolt of no spell's. */
     private static final EntityDataAccessor<String> SPELL = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> PRESS = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> NTH = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.INT);
     /** An arrow's, in blocks a tick each tick. */
     static final double GRAVITY = 0.05;
     /** A bolt that gets nowhere (turned round and round, or with no speed) ends all the same. */
     private static final int LIFE = 200;
 
     private @Nullable Landed landed;
+    /** Server: those of its spell as cast. */
+    private Set<ResourceLocation> elements = Set.of();
     private Look.@Nullable Cue flies;
+    /** Client: whether the client itself drew it at a press, and moves it. */
+    private boolean drawn;
     private double left;
     private int through;
     private boolean metAny;
@@ -59,20 +73,43 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         noPhysics = true;
     }
 
-    /** Server: sets it off. */
-    void launch(final @Nullable Entity shooter, final Vec3 from, final Vec3 dir, final double speed, final double range, final boolean falls, final int pierce,
-            final ItemStack looks, final int colour, final Optional<ResourceLocation> spell, final Landed to) {
-        setOwner(shooter);
-        setPos(from);
-        setDeltaMovement(dir.scale(speed));
+    /** Client: one drawn at its caster's press, which the client moves; the server knows nothing of it. */
+    public static SpellBolt drawn(final Level level, final Vec3 from, final Vec3 way, final boolean falls, final ItemStack looks, final int colour, final ResourceLocation spell) {
+        final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), level);
+        b.drawn = true;
+        b.setPos(from);
+        b.setDeltaMovement(way);
+        b.look(looks, colour, falls, Optional.of(spell));
+        b.updateRotation();
+        return b;
+    }
+
+    private void look(final ItemStack looks, final int colour, final boolean falls, final Optional<ResourceLocation> spell) {
         entityData.set(ITEM, looks);
         entityData.set(COLOUR, colour);
         entityData.set(FALLS, falls);
         entityData.set(SPELL, spell.map(ResourceLocation::toString).orElse(""));
+    }
+
+    /** Server: sets it off. */
+    void launch(final @Nullable Entity shooter, final Press by, final Vec3 from, final Vec3 dir, final double speed, final double range, final boolean falls, final int pierce,
+            final ItemStack looks, final int colour, final Optional<ResourceLocation> spell, final List<ResourceLocation> of, final Landed to) {
+        setOwner(shooter);
+        setPos(from);
+        setDeltaMovement(dir.scale(speed));
+        look(looks, colour, falls, spell);
+        entityData.set(PRESS, by.number());
+        entityData.set(NTH, by.nth());
         left = range;
         through = pierce;
         landed = to;
+        elements = Set.copyOf(of);
         updateRotation();
+    }
+
+    /** Server: whom it goes through, as if it had passed them already. */
+    void passes(final Set<UUID> whom) {
+        met.addAll(whom);
     }
 
     @Override
@@ -81,6 +118,8 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         b.define(COLOUR, 0xFFFFFF);
         b.define(FALLS, false);
         b.define(SPELL, "");
+        b.define(PRESS, Press.NONE.number());
+        b.define(NTH, Press.NONE.nth());
     }
 
     @Override
@@ -95,6 +134,19 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
     /** Its spell's ID; the empty one's for a bolt of no spell's, which is nobody's. */
     public ResourceLocation spell() {
         return ResourceLocation.parse(entityData.get(SPELL));
+    }
+
+    Set<ResourceLocation> elements() {
+        return elements;
+    }
+
+    /** Whether it is this one's, by ID: after a respawn the player is another object, and the game finds no owner. */
+    public boolean by(final @Nullable Entity who) {
+        return who != null && ownedBy(who);
+    }
+
+    public Press press() {
+        return new Press(entityData.get(PRESS), entityData.get(NTH));
     }
 
     @Override
@@ -117,13 +169,13 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
                 return;
             }
             travel();
-        } else {
+        } else if (!drawn) {
             final Vec3 to = position().add(getDeltaMovement());
             setPos(Aim.clear(level(), position(), to) ? to : Aim.toBlock(level(), position(), getDeltaMovement().normalize(), getDeltaMovement().length()).at());
         }
         applyGravity();
         updateRotation();
-        if (level().isClientSide && !shownByItsOwn()) {
+        if (level().isClientSide && !Shows.covered(this) && !shownByItsOwn()) {
             level().addParticle(new DustParticleOptions(Vec3.fromRGB24(colour()).toVector3f(), 0.7F), getX(), getY() + 0.1, getZ(), 0, 0, 0);
         }
     }
@@ -158,6 +210,15 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
                 deflect(turned, hit.getEntity(), shooter, false);
                 return;
             }
+            final Optional<Vec3> aside = Cantrip.worlds().at((ServerLevel) level()).behaves.bolt(m.creature(), this, dir);
+            if (aside.isPresent()) {
+                setPos(at);
+                left -= m.distance();
+                setDeltaMovement(aside.get().normalize().scale(getDeltaMovement().length()));
+                hasImpulse = true;                                                        // else its new way is told only now and then
+                hurtMarked = true;                                                        // and in its first tick not even so
+                return;
+            }
             metAny = true;
             setPos(at);
             if (landed != null) landed.at(Optional.of(m), at);
@@ -173,7 +234,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
             if (!EventHooks.onProjectileImpact(this, wall.block().get())) onHitBlock(wall.block().get());
             end(wall.at());
         } else if (left <= 1.0E-4) end(wall.at());
-        else if (!level().isLoaded(blockPosition())) discard();
+        else if (!((ServerLevel) level()).isPositionEntityTicking(blockPosition())) discard();   // it would hang there, and fly on once somebody came near
     }
 
     /** It is over; where it met nobody, that place is where it landed. */

@@ -320,8 +320,12 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   const cases = [
     [[heddle, m('qualia', ['heddle']), m('x', ['heddle', 'qualia'])], /requires qualia, which is not one of the suite's libraries/],
     [[heddle, m('x', [])], /does not require heddle/],
-    [[heddle, m('knack', ['heddle']), m('x', ['heddle'], { optional: { knack: ['dev/acemagex/knack/api/'] } })], /lists the suite mod knack as optional, which is not one another may \(qualia\)/],
+    [[heddle, m('knack', ['heddle']), m('x', ['heddle'], { optional: { knack: ['dev/acemagex/knack/api/'] } })], /lists the suite mod knack as optional, which is not one another may \(qualia, instinct\)/],
     [[heddle, m('qualia', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /lists itself as optional/],
+    // it goes one way, whichever of the two is asked about
+    [[heddle, m('qualia', ['heddle'], { optional: { instinct: ['dev/acemagex/instinct/api/'] } }), m('instinct', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /entry for qualia lists the suite mod instinct as optional, which lists qualia in return: it goes one way/],
+    [[heddle, m('qualia', ['heddle'], { optional: { instinct: ['dev/acemagex/instinct/api/'] } }), m('instinct', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /entry for instinct lists the suite mod qualia as optional, which lists instinct in return: it goes one way/],
+    [[heddle, m('cantrip', ['heddle'], { optional: { instinct: ['dev/acemagex/instinct/api/'] } }), m('instinct', ['heddle'], { optional: { cantrip: ['dev/acemagex/cantrip/api/'] } })], /entry for cantrip lists the suite mod instinct as optional, which lists cantrip in return: it goes one way/],
     [[m('heddle', [], { optional: { qualia: ['dev/acemagex/qualia/api/'] } }), m('qualia', ['heddle'])], /a library or a standalone mod names no such mod/],
     [[heddle, m('qualia', ['heddle']), m('x', [], { standalone: true, optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /a library or a standalone mod names no such mod/],
     [[heddle, m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /lists qualia as optional, which has no entry/],
@@ -351,6 +355,7 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   assert.deepStrictEqual(s.tableProblems([heddle, m('cantrip', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/gui/'] } } })]), []);
   assert.deepStrictEqual(s.tableProblems([heddle, stint, m('garden', ['heddle', 'stint'])]), []);
   assert.deepStrictEqual(s.tableProblems([heddle, m('qualia', ['heddle']), m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })]), []);
+  assert.deepStrictEqual(s.tableProblems([heddle, m('instinct', ['heddle']), m('cantrip', ['heddle'], { optional: { instinct: ['dev/acemagex/instinct/api/'] } })]), []);
   // a standalone mod (B-214) requires nothing of the suite's
   assert.deepStrictEqual(s.tableProblems([heddle, m('x', [], { standalone: true })]), []);
 });
@@ -460,6 +465,27 @@ function worldFixture() {
   return { root, suite, tests, put, read: (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')) };
 }
 const worldOf = (f) => w.worldProblems(f.suite, ['garden', 'plain'], f.tests);
+
+test('rule 8: a commands file may name the suite mods that join its rounds', () => {
+  const f = worldFixture();
+  try {
+    const set = f.read('suite/garden/testing/world-faults.json');
+    const said = (beside) => {
+      f.put('suite/garden/testing/world-faults.json', { ...set, with: beside });
+      return worldOf(f);
+    };
+    assert.deepStrictEqual(said({ 'host-commands.json': ['plain'] }), []);
+    assert.deepStrictEqual(said({ 'none.json': ['plain'] }), ['garden: world: "with" names testing/none.json, which is missing']);
+    assert.deepStrictEqual(said({ 'host-commands.json': ['absent', 'garden'] }), ['absent', 'garden'].map((x) => `garden: world: "with" names ${x} for testing/host-commands.json, which is not another suite mod`));
+    for (const bad of [null, ['plain'], { 'host-commands.json': 'plain' }, { 'host-commands.json': [] }, { 'host-commands.json': [1] }]) {
+      const p = said(bad);
+      assert.strictEqual(p.length, 1, p.join(' | '));
+      assert.match(p[0], /"with" must be \{ "<commands file>": \["<suite mod>", \.\.\.\] \}$/);
+    }
+  } finally {
+    fs.rmSync(f.root, { recursive: true, force: true });
+  }
+});
 
 test('rule 8: a clean mod passes, a mod with nothing marked pays nothing, and each mark is checked against its schema', () => {
   const f = worldFixture();
@@ -703,6 +729,22 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
       console.log = quiet;
     }
     assert.deepStrictEqual(results.map((r) => r.bites), [true, true, true, true, true]);
+    // "with": the jars of the suite mods a commands file names join its rounds, the clean one and the fault's; no other's do
+    const set = f.read('suite/garden/testing/world-faults.json');
+    const rounds = [];
+    const three = { ...ok, build: (...a) => ({ jars: [...ok.build(...a).jars, { mod: { id: 'plain' }, file: 'plain' }, { mod: { id: 'other' }, file: 'other' }] }),
+      SUITE_MODS: [{ id: 'garden' }, { id: 'plain' }, { id: 'other' }],
+      serverArgs: (opts, main, jars) => { rounds.push(jars.map((j) => j.mod.id).join(' ')); return [server, jars[0].file]; } };
+    console.log = () => {};
+    try {
+      w.worldFaults({ only: 'fault 3' }, three);
+      f.put('suite/garden/testing/world-faults.json', { ...set, with: { 'host-commands.json': ['plain'] } });
+      w.worldFaults({ only: 'fault 3' }, three);
+    } finally {
+      console.log = quiet;
+      f.put('suite/garden/testing/world-faults.json', set);
+    }
+    assert.deepStrictEqual(rounds, ['garden', 'garden', 'garden plain', 'garden plain']);
     // --only and --mod narrow the run
     console.log = () => {};
     try {

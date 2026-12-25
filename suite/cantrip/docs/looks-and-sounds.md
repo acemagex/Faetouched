@@ -47,11 +47,11 @@ A spell file and an element file may each hold a `look` (0.9.0): a sound and an 
 |---|---|---|
 | `cast` | A player's own cast, at the hand; for a stream, each pulse. A trigger's free cast has none. | A sound by delivery, and the caster's own small flash. |
 | `travel` | A bolt: from its start until it is gone, on the bolt. A line: along it, from the hand to where it ends; its `sound` is not used. | A trail of dust; the effect `cantrip:line`. |
-| `hit` | A bolt or a line: on each creature it acts on, else where it ended. A burst: at its middle, the effect scaled by its radius. A chain: on each further creature. A summon or a blink: where it arrives. | Nothing; for a burst the effect `cantrip:burst`. |
+| `hit` | A bolt or a line: on each creature it acts on, else where it ended. A burst: at its middle, the effect scaled by its radius. A chain: on each further creature. A summon or a blink: where it arrives. A burst that a bolt or a line sets off shows its own besides theirs. | Nothing; for a burst the effect `cantrip:burst`. |
 | `zone` | While a zone lies, at its middle, the effect scaled by its radius. | A ring of dust. |
 | `break` | On a creature whose break meter the hit has just filled, a weapon's hit too. | Nothing. |
 
-- `sound`: a sound's ID (the game's, a mod's or a resource pack's), or `{ "id", "volume", "pitch" }`: `volume` 0 to 4, `pitch` 0.5 to 2, each 1 when left out. A sound at several places at once is heard at the first.
+- `sound`: a sound's ID (the game's, a mod's or a resource pack's), or `{ "id", "volume", "pitch" }`: `volume` 0 to 4, `pitch` 0.5 to 2, each 1 when left out. A sound at several places at once, as of a line through three creatures, is heard at the first; each further creature of a chain and each one summoned sounds for itself.
 - `effect`: a [Heddle effect](../../heddle/docs/scenes-picking-and-effects.md), a client's file at `assets/<namespace>/heddle_effects/<path>.json`. It is played in the spell's colour, for whatever in it takes a tint. A bolt's and a zone's effect are held for as long as the bolt or the zone is there, so give those a `repeat`.
 - `item`, in `travel` only: the item a bolt is drawn as, in place of its spell's cut gem.
 
@@ -69,7 +69,7 @@ So an element's file is enough to make all of its spells look alike, and a spell
 
 ## Who shows it
 
-The caster's client plays its own press at once and is sent nothing of it again; the server sends the press to everyone else. What only the server can know, which is what was hit, what broke and what a spell lets go where it lands, goes to everyone. A bolt and a zone are shown by each client from the entity. None of it changes what a spell does.
+The caster's client plays its own press at once and is sent nothing of it again; the server sends the press to everyone else. What only the server can know, which is what was hit, what broke and what a spell lets go where it lands, goes to everyone. A bolt and a zone are shown by each client from the entity, the caster's own bolts from the press on. None of it changes what a spell does.
 
 ## When something is wrong
 
