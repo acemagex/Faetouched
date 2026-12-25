@@ -102,4 +102,16 @@ class LimbsTest {
         assertThrows(IllegalArgumentException.class, () -> Wood.with(1, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> Wood.with(1, 0, Double.NaN));
     }
+
+    /** What is left to know of a finished bow is its weight: limbs made from it have that weight, bend alike and bear a full draw. */
+    @Test
+    void limbsMadeFromAWeightHaveIt() {
+        final Figures f = Figures.PLACEHOLDER;
+        for (final double weight : new double[] {0.1, 0.5, 1, 1.15, 100}) {
+            final Limbs even = Limbs.even(weight);
+            assertEquals(weight, even.weight(), 1e-9 * weight);
+            assertEquals(0, even.unevenness(), 1e-9);
+            assertTrue(new Bow(even, 0, 0).tillered(f), "it takes a string: " + even);
+        }
+    }
 }

@@ -1,7 +1,8 @@
-// Makes the placeholder pictures of Nock's two bows without a string (issue 55), so that they are told apart from the
-// strung one, which wears the game's bow: suite/nock/src/main/resources/assets/nock/textures/item/rough_bow.png (thick
-// and nearly straight, fresh from the knife) and rough_bow_tillered.png (slender and bent, with a grip), 16 by 16.
-// The author may paint over either; this script then refuses to write that one unless told --force.
+// Makes the placeholder pictures of Nock's bows without a string (issue 55), so that they are told apart from the strung
+// one, which wears the game's bow: suite/nock/src/main/resources/assets/nock/textures/item/rough_bow.png (thick and
+// nearly straight, fresh from the knife), rough_bow_tillered.png (slender and bent, with a grip) and longbow_unstrung.png
+// (dark as the finished bow, the ends of its torn string hanging from its tips), 16 by 16.
+// The author may paint over any of them; this script then refuses to write that one unless told --force.
 //   node tools/nock-bow-art.js [--force]
 'use strict';
 const fs = require('fs');
@@ -16,8 +17,11 @@ const N = 16;
 const BOWS = {
   'rough_bow.png': { from: [2, 14], to: [14, 2], belly: 1.2, thick: 1.5, taper: 0.25, wood: [[222, 190, 134], [196, 158, 101], [160, 121, 72]], edge: [104, 74, 42], grip: null },
   'rough_bow_tillered.png': { from: [2, 14.5], to: [14.5, 2], belly: 3.6, thick: 0.8, taper: 0.2, wood: [[190, 142, 84], [160, 113, 61], [128, 87, 45]], edge: [74, 48, 24], grip: [116, 44, 36] },
+  'longbow_unstrung.png': { from: [2, 14.5], to: [14.5, 2], belly: 3.6, thick: 0.8, taper: 0.2, wood: [[150, 112, 54], [120, 87, 38], [88, 63, 27]], edge: [50, 35, 15], grip: null,
+    string: [[14, 3], [14, 4], [13, 5], [13, 6], [14, 7], [3, 14], [4, 14], [5, 13], [6, 14]] },
 };
 const STEPS = 200;
+const STRING = [214, 214, 208];
 
 function picture(bow) {
   const px = Buffer.alloc(N * N * 4);
@@ -40,6 +44,7 @@ function picture(bow) {
       px.set([...(away > half ? bow.edge : wood), 255], (y * N + x) * 4);
     }
   }
+  for (const [x, y] of bow.string || []) px.set([...STRING, 255], (y * N + x) * 4);
   return { w: N, h: N, px };
 }
 

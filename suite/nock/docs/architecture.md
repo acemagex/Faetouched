@@ -3,7 +3,7 @@ title: "Nock Architecture: Bend, Pull & Tillering Stick"
 summary: "How Nock works out a bow's bend and its limit, why a pull needs no messages, how a bow is strung and shoots, and which files the author replaces."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/nock/src/main/java/dev/acemagex/nock/**
   - suite/nock/src/main/resources/**
@@ -77,6 +77,13 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 
 **Seen from behind it,** a heavy bow comes back slowly and a light one fast: the picture, the closing view and the hand (`client/LongbowHand`) all go by the bow's own draw, and the other hand is out of sight meanwhile. The game does these for its own bow, which it knows by its ID, or over 20 ticks whatever the bow.
 
+**Worn out, it loses its string** (component `nock:unstrung`) and stays the item it was, with its shot, name and enchantments, whatever wore it out:
+
+- **`LongbowItem.damageItem`** deals with all wear and hands none on, since the game would take the stack away. NeoForge asks it before the enchantments are asked, so it asks them itself: Unbreaking spares the last of a string as it spares the rest, and an enchantment that adds wear takes no bow. The wear was the string's and goes with it, so there is nothing for Mending to mend.
+- **Nobody draws it:** its use duration is below 0, which NeoForge takes for a use that was called off. The use key says why, above the hotbar. A skeleton that carries one keeps its distance and neither shoots nor strikes.
+- **On the tillering stick** (`StickEntity.finished`) it takes only a string, and has it on as a tillered bow does, but without strain. Its limbs are not kept in a finished bow: they are drawn bending alike everywhere, as thick as its weight has them.
+- **An anvil** joins it with no other longbow (`LongbowItem.joined`): it would count as an unworn one and give the other a string it does not have. A name or a book is put on it as on any bow.
+
 **A skeleton** shoots with it at the skeleton's own speed and spread, as it does with any bow.
 
 **Beside Better Combat** none of Nock's things is a weapon: that mod's presets go by an item's name (`knife` and `stave` are among them) but only to items with attack damage, and these have none.
@@ -93,9 +100,9 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 
 | Hand | Does |
 |---|---|
-| Use key with a rough bow in either hand | Lays it on, its string slack |
+| Use key with a rough bow, or a longbow without its string, in either hand | Lays it on, its string slack |
 | Use key **held** on the bow or the post | Draws; letting go lets the string go |
-| Use key **held** with a bowstring in the main hand | Bends a tillered bow for it |
+| Use key **held** with a bowstring in the main hand | Bends a tillered bow, or a longbow without its string, for it |
 | Attack key on a part, with a knife (`#nock:scrapers`) in the main hand | One stroke, one wear |
 | Sneaking with an empty main hand, use key | Lifts the bow off, slack |
 
@@ -120,6 +127,7 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 |---|---|
 | `/nock setup` | A stick two blocks ahead with a rough bow on it, a drawknife and a second rough bow in your pack |
 | `/nock setup tillered` | A stick two blocks ahead with a tillered bow on it, three bowstrings and a second tillered bow in your pack |
+| `/nock setup unstrung` | A stick two blocks ahead with an unstrung longbow on it; three bowstrings, arrows and a longbow with one shot left in your pack. A string gives way in survival mode only |
 | `/nock bow` | A rough bow |
 | `/nock longbow <weight> <trueness>` | A longbow with that shot, such as `1.15 0.9` |
 | `/nock look` | What the **server** makes of the nearest stick, or of the bow or longbow in your hand |
@@ -134,6 +142,7 @@ The author's own files replace these stand-ins. Paths are under `suite/nock/src/
 | `models/block/tillering_stick.json`, `models/block/tillering_stick_top.json` | A plain post of the game's spruce with five pegs. The pegs stand where the string is at each notch: 17.2, 14.4, 11.6, 8.8 and 6 pixels over the floor |
 | `textures/block/bow_limb.png` (new) | The game's stripped oak log, on the bow itself |
 | `textures/item/rough_bow.png`, `textures/item/rough_bow_tillered.png` | Two bows without a string, drawn by `tools/nock-bow-art.js`: thick and nearly straight, and slender and bent. The script never writes over another picture |
+| `textures/item/longbow_unstrung.png` | By the same script: a dark bow with the ends of its torn string at its tips. The model is `models/item/longbow_unstrung.json` |
 | `models/item/drawknife.json` | The game's shears |
 | `models/item/bowstring.json` | The game's string |
 | `models/item/longbow.json`, `models/item/longbow_pulling_0.json` to `longbow_pulling_2.json` | The game's bow, at rest and at three stages of a draw |
@@ -150,3 +159,4 @@ Sounds: add the file under `sounds/`, then name it in `sounds.json` in place of 
 | `sounds/laid.ogg` | The bow is laid on | `minecraft:block.wood.place` |
 | `sounds/string_on.ogg` | The loop goes into the notch | `minecraft:block.tripwire.attach` |
 | `sounds/string_off.ogg` | The loop slips off | `minecraft:block.tripwire.detach` |
+| `sounds/string_gives.ogg` | A longbow's string gives way at its last shot | `minecraft:entity.leash_knot.break` |
