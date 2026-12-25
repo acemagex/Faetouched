@@ -139,9 +139,13 @@ public final class BeatLedger {
         return null;
     }
 
-    /** A mistimed press the client reports: recorded unless the beat was hit, resolved, or is not of this run. */
-    public void mistimed(final long b, final double offsetTicks) {
+    /**
+     * A mistimed press the client reports: recorded unless the beat was hit, resolved, is not of this run, or is more than
+     * one ahead of the server's own count, as for a hit (or a client could fill the ledger with beats that never fall).
+     */
+    public void mistimed(final long b, final double offsetTicks, final long now, final long nanos) {
         if (!Double.isFinite(offsetTicks) || b < firstBeat || b > lastBeat() || b <= resolvedUpTo || hits.containsKey(b)) return;
+        if (b > Math.max(currentBeat(now), currentBeatReal(nanos)) + 1) return;
         mistimed.putIfAbsent(b, offsetTicks);
     }
 
@@ -176,10 +180,15 @@ public final class BeatLedger {
         return out;
     }
 
-    /** At an end: the results of every beat that has fallen and is not yet resolved (NOT_PLAYED unless played). */
+    /** The last beat that has fallen by now, or that a hit just before it was taken for: such a beat is played, not still to come. */
+    private long lastPlayed(final long now) {
+        return Math.max(currentBeat(now), lastAccepted);
+    }
+
+    /** At an end: the results of every beat that has fallen, or was hit just before, and is not yet resolved (NOT_PLAYED unless played). */
     public List<BeatResult> drain(final long now) {
         final List<BeatResult> out = new ArrayList<>();
-        final long upTo = Math.min(lastBeat(), currentBeat(now));
+        final long upTo = Math.min(lastBeat(), lastPlayed(now));
         for (long b = resolvedUpTo + 1; b <= upTo; b++) {
             out.add(result(b));
             resolvedUpTo = b;
@@ -203,11 +212,11 @@ public final class BeatLedger {
     /** For a restart: the beats a counted run still has after the ones that have fallen by now; empty if uncounted. */
     public OptionalInt beatsLeft(final long now) {
         if (count.isEmpty()) return OptionalInt.empty();
-        return OptionalInt.of((int) Math.max(0, lastBeat() - currentBeat(now)));
+        return OptionalInt.of((int) Math.max(0, lastBeat() - lastPlayed(now)));
     }
 
     /** For a restart: the number the next run's first beat takes, continuing this run's count. */
     public long nextFirstBeat(final long now) {
-        return Math.max(currentBeat(now), resolvedUpTo) + 1;
+        return Math.max(lastPlayed(now), resolvedUpTo) + 1;
     }
 }
