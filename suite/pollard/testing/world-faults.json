@@ -709,7 +709,7 @@
       "to": "return Trunk.isFoot(level, falling.cutPos) ? Optional.of("
     },
     {
-      "name": "lean: bark is not the trunk within",
+      "name": "thick bark is not the trunk within",
       "key": "pollard/what-hangs-goes-along",
       "row": "pollard-bark",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
