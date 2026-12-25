@@ -19,13 +19,20 @@ public final class HeddleApi {
      * A reader bound to the running server's registries.
      *
      * @throws IllegalStateException when no server is running: inside a reload listener use
-     *         {@link #rules(HolderLookup.Provider)} with the registries the listener was handed
+     *         {@link #rules(HolderLookup.Provider)} with {@code event.getServerResources().getRegistryLookup()}
      */
     public static RuleReader rules() {
         return services().rules();
     }
 
-    /** A reader bound to these registries: the one to use inside a reload listener. */
+    /**
+     * A reader bound to these registries: the one to use inside a reload listener.
+     *
+     * @param registries in {@code AddReloadListenerEvent}, {@code event.getServerResources().getRegistryLookup()}: the lookup the
+     *        game reads its recipes with, which takes a tag's name before the tag is filled. With {@code event.getRegistryAccess()}
+     *        a rule that names a tag inline is refused at a server's first start ({@code Missing tag}), unless another file
+     *        of the same load happened to name that tag before it
+     */
     public static RuleReader rules(final HolderLookup.Provider registries) {
         return services().rules(Objects.requireNonNull(registries, "registries"));
     }

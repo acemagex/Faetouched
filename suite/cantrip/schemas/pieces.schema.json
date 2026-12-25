@@ -987,7 +987,7 @@
       "properties": {
         "piece": true,
         "amount": {
-          "type": "number",
+          "type": "integer",
           "minimum": 0,
           "maximum": 64,
           "description": "How many. Left out: the stat ward, else 1."
@@ -1016,7 +1016,7 @@
     },
     "cast": {
       "type": "object",
-      "description": "Casts another spell for free from where this piece runs.",
+      "description": "Casts another spell for free.",
       "required": [
         "spell"
       ],
@@ -1034,7 +1034,7 @@
             "random",
             "at_target"
           ],
-          "description": "How it picks its target (default nearest_enemy). at_target does what nearest_enemy does for now."
+          "description": "How it picks its target (default nearest_enemy). The first three look for somebody else than the one this piece acts on; at_target takes just that one, however far, but never the caster."
         },
         "range": {
           "type": "number",
@@ -1048,7 +1048,7 @@
             "point",
             "caster"
           ],
-          "description": "Where the spell starts (default target). For now it starts where this piece runs, whatever stands here."
+          "description": "Where the spell starts: at the target, at the point where this piece runs, or at the caster (default target; with \"aim\": \"at_target\", caster)."
         }
       }
     },

@@ -4,6 +4,11 @@
 // together, Heddle alone, and each mod with only what it requires.
 //
 //   node tools/suite-server.js
+//   node tools/suite-server.js --faults <mod> [--only <name prefix>] [--part <n>/<of>]
+//   node tools/suite-server.js --rows <mod>
+//
+// The second is one mod's planted faults (tools/suite.js world-faults): each must fail its own row on a bare server.
+// The third is only the rows those faults use, on the code as it is: each must pass.
 //
 // Its servers run as one series (tools/headless-test.js series), so they queue once and not some twenty times.
 // It accepts no licence: a server starts only where someone has accepted Minecraft's already. On GitHub's machines
@@ -45,32 +50,54 @@ function outsideJars(ids, { properties, modlist, cache }) {
   });
 }
 
-function main() {
-  // Here and not at the top: the test needs neither.
-  const { SUITE_MODS } = require('./suite.js');
+/** The outside mods that the given suite mods require, put in place on GitHub's machine, each named with its SHA-1. */
+function outside(suiteMods, fetch) {
   const { mainFolder } = require('./game-guard.js');
-  const node = (args) => {
-    const r = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' });
-    if (r.status !== 0) process.exit(r.status === null ? 2 : r.status);
-  };
-  node([path.join(__dirname, 'suite.js'), 'check']);
-  console.log('suite-server: the jars keep the rules');
-
-  const ids = [...new Set(SUITE_MODS.flatMap((m) => Object.keys(m.requiresOutside || {})))];
-  const read = (...f) => fs.readFileSync(path.join(ROOT, ...f), 'utf8');
+  const ids = [...new Set(suiteMods.flatMap((m) => Object.keys(m.requiresOutside || {})))];
+  if (!ids.length) return;
   const mods = path.join(mainFolder(), 'minecraft', 'mods');
   const modlist = fs.readFileSync(path.join(mainFolder(), 'reference', 'modlist.csv'), 'utf8');
   // Only GitHub's throwaway machine: on a PC the mods folder is the game's, and nothing is put there.
   if (process.env.GITHUB_ACTIONS === 'true') {
     fs.mkdirSync(mods, { recursive: true });
     const cache = path.join(os.homedir(), '.gradle', 'caches', 'modules-2', 'files-2.1', 'maven.modrinth');
-    for (const j of outsideJars(ids, { properties: read('suite', 'gradle.properties'), modlist, cache })) fs.copyFileSync(j.from, path.join(mods, j.name));
+    const properties = fs.readFileSync(path.join(ROOT, 'suite', 'gradle.properties'), 'utf8');
+    const find = () => outsideJars(ids, { properties, modlist, cache });
+    let jars;
+    try {
+      jars = find();
+    } catch (e) {
+      if (!fetch) throw e;
+      fetch(); // the cache of main's build has none: a compile downloads them
+      jars = find();
+    }
+    for (const j of jars) fs.copyFileSync(j.from, path.join(mods, j.name));
   }
   for (const id of ids) {
     const file = path.join(mods, jarName(modlist, id));
     if (!fs.existsSync(file)) throw new Error(`${id} is not in ${mods}`);
     console.log(`suite-server: outside mod ${id}: ${crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex')}`);
   }
+}
+
+function main() {
+  // Here and not at the top: the test needs neither.
+  const { SUITE_MODS, withRequirements } = require('./suite.js');
+  const node = (args) => {
+    const r = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' });
+    if (r.status !== 0) process.exit(r.status === null ? 2 : r.status);
+  };
+  const [flag, mod, ...rest] = process.argv.slice(2);
+  if (flag !== undefined) {
+    const own = SUITE_MODS.find((m) => m.id === mod);
+    if (!['--faults', '--rows'].includes(flag) || !own || (flag === '--rows' && rest.length)) throw new Error('usage: node tools/suite-server.js [--faults <mod> [--only <name prefix>] [--part <n>/<of>] | --rows <mod>]');
+    outside(withRequirements(own, SUITE_MODS), () => node([path.join(__dirname, 'suite.js'), 'gradle', 'compileJava']));
+    return node([path.join(__dirname, 'suite.js'), 'world-faults', '--mod', mod, '--bare', ...(flag === '--rows' ? [flag] : rest)]);
+  }
+  node([path.join(__dirname, 'suite.js'), 'check']);
+  console.log('suite-server: the jars keep the rules');
+
+  outside(SUITE_MODS);
 
   node([path.join(__dirname, 'headless-test.js'), 'series', '--what', 'suite-server: every suite mod on bare servers', '--minutes', String(MINUTES), '--',
     process.execPath, path.join(__dirname, 'suite.js'), 'server', '--bare']);

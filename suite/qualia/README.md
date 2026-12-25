@@ -1,6 +1,6 @@
 # Qualia
 
-Data-driven named properties (**qualia**; singular **quale**) on items, fluids, gases, and entities for NeoForge 1.21.1 (`qualia`, package `dev.acemagex.qualia`, version `0.11.0`, network version `"5"`, MIT).
+Data-driven named properties (**qualia**; singular **quale**) on items, fluids, gases, and entities for NeoForge 1.21.1 (`qualia`, package `dev.acemagex.qualia`, version `0.11.2`, network version `"5"`, MIT).
 
 Qualia defines no pack content of its own; packs declare qualia, carry rules, breeding/spawn rules, effects, and client looks in datapacks and resource packs.
 
