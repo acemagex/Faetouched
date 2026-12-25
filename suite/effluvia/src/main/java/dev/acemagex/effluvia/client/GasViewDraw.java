@@ -73,7 +73,9 @@ final class GasViewDraw {
         final long now = System.nanoTime();
         final double seconds = Mth.clamp((now - last) / 1e9, 0, 0.1);
         last = now;
-        final Vec3 eye = own.getPosition();
+        // Nothing nearer than this is drawn, so a face is gone before the eye itself is through it: a frame with neither flashes.
+        final Vec3 look = new Vec3(own.getLookVector());
+        final Vec3 eye = own.getPosition().add(look.scale(GameRenderer.PROJECTION_Z_NEAR));
         final BlockPos cell = BlockPos.containing(eye);
         final BlockState state = level.getBlockState(cell);
         GasView.Here here = null;
@@ -88,7 +90,7 @@ final class GasViewDraw {
             final Vector3f aim = new Vector3f((tint >> 16 & 255) / 255F, (tint >> 8 & 255) / 255F, (tint & 255) / 255F).mul(mean.colour).mul(light);
             colour.lerp(aim, view.strength() < 0.01 ? 1 : (float) GasView.eased(seconds));
         }
-        view.step(here, eye, new Vec3(own.getLookVector()), seconds);
+        view.step(here, eye, look, seconds);
         if (view.strength() > 0.002) {
             draw(mc, colour, (float) view.strength());
         }
