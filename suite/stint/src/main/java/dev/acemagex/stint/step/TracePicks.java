@@ -68,7 +68,7 @@ public final class TracePicks implements PickHandler {
             final Optional<TraceStep.Sample> at = sample(player, rec.get(), r, s);
             // a miss is told only when the line is not seen again in the same report: the server knows when a report came, not when each sample was taken
             if (at.isEmpty() && (!one || s.on() || i < seen)) continue;
-            if (!act(player, rec.get(), step.get(), at.isPresent() ? at.get() : new TraceStep.Missed(r.stroke()))) return;
+            if (!act(player, rec.get(), step.get(), at.isPresent() ? at.get().again(i < seen) : new TraceStep.Missed(r.stroke()))) return;
         }
     }
 

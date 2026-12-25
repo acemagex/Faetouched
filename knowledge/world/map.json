@@ -7477,8 +7477,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 13328,
-      "kb": 13,
+      "bytes": 13411,
+      "kb": 13.1,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
