@@ -320,6 +320,18 @@ class TimberTest {
                 near(foot, Cuts.LENGTHS.seen(log, eye, foot), "limbs do not matter to one who cuts lengths");
             }
         }
+        // the look of the row "limbed": over the limb that stands up at the foot of one at the side
+        final Timber log = felled(Direction.NORTH);
+        final int up = log.limbs().stream().filter(n -> Math.abs(log.lying(log.limb(n).orElseThrow().at()).x) < 0.1).findFirst().orElseThrow();
+        for (final int side : log.limbs()) {
+            if (side == up) continue;
+            final Vec3 foot = log.lying(log.limb(side).orElseThrow().at());
+            assertEquals(up, Cuts.LIMBS.meant(log, Cuts.LIMBS.seen(log, foot.add(-4 * foot.x, 2.4, 0), foot), 0));
+            assertEquals(side, Cuts.LIMBS.meant(log, foot, 0));
+            // with the first side's limb off as well
+            final Timber less = log.without(log.limbs().stream().filter(n -> n != up && n != side).findFirst().orElseThrow());
+            assertEquals(up, Cuts.LIMBS.meant(less, Cuts.LIMBS.seen(less, foot.add(-4 * foot.x, 2.4, 0), foot), 0));
+        }
     }
 
     @Test

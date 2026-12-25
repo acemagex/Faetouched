@@ -24,7 +24,6 @@ import dev.acemagex.pollard.tree.Graded;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StintApi;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
@@ -151,7 +150,12 @@ final class LogRows {
 
         /** Looks at a point of the log from above it, and off to the side a limb there grows to. */
         void hold(final PickPhase phase, final Vec3 lies) {
-            player.moveTo(log.position().add(lies).add(Math.abs(lies.x) > 0.1 ? 2 * Math.signum(lies.x) : 0, 3 - player.getEyeHeight(), 0));
+            hold(phase, lies, lies.add(Math.abs(lies.x) > 0.1 ? 2 * Math.signum(lies.x) : 0, 3, 0));
+        }
+
+        /** Holds on a point of the log and looks at it from another. */
+        void hold(final PickPhase phase, final Vec3 lies, final Vec3 eye) {
+            player.moveTo(log.position().add(eye).subtract(0, player.getEyeHeight(), 0));
             if (phase == PickPhase.PRESS) stroke++;
             final PickSample on = new PickSample(Optional.of(new Anchor.EntityPoint(log.getUUID(), -1, lies, new Vec3(0, 1, 0))), Direction.UP, 0, 0);
             picks.picked(new PickEvent(player, new PickReport(CutPicks.SCENE, TargetIdentity.ofEntity(LogKind.ID, log.getUUID()), "stem", PickButton.USE, phase, stroke, List.of(on))));
@@ -267,14 +271,17 @@ final class LogRows {
             s.check(Landing.lay(s.level, wood(log), log.position()), "a second log finds no room on the first");
             final FelledLog upper = s.logs().stream().filter(l -> l != log).findFirst().orElseThrow();
             s.check(upper.getY() == log.getY() + 1, "a second log in its place lies " + (upper.getY() - log.getY()) + " above it, not 1");
-            for (final BlockPos p : BlockPos.betweenClosed(s.base.offset(-3, -1, -12), s.base.offset(3, -1, 3))) {
-                s.level.setBlockAndUpdate(p.below(deep), Blocks.STONE.defaultBlockState());
-                s.level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
-            }
-            s.later(80, () -> {
-                s.check(Math.abs(log.getY() - s.base.getY() + deep) < 1e-3, "it lies at " + (log.getY() - s.base.getY()) + ", not " + -deep);
-                s.check(Math.abs(upper.getY() - log.getY() - 1) < 1e-3, "the upper one lies " + (upper.getY() - log.getY()) + " above it, not 1");
-                s.ok();
+            // both have come to rest by then, and only look now and then
+            s.later(10, () -> {
+                for (final BlockPos p : BlockPos.betweenClosed(s.base.offset(-3, -1, -12), s.base.offset(3, -1, 3))) {
+                    s.level.setBlockAndUpdate(p.below(deep), Blocks.STONE.defaultBlockState());
+                    s.level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+                }
+                s.later(80, () -> {
+                    s.check(Math.abs(log.getY() - s.base.getY() + deep) < 1e-3, "it lies at " + (log.getY() - s.base.getY()) + ", not " + -deep);
+                    s.check(Math.abs(upper.getY() - log.getY() - 1) < 1e-3, "the upper one lies " + (upper.getY() - log.getY()) + " above it, not 1");
+                    s.ok();
+                });
             });
         });
     }
@@ -338,21 +345,24 @@ final class LogRows {
             s.check(stint(s, log).isEmpty(), "work began with no sneaking, or where a guard says no");
             a.click();
             s.check(step(s, log, "limb") == StepState.PENDING, "a sneaking click with an axe began nothing");
-            final List<Vec3> feet = new ArrayList<>();
-            for (final int n : wood(log).limbs()) feet.add(a.limb(n));
-            a.hold(PickPhase.PRESS, feet.get(0));
+            // one limb stands up from the log, the others grow out to its sides
+            final int up = wood(log).limbs().stream().filter(n -> Math.abs(a.limb(n).x) < 0.1).findFirst().orElseThrow();
+            final List<Integer> sides = wood(log).limbs().stream().filter(n -> n != up).toList();
+            final Vec3 first = a.limb(sides.get(0));
+            final Vec3 last = a.limb(sides.get(1));
+            a.hold(PickPhase.PRESS, first);
             s.later(A_LIMB - 5, () -> {
-                a.hold(PickPhase.RELEASE, feet.get(0));
+                a.hold(PickPhase.RELEASE, first);
                 s.later(10, () -> {
                     s.check(wood(log).limbs().size() == LIMBS, "a limb came off that was let go of too early");
-                    a.hold(PickPhase.PRESS, feet.get(0));
+                    a.hold(PickPhase.PRESS, first);
                     s.later(5 + NOTICED, () -> {
-                        s.check(wood(log).limbs().equals(List.of(2, 3)), "with what was cut before, its first limb is not off: " + wood(log).limbs());
-                        // the part of the log a hold began on may be behind the limb that is looked at
-                        a.hold(PickPhase.SAMPLES, feet.get(1).subtract(0, 0.8, 0));
+                        s.check(wood(log).limbs().size() == 2 && !wood(log).limbs().contains(sides.get(0)), "with what was cut before, its first limb is not off: " + wood(log).limbs());
+                        // the part of the log a hold tells of may be behind the limb that is looked at: here the last one, seen over the one that stands up
+                        a.hold(PickPhase.SAMPLES, last, last.add(-4 * last.x, 2.4, 0));
                         s.later(A_LIMB + NOTICED, () -> {
-                            s.check(wood(log).limbs().equals(List.of(3)), "the hold went on to its second limb, and it has " + wood(log).limbs());
-                            a.hold(PickPhase.SAMPLES, feet.get(2));
+                            s.check(wood(log).limbs().equals(List.of(sides.get(1))), "the hold went on to its second limb, and it has " + wood(log).limbs());
+                            a.hold(PickPhase.SAMPLES, last);
                             s.later(A_LIMB + NOTICED, () -> trimmed(s, a));
                         });
                     });
