@@ -1,12 +1,14 @@
 package dev.acemagex.pollard.client.lean;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -20,6 +22,9 @@ public final class LeanHook {
     interface Asked {
 
         boolean moves(BlockState state);
+
+        /** Whether it is wood, which may be as thick as its block. Asked for every side of every block that is drawn. */
+        boolean wood(BlockState state);
 
         Vec3 offset(BlockState state, BlockGetter level, BlockPos at);
     }
@@ -47,17 +52,32 @@ public final class LeanHook {
     }
 
     /**
-     * Whether all three mixins are in place, tried on a block that is as solid as a trunk. One of them alone would be worse
+     * For the mixins: how much of a side of its block this one covers. What is covered in full is left out of the drawing, as
+     * the ground under a trunk and the earth beside it on a slope. Wood that leans has moved off it and shows a hole there,
+     * so it covers nothing. Where light goes by the same shapes nothing changes.
+     */
+    public static VoxelShape covers(final VoxelShape own, final BlockState state) {
+        final Asked who = asked;
+        return who != null && who.wood(state) && !state.useShapeForLightOcclusion() ? Shapes.empty() : own;
+    }
+
+    /**
+     * Whether all four mixins are in place, tried on a block that is as solid as a trunk. One of them alone would be worse
      * than none: the game stops where it learns that a solid block is drawn beside its place, and wood would be slanted
      * and not moved. To be asked before anybody is told of.
      */
     static boolean holds() {
-        final BlockState snow = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, SnowLayerBlock.MAX_HEIGHT);
+        final BlockState log = Blocks.OAK_LOG.defaultBlockState();
         final Vec3 mark = new Vec3(0, 1, 0);
         ask(new Asked() {
             @Override
             public boolean moves(final BlockState state) {
-                return state == snow;
+                return state == log;
+            }
+
+            @Override
+            public boolean wood(final BlockState state) {
+                return state == log;
             }
 
             @Override
@@ -66,9 +86,10 @@ public final class LeanHook {
             }
         });
         try {
-            if (!snow.hasOffsetFunction() || !snow.getOffset(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).equals(mark)) return false;
-            // what the game does with every block when tags come in: it throws here where the third is missing
-            snow.initCache();
+            if (!log.hasOffsetFunction() || !log.getOffset(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).equals(mark)) return false;
+            if (!log.getFaceOcclusionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, Direction.UP).isEmpty()) return false;
+            // what the game does with every block when tags come in: it throws here where the last is missing
+            log.initCache();
             return true;
         } catch (final IllegalStateException refused) {
             return false;

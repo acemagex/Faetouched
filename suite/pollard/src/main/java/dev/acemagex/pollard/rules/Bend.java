@@ -3,15 +3,19 @@ package dev.acemagex.pollard.rules;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * How a leaning tree is drawn: how far its parts lie beside where its blocks stand, by their height above its foot. Straight
- * and as steep as the tree leans near the ground; higher up less and less, and never farther than {@code most}.
+ * How a leaning tree is drawn: how far its parts lie beside where its blocks stand, by their height above its foot. It stays
+ * where it is on the ground; from the second block on it is as steep as the tree leans, higher up less and less, and it never
+ * goes farther than {@code most}.
  *
  * @param most the farthest any of it goes, in blocks
  */
 public record Bend(Lean lean, double most) {
 
-    /** The height at which nothing goes anywhere: the middle of what a feller cuts, so that every mark lies on the bark that is seen. */
-    public static final double STILL = (Bark.FLOOR + Bark.TOP) / 2;
+    /**
+     * The height the blocks above the lowest lean from: the top of the notch. So the lowest goes so little that the lines a
+     * notch is cut along, which stand upright, still lie before its bark.
+     */
+    private static final double FROM = Bark.TOP;
     /**
      * How far past its own block anything of a tree may reach, the wood of a trunk thicker than a block counted in. Sodium
      * takes a map section to be this much wider, and a little, when it asks whether it is in view: what reaches farther is
@@ -29,9 +33,16 @@ public record Bend(Lean lean, double most) {
         return new Bend(lean, Math.clamp(ROOM - past, AT_LEAST, AT_MOST));
     }
 
-    /** How far what is this high above the foot goes, the way the tree leans. */
+    /**
+     * How far what is this high above the foot goes, the way the tree leans. The lowest block is slanted from the ground up,
+     * so a trunk stands where it stands on the soil and on roots, which do not lean.
+     */
     public double out(final double up) {
-        final double straight = Math.tan(Math.toRadians(lean.degrees())) * (Math.max(0, up) - STILL);
+        return up < 1 ? Math.max(0, up) * above(1) : above(up);
+    }
+
+    private double above(final double up) {
+        final double straight = Math.tan(Math.toRadians(lean.degrees())) * (up - FROM);
         final double share = straight / most;
         return straight / Math.sqrt(Math.sqrt(1 + share * share * share * share));
     }

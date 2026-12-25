@@ -50,13 +50,26 @@ class BendTest {
         assertTrue(Bend.of(HARD, 8).out(8) > 0.75);
     }
 
+    /** Soil and roots do not lean: bark that is not on its block's edge there shows a hole or a step. */
+    @Test
+    void onTheGroundItStandsWhereItsBlockStands() {
+        for (int radius = THINNEST; radius <= THICKEST; radius++) {
+            final Bend bend = Bend.of(HARD, radius);
+            // what lies below the foot, as the soil that falls with a tree does, goes with the foot
+            for (final double up : new double[] {0, -0.5, -1}) assertEquals(0, bend.at(up).length(), "radius " + radius + " at " + up);
+        }
+    }
+
     /** What a feller cuts and what is drawn of it lies on the bark that is seen, not beside it. */
     @Test
-    void atTheNotchAndTheCutTheBarkIsWhereItStands() {
+    void atTheNotchAndTheCutTheBarkIsAllButWhereItStands() {
         final Bend bend = Bend.of(HARD, 8);
         // the lines of the notch lie 1/32 before the bark
-        for (final double up : new double[] {Bark.FLOOR, Bark.BACK, Bark.TOP}) assertTrue(Math.abs(bend.out(up)) < 1 / 32.0 - 0.005, "at " + up);
-        assertEquals(0, bend.out(Bend.STILL), 1e-12);
+        for (final double up : new double[] {Bark.FLOOR, Bark.BACK, Bark.TOP}) {
+            assertTrue(bend.out(up) < 1 / 32.0 - 0.005, "at " + up);
+            // a face is drawn straight from the lower end of its block to the upper, and marks are to lie on it
+            assertEquals(bend.out(1) * up, bend.out(up), 1e-12);
+        }
     }
 
     @Test
@@ -69,12 +82,5 @@ class BendTest {
         // two blocks of wood, one on the other, meet
         final Bend bend = Bend.of(lean, 8);
         assertEquals(0, bend.at(3).add(bend.between(3, 4)).distanceTo(bend.at(4)), 1e-12);
-    }
-
-    /** What lies below the foot, as the soil that falls with a tree does, goes with the foot. */
-    @Test
-    void belowTheFootNothingGoesFarther() {
-        final Bend bend = Bend.of(HARD, 8);
-        assertEquals(bend.out(0), bend.out(-1), 1e-12);
     }
 }

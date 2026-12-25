@@ -21,22 +21,23 @@ relates_to:
 
 Every Dynamic Trees tree is drawn leaning by [its lean](tree-and-fall.md#the-lean), 0 to 7 degrees. Only the drawing changes: its blocks stand where they stand, for walking, clicking, building and falling. A plumb line tells the same lean, and it is needed: 3 degrees are hard to see. The author chose it ("Yes, up to 7 degrees") after [a trial in a client](../../../knowledge/archive/proposals/leaning-trees-drawn.md).
 
-**No client has shown this yet.** What is proven without one is under [Tests](#tests).
+A client with Sodium, Iris and Dynamic Trees shows it; what has been looked at is under [Tests](#tests).
 
 ## How Far Each Part Goes
 
-`rules/Bend` gives the distance by the height above the foot: near the ground as steep as the lean, higher up less and less, and never more than about a block.
+`rules/Bend` gives the distance by the height above the foot: nothing on the ground, from the second block on as steep as the lean, higher up less and less, and never more than about a block.
 
 | Lean | 2 up | 4 up | 8 up | 16 up | 30 up |
 |---|---|---|---|---|---|
-| 1.5 degrees | 0.04 | 0.09 | 0.19 | 0.40 | 0.71 |
-| 3 degrees | 0.08 | 0.18 | 0.39 | 0.74 | 0.96 |
-| 5 degrees | 0.13 | 0.30 | 0.62 | 0.94 | 0.99 |
-| 7 degrees | 0.18 | 0.42 | 0.80 | 0.98 | 1.00 |
+| 1.5 degrees | 0.03 | 0.09 | 0.19 | 0.40 | 0.71 |
+| 3 degrees | 0.07 | 0.17 | 0.38 | 0.73 | 0.96 |
+| 5 degrees | 0.11 | 0.28 | 0.61 | 0.93 | 0.99 |
+| 7 degrees | 0.15 | 0.40 | 0.79 | 0.98 | 1.00 |
 
 - **Why it stops at a block:** Sodium draws a map section (16 by 16 by 16 blocks) only while it is in view, with a little more than a block of room around it. What reaches farther out of its section is gone at the edge of the screen.
 - **A trunk thicker than a block** already uses some of that room, so its tree goes less far: 0.6 for one 2 blocks wide, 0.1 for one 3 blocks wide.
-- **Nothing moves 9 pixels above the foot,** the middle of what a feller cuts. The notch, the cut and the wedges lie on the bark that is seen.
+- **The foot stays where it is,** so a trunk stands on its soil, and on roots, without a hole or a step.
+- **The lowest block goes half a pixel at most.** The lines a notch is cut along stand upright, half a pixel before the bark, and so stay in sight.
 
 **Wood** is slanted within its block, so a trunk has no steps. **Leaves** and what hangs on a tree are moved whole.
 
@@ -61,6 +62,7 @@ Roots, the cactus and the giant mushrooms of Dynamic Trees Plus, wood with no fo
 
 - The game draws some blocks beside their place, such as flowers, and asks each block by two methods. `client/mixin/BlockStateMixin` answers there for tree blocks. Sodium asks the same methods, **after** it has worked out the light, so a tree is lit as it stands.
 - The game refuses to start with a solid block that is drawn beside its place. `SolidBlockMixin` lets tree wood by.
+- The game leaves out the side of a block that a solid one beside it covers: the ground under a trunk as thick as its block, or the earth beside it on a slope. Wood that leans moves off it, so to the game it covers nothing. Sodium and More Culling ask the same.
 - `client/lean/SlantedWood` stands around Dynamic Trees' models of wood and slants their faces.
 
 When the client starts, all of it is tried on one block. **If another mod keeps it from working, trees stand upright** and the log says `trees are drawn upright`. A block whose place cannot be worked out is drawn upright, and the first one is logged.
@@ -90,7 +92,8 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 
 ## Tests
 
-- **JUnit:** `BendTest`, `RootwardTest`, `ShearTest` (blocks of a trunk meet without a step) and `LeanHookTest` (without the mixins nothing leans).
+- **JUnit:** `BendTest`, `RootwardTest`, `ShearTest` (blocks of a trunk meet without a step) and `LeanHookTest` (without the mixins nothing leans; wood that leans covers nothing).
 - **Server rows:** `rooted`, `hangs`, `bark` and `remnant` check on Dynamic Trees' own trees which tree each block belongs to.
 - **The suite's build** checks that each mixin's target is in NeoForge's game classes.
-- **Only a client shows** the picture itself, Sodium, shaders and portals.
+- **Seen in a client** on 2026-12-25, before the foot was held still: five leans, the switch, the light without shaders, the start of the fall, the edge of the screen, and what hangs on a tree.
+- **Not seen yet:** the foot as it is now, a trunk on a slope, the marks on the bark, light with shaders, More Culling, and portals.

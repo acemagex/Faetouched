@@ -112,6 +112,11 @@ public final class Leaning implements LeanHook.Asked {
     }
 
     @Override
+    public boolean wood(final BlockState state) {
+        return Trunk.isWood(state.getBlock());
+    }
+
+    @Override
     public Vec3 offset(final BlockState state, final BlockGetter level, final BlockPos at) {
         return drawn(state, level, at).map(d -> d.bend.at(d.up)).orElse(Vec3.ZERO);
     }
