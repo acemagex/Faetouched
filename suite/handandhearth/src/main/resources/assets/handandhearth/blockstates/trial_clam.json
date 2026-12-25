@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "handandhearth:block/trial_clam"
+    },
+    "facing=east": {
+      "model": "handandhearth:block/trial_clam",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "handandhearth:block/trial_clam",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "handandhearth:block/trial_clam",
+      "y": 270
+    }
+  }
+}

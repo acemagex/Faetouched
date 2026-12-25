@@ -16,6 +16,7 @@ import dev.acemagex.effluvia.gear.Sensing;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongPredicate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -186,7 +187,9 @@ public final class GasService {
         final List<GasLevel> all = new ArrayList<>();
         for (final ServerLevel level : server.getAllLevels()) {
             final GasLevel gas = of(level);
-            gas.sortChunks(chunk -> ReadyBlocks.ticks(level, chunk), now);
+            final LongPredicate ticks = chunk -> ReadyBlocks.ticks(level, chunk);
+            gas.sortChunks(ticks, now);
+            gas.endHolds(ticks, now);
             all.add(gas);
         }
         engine.tick(all, now);

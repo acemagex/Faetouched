@@ -14,7 +14,7 @@ depends_on:
 
 ### The veins' new order (0.8.0)
 
-**`stint:hammer`** has the player strike an earlier `set_props` step's props in by hand, left-clicking each, in any order. The last one home ends with the split, `drive_ticks` later, and the step passes with 1.
+**`stint:hammer`** has the player strike an earlier `set_props` step's props in by hand, left-clicking each, in any order. The last one home ends with the split, `drive_ticks` later, and the step passes with 1 (with a `wedge`, the share of good blows).
 
 <!-- schema: stint_sequence#/$defs/hammer -->
 ```json
@@ -30,6 +30,7 @@ depends_on:
 | `depth`, `drive_ticks` | 0.35, 8 | How far a prop sinks in all, 0 to 1 block, and how long one blow's sinking takes, 1 to 40 ticks |
 | `blow_sound`, `pop_sound` | none | Sound events the server plays to everyone near: at each blow, and when the split plays |
 | `effect`, `effect_at` | none, `"props"` | As `stint:drive` |
+| `wedge` (0.15.0) | none | Props gripped differently, judged by their ring, in place of `blows`: [a vein by ear](data-formats-veins-ear.md) |
 
 With no props to strike it ends at once. It is never optional.
 

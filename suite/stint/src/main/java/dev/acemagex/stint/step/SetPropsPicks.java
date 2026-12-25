@@ -1,6 +1,7 @@
 package dev.acemagex.stint.step;
 
 import dev.acemagex.heddle.api.Anchor;
+import dev.acemagex.heddle.api.PickButton;
 import dev.acemagex.heddle.api.PickEvent;
 import dev.acemagex.heddle.api.PickHandler;
 import dev.acemagex.heddle.api.PickPhase;
@@ -42,7 +43,9 @@ public final class SetPropsPicks implements PickHandler {
         final Optional<String> step = openStep(rec.get());
         if (step.isEmpty()) return;
         final Place p = place.get();
-        final ActResult res = StintApi.stints().act(player, rec.get().identity(), step.get(), new SetProps.Place(p.pos, p.face, p.u, p.v));
+        // 0.15.0: a tap with no point on its face was never checked for reach, and is no tap
+        if (r.button() == PickButton.ATTACK && !pointed(p, r.samples().get(0))) return;
+        final ActResult res = StintApi.stints().act(player, rec.get().identity(), step.get(), new SetProps.Place(p.pos, p.face, p.u, p.v, r.button() == PickButton.ATTACK));
         if (res instanceof ActResult.Refused no) player.displayClientMessage(no.reason(), true);
     }
 
@@ -68,6 +71,11 @@ public final class SetPropsPicks implements PickHandler {
             return Optional.of(new Place(pos, face, a.u(), a.v()));
         }
         return Optional.of(new Place(pos, face, 0.5F, 0.5F));
+    }
+
+    /** Whether a sample names a point on the face clicked. */
+    static boolean pointed(final Place p, final PickSample sample) {
+        return sample.at().isPresent() && sample.at().get() instanceof Anchor.Face a && a.pos().equals(p.pos) && a.face() == p.face;
     }
 
     /** The volume key for a member's face. */
