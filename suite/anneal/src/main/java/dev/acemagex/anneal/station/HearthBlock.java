@@ -94,7 +94,7 @@ public final class HearthBlock extends StationBlock {
     private static void fuelled(final ServerPlayer player, final HearthEntity hearth, final ItemStack stack) {
         hearth.advance();
         final Laid came = hearth.layFuel(stack, player);
-        if (came == Laid.LAID) AnnealSounds.play(player.level(), hearth.getBlockPos(), AnnealSounds.LAID, 0.6f, 0.8f);
+        if (came == Laid.LAID) AnnealSounds.play(player.level(), hearth.getBlockPos(), AnnealSounds.FUEL, 0.6f, 0.8f);
         else say(player, Component.translatable(came.key));
     }
 
@@ -118,7 +118,7 @@ public final class HearthBlock extends StationBlock {
         }
         hearth.pressed(player);
         Hands.give(player, hearth.takeFuel());
-        AnnealSounds.play(player.level(), hearth.getBlockPos(), AnnealSounds.LAID, 0.6f, 1.2f);
+        AnnealSounds.play(player.level(), hearth.getBlockPos(), AnnealSounds.FUEL, 0.6f, 1.2f);
     }
 
     /** Whatever takes the block away, its fuel falls once, beside the piece. */
