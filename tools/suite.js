@@ -175,8 +175,8 @@ const SUITE_MODS = [
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'], notInstalled: 'being built: not in use until the live gases switch over' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Hand and Hearth: being built, held out of the game until it has a block to work at.
-  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: it has no block yet' },
+  // Hand and Hearth: blocks worked by hand that go on while nobody is near.
+  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Helve: being built, held out of the game until a player can use it.

@@ -420,7 +420,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand..."
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and stack built, hosts planned, Tailor first client,..."
     },
     {
       "id": "builder-guidelines",
