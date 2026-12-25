@@ -208,12 +208,13 @@ final class CastClient {
             TIMINGS.press(n, at, HAND.face(face).map(f -> f.shape().kind()).filter(k -> k == SpellShape.Kind.LINE || k == SpellShape.Kind.BURST).isPresent());
         }
         PacketDistributor.sendToServer(new CastRequest(n, face, hand, use, p.getYRot(), p.getXRot()));
-        if (shown) show(face);
+        if (shown) show(face, n);
     }
 
     // ---- what is shown ------------------------------------------------------------------------------------------------------
 
-    private static void show(final int face) {
+    /** @param press the press it is shown at; 0 for one the server has cast by now, whose bolt is on its way here */
+    private static void show(final int face, final int press) {
         final LocalPlayer p = Minecraft.getInstance().player;
         final Optional<FaceView> view = HAND.face(face);
         if (p == null || view.isEmpty()) return;
@@ -241,6 +242,7 @@ final class CastClient {
             }
             case BOLT -> {
                 if (cast.effect().isEmpty()) flash(p, eye, way, colour);
+                if (press > 0) view.get().spell().ifPresent(x -> Ghosts.shoot(p, press, s, x, eye, way, colour));
             }
             case BLINK -> {
                 if (cast.effect().isEmpty()) for (int i = 0; i < 12; i++) p.level().addParticle(ParticleTypes.PORTAL, p.getRandomX(1), p.getRandomY(), p.getRandomZ(1), 0, 0, 0);
@@ -289,7 +291,8 @@ final class CastClient {
                 TIMINGS.answer(m.press(), m.answer() == Messages.Answer.CAST, System.nanoTime());
                 final int face = HAND.faceOf(m.press());
                 if (m.answer() != Messages.Answer.KEPT && m.answer() != Messages.Answer.CHANNEL) HeldSpell.over(m.press());
-                HAND.answer(m.press(), m.answer(), ticks).ifPresent(CastClient::show);       // a held one's bar ends by this too, its press counted long ago
+                Ghosts.answered(m.press(), m.answer() == Messages.Answer.CAST || m.answer() == Messages.Answer.CHANNEL);
+                HAND.answer(m.press(), m.answer(), ticks).ifPresent(f -> show(f, 0));       // a held one's bar ends by this too, its press counted long ago
                 if (m.answer() == Messages.Answer.ENDED && m.waits() > 0) say(Component.translatable("cantrip.broken_off").withStyle(ChatFormatting.GRAY));
                 if (face < 0) return;                                                     // let go long ago: nobody waits for its answer
                 switch (m.answer()) {
@@ -321,6 +324,7 @@ final class CastClient {
         ticks++;
         fresh = 0;
         HAND.lapse(ticks);
+        Ghosts.tick();
         HeldSpell.look();
         // Ours until the server's copy says the same, and long enough that it is this word and not an earlier one it says.
         if (selected >= 0 && ticks - selectedAt > 40 && CantripItems.CASTER.get(mc.player).selected() == selected) selected = -1;
@@ -337,6 +341,7 @@ final class CastClient {
     static void loggedOut() {
         HAND.clear();
         HeldSpell.clear();
+        Ghosts.clear();
         RINGS.clear();
         selected = -1;
         waiting = -1;

@@ -69,7 +69,7 @@ public final class CantripClient {
         CantripItems.clientUse((player, hand, stack) -> CastClient.use(player, hand, stack));
         CantripItems.looking(() -> java.util.Optional.ofNullable(mc().player));
         Messages.client(new CastClient.Told());
-        Shows.client((of, cue, colour, scale) -> guard("a spell's own look", () -> Follows.follow(of, cue, colour, scale)));
+        Shows.client((of, cue, colour, scale) -> guard("a spell's own look", () -> Follows.follow(of, cue, colour, scale)), Ghosts::covers);
         Stations.client(StationScreen::root, StationScreen::told);
         CantripItems.reading(() -> guard("opening the codex", StationScreen::read));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> guard("a curio's tooltip", () -> CurioTips.add(e)));
