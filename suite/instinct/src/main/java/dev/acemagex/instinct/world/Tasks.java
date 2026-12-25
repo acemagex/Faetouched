@@ -309,8 +309,10 @@ final class Tasks {
                 }
                 clear = Math.max(0, clear - flat(mob, stood));
                 stood = mob.position();
-                if (across(to, off)) return null;
-                looked = life.age - NO_WAY_AGAIN; // it gives up, and takes another way at once
+                final boolean on = across(to, off);
+                // done, it comes on for a while before the next one; or it gives up, and takes another way at once
+                if (life.thinks != life.age) looked = on ? life.age : life.age - NO_WAY_AGAIN;
+                if (on) return null;
             }
             final int since = life.age - looked;
             // its way is at an end and it is not there: it came as near as it can, or something holds it where it stands
