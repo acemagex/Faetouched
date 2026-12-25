@@ -269,24 +269,99 @@ function leshyFly(mob, flight) {
 // By itself: Instinct asks here for a leap when walking leads nowhere or a long way round, its tree takes what is offered (its
 // states "hunt.leap" and "called.leap"), and then this flies it. One look costs milliseconds, so none is made that cannot succeed:
 // it leaps out of its full stride with the edge in reach of a leap, or from standing, near the edge and turned that way.
+//
+// The first look after a server's start costs tens of them, so a look is spread over as many ticks as it takes: Instinct says when
+// a tick has had enough of looks (ask.late), and asks again in the next (ask.later). From standing it stands until it knows. Out of
+// its sprint it runs on, so the search is made for the place it runs to, some ticks ahead, and it leaps as it comes there.
 // Blocks before what cuts its way at which it stops and leaps from standing, when it had no room to come into its stride. At a
 // gap they count until its whole box is over the edge, and it needs 1.2 of ground before its middle for the leap.
 var LESHY_NEAR_EDGE = 5
 var LESHY_LEAPT_FOR = 100 // ticks it keeps from the place it last leapt from, so that it does not leap to and fro
+var LESHY_STRIDES_FROM = 7 // clear blocks before the edge from which it still leaps out of its sprint: nearer, Instinct lets it slow down
+var LESHY_AHEAD = [4, 20] // ticks, least and most, that it looks ahead at a sprint
 var leshyLeapt = {}      // by UUID: { x, y, z, time }
-function leshyAsk(mob, ask) {
-  var speed = Number(ask.speed()), clear = Number(ask.clear()), id = String(mob.getStringUuid()), last = leshyLeapt[id], now = Number(mob.level.getTime())
-  var moving = Number(ask.paced()) >= LESHY_IN_STRIDE && speed > Number(LeshyPaces.sprint.blocksPerTick) * 0.97
-  var goal = { x: Number(ask.x()), y: Number(ask.y()), z: Number(ask.z()) }
+var leshyLooks = {}      // by UUID, the look it is on: { search, from, step: its way in a tick, at a sprint, began, tick: when it was last asked, got }
+var leshyAhead = LESHY_AHEAD[1] // ticks ahead that the next look is made for: twice as many as the last that found a leap took
+
+// The look it begins now, or null where none can succeed yet.
+function leshyLookBegun(mob, ask, at, goal) {
+  var speed = Number(ask.speed()), clear = Number(ask.clear()), last = leshyLeapt[String(mob.getStringUuid())], time = Number(mob.level.getTime()), step = null
+  var world = leshyWorld(mob), from = { x: at.x, y: at.y, z: at.z, yaw: Number(mob.getYaw()), moving: false, past: last != null && time >= last.time && time - last.time < LESHY_LEAPT_FOR ? [last] : [], clear: clear }
   if (clear <= LESHY_NEAR_EDGE) {
-    if (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2) { ask.halt(); return }
-    if (leshyOff(mob, goal.x, goal.z) > LESHY_LEAP.turnMost.stand) return
-  } else if (!moving || clear > global.leshyPlan.runUp('run') + LESHY_LEAP.reach[1] - 1) return
-  var past = last != null && now >= last.time && now - last.time < LESHY_LEAPT_FOR ? [last] : []
-  var got = leshyLeap(leshyWorld(mob), { x: Number(mob.getX()), y: Number(mob.getY()), z: Number(mob.getZ()), yaw: Number(mob.getYaw()), moving: moving, past: past, clear: clear }, goal)
-  mob.persistentData.putString('leshy_leapt', got.ok ? 'on its way' : got.why)
-  if (got.ok) ask.offer('leap', Number(got.yaw).toFixed(3) + ' ' + got.plan, got.land.x, got.land.y, got.land.z)
+    if (speed > Number(LeshyPaces.walk.blocksPerTick) * 1.2) { ask.halt(); return null }
+    if (leshyOff(mob, goal.x, goal.z) > LESHY_LEAP.turnMost.stand) return null
+  } else {
+    if (speed <= Number(LeshyPaces.sprint.blocksPerTick) * 0.97) return null
+    var stride = LESHY_IN_STRIDE - Number(ask.paced()), ahead = Math.min(Math.max(leshyAhead, stride), Math.floor((clear - LESHY_STRIDES_FROM) / speed))
+    from.clear = clear - ahead * speed
+    if (ahead < Math.max(1, stride) || from.clear > global.leshyPlan.runUp('run') + LESHY_LEAP.reach[1] - 1) return null
+    step = { x: at.x - Number(mob.xo), z: at.z - Number(mob.zo) }
+    from.moving = true
+    from.x += step.x * ahead
+    from.z += step.z * ahead
+    var ground = world.tops(from.x, from.z, at.y + 3, at.y - 3).sort(function (a, b) { return Math.abs(a - at.y) - Math.abs(b - at.y) })
+    if (ground.length == 0) return null
+    from.y = ground[0]
+  }
+  return { search: leshyLeap(world, from, goal), from: from, step: step, began: Number(mob.tickCount), tick: 0, got: null }
 }
+
+function leshyAsk(mob, ask) {
+  var id = String(mob.getStringUuid()), look = leshyLooks[id], tick = Number(mob.tickCount), end = null
+  var at = { x: Number(mob.getX()), y: Number(mob.getY()), z: Number(mob.getZ()) }, goal = { x: Number(ask.x()), y: Number(ask.y()), z: Number(ask.z()) }
+  delete leshyLooks[id]
+  if (look == null || tick - look.tick != 1) look = leshyLookBegun(mob, ask, at, goal) // one it was not asked on for is of long ago
+  if (look == null) return
+  var from = look.from, step = look.step, says = function (why) { mob.persistentData.putString('leshy_leapt', why) }
+  if (look.got == null) {
+    var made
+    do made = look.search.next(); while (!made.done && !ask.late())
+    if (made.done) look.got = made.value
+    if (made.done && look.got.ok) leshyAhead = Math.max(LESHY_AHEAD[0], Math.min(LESHY_AHEAD[1], (tick - look.began + 1) * 2))
+  }
+  if (look.got != null && !look.got.ok) { says(look.got.why); return }
+  // how many more of its steps it is to there: none for one that stands
+  var more = step == null ? 0 : ((from.x - at.x) * step.x + (from.z - at.z) * step.z) / (step.x * step.x + step.z * step.z)
+  if (step != null && Number(ask.speed()) <= Number(LeshyPaces.sprint.blocksPerTick) * 0.97) { says('it came out of its stride'); return }
+  if (more >= 0.5 || look.got == null && step == null) {
+    look.tick = tick
+    if (Object.keys(leshyLooks).length > 200) leshyLooks = {}
+    leshyLooks[id] = look
+    ask.later(step == null)
+    return
+  }
+  if (look.got == null) { says('its look took too long'); leshyAhead = LESHY_AHEAD[1]; return }
+  if (Math.abs(from.x - at.x) + Math.abs(from.y - at.y) + Math.abs(from.z - at.z) > LESHY_OFF_PLAN) { says('it came to another place than it looked from'); return }
+  // whom it hunts moved on while it looked
+  end = global.leshyPlan.read(look.got.plan)
+  end = global.leshyPlan.place(end, end.end)
+  var off = function (p) { return Math.sqrt((goal.x - p.x) * (goal.x - p.x) + (goal.y - p.y) * (goal.y - p.y) + (goal.z - p.z) * (goal.z - p.z)) }
+  if (off(at) - off(end) < LESHY_LEAP.nearer - 0.5) { says('the leap it found brings it no nearer any more'); return }
+  says('on its way')
+  ask.offer('leap', Number(look.got.yaw).toFixed(3) + ' ' + look.got.plan, look.got.land.x, look.got.land.y, look.got.land.z)
+}
+
+// The first look of all is the dearest by far: only then does the game open its classes to the scripts, tens of milliseconds that no
+// step of a look can be cut into. So as the server starts, while nobody plays, a Leshy that is never put into the world asks after
+// the land at the spawn, and looks for leaps over a made-up gap.
+ServerEvents.loaded(function (event) {
+  try {
+    var level = event.server.overworld(), at = level.getSharedSpawnPos(), mob = level.createEntity('faetouched:leshy')
+    var x = Number(at.getX()) + 0.5, y = Number(at.getY()), z = Number(at.getZ()) + 0.5, land = leshyWorld(mob)
+    land.tops(x, z, y + 6, y - 6)
+    land.free(x, y + 100, z, 4.95, 0)
+    land.harm(x, y, z)
+    land.open(x, y, z, 1, 0, 2)
+    var gap = {
+      tops: function (px) { return px < 8 || px > 14 ? [0] : [] }, free: function () { return true }, harm: function () { return false },
+      open: function (px, py, pz, dx, dz, most) { return most }
+    }
+    for (var i = 0; i < 3; i++) leshyAtOnce(leshyLeap(gap, { x: 0, y: 0, z: 0, yaw: -90, moving: true, past: [], clear: 0 }, { x: 30, y: 0, z: 0 }))
+  } catch (e) {
+    console.warn('The Leshy could not look for a leap as the server started, so its first look in the game takes longer (' + e + ')')
+  }
+})
+
 function leshyCross(mob, leg) {
   var id = String(mob.getStringUuid()), flight = global.leshyFlights[id]
   if (leg.over()) {
@@ -322,7 +397,7 @@ if (global.leshyMind() != null) {
   try {
     global.leshyMind().crosses('faetouched:leshy', leshyAsk, leshyCross)
   } catch (e) { // an older Instinct has no crosses; it refuses the tree as well, and says so itself
-    console.warn('The Leshy cannot leap by itself: that takes Instinct 0.3.0 or newer (' + e + ')')
+    console.warn('The Leshy cannot leap by itself: that takes Instinct 0.4.0 or newer (' + e + ')')
   }
 }
 
@@ -335,7 +410,7 @@ function leshyLeaping(mob) {
   var busy = function (m) { return global.leshyFlights[id(m)] != null || leshySpot(m) != null }
   // clear: the blocks it could simply run toward the spot
   var leap = function (m, spot, moving, clear) {
-    var got = leshyLeap(leshyWorld(m), { x: Number(m.getX()), y: Number(m.getY()), z: Number(m.getZ()), yaw: Number(m.getYaw()), moving: moving, past: mind.past, clear: clear }, spot)
+    var got = leshyAtOnce(leshyLeap(leshyWorld(m), { x: Number(m.getX()), y: Number(m.getY()), z: Number(m.getZ()), yaw: Number(m.getYaw()), moving: moving, past: mind.past, clear: clear }, spot))
     if (!got.ok) { mind.why = got.why; return false }
     if (!moving) pace(m, 'walk')
     mind.past.push({ x: got.start.x, y: got.start.y, z: got.start.z })
