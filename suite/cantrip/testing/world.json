@@ -49,6 +49,7 @@
   { "id": "pool-pulses", "cmd": "cantrip test row pool-pulses", "waitFor": "\\[cantrip-test\\] pool-pulses ok", "failOn": "\\[cantrip-test\\] pool-pulses FAIL", "timeoutMin": 2 },
   { "id": "pool-on-ground", "cmd": "cantrip test row pool-on-ground", "waitFor": "\\[cantrip-test\\] pool-on-ground ok", "failOn": "\\[cantrip-test\\] pool-on-ground FAIL", "timeoutMin": 2, "watches": ["cantrip/a-pool-lies-on-the-ground"] },
   { "id": "zone-in-air", "cmd": "cantrip test row zone-in-air", "waitFor": "\\[cantrip-test\\] zone-in-air ok", "failOn": "\\[cantrip-test\\] zone-in-air FAIL", "timeoutMin": 2, "watches": ["cantrip/a-zone-lies-where-it-was-laid"] },
+  { "id": "area-laid", "cmd": "cantrip test row area-laid", "waitFor": "\\[cantrip-test\\] area-laid ok", "failOn": "\\[cantrip-test\\] area-laid FAIL", "timeoutMin": 2, "watches": ["cantrip/a-landing-is-where-it-struck"] },
   { "id": "blink-fits", "cmd": "cantrip test row blink-fits", "waitFor": "\\[cantrip-test\\] blink-fits ok", "failOn": "\\[cantrip-test\\] blink-fits FAIL", "timeoutMin": 2 },
   { "id": "summon-fights", "cmd": "cantrip test row summon-fights", "waitFor": "\\[cantrip-test\\] summon-fights ok", "failOn": "\\[cantrip-test\\] summon-fights FAIL", "timeoutMin": 2, "watches": ["cantrip/summon-strikes-by-the-spell"] },
   { "id": "summon-cap", "cmd": "cantrip test row summon-cap", "waitFor": "\\[cantrip-test\\] summon-cap ok", "failOn": "\\[cantrip-test\\] summon-cap FAIL", "timeoutMin": 2 },

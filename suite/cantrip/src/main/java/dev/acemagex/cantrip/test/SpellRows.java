@@ -54,6 +54,7 @@ final class SpellRows {
         rows.put("pool-pulses", SpellRows::pool);
         rows.put("pool-on-ground", SpellRows::poolOnGround);
         rows.put("zone-in-air", SpellRows::zoneInAir);
+        rows.put("area-laid", SpellRows::laid);
         rows.put("blink-fits", SpellRows::blink);
         rows.put("summon-fights", SpellRows::summonFights);
         rows.put("summon-cap", SpellRows::summonCap);
@@ -239,7 +240,7 @@ final class SpellRows {
         final Vec3 under = Vec3.atBottomCenterOf(r.floor.offset(0, 1, 6));
         r.then(5, () -> {
             give(r, p, data("s4"));
-            m[0] = hung(r, 6, 3);
+            m[0] = hung(r, 6, 4);
         }).then(2, () -> {
             lookAt(p, m[0]);
             cast(r, p, 0);
@@ -289,6 +290,43 @@ final class SpellRows {
             cast(r, p, 0);
             final double off = near(r, CantripEntities.ZONE.get()).get(0).position().distanceTo(p.getEyePosition());
             r.check(Math.abs(off - 16) < 0.01, "at the empty sky it lies " + off + " away, where its range is 16");
+        });
+    }
+
+    /** What another piece lays: a pool at the foot of the wall its bolt strikes, whichever way that faces, and under whom a line
+     *  strikes, however far that runs on; a zone about whom a free cast is aimed at. And a line pushes from where it struck. */
+    private static void laid(final Row r) {
+        final ServerPlayer p = r.player("arealaid").player;
+        final Mob[] m = new Mob[1];
+        final Vec3 here = Vec3.atBottomCenterOf(r.floor.above());
+        r.then(5, () -> {
+            give(r, p, data("cantrip_rows:bolt_lays", "cantrip_rows:line_lays"));
+            wall(r, 4, true);
+            wall(r, -4, true);
+        });
+        for (final int side : new int[] {1, -1}) r.then(20, () -> {
+            look(p, here.add(0, 2.5, 4 * side));
+            cast(r, p, 0);
+        }).then(8, () -> {
+            final List<? extends Entity> z = near(r, CantripEntities.POOL.get());
+            r.equal(1, z.size(), "pools of a bolt that struck a wall, " + side);
+            r.check(z.get(0).position().distanceTo(here.add(0, 0, 3.4 * side)) < 0.01, "the pool lies " + z.get(0).position().subtract(here) + " from the caster, where the wall's foot is at " + 3.5 * side);
+        });
+        r.then(20, () -> {
+            wall(r, 4, false);
+            wall(r, -4, false);
+            m[0] = hung(r, 5, 1.5);
+        }).then(2, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 1);
+            r.check(m[0].getDeltaMovement().z > 0.1, "a line of knockback 1 moves them by " + m[0].getDeltaMovement() + ", where away is z");
+            final List<? extends Entity> z = near(r, CantripEntities.POOL.get());
+            r.equal(1, z.size(), "pools of a line that runs on into the air");
+            final Vec3 off = z.get(0).position().subtract(here);
+            r.check(off.y == 0 && off.z > 4 && off.z < 5, "the pool lies " + off + " from the caster, where the one struck is at 5");
+            final List<? extends Entity> air = near(r, CantripEntities.ZONE.get());
+            r.equal(1, air.size(), "zones of a free cast");
+            r.check(air.get(0).position().distanceTo(m[0].getBoundingBox().getCenter()) < 0.01, "the zone lies at " + air.get(0).position().subtract(here) + " from the caster");
         });
     }
 

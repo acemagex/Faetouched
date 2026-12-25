@@ -1492,13 +1492,13 @@ public final class Battle {
                 // Nothing reached runs nothing: an empty target list would run each piece once on no one.
                 if (z.who.all() || !reached.isEmpty()) {
                     new Run(z.spell, record, z.node, Optional.empty(), Optional.of(z.point), Optional.empty(), 1, null)
-                            .keyBase(z.kind.key() + "|" + z.record.castId()).window(z.pulse).delivered(z.who).children("each_pulse", reached, Optional.of(z.point));
+                            .keyBase("area|" + z.record.castId()).window(z.pulse).delivered(z.who).children("each_pulse", reached, Optional.of(z.point));
                 }
             }
             if (now >= z.endsAt) {
                 areas.remove(z);
                 new Run(z.spell, z.record, z.node, Optional.empty(), Optional.of(z.point), Optional.empty(), 1, null)
-                        .keyBase(z.kind.key() + "_end|" + z.record.castId()).children("on_end", List.of(), Optional.of(z.point));
+                        .keyBase("area_end|" + z.record.castId()).children("on_end", List.of(), Optional.of(z.point));
             }
         }
         for (final Map.Entry<UUID, SummonState> e : List.copyOf(summons.entrySet())) {
@@ -1922,11 +1922,16 @@ public final class Battle {
 
         @Override
         public void children(final String list, final Collection<UUID> targets, final Optional<Vec3> at) {
+            children(list, targets, at, t -> at);
+        }
+
+        /** The same, with a place for each target. */
+        private void children(final String list, final Collection<UUID> targets, final Optional<Vec3> at, final Function<UUID, Optional<Vec3>> of) {
             for (final Model.PieceCall c : node.children(list)) {
                 if (targets.isEmpty()) {
                     child(c, Optional.empty(), at).runNode();
                 } else {
-                    for (final UUID t : targets) child(c, Optional.of(t), at).runNode();
+                    for (final UUID t : targets) child(c, Optional.of(t), of.apply(t)).runNode();
                 }
             }
         }
@@ -1953,7 +1958,7 @@ public final class Battle {
             final List<UUID> reached = reachedBy(record.caster(), who, l.targets()).stream().limit(max).toList();
             if (kind != Arena.Delivery.Kind.BURST) arena.landed(kind, record, reached, l.point());
             if (reached.isEmpty() && !who.all()) return;
-            asDelivery(l.instance(), who, () -> children(child, reached, Optional.of(l.point())));
+            asDelivery(l.instance(), who, () -> children(child, reached, Optional.of(l.point()), t -> Optional.of(l.at(t))));
         }
 
         private void asDelivery(final int index, final Who who, final Runnable part) {
@@ -2021,9 +2026,14 @@ public final class Battle {
                 refuse(record.caster(), Instruments.Drop.DEPTH);
                 return;
             }
+            // As a burst does: a free cast's to whom it is aimed at, else where it was laid, else where the caster looks.
+            final Optional<Combatant> on = toward.flatMap(arena::get);
             final Optional<Vec3> at = switch (kind) {
-                case ZONE -> from().or(() -> arena.aimPoint(record.caster(), range));
-                case POOL -> from().isPresent() ? from().flatMap(arena::ground) : arena.aimGround(record.caster(), range);
+                case ZONE -> on.map(Combatant::middle).or(this::from).or(() -> arena.aimPoint(record.caster(), range));
+                case POOL -> {
+                    final Optional<Vec3> laid = on.map(Combatant::position).or(this::from);
+                    yield laid.isPresent() ? laid.flatMap(arena::ground) : arena.aimGround(record.caster(), range);
+                }
             };
             if (at.isEmpty()) return;
             final long now = now();

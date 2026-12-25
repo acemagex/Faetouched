@@ -89,11 +89,11 @@ final class WorldArena implements Arena {
         final Entity shooter = world.level.getEntity(d.caster());
         switch (d.kind()) {
             case LINE -> way(d).ifPresent(w -> {
-                final Vec3 end = Aim.toBlock(world.level, w.from(), w.dir(), d.range()).at();
-                final List<UUID> met = ids(Aim.along(world.level, shooter, w.from(), end, d.radiusOrWidth())).stream()
-                        .filter(m -> !d.passes().contains(m)).toList();
-                Shows.line(world.level, w.from(), end, d);
-                landed.accept(new Landing(0, met, end));
+                final Aim.Ray end = Aim.toBlock(world.level, w.from(), w.dir(), d.range());
+                final List<Aim.Met> met = Aim.along(world.level, shooter, w.from(), end.at(), d.radiusOrWidth()).stream()
+                        .filter(m -> !d.passes().contains(m.creature().getUUID())).toList();
+                Shows.line(world.level, w.from(), end.at(), d);
+                landed.accept(new Landing(0, ids(met), end.centre(), met.stream().map(m -> w.from().add(w.dir().scale(m.distance()))).toList()));
             });
             case BURST -> centre(d, shooter).ifPresent(c -> {
                 Shows.burst(world.level, c, d);

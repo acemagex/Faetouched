@@ -54,7 +54,7 @@ Any spell with `cast_time > 0` (base or via glyph) is a held spell driven indepe
 
 ## Targeting & Built-In Effect Pieces
 
-All targeting resolves server-side from eye/look rays against block collision shapes (passing through grass, flowers, and gas clouds) and entity bounding boxes grown by a fixed `0.3` blocks (`Aim.ASSIST`; `0` for projectile bolts). Range is spherical; bursts check center-to-target collision LoS; pools, summons, and blinks ground-snap up to 4 blocks down; a zone does not. **Spells with no valid landing point refuse before spending a charge.**
+All targeting resolves server-side from eye/look rays against block collision shapes (passing through grass, flowers, and gas clouds) and entity bounding boxes grown by a fixed `0.3` blocks (`Aim.ASSIST`; `0` for projectile bolts). Range is spherical; bursts check center-to-target collision LoS; pools, summons, and blinks ground-snap up to 4 blocks down; a zone does not. **A spell whose own piece has no valid landing point refuses before spending a charge**; what that piece lets go in turn finds its place only as it lands.
 
 | Piece | Kind | Behaviour & Key Tuning |
 |---|---|---|
@@ -77,8 +77,8 @@ All targeting resolves server-side from eye/look rays against block collision sh
 
 Two pieces with the same settings, which lie in different places (the author, 2026-12-24: "A zone can be any area, touching the ground or not. A pool always lays on the ground.").
 
-- **A zone** lies where it is laid, in the air or not, and stays there. A cast one lies where its caster looks, as a burst does: in the middle of the creature aimed at, at a block, or at the end of its `range`. One that a trigger or a curio lays lies where the event happened. So a zone always has a place.
-- **A pool** lies on the ground under that place. *Placeholder:* the ground is looked for at most 4 blocks down, as for a summon and a blink; with none so near a cast is refused and costs nothing, and a trigger lays none. A pool stays where it lies if the ground under it is dug away.
+- **A zone** lies where it is laid, in the air or not, and stays there. A cast one lies where its caster looks, as a burst does: in the middle of the creature aimed at, at a block, or at the end of its `range`. One laid by another piece, a trigger or a curio lies where that struck: where a bolt or a line met the creature, the middle of a burst, where the event happened. A free cast's lies about whom it is aimed at. So a zone always has a place.
+- **A pool** lies on the ground under that place. *Placeholder:* the ground is looked for at most 4 blocks down, as for a summon and a blink; with none so near a spell that is a pool is refused and costs nothing, and a pool that something else would lay is not laid. A pool stays where it lies if the ground under it is dug away.
 - Both reach every creature within `radius` of their middle, above them too.
 
 ### Whom spells reach

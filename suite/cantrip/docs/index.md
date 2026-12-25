@@ -11,13 +11,13 @@ covers:
 
 # Cantrip (`0.15.0`)
 
-Standalone NeoForge 1.21.1 magic mod (`cantrip`, `dev.acemagex.cantrip`, network v5, requires Heddle `>= 0.26.0` and LDLib2 `>= 2.2.49`, MIT). Provides a 6-part carved four-face staff engine, worn curios, enemy Kind/Type/Species resistances and break meters, an LDLib2 workstation/codex, and held spells.
+Standalone NeoForge 1.21.1 magic mod (`cantrip`, `dev.acemagex.cantrip`, network v6, requires Heddle `>= 0.26.0` and LDLib2 `>= 2.2.49`, MIT). Provides a 6-part carved four-face staff engine, worn curios, enemy Kind/Type/Species resistances and break meters, an LDLib2 workstation/codex, and held spells.
 
 ## Architecture & Systems
 
 | Doc | Kind | Scope |
 |---|---|---|
-| [architecture.md](architecture.md) | spec | Six-part staff & curio model, engine invariants, components/attachments, network v5, configs, public API |
+| [architecture.md](architecture.md) | spec | Six-part staff & curio model, engine invariants, components/attachments, network v6, configs, public API |
 | [rules-engine.md](rules-engine.md) | spec | 8 elements, unified tags, 19 stats, 9-step damage function, charges/recharge, events/budgets, curios, CC clarity |
 | [enemies-and-break.md](enemies-and-break.md) | spec | Kind/Type/Species taxonomy, 5-step resistance order (99% Physical ceiling), break meters, weapon hits |
 | [playable-core.md](playable-core.md) | spec | Staff/gem/spellbook items, casting prediction/buffering, held spells, 17 effect pieces, workstation/codex, HUD |

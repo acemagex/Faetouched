@@ -95,7 +95,7 @@ Decisions of 2026-12-24:
 - **Bolts:** one volley has at most 64 (`bolt_cap`).
 - **Zones and pools** are [two things](playable-core.md#zones-and-pools): a zone may hang in the air, a pool always lies on the ground.
 - **Targets of a line:** the staff's `num_targets` beats the spell's own `max_targets`.
-- **A bonus whose number changes** (a Heddle quantity) is kept as it was read until the staff, a status or the data changes.
+- **A bonus whose number changes** (a Heddle quantity) is kept as it was read until the staff, the curios worn, a status or the data changes.
 - **An area root or silence** that hits everyone (`who: "all"`) also holds teammates, and players where PvP is off.
 
 ## Statuses & Crowd-Control Clarity

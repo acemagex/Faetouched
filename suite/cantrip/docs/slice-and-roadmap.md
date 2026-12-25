@@ -14,7 +14,7 @@ depends_on:
 
 Cantrip ships an isolated test datapack (`-Dcantrip.test=true`) containing structural placeholder content to verify engine math, multiplayer rules, and balance limits before final pack authoring. **None of the slice's parts, names, or numbers carry over by default**—final content is authored from the ground up per pack.
 
-A second datapack, `cantrip_rows/`, loads with it and holds what only the server's rows need (a summon that would turn, one that would split, a stream that needs a surface, a file that names a tag). It stands apart because the slice's files are counted by the tests and copied into the pack.
+A second datapack, `cantrip_rows/`, loads with it and holds what only the server's rows need (a summon that would turn, one that would split, a stream that needs a surface, a bolt and a line that lay a pool, a file that names a tag). It stands apart because the slice's files are counted by the tests and copied into the pack.
 
 ## Built-In Test Vertical Slice (`-Dcantrip.test=true`)
 
@@ -62,7 +62,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.12.0`: [Pages in EMI](recipe-viewer.md) for cuts, frames, woods, enchantments and glyphs.
 - `0.13.0`: The conditions `cantrip:staff_takes` and `cantrip:knows_spell`, which [ask before the work](data-formats-making.md).
 - `0.14.0`: [One effect for a whole spell](looks-and-sounds.md), a look for a spell being wound up, and a wood's colour; network v5, Heddle `0.26`.
-- `0.15.0`: [Zones and pools](playable-core.md#zones-and-pools) are two things: a zone may hang in the air, a pool lies on the ground; network v6.
+- `0.15.0`: [Zones and pools](playable-core.md#zones-and-pools) are two things: a zone may hang in the air, a pool lies on the ground; a line strikes each creature where it meets them, and pushes them from there; network v6.
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
