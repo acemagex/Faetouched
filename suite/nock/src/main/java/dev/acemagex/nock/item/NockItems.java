@@ -3,6 +3,7 @@ package dev.acemagex.nock.item;
 import dev.acemagex.nock.Nock;
 import dev.acemagex.nock.rules.Bow;
 import dev.acemagex.nock.rules.Shot;
+import dev.acemagex.nock.stave.StaveItem;
 import dev.acemagex.nock.stick.NockBlocks;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Nock's items: the bow being made, the finished one, its string, and a placeholder knife. */
+/** Nock's items: the wood a bow begins as, the bow being made, the finished one, its string, and a placeholder knife. */
 public final class NockItems {
 
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Nock.MOD_ID);
@@ -30,6 +31,7 @@ public final class NockItems {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Shot>> SHOT =
             COMPONENTS.registerComponentType("shot", b -> b.persistent(ShotForm.CODEC).networkSynchronized(ShotForm.STREAM_CODEC).cacheEncoding());
 
+    public static final DeferredItem<StaveItem> BOW_STAVE = ITEMS.registerItem("bow_stave", StaveItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<RoughBowItem> ROUGH_BOW = ITEMS.registerItem("rough_bow", RoughBowItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> DRAWKNIFE = ITEMS.registerSimpleItem("drawknife", new Item.Properties().durability(250));
     public static final DeferredItem<Item> BOWSTRING = ITEMS.registerSimpleItem("bowstring");
@@ -56,6 +58,7 @@ public final class NockItems {
             if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(NockBlocks.TILLERING_STICK);
             else if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(DRAWKNIFE);
             else if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+                e.accept(BOW_STAVE);
                 e.accept(ROUGH_BOW);
                 e.accept(BOWSTRING);
             } else if (e.getTabKey() == CreativeModeTabs.COMBAT) e.accept(LONGBOW);
@@ -66,6 +69,14 @@ public final class NockItems {
         final ItemStack stack = new ItemStack(ROUGH_BOW.get());
         stack.set(BOW.get(), bow);
         return stack;
+    }
+
+    /** A tillered bow with its string on: all that was put on it stays, and its limbs are now its shot. */
+    public static ItemStack strung(final ItemStack tillered, final Shot shot) {
+        final ItemStack out = tillered.transmuteCopy(LONGBOW.get(), 1);
+        out.remove(BOW.get());
+        out.set(SHOT.get(), shot);
+        return out;
     }
 
     public static ItemStack longbow(final Shot shot) {

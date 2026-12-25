@@ -559,6 +559,8 @@ const MUTANTS = [
     from: 'if (to < steps.size() && steps.get(to - 1).optional()) continue;', to: 'if (to < steps.size()) continue;', expect: 'OptionalTraceTest' },
   { name: '0.16.0 optional trace: beside a hammer', file: JAVA + 'data/Readers.java',
     from: 'dev.acemagex.stint.step.ChiselStep.ID, dev.acemagex.stint.step.HammerStep.ID, dev', to: 'dev.acemagex.stint.step.ChiselStep.ID, dev', expect: 'OptionalTraceTest' },
+  { name: '0.16.0 optional trace: beside a sounding step', file: JAVA + 'data/Readers.java',
+    from: 'dev.acemagex.stint.step.HammerStep.ID, dev.acemagex.stint.step.SoundStep.ID,\n', to: 'dev.acemagex.stint.step.HammerStep.ID,\n', expect: 'OptionalTraceTest' },
   { name: '0.16.0 optional trace: a finish along it', file: JAVA + 'data/Readers.java',
     from: 'd.id().equals(along) && !d.optional()', to: 'd.id().equals(along)', expect: 'OptionalTraceTest' },
   { name: '0.14.0 lift: a cut that spreads stays behind', file: JAVA + 'step/ChiselStep.java',
