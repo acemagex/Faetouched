@@ -365,7 +365,7 @@ public final class Sender implements Engine.Listener {
     }
 
     /**
-     * A change of dimension (0.16.1): what the player holds is counted anew from the chunks they still have. On an
+     * A change of dimension (0.16.3): what the player holds is counted anew from the chunks they still have. On an
      * ordinary change that is nothing, since every chunk waits to be sent, and the client emptied its map. A mod that
      * walks a player through without a respawn (Immersive Portals) leaves the client its chunks and its map, and never
      * sends those chunks again: those records stay held, or the client would keep a stint that ended.
