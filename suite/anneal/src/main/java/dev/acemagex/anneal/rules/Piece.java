@@ -29,6 +29,16 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         return new Piece(degrees, now, 0, 0, false, 0, 0, UNTOLD, Quenched.NEVER);
     }
 
+    /**
+     * The same metal, hammered into the blank of its next work: as hot as it is, with its cracks and all it has burnt. That heat is a
+     * gift, as {@link #smelted}'s is. The word that it is at its limit goes on only where that is the limit still: where the next work
+     * lets it burn for longer, its smith is told anew.
+     */
+    public Piece goingOn(final Shaping next) {
+        final int burnt = Math.min(this.burnt, next.burn().most());
+        return new Piece(degrees, at, burnt, 0, false, 0, cracks, burnt < next.burn().most() ? UNTOLD : told, Quenched.NEVER);
+    }
+
     /** Whether nothing has been done to it yet but warming. */
     public boolean untouched() {
         return blows == 0 && cracks == 0 && burnt == 0;

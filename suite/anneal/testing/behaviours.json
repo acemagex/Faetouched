@@ -299,6 +299,21 @@
       "name": "it-shows-its-fire",
       "says": "a hearth that burns is lit, however its fuel came into it",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
+    },
+    {
+      "name": "the-fuel-in-the-fire-counts",
+      "says": "the flame drifts as the fuel lets it that burns now, from the moment it caught, whatever lies in the slot",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "embers-burn-as-their-fuel",
+      "says": "what still glows of a fuel as a charge is lifted out or done burns on as steady as that fuel does",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "hammered-clean-it-goes-on",
+      "says": "a piece whose last blow makes the blank of another work lies there as that work's piece: the same metal, as hot, with its cracks, its Purity and its name, and its smith reads whether it can take the next blow and what can take it",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
     }
   ]
 }

@@ -13,6 +13,12 @@ import dev.acemagex.heddle.rule.Builtins;
 import dev.acemagex.heddle.rule.Reader;
 import dev.acemagex.heddle.rule.RuleKind;
 import dev.acemagex.heddle.rule.TypeLookup;
+import java.io.File;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import net.neoforged.neoforge.common.ItemAbility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,6 +69,22 @@ class ToolRulesTest {
         assertTrue(tools.ability(late).isPresent());
         assertEquals(late, tools.ability(late).get().name());
         assertTrue(rule.answersOnClient(), "it reads only the stack");
+    }
+
+    /**
+     * NeoForge makes its own abilities when {@code ItemAbilities} is first used, which on a quiet server is after the first
+     * question. Asked of classes loaded afresh, since another test here may have used it already.
+     */
+    @Test
+    void neoForgesOwnAbilitiesAreKnownFromTheFirstQuestion() throws Exception {
+        final List<URL> all = new ArrayList<>();
+        for (final String p : System.getProperty("java.class.path").split(File.pathSeparator)) all.add(new File(p).toURI().toURL());
+        try (URLClassLoader fresh = new URLClassLoader(all.toArray(URL[]::new), ClassLoader.getPlatformClassLoader())) {
+            final Class<?> rules = fresh.loadClass(ToolRulesImpl.class.getName());
+            assertFalse(rules == ToolRulesImpl.class, "loaded afresh");
+            final Object asked = rules.getMethod("ability", String.class).invoke(rules.getConstructor().newInstance(), "pickaxe_dig");
+            assertTrue(((Optional<?>) asked).isPresent(), "a pickaxe digs, whoever asks first");
+        }
     }
 
     @Test

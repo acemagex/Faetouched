@@ -85,7 +85,21 @@ class GradeTest {
         }
     }
 
-    /** The blocks beside each write put gas in and take it out at once, in the cells of the move and round them: that is all that changes. */
+    /** A fan's move, of a whole cell and of a part, into air and into gas of another grade. */
+    @Test
+    void movedGasTakesItsGradeAlong() {
+        final GasLevel level = level();
+        level.add(1, 1, 1, 0, 6, 80.0, 0);
+        level.add(4, 1, 1, 0, 2, 20.0, 0);
+        assertEquals(2, level.move(Pos.of(1, 1, 1), Pos.of(4, 1, 1), 2, 0));
+        assertEquals(50.0, level.gradeAt(4, 1, 1));
+        assertEquals(80.0, level.gradeAt(1, 1, 1));
+        assertEquals(4, level.move(Pos.of(1, 1, 1), Pos.of(1, 1, 5), 4, 0));
+        assertEquals(80.0, level.gradeAt(1, 1, 5));
+        assertNull(level.gradeAt(1, 1, 1), "a grade without gas");
+    }
+
+    /** The blocks beside each write put gas in, take it out and move it as a fan does, at once, in the cells of the move and round them: that is all that changes. */
     @Test
     void nothingIsWonOrLostWhileOthersPutInAndTakeOut() {
         othersPutInAndTakeOut();
@@ -119,14 +133,18 @@ class GradeTest {
                 put(level, random, Pos.of(random.nextInt(SIZE), random.nextInt(SIZE), random.nextInt(SIZE)), sum, layers);
             }
             final int[] times = {0};
+            final int[] fanned = {0};
             meddler = pos -> {
                 final long at = random.nextInt(3) == 0 ? pos : Pos.of(Pos.x(pos) + random.nextInt(3) - 1, Pos.y(pos) + random.nextInt(3) - 1, Pos.z(pos) + random.nextInt(3) - 1);
                 if (random.nextInt(4) > 0) {
                     return;
                 }
                 times[0]++;
-                if (random.nextBoolean()) {
+                final int what = random.nextInt(3);
+                if (what == 0) {
                     put(level, random, at, sum, layers);
+                } else if (what == 1) {
+                    fanned[0] += level.move(at, anywhere(random), 1 + random.nextInt(8), 0);
                 } else {
                     final int cell = cells.getOrDefault(at, CellAccess.AIR);
                     final double grade = value(level.gradeOf(at));
@@ -140,8 +158,10 @@ class GradeTest {
             final GasEngine engine = new GasEngine(random::nextDouble);
             for (int now = 1; now < 250; now++) {
                 engine.tick(List.of(level), now);
+                level.move(anywhere(random), anywhere(random), 1 + random.nextInt(8), now);
             }
             meddler = null;
+            assertTrue(fanned[0] > 0, "no gas was moved from within a move, seed " + seed);
             meddled += times[0];
             final double[] after = carried(level);
             final int[] left = new int[3];
@@ -157,6 +177,10 @@ class GradeTest {
             level.gradesIn(0).keySet().forEach(pos -> assertTrue(cells.getOrDefault(pos, CellAccess.AIR) >= 0, "a grade without gas"));
         }
         assertTrue(meddled > 2000, "too little was put in and taken out: " + meddled);
+    }
+
+    private static long anywhere(final Random random) {
+        return Pos.of(random.nextInt(SIZE), random.nextInt(SIZE), random.nextInt(SIZE));
     }
 
     private static void put(final GasLevel level, final Random random, final long at, final double[] sum, final int[] layers) {
@@ -201,6 +225,11 @@ class GradeTest {
         writes = 0;
         level.add(1, 1, 1, 0, 2, 10.0, 0);
         assertEquals(90.0, level.gradeAt(1, 1, 1));
+        writes = 0;
+        assertEquals(0, level.move(Pos.of(1, 1, 1), Pos.of(4, 1, 1), 2, 0));
+        assertEquals(90.0, level.gradeAt(1, 1, 1));
+        assertNull(level.gradeAt(4, 1, 1));
+        assertEquals(CellAccess.gas(0, 2), cells.get(Pos.of(1, 1, 1)));
         writes = 1;
         assertTrue(!level.swap(Pos.of(1, 1, 1), cells.get(Pos.of(1, 1, 1)), Pos.of(1, 2, 1), cells.get(Pos.of(1, 2, 1))));
         assertEquals(90.0, level.gradeAt(1, 1, 1));

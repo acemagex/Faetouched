@@ -3,7 +3,7 @@ title: Waiting in Line
 summary: A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - tools/line.js
   - tools/line-wait.sh
@@ -31,6 +31,7 @@ A command that waits for its slot by itself holds about 35 MB, and 15 to 20 MB m
 - **One of each kind waits as a program:** the first in the line, since it looks at memory, turns and the author's game.
 - **Your checkout must contain `tools/line.js`,** or the program would queue again at the end: `add` refuses then. It must also stay as it is until the job has ended.
 - **Exit codes** are the command's own. 75: gave up, never ran. 130: cancelled. 70: not known, since the runner died while the job ran. None of them is a pass.
+- **No command lengthens a wait.** A job gives up `--wait` minutes after `add`, and one queued again stands at the end, so count what is ahead before you choose the number. For a job of one's own that still waited, a later `givesUp` in its `<scratch>/slots/line/<job>.json` was taken over with its place kept (2026-12-25); a command that waits by itself has its own `--wait` besides.
 - **The runner** starts with the first `add` and ends after 10 minutes without a job. If it dies, `line-wait.sh`, `list`, `show` or `add` start another, and every job keeps its place. Its errors are in `<scratch>/slots/line/runner.log`.
 - **A job outlives its session.** Cancel what you no longer need.
 - Results are kept for 7 days. Test: `node tools/test-line.js`.

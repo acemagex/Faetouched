@@ -95,7 +95,7 @@ final class StrikeListener implements ActivityListener {
 }
 ```
 
-Every method has an empty default. At login an owner is told, in order: the ends of what does not come back, then `restored` for each kept activity, then any `resumed`. `ActivityChange` carries the player now (a respawn makes a new player object), the activity, what outranked it, why it ended and the owner's note. A listener that throws is logged and the arbiter goes on.
+Every method has an empty default. At login an owner is told, in order: the ends of what does not come back, then `restored` for each kept activity, then any `resumed`. `ActivityChange` carries the player now (a respawn makes a new player object), the activity, what outranked it, why it ended and the owner's note. A listener that throws is logged and the arbiter goes on. A listener may begin or end activities itself: what that changes is told at once, and a pause or resume still to be told that it has overtaken is left out, so the last word an owner hears is how its activity stands.
 
 | `EndReason` | When |
 |---|---|

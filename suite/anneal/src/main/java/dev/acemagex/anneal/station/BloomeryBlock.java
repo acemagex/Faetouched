@@ -5,6 +5,7 @@ import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.rules.Bloomery;
 import dev.acemagex.anneal.rules.Burn;
 import dev.acemagex.anneal.rules.Burn.Pull;
 import dev.acemagex.anneal.rules.Burn.Zone;
@@ -110,13 +111,22 @@ public final class BloomeryBlock extends FacingBlock {
         } else if (BloomeryEntity.ofOre(defs, stack).isPresent()) {
             if (goesOn(player, furnace, Key.ORE) && may(player, furnace, TouchKind.INSERT)) laid(player, furnace, furnace.layOre(stack), AnnealSounds.LAID);
         } else if (furnace.fuelByHand(stack)) {
-            if (goesOn(player, furnace, Key.FUEL) && may(player, furnace, TouchKind.INSERT)) laid(player, furnace, furnace.layFuel(stack, player), AnnealSounds.FUEL);
+            if (goesOn(player, furnace, Key.FUEL) && may(player, furnace, TouchKind.INSERT)) fuelled(player, furnace, stack);
         } else if (!furnace.pieces().isEmpty()) {
             lift(player, furnace);
         } else if (goesOn(player, furnace, Key.PULL)) {
             if (furnace.burn().isEmpty()) StationBlock.say(player, hint(furnace));
             else if (may(player, furnace, TouchKind.INTERACT)) pull(player, furnace);
         }
+    }
+
+    /** Lays one fuel in. Where the flame drifts less or more on it than on most, the smith is told. */
+    private static void fuelled(final ServerPlayer player, final BloomeryEntity furnace, final ItemStack stack) {
+        final double most = furnace.furnace().map(Bloomery::drift).orElse(0.0);
+        final double drift = furnace.drift(stack);
+        final Laid came = furnace.layFuel(stack, player);
+        laid(player, furnace, came, AnnealSounds.FUEL);
+        if (came == Laid.LAID && drift != most) StationBlock.say(player, Component.translatable(drift < most ? "anneal.bloomery.fuel.steady" : "anneal.bloomery.fuel.wild"));
     }
 
     private static boolean goesOn(final ServerPlayer player, final BloomeryEntity furnace, final Key key) {
