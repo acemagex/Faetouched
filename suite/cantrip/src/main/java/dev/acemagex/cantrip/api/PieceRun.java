@@ -70,7 +70,12 @@ public interface PieceRun {
 
     void heal(UUID target, double amount);
 
-    /** A free cast of a spell from a point, aimed by a rule within a range, never at the combatants excluded. */
+    /** Where a combatant stands, if it is still in the world (since 0.11.1). */
+    Optional<Vec3> place(UUID who);
+
+    /** A free cast of a spell from a point, aimed by a rule within a range, never at the combatants excluded, whom its
+     *  bolts and lines go through; with
+     *  {@link AimRule#AT_TARGET} at {@link #target()}, and the range and the excluded do not count. */
     void freeCast(ResourceLocation spell, Vec3 from, Set<UUID> exclude, AimRule aim, double range);
 
     /** Restores charges; an empty amount restores all. */

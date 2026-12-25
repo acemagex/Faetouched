@@ -36,6 +36,11 @@ public final class ResolutionCache<K> {
         return Optional.empty();
     }
 
+    /** What was resolved by the old tags is asked again. */
+    public synchronized void clear() {
+        map.clear();
+    }
+
     public synchronized void put(final int hash, final K key, final int generation, final int types, final Resolution resolution) {
         map.put(hash, new Entry<>(key, generation, types, resolution));
     }

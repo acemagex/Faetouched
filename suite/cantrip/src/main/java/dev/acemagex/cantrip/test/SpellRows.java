@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -29,6 +31,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -46,12 +50,14 @@ final class SpellRows {
         rows.put("bolt-three", SpellRows::boltThree);
         rows.put("bolt-pierce", SpellRows::boltPierce);
         rows.put("bolt-dodged", SpellRows::boltDodged);
+        rows.put("bolt-passes", SpellRows::passes);
         rows.put("zone-pulses", SpellRows::zone);
         rows.put("blink-fits", SpellRows::blink);
         rows.put("summon-fights", SpellRows::summonFights);
         rows.put("summon-cap", SpellRows::summonCap);
         rows.put("summon-owner-gone", SpellRows::summonOwnerGone);
         rows.put("summon-from-save", SpellRows::summonFromSave);
+        rows.put("summon-stays-itself", SpellRows::summonStaysItself);
         rows.put("bearer-away", SpellRows::bearerAway);
     }
 
@@ -108,7 +114,27 @@ final class SpellRows {
     }
 
     private static Arena.Delivery delivery(final Entity by, final int count, final double spread, final double range, final int pierce) {
-        return new Arena.Delivery(Arena.Delivery.Kind.BOLT, by.getUUID(), Optional.empty(), Optional.empty(), range, 0, count, spread, 1.5, false, pierce, false, CastRecord.reactive(1, by.getUUID()));
+        return new Arena.Delivery(Arena.Delivery.Kind.BOLT, by.getUUID(), Optional.empty(), Optional.empty(), range, 0, count, spread, 1.5, false, pierce, false, CastRecord.reactive(1, by.getUUID()), false, List.of(), Set.of());
+    }
+
+    /** A bolt and a line let go where a creature stands, as a free cast's are, reach the one they are meant for: they go through
+     *  the one they pass, and meet it first where they pass nobody. */
+    private static void passes(final Row r) {
+        final ServerPlayer p = r.player(r.name).player;
+        final Mob[] m = new Mob[2];
+        final List<List<UUID>> bolts = new ArrayList<>();
+        final List<List<UUID>> lines = new ArrayList<>();
+        r.then(5, () -> {
+            for (int i = 0; i < 2; i++) m[i] = mob(r, EntityType.IRON_GOLEM, 0, 4 + 4 * i);
+        }).then(2, () -> {
+            for (final Set<UUID> through : List.of(Set.of(m[0].getUUID()), Set.<UUID>of())) {
+                world(r).arena().deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, p.getUUID(), Optional.of(m[0].position()), Optional.of(m[1].getUUID()), 12, 0.5, 1, 0, 0,
+                        false, 0, false, CastRecord.reactive(1, p.getUUID()), false, List.of(), through), l -> lines.add(l.targets()));
+                world(r).arena().deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, p.getUUID(), Optional.of(m[0].position()), Optional.of(m[1].getUUID()), 12, 0, 1, 0, 1.5,
+                        false, 0, false, CastRecord.reactive(1, p.getUUID()), false, List.of(), through), l -> bolts.add(l.targets()));
+            }
+            r.equal(List.of(List.of(m[1].getUUID()), List.of(m[0].getUUID(), m[1].getUUID())), lines, "a line's, passing the first and passing nobody");
+        }).then(12, () -> r.equal(List.of(List.of(m[0].getUUID()), List.of(m[1].getUUID())), bolts, "a bolt's that passes nobody, then one's that passes the first"));
     }
 
     /** Three in a level fan: each its own instance, the middle one straight ahead; one that meets nothing lands at its range. */
@@ -282,6 +308,55 @@ final class SpellRows {
             r.equal(0, summons(r).size(), "summons of one who left");
             r.equal(1L, lost.stream().filter(e -> e.record().caster().equals(p.getUUID())).count(), "told lost");
         });
+    }
+
+    /** One that would turn into another creature stays what it is, and one that would split when it dies does not: what came of it
+     *  would be wild, and stay for good. Creatures nobody summoned do both. */
+    private static void summonStaysItself(final Row r) {
+        final ServerPlayer p = r.player("itself").player;
+        final Slime[] wild = new Slime[1];
+        r.then(5, () -> {
+            give(r, p, data("cantrip_rows:zombie", "cantrip_rows:slime"));
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(0, 1, 5)));
+            cast(r, p, 0);
+        }).then(12, () -> {
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(5, 1, 0)));
+            cast(r, p, 1);
+            r.equal(1, near(r, EntityType.ZOMBIE).size(), "zombies summoned");
+            r.equal(1, near(r, EntityType.SLIME).size(), "slimes summoned");
+            turns((Zombie) near(r, EntityType.ZOMBIE).get(0));
+            splits((Slime) near(r, EntityType.SLIME).get(0));
+        }).then(30, () -> {
+            r.equal(0, near(r, EntityType.DROWNED).size(), "what a summoned zombie turned into");
+            r.equal(1, near(r, EntityType.ZOMBIE).size(), "the summoned zombie, still itself");
+            r.equal(0, near(r, EntityType.SLIME).size(), "what a summoned slime split into");
+            final Zombie z = mob(r, EntityType.ZOMBIE, 0, 8);
+            z.setNoAi(false);
+            turns(z);
+            wild[0] = mob(r, EntityType.SLIME, 8, 0);
+            splits(wild[0]);
+        }).then(30, () -> {
+            final List<? extends Entity> drowned = near(r, EntityType.DROWNED);
+            final List<? extends Entity> slimes = near(r, EntityType.SLIME);
+            drowned.forEach(r::keep);
+            slimes.forEach(r::keep);
+            r.equal(1, drowned.size(), "a control: what a wild zombie turned into");
+            r.check(!slimes.isEmpty(), "a control: a wild slime does not split");
+        });
+    }
+
+    /** As one that has stood in water long enough: it turns at its next tick. */
+    private static void turns(final Zombie z) {
+        final CompoundTag t = new CompoundTag();
+        z.addAdditionalSaveData(t);
+        t.putInt("DrownedConversionTime", 0);
+        z.readAdditionalSaveData(t);
+    }
+
+    /** One of the size that splits, killed: it splits when its body goes, a second later. */
+    private static void splits(final Slime s) {
+        s.setSize(2, true);
+        s.kill();
     }
 
     /** One that comes back from a save is known by no battle, and goes. */
