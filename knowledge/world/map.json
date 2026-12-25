@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
-  "doc_count": 344,
-  "total_kb": 2229.3,
+  "doc_count": 345,
+  "total_kb": 2231.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -28,6 +28,7 @@
         "fixes/docs/development.md",
         "fixes/docs/flywheel-helpers.md",
         "fixes/docs/immersive-portals.md",
+        "fixes/docs/item-losses.md",
         "fixes/docs/runtime-and-ui.md",
         "fixes/docs/worldgen-and-c2me.md"
       ],
@@ -61,8 +62,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8183,
-      "kb": 8,
+      "bytes": 8335,
+      "kb": 8.1,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -131,12 +132,12 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.24.1): 15 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.25.0): 16 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 5974,
-      "kb": 5.8,
+      "bytes": 6110,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -150,6 +151,28 @@
       "related_by": [
         "knowledge/decisions/0017-faetouched-fixes.md"
       ]
+    },
+    "fixes/docs/item-losses.md": {
+      "id": "fixes/docs/item-losses.md",
+      "title": "Fixes for Lost Items",
+      "summary": "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's chest boats.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 1936,
+      "kb": 1.9,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/biomesoplenty/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/biomesoplenty/**",
+        "fixes/src/faultmod/java/net/faetouched/faults/Losses.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
     },
     "fixes/docs/runtime-and-ui.md": {
       "id": "fixes/docs/runtime-and-ui.md",
@@ -7454,8 +7477,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11544,
-      "kb": 11.3,
+      "bytes": 11760,
+      "kb": 11.5,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -7611,7 +7634,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.14.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.14.1), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -7656,8 +7679,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3560,
-      "kb": 3.5,
+      "bytes": 3776,
+      "kb": 3.7,
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",

@@ -364,7 +364,56 @@ public final class Sender implements Engine.Listener {
         });
     }
 
-    /** Logout, a respawn or a change of dimension: the player holds nothing (the client empties its map the same way). */
+    /**
+     * A change of dimension (0.14.1): what the player holds is counted anew from the chunks they still have. On an
+     * ordinary change that is nothing, since every chunk waits to be sent, and the client emptied its map. A mod that
+     * walks a player through without a respawn (Immersive Portals) leaves the client its chunks and its map, and never
+     * sends those chunks again: those records stay held, or the client would keep a stint that ended.
+     */
+    public void moved(final ServerPlayer p) {
+        final Map<String, Integer> before = held.getOrDefault(p.getUUID(), Map.of());
+        final Map<String, Integer> watched = new HashMap<>();
+        final Map<String, Rec> records = new HashMap<>();
+        for (final Rec r : engine.file().all()) {
+            final String key = r.identity().asKey();
+            records.put(key, r);
+            final int n = watchedChunks(p, r, before.containsKey(key));
+            if (n > 0) watched.put(key, n);
+        }
+        final Recount c = Recount.of(before, watched);
+        if (watched.isEmpty()) held.remove(p.getUUID());
+        else held.put(p.getUUID(), watched);
+        final List<TargetIdentity> gone = new ArrayList<>();
+        for (final String key : c.gone()) if (records.containsKey(key)) gone.add(records.get(key).identity());
+        if (!gone.isEmpty()) send(p, new Payloads.Forget(gone));
+        for (final String key : c.fresh()) {
+            final Rec r = records.get(key);
+            summary(r).ifPresent(s -> {
+                sendBatched(p, List.of(s));
+                sendHeldAndLive(p, r);
+            });
+        }
+    }
+
+    /** How many of a record's chunks the player has now; an entity record counts 1 while held and its chunk is there. */
+    private int watchedChunks(final ServerPlayer p, final Rec r, final boolean held) {
+        if (r.identity().id() instanceof TargetId.OfEntity e) {
+            if (!held) return 0;                       // startTracking tells of an entity that comes into view
+            final Optional<Entity> ent = HeddleApi.targets().entity(engine.server(), e.uuid());
+            return ent.isPresent() && ent.get().level() instanceof ServerLevel level && has(p, level, ent.get().chunkPosition()) ? 1 : 0;
+        }
+        final Optional<ServerLevel> level = engine.level(r);
+        if (level.isEmpty()) return 0;
+        int n = 0;
+        for (final ChunkPos c : RecordFile.chunksOf(r)) if (has(p, level.get(), c)) n++;
+        return n;
+    }
+
+    private static boolean has(final ServerPlayer p, final ServerLevel level, final ChunkPos c) {
+        return level.getChunkSource().chunkMap.getPlayers(c, false).contains(p);
+    }
+
+    /** Logout: the player holds nothing. */
     public void forgetPlayer(final ServerPlayer p) {
         held.remove(p.getUUID());
     }
