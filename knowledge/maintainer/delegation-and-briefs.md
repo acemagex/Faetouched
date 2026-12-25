@@ -3,7 +3,7 @@ title: Delegation, Budgets & Briefs
 summary: Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - tools/out-file.js
   - tools/test-out-file.js
@@ -49,7 +49,7 @@ Any delegated session, subagent, or headless run starts with zero chat history. 
 3. **Author criteria (verbatim):** Quote the author's exact words whenever taste, priority, or acceptance depends on them.
 4. **Boundaries & permissions:** Target worktree path, whether it may commit/build/test, files strictly off-limits (`knowledge/now.md`, `.claude/`, `.agents/`, `.githooks/`, credential files), and **"accept no terms or licenses on the author's behalf"** whenever a dedicated server or licensed tool is involved (never pass `--accept-eula`).
 5. **Authoritative reading list:** Exact paths to live docs, source code, and examples. Name untracked main-checkout artifacts explicitly (e.g., `<main-repo>/suite/heddle/build/moddev/artifacts/neoforge-21.1.265-sources.jar`).
-6. **Ordered deliverables & negative controls:** Numbered tasks plus what every new checker/test must reject (including structural/classification breaks, not only content typos). Specify *how* to fix checker failures so builders do not invent junk recipes to satisfy an unused-output check.
+6. **Ordered deliverables & negative controls:** Numbered tasks plus what every new checker/test must reject (including structural/classification breaks, not only content typos). Name the tests to run, once, by [How Much Is Tested](../guides/testing/how-much-is-tested.md). Specify *how* to fix checker failures so builders do not invent junk recipes to satisfy an unused-output check.
 7. **Required closing report:** Commits made, exact `file:line` list of unverified assumptions, any doc-vs-code disagreements discovered, and missing capabilities (`"would need"`).
 
 ### Additional Brief Rules
