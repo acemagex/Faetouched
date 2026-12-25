@@ -7,6 +7,7 @@ import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationEntity;
+import dev.acemagex.anneal.station.TroughEntity;
 import dev.acemagex.stint.api.StintApi;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -51,7 +52,7 @@ final class Scene {
 
     final ServerLevel level;
     final String row;
-    /** The middle of the floor, one block above it: the hearth is one to the west, the anvil one to the east. */
+    /** The middle of the floor, one block above it: the hearth is one to the west, the anvil one to the east, and the trough here. */
     final BlockPos at;
     private boolean over;
 
@@ -157,6 +158,15 @@ final class Scene {
     AnvilEntity anvil() {
         if (!level.getBlockState(anvilPos()).is(AnnealBlocks.SMITHS_ANVIL)) level.setBlock(anvilPos(), AnnealBlocks.SMITHS_ANVIL.get().defaultBlockState(), 3);
         return (AnvilEntity) level.getBlockEntity(anvilPos());
+    }
+
+    BlockPos troughPos() {
+        return at;
+    }
+
+    TroughEntity trough() {
+        if (!level.getBlockState(troughPos()).is(AnnealBlocks.QUENCH_TROUGH)) level.setBlock(troughPos(), AnnealBlocks.QUENCH_TROUGH.get().defaultBlockState(), 3);
+        return (TroughEntity) level.getBlockEntity(troughPos());
     }
 
     /** How many of an item lie about. */

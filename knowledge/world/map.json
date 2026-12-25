@@ -2223,6 +2223,27 @@
         "knowledge/lessons/index.md"
       ]
     },
+    "knowledge/lessons/rows-faults-and-clients.md": {
+      "id": "knowledge/lessons/rows-faults-and-clients.md",
+      "title": "Lessons: Server Rows, Planted Faults & Test Clients",
+      "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md",
+        "knowledge/guides/testing/headless-server.md"
+      ]
+    },
     "knowledge/lessons/shells-and-git.md": {
       "id": "knowledge/lessons/shells-and-git.md",
       "title": "Lessons: Shells, Jars & Git",

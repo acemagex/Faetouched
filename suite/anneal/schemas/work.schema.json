@@ -45,7 +45,7 @@
     },
     "result": {
       "$ref": "#/$defs/portion",
-      "description": "What the last blow leaves on the anvil."
+      "description": "What it becomes: at the last blow, or for a work with a quench as it is lifted from tempering."
     },
     "blows": {
       "type": "integer",
@@ -179,6 +179,29 @@
             ]
           },
           "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+        }
+      }
+    },
+    "quench": {
+      "type": "object",
+      "required": [
+        "soft",
+        "warp"
+      ],
+      "additionalProperties": false,
+      "description": "With this the last blow does not finish it: it is quenched and tempered first. Its metal must have a band that hardens.",
+      "properties": {
+        "soft": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "What no hardness at all takes from the score; less for less."
+        },
+        "warp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "What the worst warp takes from the score; less for less."
         }
       }
     }

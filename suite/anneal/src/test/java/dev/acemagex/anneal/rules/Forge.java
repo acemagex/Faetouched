@@ -5,6 +5,8 @@ import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.rules.Fire.Blaze;
 import dev.acemagex.anneal.rules.Piece.Blow;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import net.minecraft.resources.ResourceLocation;
 
 /** One piece worked with the shipped numbers, tick by tick on a clock of its own, as the stations work it: what the scripted smiths play. */
@@ -15,16 +17,17 @@ final class Forge {
     static final Metal IRON = DEFS.metals().get(ResourceLocation.parse("anneal:iron"));
     static final Fire HEARTH = DEFS.fires().get(ResourceLocation.parse("anneal:forge_hearth"));
     static final Shaping SHAPING = WORK.shaping();
+    /** The same work with no quench after the last blow: what the hammer alone makes of it. */
+    static final Shaping WITHOUT_QUENCH = new Shaping(SHAPING.blows(), SHAPING.chill(), SHAPING.burn(), SHAPING.crack(), SHAPING.forging(), Optional.empty());
 
     long now = 1000;
     Blaze blaze = Blaze.NONE;
-    /** When the smith was first told of the burning it is in, kept here apart from the piece's own word; -1 while nothing was said. */
+    /** When the smith was first told that the piece is at its limit, kept here apart from the piece's own word; -1 before that. */
     long told = -1;
-    /** The smith has read that it is burnt to its limit. */
-    private boolean saidSpent;
     Piece piece = Piece.blank(IRON.air(), now);
     boolean inFire;
     boolean lost;
+    /** It has all its blows. */
     boolean finished;
 
     private Course course() {
@@ -40,8 +43,16 @@ final class Forge {
         now += ticks;
     }
 
+    /** Waits tick by tick; a wait that never ends fails instead of holding up every build behind it. */
+    void until(final BooleanSupplier done, final String what) {
+        for (int t = 0; !done.getAsBoolean(); t++) {
+            if (t >= 5000) throw new AssertionError("waited 5000 ticks for " + what + ": " + read());
+            wait(1);
+        }
+    }
+
     void intoFire() {
-        piece = read();
+        piece = word(read());
         inFire = true;
     }
 
@@ -50,15 +61,10 @@ final class Forge {
         inFire = false;
     }
 
-    /** What a station says of the piece as a pull, a blow or lifting it off leaves it. */
+    /** What a station says of the piece as a pull, a blow, laying it down or lifting it off leaves it. */
     private Piece word(final Piece is) {
-        final boolean burns = IRON.band(is.degrees()).burns();
-        final boolean spent = is.burnt() >= SHAPING.burn().most();
-        // a word counts for the burning it was said in; what says that the next burning is the last counts for good
-        if (!burns && !saidSpent) told = -1;
-        if (told < 0 && is.burnt() >= SHAPING.burn().warn() && (burns || spent)) told = now;
-        saidSpent |= spent;
-        return is.warned(IRON, SHAPING);
+        if (told < 0 && is.burnt() >= SHAPING.burn().most()) told = now;
+        return is.warned(SHAPING);
     }
 
     boolean pull() {
@@ -75,7 +81,7 @@ final class Forge {
         final Piece.Struck s = is.struck(IRON, SHAPING);
         lost |= s.blow().lost();
         piece = lost ? is : word(s.piece());
-        finished |= s.blow() == Blow.FINISHED;
+        finished |= s.blow() == Blow.FORGED;
         return s.blow();
     }
 
@@ -83,8 +89,9 @@ final class Forge {
         return lost || finished;
     }
 
+    /** How well it was hammered, whatever the quench makes of it. */
     double forging() {
-        return SHAPING.score(piece);
+        return WITHOUT_QUENCH.score(piece);
     }
 
     Metal.Band band() {
