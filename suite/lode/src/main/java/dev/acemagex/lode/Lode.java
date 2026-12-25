@@ -101,8 +101,7 @@ public final class Lode {
         modBus.addListener(DataPackRegistryEvent.NewRegistry.class, e -> e.dataPackRegistry(VeinSpec.REGISTRY, VeinSpec.CODEC));
         // LOWEST: Lode sees whatever earlier listeners wrote into the new chunk (sketch section 6).
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ChunkEvent.Load.class, Lode::onChunkLoad);
-        // Before the levels load, so the spawn area's chunks are counted (ServerStartingEvent comes after them).
-        NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> GENERATOR.reset());
+        GENERATOR.listen(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> LodeCommands.register(e.getDispatcher(), TEST ? () -> GENERATOR : null));
         LodeApi.install(new LodeApi.Backend() {
             @Override

@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "at": ["handandhearth:trial_vessel"],
+  "takes": "minecraft:potato",
+  "away": "waits",
+  "stages": [
+    {
+      "name": "raw",
+      "doses": [
+        { "name": "time", "gains": 1 },
+        {
+          "name": "cooked",
+          "gains": [{ "add": 1, "when": { "heat": { "min": 80 } } }],
+          "right": { "min": 1200, "max": 2400 },
+          "most": 3000
+        }
+      ],
+      "goes": { "too_much": "burnt" },
+      "lift": { "right": { "item": "minecraft:baked_potato" } }
+    },
+    {
+      "name": "burnt",
+      "lift": { "right": { "item": "minecraft:charcoal" } }
+    }
+  ]
+}
