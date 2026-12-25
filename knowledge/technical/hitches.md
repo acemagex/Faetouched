@@ -24,7 +24,7 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 | The whole game stops, 100 times a second, and each stop lasts until every running thread has got a processor | Everywhere. 1 to 2% of the time on a quiet computer. On a completely full one the game stands still, and without it the game goes on. In between it costs the world, not the picture: ticks 1.5 to 3 times as long | spark's background profiler (`config/spark/config.json`). Off in this pack |
 | The server thread gets no processor | New land, long ticks | Everything that runs at once, world generation first. ModernFix's low rank for the thread made the average tick two to six times as long on a busy computer. Off in this pack |
 | Code on the server thread waits for land that isn't made yet | New land, ticks of up to 5 seconds | Zombie Awareness, Alex's Caves, redstone and liquids at the edge of new land. Our gas script did it most (up to 12 seconds) until pull request 161 |
-| A map region is written on the drawing thread | Now and then while exploring, 50 to 250 ms | JourneyMap |
+| A map region is written on the drawing thread | About once a minute while exploring, 50 to 250 ms | JourneyMap |
 | Minecraft looks for a place for a new Nether portal | The first way through, one tick | Minecraft |
 
 **The common ground is a full computer.** World generation takes every processor it finds. Whatever then waits for a thread of low priority stands still. New land on a busy computer has some ten times the hitches of the same land once it is made.

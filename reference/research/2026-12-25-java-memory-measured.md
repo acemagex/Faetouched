@@ -61,11 +61,30 @@ What gets copied is the same memory again and again. Java's own table of ages ov
 
 What outlives two stops mostly stays, yet G1 copies it up to 12 times before it moves it to the old part. With the option it moves after the first copy: 56 MB copied at a stop instead of 184.
 
+## The extra late pictures over new land
+
+Fixes 1.27.0 brought about a fifth more late pictures a minute over new land. Sorted by length, in the same flights (two figures are two flights):
+
+| Late pictures a minute, new land | as installed | with Fixes 1.27.0 | and the option |
+|---|---|---|---|
+| Over 16.7 ms: a 60 Hz screen misses at least one | 94, 85 | 90, 96 | **37** |
+| of these, by Java's memory | 86, 76 | 73, 82 | 20 |
+| 8 to 16.7 ms: only a faster screen shows them | 124, 153 | 199, 266 | 264 |
+
+- **The long ones did not get more.** Each stop got longer (18 and 21 ms instead of 15), because more land was in use and got copied; there were slightly fewer stops. The option takes care of them.
+- **The short ones did.** Most are pictures that also carry one of the game's 20 steps a second: with 1.6 times the land arriving, more of those steps take 8 ms. No mod stands out in them; the largest line with a name is Sodium's choice of what is in view. With the option some former stops land in this row too, about 70 a minute.
+- **Nothing to mend for a 60 Hz screen.** On a screen of 120 Hz or more this row would be the next thing to look at.
+
 ## What is left
+
+What a 60 Hz screen still shows with the option on, a minute: 37 late pictures over new land, 29 on the way back, 12 standing still. Two things make most of it:
+
+- **G1's "mixed" stops**, 16, 12 and 9 a minute (below). All of Java's stops together make 20, 25 and 9 of these pictures.
+- **JourneyMap writes a map picture on the drawing thread:** single pictures of 60 to 210 ms, 4 or 5 in the five minutes of each flight, in every flight at about the same places. It is now the largest hitch that can be seen. Its code may not be read, so there is no mend for Faetouched Fixes. **Not tried:** fewer kinds of map (`mapTopography` and `mapBiome` in its settings are on), which may mean fewer pictures to write.
 
 With the option, only 1 usual stop a minute is over 14 ms. The long ones are G1's "mixed" stops, 11 a minute at 30 ms, one after each background round. The rounds follow each other without a break, because Java starts one when about 45% of the memory it holds is in lasting use, and it holds little: 3.4 GB of 5.6 to 6.7.
 
-**Being tried:** `-XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=65`, which starts a round later. Not part of the recommendation until it has flown.
+**To be flown next:** `-XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=65`, which starts a round later. Not part of the recommendation until it has flown.
 
 ## ZGC, and why not
 
