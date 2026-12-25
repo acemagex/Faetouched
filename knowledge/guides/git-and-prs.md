@@ -3,12 +3,13 @@ title: Git, Branches & Pull Requests
 summary: Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - tools/task.js
   - tools/merge-train.js
   - tools/check-docs-follow.js
   - .github/workflows/docs-follow.yml
+  - tools/gen-knowledge-v2-map.js
   - tools/verify.js
   - tools/kubejs-lint.js
   - .githooks/pre-commit
@@ -58,7 +59,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/
    - GitHub's cache holds only Gradle and the libraries (key: the build files), saved by `main` alone. Minecraft's own files may not be given out and pull requests can read the cache, so each run fetches the game from Mojang, and a step fails if a game file is among the cached ones.
    - `main` uses `required_approving_review_count: 0` so the solo maintainer can merge verified agent PRs without self-approval deadlock; external fork PRs still require maintainer merge.
    - Always check CI results after pushing (`gh pr checks <pr#>` or `gh run list --limit 3`, `gh run view <id> --log-failed`).
-   - Two PRs that both edit docs conflict in the generated files (`llms.txt`, `knowledge/timeline.json`, `knowledge/world/map.json`, `knowledge/world/llms-pilot.txt`), and CI doesn't start on a conflicting PR. Merge `origin/main` into the branch, then rebuild them instead of resolving by hand: `node tools/gen-docs-index.js --write` and `node tools/gen-knowledge-v2-map.js --write`.
+   - The generated files (`llms.txt`, `knowledge/timeline.json`, `knowledge/world/map.json`, `knowledge/world/llms-pilot.txt`) say of each page only what stands in it, with no totals or backlinks, so two PRs conflict there only where both change the same entry or add neighbouring ones. CI doesn't start on a conflicting PR. Merge `origin/main` into the branch, then rebuild them instead of resolving by hand: `node tools/gen-docs-index.js --write` and `node tools/gen-knowledge-v2-map.js --write`.
    - **No need to do that just for the merge train:** a PR that GitHub calls conflicting only because of these four files can go on its list as it is; the train merges `main` in, rebuilds them and waits for the checks. Do it by hand if another file conflicts too, or if you need CI's answer sooner.
 6. **Sync `main` and remove the worktree after merge:**
    Fast-forward `main` in the live Prism instance (`git pull --ff-only`), then remove the merged worktree:

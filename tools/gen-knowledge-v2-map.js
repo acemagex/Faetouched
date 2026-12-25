@@ -1,9 +1,13 @@
 #!/usr/bin/env node
-// gen-knowledge-v2-map: Builds machine-readable map.json (with computed used_by backlinks),
-// single-read llms-pilot.txt routing index, and evaluates code-to-doc covers: drift on changed paths.
+// gen-knowledge-v2-map: Builds machine-readable map.json, single-read llms-pilot.txt routing index, and evaluates
+// code-to-doc covers: drift on changed paths (with computed used_by backlinks).
 //
 //   node tools/gen-knowledge-v2-map.js --write
 //   node tools/gen-knowledge-v2-map.js --drift <repo-rel-path> [...]
+//
+// What a page's entry in the two written lists says comes from that page alone, so that branches which change different
+// pages merge by themselves: no totals, counts, dates of writing or backlinks (who depends on a page: search map.json
+// for its path). Test: node tools/test-knowledge-v2.js
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -33,7 +37,6 @@ function buildMap(root, targets = DEFAULT_PILOT_TARGETS) {
       status: (fm && fm.status) || 'unknown',
       updated: (fm && fm.updated) || '',
       bytes,
-      kb: +(bytes / 1024).toFixed(1),
       depth: dirParts.length,
       covers: Array.isArray(fm && fm.covers) ? fm.covers : [],
       depends_on: Array.isArray(fm && fm.depends_on) ? fm.depends_on : [],
@@ -61,19 +64,20 @@ function buildMap(root, targets = DEFAULT_PILOT_TARGETS) {
     node.related_by.sort();
   }
 
-  return {
-    schema: 'faetouched-knowledge-v2-map',
-    generated_at: new Date().toISOString().slice(0, 10),
-    doc_count: Object.keys(nodes).length,
-    total_kb: +(Object.values(nodes).reduce((s, n) => s + n.bytes, 0) / 1024).toFixed(1),
-    nodes,
-  };
+  return { schema: 'faetouched-knowledge-v2-map', nodes };
+}
+
+// map.json: a page's size is left out as well, since two branches that edit one page in two places give it two sizes.
+function renderMap(map) {
+  const nodes = {};
+  for (const [id, { bytes, used_by, related_by, ...own }] of Object.entries(map.nodes)) nodes[id] = own;
+  return JSON.stringify({ schema: map.schema, nodes }, null, 2) + '\n';
 }
 
 function renderLlmsPilot(map) {
   const lines = [
     '# Faetouched Knowledge v2 Fractal Map',
-    `> ${map.doc_count} canonical v2 docs (${map.total_kb} KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.`,
+    '> The canonical v2 docs. Compact fractal entry: read a domain router (index.md) before opening leaves.',
     '',
   ];
   const groups = {};
@@ -100,14 +104,13 @@ function renderLlmsPilot(map) {
     (groups[g] = groups[g] || []).push(n);
   }
   for (const [g, list] of Object.entries(groups).sort()) {
-    lines.push(`## ${g}`);
+    lines.push(`## ${g}`, '');
     list.sort((a, b) => (a.id.endsWith('/index.md') ? -1 : b.id.endsWith('/index.md') ? 1 : a.id.localeCompare(b.id)));
     for (const n of list) {
       const cov = n.covers.length ? ` [covers: ${n.covers.slice(0, 2).join(', ')}${n.covers.length > 2 ? ', ...' : ''}]` : '';
-      const back = n.used_by.length ? ` [used_by: ${n.used_by.length}]` : '';
-      lines.push(`- \`${n.id}\` (${n.kind}, ${n.kb} KB): ${n.summary}${cov}${back}`);
+      // Whole KB, so that a small edit leaves the line alone; an empty line after each, since git merges no two changes that touch.
+      lines.push(`- \`${n.id}\` (${n.kind}, ${Math.max(1, Math.round(n.bytes / 1024))} KB): ${n.summary}${cov}`, '');
     }
-    lines.push('');
   }
   return lines.join('\n');
 }
@@ -147,10 +150,11 @@ if (require.main === module) {
   if (args[0] === '--write') {
     const mapOut = path.join(root, 'knowledge/world/map.json');
     const llmsOut = path.join(root, 'knowledge/world/llms-pilot.txt');
-    fs.writeFileSync(mapOut, JSON.stringify(map, null, 2) + '\n', 'utf8');
+    fs.writeFileSync(mapOut, renderMap(map), 'utf8');
     const llms = renderLlmsPilot(map);
     fs.writeFileSync(llmsOut, llms, 'utf8');
-    console.log(`gen-knowledge-v2-map: wrote map.json (${map.doc_count} docs) and llms-pilot.txt (${(Buffer.byteLength(llms, 'utf8') / 1024).toFixed(1)} KB)`);
+    const docs = Object.values(map.nodes), kb = (n) => (n / 1024).toFixed(1);
+    console.log(`gen-knowledge-v2-map: wrote map.json (${docs.length} docs, ${kb(docs.reduce((s, n) => s + n.bytes, 0))} KB total) and llms-pilot.txt (${kb(Buffer.byteLength(llms, 'utf8'))} KB)`);
   } else if (args[0] === '--drift') {
     const res = detectDrift(map, args.slice(1));
     console.log(JSON.stringify(res, null, 2));
@@ -160,4 +164,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildMap, renderLlmsPilot, detectDrift };
+module.exports = { buildMap, renderMap, renderLlmsPilot, detectDrift };
