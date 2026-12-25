@@ -1449,7 +1449,7 @@
       "key": "handandhearth/stack-by-hand",
       "row": "handandhearth-shuns-stack",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
-      "from": "final ServerPlayer player) && !(player instanceof FakePlayer);",
+      "from": "final ServerPlayer player) && !player.isFakePlayer();",
       "to": "final ServerPlayer player);"
     },
     {
@@ -1473,7 +1473,7 @@
       "key": "handandhearth/stack-by-hand",
       "row": "handandhearth-shuns-stack",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java",
-      "from": " || player instanceof FakePlayer && !HostEntity.machines(level, station(heap))",
+      "from": " || player.isFakePlayer() && !HostEntity.machines(level, station(heap))",
       "to": ""
     },
     {

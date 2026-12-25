@@ -33,7 +33,7 @@ What the pool does then is for the process files, with nothing new in [the core]
 - Whoever looks at a handle reads its name, how full its pool is, and whether it wants a tool.
 - While the pool of any handle holds something the block's state `working` is true, so its model can turn. It stops within a second of the pool running dry; one that was copied while it turned, within five.
 
-Every turn asks Heddle's `mayTouch` (`INTERACT`). A machine that clicks as a player does (a deployer) gives one turn a click, on the first handle by name that takes what it holds and has room. Where every one of those is full the click does nothing. Where the [station file](data-formats.md) says `"machines": false` its click turns nothing and is as on any other block. A real player's click on the block turns nothing.
+Every turn asks Heddle's `mayTouch` (`INTERACT`). A machine that clicks as a player does (a deployer) gives one turn a click, on the first handle by name that takes what it holds and has room. Where every one of those is full the click does nothing. Where the [station file](data-formats.md) says `"machines": false` its click turns nothing: with something that fills a pool it does nothing at all, and else it is as on any other block. A real player's click on the block turns nothing.
 
 ## What Grows
 

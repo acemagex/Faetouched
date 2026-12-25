@@ -100,7 +100,7 @@ A line after one with no `when` is never reached, and is refused.
 
 **For hands alone.** With `"machines": false` no machine lays, lifts, fills, pours or turns anything here: no hopper, pipe or funnel, nothing that clicks as a player does (a deployer), and no mod that calls `Stacks.pile`. That holds for the places, the pools, a vessel's fluid and lid, and the handles alike. Hands work as ever, and the arrow that sends on is theirs. Machines still see what lies there, so a comparator and a filter read it.
 
-- A deployer's click does nothing at a stack, at a vessel that has a use for what it holds, and with something that fills a pool. Any other is as on any other block: its dirt is placed against a wheel, and its string becomes a tripwire where a hand's would begin a heap.
+- A deployer's click does nothing at a stack, with something that fills a pool, and at a vessel with what it has a use for, a half-worked piece or anything that holds a fluid. Any other is as on any other block: its dirt is placed against a wheel, and its string becomes a tripwire where a hand's would begin a heap.
 - It is a word about work, not a lock: whatever breaks the block still has what falls. A claim or a [guard](../../heddle/docs/actions-and-guards.md) keeps a place safe.
 - It counts for every process at the station, and from the moment the file is read, also for what lies there already.
 

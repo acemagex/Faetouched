@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 
@@ -63,7 +62,7 @@ public final class Heaps {
         if (e.getUsePhase() != UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK || e.getHand() != InteractionHand.MAIN_HAND || player == null || player.isSecondaryUseActive()) return;
         final Level level = e.getLevel();
         final StackBlock heap = of(level, e.getItemStack()).orElse(null);
-        if (heap == null || player instanceof FakePlayer && !HostEntity.machines(level, station(heap))) return;
+        if (heap == null || player.isFakePlayer() && !HostEntity.machines(level, station(heap))) return;
         final BlockPlaceContext at = new BlockPlaceContext(e.getUseOnContext());
         final BlockPos pos = at.getClickedPos();
         if (!at.canPlace() || !player.mayUseItemAt(pos, at.getClickedFace(), e.getItemStack()) || !fits(level, pos, heap)
