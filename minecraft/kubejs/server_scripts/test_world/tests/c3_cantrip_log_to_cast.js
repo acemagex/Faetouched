@@ -178,6 +178,7 @@ TEST_WORLD_TESTS['C3'] = {
       stand(3)
       use(3)
       var tall = Workpiece.at(lab, pos(3)).isPresent() && Workpiece.at(lab, pos(3).above()).isPresent()
+      if (!tall) throw new Error('the tool made no stave of a log with room above it: ' + blockAt(3) + ' stands there')
       // Stint keeps a record of a touch it refused, so a chip tells whether the carve began: with a bare hand it takes nothing.
       var grid = Workpiece.at(lab, pos(3)).get().grid()
       var corner = grid.index(0, 0, 15)
