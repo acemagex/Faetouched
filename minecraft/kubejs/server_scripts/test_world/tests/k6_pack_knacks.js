@@ -189,6 +189,9 @@ TEST_WORLD_TESTS['K6'] = {
     var PlayerActions = HeddleApi.actions()
     var stone = Blocks.STONE.defaultBlockState()
     var near = new BlockPos(104, 150, 0)
+    // what the stand-in mines: a real block, as a client never begins at air, and since Knack 0.4.3 a block that breaks at
+    // once (air does) is one tick of mining. Its swing needs no posting: a stand-in's count of ticks since one stays at 0
+    var rock = new BlockPos(104, 150, 1)
     var tick = 500000
 
     function clean() {
@@ -200,7 +203,8 @@ TEST_WORLD_TESTS['K6'] = {
       fake.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY)
       NeoForge.EVENT_BUS.post(new PlayerTickPost(fake))
     }
-    K6_END = clean
+    K6_END = function () { clean(); level.setBlock(rock, Blocks.AIR.defaultBlockState(), 3) }
+    level.setBlock(rock, stone, 3)
     clean()
 
     function carrying(knack) { return hold(applyTo({ type: 'knack:grant', knack: String(knack) }, pickaxe())) }
@@ -244,7 +248,7 @@ TEST_WORLD_TESTS['K6'] = {
       var pick = carrying(MOMENTUM)
       postTick()
       var base = speed()
-      click(Action.START, near)
+      click(Action.START, rock)
       ticks(s.rampTicks() + 4, function () {
         var top = running.data(fake, MOMENTUM).getDouble('step')
         var topSpeed = speed()
@@ -253,7 +257,7 @@ TEST_WORLD_TESTS['K6'] = {
         var before = held().getDamageValue()
         PlayerActions.breakBlock(fake, at, BreakRequest.of(id('faetouched:k6_break')).anyDistance())
         var worn = held().getDamageValue() - before
-        click(Action.ABORT, near)
+        click(Action.ABORT, rock)
         ticks(s.graceTicks() + 14, function () {
           check('momentum', function () {
             // the file's per-block cost: its amount while the speed is above its threshold (the game takes 1 of its own)
