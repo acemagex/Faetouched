@@ -268,10 +268,29 @@ public final class Fixes {
             "Unium's far land shows beside Immersive Portals, in the dimension the player stands in: Unium's hooks "
                     + "are given to the chunk store and the chunk packets Immersive Portals replaces");
 
+    /**
+     * Both sides: a single-player game has a server of its own. {@link FixesMixinPlugin#onLoad} also takes
+     * {@link #IMMERSIVE_PORTALS_PEARL} out of Immersive Portals' mixin config.
+     */
+    public static final Fix IMMERSIVE_PORTALS_CROSSING_EVENTS = new Fix(
+            "immersive_portals_crossing_events",
+            Fix.Side.BOTH,
+            Map.of("immersive_portals_core", List.of("6.0.7")),
+            List.of("immersiveportals.CrossingEventsMixin"),
+            "a crossing through a portal posts NeoForge's events for a change of dimension: the one mods can refuse "
+                    + "before it, and the one they act on after it");
+
     /** Immersive Portals' config and its entries that {@link #IMMERSIVE_PORTALS_SODIUM} replaces. */
     public static final String IMMERSIVE_PORTALS_CONFIG = "imm_ptl_compat.mixins.json";
     public static final Set<String> IMMERSIVE_PORTALS_REPLACED =
             Set.of("sodium.MixinSodiumOcclusionCuller", "sodium.MixinSodiumViewport");
+
+    /**
+     * Immersive Portals' own teleport for a pearl that lands in another dimension than its thrower. Minecraft 1.21
+     * does that itself, just before, so this one only ever acts when the game's was refused, and then overrules it.
+     */
+    public static final String IMMERSIVE_PORTALS_CORE_CONFIG = "imm_ptl.mixins.json";
+    public static final Set<String> IMMERSIVE_PORTALS_PEARL = Set.of("common.collision.MixinThrownEnderPearl");
 
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
     public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
@@ -310,7 +329,7 @@ public final class Fixes {
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
-            IMMERSIVE_PORTALS_FAR_LAND);
+            IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS);
 
     private Fixes() {
     }
