@@ -65,6 +65,10 @@ Run it in the background, from the branch's checkout. It needs only `git` and `g
 - **A server on GitHub** needs Minecraft's licence accepted there. The author said yes on 2026-12-24, for this repository's bare test servers on GitHub's machines and nothing else. One step of `twin.yml` does it, for `suite-server`, the `rows-` and the `faults-` jobs only; no tool passes it on.
 - **Use a cloud session** for work that needs Claude, not for a plain job: GitHub does that for nothing.
 
+## Planted Faults in One Go
+
+`suite.js world-faults` builds before each fault's run, so it gains nothing from a [series](headless-server.md). A script that makes all fault jars first and then runs their servers in one series does. It works in a plain copy without `.git`, which needs `suite/`, `tools/`, `reference/modlist.csv` and `mmc-pack.json`; without the last, no server starts.
+
 ## Whose Result Counts
 
 `tools/jobs.json` says it per kind of job. **Only the author's word turns a kind on.** On 2026-12-24 they said: each kind once its comparison matches.
