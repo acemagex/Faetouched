@@ -143,6 +143,21 @@ class ShippedStintTest {
         assertEquals(2, remains.items().getFirst().count());
     }
 
+    /** What a pack may write for better wood ({@code docs/staves.md}): read without the mods it names, which then answer 0 and nothing. */
+    @Test
+    void aStaveMayStartCloserToEven() {
+        final Reader rules = rules();
+        assertEquals(Optional.empty(), refusal(rules, "{ 'type': 'nock:rough_out' }"));
+        assertEquals(Optional.empty(), refusal(rules, "{ 'type': 'nock:rough_out', 'evenness': { 'type': 'if', 'then': 0.3, "
+                + "'condition': { 'type': 'qualia:quale_is', 'quale': 'pollard:soundness', 'at_least': 'clear' } } }"));
+        assertTrue(refusal(rules, "{ 'type': 'nock:rough_out', 'even': 0.3 }").orElseThrow().contains("unknown setting \"even\""));
+        assertTrue(refusal(rules, "{ 'type': 'nock:rough_out', 'evenness': 'much' }").orElseThrow().contains("nock:rough_out: evenness: "));
+    }
+
+    private static Optional<String> refusal(final Reader rules, final String json) {
+        return rules.outcome(JsonParser.parseString(json)).error().map(DataResult.Error::message);
+    }
+
     /** The bow in the wood is one piece, fits a stave, and lies inside it, so that there is wood to take off on every side. */
     @Test
     void theBowInTheWoodCanBeCarvedFree() throws IOException {

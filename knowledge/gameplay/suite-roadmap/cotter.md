@@ -107,7 +107,7 @@ Create compiles from Maven (`maven.modrinth:LNytGWDc:UjX6dr61`, the same file as
 
 - **Built pieces:** their tests are listed in [grades](../../../suite/cotter/docs/grades.md#tests) and [pipe ends](../../../suite/cotter/docs/pipe-ends.md#tests). GitHub's server jobs run the rows and the planted faults, since Create comes from Maven.
 - **Not shown by a row yet:** a crafting recipe in a running mixer, a basin whose tanks are full, and a restart of the server between two steps of an assembly. Plain tests hold the sums behind the last two.
-- **Fans and nozzles:** a plain test for every step, a row with a fan placed by a schematic, and a planted fault for each.
+- **Fans and nozzles:** a plain test for every step, and a row with a fan placed by a schematic.
 - **In the game:** Qualia's mark in EMI on a Create recipe that has a carry rule.
 
 ## Settled, and still a placeholder
