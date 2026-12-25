@@ -3,7 +3,7 @@ title: Terralith
 summary: "Overhauls overworld terrain and adds 95 biomes built from vanilla blocks, through Lithostitched."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - minecraft/config/terralith.json
 ---
@@ -24,7 +24,7 @@ covers:
 
 Added for expanded Overworld biome candidates, deserts especially. What it changes in [ADR 0012](../../../decisions/0012-disabling-biomes.md) is under Integration points.
 
-The author's review is done (B-028, finished 2026-11-18): 49 of its 95 biomes are marked "disable" in `visualizer/biome-picks.json`, among them both alpha islands, `skylands_autumn`, the highlands, shields, Siberian and wintry forests, Yosemite and Yellowstone; 46 stay, all 11 caves among them. Terralith has no per-biome toggle, so every one of the 49 has a Lithostitched `replace_fully` row, applied in 0012's "Round 2" (2026-11-18) and checked in `New World (12)`: none of the 49 generates, and Terralith's kept biomes held 5.8% of land there. Five kept biomes carry `#c:is_badlands` (`painted_mountains`, `red_oasis`, `savanna_badlands`, `snowy_badlands`, `white_mesa`), so `faetouched:ore_cinnabar` has biomes again; not checked in game.
+The author's review is done (B-028, finished 2026-11-18): 49 of its 95 biomes are marked "disable" in `visualizer/biome-picks.json`, among them both alpha islands, `skylands_autumn`, the highlands, shields, Siberian and wintry forests, Yosemite and Yellowstone; 46 stay, all 11 caves among them. Terralith has no per-biome toggle, so Lithostitched injectors take out all 49: 45 by `replace_fully`, and 4 (brushland, forested highlands, highlands, yellowstone) slice by slice by `retarget_*` files ([how](../../../world/worldgen/biomes-and-injectors.md)). 0012's "Round 2" (2026-11-18), when all 49 were `replace_fully` rows, was checked in `New World (12)`: none of the 49 generates, and Terralith's kept biomes held 5.8% of land there. Five kept biomes carry `#c:is_badlands` (`painted_mountains`, `red_oasis`, `savanna_badlands`, `snowy_badlands`, `white_mesa`), so `faetouched:ore_cinnabar` has biomes again; not checked in game.
 
 ## Dependencies
 

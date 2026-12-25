@@ -17,6 +17,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
 | Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the seven test tools and the test bench |
 | Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests |
+| Cotter test switch | `-Dcotter.test=true` (Java argument only). | `/cotter test row` and its test data, in which milk is a gas |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
 
@@ -277,6 +278,7 @@ The tillering stick with ready-made bows, a longbow to shoot, and arrows put tog
 |---|---|---|
 | `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
 | `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
+| `/nock setup unstrung` | A tillering stick two blocks ahead with an unstrung longbow on it, and three bowstrings, arrows and a longbow with one shot left in your pack. A string gives way in survival mode only. | op 2 |
 | `/nock setup stave` | Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode. | op 2 |
 | `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |
@@ -308,7 +310,7 @@ Tendon, which fits creatures' legs to the ground and folds their arms out of the
 
 ## Find out why the game stuttered
 
-Snag, the hitch recorder. It isn't in the game yet.
+Snag, the hitch recorder.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -386,10 +388,11 @@ The author never types these; the test scripts do.
 | `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, time with nobody there, and what hands and machines do at a stack, a surface, a vessel and a site. | test switch: heddle, op 2 |
 | `/nock test stand <part> <pixels>` | Puts one part (head, wood or feathers) of the arrow you are making that far off and the others true, for pictures and tests. | test switch: heddle, op 2 |
 | `/pollard test row <name>` | Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted. | test switch: heddle, op 2 |
-| `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly. | test switch: heddle, op 2 |
+| `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly. | test switch: cotter, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
-| `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
+| `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory and no sockets. | test switch: trellis, op 2 |
+| `/trellisc ring` | Plays the garden's rings of choices with a scripted player in a garden of its own, high above you, and takes pictures. Single player only; it empties your inventory. | client, test switch: trellis, anyone |
 | `/trellis test stake\|act\|plant\|buy\|hit\|tick\|view\|expire\|restart\|end\|seeds\|pest\|put\|lure\|probe\|watch ...` | The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value. | test switch: trellis, op 2 |
 
 ## In a terminal: sharing the computer, checking the pages
@@ -404,7 +407,8 @@ Typed in PowerShell in the project folder, not in the game. Test servers and bui
 | `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
 | `node tools/headless-test.js slots --other-games <off\|gentle\|still>` | Your choice of what a heavy game other than Minecraft does: nothing (off, until you choose), only small builds and servers at the lowest priority (gentle), or everything waits as beside Minecraft (still). |
 | `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
-| `node tools/line.js add [--what "<text>"] -- <command>` | Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes. |
+| `node tools/line.js add [--what "<text>"] [--not-after <HH:MM>] -- <command>` | Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes. --not-after: it never begins later than that. |
+| `node tools/line.js longer <job> --until <HH:MM>\|--minutes <n> [--anyone]` | Lets a job that still waits in the lean line give up later; it keeps its place. Another session's job only with --anyone. |
 | `node tools/line.js list\|show <job>\|cancel <job>` | Shows the jobs of the lean line, how one ended with its last lines and exit code, or takes one back. |
 | `sh tools/line-wait.sh <job> [<job>...]` | Sleeps until the first of these jobs has ended, then says so and ends with its exit code: run it in the background to be woken. |
 | `node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>` | Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once. |

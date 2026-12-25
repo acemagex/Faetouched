@@ -7,7 +7,9 @@ import dev.acemagex.nock.stave.StaveItem;
 import dev.acemagex.nock.stick.NockBlocks;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,12 +33,16 @@ public final class NockItems {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Shot>> SHOT =
             COMPONENTS.registerComponentType("shot", b -> b.persistent(ShotForm.CODEC).networkSynchronized(ShotForm.STREAM_CODEC).cacheEncoding());
 
+    /** {@code nock:unstrung}: a finished bow whose string gave way. One without this has its string. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> UNSTRUNG =
+            COMPONENTS.registerComponentType("unstrung", b -> b.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+
     public static final DeferredItem<StaveItem> BOW_STAVE = ITEMS.registerItem("bow_stave", StaveItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<RoughBowItem> ROUGH_BOW = ITEMS.registerItem("rough_bow", RoughBowItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> DRAWKNIFE = ITEMS.registerSimpleItem("drawknife", new Item.Properties().durability(250));
     public static final DeferredItem<Item> BOWSTRING = ITEMS.registerSimpleItem("bowstring");
 
-    /** It lasts as long as the game's own bow. Two worn ones make no third in a crafting grid: that would be a plain bow, whatever theirs were. */
+    /** Its string lasts as long as the game's own bow. Two worn ones make no third in a crafting grid: that would be a plain bow, whatever theirs were. */
     public static final DeferredItem<LongbowItem> LONGBOW = ITEMS.registerItem("longbow", LongbowItem::new, new Item.Properties().durability(384).setNoRepair());
 
     /** What takes a shaving off a limb. */

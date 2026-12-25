@@ -4,6 +4,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -11,20 +12,27 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
-/** A can of water that may be part full, as many a mod has and the game does not: a nautilus shell while the test switch is on. */
+/** A can of water that may be part full, as many a mod has and the game does not: a nautilus shell with the rows' own mark, never a plain one. */
 public record Can(ItemStack getContainer) implements IFluidHandlerItem {
 
     public static final Item ITEM = Items.NAUTILUS_SHELL;
     public static final int HOLDS = 16_000;
+    private static final String MARK = "handandhearth:test_can";
 
     public static void register(final RegisterCapabilitiesEvent e) {
-        e.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new Can(stack), ITEM);
+        e.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> marked(stack) ? new Can(stack) : null, ITEM);
     }
 
     public static ItemStack of(final int amount) {
         final ItemStack stack = new ItemStack(ITEM);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(MARK, true));
         new Can(stack).set(amount);
         return stack;
+    }
+
+    private static boolean marked(final ItemStack stack) {
+        final CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null && data.contains(MARK);
     }
 
     public static int in(final ItemStack stack) {
