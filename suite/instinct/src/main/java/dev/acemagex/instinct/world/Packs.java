@@ -135,7 +135,10 @@ final class Packs {
         if (m == null) return;
         members.remove(m.id);
         life.member = null;
-        if (m.band != null) m.band.leave(m, died);
+        if (m.band == null) return;
+        // whoever hunts beside it sees it die too, though they are too far off to be its own, or were a moment ago
+        if (died && m.band.led() && m == m.band.leader()) for (final Band b : bands) if (b.beside(m)) b.fall(m);
+        m.band.leave(m, died);
     }
 
     // ---- a tick ----
@@ -363,15 +366,24 @@ final class Packs {
         }
 
         void leave(final Member m, final boolean died) {
-            if (died && m == leader()) {
-                fell = m.life.mob.position();
-                looked = now - LOOKS; // they scatter at once
-            }
+            if (died && m == leader()) fall(m);
             in.remove(m.id);
             m.band = null;
             m.place = null;
             pack.leave(m.id, died);
             if (in.isEmpty()) bands.remove(this);
+        }
+
+        /** Its leader, or one it hunts beside, has died: it falls apart, and runs from there. */
+        void fall(final Member dead) {
+            fell = dead.life.mob.position();
+            looked = now - LOOKS; // they scatter at once
+            if (dead.band != this) pack.fall();
+        }
+
+        /** Whether it hunts whom that one's band does, with no leader of the kind that leads, and no farther off than its own may stray. */
+        boolean beside(final Member m) {
+            return m.band != this && m.band.of == of && !led() && pack.lost() < 0 && hunted != null && hunted.equals(m.band.hunted) && off(m) <= 2 * of.group().together();
         }
 
         @Nullable
