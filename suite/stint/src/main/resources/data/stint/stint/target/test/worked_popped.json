@@ -1,0 +1,1 @@
+{ "format": 1, "kind": "heddle:block_blob", "blocks": "stint:workpiece", "max_size": 2, "floor": "none", "sequence": "stint:test/worked_popped" }

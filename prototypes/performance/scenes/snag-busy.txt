@@ -1,0 +1,38 @@
+# Does the hitch recorder tell a full computer from a mod at work? About 4 minutes.
+#   node run.js <label> scenes/snag-busy.txt --world base --add <snag jar> --minutes 7, then node snag.js <label>
+# spark's profiler is off: on a full computer its stops last long and would be a second cause in the same hitch.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 5
+cmd spark profiler cancel
+sleep 25
+client snag
+phase planted
+plant busy 400
+sleep 6
+plant drawing 300
+sleep 6
+plant busy 400
+sleep 6
+plant busy 250
+sleep 6
+plant helper 300
+sleep 6
+plant busy 400
+sleep 6
+plant busy 250
+sleep 6
+plant world 400
+sleep 6
+plant busy 400
+sleep 6
+phase -
+client snag
+measure still 30
+client snag
+sleep 3
+quit

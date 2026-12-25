@@ -24,6 +24,8 @@ dependencies {
     ldlib2Shell modDep('ldlib2Jar', ldlib2_modrinth_coord)
     compileOnly modDep('ldlib2Jar', ldlib2_modrinth_coord)
     compileOnly modDep('jadeJar', jade_modrinth_coord)
+    compileOnly modDep('emiJar', emi_modrinth_coord)                 // optional: compat/emi/client/ alone names it
+    testImplementation modDep('emiJar', emi_modrinth_coord)
     compileOnly fileTree(ldlib2Inside) { include '*.jar'; builtBy unpackLdlib2 }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
