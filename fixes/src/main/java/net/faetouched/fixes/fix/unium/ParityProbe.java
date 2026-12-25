@@ -37,6 +37,7 @@ import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -108,13 +109,19 @@ public final class ParityProbe {
 
     /**
      * Called by the mod's entry point when the fix is armed: logs the fix's figures when a server stops (and forgets its
-     * memo), registers {@code /fttrees} (the figures so far, for an operator), and with the probe switch on its
-     * {@code parity} branch.
+     * memo), forgets the decided trees after a {@code /reload}, registers {@code /fttrees} (the figures so far, for an
+     * operator), and with the probe switch on its {@code parity} branch.
      */
     public static void setup() {
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, event -> {
             FixesMixinPlugin.LOG.info(DtPreviewTrees.summary());
             DtPreviewTrees.clear();
+        });
+        // Posted with no player when a /reload is through, after Dynamic Trees has taken its new trees.
+        NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class, event -> {
+            if (event.getPlayer() == null) {
+                DtPreviewTrees.forgetTrees();
+            }
         });
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> {
             final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("fttrees").requires(s -> s.hasPermission(2))

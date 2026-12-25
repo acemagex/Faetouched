@@ -1,0 +1,55 @@
+# Places that stand still, with no limit on the frames (the last scene again with the author's limit). --world base
+# --set FOREST="x y z" is the place the prepare run logged as PLACE biomesoplenty:rainforest. About 7 minutes with the start.
+open base
+waitworld
+opt maxFps 260
+opt vsync off
+fly on
+cmd tp @s $FOREST
+look 45 10
+settle 60
+spin 30
+sleep 30
+spin 0
+look 45 10
+sleep 5
+state forest
+measure forest 25
+spin 40
+measure forest-look 25
+spin 0
+look 45 10
+screen inventory
+sleep 3
+measure inventory 20
+screen close
+cmd tp @s 25 215 -12
+look 0 35
+settle 45
+sleep 8
+state base
+measure base 25
+cmd tp @s 420 212 -8
+look 0 30
+settle 45
+sleep 5
+state mobs
+measure mobs 25
+cmd tp @s 790 215 -12
+look 0 30
+settle 45
+sleep 5
+state gas
+measure gas 25
+cmd tp @s -300 230 0
+look 90 20
+settle 45
+sleep 5
+state open
+measure open 20
+opt maxFps 60
+opt vsync on
+sleep 2
+measure open-limit60 15
+gc end
+quit
