@@ -54,7 +54,7 @@ final class GearRows {
         level.setBlock(pos, cloud.defaultBlockState().setValue(CloudBlock.LAYERS, layers), Block.UPDATE_ALL);
     }
 
-    private static FluidStack held(final ServerLevel level, final BlockPos pos) {
+    static FluidStack held(final ServerLevel level, final BlockPos pos) {
         final IFluidHandler tank = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
         require(tank != null, "the tank does not answer where no side is named");
         return tank.getFluidInTank(0);
@@ -101,7 +101,7 @@ final class GearRows {
         require(ItemStack.matches(back, imprinted(Fluids.WATER)), "saved with a filter, loaded with " + back);
     }
 
-    private static ItemStack imprinted(final Fluid fluid) {
+    static ItemStack imprinted(final Fluid fluid) {
         final ItemStack stack = new ItemStack(TestClouds.IMPRINTED.get());
         stack.set(GearTypes.FILTERS, BuiltInRegistries.FLUID.getKey(fluid));
         return stack;
@@ -117,7 +117,7 @@ final class GearRows {
         return level.getEntitiesOfClass(ItemEntity.class, new AABB(AT).inflate(4));
     }
 
-    private static void discardDrops(final ServerLevel level) {
+    static void discardDrops(final ServerLevel level) {
         drops(level).forEach(ItemEntity::discard);
     }
 

@@ -6,10 +6,9 @@ import dev.acemagex.cantrip.engine.Loadout;
 import dev.acemagex.cantrip.engine.ResolvedSpell;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.staff.CantripItems;
-import dev.acemagex.cantrip.staff.PairWords;
 import dev.acemagex.cantrip.staff.PartsValue;
 import dev.acemagex.cantrip.staff.WornCurios;
-import dev.acemagex.cantrip.station.Codex;
+import dev.acemagex.cantrip.station.Pages;
 import dev.acemagex.cantrip.station.StationRequest;
 import dev.acemagex.cantrip.station.StationRequest.Act;
 import dev.acemagex.cantrip.station.StationView;
@@ -34,10 +33,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *  draws what the server worked out and works out nothing of a staff itself. */
 public final class StationScreen {
 
-    /** The order stats are listed in; any other follows by its ID. */
-    private static final List<ResourceLocation> ORDER = List.of(StatDef.DAMAGE, StatDef.NUM_PROJECTILES, StatDef.NUM_TARGETS, StatDef.NUM_SUMMONS, StatDef.MINION_DAMAGE, StatDef.MINION_HEALTH,
-            StatDef.MINION_DURATION, StatDef.HEAL, StatDef.WARD, StatDef.RANGE, StatDef.RADIUS, StatDef.DURATION, StatDef.PULSE, StatDef.CAST_TIME, StatDef.MAX_CHARGES, StatDef.COOLDOWN,
-            StatDef.RECOVERY, StatDef.SPEED, StatDef.KNOCKBACK);
     private static final int PANEL = 0xFF23272E;
 
     /** What the server last sent, of whatever menu. */
@@ -143,11 +138,11 @@ public final class StationScreen {
         pen.line(Component.translatable("cantrip.station.bench"), 30, 20, 68, Pen.WHITE);
         if (bench.isPresent()) {
             if (bench.get().yours()) pen.line(Component.translatable("cantrip.station.yours"), 30, 28, 68, Pen.GOOD);
-            else pen.button(Component.translatable("cantrip.station.attune"), 48, 25, 50, 11, false, () -> ask(Act.ATTUNE, Optional.empty()));
+            else pen.button(Component.translatable("cantrip.station.attune"), 30, 28, 50, 11, false, () -> ask(Act.ATTUNE, Optional.empty()));
         }
         pen.line(Component.translatable("cantrip.station.compare"), 30, 41, 68, Pen.WHITE);
         if (compare.filter(StationView.Staff::yours).isPresent()) pen.line(Component.translatable("cantrip.station.yours"), 30, 49, 30, Pen.GOOD);
-        if (bench.isPresent() || compare.isPresent()) pen.button(Component.translatable("cantrip.station.trade"), 64, 47, 34, 11, false, () -> ask(Act.TRADE, Optional.empty()));
+        if (compare.isPresent()) pen.button(Component.translatable("cantrip.station.trade"), 64, 47, 34, 11, false, () -> ask(Act.TRADE, Optional.empty()));
         pen.box(9, 62, 88, 1, 0xFF454C58);
         pen.done();
     }
@@ -191,9 +186,7 @@ public final class StationScreen {
 
     private void faces(final Pen pen, final Optional<StationView.Staff> bench, final Optional<StationView.Staff> compare, final Optional<StationView.Considered> considered) {
         pen.line(Component.translatable("cantrip.station.faces"), 108, 9, 30, Pen.HEAD);
-        if (bench.isEmpty()) {
-            pen.wrap(Component.translatable("cantrip.station.put_staff"), 130, 70, 120, Pen.DIM);
-        } else pen.line(parts(bench.get()), 138, 9, 122, Pen.DIM);
+        if (bench.isPresent()) pen.line(parts(bench.get()), 138, 9, 122, Pen.DIM);
         for (int i = 0; i < Loadout.FACES; i++) {
             final int y = Stations.FACES_Y + Stations.FACE_HEIGHT * i;
             if (pen.over(Stations.FACES_X, y, 154, 31)) {
@@ -204,6 +197,8 @@ public final class StationScreen {
             pen.box(Stations.FACES_X + (face == i ? 1 : 0), y + (face == i ? 1 : 0), face == i ? 152 : 154, face == i ? 29 : 31, face == i ? 0xFF353C48 : 0xFF2C323C);
         }
         pen.done();
+        // Over the four boxes, so after them.
+        if (bench.isEmpty()) pen.wrap(Component.translatable("cantrip.station.put_staff"), 134, 70, 120, Pen.DIM);
         for (int i = 0; i < Loadout.FACES; i++) {
             final int y = Stations.FACES_Y + Stations.FACE_HEIGHT * i;
             pen.line(Integer.toString(i + 1), Stations.FACES_X + 2, y + 12, Pen.DIM);
@@ -248,7 +243,7 @@ public final class StationScreen {
             return;
         }
         if (f.stats().isEmpty()) return;
-        final Optional<ResourceLocation> main = ORDER.stream().limit(9).filter(f.stats()::containsKey).findFirst();
+        final Optional<ResourceLocation> main = Words.ORDER.stream().limit(9).filter(f.stats()::containsKey).findFirst();
         final MutableComponent line = Component.empty();
         main.ifPresent(m -> line.append(Component.translatable("cantrip.station.number", Words.stat(m), number(f.stats().get(m)))).append("  "));
         line.append(Component.translatable("cantrip.station.number", Words.stat(StatDef.MAX_CHARGES), number(f.stats().getOrDefault(StatDef.MAX_CHARGES, BigDecimal.ZERO))));
@@ -272,7 +267,7 @@ public final class StationScreen {
         faceMost = pen.window(267, 17, 111, 128, faceScroll, from -> {
             int y = from + 1;
             if (!f.tags().isEmpty()) y = pen.wrap(Words.all("tag", f.tags()), 269, y, 102, Pen.DIM) + 2;
-            final Set<ResourceLocation> stats = new TreeSet<>(java.util.Comparator.<ResourceLocation>comparingInt(s -> ORDER.contains(s) ? ORDER.indexOf(s) : ORDER.size()).thenComparing(s -> s));
+            final Set<ResourceLocation> stats = new TreeSet<>(Words.STATS);
             stats.addAll(f.stats().keySet());
             other.ifPresent(o -> stats.addAll(o.stats().keySet()));
             if (other.isPresent() && !stats.isEmpty()) {
@@ -299,19 +294,8 @@ public final class StationScreen {
         int y = from;
         pen.box(269, y, 104, 1, 0xFF454C58);
         y = pen.wrap(Component.translatable("cantrip.station.glyph", Words.name("glyph", glyph)), 269, y + 4, 102, Pen.HEAD);
-        final PairWords words = CantripItems.sentPairs();
-        final Set<ResourceLocation> known = CantripItems.CASTER.get(Minecraft.getInstance().player).known();
-        for (final Codex.GlyphLine l : Codex.glyph(CantripItems.sentParts(), known, glyph)) {
-            y = pen.wrap(Component.translatable("cantrip.station.of", Words.name("gem", l.gem()), l.works(), l.of()), 269, y, 102, Pen.GOOD);
-            for (final Optional<ResourceLocation> cut : l.cuts()) {
-                if (cut.isEmpty()) {
-                    y = pen.wrap(Component.translatable("cantrip.station.not_found"), 274, y, 97, Pen.DIM);
-                    continue;
-                }
-                final MutableComponent does = Component.empty();
-                words.of(cut.get(), glyph).map(Words::pair).orElse(List.of()).forEach(p -> does.append(does.getSiblings().isEmpty() ? "" : "; ").append(p));
-                y = pen.wrap(Component.translatable("cantrip.station.does", Words.name("spell", cut.get()), does), 274, y, 97, Pen.WHITE);
-            }
+        for (final Pages.Line l : Pages.glyph(CantripItems.sentParts(), CantripItems.sentPairs(), CantripItems.CASTER.get(Minecraft.getInstance().player).known(), glyph)) {
+            y = pen.wrap(l.text(), 269 + 5 * l.depth(), y, 102 - 5 * l.depth(), l.tone() == Pages.Tone.GOOD ? Pen.GOOD : l.tone() == Pages.Tone.DIM ? Pen.DIM : Pen.WHITE);
         }
         final MutableComponent faces = Component.empty();
         for (int i = 0; i < staff.faces().size(); i++) {

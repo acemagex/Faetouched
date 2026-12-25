@@ -63,6 +63,7 @@ public final class CantripItems {
     private static SyncChannel<PartsValue> parts;
     private static SyncChannel<PairWords> pairs;
     private static SyncChannel<CurioParts> curios;
+    private static SyncChannel<MadeParts> making;
 
     public static void register(final IEventBus modBus) {
         COMPONENTS.register(modBus);
@@ -82,6 +83,7 @@ public final class CantripItems {
         parts = e.syncChannel(Cantrip.id("parts"), PartsValue.STREAM_CODEC, server -> PartsValue.of(Cantrip.definitions()));
         pairs = e.syncChannel(Cantrip.id("pairs"), PairWords.STREAM_CODEC, server -> PairWords.of(Cantrip.definitions()));
         curios = e.syncChannel(Cantrip.id("curios"), CurioParts.STREAM_CODEC, server -> CurioParts.of(Cantrip.definitions()));
+        making = e.syncChannel(Cantrip.id("making"), MadeParts.STREAM_CODEC, server -> MadeParts.of(Cantrip.definitions()));
         e.describer(STAFF.get(), d -> StaffLines.of(d.value(), parts(d.viewer().map(Player::level).orElse(null))));
         e.describer(CUT_GEM.get(), d -> StaffLines.of(d.value(), parts(d.viewer().map(Player::level).orElse(null))));
     }
@@ -105,6 +107,10 @@ public final class CantripItems {
 
     public static CurioParts sentCurios() {
         return curios.clientValue().orElse(CurioParts.EMPTY);
+    }
+
+    public static MadeParts sentMaking() {
+        return making.clientValue().orElse(MadeParts.EMPTY);
     }
 
     /** The spell a stack is a cut gem of. */

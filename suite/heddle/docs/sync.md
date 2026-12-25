@@ -24,7 +24,7 @@ modBus.addListener(RegisterHeddleEvent.class, e ->
 // on the client (a tooltip):
 DEFINITIONS.clientValue().ifPresent(defs -> ...);
 DEFINITIONS.onClientUpdate(defs -> ...);                   // runs on the client's main thread
-DEFINITIONS.onClientCleared(() -> ...);                    // runs on the client on logout, after every channel is empty
+DEFINITIONS.onClientCleared(() -> ...);                    // runs on the client on logout and at login (a proxy's switch of server says no logout), after every channel is empty
 ```
 
 ## When it is sent

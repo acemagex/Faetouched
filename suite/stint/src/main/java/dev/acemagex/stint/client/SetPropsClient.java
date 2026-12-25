@@ -73,7 +73,11 @@ public final class SetPropsClient implements StepClient<SetProps.Place>, SceneLi
         final boolean mine = mc.player != null && q.record().holders().contains(mc.player.getUUID());
         // 0.3.0: every client draws what is asked (the ideal places), the holder alone gets the picks and the ghost
         if (q.step().state() != StepState.PENDING || q.step().shown().isEmpty()) {
-            if (open.remove(key) != null) HeddleClientApi.scenes().remove(SetPropsPicks.SCENE, q.record().identity());
+            // told for every set_props step of the record in turn: one that is done or not begun leaves another's scene alone
+            final Open held = open.get(key);
+            if (held == null || !held.step.id().equals(q.step().id())) return;
+            open.remove(key);
+            HeddleClientApi.scenes().remove(SetPropsPicks.SCENE, q.record().identity());
             return;
         }
         final Open o = open.computeIfAbsent(key, k -> new Open());
@@ -111,10 +115,12 @@ public final class SetPropsClient implements StepClient<SetProps.Place>, SceneLi
         final List<VeinFaces.FaceRef> faces = new ArrayList<>(VeinFaces.exposed(members, VeinFaces.full(mc.level)));
         faces.sort(Comparator.comparingDouble(f -> new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F).world().distanceToSqr(eye)));
         final List<PickVolume> volumes = new ArrayList<>();
+        // 0.15.0: with sounding, the attack button taps the rock
+        final PickInput input = o.step.shown().map(t -> t.getBoolean("sounding")).orElse(false) ? PickInput.click(PickButton.ATTACK, PickButton.USE) : PickInput.click(PickButton.USE);
         for (final VeinFaces.FaceRef f : faces) {
             if (!o.mine || volumes.size() >= Scene.MAX_PICKS) break;
             volumes.add(new PickVolume(SetPropsPicks.key(f.member(), f.face()), new Anchor.Face(f.pos(), f.face(), 0.5F, 0.5F), PropPose.DEFAULT,
-                    new PickShape.Box(new AABB(0, 0, 0, 1, 1 / 64.0, 1)), PickInput.click(PickButton.USE)));
+                    new PickShape.Box(new AABB(0, 0, 0, 1, 1 / 64.0, 1)), input));
         }
         o.volumes = volumes;
         o.builtAt = eye;
