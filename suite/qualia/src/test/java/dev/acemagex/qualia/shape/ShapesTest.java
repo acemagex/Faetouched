@@ -134,12 +134,54 @@ class ShapesTest {
         assertEquals(2_147_483_646L, Landing.floor(2_147_483_646.9));
     }
 
+    /** A step down leaves noise as large as the numbers it came from: 10.1 - 10 is 0.09999999999999964, 26 ulps under 0.1. */
+    @Test
+    void aDifferenceLandsOnTheNumberItIs() {
+        final Shape s = number("{\"type\":\"number\",\"min\":0,\"max\":100,\"decimals\":1}");
+        assertEquals(0.09999999999999964, 10.1 - 10, "the case the guard is for");
+        assertEquals(1, s.fromNumber(10.1 - 10).getAsInt(), "0.1, not 0.0");
+        final Shape fine = number("{\"type\":\"number\",\"min\":0,\"max\":100000,\"decimals\":4}");
+        for (int v = 999_990_000; v <= 1_000_000_000; v++) {
+            assertEquals(v - 999_990_000, fine.fromNumber(fine.read(v) - 99_999).getAsInt(), "at the widest a number can be: " + v);
+        }
+        assertEquals(0, s.fromNumber(0.09999).getAsInt(), "a number that is really below a step still rounds down");
+    }
+
+    /** What a refusal says is short, however large or small the number it refuses: {@code 1e999999999} in full is a billion digits. */
+    @Test
+    void aRefusedNumberIsNotWrittenOutInFull() {
+        final Shape s = number("{\"type\":\"number\",\"min\":0,\"max\":10,\"decimals\":1}");
+        for (final String n : new String[] {"1e100000", "1e-100000", "-1e100000"}) {
+            final String why = s.parse(new JsonPrimitive(n)).error().orElseThrow().message();
+            assertTrue(why.length() < 200, n + " is refused in " + why.length() + " characters");
+            final String bound = NumberShape.parse(TestQualia.json("{\"min\":" + n + ",\"max\":10}")).error().orElseThrow().message();
+            assertTrue(bound.length() < 200, "a bound of " + n + " is refused in " + bound.length() + " characters");
+        }
+        // few enough digits for Java to try: 1e400000000 written out is 400 million of them, and minutes of work
+        for (final String n : new String[] {"1e400000000", "-1e400000000", "1e11"}) {
+            final var e = org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(2), () -> s.parse(new JsonPrimitive(n)), n + " is refused without being written out");
+            assertTrue(e.error().orElseThrow().message().endsWith(" is too large"), n);
+        }
+        // the largest exponents there are: a nought taken off the end would take the exponent past an int, and Java throws
+        for (final String n : new String[] {"100e2147483647", "-100e2147483647", "10e2147483648"}) {
+            assertTrue(s.parse(new JsonPrimitive(n)).error().orElseThrow().message().endsWith(" is too large"), n);
+            assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":" + n + "}")).error().isPresent(), "a bound of " + n);
+            assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":10,\"decimals\":" + n + "}")).error().isPresent(), n + " decimals");
+        }
+        assertEquals(0, s.parse(new JsonPrimitive("0e400000000")).getOrThrow(), "nought is nought, however it is written");
+        assertEquals("2.55 has more than 1 decimal places", s.parse(new JsonPrimitive(2.55)).error().orElseThrow().message());
+        assertEquals("10.1 is outside 0.0 to 10.0", s.parse(new JsonPrimitive(10.1)).error().orElseThrow().message());
+    }
+
     @Test
     void numberRefusals() {
         assertTrue(NumberShape.parse(TestQualia.json("{\"max\":5}")).error().isPresent(), "min required");
         assertTrue(NumberShape.parse(TestQualia.json("{\"min\":5,\"max\":5}")).error().isPresent(), "min below max");
         assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":5,\"decimals\":5}")).error().isPresent(), "at most 4 decimals");
         assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":5,\"decimals\":1.5}")).error().isPresent(), "decimals is whole");
+        assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":5,\"decimals\":-1}")).error().isPresent(), "no fewer than 0 decimals");
+        assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":5,\"decimals\":4294967298}")).error().isPresent(), "2^32 + 2 decimals are not 2");
+        assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":5,\"decimals\":1e100}")).error().isPresent(), "1e100 decimals are not 0");
         assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0.25,\"max\":5,\"decimals\":1}")).error().isPresent(), "a bound with more places than stored");
         assertTrue(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":1000000,\"decimals\":4}")).error().isPresent(), "stored bounds past an int");
         assertFalse(NumberShape.parse(TestQualia.json("{\"min\":0,\"max\":100000,\"decimals\":4}")).error().isPresent(), "1e9 still fits");
