@@ -38,6 +38,29 @@ public record State(String clock, long at, long looked, long alone, Map<String, 
         return new State(clock, at, looked, alone, now, levels, pools, slots);
     }
 
+    /** The same with one more slot at the end and this in it, after an act: a slot is a layer of a stack. */
+    public State more(final Work work) {
+        return resized(slots.size() + 1).with(slots.size(), Optional.of(work));
+    }
+
+    /** The same without its last slot, after an act. */
+    public State fewer() {
+        return new State(clock, at, looked, 0, seen, levels, pools, slots.subList(0, slots.size() - 1));
+    }
+
+    /** The same as if so many more ticks of its clock had gone by since, with somebody there: to try a station without waiting. */
+    public State older(final long ticks) {
+        return new State(clock, at - ticks, looked - 1, 0, seen, levels, pools, slots);
+    }
+
+    /** The same with so many slots, new ones empty: for a save whose parts do not agree. */
+    public State resized(final int count) {
+        if (count == slots.size()) return this;
+        final List<Optional<Work>> next = new ArrayList<>(slots.subList(0, Math.min(count, slots.size())));
+        while (next.size() < count) next.add(Optional.empty());
+        return new State(clock, at, looked, alone, seen, levels, pools, next);
+    }
+
     State at(final Clock now, final long game) {
         return new State(now.name(), now.now(), game, alone, seen, levels, pools, slots);
     }
