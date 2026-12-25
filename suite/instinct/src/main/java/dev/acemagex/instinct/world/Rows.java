@@ -109,6 +109,7 @@ final class Rows {
         rows.put("crowd", this::crowd);
         rows.put("pack-first", this::packFirst);
         rows.put("pack", this::pack);
+        rows.put("pack-edge", this::packEdge);
         rows.put("pack-still", this::packStill);
         rows.put("way-asked", this::wayAsked);
         rows.put("pack-lost", this::packLost);
@@ -1414,6 +1415,27 @@ final class Rows {
     private void packFirst(final Script s) {
         final Hunt h = new Hunt(s.plot);
         s.run(h::begin).when("all to follow the bear", 60, () -> h.ocelots.stream().allMatch(o -> h.bear.getStringUUID().equals(h.says(o, "leader"))), () -> { });
+    }
+
+    /** One with the edge at their back: every place is on the ground, though a look asks for more ways than it may search. */
+    private void packEdge(final Script s) {
+        final Hunt h = new Hunt(s.plot);
+        final int[] ticks = new int[1];
+        final int[] places = new int[1];
+        s.run(() -> {
+            s.plot.yard(25);
+            h.p = s.plot.join("with the edge behind", 24);
+        }).after(SPARED, h::begin).when("all to hunt", 60, () -> h.ocelots.stream().allMatch(o -> state(o).startsWith("hunt")), () -> { }).when("a hundred ticks", 120, () -> {
+            h.watch();
+            for (final Mob o : h.ocelots) {
+                if (h.says(o, "part").equals("none")) continue;
+                final Vec3 at = life(o).where("place");
+                check(at != null, () -> "it has the part " + h.says(o, "part") + " and no place");
+                check(at.x < s.plot.at(26).x + o.getBbWidth() / 2, () -> "its place is over the edge, at " + at.subtract(s.plot.at(0)));
+                places[0]++;
+            }
+            return ++ticks[0] >= 100;
+        }, () -> check(places[0] > 60, () -> "they had a place only " + places[0] + " times in all: " + s.plot.say()));
     }
 
     /** One that stops in the middle of its bite, its chunk no longer ticking, say, keeps the turn from nobody. */
