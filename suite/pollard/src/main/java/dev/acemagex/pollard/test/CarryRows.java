@@ -33,11 +33,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import org.jetbrains.annotations.Nullable;
 
 /** The rows about a log that somebody carries on a shoulder, 2 blocks long, or pulls by one end, 6 blocks. Test only. */
 final class CarryRows {
@@ -101,20 +104,42 @@ final class CarryRows {
         s.check(log.timber().orElseThrow().turned(wood.toward()).write().equals(wood.write()), when + " it is other wood");
     }
 
+    /** NeoForge's stand-in never mounts anything, so what it rides is told here. */
+    private static final class StandIn extends FakePlayer {
+        @Nullable
+        private Entity rides;
+
+        StandIn(final ServerLevel level, final String name) {
+            super(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
+        }
+
+        @Nullable
+        @Override
+        public Entity getVehicle() {
+            return rides;
+        }
+    }
+
     /** A stand-in with empty hands, sneaking, new each time: some of them die or go. */
     private static final class Mover {
         private final Scene s;
-        private final FakePlayer player;
+        private final StandIn player;
         private final double fast;
 
         Mover(final Scene s, final String name, final Vec3 at, final Direction facing) {
             this.s = s;
-            this.player = new FakePlayer(s.level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
+            this.player = new StandIn(s.level, name);
             player.setGameMode(GameType.SURVIVAL);
             player.setShiftKeyDown(true);
-            player.setOnGround(true);
-            player.moveTo(at.x, at.y, at.z, facing.toYRot(), 0);
+            player.setYRot(facing.toYRot());
+            stand(at);
             this.fast = speed();
+        }
+
+        /** Put there, with ground under them. */
+        void stand(final Vec3 at) {
+            player.moveTo(at);
+            player.setOnGround(true);
         }
 
         double speed() {
@@ -144,13 +169,15 @@ final class CarryRows {
                 return;
             }
             player.moveTo(player.position().add(step));
+            // the game looks for the block under them again
+            player.setOnGround(player.onGround());
             s.later(1, () -> walk(step, ticks - 1, then));
         }
     }
 
     // ---- moved -----------------------------------------------------------------------------------------------------------
 
-    /** With an empty hand a short one is taken up, over the border of a chunk too, and slows whoever carries it; nobody walks into it. Put down where they click it is the same wood along the way they face, and what they hold is not used. A button held down neither puts it down again nor takes it up again. */
+    /** With an empty hand a short one is taken up, over the border of a chunk too, and slows whoever carries it; nobody walks into it. Put down where they click it is the same wood along the way they face, and what they hold is not used. A button held down neither puts it down again nor takes it up again, nor sets down what they hold. */
     private static void shouldered(final Scene s) {
         final Timber wood = stem(SHORT, false);
         final FelledLog log = lay(s, wood, middle(s).add(-10, 0, 0));
@@ -171,8 +198,10 @@ final class CarryRows {
                         "it lies to the " + log.timber().orElseThrow().toward() + ", its middle " + middle(log).subtract(middle(s)) + " from the middle of the floor");
                 s.check(a.player.getMainHandItem().getCount() == 1 && s.level.getBlockState(s.base.offset(8, 0, 3)).isAir(), "the stone in the hand was set down too");
                 s.check(!a.slowed(), "with nothing on the shoulder they are slow");
-                a.holds(ItemStack.EMPTY);
                 s.later(4, () -> {
+                    a.click(s.base.offset(8, -1, 6));
+                    s.check(a.player.getMainHandItem().getCount() == 1 && s.level.getBlockState(s.base.offset(8, 0, 6)).isAir(), "a button held down sets down the stone after the log");
+                    a.holds(ItemStack.EMPTY);
                     a.click(log);
                     s.check(!log.held(), "a button held down takes it up again");
                     s.later(ANOTHER_CLICK, () -> {
@@ -196,7 +225,7 @@ final class CarryRows {
         s.check(log.position().distanceTo(middle(s).add(0, 0, -LONG)) < NEAR, "taken hold of, its far end jumps to " + log.position().subtract(middle(s)));
         a.walk(new Vec3(0, 0, 0.5), 10, () -> {
             s.check(log.position().distanceTo(middle(s).add(0, 0, 5 - LONG)) < NEAR, "5 blocks on, its far end is at " + log.position().subtract(middle(s)));
-            a.player.moveTo(a.player.position().add(0, 1, 0));
+            a.stand(a.player.position().add(0, 1, 0));
             a.walk(new Vec3(0, 0, 0.5), 14, () -> {
                 s.check(log.position().distanceTo(middle(s).add(0, 1, 12 - LONG)) < NEAR, "up a step, its far end is at " + log.position().subtract(middle(s)));
                 timed(log);
@@ -206,7 +235,7 @@ final class CarryRows {
                         "let go it lies to the " + log.timber().orElseThrow().toward() + ", its middle at " + middle(log).subtract(middle(s)));
                 s.check(!a.slowed(), "with nothing to pull they are slow");
                 s.later(ANOTHER_CLICK, () -> {
-                    a.player.moveTo(log.position().add(0, 0, -LONG - Tow.BEHIND));
+                    a.stand(log.position().add(0, 0, -LONG - Tow.BEHIND));
                     a.click(log);
                     s.check(log.held() && log.grip() == Grip.TOP, "it is not pulled by its top but " + log.grip());
                     s.ok();
@@ -237,7 +266,7 @@ final class CarryRows {
                 new Cause("they left", a -> a.player.remove(Entity.RemovalReason.UNLOADED_WITH_PLAYER)),
                 new Cause("they went to another dimension", a -> a.player.setServerLevel(nether)),
                 new Cause("they were put far away", a -> a.player.moveTo(a.player.position().add(12, 0, 0))),
-                new Cause("they mounted", a -> a.player.startRiding(s.pig(s.base.west(3)), true)),
+                new Cause("they mounted", a -> a.player.rides = s.pig(s.base.west(3))),
                 new Cause("they began to glide", a -> a.player.startFallFlying()),
                 new Cause("they only look on", a -> a.player.setGameMode(GameType.SPECTATOR)),
                 new Cause("the server stopped", a -> Carriers.stopping(new ServerStoppingEvent(s.level.getServer()))));
@@ -270,13 +299,17 @@ final class CarryRows {
         });
     }
 
-    /** Beside the abyss a log is put down on the edge, and whoever falls out of the world with one leaves it where they fell from. */
+    /** Beside an abyss with nothing but leaves over it a log is put down on the edge; whoever falls out of the world with one leaves it where they fell from, and one saved in the middle of the fall lies there too. */
     private static void abyss(final Scene s) {
         final int fall = 5;
-        for (final BlockPos p : BlockPos.betweenClosed(s.base.offset(14, 0, -2).atY(s.level.getMinBuildHeight()), s.base.offset(16, -1, 2))) s.level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+        final double off = 0.1;
+        // wider under the floor, which is one block thick here: nothing on the way down is near enough to lie on
+        for (final BlockPos p : BlockPos.betweenClosed(s.base.offset(11, 0, -4).atY(s.level.getMinBuildHeight()), s.base.offset(19, -2, 4))) s.level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        for (final BlockPos p : BlockPos.betweenClosed(s.base.offset(14, -1, -2), s.base.offset(16, -1, 2))) s.level.setBlockAndUpdate(p, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
         final Timber wood = stem(SHORT, false);
         final FelledLog log = lay(s, wood, middle(s).add(10, 0, 0));
-        final Mover a = new Mover(s, "pollard_a", middle(s).add(12, 0, 0), Direction.SOUTH);
+        final Vec3 stood = middle(s).add(12, 0, 0);
+        final Mover a = new Mover(s, "pollard_a", stood, Direction.SOUTH);
         a.click(log);
         s.later(ANOTHER_CLICK, () -> {
             final BlockPos edge = s.base.offset(13, -1, 0);
@@ -288,64 +321,76 @@ final class CarryRows {
             s.check(log.held(), "from the edge it can't be taken up again");
             a.player.setOnGround(false);
             a.player.moveTo(middle(s).add(15, -fall, 0));
-            s.later(1, () -> a.walk(new Vec3(0, -fall, 0), (s.base.getY() - s.level.getMinBuildHeight()) / fall, () -> s.later(20, () -> {
-                s.check(a.player.getY() < s.level.getMinBuildHeight(), "they are still in the world");
-                whole(s, wood, "with its carrier fallen out of the world");
-                final double off = middle(log).distanceTo(middle(s).add(12, 0, 0));
-                s.check(off < 0.1, "it lies " + off + " from where they fell from");
-                s.ok();
-            })));
+            s.later(2, () -> {
+                final FelledLog saved = Logs.FELLED_LOG.get().create(s.level);
+                saved.load(log.saveWithoutId(new CompoundTag()));
+                s.check(log.held() && middle(saved).distanceTo(stood) < off, "saved in the middle of the fall it lies " + middle(saved).subtract(stood) + " from where they fell from");
+                a.walk(new Vec3(0, -fall, 0), (s.base.getY() - s.level.getMinBuildHeight()) / fall, () -> s.later(20, () -> {
+                    s.check(a.player.getY() < s.level.getMinBuildHeight(), "they are still in the world");
+                    whole(s, wood, "with its carrier fallen out of the world");
+                    s.check(middle(log).distanceTo(stood) < off, "it lies " + middle(log).subtract(stood) + " from where they fell from");
+                    s.ok();
+                }));
+            });
         });
     }
 
     // ---- whose it is -----------------------------------------------------------------------------------------------------
 
-    /** What one carries nobody else takes, cuts or chops to pieces, and nobody carries two: a click on another log puts the first on top of it. What somebody works on, what has limbs and what a guard keeps is not taken, and a guard is asked before it is put down. */
+    /** What one carries nobody else takes, cuts or chops to pieces, and nobody carries two: a click on another log puts the first on top of it, and with the button held down that is all. What somebody works on, what has limbs and what a guard keeps is not taken, and a guard is asked before it is put down. */
     private static void contended(final Scene s) {
         final FelledLog one = lay(s, stem(SHORT, false), middle(s));
         final FelledLog two = lay(s, stem(SHORT, false), middle(s).add(4, 0, 0));
         final FelledLog limbed = lay(s, stem(SHORT + 1, true), middle(s).add(-6, 0, 0));
         final Mover a = new Mover(s, "pollard_a", middle(s).add(1, 0, 0), Direction.SOUTH);
         final Mover b = new Mover(s, "pollard_b", middle(s).add(2, 0, 0), Direction.SOUTH);
-        a.click(limbed);
-        s.check(!limbed.held(), "a log with a limb on it is carried");
-        a.click(one);
-        s.later(ANOTHER_CLICK, () -> {
+        steps(s, List.<Runnable>of(() -> {
+            a.click(limbed);
+            s.check(!limbed.held(), "a log with a limb on it is carried");
+        }, () -> {
+            a.click(one);
             b.click(one);
             s.check(one.held() && a.slowed() && !b.slowed(), "somebody else took it off their shoulder");
             b.holds(new ItemStack(Items.IRON_AXE));
-            b.click(one);
-            s.check(StintApi.records(s.level.getServer()).get(TargetIdentity.ofEntity(LogKind.ID, one.getUUID())).isEmpty(), "somebody cuts up what another carries");
             b.player.setGameMode(GameType.CREATIVE);
             b.player.attack(one.getParts()[0]);
             b.player.setGameMode(GameType.SURVIVAL);
             s.check(!one.isRemoved(), "somebody chopped to pieces what another carries");
-            s.later(ANOTHER_CLICK, () -> {
+        }, () -> {
+            b.click(one);
+            s.check(StintApi.records(s.level.getServer()).get(TargetIdentity.ofEntity(LogKind.ID, one.getUUID())).isEmpty(), "somebody cuts up what another carries");
+            a.click(two);
+            s.check(!one.held() && !two.held() && !a.slowed(), "they carry two, or another than before");
+            s.check(Math.abs(one.getY() - two.getY() - 1) < NEAR && s.logs().size() == 3, "put on another it lies " + (one.getY() - two.getY()) + " above it, not 1");
+            s.later(4, () -> {
                 a.click(two);
-                s.check(!one.held() && !two.held() && !a.slowed(), "they carry two, or another than before");
-                s.check(Math.abs(one.getY() - two.getY() - 1) < NEAR && s.logs().size() == 3, "put on another it lies " + (one.getY() - two.getY()) + " above it, not 1");
-                b.click(two);
-                s.later(ANOTHER_CLICK, () -> {
-                    a.click(two);
-                    s.check(!two.held(), "what somebody works on is carried off");
-                    Rows.guarded(true);
-                    a.click(one);
-                    Rows.guarded(false);
-                    s.check(!one.held(), "it is taken where a guard says no");
-                    s.later(ANOTHER_CLICK, () -> {
-                        a.click(one);
-                        s.check(one.held(), "it can't be taken once a guard allows it");
-                        s.later(ANOTHER_CLICK, () -> {
-                            Rows.guarded(true);
-                            a.click(s.base.south(5).below());
-                            Rows.guarded(false);
-                            s.check(one.held(), "it is put down where a guard says no");
-                            s.ok();
-                        });
-                    });
-                });
+                s.check(!two.held(), "a button held down puts one down and takes up the other");
             });
-        });
+        }, () -> b.click(two), () -> {
+            a.click(two);
+            s.check(!two.held(), "what somebody works on is carried off");
+        }, () -> {
+            Rows.guarded(true);
+            a.click(one);
+            Rows.guarded(false);
+            s.check(!one.held(), "it is taken where a guard says no");
+        }, () -> {
+            a.click(one);
+            s.check(one.held(), "it can't be taken once a guard allows it");
+        }, () -> {
+            Rows.guarded(true);
+            a.click(s.base.south(5).below());
+            Rows.guarded(false);
+            s.check(one.held(), "it is put down where a guard says no");
+            s.ok();
+        }).iterator());
+    }
+
+    /** One after the other, so far apart that a click in the next is a new one, also after one more 4 ticks into the last. */
+    private static void steps(final Scene s, final Iterator<Runnable> steps) {
+        if (!steps.hasNext()) return;
+        steps.next().run();
+        s.later(4 + ANOTHER_CLICK, () -> steps(s, steps));
     }
 
     /** Saved while somebody pulls it, it is a log that lies where they are and that nobody holds; and one that goes with its chunk leaves nobody slow. */

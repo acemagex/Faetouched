@@ -4,6 +4,7 @@ import com.dtteam.dynamictrees.entity.FallingTreeEntity;
 import com.dtteam.dynamictrees.model.FallingTreeEntityModel;
 import com.dtteam.dynamictrees.platform.ClientServices;
 import com.dtteam.dynamictrees.registry.DTRegistries;
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.acemagex.pollard.log.FelledLog;
@@ -11,7 +12,6 @@ import dev.acemagex.pollard.log.Grip;
 import dev.acemagex.pollard.rules.Timber;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -41,6 +41,8 @@ final class LogRenderer extends EntityRenderer<FelledLog> {
 
     /** How many ticks it takes from the ground into somebody's hands, and back. */
     private static final double HEAVED = 5;
+    /** Not drawn for so many ticks, it was out of sight. */
+    private static final double UNSEEN = 2;
     /** How far under the eyes a shoulder is. */
     private static final double UNDER_THE_EYES = 0.25;
 
@@ -52,9 +54,11 @@ final class LogRenderer extends EntityRenderer<FelledLog> {
         private boolean held;
         private Lie before;
         private double since;
+        private double seen;
     }
 
-    private final Map<FelledLog, Drawn> models = new WeakHashMap<>();
+    /** By the log itself: one that comes into sight again is another with the same number, and its ticks count from 0. */
+    private final Map<FelledLog, Drawn> models = new MapMaker().weakKeys().makeMap();
 
     LogRenderer(final EntityRendererProvider.Context context) {
         super(context);
@@ -98,16 +102,19 @@ final class LogRenderer extends EntityRenderer<FelledLog> {
         final Minecraft mc = Minecraft.getInstance();
         final boolean own = by == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
         final float yaw = own || !(by instanceof LivingEntity body) ? by.getViewYRot(partialTick) : Mth.rotLerp(partialTick, body.yBodyRotO, body.yBodyRot);
-        return Lie.shoulder(feet, by.getEyeHeight() - UNDER_THE_EYES, yaw, timber, own);
+        // one's own eyes go down slowly when one sneaks, and the log with them
+        final double eyes = own ? mc.gameRenderer.getMainCamera().getPosition().y - feet.y : by.getEyeHeight();
+        return Lie.shoulder(feet, eyes - UNDER_THE_EYES, yaw, timber, own);
     }
 
     /** Taken up or put down, it goes there from where it was last drawn, and does not jump. */
     private static Lie heaved(final Drawn drawn, final boolean held, final Lie lies, final double now) {
         if (drawn.held != held) {
             drawn.held = held;
-            drawn.before = drawn.lies;
+            drawn.before = now - drawn.seen > UNSEEN ? null : drawn.lies;
             drawn.since = now;
         }
+        drawn.seen = now;
         final double share = (now - drawn.since) / HEAVED;
         drawn.lies = drawn.before == null || share >= 1 ? lies : drawn.before.to(lies, Math.max(share, 0));
         return drawn.lies;

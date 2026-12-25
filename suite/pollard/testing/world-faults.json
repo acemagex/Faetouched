@@ -369,7 +369,7 @@
       "key": "pollard/log-lies",
       "row": "pollard-lies",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
-      "from": "if (timber != null) tag.put(WOOD, (held() ? timber.turned(way) : timber).write());",
+      "from": "if (timber != null) tag.put(WOOD, spot.map(Landing.Spot::timber).orElse(timber).write());",
       "to": ""
     },
     {
@@ -577,7 +577,7 @@
       "key": "pollard/saved-it-lies",
       "row": "pollard-kept",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
-      "from": "if (held()) tag.put(\"Pos\", newDoubleList(butt.x, butt.y, butt.z));",
+      "from": "spot.ifPresent(lies -> tag.put(\"Pos\", newDoubleList(lies.at().x, lies.at().y, lies.at().z)));",
       "to": ""
     },
     {

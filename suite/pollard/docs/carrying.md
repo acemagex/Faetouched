@@ -31,18 +31,18 @@ A [felled log](felled-log.md) with no limbs left can be moved by hand. One of 1 
 | Sneak and right-click another log | The same, on top of that log |
 
 - **Room:** it lies along the nearest of the four ways, on top of what is in its way, up to 2 blocks higher, or 2 blocks farther along and 1 to the side. With no room there it stays in their hands, and they are told.
-- **A button held down** counts as one click.
+- **A button held down** counts as one click, also when it comes to another log or a block once the first is put down.
 - **Not taken:** a log with limbs, one that somebody else works on or carries, and one a guard (Heddle's touch guards, breaking) keeps. Before it is put down the guards are asked too (placing). Who worked on it last may take it at once; anybody else once that work is over.
-- **While it is moved** nothing is in its way and it is in nobody's: it goes through blocks and creatures, and can't be clicked, cut or struck. Its other end follows on the ground, up a step of one block, and down slowly.
+- **While it is moved** nothing is in its way and it is in nobody's: it goes through blocks and creatures, and can't be clicked, cut or struck. Its other end follows on the ground, up a step of one block, and down slowly; over an edge with no ground within 3 blocks it sticks out level.
 
 ## None Lost, None Doubled
 
 The log stays the one entity it is, in the level it is in, and only follows whoever holds it. Who that is stands in `log/Carriers` alone and is never saved; no item stands for the log and no copy is made.
 
 - **Let go by itself:** as soon as they die, leave, change the dimension, come more than 8 blocks farther in one tick (a teleport), mount, glide, sleep or only look on, and when its other end would go where nothing is loaded. It then lies where they were, and no guard is asked. With no room at all it lies in the wall; it never turns into wood.
-- **Over the void** nothing would bear it, so nobody can put it down there, and whoever falls in with it leaves it where they last stood.
+- **Over the void** nothing would bear it, and leaves don't either, so nobody can put it down there, and whoever falls in with it leaves it where they last stood.
 - **The server stops:** all are let go before anything is saved.
-- **Saved in the middle,** as at a crash or when its chunk goes, it is written as a log that lies there, held by nobody.
+- **Saved in the middle,** as at a crash or when its chunk goes, it is written as a log that nobody holds and that lies where it would, were it let go then.
 - **The slowness** is a passing modifier of the game (`pollard:carrying`), never saved and gone with the log.
 
 ## The Numbers
@@ -64,7 +64,7 @@ So an oak length 2 blocks long and one thick leaves 80 percent of the speed, and
 
 ## What Players See
 
-`client/Lie` tells where it is drawn, from whoever moves it as they are drawn, so the end they hold neither lags nor shakes. On the right shoulder it lies along the way their body faces; to whoever carries it, it ends a little ahead of their eyes, or it would hide the way. Pulled, one end is in their hands and the other on the ground. Taken up or put down it goes there within 5 ticks.
+`client/Lie` tells where it is drawn, from whoever moves it as they are drawn, so the end they hold neither lags nor shakes; the other goes over 3 ticks to where the server says. On the right shoulder it lies along the way their body faces; to whoever carries it, it ends a little ahead of their eyes, or it would hide the way. Pulled, one end is in their hands and the other on the ground. Taken up or put down it goes there within 5 ticks.
 
 ## What It Costs
 

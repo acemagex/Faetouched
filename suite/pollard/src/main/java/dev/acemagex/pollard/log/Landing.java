@@ -5,6 +5,7 @@ import dev.acemagex.pollard.rules.Timber;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -12,11 +13,17 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
 /**
@@ -89,8 +96,20 @@ public final class Landing {
 
     private static boolean borne(final FelledLog log, final Spot spot) {
         final Vec3 middle = spot.at().relative(spot.timber().toward(), spot.timber().length() / 2.0);
-        final Vec3 bottom = middle.with(Direction.Axis.Y, log.level().getMinBuildHeight() - 1);
-        return middle.y > bottom.y && log.level().clip(new ClipContext(middle, bottom, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, log)).getType() != HitResult.Type.MISS;
+        final double down = middle.y - log.level().getMinBuildHeight();
+        return down > 0 && ground(log, middle, down).isPresent();
+    }
+
+    /** How high the first ground is that lies no farther below this point than that; the point itself when it is inside of something. Leaves are none: a log goes through them. */
+    static OptionalDouble ground(final FelledLog log, final Vec3 from, final double down) {
+        final BlockHitResult hit = log.level().clip(new ClipContext(from, from.add(0, -down, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, log) {
+            @Override
+            public VoxelShape getBlockShape(final BlockState state, final BlockGetter level, final BlockPos at) {
+                return state.is(BlockTags.LEAVES) ? Shapes.empty() : super.getBlockShape(state, level, at);
+            }
+        });
+        if (hit.getType() == HitResult.Type.MISS) return OptionalDouble.empty();
+        return OptionalDouble.of(hit.isInside() ? from.y : hit.getLocation().y);
     }
 
     /** The four ways a log may lie, the one nearest to this first. */

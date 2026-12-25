@@ -61,8 +61,6 @@ public final class FelledLog extends Entity {
     private static final double FASTEST = 2;
     /** Less than this it does not count as falling, or as moved. */
     private static final double A_HAIR = 1e-3;
-    /** A client whose button is held down clicks again every 4 ticks: a click so soon after another is no new one. */
-    private static final int HELD_DOWN = 6;
     /** The game's own allowance between two things that touch: more, and what bears the log would be let through. */
     private static final double TOUCHING = 1e-7;
     /** From how far it is drawn, in blocks, at the game's own distance for entities. */
@@ -78,10 +76,9 @@ public final class FelledLog extends Entity {
     private double falls;
     /** The share of the blows that take it to pieces that it has had, 0 to 1. */
     private double chopped;
-    /** While it is held: where its butt would lie, and which way it would, were it let go now. What is saved of it. */
-    private Vec3 butt = Vec3.ZERO;
-    private Direction way = Direction.NORTH;
-    private long clicked;
+    /** On a client, while it is held: where it goes to, and in how many ticks it is there. */
+    private Vec3 goes = Vec3.ZERO;
+    private int steps;
 
     public FelledLog(final EntityType<? extends FelledLog> type, final Level level) {
         super(type, level);
@@ -117,7 +114,12 @@ public final class FelledLog extends Entity {
     @Override
     public void onSyncedDataUpdated(final EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (HOLDER.equals(key)) for (final Bole bole : boles) bole.blocksBuilding = !held();
+        if (HOLDER.equals(key)) {
+            for (final Bole bole : boles) bole.blocksBuilding = !held();
+            // let go it is where the server says, and not on the way there: it is walked on
+            if (!held() && steps > 0) setPos(goes);
+            steps = 0;
+        }
         if (!TIMBER.equals(key)) return;
         timber = Timber.read(entityData.get(TIMBER)).orElse(null);
         whole = timber == null ? NOWHERE : timber.whole();
@@ -128,10 +130,11 @@ public final class FelledLog extends Entity {
 
     @Override
     protected void addAdditionalSaveData(final CompoundTag tag) {
-        if (timber != null) tag.put(WOOD, (held() ? timber.turned(way) : timber).write());
+        // read back, nobody holds it: so it is written as it would lie, were it let go now, and not where it is held
+        final Optional<Landing.Spot> spot = level().isClientSide || !held() ? Optional.empty() : Carriers.spot(this);
+        if (timber != null) tag.put(WOOD, spot.map(Landing.Spot::timber).orElse(timber).write());
         tag.putDouble(CHOPPED, chopped);
-        // the game has written where it is held; read back, nobody holds it
-        if (held()) tag.put("Pos", newDoubleList(butt.x, butt.y, butt.z));
+        spot.ifPresent(lies -> tag.put("Pos", newDoubleList(lies.at().x, lies.at().y, lies.at().z)));
     }
 
     @Override
@@ -206,17 +209,8 @@ public final class FelledLog extends Entity {
         entityData.set(HOLDER, by.getId());
     }
 
-    /** Whether this click, to take it up or put it down, comes from a button that is still held down after the last one. */
-    boolean clickedAgain() {
-        final long last = clicked;
-        clicked = level().getGameTime();
-        return clicked - last <= HELD_DOWN;
-    }
-
-    /** It is moved along with whoever holds it to here, and let go now it would lie so. */
-    void carry(final Vec3 at, final Vec3 lies, final Direction toward) {
-        butt = lies;
-        way = toward;
+    /** It is moved along with whoever holds it. */
+    void carry(final Vec3 at) {
         // the clients hear of it at once and not only now and then
         if (at.distanceToSqr(position()) > A_HAIR * A_HAIR) hasImpulse = true;
         setPos(at);
@@ -231,6 +225,17 @@ public final class FelledLog extends Entity {
         // it looks at once whether something bears it
         falls = A_HAIR;
         hasImpulse = true;
+    }
+
+    /** While it is held a client moves it there over a few ticks, or its end would jerk each time the server's word comes. */
+    @Override
+    public void lerpTo(final double x, final double y, final double z, final float yaw, final float pitch, final int ticks) {
+        if (!held()) {
+            super.lerpTo(x, y, z, yaw, pitch, ticks);
+            return;
+        }
+        goes = new Vec3(x, y, z);
+        steps = ticks;
     }
 
     // ---- where it lies ---------------------------------------------------------------------------------------------------
@@ -283,7 +288,10 @@ public final class FelledLog extends Entity {
 
     @Override
     public void tick() {
-        if (level().isClientSide) return;
+        if (level().isClientSide) {
+            if (steps > 0) setPos(position().lerp(goes, 1.0 / steps--));
+            return;
+        }
         if (timber == null) {
             discard();
             return;
@@ -359,9 +367,9 @@ public final class FelledLog extends Entity {
     private InteractionResult touched(final Player player, final InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || timber == null) return InteractionResult.PASS;
         final Vec3 on = position().add(whole.getCenter().x, whole.maxY, whole.getCenter().z);
-        if (player instanceof ServerPlayer there) return Carriers.put(there, on) || Carriers.take(this, there) || Handling.begin(this, there) ? InteractionResult.CONSUME : InteractionResult.PASS;
+        if (player instanceof ServerPlayer there) return Carriers.again(there) || Carriers.put(there, on) || Carriers.take(this, there) || Handling.begin(this, there) ? InteractionResult.CONSUME : InteractionResult.PASS;
         final ItemStack held = player.getMainHandItem();
-        return player.isSecondaryUseActive() && (held.isEmpty() || held.is(ItemTags.AXES) || Carriers.moves(player)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        return player.isSecondaryUseActive() && (held.isEmpty() || held.is(ItemTags.AXES) || Carriers.meant(player)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     /** One of the boxes along its stem: what is walked on, looked at, clicked and struck. All of it is the log's. */

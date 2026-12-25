@@ -1,13 +1,16 @@
 package dev.acemagex.pollard.rules;
 
+import java.util.OptionalDouble;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * A log pulled along the ground by one end. Its near end is a little behind whoever pulls it, and its far end comes after as a
- * trailer does, always as far off as the log is long. Never changed: each step of the way makes another.
+ * trailer does. How far off that is never changes, however high it is: were it to swing in as it sinks, it would swing back into
+ * the edge it hangs over and be lifted out again, for ever. Never changed: each tick of the way makes another.
  *
- * @param far    where its far end touches the ground
+ * @param far    where the underside of its far end is
  * @param pull   the level way from there to its near end, one block long
  * @param length how long it is, in blocks
  */
@@ -15,26 +18,44 @@ public record Tow(Vec3 far, Vec3 pull, double length) {
 
     /** How far behind whoever pulls it its near end is. */
     public static final double BEHIND = 0.7;
+    /** How far its far end rises in a tick at most, which is also the highest step it is pulled up; and how far it sinks. */
+    public static final double RISES = 1.1;
+    public static final double SINKS = 0.8;
+    /** Ground so much lower than it and whoever pulls it is too low to sink to: it sticks out over that. */
+    private static final double TOO_LOW = 3;
     private static final double NO_WAY = 1e-3;
+
+    /** What a level tells of the ground. */
+    public interface Ground {
+        /** How high the first ground is that lies no farther below this point than that; the point itself when it is inside of something. */
+        OptionalDouble below(Vec3 from, double down);
+    }
 
     /** Taken hold of where it lies, its far end here and its near end there. */
     public static Tow taken(final Vec3 far, final Vec3 near, final double length) {
         return new Tow(far, near.subtract(far).multiply(1, 0, 1).normalize(), length);
     }
 
-    /** Whoever pulls it stands here now. The far end keeps its height: the ground there is the level's to tell ({@link #on}). */
+    /** With whoever pulls it here, its far end as high as it was. */
     public Tow after(final Vec3 feet) {
         final Vec3 off = feet.subtract(far).multiply(1, 0, 1);
         // right above its far end it points the way it did
         final Vec3 way = off.length() < NO_WAY ? pull : off.normalize();
-        final double rise = Mth.clamp(feet.y - far.y, -length, length);
-        final double reach = Math.sqrt(length * length - rise * rise) + BEHIND;
-        return new Tow(new Vec3(feet.x - way.x * reach, far.y, feet.z - way.z * reach), way, length);
+        final Vec3 end = feet.subtract(way.scale(length + BEHIND));
+        return new Tow(end.with(Direction.Axis.Y, far.y), way, length);
     }
 
-    /** With its far end on ground this high, or as near to it as the log is long. */
-    public Tow on(final double ground, final Vec3 feet) {
-        return new Tow(new Vec3(far.x, Mth.clamp(ground, feet.y - length, feet.y + length), far.z), pull, length);
+    /** A tick later, with whoever pulls it here: its far end lies on what is under it, and goes through what is in its way. */
+    public Tow pulled(final Vec3 feet, final Ground ground) {
+        final Tow next = after(feet);
+        final double y = far.y;
+        final double low = Math.min(y, feet.y);
+        final Vec3 from = next.far.add(0, RISES, 0);
+        final OptionalDouble under = ground.below(from, from.y - low + TOO_LOW);
+        // in the middle of something it rises until it is out of it, or as high as whoever pulls it, and never sinks
+        final double to = under.isEmpty() ? low : under.getAsDouble() < from.y ? under.getAsDouble() : Math.max(y, feet.y);
+        final double high = Mth.clamp(Mth.clamp(to, y - SINKS, y + RISES), feet.y - length, feet.y + length);
+        return new Tow(next.far.with(Direction.Axis.Y, high), next.pull, length);
     }
 
     /** Where its near end would lie, were it let go. */

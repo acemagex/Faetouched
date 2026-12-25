@@ -42,14 +42,14 @@ record Lie(Vec3 butt, Vec3 points) {
         return new Lie(feet.add(0, high + thick, 0).add(right.scale(NECK + thick)).add(ahead.scale(front - log.length())), ahead);
     }
 
-    /** One end in the hands of whoever stands here, the other on the ground there. */
+    /** One end in the hands of whoever stands here, the other towards its place on the ground: it is never drawn longer than it is. */
     static Lie pulled(final Vec3 feet, final Vec3 far, final Timber log, final boolean byButt) {
         final Vec3 off = feet.subtract(far).multiply(1, 0, 1);
         final Vec3 pull = off.lengthSqr() < 1e-6 ? Vec3.atLowerCornerOf(log.toward().getNormal()).scale(byButt ? -1 : 1) : off.normalize();
         final int top = log.length() - 1;
         final Vec3 near = feet.subtract(pull.scale(Tow.BEHIND)).add(0, Math.max(HANDS, log.radius(byButt ? 0 : top) / PIXELS + OFF_THE_GROUND), 0);
-        final double rise = Mth.clamp((near.y - far.y - log.radius(byButt ? top : 0) / PIXELS) / log.length(), -1, 1);
-        final Vec3 up = pull.scale(Math.sqrt(1 - rise * rise)).add(0, rise, 0);
+        final Vec3 way = near.subtract(far.add(0, log.radius(byButt ? top : 0) / PIXELS, 0));
+        final Vec3 up = way.lengthSqr() < 1e-6 ? pull : way.normalize();
         return byButt ? new Lie(near, up.reverse()) : new Lie(near.subtract(up.scale(log.length())), up);
     }
 

@@ -65,18 +65,20 @@ class LieTest {
         assertEquals(0.3, own.butt().add(own.points().scale(2)).subtract(FEET).z, NEAR);
     }
 
-    /** Whichever end is held, that end is at the hands of whoever pulls it and the other on the ground. */
+    /** Whichever end is held, that end is at the hands of whoever pulls it and the other on the ground; up a slope it lies along it. */
     @Test
     void oneEndIsHeldAndTheOtherDrags() {
         final Timber log = stem(6, Direction.EAST);
-        // as far off as it reaches, held a little higher than it lies
-        final double reach = Math.sqrt(36 - 0.3 * 0.3) + Tow.BEHIND;
-        final Vec3 far = FEET.add(0, 0, -reach);
+        final Vec3 far = FEET.add(0, 0, -6 - Tow.BEHIND);
         for (final boolean byButt : new boolean[] {true, false}) {
             final Lie lies = Lie.pulled(FEET, far, log, byButt);
             final Vec3 top = lies.butt().add(lies.points().scale(6));
             near(FEET.add(0, 0.8, -Tow.BEHIND), byButt ? lies.butt() : top);
-            near(far.add(0, 0.5, 0), byButt ? top : lies.butt());
+            // held a little higher than it lies, it reaches not quite so far
+            final Vec3 other = byButt ? top : lies.butt();
+            assertTrue(other.distanceTo(far.add(0, 0.5, 0)) < 0.03, other + ", not at " + far);
+            final Lie slope = Lie.pulled(FEET, far.add(0, -6, 0), log, byButt);
+            assertEquals(1, slope.points().y / slope.points().z, 0.06);
         }
     }
 

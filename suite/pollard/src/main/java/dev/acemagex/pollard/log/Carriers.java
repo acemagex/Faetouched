@@ -1,5 +1,6 @@
 package dev.acemagex.pollard.log;
 
+import com.google.common.collect.MapMaker;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
@@ -26,10 +27,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -39,22 +38,24 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * Whoever moves a trimmed log by hand: a short one on the shoulder, a longer one by one end along the ground. The log stays
  * the one thing it is and is only moved along each tick; who holds it stands here and nowhere else, and is never saved. As
  * soon as they can hold it no longer (dead, gone, in another level, far off at a stroke, riding, gliding), it lies where they
- * were, or where they last stood when there is nothing under them to bear it. Server thread, but for {@link #moves}.
+ * were, or where they last stood when there is nothing under them to bear it. Server thread, but for {@link #clicked} and
+ * {@link #meant}.
  */
 public final class Carriers {
 
     private static final ResourceLocation SLOWED = ResourceLocation.fromNamespaceAndPath(Pollard.MOD_ID, "carrying");
     /** Whoever comes this many blocks farther in one tick did not walk there. */
     private static final double A_STROKE = 8;
-    /** How high a step the far end is pulled up on, and how fast it falls. */
-    private static final double STEP = 1.1;
-    private static final double FALLS = 0.8;
     /** How many blocks of pulling go to one sound. */
     private static final double SCRAPE = 1.5;
     /** The longest log's far end is no farther off than this. */
     private static final double NEAR_BY = 72;
+    /** A client whose button is held down clicks again every 4 ticks: a click so soon after another is no new one. */
+    private static final int HELD_DOWN = 6;
 
     private static final Map<ServerPlayer, Load> LOADS = new IdentityHashMap<>();
+    /** When each player last clicked to move a log, on either side. By the player and not by the log: a button held down may reach another log, or a block, once the first is put down. */
+    private static final Map<Player, Integer> CLICKS = new MapMaker().weakKeys().makeMap();
 
     /** One log in somebody's hands. */
     private static final class Load {
@@ -103,7 +104,7 @@ public final class Carriers {
     static boolean take(final FelledLog log, final ServerPlayer by) {
         final Carrying rules = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(Logs.FELLED_LOG.get()).getData(Logs.CARRYING);
         if (rules == null || log.timber().isEmpty() || !by.isSecondaryUseActive() || !by.getMainHandItem().isEmpty() || !able(by)) return false;
-        if (log.clickedAgain()) return true;
+        remember(by);
         final Timber timber = log.timber().get();
         final Optional<Component> no = timber.limbs().isEmpty() ? Handling.refused(log, by) : Optional.of(Component.translatable("pollard.carry.limbs"));
         if (no.isPresent()) {
@@ -119,6 +120,8 @@ public final class Carriers {
         log.take(by, shoulder ? Grip.SHOULDER : byButt ? Grip.BUTT : Grip.TOP);
         by.getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(new AttributeModifier(SLOWED, rules.load(timber).speed(timber) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         move(load);
+        // let go at once when its other end is where nothing is loaded
+        if (!log.held()) return true;
         sound(log, PollardSounds.HEAVE, by.position());
         by.displayClientMessage(Component.translatable(shoulder ? "pollard.carry.shoulder" : "pollard.carry.drag"), true);
         return true;
@@ -128,7 +131,7 @@ public final class Carriers {
     static boolean put(final ServerPlayer by, final Vec3 there) {
         final Load load = LOADS.get(by);
         if (load == null || !by.isSecondaryUseActive()) return false;
-        if (load.log.clickedAgain()) return true;
+        remember(by);
         final Optional<Landing.Spot> spot = Landing.room(load.log, load.tow == null ? there : load.middle(), load.points(), load.steep());
         final Optional<Component> no = spot.isEmpty() ? Optional.of(Component.translatable("pollard.carry.no_room")) : HeddleApi.actions().mayTouch(
                 new TouchActor.Player(by), by.serverLevel(), BlockPos.containing(spot.get().at()), TouchKind.PLACE, LogKind.ID).reason();
@@ -137,15 +140,22 @@ public final class Carriers {
         return true;
     }
 
-    /** They hold it no longer, whether they mean to or not: it lies where it was, else where they last stood, in the wall if there is no room at all. It never drops as wood, and is never gone. */
+    /** They hold it no longer, whether they mean to or not. It never drops as wood, and is never gone. */
     private static void drop(final Load load) {
         // killed by a command, or gone with its chunk, which has saved it lying
-        if (load.log.isRemoved()) {
-            free(load);
-            return;
-        }
-        lay(load, Landing.room(load.log, load.middle(), load.points(), load.steep()).or(() -> Landing.room(load.log, load.stood, load.points(), 0))
-                .orElseGet(() -> Landing.about(load.log.timber().orElseThrow(), load.stood, Landing.ways(load.points()).findFirst().orElseThrow())));
+        if (load.log.isRemoved()) free(load);
+        else lay(load, spot(load));
+    }
+
+    /** Where it lies when nobody has asked for a place: where it was, else where they last stood, in the wall if there is no room at all. */
+    private static Landing.Spot spot(final Load load) {
+        return Landing.room(load.log, load.middle(), load.points(), load.steep()).or(() -> Landing.room(load.log, load.stood, load.points(), 0))
+                .orElseGet(() -> Landing.about(load.log.timber().orElseThrow(), load.stood, Landing.ways(load.points()).findFirst().orElseThrow()));
+    }
+
+    /** The same for a log that is saved while somebody moves it. */
+    static Optional<Landing.Spot> spot(final FelledLog log) {
+        return LOADS.values().stream().filter(load -> load.log == log).findFirst().map(Carriers::spot);
     }
 
     private static void lay(final Load load, final Landing.Spot spot) {
@@ -185,28 +195,20 @@ public final class Carriers {
         final Vec3 feet = load.by.position();
         if (load.by.onGround()) load.stood = Vec3.atBottomCenterOf(load.by.getOnPos()).with(Direction.Axis.Y, feet.y);
         if (load.tow != null) {
-            final Tow next = load.tow.after(feet);
-            if (!load.log.loaded(new AABB(next.far(), feet))) {
+            if (!load.log.loaded(new AABB(load.tow.after(feet).far(), feet))) {
                 drop(load);
                 return;
             }
+            final Tow next = load.tow.pulled(feet, (from, down) -> Landing.ground(load.log, from, down));
             load.pulled += next.far().distanceTo(load.tow.far());
-            load.tow = next.on(ground(load, next.far(), feet), feet);
+            load.tow = next;
             if (load.pulled > SCRAPE) {
                 load.pulled = 0;
                 sound(load.log, PollardSounds.DRAG, load.tow.far());
             }
         }
         load.was = feet;
-        final Direction way = Landing.ways(load.points()).findFirst().orElseThrow();
-        load.log.carry(load.tow == null ? feet : load.tow.far(), Landing.about(load.log.timber().orElseThrow(), load.middle(), way).at(), way);
-    }
-
-    /** How high the ground is under the far end: up a step, down a little each tick, and through a wall as high as whoever pulls it. */
-    private static double ground(final Load load, final Vec3 far, final Vec3 feet) {
-        final BlockHitResult hit = load.log.level().clip(new ClipContext(far.add(0, STEP, 0), far.add(0, -FALLS, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, load.by));
-        if (hit.getType() == HitResult.Type.MISS) return far.y - FALLS;
-        return hit.isInside() ? feet.y : hit.getLocation().y;
+        load.log.carry(load.tow == null ? feet : load.tow.far());
     }
 
     /** The server stops: all of it is let go before anything is saved. */
@@ -219,7 +221,7 @@ public final class Carriers {
     /** A click on a block, by whoever moves a log and sneaks, is for the log and not for what they hold. On both sides, or the client would set down a block for itself. */
     public static void clicked(final PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != InteractionHand.MAIN_HAND || !event.getEntity().isSecondaryUseActive()) return;
-        if (!(event.getEntity() instanceof ServerPlayer by ? put(by, there(event.getHitVec())) : moves(event.getEntity()))) return;
+        if (!(event.getEntity() instanceof ServerPlayer by ? again(by) || put(by, there(event.getHitVec())) : meant(event.getEntity()))) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
@@ -229,9 +231,28 @@ public final class Carriers {
         return hit.getDirection() == Direction.UP ? hit.getLocation() : Vec3.atBottomCenterOf(hit.getBlockPos().relative(hit.getDirection()));
     }
 
-    /** Whether this player moves a log, on either side. A client looks for it: it is asked only by a click. */
-    static boolean moves(final Player player) {
-        if (player instanceof ServerPlayer by) return LOADS.containsKey(by);
-        return !player.level().getEntitiesOfClass(FelledLog.class, player.getBoundingBox().inflate(NEAR_BY), log -> log.holder() == player).isEmpty();
+    /** On a client: whether this click is for a log that they move. It looks for one, for it is asked only by a click. */
+    static boolean meant(final Player player) {
+        if (again(player)) return true;
+        if (player.level().getEntitiesOfClass(FelledLog.class, player.getBoundingBox().inflate(NEAR_BY), log -> log.holder() == player).isEmpty()) return false;
+        remember(player);
+        return true;
+    }
+
+    /** Whether this click comes from a button that is still held down after one that took a log up or put it down. It is for nothing then. */
+    static boolean again(final Player by) {
+        final Integer last = CLICKS.get(by);
+        if (last == null || now(by) - last > HELD_DOWN) return false;
+        remember(by);
+        return true;
+    }
+
+    private static void remember(final Player by) {
+        CLICKS.put(by, now(by));
+    }
+
+    /** In ticks that go on while the game's own time is frozen. */
+    private static int now(final Player by) {
+        return by.getServer() == null ? by.tickCount : by.getServer().getTickCount();
     }
 }
