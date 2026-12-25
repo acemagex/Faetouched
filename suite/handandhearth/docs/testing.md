@@ -113,7 +113,7 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Helve and Hand and Hearth jars, `--jvm-prop heddle.test=true` and `--commands suite/handandhearth/testing/world.json --then suite/handandhearth/testing/world-again.json` runs every row, the last on the same world started again.
-- The row `scripted` needs KubeJS and Rhino from the pack, so it is in a list of its own: the same run with their two jars beside, `--overlay suite/handandhearth/testing/scripts` and `--commands suite/handandhearth/testing/world-scripts.json`. It checks that a script's rack, heap, bench, tub and wheel are there as it made them, and take and finish work. KubeJS brings the mod `betteradvancedtooltips` inside its own jar. A run that fails the check "Only the given mods are loaded" for that mod alone ends with exit code 1 though its row passed: the row's own line judges it.
+- The row `scripted` needs KubeJS and Rhino from the pack, so it is in a list of its own: the same run with their two jars beside, `--overlay suite/handandhearth/testing/scripts` and `--commands suite/handandhearth/testing/world-scripts.json`. It checks that a script's rack, heap, bench, tub and wheel are there as it made them, and take and finish work.
 - `node tools/suite.js world-faults --mod handandhearth` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server

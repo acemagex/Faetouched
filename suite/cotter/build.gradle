@@ -1,20 +1,45 @@
-// Cotter: requires Heddle and may name only its api package (tools/suite.js check enforces it on the built classes).
+// Cotter: requires Heddle and may name only its api package (tools/suite.js check enforces it on the built classes); and
+// Create, which it stands beside: compiled against and never shipped, so no unit test may load a class of it.
 // Shared settings are in suite/build.gradle; this file holds only what is Cotter's own.
 
 // Plain Java tests (no game): run by every build. They get the mod's own classpath.
 configurations {
+    createShell { transitive = false }
     testCompileClasspath.extendsFrom compileClasspath
     testRuntimeClasspath.extendsFrom runtimeClasspath
 }
 
+// Create carries Flywheel, Ponder and Registrate as nested jars, which its own signatures name: extracted for compileOnly.
+def createInside = layout.buildDirectory.dir('create-inside')
+def unpackCreate = tasks.register('unpackCreate', Sync) {
+    from(zipTree(provider { configurations.createShell.singleFile })) {
+        include 'META-INF/jarjar/*.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into createInside
+}
+
+// Create's jar where tools/suite.js check looks up what the patches aim at (tools/suite-patches.js).
+def patched = tasks.register('patched', Sync) {
+    from(configurations.createShell) { rename { 'create.jar' } }
+    into layout.buildDirectory.dir('patched')
+}
+tasks.named('jar') { dependsOn patched }
+
 dependencies {
     implementation project(':heddle')
+    createShell modDep('createJar', create_modrinth_coord)
+    compileOnly modDep('createJar', create_modrinth_coord)
+    compileOnly fileTree(createInside) { include '*.jar'; builtBy unpackCreate }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+    // the tests run in build/test-run, not here: they read the mod's own file by this
+    systemProperty 'cotter.pipe_ends', file('src/main/resources/data/cotter/cotter/pipe_ends/settings.json').absolutePath
     testLogging {
         events 'failed'
         exceptionFormat 'full'

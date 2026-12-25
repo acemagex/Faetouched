@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip tag file",
-  "description": "A tag: data/<namespace>/cantrip/tag/<path>.json. One name a spell can carry, with the kind that says what it is for (suite/cantrip/docs/data-formats.md). Every element needs a tag of kind element under its own ID, and every Kind, Type and Species one of kind creature_kind, creature_type or species.",
+  "description": "A tag: data/<namespace>/cantrip/tag/<path>.json. One name a spell can carry, with the kind that says what it is for (suite/cantrip/docs/data-formats-spells.md). Every element needs a tag of kind element under its own ID, and every Kind, Type and Species one of kind creature_kind, creature_type or species.",
   "type": "object",
   "required": ["format", "kind"],
   "additionalProperties": false,

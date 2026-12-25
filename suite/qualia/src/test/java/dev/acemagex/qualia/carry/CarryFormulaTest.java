@@ -13,6 +13,7 @@ import dev.acemagex.qualia.TestQualia;
 import dev.acemagex.qualia.api.Carrier;
 import dev.acemagex.qualia.api.Portion;
 import dev.acemagex.qualia.api.Quale;
+import dev.acemagex.qualia.api.Shape;
 import dev.acemagex.qualia.quale.QualeSet;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -174,6 +175,22 @@ class CarryFormulaTest {
         u.number = 3.79;
         through.run(List.of(), List.of(out), u, (e, w) -> { });
         assertEquals(22, out.get("p:grit"), "the number is landed, then put through \"through\"");
+    }
+
+    /** Every stored value of a number through a step down, both ways a file writes one, is exactly that step lower. */
+    @Test
+    void aStepDownLandsOnTheStepBelow() {
+        final Shape grit = QUALIA.get(TestQualia.id("p:grit")).orElseThrow().shape();
+        final Shape fine = TestQualia.quale("p:fine", "{\"format\":1,\"shape\":{\"type\":\"number\",\"min\":0,\"max\":100,\"decimals\":2},\"carriers\":[\"item\"]}").shape();
+        for (int down = 1; down < 10; down++) {
+            final Through offset = Through.read(JsonParser.parseString("{\"offset\":-" + down + "}")).getOrThrow();
+            final Through line = Through.read(JsonParser.parseString("{\"points\":[[" + down + ",0],[100," + (100 - down) + "]]}")).getOrThrow();
+            for (int v = down * 10; v <= grit.max(); v++) assertEquals(v - down * 10, offset.apply(grit, v), grit.read(v) + " less " + down);
+            for (int v = down * 100; v <= fine.max(); v++) {
+                assertEquals(v - down * 100, offset.apply(fine, v), fine.read(v) + " less " + down);
+                assertEquals(v - down * 100, line.apply(fine, v), fine.read(v) + " on a line " + down + " lower");
+            }
+        }
     }
 
     @Test
