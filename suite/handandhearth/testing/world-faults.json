@@ -522,7 +522,7 @@
       "row": "handandhearth-unloads",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
       "from": "on the server's thread\n        settle();",
-      "to": "on the server's thread"
+      "to": "on the server's thread\n        if (state == null || state.looked() == level.getGameTime()) settle();"
     },
     {
       "name": "a surface fills up in order",
