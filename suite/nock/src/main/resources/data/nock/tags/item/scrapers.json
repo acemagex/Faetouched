@@ -1,0 +1,9 @@
+{
+  "values": [
+    "nock:drawknife",
+    {
+      "id": "#c:tools/knife",
+      "required": false
+    }
+  ]
+}
