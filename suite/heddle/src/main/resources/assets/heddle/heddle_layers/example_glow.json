@@ -1,0 +1,14 @@
+{
+  "note": "Example, not final art: a soft light. Make a layer from it with \"from\": \"heddle:example_glow\".",
+  "sprite": "minecraft:glow",
+  "burst": 1,
+  "life": 6,
+  "size": [
+    0.6,
+    1.4
+  ],
+  "opacity": [
+    0.8,
+    0
+  ]
+}

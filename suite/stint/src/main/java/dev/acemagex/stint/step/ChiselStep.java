@@ -89,6 +89,12 @@ public final class ChiselStep implements StepType<ChiselStep.Settings, ChiselSte
             return Tracing.layout(paths(), spacing);
         }
 
+        /** 0.14.0: the same line, cut as far, its workpiece put down elsewhere. */
+        State moved(final net.minecraft.core.Vec3i by) {
+            return new State(Line.moved(points, by), counts, faces, spacing, cut, clicks,
+                    spreads.stream().map(s -> new Spread(s.number(), s.start(), s.at().add(by.getX(), by.getY(), by.getZ()), s.runs())).toList());
+        }
+
         /** The share of the line cut; 0 with no line. */
         public double share() {
             return counts.isEmpty() ? 0 : Tracing.coverage(layout(), BitSet.valueOf(cut));
@@ -163,6 +169,11 @@ public final class ChiselStep implements StepType<ChiselStep.Settings, ChiselSte
     @Override
     public StepFormat<State> state() {
         return STATE;
+    }
+
+    @Override
+    public Optional<State> moved(final Settings settings, final State state, final net.minecraft.core.Vec3i by) {
+        return Optional.of(state.moved(by));
     }
 
     @Override

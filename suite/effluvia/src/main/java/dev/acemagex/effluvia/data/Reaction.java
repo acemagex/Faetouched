@@ -1,7 +1,9 @@
 package dev.acemagex.effluvia.data;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * One reaction, from {@code data/<namespace>/effluvia/reaction/<path>.json}.
@@ -20,18 +22,55 @@ import java.util.Map;
  * @param skipUltrawarm whether it never fires in an ultrawarm dimension
  * @param vibration     the game event sculk hears; null for the one its result implies (none beside an explosion), {@link #SILENT} for none
  * @param bleachRadius  the radius of the sphere in which a firing bleaches blocks, never block entities, or 0
+ * @param rig           how the test rig shows the rule, or null: the engine never reads it
  */
 public record Reaction(String id, int order, String gas, List<Partner> with, List<Condition> when, int minLayers, double chance,
                        int consume, int consumeOther, Result result, Burst burst, boolean skipUltrawarm, String vibration,
-                       int bleachRadius) {
+                       int bleachRadius, Rig rig) {
 
     /** {@link #consume}: every layer in the cell. */
     public static final int ALL = -1;
     public static final String SILENT = "";
+    /** Vanilla crops grow only in this much light, so a rule beside a darker one would tick it for nothing. */
+    public static final int LIGHT_TO_GROW = 9;
 
     public Reaction {
         with = List.copyOf(with);
         when = List.copyOf(when);
+    }
+
+    /** A rule the test rig is told nothing about. */
+    public Reaction(final String id, final int order, final String gas, final List<Partner> with, final List<Condition> when, final int minLayers,
+                    final double chance, final int consume, final int consumeOther, final Result result, final Burst burst,
+                    final boolean skipUltrawarm, final String vibration, final int bleachRadius) {
+        this(id, order, gas, with, when, minLayers, chance, consume, consumeOther, result, burst, skipUltrawarm, vibration, bleachRadius, null);
+    }
+
+    /**
+     * What stands in for the partner in the test rig, and what its sign says.
+     *
+     * @param partner a gas, or one block or fluid by its id; null where the rule needs none or its own first partner will do
+     * @param floor   the block under the partner, or null for the rig's own
+     * @param layers  the layers of a partner gas, or 0 for as many as lie still
+     * @param cells   how many cells of the reacting gas come to the partner, one after another
+     * @param expect  what should be seen, or null for a line made from the rule
+     */
+    public record Rig(Partner partner, String floor, int layers, int cells, String expect) {
+    }
+
+    /** Every gas the rule names. */
+    public Set<String> gases() {
+        final Set<String> named = new HashSet<>();
+        named.add(gas);
+        with.forEach(p -> {
+            if (p instanceof final OfGas g) {
+                named.add(g.gas);
+            }
+        });
+        if (result instanceof final MakeGas g) {
+            named.add(g.gas);
+        }
+        return named;
     }
 
     /** What a neighbour can be asked to be. A {@code ref} is an id, or a tag with its {@code #}. */

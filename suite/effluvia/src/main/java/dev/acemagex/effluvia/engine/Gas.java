@@ -45,7 +45,7 @@ public record Gas(String key, boolean rising, int density, int interval, double 
         return c == WORLD_TOP ? worldTop : c;
     }
 
-    boolean settles() {
+    public boolean settles() {
         return settleAfter > 0;
     }
 }

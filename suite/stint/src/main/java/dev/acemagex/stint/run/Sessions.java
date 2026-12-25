@@ -8,6 +8,7 @@ import dev.acemagex.heddle.api.ActivityRules;
 import dev.acemagex.heddle.api.BeginRequest;
 import dev.acemagex.heddle.api.Begun;
 import dev.acemagex.heddle.api.Claims;
+import dev.acemagex.heddle.api.GameCauses;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.Keep;
 import dev.acemagex.heddle.api.TargetId;
@@ -17,6 +18,8 @@ import dev.acemagex.heddle.api.TouchOrigin;
 import dev.acemagex.heddle.api.TouchQuery;
 import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.heddle.api.WhenOutranked;
+import dev.acemagex.stint.data.Defs.SessionDef;
+import dev.acemagex.stint.data.Defs.TargetFile;
 import dev.acemagex.stint.record.Rec;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -152,13 +155,20 @@ public final class Sessions {
             return Optional.empty();
         }
         final Optional<ActivityAnchor> anchor = anchor(r);
-        BeginRequest req = BeginRequest.of(kind, r.identity().asKey());
-        if (anchor.isPresent()) req = req.anchor(anchor.get());
-        final Begun b = HeddleApi.activities().begin(p, req);
+        final Begun b = HeddleApi.activities().begin(p, request(kind, r.identity().asKey(), anchor, engine.data().target(r.file).map(TargetFile::session).orElse(SessionDef.DEFAULT)));
         if (b instanceof Begun.Refused no) return Optional.of(no.reason());
         if (b instanceof Begun.Started s) s.activity().touch();
         if (b instanceof Begun.AlreadyRunning a) a.activity().touch();
         return Optional.empty();
+    }
+
+    /** 0.14.0: a session with its target's own idle time and distance where the file sets them. A live session has no idle time. */
+    static BeginRequest request(final ResourceLocation kind, final String key, final Optional<ActivityAnchor> anchor, final SessionDef own) {
+        BeginRequest req = BeginRequest.of(kind, key);
+        if (anchor.isPresent()) req = req.anchor(anchor.get());
+        if (own.idleTicks().isPresent() && !kind.equals(LIVE)) req = req.idleTicks(own.idleTicks().getAsInt());
+        if (own.maxDistance().isPresent()) req = req.maxDistance(own.maxDistance().getAsDouble());
+        return req;
     }
 
     /**
@@ -226,7 +236,9 @@ public final class Sessions {
     /**
      * Stint's touch guard. At a member of a block record (any state): a game break by a player is refused unless the
      * player is in creative (the author's C20: "A player in creative mode may break a vein block by hand."), an
-     * explosion is refused, and a suite break other than Stint's own harvest is refused. At a held record's member,
+     * explosion is refused, and a suite break other than Stint's own harvest is refused; a workpiece whose stint was reset
+     * is open to all three, and one nobody is at to a player (0.14.0); a station ({@link Engine#station}) is open to the
+     * player at it, and to any player once nobody is (0.14.0). At a held record's member,
      * another player's interaction is refused. Everything else passes (a zone is watched, not defended).
      */
     public Verdict guard(final TouchQuery q) {
@@ -241,7 +253,23 @@ public final class Sessions {
                     && holds(player.get(), r.get())) {
                 return Verdict.yes();
             }
-            if (player.isPresent() && player.get().isCreative() && q.origin() == TouchOrigin.GAME) {
+            if (player.isPresent() && player.get().isCreative() && q.origin() == TouchOrigin.GAME && q.asker().equals(GameCauses.BREAK)) {
+                engine.recheckAt(q.level(), q.pos());
+                return Verdict.yes();
+            }
+            // 0.14.0: a reset leaves a vein as shut as before, but a workpiece with no stint under way is its owner's to break or take
+            if (!engine.underWay(q.level(), q.pos()) && dev.acemagex.stint.work.Workpiece.is(q.level().getBlockState(q.pos()))) {
+                engine.recheckAt(q.level(), q.pos());
+                return Verdict.yes();
+            }
+            // ... and one in work gives itself back as it stands, so a player may break it once nobody is at it, or lift it
+            if (player.isPresent() && q.asker().equals(GameCauses.BREAK) && engine.mayBreakPiece(r.get(), q.level(), q.pos())) {
+                engine.recheckAt(q.level(), q.pos());
+                return Verdict.yes();
+            }
+            // ... and a station is broken by hand by whoever is at it, or by anyone once nobody is; what was laid in lies there
+            final boolean free = player.isPresent() && (holders(r.get()).isEmpty() || holds(player.get(), r.get()));
+            if (free && q.asker().equals(GameCauses.BREAK) && engine.station(r.get()) && !dev.acemagex.stint.work.Workpiece.is(q.level().getBlockState(q.pos()))) {
                 engine.recheckAt(q.level(), q.pos());
                 return Verdict.yes();
             }

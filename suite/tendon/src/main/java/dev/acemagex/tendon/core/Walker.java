@@ -17,7 +17,7 @@ public final class Walker {
 
     static final double EASE = 10;
     private static final double EASE_IN_AIR = 40;
-    /** The eased body never trails further than this: one block, the tallest step a creature walks up. */
+    /** The eased body never trails further than this: one block, the tallest step a creature of its normal size walks up. */
     static final double MOST_EASE = 1;
     /** The body sinks in time for a foot to land and comes up again slowly: late down leaves the foot hanging, quick up is a hop. */
     private static final double SINK = 16;
@@ -55,7 +55,7 @@ public final class Walker {
     private static final double HIGH = 0.35;
     private static final double GAP = 0.5;
     private static final double JUMP = 4;
-    /** How far above and below the creature's feet the ground is looked for. */
+    /** How far above and below the creature's feet the ground is looked for, at its normal size. */
     static final double UP = 1.25;
     static final double DOWN = 1.75;
 
@@ -168,6 +168,13 @@ public final class Walker {
      */
     public Pose step(final Pose pose, final Moment now, final Ground ground) {
         if (now.time == lastTime && answer != null) return answer;
+        size = now.frame.transformDirection(new Vector3d(0, 1, 0)).length();
+        if (size < 1e-4) {
+            // scaled to nothing by its clip there is nothing to fit, and it starts afresh when there is
+            lastTime = Double.NaN;
+            weight = 0;
+            return pose;
+        }
         final double passed = now.time - lastTime;
         final boolean fresh = !(passed > 0 && passed <= GAP) || lastPosition.distance(now.position) > JUMP;
         final double dt = fresh ? 0 : passed;
@@ -186,7 +193,7 @@ public final class Walker {
         easing = Math.clamp(easing + (now.ridden ? -FADE : FADE) * dt, 0, 1);
         // stiffer the longer it falls, so a long drop is not trailed a block behind and then caught up with at a jerk
         rise.ramp(y, dt, EASE + (EASE_IN_AIR - EASE) * Math.min(1, airborne / AIRBORNE));
-        rise.hold(y, MOST_EASE);
+        rise.hold(y, MOST_EASE * size);
         if (fresh) moved.zero();
         else moved.set(now.position).sub(lastPosition);
         lastTime = now.time;
@@ -200,7 +207,6 @@ public final class Walker {
     }
 
     private void fit(final Pose pose, final Moment now, final Ground ground, final boolean fresh, final double dt, final double w, final double eased) {
-        size = now.frame.transformDirection(new Vector3d(0, 1, 0)).length();
         final double y = now.position.y;
         final double base = onFour(pose, now, ground, fresh, dt, w, eased);
         final List<Rig.Leg> legs = rig.legs;
@@ -406,8 +412,8 @@ public final class Walker {
         h.elbow = Math.toDegrees(new Vector3d(elbow).sub(pose.pivot(l.upper(), new Vector3d())).angle(pose.pivot(l.end(), new Vector3d()).sub(elbow)));
     }
 
-    private static double under(final Ground ground, final Moment now, final double x, final double z) {
-        return ground.top(x, z, now.position.y + UP, now.position.y - DOWN);
+    private double under(final Ground ground, final Moment now, final double x, final double z) {
+        return ground.top(x, z, now.position.y + UP * size, now.position.y - DOWN * size);
     }
 
     /** {@code asked}, as long as it is well within {@code most}; nearer to it, ever less of it, and never all. */
@@ -486,8 +492,8 @@ public final class Walker {
     private double under(final Rig.Leg leg, final Moment now, final Ground ground, final double x, final double z) {
         // around the creature's own height on two feet, and around the ground line on four, whose ends are far above and below it
         final double about = now.position.y + (four > 0 ? (slope.at(x, z) - now.position.y) * four : 0);
-        final double highest = about + UP;
-        final double lowest = about - DOWN;
+        final double highest = about + UP * size;
+        final double lowest = about - DOWN * size;
         double best = ground.top(x, z, highest, lowest);
         if (!now.fine || leg.toe() == leg.heel() && leg.width() == 0) return best;
         final double middle = leg.limb().tip().z;

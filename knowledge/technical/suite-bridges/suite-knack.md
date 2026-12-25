@@ -1,6 +1,6 @@
 ---
 title: "Knack (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo."
+summary: "Faetouched pack integration notes for Knack (0.4.3): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo."
 kind: reference
 status: active
 updated: 2026-12-20
@@ -13,7 +13,7 @@ depends_on:
 
 # Knack (Pack Integration)
 
-Knack (`knack`, package `dev.acemagex.knack`, version `0.4.1`, requiring Heddle `>= 0.21.0`) supplies data-driven tool abilities with unused-right-click activation, player-bound runs/cooldowns, and non-breaking durability costs.
+Knack (`knack`, package `dev.acemagex.knack`, version `0.4.3`, requiring Heddle `>= 0.21.0`) supplies data-driven tool abilities with unused-right-click activation, player-bound runs/cooldowns, and non-breaking durability costs.
 
 > **Canonical standalone technical docs:** [suite/knack/docs/index.md](../../../suite/knack/docs/index.md) ([README](../../../suite/knack/README.md)).
 > **Historical Phase 2a paper contract & build diary:** [archive/apis/suite-knack-legacy.md](../../archive/apis/suite-knack-legacy.md) and [archive/suite-v1-mods/knack.md](../../archive/suite-v1-mods/knack.md).

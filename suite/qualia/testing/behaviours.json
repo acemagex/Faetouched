@@ -3,6 +3,7 @@
     {"name":"describer","says":"a stack's qualia and a fluid's come through Heddle's describers as the tooltip writes them","file":"qualia/src/main/java/dev/acemagex/qualia/display/QualiaDescriber.java"},
     {"name":"gas","says":"a gas's qualia go into a tank and out again with their fraction, and a rule reads them off the gas","file":"qualia/src/main/java/dev/acemagex/qualia/gas/Grades.java"},
     {"name":"effect-follows","says":"a mob's attribute follows its quale up, down and away","file":"qualia/src/main/java/dev/acemagex/qualia/effect/Effects.java"},
-    {"name":"conversion-keeps","says":"a mob that turns into another keeps its values","file":"qualia/src/main/java/dev/acemagex/qualia/life/Life.java"}
+    {"name":"conversion-keeps","says":"a mob that turns into another keeps its values","file":"qualia/src/main/java/dev/acemagex/qualia/life/Life.java"},
+    {"name":"inline-tag","says":"a tag named in a file's own predicate is known at a server's first start","file":"qualia/src/main/java/dev/acemagex/qualia/Qualia.java"}
   ]
 }

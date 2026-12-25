@@ -13,5 +13,9 @@
   "result": {
     "block": "minecraft:ice",
     "at": "partner"
+  },
+  "rig": {
+    "fluid": "minecraft:water",
+    "expect": "the water should freeze into ice; 6 layers of rime stay"
   }
 }
