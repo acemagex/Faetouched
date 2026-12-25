@@ -431,6 +431,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
     },
     {
+      "name": "summon-file",
+      "says": "where there is one way only, whoever is called in comes along it, one before the other",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
       "name": "summon-unseen",
       "says": "whoever is called in comes out of sight where there is such a place",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
@@ -451,8 +456,13 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
     },
     {
+      "name": "summon-kept",
+      "says": "one that was called in and that a player named stays for good",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
       "name": "summon-unload",
-      "says": "whoever was called in does not come back with its land",
+      "says": "whoever was called in does not come back with its land, and leaves no seat taken",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
     },
     {

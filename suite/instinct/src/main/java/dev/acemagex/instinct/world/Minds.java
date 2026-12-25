@@ -80,7 +80,9 @@ public final class Minds {
         });
         // who was called in does not come back with its land: whoever called it may call again
         bus.addListener(EventPriority.HIGHEST, false, EntityJoinLevelEvent.class, e -> {
-            if (e.loadedFromDisk() && e.getEntity().hasData(kept) && e.getEntity().getData(kept).summoner != null) e.setCanceled(true);
+            if (!e.loadedFromDisk() || !e.getEntity().hasData(kept) || e.getEntity().getData(kept).summoner == null) return;
+            e.getEntity().discard(); // out of its seat too: what it rode counts it as a rider already
+            e.setCanceled(true);
         });
         bus.addListener(EventPriority.LOWEST, false, EntityJoinLevelEvent.class, e -> {
             if (e.getEntity() instanceof Mob mob && !e.getLevel().isClientSide()) join(mob);
@@ -110,7 +112,9 @@ public final class Minds {
         bus.addListener(EntityTickEvent.Post.class, e -> {
             Look.lay(e.getEntity(), looks); // on both sides
             final Life life = e.getEntity().level().isClientSide() ? null : of(e.getEntity());
-            if (life != null) life.moved();
+            if (life == null) return;
+            life.moved();
+            Summons.go(life);
         });
         bus.addListener(EntityMountEvent.class, Minds.this::onMount);
         // the game saves what a player rides with them, and takes it out of the world as they leave

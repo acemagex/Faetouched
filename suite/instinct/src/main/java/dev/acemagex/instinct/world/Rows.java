@@ -30,6 +30,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -239,6 +240,8 @@ final class Rows {
         final List<ChunkPos> chunks = new ArrayList<>();
         final List<StandIn> players = new ArrayList<>();
         final List<Mob> mobs = new ArrayList<>();
+        /** Creatures hunt each for itself until it is over. */
+        private boolean apart;
 
         Plot(final ServerLevel level) {
             this.level = level;
@@ -320,6 +323,12 @@ final class Rows {
             players.clear();
             for (final Mob m : mobs) if (level.getEntity(m.getUUID()) instanceof Entity e) e.discard();
             force(false);
+            if (apart) minds.groups(true);
+        }
+
+        void apart() {
+            apart = true;
+            minds.groups(false);
         }
     }
 
@@ -1997,16 +2006,19 @@ final class Rows {
         }).when("all of them to hunt", 40, () -> c.came.stream().allMatch(o -> state(o).startsWith("hunt") || state(o).equals("bite")), () -> { });
     }
 
-    /** Nobody comes through a wall, over an edge or right beside a player: with no such place the call is over, and nobody came. */
+    /**
+     * Nobody comes through a wall, over an edge or right beside a player: with no such place the call is over, and nobody came.
+     * Where one way or two are free they all come along these, one before the other.
+     */
     private void summonNot(final Script s) {
         final Plot plot = s.plot;
         final Calling c = new Calling(plot);
         final ResourceLocation file = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/polar_bear.tree.json");
         s.run(() -> {
             plot.fill(3, 3, 1, 4, Blocks.STONE); // behind it, nearer than anyone comes
-            // five blocks wide: on the whole strip a way aslant is long enough, and ends far enough from the player
+            // three blocks wide: on the whole strip a way aslant is long enough, and ends far enough from the player
             for (final BlockPos b : BlockPos.betweenClosed(plot.origin, plot.origin.offset(LONG - 1, 0, WIDE - 1))) {
-                if (Math.abs(b.getZ() - plot.origin.getZ() - WIDE / 2) > 2) plot.level.setBlock(b, Blocks.AIR.defaultBlockState(), 2);
+                if (Math.abs(b.getZ() - plot.origin.getZ() - WIDE / 2) > 1) plot.level.setBlock(b, Blocks.AIR.defaultBlockState(), 2);
             }
             c.begin(8, 18);
             c.call();
@@ -2014,7 +2026,7 @@ final class Rows {
             look(plot, c.p, 38);
             c.call();
         }).when("another call to be over", 120, c::over, () -> {
-            check(!c.came.isEmpty(), () -> "nobody came though the way is free: " + plot.say());
+            check(c.came.size() == 3, () -> c.came.size() + " came though the way is free, and three were called: " + plot.say());
             final Map<ResourceLocation, String> were = minds.trees.files;
             final List<String> told = minds.trees.take(with(were, file, were.get(file).replace("minecraft:ocelot", "minecraft:no_such_creature")));
             minds.trees.take(were);
@@ -2039,7 +2051,7 @@ final class Rows {
                 .after(65, c::call).when("another call to be over", 120, c::over, () -> check(c.came.isEmpty(), () -> c.came.size() + " more came: " + plot.say()));
     }
 
-    /** They come up out of sight where they can. */
+    /** They come up out of sight where they can: of whoever has turned round since the call began. */
     private void summonUnseen(final Script s) {
         final Plot plot = s.plot;
         final Calling c = new Calling(plot);
@@ -2050,8 +2062,9 @@ final class Rows {
             c.begin(20, 36);
             c.call();
         }).when("the first two to come", 120, () -> {
-            c.p.player.setYRot(90);
-            c.p.player.setYHeadRot(90);
+            final int yaw = c.began < 0 || c.now - c.began < 18 ? -90 : 90; // turns to it when every way has been looked along
+            c.p.player.setYRot(yaw);
+            c.p.player.setYHeadRot(yaw);
             c.p.player.setXRot(0);
             c.over();
             return c.came.size() >= 2;
@@ -2060,7 +2073,7 @@ final class Rows {
         });
     }
 
-    /** They stay as long as it lives, and as long as they hunt. After that they leave: sooner where no player sees it, and one that came by itself stays. */
+    /** They stay as long as it lives, and as long as they hunt. After that they leave, in a group or not: sooner where no player sees it, and one that came by itself stays. */
     private void summonLeaves(final Script s) {
         final Plot plot = s.plot;
         final Calling c = new Calling(plot);
@@ -2088,27 +2101,40 @@ final class Rows {
         }).after(95, () -> {
             check(c.came.get(0).isRemoved(), () -> "one that nobody sees is still there: " + plot.say());
             check(!c.came.get(1).isRemoved() && !c.came.get(2).isRemoved(), () -> "one left before their eyes, or at once: " + plot.say());
+            plot.apart();
         }).when("the others to leave", 60, () -> c.came.stream().allMatch(Entity::isRemoved), () -> check(!other[0].isRemoved(), () -> "one that nobody called left with them"));
     }
 
-    /** Their land unloads: it comes back, and they do not. */
+    /** Their land unloads: it comes back, and they do not, nor is the seat taken that one of them sat in. One that a player named does. */
     private void summonUnload(final Script s) {
         final Plot plot = s.plot;
         final Calling c = new Calling(plot);
         final Mob[] other = new Mob[1];
+        final Entity[] cart = new Entity[1];
         s.run(() -> {
             plot.yard(LONG - 1);
             c.begin(20, 32);
             other[0] = plot.put(EntityType.OCELOT, 18);
         }).after(5, c::call).when("its call to be over", 120, c::over, () -> {
             check(c.came.size() == 3, () -> "only " + c.came.size() + " came");
+            c.came.get(0).setCustomName(Component.literal("Rex"));
+            cart[0] = EntityType.MINECART.create(plot.level);
+            cart[0].moveTo(plot.at(24));
+            plot.level.addFreshEntity(cart[0]);
+            check(c.came.get(1).startRiding(cart[0], true), () -> "it does not sit in the cart");
+        }).after(25, () -> {
             c.p.leave();
             plot.players.clear();
             plot.force(false);
         }).when("the plot to unload", 2400, () -> !plot.anyLoaded(), () -> { }).after(60, () -> plot.force(true))
-                .when("it to come back", 400, () -> plot.ticking() && plot.level.getEntity(c.bear.getUUID()) != null && plot.level.getEntity(other[0].getUUID()) != null, () -> { }).after(15, () -> {
+                .when("it to come back", 400, () -> plot.ticking() && plot.level.getEntity(c.bear.getUUID()) != null && plot.level.getEntity(other[0].getUUID()) != null && plot.level.getEntity(cart[0].getUUID()) != null, () -> { }).after(15, () -> {
+            final Entity now = plot.level.getEntity(cart[0].getUUID());
+            final int in = now.getPassengers().size();
+            now.discard();
             check(plot.level.getEntity(c.bear.getUUID()) != c.bear, () -> "it was only out of sight");
-            for (final Mob o : c.came) check(plot.level.getEntity(o.getUUID()) == null, () -> "one that it called in came back too");
+            for (int i = 1; i < 3; i++) check(plot.level.getEntity(c.came.get(i).getUUID()) == null, () -> "one that it called in came back too");
+            check(in == 0, () -> "the cart still has a rider, who is nowhere");
+            check(plot.level.getEntity(c.came.get(0).getUUID()) != null, () -> "one that a player named is gone");
         });
     }
 

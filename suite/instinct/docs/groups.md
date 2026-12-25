@@ -33,11 +33,12 @@ depends_on:
 The task `summon` brings creatures into the world for whoever does it: `{ "type": "summon", "kind": "examplemod:hound", "many": 3, "most": 4, "after": 24 }`. The `play` beside it that has `"call": "hunt"` is the howl, heard and seen `after` ticks before the first of them.
 
 - **Who comes:** a kind that its own group names and that has a tree. A kind that no mod has is a fault, and one that is in no group with it a warning: then nobody comes.
-- **Where:** `near` to `within` blocks from it, on ground from which they could walk to it in one straight line, no nearer to a player than `clear_of`. Places that no player looks at go first, then those farthest from any player. Keep `within` below the `together` of the group, or they don't follow it.
-- **When:** the first after `after` ticks, the others `every` so many. With no place left the task is done, and fewer came. Where there is one way only they come along it, one behind the other.
-- **What it may take:** in one tick it looks along one way of 16, and makes one creature. No way is searched for.
+- **Where:** `near` to `within` blocks from it, on ground from which they could walk to it in one straight line, no nearer to a player than `clear_of`. Places that no player sees at that moment go first, then those farthest from any player. Keep `within` below the `together` of the group, or they don't follow it.
+- **When:** the first after `after` ticks, the others `every` so many. With no place left the task is done, and fewer came. Where there is one way only they come along it, each a little nearer than the one before.
+- **What it may take:** in one tick it looks along one way of 16, and makes one creature. As one is due, each place is asked at most once for each player whether they see it. No way is searched for.
 - **They are its own:** each answers as it joins (the group's call `answer`), and its home is that of whoever called it.
-- **The fact `helpers`** counts whom it has: its group, and those that came to its call and still live, however far off. A door that asks `helpers <= 1`, a `rest` on the state and `most` in the task keep calls from piling up.
-- **They leave** once whoever called them is dead or gone and they have hunted nobody for `leave_after` ticks: at the first moment in which no player sees them, at the latest after twice as long. While their caller lives they stay with it.
+- **The fact `helpers`** counts whom it has: its group, and those that came to its call and still live, however far off. A door that asks `helpers <= 1`, a `rest` on the state and `most` in the task keep calls from piling up. The rest of a caller that `comes_back: fresh` ends as its land is unloaded: it may call again at once, but has nobody left either.
+- **They leave** once whoever called them is dead or gone and they have hunted nobody for `leave_after` ticks: at the first moment in which no player sees them, at the latest after twice as long. Gone is also whoever is unloaded or in another world. While their caller is there they stay with it.
+- **One that a player named or leads by a rope is theirs:** it stays for good, comes back with its land, and no longer counts as a helper once it strays.
 - **They don't come back with their land.** Whoever was called in is gone once it is unloaded; whoever called it may call again.
 - **One howl, not two:** a group calls `hunt` as its hunt begins. A leader that has just called it itself is not heard again, and the others answer.
