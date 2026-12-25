@@ -79,7 +79,7 @@ What a piece is stands in the sequence `pollard:log`, in the step `buck`:
 | `radius` | 4 | The stem gives one piece for each so many pixels of its radius, by the thinnest place along that length |
 
 - **A piece takes** as much wood as a stem of that radius holds in that length; with 2 and 4 that is half a log. A length 2 blocks long and 8 pixels in radius gives 2 pieces and one log. What is too short or too thin for a piece stays wood; a log without one piece in it is not split.
-- **Never more wood than there was.** The pieces are paid for with what the log would have given. A family that gives no sticks gives whole logs only, so a short length of it may give a piece less, or be refused, where the log it belongs to is another length's. Each split of such wood can lose less than one log.
+- **Never more wood than there was.** The pieces are paid for with what the log would have given, by the server's own setting of how much wood trees give (`treeHarvestMultiplier`) too: at a quarter, a log has a quarter of the wood to make pieces of. A piece whose `length` times its `radius` squared is no multiple of 8 is no whole number of sticks, and what is over is lost. A family that gives no sticks gives whole logs only, so a short length of it may give a piece less, or be refused, where the log it belongs to is another length's. Each split of such wood can lose less than one log.
 - **The tool's Fortune** counts for the wood that is left over, not for the pieces.
 - **Without `split`** the step only cuts. The four sticks are a placeholder worth the same wood. The pack's own file names the bow stave; it can land only with the mod that has that item.
 
