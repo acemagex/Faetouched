@@ -1,6 +1,26 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/wheat_seeds"
-  }
+    "layer0": "minecraft:item/ghast_tear"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trellis:shape": 0.25
+      },
+      "model": "trellis:item/seed_spike"
+    },
+    {
+      "predicate": {
+        "trellis:shape": 0.5
+      },
+      "model": "trellis:item/seed_cap"
+    },
+    {
+      "predicate": {
+        "trellis:shape": 0.75
+      },
+      "model": "trellis:item/seed_buds"
+    }
+  ]
 }

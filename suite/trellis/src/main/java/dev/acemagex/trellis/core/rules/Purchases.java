@@ -4,49 +4,74 @@ import dev.acemagex.trellis.core.rules.Defs.Prices;
 import dev.acemagex.trellis.core.rules.Kinds.Mechanic;
 import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.Kinds.Purchase;
+import dev.acemagex.trellis.core.rules.Rings.Offer;
+import java.util.ArrayList;
+import java.util.List;
 
-/** The radial menu's purchases (the contract's "Mana and the radial menu"). Every refusal spends nothing. */
+/** What mana buys (the contract's "Mana and the radial menu"). Every refusal spends nothing. */
 final class Purchases {
 
     private Purchases() {
     }
 
     static GardenAct.Outcome buy(final GardenSession s, final Purchase what, final Mode mode) {
+        final String why = why(s, what, mode);
+        if (why != null) return GardenAct.Outcome.no(why);
+        s.pay(price(s, what, mode));
         final Prices prices = s.settings.prices();
         switch (what) {
-            case SUMMON -> {
-                if (!s.pay(prices.summon())) return GardenAct.Outcome.no("trellis.refuse.mana");
-                s.hand.merge(new GardenSession.Seed(summonPick(s), false, 0), 1, Integer::sum);
-                return GardenAct.Outcome.OK;
-            }
+            case SUMMON -> s.hand.merge(new GardenSession.Seed(summonPick(s), false, 0), 1, Integer::sum);
             case RAISE -> {
-                if (mode == null || !mode.charged()) return GardenAct.Outcome.no("trellis.refuse.mode");
                 final GardenSession.Charge c = s.charges[mode.chargeIndex()];
-                if (c.cap >= s.settings.maxCap()) return GardenAct.Outcome.no("trellis.refuse.raise.max");
-                final int price = prices.raise() * (c.raises + 1);
-                if (!s.pay(price)) return GardenAct.Outcome.no("trellis.refuse.mana");
                 c.cap++;
                 c.raises++;
-                return GardenAct.Outcome.OK;
             }
-            case SPARE -> {
-                if (!s.data.mechanicsAt(s.tier).contains(Mechanic.SPARES)) return GardenAct.Outcome.no("trellis.refuse.tier");
-                if (mode == null || !mode.charged()) return GardenAct.Outcome.no("trellis.refuse.mode");
-                if (s.available(mode) > 0) return GardenAct.Outcome.no("trellis.refuse.spare.have");
-                if (!s.pay(prices.spare())) return GardenAct.Outcome.no("trellis.refuse.mana");
-                s.charges[mode.chargeIndex()].spares++;
-                return GardenAct.Outcome.OK;
-            }
-            case TROWEL -> {
-                if (!s.data.mechanicsAt(s.tier).contains(Mechanic.TROWEL)) return GardenAct.Outcome.no("trellis.refuse.tier");
-                if (!s.pay(prices.trowel())) return GardenAct.Outcome.no("trellis.refuse.mana");
-                s.trowelUses += prices.trowelUses();
-                return GardenAct.Outcome.OK;
-            }
-            default -> {
-                return GardenAct.Outcome.no("trellis.refuse.mode");
-            }
+            case SPARE -> s.charges[mode.chargeIndex()].spares++;
+            case TROWEL -> s.trowelUses += prices.trowelUses();
         }
+        return GardenAct.Outcome.OK;
+    }
+
+    /** What it costs now: a tool's cap costs more with each raise. */
+    static int price(final GardenSession s, final Purchase what, final Mode mode) {
+        final Prices prices = s.settings.prices();
+        return switch (what) {
+            case SUMMON -> prices.summon();
+            case RAISE -> prices.raise() * (s.charges[mode.chargeIndex()].raises + 1);
+            case SPARE -> prices.spare();
+            case TROWEL -> prices.trowel();
+        };
+    }
+
+    /** Why it can't be bought, what waiting won't mend first; null when it can. */
+    static String why(final GardenSession s, final Purchase what, final Mode mode) {
+        if (!sold(s, what)) return "trellis.refuse.tier";
+        if ((what == Purchase.RAISE || what == Purchase.SPARE) && (mode == null || !mode.charged())) return "trellis.refuse.mode";
+        if (what == Purchase.RAISE && s.charges[mode.chargeIndex()].cap >= s.settings.maxCap()) return "trellis.refuse.raise.max";
+        if (what == Purchase.SPARE && s.available(mode) > 0) return "trellis.refuse.spare.have";
+        return s.canPay(price(s, what, mode)) ? null : "trellis.refuse.mana";
+    }
+
+    private static boolean sold(final GardenSession s, final Purchase what) {
+        return switch (what) {
+            case SPARE -> s.data.mechanicsAt(s.tier).contains(Mechanic.SPARES);
+            case TROWEL -> s.data.mechanicsAt(s.tier).contains(Mechanic.TROWEL);
+            default -> true;
+        };
+    }
+
+    /** All that this garden's tier sells, always in the same order: each kind on its own side of the ring, the tools alike in both. */
+    static List<Offer> offers(final GardenSession s) {
+        final List<Offer> out = new ArrayList<>();
+        out.add(offer(s, "summon", Purchase.SUMMON, null));
+        for (final Mode m : Mode.CHARGED) out.add(offer(s, "raise_" + m.key(), Purchase.RAISE, m));
+        if (sold(s, Purchase.TROWEL)) out.add(offer(s, "trowel", Purchase.TROWEL, null));
+        if (sold(s, Purchase.SPARE)) for (final Mode m : Mode.CHARGED) out.add(offer(s, "spare_" + m.key(), Purchase.SPARE, m));
+        return out;
+    }
+
+    private static Offer offer(final GardenSession s, final String key, final Purchase what, final Mode mode) {
+        return new Offer(key, what, mode, price(s, what, mode), why(s, what, mode));
     }
 
     /** One of the four brought species, weighted 1 / difficulty (the author's point 5). */

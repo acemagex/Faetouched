@@ -8,7 +8,7 @@ This directory is a single multi-project Gradle build (NeoForge 21.1.265, Java 2
 ./gradlew build                   # Compile every mod + run plain JUnit tests (resolves optional deps from Modrinth Maven)
 node ../tools/suite.js check      # Build + enforce all 8 architecture & bytecode rules on the jars
 node ../tools/suite.js gradle :stint:test   # One Gradle task under a machine-wide build slot (use this over gradlew on the author's PC: gradlew waits neither for a slot nor for the author's game)
-node ../tools/suite.js mutants    # Prove every rule check catches deliberate breaches
+node ../tools/suite.js mutants    # Prove every rule check catches deliberate breaches (when a rule changes)
 node ../tools/suite-schemas.js    # Validate JSON Schemas against pack data, doc examples, and negative fixtures
 node ../tools/suite-typings.js    # Validate KubeJS .d.ts typings against Java sources and test scripts
 ```
@@ -16,12 +16,12 @@ node ../tools/suite-typings.js    # Validate KubeJS .d.ts typings against Java s
 ## Non-Negotiable Architecture Rules (Enforced by `tools/suite.js check`)
 
 1. **Public API boundary:** Public Java surface lives strictly under `dev.acemagex.<mod>.api`. Internal classes must never leak into `api` signatures.
-2. **Mod isolation:** No suite mod may reference another suite mod's internals — only the `api` of a library it declares (`heddle`, or `stint` or `helve` where it needs them), or of `qualia` or `instinct` as an optional mod (`SUITE_OPTIONAL`): from classes under `compat/<that mod>/` alone, listed under `optional` in its entry in `tools/suite.js`, declared `optional` in its `mods.toml` with a version range, compiled with `compileOnly project(':<that mod>')`. The mod must run without it, and it goes one way: no two mods list each other. `tendon` is standalone and names no suite mod.
+2. **Mod isolation:** No suite mod may reference another suite mod's internals — only the `api` of a library it declares (`heddle`, or `stint` or `helve` where allowed), or of `qualia` or `instinct` as an optional mod (`SUITE_OPTIONAL`): from classes under `compat/<that mod>/` alone, listed under `optional` in its entry in `tools/suite.js`, declared `optional` in its `mods.toml` with a version range, compiled with `compileOnly project(':<that mod>')`. The mod must run without it, and it goes one way: no two mods list each other. `tendon` is standalone and names no suite mod.
 3. **Zero pack coupling:** Never reference `faetouched:` or `faetouched_fixes` in any `suite/` class, resource, or data path. Pack content belongs in `minecraft/kubejs/data/faetouched/`.
 4. **Server safety & optional compat:** Common code (packages without `.client.`) must never reference client-only classes. Code naming an optional mod (`kubejs`, `photon`, `geckolib`, `curios`, `jade`, `emi`) must live under `compat/<mod>/` and load only behind mod-presence hooks. Mixins are client-only; Cotter alone patches Create on the server, by [its rules](cotter/docs/grades.md#the-patches).
 5. **Mixin targets & lang keys:** Every `@Mixin` target must exist in NeoForge's patched game classes (Cotter's: in Create's jar); every translation key referenced in code must exist in `en_us.json`.
 6. **Bundled schemas & typings:** `schemas/**/*.schema.json` and `typings/<mod>.d.ts` are copied verbatim into `META-INF/<mod>/` at build time.
-7. **Marked world behaviours (Rule 8):** Data keys and behaviours acted on in the world must be marked in `schemas/kinds.json` or `testing/behaviours.json`, watched by a server test row, and backed by a world fault.
+7. **Marked world behaviours (Rule 8):** Data keys and behaviours acted on in the world must be marked in `schemas/kinds.json` or `testing/behaviours.json`, and watched by a server test row. A planted fault is asked for only where the row guards items or saves ([How Much Is Tested](../knowledge/guides/testing/how-much-is-tested.md)).
 
 ## Documentation Home
 
