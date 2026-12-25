@@ -246,7 +246,8 @@ class RecorderTest {
         final long whose = found.stream().flatMap(l -> l.split.pieces().stream()).filter(p -> p.why() == Why.WORKING && "testmod".equals(p.mod())).mapToLong(Split.Piece::time).sum();
         assertTrue(2 * whose >= extra(found), "the looks name " + 100 * whose / extra(found) + "%");
         assertEquals(0, recorder.diary().hitches(Beat.Kind.PICTURE), "none of them is a standstill");
-        assertTrue(seconds.size() >= 1 && seconds.stream().mapToInt(Pace.Second::pictures).sum() > 200, seconds.toString());
+        // The pictures take just under two seconds: a quiet computer fills one of them, a busy one two. One holds 200 pictures of 5 ms at the most.
+        assertTrue(seconds.size() >= 1 && seconds.stream().mapToInt(Pace.Second::pictures).sum() > 100 * seconds.size(), seconds.toString());
     }
 
     @Test
