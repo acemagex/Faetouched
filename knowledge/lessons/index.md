@@ -47,6 +47,7 @@ Remove a lesson only with the author's approval; retiring a lesson that is now e
 | [Suite & Headless Testing](suite-and-testing.md) | `suite/**`, `fixes/**`, `tools/headless-test.js`, `tools/suite.js` |
 | [Server Rows & Planted Faults](server-rows.md) | `suite/*/testing/**`, `suite/*/src/main/java/**/test/**`, `suite/*/src/test/java/**` |
 | [Client Drawing & Hidden-Client Trials](client-drawing.md) | `suite/**/client/**` |
+| [Server Rows, Planted Faults & Test Clients](rows-faults-and-clients.md) | `suite/*/testing/**`, `suite/*/src/test/**`, the rows in `suite/*/src/main/java/**/test/**`, `tools/*-mutants.js` |
 
 ## Retired Lessons
 

@@ -3,7 +3,7 @@ title: "Hand and Hearth Vessels: Things and a Fluid Worked Together"
 summary: "The vessel: what makes a batch, what a click, a bucket and the lid do, what half-worked pieces remember, machines, sending on, colours, and how to add one."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/**
 depends_on:
@@ -57,6 +57,7 @@ On every side, NeoForge's item handler (eight places, and after those one for ea
 
 - **In:** only as much as some batch takes together with all that is there. So a pipe never makes a wrong mix, but the first thing it brings decides which batches are left.
 - **Out:** only what was made.
+- **Neither** where the [station file](data-formats.md) says `"machines": false`.
 
 ## Sending On
 

@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -136,9 +137,10 @@ final class CostRows {
     // --- A whole tick ---
 
     /**
-     * What the listeners of a server tick take together, before its levels tick and after: both gas engines work there. First
-     * with no gas, then with what {@code command} puts at 36 spots of a glass box. So the live script is timed by the same row
-     * with its own command, in the same run.
+     * What the listeners of a server tick take together, before its levels tick and after. First with no gas, then with what
+     * {@code command} puts at 36 spots of a glass box. So the live script is timed by the same row with its own command, in the
+     * same run. KubeJS fires its server tick only when {@code tickServer} returns, after every listener of NeoForge's event, so
+     * the clock stops in a task that the server runs next.
      */
     static final class TickTime implements Predicate<MinecraftServer> {
         private static final BlockPos FLOOR = new BlockPos(CloudRows.CHUNK * 16, 100, CloudRows.CHUNK * 16);
@@ -151,7 +153,7 @@ final class CostRows {
         private final Consumer<ServerTickEvent.Pre> preStarts = e -> start = System.nanoTime();
         private final Consumer<ServerTickEvent.Pre> preEnds = e -> spent = System.nanoTime() - start;
         private final Consumer<ServerTickEvent.Post> postStarts = e -> start = System.nanoTime();
-        private final Consumer<ServerTickEvent.Post> postEnds = e -> took(spent + System.nanoTime() - start);
+        private final Consumer<ServerTickEvent.Post> postEnds = e -> e.getServer().tell(new TickTask(0, () -> took(spent + System.nanoTime() - start)));
         private final LongArrayList idle = new LongArrayList();
         private final LongArrayList busy = new LongArrayList();
         private int waited;
@@ -208,8 +210,13 @@ final class CostRows {
             box(level, Blocks.AIR);
             TestCommand.say("ticktime", s -> {
                 require(cells > 0, "\"" + command + "\" left nothing in the box");
-                return String.format(Locale.ROOT, "%d ticks each: without gas %s, with \"%s\" %s, 95%% under %.1f us; %d cells at the end", ticks,
-                        times(idle.toLongArray()), command, times(busy.toLongArray()), under(busy.toLongArray(), 0.95) / 1e3, cells);
+                final int quarter = ticks / 4;
+                final StringBuilder quarters = new StringBuilder();
+                for (int i = 0; i < 4; i++) {
+                    quarters.append(String.format(Locale.ROOT, i == 0 ? "%.1f" : ", %.1f", mean(new LongArrayList(busy.subList(i * quarter, (i + 1) * quarter)))));
+                }
+                return String.format(Locale.ROOT, "%d ticks each: without gas mean %.1f us, %s; with \"%s\" mean %.1f us (by quarters %s), %s, 95%% under %.1f us; %d cells at the end",
+                        ticks, mean(idle), times(idle.toLongArray()), command, mean(busy), quarters, times(busy.toLongArray()), under(busy.toLongArray(), 0.95) / 1e3, cells);
             }, server);
             return true;
         }
@@ -232,6 +239,11 @@ final class CostRows {
         private static long under(final long[] nanos, final double share) {
             Arrays.sort(nanos);
             return nanos[(int) (share * (nanos.length - 1))];
+        }
+
+        /** A gas works only every few ticks, so the middle tick can be a quiet one: the mean holds all of its work. */
+        private static double mean(final LongArrayList nanos) {
+            return nanos.longStream().average().orElse(0) / 1e3;
         }
     }
 
