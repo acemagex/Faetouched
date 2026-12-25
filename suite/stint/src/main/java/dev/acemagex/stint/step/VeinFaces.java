@@ -98,9 +98,15 @@ public final class VeinFaces {
     public static Optional<Refusal> check(final List<BlockPos> members, final Predicate<BlockPos> full, final BlockPos pos, final Direction face,
                                           final int grid, final int cu, final int cv, final double minSpacing, final List<Anchor.Face> set,
                                           final PathCheck path, final boolean closing) {
-        final Set<BlockPos> m = new HashSet<>(members);
+        return check(new HashSet<>(members), Shell.of(members), full, pos, face, grid, cu, cv, minSpacing, set, path, closing);
+    }
+
+    /** The same with the members' set and shell worked out before: for a caller asking about many cells at once. */
+    static Optional<Refusal> check(final Set<BlockPos> m, final Shell shell, final Predicate<BlockPos> full, final BlockPos pos, final Direction face,
+                                   final int grid, final int cu, final int cv, final double minSpacing, final List<Anchor.Face> set,
+                                   final PathCheck path, final boolean closing) {
         if (!m.contains(pos)) return Optional.of(Refusal.NOT_MEMBER);
-        if (!exposed(m, full, pos, face) || !Shell.of(members).on(pos, face)) return Optional.of(Refusal.BURIED);
+        if (!exposed(m, full, pos, face) || !shell.on(pos, face)) return Optional.of(Refusal.BURIED);
         if (cu < 0 || cv < 0 || cu >= grid || cv >= grid) return Optional.of(Refusal.OUTSIDE_GRID);
         final Anchor.Face here = cell(pos, face, grid, cu, cv);
         final Vec3 w = here.world();

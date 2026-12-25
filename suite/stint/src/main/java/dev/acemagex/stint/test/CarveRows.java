@@ -48,6 +48,8 @@ import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -144,13 +146,15 @@ public final class CarveRows {
                 case "carve-free" -> free(level, row);
                 case "carve-blocks" -> blocks(level, row);
                 case "carve-blocks-ruin" -> blocksRuin(level, row);
+                case "carve-wet" -> wet(level, row);
                 case "carve-plane" -> plane(level, row);
                 case "carve-drag" -> drag(level, row);
                 case "trace-wall" -> wall(level, row);
                 case "trace-body" -> body(level, row);
-                // 0.8.0: the veins' new order; 0.10.0: patterns and the tall workpiece; 0.14.0: a workpiece from an item; 0.16.0: one stroke
+                // 0.8.0: the veins' new order; 0.10.0: patterns and the tall workpiece; 0.14.0: a workpiece from an item; 0.16.0: one stroke; 0.20.0: a stint repeated
                 default -> {
-                    return VeinRows.run(level, row) || PatternRows.run(level, row) || PieceRows.run(level, row) || CraftRows.run(level, row) || StrokeRows.run(level, row);
+                    return VeinRows.run(level, row) || PatternRows.run(level, row) || PieceRows.run(level, row) || CraftRows.run(level, row) || StrokeRows.run(level, row)
+                            || ReplayRows.run(level, row);
                 }
             }
         } catch (final RuntimeException ex) {
@@ -571,8 +575,14 @@ public final class CarveRows {
 
     /** A 3 by 2 by 3 blob of cut sandstone with a raw gold block at its top middle (the guide), a stand-in on top. */
     private static Optional<RecordView> blob(final ServerLevel level, final String row, final BlockPos pos, final FakePlayer[] who) {
+        return blob(level, row, pos, who, Blocks.CUT_SANDSTONE.defaultBlockState());
+    }
+
+    /** The blob with its corner over {@code pos} another block, which is the one that is touched. */
+    private static Optional<RecordView> blob(final ServerLevel level, final String row, final BlockPos pos, final FakePlayer[] who, final BlockState corner) {
         for (final BlockPos b : BlockPos.betweenClosed(pos, pos.offset(2, 1, 2))) level.setBlock(b, Blocks.CUT_SANDSTONE.defaultBlockState(), 3);
         level.setBlock(pos.offset(1, 1, 1), Blocks.RAW_GOLD_BLOCK.defaultBlockState(), 3);
+        level.setBlock(pos.offset(0, 1, 0), corner, 3);
         final FakePlayer p = standIn(level, Vec3.atBottomCenterOf(pos).add(1, 2, 1));
         who[0] = p;
         final Optional<RecordView> r = mark(Stint.engine(), p, pos.offset(0, 1, 0), Direction.UP);
@@ -691,6 +701,50 @@ public final class CarveRows {
             return;
         }
         ok(row);
+    }
+
+    /**
+     * {@code carve-wet} (0.16.2): a waterlogged block of the target chipped away leaves its water, and no longer belongs to
+     * the target: the stint goes on, touched again at once and still two ticks later, once the broken block was looked at.
+     * The water goes before it can run (it moves after five ticks).
+     */
+    private static void wet(final ServerLevel level, final String row) {
+        final Engine e = Stint.engine();
+        final BlockPos pos = place(level, 10);
+        final BlockPos wet = pos.offset(0, 1, 0);
+        final FakePlayer[] who = new FakePlayer[1];
+        final Optional<RecordView> r = blob(level, row, pos, who,
+                Blocks.WAXED_COPPER_GRATE.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));
+        if (r.isEmpty()) {
+            level.setBlock(wet, Blocks.AIR.defaultBlockState(), 3);
+            return;
+        }
+        final dev.acemagex.heddle.api.TargetIdentity id = r.get().identity();
+        chipBlock(who[0], level, id, pos, 0, 1, 0, Direction.UP, 100);
+        final String left = level.getBlockState(wet).toString();
+        final boolean water = level.getBlockState(wet).is(Blocks.WATER);
+        final boolean found = e.at(level.dimension(), wet).isPresent();
+        mark(e, who[0], pos, Direction.UP);
+        final String touched = carving(e, id);
+        later(row, 2, () -> {
+            final String after = carving(e, id);
+            level.setBlock(wet, Blocks.AIR.defaultBlockState(), 3);
+            // the guide's block chipped ends the stint, so that this row leaves no record behind
+            chipBlock(who[0], level, id, pos, 1, 1, 1, Direction.UP, 200);
+            if (!water) return "the control: a waterlogged block chipped away should leave its water, not " + left;
+            if (found) return "the carved-away place, now water, still finds the record";
+            if (touched != null) return "touched again after the wet block was chipped, " + touched + " (" + lastStart + ")";
+            if (after != null) return "two ticks after the wet block was chipped, " + after;
+            return e.get(id).isPresent() ? "chipping the guide's block did not end the stint" : null;
+        });
+    }
+
+    /** Null while a stint's carve step is open, else what is the matter with it. */
+    private static String carving(final Engine e, final dev.acemagex.heddle.api.TargetIdentity id) {
+        final Optional<RecordView> now = e.get(id);
+        if (now.isEmpty()) return "the stint is gone";
+        final StepState state = step(now.get(), "carve").map(StepView::state).orElse(null);
+        return state == StepState.PENDING ? null : "its carve step is " + state;
     }
 
     // ---- trace-wall and trace-body ---------------------------------------------------------------------------------
