@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.acemagex.nock.rules.BowMesh;
 import dev.acemagex.nock.rules.BowMesh.Skin;
+import dev.acemagex.nock.rules.Figures;
 import dev.acemagex.nock.rules.Limbs;
 import dev.acemagex.nock.stick.StickEntity;
 import dev.acemagex.nock.stick.StickFrame;
@@ -29,7 +30,7 @@ final class StickRenderer implements BlockEntityRenderer<StickEntity> {
 
     private record Face(float[] p, float nx, float ny, float nz, float from, float length) { }
 
-    private record Mesh(Limbs limbs, double draw, Map<Skin, List<Face>> faces) { }
+    private record Mesh(Limbs limbs, double draw, boolean strung, Map<Skin, List<Face>> faces) { }
 
     private static long made;
     private final StickWords words;
@@ -66,15 +67,18 @@ final class StickRenderer implements BlockEntityRenderer<StickEntity> {
     private Mesh mesh(final StickEntity stick, final double time) {
         final Limbs limbs = stick.shownLimbs(time);
         final double draw = stick.shownDraw(time);
+        final boolean strung = stick.stringing().isPresent();
         final Mesh old = meshes.get(stick);
-        if (old != null && old.draw() == draw && old.limbs().equals(limbs)) return old;
+        if (old != null && old.draw() == draw && old.strung() == strung && old.limbs().equals(limbs)) return old;
         final Map<Skin, List<Face>> faces = new EnumMap<>(Skin.class);
-        BowMesh.draw(limbs, draw, (skin, p, nx, ny, nz, from, length) -> {
+        final BowMesh.Sink sink = (skin, p, nx, ny, nz, from, length) -> {
             final float[] at = new float[p.length];
             for (int i = 0; i < p.length; i++) at[i] = (float) p[i];
             faces.computeIfAbsent(skin, s -> new ArrayList<>()).add(new Face(at, (float) nx, (float) ny, (float) nz, (float) from, (float) length));
-        });
-        final Mesh mesh = new Mesh(limbs, draw, faces);
+        };
+        if (strung) BowMesh.strung(limbs, draw, Figures.PLACEHOLDER.brace(), sink);
+        else BowMesh.draw(limbs, draw, sink);
+        final Mesh mesh = new Mesh(limbs, draw, strung, faces);
         meshes.put(stick, mesh);
         made++;
         return mesh;
