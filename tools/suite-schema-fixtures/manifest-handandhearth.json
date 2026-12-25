@@ -16,6 +16,7 @@
     { "file": "hearth_process/bad-doses-by-name.json", "kind": "hearth_process", "path": "$.stages[0].doses", "keyword": "type", "expect": "doses with no order" },
     { "file": "hearth_process/bad-empty-window.json", "kind": "hearth_process", "path": "$.stages[0].doses[0].right", "keyword": "minProperties", "expect": "a window with no edge" },
     { "file": "hearth_process/bad-gains-nothing.json", "kind": "hearth_process", "path": "$.stages[0].doses[0].gains", "keyword": "oneOf", "expect": "no line at all" },
-    { "file": "hearth_process/bad-lift-too-many.json", "kind": "hearth_process", "path": "$.stages[1].lift.right", "keyword": "oneOf", "expect": "more than a stack" }
+    { "file": "hearth_process/bad-lift-too-many.json", "kind": "hearth_process", "path": "$.stages[1].lift.right", "keyword": "oneOf", "expect": "more than a stack" },
+    { "file": "hearth_process/bad-shows.json", "kind": "hearth_process", "path": "$.stages[0].shows", "keyword": "enum", "expect": "a look there is not" }
   ]
 }
