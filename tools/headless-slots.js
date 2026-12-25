@@ -1301,7 +1301,8 @@ function* borrowSteps(opts, want, deps, id, by) {
 // until KEEP_MS have passed, about what one full build takes, and queues again then. With a place in the queue for each
 // 15-second build, 47 of them waited 20 minutes each (2026-12-23). The slot goes when the process ends.
 const KEEP_MS = 4 * 60000;
-// deps.minutes: how long one call may take; then its Gradle is ended and the result says timedOut. The call blocks this
+// deps.minutes: how long one call may take; then its Gradle (or, without one, all that it has
+// started) is ended and the result says timedOut. The call blocks this
 // process, so a small helper of its own keeps the time (limitMain). A mutant set gives each piece PIECE_MINUTES.
 const BUILD_MINUTES = 60;
 const PIECE_MINUTES = 15;
@@ -1313,16 +1314,30 @@ function limitBuild(scratch, slot, minutes) {
   return () => child.kill();
 }
 
-// The helper: keeps the priority beside another heavy game, and ends the Gradle that carries this slot's mark and runs under this tool, with all that it started.
+// What the limit ends: the Gradle that carries this slot's mark and runs under this tool, with all that it started; the tool
+// itself then goes on and can say what failed. Without one, all that the call has started: a script held its slot past its
+// limit in a PowerShell, which carries no mark, and two whole turns lost their time (2026-12-25). What the tool had started
+// before the call is older than the helper (pid me) and is left alone, and so is the lean line's runner, which serves everyone.
+function pastLimit(procs, { tool, slot, me }) {
+  const gradle = tree(procs, wrappers({ build: true, slot }, tree(procs, [tool])).map((p) => p.pid));
+  if (gradle.length) return { what: `the Gradle in ${slot}`, its: gradle };
+  const helper = procs.find((p) => p.pid === me);
+  const begun = procs.filter((p) => p.ppid === tool && p.pid !== me && !(helper && p.born < helper.born)).map((p) => p.pid);
+  const runner = new Set(tree(procs, procs.filter((p) => /line\.js"?\s+runner\b/.test(String(p.cmd || ''))).map((p) => p.pid)).map((p) => p.pid));
+  return { what: `what pid ${tool} had started in ${slot}`, its: tree(procs, begun).filter((p) => !runner.has(p.pid)) };
+}
+
+// The helper: keeps the priority beside another heavy game, and ends the call at its limit.
 function limitMain([ms, tool, slot, scratch]) {
   const end = Date.now() + Number(ms);
   setInterval(() => {
     if (!pidAlive(Number(tool))) process.exit();
     if (Date.now() < end) return gameLook(scratch, { small: true, root: Number(tool) }); // for the priority: a build finishes in any case
     const procs = listProcesses();
-    const under = tree(procs, [Number(tool)]);
-    const its = tree(procs, wrappers({ build: true, slot }, under).map((p) => p.pid));
-    console.error(`ended after its time limit of ${Math.round(Number(ms) / 6000) / 10} min: the Gradle in ${slot}, ${its.length} process(es)`);
+    const { what, its } = pastLimit(procs, { tool: Number(tool), slot, me: process.pid });
+    const limit = `time limit of ${Math.round(Number(ms) / 6000) / 10} min`;
+    if (its.length) console.error(`ended after its ${limit}: ${what}, ${its.length} process(es): ${its.map((p) => `${p.name} ${p.pid}`).join(', ')}`);
+    else console.error(`the ${limit} is over, and nothing is left to end: pid ${tool} itself works on and still holds ${slot}`);
     for (const p of its) {
       try {
         process.kill(p.pid, 'SIGKILL');
@@ -1373,9 +1388,14 @@ function withBuildSlot(what, fn, deps = {}) {
   const from = Date.now();
   const inTime = limitBuild(scratch, slot.slot, minutes);
   try {
+    if (!turn) slot.update({ until: new Date(now() + minutes * 60000).toISOString() }); // for `slots` alone: a turn that waits can see who is late
+  } catch (e) {
+    // someone reads the lock just now
+  }
+  try {
     const result = fn([`-D${BUILD_MARKER}=${slot.slot}`]);
     done = true;
-    if (result && result.status && Date.now() - from >= minutes * 60000) result.timedOut = true;
+    if (result && (result.status || result.signal) && Date.now() - from >= minutes * 60000) result.timedOut = true;
     return result;
   } finally {
     inTime();
@@ -1447,6 +1467,15 @@ function status(scratch, deps = {}) {
   const theirs = authorsGame(procs, locks);
   const open = game.record(scratch, theirs, { alive: deps.alive, now: deps.now, quietMs: deps.quietMs });
   for (const p of clientsOutside(procs, locks).filter((c) => !theirs.includes(c))) L.push(`  a test client runs outside the slots: pid ${p.pid} (no whole turn or place starts beside it)`);
+  // Whoever holds a slot and waits for a whole turn to end waits for ever: the turn waits for that slot (2026-12-25).
+  const turn = locks.find((l) => l.whole && l.collecting) || queueEntries(scratch, 'whole', procs, listedAt)[0];
+  if (turn) {
+    const at = (deps.now || Date.now)();
+    const its = `the whole turn of pid ${turn.toolPid}${turn.what ? ` (${turn.what})` : ''}`;
+    const over = (l) => Math.floor((at - Date.parse(l.until)) / 60000);
+    for (const l of locks.filter((x) => !x.whole && x.until && over(x) >= 1)) L.unshift(`PAST ITS TIME by ${over(l)} min, and ${its} waits for it: ${describeLock(l)}. If it is yours, end it; if not, tell its session`);
+    for (const l of locks.filter((x) => !x.whole && x.toolPid && startedUnder(procs, deps.pid || process.pid, new Set([x.toolPid])))) L.unshift(`A WHOLE TURN WAITS FOR YOU: ${its} can't begin while you hold ${l.slot} (pid ${l.toolPid}). Finish and let the slot go; never wait in it for the turn to end`);
+  }
   for (const l of locks.filter(hangs)) L.unshift(`SEEMS TO HANG: ${describeLock(l)}. If it is yours, look at it and end it; if not, tell its session`);
   const others = game.otherGames(procs, settings);
   const other = bears(settings, settings.otherGames !== game.OFF && game.record(scratch, others, otherClock({ alive: deps.alive, now: deps.now, quietMs: deps.quietMs })), false);
@@ -1475,7 +1504,7 @@ module.exports = {
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, LONG_WAIT_MIN, GAVE_UP, SHORT_MS,
   asksToGiveWay, giveWay, awayFile,
-  authorsGame, locksNow, gameLook, setGentle, SMALL_GB, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, SERIES_ENV, MAX_SERIES, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, KEEP_MS, PIECE_MINUTES, IDLE_MS, treeGb, prepareSlotFolder, slotServer, lockFile, status,
+  authorsGame, locksNow, gameLook, setGentle, SMALL_GB, describeLock, withMutex, takeOverMutex, queueEntries, memoryVerdict, acquireAll, clientsOutside, WHOLE_ENV, SERIES_ENV, MAX_SERIES, BUILD_ENV, acquireSlot, acquireSlotSync, withBuildSlot, pastLimit, KEEP_MS, PIECE_MINUTES, IDLE_MS, treeGb, prepareSlotFolder, slotServer, lockFile, status,
 };
 
 if (require.main === module) {
