@@ -72,5 +72,33 @@
         "type": "event"
       }
     ]
+  },
+  "arrow_tap": {
+    "subtitle": "nock.subtitle.arrow_tap",
+    "sounds": [
+      {
+        "name": "minecraft:block.scaffolding.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "arrow_settles": {
+    "subtitle": "nock.subtitle.arrow_settles",
+    "sounds": [
+      {
+        "name": "minecraft:block.tripwire.click_off",
+        "type": "event"
+      }
+    ]
+  },
+  "arrow_breaks": {
+    "subtitle": "nock.subtitle.arrow_breaks",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.break",
+        "type": "event",
+        "pitch": 1.4
+      }
+    ]
   }
 }

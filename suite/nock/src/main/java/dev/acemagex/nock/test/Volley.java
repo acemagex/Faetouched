@@ -16,10 +16,14 @@ record Volley(double speed, double stray, int crits) {
     /** With fewer the spread of one bow can look like another's: with forty the row failed once in 700 runs. */
     static final int ARROWS = 60;
 
-    /** All its arrows, each after a draw of so many ticks; the bow is left in the main hand. */
+    /** That many of the game's arrows, each after a draw of so many ticks; the bow is left in the main hand. */
     static Volley of(final Scene s, final FakePlayer p, final ItemStack bow, final int ticks) {
+        return of(s, p, bow, ticks, new ItemStack(Items.ARROW, 64));
+    }
+
+    static Volley of(final Scene s, final FakePlayer p, final ItemStack bow, final int ticks, final ItemStack arrows) {
         p.setItemInHand(InteractionHand.MAIN_HAND, bow);
-        p.getInventory().setItem(9, new ItemStack(Items.ARROW, 64));
+        p.getInventory().setItem(9, arrows);
         final Vec3 aim = p.getLookAngle();
         final AABB near = p.getBoundingBox().inflate(3);
         double speed = 0;

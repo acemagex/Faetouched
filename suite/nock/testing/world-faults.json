@@ -389,6 +389,126 @@
       "to": "0"
     },
     {
+      "name": "the arrow forgets what it is made of",
+      "key": "nock/a-watchful-hand-makes-them-true",
+      "row": "nock-fletches",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/Fletch.java",
+      "from": "if (stack.is(Arrows.ARROW)) stack.set(Arrows.MADE.get(), made);",
+      "to": ""
+    },
+    {
+      "name": "a tap counts at another turn than the player saw",
+      "key": "nock/a-watchful-hand-makes-them-true",
+      "row": "nock-fletches",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java",
+      "from": "Truing.angle(seen, 0)",
+      "to": "Truing.angle(seen + 12, 0)"
+    },
+    {
+      "name": "a tap counts at the turn the server is at",
+      "key": "nock/a-tap-counts-as-seen",
+      "row": "nock-fletch-late",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java",
+      "from": "player.connection.latency(), rate.tickrate()",
+      "to": "0, rate.tickrate()"
+    },
+    {
+      "name": "every sheaf counts as true",
+      "key": "nock/careless-is-crooked",
+      "row": "nock-fletches",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/TrueStep.java",
+      "from": "ctx.pass(after.score());",
+      "to": "ctx.pass(1);"
+    },
+    {
+      "name": "the glue never sets",
+      "key": "nock/careless-is-crooked",
+      "row": "nock-fletches",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/TrueStep.java",
+      "from": "if (!after.over()) return;",
+      "to": "if (!after.isTrue()) return;"
+    },
+    {
+      "name": "a sheaf taken up again starts anew",
+      "key": "nock/anyone-finishes-the-sheaf",
+      "row": "nock-fletch-goes-on",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/TrueStep.java",
+      "from": "ctx.state(new State(ctx.state().truing(), yaw(ctx, ctx.state().yaw())));",
+      "to": "begin(ctx);"
+    },
+    {
+      "name": "the first tap of another is lost",
+      "key": "nock/anyone-finishes-the-sheaf",
+      "row": "nock-fletch-goes-on",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java",
+      "from": "                say(player, no.reason());\n                return;\n            }\n",
+      "to": "                say(player, no.reason());\n            }\n            return;\n"
+    },
+    {
+      "name": "the arrow lies in the block over the table",
+      "key": "nock/arrow-asks-first",
+      "row": "nock-fletch-guards",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/TrueStep.java",
+      "from": "if (ctx.level().getBlockState(over).getCollisionShape(ctx.level(), over).isEmpty()) return Optional.empty();",
+      "to": "if (true) return Optional.empty();"
+    },
+    {
+      "name": "a hand out of reach taps",
+      "key": "nock/arrow-asks-first",
+      "row": "nock-fletch-guards",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java",
+      "from": " || !player.canInteractWithBlock(at.pos().above(), 1)",
+      "to": ""
+    },
+    {
+      "name": "the head does nothing",
+      "key": "nock/parts-set-the-flight",
+      "row": "nock-arrow-flies",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java",
+      "from": "super(Arrows.FLYING.get(), archer, level, arrow, weapon);\n        setBaseDamage(flight().damage());",
+      "to": "super(Arrows.FLYING.get(), archer, level, arrow, weapon);"
+    },
+    {
+      "name": "wood and feathers do nothing",
+      "key": "nock/parts-set-the-flight",
+      "row": "nock-arrow-flies",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java",
+      "from": "(float) (velocity * flight.speed()), (float) (inaccuracy * flight.spread())",
+      "to": "velocity, inaccuracy"
+    },
+    {
+      "name": "no arrow ever breaks",
+      "key": "nock/wood-sets-how-often-it-breaks",
+      "row": "nock-arrow-lasts",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java",
+      "from": "        discard();\n",
+      "to": ""
+    },
+    {
+      "name": "arrows shot in creative mode break too",
+      "key": "nock/wood-sets-how-often-it-breaks",
+      "row": "nock-arrow-lasts",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java",
+      "from": " || pickup != Pickup.ALLOWED",
+      "to": ""
+    },
+    {
+      "name": "a dispenser sends a plain arrow",
+      "key": "nock/a-dispenser-sends-it",
+      "row": "nock-arrow-dispensed",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/MadeArrowItem.java",
+      "from": "from.z(), arrow.copyWithCount(1))",
+      "to": "from.z(), new ItemStack(this))"
+    },
+    {
+      "name": "a sheaf takes two heads",
+      "key": "nock/takes-the-parts-once",
+      "row": "nock-fletches",
+      "file": "nock/src/main/resources/data/nock/stint/sequence/arrow.json",
+      "from": "\"item\": \"#nock:arrowheads\", \"count\": 1",
+      "to": "\"item\": \"#nock:arrowheads\", \"count\": 2"
+    },
+    {
       "name": "a finished bow goes into a full pack",
       "key": "nock/a-full-pack-drops-it",
       "row": "nock-string-full",
@@ -419,6 +539,22 @@
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
       "from": "            pull = null;\n            stringing = null;\n            puller = null;\n            return;",
       "to": "            return;"
+    },
+    {
+      "name": "an arrow is finished where its table no longer is",
+      "key": "nock/no-table-no-arrow",
+      "row": "nock-fletch-goes-on",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java",
+      "from": " || !player.level().getBlockState(table).is(TABLES)",
+      "to": ""
+    },
+    {
+      "name": "an arrow that breaks presses no button",
+      "key": "nock/a-button-is-pressed-first",
+      "row": "nock-arrow-lasts",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java",
+      "from": "        breaking = true;\n",
+      "to": "        discard();\n"
     }
   ]
 }
