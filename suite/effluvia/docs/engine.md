@@ -14,7 +14,7 @@ depends_on:
 
 # Effluvia Engine
 
-The engine moves gas between cells and carries out its reactions. It names nothing of Minecraft: it reads and writes gas through `CellAccess` and everything else through `Surroundings`, is told the game time, and is given its random numbers. Nothing in the game runs it yet.
+The engine moves gas between cells and carries out its reactions. It names nothing of Minecraft: it reads and writes gas through `CellAccess` and everything else through `Surroundings`, is told the game time, and is given its random numbers. `GasService` runs it in the game ([Architecture](architecture.md)).
 
 | Class | Holds |
 |---|---|
@@ -23,7 +23,7 @@ The engine moves gas between cells and carries out its reactions. It names nothi
 | `Reactions` | Finding the reaction that fires, and carrying it out |
 | `Rules`, `Rule` | Every gas, and its reactions from the [data files](data-formats.md) in the order they are tried |
 | `Gas` | How one gas moves: direction, density, pace, drift, ceilings, settling |
-| `DueQueue` | Cells waiting for an update, by the time they are due |
+| `DueQueue` | Cells waiting for an update, by the time they are due and by chunk |
 
 ## One Update
 
@@ -63,6 +63,8 @@ All worlds share 64 updates and 192 pressure visits a tick. Worlds take turns at
 
 A cell already waiting keeps its place, even if it is woken for an earlier time. After a move the engine wakes the cells whose next move could differ, except by a pressure search: that sees up to 48 cells, waking at most 4 along a side. A cell that only pressure could free may sleep until a random tick. **A change that lets any other move see further must also let waking reach that far,** or clouds stall.
 
+**By chunk:** before each tick `sortChunks` sets the waiting cells of chunks that do not tick aside, and brings them back when the chunk ticks again. An update there would find the cell blocked and forget it. A cell brought back is due now at the earliest, or a chunk long away would go before everything else in its world, and a day ahead (24,000 ticks) at the latest, in case the world's clock was set back.
+
 ## Held to the Script Engine
 
 `TraceReplayTest` replays every trace in `prototypes/gases/traces/`, 332 of them with reactions, and expects the same cells, vibrations, explosions, particles, updates and random numbers after every tick. It reads the gases and reactions from the pack's own data files. `ReactionsTest` covers what a file may ask for and none of the pack's does. So the order of writes and random numbers is part of the behaviour: a tidier order fails the test. An intended difference from the script engine is listed here, never slipped in.
@@ -73,6 +75,7 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 - Pipe ends that fill a layer in the same tick take their turns in the order they were first poured into. The script uses hash order.
 - Gas written into the current of an idle fan does not wake the fan: there are no fans here yet.
 - What a blocked pipe end has saved up stops at the largest `int`.
+- Gas in a chunk that stops ticking keeps its place in the queue. The script drops it, and a random tick finds it again.
 - A chunk that is still being made, or has such a chunk beside it, is blocked. The script waits for it ([Architecture](architecture.md)).
 - A blast sets off a rule whose product belongs at the partner too. In the script such a cell never goes off.
 - A cell that a rule empties and fills with the same gas again is counted once when the room at the partner is. The script counts what was free in it twice, and loses the gas that then finds no room.

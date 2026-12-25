@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /** What a caller of {@link GasLevel} can do that no recorded trace does. */
@@ -54,24 +56,149 @@ class GasLevelTest {
         assertFalse(room.read(0, 1, 0) >= 0, "a released cell stayed");
     }
 
-    /** Open air. */
+    @Test
+    void gasInAChunkThatDoesNotTickWaitsForIt() {
+        final long[] stopped = {Pos.chunk(Pos.of(0, 1, 0))};
+        room.write(0, 1, 0, CellAccess.gas(0, 1), CellAccess.AIR);
+        room.write(100, 1, 0, CellAccess.gas(0, 1), CellAccess.AIR);
+        level.wake(0, 1, 0, 1);
+        level.wake(100, 1, 0, 1);
+        level.sortChunks(chunk -> chunk != stopped[0], 1);
+        engine.tick(List.of(level), 1);
+        assertTrue(room.read(0, 1, 0) >= 0, "gas moved in a chunk that does not tick");
+        assertFalse(room.read(100, 1, 0) >= 0, "gas stayed in a chunk that ticks");
+        level.sortChunks(chunk -> true, 2);
+        engine.tick(List.of(level), 2);
+        assertFalse(room.read(0, 1, 0) >= 0, "gas stayed when its chunk ticked again");
+    }
+
+    @Test
+    void aRestoredCellMovesOnceItsChunkTicks() {
+        room.write(0, 1, 0, CellAccess.gas(0, 1), CellAccess.AIR);
+        level.restore(Pos.of(0, 1, 0), 1);
+        engine.tick(List.of(level), 1);
+        assertTrue(room.read(0, 1, 0) >= 0, "it moved before its chunk was looked at");
+        level.sortChunks(chunk -> true, 2);
+        engine.tick(List.of(level), 2);
+        assertFalse(room.read(0, 1, 0) >= 0);
+    }
+
+    private static Gas named(final String key, final int settleAfter) {
+        return new Gas(key, settleAfter == 0, settleAfter == 0 ? -600 : 600, 1, 0, Gas.NO_CEILING, Map.of("a:world", 50), settleAfter);
+    }
+
+    private GasLevel world(final String... gases) {
+        return new GasLevel(room, NoSurroundings.INSTANCE, Rules.none(Stream.of(gases).map(g -> named(g, 0)).toList()), "a:world", 0, 100, false);
+    }
+
+    @Test
+    void newRulesKeepWhatWaitsIsHeldAndWasPouredIn() {
+        final GasLevel before = world("steam", "smoke", "gone");
+        before.wake(0, 1, 0, 7);
+        before.hold(0, 1, 0, 1000);
+        before.prime(Pos.of(2, 1, 0), 5);
+        before.pour(5, 1, 0, 1, 60);
+        before.pour(5, 1, 0, 2, 70);
+        // The new load counts the gases in another order, and one is no more.
+        final GasLevel after = new GasLevel(before, room, NoSurroundings.INSTANCE,
+                Rules.none(List.of(named("mist", 0), named("smoke", 0), named("steam", 0)).reversed()));
+        assertEquals(7, after.dueAt(0, 1, 0, -1));
+        assertTrue(after.takePrimed(Pos.of(2, 1, 0)), "gas set alight was forgotten");
+        assertEquals(60, after.pouredAt(5, 1, 0, 1));
+        assertEquals(0, after.pouredAt(5, 1, 0, 0) + after.pouredAt(5, 1, 0, 2));
+        room.write(0, 1, 0, CellAccess.gas(0, 1), CellAccess.AIR);
+        engine.tick(List.of(after), 7);
+        assertTrue(room.read(0, 1, 0) >= 0, "a held cell moved after a data load");
+    }
+
+    @Test
+    void newRulesFollowTheirGasByName() {
+        final GasLevel before = world("steam", "smoke");
+        before.pour(5, 1, 0, 0, 60);
+        final GasLevel after = new GasLevel(before, room, NoSurroundings.INSTANCE, Rules.none(List.of(named("smoke", 0), named("steam", 0))));
+        assertEquals(60, after.pouredAt(5, 1, 0, 1));
+        assertEquals(0, after.pouredAt(5, 1, 0, 0));
+    }
+
+    @Test
+    void newRulesKeepHowLongACellLayStillAndTheCeiling() {
+        final Gas dew = named("dew", 10);
+        final List<Gas> gases = List.of(dew, named("steam", 0));
+        final GasLevel before = new GasLevel(room, NoSurroundings.INSTANCE, Rules.none(gases), "a:world", 0, 100, false);
+        room.floor = true;
+        room.write(0, 1, 0, CellAccess.gas(0, 8), CellAccess.AIR);
+        before.wake(0, 1, 0, 1);
+        engine.tick(List.of(before), 1);
+        final GasLevel after = new GasLevel(before, room, NoSurroundings.INSTANCE, Rules.none(gases));
+        engine.tick(List.of(after), 11);
+        assertEquals(List.of(Pos.of(0, 1, 0)), room.settled, "it should settle 10 ticks after it first lay still, not after the data load");
+        assertTrue(after.isAtCeiling(Pos.of(0, 50, 0), 1));
+        assertFalse(after.isAtCeiling(Pos.of(0, 49, 0), 1));
+    }
+
+    @Test
+    void anUnloadedChunkLeavesNothingBehind() {
+        level.wake(0, 1, 0, 5);
+        level.layStill(Pos.of(1, 1, 0), 0, 1);
+        level.hold(3, 1, 0, 1000);
+        level.hold(100, 1, 0, 1000);
+        level.prime(Pos.of(2, 1, 0), 5);
+        level.wake(100, 1, 0, 5);
+        level.forgetChunk(Pos.chunk(Pos.of(0, 1, 0)));
+        assertEquals(1, level.queued());
+        assertEquals(-1, level.dueAt(0, 1, 0, -1));
+        assertFalse(level.takePrimed(Pos.of(2, 1, 0)));
+        assertFalse(level.isHeld(Pos.of(3, 1, 0), 5));
+        assertTrue(level.isHeld(Pos.of(100, 1, 0), 5));
+        level.layStill(Pos.of(1, 1, 0), 0, 40);
+        assertEquals(40, level.dueAt(1, 1, 0, -1), "it was remembered as lying still since before the chunk went");
+    }
+
+    /** A block told of the new gas may be a pipe end that pours at once, here or elsewhere. */
+    @Test
+    void gasPouredInWhileGasAppearsIsKept() {
+        level.pour(5, 1, 0, 0, 130);
+        // A second place, for a walk over the places themselves ends unharmed when the last one gains a neighbour.
+        level.pour(7, 1, 0, 0, 30);
+        room.told = () -> {
+            room.told = null;
+            level.pour(9, 1, 0, 0, 200);
+            level.pour(5, 1, 0, 0, 30);
+        };
+        level.drainPoured(1);
+        assertEquals(35, level.pouredAt(5, 1, 0, 0));
+        assertEquals(30, level.pouredAt(7, 1, 0, 0));
+        assertEquals(200, level.pouredAt(9, 1, 0, 0));
+        level.drainPoured(2);
+        assertEquals(75, level.pouredAt(9, 1, 0, 0));
+    }
+
+    /** Open air, over a floor if asked for. */
     private static final class Room implements CellAccess {
         private final Map<Long, Integer> cells = new HashMap<>();
+        private final List<Long> settled = new ArrayList<>();
+        private boolean floor;
+        private Runnable told;
 
         @Override
         public int read(final int x, final int y, final int z) {
-            return cells.getOrDefault(Pos.of(x, y, z), AIR);
+            // A pit one cell wide, so that a full cell has nowhere to go.
+            return floor && (y < 1 || x != 0 || z != 0) ? BLOCKED : cells.getOrDefault(Pos.of(x, y, z), AIR);
         }
 
         @Override
         public boolean write(final int x, final int y, final int z, final int cell, final int had) {
             cells.put(Pos.of(x, y, z), cell);
+            if (told != null) {
+                told.run();
+            }
             return true;
         }
 
         @Override
         public boolean settle(final int x, final int y, final int z, final int gas) {
-            return false;
+            settled.add(Pos.of(x, y, z));
+            return floor;
         }
     }
 }

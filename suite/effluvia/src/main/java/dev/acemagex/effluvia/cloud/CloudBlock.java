@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -27,7 +29,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * One cell of open gas, 1 to 8 layers. It has no shape, so a player aims through it; anything may be placed into it; a
- * piston and an explosion destroy it; it drops nothing. Water and lava stop at it instead of washing it away. It holds no behaviour of its gas: it only wakes the engine.
+ * piston and an explosion destroy it; it drops nothing. Water and lava stop at it instead of washing it away. It holds no behaviour of its gas: it only
+ * wakes the engine and says who stands in it.
  */
 public final class CloudBlock extends Block implements LiquidBlockContainer {
 
@@ -97,6 +100,13 @@ public final class CloudBlock extends Block implements LiquidBlockContainer {
     @Override
     protected void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block block, final BlockPos from, final boolean moved) {
         Wakes.wake(level, pos);
+    }
+
+    @Override
+    protected void entityInside(final BlockState state, final Level level, final BlockPos pos, final Entity entity) {
+        if (level instanceof ServerLevel && entity instanceof final LivingEntity living) {
+            Insides.inside(this, living);
+        }
     }
 
     /** Puts a cloud the engine has lost track of back into its queue. */

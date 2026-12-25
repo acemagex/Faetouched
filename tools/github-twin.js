@@ -301,9 +301,10 @@ function cleanCommit() {
 const titleOf = (job, only, commit) => `twin ${job}${only ? ` [${only}]` : ''} @ ${commit}`;
 const logName = (job, only, commit) => `${commit.slice(0, 12)}-${job}${only ? `-${only.replace(/[^A-Za-z0-9]+/g, '_')}` : ''}.log`;
 // Only `gh api`, here and below: a cloud session's gh may have nothing else.
-const runsOf = (workflow, gh, n) => JSON.parse(gh(['api', `repos/${REPO}/actions/workflows/${workflow}/runs?per_page=${n}`])).workflow_runs
+const runsOf = (workflow, gh, n, sha) => JSON.parse(gh(['api', `repos/${REPO}/actions/workflows/${workflow}/runs?per_page=${n}${sha ? `&head_sha=${sha}` : ''}`])).workflow_runs
   .map((r) => ({ databaseId: r.id, displayTitle: r.display_title, status: r.status, conclusion: r.conclusion || '', url: r.html_url }));
-const twins = (gh) => runsOf(WORKFLOW, gh, 100);
+const twins = (gh) => runsOf(WORKFLOW, gh, 100); // the newest: half a day's, on a busy day
+const counted = (title) => (r) => r.displayTitle === title && r.conclusion !== 'cancelled';
 
 // GitHub answers 5000 questions an hour, for all sessions of the maintainer together: so those that wait ask seldom, and
 // the costly question (busy: one per run) comes last, only if nothing else stands in the way.
@@ -413,20 +414,27 @@ const readPairs = (file = path.join(STORE, 'pairs.jsonl')) => (fs.existsSync(fil
 // This PC's results of the last two weeks whose GitHub side has ended and that were not compared with it.
 function uncompared(gh = (args) => run('gh', args), store = STORE) {
   if (!fs.existsSync(store)) return [];
-  const known = new Set(readPairs(path.join(store, 'pairs.jsonl')).map((p) => p.run));
+  const pairs = readPairs(path.join(store, 'pairs.jsonl'));
+  const known = new Set(pairs.map((p) => p.run));
+  const compared = new Set(pairs.map((p) => titleOf(p.job, p.only, p.commit)));
   const mine = [];
   for (const f of fs.readdirSync(store).filter((x) => x.endsWith('.log'))) {
     const file = path.join(store, f);
-    if (Date.now() - fs.statSync(file).mtimeMs > 14 * 86400000) continue;
+    const days = (Date.now() - fs.statSync(file).mtimeMs) / 86400000;
+    if (days > 14) continue;
     const r = readResult(fs.readFileSync(file, 'utf8'));
-    if (r && r.done) mine.push({ job: r.about.job, only: r.about.only || undefined, commit: r.about.commit });
+    if (r && r.done) mine.push({ job: r.about.job, only: r.about.only || undefined, commit: r.about.commit, days });
   }
   if (!mine.length) return [];
   const runs = twins(gh);
+  const asked = new Map();
+  // This PC's side can come many hours after GitHub's, whose run is then no longer among the newest.
+  const byCommit = (sha) => { if (!asked.has(sha)) asked.set(sha, runsOf(WORKFLOW, gh, 100, sha)); return asked.get(sha); };
   return mine.filter((m) => {
-    const theirs = runs.find((r) => r.displayTitle === titleOf(m.job, m.only, m.commit) && r.conclusion !== 'cancelled');
+    const title = titleOf(m.job, m.only, m.commit);
+    const theirs = runs.find(counted(title)) || (m.days < 2 && !compared.has(title) ? byCommit(m.commit).find(counted(title)) : null);
     return theirs && theirs.status === 'completed' && !known.has(theirs.databaseId);
-  });
+  }).map(({ job, only, commit }) => ({ job, only, commit }));
 }
 
 // GitHub's result, once its run has ended. after: the newest run there was before the one waited for. Without a result:
@@ -455,13 +463,13 @@ async function waitFor(opts, { sleep, after = 0, gh = (args) => run('gh', args),
   return { done: false, why: `no result after ${minutes} minutes`, final: true };
 }
 
-function compare(opts, gh = (args) => run('gh', args)) {
+function compare(opts, gh = (args) => run('gh', args), store = STORE) {
   const commit = opts.commit ? run('git', ['rev-parse', '--verify', `${opts.commit}^{commit}`]).trim() : run('git', ['rev-parse', 'HEAD']).trim();
   const title = titleOf(opts.job, opts.only, commit);
-  const file = path.join(STORE, logName(opts.job, opts.only, commit));
+  const file = path.join(store, logName(opts.job, opts.only, commit));
   const notYet = (why) => { console.log(`github-twin: no comparison yet: ${why}`); return 3; };
   if (!fs.existsSync(file)) return notYet(`this PC has no finished log of ${title}`);
-  const theirs = twins(gh).find((r) => r.displayTitle === title && r.conclusion !== 'cancelled');
+  const theirs = runsOf(WORKFLOW, gh, 100, commit).find(counted(title));
   if (!theirs) return notYet(`GitHub has no run "${title}"`);
   if (theirs.status !== 'completed') return notYet(`GitHub's run is ${theirs.status}: ${theirs.url}`);
   const here = sideOf(opts.job, fs.readFileSync(file, 'utf8'));
@@ -473,7 +481,7 @@ function compare(opts, gh = (args) => run('gh', args)) {
   for (const d of c.differ) console.log(`DIFFERS ${d.name}\n    this PC: ${d.here}\n    GitHub:  ${d.there}`);
   const failing = [...here.verdicts.values()].filter(isFailure).length;
   const caught = [...here.verdicts.values()].filter(isCaught).length;
-  fs.appendFileSync(path.join(STORE, 'pairs.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), job: opts.job, only: opts.only || null, commit, run: theirs.databaseId, same: c.same.length, differ: c.differ.map((d) => d.name), failing, caught })}\n`);
+  fs.appendFileSync(path.join(store, 'pairs.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), job: opts.job, only: opts.only || null, commit, run: theirs.databaseId, same: c.same.length, differ: c.differ.map((d) => d.name), failing, caught })}\n`);
   console.log(`github-twin: ${title}: ${c.same.length} verdict(s) agree, ${c.differ.length} differ; ${failing} of this PC's are failures, ${caught} are planted faults that were caught (${theirs.url})`);
   return c.differ.length ? 1 : 0;
 }
