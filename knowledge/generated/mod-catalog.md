@@ -10,7 +10,7 @@ updated: 2026-12-25
 
 # Mod Catalog
 
-Enabled mods: **283** | Disabled mods: **6** | Curated third-party notes: **53**
+Enabled mods: **284** | Disabled mods: **6** | Curated third-party notes: **53**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -255,6 +255,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Sinytra Connector |  |  | modrinth |
 | Smooth Loading Screen | `smoothloadingscreen` | 1.1.3+1.21.1 | modrinth |
 | Smooth Swapping | `smoothswapping` | 0.9.3.2 | modrinth |
+| [Snag](../../suite/snag/docs/index.md) | `snag` | 0.1.0 | manual |
 | [Sodium](../technical/mods/performance/sodium.md) | `sodium` | 0.8.15+mc1.21.1 | modrinth |
 | Sophisticated Backpacks | `sophisticatedbackpacks` | 3.26.27 | modrinth |
 | Sophisticated Building | `effortlessbuildingexpanded` | 7.1.0 | curseforge |
