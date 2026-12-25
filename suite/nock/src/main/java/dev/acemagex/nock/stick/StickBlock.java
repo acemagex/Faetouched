@@ -142,7 +142,7 @@ public final class StickBlock extends BaseEntityBlock {
     /** Lifts the bow into the main hand, which {@link #lifting} found empty; while somebody draws it, it stays (server). Whether it was lifted. */
     static boolean take(final ServerPlayer player, final StickEntity stick) {
         if (stick.held().isEmpty() || !may(player, stick.getBlockPos(), TouchKind.EXTRACT)) return false;
-        if (stick.pull().isPresent()) {
+        if (stick.busy()) {
             stick.say(Word.BUSY, 0);
             return false;
         }
@@ -153,10 +153,10 @@ public final class StickBlock extends BaseEntityBlock {
     }
 
     /**
-     * Whether this player may touch the stick so; when not, they are told why. The game's own rules first (spawn protection, the
+     * Whether this player may touch the stick, or another place where Nock is at work, so; when not, they are told why. The game's own rules first (spawn protection, the
      * border, adventure mode), which Heddle asks only of breaking and placing; then whoever registered a guard with Heddle.
      */
-    static boolean may(final ServerPlayer player, final BlockPos foot, final TouchKind kind) {
+    public static boolean may(final ServerPlayer player, final BlockPos foot, final TouchKind kind) {
         final ServerLevel level = player.serverLevel();
         if (!level.mayInteract(player, foot) || !player.mayBuild()) {
             say(player, Component.translatable("nock.not_here"));
@@ -174,7 +174,7 @@ public final class StickBlock extends BaseEntityBlock {
 
     // ---- time -------------------------------------------------------------------------------------------------------
 
-    /** Asked for by the stick itself, only while its string is drawn. */
+    /** Asked for by the stick itself, only while a hand draws or bends the bow. */
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
         if (level.getBlockEntity(pos) instanceof StickEntity stick) stick.pulled(level);

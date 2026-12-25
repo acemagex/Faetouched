@@ -7,11 +7,14 @@ package dev.acemagex.heddle.api;
  * each sample within the reach this handler gives, plus a slack), so the handler decides only what the pick means,
  * against its own record. Implemented by a mod; only default methods are ever added.
  *
+ * <p>A {@code CANCEL} that Heddle makes itself ({@link PickPhase}) comes without those checks: its player may be dead, a
+ * spectator, far away or in another level, and its target may be gone. Look before you use either.
+ *
  * <p>Since 0.10.0.
  */
 public interface PickHandler {
 
-    /** A pick that passed Heddle's checks. */
+    /** A pick that passed Heddle's checks, or the {@code CANCEL} Heddle makes for a stroke that ended without one that did. */
     void picked(PickEvent event);
 
     /**

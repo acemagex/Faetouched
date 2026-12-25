@@ -13,6 +13,7 @@ import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.client.RibbonHandle;
 import dev.acemagex.heddle.api.client.SceneHandle;
 import dev.acemagex.heddle.api.client.SceneListener;
+import dev.acemagex.heddle.api.client.SceneLook;
 import dev.acemagex.heddle.api.client.Scenes;
 import dev.acemagex.heddle.api.client.TextSize;
 import java.util.ArrayList;
@@ -25,8 +26,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import org.slf4j.Logger;
 
 /**
@@ -45,6 +49,21 @@ final class SceneService implements Scenes {
     /** 0.13.0: the bodies whose drawing failed, by scene ID, target and key: stopped for the session. */
     private final Set<String> failedBodies = new HashSet<>();
 
+    /** 0.26.1: how often the resources, the fonts among them, were loaded anew. */
+    private int reloads;
+
+    /** What every width of the font is read with, besides the words: a kept layout stands while this is the same. */
+    record FontBasis(Language language, boolean unicode, boolean japanese, int reloads) { }
+
+    void resourcesReloaded() {
+        reloads++;
+    }
+
+    FontBasis fontBasis() {
+        final Options o = Minecraft.getInstance().options;
+        return new FontBasis(Language.getInstance(), o.forceUnicodeFont().get(), o.japaneseGlyphVariants().get(), reloads);
+    }
+
     private static String bodyKey(final Key scene, final String body) {
         return scene.id() + "|" + scene.target() + "|" + body;
     }
@@ -62,15 +81,21 @@ final class SceneService implements Scenes {
 
     @Override
     public SceneHandle put(final ResourceLocation id, final Scene scene) {
+        return put(id, scene, SceneLook.USUAL);
+    }
+
+    @Override
+    public SceneHandle put(final ResourceLocation id, final Scene scene, final SceneLook look) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(scene, "scene");
+        Objects.requireNonNull(look, "look");
         if (!registered.containsKey(id)) throw new IllegalArgumentException("Heddle: scene " + id + " is not registered (RegisterHeddleClientEvent.scene)");
         if (!(scene.target().id() instanceof TargetId.Zone) && usesZonePoint(scene)) {
             throw new IllegalArgumentException("Heddle: scene " + id + " places a zone point on a target that is not a zone");
         }
         final Key key = new Key(id, scene.target());
         final Shown old = shown.get(key);
-        final Shown s = new Shown(id, scene);
+        final Shown s = new Shown(id, scene, look);
         // 0.13.0: bodies keep this client's cells when the put holds the same grid at the same version (api-sketch-0.13.md, 3.3)
         for (final Drawing d : scene.drawings()) {
             if (!(d instanceof Drawing.Body b)) continue;
@@ -84,6 +109,7 @@ final class SceneService implements Scenes {
             old.bodies.clear();
             old.live = false;
             s.keepFailures(old);
+            s.keepTexts(old);
             for (final Drawing d : scene.drawings()) {
                 final Optional<Drawing> was = old.scene.drawing(d.key());
                 if (was.isPresent() && was.get().equals(d)) {
@@ -138,6 +164,17 @@ final class SceneService implements Scenes {
         return out;
     }
 
+    /** The scenes to draw in front of the world now (0.27.0); asked every frame, so nothing is made while there are none. */
+    List<Shown> front() {
+        List<Shown> out = List.of();
+        for (final Shown s : shown.values()) {
+            if (s.failed || !s.look.front()) continue;
+            if (out.isEmpty()) out = new ArrayList<>();
+            out.add(s);
+        }
+        return out;
+    }
+
     /**
      * A scene's drawing, picking or listener failed: the scene at that target stops until it is removed, whatever is put
      * there meanwhile. Other targets of the same ID go on (0.24.1): one mod may show many mods' scenes under one ID.
@@ -173,6 +210,11 @@ final class SceneService implements Scenes {
         /** Whether its GeckoLib model is drawn now, rather than the model that stands in for it. */
         default boolean geo(final PropLine prop) {
             return false;
+        }
+
+        /** Whether it is drawn in this pass at all: a scene in front has props among the blocks too (0.27.0). */
+        default boolean takes(final PropLine prop) {
+            return true;
         }
     }
 
@@ -252,6 +294,8 @@ final class SceneService implements Scenes {
     final class Shown implements SceneHandle {
         final ResourceLocation id;
         final Scene scene;
+        /** 0.27.0: how it was asked to be drawn at this put. */
+        final SceneLook look;
         final Map<String, RibbonState> ribbons = new LinkedHashMap<>();
         final Map<String, Drawing.MeterFill> meters = new LinkedHashMap<>();
         final Map<String, Drawing> local = new LinkedHashMap<>();
@@ -260,12 +304,15 @@ final class SceneService implements Scenes {
         boolean live = true;
         /** Its drawing, picking or listener failed: neither drawn nor picked until it is removed. */
         boolean failed;
+        /** 0.26.1: the texts as laid out, handed on by a put. */
+        KeptLayouts<FormattedCharSequence> texts = new KeptLayouts<>();
         /** 0.24.1: the props drawn at least once, by key: one that threw is left out. */
         private final Map<String, Tried> tried = new HashMap<>();
 
-        Shown(final ResourceLocation id, final Scene scene) {
+        Shown(final ResourceLocation id, final Scene scene, final SceneLook look) {
             this.id = id;
             this.scene = scene;
+            this.look = look;
         }
 
         /** What failed in the scene this one replaces: a prop is tried anew once its model is another, or after a put without it. */
@@ -279,35 +326,48 @@ final class SceneService implements Scenes {
             }
         }
 
+        /** The layouts of the texts that this put still has: a scene is put again for every small change. */
+        private void keepTexts(final Shown old) {
+            texts = old.texts;
+            texts.put(key -> scene.drawing(key).isPresent());
+        }
+
+        TextLayout<FormattedCharSequence> laid(final Drawing.Text t, final FontBasis basis) {
+            return texts.of(t, basis, x -> TextDraw.layout(Minecraft.getInstance().font, x));
+        }
+
         /**
          * Draws every prop, each by itself (0.24.1): one that throws is left out and logged once, and the rest of the scene
          * is drawn and picked as before. A model's first time, it is drawn into nothing: one that throws halfway through a
          * vertex would break the buffer it shares with others, and the game with it when that buffer ends.
          */
         void drawProps(final PoseStack pose, final MultiBufferSource to, final PropDraw draw) {
-            for (final PropLine p : scene.props()) {
-                final boolean geo = draw.geo(p);
-                final Tried last = tried.get(p.key());
-                final boolean known = last != null && last.geo == geo;
-                if (known && !last.well) continue;
-                final PoseStack.Pose outside = pose.last();
-                pose.pushPose();
-                try {
-                    if (!known) {
-                        if (!draw.draw(p, AlphaBuffers.NOWHERE)) continue;
-                        tried.put(p.key(), new Tried(geo, true));
-                        back(pose, outside);   // a renderer may push once too often without throwing
-                        pose.pushPose();
-                    }
-                    draw.draw(p, to);
-                } catch (final RuntimeException | LinkageError e) {
-                    tried.put(p.key(), new Tried(geo, false));
-                    if (firstTime(id + " " + p.model().describe(), e)) {
-                        LOG.error("Heddle: drawing the prop {} ({}) of scene {} at {} failed; it is left out until its model changes", p.key(), p.model().describe(), id, scene.target(), e);
-                    }
-                } finally {
-                    back(pose, outside);
+            for (final PropLine p : scene.props()) if (draw.takes(p)) drawProp(pose, to, draw, p);
+        }
+
+        /** Draws one prop as {@link #drawProps} does. */
+        void drawProp(final PoseStack pose, final MultiBufferSource to, final PropDraw draw, final PropLine p) {
+            final boolean geo = draw.geo(p);
+            final Tried last = tried.get(p.key());
+            final boolean known = last != null && last.geo == geo;
+            if (known && !last.well) return;
+            final PoseStack.Pose outside = pose.last();
+            pose.pushPose();
+            try {
+                if (!known) {
+                    if (!draw.draw(p, AlphaBuffers.NOWHERE)) return;
+                    tried.put(p.key(), new Tried(geo, true));
+                    back(pose, outside);   // a renderer may push once too often without throwing
+                    pose.pushPose();
                 }
+                draw.draw(p, to);
+            } catch (final RuntimeException | LinkageError e) {
+                tried.put(p.key(), new Tried(geo, false));
+                if (firstTime(id + " " + p.model().describe(), e)) {
+                    LOG.error("Heddle: drawing the prop {} ({}) of scene {} at {} failed; it is left out until its model changes", p.key(), p.model().describe(), id, scene.target(), e);
+                }
+            } finally {
+                back(pose, outside);
             }
         }
 
@@ -362,15 +422,20 @@ final class SceneService implements Scenes {
             if (!live) return;
             if (drawing instanceof Drawing.Body) throw new IllegalArgumentException("a body comes with the scene; it is not stamped (0.13.0)");
             if (scene.drawing(drawing.key()).isPresent()) throw new IllegalArgumentException("the scene already has a drawing " + drawing.key());
-            local.remove(drawing.key());
+            if (!drawing.equals(local.remove(drawing.key()))) {   // another one: what was done to the old goes with it, as at a put
+                ribbons.remove(drawing.key());
+                meters.remove(drawing.key());
+            }
             if (scene.drawings().size() + local.size() >= Scene.MAX_DRAWINGS) throw new IllegalArgumentException("the scene is full of drawings");
             local.put(drawing.key(), drawing);
+            texts.readAgain(drawing.key());
         }
 
         @Override
         public void removeDrawing(final String key) {
             if (!live) return;
             local.remove(key);
+            texts.forget(key);
             ribbons.remove(key);
             meters.remove(key);
         }

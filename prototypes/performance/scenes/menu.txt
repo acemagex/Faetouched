@@ -1,0 +1,5 @@
+# A start as far as the title screen, and the game closes again: for what the loading itself shows, such as which threads fill Create's item list.
+# About a minute. Then: node starts.js <label> ...
+phase menu
+sleep 3
+quit

@@ -9,16 +9,16 @@
       "key": "anneal_metal.air",
       "row": "anneal-cools",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
-      "from": "new Metal(air.degrees(), air.slow(), blend, bands)",
-      "to": "new Metal(air.degrees(), air.slow() * 2, blend, bands)"
+      "from": "new Metal(air.degrees(), air.slow(), blend",
+      "to": "new Metal(air.degrees(), air.slow() * 2, blend"
     },
     {
       "name": "the hearth heats nothing",
       "key": "anneal_fire.steady",
       "row": "anneal-heats",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
-      "from": "fire().map(f -> f.heating(metal, piece, blaze))",
-      "to": "fire().map(f -> metal.cooling(piece.degrees()))"
+      "from": "f.heating(metal, piece, blaze)",
+      "to": "metal.cooling(piece.degrees())"
     },
     {
       "name": "a pull drives nothing",
@@ -53,12 +53,12 @@
       "to": "new Shaping(blows * 4, chill,"
     },
     {
-      "name": "the last blow leaves the piece as it was",
+      "name": "a finished piece comes off as the piece it was",
       "key": "anneal_work.result",
-      "row": "anneal-forges",
-      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
-      "from": "new ItemStack(result.item(), result.count())",
-      "to": "held().copy()"
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "new ItemStack(work.result().item(), work.result().count())",
+      "to": "held.copy()"
     },
     {
       "name": "every press is a blow",
@@ -81,8 +81,8 @@
       "key": "anneal_work.crack",
       "row": "anneal-cracks",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
-      "from": "burn.rules(), crack.rules(), forging)",
-      "to": "burn.rules(), new Shaping.Limit(9, 3), forging)"
+      "from": "burn.rules(), crack.rules(), forging",
+      "to": "burn.rules(), new Shaping.Limit(9, 3), forging"
     },
     {
       "name": "a burnt piece leaves what a broken one does",
@@ -146,7 +146,7 @@
       "row": "anneal-heats",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
       "from": ").apply(i, Fire::new)), \"steady\"",
-      "to": ").apply(i, (steady, soak, pull, most, fade, stroke) -> new Fire(steady, soak * 2, pull, most, fade, stroke))), \"steady\""
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside, fuel) -> new Fire(steady, soak * 2, pull, most, fade, stroke, beside, fuel))), \"steady\""
     },
     {
       "name": "a pull lasts twice as long as the file gives",
@@ -154,7 +154,7 @@
       "row": "anneal-heats",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
       "from": ").apply(i, Fire::new)), \"steady\"",
-      "to": ").apply(i, (steady, soak, pull, most, fade, stroke) -> new Fire(steady, soak, pull, most, fade * 2, stroke))), \"steady\""
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside, fuel) -> new Fire(steady, soak, pull, most, fade * 2, stroke, beside, fuel))), \"steady\""
     },
     {
       "name": "the bellows drive the fire past what the file allows",
@@ -162,7 +162,7 @@
       "row": "anneal-bellows",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
       "from": ").apply(i, Fire::new)), \"steady\"",
-      "to": ").apply(i, (steady, soak, pull, most, fade, stroke) -> new Fire(steady, soak, pull, most * 2, fade, stroke))), \"steady\""
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside, fuel) -> new Fire(steady, soak, pull, most * 2, fade, stroke, beside, fuel))), \"steady\""
     },
     {
       "name": "the metal burns far later than its bands say",
@@ -183,10 +183,10 @@
     {
       "name": "every fault costs the whole score",
       "key": "anneal_work.forging",
-      "row": "anneal-forges",
+      "row": "anneal-tempers",
       "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
-      "from": "crack.rules(), forging)",
-      "to": "crack.rules(), new Shaping.Forging(1, 1, 1, 1))"
+      "from": "crack.rules(), forging, quench)",
+      "to": "crack.rules(), new Shaping.Forging(1, 1, 1, 1), quench)"
     },
     {
       "name": "a burning piece is taken at the first word",
@@ -209,8 +209,8 @@
       "key": "anneal/the-word-goes-with-the-piece",
       "row": "anneal-crumbles",
       "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Piece.java",
-      "from": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, told);",
-      "to": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, UNTOLD);"
+      "from": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, told, quenched);",
+      "to": "return new Piece(degrees, at, burnt, heats, true, blows, cracks, UNTOLD, quenched);"
     },
     {
       "name": "an emptied station sends nothing",
@@ -265,8 +265,8 @@
       "key": "anneal/sneaking-lifts-it",
       "row": "anneal-sneaks",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
-      "from": "        if (lifting(server) && !station.held().isEmpty()) {",
-      "to": "        if (lifting(server) && hit.getDirection() == Direction.UP) {"
+      "from": "if (lifting(server) && station.liftable()) {",
+      "to": "if (lifting(server) && hit.getDirection() == Direction.UP) {"
     },
     {
       "name": "a pull drives the fire under a piece nobody can read",
@@ -289,8 +289,784 @@
       "key": "anneal/falls-once",
       "row": "anneal-broken",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
-      "from": "Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);",
-      "to": "Block.popResource(level, pos, stack);"
+      "from": "Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.split(stack.getMaxStackSize()));",
+      "to": "Block.popResource(level, pos, stack.split(stack.getMaxStackSize()));"
+    },
+    {
+      "name": "a hard blade lies in the fire, not beside it",
+      "key": "anneal_fire.beside",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "beside ? f.tempering(metal, piece) : f.heating",
+      "to": "f.heating"
+    },
+    {
+      "name": "only the first of a metal's temper colours is read",
+      "key": "anneal_metal.temper",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
+      "from": "temper.orElse(Metal.Temper.NONE)",
+      "to": "temper.map(t -> new Metal.Temper(t.colours().subList(0, 1), t.gone())).orElse(Metal.Temper.NONE)"
+    },
+    {
+      "name": "a tempered blade comes off as the piece it was",
+      "key": "anneal/tempered-is-done",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "reading().filter(Reading::tempered)",
+      "to": "Optional.<Reading>empty()"
+    },
+    {
+      "name": "soft again, a blade falls into the fire",
+      "key": "anneal/soft-again-it-stays-beside",
+      "row": "anneal-temper-gone",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "beside ? f.tempering",
+      "to": "piece.quenched().hard() ? f.tempering"
+    },
+    {
+      "name": "the trough takes any fluid",
+      "key": "anneal_bath.fluid",
+      "row": "anneal-pours",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java",
+      "from": "e -> is(fluid, id, e.getValue().fluid())",
+      "to": "e -> true"
+    },
+    {
+      "name": "a held key fills the trough and empties it in turn",
+      "key": "anneal/one-press-one-bucket",
+      "row": "anneal-pours",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "if (trough.stillHeld(player) || !may",
+      "to": "if (!may"
+    },
+    {
+      "name": "a machine's attack ends its owner's visit",
+      "key": "anneal/no-machine-at-a-station",
+      "row": "anneal-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "!machine(server) && !Visit.drawing(server, pos)",
+      "to": "!Visit.drawing(server, pos)"
+    },
+    {
+      "name": "a machine's sneaking click holds its owner's key down",
+      "key": "anneal/no-machine-at-a-station",
+      "row": "anneal-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "        if (machine(player)) return;\n",
+      "to": ""
+    },
+    {
+      "name": "a machine works a station as a player does",
+      "key": "anneal/no-machine-at-a-station",
+      "row": "anneal-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "        if (machine(server)) {\n            worked(server, station);\n            return ItemInteractionResult.CONSUME;\n        }\n",
+      "to": ""
+    },
+    {
+      "name": "of two baths the first by its file's name counts, whatever it names",
+      "key": "anneal/the-fluid-before-its-tag",
+      "row": "anneal-baths",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java",
+      "from": "comparing(e -> e.getValue().fluid().tag())",
+      "to": "comparing(e -> false)"
+    },
+    {
+      "name": "the line waits on at a trough whose water was taken out",
+      "key": "anneal/no-bath-no-line",
+      "row": "anneal-trough-emptied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "if (trough.bath().isEmpty()) Plunges.end(player, trough.getBlockPos());",
+      "to": "if (trough.bath().isEmpty()) return;"
+    },
+    {
+      "name": "a bath hardens half as hard as its file says",
+      "key": "anneal_bath.hardness",
+      "row": "anneal-plunges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/BathFile.java",
+      "from": "new Bath(hardness, forgives, to)",
+      "to": "new Bath(hardness / 2, forgives, to)"
+    },
+    {
+      "name": "every bath forgives, whatever its file says",
+      "key": "anneal_bath.forgives",
+      "row": "anneal-plunges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/BathFile.java",
+      "from": "new Bath(hardness, forgives, to)",
+      "to": "new Bath(hardness, 60, to)"
+    },
+    {
+      "name": "a piece comes out of the bath as warm as the air",
+      "key": "anneal_bath.to",
+      "row": "anneal-plunges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/BathFile.java",
+      "from": "new Bath(hardness, forgives, to)",
+      "to": "new Bath(hardness, forgives, 20)"
+    },
+    {
+      "name": "warp takes nothing from the score, whatever the file says",
+      "key": "anneal_work.quench",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/WorkFile.java",
+      "from": "crack.rules(), forging, quench)",
+      "to": "crack.rules(), forging, quench.map(q -> new Shaping.Quench(q.soft(), 0)))"
+    },
+    {
+      "name": "the colour at the end of the stroke counts",
+      "key": "anneal/the-colour-as-the-stroke-begins",
+      "row": "anneal-plunges",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/TroughEntity.java",
+      "from": "readingAt(Math.min(pressed, now()))",
+      "to": "readingAt(now())"
+    },
+    {
+      "name": "a smith who logs out leaves the visit behind",
+      "key": "anneal/a-plunge-cut-off-changes-nothing",
+      "row": "anneal-trough-visit",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/QuenchStep.java",
+      "from": "    public void left(final StepContext<Unit, Unit> ctx) {\n        ctx.passUnscored();",
+      "to": "    public void left(final StepContext<Unit, Unit> ctx) {"
+    },
+    {
+      "name": "a visit begins at an empty trough",
+      "key": "anneal/a-plunge-cut-off-changes-nothing",
+      "row": "anneal-trough-visit",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "if (trough.bath().isEmpty()) return Optional.of(",
+      "to": "if (false) return Optional.of("
+    },
+    {
+      "name": "whoever leaves in the middle of the stroke plunges the piece",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-drawn",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "        if (left && !turnedAway(e.reason(), smith)) return;\n",
+      "to": ""
+    },
+    {
+      "name": "the colour as the stroke ends counts",
+      "key": "anneal/the-colour-as-the-stroke-begins",
+      "row": "anneal-plunge-drawn",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "line.stroke().map(StrokeView::began).orElse(OptionalLong.empty()).orElseGet(level::getGameTime)",
+      "to": "level.getGameTime()"
+    },
+    {
+      "name": "nobody asks before a visit to the trough",
+      "key": "anneal/a-guard-has-the-last-word",
+      "row": "anneal-guarded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java",
+      "from": "!station.justPressed(player) && may(player, station.getBlockPos(), TouchKind.INTERACT)) laid(",
+      "to": "!station.justPressed(player)) laid("
+    },
+    {
+      "name": "a visit begins with nowhere to draw the line",
+      "key": "anneal/no-line-without-a-side",
+      "row": "anneal-walled",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "PlungeLine.open(level, trough.getBlockPos()).findAny().isPresent()",
+      "to": "true"
+    },
+    {
+      "name": "a line not begun stays behind the block that stands before it now",
+      "key": "anneal/no-line-without-a-side",
+      "row": "anneal-walled",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "if (!Visit.drawing(player, pos)) end(player, pos);",
+      "to": "if (!Visit.holds(player, pos)) end(player, pos);"
+    },
+    {
+      "name": "a sneaking smith at a visit does not lift the piece",
+      "key": "anneal/sneaking-lifts-it",
+      "row": "anneal-sneaks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java",
+      "from": "if (lifting(server) && station.liftable()) {",
+      "to": "if (lifting(server) && station.liftable() && !Visit.holds(server, pos)) {"
+    },
+    {
+      "name": "a stroke that a restart cut off plunges the piece",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-drawn",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "why == StepReason.LEFT && ",
+      "to": ""
+    },
+    {
+      "name": "another station undoes a stroke half drawn",
+      "key": "anneal/turning-away-is-no-way-out",
+      "row": "anneal-plunge-turned",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "if (left && !turnedAway(e.reason(), smith)) return;",
+      "to": "if (left) return;"
+    },
+    {
+      "name": "a logout in the middle of the stroke plunges the piece",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-turned",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": "!smith.hasDisconnected() && ",
+      "to": ""
+    },
+    {
+      "name": "a death in the middle of the stroke plunges the piece",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-turned",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/Plunges.java",
+      "from": " && !smith.isDeadOrDying()",
+      "to": ""
+    },
+    {
+      "name": "a smith at a line not begun cannot break the trough",
+      "key": "anneal/a-waiting-trough-can-be-broken",
+      "row": "anneal-trough-broken",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Visit.java",
+      "from": "filter(p -> drawing(p, q.pos()))",
+      "to": "filter(p -> holds(p, q.pos()))"
+    },
+    {
+      "name": "a journey in the middle of the stroke plunges what lies at the same place there",
+      "key": "anneal/leaving-mid-stroke-changes-nothing",
+      "row": "anneal-plunge-turned",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/quench/QuenchStep.java",
+      "from": "        if (!record.identity().dimension().equals(Optional.of(level.dimension()))) return Optional.empty();\n",
+      "to": ""
+    },
+    {
+      "name": "one pull of the furnace bellows gives half",
+      "key": "anneal_bloomery.pull",
+      "row": "anneal-bloom-two-smiths",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "extra + furnace.pull()",
+      "to": "extra + furnace.pull() / 2"
+    },
+    {
+      "name": "every press at the furnace is a pull, however soon",
+      "key": "anneal_bloomery.stroke",
+      "row": "anneal-bloom-two-smiths",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "if (charge.over() || stroke > 0)",
+      "to": "if (charge.over())"
+    },
+    {
+      "name": "the furnace burns hotter by itself than its file says",
+      "key": "anneal_bloomery.steady",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Bloomery.java",
+      "from": "draws = steady + wander",
+      "to": "draws = steady + 20 + wander"
+    },
+    {
+      "name": "every layer draws alike",
+      "key": "anneal_bloomery.wander",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Bloomery.java",
+      "from": "steady + wander * draught;",
+      "to": "steady + wander * 0;"
+    },
+    {
+      "name": "the pulls add up without end",
+      "key": "anneal_bloomery.most",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "Math.min(furnace.most(), ",
+      "to": "Math.min(10000.0, "
+    },
+    {
+      "name": "the flame sinks twice as fast as the file says",
+      "key": "anneal_bloomery.fade",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "StrictMath.exp(-1 / furnace.fade())",
+      "to": "StrictMath.exp(-2 / furnace.fade())"
+    },
+    {
+      "name": "a layer that sinks leaves the flame as it was",
+      "key": "anneal_bloomery.sink",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "extra - furnace.sink()",
+      "to": "extra"
+    },
+    {
+      "name": "a fire that nobody works at burns its fuel for nothing",
+      "key": "anneal_bloomery.rest",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "idle < furnace.rest() ?",
+      "to": "idle < 100000 ?"
+    },
+    {
+      "name": "a layer forms in half the time",
+      "key": "anneal_charge.forms",
+      "row": "anneal-bloom-figures",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Charge.java",
+      "from": "return formed + 1 < forms ?",
+      "to": "return formed + 1 < forms / 2 ?"
+    },
+    {
+      "name": "the furnace takes layers without end",
+      "key": "anneal_bloomery.layers",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (ore.size() >= rules.furnace().layers()) return Laid.FULL;\n",
+      "to": ""
+    },
+    {
+      "name": "a fuel burns as long as in a furnace of the game",
+      "key": "anneal_bloomery.fuel",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Bloomery.java",
+      "from": "Math.floor(furnaceTicks * fuel)",
+      "to": "furnaceTicks"
+    },
+    {
+      "name": "ore goes in with no fuel under it",
+      "key": "anneal/ore-wants-a-bed-of-fuel",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (embers + (long) worth(fuel) * fuel.getCount() < (ore.size() + 1L) * rules.file().forms()) return Laid.NO_BED;\n",
+      "to": ""
+    },
+    {
+      "name": "a click with a bow burns it",
+      "key": "anneal/a-bow-is-no-fuel",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Fuelled.java",
+      "from": "(stack.getMaxStackSize() > 1 || stack.hasCraftingRemainingItem()) && worth(stack) > 0",
+      "to": "worth(stack) > 0"
+    },
+    {
+      "name": "a bucket of lava burns with its bucket",
+      "key": "anneal/a-bucket-comes-back",
+      "row": "anneal-bloom-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Fuelled.java",
+      "from": "if (rest.isEmpty()) rest = left;",
+      "to": "if (rest.isEmpty()) rest = ItemStack.EMPTY;"
+    },
+    {
+      "name": "an ore named by a tag is none",
+      "key": "anneal_charge.ore",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "tag -> stack.is(TagKey.create(Registries.ITEM, tag))",
+      "to": "tag -> false"
+    },
+    {
+      "name": "a layer of three takes one",
+      "key": "anneal_charge.count",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "ore.add(stack.split(rules.file().count()));",
+      "to": "ore.add(stack.split(1));"
+    },
+    {
+      "name": "the furnace takes an ore whose metal it cannot burn",
+      "key": "anneal_charge.metal",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (!rules.furnace().suits(rules.smelt())) return Laid.UNSUITED;\n        if (ore.size()",
+      "to": "        if (ore.size()"
+    },
+    {
+      "name": "a layer gives one, whatever its file says",
+      "key": "anneal_charge.result",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "rest = new ItemStack(gives.item(), gives.count());",
+      "to": "rest = new ItemStack(gives.item(), 1);"
+    },
+    {
+      "name": "a piece comes out of the furnace barely warm",
+      "key": "anneal/as-hot-as-the-flame",
+      "row": "anneal-bloom-smelts",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "Piece.smelted(degrees, at)",
+      "to": "Piece.smelted(620, at)"
+    },
+    {
+      "name": "nobody hears that ore was smelted",
+      "key": "anneal/made-as-it-is-lifted",
+      "row": "anneal-bloom-smelts",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "final List<ItemStack> given = made(player, next());",
+      "to": "final List<ItemStack> given = next();"
+    },
+    {
+      "name": "a layer goes at the first pull after the word",
+      "key": "anneal_charge.burn",
+      "row": "anneal-bloom-loses",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/rules/Burn.java",
+      "from": "        if (told < smelt.grace()) return new Pulled(next, Pull.PULLED);\n",
+      "to": ""
+    },
+    {
+      "name": "a key held down goes over from the fuel to the bellows",
+      "key": "anneal/the-key-that-fed-does-not-pull",
+      "row": "anneal-bloom-held-key",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Presses.java",
+      "from": "return was == null || was == kind;",
+      "to": "return true;"
+    },
+    {
+      "name": "a charge lifted out is raw ore again",
+      "key": "anneal/a-charge-goes-on-elsewhere",
+      "row": "anneal-bloom-lifted",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "if (burn != null) return List.of(half(burn.charge()));",
+      "to": "if (burn != null) return List.of(half(Charge.of(burn.charge().layers(), burn.charge().seed())));"
+    },
+    {
+      "name": "with room for one, every piece comes out and falls",
+      "key": "anneal/as-many-as-there-is-room-for",
+      "row": "anneal-bloom-lifted",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java",
+      "from": "furnace.lift(player, pieces ? room : next.size())",
+      "to": "furnace.lift(player, next.size())"
+    },
+    {
+      "name": "the fuel is gone with the furnace",
+      "key": "anneal/broken-everything-falls",
+      "row": "anneal-bloom-broken",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (!fuel.isEmpty()) all.add(fuel.copy());\n",
+      "to": ""
+    },
+    {
+      "name": "a furnace taken away as it finishes stands there again",
+      "key": "anneal/taken-away-it-stays-away",
+      "row": "anneal-bloom-broken",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": " || !level.getBlockState(worldPosition).is(getBlockState().getBlock())",
+      "to": ""
+    },
+    {
+      "name": "a hopper lays in whatever it holds",
+      "key": "anneal/machines-reach-only-fuel",
+      "row": "anneal-bloom-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java",
+      "from": "return fire.worth(stack) > 0;",
+      "to": "return true;"
+    },
+    {
+      "name": "a hopper takes the fuel out again",
+      "key": "anneal/machines-reach-only-fuel",
+      "row": "anneal-bloom-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java",
+      "from": "if (amount <= 0 || has.isEmpty() || fire.worth(has) > 0) return",
+      "to": "if (amount <= 0 || has.isEmpty()) return"
+    },
+    {
+      "name": "a fire read back stands still for good",
+      "key": "anneal/a-fire-in-an-unloaded-chunk",
+      "row": "anneal-bloom-unloads",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "at = tag.getLong(\"at\");",
+      "to": "at = Long.MAX_VALUE;"
+    },
+    {
+      "name": "a piece gone cold is a blank like any other",
+      "key": "anneal/purity-goes-with-the-piece",
+      "row": "anneal-bloom-purity",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java",
+      "from": "forget(type -> type == PIECE_STATE.get())",
+      "to": "forget(type -> type == PIECE_STATE.get() || type == PURITY.get())"
+    },
+    {
+      "name": "a charge whose file is gone burns by another",
+      "key": "anneal/a-charge-nobody-can-read",
+      "row": "anneal-bloom-gone",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "final ChargeFile<Item> of = defs.charges().get(id);",
+      "to": "final ChargeFile<Item> of = defs.charges().getOrDefault(id, defs.charges().values().iterator().next());"
+    },
+    {
+      "name": "nobody asks before a pull at the furnace",
+      "key": "anneal/a-guard-at-the-furnace",
+      "row": "anneal-bloom-guarded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java",
+      "from": "else if (may(player, furnace, TouchKind.INTERACT)) pull(player, furnace);",
+      "to": "else pull(player, furnace);"
+    },
+    {
+      "name": "a furnace from a world farther on stands still until this one has caught up",
+      "key": "anneal/a-furnace-from-another-world",
+      "row": "anneal-bloom-copied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        at = level.getGameTime();\n        changed();\n",
+      "to": ""
+    },
+    {
+      "name": "a metal holds no smith back, whatever its file says",
+      "key": "anneal_metal.best",
+      "row": "anneal-tempers",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/MetalFile.java",
+      "from": "temper.orElse(Metal.Temper.NONE), best)",
+      "to": "temper.orElse(Metal.Temper.NONE), Metal.Best.ANY)"
+    },
+    {
+      "name": "the last blow makes the blade and leaves the piece lying",
+      "key": "anneal/finished-by-its-last-blow",
+      "row": "anneal-best",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held()));",
+      "to": "made(player, after);"
+    },
+    {
+      "name": "nobody asks a piece for its Purity",
+      "key": "anneal/no-better-than-its-metal",
+      "row": "anneal-best",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/Reading.java",
+      "from": "new Reading(state, work, metal, AnnealItems.purity(stack),",
+      "to": "new Reading(state, work, metal, 0,"
+    },
+    {
+      "name": "fuel from a hopper burns for the time before it came",
+      "key": "anneal/fuel-burns-from-when-it-came",
+      "row": "anneal-bloom-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java",
+      "from": "if (!simulate) fire.advance();",
+      "to": ""
+    },
+    {
+      "name": "a machine works the bloomery as a player does",
+      "key": "anneal/machines-only-feed-the-fire",
+      "row": "anneal-bloom-machine",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java",
+      "from": "if (StationBlock.machine(server)) feeds(server, furnace, server.getMainHandItem());\n        else if (lifts)",
+      "to": "if (lifts)"
+    },
+    {
+      "name": "fuel that a click put in is forgotten when the click did nothing else",
+      "key": "anneal/fuel-from-a-click-is-kept",
+      "row": "anneal-bloom-goes-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "if (fed || p.pull() != Pull.NOTHING",
+      "to": "if (p.pull() != Pull.NOTHING"
+    },
+    {
+      "name": "a furnace with nothing in it goes on showing a fire",
+      "key": "anneal/no-fire-without-a-charge",
+      "row": "anneal-bloom-goes-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        else if (furnace.burn == null) furnace.show(false);\n",
+      "to": ""
+    },
+    {
+      "name": "swords come out of the furnace two to a stack",
+      "key": "anneal_charge.result",
+      "row": "anneal-bloom-files",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "rest.split(rest.getMaxStackSize())",
+      "to": "rest.split(rest.getCount())"
+    },
+    {
+      "name": "the word to one smith counts for the next",
+      "key": "anneal/the-word-is-for-each-smith",
+      "row": "anneal-bloom-two-smiths",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "heard.contains(who)",
+      "to": "true"
+    },
+    {
+      "name": "the word that a layer can go is never shown",
+      "key": "anneal_charge.burn",
+      "row": "anneal-bloom-loses",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java",
+      "from": "        if (burn.told() != Burn.UNTOLD) return Component.translatable(\"anneal.bloomery.limit\", colour).withStyle(ChatFormatting.RED);\n",
+      "to": ""
+    },
+    {
+      "name": "every piece lifted by itself is told as a charge of its own",
+      "key": "anneal/made-as-it-is-lifted",
+      "row": "anneal-bloom-lifted",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "if (!announced) {",
+      "to": "if (true) {"
+    },
+    {
+      "name": "ore of a file that is gone is lit",
+      "key": "anneal/a-charge-nobody-can-read",
+      "row": "anneal-bloom-gone",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (rules().isEmpty()) return Laid.UNKNOWN;\n",
+      "to": ""
+    },
+    {
+      "name": "with its ore gone the fuel passes for a charge",
+      "key": "anneal/a-charge-nobody-can-read",
+      "row": "anneal-bloom-gone",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        if (burn == null && ore.isEmpty() && pieces.isEmpty() && (charge == null || charge.over())) empty();\n",
+      "to": ""
+    },
+    {
+      "name": "fuel lasts in the hearth as in a furnace",
+      "key": "anneal_fire.fuel",
+      "row": "anneal-hearth-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/FireFile.java",
+      "from": ").apply(i, Fire::new)), \"steady\"",
+      "to": ").apply(i, (steady, soak, pull, most, fade, stroke, beside, fuel) -> new Fire(steady, soak, pull, most, fade, stroke, beside, 1))), \"steady\""
+    },
+    {
+      "name": "a hearth heats without fuel",
+      "key": "anneal/out-of-fuel-it-cools",
+      "row": "anneal-hearth-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "return time <= out ? super.readingAt(time) : super.readingAt(out).map(r -> r.cooled(time));",
+      "to": "return super.readingAt(time);"
+    },
+    {
+      "name": "a hearth with nothing in it uses fuel",
+      "key": "anneal/an-idle-fire-keeps-its-fuel",
+      "row": "anneal-hearth-out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "held().isEmpty() ? was.idle(now()) : was.burnt(now())",
+      "to": "was.burnt(now())"
+    },
+    {
+      "name": "the key that laid the last fuel goes over to the bellows",
+      "key": "anneal/a-hand-feeds-the-hearth",
+      "row": "anneal-hearth-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "!hearth.fuelByHand(stack)) return feeding;",
+      "to": "!hearth.fuelByHand(stack)) return false;"
+    },
+    {
+      "name": "the fuel is gone with the hearth",
+      "key": "anneal/fuel-falls-with-the-hearth",
+      "row": "anneal-hearth-hands",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "StationEntity.fall(level, pos, hearth.takeFuel());",
+      "to": "hearth.takeFuel();"
+    },
+    {
+      "name": "no hopper reaches the hearth",
+      "key": "anneal/machines-feed-the-hearth",
+      "row": "anneal-hearth-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnnealBlocks.java",
+      "from": "(hearth, side) -> hearth.machines()",
+      "to": "(hearth, side) -> null"
+    },
+    {
+      "name": "a machine that clicks feeds no hearth",
+      "key": "anneal/machines-feed-the-hearth",
+      "row": "anneal-hearth-fed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "if (station instanceof HearthEntity hearth && hearth.fuelByHand(stack) && may(machine, hearth.getBlockPos(), TouchKind.INSERT)) fuelled(machine, hearth, stack);",
+      "to": ""
+    },
+    {
+      "name": "nobody asks before the hearth is fed",
+      "key": "anneal/a-guard-has-the-last-word",
+      "row": "anneal-guarded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "if (!feeding && hearth.stillHeld(player) || !may(player, hearth.getBlockPos(), TouchKind.INSERT)) return true;",
+      "to": "if (!feeding && hearth.stillHeld(player)) return true;"
+    },
+    {
+      "name": "nobody asks before the fuel is lifted out",
+      "key": "anneal/a-guard-has-the-last-word",
+      "row": "anneal-guarded",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java",
+      "from": "if (hearth.stillHeld(player) || !may(player, hearth.getBlockPos(), TouchKind.EXTRACT)) return;",
+      "to": "if (hearth.stillHeld(player)) return;"
+    },
+    {
+      "name": "a copied hearth keeps its bellows' heat",
+      "key": "anneal/a-hearth-from-another-world",
+      "row": "anneal-hearth-copied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "        blaze = Blaze.NONE;\n",
+      "to": ""
+    },
+    {
+      "name": "the piece in a copied hearth stands still",
+      "key": "anneal/a-hearth-from-another-world",
+      "row": "anneal-hearth-copied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationEntity.java",
+      "from": "write(state.piece().on(now()));",
+      "to": "write(state.piece());"
+    },
+    {
+      "name": "a hearth placed dark with fuel in it stays dark",
+      "key": "anneal/it-shows-its-fire",
+      "row": "anneal-hearth-copied",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java",
+      "from": "if (next || hearth.now() % LOOKS == 0 && lit != hearth.lasts() > 0) hearth.advance();",
+      "to": "if (next) hearth.advance();"
+    },
+    {
+      "name": "every fuel burns as steady as any other",
+      "key": "anneal_fuel.fuel",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "naming(defs.fuels(), FuelFile::fuel, stack)",
+      "to": "Optional.<ResourceLocation>empty()"
+    },
+    {
+      "name": "a fuel with a file burns without a flicker",
+      "key": "anneal_fuel.drift",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "defs.fuels().get(id).drift()",
+      "to": "0.0"
+    },
+    {
+      "name": "a fuel of no file burns without a flicker",
+      "key": "anneal_bloomery.drift",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "furnace().map(Bloomery::drift).orElse(0.0)",
+      "to": "0.0"
+    },
+    {
+      "name": "the next fuel burns as the last one did",
+      "key": "anneal/the-fuel-in-the-fire-counts",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "burn.fuelled(ticks, drift(fuel))",
+      "to": "burn.fuelled(ticks, burn.drift())"
+    },
+    {
+      "name": "embers forget what fuel they were",
+      "key": "anneal/embers-burn-as-their-fuel",
+      "row": "anneal-bloom-steadier",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java",
+      "from": "        drift = last.drift();\n",
+      "to": ""
+    },
+    {
+      "name": "a lump hammered clean is a cold blank",
+      "key": "anneal/hammered-clean-it-goes-on",
+      "row": "anneal-bloom-lump",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "lay(AnnealItems.goesOn(AnnealData.of(level), made(player, after), held()));",
+      "to": "lay(made(player, after));"
+    },
+    {
+      "name": "a lump grown cold under the hammer is said to be ready for more",
+      "key": "anneal/hammered-clean-it-goes-on",
+      "row": "anneal-bloom-lump",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
+      "from": "next.band().works() ? \"anneal.strike.goes_on\"",
+      "to": "true ? \"anneal.strike.goes_on\""
+    },
+    {
+      "name": "a lump burnt to its limit goes on with a word about its cracks alone",
+      "key": "anneal/hammered-clean-it-goes-on",
+      "row": "anneal-bloom-lump",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
+      "from": "return next.withDangers(Component.translatable(key, name), Component.translatable(key + \".cut\", name));",
+      "to": "return next.withDanger(Component.translatable(key, name));"
+    },
+    {
+      "name": "in danger twice over, a lump goes on with a line too wide for the window",
+      "key": "anneal/hammered-clean-it-goes-on",
+      "row": "anneal-bloom-lump",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
+      "from": "Component.translatable(key + \".cut\", name)",
+      "to": "Component.translatable(key, name)"
     }
   ]
 }

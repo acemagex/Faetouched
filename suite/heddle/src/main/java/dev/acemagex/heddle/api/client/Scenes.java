@@ -26,6 +26,14 @@ public interface Scenes {
      */
     SceneHandle put(ResourceLocation id, Scene scene);
 
+    /**
+     * Shows a scene as {@link #put(ResourceLocation, Scene)} does, drawn as {@code look} says: a scene in front of the world,
+     * or one in full light. The look holds until the next put, which asks anew. Since 0.27.0.
+     *
+     * @throws IllegalArgumentException as {@link #put(ResourceLocation, Scene)}
+     */
+    SceneHandle put(ResourceLocation id, Scene scene, SceneLook look);
+
     void remove(ResourceLocation id, TargetIdentity target);
 
     /** Every scene under the ID. */
@@ -35,7 +43,8 @@ public interface Scenes {
 
     /**
      * How much room a text takes with this player's font and language: how far under it and beside it the next thing can go. It
-     * changes with the language and the resource packs, so ask again rather than keep it. Since 0.25.0.
+     * changes with the language and the resource packs, so ask again whenever things are placed, but not every frame: it lays the
+     * words out anew. Since 0.25.0.
      */
     TextSize size(Drawing.Text text);
 }
