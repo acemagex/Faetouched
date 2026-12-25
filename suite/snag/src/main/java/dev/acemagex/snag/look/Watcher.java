@@ -12,8 +12,8 @@ import java.util.function.Consumer;
 import java.util.function.LongUnaryOperator;
 
 /**
- * Sleeps until a beat is old enough to become a hitch, and only then looks at its thread every few milliseconds. While
- * nothing is late it wakes some fifty times a second and reads two numbers.
+ * Sleeps until a beat is old enough to be late, and only then looks at its thread, every millisecond at first. While
+ * nothing is late it wakes once in a few pictures, two hundred times a second at most, and reads two numbers.
  *
  * <p>A look stops only the thread that is looked at. Java's own report with a stack ({@code getThreadInfo(id, depth)})
  * would stop all of them, so the watcher asks for the lock's holder without a stack and then looks at that thread.
@@ -21,6 +21,11 @@ import java.util.function.LongUnaryOperator;
 public final class Watcher {
 
     static final long EVERY = 5_000_000L;
+    /** A picture that is only a little late is over soon, so its first looks come close together. */
+    private static final long SOON = 500_000L; // Windows wakes it after one or two milliseconds then
+    private static final int FIRST = 20;
+    /** Windows wakes a thread about so much later than it asked for. */
+    private static final long EARLY = 1_000_000L;
     /** A hitch that lasts is looked at less and less often: a minute of standing still needs no more than some 440 looks. */
     private static final int OFTEN = 60;
     private static final int SELDOM = 200;
@@ -34,6 +39,13 @@ public final class Watcher {
     /** The watcher was woken so much later than it asked for. Windows alone is late by up to 16 ms. */
     private static final long UNWOKEN = 20_000_000L;
     private static final long KEEP = 5_000_000_000L;
+    /**
+     * What the looks at pictures that are only a little late may cost: one hundredth of the time, saved up for a tenth of a second at most. Where all
+     * pictures come unevenly the watcher would otherwise become a part of what it watches. Real standstills are always looked at.
+     */
+    private static final int PRICE = 100;
+    private static final long PURSE = 100_000_000L;
+    private static final long ALWAYS = 50_000_000L;
 
     private record Key(Beat.Kind kind, long since) {
     }
@@ -52,6 +64,8 @@ public final class Watcher {
     private Thread thread;
     private long tidied;
     private long stood;
+    private long purse = PURSE;
+    private long filled = System.nanoTime();
 
     public Watcher(final List<Beat> beats, final Consumer<Throwable> trouble) {
         this.beats = List.copyOf(beats);
@@ -84,8 +98,8 @@ public final class Watcher {
     }
 
     /** How long the watcher waits after a look, by how many there were before it in the same hitch. */
-    public static long step(final int seen) {
-        return seen < OFTEN ? EVERY : seen < SELDOM ? 4 * EVERY : seen < RARELY ? 20 * EVERY : 200 * EVERY;
+    public static long step(final Beat.Kind kind, final int seen) {
+        return seen < FIRST && kind == Beat.Kind.PICTURE ? SOON : seen < OFTEN ? EVERY : seen < SELDOM ? 4 * EVERY : seen < RARELY ? 20 * EVERY : 200 * EVERY;
     }
 
     private void run() {
@@ -104,6 +118,8 @@ public final class Watcher {
                 } else if (now - slept - wanted > OVERSLEPT) {
                     standstills.add(new Span(slept, now, "standstill"));
                 }
+                purse = Math.min(PURSE, purse + (now - filled) / PRICE);
+                filled = now;
                 long next = LONGEST_SLEEP;
                 if (!resting) {
                     for (final Beat beat : beats) next = Math.min(next, watch(beat, now));
@@ -111,7 +127,7 @@ public final class Watcher {
                 final LongUnaryOperator work = beside;
                 if (work != null) next = Math.min(next, work.applyAsLong(now));
                 tidy(now);
-                next = Math.max(1_000_000L, next);
+                next = Math.max(SOON, next);
                 slept = System.nanoTime();
                 wanted = next;
                 Thread.sleep(next / 1_000_000L, (int) (next % 1_000_000L));
@@ -130,16 +146,18 @@ public final class Watcher {
         final Thread watched = beat.thread();
         if (since == 0 || watched == null) return beat.lookAfter();
         final long age = now - since;
-        if (age < beat.lookAfter()) return beat.lookAfter() - age;
+        if (age < beat.lookAfter()) return beat.lookAfter() - age - EARLY;
         final List<Look> seen = looks.computeIfAbsent(new Key(beat.kind(), since), k -> new ArrayList<>());
         if (seen.size() >= MOST) return LONGEST_SLEEP;
+        if (beat.kind() == Beat.Kind.PICTURE && age < ALWAYS && purse <= 0) return SOON;
         final Look look = look(watched, now);
+        purse -= System.nanoTime() - now; // the thread that is looked at stands still for no longer than this
         if (beat.since() == since && look.stack().length > 0) {
             synchronized (seen) {
                 seen.add(look);
             }
         }
-        return step(seen.size() - 1);
+        return step(beat.kind(), seen.size() - 1);
     }
 
     static Look look(final Thread thread, final long now) {

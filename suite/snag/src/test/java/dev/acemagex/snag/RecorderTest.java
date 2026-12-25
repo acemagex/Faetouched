@@ -11,10 +11,13 @@ import dev.acemagex.snag.judge.Diary;
 import dev.acemagex.snag.judge.Hitch;
 import dev.acemagex.snag.judge.Names;
 import dev.acemagex.snag.judge.Page;
+import dev.acemagex.snag.judge.Split;
+import dev.acemagex.snag.judge.Verdict;
 import dev.acemagex.snag.judge.Verdict.Why;
 import dev.acemagex.snag.judge.Words;
 import dev.acemagex.snag.look.Around;
 import dev.acemagex.snag.look.Beat;
+import dev.acemagex.snag.look.Pace;
 import dev.acemagex.snag.look.Span;
 import dev.acemagex.snag.look.Stops;
 import java.lang.management.ManagementFactory;
@@ -60,12 +63,32 @@ class RecorderTest {
 
     private final AtomicReference<Throwable> trouble = new AtomicReference<>();
     private final List<Hitch> hitches = new CopyOnWriteArrayList<>();
+    private record Late(Hitch hitch, Split split) {
+    }
+
+    private final List<Late> late = new CopyOnWriteArrayList<>();
+    private final List<Pace.Second> seconds = new CopyOnWriteArrayList<>();
     private Recorder recorder;
     private int slow;
 
     @BeforeEach
     void start() {
-        recorder = new Recorder(NAMES, () -> Around.NOTHING, () -> { }, (clock, hitch, verdict) -> hitches.add(hitch), trouble::set);
+        recorder = new Recorder(NAMES, () -> Around.NOTHING, () -> { }, new Recorder.Listener() {
+            @Override
+            public void hitch(final long clock, final Hitch hitch, final Verdict verdict) {
+                hitches.add(hitch);
+            }
+
+            @Override
+            public void late(final long clock, final Hitch hitch, final Split split) {
+                late.add(new Late(hitch, split));
+            }
+
+            @Override
+            public void second(final long clock, final Pace.Second second) {
+                seconds.add(second);
+            }
+        }, trouble::set);
         recorder.start();
     }
 
@@ -189,6 +212,87 @@ class RecorderTest {
         return ManagementFactory.getGarbageCollectorMXBeans().stream().filter(b -> !b.getName().contains("Cycles")).mapToLong(b -> Math.max(0, b.getCollectionTime())).sum();
     }
 
+    /** Pictures of 5 ms, and every twenty-fifth is 15 ms longer: what a player calls "a bit choppy". */
+    private List<Late> choppy(final Runnable extra) throws InterruptedException {
+        smooth(60);
+        for (int i = 0; i < 12; i++) {
+            recorder.picture().next();
+            extra.run();
+            smooth(24);
+        }
+        Thread.sleep(1_600);
+        // This computer makes some late by itself, and not only on a build server: they are shorter than the planted ones as a rule.
+        final List<Late> ours = late.stream().filter(l -> l.hitch.late().length() >= 14_000_000L && l.hitch.late().length() < 40_000_000L).toList();
+        assumeTrue(ours.size() <= 18, "this computer made " + (ours.size() - 12) + " pictures late by itself");
+        assertTrue(ours.size() >= 11, ours.size() + " of 12 late pictures found");
+        return ours;
+    }
+
+    private static long time(final List<Late> late, final Why... which) {
+        long sum = 0;
+        for (final Why why : which) sum += late.stream().mapToLong(l -> l.split.time(why)).sum();
+        return sum;
+    }
+
+    private static long extra(final List<Late> late) {
+        return late.stream().mapToLong(l -> l.split.extra()).sum();
+    }
+
+    @Test
+    void aLittleTooMuchWork() throws InterruptedException {
+        final List<Late> found = choppy(() -> work(15));
+        assertTrue(10 * time(found, Why.WORKING) >= 7 * extra(found), found.toString());
+        final long whose = found.stream().flatMap(l -> l.split.pieces().stream()).filter(p -> p.why() == Why.WORKING && "testmod".equals(p.mod())).mapToLong(Split.Piece::time).sum();
+        assertTrue(2 * whose >= extra(found), "the looks name " + 100 * whose / extra(found) + "%");
+        assertEquals(0, recorder.diary().hitches(Beat.Kind.PICTURE), "none of them is a standstill");
+        assertTrue(seconds.size() >= 1 && seconds.stream().mapToInt(Pace.Second::pictures).sum() > 200, seconds.toString());
+    }
+
+    @Test
+    void aLittleWaitForAnother() throws InterruptedException {
+        final List<Late> found = choppy(() -> LockSupport.parkNanos(15_000_000L));
+        assertTrue(10 * time(found, Why.WAITING, Why.UNKNOWN) >= 8 * extra(found) && 2 * time(found, Why.WAITING) >= extra(found), found.toString());
+    }
+
+    @Test
+    void aLockHeldForALittle() throws InterruptedException {
+        final Object door = new Object();
+        final AtomicReference<CountDownLatch> asked = new AtomicReference<>(new CountDownLatch(1));
+        final AtomicReference<CountDownLatch> shut = new AtomicReference<>(new CountDownLatch(1));
+        final AtomicBoolean over = new AtomicBoolean();
+        aside("Test helper #1", () -> {
+            try {
+                while (!over.get()) {
+                    asked.get().await();
+                    asked.set(new CountDownLatch(1));
+                    synchronized (door) {
+                        shut.get().countDown();
+                        work(15);
+                    }
+                }
+            } catch (final InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        try {
+            final List<Late> found = choppy(() -> {
+                shut.set(new CountDownLatch(1));
+                asked.get().countDown();
+                try {
+                    shut.get().await();
+                } catch (final InterruptedException e) {
+                    throw new IllegalStateException(e);
+                }
+                synchronized (door) {
+                    work(0);
+                }
+            });
+            assertTrue(2 * time(found, Why.LOCK) >= extra(found), found.toString());
+        } finally {
+            over.set(true);
+        }
+    }
+
     @Test
     void restingItFindsNothing() throws InterruptedException {
         recorder.rest(true);
@@ -198,6 +302,8 @@ class RecorderTest {
         recorder.picture().next();
         Thread.sleep(1_200);
         assertEquals(List.of(), recorder.diary().entries());
+        assertEquals(List.of(), late);
+        assertEquals(List.of(), seconds);
     }
 
     /** The game's threads hand things over here, so nothing in it may be a lock. */
@@ -276,7 +382,7 @@ class RecorderTest {
         assertEquals("testmod", table.get().rows().getFirst().mod());
         final double frame = table.get().frame();
         assertTrue(frame > 7 && frame < 40, "a frame of 10 ms was put at " + frame);
-        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(recorder.diary(), List.of(table.get()), System.currentTimeMillis());
+        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(recorder.diary(), recorder.stutter(), 60, List.of(table.get()), System.currentTimeMillis());
         assertTrue(page.contains("What each mod costs") && page.contains("<td>Test Mod</td>"), page);
     }
 
@@ -296,7 +402,7 @@ class RecorderTest {
         Thread.sleep(2_500);
         assertTrue(seen.get() instanceof OutOfMemoryError, String.valueOf(seen.get()));
         assertTrue(broken.broken().contains("made up"));
-        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(broken.diary(), List.of(), System.currentTimeMillis());
+        final String page = new Page(new Words(NAMES, ZoneOffset.UTC)).write(broken.diary(), broken.stutter(), 60, List.of(), System.currentTimeMillis());
         assertTrue(page.contains("Snag broke and stopped looking"), page);
         broken.picture().next();
         work(100);

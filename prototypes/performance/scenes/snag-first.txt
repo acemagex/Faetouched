@@ -1,0 +1,37 @@
+# A first full start with the exact jar somebody is about to get, beside their own mods and settings: does it load, open a world, record and write its page?
+#   node run.js <label> scenes/snag-first.txt --world base --overlay <their configs> --add <their jars> --add <snag jar> --jvm -Dperfprobe.light=true --minutes 7
+# The other recorder only notes when each frame began. About 4 minutes.
+open base
+waitworld
+window active
+fly on
+sleep 20
+client snag
+sleep 2
+screen inventory
+sleep 5
+screen close
+sleep 2
+look 180 20
+forward on
+sprint on
+measure newland 45
+forward off
+sprint off
+client snag costs
+measure costs 22
+client snag off
+sleep 5
+client snag on
+sleep 3
+client snag
+sleep 2
+leave
+sleep 8
+open base
+waitworld
+window active
+measure again 20
+client snag
+sleep 2
+quit

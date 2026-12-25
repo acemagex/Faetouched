@@ -24,6 +24,7 @@ class PageTest {
     private final Words words = new Words(Stacks.NAMES, ZoneOffset.UTC);
     private final Page page = new Page(words);
     private final Diary diary = new Diary();
+    private final Stutter stutter = new Stutter();
 
     private void add(final long at, final Hitch hitch) {
         diary.add(at, hitch, judge.judge(hitch));
@@ -31,9 +32,9 @@ class PageTest {
 
     @Test
     void nothingHappened() {
-        final String text = page.write(diary, List.of(), diary.started() + 600_000);
+        final String text = page.write(diary, stutter, 60, List.of(), diary.started() + 600_000);
         assertTrue(text.contains("10 minutes: <b>no hitch at all.</b>"), text);
-        assertFalse(text.contains("By cause"));
+        assertFalse(text.contains("When the game stood still"));
     }
 
     @Test
@@ -42,7 +43,7 @@ class PageTest {
         add(75_600_000L, hitch(Beat.Kind.PICTURE, 300, 300, looks(40, Thread.State.BLOCKED, Stacks.FLYWHEEL_LOCK, new Look.Holder("Flywheel Task Executor #3", null, new StackTraceElement[0])), List.of(), List.of(), Around.NOTHING));
         add(75_640_000L, hitch(Beat.Kind.PICTURE, 100, 100, looks(12, Thread.State.RUNNABLE, odd, null), List.of(), List.of(), Around.NOTHING));
         add(75_650_000L, hitch(Beat.Kind.PICTURE, 900, 900, looks(12, Thread.State.RUNNABLE, odd, null), List.of(), List.of(), new Around(true, null, false, 0, 0, -1)));
-        final String text = page.write(diary, List.of(), diary.started() + 60_000);
+        final String text = page.write(diary, stutter, 60, List.of(), diary.started() + 60_000);
         assertTrue(text.contains("the picture stood still 2 times"), text);
         assertTrue(text.contains("<td>Flywheel (part of Create)</td><td class=\"n\">1</td><td class=\"n\">0.3 s</td>"), text);
         assertTrue(text.contains("Snag looked 40 times; 100% of the time it looked at shows this"), text);
@@ -68,7 +69,7 @@ class PageTest {
         assertEquals(List.of("ModelPart.render 100", "RegionImageSet.writeToDisk 100"), table.rows().stream().map(r -> r.place() + " " + r.share()).toList());
         assertEquals(List.of(new Costs.Helper("Worker-Main", 0.5)), table.helpers());
         final Costs.Table older = costs.table(result, null, 75_500_000L, null);
-        final String text = page.write(diary, List.of(table, older), diary.started() + 60_000);
+        final String text = page.write(diary, stutter, 60, List.of(table, older), diary.started() + 60_000);
         assertTrue(text.contains("<h3>At 21:00:00, my &lt;base&gt;</h3>"), text);
         assertTrue(text.contains("<summary>At 20:58:20: 9.0 ms a frame, 0.00 ms a tick</summary>"), text);
         assertTrue(text.contains("<td>Minecraft itself</td><td class=\"n\">6.0</td><td class=\"n\">0</td><td class=\"soft\">" + table.rows().getFirst().place() + " (100%)</td>"), text);
@@ -94,7 +95,7 @@ class PageTest {
     @Test
     void whatHappenedToSnagItselfIsSaid() {
         diary.note(75_600_000L, "Snag was switched off.");
-        assertTrue(page.write(diary, List.of(), diary.started() + 60_000).contains("At 21:00:00 Snag was switched off."));
+        assertTrue(page.write(diary, stutter, 60, List.of(), diary.started() + 60_000).contains("At 21:00:00 Snag was switched off."));
     }
 
     /** Many small stops held up the world, while the picture was late because of the map: two hitches, whichever is judged first. */
@@ -116,7 +117,7 @@ class PageTest {
     @Test
     void stopsOnTopOfAnotherCauseAreSaid() {
         add(75_600_000L, stopped(hitch(Beat.Kind.PICTURE, 200, 200, looks(20, Thread.State.RUNNABLE, Stacks.MAP_SAVED, null), List.of(), List.of(), Around.NOTHING), 70, 7, "spark"));
-        final String text = page.write(diary, List.of(), diary.started() + 60_000);
+        final String text = page.write(diary, stutter, 60, List.of(), diary.started() + 60_000);
         assertTrue(text.contains("In it Java stopped all parts of the game 7 times, together for 0.07 seconds."), text);
         assertTrue(text.contains("For 35% of the time in these hitches"), text);
     }
@@ -125,7 +126,7 @@ class PageTest {
     void aLongListComesToAnEnd() {
         for (int i = 0; i < 2_100; i++) add(75_600_000L + i * 20_000L, hitch(Beat.Kind.PICTURE, 100, 100, looks(12, Thread.State.RUNNABLE, Stacks.MAP_SAVED, null), List.of(), List.of(), Around.NOTHING));
         assertEquals(2_000, diary.entries().size());
-        assertTrue(page.write(diary, List.of(), diary.started() + 60_000).contains("the last 100 hitches"));
+        assertTrue(page.write(diary, stutter, 60, List.of(), diary.started() + 60_000).contains("the last 100 hitches"));
     }
 
     @Test

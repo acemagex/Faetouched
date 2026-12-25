@@ -1,6 +1,8 @@
 package perfdrive;
 
 import net.minecraft.client.server.IntegratedServer;
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -30,6 +32,7 @@ final class Plant {
             case "memory" -> System.gc();
             case "file" -> file(ms);
             case "busy" -> busy(ms);
+            case "card" -> card(ms);
             case "world" -> server.execute(() -> {
                 long at = System.currentTimeMillis();
                 work(ms);
@@ -60,6 +63,17 @@ final class Plant {
         shut.await();
         synchronized (DOOR) {
             LockSupport.parkNanos(1);
+        }
+    }
+
+    /** Asks the graphics card for the picture it has just drawn, again and again: each time the thread waits inside the driver. */
+    private static void card(int ms) {
+        long until = System.nanoTime() + ms * 1_000_000L;
+        ByteBuffer b = MemoryUtil.memAlloc(1024 * 512 * 4);
+        try {
+            while (System.nanoTime() < until) GL11C.glReadPixels(0, 0, 1024, 512, GL11C.GL_RGBA, GL11C.GL_UNSIGNED_BYTE, b);
+        } finally {
+            MemoryUtil.memFree(b);
         }
     }
 

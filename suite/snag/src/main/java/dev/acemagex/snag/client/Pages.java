@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntSupplier;
 import java.util.stream.Stream;
 import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
@@ -26,22 +27,32 @@ final class Pages {
     private static final Logger LOG = LogUtils.getLogger();
     private static final int KEPT = 30;
     private static final int TABLES = 12;
-    private static final String NAME = "\\d{4}-\\d{2}-\\d{2} \\d{4}\\.html";
+    private static final int TAPES = 10;
+    private static final String NAME = "\\d{4}-\\d{2}-\\d{2} \\d{4}\\";
 
     private final Recorder recorder;
     private final Words words;
     private final Page page;
     private final Path folder = FMLPaths.GAMEDIR.get().resolve("logs").resolve("snag");
-    private final Path mine = folder.resolve(DateTimeFormatter.ofPattern("yyyy-MM-dd HHmm").format(LocalDateTime.now()) + ".html");
+    private final String name = DateTimeFormatter.ofPattern("yyyy-MM-dd HHmm").format(LocalDateTime.now());
+    private final Path mine = folder.resolve(name + ".html");
     private final Path latest = folder.resolve("latest.html");
     /** The newest first. */
     private final List<Costs.Table> costs = new ArrayList<>();
+    private final IntSupplier screen;
     private boolean swept;
 
-    Pages(final Recorder recorder, final Names names) {
+    /** @param screen how many pictures a second the player's screen shows */
+    Pages(final Recorder recorder, final Names names, final IntSupplier screen) {
         this.recorder = recorder;
+        this.screen = screen;
         words = new Words(names, ZoneId.systemDefault());
         page = new Page(words);
+    }
+
+    /** Where every late picture of this start of the game is listed, for a script. */
+    Path tape() {
+        return folder.resolve(name + ".tsv");
     }
 
     Words words() {
@@ -66,7 +77,7 @@ final class Pages {
     synchronized Path write() {
         try {
             Files.createDirectories(folder);
-            final String text = page.write(recorder.diary(), costs, System.currentTimeMillis());
+            final String text = page.write(recorder.diary(), recorder.stutter(), screen.getAsInt(), costs, System.currentTimeMillis());
             Files.writeString(mine, text);
             Files.writeString(latest, text);
         } catch (final IOException | RuntimeException e) {
@@ -79,8 +90,13 @@ final class Pages {
 
     private void sweep() {
         swept = true;
+        sweep(NAME + ".html", KEPT);
+        sweep(NAME + ".tsv", TAPES);
+    }
+
+    private void sweep(final String names, final int kept) {
         try (Stream<Path> files = Files.list(folder)) {
-            final List<Path> old = files.filter(f -> f.getFileName().toString().matches(NAME)).sorted(Comparator.reverseOrder()).skip(KEPT).toList();
+            final List<Path> old = files.filter(f -> f.getFileName().toString().matches(names)).sorted(Comparator.reverseOrder()).skip(kept).toList();
             for (final Path file : old) Files.deleteIfExists(file);
         } catch (final IOException e) {
             LOG.warn("Snag could not delete its oldest pages in {}", folder, e);

@@ -35,22 +35,26 @@ public final class Page {
         long longest;
     }
 
-    /** @param costs the newest first */
-    public String write(final Diary diary, final List<Costs.Table> costs, final long now) {
+    /**
+     * @param screen how many pictures a second the player's screen shows, or 0 when not known
+     * @param costs  the newest first
+     */
+    public String write(final Diary diary, final Stutter stutter, final int screen, final List<Costs.Table> costs, final long now) {
         final List<Entry> entries = diary.entries();
         final int picture = diary.hitches(Beat.Kind.PICTURE);
         final int world = diary.hitches(Beat.Kind.WORLD);
         final double minutes = Math.max(0.1, (now - diary.started()) / 60_000.0);
         final StringBuilder p = new StringBuilder("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Snag: what made the game stutter</title><style>\n").append(STYLE).append("\n</style></head><body>\n<h1>What made the game stutter</h1>\n");
         p.append("<p>From ").append(words.clock(diary.started())).append(" to ").append(words.clock(now)).append(", ").append(whole(minutes)).append(" minutes: ");
-        if (picture + world == 0) p.append("<b>no hitch at all.</b>");
-        else p.append("<b>the picture stood still ").append(times(picture)).append("</b>, and the world behind it ").append(times(world)).append(".");
+        if (picture + world + stutter.whole().late() == 0) p.append("<b>no hitch at all.</b>");
+        else p.append("<b>").append(stutter.whole().late()).append(" pictures came late</b>, the picture stood still ").append(times(picture)).append(", and the world behind it ").append(times(world)).append(".");
         p.append("</p>\n");
         for (final Diary.Note note : diary.notes()) p.append("<p><b>At ").append(words.clock(note.at())).append(" ").append(safe(note.text())).append("</b></p>\n");
-        p.append("<p class=\"soft\">The picture stood still means that one frame took longer than 0.05 seconds and three times longer than usual. The world stood still means that creatures and machines stopped for longer than 0.1 seconds, which can happen while the picture goes on.</p>\n");
+        new StutterPage(words, stutter, screen).write(p);
         if (!entries.isEmpty()) {
+            p.append("<h2>When the game stood still</h2>\n<p class=\"soft\">The picture stood still means that one picture took longer than 0.05 seconds and three times longer than usual. The world stood still means that creatures and machines stopped for longer than 0.1 seconds, which can happen while the picture goes on.</p>\n");
             causes(p, entries);
-            p.append("<h2>One after the other</h2>\n");
+            p.append("<h3>One after the other</h3>\n");
             for (final Entry entry : entries) hitch(p, entry);
         }
         if (!costs.isEmpty()) costs(p, costs);
@@ -66,7 +70,7 @@ public final class Page {
             sum.total += entry.total();
             sum.longest = Math.max(sum.longest, entry.longest());
         }
-        p.append("<h2>By cause</h2>\n<table><tr><th>Cause</th><th class=\"n\">Times</th><th class=\"n\">Together</th><th class=\"n\">Longest</th></tr>\n");
+        p.append("<table><tr><th>Cause</th><th class=\"n\">Times</th><th class=\"n\">Together</th><th class=\"n\">Longest</th></tr>\n");
         sums.entrySet().stream().sorted(Comparator.comparingLong(e -> -e.getValue().total)).forEach(e -> p.append("<tr><td>").append(safe(e.getKey())).append("</td><td class=\"n\">").append(e.getValue().times)
                 .append("</td><td class=\"n\">").append(Words.number(e.getValue().total)).append(" s</td><td class=\"n\">").append(Words.number(e.getValue().longest)).append(" s</td></tr>\n"));
         p.append("</table>\n");
@@ -148,7 +152,8 @@ public final class Page {
     private static void limits(final StringBuilder p, final Diary diary) {
         p.append("<h2>How far to trust this</h2>\n<ul>\n<li>Snag names a mod only when most looks during the hitch show it. When they don't, it says \"unknown\".</li>\n")
                 .append("<li>The mod that is named was at work or waiting at that moment. Sometimes it waits for something another mod keeps busy.</li>\n")
-                .append("<li>The start of a hitch is never seen: Snag begins to look when a frame is 0.02 seconds old, or a tick of the world 0.06.</li>\n");
+                .append("<li>The start of a hitch is never seen: Snag begins to look when a picture has taken a quarter longer than usual, and at least 0.004 seconds, or a tick of the world 0.06.</li>\n")
+                .append("<li>Snag knows when a picture was handed to the graphics card, not when the screen showed it. What the card does after that isn't in here.</li>\n");
         if (diary.whileLoading() > 0) p.append("<li class=\"soft\">Not listed: ").append(diary.whileLoading()).append(" long waits behind a loading screen.</li>\n");
         if (diary.onPurpose() > 0) p.append("<li class=\"soft\">Not listed: ").append(diary.onPurpose()).append(" frames that a frame limit made long on purpose.</li>\n");
         if (diary.dropped() > 0) p.append("<li class=\"soft\">Not listed: the last ").append(diary.dropped()).append(" hitches, since the list was full.</li>\n");

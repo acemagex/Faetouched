@@ -122,10 +122,12 @@ class CountingTest {
 
     @Test
     void aLongHitchIsStillLookedAt() {
-        long time = 0;
-        int looks = 0;
-        while (time < 60_000 * MS) time += Watcher.step(looks++);
-        assertTrue(looks > 400 && looks < 500, looks + " looks in a minute");
+        for (final Beat.Kind kind : Beat.Kind.values()) {
+            long time = 0;
+            int looks = 0;
+            while (time < 60_000 * MS) time += Watcher.step(kind, looks++);
+            assertTrue(looks > 400 && looks < 500, looks + " looks in a minute");
+        }
     }
 
     @Test

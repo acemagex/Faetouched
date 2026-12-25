@@ -78,6 +78,57 @@ public final class Words {
         };
     }
 
+    /** What the drawing thread did in the extra time of late pictures, for the first table. */
+    static String kind(final Why why) {
+        return switch (why) {
+            case WORKING -> "The game's own work";
+            case DISK -> "Reading or writing files";
+            case LOCK, WAITING -> "Waiting for another part of the game";
+            case MEMORY -> "Java stopped everything to clear its memory";
+            case STANDSTILL -> "Java stopped everything for another reason";
+            case CARD -> "The graphics card or its driver";
+            case STARVED -> "It wanted to go on and Windows gave it no processor";
+            case ON_PURPOSE -> "A frame limit";
+            case UNKNOWN -> "Unknown";
+        };
+    }
+
+    /** The same for one line of the second table: "JourneyMap: saving pieces of the map to disk". */
+    String who(final Stutter.Key key) {
+        final String doing = key.what() == null ? "" : ": " + key.what();
+        return switch (key.why()) {
+            case WORKING -> key.whose() ? name(key.mod()) + doing : "The game's own work, whose is unknown: Snag had not looked yet";
+            case DISK -> name(key.mod()) + (key.what() == null ? ": reading or writing files" : doing);
+            case LOCK -> name(key.mod()) + ", held up at a lock" + doing;
+            case WAITING -> name(key.mod()) + (key.what() == null ? ": waiting for another part of the game" : doing);
+            case CARD -> "The graphics card or its driver, called by " + name(key.mod()) + doing;
+            case STANDSTILL -> key.whose() ? name(key.mod()) + ": having all parts of the game stopped to look at one of them" : kind(key.why());
+            case MEMORY, STARVED, ON_PURPOSE, UNKNOWN -> kind(key.why());
+        };
+    }
+
+    /** What took most of the extra time, for one line in the chat. */
+    public String most(final Stutter stutter) {
+        return stutter.rows().stream().findFirst().map(r -> who(r.key()) + " (" + StutterPage.percent(r.time(), Math.max(1, stutter.extra())) + ")").orElse("nothing");
+    }
+
+    static String part(final Beat.Part part) {
+        return switch (part) {
+            case BETWEEN -> "handing pictures over and small tasks between two pictures";
+            case MOVING -> "moving things along on your side, which the game does 20 times a second";
+            case DRAWING -> "drawing";
+        };
+    }
+
+    static String state(final Stutter.State state) {
+        return switch (state) {
+            case MENU -> "With a menu open";
+            case NEW_LAND -> "While new land was being made";
+            case LAND -> "While land was loading";
+            case OTHERWISE -> "Otherwise";
+        };
+    }
+
     public String name(final String mod) {
         if (mod == null) return "Minecraft itself";
         final String by = names.broughtBy(mod);
@@ -101,8 +152,8 @@ public final class Words {
 
     private static String around(final Around around, final Why why) {
         if (around.arrived() != null) return ", just after you came into " + around.arrived();
-        if (around.newLand() >= 20) return ", while new land was being made";
-        if (around.land() >= 20) return ", while land was loading";
+        if (around.newLand() >= Stutter.MUCH) return ", while new land was being made";
+        if (around.land() >= Stutter.MUCH) return ", while land was loading";
         if (around.menu()) return ", with a menu open";
         if (why != Why.STARVED && around.busy() >= FULL) return ", while the whole computer was busy";
         return "";

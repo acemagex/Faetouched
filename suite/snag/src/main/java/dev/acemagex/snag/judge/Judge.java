@@ -39,6 +39,8 @@ public final class Judge {
     private static final long LEAST_REACH = 50_000_000L;
     /** Calls in which the game waits for the graphics card. Any other call into the driver is work the caller asked for. */
     private static final Set<String> CARD = Set.of("glfwSwapBuffers", "glFinish", "glClientWaitSync", "nglClientWaitSync", "glFenceSync", "nglFenceSync");
+    /** What the game does in those calls. */
+    private static final String HANDED = "handing the finished picture over";
     /** Java's own ways of waiting that a thread's state calls running, or that are about to end. */
     private static final Set<String> PAUSES = Set.of("yield0", "yield", "onSpinWait", "park", "parkNanos", "sleep", "sleep0", "sleepNanos", "sleepNanos0", "wait", "wait0");
     /** The game's loop that waits for something and runs other tasks meanwhile. */
@@ -76,15 +78,12 @@ public final class Judge {
         final List<Span> stops = new ArrayList<>(hitch.standstills());
         stops.addAll(hitch.pauses());
         final boolean counted = hitch.late().stopped() >= 0;
-        final long stopped = counted ? hitch.late().stopped() : Span.within(stops, start, end);
-        final long clearings = hitch.pauses().stream().filter(p -> p.touches(start, end)).count();
-        final boolean others = !counted || hitch.late().stops() > clearings;
-        // Java's report leaves out how long it waited until all threads had halted. Without other stops, all of that belongs to the memory.
-        final long cleared = others ? Math.min(stopped, Span.within(hitch.pauses(), start, end)) : stopped;
+        final long stopped = stopped(hitch, stops);
+        final long cleared = cleared(hitch, stopped);
         if (2 * cleared >= excess) return Verdict.plain(Why.MEMORY, 100, n);
 
         final Sight[] sights = looks.stream().map(this::understand).toArray(Sight[]::new);
-        final long[] worth = worth(looks, stops, end);
+        final long[] worth = worth(hitch.late().kind(), looks, stops, end);
         // A stop doesn't hold up a thread that waits for the card or for its time anyway, only its return from there: then the longest one counts.
         final boolean waits = n >= ENOUGH && share(worth, i -> sights[i].why == Why.CARD || sights[i].why == Why.ON_PURPOSE) >= MOST;
         final long held = waits ? stops.stream().mapToLong(s -> Math.min(s.to(), end) - Math.max(s.from(), start)).max().orElse(0) : stopped;
@@ -103,7 +102,7 @@ public final class Judge {
             if (share >= MOST) return Verdict.plain(why == Why.ON_PURPOSE && hitch.late().kind() == Beat.Kind.WORLD ? Why.STARVED : why, percent(share), n);
         }
         final double ready = share(worth, i -> couldRun(looks.get(i)));
-        if (hitch.late().length() >= COUNTABLE && ready >= MOST && !ran) return Verdict.plain(Why.STARVED, percent(ready), n);
+        if ((hitch.late().exact() || hitch.late().length() >= COUNTABLE) && ready >= MOST && !ran) return Verdict.plain(Why.STARVED, percent(ready), n);
 
         final Verdict.Seen first = seen.getFirst();
         final double its = share(worth, i -> Objects.equals(sights[i].mod, first.who()));
@@ -113,15 +112,52 @@ public final class Judge {
         return new Verdict(most(sights, of, Sight::why), first.who(), doing(sights, of), agreed(sights, of, Sight::place), agreed(sights, of, Sight::holder), agreed(sights, of, Sight::holderMod), percent(its), n, List.of());
     }
 
+    public Split split(final Hitch hitch) {
+        return Split.of(hitch, this);
+    }
+
+    /** How long Java had stopped all threads in it. */
+    static long stopped(final Hitch hitch, final List<Span> stops) {
+        return hitch.late().stopped() >= 0 ? hitch.late().stopped() : Span.within(stops, hitch.late().start(), hitch.late().end());
+    }
+
+    /** How much of that was for its memory. */
+    static long cleared(final Hitch hitch, final long stopped) {
+        final long start = hitch.late().start();
+        final long end = hitch.late().end();
+        final long clearings = hitch.pauses().stream().filter(p -> p.touches(start, end)).count();
+        final boolean others = hitch.late().stopped() < 0 || hitch.late().stops() > clearings;
+        // Java's report leaves out how long it waited until all threads had halted. Without other stops, all of that belongs to the memory.
+        return others ? Math.min(stopped, Span.within(hitch.pauses(), start, end)) : stopped;
+    }
+
     /** The time each look stands for: until the next one, without stops of the whole program, and never much more than was planned. */
-    static long[] worth(final List<Look> looks, final List<Span> stops, final long end) {
+    static long[] worth(final Beat.Kind kind, final List<Look> looks, final List<Span> stops, final long end) {
         final long[] worth = new long[looks.size()];
         for (int i = 0; i < worth.length; i++) {
             final long from = looks.get(i).at();
             final long to = i + 1 < worth.length ? looks.get(i + 1).at() : end;
-            worth[i] = Math.clamp(to - from - Span.within(stops, from, to), 1, Math.max(LEAST_REACH, 3 * Watcher.step(i)));
+            worth[i] = Math.clamp(to - from - Span.within(stops, from, to), 1, Math.max(LEAST_REACH, 3 * Watcher.step(kind, i)));
         }
         return worth;
+    }
+
+    /** One look as a piece of a late picture. Here every call into the graphics card's driver counts as the card's, whoever asked for it. */
+    Split.Piece piece(final Look look, final long time) {
+        final Sight sight = understand(look);
+        final String line = sight.line == null ? null : Owners.inShort(sight.line);
+        final String what = sight.doing != null ? sight.doing : sight.place;
+        if (sight.why == Why.CARD) return new Split.Piece(Why.CARD, true, null, HANDED, null, time);
+        if (sight.why == Why.WORKING && inDriver(look.stack())) return new Split.Piece(Why.CARD, true, sight.mod, what, line, time);
+        return new Split.Piece(sight.why, sight.why != Why.ON_PURPOSE, sight.mod, what, line, time);
+    }
+
+    private static boolean inDriver(final StackTraceElement[] stack) {
+        if (!stack[0].isNativeMethod()) return false;
+        for (final StackTraceElement line : stack) {
+            if (!line.getClassName().startsWith("org.lwjgl.system.")) return line.getClassName().startsWith("org.lwjgl.opengl.");
+        }
+        return false;
     }
 
     Sight understand(final Look look) {

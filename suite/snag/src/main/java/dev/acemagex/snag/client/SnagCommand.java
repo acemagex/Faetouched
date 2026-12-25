@@ -41,6 +41,7 @@ final class SnagCommand {
         final List<Diary.Entry> entries = diary.entries();
         if (recorder.broken() != null) source.sendFailure(Component.translatable("snag.broken", recorder.broken()));
         else if (recorder.resting()) say(source, Component.translatable("snag.is_off"));
+        if (recorder.stutter().seconds() >= 1) say(source, Component.translatable("snag.late", recorder.stutter().aMinute(), pages.words().most(recorder.stutter())));
         if (entries.isEmpty()) {
             say(source, Component.translatable("snag.none"));
         } else {
@@ -55,6 +56,10 @@ final class SnagCommand {
     private static int costs(final CommandSourceStack source, final Recorder recorder, final Pages pages, final int seconds, final String name) {
         if (recorder.broken() != null) {
             source.sendFailure(Component.translatable("snag.broken", recorder.broken()));
+            return 0;
+        }
+        if (recorder.resting()) {
+            source.sendFailure(Component.translatable("snag.is_off"));
             return 0;
         }
         final boolean looks = recorder.costs(seconds, name, table -> {

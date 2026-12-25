@@ -4,12 +4,18 @@ import com.mojang.logging.LogUtils;
 import com.sun.management.OperatingSystemMXBean;
 import dev.acemagex.snag.Recorder;
 import dev.acemagex.snag.Snag;
+import dev.acemagex.snag.Tape;
 import dev.acemagex.snag.judge.Hitch;
+import dev.acemagex.snag.judge.Split;
 import dev.acemagex.snag.judge.Verdict;
 import dev.acemagex.snag.look.Around;
+import dev.acemagex.snag.look.Beat;
 import dev.acemagex.snag.look.Lately;
+import dev.acemagex.snag.look.Pace;
+import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -23,6 +29,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -48,8 +55,11 @@ public final class SnagClient {
     private volatile double busy = -1;
     private volatile String dimension;
     private volatile long arrived;
+    private volatile int screen;
     private Recorder recorder;
     private Pages pages;
+    private Tape tape;
+    private String settings;
 
     public SnagClient(final IEventBus modBus, final ModContainer container) {
         modBus.addListener(FMLLoadCompleteEvent.class, e -> e.enqueueWork(this::start));
@@ -57,12 +67,18 @@ public final class SnagClient {
 
     private void start() {
         final ModNames names = new ModNames(ModList.get());
-        recorder = new Recorder(names, this::around, this::everySecond, SnagClient::note, e -> LOG.error("Snag stopped looking for hitches", e));
-        pages = new Pages(recorder, names);
+        recorder = new Recorder(names, this::around, this::everySecond, listener(), e -> LOG.error("Snag stopped looking for hitches", e));
+        pages = new Pages(recorder, names, () -> screen);
+        tape = new Tape(pages.tape());
+        screen = Minecraft.getInstance().getWindow().getRefreshRate();
         recorder.start();
         final var bus = NeoForge.EVENT_BUS;
-        // First in line: what other mods do at the start of a frame or tick belongs to it.
-        bus.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> frame());
+        // A picture ends when it is drawn: right after that it is handed over, so from one such moment to the next is what the screen gets.
+        // First and last in line: what other mods do at the start or the end of a part belongs to it.
+        bus.addListener(EventPriority.LOWEST, RenderFrameEvent.Post.class, e -> frame());
+        bus.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> recorder.picture().turnTo(Beat.Part.DRAWING));
+        bus.addListener(EventPriority.HIGHEST, ClientTickEvent.Pre.class, e -> recorder.picture().turnTo(Beat.Part.MOVING));
+        bus.addListener(EventPriority.LOWEST, ClientTickEvent.Post.class, e -> recorder.picture().turnTo(Beat.Part.BETWEEN));
         bus.addListener(EventPriority.HIGHEST, ServerTickEvent.Pre.class, e -> tick(e.getServer()));
         bus.addListener(ServerStoppingEvent.class, e -> recorder.world().drop());
         bus.addListener(ServerStoppedEvent.class, e -> recorder.world().drop());
@@ -78,6 +94,53 @@ public final class SnagClient {
         });
         bus.addListener(RegisterClientCommandsEvent.class, e -> SnagCommand.register(e.getDispatcher(), recorder, pages));
         LOG.info("Snag watches the picture and the world for hitches");
+    }
+
+    private Recorder.Listener listener() {
+        return new Recorder.Listener() {
+            @Override
+            public void hitch(final long clock, final Hitch hitch, final Verdict verdict) {
+                note(clock, hitch, verdict);
+            }
+
+            @Override
+            public void late(final long clock, final Hitch hitch, final Split split) {
+                onTape(() -> tape.late(clock, hitch.late(), hitch.looks().size(), split));
+            }
+
+            @Override
+            public void second(final long clock, final Pace.Second second) {
+                onTape(() -> {
+                    remarkSettings();
+                    tape.second(clock, second, Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory());
+                });
+            }
+        };
+    }
+
+    private interface Writes {
+        void write() throws IOException;
+    }
+
+    /** All on the clerk's thread. When the disk is full or the file is taken, the page goes on without it. */
+    private void onTape(final Writes what) {
+        if (tape == null) return;
+        try {
+            what.write();
+        } catch (final IOException e) {
+            LOG.warn("Snag no longer writes its list of late pictures", e);
+            tape = null;
+        }
+    }
+
+    /** What decides how even the pictures can be, whenever it changes. */
+    private void remarkSettings() throws IOException {
+        final Options o = Minecraft.getInstance().options;
+        final String now = "limit " + o.framerateLimit().get() + ", vsync " + o.enableVsync().get() + ", view distance " + o.renderDistance().get() + ", simulation distance " + o.simulationDistance().get() + ", full screen " + o.fullscreen().get()
+                + ", screen " + screen + ", Java " + System.getProperty("java.version") + ", processors " + Runtime.getRuntime().availableProcessors();
+        if (now.equals(settings)) return;
+        settings = now;
+        tape.remark("settings: " + now);
     }
 
     /** One line for each hitch in debug.log, also for those the page only counts. A script can lay it beside other recordings. */
@@ -108,15 +171,16 @@ public final class SnagClient {
         if (now.equals(dimension)) return;
         dimension = now;
         arrived = System.nanoTime();
+        screen = Minecraft.getInstance().getWindow().getRefreshRate(); // the player may have changed it, or moved the window
     }
 
     private Around around() {
         final Minecraft game = Minecraft.getInstance();
-        final Screen screen = game.screen;
-        final boolean loading = game.level == null || game.player == null || game.getOverlay() != null || screen instanceof LevelLoadingScreen || screen instanceof ReceivingLevelScreen || screen instanceof ProgressScreen;
+        final Screen shown = game.screen;
+        final boolean loading = game.level == null || game.player == null || game.getOverlay() != null || shown instanceof LevelLoadingScreen || shown instanceof ReceivingLevelScreen || shown instanceof ProgressScreen;
         final String here = dimension; // the world's thread asks too, while the picture's may just be leaving
         final String into = here != null && System.nanoTime() - arrived < JUST_ARRIVED ? called(here) : null;
-        return new Around(loading, into, screen != null, newLand.count(), land.count(), busy);
+        return new Around(loading, into, shown != null, newLand.count(), land.count(), busy, !game.isWindowActive());
     }
 
     /** "minecraft:the_nether" becomes "the nether". */
@@ -130,7 +194,7 @@ public final class SnagClient {
 
     private void everySecond() {
         if (computer != null) busy = computer.getCpuLoad();
-        final int now = recorder.diary().count();
+        final int now = recorder.diary().count() + recorder.stutter().pictures();
         if (!pageWanted && (now == known || System.currentTimeMillis() - written < PAGE_EVERY)) return;
         pageWanted = false;
         known = now;
