@@ -1,5 +1,5 @@
 # Faetouched Knowledge v2 Fractal Map
-> 347 canonical v2 docs (2269.8 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
+> 347 canonical v2 docs (2270.7 KB total). Compact fractal entry: read a domain router (index.md) before opening leaves.
 
 ## Contributor & Workflow Guide Routers (read index.md for leaves)
 - `knowledge/guides/testing/index.md` (router, 1.5 KB): Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.
@@ -61,7 +61,7 @@
 - `knowledge/technical/suite-bridges/index.md` (router, 1.6 KB): Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.
 - `knowledge/technical/scripting/index.md` (router, 1.4 KB): KubeJS 7 events, recipe hooks, block/GUI attachments, Create and mod hooks, Create Heat JS, and all live pack recipe types.
 - `knowledge/technical/mods/worldgen/index.md` (router, 2.3 KB): Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
-- `knowledge/technical/mods/performance/index.md` (router, 3.7 KB): Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
+- `knowledge/technical/mods/performance/index.md` (router, 4.3 KB): Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 - `knowledge/technical/mods/mobs-and-combat/index.md` (router, 1.4 KB): Curated mob, AI, combat-attribute, death-recovery, and dimension-creature mods (7 curated docs).
 - `knowledge/technical/mods/index.md` (router, 1.6 KB): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
 - `knowledge/technical/mods/core-and-tooling/index.md` (router, 1.9 KB): Pillar tech, scripting, factory, recipe-viewer, quest, staging, NPC, and animation mods (14 curated docs).

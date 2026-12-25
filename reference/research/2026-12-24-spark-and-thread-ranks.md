@@ -8,7 +8,7 @@ What the pack gains without spark's background profiler, and with other ranks (p
 2. **On a computer that is not full it costs the picture nothing that can be measured,** but it costs the world: beside 8 and 12 busy threads the average tick took 1.5 and 3 times as long with it.
 3. **spark's stops and Flywheel's low helper threads make the many late pictures together.** With both, 218 late pictures in 40 seconds. Without the one, 2. Without the other, 4. Without both, none. Proved in one flight.
 4. **C2ME's low rank for its land workers is right for this pack.** Raised, they made land faster and the picture worse.
-5. **ModernFix's low rank for the server thread makes the average tick two to five times as long on a busy computer.** Two flights in opposite order agree. Taking it out made the picture no worse.
+5. **ModernFix's low rank for the server thread makes the average tick two to six times as long on a busy computer.** Three flights agree. Taking it out made the picture no worse.
 
 ## spark's profiler on and off
 
@@ -75,10 +75,24 @@ Two flights in opposite order, two rounds each, spark's profiler off. "Low" is w
 On a quiet computer the states had 0 to 3 late pictures in 38 seconds each.
 
 - **C2ME (`threadPoolPriorityPreset`):** its low rank does what its authors meant. Raised, its workers made 31 late pictures where today has 16, and longer ticks. Leave it.
-- **ModernFix (`mixin.perf.thread_priorities`):** without its lowering the tick took between half and a fifth of the time, at both loads and in both flights. The picture stayed the same: 14 late pictures against 16.
+- **ModernFix (`mixin.perf.thread_priorities`):** without its lowering the tick took between half and a sixth of the time, at both loads and in both flights. The picture stayed the same: 14 late pictures against 16.
 - **Flywheel's helpers:** 3 late pictures against 16. The drawing thread waited for the helpers in 6 of the 16 (58 to 229 ms), and in none of the 3. So raising them helps a little without spark too.
 - **A possible price of raised helpers:** on a quiet computer the average tick was 2.0 to 3.6 ms longer in all three flights that tell (8 to 12 ms today). The world kept its 20 ticks a second.
-- **Not flown yet:** raised helpers and ModernFix's lowering out, together, with C2ME as it is. That is the state these figures speak for.
+
+### ModernFix's switch with raised helpers
+
+A third flight took the state these figures speak for: Flywheel's helpers raised by Faetouched Fixes 1.22.1 itself, C2ME and spark as the pack has them, and ModernFix's lowering in and out in turns, four blocks of 12 seconds each at every load. What counts as proof was settled beforehand: a tick at least a third shorter at both loads, at most five more late pictures, and no clearly longer stop.
+
+| Beside | ModernFix's lowering | Late pictures, 46 s | Longest | Average tick, ms | Ticks over 50 ms |
+|---|---|---|---|---|---|
+| 12 busy threads | in | 14 | 1,353 ms | 22.5 | 62 |
+| 12 busy threads | out | 5 | 131 ms | 7.0 | 3 |
+| 8 busy threads | in | 0 | | 12.1 | 35 |
+| 8 busy threads | out | 1 | 60 ms | 5.1 | 2 |
+| nothing | in | 0 | | 11.5 | 3 |
+| nothing | out | 0 | | 9.9 | 2 |
+
+All three points are met. That there were fewer late pictures without the lowering is no proof that it helps the picture: two stops of 0.6 and 1.4 seconds fell into one block. ModernFix's jar shows that the switch covers exactly these two ranks. The flight set them through the test driver, not through the switch. At least 6.1 GB of memory was free.
 
 ## Waits for unfinished land
 
@@ -96,5 +110,5 @@ What is left of such waits in 39 flights comes from Zombie Awareness (up to 5.3 
 
 1. **spark's background profiler off.** Done (pull request 262). Price: spark can no longer show what happened before somebody asked.
 2. **Flywheel's helpers raised for good.** Decided by the author and built (Faetouched Fixes 1.22.1, pull request 341). It matters most whenever a profiler runs again.
-3. **ModernFix's lowering out.** Gain: ticks of half the length or less on a busy computer. Risk: small, no more late pictures in two flights. Effort: one line, `mixin.perf.thread_priorities=false` in `config/modernfix-mixins.properties`. How sure: high for the tick, fair for the picture. The author has decided (2026-12-24): yes, once a flight together with the raised helpers confirms it.
+3. **ModernFix's lowering out.** Decided by the author ("Yes, once proven") and done: `mixin.perf.thread_priorities=false` in `config/modernfix-mixins.properties`. How sure: high for the tick, fair for the picture. Nothing is known about computers with fewer processors.
 4. **C2ME stays as it is.**
