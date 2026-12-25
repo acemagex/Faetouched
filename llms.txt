@@ -63,7 +63,7 @@
 
 - [Processing — Shaping, Surfaces, Growth & Attunement (19)](knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md): Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.
 
-- [The Bloomery (First Act of Smithing)](knowledge/gameplay/professions/bloomery.md): Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.
+- [The Bloomery (First Act of Smithing)](knowledge/gameplay/professions/bloomery.md): Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.
 
 - [Bows by the Bend (Roughing, Tillering, Stringing)](knowledge/gameplay/professions/bows-by-the-bend.md): Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.
 
@@ -105,7 +105,7 @@
 
 - [Haft and Helm (Phase 5 Equipment Mod)](knowledge/gameplay/suite-roadmap/haft-and-helm.md): Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings.
 
-- [Hand and Hearth (Planned Phase 3b/4 Mod)](knowledge/gameplay/suite-roadmap/hand-and-hearth.md): Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand...
+- [Hand and Hearth (Planned Phase 3b/4 Mod)](knowledge/gameplay/suite-roadmap/hand-and-hearth.md): Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,...
 
 - [Station Contract](knowledge/gameplay/suite-roadmap/station-contract.md): Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.
 
@@ -207,6 +207,8 @@
 
 - [Lessons: PowerShell 5.1 & Git Hooks](knowledge/lessons/powershell.md): Path-scoped PowerShell 5.1 BOM, variable-colon, here-string newline, Start-Process, and Write-Output traps.
 
+- [Lessons: Server Rows, Planted Faults & Test Clients](knowledge/lessons/rows-faults-and-clients.md): Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.
+
 - [Lessons: Shells, Jars & Git](knowledge/lessons/shells-and-git.md): Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shared-worktree git traps.
 
 - [Lessons: Suite Builds & Headless Testing](knowledge/lessons/suite-and-testing.md): Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.
@@ -269,7 +271,7 @@
 
 - [Systems Suite Overview](suite/README.md): Architecture, build commands, and enforced bytecode rules for all custom NeoForge mods.
 
-- [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.1.0), smithing by colour: a hot piece that keeps its own heat, a forge hearth and a smith's anvil.
+- [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.1.0), smithing by colour: a bloomery, a forge hearth, an anvil, a trough, and a hot piece that keeps...
 
 - [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.11.1), the carved-staff real-time magic and enemy-break mod.
 
@@ -279,7 +281,7 @@
 
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.2.0): tools of parts that wear through named states, show it, and are mended by hand.
 
-- [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Standalone technical documentation for Hand and Hearth (0.1.0): the core that works out what went on at a station while nobody looked. No blocks yet.
+- [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.7.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
 
 - [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.26.0), the shared library beneath the systems suite.
 
@@ -291,7 +293,7 @@
 
 - [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.
 
-- [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.1.0), bows by the bend: a tillering stick, a drawn bend read by eye, and a knife to even it.
+- [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.3.0): bows made by the bend on a tillering stick, and arrows put together and tapped true.
 
 - [Pollard Documentation](suite/pollard/docs/index.md): Standalone technical documentation for Pollard (0.1.0): a Dynamic Trees tree as a target, its lean, and an outcome that fells it one of four ways.
 
