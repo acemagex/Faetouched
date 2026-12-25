@@ -70,9 +70,9 @@ public final class DataReader {
 
     /** Each kind's keys (package-private: a test holds the schemas to them). */
     static final Map<String, List<String>> KEYS = Map.ofEntries(
-            Map.entry("element", List.of("format", "damage_type", "colour", "default_resistance")),
+            Map.entry("element", List.of("format", "damage_type", "colour", "default_resistance", "look")),
             Map.entry("tag", List.of("format", "kind")),
-            Map.entry("spell", List.of("format", "gem", "tags", "damage_types", "level", "stats", "recharge", "cast", "channel")),
+            Map.entry("spell", List.of("format", "gem", "tags", "damage_types", "level", "stats", "recharge", "cast", "channel", "look")),
             Map.entry("gem", List.of("format", "raw", "cut", "colour")),
             Map.entry("glyph", List.of("format", "paths")),
             Map.entry("pair", List.of("format", "spell", "glyph", "stats", "settings", "piece_settings", "add_children", "add_tags",
@@ -142,7 +142,16 @@ public final class DataReader {
      *                    {@code FileToIdConverter} gives it)
      */
     public static Result read(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> filesByKind, final ReadEnv env) {
-        return new Run(filesByKind, env).run();
+        return read(filesByKind, new TreeMap<>(), env);
+    }
+
+    /**
+     * @param unread by kind and ID, why a file that is there could not be read: it is refused with that, and so is whoever
+     *               names it
+     */
+    public static Result read(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> filesByKind, final SortedMap<String, SortedMap<ResourceLocation, String>> unread,
+            final ReadEnv env) {
+        return new Run(filesByKind, unread, env).run();
     }
 
     // ---- bookkeeping ---------------------------------------------------------------------------------------------------
@@ -192,6 +201,7 @@ public final class DataReader {
 
     private static final class Run {
         final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files;
+        final SortedMap<String, SortedMap<ResourceLocation, String>> unread;
         final ReadEnv env;
         final Map<String, SortedMap<ResourceLocation, Entry>> byKind = new LinkedHashMap<>();
         final List<String> log = new ArrayList<>();
@@ -225,18 +235,24 @@ public final class DataReader {
             }
         };
 
-        Run(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files, final ReadEnv env) {
+        Run(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files, final SortedMap<String, SortedMap<ResourceLocation, String>> unread, final ReadEnv env) {
             this.files = files;
+            this.unread = unread;
             this.env = env;
         }
 
         // ---- the three passes ----
 
         Result run() {
-            // pass 1: every file's ID by kind; a non-object is refused
+            // pass 1: every file's ID by kind; one that could not be read is refused, and a non-object
             for (final String kind : KINDS) {
                 final SortedMap<ResourceLocation, Entry> m = new TreeMap<>();
                 byKind.put(kind, m);
+                unread.getOrDefault(kind, new TreeMap<>()).forEach((id, why) -> {
+                    final Entry entry = new Entry(kind, id, null);
+                    m.put(id, entry);
+                    refuse(entry, why);
+                });
                 final SortedMap<ResourceLocation, JsonElement> in = files.get(kind);
                 if (in == null) {
                     continue;
@@ -598,7 +614,46 @@ public final class DataReader {
             final int colour = colour(o);
             final int resistance = whole(need(o, "default_resistance"), "default_resistance", -100, 100);
             tagOfKind(id, Defs.TagKind.ELEMENT, "element");
-            return new Defs.Element(id, damageType, colour, resistance);
+            return new Defs.Element(id, damageType, colour, resistance, look(o));
+        }
+
+        /** "look": for each moment a sound and an effect. An effect is a client's file, and a sound may be a resource pack's
+         *  alone, so neither can be looked for here. */
+        Look look(final JsonObject o) {
+            if (!o.has("look")) return Look.NONE;
+            final JsonObject l = obj(o.get("look"), "look");
+            keys(l, java.util.Arrays.stream(Look.Moment.values()).map(Look.Moment::key).toList(), "a look");
+            final Map<Look.Moment, Look.Cue> cues = new HashMap<>();
+            Optional<ResourceLocation> item = Optional.empty();
+            for (final Look.Moment m : Look.Moment.values()) {
+                if (!l.has(m.key())) continue;
+                final String at = "look." + m.key();
+                final JsonObject c = obj(l.get(m.key()), at);
+                keys(c, m == Look.Moment.TRAVEL ? List.of("sound", "effect", "item") : List.of("sound", "effect"), "\"" + at + "\"");
+                if (c.isEmpty()) throw bad("\"" + at + "\" says nothing: leave it out");
+                if (c.has("item")) {
+                    item = Optional.of(id(c.get("item"), at + ".item"));
+                    if (!item.get().equals(Look.NOTHING) && !env.itemExists().test(item.get())) throw bad("no item " + item.get());
+                }
+                cues.put(m, new Look.Cue(c.has("sound") ? Optional.of(sound(c.get("sound"), at + ".sound")) : Optional.empty(),
+                        c.has("effect") ? Optional.of(id(c.get("effect"), at + ".effect")) : Optional.empty()));
+            }
+            return new Look(cues, item);
+        }
+
+        private Look.Sound sound(final JsonElement e, final String what) {
+            if (e.isJsonPrimitive()) return new Look.Sound(id(e, what), 1, 1);
+            final JsonObject s = obj(e, what);
+            keys(s, List.of("id", "volume", "pitch"), "\"" + what + "\"");
+            return new Look.Sound(id(need(s, "id"), what + ".id"), within(s, "volume", what, 0, 4), within(s, "pitch", what, 0.5, 2));
+        }
+
+        /** A number a sound may be given; 1 where it is not. */
+        private static float within(final JsonObject o, final String key, final String what, final double min, final double max) {
+            if (!o.has(key)) return 1;
+            final double d = num(o.get(key), what + "." + key);
+            if (d < min || d > max) throw bad("\"" + what + "." + key + "\" is " + min + " to " + max + ", not " + d);
+            return (float) d;
         }
 
         int colour(final JsonObject o) {
@@ -654,7 +709,7 @@ public final class DataReader {
             final Defs.Channel channel = o.has("channel") ? channel(text(o.get("channel"), "channel"), stats) : Defs.Channel.WINDUP;
             // A stream casts its tree again and again for one charge: what a pulse may not hold, it may not either.
             final Model.PieceCall cast = call(need(o, "cast"), "cast", channel == Defs.Channel.STREAM);
-            return new Defs.Spell(id, gem, tags, types, level, stats, recharge, cast, channel);
+            return new Defs.Spell(id, gem, tags, types, level, stats, recharge, cast, channel, look(o));
         }
 
         private Defs.Channel channel(final String name, final Map<ResourceLocation, BigDecimal> stats) {
