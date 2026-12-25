@@ -61,6 +61,8 @@ public final class QualiaRows {
     private static final ResourceLocation TOUGHNESS = ResourceLocation.fromNamespaceAndPath("qualia_test", "toughness");
     /** What the test pack's effect file gives at 100. */
     private static final double MOST_DAMAGE = 4;
+    /** What the test pack gives a zombie for being in a tag that the file names in its own predicate. */
+    private static final double FOR_TAG = 3;
     private static final int SOON = 5;
 
     /** Something to wait for, at most {@code limit} ticks; it says what is wrong, or null once it is as it should be. */
@@ -86,7 +88,8 @@ public final class QualiaRows {
                 .then(Commands.literal("describer").executes(c -> start(c.getSource(), "describer", this::describer)))
                 .then(Commands.literal("gas").executes(c -> start(c.getSource(), "gas", this::gas)))
                 .then(Commands.literal("effect-follows").executes(c -> start(c.getSource(), "effect-follows", this::effect)))
-                .then(Commands.literal("conversion-keeps").executes(c -> start(c.getSource(), "conversion-keeps", this::conversion))))));
+                .then(Commands.literal("conversion-keeps").executes(c -> start(c.getSource(), "conversion-keeps", this::conversion)))
+                .then(Commands.literal("inline-tag").executes(c -> start(c.getSource(), "inline-tag", this::inlineTag))))));
     }
 
     private int start(final CommandSourceStack source, final String name, final Runnable what) {
@@ -239,6 +242,20 @@ public final class QualiaRows {
             }
             final int kept = core.read(drowned, core.quale(TOUGHNESS).orElseThrow());
             return kept == 70 ? null : "the drowned's toughness is " + kept + ", not 70";
+        }));
+    }
+
+    /**
+     * A tag named in a file's own predicate is known when the server first starts, before the game fills its tags. It says
+     * so only on a server that has loaded its data once: at a reload the tags of the load before are there.
+     */
+    private void inlineTag() {
+        zombie = spawn(new CompoundTag());
+        steps.add(new Step(SOON, () -> {
+            final double given = zombie.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+            if (given != FOR_TAG) return "a zombie's armour toughness is " + given + ", not " + FOR_TAG + ": its file asks for a tag it is in, and was refused or not heard";
+            final double other = zombie.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+            return other == 0 ? null : "a tag it is not in gave it a knockback resistance of " + other;
         }));
     }
 
