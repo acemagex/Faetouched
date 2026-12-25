@@ -66,17 +66,21 @@ Each spike is a wedge between two feathers. Rock grips each one differently, so 
 
 ## The Small Vein
 
-A stone vein takes no spikes, so it has **one flaw and one blow**: tap to find it, then right-click to strike there. The distance gives the score, which sets Cut (a stone vein sets none today). It is built after the deep vein proves the ear.
+A stone vein takes no spikes, so it has **one flaw and one blow**: tap to find it, then right-click to strike there. The distance gives the score, which sets Cut (the live stone vein sets none). Built, test only: `/vein ear tin`.
+
+- **The flaw lies on an open face,** so as a rule nothing has to be dug free (a face onto a hollow behind the vein, or onto lava, counts as open too). A vein with little of it showing is quick to sound.
+- **The right-click does nothing until one tap has been heard,** or a double click on marking would spend the only blow. The same holds for whoever takes a left vein up again.
+- One blow takes the whole vein, wherever it falls, with any hand and at full count.
 
 ## What It Uses and What Is Missing
 
-**Uses:** Stint's `set_props` with `sounding`, `chisel`, `hammer` with `wedge`, and `finish` ([settings](../../../suite/stint/docs/data-formats-veins-ear.md)); Heddle's picks, props and drawings; Qualia's `faetouched:cut`.
+**Uses:** Stint's `set_props` with `sounding`, `chisel`, `hammer` with `wedge`, `finish`, and `sound` for the stone vein ([settings](../../../suite/stint/docs/data-formats-veins-ear.md)); Heddle's picks, props and drawings; Qualia's `faetouched:cut`.
 
-**Missing:** a small `stint:sound` step for the stone vein, sharing the same rule.
+**Missing:** nothing but finished sounds.
 
 ## Smallest Version First
 
-Sounding and wedges on the deep vein, in a **test sequence** an operator starts with `/vein ear`. The live veins have neither act until the author has played this one. The stone vein follows.
+Sounding and wedges on the deep vein, in a **test sequence** an operator starts with `/vein ear`, and the one flaw of the stone vein in another, `/vein ear tin`. The live veins have neither until the author has played them.
 
 ## Tests Without the Author
 

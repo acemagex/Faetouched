@@ -142,7 +142,9 @@
         { "if": { "properties": { "type": { "const": "stint:chisel" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/chisel" }, "optional": { "const": false } } } },
         { "if": { "properties": { "type": { "const": "stint:hammer" } }, "required": ["type"] },
-          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/hammer" }, "optional": { "const": false } } } }
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/hammer" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:sound" } }, "required": ["type"] },
+          "then": { "properties": { "settings": { "$ref": "#/$defs/sound_step" }, "optional": { "const": false } } } }
       ]
     },
     "input": {
@@ -171,8 +173,19 @@
         "model": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?heddle_prop/[a-z0-9_./-]+$" }
       }
     },
+    "sound_step": {
+      "description": "stint:sound (Stint 0.18.0; docs/data-formats-veins-ear.md): one hidden flaw on an open face, found by tapping, and one blow that ends the step, scored by how near it fell. The step is never optional.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grid": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Cells along a face's edge (default 3): a tap is judged, and a blow falls, at a cell's middle." },
+        "radius": { "type": "number", "minimum": 0.05, "maximum": 8, "description": "How far from the flaw, in blocks, a blow scores 0 (default 1)." },
+        "sound": { "$ref": "#/$defs/sound" },
+        "sounding": { "$ref": "#/$defs/sounding" }
+      }
+    },
     "sounding": {
-      "description": "Stint 0.15.0: the ideal places are hidden, and a left-click on the rock answers with how near the nearest one is (docs/data-formats-veins-ear.md). Needs score accuracy and take_back false.",
+      "description": "Stint 0.15.0: the ideal places are hidden, and a left-click on the rock answers with how near the nearest one is (docs/data-formats-veins-ear.md). On stint:set_props it needs score accuracy and take_back false.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
