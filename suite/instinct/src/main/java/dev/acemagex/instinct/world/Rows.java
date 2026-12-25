@@ -779,11 +779,21 @@ final class Rows {
         final Plot plot = s.plot;
         final Mob[] cow = new Mob[1];
         final Vec3[] from = new Vec3[1];
+        final Vec3[] goal = new Vec3[1];
         s.run(() -> cow[0] = plot.put(EntityType.COW, 9)).after(5, () -> minds.tell(cow[0], "stroll", true)).when("it to stroll", 25, () -> state(cow[0]).equals("stroll"), () -> from[0] = cow[0].position())
-                .when("it to have strolled", 300, () -> state(cow[0]).equals("calm"), () -> {
+                .when("it to have strolled", 300, () -> {
+                    if (!state(cow[0]).equals("stroll")) return state(cow[0]).equals("calm");
+                    final var way = cow[0].getNavigation().getPath();
+                    if (way != null && way.getEndNode() != null) goal[0] = Vec3.atBottomCenterOf(way.getEndNode().asBlockPos());
+                    return false;
+                }, () -> {
                     check(life(cow[0]).mind().memory().get("strolled").equals(1.0), () -> "it remembers " + life(cow[0]).mind().memory());
+                    check(goal[0] != null, () -> "it set out for nowhere");
+                    // not how far it came: it walks about before, and from the edge of its block the next one is a step of 0.2 blocks
+                    final Vec3 off = cow[0].position().subtract(goal[0]);
+                    check(Math.max(Math.abs(off.x), Math.abs(off.z)) < 0.75, () -> "it was to stroll to " + goal[0] + ", and is at " + cow[0].position());
                     final double far = cow[0].position().distanceTo(from[0]);
-                    check(far > 0.4 && far < 4.5, () -> "it strolled " + far + " blocks, and may go 3");
+                    check(far < 4.5, () -> "it strolled " + far + " blocks, and may go 3");
                 });
     }
 

@@ -85,7 +85,7 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Hounds that come to one howl | 3 |
 | The most it ever has, those that strayed counted | 4 |
 | Hounds it may have left and still howl | 1 |
-| Time without a hunt after which one that begins is new | 300 ticks: a stagger or a fall in the middle of a fight brings no howl |
+| Time without a hunt after which one that begins is new | 600 ticks: a stagger or a fall in the middle of a fight brings no howl |
 | From one howl to the next | at least 1200 ticks, a minute |
 | From the howl to the first hound, and from one to the next | 24 and 8 ticks |
 | Where they come up | 10 to 20 blocks from it, no nearer to a player than 8, with a straight way to it |
