@@ -94,7 +94,7 @@ final class Slope {
             final double z = from + (to - from) * i / (POINTS - 1);
             final Vector3d p = now.frame().transformPosition(new Vector3d(0, 0, z)).add(now.position());
             final double far = Math.abs(z) * size;
-            final double top = ground.top(p.x, p.z, now.position().y + Walker.UP + far, now.position().y - Walker.DOWN - far);
+            final double top = ground.top(p.x, p.z, now.position().y + Walker.UP * size + far, now.position().y - Walker.DOWN * size - far);
             if (Double.isNaN(top)) continue;
             along[got] = z;
             heights[got] = top;

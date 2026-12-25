@@ -131,6 +131,17 @@ public final class PhotonEffects implements EffectHook {
     }
 
     @Override
+    public void move(final Object handle, final Vec3 to) {
+        if (handle instanceof BlockEffectExecutor exec && exec.getRuntime() != null) exec.getRuntime().getRoot().updatePos(new Vector3f((float) to.x, (float) to.y, (float) to.z));
+    }
+
+    @Override
+    public void finish(final Object handle) {
+        if (handle instanceof Beam beam) beam.runtime().destroy(false);
+        else if (handle instanceof FXEffectExecutor exec && exec.getRuntime() != null) exec.getRuntime().destroy(false);
+    }
+
+    @Override
     public boolean alive(final Object handle) {
         if (handle instanceof Beam beam) return beam.runtime().isAlive();
         if (handle instanceof FXEffectExecutor exec) return exec.getRuntime() != null && exec.getRuntime().isAlive();

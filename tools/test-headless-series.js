@@ -203,6 +203,8 @@ const run = (e, id, opts = NOW, want = {}) => s.acquireSlot({ scratch: e.scratch
     await assert.rejects(run(e, h.lock.series), /no bare slot inside this series: .*game/i);
     (await run(e, h.lock.series, NOW, { besideGame: true })).release();
     let got = null;
+    const { javaw } = e.deps; // a look that takes longer than the whole wait, as on a busy computer
+    e.deps.javaw = () => { for (const end = Date.now() + 200; Date.now() < end;); return javaw(); };
     const waits = run(e, h.lock.series, { wait: 0.002 }).then((x) => (got = x)); // the wait stands still meanwhile
     waits.catch(() => {}); // told by the await below
     await pause(400);

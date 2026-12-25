@@ -20,8 +20,11 @@ Active direction for Faetouched's craft professions, reusable questline design p
 | [Pack Craft Designs](craft-designs.md) | proposal | draft | Pack-level craft gameplay designs at Textiles' complexity baseline: Metallurgy/Smithing (Iron Shadow, `B-238`), Equipment Care & Cloth Lining, Carpenter (`B-237`/`B-240`), and Alchemy Great Work |
 | [Vein by Ear](vein-by-ear.md) | proposal | draft | Sounding a vein for its flaws and driving wedges evenly by their ring, in place of the memory flashes (issue 51) |
 | [Smithing by Colour](smithing-by-colour.md) | proposal | draft | Bloomery, anvil, quench and tempering read by the metal's glow, with stations and first build (issue 53) |
+| [The Bloomery](bloomery.md) | proposal | draft | The first act of smithing in full: charge, flame, Purity, lost iron, fuel, leaving, data files and tests |
 | [Bows by the Bend](bows-by-the-bend.md) | proposal | draft | Roughing out, tillering and stringing a bow whose making shows in the shot (issue 55) |
 | [Felling by the Lean](felling-by-the-lean.md) | proposal | draft | Felling a Dynamic Trees tree by hand: its lean, the notch, the back cut, the wedges, and what breaks (issue 52) |
+| [Grades in Use](grades-in-use.md) | proposal | draft | What a grade does once an item has it: a vein's Cut first |
+| [Grades by Craft](grades-by-craft.md) | proposal | draft | What a grade does in use for the bow and arrow, blade, tool head and felled log; what the first machines may make |
 | [Golem Assessment](golem-assessment.md) | proposal | draft | Whether and how a golem can repeat a recorded stint at stations: findings, proof plan and questions, no design (issue 54) |
 | [Teaching without text](../../../reference/research/2026-12-24-teaching-without-text.md) | research | | How games teach without words, worked through for the first carving, the first blade and the first garden |
 
