@@ -1,0 +1,16 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "minecraft:shears"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:bamboo"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "$comment": "Read by tools/suite-schemas.js: Cotter's kinds of data file, each with its schema in this folder and the folder (from the repository root) whose files are checked against it, here the one the jar ships. world (rule 8): the keys that act in the world, each watched by a row in ../testing/world.json and broken by a fault in ../testing/world-faults.json.",
+  "kinds": {
+    "cotter_pipe_ends": {
+      "schema": "pipe_ends.schema.json",
+      "pack": "suite/cotter/src/main/resources/data/cotter/cotter/pipe_ends",
+      "world": ["layer", "waits"]
+    }
+  }
+}
