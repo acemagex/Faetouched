@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -34,12 +35,15 @@ class PlungesTest {
     private static final Component WHY = Component.translatable("stint.trace.stroke.released");
 
     @SuppressWarnings("unchecked")
-    private static TranslatableContents word(final Plunge how, final int cracks, final Optional<Component> cut) {
+    private static Component line(final Plunge how, final int burnt, final int cracks, final Optional<Component> cut) {
         // its items are only names here, and nothing asks for them
         final WorkFile<Item> blade = (WorkFile<Item>) (WorkFile<?>) SHIPPED.works().get(BLADE);
-        final Piece piece = new Piece(60, 0, 0, 2, false, SHAPING.blows(), cracks, Piece.UNTOLD, Quenched.NEVER);
-        final Component line = Plunges.word(how, new Reading(new PieceState(BLADE, piece), blade, SHIPPED.metals().get(blade.metal()), piece), cut);
-        return (TranslatableContents) line.getContents();
+        final Piece piece = new Piece(60, 0, burnt, 2, false, SHAPING.blows(), cracks, Piece.UNTOLD, Quenched.NEVER);
+        return Plunges.word(how, new Reading(new PieceState(BLADE, piece), blade, SHIPPED.metals().get(blade.metal()), piece), cut);
+    }
+
+    private static TranslatableContents word(final Plunge how, final int cracks, final Optional<Component> cut) {
+        return (TranslatableContents) line(how, 0, cracks, cut).getContents();
     }
 
     /** The key of the line, and that the reason comes first in it exactly when the stroke was cut short. */
@@ -64,5 +68,18 @@ class PlungesTest {
         says("anneal.quench.cracked", true, Plunge.CRACKED, near - 1);
         says("anneal.quench.cracked.near", true, Plunge.CRACKED, near);
         says("anneal.lost.broken", false, Plunge.BROKEN, SHAPING.crack().most());
+    }
+
+    /** Beside the reason there is little room left in the window. */
+    @Test
+    void afterTheReasonTheDangerIsSaidInFewWords() {
+        for (final Plunge how : List.of(Plunge.HARDENED, Plunge.SOFT)) {
+            assertEquals("anneal.danger.spent.short", danger(how, Optional.empty()));
+            assertEquals("anneal.danger.spent.cut", danger(how, Optional.of(WHY)));
+        }
+    }
+
+    private static String danger(final Plunge how, final Optional<Component> cut) {
+        return ((TranslatableContents) line(how, SHAPING.burn().most(), 0, cut).getSiblings().getLast().getContents()).getKey();
     }
 }

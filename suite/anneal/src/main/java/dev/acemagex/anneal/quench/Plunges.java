@@ -133,8 +133,8 @@ public final class Plunges {
         final int cracks = after.now().cracks();
         final int most = after.work().shaping().crack().most();
         return switch (how) {
-            case HARDENED -> after.withDanger(line("anneal.quench.hardened", cut, (int) Math.round(after.now().quenched().warp() * 100)));
-            case SOFT -> after.withDanger(line("anneal.quench.soft", cut, after.hardening()).withStyle(ChatFormatting.GOLD));
+            case HARDENED -> after.withDanger(line("anneal.quench.hardened", cut, (int) Math.round(after.now().quenched().warp() * 100)), cut.isPresent());
+            case SOFT -> after.withDanger(line("anneal.quench.soft", cut, after.hardening()).withStyle(ChatFormatting.GOLD), cut.isPresent());
             case CRACKED -> after.crackingApart() ? line("anneal.quench.cracked.near", cut, cracks, most).withStyle(ChatFormatting.RED)
                     : line("anneal.quench.cracked", cut, cracks, most).withStyle(ChatFormatting.GOLD);
             case BROKEN -> Component.translatable("anneal.lost.broken").withStyle(ChatFormatting.RED);
