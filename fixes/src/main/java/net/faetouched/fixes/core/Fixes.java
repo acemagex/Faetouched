@@ -139,17 +139,26 @@ public final class Fixes {
                     + "generate on the graphics card, and every node it still cannot translate is listed before a world is made");
 
     /**
-     * Parked (B-111, the author's call of 2026-12-16): exact, but no measurable gain on top of
-     * {@link #LITHO_PARAMETER_ORDER}, so it stays out of {@link #ALL} and its mixin is never listed. To use it
-     * again, add it to the list and to {@code B111_FIXES} in {@code prototypes/unium-bench/run.js}.
+     * Holds what was parked as {@code litho_density_memo} (B-111, 2026-12-16: exact, and no faster chunks on top of
+     * {@link #LITHO_PARAMETER_ORDER}). What was not measured then is memory, which the recording of 2026-12-25 did.
      */
-    public static final Fix LITHO_DENSITY_MEMO = new Fix(
-            "litho_density_memo",
+    public static final Fix LITHO_LEAN_LOOKUP = new Fix(
+            "litho_lean_lookup",
             Fix.Side.BOTH,
             Map.of("lithostitched", List.of("1.8.1")),
-            List.of("lithostitched.InjectorBiomeSourceMixin"),
-            "Lithostitched's biome injectors find a density function in their per-lookup memo by identity, instead of "
-                    + "hashing its whole definition for every condition of every injector (chunk generation speed, B-111)");
+            List.of("lithostitched.InjectorBiomeSourceMixin", "lithostitched.ParameterMapLeanMixin",
+                    "lithostitched.InjectorMatchesMixin"),
+            "Lithostitched's biome injectors test their conditions as plain numbers and find a noise's value by identity, "
+                    + "so a biome lookup no longer asks for new memory over a hundred times (fewer stops for clearing it)");
+
+    /** The class it changes is the same file in juxtui_core 1.4.3 and 1.4.6 (compared by checksum, 2026-12-25). */
+    public static final Fix JUXTUI_FULL_UI_CHECK = new Fix(
+            "juxtui_full_ui_check",
+            Fix.Side.CLIENT,
+            Map.of("juxtui_core", List.of("1.4.3+1.21.1", "1.4.6+1.21.1")),
+            List.of("juxtui.WidgetSkinMixin"),
+            "juxtui (inside Smooth Loading Screen) remembers whether its full version is installed instead of going "
+                    + "through the whole list of mods for every picture of the interface");
 
     /**
      * Parked (B-111, the author's call of 2026-12-16): exact, but no measurable gain on top of
@@ -325,7 +334,8 @@ public final class Fixes {
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
-            LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
+            LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, UNIUM_DT_PREVIEW,
+            C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,

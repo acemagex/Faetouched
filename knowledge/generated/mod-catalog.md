@@ -10,7 +10,7 @@ updated: 2026-12-25
 
 # Mod Catalog
 
-Enabled mods: **284** | Disabled mods: **6** | Curated third-party notes: **53**
+Enabled mods: **290** | Disabled mods: **6** | Curated third-party notes: **53**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -53,7 +53,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [Biomes O' Plenty](../technical/mods/worldgen/biomesoplenty.md) | `biomesoplenty` | 21.1.0.14 | modrinth |
 | Bookshelf | `bookshelf` | 21.1.81 | modrinth |
 | Caelus API | `caelus` | 7.0.1+1.21.1 | modrinth |
-| [Cantrip](../../suite/cantrip/docs/index.md) | `cantrip` | 0.6.0 | manual |
+| [Cantrip](../../suite/cantrip/docs/index.md) | `cantrip` | 0.15.0 | manual |
 | Chimes | `chimes` | 2.1.1 | curseforge |
 | Chunks Fade In | `chunksfadein` | 3.0.30-1.21 | modrinth |
 | Chunky | `chunky` | 1.4.23 | modrinth |
@@ -74,6 +74,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | CorgiLib | `corgilib` | 5.0.0.10 | modrinth |
 | CoroUtil | `coroutil` | 1.21.0-1.3.8 | modrinth |
 | CosmeticArmours | `cosmeticarmoursmod` | 1.6.0.3 | modrinth |
+| [Cotter](../../suite/cotter/docs/index.md) | `cotter` | 0.2.1 | manual |
 | Crafting Tweaks | `craftingtweaks` | 21.1.11 | modrinth |
 | [Create](../technical/mods/core-and-tooling/create.md) | `create` | 6.0.10 | modrinth |
 | Create Bits 'n' Bobs | `bits_n_bobs` | 2.3.5 | modrinth |
@@ -120,6 +121,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Easy NPC: Bundle | `easy_npc_bundle` | 7.22.2 | modrinth |
 | Easy NPC: Config UI | `easy_npc_config_ui` | 7.22.2 | modrinth |
 | EasyNPC x FTB Quests Compat | `easynpc_ftbq_compat` | 1.0.2 | modrinth |
+| [Effluvia](../../suite/effluvia/docs/index.md) | `effluvia` | 0.0.1 | manual |
 | Effortless Building | `effortlessbuilding` | 4.2 | modrinth |
 | [EMI](../technical/mods/core-and-tooling/emi.md) | `emi` | 1.1.24+1.21.1+neoforge | modrinth |
 | EMI Addon: Extra Mod Integrations | `extra_mod_integrations` | 1.0.3+1.21.1 | modrinth |
@@ -133,7 +135,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [EntityJS](../technical/mods/core-and-tooling/entityjs.md) | `entityjs` | 1.5.3 | modrinth |
 | Explorer's Compass Enhance | `explorerscompass` | 1.21.1-neoforge-2.0.01 | curseforge |
 | Extended Wrenches | `extendedwrenches` | 2.0.2 | modrinth |
-| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.26.0 | manual |
+| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.27.0 | manual |
 | Fairy Lights | `fairylights` | 1.2.4 | modrinth |
 | FancyMenu | `fancymenu` | 3.11.2 | modrinth |
 | Farmer's Cutting: Biomes O' Plenty | `fcbop` | 2.0.0 | modrinth |
@@ -158,9 +160,11 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Gravestone Curios Compatibility | `gravestonecurioscompat` | 4.2.1 | modrinth |
 | Gravestone Mod | `gravestone` | 1.21.1-1.0.40 | modrinth |
 | [Haft and Helm](../../suite/haftandhelm/docs/index.md) | `haftandhelm` | 0.2.0 | manual |
+| [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.7.1 | manual |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
-| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.24.0 | manual |
+| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.27.0 | manual |
+| [Helve](../../suite/helve/docs/index.md) | `helve` | 0.6.0 | manual |
 | Highlight | `highlight` | 3.0.0 | modrinth |
 | Huge Structure Blocks | `hugestructureblocks` | 1.1.6 | modrinth |
 | Icarus | `icarus` | 4.8.1 | modrinth |
@@ -185,7 +189,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [Just Enough Structures](../technical/mods/content-and-qol/justenoughstructures.md) | `justenoughstructures` | 1.3.1 | modrinth |
 | [Keeper Wisps](../technical/mods/mobs-and-combat/keeper_wisps.md) | `keeper_wisps` | 1.0.4+1.21.1+neoforge | modrinth |
 | Kiwi Library | `kiwi` | 15.8.9+neoforge | modrinth |
-| [Knack](../../suite/knack/docs/index.md) | `knack` | 0.4.1 | manual |
+| [Knack](../../suite/knack/docs/index.md) | `knack` | 0.4.4 | manual |
 | Konkrete | `konkrete` | 1.9.9 | modrinth |
 | Kotlin for Forge |  |  | modrinth |
 | Ksyxis | `ksyxis` | 1.4.6 | modrinth |
@@ -226,6 +230,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Neruina - Ticking Entity Fixer | `neruina` | 3.3.5 | modrinth |
 | NetherPortalFix | `netherportalfix` | 21.1.1 | modrinth |
 | No Villager Trades | `mr_no_villagertrades` | 4 | modrinth |
+| [Nock](../../suite/nock/docs/index.md) | `nock` | 0.6.0 | manual |
 | [Oh The Biomes We've Gone](../technical/mods/worldgen/biomeswevegone.md) | `biomeswevegone` | 2.6.4 | modrinth |
 | Oh The Trees You'll Grow | `ohthetreesyoullgrow` | 5.3.6 | modrinth |
 | Particle Rain | `particlerain` | 4.0.5 | modrinth |
@@ -235,12 +240,13 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Placebo | `placebo` | 9.9.4 | modrinth |
 | Platform | `platform` | 1.4.2 | modrinth |
 | playerAnimator | `playeranimator` | 2.0.4+1.21.1 | modrinth |
+| [Pollard](../../suite/pollard/docs/index.md) | `pollard` | 0.5.0 | manual |
 | Polymorph | `polymorph` | 1.2.0+1.21.1 | modrinth |
 | Ponder for KubeJS | `ponderjs` | 1.21.1-2.4.0 | modrinth |
 | Prickle | `prickle` | 21.1.11 | modrinth |
 | Puzzles Lib | `puzzleslib` | 21.1.66 | modrinth |
 | Quad | `quad` | 1.2.9 | modrinth |
-| [Qualia](../../suite/qualia/docs/index.md) | `qualia` | 0.11.0 | manual |
+| [Qualia](../../suite/qualia/docs/index.md) | `qualia` | 0.11.2 | manual |
 | [Regions Unexplored](../technical/mods/worldgen/regions_unexplored.md) | `regions_unexplored` | 0.6.3 | modrinth |
 | Reliable Recipes | `reliable_recipes` | 3.9.1+1.21.1 | modrinth |
 | Reliable Recount | `reliable_recount` | 2.0.3 | modrinth |
@@ -255,7 +261,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Sinytra Connector |  |  | modrinth |
 | Smooth Loading Screen | `smoothloadingscreen` | 1.1.3+1.21.1 | modrinth |
 | Smooth Swapping | `smoothswapping` | 0.9.3.2 | modrinth |
-| [Snag](../../suite/snag/docs/index.md) | `snag` | 0.1.0 | manual |
+| [Snag](../../suite/snag/docs/index.md) | `snag` | 0.1.1 | manual |
 | [Sodium](../technical/mods/performance/sodium.md) | `sodium` | 0.8.15+mc1.21.1 | modrinth |
 | Sophisticated Backpacks | `sophisticatedbackpacks` | 3.26.27 | modrinth |
 | Sophisticated Building | `effortlessbuildingexpanded` | 7.1.0 | curseforge |
@@ -265,7 +271,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Sparkweave Engine | `sparkweave` | 0.510.0 | modrinth |
 | Spice of Life Onion | `solonion` | 1.5.7 | modrinth |
 | Steppy | `steppy` | 1.21.1-1.3.1 | modrinth |
-| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.13.1 | manual |
+| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.23.0 | manual |
 | Stony Cliffs Are Cool | `stonycliffs` | 1.1.2 | modrinth |
 | [StreamsReflowing](../technical/mods/worldgen/streamsreflowing.md) | `streamsreflowing` | 2.17.5 | modrinth |
 | [Structure Generation Improver](../technical/mods/worldgen/structure_generation_improver.md) | `structure_generation_improver` | 2.1.3 | curseforge |
@@ -283,7 +289,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [The Twilight Forest](../technical/mods/mobs-and-combat/twilightforest.md) | `twilightforest` | 4.8.3345 | curseforge |
 | Tooltip overhaul | `tooltipoverhaul` | 2.2.0 | modrinth |
 | TrashSlot | `trashslot` | 21.1.11 | modrinth |
-| [Trellis](../../suite/trellis/docs/index.md) | `trellis` | 0.5.0 | manual |
+| [Trellis](../../suite/trellis/docs/index.md) | `trellis` | 0.6.0 | manual |
 | Underground Rivers | `underground_rivers` | 1.0.3 | modrinth |
 | [Unium](../technical/mods/performance/unium.md) | `unium` | 2.1 | curseforge |
 | Wall-Jump TXF | `walljump` | 1.21.1-1.3.8-neoforge | modrinth |
