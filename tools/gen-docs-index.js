@@ -325,8 +325,7 @@ function buildTimeline(root) {
   return JSON.stringify({
     schemaVersion: 1,
     generator: 'tools/gen-docs-index.js',
-    count: entries.length,
-    entries,
+    entries, // no count of them: two branches that each add one would merge to a wrong one
   }, null, 2) + '\n';
 }
 
