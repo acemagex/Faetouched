@@ -1,0 +1,33 @@
+# New land with Flywheel's helper threads at four priorities by turns: 3 as they come, 5, 7 and 10, then back down. Windows knows only
+# five steps for Java's ten (1-2, 3-4, 5-6, 7-8, 9-10), so these are all that can differ above the lowest: 4 is 3, and 9 is 10, the drawing
+# thread's own. How gentle a change still takes the hitches away? --set ROUNDS=6 --world base. About 10 minutes with 6 rounds, 7 with 4.
+# Read each pair with alternate.js: --a fly-3 --b fly-5, --a fly-3 --b fly-7, --a fly-3 --b fly-10, --a fly-5 --b fly-10.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+forward on
+sprint on
+repeat $ROUNDS
+priority 3 Flywheel Task Executor
+measure fly-3 10
+priority 5 Flywheel Task Executor
+measure fly-5 10
+priority 7 Flywheel Task Executor
+measure fly-7 10
+priority 10 Flywheel Task Executor
+measure fly-10 10
+measure fly-10 10
+priority 7 Flywheel Task Executor
+measure fly-7 10
+priority 5 Flywheel Task Executor
+measure fly-5 10
+priority 3 Flywheel Task Executor
+measure fly-3 10
+end
+forward off
+sprint off
+quit
