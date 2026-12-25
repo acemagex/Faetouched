@@ -1,19 +1,13 @@
 package dev.acemagex.anneal.strike;
 
+import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.StationBlock;
+import dev.acemagex.anneal.station.Visit;
 import dev.acemagex.heddle.api.TouchKind;
-import dev.acemagex.heddle.api.Touched;
-import dev.acemagex.stint.api.ActResult;
-import dev.acemagex.stint.api.RecordView;
-import dev.acemagex.stint.api.StintApi;
-import dev.acemagex.stint.api.StintStart;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * A smith's visit to an anvil is a Stint: it begins with the first blow, holds the anvil for that smith, and ends when the
@@ -31,43 +25,20 @@ public final class Visits {
     public static void strike(final ServerPlayer player, final BlockPos pos) {
         if (!(player.level().getBlockEntity(pos) instanceof AnvilEntity anvil) || anvil.reading().isEmpty()) return;
         if (!StationBlock.may(player, pos, TouchKind.INTERACT)) return;
+        final Reading lies = anvil.reading().get();
+        if (lies.now().forged(lies.work().shaping())) {
+            StationBlock.say(player, Component.translatable(lies.wantsQuench() ? "anneal.strike.wants_quench" : "anneal.strike.hard"));
+            return;
+        }
         // twice: a visit left waiting for its end (its smith was in creative as it ended) ends at the first touch
         for (int tries = 0; tries < 2; tries++) {
-            if (!holds(player, pos)) {
-                final StintStart start = StintApi.stints().touch(player, new Touched.Block(pos, Direction.UP, Vec3.upFromBottomCenterOf(pos, 1)));
-                if (start instanceof StintStart.Refused no) {
-                    StationBlock.say(player, no.reason());
-                    return;
-                }
-                if (start instanceof StintStart.NotThis) {
-                    StationBlock.say(player, Component.translatable("anneal.strike.no_target"));
-                    return;
-                }
-            }
-            if (act(player, pos, StrikeStep.Act.BLOW)) return;
+            if (!Visit.holds(player, pos) && !Visit.begin(player, pos)) return;
+            if (Visit.act(player, pos, STEP, StrikeStep.Act.BLOW)) return;
         }
     }
 
     /** This smith is done here (server); nothing when the visit is not theirs. */
     public static void end(final ServerPlayer player, final BlockPos pos) {
-        if (record(player, pos).isEmpty()) return;
-        if (!holds(player, pos)) {
-            // a finished visit still waiting to be ended is ended by a touch; one another smith holds is left alone
-            if (!record(player, pos).get().holders().isEmpty() || !StationBlock.may(player, pos, TouchKind.INTERACT)) return;
-            StintApi.stints().touch(player, new Touched.Block(pos, Direction.UP, Vec3.upFromBottomCenterOf(pos, 1)));
-        }
-        act(player, pos, StrikeStep.Act.DONE);
-    }
-
-    private static Optional<RecordView> record(final ServerPlayer player, final BlockPos pos) {
-        return StintApi.records(player.server).at(player.level().dimension(), pos);
-    }
-
-    private static boolean holds(final ServerPlayer player, final BlockPos pos) {
-        return record(player, pos).filter(r -> r.holders().contains(player.getUUID())).isPresent();
-    }
-
-    private static boolean act(final ServerPlayer player, final BlockPos pos, final StrikeStep.Act act) {
-        return record(player, pos).filter(r -> StintApi.stints().act(player, r.identity(), STEP, act) instanceof ActResult.Taken).isPresent();
+        Visit.end(player, pos, STEP, StrikeStep.Act.DONE);
     }
 }

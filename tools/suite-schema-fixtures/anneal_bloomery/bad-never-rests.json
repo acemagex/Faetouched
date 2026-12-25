@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "steady": 880,
+  "wander": 80,
+  "pull": 100,
+  "most": 400,
+  "fade": 300,
+  "layers": 4
+}
