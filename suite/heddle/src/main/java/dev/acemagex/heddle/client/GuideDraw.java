@@ -91,9 +91,10 @@ final class GuideDraw {
      * entities but not by its own body, which is not yet in the copy. Only when the guide would be drawn through the
      * target this frame. A failure stops the capture for the session; the guide is then drawn as before (no depth test).
      */
-    void capture(final SceneService scenes) {
+    void capture(final SceneService scenes, final ClientFrames frames) {
+        if (!anyGuide(scenes, frames)) return;   // none in the level being drawn: the copy may be another level's, still to be used
         fresh = false;
-        if (failed || targetFailed || captureFailed || !ClientConfig.guideXray() || !ClientConfig.xrayTarget() || !anyGuide(scenes)) return;
+        if (failed || targetFailed || captureFailed || !ClientConfig.guideXray() || !ClientConfig.xrayTarget()) return;
         final Minecraft mc = Minecraft.getInstance();
         try {
             fresh = TargetProtocol.capture(new CaptureCalls(mc));
@@ -105,8 +106,9 @@ final class GuideDraw {
         }
     }
 
-    private static boolean anyGuide(final SceneService scenes) {
+    private static boolean anyGuide(final SceneService scenes, final ClientFrames frames) {
         for (final SceneService.Shown s : scenes.live()) {
+            if (!frames.inLevel(s.scene.target())) continue;
             for (final BodyState b : s.bodies.values()) if (b.live && !b.failed && b.body.guide().isPresent()) return true;
         }
         return false;

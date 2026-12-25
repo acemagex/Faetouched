@@ -393,7 +393,10 @@ final class SceneService implements Scenes {
             if (!live) return;
             if (drawing instanceof Drawing.Body) throw new IllegalArgumentException("a body comes with the scene; it is not stamped (0.13.0)");
             if (scene.drawing(drawing.key()).isPresent()) throw new IllegalArgumentException("the scene already has a drawing " + drawing.key());
-            local.remove(drawing.key());
+            if (!drawing.equals(local.remove(drawing.key()))) {   // another one: what was done to the old goes with it, as at a put
+                ribbons.remove(drawing.key());
+                meters.remove(drawing.key());
+            }
             if (scene.drawings().size() + local.size() >= Scene.MAX_DRAWINGS) throw new IllegalArgumentException("the scene is full of drawings");
             local.put(drawing.key(), drawing);
             texts.readAgain(drawing.key());
