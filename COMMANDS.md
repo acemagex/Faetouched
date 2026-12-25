@@ -319,6 +319,7 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | `/gas debug clear [force]` | Clears the gas test rig recorded in this dimension. | op 2 |
 | `/vein [tin\|deepslate] [<size>]` | Places a test vein directly above you. Example: `/vein deepslate 40` | op 2 |
 | `/vein ear [<size>]` | Places a deepslate tin vein above you, marked for the test sequence worked by ear, with spikes and a pickaxe. Example: `/vein ear` | op 2 |
+| `/vein ear tin [<size>]` | Places a stone tin vein above you, marked for the test sequence worked by ear: one flaw to find by tapping, one blow. Example: `/vein ear tin` | op 2 |
 | `/leshy spawn` | Puts a Leshy eight blocks in front of you, facing you. It hunts any player in survival that it senses (30 blocks, 10 crouching, 5 crouching behind it), within 48 blocks of where it was put. | op 2 |
 | `/leshy come\|stay` | The nearest Leshy within 64 blocks comes to you, sprinting from far, jogging nearer and walking the last of it (in survival it hunts you instead); or is calm: it hunts nobody and strolls, until come or auto. | op 2 |
 | `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |

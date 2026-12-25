@@ -1,12 +1,13 @@
 ---
 title: "Stint Data Formats: A Vein by Ear"
-summary: "Settings for a vein worked by ear: sounding on stint:set_props (hidden flaws, answers by band) and wedge on stint:hammer (grips, rings, strains)."
+summary: "A vein worked by ear: sounding on stint:set_props (hidden flaws), wedge on stint:hammer (grips, rings) and stint:sound (one flaw, one blow)."
 kind: reference
 status: active
 updated: 2026-12-25
 covers:
   - suite/stint/schemas/sequence.schema.json
   - suite/stint/src/main/java/dev/acemagex/stint/step/Sounding.java
+  - suite/stint/src/main/java/dev/acemagex/stint/step/SoundStep.java
   - suite/stint/src/main/java/dev/acemagex/stint/step/Wedges.java
 depends_on:
   - suite/stint/docs/data-formats-veins-core.md
@@ -14,7 +15,7 @@ depends_on:
 ---
 # Stint Data Formats: A Vein by Ear
 
-Two settings (0.15.0, which comes with Stint 0.16.3: 0.16.0 to 0.16.2 lack them) let the player find a vein's flaws and judge its wedges by sound. Each takes `{}` for its defaults, which are stand-in figures. The pack's design is [vein-by-ear.md](../../../knowledge/gameplay/professions/vein-by-ear.md).
+Two settings (0.15.0, which comes with Stint 0.16.3: 0.16.0 to 0.16.2 lack them) let the player find a vein's flaws and judge its wedges by sound, and a step of its own (0.18.0) hides one flaw for one blow. Each takes `{}` for its defaults, which are stand-in figures. The pack's design is [vein-by-ear.md](../../../knowledge/gameplay/professions/vein-by-ear.md).
 
 ## `sounding` on `stint:set_props`
 
@@ -62,6 +63,30 @@ Each prop is a wedge the rock grips differently, so its ring tells how tight it 
 - **A bad blow strains the rock:** it still drives the wedge, but sounds a crack and leaves one under it for everyone to see.
 - **The step's score is the share of good blows.** A wedge sinks by its share of `depth`, so a careful eye can check the ear.
 - No grip or tightness is sent as such. How far in a wedge stands is its tightness, which a client can work out as an eye can.
+
+## `stint:sound`
+
+One flaw and one blow (0.18.0), for a target of blocks that takes no props (a target file for a zone or an entity is refused with it). The flaw is one cell of the open faces, each as likely as the next (of all outer faces when every one is covered), drawn when the step begins and saved with the record. A left-click is a tap, answered as `sounding` says. A right-click is the blow: it ends the step, scored 1 at the flaw and falling to 0 at `radius`.
+
+<!-- schema: stint_sequence -->
+```json
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "sound", "type": "stint:sound", "settings": { "grid": 3, "radius": 1, "sound": "minecraft:item.mace.smash_ground", "sounding": {} } } ],
+  "yield": [ { "score": { "sound": 1 }, "run": { "type": "qualia:set_quale_from_score", "quale": "mypack:cut", "carrier": "item" } } ] }
+```
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `grid` | 3 | Cells along a face's edge, 1 to 4. Taps are judged and the blow falls at a cell's middle; the holder sees the cell aimed at |
+| `radius` | 1 | Blocks from the flaw at which a blow scores 0, 0.05 to 8 |
+| `sound` | none | Heard at the blow |
+| `sounding` | the defaults above | The answers |
+
+- **No blow before a tap.** Until one tap has been answered the blow is refused with a hint, since a double click on marking would otherwise spend it. Whoever takes the target up again taps once first too; the flaw stays where it was.
+- **Any hand may do it,** and the step is never optional. Rock laid over the flaw afterwards makes it dull, as above.
+- A blow in the wrong place costs score only.
 
 ## A Deep Vein by Ear
 
