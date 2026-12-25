@@ -51,8 +51,9 @@ final class StaffRows {
         rows.put("staff-lines", StaffRows::lines);
     }
 
+    /** A file of the slice's; one of the rows' own is written with its namespace, {@code cantrip_rows:zombie}. */
     static ResourceLocation slice(final String path) {
-        return ResourceLocation.fromNamespaceAndPath("cantrip_test", path);
+        return path.indexOf(':') < 0 ? ResourceLocation.fromNamespaceAndPath("cantrip_test", path) : ResourceLocation.parse(path);
     }
 
     static ItemStack gem(final String spell) {

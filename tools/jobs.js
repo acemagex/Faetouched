@@ -20,6 +20,8 @@
 //          once more, and after that this PC runs the job as before. One commit in sixteen still runs in both places. One
 //          difference in any job of the kind, and the whole kind runs in both places again, this PC's result counting,
 //          until the GitHub run's number stands under "settled".
+// "onePairForAll" names the kinds whose jobs all run through the same code: there one matching whole run of any job stands
+// for the rest. A pair on broken code is needed in every kind: two places that call everything sound would agree too.
 // A cloud session's result never counts by itself: nothing has compared one with this PC yet.
 // Test: node tools/test-jobs.js
 
@@ -48,21 +50,24 @@ const readSwitch = (file = path.join(__dirname, 'jobs.json')) => {
   const given = j.githubDecides && typeof j.githubDecides === 'object' ? Object.keys(j.githubDecides).sort() : [];
   if (given.join() !== kinds.join() || Object.values(j.githubDecides).some((v) => typeof v !== 'boolean')) throw new Error(`${file}: githubDecides says true or false for each of ${kinds.join(', ')}`);
   if (!Number.isInteger(j.pairsNeeded) || j.pairsNeeded < 1) throw new Error(`${file}: pairsNeeded is a whole number from 1`);
+  if (!Array.isArray(j.onePairForAll) || j.onePairForAll.some((k) => !kinds.includes(k))) throw new Error(`${file}: onePairForAll is a list of kinds (${kinds.join(', ')})`);
   if (!Array.isArray(j.settled) || j.settled.some((n) => !Number.isInteger(n))) throw new Error(`${file}: settled is a list of GitHub run numbers`);
   return j;
 };
 
 // ---------- where ----------
 
-// Whether a job has shown that both sides agree: { ok, why }. Its own whole runs prove it; a difference anywhere in its
-// kind, or a kind that never agreed on failing code, holds it back.
-function proven(job, pairs, { pairsNeeded, settled = [] }) {
+// Whether a job has shown that both sides agree: { ok, why }. Its own whole runs prove it, or its kind's where one stands
+// for all; a difference anywhere in its kind, or a kind that never agreed on broken code, holds it back.
+function proven(job, pairs, { pairsNeeded, onePairForAll = [], settled = [] }) {
+  const asOne = onePairForAll.includes(JOBS[job].kind);
   const last = [...new Map(pairs.map((p) => [p.run, p])).values()].filter((p) => JOBS[p.job] && JOBS[p.job].kind === JOBS[job].kind && !settled.includes(p.run));
   const differ = last.filter((p) => p.differ.length);
-  const own = last.filter((p) => p.job === job && !p.only && !p.differ.length).length;
-  const failing = last.filter((p) => p.failing && !p.differ.length).length;
+  const own = last.filter((p) => (asOne || p.job === job) && !p.only && !p.differ.length).length;
+  // A test or server that failed in both, or a planted fault that both caught.
+  const failing = last.filter((p) => (p.failing || p.caught) && !p.differ.length).length;
   const why = differ.length ? `the two places differed: ${differ.map((p) => `${p.job}, run ${p.run}`).join('; ')}`
-    : `${own} matching pair(s) of its own, ${pairsNeeded} needed; its kind matched ${last.length} times, ${failing} on failing code`;
+    : `${own} matching pair(s) of ${asOne ? 'its kind' : 'its own'}, ${pairsNeeded} needed; its kind matched ${last.length} times, ${failing} on broken code`;
   return { ok: own >= pairsNeeded && !differ.length && failing > 0, why };
 }
 
@@ -200,9 +205,9 @@ async function viaGithub(opts, github, sleep, log, fullMinutes = FULL_MINUTES) {
 }
 
 // GitHub alone: this PC takes no part, so nothing here waits in its line. The faults start only if the rows pass, so that
-// one broken row does not hold eight machines. Exit: 0 all passed, 1 something failed, 3 no result.
+// one broken row does not hold three machines. Exit: 0 all passed, 1 something failed, 3 no result.
 async function onGithub({ jobs, only }, deps = {}) {
-  const { github = twin, log = console.log, sleep = wait, githubDecides = readSwitch().githubDecides } = deps;
+  const { github = twin, log = console.log, sleep = wait, given = readSwitch(), commit = headCommit() } = deps;
   for (const job of jobs) {
     const result = await viaGithub({ job, ...(only ? { only } : {}) }, github, sleep, log, LONG_MINUTES);
     if (!result) {
@@ -213,8 +218,11 @@ async function onGithub({ jobs, only }, deps = {}) {
     for (const line of result.failed && result.exit ? result.failed : []) log(line);
     for (const [name, v] of bad) log(`FAILS ${name}: ${v}`);
     log(`jobs: ${job} on GitHub: ${result.verdicts.size} verdict(s), ${bad.length} failed, exit ${result.exit}${result.url ? ` (${result.url})` : ''}`);
-    log(githubDecides[JOBS[job].kind] ? 'jobs: GitHub counts for this kind of job, once one run of this very job has matched on the maintainer\'s PC'
-      : 'jobs: an early look: for this kind of job the maintainer\'s PC still has to say the same');
+    const { kind } = JOBS[job];
+    log(!given.githubDecides[kind] ? 'jobs: an early look: for this kind of job the maintainer\'s PC still has to say the same'
+      : /^0/.test(commit || '') ? 'jobs: one commit in sixteen runs on the maintainer\'s PC too, and this is one: say so in the pull request'
+      : given.onePairForAll.includes(kind) ? 'jobs: this result counts'
+      : 'jobs: GitHub counts for this kind of job, once one run of this very job has matched on the maintainer\'s PC');
     if (result.exit) return result.exit;
   }
   return 0;
@@ -294,7 +302,7 @@ function whereText(opts, state) {
   return [
     `${opts.job}: ${job.what}`,
     `  this PC   yes, ${state.line} build(s) and whole turn(s) wait in its line`,
-    `  GitHub    ${job.notOnGithub ? `no: ${job.notOnGithub}` : THERE.test(state.github || '') ? 'it has run this commit already, or is at it' : state.github ? `not now: ${state.github}` : `yes, at once${twin.partsOf(opts).length > 1 ? `, on ${twin.partsOf(opts).length} machines` : ''}`}`,
+    `  GitHub    ${job.notOnGithub ? `no: ${job.notOnGithub}` : THERE.test(state.github || '') ? 'it has run this commit already, or is at it' : state.github ? `not now: ${state.github}` : `yes, at once${twin.partsOf(opts).length > 1 ? `, in ${twin.partsOf(opts).length} parts, ${twin.machinesOf(opts)} at a time` : ''}`}`,
     `  cloud     ${job.notOnGithub ? `no: ${job.notOnGithub}` : 'only as a session that someone starts (node tools/jobs.js brief): it costs plan usage, its result is not proven, and nobody has tried it yet'}`,
     `  now: ${at.counts === 'github' ? 'GitHub' : at.beside ? 'this PC, and GitHub beside it' : 'this PC'}. ${at.why.join('; ')}`,
   ].join('\n');
