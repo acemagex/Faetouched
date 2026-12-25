@@ -522,6 +522,23 @@ class EnemyRulesTest {
     }
 
     @Test
+    void aSummonsBlowIsItsOwnAndItsOwnersOnlyToTheRecord() {
+        final F f = new F(staff(1, null, null, "n1", faces("s5", "s1")));
+        final Harness.Stand d = f.dummy(null, 1000);
+        f.cast(0);
+        final List<Event> hurts = new ArrayList<>();
+        f.h.battle.onEvent(e -> { if (e.kind() == Model.EventKind.HURT) hurts.add(e); });
+        f.h.battle.minionHit(f.minion().id, d.id);
+        assertEquals(List.of(Optional.of(f.minion().id)), hurts.stream().map(Event::striker).toList());
+        assertEquals(List.of(Optional.of(f.caster.id)), hurts.stream().map(Event::caster).toList());
+        f.h.run(20);
+        hurts.clear();
+        f.cast(1);
+        f.h.run(5);
+        assertEquals(Optional.of(f.caster.id), hurts.get(0).striker(), "a spell's own is its caster's");
+    }
+
+    @Test
     void onlyAHitOfASpellOnTheStaffFiresIt() {
         // A minion's attack and a zone's pulse do (the author, 127 A); a curio's chain, a spell no longer on the staff and a
         // staff with no enchantment do not.
@@ -944,6 +961,21 @@ class EnemyRulesTest {
         assertEquals(4, reaction.rootId());
         assertEquals(3, reaction.depth());
         assertEquals(new CastRecord.Marks(false, false, false, true, Set.of("worn")), r.answered(5).marks(), "a blow is no pulse and no minion's, but the break effect and the sources stay");
+    }
+
+    @Test
+    void aPlayersSummonAnswersNothingAsItsSpecies() {
+        final Harness h = new Harness(DEFS);
+        final Harness.Stand caster = h.caster();
+        final Harness.Stand goat = h.enemy("goat", 20, 0, "goat", new Vec3(5, 0, 0));
+        final Harness.Stand pig = h.enemy("pig", 20, 0, "pig", new Vec3(9, 0, 0));
+        assertEquals(2, h.battle.behaviours(goat).size());
+        assertEquals(List.of(), h.battle.behaviours(pig), "no Species");
+        assertEquals(List.of(), h.battle.behaviours(caster));
+        goat.summon = Optional.of(new Combatant.SummonRecord(pig.id, CastRecord.paid(99, pig.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertEquals(2, h.battle.behaviours(goat).size(), "an enemy's summon is a creature like any");
+        goat.summon = Optional.of(new Combatant.SummonRecord(caster.id, CastRecord.paid(99, caster.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertEquals(List.of(), h.battle.behaviours(goat));
     }
 
     @Test

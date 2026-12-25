@@ -48,10 +48,12 @@ public interface Arena {
      * {@code toward} (else along the caster's aim); a burst lands on {@code toward} if given, else at {@code from}, else
      * where the caster aims. A delivery reports everything in its way but the caster's own body on a line or a bolt, allies
      * too; whom it acts on, and at most how many, is the engine's to say. {@code first}: whether it is the first piece of a
-     * spell as it is cast.
+     * spell as it is cast. {@code elements}: those of the spell as cast, its pair's among them; none for one of no spell's.
+     * {@code passes}: whom a bolt or a line goes through as if they were not there: the one a free cast comes from.
      */
     record Delivery(Kind kind, UUID caster, Optional<Vec3> from, Optional<UUID> toward, double range, double radiusOrWidth, int count, double spread,
-            double speed, boolean gravity, int pierce, boolean needsSurface, CastRecord record, boolean first) {
+            double speed, boolean gravity, int pierce, boolean needsSurface, CastRecord record, boolean first, List<ResourceLocation> elements,
+            Set<UUID> passes) {
 
         /** Whether its caster's own client has shown it at the press: the first piece of a spell a player cast, not what that
          *  lets go in turn, nor a trigger's or a later pulse's. */

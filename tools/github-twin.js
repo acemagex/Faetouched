@@ -29,6 +29,7 @@ const REPO = 'acemagex/Faetouched';
 const WORKFLOW = 'twin.yml';
 const MAX_MACHINES = 14; // busy at once, over all sessions; GitHub's own limit is 20 jobs for a free account, so two pull requests' checks (3 jobs each) fit beside them
 const MAX_PARTS = 8;
+const AT_ONCE = 3; // machines one run works on at a time (max-parallel in twin.yml): a set that wanted 8 at once waited longest
 const FAULTS_A_MACHINE = 12;
 const STORE = path.join(os.homedir(), 'faetouched-twins'); // logs and pairs.jsonl, shared by every checkout
 const ACTIVE = ['queued', 'in_progress', 'waiting', 'requested', 'pending'];
@@ -326,13 +327,17 @@ function refusal({ title, runs, checks, again, busy, need }) {
 const isClean = () => !run('git', ['status', '--porcelain']).trim();
 const jobsOf = (id, gh) => JSON.parse(gh(['api', `repos/${REPO}/actions/runs/${id}/jobs?per_page=100`])).jobs;
 // The machines that twin runs hold or wait for. A run that has only just been asked for shows no job yet: it counts as one.
-const busyMachines = (gh = (args) => run('gh', args), runs = twins(gh)) => runs.filter((r) => ACTIVE.includes(r.status))
-  .reduce((n, r) => n + Math.max(1, jobsOf(r.databaseId, gh).filter((j) => j.status !== 'completed').length), 0);
+// Parts beyond AT_ONCE hold none yet; a run from before that limit can really have more at work.
+const busyMachines = (gh = (args) => run('gh', args), runs = twins(gh)) => runs.filter((r) => ACTIVE.includes(r.status)).reduce((n, r) => {
+  const open = jobsOf(r.databaseId, gh).filter((j) => j.status !== 'completed');
+  return n + Math.max(1, Math.min(open.length, AT_ONCE), open.filter((j) => j.status === 'in_progress').length);
+}, 0);
 // The parts GitHub runs: a run of some faults alone is short, and stays on one machine.
 const partsOf = (opts) => {
   const of = opts.only ? 1 : JOBS[opts.job].parts || 1;
   return of === 1 ? [''] : Array.from({ length: of }, (_, i) => `${i + 1}/${of}`);
 };
+const machinesOf = (opts) => Math.min(partsOf(opts).length, AT_ONCE);
 
 // Throws, or says why GitHub's side may not start now; null if it may.
 function whyNotNow(opts, gh = (args) => run('gh', args)) {
@@ -345,7 +350,7 @@ function whyNotNow(opts, gh = (args) => run('gh', args)) {
   const title = titleOf(opts.job, opts.only, commit);
   const checks = runsOf('checks.yml', gh, 40);
   const runs = twins(gh);
-  return refusal({ title, runs, checks, again: opts.again, busy: () => busyMachines(gh, runs), need: partsOf(opts).length });
+  return refusal({ title, runs, checks, again: opts.again, busy: () => busyMachines(gh, runs), need: machinesOf(opts) });
 }
 
 // Returns the newest run there was before this one: what waitFor then waits for is newer.
@@ -358,7 +363,7 @@ function start(opts, gh = (args) => run('gh', args)) {
   const before = Math.max(0, ...twins(gh).map((r) => r.databaseId));
   const parts = partsOf(opts);
   gh(['api', '-X', 'POST', `repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, '-f', `ref=${branch}`, '-f', `inputs[job]=${opts.job}`, '-f', `inputs[only]=${opts.only || ''}`, '-f', `inputs[commit]=${commit}`, '-f', `inputs[parts]=${JSON.stringify(parts)}`]);
-  console.log(`github-twin: started "${title}"${parts.length > 1 ? ` on ${parts.length} machines` : ''}`);
+  console.log(`github-twin: started "${title}"${parts.length > 1 ? ` in ${parts.length} parts, ${machinesOf(opts)} at a time` : ''}`);
   return before;
 }
 
@@ -387,8 +392,13 @@ function local(opts) {
   }));
 }
 
+// A newer gh refuses a log with colour codes without this flag; an older one (2.89.0, on the cloud's machines) doesn't know it
+// and has no such rule. Its help says which it is, and asks GitHub nothing.
+const colourFlag = (gh) => (/--allow-escape-sequences/.test(gh(['api', '--help'])) ? ['--allow-escape-sequences'] : []);
+
 function theirResult(job, theirs, gh) {
-  const logs = jobsOf(theirs.databaseId, gh).map((j) => gh(['api', '--allow-escape-sequences', `repos/${REPO}/actions/jobs/${j.id}/logs`]));
+  const flag = colourFlag(gh);
+  const logs = jobsOf(theirs.databaseId, gh).map((j) => gh(['api', ...flag, `repos/${REPO}/actions/jobs/${j.id}/logs`]));
   return { ...mergeParts(logs.map((text) => sideOf(job, text))), url: theirs.url, failed: failedLines(logs) };
 }
 
@@ -439,7 +449,7 @@ function uncompared(gh = (args) => run('gh', args), store = STORE) {
 
 // GitHub's result, once its run has ended. after: the newest run there was before the one waited for. Without a result:
 // { done: false, why }, and final if starting it again would not help. GitHub out of reach for a while is waited out.
-async function waitFor(opts, { sleep, after = 0, gh = (args) => run('gh', args), minutes = 120, commit = cleanCommit(), limit = limitMs, log = console.log } = {}) {
+async function waitFor(opts, { sleep, after = 0, gh = (args) => run('gh', args), minutes = partsOf(opts).length > AT_ONCE ? 180 : 120, commit = cleanCommit(), limit = limitMs, log = console.log } = {}) {
   const title = titleOf(opts.job, opts.only, commit);
   let trouble = 0;
   let ended = null;
@@ -539,4 +549,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { JOBS, MAX_MACHINES, limitMs, faultJobs, failedLines, partsOf, mergeParts, faultVerdicts, start, whyNotNow, waitFor, uncompared, compare, readPairs, busyMachines, isClean, isFailure, isCaught, resultLines, readResult, junit, serverVerdicts, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };
+module.exports = { JOBS, MAX_MACHINES, AT_ONCE, machinesOf, theirResult, limitMs, faultJobs, failedLines, partsOf, mergeParts, faultVerdicts, start, whyNotNow, waitFor, uncompared, compare, readPairs, busyMachines, isClean, isFailure, isCaught, resultLines, readResult, junit, serverVerdicts, effluviaVerdicts, testVerdicts, mutantVerdicts, compareVerdicts, refusal, titleOf, logName, parseArgs, pairSummary };

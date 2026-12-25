@@ -55,6 +55,12 @@ public record Event(Model.EventKind kind, CastRecord record, Optional<UUID> cast
         return fields.extra().get(KILLER) instanceof UUID by ? Optional.of(by) : Optional.empty();
     }
 
+    /** Who struck the blow a {@code HURT} is about: a summon for its own attack, whose caster is its owner; else the caster. */
+    public Optional<UUID> striker() {
+        return fields.extra().get(STRIKER) instanceof UUID by ? Optional.of(by) : caster;
+    }
+
+    static final String STRIKER = "striker";
     /** The {@code extra} key of {@link #killer}; and of whether a break was a weapon's. */
     static final String KILLER = "killer";
     static final String WEAPON = "weapon";

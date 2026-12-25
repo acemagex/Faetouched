@@ -74,10 +74,13 @@ public final class BoltLead {
         if (other.isPresent()) {
             final Vec3 now = other.get();
             if (last.isEmpty()) ahead = next.subtract(now);
+            // One faster than 3.9 is seen to go slower than it does, and to leap on when its place is sent: the gap closes by
+            // what is seen of it, or ours would go back.
+            final double closes = CLOSING * Math.min(speed, last.map(now::distanceTo).orElse(speed));
             theirs += now.distanceTo(last.orElse(from));
             last = other;
             final double gap = ahead.length();
-            ahead = gap <= speed * CLOSING ? Vec3.ZERO : ahead.scale(1 - speed * CLOSING / gap);
+            ahead = gap <= closes ? Vec3.ZERO : ahead.scale(1 - closes / gap);
             next = now.add(ahead);
         }
         if (state == State.SPENT) return theirs > flown + speed * PAST ? state = State.OVER : state;
