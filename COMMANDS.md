@@ -275,7 +275,7 @@ The tillering stick with ready-made bows, a longbow to shoot, and arrows put tog
 |---|---|---|
 | `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
 | `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
-| `/nock setup unstrung` | A tillering stick two blocks ahead with an unstrung longbow on it, and three bowstrings, arrows and a longbow with one shot left in your pack. | op 2 |
+| `/nock setup unstrung` | A tillering stick two blocks ahead with an unstrung longbow on it, and three bowstrings, arrows and a longbow with one shot left in your pack. A string gives way in survival mode only. | op 2 |
 | `/nock setup stave` | Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode. | op 2 |
 | `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |

@@ -63,8 +63,9 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `string-slips` | Too early, lost or swapped, the loop slips off and nothing is used up; nobody else has a hand on it |
 | `string-full` | With no room for it the finished bow lies at their feet, in creative mode too |
 | `string-strains`, `string-late` | Far past the loop it is strung and less true; a silent hand strings nothing; a late player's delay is taken off |
-| `string-gives` | The last shot flies and only the string is gone: name, shot and enchantment stay, and neither a player nor a skeleton draws it. Creative mode wears no string, and Unbreaking spares the last of one |
-| `strings-again` | On the stick it is neither drawn nor scraped and comes off as it was; with a string it is the bow it was, however far it was bent |
+| `string-gives` | The last shot flies and only the string is gone: name, shot and enchantment stay, in a save too, and neither a player nor a skeleton draws it. Creative mode wears no string, Unbreaking spares the last of one, and an enchantment that adds wear takes no bow |
+| `strings-again` | On the stick it is neither drawn nor scraped, comes off as it was, and falls as it was when the stick is broken; with a string it is the bow it was, however far it was bent. One that has its string is not laid on |
+| `string-anvil` | An anvil joins two longbows, but none with one that lost its string |
 | `fletches` | Tapped at the top of each swing a sheaf comes out true and of what was put in, at the bottom crooked |
 | `fletch-late` | A sheaf comes out as true for a player whose messages take 400 milliseconds |
 | `fletch-goes-on` | A sheaf left behind is finished by the first who taps it; a broken table drops the parts, and one taken away makes no arrow |

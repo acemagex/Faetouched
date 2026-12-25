@@ -6,8 +6,10 @@ import dev.acemagex.nock.stick.NockSounds;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -19,6 +21,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
  * A finished bow. In a player's hands it is the game's bow but for three things, which its {@code nock:shot} sets: how fast the arrow flies, how
@@ -43,10 +47,11 @@ public final class LongbowItem extends BowItem {
         return out;
     }
 
-    /** The same bow with a new string on: its shot, its name and all else that was put on it stay. */
+    /** The same bow with a new string on, unworn: its shot, its name and all else that was put on it stay. */
     public static ItemStack restrung(final ItemStack unstrung) {
         final ItemStack out = unstrung.copy();
         out.remove(NockItems.UNSTRUNG.get());
+        out.setDamageValue(0);
         return out;
     }
 
@@ -56,14 +61,18 @@ public final class LongbowItem extends BowItem {
     }
 
     /**
-     * What wears the bow out takes its string alone. The game would take the whole stack, so the last of the wear is dealt with here; and since the game asks
-     * the enchantments (Unbreaking) only of what is handed on to it, they are asked here too.
+     * What wears the bow out takes its string alone. The game would take the whole stack, so all wear is dealt with here and none is handed on: the game asks the
+     * enchantments only after this, and one that adds wear could still break the bow. What the game does with wear is done here in its order.
      */
     @Override
     public <T extends LivingEntity> int damageItem(final ItemStack stack, final int amount, final T entity, final Consumer<Item> onBroken) {
         if (unstrung(stack)) return 0;
-        if (entity != null && entity.hasInfiniteMaterials() || stack.getDamageValue() + amount < stack.getMaxDamage()) return amount;
-        final int worn = stack.getDamageValue() + (entity != null && entity.level() instanceof ServerLevel level ? EnchantmentHelper.processDurabilityChange(level, stack, amount) : amount);
+        if (entity != null && entity.hasInfiniteMaterials()) return amount;
+        final ServerLevel level = entity != null && entity.level() instanceof ServerLevel own ? own : ServerLifecycleHooks.getCurrentServer().overworld();
+        final int wear = amount > 0 ? EnchantmentHelper.processDurabilityChange(level, stack, amount) : amount;
+        if (amount > 0 && wear <= 0) return 0;
+        final int worn = stack.getDamageValue() + wear;
+        if (entity instanceof ServerPlayer player && wear != 0) CriteriaTriggers.ITEM_DURABILITY_CHANGED.trigger(player, stack, worn);
         if (worn < stack.getMaxDamage()) {
             stack.setDamageValue(worn);
             return 0;
@@ -71,6 +80,11 @@ public final class LongbowItem extends BowItem {
         loseString(stack);
         if (entity != null) entity.level().playSound(null, entity, NockSounds.STRING_GIVES.get(), entity.getSoundSource(), 1, 1);
         return 0;
+    }
+
+    /** An anvil joins two longbows for their strings' sake: one that has none neither gives the other a new one nor takes it. */
+    public static void joined(final AnvilUpdateEvent e) {
+        if (e.getLeft().is(NockItems.LONGBOW) && e.getRight().is(NockItems.LONGBOW) && (unstrung(e.getLeft()) || unstrung(e.getRight()))) e.setCanceled(true);
     }
 
     /** Without its string it is not drawn, and says why. */
@@ -96,6 +110,7 @@ public final class LongbowItem extends BowItem {
     /** How long it has been drawn, told in the game's own bow's ticks: so its power, and what other mods hear of the shot, are as for that bow. */
     @Override
     public void releaseUsing(final ItemStack stack, final Level level, final LivingEntity archer, final int left) {
+        if (unstrung(stack)) return;
         final Shot shot = stack.get(NockItems.SHOT.get());
         final int whole = getUseDuration(stack, archer);
         super.releaseUsing(stack, level, archer, shot == null ? left : whole - shot.asTheGamesOwn(whole - left));

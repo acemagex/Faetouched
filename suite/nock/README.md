@@ -4,7 +4,7 @@ Bows carved from a stave and made by the bend, and arrows put together from thre
 
 **Status:** carving a stave, tillering, stringing, the longbow and the arrows work, with placeholder numbers, materials, models and sounds.
 
-Begin with `/nock setup stave` in survival mode: set a stave on the ground and use the drawknife on it. Or begin with a rough bow, by `/nock setup`: hold the use key on the bow to draw it, let go when it creaks, look for the part that stays flat, and scrape it with the drawknife (attack key). Draw again, until the bow holds a full draw. `/nock setup tillered` lets you string one: hold the use key with a bowstring (three string make one), and let go when the tip meets the loop. A worn-out longbow loses only its string, and is strung again the same way (`/nock setup unstrung`).
+Begin with `/nock setup stave` in survival mode: set a stave on the ground and use the drawknife on it. Or begin with a rough bow, by `/nock setup`: hold the use key on the bow to draw it, let go when it creaks, look for the part that stays flat, and scrape it with the drawknife (attack key). Draw again, until the bow holds a full draw. `/nock setup tillered` lets you string one: hold the use key with a bowstring (three string make one), and let go when the tip meets the loop. A worn-out longbow loses only its string, and is strung again the same way (`/nock setup unstrung`, in survival mode).
 
 For arrows use `/nock setup arrows` in survival mode: click the table, and tap (attack key) each part that swings while it stands highest.
 

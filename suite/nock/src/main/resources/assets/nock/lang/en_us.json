@@ -41,7 +41,7 @@
   "nock.subtitle.string_off": "Bowstring slips off",
   "nock.subtitle.string_gives": "Bowstring gives way",
   "nock.command.setup_tillered": "A tillering stick with a tillered bow stands ahead; three bowstrings and another bow are in your pack",
-  "nock.command.setup_unstrung": "A tillering stick with an unstrung longbow stands ahead; three bowstrings, arrows and a longbow whose string bears one more shot are in your pack",
+  "nock.command.setup_unstrung": "A tillering stick with an unstrung longbow stands ahead; three bowstrings, arrows and a longbow whose string bears one more shot are in your pack. A string gives way in survival mode only",
   "item.nock.arrow": "Fletched Arrow",
   "entity.nock.arrow": "Fletched Arrow",
   "tag.item.nock.arrowheads": "Arrowheads",

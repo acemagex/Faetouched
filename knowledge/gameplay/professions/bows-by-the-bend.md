@@ -51,7 +51,7 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 **Settled by the author, 2026-12-25: only the string gives.** The bow keeps its name, its grade and its enchantments, and can be strung again. So the work of making a good bow is never lost to wear.
 
 - **It lasts as many shots as the game's bow,** and Unbreaking and Mending count as they do there. The last shot still flies.
-- **Without a string it can't be drawn,** by a skeleton as little as by a player. Its picture shows the torn string, its name is Unstrung Longbow, and its tooltip says what to do.
+- **Without a string it can't be drawn,** by a skeleton as little as by a player. Its picture shows the torn string and its tooltip says what to do. One that nobody named is called Unstrung Longbow.
 - **It is strung again by the third act** on the tillering stick, with one bowstring. There it is neither drawn nor scraped any more. Bending it too far costs no trueness this time, since its grade is to stay.
 
 ## Arrows: One Act
@@ -84,7 +84,7 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 
 - A stave of a felled log. It is crafted from two logs until woodcutting has a whole log to give.
 - A mark of how well the stave was carved. It becomes a rough bow or it is ruined.
-- A new string before the old one gives way. An anvil joins two longbows, and keeps the first one's shot.
+- A new string before the old one gives way. An anvil joins two longbows that have their strings, and keeps the first one's shot.
 
 ## Tests Without the Author
 

@@ -1,27 +1,42 @@
 package dev.acemagex.nock.test;
 
+import dev.acemagex.nock.Nock;
 import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Figures;
 import dev.acemagex.nock.rules.Shot;
 import dev.acemagex.nock.stick.Word;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.LevelBasedValue;
+import net.minecraft.world.item.enchantment.effects.MultiplyValue;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 /** The rows of a longbow's string: it gives way when it is worn out, and the bow takes another. Test only. */
@@ -36,6 +51,7 @@ final class StringRows {
     static void addTo(final Map<String, Consumer<Scene>> rows) {
         rows.put("string-gives", StringRows::gives);
         rows.put("strings-again", StringRows::again);
+        rows.put("string-anvil", StringRows::anvil);
     }
 
     /** A longbow with a name and an enchantment whose string bears one more shot. */
@@ -61,13 +77,23 @@ final class StringRows {
         p.setGameMode(GameType.SURVIVAL);
         s.check(draws(s, p) && skeletonDraws(s, bow), "with its string it is drawn");
         shoots(s, p, bow);
-        s.check(p.getMainHandItem() == bow && bow.getCount() == 1 && LongbowItem.unstrung(bow), "the bow is in the hand, without its string: " + p.getMainHandItem() + " " + bow.getComponentsPatch());
-        s.check(ItemStack.matches(LongbowItem.restrung(bow), fresh), "its shot, name and enchantment stay, and the wear is gone: " + bow.getComponentsPatch());
+        s.check(p.getMainHandItem() == bow && bow.getCount() == 1 && LongbowItem.unstrung(bow) && bow.getDamageValue() == 0, "the bow is in the hand, without its string and its wear: " + p.getMainHandItem() + " " + bow.getComponentsPatch());
+        s.check(ItemStack.matches(LongbowItem.restrung(bow), fresh), "its shot, name and enchantment stay: " + bow.getComponentsPatch());
+        s.check(ItemStack.matches(ItemStack.parseOptional(s.level.registryAccess(), (CompoundTag) bow.save(s.level.registryAccess())), bow), "and a save keeps it so");
         s.check(!draws(s, p), "a player cannot draw it");
         s.check(!skeletonDraws(s, bow), "nor can a skeleton");
+        bow.getItem().releaseUsing(bow, s.level, p, bow.getUseDuration(p) - SHOT.drawTicks());
+        s.check(flying(s, p).isEmpty(), "nor does it shoot for whoever lets go of it all the same");
         final ItemStack before = bow.copy();
         bow.hurtAndBreak(5, p, EquipmentSlot.MAINHAND);
         s.check(ItemStack.matches(bow, before), "there is no string to wear out: " + bow.getComponentsPatch());
+        // one that adds wear: the game would ask it after the item, and take the bow
+        final ItemStack frail = NockItems.longbow(SHOT);
+        frail.enchant(Holder.direct(Enchantment.enchantment(Enchantment.definition(HolderSet.direct(frail.getItemHolder()), 1, 1, Enchantment.constantCost(1), Enchantment.constantCost(1), 1, EquipmentSlotGroup.ANY))
+                .withEffect(EnchantmentEffectComponents.ITEM_DAMAGE, new MultiplyValue(LevelBasedValue.constant(2))).build(Nock.id("frail"))), 1);
+        frail.setDamageValue(frail.getMaxDamage() - 2);
+        frail.hurtAndBreak(1, p, EquipmentSlot.MAINHAND);
+        s.check(frail.getCount() == 1 && LongbowItem.unstrung(frail), "an enchantment that doubles the wear takes the string and leaves the bow: " + frail);
         // three times in four Unbreaking III spares a bow, the last time as any other
         int gave = 0;
         for (int i = 0; i < BOWS; i++) {
@@ -82,9 +108,13 @@ final class StringRows {
     /** One arrow after a full draw, taken away as it leaves. */
     private static void shoots(final Scene s, final FakePlayer p, final ItemStack bow) {
         bow.getItem().releaseUsing(bow, s.level, p, bow.getUseDuration(p) - SHOT.drawTicks());
-        final var flying = s.level.getEntitiesOfClass(AbstractArrow.class, p.getBoundingBox().inflate(3));
+        final List<AbstractArrow> flying = flying(s, p);
         s.check(flying.size() == 1, "one arrow flies, not " + flying.size());
         flying.getFirst().discard();
+    }
+
+    private static List<AbstractArrow> flying(final Scene s, final FakePlayer p) {
+        return s.level.getEntitiesOfClass(AbstractArrow.class, p.getBoundingBox().inflate(3));
     }
 
     /** Whether the use key draws what is in this player's main hand. */
@@ -109,7 +139,11 @@ final class StringRows {
     private static void again(final Scene s) {
         final FakePlayer p = s.bowyer("nock-strings-again");
         final ItemStack knife = p.getMainHandItem();
-        final ItemStack bow = LongbowItem.withoutString(worn(s, Enchantments.POWER));
+        final ItemStack strung = worn(s, Enchantments.POWER);
+        p.setItemInHand(InteractionHand.MAIN_HAND, strung);
+        s.use(p, s.at.above());
+        s.check(p.getMainHandItem() == strung && s.stick().held().isEmpty(), "one that has its string stays in the hand: " + s.stick().held());
+        final ItemStack bow = LongbowItem.withoutString(strung);
         p.setItemInHand(InteractionHand.MAIN_HAND, bow.copy());
         s.use(p, s.at.above());
         lies(s, bow, "laid on");
@@ -140,10 +174,40 @@ final class StringRows {
                     p.setItemInHand(InteractionHand.MAIN_HAND, made);
                     p.getInventory().setItem(9, new ItemStack(Items.ARROW));
                     s.check(draws(s, p), "it is drawn again");
-                    s.until(5, () -> s.stick().word().filter(w -> w == Word.RESTRUNG).isPresent(), "the word that it has a string again", () -> s.ok(""));
+                    s.until(5, () -> s.stick().word().filter(w -> w == Word.RESTRUNG).isPresent(), "the word that it has a string again", () -> {
+                        s.stick().lay(bow);
+                        s.level.destroyBlock(s.at, false);
+                        final List<ItemStack> fell = s.level.getEntitiesOfClass(ItemEntity.class, new AABB(s.at).inflate(3)).stream().map(ItemEntity::getItem).filter(i -> i.is(NockItems.LONGBOW)).toList();
+                        s.check(fell.size() == 1 && ItemStack.matches(fell.getFirst(), bow), "it falls once and as it was when its stick is broken: " + fell);
+                        s.ok("");
+                    });
                 });
             });
         });
+    }
+
+    /** An anvil still joins two longbows and still puts a book on one without a string, but takes no string from one that has none, and gives it none. */
+    private static void anvil(final Scene s) {
+        final FakePlayer p = s.bowyer("nock-string-anvil");
+        final ItemStack worn = worn(s, Enchantments.POWER);
+        final ItemStack bare = LongbowItem.withoutString(worn(s, Enchantments.UNBREAKING));
+        p.experienceLevel = 30;
+        final ItemStack joined = forged(s, p, worn, worn(s, Enchantments.UNBREAKING));
+        s.check(joined.is(NockItems.LONGBOW) && joined.getDamageValue() < worn.getDamageValue(), "two with their strings are joined: " + joined);
+        s.check(forged(s, p, worn, bare).isEmpty(), "a bow without a string gives no new one");
+        s.check(forged(s, p, bare, worn).isEmpty(), "and takes none, or the other would be lost for nothing");
+        final Holder<Enchantment> flame = s.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FLAME);
+        final ItemStack read = forged(s, p, bare, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(flame, 1)));
+        s.check(LongbowItem.unstrung(read) && read.getEnchantmentLevel(flame) == 1, "a book is put on it as on any bow: " + read.getComponentsPatch());
+        s.ok("");
+    }
+
+    /** What an anvil offers for these two. */
+    private static ItemStack forged(final Scene s, final FakePlayer p, final ItemStack left, final ItemStack right) {
+        final AnvilMenu anvil = new AnvilMenu(1, p.getInventory(), ContainerLevelAccess.create(s.level, s.at));
+        anvil.getSlot(AnvilMenu.INPUT_SLOT).set(left.copy());
+        anvil.getSlot(AnvilMenu.ADDITIONAL_SLOT).set(right.copy());
+        return anvil.getSlot(AnvilMenu.RESULT_SLOT).getItem();
     }
 
     private static void lies(final Scene s, final ItemStack bow, final String when) {

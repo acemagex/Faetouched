@@ -304,6 +304,11 @@
       "name": "strung-again-as-it-was",
       "says": "a longbow strung again is the bow it was, however far it was bent for its string",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "no-string-from-the-anvil",
+      "says": "an anvil joins no longbow with one that lost its string",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java"
     }
   ]
 }

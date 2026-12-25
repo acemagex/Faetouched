@@ -79,10 +79,10 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 
 **Worn out, it loses its string** (component `nock:unstrung`) and stays the item it was, with its shot, name and enchantments, whatever wore it out:
 
-- **`LongbowItem.damageItem`** deals with the last of the wear, since the game would take the stack away. NeoForge asks it before the enchantments are asked, so it asks them itself: Unbreaking spares the last of a string as it spares the rest. The wear was the string's and goes with it, so there is nothing for Mending to mend.
-- **Nobody draws it:** its use duration is below 0, which NeoForge takes for a use that was called off. The use key says why, above the hotbar.
-- **On the tillering stick** (`StickEntity.finished`) it takes only a string, and has it on as a tillered bow does, but without strain. Its limbs are not kept in a finished bow: the bend is drawn from its weight, alike everywhere.
-- An anvil takes one without a string for a new one, when it mends another with it.
+- **`LongbowItem.damageItem`** deals with all wear and hands none on, since the game would take the stack away. NeoForge asks it before the enchantments are asked, so it asks them itself: Unbreaking spares the last of a string as it spares the rest, and an enchantment that adds wear takes no bow. The wear was the string's and goes with it, so there is nothing for Mending to mend.
+- **Nobody draws it:** its use duration is below 0, which NeoForge takes for a use that was called off. The use key says why, above the hotbar. A skeleton that carries one keeps its distance and neither shoots nor strikes.
+- **On the tillering stick** (`StickEntity.finished`) it takes only a string, and has it on as a tillered bow does, but without strain. Its limbs are not kept in a finished bow: they are drawn bending alike everywhere, as thick as its weight has them.
+- **An anvil** joins it with no other longbow (`LongbowItem.joined`): it would count as an unworn one and give the other a string it does not have. A name or a book is put on it as on any bow.
 
 **A skeleton** shoots with it at the skeleton's own speed and spread, as it does with any bow.
 
@@ -127,7 +127,7 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 |---|---|
 | `/nock setup` | A stick two blocks ahead with a rough bow on it, a drawknife and a second rough bow in your pack |
 | `/nock setup tillered` | A stick two blocks ahead with a tillered bow on it, three bowstrings and a second tillered bow in your pack |
-| `/nock setup unstrung` | A stick two blocks ahead with an unstrung longbow on it; three bowstrings, arrows and a longbow with one shot left in your pack |
+| `/nock setup unstrung` | A stick two blocks ahead with an unstrung longbow on it; three bowstrings, arrows and a longbow with one shot left in your pack. A string gives way in survival mode only |
 | `/nock bow` | A rough bow |
 | `/nock longbow <weight> <trueness>` | A longbow with that shot, such as `1.15 0.9` |
 | `/nock look` | What the **server** makes of the nearest stick, or of the bow or longbow in your hand |
