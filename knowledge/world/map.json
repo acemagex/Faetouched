@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 344,
-  "total_kb": 2238.8,
+  "total_kb": 2238.5,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1752,12 +1752,12 @@
     "knowledge/gameplay/suite-roadmap/cotter.md": {
       "id": "knowledge/gameplay/suite-roadmap/cotter.md",
       "title": "Cotter, the Create Compatibility Mod",
-      "summary": "Proposed design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, the rules for patching Create, open questions.",
+      "summary": "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 13862,
-      "kb": 13.5,
+      "bytes": 13607,
+      "kb": 13.3,
       "depth": 2,
       "covers": [],
       "depends_on": [

@@ -1,6 +1,6 @@
 ---
 title: Cotter, the Create Compatibility Mod
-summary: "Proposed design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, the rules for patching Create, open questions."
+summary: "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create."
 kind: proposal
 status: draft
 date: 2026-12-24
@@ -90,7 +90,7 @@ None of this patches Create.
 - Cotter registers one handler for the fluid tag `c:gaseous`, which is empty in this pack. The pack's script has a handler for its own gases, and only the newest one for a fluid answers, so the change that fills the tag also takes the script's out.
 - For a fluid that has no block, Create hands over 1 mB a tick at any pump speed: a layer (125 mB) in about 6 seconds. Fluids that have a block are left alone, since Create places that block as well.
 - Cotter adds these up for each outlet cell and grade, and offers whole layers to [Heddle's medium](../../../suite/heddle/docs/medium.md), which answers for whichever gas engine runs. Effluvia keeps the grade from its values branch (acemagex/Faetouched#304) on.
-- **Gas that finds no room waits**, and is saved with the world. The pipe can't be told to stop, so how much may wait is question 2, a number in data.
+- **Gas that finds no room waits**, and is saved with the world. The pipe can't be told to stop, so only so much may wait: a number in data, and a [placeholder](#settled-and-still-a-placeholder).
 
 **Fans and nozzles** keep today's behaviour ([the rules](../gases/machines-and-gear.md#create-fans-nozzles--filters)): pace, reach, the held current, a nozzle's search, drawing in and pushing out.
 
@@ -127,7 +127,7 @@ Create compiles from Maven (`maven.modrinth:LNytGWDc:UjX6dr61`, the same file as
 | Step | Holds | Waits for |
 |---|---|---|
 | `0.1.0` | Create on the compile path, open pipe ends | Nothing |
-| `0.2.0` | The patching rules and their breaks, the five hooks | Question 1 for release; built as a draft before |
+| `0.2.0` | The patching rules and their breaks, the five hooks | Nothing |
 | `0.3.0` | Fans and nozzles | Effluvia's scripts merged, and the three calls above |
 
 - **Plain tests:** what the basin takes, whether several results fit, the assembly's list, the pipe ends' sums, every fan and nozzle step.
@@ -135,14 +135,10 @@ Create compiles from Maven (`maven.modrinth:LNytGWDc:UjX6dr61`, the same file as
 - **Each hook gets a planted fault** that its rows must catch.
 - **In the game:** Qualia's mark in EMI on a Create recipe that has a carry rule.
 
-## Questions for the author
+## Settled, and still a placeholder
 
-1. **May Cotter patch Create on the server side?** The suite's [policy](index.md#surviving-suite-architecture-policies) already puts patches of Create, tied to one version, into a mod like this; no suite mod patches the server yet.
-   - A. Yes, under the rules above (recommended).
-   - B. No: then grades stop at basins and assemblies, and only washing and pressing could be done, by replacing their recipes.
-2. **How much gas may wait at a blocked pipe end?** ([Open item](../gases/testing-and-open-items.md) of today's gases, too.)
-   - A. One bucket for each end, and the rest is lost (recommended: without a limit a blocked end is an endless tank).
-   - B. No limit, as today.
+- **Patching Create: yes** (the author, 2026-12-24). Cotter may patch Create on the server side, under the rules above, and grades there are for stock alone.
+- **Placeholder: one bucket of gas may wait at each blocked pipe end,** and the rest is lost. Without a limit a blocked end is an endless tank, as it is with [today's gases](../gases/testing-and-open-items.md). The author can pick another amount, or none, as a number in data.
 
 ## Sources
 
