@@ -15,7 +15,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Shares of a flight recording by mod. java JfrReport.java <file.jfr> [cpu|alloc|gen|lines <text>] [rows]
+ * Shares of a flight recording by mod. java JfrReport.java <file.jfr> [cpu|alloc|gen|lines <text>] [rows] [--from <epoch ms> --to <epoch ms>]
+ * A recording file also holds what Java still had from before its start, so give the part that was measured (phases.csv, startMs).
  * cpu: what ran, by thread group and mod. alloc: who allocated. gen: the world generation threads by stage, feature and mod.
  * lines <text>: the callers of every line that holds the text. The rule for whose a line is stands in owner.js; keep both alike.
  */
@@ -64,12 +65,30 @@ public class JfrReport {
         return c.substring(c.lastIndexOf('.') + 1) + "." + f.getMethod().getName();
     }
 
+    static final Pattern LIBRARY = Pattern.compile("(?:java|javax|jdk|sun|com\\.google|it\\.unimi|org\\.apache|org\\.joml|io\\.netty)\\..*");
+
+    /** The first line outside Java's own lists, texts and streams and the plain libraries: who asked for the memory. */
+    static RecordedFrame caller(List<RecordedFrame> fr) {
+        for (RecordedFrame f : fr) if (!LIBRARY.matcher(f.getMethod().getType().getName()).matches()) return f;
+        return fr.get(0);
+    }
+
+    static long option(List<String> args, String name, long none) {
+        int at = args.indexOf(name);
+        if (at < 0) return none;
+        args.remove(at);
+        return Long.parseLong(args.remove(at));
+    }
+
     static String group(RecordedThread t) {
         String n = t == null || t.getJavaName() == null ? "(other)" : t.getJavaName();
         return n.replaceAll("[-# ]*\\d+", "");
     }
 
-    public static void main(String[] a) throws Exception {
+    public static void main(String[] given) throws Exception {
+        List<String> rest = new ArrayList<>(List.of(given));
+        long from = option(rest, "--from", Long.MIN_VALUE), to = option(rest, "--to", Long.MAX_VALUE);
+        String[] a = rest.toArray(String[]::new);
         String mode = a.length > 1 ? a[1] : "cpu", text = mode.equals("lines") ? a[2] : null;
         int r = mode.equals("lines") ? 3 : 2;
         if (a.length > r) rows = Integer.parseInt(a[r]);
@@ -77,14 +96,23 @@ public class JfrReport {
         Map<String, Double> groupTotal = new HashMap<>();
         double all = 0;
         long cut = 0, first = Long.MAX_VALUE, last = 0;
+        double before = 0;
+        Set<Long> met = new LinkedHashSet<>();
         try (RecordingFile f = new RecordingFile(Path.of(a[0]))) {
             while (f.hasMoreEvents()) {
                 RecordedEvent e = f.readEvent();
                 String type = e.getEventType().getName();
+                long at = e.getStartTime().toEpochMilli();
+                if (at < from || at > to) continue;
                 first = Math.min(first, e.getStartTime().toEpochMilli());
                 last = Math.max(last, e.getStartTime().toEpochMilli());
                 boolean cpu = type.equals("jdk.ExecutionSample") || type.equals("jdk.NativeMethodSample"), alloc = type.equals("jdk.ObjectAllocationSample");
                 if (mode.equals("alloc") ? !alloc : !cpu) continue;
+                // A sample weighs all its thread has asked for since its last one: a thread's first also counts the time before.
+                if (alloc && e.getThread() != null && met.add(e.getThread().getId())) {
+                    before += e.getLong("weight");
+                    continue;
+                }
                 RecordedStackTrace st = e.getStackTrace();
                 if (st == null) continue;
                 List<RecordedFrame> fr = new ArrayList<>();
@@ -125,19 +153,42 @@ public class JfrReport {
                 String own = in.isEmpty() ? "(the game itself)" : in.iterator().next();
                 t[0].add(own, w);
                 for (String o : in) t[1].add(o, w);
-                String where = alloc ? e.getClass("objectClass").getName() + " in " + top : top;
+                String where = alloc ? kind(e.getClass("objectClass").getName()) + " in " + name(caller(fr)) : top;
                 t[2].add(own + ": " + where, w);
+                if (alloc) {
+                    Table[] every = by.computeIfAbsent(EVERY, k -> tables());
+                    every[0].add(own, w);
+                    for (String o : in) every[1].add(o, w);
+                    every[2].add(own + ": " + name(caller(fr)) + " (" + g + ")", w);
+                    every[3].add(kind(e.getClass("objectClass").getName()), w);
+                }
             }
         }
         double secs = (last - first) / 1000.0;
-        System.out.printf("%s: %.0f s, %s%s, %d stacks cut off%n", Path.of(a[0]).getFileName(), secs, mode.equals("alloc") ? String.format("%.0f MB/s allocated (sampled weight)", all / secs / 1e6) : String.format("%.0f samples", all), "", cut);
+        System.out.printf("%s: %.0f s, %s%s, %d stacks cut off%n", Path.of(a[0]).getFileName(), secs, mode.equals("alloc") ? String.format("%.0f MB/s allocated (sampled weight; first samples of %d threads, %.0f MB, left out)", all / secs / 1e6, met.size(), before / 1e6) : String.format("%.0f samples", all), "", cut);
         final double total = all;
+        if (mode.equals("alloc") && all > 0) groupTotal.put(EVERY, all);
         groupTotal.entrySet().stream().sorted((x, y) -> Double.compare(y.getValue(), x.getValue())).limit(mode.equals("lines") ? 4 : 8).forEach(e -> {
             System.out.printf("%n## %s: %.1f%% of all%s%n", e.getKey(), 100 * e.getValue() / total, mode.equals("alloc") ? String.format(", %.0f MB/s", e.getValue() / secs / 1e6) : "");
             Table[] t = by.get(e.getKey());
-            String[] titles = {"by mod (the topmost mod in the stack)", "anywhere in the stack", "places", "stages", "features and structures"};
+            String[] titles = {"by mod (the topmost mod in the stack)", "anywhere in the stack", "places", mode.equals("alloc") ? "kinds of objects" : "stages", "features and structures"};
             for (int i = 0; i < t.length; i++) if (!t[i].m.isEmpty()) t[i].print(titles[i], e.getValue(), "");
         });
+    }
+
+    static final String EVERY = "every thread together";
+
+    /** [B is byte[], [Lnet.minecraft.X; is X[]. */
+    static String kind(String n) {
+        String[] plain = {"[B", "byte", "[I", "int", "[J", "long", "[C", "char", "[D", "double", "[F", "float", "[S", "short", "[Z", "boolean"};
+        StringBuilder more = new StringBuilder();
+        while (n.startsWith("[")) {
+            for (int i = 0; i < plain.length; i += 2) if (n.equals(plain[i])) return plain[i + 1] + "[]" + more;
+            n = n.substring(1);
+            more.append("[]");
+            if (n.startsWith("L")) n = n.substring(1, n.length() - 1);
+        }
+        return n.substring(n.lastIndexOf('.') + 1) + more;
     }
 
     static Table[] tables() {

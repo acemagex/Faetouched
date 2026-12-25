@@ -97,6 +97,7 @@ function makeSlot(pred) {
 }
 // spec-kinetic-vent: the vent's spec, read as text (the generated .cm is binary NBT), for the checks of hasUI, the traits and
 // the block settings; the fake machine's traits are keyed by its trait names, as MBD2's getTraitByName is.
+const PACK_KJS = path.resolve(__dirname, '..', '..', '..', 'minecraft', 'kubejs') // the looks and faetouched_metals.js, where no copy lies beside the scripts
 const VENT_SPEC_PATH = process.env.MBD2_VENT_SPEC || path.resolve(__dirname, '..', '..', '..', 'mbd2', 'machines', 'gas_vent.json')
 let VENT_SPEC = null
 try { VENT_SPEC = JSON.parse(fs.readFileSync(VENT_SPEC_PATH, 'utf8')) } catch (err) { console.log('INFO the vent spec could not be read: ' + err.message) }
@@ -3941,7 +3942,7 @@ parkR38(true)
   }
 
   // --- Looks: blockstates, layer models, textures and tints ---
-  const KJS = [serverPath, startupPath].map(p => path.resolve(path.dirname(p), '..')).find(d => fs.existsSync(path.join(d, 'assets', 'faetouched')))
+  const KJS = [serverPath, startupPath].map(p => path.resolve(path.dirname(p), '..')).concat(PACK_KJS).find(d => fs.existsSync(path.join(d, 'assets', 'faetouched')))
   const ASSETS = process.env.ASSETS_ROOT || (KJS && path.join(KJS, 'assets', 'faetouched'))
   const jsonAt = rel => { try { return JSON.parse(fs.readFileSync(path.join(ASSETS, rel), 'utf8')) } catch (e) { return null } }
   const modelOf = id => id.startsWith('faetouched:') ? jsonAt('models/' + id.slice('faetouched:'.length) + '.json') : null
@@ -4685,7 +4686,7 @@ Object.keys(handlers).forEach(k => { delete handlers[k] }); Object.assign(handle
   // assets/minecraft/lang/en_us.json in the 1.21.1 client jar (read with tools/jar.js for this block: the blocks and fluids the
   // signs of the shipped tables name; the block wheat is "Wheat Crops" and iron_block "Block of Iron").
   const VANILLA_NAMES = { 'minecraft:water': 'Water', 'minecraft:lava': 'Lava', 'minecraft:ice': 'Ice', 'minecraft:blue_ice': 'Blue Ice', 'minecraft:packed_ice': 'Packed Ice', 'minecraft:fire': 'Fire', 'minecraft:campfire': 'Campfire', 'minecraft:wheat': 'Wheat Crops', 'minecraft:iron_block': 'Block of Iron', 'minecraft:oak_leaves': 'Oak Leaves', 'minecraft:oak_fence': 'Oak Fence', 'minecraft:iron_bars': 'Iron Bars', 'minecraft:chain': 'Chain', 'minecraft:glass_pane': 'Glass Pane' }
-  const KJS_DIR = [serverPath, startupPath].map(p => path.resolve(path.dirname(p), '..')).find(d => fs.existsSync(path.join(d, 'startup_scripts', 'faetouched_metals.js')))
+  const KJS_DIR = [serverPath, startupPath].map(p => path.resolve(path.dirname(p), '..')).concat(PACK_KJS).find(d => fs.existsSync(path.join(d, 'startup_scripts', 'faetouched_metals.js')))
   const metalsText = KJS_DIR ? fs.readFileSync(path.join(KJS_DIR, 'startup_scripts', 'faetouched_metals.js'), 'utf8') : ''
   const displayName = id => {
     if (VANILLA_NAMES[id]) return VANILLA_NAMES[id]
@@ -4859,10 +4860,10 @@ Object.keys(handlers).forEach(k => { delete handlers[k] }); Object.assign(handle
     const apostrophes = LABELS.filter(e => String(e.text).includes("'")).length
     return [ERRORS.length === 0 && LABELS.length === 230 && WIDTH === 200 && LABELS.every(e => e.lineWidth === 200 && String(e.text).split('\n').length >= 3) && textOk && apostrophes > 0, `errors=${ERRORS.length} ${JSON.stringify(ERRORS.slice(0, 2))} labels=${LABELS.length} width=${WIDTH} text=${textOk} apostrophes=${apostrophes}`]
   })
-  scase('rig signs: each label stands where the old label stood (its chamber\'s centre, 2.2 above the roof line) and nothing else on it changed (the tag, billboard center)', () => {
+  scase('rig signs: each label stands where the old label stood (its chamber\'s centre, 2.2 above the roof line) and nothing else on it changed (the tag, billboard and alignment center: without the alignment the game logs an error)', () => {
     const off = ALL.filter(c => !LABELS.some(e => e.x === c.ox + (c.w + 2) / 2 && e.y === c.oy + c.h + 2.2 && e.z === c.oz + (c.d + 2) / 2 && e.text === signText(c)))
     const keys = LABELS.length ? Object.keys(LABELS[0].nbt).sort().join(',') : ''
-    return [off.length === 0 && keys === 'Tags,billboard,line_width,text' && LABELS.every(e => e.billboard === 'center' && e.tags.length === 1 && e.tags[0] === RIG_TAG), `off=${off.length} keys=${keys}`]
+    return [off.length === 0 && keys === 'Tags,alignment,billboard,line_width,text' && LABELS.every(e => e.billboard === 'center' && e.nbt.alignment === 'center' && e.tags.length === 1 && e.tags[0] === RIG_TAG), `off=${off.length} keys=${keys}`]
   })
   scase('rig signs: the chat reply is unchanged: a line "n. label: legend" per chamber, no sign text in it', () => {
     const lines = RSRC.said.filter(s => /^\d+\. /.test(s))
