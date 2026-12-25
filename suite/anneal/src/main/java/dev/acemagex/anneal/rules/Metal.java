@@ -170,6 +170,16 @@ public record Metal(double air, double slow, double blend, List<Band> bands, Tem
         return bands.get(i).glow();
     }
 
+    /**
+     * How far a glowing thing goes over to white by itself, 0 to 1. A colour is laid over a picture by multiplying, so white leaves
+     * the picture as it is, and dark ore at white heat looks cold. Only a colour that is near white counts, and only where it glows.
+     */
+    public double whiteness(final double degrees) {
+        final int c = colour(degrees);
+        final double least = Math.min(c >> 16 & 0xFF, Math.min(c >> 8 & 0xFF, c & 0xFF)) / 255.0;
+        return glow(degrees) * least * least;
+    }
+
     /** How far across band {@code i}'s lower edge a temperature is: 0 below the blend, one half on the edge, 1 above it. */
     private double edge(final double degrees, final int i) {
         if (i <= 0 || i >= bands.size()) return i <= 0 ? 1 : 0;
