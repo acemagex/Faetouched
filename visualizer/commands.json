@@ -56,6 +56,7 @@
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
     "tendon": { "src": ["suite/tendon/src/main/java/dev/acemagex/tendon/client/TendonCommand.java"] },
+    "snag": { "src": ["suite/snag/src/main/java/dev/acemagex/snag/client/SnagCommand.java"] },
     "structuredev": { "src": ["minecraft/kubejs/server_scripts/structure_dev.js"] },
     "testworld": { "src": ["minecraft/kubejs/server_scripts/test_world/runner.js"] },
     "flywheel_helpers": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperCommand.java", "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperThreads.java"] },
@@ -138,6 +139,8 @@
         { "cmd": "/heddle test draw hud [on|off]", "does": "The HUD row's test bar (off until asked for).", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw dark", "does": "Strips that darken the block face you look at, beside a plain tint.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw text", "does": "Words on the block face you look at, on nothing above it, and as labels in the air in front of it.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw front [nine] [usual]", "does": "A small ring of items ahead of you, drawn in front of the world; usual draws it among the blocks, nine is the larger one for the cost.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw front cost", "does": "What scenes in front, and scenes among the blocks, took in the last frames.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw faces [near|facing|all]", "does": "Outlines the faces of the blocks like the one you look at; the word picks which edges.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw faces grid [near|facing|all]", "does": "The same outline drawn as a grid.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw faces over", "does": "The same outline with a test spike, ribbon and block outline on it, which must lie over its lines.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
@@ -327,6 +330,7 @@
       "commands": [
         { "cmd": "/nock setup", "does": "A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock setup tillered", "does": "A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/nock setup stave", "does": "Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock setup arrows", "does": "A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock bow", "does": "A rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock longbow <weight> <trueness>", "does": "A longbow with that shot: weight 0.1 to 2, trueness 0 to 1.", "side": "server", "op": 2, "use": "check", "example": "/nock longbow 1.15 0.9" },
@@ -354,6 +358,16 @@
         { "cmd": "/tendon show on|off", "does": "Draws each fitted leg's bones and footholds (green planted, yellow in the swing, red where the leg is too short), and the arms, blue where one gives way.", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/tendon record start|stop", "does": "Counts how the fitted creatures' feet stand, and writes it to `tendon-records/` in the game folder.", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/tendon cost", "does": "The time Tendon takes in a frame, and for how many creatures.", "side": "client", "op": 0, "use": "check" }
+      ]
+    },
+    {
+      "id": "snag",
+      "title": "Find out why the game stuttered",
+      "blurb": "Snag, the hitch recorder. It isn't in the game yet.",
+      "commands": [
+        { "cmd": "/snag", "does": "Says how many pictures come late and what holds them up most, shows the last five standstills with their causes, and links to the page with everything (`logs/snag/latest.html`).", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/snag costs [<seconds>] [<name>]", "does": "Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick. The name stands above it; the page keeps the last twelve.", "side": "client", "op": 0, "use": "check", "example": "/snag costs 60" },
+        { "cmd": "/snag on|off", "does": "Looks for hitches, or stops until you restart the game.", "side": "client", "op": 0, "use": "check" }
       ]
     },
     {
