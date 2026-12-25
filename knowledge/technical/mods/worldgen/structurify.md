@@ -62,6 +62,7 @@ Only new chunks change. What is off now: the entries with `is_disabled` in `stru
 
 ## Known issues
 
+- **Its height cache keeps finished chunks in memory** in 2.0.43 (Structurify issue #98). Faetouched Fixes mends it at that version only (`structurify_height_cache`, [Worldgen fixes](../../../../fixes/docs/worldgen-and-c2me.md)): at an update, check whether Structurify mended it itself.
 - **`/locate` and maps searching for a disabled structure** hung servers in old versions (Structurify issue #31, fixed in 1.0.20). The pack disables villages, so a cartographer map or Explorer's Compass Enhance search for a village is worth one test on a server.
 - **C2ME:** one report (C2ME issue #609, Fabric with Distant Horizons, October 2026) blamed Structurify's checks for stalling worldgen during `/locate`. A single report; watch spark during `/locate` if it hitches.
 - Twilight Forest crashed the overlap check until 2.0.30, which leaves Twilight's structures out of it.
