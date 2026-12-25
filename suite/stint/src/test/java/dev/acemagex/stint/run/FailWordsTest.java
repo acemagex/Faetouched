@@ -82,6 +82,8 @@ class FailWordsTest {
         assertEquals(Optional.empty(), step("").failText());
         final String fails = ", \"on_fail\": \"fail_stint\", \"fail_text\": ";
         assertEquals(Optional.of("x".repeat(100)), step(fails + "\"" + "x".repeat(100) + "\"").failText());
+        final String carved = "\uD83E\uDEB5".repeat(100);
+        assertEquals(Optional.of(carved), step(fails + "\"" + carved + "\"").failText(), "counted as the schema counts");
         refused(fails + "\"" + "x".repeat(101) + "\"", "1 to 100 characters");
         refused(fails + "\" \"", "1 to 100 characters");
         refused(fails + "7", "1 to 100 characters");

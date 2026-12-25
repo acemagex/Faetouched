@@ -241,6 +241,11 @@
       "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
     },
     {
+      "name": "workpiece-next",
+      "says": "clients are told whether a right-click starts a workpiece or goes on with it, and neither of one that is used up or ruined (0.22.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
       "name": "workpiece-unpushed",
       "says": "a piston neither moves nor breaks either block of a tall workpiece",
       "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"

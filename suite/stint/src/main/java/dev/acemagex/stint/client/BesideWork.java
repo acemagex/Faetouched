@@ -2,6 +2,7 @@ package dev.acemagex.stint.client;
 
 import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.step.CarveStep;
+import dev.acemagex.stint.work.HalfWorked;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -80,12 +82,14 @@ final class BesideWork {
     private Looked looked() {
         final Minecraft mc = Minecraft.getInstance();
         final LocalPlayer p = mc.player;
-        // a stint is for survival: nobody else is told to start one
-        if (p == null || mc.level == null || p.isCreative() || p.isSpectator()) return null;
+        // a stint is for survival alone, not for adventure either: nobody else is told to start one
+        if (p == null || mc.level == null || mc.gameMode == null || mc.gameMode.getPlayerMode() != GameType.SURVIVAL) return null;
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return null;
         final BlockPos at = hit.getBlockPos();
         final Optional<Workpiece.Entity> piece = Workpiece.at(mc.level, at);
-        final WorkWords.Work work = WorkWords.Work.of(piece.isPresent(), records.apply(at), p.getUUID());
+        // sneaking with an empty hand, the click lifts the piece off
+        if (piece.filter(Workpiece.Entity::liftable).isPresent() && HalfWorked.lifting(p)) return null;
+        final WorkWords.Work work = WorkWords.Work.of(piece.map(Workpiece.Entity::next), records.apply(at), p.getUUID());
         final Component words = work.mine() && chip != null && System.currentTimeMillis() < chipUntil ? chip : text(WorkWords.of(work, WordsConfig.SIZE_KNOWN.get()));
         if (words == null) return null;
         final BlockPos foot = piece.map(e -> e.getBlockPos()).orElse(at);

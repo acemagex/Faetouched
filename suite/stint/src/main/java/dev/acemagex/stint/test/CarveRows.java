@@ -499,6 +499,10 @@ public final class CarveRows {
             fail(row, "a chip taking guide cells did not end the stint");
             return;
         }
+        if (PieceRows.told(level, pos) != dev.acemagex.stint.work.Workpiece.Next.NOTHING) {
+            fail(row, "clients are told " + PieceRows.told(level, pos) + " of a ruined piece");
+            return;
+        }
         final String said = FailRows.said(r.get().identity().asKey()).orElse("nothing");
         if (!said.equals("stint.failed.carve")) {
             fail(row, "the player reads " + said + " of a guide cut into");

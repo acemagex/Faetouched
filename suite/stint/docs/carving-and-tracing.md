@@ -70,12 +70,13 @@ Short words stand just right of the work a survival player looks at, and are gon
 
 | The work | The words |
 |---|---|
-| A workpiece with no stint on it | Right-click to start |
-| A workpiece whose stint nobody is at; blocks whose carving nobody is at; one's own work whose carving comes next and has not begun, for want of its tool, say | Right-click to go on |
+| A whole workpiece with no stint on it that a target file is for | Right-click to start |
+| One chipped, or put down half worked; a workpiece whose stint nobody is at; blocks whose carving nobody is at; one's own work whose carving comes next and has not begun, for want of its tool, say | Right-click to go on |
 | A carving this player is at, until they have changed the chip once | Sneak and scroll to change the chip |
-| Work somebody else is at; blocks of the world with no carving begun | None: a client is not told which blocks a target file is for |
+| Work somebody else is at; a workpiece used up or ruined; one that no target file is for; a piece the click would lift off instead; blocks of the world with no carving begun | None: a client is not told which blocks a target file is for |
 
 - They are drawn on the screen at the place where the work is seen (`BesideWork`, `WordPlace`), so nothing in the world covers them; never over the crosshair and never off the screen. With the work all around the player they stand by the crosshair. The [diegetic UI rules](../../../knowledge/gameplay/diegetic-ui/index.md) ask for both. Helve draws its own words the same way; Stint does not depend on Helve.
+- What a right-click does on a workpiece with no stint, the server says (`Workpiece.Next`): it goes with the piece's block data, so after a `/reload` a piece is told anew when it changes or its chunk is sent again. In adventure mode nothing stands, since no stint can begin.
 - A key other than the right button is called by its name.
 - `config/stint-client.toml`: `words.show` switches them off (the chip's name then stands over the hotbar), and `words.chip_known` is what the game sets once the player has changed the chip, in any world.
 

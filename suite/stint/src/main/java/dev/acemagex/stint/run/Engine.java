@@ -1558,6 +1558,31 @@ public final class Engine implements Stints, StintRecords {
                 .map(t -> ResourceLocation.tryParse(t.getString("file"))).flatMap(id -> data().target(id));
     }
 
+    private StintData takersOf;
+    private List<TargetFile> takers = List.of();
+
+    /**
+     * Whether some target file would take the workpiece there (0.22.0): the one its stint began under, else any that is for it.
+     * The files that start from a workpiece at all are found once for each data load, since a kind looks through every block.
+     */
+    public boolean takes(final ServerLevel level, final BlockPos pos) {
+        final StintData now = data();
+        if (takersOf != now) {
+            takers = now.asked().stream().filter(Engine::forPieces).toList();
+            takersOf = now;
+        }
+        return workFile(level, pos).isPresent() || takers.stream().anyMatch(tf -> Placed.fits(tf.pieces(), level, List.of(pos)));
+    }
+
+    private static boolean forPieces(final TargetFile tf) {
+        try {
+            return tf.spec().claimBlocks().stream().anyMatch(b -> dev.acemagex.stint.work.Workpiece.is(b.defaultBlockState()));
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: target file {} failed naming the blocks it starts from: {}", tf.id(), ex.toString());
+            return false;
+        }
+    }
+
     /** Whether a record went with its piece: given back with it, and that piece stands there no more. */
     private boolean wentAlong(final Rec r) {
         return r.carried != null && r.carried.isRemoved();

@@ -9,6 +9,7 @@ import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
 import dev.acemagex.stint.client.WorkWords.Say;
 import dev.acemagex.stint.client.WorkWords.Work;
+import dev.acemagex.stint.work.Workpiece.Next;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,7 +40,11 @@ class WorkWordsTest {
     }
 
     private static Say said(final boolean piece, final Optional<ClientRecord> record, final boolean sizeKnown) {
-        return WorkWords.of(Work.of(piece, record, ME), sizeKnown);
+        return said(piece ? Optional.of(Next.START) : Optional.empty(), record, sizeKnown);
+    }
+
+    private static Say said(final Optional<Next> next, final Optional<ClientRecord> record, final boolean sizeKnown) {
+        return WorkWords.of(Work.of(next, record, ME), sizeKnown);
     }
 
     @Test
@@ -47,6 +52,13 @@ class WorkWordsTest {
         assertEquals(Say.START, said(true, Optional.empty(), false));
         assertEquals(Say.START, said(true, record(true, List.of()), true), "a stint that was reset is not under way");
         assertEquals(Say.NOTHING, said(false, Optional.empty(), false), "a client cannot tell which blocks of the world a target file is for");
+    }
+
+    @Test
+    void withNoStintOnItAPieceSaysWhatTheServerTold() {
+        assertEquals(Say.GO_ON, said(Optional.of(Next.GO_ON), Optional.empty(), true), "one put down half worked");
+        assertEquals(Say.NOTHING, said(Optional.of(Next.NOTHING), Optional.empty(), false), "a ruined one, or one that no target file takes");
+        assertEquals(Say.GO_ON, said(Optional.of(Next.NOTHING), record(false, List.of(CARVING)), true), "a stint on it is under way, whatever was told before");
     }
 
     @Test

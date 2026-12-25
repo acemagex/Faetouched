@@ -26,6 +26,8 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 final class FailRows {
 
     private static final int SLOT = 64;
+    /** The words in {@code test/fail_words.json}: plain text, which its key is too. */
+    private static final String OWN = "the test went wrong";
     /** Longer than the step's {@code length}, so the stint has ended whatever the server was doing. */
     private static final int PATIENCE = 200;
     private static boolean listening;
@@ -52,7 +54,7 @@ final class FailRows {
         });
     }
 
-    /** What was said of a failed stint: a translation key, or empty when it has not failed. */
+    /** What was said of a failed stint: a translation key or plain text, or empty when it has not failed. */
     static Optional<String> said(final String stint) {
         return Optional.ofNullable(SAID.get(stint));
     }
@@ -69,7 +71,7 @@ final class FailRows {
         final String first = failed.get().identity().asKey();
         Stint.engine().act(p, failed.get().identity(), "work", new TestOpen.Score(-1));
         final String own = said(first).orElse("nothing, for it did not fail");
-        if (!own.equals("stint.test.fail_words")) return "a step that failed said " + own + ", not its own words";
+        if (!own.equals(OWN)) return "a step that failed said " + own + ", not its own words";
         final Optional<Rec> late = begin(level, p, pos.east(2));
         if (late.isEmpty()) return "no second stint began";
         final String second = late.get().identity().asKey();

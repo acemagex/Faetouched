@@ -731,7 +731,7 @@ public final class Readers {
         Optional<String> failText = Optional.empty();
         if (json.has("fail_text")) {
             final String s = string(json.get("fail_text"));
-            if (s == null || s.isBlank() || s.length() > MAX_FAIL_TEXT) return err(file, "step " + id + ": \"fail_text\" is a translation key or plain text of 1 to " + MAX_FAIL_TEXT + " characters");
+            if (s == null || s.isBlank() || s.codePointCount(0, s.length()) > MAX_FAIL_TEXT) return err(file, "step " + id + ": \"fail_text\" is a translation key or plain text of 1 to " + MAX_FAIL_TEXT + " characters");
             if (onFail != OnFail.FAIL_STINT) return err(file, "step " + id + ": \"fail_text\" is read when the step fails its stint, and its \"on_fail\" is " + onFail.key() + ", not fail_stint");
             failText = Optional.of(s);
         }
