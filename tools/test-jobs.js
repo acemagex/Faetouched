@@ -55,7 +55,7 @@ const ON = { gradle: true, servers: false };
     assert.match(at({ githubDecides: OFF }).why.join(), /switch in tools\/jobs\.json is off/);
     assert.match(at({ github: 'push it first' }).why.join(), /can't take it now: push it first/);
     // a busy GitHub is waited for, and a run that is there already is used, whether or not others wait here
-    for (const github of ['8 machine(s) are busy: try again when a run has ended', 'this commit has its twin already (completed): u']) for (const line of [0, 5]) assert.strictEqual(at({ github, line }).counts, 'github');
+    for (const github of ['8 machine(s) are busy: try again when a run has ended', 'this commit has its twin already (completed): u', 'gh: API rate limit exceeded for user ID 1 (HTTP 403)']) for (const line of [0, 5]) assert.strictEqual(at({ github, line }).counts, 'github');
     t.JOBS['pc-only'] = { ...t.JOBS['suite-tests'], notOnGithub: 'a reason' };
     try {
       assert.deepStrictEqual([at({ job: 'pc-only' }).counts, at({ job: 'pc-only' }).beside], ['pc', false]);
@@ -83,7 +83,7 @@ const ON = { gradle: true, servers: false };
     w.github = {
       start: (o) => { w.did.push(o.again ? 'again' : 'start'); const no = Array.isArray(w.refuse) ? w.refuse.shift() : w.refuse; if (no) throw new Error(no); return 7; },
       waitFor: async (o, { after }) => { w.did.push(`wait ${after}`); return Array.isArray(w.result) ? w.result.shift() : w.result; },
-      isClean: () => true, uncompared: () => w.open.splice(0), compare: (p) => w.did.push(`compare ${p.commit}`),
+      limitMs: () => 20 * 60000, isClean: () => true, uncompared: () => w.open.splice(0), compare: (p) => w.did.push(`compare ${p.commit}`),
     };
     w.state = { job: 'suite-tests', line: 5, github: null, evidence: no, githubDecides: OFF, commit: 'a1', ...more };
     w.run = (opts = {}) => j.run({ job: 'suite-tests', ...opts }, { github: w.github, look: () => w.state, log: (x) => w.said.push(x), sleep: async (ms) => { w.slept = (w.slept || 0) + ms; }, runHere: async () => { w.did.push('pc'); return w.pc; } });
@@ -148,10 +148,17 @@ const ON = { gradle: true, servers: false };
     const full = '8 machine(s) are busy with twin runs: try again when a run has ended';
     const soon = on({ refuse: [full, full], result: verdicts(true) });
     assert.strictEqual(await soon.run(), 0);
-    assert.deepStrictEqual([soon.did, soon.slept], [['start', 'start', 'start', 'wait 7'], 240000]);
+    assert.deepStrictEqual([soon.did, soon.slept], [['start', 'start', 'start', 'wait 7'], 600000]);
+    const limited = on({ refuse: ['gh api x failed: gh: API rate limit exceeded for user ID 1 (HTTP 403)'], result: verdicts(true) });
+    assert.strictEqual(await limited.run(), 0);
+    assert.deepStrictEqual([limited.did, limited.slept], [['start', 'start', 'wait 7'], 20 * 60000], 'until the reset, and then it goes on');
+    assert.match(limited.said.join('\n'), /used up .*waiting until/);
+    const always = on({ refuse: 'API rate limit exceeded' });
+    await always.run();
+    assert.deepStrictEqual([always.did.filter((x) => x === 'start').length, always.did[always.did.length - 1]], [4, 'pc'], 'three waits of 20 minutes are the hour');
     const never = on({ refuse: full });
     await never.run();
-    assert.deepStrictEqual([never.did.filter((x) => x === 'start').length, never.did[never.did.length - 1], never.slept], [31, 'pc', 60 * 60000]);
+    assert.deepStrictEqual([never.did.filter((x) => x === 'start').length, never.did[never.did.length - 1], never.slept], [13, 'pc', 60 * 60000]);
     const refused = on({ refuse: 'gh failed' });
     await refused.run();
     assert.deepStrictEqual(refused.did, ['start', 'pc']);
@@ -177,6 +184,26 @@ const ON = { gradle: true, servers: false };
     full.refuse = '8 machine(s) are busy with twin runs: try again when a run has ended';
     assert.strictEqual(await go(full), j.NO_RESULT);
     assert.strictEqual(full.slept, 240 * 60000);
+  });
+
+  await test('a wait outlasts the hour\'s limit, but not a GitHub that stays out of reach', async () => {
+    const lines = t.resultLines({ job: 'suite-tests', only: null, commit: 'c', exit: 0 }, { verdicts: new Map([['a', 'passes']]), done: true }).join('\n');
+    let slept = 0;
+    const after = (times, why) => {
+      let n = 0;
+      const gh = ([, url]) => {
+        if (n++ < times) throw new Error(why);
+        if (/runs\?per_page/.test(url)) return JSON.stringify({ workflow_runs: [{ id: 9, display_title: t.titleOf('suite-tests', undefined, 'c'), status: 'completed', conclusion: 'success', html_url: 'u' }] });
+        return /\/jobs\?/.test(url) ? '{"jobs":[{"id":1}]}' : lines;
+      };
+      return t.waitFor({ job: 'suite-tests' }, { sleep: async (ms) => { slept = ms; }, limit: () => 1234, log: () => {}, gh: (args) => gh(args[1].startsWith('--') ? args.slice(1) : args), commit: 'c' });
+    };
+    assert.strictEqual((await after(55, 'gh: API rate limit exceeded for user ID 1')).done, true);
+    assert.strictEqual(slept, 1234, 'until the reset');
+    assert.strictEqual((await after(9, 'no such host')).done, true);
+    const lost = await after(500, 'no such host');
+    assert.deepStrictEqual([lost.done, lost.final], [false, true]);
+    assert.match(lost.why, /can't be reached: no such host/);
   });
 
   await test('a mod\'s name stands for its rows and its faults; with --only for those faults', () => {
