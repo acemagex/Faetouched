@@ -2,9 +2,10 @@
 title: Leaning Trees, Drawn (Trial)
 summary: "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve."
 kind: proposal
-status: draft
+status: superseded
 date: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
+superseded_by: suite/pollard/docs/leaning.md
 depends_on:
   - knowledge/gameplay/professions/felling-by-the-lean.md
 relates_to:
@@ -14,7 +15,9 @@ relates_to:
 
 # Leaning Trees, Drawn
 
-[Felling by the Lean](felling-by-the-lean.md) gives every tree a lean of 0 to 7 degrees and wants it seen in the tree itself. A throwaway client tried it, and this page holds what it showed. **The author chose it:** "Yes, up to 7 degrees", as [pull request 361](https://github.com/acemagex/Faetouched/pull/361) records, which builds it.
+**Archived:** Pollard 0.5.0 draws the trees leaning, and [its page](../../../suite/pollard/docs/leaning.md) says how. This is the trial before it.
+
+[Felling by the Lean](../../gameplay/professions/felling-by-the-lean.md) gives every tree a lean of 0 to 7 degrees and wants it seen in the tree itself. A throwaway client tried it, and this page holds what it showed. **The author chose it:** "Yes, up to 7 degrees", as [pull request 361](https://github.com/acemagex/Faetouched/pull/361) records, which builds it.
 
 **The way that did best:** the **wood slanted and each leaf block moved whole**. It looks like slanting everything, and adds far less to the building of map sections.
 

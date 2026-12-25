@@ -15,7 +15,7 @@ relates_to:
 
 # Helve's Fan and One-Player Surfaces
 
-Two additions to [Helve](library.md). The garden needs both, and is their first user. Helve has both ([how they work](../../../suite/helve/docs/fans.md)); no mod uses them yet. Every number is a placeholder.
+Two additions to [Helve](library.md). The garden needs both, and is their first user. Helve has both ([how they work](../../../suite/helve/docs/fans.md)); Trellis is the first to use them. Every number is a placeholder.
 
 ## What the Garden Asks
 
@@ -31,20 +31,21 @@ A running garden allows no blocks in its box, its tiles need their own clicks, a
 
 A ring of small things in the air, each with a short label and a price, around an empty middle. It faces the player. Only they see it, and each player can have one of their own.
 
-**Where it stands:** at most 1.5 blocks away, around the crosshair if the player looks nearly at the thing it is about or far away from it, otherwise on the line to it. A click rarely lands on a tile's exact middle, and two clicks in one place must meet the choice in the middle. A ring over a far tile would be too small to hit, and one behind a plant could not be seen. It stays where it opened and doesn't follow the eye.
+**Where it stands:** at most 1.5 blocks away, around the crosshair as it opens, wherever the thing it is about lies by then. A player walks on between the click and the answer, and what they look at must be the choice in the middle. A ring over a far tile would be too small to hit, and one behind a plant could not be seen. It stays where it opened and doesn't follow the eye.
 
-**It is drawn in front.** The author chose this on 2026-12-24: the ring stands in the world, and grass and blocks never cover it, a wall included. It is as bright at night as by day. That needs an addition to Heddle ([specification](draw-in-front.md)). Until it is there, the ring comes nearer to the eye when a block or a plant stands before it, and is made as much smaller, so it looks the same.
+**It is drawn in front.** The author chose this on 2026-12-24: the ring stands in the world, and grass and blocks never cover it, a wall included. It is as bright at night as by day. It is one of Heddle's [scenes in front](../../../suite/heddle/docs/scenes-in-front.md), as [specified](draw-in-front.md).
 
 ### Picking
 
 | The fan opened | Picked by | Closed by |
 |---|---|---|
 | while the button is down | letting go on a choice | letting go on nothing |
-| with the button up | a right click on a choice | a click on nothing |
+| with the button up | a right click on a choice | a click on nothing, 0.4 seconds or more after it came |
 
 - **One rule for both:** the choice under the crosshair counts, at the moment the button says so.
 - **A tap only opens it.** If the button comes up within a quarter of a second, where the fan opened, the fan stays and waits for a click. So a tap does the same on a fast and a slow connection.
 - **The middle** is where the fan opened. The owner may put one choice there, such as the seed planted last, so a repeat needs no aiming: a second click, or letting go after a longer press, picks it. Otherwise the middle is empty and picks nothing.
+- **For the first 0.4 seconds the middle is also the way back** to the thing the fan is about: a player who walks past a tile and keeps it in sight still picks the middle with a quick second click. With an empty middle that click leaves the fan open.
 - **A choice can ask for a hold.** The bar fills while the button is down on it. A full bar only makes it ready: letting go picks it, and looking away empties the bar. So reading a price with the button down never buys. Letting go early picks nothing. This is for what can't be taken back: raising a cap, or planting a bred seed.
 - **A left click closes it** and still reaches the world, because pests are hit with the left button.
 - **It also closes** after half a second of looking well away, two blocks of walking, a screen, another fan, or when its owner says so.
@@ -110,9 +111,9 @@ What the garden puts into the fan and the sockets is on [its own page](garden-fa
 |---|---|---|---|
 | 1. Surfaces for one player | Helve, built | S | |
 | 2. The fan: ring, picking, checks | Helve, built | M | |
-| 3. Drawn in front ([specification](draw-in-front.md)) | Heddle 0.27, then Helve | M | 2 |
-| 4. Sheets, labels and prices in the world | Helve, with Heddle's text | S | 3 |
-| 5. Beginning with sockets | Trellis | M | 1 |
-| 6. Seeds, then purchases | Trellis | M | 2, 4 |
+| 3. Drawn in front ([specification](draw-in-front.md)) | Heddle 0.27, then Helve 0.6, built | M | 2 |
+| 4. Sheets and prices in the world | Helve 0.6, with Heddle's text, built | S | 3 |
+| 5. Beginning with sockets | Trellis 0.6, built | M | 1 |
+| 6. Seeds, then purchases | Trellis 0.6, built | M | 2, 4 |
 
-Until piece 4, the words of the choice looked at stand beside the ring, on that choice's side.
+A price or a number stands under each choice. The words of the choice looked at stand beside the ring, on that choice's side.

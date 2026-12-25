@@ -31,6 +31,11 @@
       "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java"
     },
     {
+      "name": "never-the-gas-engine",
+      "says": "Cotter is never the gas engine, also with a test switch on, so the pack's own can be it",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/test/Rows.java"
+    },
+    {
       "name": "whole-stacks-post",
       "says": "what a fan, a press or a deployer makes of a stack is told once, with all that went in, and comes out as it was answered",
       "file": "cotter/src/main/java/dev/acemagex/cotter/patch/RecipeApplierPatch.java"

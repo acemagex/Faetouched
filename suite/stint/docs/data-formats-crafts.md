@@ -104,7 +104,7 @@ Every workpiece is the same block, so by `blocks` alone the first file by ID tak
 
 `"kind": "heddle:block"` makes each block a target of its own, so two anvils side by side are two stations with a player each. `heddle:block_blob` takes touching blocks as one.
 
-**Breaking a station.** A `heddle:block` target whose sequence says `"harvest": false` can be broken by hand: by the player at it, or by anyone once nobody is. Its stint ends, and what was laid in lies there. Explosions are refused as long as a stint waits on it, even one with nothing laid in. Any other target stays shut to all but creative players until its stint is over, like a vein; a [workpiece](carving-and-tracing.md) has rules of its own.
+**Breaking a station.** A `heddle:block` target (since 0.23.0 also a single block that another mod's kind finds) whose sequence says `"harvest": false` can be broken by hand: by the player at it, or by anyone once nobody is. Its stint ends, and what was laid in lies there. Explosions are refused as long as a stint waits on it, even one with nothing laid in. Any other target stays shut to all but creative players until its stint is over, like a vein; a [workpiece](carving-and-tracing.md) has rules of its own.
 
 <!-- schema: stint_target -->
 ```json

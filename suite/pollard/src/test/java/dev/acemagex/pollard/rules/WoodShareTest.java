@@ -1,8 +1,11 @@
 package dev.acemagex.pollard.rules;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.SplittableRandom;
+import java.util.function.IntUnaryOperator;
 import org.junit.jupiter.api.Test;
 
 class WoodShareTest {
@@ -20,6 +23,47 @@ class WoodShareTest {
             final int[] kept = {random.nextInt(whole[0] + 1), random.nextInt(whole[1] + 1)};
             assertEquals(worth(whole[0]) + worth(whole[1]), worth(kept[0]) + worth(kept[1]) + WoodShare.sticks(whole, kept));
         }
+    }
+
+    /** As Dynamic Trees works some wood before it gives for it: by the tool's luck, then by the server's factor, each time down to a whole voxel. */
+    static IntUnaryOperator worked(final int fortune, final double harvest) {
+        return voxels -> (int) ((int) (voxels * (1 + 0.25 * fortune)) * harvest);
+    }
+
+    /** Whatever a tree comes apart into, with whatever luck, with sticks or without: its pieces give what the whole gives, and none much more than it would alone. */
+    @Test
+    void allThePiecesGiveWhatTheWholeGives() {
+        final SplittableRandom random = new SplittableRandom(334);
+        final double[] harvests = {0, 0.3, 1, 1.7, 3};
+        for (int i = 0; i < 20_000; i++) {
+            final IntUnaryOperator worked = worked(random.nextInt(4), harvests[random.nextInt(harvests.length)]);
+            final int least = random.nextInt(3) == 0 ? WoodShare.LOG : WoodShare.STICK;
+            final int[] given = new int[2];
+            int[] before = {};
+            for (int pieces = random.nextInt(1, 40); pieces > 0; pieces--) {
+                final int[] own = random.ints(random.nextInt(1, 3), 0, 3000).toArray();
+                final WoodShare.Piece piece = new WoodShare.Piece(before, own);
+                final int[] asked = piece.asked(worked, least);
+                for (int kind = 0; kind < asked.length; kind++) {
+                    final int gives = worked.applyAsInt(asked[kind]) / least;
+                    final int alone = kind < own.length ? worked.applyAsInt(own[kind]) / least : 0;
+                    assertTrue(gives >= alone && gives <= alone + 2, "a piece that gives " + alone + " alone gives " + gives);
+                    given[kind] += gives;
+                }
+                before = piece.after();
+            }
+            for (int kind = 0; kind < before.length; kind++) assertEquals(worked.applyAsInt(before[kind]) / least, given[kind]);
+        }
+    }
+
+    /** Three limbs of 4,800 voxels, as the server row cuts them: nine sticks' worth each, and the bits left over come to one more with the third. */
+    @Test
+    void theRowsLimbs() {
+        final IntUnaryOperator plain = worked(0, 1);
+        assertArrayEquals(new int[] {9 * WoodShare.STICK}, new WoodShare.Piece(new int[0], new int[] {4800}).asked(plain, WoodShare.STICK));
+        assertArrayEquals(new int[] {9 * WoodShare.STICK}, new WoodShare.Piece(new int[] {4800}, new int[] {4800}).asked(plain, WoodShare.STICK));
+        assertArrayEquals(new int[] {10 * WoodShare.STICK}, new WoodShare.Piece(new int[] {9600}, new int[] {4800}).asked(plain, WoodShare.STICK));
+        assertArrayEquals(new int[] {0, 0}, new WoodShare.Piece(new int[] {700}, new int[] {0, 300}).asked(plain, WoodShare.STICK));
     }
 
     @Test
