@@ -233,7 +233,7 @@
     {
       "name": "a-bolt-is-drawn-as-its-look-says",
       "says": "a bolt is drawn as the item its spell's look names, else as its cut gem",
-      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
     },
     {
       "name": "a-landing-is-shown-to-all",
@@ -259,6 +259,16 @@
       "name": "a-break-is-shown",
       "says": "a creature a hit has just broken is shown by the look of the spell or the element",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/World.java"
+    },
+    {
+      "name": "a-bolt-names-its-press",
+      "says": "a bolt carries the number of the press that let it go and which of its bolts it is, for the client that drew it already; any other carries 0",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "a-bolt-past-the-ticking-world-is-over",
+      "says": "a bolt that flies out of the chunks where creatures move is over, and does not hang there till somebody comes near",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java"
     }
   ]
 }

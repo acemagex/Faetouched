@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 346,
-  "total_kb": 2249.7,
+  "total_kb": 2250.5,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1121,7 +1121,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8519,
+      "bytes": 8488,
       "kb": 8.3,
       "depth": 1,
       "covers": [
@@ -1805,7 +1805,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6910,
+      "bytes": 6911,
       "kb": 6.7,
       "depth": 2,
       "covers": [],
@@ -1927,7 +1927,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 6109,
+      "bytes": 6110,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -4786,11 +4786,11 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.9.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.10.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4321,
+      "bytes": 4323,
       "kb": 4.2,
       "depth": 2,
       "covers": [
@@ -5719,11 +5719,11 @@
     "suite/cantrip/docs/architecture.md": {
       "id": "suite/cantrip/docs/architecture.md",
       "title": "Cantrip Architecture & Invariants",
-      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v3 payloads, configs, and public API.",
+      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v4 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 8093,
+      "bytes": 8111,
       "kb": 7.9,
       "depth": 3,
       "covers": [
@@ -5863,11 +5863,11 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.9.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.10.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 2618,
+      "bytes": 2620,
       "kb": 2.6,
       "depth": 3,
       "covers": [
@@ -5890,8 +5890,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 4742,
-      "kb": 4.6,
+      "bytes": 4784,
+      "kb": 4.7,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/common.schema.json",
@@ -5912,8 +5912,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9642,
-      "kb": 9.4,
+      "bytes": 10318,
+      "kb": 10.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -5958,7 +5958,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8153,
+      "bytes": 8225,
       "kb": 8,
       "depth": 3,
       "covers": [
@@ -5979,8 +5979,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 4127,
-      "kb": 4,
+      "bytes": 4208,
+      "kb": 4.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
