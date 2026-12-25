@@ -198,11 +198,17 @@ public final class QualiaReadScript {
         return tests.computeIfAbsent(key, k -> {
             final DataResult<IntPredicate> r = f.quale().shape().test(test, json);
             if (r.error().isPresent()) {
-                quiet("test " + k, "Qualia (scripts): Qualia.test on {} refused: {}", f.quale().id(), r.error().get().message());
+                // one line per quale and test, not per value: a script asking with a computed bad value would otherwise log each frame
+                quiet("test " + f.quale().id() + " " + test, "Qualia (scripts): Qualia.test on {} refused: {}", f.quale().id(), r.error().get().message());
                 return Optional.empty();
             }
             return Optional.of(r.getOrThrow());
         });
+    }
+
+    /** How many lines were logged, for the tests. */
+    int logged() {
+        return logged.size();
     }
 
     /** How many parsed tests the cache holds, for the tests. */
