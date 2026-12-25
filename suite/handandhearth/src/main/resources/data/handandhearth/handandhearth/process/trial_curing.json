@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "at": [
+    "handandhearth:trial_rack"
+  ],
+  "takes": "minecraft:rabbit_hide",
+  "stages": [
+    {
+      "name": "curing",
+      "doses": [
+        {
+          "name": "dryness",
+          "gains": 1,
+          "right": {
+            "min": 1200,
+            "max": 6000
+          }
+        }
+      ],
+      "goes": {
+        "too_much": "cracked"
+      },
+      "lift": {
+        "right": {
+          "item": "minecraft:leather"
+        }
+      }
+    },
+    {
+      "name": "cracked",
+      "lift": {
+        "right": {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      },
+      "shows": "too_much"
+    }
+  ]
+}

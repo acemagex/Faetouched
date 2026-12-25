@@ -1395,7 +1395,7 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
@@ -1404,7 +1404,12 @@
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
         "knowledge/gameplay/suite-roadmap/index.md",
-        "suite/handandhearth/docs/core.md"
+        "suite/handandhearth/docs/core.md",
+        "suite/handandhearth/docs/stack.md",
+        "suite/handandhearth/docs/surface.md",
+        "suite/handandhearth/docs/vessel.md",
+        "suite/handandhearth/docs/site.md",
+        "suite/handandhearth/docs/scripts-and-viewers.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -2144,7 +2149,8 @@
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
-        "prototypes/**/kubejs/**"
+        "prototypes/**/kubejs/**",
+        "suite/*/src/**/compat/kubejs/**"
       ],
       "depends_on": [],
       "relates_to": [
@@ -5742,7 +5748,7 @@
       "summary": "Plain JUnit tests, stint mutants, Rule 8 world-fault rows, schema and typing checks, bare-server runs, and /stint test.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",
