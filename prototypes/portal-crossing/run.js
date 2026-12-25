@@ -4,7 +4,7 @@
 //   node run.js          compile, play the scenes in two or three small clients one after another, judge them
 //
 //   --fixes <jar> --heddle <jar> --stint <jar>   default: this checkout's own build
-//   --stint-before <jar>                         a Stint older than 0.16.3, to show the fault it mends (a third client)
+//   --stint-before <jar>                         a Stint that still forgets a player at a crossing, to show that fault (a third client)
 //   --scenes stint                               only the crossing beside a stint, with the fix on
 //   --work <folder>                              results and the small game folder (default ~/faetouched-portal-crossing)
 //
