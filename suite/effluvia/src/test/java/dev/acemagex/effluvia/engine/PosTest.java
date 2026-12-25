@@ -3,6 +3,7 @@ package dev.acemagex.effluvia.engine;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import org.junit.jupiter.api.Test;
 
 class PosTest {
@@ -17,6 +18,7 @@ class PosTest {
                     assertEquals(x, Pos.x(pos));
                     assertEquals(y, Pos.y(pos));
                     assertEquals(z, Pos.z(pos));
+                    assertEquals(ChunkPos.asLong(new BlockPos(x, y, z)), Pos.chunk(pos));
                 }
             }
         }
