@@ -39,7 +39,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.slf4j.Logger;
 
 /**
@@ -88,7 +91,14 @@ public final class Generator {
         this.attachment = attachment;
     }
 
-    /** A new server, before its levels load: forget the last one's ores and numbers. */
+    /** Resets for each server, and once it has stopped: the ores name their server, which they would keep in memory. */
+    public void listen(final IEventBus bus) {
+        // Before the levels load, so the spawn area's chunks are counted (ServerStartingEvent comes after them).
+        bus.addListener(ServerAboutToStartEvent.class, e -> reset());
+        bus.addListener(ServerStoppedEvent.class, e -> reset());
+    }
+
+    /** Forgets a server's ores and numbers. */
     public void reset() {
         ores = null;
         warnedOffThread = false;
