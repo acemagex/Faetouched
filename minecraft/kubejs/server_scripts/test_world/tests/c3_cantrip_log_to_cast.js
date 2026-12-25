@@ -2,13 +2,13 @@
 // does: server_scripts/faetouched_staff_making.js and the stints data/faetouched/stint/sequence/staff/. All placeholders.
 //   the recipes        the six are there; a broken staff burns
 //   refused            a log that is not stripped stays a log, and so does one with no room above it; each says why beside itself
-//   a bare hand        it takes no chip of a stave nobody has begun (the control)
+//   a bare hand        it takes no chip of a stave nobody has begun, and the tool then takes that same one (the control)
 //   the stave          the carving tool used on a stripped log makes a stave two blocks high, and it can be carved at once
 //   side by side       a log beside that stave stays a log (the control)
 //   ruined             a chip out of the stave itself gives a broken staff and no staff (the control)
 //   carved             every chip around the stave taken gives a staff with the frame F1, and with Stint 0.19.0 of its log's wood
 //   two staves         the tracing table does not begin while two are carried, and shows none (the control)
-//   on the table       the staff it took is seen above it, once
+//   on the table       the staff it took is seen above it, once, and a word says to follow the line
 //   the glyph          the line followed: the same staff has L1, and none is seen above the table
 //   the study          the line followed: S1 is known; a second time it does not begin
 //   the workstation    the raw gem cut into S1, set on face 1, the staff attuned
@@ -59,11 +59,12 @@ TEST_WORLD_TESTS['C3'] = {
     var me = null
     var ticking = true
     var run = function (c) { twCmd(server, CP_LAB, c) }
+    var noneShown = 'kill @e[type=minecraft:item_display,tag=faetouched_staff_making,x=' + X + ',y=' + Y + ',z=' + Z + ',dx=15,dy=4,dz=15]'
     var finish = function (note) {
       ticking = false
       try { me.leave() } catch (err) { t.log('leave: ' + err) }
       run('kill @e[type=minecraft:cow,tag=c3]')
-      run('kill @e[type=minecraft:item_display,tag=faetouched_staff_making,x=' + X + ',y=' + Y + ',z=' + Z + ',dx=15,dy=4,dz=15]')
+      run(noneShown)
       run('fill ' + X + ' ' + Y + ' ' + Z + ' ' + (X + 15) + ' ' + (Y + 4) + ' ' + (Z + 15) + ' minecraft:air')
       run('kill @e[type=minecraft:item,x=' + X + ',y=' + Y + ',z=' + Z + ',dx=15,dy=4,dz=15]')
       run('forceload remove ' + X + ' ' + Z)
@@ -162,6 +163,7 @@ TEST_WORLD_TESTS['C3'] = {
 
     run('forceload add ' + X + ' ' + Z)
     step(40, 'a stand-in', function () {
+      run(noneShown)
       run('fill ' + X + ' ' + (Y - 1) + ' ' + Z + ' ' + (X + 15) + ' ' + (Y - 1) + ' ' + (Z + 15) + ' minecraft:stone')
       run('fill ' + X + ' ' + Y + ' ' + Z + ' ' + (X + 15) + ' ' + (Y + 4) + ' ' + (Z + 15) + ' minecraft:air')
       run('fill ' + X + ' ' + Y + ' ' + (Z + 6) + ' ' + (X + 15) + ' ' + Y + ' ' + (Z + 6) + ' minecraft:smooth_stone_slab[type=bottom]')
@@ -205,7 +207,12 @@ TEST_WORLD_TESTS['C3'] = {
       stroke++
       chip(1, corner, Direction.SOUTH, 100)
       var bare = !Workpiece.at(lab, pos(1)).get().grid().solid(corner)
-      t.row('a bare hand', placed == 'DONE' && !bare ? 'pass' : 'fail', 'the stave: ' + placed + '; a chip taken with a bare hand: ' + bare)
+      hold(TOOL)
+      touch(1, Direction.SOUTH)
+      stroke++
+      chip(1, corner, Direction.SOUTH, 100)
+      var tool = !Workpiece.at(lab, pos(1)).get().grid().solid(corner)
+      t.row('a bare hand', placed == 'DONE' && !bare && tool ? 'pass' : 'fail', 'the stave: ' + placed + '; a chip taken with a bare hand: ' + bare + '; the same with the tool: ' + tool)
       put(1, 1, 'minecraft:air')
       put(1, 0, 'minecraft:air')
     })
@@ -308,7 +315,7 @@ TEST_WORLD_TESTS['C3'] = {
       use(8)
     })
     step(5, 'on the table', function () {
-      t.row('on the table', laid() == 1 && count(STAFF) == 0 ? 'pass' : 'fail', 'seen above the table: ' + laid() + '; staves still carried: ' + count(STAFF))
+      t.row('on the table', laid() == 1 && count(STAFF) == 0 && said() == 'follow beside it' ? 'pass' : 'fail', 'seen above the table: ' + laid() + '; staves still carried: ' + count(STAFF) + '; it says ' + said())
       seen.said = trace(8, 'trace', [[0.25, 0.25], [0.75, 0.5], [0.25, 0.75]])
     })
     step(5, 'the glyph', function () {
@@ -324,14 +331,16 @@ TEST_WORLD_TESTS['C3'] = {
       seen.before = knows()
       emptyHand()
       touch(11, Direction.UP)
+      seen.first = said()
       seen.said = trace(11, 'follow', [[0.25, 0.5], [0.75, 0.5]])
     })
     step(5, 'the study', function () {
       var learned = knows()
+      delete SM_SAID[String(me.player.getStringUuid())]
       var again = touch(11, Direction.UP)
       var stands = recordAt(11).isPresent()
       if (stands) again += '; ' + trace(11, 'follow', [[0.25, 0.5], [0.75, 0.5]])
-      t.row('the study', !seen.before && learned && (!stands || recordAt(11).isPresent()) ? 'pass' : 'fail', 'S1 known before: ' + seen.before + ', after: ' + learned + '; ' + seen.said.slice(0, 60) + '; again: ' + again.slice(0, 160))
+      t.row('the study', !seen.before && learned && (!stands || recordAt(11).isPresent()) && seen.first == 'follow beside it' && said() == 'nothing' ? 'pass' : 'fail', 'S1 known before: ' + seen.before + ', after: ' + learned + '; it says ' + seen.first + ', then ' + said() + '; ' + seen.said.slice(0, 60) + '; again: ' + again.slice(0, 160))
     })
 
     // A slot of the bag as the menu numbers it: the three rows first, then the hotbar.
