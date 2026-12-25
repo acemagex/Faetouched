@@ -35,6 +35,8 @@ Run with `./suite/gradlew -p suite :trellis:test` or `node tools/suite.js check`
 - `node tools/suite.js check` verifies bytecode isolation, the dependency ranges on Heddle, Stint and Helve, server safety, embedded `META-INF/trellis/schemas/`, and Rule 8 marks.
 - `node tools/suite-schemas.js` validates all 6 schemas (`species`, `pairs`, `pest`, `weed`, `tier`, `settings`) against doc examples in [data-formats.md](data-formats.md) and negative fixtures.
 - `node tools/suite.js world-faults --mod trellis` runs `suite/trellis/testing/` (`behaviours.json`, `garden-rows.json`, `host-commands.json`, `world-faults.json`) on a bare server, watching pest movement (`swarm`, `flee`, `flying`, `burrowing`, `speed`), `settings.party`, tier `timer`, and live-session behaviours over ticks and verifying every injected fault is caught.
+- **The order of the rows counts:** a run stops at the first row that fails, and a fault proves only the row that catches it. `garden-pace` therefore stands before every row that needs a pest to arrive in time, and counts the ways a pest sets out on, not its reports.
+- **A block changed with neighbour updates ends the garden inside `setBlock`:** Heddle's watch hears of it before the game updates the shapes beside the block, so a plant above falls by its own rule. What the garden's end itself clears away shows only when the change goes unheard, as in the second garden of `garden-changed` (flag `2`, while the garden isn't read).
 
 ## 3. Bare Dedicated Server & Test Switch
 
