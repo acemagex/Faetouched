@@ -20,15 +20,15 @@ Cantrip's pure rules engine, enemy break system, playable casting core, and LDLi
 
 Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`. Its test classes verify:
 
-- **Data loaders & forms:** `DataReaderTest`, `EnemyDataTest`, `FormsTest`, `CodexTest` (all 21 data kinds, transitive refusal on broken references).
+- **Data loaders & forms:** `DataReaderTest`, `DefinitionsLoaderTest` (a file that is not JSON), `EnemyDataTest`, `LookTest` (whose sound and effect a spell shows), `FormsTest`, `CodexTest` (all 21 data kinds, transitive refusal on broken references).
 - **What a pack writes & what a player reads:** `MakeSettingsTest` (the settings of the five making outcomes), `LangTest` (every text the code asks for is in `en_us.json`).
-- **Rules engine & enemy rules:** `EngineRulesTest`, `EnemyRulesTest`, `PlayableRulesTest`, `HeldSpellTest`, `HeldCountTest`, `HandCountTest`, `KeepingTest`, `ShownTest` (which resistance displays run, and when), `KeptPressesTest`.
+- **Rules engine & enemy rules:** `EngineRulesTest`, `EnemyRulesTest`, `PlayableRulesTest`, `HeldSpellTest`, `HeldCountTest`, `HandCountTest`, `KeepingTest`, `LandedTest` (whom a landing is shown on), `ShownTest` (which resistance displays run, and when), `KeptPressesTest`.
 - **Balance & ceiling verification:** `SliceFiguresTest` and `RandomLoadoutTest` simulate 2,000+ seeded staves over the built-in vertical slice and enforce deterministic oracle outputs, runaway ceilings, CC clarity limits, and 10 negative controls (see [slice-and-roadmap.md](slice-and-roadmap.md)).
 
 ## 2. Mutants, Schemas & Balance Audits
 
 - `node tools/cantrip-mutants.js` runs rule-engine mutants and confirms JUnit tests catch every breach.
-- `node tools/suite-schemas.js` validates all Cantrip schemas (`suite/cantrip/schemas/`; `pieces.schema.json` lists the pieces, their settings and the stats, and is no kind of file), every marked JSON block across `suite/cantrip/docs/data-formats-*.md`, and negative fixtures.
+- `node tools/suite-schemas.js` validates all Cantrip schemas (`suite/cantrip/schemas/`; `pieces.schema.json` lists the pieces, their settings and the stats, and is no kind of file), every marked JSON block across `suite/cantrip/docs/*.md`, and negative fixtures.
 - `SchemasMatchTheCodeTest` holds the schemas to the loader: every key of a file, and the pieces, stats, events and reasons. The limits of numbers are the next line's.
 - `EditorVerdictsTest`, `EditorStavesTest` and `EditorFilesTest` read what the visualizer's Magic editor recorded in `src/test/resources/editor/`: which of thousands of altered files of every kind Cantrip refuses (each limit of a schema and just past it, and a number past them all where the schema has none), what 86 staves come to, and the files a spell, a gem and a staff made in the editor are. After a change to a rule, run `node visualizer/src/magic-editor/record.ts` ([its README](../../../visualizer/src/magic-editor/README.md)), then these tests. In a schema, a limit on the plain number of a setting that also takes a Heddle quantity needs `"type": "object"` beside the quantity's `$ref`: a quantity may be a bare number, so the limit is else never met.
 - `node tools/suite.js staves [--data <folder>]` runs Cantrip's random-loadout balance audit over any pack's datapack folder and lists outlier staves worst-first.

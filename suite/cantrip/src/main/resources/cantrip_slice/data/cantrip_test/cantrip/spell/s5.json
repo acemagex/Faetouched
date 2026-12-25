@@ -20,5 +20,10 @@
     "piece": "cantrip:summon",
     "entity": "minecraft:wolf",
     "element": "cantrip:physical"
+  },
+  "look": {
+    "hit": {
+      "effect": "cantrip_test:arrive"
+    }
   }
 }

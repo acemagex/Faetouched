@@ -47,15 +47,28 @@ public interface Arena {
      * caster's eye. {@code toward} is the combatant a free cast aimed at. A bolt and a line go from the start toward
      * {@code toward} (else along the caster's aim); a burst lands on {@code toward} if given, else at {@code from}, else
      * where the caster aims. A delivery reports everything in its way but the caster's own body on a line or a bolt, allies
-     * too; whom it acts on, and at most how many, is the engine's to say.
+     * too; whom it acts on, and at most how many, is the engine's to say. {@code first}: whether it is the first piece of a
+     * spell as it is cast.
      */
     record Delivery(Kind kind, UUID caster, Optional<Vec3> from, Optional<UUID> toward, double range, double radiusOrWidth, int count, double spread,
-            double speed, boolean gravity, int pierce, boolean needsSurface, CastRecord record) {
+            double speed, boolean gravity, int pierce, boolean needsSurface, CastRecord record, boolean first) {
+
+        /** Whether its caster's own client has shown it at the press: the first piece of a spell a player cast, not what that
+         *  lets go in turn, nor a trigger's or a later pulse's. */
+        public boolean atPress() {
+            return first && record.depth() == 0 && record.paid() && !record.periodic();
+        }
+
         public enum Kind { BOLT, LINE, BURST }
     }
 
     /** One landing: the instance (a bolt's index), what it hit in order, and where. */
     record Landing(int instance, List<UUID> targets, Vec3 point) { }
+
+    /** What a landing of a bolt or a line came to, before it does it: whom it acts on, none of those merely in its way. Also a
+     *  chain's each further creature, and a blink's caster where they have come to. For looks alone; a burst shows itself. */
+    default void landed(final Delivery.Kind kind, final CastRecord record, final List<UUID> on, final Vec3 at) {
+    }
 
     record SummonRequest(UUID owner, ResourceLocation entity, int health, Optional<Vec3> at, CastRecord record) { }
 }
