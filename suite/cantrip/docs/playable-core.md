@@ -79,7 +79,8 @@ Two pieces with the same settings, which lie in different places (the author, 20
 
 - **A zone** lies where it is laid, in the air or not, and stays there. A cast one lies where its caster looks, as a burst does: in the middle of the creature aimed at, at a block, or at the end of its `range`. One laid by another piece, a trigger or a curio lies where that struck: where a bolt or a line met the creature, the middle of a burst, where the event happened. A free cast's lies about whom it is aimed at. So a zone always has a place.
 - **A pool** lies on the ground under that place. *Placeholder:* the ground is looked for at most 4 blocks down, as for a summon and a blink; with none so near a spell that is a pool is refused and costs nothing, and a pool that something else would lay is not laid. A pool stays where it lies if the ground under it is dug away.
-- Both reach every creature within `radius` of their middle, above them too.
+- A zone reaches every creature within `radius` of its middle, above and below too.
+- A pool reaches those of them who stand on the ground (the author, 2026-12-25: "Only on the ground"): a block right under their feet. Whoever flies, swims or jumps is not reached while they do, and a rider only while what carries them stands.
 
 ### Whom spells reach
 

@@ -811,7 +811,7 @@
     },
     "pool": {
       "type": "object",
-      "description": "An area that stays on the ground at or under where it is laid (since 0.15.0): at most 4 blocks down, else there is none. For the rest it is as a zone.",
+      "description": "An area that stays on the ground at or under where it is laid (since 0.15.0): at most 4 blocks down, else there is none. It reaches only those who stand on the ground (since 0.16.0). For the rest it is as a zone.",
       "additionalProperties": false,
       "properties": {
         "piece": true,

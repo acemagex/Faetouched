@@ -85,6 +85,7 @@ public final class Harness {
         @Override public double maxHealth() { return max; }
         @Override public Nature nature() { return nature; }
         @Override public Vec3 position() { return pos; }
+        @Override public boolean onGround() { return pos.y == 0; }
         @Override public Optional<SummonRecord> summon() { return summon; }
 
         @Override

@@ -39,6 +39,9 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
   - **Tangible, problematic spells:** Spells are not softened to spare the caster's base or pets — casting an earthquake next to machines destroys them. Only `#cantrip:spared` protects Keeper Wisps and Easy NPCs ([Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md)).
   - **Full scope (`A + B + C`):** Combat spells, exploration/builder utility spells, and block-moving/breaking world spells are all in scope.
   - **Hurt invulnerability:** Spell damage can bypass vanilla i-frames where needed for multi-hit builds.
+- **What a pool reaches (the author, 2026-12-25):** those who stand on the ground, "Only on the ground"; a [zone](../../suite/cantrip/docs/playable-core.md#zones-and-pools) is for the air. A pool stays where it lies when the ground under it is dug away.
+- **The broken staff (the author, 2026-12-25):** it comes with the [staff workshop](diegetic-ui/staff-station.md), not now. Until then the plain placeholder item stays as built.
+- **Photon is the effects backbone (the author, 2026-12-25):** "More on photon. Photon should be our effects backbone. The effects editor it has should be what we are making modifications to for our own effects editor, adding functionality for our use-cases." So Heddle's own effects get no new kinds of layers. What is built with them stays and works until a plan for the move is agreed.
 - **Rift Wizard 3 clean-room IP policy (mandatory):** Magic is mechanically inspired by *Rift Wizard 3* (build-defining upgrades, synergistic triggers, counter-play enemy archetypes), **never copied**.
   1. All pack schools, spells, gems, glyphs, curios, and enemies draw exclusively from Faetouched's own themes (Seelie/Unseelie fae, cold iron, gases, seasons, folklore).
   2. Zero Rift Wizard names, flavor text, icons, art, or spell/item lists may enter `suite/cantrip/`, pack data, or public docs.
@@ -72,11 +75,9 @@ Staff models (by wood & carved faces), raw & cut gem textures, workstation block
 1. Final immunity profiles for the four pack enemy Kinds (`construct`, `living`, `undead`, `elemental`) and `bypasses_enchantments` policy.
 2. `Artifacts` and `Modest Magic` are switched off; whether `Artifacts` comes back as distinct loot rewards beside Cantrip's curios is open ([Enchanting & Mining](enchanting-and-mining.md)).
 3. Solo-tower rules: how "solo only" is enforced on multiplayer servers, floor cadence, and tower rewards.
-4. Four placeholders in how spells lie and look. They stay as built until the author decides:
+4. Two placeholders in how spells lie and look. They stay as built until the author decides:
    - **How far down a pool looks for ground:** at most 4 blocks. With none so near the spell is refused and costs nothing ([Zones and pools](../../suite/cantrip/docs/playable-core.md#zones-and-pools)).
-   - **Ground dug away under a pool:** the pool stays where it lies. The other way is that it ends.
-   - **Creatures that hover above a pool:** it reaches them within its radius. The other way is only those on the ground.
-   - **The motes of a spell being wound up:** in the colours of the wood and the gem, but dim at night (`"glow": false` in `heddle_effects/cantrip_ember.json`). The other way glows at night and is pale by day.
+   - **The motes of a spell being wound up:** in the colours of the wood and the gem, but dim at night (`"glow": false` in `heddle_effects/cantrip_ember.json`). The other way glows at night and is pale by day. The author judges it in the game.
 
 ## Sources
 

@@ -1487,7 +1487,7 @@ public final class Battle {
                 z.nextPulse += z.pulse;
                 // It hits at its own record's depth, periodic (contract 2.9: what a cast makes acts at that record's depth).
                 final CastRecord record = z.record.asPeriodic();
-                final List<UUID> inside = arena.near(z.point, z.radius).stream().map(Combatant::id).toList();
+                final List<UUID> inside = arena.near(z.point, z.radius).stream().filter(c -> z.kind == AreaKind.ZONE || c.onGround()).map(Combatant::id).toList();
                 final List<UUID> reached = reachedBy(z.record.caster(), z.who, inside);
                 // Nothing reached runs nothing: an empty target list would run each piece once on no one.
                 if (z.who.all() || !reached.isEmpty()) {

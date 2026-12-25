@@ -232,15 +232,18 @@ final class SpellRows {
         return m;
     }
 
-    /** On the ground under who is aimed at, four blocks down at most; with none so near there is no pool, and nothing is spent. */
+    /** On the ground under who is aimed at, four blocks down at most; with none so near there is no pool, and nothing is spent.
+     *  It reaches who stands there, and nobody who hangs over it. */
     private static void poolOnGround(final Row r) {
         final StandIn s = r.player("poolground");
         final ServerPlayer p = s.player;
-        final Mob[] m = new Mob[1];
+        final Mob[] m = new Mob[3];
         final Vec3 under = Vec3.atBottomCenterOf(r.floor.offset(0, 1, 6));
         r.then(5, () -> {
             give(r, p, data("s4"));
             m[0] = hung(r, 6, 4);
+            m[1] = hung(r, 7, 0.5);
+            m[2] = hung(r, 5, 0);
         }).then(2, () -> {
             lookAt(p, m[0]);
             cast(r, p, 0);
@@ -248,7 +251,11 @@ final class SpellRows {
             r.equal(1, z.size(), "pools");
             r.check(z.get(0).position().distanceTo(under) < 0.01, "the pool lies at " + z.get(0).position().subtract(under) + " from the ground under it");
             r.equal(0, near(r, CantripEntities.ZONE.get()).size(), "zones");
-        }).then(30, () -> r.equal(0F, lost(m[0]), "who hangs further up than it reaches")).then(50, () -> {
+        }).then(30, () -> {
+            r.equal(0F, lost(m[0]), "who hangs further up than it reaches");
+            r.equal(0F, lost(m[1]), "who hangs half a block over it");
+            r.equal(3F, lost(m[2]), "who stands in it");
+        }).then(50, () -> {
             m[0].moveTo(m[0].getX(), r.floor.getY() + 7, m[0].getZ(), 180, 0);
             lookAt(p, m[0]);
             r.staves.of(p.getUUID()).restore(slice("s4"), 4, true, 0);

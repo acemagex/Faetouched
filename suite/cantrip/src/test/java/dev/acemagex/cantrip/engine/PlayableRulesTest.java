@@ -535,6 +535,18 @@ class PlayableRulesTest {
     }
 
     @Test
+    void aPoolReachesOnlyWhoStandsOnTheGround() {
+        for (final String of : List.of("aimed_zone", "aimed_pool")) {
+            final F f = new F(of);
+            final Harness.Stand stands = f.mob("stands", 100), hovers = f.mob("hovers", 100);
+            hovers.pos = stands.pos.add(0, 0.5, 0);
+            f.cast(0);
+            f.h.run(20);
+            assertEquals(List.of(1.0, of.equals("aimed_zone") ? 1.0 : 0.0), List.of(stands.taken, hovers.taken), of);
+        }
+    }
+
+    @Test
     void aLineStrikesEachWhereItMeetsThem() {
         // 30 blocks long, through one at 5 and one at 9: what it lays lies at each of them, and it pushes from there, not from its end.
         final F f = new F("through");

@@ -272,7 +272,7 @@
     },
     {
       "name": "a-pool-lies-on-the-ground",
-      "says": "a pool lies on the ground under what its caster looks at, 4 blocks down at most; with none so near it is refused and costs nothing",
+      "says": "a pool lies on the ground under what its caster looks at, 4 blocks down at most; with none so near it is refused and costs nothing; it reaches who stands there, and nobody who hangs over it",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
     },
     {

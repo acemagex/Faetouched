@@ -73,6 +73,11 @@ record LivingCombatant(LivingEntity entity, World world) implements Combatant {
     }
 
     @Override
+    public boolean onGround() {
+        return Aim.stands(entity);
+    }
+
+    @Override
     public Vec3 middle() {
         return Aim.middle(entity);
     }
