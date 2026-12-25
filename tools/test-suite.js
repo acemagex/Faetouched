@@ -538,17 +538,24 @@ test('rule 8: a clean mod passes, a mod with nothing marked pays nothing, and ea
       'garden: world: garden_pest.pattern=swarm: marked twice',
       'garden: world: garden_pest.not a mark: not a field or field=value (or a path of fields, a.b.c or $defs.<name>.<field>, with or without =value)',
     ]);
-    // a const value is a valid mark (then reported only as unwatched and unbroken)
+    // a const value is a valid mark (then reported only as unwatched)
     assert.deepStrictEqual(p.filter((x) => /kind=pest/.test(x)), [
       'garden: world: garden_pest.kind=pest is marked, and no server row watches it (a "watches" entry in suite/garden/testing/*.json, or a test-world test)',
-      'garden: world: garden_pest.kind=pest is marked, and no fault in suite/garden/testing/world-faults.json breaks it',
     ]);
   } finally {
     fs.rmSync(f.root, { recursive: true, force: true });
   }
 });
 
-test('rule 8: a mark with no row, a mark with no fault, and rows or faults naming what is not marked fail (with controls)', () => {
+test('rule 8: a rows run starts with the mod\'s own rows file, faults or none; a fault run with those its faults use', () => {
+  const fault = [{ commands: 'live.json' }, { commands: 'world.json' }, { commands: 'live.json' }];
+  assert.deepStrictEqual(w.rowFiles({ commands: 'world.json' }, [], true), ['world.json']);
+  assert.deepStrictEqual(w.rowFiles({ commands: 'world.json' }, fault, true), ['world.json', 'live.json']);
+  assert.deepStrictEqual(w.rowFiles({ commands: 'world.json' }, fault.slice(0, 1), false), ['live.json']);
+  assert.deepStrictEqual(w.rowFiles({}, fault.slice(0, 1), true), ['live.json']);
+});
+
+test('rule 8: a mark with no row, and rows or faults naming what is not marked fail; a mark with no fault passes (with controls)', () => {
   const f = worldFixture();
   try {
     const rows = f.read('suite/garden/testing/host-commands.json');
@@ -568,10 +575,10 @@ test('rule 8: a mark with no row, a mark with no fault, and rows or faults namin
     f.put('tests/t9_flee.js', "TEST_WORLD_TESTS['T9'] = {\n  id: 'T9',\n  watches: ['garden_pest.pattern=hop'],\n  run: function (t) {}\n}\n");
     assert.deepStrictEqual(worldOf(f), ['suite: world: test world t9_flee.js: row T9 watches garden_pest.pattern=hop, which nothing marks (a schemas/kinds.json "world" list or a testing/behaviours.json)']);
     fs.rmSync(path.join(f.tests, 't9_flee.js'));
-    // no fault breaks speed
+    // no fault breaks speed: asked for no longer (the author, 2026-12-25)
     const set = f.read('suite/garden/testing/world-faults.json');
     f.put('suite/garden/testing/world-faults.json', { ...set, faults: set.faults.filter((x) => x.key !== 'garden_pest.speed') });
-    assert.deepStrictEqual(worldOf(f), ['garden: world: garden_pest.speed is marked, and no fault in suite/garden/testing/world-faults.json breaks it']);
+    assert.deepStrictEqual(worldOf(f), []);
     // a fault on a key not marked; a row watching a key not marked
     f.put('suite/garden/testing/world-faults.json', { ...set, faults: [...set.faults, { ...set.faults[0], name: 'extra', key: 'garden_pest.pattern=plain' }] });
     assert.deepStrictEqual(worldOf(f), ['garden: world: fault "extra": garden_pest.pattern=plain is not a key garden marks']);
@@ -951,13 +958,12 @@ test('rule 8, B-179: a path reaches a setting nested in a step, through $ref, ar
       'garden: world: garden_bed.steps.settings.wrap: "steps.settings.wrap" in bed.schema.json names 2 different settings (in $defs.sow, $defs.water): start the path at the one meant ($defs.<name>.wrap)',
       'garden: world: garden_bed.steps.settings.wrap=a: "steps.settings.wrap" in bed.schema.json names 2 different settings (in $defs.sow, $defs.water): start the path at the one meant ($defs.<name>.wrap)',
     ]);
-    // a path mark is a key like any other: unwatched and unbroken until a row and a fault name it
+    // a path mark is a key like any other: unwatched until a row names it
     delete schema.$defs.water.properties.wrap;
     f.put('suite/garden/schemas/bed.schema.json', schema);
     f.setMarks(['steps.settings.wrap']);
     assert.deepStrictEqual(worldOf(f), [
       'garden: world: garden_bed.steps.settings.wrap is marked, and no server row watches it (a "watches" entry in suite/garden/testing/*.json, or a test-world test)',
-      'garden: world: garden_bed.steps.settings.wrap is marked, and no fault in suite/garden/testing/world-faults.json breaks it',
     ]);
   } finally {
     fs.rmSync(f.root, { recursive: true, force: true });
@@ -1185,13 +1191,12 @@ test('rule 8, B-179: a behaviour with no data key is marked in testing/behaviour
     // behaviours.json is not a rows file
     assert.ok(!w.modRows(f.suite, 'garden', []).some((r) => r.file === 'behaviours.json'));
     const list = f.read('suite/garden/testing/behaviours.json').behaviours;
-    // a behaviour no row watches and no fault breaks
+    // a behaviour no row watches
     f.put('suite/garden/testing/behaviours.json', { behaviours: [...list, { name: 'plane', says: 'a plane takes a layer', file: 'garden/src/main/java/Bed.java' }] });
     assert.deepStrictEqual(worldOf(f), [
       'garden: world: garden/plane is marked, and no server row watches it (a "watches" entry in suite/garden/testing/*.json, or a test-world test)',
-      'garden: world: garden/plane is marked, and no fault in suite/garden/testing/world-faults.json breaks it',
     ]);
-    // a bad entry is reported once, and not again as unwatched and unbroken
+    // a bad entry is reported once, and not again as unwatched
     const at = (b) => `garden: world: suite/garden/testing/behaviours.json: ${b}`;
     for (const [entry, why] of [
       [{ name: 'Plane', says: 'x', file: 'garden/src/main/java/Bed.java' }, 'behaviour "Plane": needs a "name" of lower-case letters, digits and hyphens'],
@@ -1226,7 +1231,7 @@ test('rule 8, B-179: a fault on a test-world row needs the test, its watch and i
     withFault({ row: 'colision' });
     assert.deepStrictEqual(worldOf(f), [`${at}: "colision" is not a row of test H99 (no t.row('colision', ...) or check('colision', ...) in h99_garden_carve.js)`]);
     withFault({ test: '' });
-    assert.deepStrictEqual(worldOf(f), ['garden: world: suite/garden/testing/world-faults.json: fault 7: needs "test" as text', 'garden: world: garden/carved-collision is marked, and no fault in suite/garden/testing/world-faults.json breaks it']);
+    assert.deepStrictEqual(worldOf(f), ['garden: world: suite/garden/testing/world-faults.json: fault 7: needs "test" as text']);
     // the test does not watch the key (a second test watching it keeps the mark watched, so only this shows)
     f.put('tests/h97_other.js', "TEST_WORLD_TESTS['H97'] = {\n  id: 'H97',\n  watches: ['garden/chip-replay'],\n  run: function (t) { t.row('collision', 'pass') }\n}\n");
     withFault({ test: 'H97' });

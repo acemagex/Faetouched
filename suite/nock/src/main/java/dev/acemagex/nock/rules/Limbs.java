@@ -36,6 +36,15 @@ public record Limbs(List<Double> stiffness) {
         return new Limbs(List.of(out));
     }
 
+    /** The same wood grown closer to even: every part goes this share of the way to the limbs' mean stiffness, from 0, none of it, to 1, all of it. */
+    public Limbs evened(final double share) {
+        if (!(share >= 0 && share <= 1)) throw new IllegalArgumentException("limbs are evened by 0 to 1, not " + share);
+        double sum = 0;
+        for (final double s : stiffness) sum += s;
+        final double mean = sum / PARTS;
+        return new Limbs(stiffness.stream().map(s -> s + (mean - s) * share).toList());
+    }
+
     /** How freely a part bends. */
     private double gives(final int part) {
         return 1 / stiffness.get(part);
