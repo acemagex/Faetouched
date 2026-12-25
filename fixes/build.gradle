@@ -63,6 +63,8 @@ dependencies {
     testImplementation "maven.modrinth:lithostitched:${lithostitched_modrinth_version}"
     compileOnly "maven.modrinth:citadel:${citadel_modrinth_version}"
     compileOnly "maven.modrinth:dynamictrees:${dynamictrees_modrinth_version}"
+    // The tree previews' caches hold Dynamic Trees' own providers and are tested with them.
+    testImplementation "maven.modrinth:dynamictrees:${dynamictrees_modrinth_version}"
     // C2ME is a shell (its modules nested in META-INF/jars/): compile against its density function
     // compiler (c2me_opts_dfc, MIT) and base module. The OpenCL add-on (All Rights Reserved) is never on the
     // classpath: the fix only uses the compiler's own registry and interfaces (B-231).
