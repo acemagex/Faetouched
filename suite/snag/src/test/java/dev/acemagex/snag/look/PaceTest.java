@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -96,6 +100,38 @@ class PaceTest {
         }
         assertTrue(worked > 20 * 3 * MS / 2 && worked < 20 * 3 * MS * 11 / 10, worked + " ns of 60 ms at work");
         assertTrue(slept < worked / 5, slept + " ns of 60 ms or more asleep");
+    }
+
+    /** LWJGL comes with the game on the player's side alone. Without it the class loads all the same and answers "not known". */
+    @Test
+    void withoutLwjglHowLongAThreadRanIsNotKnown() throws ReflectiveOperationException {
+        final String name = Cycles.class.getName();
+        final ClassLoader bare = new ClassLoader(getClass().getClassLoader()) {
+            @Override
+            protected Class<?> loadClass(final String wanted, final boolean resolve) throws ClassNotFoundException {
+                if (wanted.startsWith("org.lwjgl.")) throw new ClassNotFoundException(wanted);
+                if (!wanted.equals(name)) return super.loadClass(wanted, resolve);
+                final Class<?> before = findLoadedClass(wanted);
+                if (before != null) return before;
+                try (InputStream in = getResourceAsStream(wanted.replace('.', '/') + ".class")) {
+                    final byte[] code = in.readAllBytes();
+                    return defineClass(wanted, code, 0, code.length);
+                } catch (final IOException e) {
+                    throw new ClassNotFoundException(wanted, e);
+                }
+            }
+        };
+        final Class<?> cycles = Class.forName(name, true, bare);
+        assertEquals(bare, cycles.getClassLoader());
+        final Method measure = cycles.getDeclaredMethod("measurePace");
+        final Method known = cycles.getDeclaredMethod("known");
+        final Method now = cycles.getDeclaredMethod("now");
+        final Constructor<?> make = cycles.getDeclaredConstructor();
+        for (final Method method : List.of(measure, known, now)) method.setAccessible(true);
+        make.setAccessible(true);
+        measure.invoke(null);
+        assertEquals(false, known.invoke(null));
+        assertEquals(0L, now.invoke(make.newInstance()));
     }
 
     /** What the drawing thread pays for each picture while Snag records. */
