@@ -1093,6 +1093,23 @@
         "knowledge/gameplay/processing/index.md"
       ]
     },
+    "knowledge/gameplay/professions/leaning-trees-drawn.md": {
+      "id": "knowledge/gameplay/professions/leaning-trees-drawn.md",
+      "title": "Leaning Trees, Drawn (Trial)",
+      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/felling-by-the-lean.md"
+      ],
+      "relates_to": [
+        "knowledge/lessons/client-drawing.md",
+        "suite/pollard/docs/index.md"
+      ]
+    },
     "knowledge/gameplay/professions/reusable-patterns.md": {
       "id": "knowledge/gameplay/professions/reusable-patterns.md",
       "title": "Reusable Profession Structural Patterns",
@@ -1120,7 +1137,7 @@
       "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1377,16 +1394,21 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
         "knowledge/gameplay/suite-roadmap/index.md",
-        "suite/handandhearth/docs/core.md"
+        "suite/handandhearth/docs/core.md",
+        "suite/handandhearth/docs/stack.md",
+        "suite/handandhearth/docs/surface.md",
+        "suite/handandhearth/docs/vessel.md",
+        "suite/handandhearth/docs/site.md",
+        "suite/handandhearth/docs/scripts-and-viewers.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -2049,6 +2071,23 @@
         "knowledge/lessons/archive/index.md"
       ]
     },
+    "knowledge/lessons/client-drawing.md": {
+      "id": "knowledge/lessons/client-drawing.md",
+      "title": "Lessons: Client Drawing & Hidden-Client Trials",
+      "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 1,
+      "covers": [
+        "suite/**/client/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ]
+    },
     "knowledge/lessons/gases-prototype.md": {
       "id": "knowledge/lessons/gases-prototype.md",
       "title": "Lessons: Gas Prototype Stubs & Controls",
@@ -2072,7 +2111,7 @@
       "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2109,7 +2148,8 @@
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
-        "prototypes/**/kubejs/**"
+        "prototypes/**/kubejs/**",
+        "suite/*/src/**/compat/kubejs/**"
       ],
       "depends_on": [],
       "relates_to": [
@@ -2181,6 +2221,27 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/rows-faults-and-clients.md": {
+      "id": "knowledge/lessons/rows-faults-and-clients.md",
+      "title": "Lessons: Server Rows, Planted Faults & Test Clients",
+      "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md",
+        "knowledge/guides/testing/headless-server.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {
@@ -2442,13 +2503,14 @@
       "summary": "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
         "reference/research/2026-12-23-performance-profile.md",
         "reference/research/2026-12-24-spark-and-thread-ranks.md",
+        "reference/research/2026-12-25-frame-limit-and-vsync.md",
         "knowledge/lessons/measuring.md"
       ]
     },
@@ -3100,7 +3162,7 @@
       "summary": "Free and open-source game-logic optimisation mod with many performance improvements.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "minecraft/config/lithium.properties"

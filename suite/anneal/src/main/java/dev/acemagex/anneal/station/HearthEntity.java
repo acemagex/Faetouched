@@ -1,6 +1,8 @@
 package dev.acemagex.anneal.station;
 
 import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Fire;
@@ -12,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** The forge hearth: its fire heats the piece in it, and the bellows drive the fire higher for a while. */
@@ -29,6 +32,8 @@ public final class HearthEntity extends StationEntity {
     }
 
     private Blaze blaze = Blaze.NONE;
+    /** The piece was hard as it was laid here, so it lies beside the fire to be tempered, and stays there also once it is soft again. */
+    private boolean beside;
 
     public HearthEntity(final BlockPos pos, final BlockState state) {
         super(AnnealBlocks.HEARTH.get(), pos, state);
@@ -44,10 +49,17 @@ public final class HearthEntity extends StationEntity {
         return fire().map(f -> f.extra(blaze, now())).orElse(0.0);
     }
 
-    /** In the fire; in still air when the hearth's fire file did not load. */
+    @Override
+    public void lay(final ItemStack piece) {
+        final PieceState state = piece.get(AnnealItems.PIECE_STATE.get());
+        beside = state != null && state.piece().quenched().hard();
+        super.lay(piece);
+    }
+
+    /** In the fire or beside it; in still air when the hearth's fire file did not load. */
     @Override
     protected Course course(final Metal metal, final Piece piece) {
-        return fire().map(f -> f.heating(metal, piece, blaze)).orElseGet(() -> metal.cooling(piece.degrees()));
+        return fire().map(f -> beside ? f.tempering(metal, piece) : f.heating(metal, piece, blaze)).orElseGet(() -> metal.cooling(piece.degrees()));
     }
 
     @Override
@@ -84,11 +96,13 @@ public final class HearthEntity extends StationEntity {
         super.saveAdditional(tag, registries);
         tag.putDouble("extra", blaze.extra());
         tag.putLong("pulled", blaze.at());
+        tag.putBoolean("beside", beside);
     }
 
     @Override
     protected void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         blaze = tag.contains("pulled") ? new Blaze(tag.getDouble("extra"), tag.getLong("pulled")) : Blaze.NONE;
+        beside = tag.getBoolean("beside");
     }
 }
