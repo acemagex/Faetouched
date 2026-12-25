@@ -1,6 +1,7 @@
 {
   "commands": "world.json",
-  "jvmProps": ["heddle.test=true"],
+  "jvmProps": ["heddle.test=true", "cotter.test=true", "effluvia.test=true"],
+  "with": { "world-effluvia.json": ["effluvia"] },
   "faults": [
     {
       "name": "Create asks and is told nothing",
@@ -96,7 +97,8 @@
       "row": "cotter-heddle",
       "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
       "from": "IFluidHandler.FluidAction.EXECUTE).accepted()",
-      "to": "IFluidHandler.FluidAction.EXECUTE).accepted() * 0"
+      "to": "IFluidHandler.FluidAction.EXECUTE).accepted() * 0",
+      "commands": "world-effluvia.json"
     },
     {
       "name": "the gas engine is only asked what it would take",
@@ -104,7 +106,8 @@
       "row": "cotter-heddle",
       "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
       "from": "IFluidHandler.FluidAction.EXECUTE)",
-      "to": "IFluidHandler.FluidAction.SIMULATE)"
+      "to": "IFluidHandler.FluidAction.SIMULATE)",
+      "commands": "world-effluvia.json"
     },
     {
       "name": "a machine tells nobody of a stack",

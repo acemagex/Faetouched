@@ -96,6 +96,16 @@ class StrokeTest {
         assertEquals(Optional.of(StrokeEnd.LOOKED_AWAY), after(s, miss, 107 + Stroke.AWAY).end());
     }
 
+    /** A surface's cell out of reach is known for a miss only once the step looks: the line seen again in that report makes up for it, as for a ray that hit nothing. */
+    @Test
+    void aCellOutOfReachIsASlipLikeAnyOther() {
+        final TraceStep.Sample far = TraceStep.Sample.on(1, 40);
+        assertEquals(Optional.empty(), TraceStep.nowhere(far.again(true)), "the line is seen again in the same report");
+        assertEquals(Optional.of(new TraceStep.Missed(1)), TraceStep.nowhere(far.again(false)));
+        assertEquals(Optional.of(new TraceStep.Missed(1)), TraceStep.nowhere(far), "the last of its report");
+        assertEquals(far.cell(), far.again(true).cell());
+    }
+
     /** Reports come two or three samples at a time, and late when the client or the line stutters. */
     @Test
     void aMissAfterALongSilenceIsStillOneSlip() {
