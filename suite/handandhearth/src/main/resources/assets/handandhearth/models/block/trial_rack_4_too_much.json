@@ -1,0 +1,7 @@
+{
+  "parent": "handandhearth:block/template_stack_4",
+  "textures": {
+    "top": "minecraft:block/coal_block",
+    "side": "minecraft:block/coal_block"
+  }
+}

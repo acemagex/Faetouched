@@ -33,6 +33,10 @@ final class Strict {
     /** A piece of the file left as it stands, for Heddle to read. */
     static final Codec<JsonElement> JSON = Codec.PASSTHROUGH.xmap(d -> d.convert(JsonOps.INSTANCE).getValue(), j -> new Dynamic<>(JsonOps.INSTANCE, j));
 
+    /** A colour as {@code #rrggbb}. */
+    static final Codec<Integer> COLOUR = Codec.STRING.comapFlatMap(s -> s.length() == 7 && s.charAt(0) == '#' && s.chars().skip(1).allMatch(c -> Character.digit(c, 16) >= 0 && c < 128)
+            ? DataResult.success(Integer.parseInt(s.substring(1), 16)) : DataResult.error(() -> "\"" + s + "\" is no colour (#rrggbb)"), c -> String.format(java.util.Locale.ROOT, "#%06x", c));
+
     private Strict() {
     }
 
