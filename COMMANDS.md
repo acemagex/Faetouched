@@ -283,7 +283,7 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | Command | What it does | Needs |
 |---|---|---|
 | `/flywheel_helpers` | Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority. | client, anyone |
-| `/flywheel_helpers flywheel\|higher\|none` | Changes it until the game closes: as Flywheel has it (every start), at a higher priority, or not used, so the drawing thread does their work. A trial against hitches over new land. Example: `/flywheel_helpers higher` | client, anyone |
+| `/flywheel_helpers flywheel\|higher\|none` | Changes it until the game closes: as Flywheel has it, at a higher priority (every start), or not used, so the drawing thread does their work. For comparing hitches over new land. Example: `/flywheel_helpers flywheel` | client, anyone |
 | `/gas <layers> [<gas>]` | Places a gas cloud of that many layers (steam when no gas is named) at your feet. Example: `/gas 8 steam` | op 2 |
 | `/gas debug [<section>]` | Prints the gas engine's state, a section at a time. | op 2 |
 | `/gas debug gas\|rule [<key>]` | Focuses the debug print on one gas or one rule. | op 2 |
@@ -361,6 +361,7 @@ Typed in PowerShell in the project folder, not in the game. Test servers and bui
 | `node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>` | Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once. |
 | `node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB>` | Keeps one server place for a program that isn't ours: test servers and builds go on in the other places as memory allows, a whole-computer turn waits until the minutes are over or its stop file appears. |
 | `node tools/jobs.js run <job>` | Runs a test job (suite-tests, fixes-tests, stint-mutants and others): on GitHub where its result has proven to match, else on this PC in the usual line, with GitHub beside it to compare. |
+| `node tools/jobs.js github <mod>` | Runs a suite mod's rows on GitHub's machines, then its planted faults, for the branch as pushed; prints what failed. Works from a cloud session too, and uses nothing of this PC. |
 | `node tools/jobs.js status` | Shows the line on this PC, GitHub's runs, how many compared pairs agree for each job, and whose result counts. |
 
 ## Old names
