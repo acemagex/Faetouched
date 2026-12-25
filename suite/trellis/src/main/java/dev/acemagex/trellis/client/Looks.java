@@ -52,8 +52,13 @@ final class Looks {
             final ResourceLocation drawn = dry ? file("plant", id, model, "_dry") : null;
             return drawn != null && has.test(drawn) ? new Look(drawn, false, false, -1, -1) : new Look(own, false, dry, -1, -1);
         }
-        final String name = stage < 2 ? "stage_" + stage : HEADS.get(Math.floorMod(place, HEADS.size())) + "_" + stage;
+        final String name = stage < 2 ? "stage_" + stage : HEADS.get(shape(place)) + "_" + stage;
         return new Look(Trellis.id(FOLDER + "/plant/placeholder/" + name), true, dry, leaf(place), head(place));
+    }
+
+    /** Which of {@link #HEADS} a species has. */
+    static int shape(final int place) {
+        return Math.floorMod(place, HEADS.size());
     }
 
     static Look weed(final Predicate<ResourceLocation> has, final String id, final String model, final int place, final int health) {
