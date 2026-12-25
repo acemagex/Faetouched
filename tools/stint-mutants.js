@@ -2,11 +2,11 @@
 // Stint's mechanic mutants (B-149; suite/stint/docs/api-sketch-0.2.md, section 9.2); 0.3.0's memory step and spike accuracy (B-151, api-sketch-0.3.md section 8): proves that the plain tests catch
 // each rule of the vein's mechanics that could break silently: set_props' placement (spacing, buried faces, the grid),
 // the web (its loop, its notches, its packed form), the beat's tally (once per beat, the wrong block, the share) and
-// the drive's staggered timings. The runner is tools/knack-mutants.js' (each mutant a copy of suite/ of its own, one
+// the drive's staggered timings. The runner is tools/knack-mutants.js' (each mutant alone in one copy of suite/, one
 // replacement that must occur exactly once, and a run of Stint's tests alone, which must fail in the test class the
 // mutant names; the clean copy runs first and must pass).
 //
-//   node tools/stint-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//   node tools/stint-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 //
 // About 30 s a mutant on this machine (Gradle without its daemon).
 
@@ -16,8 +16,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
 const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
-const { mainFolder } = require('./game-guard.js');
-const { SUITE_MODS } = require('./suite.js');
+const { compileJarArgs } = require('./suite.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'stint/src/main/java/dev/acemagex/stint/';
@@ -250,7 +250,7 @@ const MUTANTS = [
   { name: 'order: a block open only into a pocket flashes', file: JAVA + 'step/RecallStep.java',
     from: 'if (shell.on(m, d) && !full.test(m.relative(d))) {', to: 'if (!members.contains(m.relative(d)) && !full.test(m.relative(d))) {', expect: 'Vein08Test' },
   { name: 'order: a spike may stand in a pocket', file: JAVA + 'step/VeinFaces.java',
-    from: 'if (!exposed(m, full, pos, face) || !Shell.of(members).on(pos, face)) return', to: 'if (!exposed(m, full, pos, face)) return', expect: 'Vein08Test' },
+    from: 'if (!exposed(m, full, pos, face) || !shell.on(pos, face)) return', to: 'if (!exposed(m, full, pos, face)) return', expect: 'Vein08Test' },
   { name: 'order: the ideal places are not stretched to the vein', file: JAVA + 'step/Ideals.java',
     from: 'final Vec3 want = centre.add(d.x * half.x, d.y * half.y, d.z * half.z);', to: 'final Vec3 want = centre.add(d);', expect: 'Vein08Test' },
   { name: 'order: one place is given twice', file: JAVA + 'step/Ideals.java',
@@ -503,6 +503,38 @@ const MUTANTS = [
     from: "(i % 3 == 0 ? by.getX() : i % 3 == 1 ? by.getY() : by.getZ())", to: "0", expect: 'ChiselTest' },
   { name: '0.14.0 lift: a tracing forgets where it was moved from', file: JAVA + 'step/TraceStep.java',
     from: "lastAlong, Line.moved(lastAt, by),", to: "lastAlong, lastAt,", expect: 'ChiselTest' },
+  { name: '0.16.0 stroke: any player\'s report counts', file: JAVA + 'step/Stroke.java',
+    from: 'number == n && by.equals(who)', to: 'number == n', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: a second press counts', file: JAVA + 'step/Stroke.java',
+    from: 'number == n && by.equals(who)', to: 'by.equals(who)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: it goes on once ended', file: JAVA + 'step/Stroke.java',
+    from: 'end.isEmpty() && number', to: 'number', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: a tick too many', file: JAVA + 'step/Stroke.java',
+    from: 'now - s.at >= within', to: 'now - s.at > within', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: no time of its own', file: JAVA + 'step/Stroke.java',
+    from: 'if (now - s.at >= within) return', to: 'if (false) return', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: any slip is looking away', file: JAVA + 'step/Stroke.java',
+    from: 'now - since >= AWAY', to: 'now - since >= 0', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: off since the press', file: JAVA + 'step/Stroke.java',
+    from: 'off.orElse(now)', to: 'off.orElse(at)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: seeing the line again changes nothing', file: JAVA + 'step/Stroke.java',
+    from: 'new Heard(s.off(Optional.empty()), true)', to: 'new Heard(s, true)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: a miss counts as a sample', file: JAVA + 'step/Stroke.java',
+    from: 'new Heard(s.missed(now), false)', to: 'new Heard(s.missed(now), true)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: somebody is behind it after a restart', file: JAVA + 'step/Stroke.java',
+    from: '(by, number, at, off, end) -> new Stroke(by, number, at, off, end, false)', to: '(by, number, at, off, end) -> new Stroke(by, number, at, off, end, true)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: a moved piece forgets it', file: JAVA + 'step/TraceStep.java',
+    from: 'Line.moved(countedAt, by), stroke, surface', to: 'Line.moved(countedAt, by), Optional.empty(), surface', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: read without its time', file: JAVA + 'step/TraceStep.java',
+    from: 'if (!k.has("within")) throw', to: 'if (false) throw', expect: 'TraceDataTest' },
+  { name: '0.16.0 optional trace: every step looked at alone', file: JAVA + 'data/Readers.java',
+    from: 'if (to < steps.size() && steps.get(to - 1).optional()) continue;', to: '', expect: 'OptionalTraceTest' },
+  { name: '0.16.0 optional trace: looked for past the required step', file: JAVA + 'data/Readers.java',
+    from: 'if (to < steps.size() && steps.get(to - 1).optional()) continue;', to: 'if (to < steps.size()) continue;', expect: 'OptionalTraceTest' },
+  { name: '0.16.0 optional trace: beside a hammer', file: JAVA + 'data/Readers.java',
+    from: 'dev.acemagex.stint.step.ChiselStep.ID, dev.acemagex.stint.step.HammerStep.ID, dev', to: 'dev.acemagex.stint.step.ChiselStep.ID, dev', expect: 'OptionalTraceTest' },
+  { name: '0.16.0 optional trace: a finish along it', file: JAVA + 'data/Readers.java',
+    from: 'd.id().equals(along) && !d.optional()', to: 'd.id().equals(along)', expect: 'OptionalTraceTest' },
   { name: '0.14.0 lift: a cut that spreads stays behind', file: JAVA + 'step/ChiselStep.java',
     from: "s.at().add(by.getX(), by.getY(), by.getZ())", to: "s.at()", expect: 'ChiselTest' },
   { name: '0.17.0 others: a hammer strikes only Stint\'s own props', file: JAVA + 'data/Readers.java',
@@ -528,9 +560,13 @@ const MUTANTS = [
   { name: '0.17.0 surface: it is reached no farther than its middle', file: JAVA + 'step/TracePicks.java',
     from: "return Math.hypot(numbers.getOrDefault(TraceStep.WIDE, 0.0), numbers.getOrDefault(TraceStep.HIGH, 0.0)) / 2;", to: "return 0;", expect: 'SurfaceGridTest' },
   { name: '0.17.0 again: what is traced is lost to a second click', file: JAVA + 'step/TraceStep.java',
-    from: "if (again && untouched(ctx.state()))", to: "if (again)", expect: 'TraceAgainTest' },
+    from: "if (again && fresh(ctx.state()))", to: "if (again)", expect: 'TraceAgainTest' },
+  { name: '0.17.0 again: a stroke that is the only one loses its paths', file: JAVA + 'step/TraceStep.java',
+    from: "return state.stroke().isEmpty() && BitSet", to: "return BitSet", expect: 'TraceAgainTest' },
+  { name: '0.17.0 surface: the one stroke of a trace loses it', file: JAVA + 'step/TraceStep.java',
+    from: "countedAt, Optional.of(s), surface);", to: "countedAt, Optional.of(s), Optional.empty());", expect: 'SurfaceGridTest' },
   { name: '0.17.0 again: every source draws its paths anew', file: JAVA + 'step/TraceStep.java',
-    from: "if (again && untouched(ctx.state()))", to: "if (untouched(ctx.state()))", expect: 'TraceAgainTest' },
+    from: "if (again && fresh(ctx.state()))", to: "if (fresh(ctx.state()))", expect: 'TraceAgainTest' },
   { name: '0.17.0 numbers: a later state is told', file: JAVA + 'run/Views.java',
     from: "final Object state = value != null ?", to: "final Object state = s.value != null ? s.value : value != null ?", expect: 'StepNumbersTest' },
   { name: '0.17.0 numbers: a stored state is not read', file: JAVA + 'run/Views.java',
@@ -541,7 +577,7 @@ const MUTANTS = [
     from: "length / (tolerance / 2)", to: "length / tolerance", expect: 'SurfaceGridTest' },
 ];
 
-const USAGE = `usage: node tools/stint-mutants.js [--only <name prefix>] [--java <JDK folder>]
+const USAGE = `usage: node tools/stint-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 With no option, all ${MUTANTS.length} mutants run, about 30 s each.`;
 
 // An option it does not know stops it: --help once started the whole run (B-206).
@@ -550,30 +586,15 @@ function args() {
   if (a.includes('--help') || a.includes('-h')) return { help: true };
   const opts = {};
   for (let i = 0; i < a.length; i += 2) {
-    if (a[i] !== '--only' && a[i] !== '--java') throw new Error(`stint-mutants: unknown option ${a[i]}\n${USAGE}`);
+    if (!['--only', '--part', '--java'].includes(a[i])) throw new Error(`stint-mutants: unknown option ${a[i]}\n${USAGE}`);
     if (!a[i + 1] || a[i + 1].startsWith('--')) throw new Error(`stint-mutants: ${a[i]} needs a value\n${USAGE}`);
     opts[a[i].slice(2)] = a[i + 1];
   }
   return opts;
 }
 
-// -P<id>Jar for every optional mod a suite mod compiles against (Gradle evaluates every subproject, so Qualia's Jade and
-// EMI too): the installed jars, by mod ID in the main folder's reference/modlist.csv, as tools/suite.js does.
-function compileJarArgs() {
-  const main = mainFolder();
-  const csv = fs.readFileSync(path.join(main, 'reference', 'modlist.csv'), 'utf8').split(/\r?\n/);
-  const header = csv[0].split(',').map((h) => h.replace(/"/g, ''));
-  const col = (n) => header.indexOf(n);
-  const ids = [...new Set(SUITE_MODS.flatMap((m) => m.compileAgainst || []))];
-  return ids.map((id) => {
-    const row = csv.slice(1).map((l) => (l.match(/"([^"]*)"/g) || []).map((x) => x.slice(1, -1)))
-      .find((f) => (f[col('mod_ids')] || '').split(/[;, ]+/).includes(id) && f[col('enabled')] === 'True');
-    if (!row) throw new Error(`stint-mutants: ${id} is not an enabled mod in the main folder's modlist.csv`);
-    return `-P${id}Jar=${path.join(main, 'minecraft', 'mods', row[col('file')]).split(path.sep).join('/')}`;
-  });
-}
-
-function copySuite(dir, suite = path.join(ROOT, 'suite')) {
+function copySuite(dir) {
+  const suite = path.join(ROOT, 'suite');
   const spike = path.join(suite, 'spike');
   const skip = new Set(['build', '.gradle', 'run']);
   // build output sits at the suite's top or a mod's top; a Java package of the same name (Knack's run/) is copied
@@ -599,7 +620,7 @@ function main() {
     console.log(USAGE);
     return;
   }
-  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
   // none chosen would end in "OK, each of the 0 mutant(s)"
   if (!chosen.length) throw new Error(`stint-mutants: no mutant's name starts with "${opts.only}"`);
   const jdk = findJdk(opts.java);
@@ -611,26 +632,24 @@ function main() {
   let failed = 0;
   try {
     // the clean copy first: a mutant's failure means nothing if the tests fail without it
-    const clean = path.join(base, 'clean');
-    copySuite(clean);
-    const c = stintTests(jdk, clean, jars, [...new Set(chosen.map((m) => m.mod || 'stint'))]);
+    const dir = path.join(base, 'suite');
+    copySuite(dir); // once: an edit or a merge into the folder meanwhile reaches no mutant
+    const c = stintTests(jdk, dir, jars, [...new Set(chosen.map((m) => m.mod || 'stint'))]);
     if (c.status !== 0) {
       console.log(c.out.split(/\r?\n/).slice(-40).join('\n'));
       throw new Error('stint-mutants: the clean copy\'s tests fail; fix them first');
     }
     console.log('stint-mutants: the clean copy passes');
-    chosen.forEach((m, i) => {
-      const dir = path.join(base, `m${i}`);
-      copySuite(dir, clean); // not the folder again: a merge into it meanwhile would test code the clean run never saw
+    chosen.forEach((m) => {
       const file = path.join(dir, m.file);
       const text = fs.readFileSync(file, 'utf8');
       if (text.split(m.from).length !== 2) throw new Error(`stint-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
       fs.writeFileSync(file, text.split(m.from).join(m.to));
       const r = stintTests(jdk, dir, jars, [m.mod || 'stint']);
+      fs.writeFileSync(file, text); // the next one starts from the clean text, and Gradle builds only what changed
       const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
       if (!caught) failed++;
       console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.timedOut ? '; it ran past its time limit' : r.status === 0 ? '; every test passed' : ''})`);
-      fs.rmSync(dir, { recursive: true, force: true });
     });
   } finally {
     fs.rmSync(base, { recursive: true, force: true });

@@ -304,8 +304,28 @@ public final class Engine implements Stints, StintRecords {
     // ---- reading ---------------------------------------------------------------------------------------------------
 
     public RecordView view(final Rec r) {
-        return Views.of(r, sequenceOf(r), sessions.holders(r), dev.acemagex.stint.record.PropStore.all(r, ops()));
+        final SequenceFile seq = sequenceOf(r);
+        return Views.of(r, seq, sessions.holders(r), dev.acemagex.stint.record.PropStore.all(r, ops()), i -> stroke(r, seq, i));
     }
+
+    /** 0.16.0: the one stroke of a trace that has one. */
+    private Optional<dev.acemagex.stint.api.StrokeView> stroke(final Rec r, final SequenceFile seq, final int i) {
+        if (seq == null || r.released || i >= seq.steps().size()) return Optional.empty();
+        final StepDef d = seq.steps().get(i);
+        if (!(d.settings() instanceof dev.acemagex.stint.step.TraceStep.Settings t) || t.within().isEmpty()) return Optional.empty();
+        // state() gives a step its first state, and one that has a state has begun: a view must not begin it
+        if (!begun(r.steps.get(i))) return NOT_DRAWN;
+        try {
+            return Optional.of(((dev.acemagex.stint.step.TraceStep.State) state(r, i, d)).view());
+        } catch (final RuntimeException ex) {
+            // every path takes a view, a tick's deadlines and a reset among them: a state this version cannot read stops none
+            if (strokeLogged.add(r.identity().asKey())) LOG.error("Stint: the stroke of step {} of {} cannot be read: {}", d.id(), r.identity().asKey(), ex.toString());
+            return NOT_DRAWN;
+        }
+    }
+
+    private static final Optional<dev.acemagex.stint.api.StrokeView> NOT_DRAWN = Optional.of(new dev.acemagex.stint.api.StrokeView(OptionalLong.empty(), Optional.empty()));
+    private final Set<String> strokeLogged = new java.util.HashSet<>();
 
     /**
      * The sequence a record plays, or null when it no longer loads or has changed since the stint began (its steps' IDs
@@ -993,7 +1013,7 @@ public final class Engine implements Stints, StintRecords {
         type.begin(c);
     }
 
-    /** 0.9.0: a pending step's deadline set anew, {@code ticks} from now (a live mechanic's own length). */
+    /** 0.9.0: a pending step's deadline set anew, {@code ticks} from now (a live mechanic's own length; 0.16.0 any step's). */
     void deadlineIn(final Rec r, final int i, final long ticks) {
         final Rec.Step s = r.steps.get(i);
         final String key = r.identity().asKey();
