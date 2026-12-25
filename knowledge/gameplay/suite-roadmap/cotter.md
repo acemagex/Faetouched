@@ -4,7 +4,7 @@ summary: "Design of Cotter: grades carried through Create's machines, gas from i
 kind: proposal
 status: draft
 date: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 depends_on:
   - knowledge/gameplay/suite-roadmap/deferred-and-compat.md
 relates_to:
@@ -81,15 +81,15 @@ None of this patches Create.
 - **The numbers** sit in one data file, with today's values as the default.
 - **They move Effluvia's gases only.** The pack's gas scripts keep moving their own until the switch.
 
-Effluvia (`feat/effluvia-scripts`) offers `gasAt`, `layersAt`, `add` and `take`. Fans need three things more, which its engine can do inside, and Cotter asks its owner for them:
+Effluvia's `EffluviaApi` has a call for each thing a fan does. Cotter lists Effluvia as optional and names that api from `compat/effluvia/` alone, so Effluvia joins `SUITE_OPTIONAL` in `tools/suite.js` with this step.
 
-| Needed | Why |
-|---|---|
-| What a cell is: gas, open, let through, or blocked | `gasAt` answers null for a wall and for air |
-| Move so many layers into exactly this cell, with their grade | `add` spills to the sides |
-| Hold a cell until a time, and let it go | A current overrides rising and sinking |
+| Needed | Call | Why not the older ones |
+|---|---|---|
+| What a cell is: gas, open, let through, or blocked | `cellAt`, which gives a `GasCell`; `roomAt` says how many layers of a gas fit | `gasAt` answers null for a wall and for air |
+| Move so many layers into exactly this cell, with their grade | `move`, over any distance; it wakes what the gas's going frees | `add` spills to the sides |
+| Hold a cell for so many ticks, and let it go | `hold` and `release`. A hold that runs out lets the gas go on by itself, so a fan whose chunk unloads leaves nothing hanging | A current overrides rising and sinking |
 
-How a nozzle hands gas to a collector is still to be agreed with that owner. The kinetic gas vent stays a Multiblocked2 machine; one of our own (piece CC-2) is optional and no part of this design.
+**A nozzle hands gas to a collector** with `move` as well: with a collector at the target the gas goes into its tank, as far as its filter and the tank let it, and `move` says how much. To gas a collector is a blocked cell, so the nozzle tries its blocked outlets first, in turn, and then the open ones. A pipe's fill can't stand in for this: it goes past the filter. The kinetic gas vent stays a Multiblocked2 machine; one of our own (piece CC-2) is optional and no part of this design.
 
 ## Rules for patching Create
 
@@ -103,11 +103,11 @@ Create compiles from Maven (`maven.modrinth:LNytGWDc:UjX6dr61`, the same file as
 |---|---|---|
 | `0.1.0` | Create on the compile path, open pipe ends | Nothing |
 | `0.2.0` | The patching rules and their breaks, the five hooks | Nothing |
-| `0.3.0` | Fans and nozzles | Effluvia's scripts merged, and the three calls above |
+| `0.3.0` | Fans and nozzles | Nothing |
 
 - **Built pieces:** their tests are listed in [grades](../../../suite/cotter/docs/grades.md#tests) and [pipe ends](../../../suite/cotter/docs/pipe-ends.md#tests). GitHub's server jobs run the rows and the planted faults, since Create comes from Maven.
 - **Not shown by a row yet:** a crafting recipe in a running mixer, a basin whose tanks are full, and a restart of the server between two steps of an assembly. Plain tests hold the sums behind the last two.
-- **Fans and nozzles:** a plain test for every step, a row with a fan placed by a schematic, and a planted fault for each.
+- **Fans and nozzles:** a plain test for every step, and a row with a fan placed by a schematic.
 - **In the game:** Qualia's mark in EMI on a Create recipe that has a carry rule.
 
 ## Settled, and still a placeholder

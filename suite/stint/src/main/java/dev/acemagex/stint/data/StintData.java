@@ -8,6 +8,7 @@ import dev.acemagex.stint.data.Defs.StepDef;
 import dev.acemagex.stint.data.Defs.TargetFile;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,16 +31,26 @@ public final class StintData {
     private final Map<ResourceLocation, TargetFile> targets;
     private final Map<ResourceLocation, SequenceFile> sequences;
     private final List<String> refused;
+    private final List<TargetFile> asked;
 
     private StintData(final Map<ResourceLocation, TargetFile> targets, final Map<ResourceLocation, SequenceFile> sequences, final List<String> refused) {
         this.targets = Collections.unmodifiableMap(new TreeMap<>(targets));
         this.sequences = Collections.unmodifiableMap(new TreeMap<>(sequences));
         this.refused = List.copyOf(refused);
+        this.asked = this.targets.values().stream().sorted(Comparator.comparingInt((TargetFile t) -> t.pieces().asks()).reversed()).toList();
     }
 
-    /** Target files in ID order (the order a touch tries them in). */
+    /** Target files in ID order. */
     public Map<ResourceLocation, TargetFile> targets() {
         return targets;
+    }
+
+    /**
+     * Target files in the order a touch asks them (0.21.0): those that say more of their workpiece first ({@link Defs.PieceRule}),
+     * since one that takes every workpiece would leave them none, and of equal ones by ID, as all were before.
+     */
+    public List<TargetFile> asked() {
+        return asked;
     }
 
     public Map<ResourceLocation, SequenceFile> sequences() {
@@ -128,6 +139,12 @@ public final class StintData {
             if (s.finish().isPresent() && (t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone"))
                     || t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity")))) {
                 refused.add("target " + t.id() + ": its sequence " + s.id() + " has a \"finish\", which is for a target made of blocks, not " + t.spec().kind());
+                continue;
+            }
+            // 0.18.0: a flaw is hidden in blocks: a zone or an entity has no face to sound, and the step would never end
+            if (s.steps().stream().anyMatch(d -> d.typeId().equals(dev.acemagex.stint.step.SoundStep.ID)) && (t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone"))
+                    || t.spec().kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity")))) {
+                refused.add("target " + t.id() + ": its sequence " + s.id() + " has a stint:sound step, which is for a target made of blocks, not " + t.spec().kind());
                 continue;
             }
             if (t.ore()) {

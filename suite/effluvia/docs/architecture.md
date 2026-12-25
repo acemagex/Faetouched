@@ -3,7 +3,7 @@ title: "Effluvia Architecture"
 summary: "The service that runs the gas, the cloud block and its face hiding, the cells the engine reads and writes, wakes, and each chunk's saved gas table."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/**
 relates_to:
@@ -17,8 +17,8 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 
 | Package | Holds |
 |---|---|
-| `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, `collector`, `blankFilter` and `imprintedFilter` make the [gear](gear.md), and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file |
-| `compat/kubejs/` | The object `Effluvia` in server scripts, with those four; its [typings](../typings/effluvia.d.ts) |
+| `api/` | `EffluviaApi`: `cloud(rising, tint, light)` makes a cloud block for a pack script to register, `collector`, `blankFilter` and `imprintedFilter` make the [gear](gear.md), and `gasAt`, `layersAt`, `add` and `take` work on the gas in the world, by the id of its file. For fans, nozzles and vents: `cellAt` says what a cell is (`GasCell`), `roomAt` how much fits, `move` puts gas into exactly one cell or a collector, `hold` and `release` keep it in place, `gasOf` names the gas of a tank's fluid, `rises` says which way it goes |
+| `compat/kubejs/` | The object `Effluvia` in server scripts: the same calls on gas, with nothing but numbers and strings; its [typings](../typings/effluvia.d.ts) |
 | `compat/qualia/` | Qualia's [values of gas](values.md), loaded only with Qualia |
 | `compat/jade/`, `compat/emi/`, `guide/` | The [lines and pages](viewers.md) of Jade and EMI, loaded only with those mods, and what the pages say |
 | `cloud/` | The block, its face hiding (`CloudFaces`), the wakes it gives (`Wakes`) and whom it tells of who is inside (`Insides`) |
@@ -30,13 +30,28 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 | `client/` | The translucent layer and the tint of every registered cloud block, and the collector's screen |
 | `test/` | Test clouds and `/effluvia test ...`, only under `-Deffluvia.test=true` |
 
+## Moving Gas from Another Mod
+
+One step of a fan or nozzle, from one cell to the next. `level` is a `ServerLevel`, `from` and `to` are `BlockPos`:
+
+```java
+final GasCell cell = EffluviaApi.cellAt(level, from);
+if (cell.kind() == GasCell.Kind.GAS && EffluviaApi.move(level, from, to, cell.layers()) > 0) {
+    EffluviaApi.hold(level, to, ticks);
+}
+```
+
+- **`move`** returns the layers that moved, 0 to 8. What has no room stays at `from`. The way between the two cells is not looked at, so check it with `cellAt`: `OPEN` and `THROUGH` let gas by, `BLOCKED` doesn't.
+- **`hold`** keeps gas from rising or sinking out of the current. Hold a little longer than the time to the next step; the gas goes on by itself when the hold runs out.
+- **`roomAt`, `add` and `rises`** take the ID of a gas and throw `IllegalArgumentException` for one that Effluvia does not run. Every call throws `IllegalStateException` before Effluvia has loaded.
+
 ## The Service
 
 `GasService` holds one `GasLevel` for each level and hands the engine the world:
 
 | Event | What it does |
 |---|---|
-| End of the server tick | Takes up a new data load, sorts the chunks, ticks the engine, then sensors and detectors, writes the table of each chunk whose waiting cells or values changed |
+| End of the server tick | Takes up a new data load, sorts the chunks, lets go of what was held until now, ticks the engine, then sensors and detectors, writes the table of each chunk whose waiting cells or values changed |
 | Start of the server tick, server stopping | Writes those tables again: players' packets come in between two ticks |
 | Chunk loaded, unloaded | Puts the cells of its table back to wait, and the values back on its clouds, reading no other chunk; lets go of all that waits there |
 | Block broken by a player, or placed by an entity | Wakes all gas whose next move could differ, also gas that does not touch the block |

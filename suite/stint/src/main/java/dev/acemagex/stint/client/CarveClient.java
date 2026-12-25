@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -78,6 +79,8 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
     /** What this client knows of one open carve step. */
     private static final class Open {
         ClientRecord record;
+        /** The step's ID: a record's client half is told of every carve step it has. */
+        String step;
         int res;
         BlockPos origin;
         List<int[]> boxes = List.of();
@@ -105,6 +108,8 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
     private final CarveFrames frames = new CarveFrames();
     private String held;
     private int size = 1;
+    /** Hears the chip's new name when the player changes it (0.22.0: it stands beside the work). */
+    Consumer<Component> chipped = name -> { };
     private Vec3 lastEye;
     private Vec3 lastLook;
 
@@ -173,13 +178,15 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         final String key = q.record().identity().asKey();
         final ClientStep step = q.step();
         if (step.state() != StepState.PENDING || step.shown().isEmpty()) {
-            close(key);
+            final Open other = open.get(key);
+            if (other != null && other.step.equals(step.id())) close(key);
             return;
         }
         final Minecraft mc = Minecraft.getInstance();
         final CompoundTag t = step.shown().get();
         final Open o = open.computeIfAbsent(key, k -> new Open());
         o.record = q.record();
+        o.step = step.id();
         o.mine = mc.player != null && q.record().holders().contains(mc.player.getUUID());
         o.res = t.getInt("res");
         o.removed = t.getLong("removed");
@@ -538,7 +545,7 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         // at a piece of real blocks the sizes are 1 to 3: no plane there
         final int sizes = blocks ? 3 : PLANE;
         size = Math.floorMod(Math.min(size, sizes) - 1 + (e.getScrollDeltaY() > 0 ? 1 : -1), sizes) + 1;
-        mc.player.displayClientMessage(size == PLANE ? Component.translatable("stint.carve.plane") : Component.translatable("stint.carve.size", size, size, size), true);
+        chipped.accept(size == PLANE ? Component.translatable("stint.carve.plane") : Component.translatable("stint.carve.size", size, size, size));
     }
 
     /** Test and diagnosis: what this client holds of a record's carve step ("none" when nothing). */
