@@ -30,11 +30,13 @@ const { spawn, spawnSync } = require('child_process');
 const twin = require('./github-twin.js');
 const { GAVE_UP } = require('./headless-slots.js');
 const { parsePart } = require('./parts.js');
+const { isLimited, limitText } = require('./gh-limit.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRATCH = path.join(os.homedir(), 'faetouched-headless');
 const NO_RESULT = 3; // the job began, or tried to, and gave no verdict
 const FULL_MINUTES = 60; // the longest wait for GitHub's machines before this PC takes the job
+const ASK_MINUTES = 5; // between two questions to a full GitHub
 const LONG_MINUTES = 240; // the same for `github`, which has no other place to go
 const SOON = /try again/; // what tools/github-twin.js says when GitHub is only busy
 const THERE = /has its twin already/;
@@ -78,7 +80,7 @@ function route({ job, where, github, evidence, githubDecides, commit }) {
   if (JOBS[job].notOnGithub) why.push(`GitHub never runs it: ${JOBS[job].notOnGithub}`);
   else if (has) why.push('GitHub has run this commit already, or is at it');
   else if (github) why.push(`GitHub can't take it now: ${github}`);
-  if (!JOBS[job].notOnGithub && mayDecide && where !== 'pc' && (there || has || SOON.test(github))) {
+  if (!JOBS[job].notOnGithub && mayDecide && where !== 'pc' && (there || has || SOON.test(github) || isLimited(github))) {
     return { counts: 'github', beside: false, why: [`GitHub's results count for this job (${evidence.why})`, ...why] };
   }
   why.unshift(where === 'pc' ? 'this PC was asked for' : mayDecide ? 'GitHub can\'t run it: this PC does' : `this PC's result counts (${spot ? 'one commit in sixteen runs in both places, to see that they still agree' : decides ? evidence.why : 'the switch in tools/jobs.json is off for this kind'})`);
@@ -169,17 +171,22 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function viaGithub(opts, github, sleep, log, fullMinutes = FULL_MINUTES) {
   for (const again of [false, true]) {
     let after = null;
-    for (let waited = 0; after === null; waited += 2) {
+    for (let waited = 0; after === null; waited += ASK_MINUTES) {
       try {
         after = github.start({ ...opts, again });
       } catch (e) {
         if (THERE.test(e.message)) after = 0; // that run's result is as good
-        else if (!SOON.test(e.message) || waited >= fullMinutes) {
+        else if (isLimited(e.message) && waited < fullMinutes) {
+          const ms = github.limitMs();
+          log(`jobs: ${limitText(ms)}`);
+          await sleep(ms);
+          waited += ms / 60000 - ASK_MINUTES; // what it really was
+        } else if (!SOON.test(e.message) || waited >= fullMinutes) {
           log(`jobs: GitHub: ${e.message}`);
           return null;
         } else {
           if (!waited) log(`jobs: GitHub is busy, waiting up to ${fullMinutes} minutes: ${e.message}`);
-          await sleep(120000);
+          await sleep(ASK_MINUTES * 60000);
         }
       }
     }
