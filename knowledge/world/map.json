@@ -2503,13 +2503,14 @@
       "summary": "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
         "reference/research/2026-12-23-performance-profile.md",
         "reference/research/2026-12-24-spark-and-thread-ranks.md",
+        "reference/research/2026-12-25-frame-limit-and-vsync.md",
         "knowledge/lessons/measuring.md"
       ]
     },
