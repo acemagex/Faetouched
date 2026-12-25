@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "steps": [
+    {
+      "id": "mark",
+      "type": "stint:mark"
+    },
+    {
+      "id": "line",
+      "type": "stint:trace",
+      "settings": {
+        "path": {
+          "type": "stint:points",
+          "paths": [
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ]
+          ]
+        },
+        "stroke": {
+          "within": 20,
+          "strokes": 2
+        }
+      }
+    }
+  ]
+}
