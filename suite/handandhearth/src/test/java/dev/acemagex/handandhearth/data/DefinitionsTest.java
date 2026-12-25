@@ -1,6 +1,7 @@
 package dev.acemagex.handandhearth.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
@@ -42,7 +43,7 @@ class DefinitionsTest {
     /** A station with one of each, and a process that uses each. */
     private static final String FULL = """
             {
-              "format": 1, "clock": "day",
+              "format": 1, "machines": false, "clock": "day",
               "readings": { "sun": { "is": { "type": "light" }, "only": "day" }, "rain": { "is": 0, "away": 0.5 } },
               "pools": { "leaves": { "holds": 10 }, "fuel": { "holds": 8.125, "drains": 0.001, "fills": [{ "item": "#test:logs", "gives": 0.5 }, { "item": "lava", "gives": 8, "leaves": "bucket" }] } },
               "levels": { "heat": { "starts": -5, "rises": 2, "falls": 0, "towards": [{ "to": "sun", "when": { "fuel": "any", "rain": "none" } }, { "to": 20 }] } }
@@ -98,6 +99,7 @@ class DefinitionsTest {
         assertEquals(List.of(), read.errors);
         assertEquals(List.of(), read.warnings);
         assertEquals(7, read.data().stations().size());
+        assertTrue(read.data().stations().values().stream().allMatch(StationFile::machines));
         assertEquals(12, read.data().processes().size());
     }
 
@@ -107,6 +109,7 @@ class DefinitionsTest {
         assertEquals(List.of(), read.errors);
         final StationFile<String> s = read.data().stations().get(STATION);
         assertEquals(TimeClock.DAY, s.clock());
+        assertFalse(s.machines());
         assertEquals(Reading.Only.DAY, s.station().readings().get("sun").only());
         assertTrue(s.station().readings().get("sun").away().isEmpty());
         assertEquals(500, s.station().readings().get("rain").away().orElseThrow());
@@ -195,7 +198,7 @@ class DefinitionsTest {
         final Codec<Definitions<String>> codec = Definitions.codec(Codec.STRING);
         final Definitions<String> sent = codec.parse(ops, codec.encodeStart(ops, data).getOrThrow()).getOrThrow();
         assertEquals(data.stations().keySet(), sent.stations().keySet());
-        data.stations().forEach((id, s) -> assertEquals(new StationFile<>(s.clock(), s.station(), s.fills(), s.handles(), Map.of(), Optional.empty()), sent.stations().get(id)));
+        data.stations().forEach((id, s) -> assertEquals(new StationFile<>(s.clock(), s.station(), s.fills(), s.handles(), s.machines(), Map.of(), Optional.empty()), sent.stations().get(id)));
         assertEquals(data.processes().keySet(), sent.processes().keySet());
         data.processes().forEach((id, p) -> {
             final ProcessFile<String> got = sent.processes().get(id);
@@ -439,6 +442,7 @@ class DefinitionsTest {
         station("\"format\": 1,", "", "format");
         station("\"format\": 1,", "\"format\": 2,", "format");
         station("\"clock\"", "\"clocks\"", "unknown key \"clocks\"");
+        station("\"machines\": false", "\"machines\": \"none\"", "machines: Not a boolean");
         station("\"day\",\n", "\"week\",\n", "clock: ");
         station("\"only\": \"day\"", "\"only\": \"noon\"", "readings: sun: only: \"noon\" is not one of day, night");
         station("\"is\": 0, ", "", "readings: rain: \"is\" is missing");

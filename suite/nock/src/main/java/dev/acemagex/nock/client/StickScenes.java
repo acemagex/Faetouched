@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * Hands Heddle what can be picked on the bows close to the player: the string to hold and, while nobody draws, the eight parts
+ * Hands Heddle what can be picked on the bows close to the player: the string to hold and, while nobody has a hand on it, the eight parts
  * to scrape. A scene is made again only when its bow changed; far from any bow there is none, and nothing is done.
  */
 final class StickScenes {
@@ -43,7 +43,7 @@ final class StickScenes {
     private static final double ROUND = 1.6 * PIXEL;
 
     /** What a scene was made from. */
-    private record Shown(StickEntity stick, Bow bow, boolean drawn, Direction facing) { }
+    private record Shown(StickEntity stick, Bow bow, boolean busy, Direction facing) { }
 
     private static final Map<TargetIdentity, Shown> SHOWN = new HashMap<>();
 
@@ -70,7 +70,7 @@ final class StickScenes {
             if (!near(stick) || stick.bow().isEmpty()) {
                 SHOWN.remove(e.getKey());
                 HeddleClientApi.scenes().remove(StickPicks.SCENE, e.getKey());
-            } else if (!stick.bow().get().equals(s.bow()) || stick.pull().isPresent() != s.drawn() || stick.facing() != s.facing()
+            } else if (!stick.bow().get().equals(s.bow()) || stick.busy() != s.busy() || stick.facing() != s.facing()
                     || HeddleClientApi.scenes().get(StickPicks.SCENE, e.getKey()).isEmpty()) {
                 show(stick);
             }
@@ -88,7 +88,7 @@ final class StickScenes {
 
     private static void show(final StickEntity stick) {
         final Bow bow = stick.bow().orElseThrow();
-        final boolean drawn = stick.pull().isPresent();
+        final boolean busy = stick.busy();
         final BlockPos foot = stick.getBlockPos();
         final Direction facing = stick.facing();
         // a top face has the world's axes, its middle at the block's
@@ -96,7 +96,7 @@ final class StickScenes {
         final List<PickVolume> picks = new ArrayList<>();
         picks.add(new PickVolume(StickPicks.STRING, at, pose(facing, 0, -StickFrame.TOP / 2, 0), new PickShape.Box(STRING), PickInput.hold(PickButton.USE)));
         picks.add(new PickVolume(StickPicks.LIMBS, at, pose(facing, 0, 0, 0), new PickShape.Box(LIMBS), PickInput.hold(PickButton.USE)));
-        if (!drawn) {
+        if (!busy) {
             for (int part = 0; part < Limbs.PARTS; part++) {
                 final StickFrame.Place p = StickFrame.part(bow.limbs(), part, bow.draw(Figures.PLACEHOLDER));
                 final AABB box = new AABB(-p.length() / 2, -ROUND, -ROUND, p.length() / 2, ROUND, ROUND);
@@ -105,7 +105,7 @@ final class StickScenes {
         }
         final TargetIdentity target = target(stick);
         HeddleClientApi.scenes().put(StickPicks.SCENE, Scene.of(target).withPicks(picks));
-        SHOWN.put(target, new Shown(stick, bow, drawn, facing));
+        SHOWN.put(target, new Shown(stick, bow, busy, facing));
     }
 
     /** A place of the bow's frame as a pose on the top of the stick's foot. */

@@ -191,7 +191,7 @@ const SUITE_MODS = [
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
     notInstalled: 'being built: only a command fells a tree yet' },
   // Nock (CR-19a, 0.1.0: the tillering stick). Held out of the game until its first pass is written for the author.
-  { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its tillering stick first' },
+  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its tillering stick first' },
   // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
   // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but
