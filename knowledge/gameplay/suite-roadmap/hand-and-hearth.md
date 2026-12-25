@@ -1,6 +1,6 @@
 ---
 title: Hand and Hearth (Planned Phase 3b/4 Mod)
-summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.
+summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and stack built, hosts planned, Tailor first client, hand stations.
 kind: proposal
 status: draft
 updated: 2026-12-23
@@ -8,6 +8,7 @@ depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
   - suite/handandhearth/docs/core.md
+  - suite/handandhearth/docs/stack.md
 relates_to:
   - knowledge/gameplay/factories.md
   - knowledge/gameplay/textiles.md
@@ -17,7 +18,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core and its data files ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page; no block exists yet.
+**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files and the layered stack ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page.
 
 ## Capability Boundaries
 
@@ -34,7 +35,7 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
   - `live`: asks for a Heddle [chunk hold](../../../suite/heddle/docs/chunk-holds.md) while running so live gas flow/venting simulates continuously (flax retting emitting `bog_miasma`, fae clams feeding on gas).
   - `frozen`: past the server's cap (`[chunk_holds]` in `heddle-server.toml`), it pauses while its chunk is unloaded, goes on while somebody is near, and tells the player why.
 - **Four generic host block kinds:**
-  1. **Layered stack:** Real per-layer collision/visual height (1–8 layers), shear/tool harvesting, direct machine handoff (Tailor fibre layers, Carpenter seasoning stacks, Alchemy salt pans).
+  1. **Layered stack ([built](../../../suite/handandhearth/docs/stack.md)):** Real per-layer collision/visual height (1–8 layers), shear/tool harvesting, direct machine handoff (Tailor fibre layers, Carpenter seasoning stacks, Alchemy salt pans).
   2. **Slotted surface:** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
   3. **Vessel:** Sealed or watched containers tracking heat/contents/colour stages over time (flax retting vat, cementation chest, Alchemy Great Work 4-colour vessel, Carpenter casks/vats).
   4. **Process site:** World-placed interactive stations and anchor blocks (underwater fae clam host, hand spinning wheel, annealing bed, quench trough, grindstone, drawing circle).

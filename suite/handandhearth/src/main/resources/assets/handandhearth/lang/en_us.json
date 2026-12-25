@@ -1,5 +1,17 @@
 {
+  "block.handandhearth.trial_heap": "Trial Heap",
+  "block.handandhearth.trial_rack": "Trial Rack",
   "handandhearth.command.list": "%s station(s), %s process(es), %s file(s) refused",
   "handandhearth.command.list.none": "nothing",
-  "handandhearth.command.list.station": "%s, by the %s clock: %s"
+  "handandhearth.command.list.station": "%s, by the %s clock: %s",
+  "handandhearth.command.look.empty": "Nothing lies on it",
+  "handandhearth.command.look.layer": "Layer %s: %s, %s at %s: %s",
+  "handandhearth.command.look.lies": "Layer %s: %s, which only lies there",
+  "handandhearth.command.look.nothing": "You are not looking at a stack",
+  "handandhearth.command.trial": "Three racks: one empty, one with a younger hide on a finished one, and one whose hide cracks within ten seconds. String makes a heap on the ground, and the shears cut it",
+  "handandhearth.command.trial.no_room": "The three racks need free ground two blocks ahead of you",
+  "handandhearth.piece.half_worked": "Half worked",
+  "handandhearth.stack.needs_tool": "This does not come off by hand",
+  "handandhearth.stack.not_here": "This was begun at another kind of station",
+  "handandhearth.stack.not_yet": "It cannot be taken yet"
 }

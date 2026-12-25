@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "at": [
+    "handandhearth:trial_heap"
+  ],
+  "takes": "minecraft:string",
+  "stages": [
+    {
+      "name": "lying",
+      "lift": {
+        "right": {
+          "item": "minecraft:string"
+        }
+      }
+    }
+  ]
+}
