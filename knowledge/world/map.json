@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
-  "doc_count": 341,
-  "total_kb": 2204.5,
+  "doc_count": 343,
+  "total_kb": 2217.9,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -2721,8 +2721,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8096,
-      "kb": 7.9,
+      "bytes": 8563,
+      "kb": 8.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2802,7 +2802,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2723,
+      "bytes": 2794,
       "kb": 2.7,
       "depth": 1,
       "covers": [],
@@ -2818,6 +2818,7 @@
         "knowledge/lessons/gases-prototype.md",
         "knowledge/lessons/knowledge.md",
         "knowledge/lessons/kubejs.md",
+        "knowledge/lessons/measuring.md",
         "knowledge/lessons/node-tools.md",
         "knowledge/lessons/pack.md",
         "knowledge/lessons/powershell.md",
@@ -2834,8 +2835,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6398,
-      "kb": 6.2,
+      "bytes": 6642,
+      "kb": 6.5,
       "depth": 1,
       "covers": [
         "knowledge/**",
@@ -2872,6 +2873,29 @@
       "used_by": [],
       "related_by": [
         "knowledge/lessons/gases-prototype.md"
+      ]
+    },
+    "knowledge/lessons/measuring.md": {
+      "id": "knowledge/lessons/measuring.md",
+      "title": "Lessons: Measuring Smoothness",
+      "summary": "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 8073,
+      "kb": 7.9,
+      "depth": 1,
+      "covers": [
+        "prototypes/performance/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/hitches.md"
       ]
     },
     "knowledge/lessons/node-tools.md": {
@@ -2942,8 +2966,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11960,
-      "kb": 11.7,
+      "bytes": 12075,
+      "kb": 11.8,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2980,6 +3004,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/guides/testing/headless-server.md",
+        "knowledge/lessons/measuring.md",
         "knowledge/maintainer/delegation-and-briefs.md"
       ]
     },
@@ -3266,6 +3291,26 @@
         "knowledge/maintainer/knowledge-tools.md"
       ]
     },
+    "knowledge/technical/hitches.md": {
+      "id": "knowledge/technical/hitches.md",
+      "title": "What Makes the Pack Hitch",
+      "summary": "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 4441,
+      "kb": 4.3,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "reference/research/2026-12-23-performance-profile.md",
+        "reference/research/2026-12-24-spark-and-thread-ranks.md",
+        "knowledge/lessons/measuring.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/technical/index.md": {
       "id": "knowledge/technical/index.md",
       "title": "Technical Reference",
@@ -3273,8 +3318,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1266,
-      "kb": 1.2,
+      "bytes": 1430,
+      "kb": 1.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4098,8 +4143,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3723,
-      "kb": 3.6,
+      "bytes": 3839,
+      "kb": 3.7,
       "depth": 3,
       "covers": [],
       "depends_on": [],

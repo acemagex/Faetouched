@@ -1,0 +1,118 @@
+# Measuring how smoothly the pack runs
+
+Scripts that start a scratch copy of the game with a small measuring mod, put it through named scenes, and turn what it recorded into tables. They read the author's game and never write into it. The results of 2026-12-23 are in [the report](../../reference/research/2026-12-23-performance-profile.md).
+
+## Files
+
+| File | What it does |
+|---|---|
+| `probe/` | Two small mods. `perfrecord` is the recorder: every frame and tick as a row of times, the stack of the render or server thread while it is late, heap, collections and processor use once a second. `perfdrive` follows the lines of `probe.txt` and is only for scripted runs. |
+| `build-probe.js` | Compiles both, against the game classes Gradle leaves in the main checkout and Prism's libraries. |
+| `run.js` | Copies the game, starts the clients one after another, keeps the results. Its options are at the top of the file. |
+| `scenes/*.txt` | What a run does. `prepare.txt` makes the test world once; the others start from a fresh copy of it. |
+| `scenes/make-switch.js` | Writes the four `switch-*.txt` scenes, balanced. |
+| `scenes/make-spark.js` | Writes `spark.txt`, `spark-mid.txt` and `spark-full.txt`: spark's background profiler on and off, on a quiet computer, beside 8 and 12 busy threads, and beside a full load. |
+| `scenes/make-priorities.js` | Writes `priorities.txt` and `priorities-back.txt`: five states of the game's thread priorities, there and in the opposite order. |
+| `scenes/make-cross.js` | Writes `cross.txt`: spark's profiler and Flywheel's low helpers, both, one or neither. |
+| `scenes/make-commands.js` | Writes the Create base, the creatures and the gas hall as command files. |
+| `analyze.js` | Tables of frames and ticks, hitches a minute with their causes, sampled stacks, times by name, the longest frames. |
+| `conditions.js` | How the computer stood during each part of a run, whether that part counts, whether two runs may be compared, and whether a run may start now. |
+| `starved.js` | Whether the late thread was running, blocked, or ready without a processor. |
+| `threads.js` | Which kinds of thread took the processor, phase by phase. |
+| `alternate.js` | Two states that take turns within one run (scenes with `repeat`), with the range of the difference. |
+| `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. With `--ticks` the world's long ticks instead. |
+| `pieces.js` | Every piece of a run by itself, with the share of its time inside late frames. For broken rounds, and for a game that stands still. |
+| `asked.js` | Which code made the world wait for land that wasn't finished, over any number of runs. |
+| `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. It also lays the stops of the whole game that Snag counted beside Java's own log. |
+| `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
+| `find.js` | Where a class, a method or a mod stands in the stacks of late frames and ticks, over all runs at once. |
+| `stops.js` | Every kind of stop of the whole game by phase: how many a second, how long, their share of the time. From Java's own log. |
+| `stopped.js` | How much of the late frames and ticks lies inside such stops. The recorder's stacks can't show that: it stands still too. |
+| `safepoints.js` | Reads the stops from a run's log and lays them on the recorder's clock, for `stopped.js` and `snag.js`. |
+| `costs.js` | The tables of Snag's `/snag costs` from several runs side by side, by place. |
+| `programs.js` | Which other programs took processors in one phase of a run. |
+| `others.js` | Names any other program that holds more than 2 GB or draws with more than 20% of the graphics card. No run starts beside one, and a run ends when one opens. |
+| `beside.js` | How busy the computer is while somebody plays: a light count from outside, with nothing added to the game. |
+| `pollers.js` | Makes the load of sessions waiting in the queue on purpose, for a pair with and without it. |
+| `load.js` | Keeps a chosen number of threads busy beside a run, while the scene says so. |
+| `ballast.js` | Holds memory, to see what the game does when Windows has little left. |
+| `JfrReport.java` | Shares of a flight recording by mod: processor, memory, world generation. |
+| `startup.js` | The start of the game and of a world, from a log. |
+| `owner.js` | Whose code a line of a stack is. |
+
+## Steps
+
+Everything is run from the repository's root. `<work>` is a folder outside the game with about 5 GB free, given with `--work` or in `FAETOUCHED_PERF`.
+
+```bash
+node prototypes/performance/run.js copy                      # the game as it is now, into <work>
+node prototypes/performance/build-probe.js
+node prototypes/performance/scenes/make-commands.js
+node prototypes/performance/run.js prepare prototypes/performance/scenes/prepare.txt --minutes 24 --quiet 0 --keep perf_base=base
+grep PLACE <work>/runs/prepare/latest.log                    # where the forest is, for --set FOREST="x y z"
+```
+
+Timed runs go in a turn of the whole computer, three of each, only one thing different between two sets:
+
+```bash
+node tools/headless-test.js whole --what "..." --minutes 28 --wait 240 -- node prototypes/performance/run.js \
+  fly-a1 prototypes/performance/scenes/flight.txt --world base + fly-b1 prototypes/performance/scenes/flight.txt --world base --drop spark-
+node prototypes/performance/analyze.js --hitches "fly-a*"
+node prototypes/performance/analyze.js --causes "fly-a*" --phase flynew --thread server
+```
+
+On a busy computer two separate runs differ by more than most causes do. What can be switched while the game runs is compared within one run instead: a scene with `repeat` puts the two states in the order A B B A, over and over, so both see the same load.
+
+| Scene | What takes turns |
+|---|---|
+| `ranks.txt`, `ranks-fly.txt` | the priority of Flywheel's helper threads; the first also the server thread's |
+| `steps.txt` | Flywheel's helper threads at four priorities (3, 5, 7, 10) |
+| `levels.txt` | how much load it takes: 0, 2, 4 and 8 busy threads (`load.js`) |
+| `load.txt` | the four priorities again, beside eight busy threads |
+| `switch-fly.txt`, `switch-base.txt`, `switch-portal.txt`, `switch-shaders.txt` | `/flywheel_helpers` in every state: new land, the Create base, a portal in view, shaders |
+| `ranks2.txt` | the priority of KubeJS's web server, then of C2ME's workers |
+| `flywheel.txt` | Flywheel's backend on and off |
+| `crowd.txt` | the load of sessions waiting in the queue, made by `pollers.js` |
+| `cost.txt` | the recorder itself, all of it and almost none |
+| `spark.txt` (written by `make-spark.js`) | spark's background profiler, which is on in this pack, and none |
+| `snag.txt` | Snag on and off, after its planted hitches |
+
+```bash
+node prototypes/performance/run.js alt-ranks1 prototypes/performance/scenes/ranks.txt --world base --minutes 14
+node prototypes/performance/alternate.js alt-ranks1 --a fly-low --b fly-high
+```
+
+## What the numbers mean
+
+- **1% low** is the mean speed of the slowest hundredth of the frames, **0.1% low** of the slowest thousandth.
+- **CPU ms** is a frame without the wait for the screen (`swap`) and for the frame limit (`limiter`). When the graphics card is the slower half, its work shows up in `swap`, so read it beside **GPU ms**.
+- **GPU ms** comes from the card's own clock, read back seven frames later. Its parts are the sky and solid terrain, then creatures and block entities, then see-through blocks, particles and weather.
+- The parts of a frame that belong to mods drawing inside another part (Flywheel in "entities", for example) count for the part they run in.
+- **Chunk wait** is the time the server thread stood still for a chunk another thread was making; `--sums` says who asked.
+- **Alloc MB/s** is how fast the heap grows between two collections.
+- A part of a run counts only within the limits of `conditions.js` (other programs, free memory, pages read back from disk), and two runs are compared only when it calls them alike.
+
+## Recording ordinary play
+
+`perfrecord.jar` alone in the `mods` folder records from the start of the game to its end, in a new folder under `local/perf/` in the game's folder. It stops by itself after three hours or 300 MB, opens no connection, and writes no name of a player, server or world and no position. Any of the analysis scripts takes that folder in place of a run's name. Take the jar out again afterwards.
+
+The jar sees only the game. `node prototypes/performance/run.js watch <label> <hours>`, started beforehand, logs free memory and the other programs beside it and then copies the recording to `<work>/runs/<label>`.
+
+Without the jar, `node prototypes/performance/beside.js <label> <hours>` waits for the game and writes one line every ten seconds until it closes: processors in use, the game's share, the largest others, free memory. It takes under 1% of one processor. `--read <label>` sums it up.
+
+## Limits
+
+- Threads that share the processors decide much of what is measured here, so a run beside a build or a server is worth nothing.
+- Java's own figure for the whole machine's load (`all CPU %`) follows Windows' (`machine.csv`) within 4 points up to 90%, and says 100% from there on (7,786 seconds compared).
+- The clients are silent (`--sound on` leaves the volume alone). The game skips its sounds then, which is a little less work, so `conditions.js` calls a silent run and one with sound not alike. The runs of 2026-12-23 up to 20:36 had sound.
+- The window is hidden, so nothing is shown on the screen. Whether that changes the numbers is tested by `scenes/window.txt`, which does show one.
+- A recording (JFR) and `sampler on` cost time of their own: take shares from those runs, never frame times.
+- JFR looks at no more than five Java threads at a time, so it undercounts when many work at once: compare only threads of the same kind.
+
+## Comparing the Pack Before and After an Update
+
+1. Before the update, keep `client/mods`, `pristine`, `mods.txt`, `neoforge-version.json` and `worlds/base` of the work folder somewhere else. `run.js copy` overwrites all but the world.
+2. After it, make a second work folder with `run.js copy` and give it the same `worlds/base`.
+3. Fly both in one turn, in the order old, new, new, old.
+
+NeoForge 21.1.265 is written into `run.js` (`commandLine`): a pack on another version needs that line changed. The heap and Java's arguments come from the instance as it is on the day.
