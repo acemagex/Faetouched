@@ -252,9 +252,10 @@ async function one(o) {
   }
   const log = fs.existsSync(path.join(out, 'latest.log')) ? fs.readFileSync(path.join(out, 'latest.log'), 'utf8').split(/\r?\n/) : [];
   const failed = log.filter((l) => l.includes('STEP FAILED'));
+  const lost = [...new Set(log.map((l) => l.split('minecraft:item]: create:')[1]).filter(Boolean).map((l) => l.split(/[^a-z0-9_]/)[0]))]; // Create loses an item at some starts (fixes/docs/runtime-and-ui.md)
   fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify({ label: o.label, scene: path.basename(o.scene), options: o, changed, start: new Date(t0).toISOString(), seconds: Math.round((Date.now() - t0) / 1000),
-    exit: code, stopped: why, quiet: q.quiet, before: q.seen, failed: failed.length, stamp: fs.readFileSync(path.join(work, 'mods.txt'), 'utf8').split('\n').length - 1 }, null, 1));
-  console.log(`${clock()} ${o.label}: exit ${code} after ${Math.round((Date.now() - t0) / 1000)} s${why ? ', STOPPED: ' + why : ''}, ${failed.length} failed steps${fs.existsSync(path.join(out, 'crash-reports')) ? ', CRASH REPORT' : ''}`);
+    exit: code, stopped: why, quiet: q.quiet, before: q.seen, failed: failed.length, lost, stamp: fs.readFileSync(path.join(work, 'mods.txt'), 'utf8').split('\n').length - 1 }, null, 1));
+  console.log(`${clock()} ${o.label}: exit ${code} after ${Math.round((Date.now() - t0) / 1000)} s${why ? ', STOPPED: ' + why : ''}, ${failed.length} failed steps${fs.existsSync(path.join(out, 'crash-reports')) ? ', CRASH REPORT' : ''}${lost.length ? ', CREATE LOST ' + lost.join(' ') : ''}`);
   failed.slice(0, 8).forEach((l) => console.log('   ' + l.slice(0, 260)));
   if (!why) took.set(o.scene, (Date.now() - begun) / 1000);
   const cut = /author/.test(why) ? 6 : /opened beside/.test(why) ? 7 : 0; // the same codes as for a run that was not started

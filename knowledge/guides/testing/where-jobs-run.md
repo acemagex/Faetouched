@@ -3,7 +3,7 @@ title: Where Jobs Run
 summary: One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - tools/jobs.js
   - tools/jobs.json
@@ -13,6 +13,7 @@ covers:
   - .github/workflows/twin.yml
 relates_to:
   - knowledge/guides/testing/headless-server.md
+  - knowledge/guides/testing/how-much-is-tested.md
 ---
 
 # Where Jobs Run
@@ -22,7 +23,7 @@ relates_to:
 | Command | What it does |
 |---|---|
 | `jobs.js run <job> [--only <name prefix>] [--where pc]` | The job runs on GitHub if its result counts there (below). Else this PC runs it, and GitHub beside it, for the comparison. |
-| `jobs.js github <mod>` | A mod's rows, then its planted faults, on GitHub alone (next section). Any job's name works too. |
+| `jobs.js github <mod>` | A mod's rows, on GitHub alone (next section). Any job's name works too. |
 | `jobs.js where <job>` | Where it could run now, where not, and why. Starts nothing. |
 | `jobs.js status` | The line here, GitHub's runs, the evidence per job, the switch. It also compares pairs that have ended. |
 | `jobs.js here <job> [--part 2/4]` | The job alone, or one part of it, on whatever machine this is. GitHub and a cloud session call this. |
@@ -30,7 +31,7 @@ relates_to:
 
 **While the author plays**, this PC's side waits until 5 minutes after the game closes ([While the Author Plays](while-the-author-plays.md)). GitHub's side starts at once if the checkout is clean, its commit is pushed and no limit below holds it back. The command ends with this PC's side.
 
-Jobs: `suite-tests`, `fixes-tests`, `suite-server` (every suite mod on bare servers), `<mod>-mutants` for Anneal, Cantrip, Effluvia, Hand and Hearth, Knack, Stint and Trellis, and two for each mod with a `testing/world-faults.json`: `rows-<mod>`, the rows its faults use, which must pass, and `faults-<mod>`, where every planted fault must fail its row. Both run on bare servers. A new mod gets them by itself. The few faults whose row needs the whole pack are left out; `suite.js world-faults` runs them here.
+Jobs: `suite-tests`, `fixes-tests`, `suite-server` (every suite mod on bare servers), `<mod>-mutants` for Anneal, Cantrip, Effluvia, Hand and Hearth, Knack, Stint and Trellis, and two for each mod with a `testing/world-faults.json`: `rows-<mod>`, the rows its faults use, which must pass, and `faults-<mod>`, where every planted fault must fail its row (none for a mod without faults). Both run on bare servers. A new mod gets them by itself. The few faults whose row needs the whole pack are left out; `suite.js world-faults` runs them here.
 
 ## A Branch's Own Rows on GitHub
 
@@ -41,8 +42,8 @@ node tools/jobs.js github haftandhelm
 Run it in the background, from the branch's checkout. It needs only `git` and `gh api`, so a cloud session can use it; its GitHub login must be allowed to start workflows. Nothing runs on this PC.
 
 1. **Before:** bring `main` into the branch (its own `twin.yml` and tools run), commit, push. A checkout with changes, or one that GitHub's branch has moved past, is refused.
-2. **First the rows** (`rows-<mod>`), on one machine: every command file that `world-faults.json` names, on the code as it is. If one fails, it stops there.
-3. **Then the planted faults** (`faults-<mod>`), in up to 8 parts, three at a time. `--only "<name prefix>"` runs those faults alone, on one machine.
+2. **It runs the rows** (`rows-<mod>`), on one machine: every command file that `world-faults.json` names, on the code as it is.
+3. **Planted faults only when named:** `--only "<name prefix>"` runs those of a new row, on one machine. The full set is the job `faults-<mod>`, in up to 8 parts, three at a time: [before a release](how-much-is-tested.md).
 4. **It prints** the failing row, the server's last 40 lines, a `FAILS <name>` line per failure and the run's link. Exit 0: all passed; 1: something failed; 3: no result, which is no pass.
 
 - **It counts** (below): give the run's link in the pull request. For a commit whose ID starts with 0 the command says that this PC runs it too.

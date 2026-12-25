@@ -2,27 +2,20 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.24.0, Qualia 0.11.0, Knack 0.4.1, Stint 0.13.1, Lode 0.2.3, Trellis 0.5.0, Instinct 0.2.0, Haft and Helm 0.2.0, Anneal 0.1.0, Faetouched Fixes 1.22.0, Immersive Portals 6.0.7, Unium 2.1, Tendon 0.3.1 and Cantrip 0.6.0, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.24.0, Qualia 0.11.0, Knack 0.4.1, Stint 0.13.1, Lode 0.2.3, Trellis 0.5.0, Instinct 0.2.0, Haft and Helm 0.2.0, Anneal 0.1.0, Faetouched Fixes 1.26.0, Immersive Portals 6.0.7, Unium 2.1, Tendon 0.3.1 and Cantrip 0.6.0, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-### HH. Flying without the hitches (Faetouched Fixes 1.22.0)
+### II. The morning's install (Faetouched Fixes 1.26.0, and our display by the crosshair)
 
-Any world, shaders off (with a shader pack on, Create's drawing library switches itself off and there is nothing to compare). Fly into land that isn't made yet. Each command lasts until you close the game.
+Any world.
 
-1. Fly for a minute or two before any command: this is how the game runs today.
-2. Run `/flywheel_helpers higher` and fly on into new land.
-3. Run `/flywheel_helpers none` and fly on.
-4. Look at a running Create machine under both: it turns and looks as always.
+1. Break a block or two with Haft and Helm's pickaxe or work a vein: our mods' own display shows by the crosshair again. It was switched off (`hide_hud`), and you chose to show it.
+2. Put a lead on a Biomes O' Plenty boat, tie it to a fence, leave the world and come back: the boat is still tied.
 
-**Choose:** what the game uses from now on.
-
-- **A. `higher`** (recommended): on a busy PC the test flights fell from 293 hitches a minute to 1.6.
-- **B. `none`:** 293 to 11, and on a quiet PC 23 to none. A frame at a big Create base takes about 6% longer.
-- **C. As it is today.**
-
+Known, no need to try: the game now guards Create's items while it starts, and Create's drawing helpers run at the higher priority from every start.
 ### The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.
@@ -36,6 +29,10 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 Each arrives as one pass.
 
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
+- **Bows by the bend:** carving a stave to its last cut takes about 180 strokes. Does that feel good or long? (Nock)
+- **The garden's ring in front of the world:** does it stay whole and steady while you walk, and in third person? (Heddle 0.27, Helve)
+- **A stone vein worked by ear, in the live game:** you play it first, then it replaces today's. (Stint 0.18.0)
+- **A cleaner cut of tin smelts sooner and crushes to more.** (Pull request 282)
 - **Mending with gold, once more:** the seam lies on the haft without flickering. (Haft and Helm)
 - **Playing a garden, with its display:** waits for the in-world menus that begin one. (Trellis, Helve)
 - **The Leshy's gore with a stun:** after the hunt. (Cantrip 0.6.0)
