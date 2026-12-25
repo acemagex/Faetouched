@@ -46,6 +46,8 @@
 //                                      { "name", "key", "test": "<test id>", "row": "<its row's name>",
 //                                        "file", "from", "to" } ] }                        a test-world row's fault
 //                                    ("commands" is needed only when a console fault names none of its own)
+//                                    "with"?: { "<commands file>": ["<suite mod>", ...] }: suite mods whose jars join that
+//                                    file's bare rounds beside what the mod requires (Cantrip's rows with Instinct there)
 // A mod with no marks is read for nothing more and fails nothing.
 'use strict';
 const fs = require('fs');
@@ -429,6 +431,11 @@ function modFaults(suiteDir, mod, problems) {
     return null;
   }
   if (j.jvmProps !== undefined && (!Array.isArray(j.jvmProps) || j.jvmProps.some((p) => typeof p !== 'string' || !/^[\w.-]+=/.test(p)))) say('"jvmProps" must be a list of "name=value"');
+  let beside = j.with === undefined ? {} : j.with;
+  if (!beside || typeof beside !== 'object' || Array.isArray(beside) || Object.values(beside).some((l) => !Array.isArray(l) || !l.length || l.some((x) => typeof x !== 'string'))) {
+    say('"with" must be { "<commands file>": ["<suite mod>", ...] }');
+    beside = {};
+  }
   const names = new Set();
   const faults = [];
   j.faults.forEach((f, i) => {
@@ -445,7 +452,7 @@ function modFaults(suiteDir, mod, problems) {
     if (f.test !== undefined) faults.push({ ...f, commands: undefined });
     else faults.push({ ...f, commands: typeof f.commands === 'string' ? f.commands : j.commands });
   });
-  return { commands: j.commands, jvmProps: j.jvmProps || [], faults, file };
+  return { commands: j.commands, jvmProps: j.jvmProps || [], beside, faults, file };
 }
 
 // Every problem of the rule, each "<mod>: world: <what>". mods: the suite mods' IDs (their folders under suiteDir).
@@ -467,6 +474,10 @@ function worldProblems(suiteDir, mods, testsDir) {
   }
   for (const p of per) {
     const faults = p.faults ? p.faults.faults : [];
+    for (const [file, ids] of Object.entries(p.faults ? p.faults.beside : {})) {
+      if (!fs.existsSync(path.join(suiteDir, p.mod, 'testing', file))) problems.push(`${p.mod}: world: "with" names testing/${file}, which is missing`);
+      for (const id of ids) if (id === p.mod || !mods.includes(id)) problems.push(`${p.mod}: world: "with" names ${id} for testing/${file}, which is not another suite mod`);
+    }
     for (const m of p.marks) {
       if (!allRows.some((r) => r.watches.includes(m.key))) problems.push(`${p.mod}: world: ${m.key} is marked, and no server row watches it (a "watches" entry in suite/${p.mod}/testing/*.json, or a test-world test)`);
       if (!faults.some((f) => f.key === m.key)) problems.push(`${p.mod}: world: ${m.key} is marked, and no fault in suite/${p.mod}/testing/${FAULTS_FILE} breaks it`);
@@ -646,7 +657,8 @@ function runFaults(opts, deps, folders) {
           args = deps.serverArgs({ ...opts, bare: false, replaceInstalled: true }, main, jars.filter((j) => need.includes(j.mod.id) || installed.includes(j.mod.id)));
           args.push('--test-world', target.test, '--collect-dir', collect);
         } else {
-          args = deps.serverArgs({ ...opts, bare: true }, main, jars.filter((j) => need.includes(j.mod.id)));
+          const there = (set.beside[target.commands] || []).flatMap((x) => deps.withRequirements(deps.SUITE_MODS.find((m) => m.id === x), deps.SUITE_MODS).map((m) => m.id));
+          args = deps.serverArgs({ ...opts, bare: true }, main, jars.filter((j) => need.includes(j.mod.id) || there.includes(j.mod.id)));
           args.push('--commands', path.join(dir, id, 'testing', target.commands));
         }
         for (const p of set.jvmProps) args.push('--jvm-prop', p);

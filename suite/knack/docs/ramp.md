@@ -3,7 +3,7 @@ title: "Knack Built-In Behaviour: knack:ramp"
 summary: "Schema-validated JSON settings for knack:ramp: active-mining buildup, grace window, block bonus ticks, worn cap, and server HUD bar."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-23
 covers:
   - suite/knack/schemas/settings/ramp.schema.json
   - suite/knack/src/main/java/dev/acemagex/knack/behaviour/ramp/**
@@ -41,7 +41,7 @@ Any other key is refused, naming the known ones. With the defaults the steps com
 
 ## What it does
 
-- **Mining, as the server sees it:** a press that starts breaking a block that can be broken, with a tool that carries the knack (NeoForge's `LeftClickBlock` START, unless something cancelled it), until that block is finished, or aborted (the button let go, or the aim off the block). Only those ticks count. Swinging at air, looking away, letting go or holding the button on bedrock builds nothing: the step **holds**, and if nothing is mined for `grace_ticks` it falls to 1 and the streak starts over.
+- **Mining, as the server sees it:** a press that starts breaking a block that can be broken, with a tool that carries the knack (NeoForge's `LeftClickBlock` START, unless something cancelled it), until that block is finished, or aborted (the button let go, or the aim off the block). Only those ticks count, and only while the player still swings (since 0.4.3): under the pause menu, a menu the server opened or a mod's screen, the client tells the server nothing more, not even that it stopped, so past 5 ticks without a swing it is not mining. A gap in the connection looks the same: one longer than `grace_ticks` and those 5 ends the streak. A block broken at once counts for that tick. Swinging at air, looking away, letting go, opening a screen or holding the button on bedrock builds nothing: the step **holds**, and if nothing is mined for `grace_ticks` it falls to 1 and the streak starts over.
 - **The pause between blocks:** the game waits about 6 ticks before the next block with the button still held, and tells the server nothing. The server counts those ticks when the next block starts within 10 ticks of a finished one (a few over the game's pause, for a late packet).
 - **The bonus:** finishing the block the player started adds `block_bonus_ticks`. A block broken by something else meanwhile (a script, a tool that breaks several) adds nothing.
 - **The speed** reaches the client as an attribute modifier on `minecraft:player.block_break_speed` (`knack:speed/<namespace>/<path>`, multiplying), set by the server while a stack that carries the knack is in the main hand and kept for Knack's margin after the knack leaves it (so a stack the server replaced reaches the client first), so a shovel picked up mid-streak mines as it always does (the author: "a knack only affects the tool that carries it"). It acts on every block the tool mines, dirt under a pickaxe included.
