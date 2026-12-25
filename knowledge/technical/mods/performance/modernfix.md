@@ -3,7 +3,7 @@ title: ModernFix
 summary: "All-in-one mod that improves performance, reduces memory use and fixes many bugs."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - minecraft/config/modernfix-common.toml
   - minecraft/config/modernfix-mixins.properties
@@ -30,7 +30,7 @@ No pack-specific role decided yet.
 ## Config
 
 - [modernfix-common.toml](../../../../minecraft/config/modernfix-common.toml) - ModernFix's general settings and per-patch mixin toggles.
-- [modernfix-mixins.properties](../../../../minecraft/config/modernfix-mixins.properties) - ModernFix's general settings and per-patch mixin toggles.
+- [modernfix-mixins.properties](../../../../minecraft/config/modernfix-mixins.properties) - ModernFix's general settings and per-patch mixin toggles. Own lines stand at its end. `mixin.perf.thread_priorities=false` (the author's call, 2026-12-24) keeps ModernFix from lowering the server thread and Minecraft's workers to rank 4: they keep the game's own 8 and 5 ([why](index.md#settings-kept-for-smoothness)). The switch covers these two and nothing else (read in the jar).
 
 ## Integration points
 
