@@ -25,8 +25,8 @@ import org.slf4j.Logger;
 /**
  * The server side of picking (H5; api-sketch-0.10.md, section 4): the registered pick handlers, one {@link PickGate}
  * per player, the {@code heddle:pick} payload's handling on the server thread, and the strokes Heddle ends itself (a
- * player logging out, dying, changing dimension, or pressing again) with a {@code CANCEL} to the handler. A report that
- * fails a check is dropped whole, logged once per player and kind of refusal ({@link PickGate.Refusal}) at debug; a handler that throws is
+ * player logging out, dying, changing dimension or pressing again, or a stroke's own end that the gate refused) with a
+ * {@code CANCEL} to the handler. A report that fails a check is dropped whole, logged once per player and kind of refusal ({@link PickGate.Refusal}) at debug; a handler that throws is
  * logged once per ID and the game goes on. Internal.
  */
 public final class PickService {
@@ -71,6 +71,7 @@ public final class PickService {
         final PickGate.Result result = gate.check(r, new PickGate.World(h != null, player.isAlive() && !player.isSpectator(),
                 inPlayersLevel(player, r), entityTarget, player.getEyePosition(), reach, a -> place(player, r, a),
                 uuid -> moved(player, uuid), System.nanoTime()));
+        result.cancelled().ifPresent(c -> deliver(player, c));
         if (result.refused().isPresent()) {
             final String why = result.refused().get();
             // once per player and kind of refusal (the gate names it), cleared at logout: a client cannot grow the set with new scene IDs
@@ -79,7 +80,6 @@ public final class PickService {
             }
             return;
         }
-        result.cancelled().ifPresent(c -> deliver(player, c));
         deliver(player, r);
     }
 
