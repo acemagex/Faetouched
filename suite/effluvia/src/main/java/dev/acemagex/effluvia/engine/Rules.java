@@ -15,7 +15,7 @@ public final class Rules {
 
     final List<Gas> gases;
     private final List<List<Listed>> byGas = new ArrayList<>();
-    /** Each gas's first rule with an explosion, which a blast sets off; null if it has none. */
+    /** The rule a blast sets off in each gas; null if it has none. */
     private final Rule[] ignitions;
 
     private Rules(final List<Gas> gases) {
@@ -34,7 +34,7 @@ public final class Rules {
                     rules.byGas.get(partner).add(new Listed(rule, true));
                 }
             }
-            if (rule.explodes() && rules.ignitions[rule.gas()] == null) {
+            if (r == d.ignition(r.gas())) {
                 rules.ignitions[rule.gas()] = rule;
             }
         }
@@ -44,6 +44,16 @@ public final class Rules {
     /** These gases, and no reactions. */
     public static Rules none(final List<Gas> gases) {
         return new Rules(gases);
+    }
+
+    /** A gas's index by its {@link Gas#key}, or -1. */
+    int gasNamed(final String key) {
+        for (int i = 0; i < gases.size(); i++) {
+            if (gases.get(i).key().equals(key)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     List<Listed> of(final int gas) {

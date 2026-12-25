@@ -8,6 +8,7 @@ import com.mojang.serialization.DataResult;
 import dev.acemagex.cantrip.api.EffectPiece;
 import dev.acemagex.cantrip.api.PieceKind;
 import dev.acemagex.cantrip.api.PieceReadEnv;
+import dev.acemagex.cantrip.api.SpeciesBehaviour;
 import dev.acemagex.cantrip.api.Who;
 import dev.acemagex.cantrip.engine.Amount;
 import dev.acemagex.cantrip.engine.Bonus;
@@ -70,9 +71,9 @@ public final class DataReader {
 
     /** Each kind's keys (package-private: a test holds the schemas to them). */
     static final Map<String, List<String>> KEYS = Map.ofEntries(
-            Map.entry("element", List.of("format", "damage_type", "colour", "default_resistance")),
+            Map.entry("element", List.of("format", "damage_type", "colour", "default_resistance", "look")),
             Map.entry("tag", List.of("format", "kind")),
-            Map.entry("spell", List.of("format", "gem", "tags", "damage_types", "level", "stats", "recharge", "cast", "channel")),
+            Map.entry("spell", List.of("format", "gem", "tags", "damage_types", "level", "stats", "recharge", "cast", "channel", "look")),
             Map.entry("gem", List.of("format", "raw", "cut", "colour")),
             Map.entry("glyph", List.of("format", "paths")),
             Map.entry("pair", List.of("format", "spell", "glyph", "stats", "settings", "piece_settings", "add_children", "add_tags",
@@ -142,7 +143,16 @@ public final class DataReader {
      *                    {@code FileToIdConverter} gives it)
      */
     public static Result read(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> filesByKind, final ReadEnv env) {
-        return new Run(filesByKind, env).run();
+        return read(filesByKind, new TreeMap<>(), env);
+    }
+
+    /**
+     * @param unread by kind and ID, why a file that is there could not be read: it is refused with that, and so is whoever
+     *               names it
+     */
+    public static Result read(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> filesByKind, final SortedMap<String, SortedMap<ResourceLocation, String>> unread,
+            final ReadEnv env) {
+        return new Run(filesByKind, unread, env).run();
     }
 
     // ---- bookkeeping ---------------------------------------------------------------------------------------------------
@@ -192,6 +202,7 @@ public final class DataReader {
 
     private static final class Run {
         final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files;
+        final SortedMap<String, SortedMap<ResourceLocation, String>> unread;
         final ReadEnv env;
         final Map<String, SortedMap<ResourceLocation, Entry>> byKind = new LinkedHashMap<>();
         final List<String> log = new ArrayList<>();
@@ -225,18 +236,24 @@ public final class DataReader {
             }
         };
 
-        Run(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files, final ReadEnv env) {
+        Run(final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files, final SortedMap<String, SortedMap<ResourceLocation, String>> unread, final ReadEnv env) {
             this.files = files;
+            this.unread = unread;
             this.env = env;
         }
 
         // ---- the three passes ----
 
         Result run() {
-            // pass 1: every file's ID by kind; a non-object is refused
+            // pass 1: every file's ID by kind; one that could not be read is refused, and a non-object
             for (final String kind : KINDS) {
                 final SortedMap<ResourceLocation, Entry> m = new TreeMap<>();
                 byKind.put(kind, m);
+                unread.getOrDefault(kind, new TreeMap<>()).forEach((id, why) -> {
+                    final Entry entry = new Entry(kind, id, null);
+                    m.put(id, entry);
+                    refuse(entry, why);
+                });
                 final SortedMap<ResourceLocation, JsonElement> in = files.get(kind);
                 if (in == null) {
                     continue;
@@ -374,9 +391,6 @@ public final class DataReader {
             for (final Defs.Type ty : this.<Defs.Type>kept("type")) permanentHolds("type " + ty.id(), actionsOf(ty.triggers()));
             for (final Defs.Species s : this.<Defs.Species>kept("species")) {
                 permanentHolds("species " + s.id(), actionsOf(s.triggers()));
-                if (!s.behaviours().isEmpty()) {
-                    reports.add("species " + s.id() + ": its behaviours are read and kept, and nothing acts on them yet (" + String.join(", ", s.behaviours().stream().map(b -> b.id().toString()).toList()) + ")");
-                }
             }
         }
 
@@ -597,8 +611,47 @@ public final class DataReader {
             if (!env.damageTypeExists().test(damageType)) throw bad("no damage type " + damageType + " (data/" + damageType.getNamespace() + "/damage_type/" + damageType.getPath() + ".json)");
             final int colour = colour(o);
             final int resistance = whole(need(o, "default_resistance"), "default_resistance", -100, 100);
-            tagOfKind(id, Defs.TagKind.ELEMENT, "element");
-            return new Defs.Element(id, damageType, colour, resistance);
+            tagOfKind(id, Defs.TagKind.ELEMENT, "an element");
+            return new Defs.Element(id, damageType, colour, resistance, look(o));
+        }
+
+        /** "look": for each moment a sound and an effect. An effect is a client's file, and a sound may be a resource pack's
+         *  alone, so neither can be looked for here. */
+        Look look(final JsonObject o) {
+            if (!o.has("look")) return Look.NONE;
+            final JsonObject l = obj(o.get("look"), "look");
+            keys(l, java.util.Arrays.stream(Look.Moment.values()).map(Look.Moment::key).toList(), "a look");
+            final Map<Look.Moment, Look.Cue> cues = new HashMap<>();
+            Optional<ResourceLocation> item = Optional.empty();
+            for (final Look.Moment m : Look.Moment.values()) {
+                if (!l.has(m.key())) continue;
+                final String at = "look." + m.key();
+                final JsonObject c = obj(l.get(m.key()), at);
+                keys(c, m == Look.Moment.TRAVEL ? List.of("sound", "effect", "item") : List.of("sound", "effect"), "\"" + at + "\"");
+                if (c.isEmpty()) throw bad("\"" + at + "\" says nothing: leave it out");
+                if (c.has("item")) {
+                    item = Optional.of(id(c.get("item"), at + ".item"));
+                    if (!item.get().equals(Look.NOTHING) && !env.itemExists().test(item.get())) throw bad("no item " + item.get());
+                }
+                cues.put(m, new Look.Cue(c.has("sound") ? Optional.of(sound(c.get("sound"), at + ".sound")) : Optional.empty(),
+                        c.has("effect") ? Optional.of(id(c.get("effect"), at + ".effect")) : Optional.empty()));
+            }
+            return new Look(cues, item);
+        }
+
+        private Look.Sound sound(final JsonElement e, final String what) {
+            if (e.isJsonPrimitive()) return new Look.Sound(id(e, what), 1, 1);
+            final JsonObject s = obj(e, what);
+            keys(s, List.of("id", "volume", "pitch"), "\"" + what + "\"");
+            return new Look.Sound(id(need(s, "id"), what + ".id"), within(s, "volume", what, 0, 4), within(s, "pitch", what, 0.5, 2));
+        }
+
+        /** A number a sound may be given; 1 where it is not. */
+        private static float within(final JsonObject o, final String key, final String what, final double min, final double max) {
+            if (!o.has(key)) return 1;
+            final double d = num(o.get(key), what + "." + key);
+            if (d < min || d > max) throw bad("\"" + what + "." + key + "\" is " + min + " to " + max + ", not " + d);
+            return (float) d;
         }
 
         int colour(final JsonObject o) {
@@ -612,12 +665,12 @@ public final class DataReader {
         /** Every element, Kind, Type and Species needs a tag of its kind under the same ID. */
         void tagOfKind(final ResourceLocation id, final Defs.TagKind wanted, final String what) {
             if (!known("tag", id)) {
-                throw bad("no tag of kind " + wanted.name().toLowerCase(Locale.ROOT) + " under the same ID (a " + what + " needs one: data/" + id.getNamespace()
+                throw bad("no tag of kind " + wanted.name().toLowerCase(Locale.ROOT) + " under the same ID (" + what + " needs one: data/" + id.getNamespace()
                         + "/cantrip/tag/" + id.getPath() + ".json)");
             }
             final Optional<Defs.Tag> t = def("tag", id);
             if (t.isPresent() && t.get().kind() != wanted) {
-                throw bad("the tag " + id + " is of kind " + t.get().kind().name().toLowerCase(Locale.ROOT) + ", and a " + what + " needs kind "
+                throw bad("the tag " + id + " is of kind " + t.get().kind().name().toLowerCase(Locale.ROOT) + ", and " + what + " needs kind "
                         + wanted.name().toLowerCase(Locale.ROOT));
             }
         }
@@ -654,7 +707,7 @@ public final class DataReader {
             final Defs.Channel channel = o.has("channel") ? channel(text(o.get("channel"), "channel"), stats) : Defs.Channel.WINDUP;
             // A stream casts its tree again and again for one charge: what a pulse may not hold, it may not either.
             final Model.PieceCall cast = call(need(o, "cast"), "cast", channel == Defs.Channel.STREAM);
-            return new Defs.Spell(id, gem, tags, types, level, stats, recharge, cast, channel);
+            return new Defs.Spell(id, gem, tags, types, level, stats, recharge, cast, channel, look(o));
         }
 
         private Defs.Channel channel(final String name, final Map<ResourceLocation, BigDecimal> stats) {
@@ -1311,18 +1364,18 @@ public final class DataReader {
         // ---- enemies [contract 2.13] ----
 
         Defs.Kind kind(final ResourceLocation id, final JsonObject o) {
-            tagOfKind(id, Defs.TagKind.CREATURE_KIND, "kind");
+            tagOfKind(id, Defs.TagKind.CREATURE_KIND, "a kind");
             final int priority = o.has("priority") ? whole(o.get("priority"), "priority", -1_000_000, 1_000_000) : 0;
             return new Defs.Kind(id, entities(o), priority, percentages(o, "immunities"), reactions(id, o, "a kind"));
         }
 
         Defs.Type type(final ResourceLocation id, final JsonObject o) {
-            tagOfKind(id, Defs.TagKind.CREATURE_TYPE, "type");
+            tagOfKind(id, Defs.TagKind.CREATURE_TYPE, "a type");
             return new Defs.Type(id, entities(o), amounts(o), starts(o), reactions(id, o, "a type"));
         }
 
         Defs.Species species(final ResourceLocation id, final JsonObject o) {
-            tagOfKind(id, Defs.TagKind.SPECIES, "species");
+            tagOfKind(id, Defs.TagKind.SPECIES, "a species");
             final List<ResourceLocation> entities = new ArrayList<>();
             for (final JsonElement x : array(need(o, "entities"), "entities")) {
                 final String s = text(x, "entities");
@@ -1351,15 +1404,32 @@ public final class DataReader {
             }
             final List<Defs.Behaviour> behaviours = new ArrayList<>();
             if (o.has("behaviours")) {
-                for (final JsonElement x : array(o.get("behaviours"), "behaviours")) {
-                    // only the one key that is Cantrip's: the rest are the behaviour's own
-                    final JsonObject settings = Spelling.settle(obj(x, "behaviours").deepCopy(), List.of("behaviour")).getOrThrow(DataReader::bad);
-                    final ResourceLocation behaviour = id(need(settings, "behaviour"), "behaviours.behaviour");
-                    settings.remove("behaviour");
-                    behaviours.add(new Defs.Behaviour(behaviour, settings));
-                }
+                final JsonArray all = array(o.get("behaviours"), "behaviours");
+                for (int i = 0; i < all.size(); i++) behaviours.add(behaviour(all.get(i), "behaviours[" + i + "]"));
             }
             return new Defs.Species(id, entities, kind, types, amounts(o), breaks, clarity, starts(o), reactions(id, o, "a species"), behaviours);
+        }
+
+        /** The keys that are Cantrip's, the same for every behaviour; the rest are the behaviour's own, and it checks them. */
+        Defs.Behaviour behaviour(final JsonElement x, final String what) {
+            final JsonObject own = Spelling.settle(obj(x, what).deepCopy(), List.of("behaviour")).getOrThrow(DataReader::bad);
+            final ResourceLocation name = id(need(own, "behaviour"), what + ".behaviour");
+            final SpeciesBehaviour<?> does = env.behaviours().get(name);
+            if (does == null) {
+                throw bad("\"" + what + "\": there is no behaviour " + name + " (there are " + String.join(", ", env.behaviours().keySet().stream().map(ResourceLocation::toString).sorted().toList()) + ")");
+            }
+            final int chance = own.has("chance") ? whole(own.get("chance"), what + ".chance", 1, 100) : 100;
+            final int cooldown = own.has("cooldown") ? whole(own.get("cooldown"), what + ".cooldown", 0, 72_000) : 0;
+            final List<ResourceLocation> elements = own.has("elements") ? refList(own.get("elements"), "element", what + ".elements") : List.of();
+            final Optional<Condition> when = own.has("when") ? Optional.of(read(env.rules().condition(own.get("when")), what + ".when")) : Optional.empty();
+            final Optional<Outcome> show = own.has("show") ? Optional.of(read(env.rules().outcome(own.get("show")), what + ".show")) : Optional.empty();
+            final boolean periodic = flag(own, "include_periodic", what);
+            for (final String key : List.of("behaviour", "chance", "cooldown", "elements", "when", "show", "include_periodic")) own.remove(key);
+            final DataResult<?> r = does.read(own, penv);
+            if (r.error().isPresent()) {
+                throw bad("\"" + what + "\": " + name + ": " + r.error().get().message());
+            }
+            return new Defs.Behaviour(name, does, r.result().orElse(null), chance, cooldown, elements, when, periodic, show);
         }
 
         OptionalInt optWhole(final JsonObject o, final String key, final String what, final int min, final int max) {
