@@ -3,7 +3,7 @@ title: Cascadeur Setup, Bridge & Test C Rigging
 summary: Installing Cascadeur 2026.3.2 with CLI/MCP control, exporting AutoPosing-ready .glb rigs from .bbmodel, and building calibrated walk/jog/sprint biped rigs.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-25
 covers:
   - tools/bbmodel-to-cascadeur-gltf.js
   - tools/cascadeur-minecraft-rig.py
@@ -25,12 +25,14 @@ relates_to:
 
 ### Cascadeur 2026.3.2 Quirks & GUI Thread Rules
 
-- **Health schema:** 2026.3.2 `GET /health` returns `server_version`, `scenes`, and `exe`; local proxy patches accept both old and new schemas.
+- **Health schema:** 2026.3.2 `GET /health` returns `server_version`, `scenes`, and `exe`; the local `proxy.py` and `doctor.py` are patched to accept both schemas.
 - **Never call `rigging.quick_rig`:** Fails in 2026.3.2 (`missing csc.tools.RiggingWindow.generate_rig_elements`). Always build rigs with `tools/cascadeur-minecraft-rig.py` (uses native `prototypes.rigs.qrt.biped.Biped` + `rig_mode.off.run`).
 - **Never call `pose.set(autoposing=true)`:** Triggers legacy QML `AutoPosingTool.AutoUnlock` error toasts. Drive AutoPosing via `csc.domain.Strategy` + `store_entity_data`.
 - **Never call `rig_mode.on.run_after_import` / `rig_mode.on.run` directly:** Opens a blocking modal `'Rig mode helper'` dialog. Use the bridge's silent rig-mode entry (`show_helper_dialog=False`).
+- **The bridge carries hand-made patches on this computer:** the silent rig-mode entry (`enter_rig_mode` in `scene_tools.py`) and the health schema above are changes to the installed `%LOCALAPPDATA%\Programs\cascadeur-mcp-plus`, not part of its release. Reinstalling or updating it loses them, and the blocking dialog comes back: look for `run_after_import_silent` in `scene_tools.py` afterwards.
 - **Single-threaded GUI & tab limit:** Calls execute serially on Cascadeur's GUI thread (60 s timeout). Keep parallel batches small (or group steps inside one Python call), never close a scene inside `run_python` (use `scene.close`), never close the last open tab, and **keep only one heavy scene's tabs open at a time** (Cascadeur has crashed when building new rigs with multiple heavy scenes open).
-- Official 2026.3.2 agent docs live at `%LOCALAPPDATA%\Cascadeur\resources\scripts\python\scripts\mcp\script_server\docs\` (`operations.md`, `traps.md`).
+- **Saving over a file that another tab has open leaves the old file there,** with no error. Close the other tab first, and check the file's time after saving.
+- **Read `traps.md` before writing a new script for Cascadeur.** The official 2026.3.2 agent docs live at `%LOCALAPPDATA%\Cascadeur\resources\scripts\python\scripts\mcp\script_server\docs\` (`operations.md`, `traps.md`).
 
 ## Step 1: Export an AutoPosing-Ready Rig from `.bbmodel`
 
