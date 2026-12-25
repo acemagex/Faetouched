@@ -3,6 +3,7 @@ package dev.acemagex.helve.client;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.helve.Helve;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -14,9 +15,10 @@ import net.minecraft.world.phys.Vec3;
  * One fan as it stands: around the crosshair of the player it opened for, whatever it is about, since what lights up under
  * the crosshair is what they pick. {@code eye}, {@code ahead}, {@code right}, {@code up} and {@code feet} are as they were then.
  *
+ * @param step how far the player had come in the last tick
  * @param spot what the crosshair lay on then, as far away as the thing the fan is about
  */
-record OpenFan(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 ahead, Vec3 right, Vec3 up, Vec3 spot, Vec3 feet, TargetIdentity target, FanHand hand) {
+record OpenFan(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 step, Vec3 ahead, Vec3 right, Vec3 up, Vec3 spot, Vec3 feet, TargetIdentity target, FanHand hand) {
 
     private static final ResourceLocation KIND = ResourceLocation.fromNamespaceAndPath(Helve.MOD_ID, "fan");
     /** Ticks after it opened in which a second click may still be the first one's, and how far beside it the view may lie. */
@@ -28,14 +30,17 @@ record OpenFan(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 ahead, Vec
         static final Aim MIDDLE = new Aim(0, 0);
     }
 
-    /** @param yaw degrees, which say where right is for a player who looks straight up or down */
-    static OpenFan at(final int number, final boolean flat, final FanRing ring, final Vec3 about, final ResourceKey<Level> level, final Vec3 eye, final Vec3 view, final float yaw,
-            final Vec3 feet, final FanHand hand) {
+    /**
+     * @param step how far the player has come in the last tick
+     * @param yaw degrees, which say where right is for a player who looks straight up or down
+     */
+    static OpenFan at(final int number, final boolean flat, final FanRing ring, final Vec3 about, final ResourceKey<Level> level, final Vec3 eye, final Vec3 step, final Vec3 view,
+            final float yaw, final Vec3 feet, final FanHand hand) {
         final double turn = Math.toRadians(yaw);
         final boolean steep = view.horizontalDistance() < 0.1;
         final Vec3 right = steep ? new Vec3(-Math.cos(turn), 0, -Math.sin(turn)) : new Vec3(-view.z, 0, view.x).normalize();
         final TargetIdentity target = TargetIdentity.of(KIND, level, new TargetId.AtBlock(BlockPos.containing(eye.add(view.scale(FanRing.REACH)))));
-        return new OpenFan(number, flat, ring, eye, view, right, right.cross(view), eye.add(view.scale(about.distanceTo(eye))), feet, target, hand);
+        return new OpenFan(number, flat, ring, eye, step, view, right, right.cross(view), eye.add(view.scale(about.distanceTo(eye))), feet, target, hand);
     }
 
     /** Whether a click now may still be the second of two quick ones, made before the player saw the fan. */
@@ -52,9 +57,19 @@ record OpenFan(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 ahead, Vec
      * who walks: a quick second click counts as one on the middle all the same.
      *
      * @param age ticks since it opened
+     * @param stepNow how far the player has come in the last tick
      */
-    Aim aimed(final int age, final Vec3 from, final Vec3 view) {
-        return early(age) && beside(view, ahead, spot.subtract(from).normalize()) <= STEADY ? Aim.MIDDLE : pointed(from, view);
+    Aim aimed(final int age, final Vec3 from, final Vec3 stepNow, final Vec3 view) {
+        return early(age) && steady(from, stepNow, view) ? Aim.MIDDLE : pointed(from, view);
+    }
+
+    /**
+     * Whether the view is still that of the first click. A player aims in a picture drawn between two ticks, so with an eye that
+     * may be a whole step behind the one the game has by now: 5 degrees at a sprint, at either click.
+     */
+    private boolean steady(final Vec3 from, final Vec3 stepNow, final Vec3 view) {
+        final Vec3 to = spot.subtract(from);
+        return Stream.of(to, to.subtract(step), to.add(stepNow), to.subtract(step).add(stepNow)).anyMatch(t -> beside(view, ahead, t.normalize()) <= STEADY);
     }
 
     /** A flat ring turns with the eye and stays put as the player walks; one in the world stands where it is. */

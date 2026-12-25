@@ -37,7 +37,7 @@ public final class HelveClient {
         final ClientSurfaces surfaces = new ClientSurfaces();
         final ClientFan fan = new ClientFan();
         final Looking looking = new Looking(surfaces, fan::isOpen);
-        HelveClientApi.install(fan::pressTaken);
+        HelveClientApi.install(fan::isOpen, fan::pressTaken);
         final WordsDraw words = new WordsDraw(surfaces, looking, fan);
         FanMessages.onShow = fan::show;
         FanMessages.onGone = fan::gone;
