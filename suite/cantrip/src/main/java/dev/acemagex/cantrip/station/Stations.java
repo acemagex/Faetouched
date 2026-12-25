@@ -190,7 +190,7 @@ public final class Stations {
     // ---- what is asked and shown --------------------------------------------------------------------------------------------
 
     private static void messages(final RegisterPayloadHandlersEvent e) {
-        final PayloadRegistrar r = e.registrar("2");
+        final PayloadRegistrar r = e.registrar("3");
         r.playToServer(StationRequest.TYPE, StationRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) request(p, m); });
         r.playToClient(StationView.TYPE, StationView.CODEC, (m, c) -> shown.accept(m));
     }
