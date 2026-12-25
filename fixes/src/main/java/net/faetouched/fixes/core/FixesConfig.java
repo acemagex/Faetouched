@@ -93,7 +93,9 @@ public final class FixesConfig {
 
     public static FixesConfig parse(String text, Collection<Fix> fixes) {
         final Properties props = new Properties();
-        try (Reader reader = new StringReader(text)) {
+        // Windows PowerShell 5.1 starts a UTF-8 file with a byte-order mark, which would become part of the first key.
+        final boolean marked = !text.isEmpty() && text.charAt(0) == (char) 0xFEFF;
+        try (Reader reader = new StringReader(marked ? text.substring(1) : text)) {
             props.load(reader);
         } catch (IOException | IllegalArgumentException e) {
             return new FixesConfig(Set.of(), List.of("could not parse " + FILE_NAME + " (" + e.getMessage() + "); every fix stays on"));
