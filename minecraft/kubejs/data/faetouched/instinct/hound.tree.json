@@ -243,7 +243,7 @@
       "says": "Can get no further that way: looks for another.",
       "stays": true,
       "while": { "pace": "still" },
-      "go": [{ "to": "leave.run", "when": "time_here >= 5" }]
+      "go": [{ "to": "leave.run", "when": "time_here >= 20" }]
     },
     "bite": {
       "says": "Lowers its head and opens its jaws, and snaps as it runs through them.",

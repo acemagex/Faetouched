@@ -46,7 +46,7 @@
     "howl_most": { "value": 4, "says": "hounds it has at the most once they have come, those that strayed counted (placeholder)" },
     "howl_left": { "value": 1, "says": "it howls only when it has no more hounds than this left (placeholder)" },
     "howl_calm": { "value": 200, "says": "ticks without hunting anybody after which a hunt is over: the hounds it howled for run off, whether it lives or not, and it howls anew for the next. A gore, a grab or a stagger is still hunting; no fewer than breathe (placeholder)" },
-    "howl_rest": { "value": 1200, "says": "ticks from one howl to the next at the least: a minute (placeholder)" },
+    "howl_rest": { "value": 600, "says": "ticks from one howl to the next at the least: half a minute. No fewer than howl_calm and howl_gone together, so that the last hounds are gone when the next come (placeholder)" },
     "howl_ahead": { "value": 24, "says": "ticks from the howl to the first hound: a little over a second to be warned in (placeholder)" },
     "howl_apart": { "value": 8, "says": "ticks from one hound to the next (placeholder)" },
     "howl_near": { "value": 10, "says": "blocks from it at the least at which they come up (placeholder)" },

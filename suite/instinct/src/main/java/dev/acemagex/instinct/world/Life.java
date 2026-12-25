@@ -223,9 +223,9 @@ public final class Life {
         sentAt = age;
     }
 
-    /** Whether no way led to the last one: it needs another, though it may have stood a while since. */
+    /** Whether no way led to the last one: it needs another, though it may have stood a while since. No journey before the first counts. */
     boolean strayed() {
-        return noWayAt >= sentAt;
+        return sentAt > 0 && noWayAt >= sentAt;
     }
 
     /** Ticks since it hunted somebody; more than any count for one that never did. */

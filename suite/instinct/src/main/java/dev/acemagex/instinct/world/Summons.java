@@ -151,20 +151,17 @@ final class Summons {
 
     /**
      * After a creature's tick: one that was called in runs off once the hunt is over, and is gone where nobody sees it. It is
-     * asked itself and not its group, for it has none while creatures hunt each for itself. One that a player named or leads by
-     * a rope is theirs, and stays for good.
-     *
-     * @param caller whoever called it in; null once they are dead or gone, and then only its own hunt counts
+     * asked itself and not its group, for it has none while creatures hunt each for itself. One that is a player's stays for good.
      */
-    static void go(final Life life, @Nullable final Life caller) {
+    static void go(final Life life, final Minds minds) {
         final Mob mob = life.mob;
         final Kept k = life.kept;
         if (k.summoner == null || mob.tickCount % SEEKS != 0 || !mob.isAlive()) return;
-        if (mob.hasCustomName() || mob.isLeashed()) {
+        if (owned(mob)) {
             k.summoner = null;
             k.leaves = false;
         } else if (!k.leaves) {
-            k.leaves = over(life, caller);
+            k.leaves = over(life, minds.of(life.someone(String.valueOf(k.summoner))));
         } else {
             k.ran += SEEKS;
             final boolean seen = seen(life.level(), mob.getBoundingBox().getCenter());
@@ -174,7 +171,16 @@ final class Summons {
         }
     }
 
-    /** Whether the hunt that one was called to is over: neither it nor whoever called it has hunted anybody for as long as it was to stay. */
+    /** Whether a player named it or leads it by a rope: then it is theirs. A rope counts as soon as it is read from the disk, before it is tied again. */
+    static boolean owned(final Mob mob) {
+        return mob.hasCustomName() || mob.mayBeLeashed();
+    }
+
+    /**
+     * Whether the hunt that one was called to is over: neither it nor whoever called it has hunted anybody for as long as it was to stay.
+     *
+     * @param caller null once they are dead or gone, and then only its own hunt counts
+     */
     private static boolean over(final Life life, @Nullable final Life caller) {
         if (caller != null && caller.sinceHunted() < life.kept.stays) return false;
         return Math.min(life.age, life.sinceHunted()) >= life.kept.stays;

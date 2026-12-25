@@ -241,7 +241,7 @@
       "go": [
         {
           "to": "leave.run",
-          "when": "time_here >= 5"
+          "when": "time_here >= 20"
         }
       ]
     },

@@ -2190,12 +2190,12 @@ final class Rows {
             other[0] = plot.put(EntityType.OCELOT, 18);
         }).after(5, c::call).when("its call to be over", 120, c::over, () -> {
             check(c.came.size() == 3, () -> "only " + c.came.size() + " came");
-            c.came.get(0).setCustomName(Component.literal("Rex"));
             cart[0] = EntityType.MINECART.create(plot.level);
             cart[0].moveTo(plot.at(24));
             plot.level.addFreshEntity(cart[0]);
             check(c.came.get(1).startRiding(cart[0], true), () -> "it does not sit in the cart");
         }).after(25, () -> {
+            c.came.get(0).setCustomName(Component.literal("Rex")); // at the last moment
             c.p.leave();
             plot.players.clear();
             plot.force(false);
