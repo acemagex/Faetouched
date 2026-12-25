@@ -9,7 +9,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Heddle](heddle/README.md) | `heddle` | `0.27.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects |
 | [Qualia](qualia/README.md) | `qualia` | `0.11.2` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
 | [Knack](knack/README.md) | `knack` | `0.4.4` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
-| [Stint](stint/README.md) | `stint` | `0.18.0` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, pattern editor, live sessions |
+| [Stint](stint/README.md) | `stint` | `0.22.0` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, pattern editor, live sessions |
 | [Cantrip](cantrip/README.md) | `cantrip` | `0.12.0` | Heddle, LDLib2 (opt: Jade, EMI, Instinct) | [cantrip/docs/](cantrip/docs/index.md) | Carved four-faced staff magic engine, enemy Kind/Type/Species resistances & break meters, held spells, LDLib2 workstation/codex |
 | [Lode](lode/README.md) | `lode` | `0.2.3` | Heddle | [lode/docs/](lode/docs/index.md) | Chunk-complete sealed ore vein generator, `LodeApi` chunk records, and data-attuned dowsing rods |
 | [Trellis](trellis/README.md) | `trellis` | `0.5.1` | Heddle, Stint | [trellis/docs/](trellis/docs/index.md) | Stint-based live-session gardening on staked real-block plots: 11 tiers, crossbreeding, pests, weeds, party unlocks |
@@ -23,6 +23,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Pollard](pollard/README.md) | `pollard` | `0.1.0` | Heddle, Dynamic Trees | [pollard/docs/](pollard/docs/index.md) | Being built: a Dynamic Trees tree as a target, the lean of each tree, and an outcome that fells it one of four ways, breaking the branches it falls on. The felling by hand is not built. |
 | [Nock](nock/README.md) | `nock` | `0.5.0` | Heddle, Stint | [nock/docs/](nock/docs/index.md) | Being built. Bow and arrow making by hand: a stave carved to a rough bow, which is drawn on a tillering stick, its bend read by eye and evened with a knife, then strung; how heavy and how even it is decides how it shoots. Arrows are put together from three parts and tapped true as they turn |
 | [Cotter](cotter/README.md) | `cotter` | `0.2.0` | Heddle, Create | [cotter/docs/](cotter/docs/index.md) | Being built: compatibility between the suite and Create. Grades through Create's machines, and gas from open pipe ends to Heddle's medium. Fans and nozzles are not built. |
+| [Snag](snag/README.md) | `snag` | `0.1.1` | Standalone | [snag/docs/](snag/docs/index.md) | Client-side hitch recorder: says afterwards in plain words what stuttered and which mod caused it, and makes a table of what each mod costs. Not installed yet |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 
@@ -38,7 +39,7 @@ node tools/suite.js check --no-build  # The same rules on the jars already built
 node tools/suite.js mutants           # Prove every build rule bites against deliberate single-rule breaches
 node tools/suite.js server --bare     # Load every mod on a bare dedicated server with only required deps
 node tools/suite.js server            # Load beside pack mods on the headless test server
-node tools/suite.js world-faults [--mod <id>] [--only <prefix>]   # Verify Rule 8 world-fault rows catch injected faults
+node tools/suite.js world-faults [--mod <id>] [--only <prefix>]   # Before a release, or --only a new row's fault: rows catch planted faults
 node tools/suite-rows.js <mod> [--with <mod>] [--list <file>]     # All of one mod's server rows on a bare server, and those after a restart
 node tools/suite.js staves [--data <dir>]                         # Run Cantrip's random-loadout balance audit
 node tools/suite.js install           # Install stamped jars to main minecraft/mods/ and refresh modlist/mod-meta
@@ -61,7 +62,7 @@ node tools/suite-typings.js           # Verify KubeJS .d.ts typings against Java
 5. **Verified mixin targets:** `@Mixin` classes, method selectors, and `@At` targets are verified against NeoForge's patched game classes (`tools/mixin-targets.js`), and Cotter's against Create's own jar (`tools/suite-patches.js`).
 6. **Complete translation keys:** Every full literal `<mod>.<key>...` referenced in bytecode exists in `assets/<mod>/lang/en_us.json`.
 7. **Embedded schemas & typings:** Every jar ships byte-identical copies of `suite/<mod>/schemas/**/*.schema.json` under `META-INF/<mod>/schemas/` and `typings/<mod>.d.ts` under `META-INF/<mod>/typings/`.
-8. **World-fault coverage:** Every world-acted data key (`schemas/kinds.json` `"world"`) and non-data behaviour (`testing/behaviours.json`) has a server watch row and a verified fault (`testing/world-faults.json`). `suite.js check` says what is missing only after a queued build; `worldProblems` (`tools/suite-world.js`) and `tableProblems` (`tools/suite.js`) say it at once, and each fault's and mutant's `from` text must stand once in its file.
+8. **World rows:** Every world-acted data key (`schemas/kinds.json` `"world"`) and non-data behaviour (`testing/behaviours.json`) has a server row that watches it. `testing/world-faults.json` names the mod's rows file (`"commands"`), which GitHub's rows job runs, and its planted faults: a list that may be empty, since [only rows that guard items or saves need one](../knowledge/guides/testing/how-much-is-tested.md). `suite.js check` says what is missing only after a queued build; `worldProblems` (`tools/suite-world.js`) and `tableProblems` (`tools/suite.js`) say it at once, and each fault's and mutant's `from` text must stand once in its file.
 
 Jars also embed `Suite-Source-Tree` (the git tree hash of `suite/`); `tools/testpack.js` refuses to release any jar whose stamp differs from the release commit.
 

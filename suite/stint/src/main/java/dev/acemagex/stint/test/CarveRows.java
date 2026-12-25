@@ -102,7 +102,7 @@ public final class CarveRows {
         once(row, done, PATIENCE, check);
     }
 
-    private static void once(final String row, final BooleanSupplier done, final int left, final Supplier<String> check) {
+    static void once(final String row, final BooleanSupplier done, final int left, final Supplier<String> check) {
         later(row, 1, () -> {
             if (left <= 0 || done.getAsBoolean()) return check.get();
             once(row, done, left - 1, check);
@@ -151,9 +151,10 @@ public final class CarveRows {
                 case "carve-drag" -> drag(level, row);
                 case "trace-wall" -> wall(level, row);
                 case "trace-body" -> body(level, row);
-                // 0.8.0: the veins' new order; 0.10.0: patterns and the tall workpiece; 0.14.0: a workpiece from an item; 0.16.0: one stroke
+                // 0.8.0: the veins' new order; 0.10.0: patterns and the tall workpiece; 0.14.0: a workpiece from an item; 0.16.0: one stroke; 0.20.0: a stint repeated
                 default -> {
-                    return VeinRows.run(level, row) || PatternRows.run(level, row) || PieceRows.run(level, row) || CraftRows.run(level, row) || StrokeRows.run(level, row);
+                    return VeinRows.run(level, row) || PatternRows.run(level, row) || PieceRows.run(level, row) || CraftRows.run(level, row) || StrokeRows.run(level, row)
+                            || ReplayRows.run(level, row) || BeginRows.run(level, row) || FailRows.run(level, row);
                 }
             }
         } catch (final RuntimeException ex) {
@@ -486,6 +487,8 @@ public final class CarveRows {
         final FakePlayer p = who[0];
         Stint.takeRefusalForTest(p.getScoreboardName());
         final CellGrid g = entity(level, pos).grid();
+        final java.util.concurrent.atomic.AtomicReference<dev.acemagex.stint.work.Workpiece.Next> told = new java.util.concurrent.atomic.AtomicReference<>();
+        FailRows.listen(() -> told.set(PieceRows.told(level, pos)));
         // a 3x3x3 tunnel straight in from the south at the ring's height (y 5): z 15 to 13, then 12 to 10, which takes the ring (z 6 to 10)
         Stint.CARVE_PICKS.replayForTest(p, r.get(), sample(pos, Direction.SOUTH, List.of(new CellChip(g.index(8, 5, 15), Direction.SOUTH, Carving.tag(3, 0.5, 0.5))), 100), 3);
         if (e.at(level.dimension(), pos).isEmpty()) {
@@ -495,6 +498,15 @@ public final class CarveRows {
         Stint.CARVE_PICKS.replayForTest(p, r.get(), sample(pos, Direction.SOUTH, List.of(new CellChip(g.index(8, 5, 12), Direction.SOUTH, Carving.tag(3, 0.5, 0.5))), 200), 3);
         if (e.at(level.dimension(), pos).isPresent()) {
             fail(row, "a chip taking guide cells did not end the stint");
+            return;
+        }
+        if (told.get() != dev.acemagex.stint.work.Workpiece.Next.NOTHING) {
+            fail(row, "clients are told " + told.get() + " of a ruined piece");
+            return;
+        }
+        final String said = FailRows.said(r.get().identity().asKey()).orElse("nothing");
+        if (!said.equals("stint.failed.carve")) {
+            fail(row, "the player reads " + said + " of a guide cut into");
             return;
         }
         final String refusal = Stint.takeRefusalForTest(p.getScoreboardName());

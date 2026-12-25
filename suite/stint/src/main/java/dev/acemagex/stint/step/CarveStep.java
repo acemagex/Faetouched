@@ -251,6 +251,11 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
         return EnumSet.of(OnFail.COUNT_AS_MISSED, OnFail.END_WITH_SCORE, OnFail.FAIL_STINT);
     }
 
+    @Override
+    public Component failText(final Settings settings) {
+        return Component.translatable("stint.failed.carve");
+    }
+
     // ---- the workpiece at each resolution --------------------------------------------------------------------------
 
     /** What the step carves: the grid (the block entity's own at 16, a fresh one from the members at 1), its guide, its place. */
@@ -381,6 +386,11 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
         final CellGrid g = e.grid();
         if (!s.patterned()) return Optional.of(Carving.guide(16, g.nx(), g.ny(), g.nz(), s.boxes(), IntList.of()));
         return st.guide().or(() -> patternOf(s, e).flatMap(dev.acemagex.stint.pattern.Patterns::get).map(dev.acemagex.stint.pattern.PatternFile::cells)).filter(m -> m.fits(g));
+    }
+
+    /** The cells a step would carve a workpiece to, were it to begin now; none at resolution 1, or when it could not begin (0.20.0). */
+    public static Optional<CellMask> guideNow(final Settings s, final Workpiece.Entity e) {
+        return s.resolution() == Workpiece.RESOLUTION ? guide(s, State.NONE, e) : Optional.empty();
     }
 
     static Optional<Piece> piece(final StepContext<Settings, State> ctx) {
