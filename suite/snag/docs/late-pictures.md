@@ -56,18 +56,31 @@ Each picture has three parts, and the page says into which the extra time fell: 
 
 ## How Well It Sees
 
-From one flight of the full pack at the author's settings (no limit, no vsync, view distance 16), beside a second recorder that measures every frame:
+From two flights of the full pack at the author's settings (no limit, no vsync, view distance 16), beside a second recorder that measures every frame:
 
-- It listed 375 of the 405 late pictures of ordinary play. All but two of the others lie within a tenth of the limit, where the two clocks differ by a hair.
+- It listed 633 of the 721 late pictures of ordinary play in the same place. Of the others, 57 lie within a tenth of the limit, where the two clocks differ by a hair, and 23 are the same standstill cut into pictures at another moment. Eight are missing; the six of them in the second flight took 9 to 10 ms.
 - All 48 planted hitches of 12 to 25 ms (own work, a lock, a wait, a file, the graphics card, a call to Windows) got their right cause as the main one, with 74 to 80% of their extra time.
-- In ordinary play 0 to 3% of the extra time stayed unknown. In another 12 to 18% it is only known that the thread ran.
-- With every processor taken, two recorders cut the same standstill into different pictures: there the count is no use, only the sum.
+- In ordinary play 0 to 3% of the extra time stayed unknown. In another 3 to 18% it is only known that the thread ran.
+- With every processor taken (64 threads of the highest rank, planted twice), all 19 pictures of 8 to 25 ms were named as "no free processor". Of the eight longer than that, two were; four stayed unknown and two went to its own work. Two recorders cut such a standstill into different pictures: there the count is no use, only the sum.
+
+## What Recording Costs
+
+The same stretch of known land, eight times ten seconds with Snag on and off in turns, at 530 to 690 pictures a second:
+
+| | Snag on | Snag off |
+|---|---|---|
+| The middle picture | 1.36 ms | 1.36 ms |
+| The average picture without a stop for memory | 1.70 ms | 1.60 ms |
+| Late pictures a second without a stop for memory (four turns) | 2.8, 0.7, 2.8, 0.1 | 2.3, 0.9, 1.3, 0.2 |
+
+Laid side by side, each turn with Snag has a slightly longer average picture than the one without it next to it: 0.01, 0.04 and 0.07 ms, and once 0.27 ms, in ten seconds in which three were slow. Whether Snag had a part in those three seconds is not known. So it costs up to some 4% of the pictures where nothing limits them, and next to nothing at 60 a second. Late pictures don't follow it: there were more of them with Snag in two pairs and fewer in two.
 
 ## What It Can't Say
 
 - **The first 4 ms** of a late picture are never looked at. What the thread did in them is known only as "ran" or "did not run".
 - **What the graphics card does after a picture is handed over.** When the card is the slow one, the thread waits for it a little later, and that wait is seen; how the finished picture reaches the screen isn't.
 - **Pictures that come thick and fast:** looks at pictures younger than 50 ms may take one hundredth of the time at most. Where every other picture is late, some are not looked at.
+- **A computer filled to the brim:** the watcher then gets no processor either. Where it could note that itself, the page says so; the rest of such a standstill stays unknown.
 - **Off Windows** there is no exact figure for a short time. What no look saw is then unknown.
 
 ## The List
