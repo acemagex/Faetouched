@@ -10,7 +10,7 @@ covers:
 depends_on:
   - suite/stint/docs/architecture.md
 ---
-# Stint's data files (0.21.0)
+# Stint's data files (0.22.0)
 
 For pack makers. A stint is played on a **target** a target file finds, through the **sequence** that file names. Both are data, reloaded by `/reload`; both carry a whole-number `"format"` (1; a higher one is refused); both have a JSON Schema in [`schemas/`](../schemas/). A pack writes them in its own namespace: files under `stint:` are refused. A file that fails a check, or is not JSON, is refused with one log line naming it (and the reason); the rest load. Keys may be spelt the American way (`color`, `hit_color`, and `"center"` for `"centre"`; since 0.13.1), but not both ways in one place.
 
@@ -118,6 +118,7 @@ A **session** (one player working one record, `stint:session`) ends when its pla
 | `optional` | Default false. Optional steps before the first required one are open from the start; between two required ones they are open together, in any order, until the next required step resolves; then any still pending is skipped |
 | `length` | A Heddle quantity of ticks, worked out when the step opens (at least 1): the step is **time-gated**, its deadline that many ticks of the world's game time after it opens (sleeping and `/time set` do not move it; a server stopped or a single-player world paused stops it) |
 | `on_fail` | What a failure of the step leads to, one the step type offers: `count_as_missed` (default: the step ends failed with the share it scored, and the sequence goes on), `end_with_score` (ends passed with that share), `fail_stint` (the stint ends failed, its inputs lost) |
+| `fail_text` (0.22.0) | Only with `fail_stint`: what the player reads after "Failed: ", a translation key or plain text of at most 100 characters. Without it the step type's own words (`stint:carve`: "a cut went into the shape"). When the time ran out or the work was left, Stint says that; a type that gives a reason of its own (`failStint`) keeps it |
 | `needs` | A Heddle condition asked when the step begins, with the acting player's main-hand stack as the item; its reason is shown |
 | `input` | `{ "item": <ID or #tag>, "count": <quantity>, "returns": "never" or "on_complete" }`: drawn from the player's inventory, the held stack first, when the step begins; a required step lacking them does not begin (it never fails for it); a failed stint loses them; a completed one gives back those marked `on_complete`; a reset or a gone target drops them at the target. Since 0.14.0 also a list of inputs, each with an optional `name`: [crafts](data-formats-crafts.md#inputs) |
 | `ended_by` (0.8.0) | The ID of the next required step: an act on that step while this one is open ends this one with what it has, and goes on to that step. The first such act only warns; a second within 60 ticks means it (0.13.0: one is enough when this step has all it asks for and only waits, as a chisel's line cut whole and still spreading). Nothing ends if that step would not begin or would refuse the act. A step ended this way that does not pass counts as missed, whatever its `on_fail` |
