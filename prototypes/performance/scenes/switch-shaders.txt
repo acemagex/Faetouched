@@ -1,0 +1,85 @@
+# With the author's shader pack: new land, then the Create base, with the helpers in every state. About 9 minutes.
+#   node run.js <label> scenes/switch-shaders.txt --world base --add <jar> --overlay <the shaders overlay> --minutes 12
+# Written by make-switch.js: change it there.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+client flywheel_helpers
+forward on
+sprint on
+measure warm 20
+client flywheel_helpers flywheel
+measure fly-flywheel 10
+client flywheel_helpers higher
+measure fly-higher 10
+client flywheel_helpers none
+measure fly-none 10
+client flywheel_helpers none
+measure fly-none 10
+client flywheel_helpers higher
+measure fly-higher 10
+client flywheel_helpers flywheel
+measure fly-flywheel 10
+client flywheel_helpers higher
+measure fly-higher 10
+client flywheel_helpers none
+measure fly-none 10
+client flywheel_helpers flywheel
+measure fly-flywheel 10
+client flywheel_helpers flywheel
+measure fly-flywheel 10
+client flywheel_helpers none
+measure fly-none 10
+client flywheel_helpers higher
+measure fly-higher 10
+client flywheel_helpers none
+measure fly-none 10
+client flywheel_helpers flywheel
+measure fly-flywheel 10
+client flywheel_helpers higher
+measure fly-higher 10
+client flywheel_helpers higher
+measure fly-higher 10
+client flywheel_helpers flywheel
+measure fly-flywheel 10
+client flywheel_helpers none
+measure fly-none 10
+forward off
+sprint off
+cmd tp @s 25 215 -12
+look 0 35
+settle 45
+sleep 8
+state base
+shot base
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers flywheel
+sleep 2
+quit
