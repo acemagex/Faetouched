@@ -144,6 +144,8 @@ final class Tasks {
         /** How far the line was clear when it last stood because a look asked for that. */
         private double halted;
         private static final double NEARER = 1.5;
+        /** Blocks that whom it goes to may move aside of the line it is on before a look that goes on is for another place than theirs. */
+        private static final double ASIDE = 3;
         /**
          * Looks in vain from as near as it gets, and once there were enough: until when it does not look again, and where it stood
          * and wanted to go. Then it tries anew only for another place, and only where walking leads nowhere.
@@ -237,6 +239,18 @@ final class Tasks {
             else make(mob.getX() + (to.x - mob.getX()) / gap * clear, edge, mob.getZ() + (to.z - mob.getZ()) / gap * clear);
         }
 
+        /** Whether whom it goes to is no longer where its look leads: well aside of the line it is on, behind it, or before what cuts it. */
+        private boolean elsewhere(final Vec3 to) {
+            final Vec3 at = life.mob.position();
+            final double x = aim.x - at.x;
+            final double z = aim.z - at.z;
+            final double far = Math.hypot(x, z);
+            if (far < 1) return to.distanceTo(aim) > ASIDE; // right over or under it there is no line
+            final double along = (x * (to.x - at.x) + z * (to.z - at.z)) / far;
+            final double aside = Math.abs(x * (to.z - at.z) - z * (to.x - at.x)) / far;
+            return aside > ASIDE || along < 0 || along < clear && Math.abs(to.y - at.y) < 1.5;
+        }
+
         private static double length(final Path path) {
             double sum = 0;
             for (int i = 1; i < path.getNodeCount(); i++) sum += path.getNode(i).distanceTo(path.getNode(i - 1));
@@ -311,10 +325,17 @@ final class Tasks {
                 }
                 clear = Math.max(0, clear - flat(mob, stood));
                 stood = mob.position();
-                final boolean on = across(to, off);
-                // done, it comes on for a while before the next one; or it gives up, and takes another way at once
-                if (life.thinks != life.age) looked = on ? life.age : life.age - NO_WAY_AGAIN;
-                if (on) return null;
+                if (elsewhere(to)) {
+                    life.thinks = -999;
+                    looked = life.age - LOOKS; // a new look, for where they are now
+                } else {
+                    final boolean on = across(to, off);
+                    // done, it comes on for a while before the next one; or it gives up, and takes another way at once
+                    if (life.thinks != life.age) looked = on ? life.age : life.age - NO_WAY_AGAIN;
+                    if (on) return null;
+                    way.stop();
+                    going = "looking"; // it has not looked for that other way yet
+                }
             }
             final int since = life.age - looked;
             // its way is at an end and it is not there: it came as near as it can, or something holds it where it stands
