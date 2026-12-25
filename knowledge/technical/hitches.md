@@ -33,7 +33,7 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 
 **A steady small stutter is something else.** With the game's own limit of 60 and vsync at once, 11 to 22% of the pictures leave the game too early or too late; with vsync alone 1 to 3% ([measured](../../reference/research/2026-12-25-frame-limit-and-vsync.md)). No count of hitches shows it: a missed refresh takes about 33 ms. Whether it is the stutter seen in play is for the author to test.
 
-**Java's memory clearing is most of the rest of it.** G1 stops the game about twice a second over new land, for 15 to 20 ms each, and nearly every stop costs a refresh at 60 Hz. The option `-XX:MaxTenuringThreshold=1` halves the usual stop; ZGC hardly stops the game but ran out of memory here ([measured](../../reference/research/2026-12-25-java-memory-measured.md)).
+**Java's memory clearing is most of the rest of it.** G1 stops the game about twice a second over new land, for 15 to 20 ms each, and nearly every stop costs a refresh at 60 Hz. The option `-XX:MaxTenuringThreshold=1` halves the usual stop, and a later start of the background rounds takes away most of the long ones (11 to 2 a minute); ZGC hardly stops the game but ran out of memory here ([measured](../../reference/research/2026-12-25-java-memory-measured.md)).
 
 ## Not to Blame
 

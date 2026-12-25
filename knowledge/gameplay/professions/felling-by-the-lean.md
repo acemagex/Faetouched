@@ -28,6 +28,14 @@ A feller reads a tree by how it leans, then puts it down where they want it. Thr
 - "All branches on the fallen side should break" (2026-12-10).
 - A tree is felled at its base and finished on the ground; the felled log can be worked itself (2026-12-10).
 - All of it is done by hand in the world, with no menu. Anyone may finish half-done work, and it is remembered.
+- The answers of 2026-12-25:
+  - A tree falls one of four ways, not at any angle.
+  - The axe in hand saws as well. There is no saw of its own.
+  - Badly driven wedges cost nothing but the ring that says so, and all wedges come back when the tree falls.
+  - Big trees may still be chopped the ordinary way.
+  - A felled log lies until somebody works on it. It doesn't rot.
+  - Cut branches give all their wood, and the ones that broke in the fall give sticks. So a fall that spares the branches pays.
+  - A length is moved by hand, "Shoulder or drag": one of 1 or 2 blocks goes on the shoulder and slows whoever carries it, and a longer one is dragged ([how it is built](../../../suite/pollard/docs/carrying.md)).
 
 ## The Lean
 
@@ -106,11 +114,10 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 
 1. Stint's carving on a standing tree. It works only on its own workpiece, so the notch is two traced strokes with the cut drawn dark, not chips taken out.
 2. One held step for all crafts. Pollard's back cut is its own, as [tillering a bow](bows-by-the-bend.md) is. If the two come out alike, Stint may take them over.
-3. Moving a length by hand (question 7).
 
 ## Smallest Version First
 
-**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**: all [built](../../../suite/pollard/docs/index.md). Test clients have shown all four; no player has tried them yet.
+**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**, then **moving a length by hand**: all [built](../../../suite/pollard/docs/index.md). Test clients have shown the first four, not yet the fifth; no player has tried any of them.
 
 ## Tests Without the Author
 
@@ -126,14 +133,3 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 - **Models** (`suite/pollard/src/main/resources/assets/pollard/models/item/`): `plumb_line.json`, `felling_wedge.json`, with textures of the same names.
 - **Sounds** (`suite/pollard/src/main/resources/assets/pollard/sounds/`): `chop.ogg`, `saw.ogg`, `creak.ogg`, `wedge.ogg`.
 - **Stand-ins:** the game's string and stick models; `minecraft:item.axe.strip`, `minecraft:block.wood.hit`, `minecraft:item.crossbow.loading_middle`, `minecraft:block.lantern.hit`. Dynamic Trees brings the fall's own sounds.
-
-## Questions for the Author
-
-1. **Four ways to fall, or any angle?** Default: four. Any angle would need a fall of our own in place of Dynamic Trees', and the branch rule and the felled log would have to work at every angle.
-2. **Which tool saws?** Default: the axe in hand, so one tool does it all. A saw of its own would be one more thing to make and carry.
-3. **What do badly driven wedges cost?** Default: nothing but the ring that says so. They could split and be lost, or let the tree slip round to its lean.
-4. **Do the wedges come back?** Default: yes, all of them, when the tree falls.
-5. **Does ordinary chopping stay for big trees?** Default: yes. If big trees may only be felled by hand, their trunks need a guard against axes, saws and machines.
-6. **How long does a log lie?** Default: until somebody works on it. It could rot away after some days, so a forest does not fill up with them.
-7. **How is a length moved?** Not built. Suggestion: a length of 1 or 2 blocks goes on the shoulder and slows whoever carries it, and a longer one is dragged.
-8. **Do cut branches give all their wood?** Default: yes, while the ones that broke in the fall give sticks. So a fall that spares the branches pays.
