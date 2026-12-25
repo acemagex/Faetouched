@@ -239,6 +239,41 @@
       "name": "a-button-is-pressed-first",
       "says": "an arrow that breaks at a wooden button has pressed it",
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/FlyingArrow.java"
+    },
+    {
+      "name": "a-stave-stands",
+      "says": "a stave is set up two blocks high where there is room",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/StaveItem.java"
+    },
+    {
+      "name": "a-knife-begins-it",
+      "says": "a knife alone begins the carving of a stave, and any other touch leaves it the stave it was",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/Staves.java"
+    },
+    {
+      "name": "only-a-stave-is-a-bow",
+      "says": "a workpiece that was no stave is carved to no bow",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/StaveTarget.java"
+    },
+    {
+      "name": "staves-side-by-side",
+      "says": "two staves side by side are carved each on its own",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/StaveTarget.java"
+    },
+    {
+      "name": "a-stave-makes-one-bow",
+      "says": "a stave that is carved makes one rough bow that keeps its name, and is used up",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/RoughOut.java"
+    },
+    {
+      "name": "all-can-be-crafted",
+      "says": "the knife, the stick, the stave and the string come out of the crafting grid",
+      "file": "nock/src/main/resources/data/nock/recipe/bow_stave.json"
+    },
+    {
+      "name": "no-word-before-its-time",
+      "says": "a bow that does not hold a full draw yet does not tell how true it is",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/RoughBowItem.java"
     }
   ]
 }
