@@ -293,7 +293,7 @@ function leshyLookBegun(mob, ask, at, goal) {
     var stride = LESHY_IN_STRIDE - Number(ask.paced()), ahead = Math.min(Math.max(leshyAhead, stride), Math.floor((clear - LESHY_STRIDES_FROM) / speed))
     from.clear = clear - ahead * speed
     if (ahead < Math.max(1, stride) || from.clear > global.leshyPlan.runUp('run') + LESHY_LEAP.reach[1] - 1) return null
-    step = { x: at.x - Number(mob.xo), z: at.z - Number(mob.zo) }
+    step = { x: Number(ask.stepX()), z: Number(ask.stepZ()) }
     from.moving = true
     from.x += step.x * ahead
     from.z += step.z * ahead
