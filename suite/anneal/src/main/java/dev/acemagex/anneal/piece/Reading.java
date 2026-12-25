@@ -5,8 +5,10 @@ import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -147,10 +149,24 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int pu
 
     /** The same in fewer words where {@code brief}: after a line that says why a stroke was cut short, or the whole would be wider than the window. */
     public Component withDanger(final MutableComponent line, final boolean brief) {
-        final Optional<Component> danger = crackingApart()
-                ? Optional.of(Component.translatable("anneal.danger.cracking.short", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED)) : burnWord(brief);
-        danger.ifPresent(word -> line.append(". ").append(word));
+        crackWord().or(() -> burnWord(brief)).ifPresent(word -> line.append(". ").append(word));
         return line;
+    }
+
+    /**
+     * A line about a piece that goes on as another, on the anvil, and after it every danger it brings: there both can take it. With
+     * both it is the shorter line, or the whole would be wider than the window.
+     */
+    public Component withDangers(final MutableComponent line, final MutableComponent shorter) {
+        final List<Component> dangers = Stream.of(burnWord(), crackWord()).flatMap(Optional::stream).toList();
+        final MutableComponent out = dangers.size() > 1 ? shorter : line;
+        dangers.forEach(word -> out.append(". ").append(word));
+        return out;
+    }
+
+    private Optional<Component> crackWord() {
+        return crackingApart() ? Optional.of(Component.translatable("anneal.danger.cracking.short", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED))
+                : Optional.empty();
     }
 
     /** The danger of burning in a few words: it goes after a line about something else. */

@@ -948,7 +948,7 @@
     "knowledge/gameplay/professions/bloomery.md": {
       "id": "knowledge/gameplay/professions/bloomery.md",
       "title": "The Bloomery (First Act of Smithing)",
-      "summary": "Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
+      "summary": "Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",

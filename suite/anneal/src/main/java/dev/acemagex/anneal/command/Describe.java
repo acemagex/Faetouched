@@ -47,8 +47,8 @@ public final class Describe {
             final Charge c = burn.charge();
             return furnace.rules().map(rules -> String.format(Locale.ROOT, "%s burning at %.0f degrees, %s (%s)", furnace.file().orElseThrow(), burn.flame(rules.furnace(), rules.smelt()),
                             rules.metal().band(burn.flame(rules.furnace(), rules.smelt())).name(), burn.resting(rules.furnace(), rules.smelt()) ? "resting" : burn.starved() ? "out of fuel" : "at work"))
-                    .orElse("burning, its files not loaded") + String.format(Locale.ROOT, ", layers %d/%d, the next at %d ticks, purity %d, burnt %d ticks, told %d, fuel for %d ticks",
-                    c.made(), c.layers(), c.formed(), c.purity(), burn.burnt(), burn.told(), burn.fuel());
+                    .orElse("burning, its files not loaded") + String.format(Locale.ROOT, ", layers %d/%d, the next at %d ticks, purity %d, burnt %d ticks, told %d, fuel for %d ticks, drifting by %.0f degrees",
+                    c.made(), c.layers(), c.formed(), c.purity(), burn.burnt(), burn.told(), burn.fuel(), burn.drift());
         }).orElseGet(() -> furnace.file().map(f -> f + " not lit, layers to smelt " + furnace.unformed() + ", pieces " + furnace.pieces().size()).orElse("empty"));
         return holds + "; fuel slot " + furnace.fuel();
     }

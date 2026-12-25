@@ -101,7 +101,7 @@ public final class AnnealData {
             final List<String> unread = new ArrayList<>();
             return new Files(scan(resources, Definitions.METALS, unread), scan(resources, Definitions.WORKS, unread), scan(resources, Definitions.FIRES, unread),
                     scan(resources, Definitions.BATHS, unread), scan(resources, Definitions.BLOOMERIES, unread),
-                    scan(resources, Definitions.CHARGES, unread), unread);
+                    scan(resources, Definitions.CHARGES, unread), scan(resources, Definitions.FUELS, unread), unread);
         }
 
         private static Map<ResourceLocation, JsonElement> scan(final ResourceManager resources, final String folder, final List<String> unread) {
@@ -122,8 +122,8 @@ public final class AnnealData {
             server = Definitions.read(files, ITEM, Item::getDefaultMaxStackSize, json -> HeddleApi.rules(registries).outcome(json),
                     json -> ICondition.conditionsMatched(makeConditionalOps(), json), LOG::error);
             final Definitions<Item> d = server.definitions();
-            LOG.info("Anneal: {} metal(s), {} work(s), {} fire(s), {} bath(s), {} bloomery file(s) and {} charge(s) loaded, {} file(s) refused",
-                    d.metals().size(), d.works().size(), d.fires().size(), d.baths().size(), d.bloomeries().size(), d.charges().size(),
+            LOG.info("Anneal: {} metal(s), {} work(s), {} fire(s), {} bath(s), {} bloomery file(s), {} charge(s) and {} fuel(s) loaded, {} file(s) refused",
+                    d.metals().size(), d.works().size(), d.fires().size(), d.baths().size(), d.bloomeries().size(), d.charges().size(), d.fuels().size(),
                     server.refused());
         }
     }

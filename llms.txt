@@ -63,7 +63,7 @@
 
 - [Processing — Shaping, Surfaces, Growth & Attunement (19)](knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md): Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.
 
-- [The Bloomery (First Act of Smithing)](knowledge/gameplay/professions/bloomery.md): Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.
+- [The Bloomery (First Act of Smithing)](knowledge/gameplay/professions/bloomery.md): Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.
 
 - [Bows by the Bend (Roughing, Tillering, Stringing)](knowledge/gameplay/professions/bows-by-the-bend.md): Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.
 

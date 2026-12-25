@@ -5,6 +5,7 @@ import dev.acemagex.anneal.command.Describe;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.ChargeFile;
 import dev.acemagex.anneal.data.Definitions;
+import dev.acemagex.anneal.data.FuelFile;
 import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.ChargeState;
@@ -52,6 +53,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 final class BloomRows {
 
     private static final ResourceLocation BOG = id("bog_iron");
+    private static final ResourceLocation LUMP = id("raw_lump");
     /** The ticks one charcoal burns here. */
     private static final int CHARCOAL = 533;
     private static final long SEED = 7;
@@ -64,6 +66,8 @@ final class BloomRows {
 
     static void register(final Map<String, Consumer<Scene>> rows) {
         rows.put("bloom-figures", BloomRows::figures);
+        rows.put("bloom-steadier", BloomRows::steadier);
+        rows.put("bloom-lump", BloomRows::lump);
         rows.put("bloom-hands", BloomRows::hands);
         rows.put("bloom-files", BloomRows::files);
         rows.put("bloom-smelts", BloomRows::smelts);
@@ -110,7 +114,12 @@ final class BloomRows {
     }
 
     private static Burn burn(final Charge charge, final double extra) {
-        return new Burn(charge, extra, 0, 0, 0, Burn.UNTOLD, 100_000);
+        return burn(charge, extra, 0);
+    }
+
+    /** One that drifts, as on a fuel of this kind. */
+    private static Burn burn(final Charge charge, final double extra, final double drift) {
+        return new Burn(charge, extra, 0, 0, 0, Burn.UNTOLD, 100_000, drift);
     }
 
     private static Burn is(final Scene s, final BloomeryEntity furnace) {
@@ -147,7 +156,7 @@ final class BloomRows {
     }
 
     private static Definitions<Item> with(final Definitions<Item> d, final Map<ResourceLocation, Metal> metals, final Map<ResourceLocation, ChargeFile<Item>> charges) {
-        return new Definitions<>(metals, d.works(), d.fires(), d.baths(), d.bloomeries(), charges);
+        return new Definitions<>(metals, d.works(), d.fires(), d.baths(), d.bloomeries(), charges, d.fuels());
     }
 
     /** The loaded definitions with the shipped charge as given. */
@@ -187,6 +196,115 @@ final class BloomRows {
                     s.check(is(s, rests).fuel() == 100_000 - 100, "at rest it used fuel for " + (100_000 - is(s, rests).fuel()) + " ticks, not 100");
                     s.check(is(s, rests).charge().equals(fresh), "a fire nobody touched did something to its charge: " + Describe.bloomery(rests));
                     s.ok("");
+                });
+            });
+        });
+    }
+
+    /** How far the fuel has let the flame drift from what the fire of this charge comes to. */
+    private static double drifted(final Scene s, final BloomeryEntity furnace) {
+        return flame(furnace) - is(s, furnace).extra() - alone(is(s, furnace).charge());
+    }
+
+    /** The better the fuel the steadier the flame: on charcoal and coal it drifts as their files say, on any other fuel as the furnace's does; and it is the fuel in the fire that counts, not the one in the slot. */
+    private static void steadier(final Scene s) {
+        final Hearing p = s.ready(new Hearing(s.level, "anneal_hears"));
+        final Charge half = new Charge(3, 1, 1, 80, 480, 0, 0, SEED); // its layer draws low, so the fire alone is far from the most it can come to
+        final BloomeryEntity good = lit(s, s.at, burn(half, 250));
+        final BloomeryEntity fair = lit(s, s.at.west(2), burn(half, 250));
+        final BloomeryEntity wild = lit(s, s.at.east(2), burn(half, 250));
+        final Map<BloomeryEntity, Item> fuels = Map.of(good, Items.CHARCOAL, fair, Items.COAL, wild, Items.COAL_BLOCK);
+        // the last tick of a fuel that burns as steady as none does: what comes next is what the slot holds
+        fuels.forEach((furnace, fuel) -> {
+            furnace.set(BOG, new Burn(half, 250, 0, 0, 0, Burn.UNTOLD, 1, 0), s.level.getGameTime());
+            furnace.setFuel(new ItemStack(fuel, 2));
+        });
+        s.later(5, () -> {
+            for (int i = 0; i < 6; i++) {
+                final int n = i;
+                s.later(1 + 25 * i, () -> {
+                    final double way = is(s, wild).charge().drift();
+                    s.near(10 * way, drifted(s, good), 1e-6, "drifted on charcoal, look " + n);
+                    s.near(35 * way, drifted(s, fair), 1e-6, "drifted on coal, look " + n);
+                    s.near(60 * way, drifted(s, wild), 1e-6, "drifted on a fuel of no file, look " + n);
+                    s.check(n != 3 || Math.abs(way) > 0.1, "with this seed the flame does not drift by now: " + way);
+                });
+            }
+            s.later(140, () -> embers(s, p, good));
+        });
+    }
+
+    /** The word at the hand, and what still glows after a fire burns on as the fuel it was. */
+    private static void embers(final Scene s, final Hearing p, final BloomeryEntity furnace) {
+        sneak(s, p, furnace);
+        final ItemStack charge = p.getMainHandItem();
+        s.check(charge.is(AnnealItems.HALF_SMELTED_CHARGE.get()), "the charge did not come out: " + charge);
+        furnace.setFuel(ItemStack.EMPTY);
+        clicks(s, 8, List.of(
+                () -> { },
+                () -> press(s, p, furnace),
+                () -> {
+                    furnace.setFuel(new ItemStack(Items.COAL_BLOCK));
+                    furnace.light(SEED);
+                    s.check(is(s, furnace).drift() == 10, "lit again on what was left of its charcoal it drifts by " + is(s, furnace).drift());
+                    furnace.clearContent();
+                    hold(p, new ItemStack(Items.CHARCOAL, 2));
+                    press(s, p, furnace);
+                    s.check(p.last.equals("anneal.bloomery.fuel.steady"), "good fuel laid in, the smith read " + p.last);
+                    furnace.clearContent();
+                },
+                () -> {
+                    hold(p, new ItemStack(Items.COAL_BLOCK, 2));
+                    AnnealData.tried(d -> new Definitions<>(d.metals(), d.works(), d.fires(), d.baths(), d.bloomeries(), d.charges(),
+                            Map.of(id("wild"), new FuelFile<>(new ChargeFile.Ore<>(Either.right(Items.COAL_BLOCK)), 90))), () -> press(s, p, furnace));
+                    s.check(p.last.equals("anneal.bloomery.fuel.wild"), "bad fuel laid in, the smith read " + p.last);
+                    s.ok("");
+                }));
+    }
+
+    /**
+     * What comes out of the furnace is hammered clean before it is a blade's blank. After its last blow it lies there as that blank, as hot as
+     * it is, with its cracks, its burning, its Purity and its name, and takes the next blow as a blade; let go cold it is the blank. What can
+     * take it there is said with the same blow, both the burning and the cracks.
+     */
+    private static void lump(final Scene s) {
+        final Hearing p = s.ready(new Hearing(s.level, "anneal_hears"));
+        final ItemStack last = AnnealItems.piece(new PieceState(LUMP, new Piece(1080, s.level.getGameTime(), 5, 1, false, 5, 1, Piece.UNTOLD, Quenched.NEVER)));
+        last.set(AnnealItems.PURITY.get(), 80);
+        last.set(DataComponents.CUSTOM_NAME, Component.literal("Nettle"));
+        s.anvil().lay(last);
+        s.attack(p, s.anvilPos());
+        final ItemStack lies = s.anvil().held();
+        final PieceState is = lies.get(AnnealItems.PIECE_STATE.get());
+        s.check(is != null && is.work().equals(Rows.BLADE), "after its last blow it is no blade's blank: " + Scene.at(s.anvil()));
+        s.check(is.piece().equals(new Piece(1060, s.level.getGameTime(), 5, 0, false, 0, 1, Piece.UNTOLD, Quenched.NEVER)), "it is not the same metal: " + is.piece());
+        s.check(lies.getOrDefault(AnnealItems.PURITY.get(), -1) == 80, "its Purity is gone: " + lies);
+        s.check(lies.getHoverName().getString().equals("Nettle"), "its name is gone: " + lies.getHoverName().getString());
+        s.check(p.last.equals("anneal.strike.goes_on") && p.dangers.isEmpty(), "the smith read " + p.last);
+        s.check(!s.visited(s.anvilPos()), "the visit of the lump outlived it");
+        s.later(8, () -> {
+            s.attack(p, s.anvilPos());
+            s.check(Rows.stored(s.anvil()).blows() == 1 && Rows.stored(s.anvil()).heats() == 0, "it did not take the next blow: " + Scene.at(s.anvil()));
+            // struck as orange fades, with no crack in it, and left to go cold
+            s.anvil().lay(AnnealItems.piece(new PieceState(LUMP, new Piece(870, s.level.getGameTime(), 0, 1, false, 5, 0, Piece.UNTOLD, Quenched.NEVER))));
+            s.later(8, () -> {
+                s.attack(p, s.anvilPos());
+                s.check(p.last.equals("anneal.strike.goes_on.cold"), "too cold to go on, the smith read " + p.last);
+                final PieceState cold = new PieceState(Rows.BLADE, new Piece(300, s.level.getGameTime(), 0, 0, false, 0, 0, Piece.UNTOLD, Quenched.NEVER));
+                s.check(Rows.stored(s.anvil()).untouched(), "what is left of the lump's work: " + Scene.at(s.anvil()));
+                s.anvil().lay(AnnealItems.piece(cold));
+                p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                s.later(8, () -> {
+                    s.use(p, s.anvilPos(), Direction.UP);
+                    s.check(p.getOffhandItem().is(AnnealItems.BLADE_BLANK.get()), "gone cold it is no blank: " + p.getOffhandItem());
+                    // burnt to its limit and cracked nearly to its last
+                    s.anvil().lay(AnnealItems.piece(new PieceState(LUMP, new Piece(1080, s.level.getGameTime(), 100, 1, false, 5, 3, Piece.UNTOLD, Quenched.NEVER))));
+                    s.later(8, () -> {
+                        s.attack(p, s.anvilPos());
+                        s.check(p.last.equals("anneal.strike.goes_on.cut") && p.dangers.equals(List.of("anneal.danger.spent.short", "anneal.danger.cracking.short")),
+                                "in danger twice over, the smith read " + p.last + " and " + p.dangers);
+                        s.ok("");
+                    });
                 });
             });
         });
@@ -235,6 +353,7 @@ final class BloomRows {
             press(s, p, furnace);
             final ItemStack out = p.getOffhandItem();
             final Piece piece = Reading.inAir(AnnealData.server(), out, s.level.getGameTime()).orElseThrow(() -> new IllegalStateException("no piece came out: " + out)).now();
+            s.check(out.get(AnnealItems.PIECE_STATE.get()).work().equals(LUMP), "what came out is no raw lump: " + out.get(AnnealItems.PIECE_STATE.get()));
             s.check(out.getCount() == 1 && furnace.pieces().isEmpty() && furnace.file().isEmpty(), "it was not lifted out whole: " + Describe.bloomery(furnace));
             s.check(piece.degrees() > 950 && piece.degrees() < 1150 && !piece.fresh() && piece.heats() == 0, "it did not come out hot, its heat not counted: " + piece);
             final int purity = out.getOrDefault(AnnealItems.PURITY.get(), -1);
@@ -245,9 +364,10 @@ final class BloomRows {
         });
     }
 
-    /** A smith who keeps the last line they were told. */
+    /** A smith who keeps the last line they were told, and what it added about the piece's danger. */
     private static final class Hearing extends FakePlayer {
         private String last = "";
+        private List<String> dangers = List.of();
 
         Hearing(final ServerLevel level, final String name) {
             super(level, Scene.profile(name));
@@ -255,7 +375,9 @@ final class BloomRows {
 
         @Override
         public void displayClientMessage(final Component line, final boolean aboveTheHotbar) {
-            if (line.getContents() instanceof TranslatableContents words) last = words.getKey();
+            if (!(line.getContents() instanceof TranslatableContents words)) return;
+            last = words.getKey();
+            dangers = line.getSiblings().stream().filter(c -> c.getContents() instanceof TranslatableContents).map(c -> ((TranslatableContents) c.getContents()).getKey()).toList();
         }
     }
 
@@ -467,7 +589,7 @@ final class BloomRows {
         press(s, b, furnace);
         s.check(is(s, furnace).extra() == 100, "two smiths at one bellows pulled twice: " + Describe.bloomery(furnace));
         // somebody was told long ago that a layer can go, but neither of these two
-        final BloomeryEntity white = lit(s, s.at.west(2), new Burn(Charge.of(2, SEED), 400, 0, 0, 60, 500, 100_000));
+        final BloomeryEntity white = lit(s, s.at.west(2), new Burn(Charge.of(2, SEED), 400, 0, 0, 60, 500, 100_000, 0));
         press(s, a, white);
         s.check(is(s, white).charge().ore() == 2 && is(s, white).told() == 0, "a smith lost a layer to a word they never had: " + Describe.bloomery(white));
         s.later(8, () -> {
@@ -490,7 +612,7 @@ final class BloomRows {
     private static void lifted(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
         final Charge half = new Charge(2, 1, 2, 120, 520, 40, 11, SEED);
-        final BloomeryEntity first = lit(s, s.at, new Burn(half, 30, 0, 100, 0, Burn.UNTOLD, 400));
+        final BloomeryEntity first = lit(s, s.at, new Burn(half, 30, 0, 100, 0, Burn.UNTOLD, 400, 35));
         final BloomeryEntity second = bloomery(s, s.at.east(2));
         sneak(s, p, first);
         final ItemStack item = p.getMainHandItem();
@@ -570,7 +692,7 @@ final class BloomRows {
         // out of fuel for ten seconds that nobody has reckoned yet, as in a chunk that comes back: what is fed now burns from now on
         final BlockPos far = s.at.east(2);
         final BloomeryEntity waited = bloomery(s, far);
-        waited.set(BOG, new Burn(new Charge(1, 1, 1, 340, 740, 0, 0, SEED), 0, 0, 0, 0, Burn.UNTOLD, 0), s.level.getGameTime() - 200);
+        waited.set(BOG, new Burn(new Charge(1, 1, 1, 340, 740, 0, 0, SEED), 0, 0, 0, 0, Burn.UNTOLD, 0, 0), s.level.getGameTime() - 200);
         final IItemHandler slot = s.level.getCapability(Capabilities.ItemHandler.BLOCK, far, Direction.UP);
         s.check(slot != null && slot.insertItem(0, new ItemStack(Items.CHARCOAL), false).isEmpty(), "no machine reaches its fuel");
         s.until(40, () -> is(s, waited).fuel() > 0, "the fuel to catch", () -> s.check(is(s, waited).charge().dull() < 45, "the fuel burnt for the time before it came: " + Describe.bloomery(waited)));
@@ -636,7 +758,7 @@ final class BloomRows {
         final FakePlayer p = s.smith("anneal_a");
         final BloomeryEntity furnace = bloomery(s, s.at);
         // its last fuel burnt up in the middle of a stroke
-        furnace.set(BOG, new Burn(Charge.of(1, SEED), 100, 5, 0, 0, Burn.UNTOLD, 0), s.level.getGameTime());
+        furnace.set(BOG, new Burn(Charge.of(1, SEED), 100, 5, 0, 0, Burn.UNTOLD, 0, 0), s.level.getGameTime());
         furnace.setFuel(new ItemStack(Items.CHARCOAL, 2));
         s.level.getChunkAt(s.at).setUnsaved(false);
         press(s, p, furnace);
@@ -662,7 +784,7 @@ final class BloomRows {
         final Scene s = new Scene(near.level, near.row, new BlockPos(c.getMinBlockX() + 7, 150, c.getMinBlockZ() + 7));
         s.level.setChunkForced(c.x, c.z, true);
         s.until(200, () -> s.level.isLoaded(s.at), "the far chunk", () -> {
-            final Burn before = new Burn(new Charge(3, 1, 1, 10, 410, 20, 0, SEED), 390, 0, 0, 0, Burn.UNTOLD, 30);
+            final Burn before = new Burn(new Charge(3, 1, 1, 10, 410, 20, 0, SEED), 390, 0, 0, 0, Burn.UNTOLD, 30, 60);
             final BloomeryEntity furnace = lit(s, s.at, before);
             furnace.setFuel(new ItemStack(Items.CHARCOAL, 5));
             final BloomeryEntity.Rules rules = furnace.rules().orElseThrow();
@@ -678,7 +800,7 @@ final class BloomRows {
                     int fed = 0;
                     for (long t = since; t < s.level.getGameTime(); t++) {
                         if (wanted.starved()) {
-                            wanted = wanted.fuelled(CHARCOAL);
+                            wanted = wanted.fuelled(CHARCOAL, 10);
                             fed++;
                         }
                         wanted = wanted.step(rules.furnace(), rules.smelt());
@@ -693,11 +815,13 @@ final class BloomRows {
         });
     }
 
-    /** Placed as a structure is, with what was saved in a world whose clock is far ahead: it burns from the moment it stands here. */
+    /** Placed as a structure is, with what was saved in a world whose clock is far ahead: it burns from the moment it stands here, also where an earlier Anneal saved it, which knew no drift. */
     private static void copied(final Scene s) {
         final BloomeryEntity there = bloomery(s, s.at);
-        there.set(BOG, burn(Charge.of(2, SEED), 390), s.level.getGameTime() + 1_000_000);
+        there.set(BOG, burn(Charge.of(2, SEED), 390, 35), s.level.getGameTime() + 1_000_000);
         final CompoundTag saved = there.saveWithFullMetadata(s.level.registryAccess());
+        s.check(saved.getCompound("burn").contains("drift"), "what it burns on is not saved: " + saved);
+        saved.getCompound("burn").remove("drift");
         s.level.setBlock(s.at.east(2), s.level.getBlockState(s.at), 3);
         final BloomeryEntity here = (BloomeryEntity) s.level.getBlockEntity(s.at.east(2));
         here.loadWithComponents(saved, s.level.registryAccess());
@@ -780,10 +904,10 @@ final class BloomRows {
         final Charge half = new Charge(2, 1, 2, 120, 520, 40, 11, SEED);
         final BloomeryEntity furnace = bloomery(s, s.at);
         furnace.setFuel(new ItemStack(Items.CHARCOAL, 3));
-        furnace.set(id("nowhere"), new Burn(half, 400, 0, 0, 60, 500, 40), s.level.getGameTime());
+        furnace.set(id("nowhere"), new Burn(half, 400, 0, 0, 60, 500, 40, 10), s.level.getGameTime());
         s.later(20, () -> {
             press(s, p, furnace);
-            s.check(is(s, furnace).equals(new Burn(half, 400, 0, 0, 60, 500, 40)) && s.dropped(Items.IRON_NUGGET) == 0, "it went on, or the pull did something: " + Describe.bloomery(furnace));
+            s.check(is(s, furnace).equals(new Burn(half, 400, 0, 0, 60, 500, 40, 10)) && s.dropped(Items.IRON_NUGGET) == 0, "it went on, or the pull did something: " + Describe.bloomery(furnace));
             s.later(8, () -> {
                 sneak(s, p, furnace);
                 final ItemStack item = p.getMainHandItem();

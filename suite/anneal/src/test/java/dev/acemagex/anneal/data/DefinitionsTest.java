@@ -25,6 +25,8 @@ class DefinitionsTest {
 
     private static final ResourceLocation IRON = ResourceLocation.parse("anneal:iron");
     private static final ResourceLocation BLADE = ResourceLocation.parse("anneal:plain_blade");
+    private static final ResourceLocation LUMP = ResourceLocation.parse("anneal:raw_lump");
+    private static final ResourceLocation CHARCOAL = ResourceLocation.parse("anneal:charcoal");
     private static final ResourceLocation HEARTH = ResourceLocation.parse("anneal:forge_hearth");
     private static final ResourceLocation BOG = ResourceLocation.parse("anneal:bog_iron");
 
@@ -92,15 +94,69 @@ class DefinitionsTest {
         final Loaded<String, JsonElement> l = read(Shipped.files());
         assertEquals(List.of(), log);
         assertEquals(1, l.definitions().metals().size());
-        assertEquals(1, l.definitions().works().size());
+        assertEquals(2, l.definitions().works().size());
         assertEquals(1, l.definitions().fires().size());
         assertEquals(2, l.definitions().baths().size());
         assertEquals(1, l.definitions().bloomeries().size());
         assertEquals(1, l.definitions().charges().size());
+        assertEquals(2, l.definitions().fuels().size());
         assertEquals("sequence", l.finishes().get(BLADE).getAsJsonObject().get("type").getAsString());
         assertTrue(!l.finishes().get(BLADE).getAsJsonObject().has(Definitions.CONDITIONS), "the outcome is read without them");
         assertEquals(BLADE, l.definitions().ofBlank("anneal:blade_blank").orElseThrow());
         assertTrue(l.definitions().ofBlank("minecraft:stick").isEmpty());
+    }
+
+    /** What the furnace gives is hammered clean first, and is a blade's blank then. */
+    @Test
+    void aRawLumpGoesOnAsABlade() {
+        final Definitions<String> d = Shipped.definitions();
+        final WorkFile<String> lump = d.works().get(d.ofBlank(d.charges().get(BOG).result().item()).orElseThrow());
+        assertEquals(BLADE, d.next(lump).orElseThrow());
+        assertTrue(d.next(d.works().get(BLADE)).isEmpty(), "a blade is finished");
+        // a work that is quenched is finished by its temper, whatever that makes
+        final Files f = Shipped.files();
+        put("quench", "{ \"soft\": 0.3, \"warp\": 0.3 }").accept(f.works().get(LUMP).getAsJsonObject());
+        final Definitions<String> hard = read(f).definitions();
+        assertEquals(List.of(), log);
+        assertTrue(hard.next(hard.works().get(LUMP)).isEmpty());
+    }
+
+    private void lump(final Consumer<JsonObject> lump, final Consumer<JsonObject> blade, final String file, final String... why) {
+        final Files f = Shipped.files();
+        lump.accept(f.works().get(LUMP).getAsJsonObject());
+        blade.accept(f.works().get(BLADE).getAsJsonObject());
+        refused(f, "work file " + file, why);
+    }
+
+    @Test
+    void aWorkThatCouldNotGoOnIsRefused() {
+        lump(put("result", "{ \"item\": \"anneal:blade_blank\", \"count\": 2 }"), same(), "anneal:raw_lump", "result: anneal:blade_blank is the blank of anneal:plain_blade, so one piece makes one, not 2");
+        // round and round: the first of the two is refused, and the other is a work with an end then
+        final Consumer<JsonObject> back = put("result", "{ \"item\": \"anneal:raw_lump\" }");
+        lump(same(), back.andThen(o -> o.remove("quench")), "anneal:plain_blade", "result: anneal:raw_lump is the blank of anneal:raw_lump, and that leads back here, so it would never be finished");
+        lump(back, same(), "anneal:raw_lump", "leads back here");
+        final Files f = Shipped.files();
+        final Map<ResourceLocation, JsonElement> metals = new TreeMap<>(f.metals());
+        metals.put(ResourceLocation.parse("anneal:bronze"), f.metals().get(IRON).deepCopy());
+        put("metal", "\"anneal:bronze\"").accept(f.works().get(LUMP).getAsJsonObject());
+        refused(new Files(metals, f.works(), f.fires(), f.baths(), f.bloomeries(), f.charges(), f.fuels(), List.of()), "work file anneal:raw_lump",
+                "result: anneal:blade_blank is the blank of anneal:plain_blade, which is made of another metal");
+    }
+
+    private void fuel(final String key, final String json, final String... why) {
+        final Files f = Shipped.files();
+        put(key, json).accept(f.fuels().get(CHARCOAL).getAsJsonObject());
+        refused(f, "fuel file anneal:charcoal", why);
+    }
+
+    @Test
+    void aBadFuelIsRefused() {
+        fuel("drift", "-1", "-1.0 is not from 0 to 5000");
+        fuel("burns", "1600", "unknown key \"burns\"", "the keys are drift, fuel");
+        fuel("format", "2", "format");
+        final Files twice = Shipped.files();
+        put("fuel", "\"minecraft:coal\"").accept(twice.fuels().get(CHARCOAL).getAsJsonObject());
+        refused(twice, "fuel file anneal:coal", "fuel: minecraft:coal is the fuel of anneal:charcoal already");
     }
 
     @Test
@@ -200,6 +256,7 @@ class DefinitionsTest {
         bloomery("layers", "2.5", "2.5 is not a whole number");
         bloomery("ore", "4", "unknown key \"ore\"");
         bloomery("steady", "\"hot\"");
+        bloomery("drift", "-5", "-5.0 is not from 0 to 5000");
     }
 
     private void charge(final String key, final String json, final String... why) {
@@ -242,7 +299,7 @@ class DefinitionsTest {
         final Files f = Shipped.files();
         final Map<ResourceLocation, JsonElement> charges = new TreeMap<>(f.charges());
         charges.put(ResourceLocation.parse("anneal:second"), f.charges().get(BOG).deepCopy());
-        refused(new Files(f.metals(), f.works(), f.fires(), f.baths(), f.bloomeries(), charges, List.of()), "charge file anneal:second", "ore: minecraft:raw_iron is the ore of anneal:bog_iron already");
+        refused(new Files(f.metals(), f.works(), f.fires(), f.baths(), f.bloomeries(), charges, f.fuels(), List.of()), "charge file anneal:second", "ore: minecraft:raw_iron is the ore of anneal:bog_iron already");
     }
 
     @Test
@@ -297,13 +354,13 @@ class DefinitionsTest {
     @Test
     void aFileThatIsNoJsonIsCountedToo() {
         final Files f = Shipped.files();
-        refused(new Files(f.metals(), f.works(), f.fires(), f.baths(), f.bloomeries(), f.charges(), List.of("Anneal: work file anneal:torn refused: it could not be read")), "work file anneal:torn", "could not be read");
+        refused(new Files(f.metals(), f.works(), f.fires(), f.baths(), f.bloomeries(), f.charges(), f.fuels(), List.of("Anneal: work file anneal:torn refused: it could not be read")), "work file anneal:torn", "could not be read");
     }
 
     @Test
     void aMetalThatIsRefusedTakesItsWorksAndChargesWithIt() {
         final Loaded<String, JsonElement> l = read(with(put("blend", "60"), same(), same()));
-        assertEquals(3, l.refused());
+        assertEquals(4, l.refused());
         assertTrue(l.definitions().works().isEmpty() && l.finishes().isEmpty() && l.definitions().charges().isEmpty());
         assertEquals(1, l.definitions().fires().size(), "the rest still load");
     }
@@ -327,7 +384,7 @@ class DefinitionsTest {
     void aFileWhoseConditionsDoNotHoldIsPassedOver() {
         Loaded<String, JsonElement> l = read(with(same(), put(Definitions.CONDITIONS, "\"no\""), same()));
         assertEquals(List.of(), log, "in silence");
-        assertTrue(l.definitions().works().isEmpty());
+        assertEquals(java.util.Set.of(LUMP), l.definitions().works().keySet());
         l = read(with(put(Definitions.CONDITIONS, "\"yes\""), same(), same()));
         assertEquals(List.of(), log);
         assertEquals(1, l.definitions().metals().size());
@@ -338,7 +395,7 @@ class DefinitionsTest {
     void aFinishThatNeedsAModNotThereIsLeftOffAndTheWorkLoads() {
         final Loaded<String, JsonElement> l = read(with(same(), o -> o.getAsJsonObject("finish").addProperty(Definitions.CONDITIONS, "no"), same()));
         assertEquals(List.of(), log);
-        assertEquals(1, l.definitions().works().size());
+        assertEquals(2, l.definitions().works().size());
         assertTrue(l.finishes().isEmpty());
     }
 
@@ -347,7 +404,7 @@ class DefinitionsTest {
         final Files f = Shipped.files();
         final Map<ResourceLocation, JsonElement> works = new TreeMap<>(f.works());
         works.put(ResourceLocation.parse("anneal:second"), f.works().get(BLADE).deepCopy());
-        refused(new Files(f.metals(), works, f.fires(), f.baths(), f.bloomeries(), f.charges(), List.of()), "work file anneal:second", "blank: anneal:blade_blank is the blank of anneal:plain_blade already");
+        refused(new Files(f.metals(), works, f.fires(), f.baths(), f.bloomeries(), f.charges(), f.fuels(), List.of()), "work file anneal:second", "blank: anneal:blade_blank is the blank of anneal:plain_blade already");
     }
 
     @Test

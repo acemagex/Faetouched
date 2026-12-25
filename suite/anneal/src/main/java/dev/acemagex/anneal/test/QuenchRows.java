@@ -158,7 +158,7 @@ final class QuenchRows {
         final Map<ResourceLocation, BathFile> baths = new TreeMap<>(d.baths());
         final BathFile.Fluid water = new BathFile.Fluid(ResourceLocation.withDefaultNamespace("water"), tag);
         baths.put(ResourceLocation.fromNamespaceAndPath("anneal", file), new BathFile(water, ResourceLocation.fromNamespaceAndPath("anneal", "quench_water"), rules));
-        return new Definitions<>(d.metals(), d.works(), d.fires(), baths, d.bloomeries(), d.charges());
+        return new Definitions<>(d.metals(), d.works(), d.fires(), baths, d.bloomeries(), d.charges(), d.fuels());
     }
 
     /** A visit begins as a forged piece lies over a bath, and only then; whatever ends it before the line is drawn leaves the piece as it was. */
@@ -503,7 +503,7 @@ final class QuenchRows {
         final Map<ResourceLocation, WorkFile<Item>> works = new TreeMap<>(d.works());
         works.put(Rows.BLADE, new WorkFile<>(w.metal(), w.blank(), w.look(), w.result(),
                 new Shaping(h.blows(), h.chill(), h.burn(), h.crack(), h.forging(), Optional.empty()), w.burntLeaves(), w.brokenLeaves()));
-        return new Definitions<>(d.metals(), works, d.fires(), d.baths(), d.bloomeries(), d.charges());
+        return new Definitions<>(d.metals(), works, d.fires(), d.baths(), d.bloomeries(), d.charges(), d.fuels());
     }
 
     private static void lifts(final Scene s, final FakePlayer p, final List<Lifted> left) {

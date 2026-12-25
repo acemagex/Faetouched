@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.ChargeFile;
 import dev.acemagex.anneal.data.Definitions;
+import dev.acemagex.anneal.data.FuelFile;
 import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.ChargeState;
@@ -28,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -95,7 +97,8 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
             Codec.INT.fieldOf("idle").forGetter(Burn::idle),
             Codec.INT.fieldOf("burnt").forGetter(Burn::burnt),
             Codec.INT.fieldOf("told").forGetter(Burn::told),
-            Codec.INT.fieldOf("fuel").forGetter(Burn::fuel)
+            Codec.INT.fieldOf("fuel").forGetter(Burn::fuel),
+            Codec.DOUBLE.optionalFieldOf("drift", 0.0).forGetter(Burn::drift)
     ).apply(i, Burn::new));
 
     final Presses<Key> keys = new Presses<>();
@@ -103,6 +106,8 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     private ItemStack fuel = ItemStack.EMPTY;
     /** The ticks still in the fuel that was burning as the fire went out. */
     private int embers;
+    /** How far the flame drifts on that fuel. */
+    private double drift;
     /** The charge file of whatever is in here but fuel; null with nothing else in here. */
     private ResourceLocation file;
     /** The layers of ore laid in, before they are lit. */
@@ -143,12 +148,17 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         return metal == null ? Optional.empty() : furnace().map(f -> new Rules(f, of, metal, of.smelt(metal)));
     }
 
-    /** The charge file an item is the ore of: one that names it, before one that names a tag it is in; of several tags the first by its file's ID. */
+    /** The charge file an item is the ore of. */
     static Optional<ResourceLocation> ofOre(final Definitions<Item> defs, final ItemStack stack) {
+        return naming(defs.charges(), ChargeFile::ore, stack);
+    }
+
+    /** The file that is about an item: one that names it, before one that names a tag it is in; of several tags the first by its file's ID. */
+    private static <F> Optional<ResourceLocation> naming(final Map<ResourceLocation, F> files, final Function<F, ChargeFile.Ore<Item>> names, final ItemStack stack) {
         if (stack.isEmpty()) return Optional.empty();
-        return defs.charges().entrySet().stream()
-                .filter(e -> e.getValue().ore().is().map(tag -> stack.is(TagKey.create(Registries.ITEM, tag)), item -> stack.is(item)))
-                .min(Comparator.<Map.Entry<ResourceLocation, ChargeFile<Item>>, Boolean>comparing(e -> e.getValue().ore().is().left().isPresent()).thenComparing(Map.Entry::getKey))
+        return files.entrySet().stream()
+                .filter(e -> names.apply(e.getValue()).is().map(tag -> stack.is(TagKey.create(Registries.ITEM, tag)), item -> stack.is(item)))
+                .min(Comparator.<Map.Entry<ResourceLocation, F>, Boolean>comparing(e -> names.apply(e.getValue()).is().left().isPresent()).thenComparing(Map.Entry::getKey))
                 .map(Map.Entry::getKey);
     }
 
@@ -202,6 +212,12 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         return furnace().map(f -> f.worth(stack.getBurnTime(RecipeType.SMELTING))).orElse(0);
     }
 
+    /** How far the flame drifts up and down on a fuel here, at most, in degrees. */
+    public double drift(final ItemStack stack) {
+        final Definitions<Item> defs = AnnealData.of(level);
+        return naming(defs.fuels(), FuelFile::fuel, stack).map(id -> defs.fuels().get(id).drift()).orElseGet(() -> furnace().map(Bloomery::drift).orElse(0.0));
+    }
+
     @Override
     public void setFuel(final ItemStack stack) {
         fuel = stack;
@@ -213,7 +229,8 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         if (burn != null) return Laid.LIT;
         if (!pieces.isEmpty()) return Laid.PIECES;
         if (charge != null) return Laid.CHARGED;
-        final ResourceLocation id = ofOre(AnnealData.of(level), stack).orElse(null);
+        final Definitions<Item> defs = AnnealData.of(level);
+        final ResourceLocation id = ofOre(defs, stack).orElse(null);
         final Rules rules = id == null ? null : rules(id).orElse(null);
         if (rules == null) return Laid.UNKNOWN;
         if (file != null && !file.equals(id)) return Laid.OTHER_ORE;
@@ -251,7 +268,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     public Laid light(final long seed) {
         if (rules().isEmpty()) return Laid.UNKNOWN;
         if (!unlit() || embers <= 0 && worth(fuel) <= 0) return Laid.NO_BED;
-        burn = Burn.lit(charge != null ? charge : Charge.of(ore.size(), seed), embers);
+        burn = Burn.lit(charge != null ? charge : Charge.of(ore.size(), seed), embers, drift);
         at = level.getGameTime();
         embers = 0;
         ore.clear();
@@ -328,8 +345,8 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
     private boolean feed() {
         final int ticks = worth(fuel);
         if (ticks <= 0) return false;
+        burn = burn.fuelled(ticks, drift(fuel));
         fuel = Fuelled.caught(level, worldPosition, fuel, 1);
-        burn = burn.fuelled(ticks);
         return true;
     }
 
@@ -338,7 +355,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         final Burn last = burn;
         final double degrees = rules.smelt().kept(last.flame(rules.furnace(), rules.smelt()));
         charge = last.charge();
-        embers = last.fuel();
+        glows(last);
         burn = null;
         final WorkFile.Portion<Item> gives = rules.file().result();
         final Optional<ResourceLocation> work = AnnealData.of(level).ofBlank(gives.item());
@@ -353,6 +370,12 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         if (pieces.isEmpty()) empty();
         show(false);
         AnnealSounds.play(level, worldPosition, pieces.isEmpty() ? AnnealSounds.RUINED : AnnealSounds.BLOOMERY_READY, 1, 1);
+    }
+
+    /** What is left of its last fuel stays in here, and burns on as that fuel does once something is lit on it. */
+    private void glows(final Burn last) {
+        embers = last.fuel();
+        drift = last.drift();
     }
 
     private ItemStack pure(final ItemStack made) {
@@ -409,7 +432,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         }
         if (file != null) {
             if (burn != null) {
-                embers = burn.fuel();
+                glows(burn);
                 show(false);
             }
             empty();
@@ -507,6 +530,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         super.saveAdditional(tag, registries);
         tag.put("fuel", fuel.saveOptional(registries));
         tag.putInt("embers", embers);
+        tag.putDouble("drift", drift);
         if (file != null) tag.putString("file", file.toString());
         tag.put("ore", list(ore, registries));
         tag.put("pieces", list(pieces, registries));
@@ -521,6 +545,7 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         super.loadAdditional(tag, registries);
         fuel = ItemStack.parseOptional(registries, tag.getCompound("fuel"));
         embers = tag.getInt("embers");
+        drift = tag.getDouble("drift");
         file = tag.contains("file") ? ResourceLocation.tryParse(tag.getString("file")) : null;
         fill(ore, tag.getList("ore", Tag.TAG_COMPOUND), registries);
         fill(pieces, tag.getList("pieces", Tag.TAG_COMPOUND), registries);

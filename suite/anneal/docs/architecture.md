@@ -21,7 +21,7 @@ depends_on:
 | Package | Holds |
 |---|---|
 | `rules` | The heat rule, the piece and the bloomery's burn, in plain Java with no game class: `Course`, `Metal`, `Fire`, `Bath`, `Shaping`, `Piece`, `Quenched`, `Bloomery`, `Smelt`, `Charge`, `Burn` |
-| `data` | The six kinds of data file, their checks, and sending them to clients |
+| `data` | The seven kinds of data file, their checks, and sending them to clients |
 | `piece` | The piece as an item: its stored state, its reading at a moment, its tooltip; the half-smelted charge |
 | `station` | The bloomery, the hearth, the anvil and the trough, a smith's visit to one (`Visit`), their sounds and what a hot piece gives off |
 | `strike` | The visit to the anvil and its Stint step `anneal:strike` |
@@ -94,7 +94,7 @@ How straight the line was drawn is the trace's own score, and the rest is warp. 
 
 ## When a Piece Is Finished
 
-A work without a `quench` is finished by its last blow, on the anvil. One with a `quench` is finished as it is lifted off any station hard and at a temper colour. Either way the work's `finish` runs on its result, then Heddle's `MadeEvent` is posted with the work's ID and the piece's **Forging** as its score: the smith's score times the metal's `best` for its Purity (`Reading.forging`). The line above the hotbar names both, in the same whole percent as the quale stores. What a listener leaves is what lies on the anvil or comes to the hand, nothing included.
+A work without a `quench` is finished by its last blow, on the anvil. **Where that makes the blank of another work,** the piece goes on as that one (`Definitions.next`, `AnnealItems.goesOn`): the same metal, as hot as it is, with its cracks, its burning, its Purity and its name, and with its blows and heats counted anew. So a raw lump becomes a blade's piece under the hammer, and its smith reads whether it is hot enough for the next blow, and what is close to taking it. The word that it is at its burning limit goes on with it only if that is the next work's limit too; otherwise its smith is told again in time. The heat it brings is not counted among the new piece's. One with a `quench` is finished as it is lifted off any station hard and at a temper colour. Either way the work's `finish` runs on its result, then Heddle's `MadeEvent` is posted with the work's ID and the piece's **Forging** as its score: the smith's score times the metal's `best` for its Purity (`Reading.forging`). The line above the hotbar names both, in the same whole percent as the quale stores. What a listener leaves is what lies on the anvil or comes to the hand, nothing included.
 
 ## When Metal Is Lost
 
@@ -127,7 +127,7 @@ Every sound has a subtitle.
 
 | Command | Does |
 |---|---|
-| `/anneal setup` | A bloomery, a hearth, a trough of water and an anvil ahead of you; a hammer, 8 blanks, ore, charcoal, and flint and steel in your pack; and survival mode |
+| `/anneal setup` | A bloomery, a hearth, a trough of water and an anvil ahead of you; a hammer, 4 raw lumps, 8 blanks, ore, charcoal, coal, and flint and steel in your pack; and survival mode |
 | `/anneal piece <work> [<degrees>]` | A piece of that work, at that heat or cold |
 | `/anneal look` | What the **server** makes of the station you look at or the piece you hold |
 | `/annealc look` | The same line, worked out by the **client** |

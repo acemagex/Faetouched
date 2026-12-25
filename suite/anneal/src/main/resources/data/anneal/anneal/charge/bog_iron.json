@@ -4,5 +4,5 @@
   "metal": "anneal:iron",
   "forms": 400,
   "burn": { "limit": 60, "warn": 20, "leaves": [ { "item": "minecraft:iron_nugget", "count": 3 } ] },
-  "result": { "item": "anneal:blade_blank" }
+  "result": { "item": "anneal:raw_lump" }
 }
