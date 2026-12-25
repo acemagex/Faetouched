@@ -89,7 +89,7 @@ public final class DefinitionReader {
             gases.put(g.id(), g);
         }
         if (!foreign.isEmpty()) {
-            warnings.add("the cloud blocks of these gases are not Effluvia's, so they do not wake its engine: " + String.join(", ", foreign));
+            warnings.add("the cloud blocks of these gases are not Effluvia's, so it leaves them alone: " + String.join(", ", foreign));
         }
         final List<Reaction> reactions = each(files, "reaction", this::reaction);
         final List<Intake> intakes = each(files, "intake", this::intake);

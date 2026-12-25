@@ -1,6 +1,6 @@
 ---
 title: "Effluvia Architecture"
-summary: "The cloud block and its face hiding, the cell interface the engine reads and writes through, wakes, and the saved gas table of each chunk."
+summary: "The service that runs the gas, the cloud block and its face hiding, the cells the engine reads and writes, wakes, and each chunk's saved gas table."
 kind: spec
 status: active
 updated: 2026-12-23
@@ -17,12 +17,29 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 | Package | Holds |
 |---|---|
 | `api/` | `EffluviaApi.cloud(rising, tint, light)`, which makes a cloud block for a pack script to register, and its `CloudLook` |
-| `cloud/` | The block, its face hiding (`CloudFaces`) and the wakes it gives (`Wakes`) |
+| `cloud/` | The block, its face hiding (`CloudFaces`), the wakes it gives (`Wakes`) and whom it tells of who is inside (`Insides`) |
 | `engine/` | The [engine](engine.md), with `CellAccess` and `Surroundings`, which it works through: no Minecraft types, so it runs in a plain test |
 | `data/` | What the [data files](data-formats.md) say (`Definitions`) and their reader, which asks the game for names only through `GameNames` |
-| `world/` | `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable`, `ChunkTables`), and the loading of data files (`GasData`) |
+| `world/` | What runs it all (`GasService`), what gas does to a living thing inside it (`CloudEffects`), `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable`, `ChunkTables`), and the loading of data files (`GasData`) |
 | `client/` | The translucent layer and the tint of every registered cloud block |
 | `test/` | Test clouds and `/effluvia test ...`, only under `-Deffluvia.test=true` |
+
+## The Service
+
+`GasService` holds one `GasLevel` for each level and hands the engine the world:
+
+| Event | What it does |
+|---|---|
+| End of the server tick | Takes up a new data load, sorts the chunks, ticks the engine, writes the table of each chunk whose waiting cells changed |
+| Start of the server tick, server stopping | Writes those tables again: players' packets come in between two ticks |
+| Chunk loaded, unloaded | Puts the cells of its table back to wait, reading no block; lets go of all that waits there |
+| Block broken by a player, or placed by an entity | Wakes all gas whose next move could differ, also gas that does not touch the block |
+| Explosion | `GasLevel.exploded`; the cells it gives back are taken out of the blast |
+
+- **Which engine runs a gas follows from who made its cloud block.** Only gases whose block came from `EffluviaApi.cloud` are run, and only reactions that name no other. There is no switch to forget.
+- **A data load** makes a new `GasLevel` out of the old one at the next tick, when the new tags are in place too. All that waits, lies still, is held or was poured in goes on. Gases may be numbered anew, so ask `GasService.of` each time and keep no `GasLevel` or gas number.
+- **Another mod's code cannot stop the tick:** a block that throws when it is told of a change beside it, or anything that throws in an explosion or at a vibration, is logged once for each cause (`Writes`).
+- **Not saved:** how long a cell has lain still, which cells a blast has set alight, holds, and gas poured in that has not appeared. After a restart a settling cell starts its wait again, a chain of explosions ends, and a pipe end loses up to 124 mB. A cloud first woken by the very tick that unloads its chunk sleeps until a random tick finds it.
 
 ## The Cloud Block
 
@@ -40,11 +57,11 @@ Writes use block update flags 3 when a cloud appears or goes, and 18 (clients on
 
 ## Wakes
 
-A cloud reports a change to `Wakes` when it is placed, when a neighbour changes, and on a random tick (which finds clouds the engine lost track of). `Wakes.quietly` mutes this during the engine's own writes: the engine already knows about them. Nothing listens yet.
+A cloud reports a change to `Wakes`, and so to the engine, when it is placed, when a neighbour changes, and on a random tick (which finds clouds the engine lost track of). `Wakes.quietly` mutes this during the engine's own writes: the engine already knows about them. A change by a command, or a block a mob breaks, wakes the clouds beside it and no others: no event tells of it. Of a door or a bed, the event names the first block.
 
 ## The Gas Table
 
-`effluvia:gas` is a chunk attachment: the listed cells in rising order, and the game time each is next due. A listed cell with no cloud is to be ignored on load.
+`effluvia:gas` is a chunk attachment: the cells that wait for an update in rising order, and the game time each is due. A listed cell with no cloud is to be ignored on load.
 
 **Three rules, because C2ME writes an unloading chunk's attachments on another thread, reading them live:**
 
@@ -52,4 +69,4 @@ A cloud reports a change to `Wakes` when it is placed, when a neighbour changes,
 2. The attachment is never removed. An emptied table stays attached and is left out of the save. Removing it could break the write in progress, and NeoForge then logs the error and drops the chunk's attachments.
 3. A table is written only to a chunk just fetched from its level, never to one kept from an earlier tick. Replacing a table is safe at any moment, but putting in the first one during that write breaks it as removing one does.
 
-Writing the table every tick is cheap: about 2 microseconds for a chunk with 4,096 listed cells, against 2 to 4 milliseconds for 1,000 moves of cloud blocks. So there is no need to write it only when the chunk saves. Do not listen to `ChunkDataEvent.Save` for that: C2ME checks for listeners of that event and saves differently when there is one.
+Writing the table every tick is cheap: about 1 microsecond for a chunk with 64 waiting cells, 17 for 1,024 and 75 for 4,096 (plain Java, outside the game; the row `tablecost` times it in the game), against 2 to 4 milliseconds for 1,000 moves of cloud blocks. The cells are put in order by counting them (`GasTable.ranks`): sorting took six times as long. So the service writes the table of each changed chunk at the end of every tick, and does not wait for the chunk to save. Do not listen to `ChunkDataEvent.Save` for that: C2ME checks for listeners of that event and saves differently when there is one.
