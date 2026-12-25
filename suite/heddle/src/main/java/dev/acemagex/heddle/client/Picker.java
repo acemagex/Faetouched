@@ -437,7 +437,12 @@ final class Picker implements Picks {
         e.setCanceled(true);
         e.setSwingHand(button == PickButton.ATTACK);
         if (button == PickButton.ATTACK && mc.gameMode != null && mc.gameMode.isDestroying()) mc.gameMode.stopDestroyBlock();
-        taken[b] = true;
+        press(t, button);
+    }
+
+    /** A fresh press a volume took: the key is its own until it comes up, and a hold volume's stroke begins. */
+    void press(final Target t, final PickButton button) {
+        taken[button.ordinal()] = true;
         final long now = System.nanoTime();
         final PickSample first = sample(t, 0);
         final int number = ++strokes;
@@ -455,12 +460,34 @@ final class Picker implements Picks {
         if (e.isAttack() && mc.gameMode != null && mc.gameMode.isDestroying()) mc.gameMode.stopDestroyBlock();
     }
 
-    /** Each client tick: a key that came up ends what it took (a held stroke releases); a screen that opened cancels a stroke. */
+    /** Each client tick: a screen that opened cancels a held stroke; a key that came up ends what it took (a held stroke releases). */
     void onTick() {
         final Minecraft mc = Minecraft.getInstance();
-        if (taken[0] && !mc.options.keyAttack.isDown()) up(PickButton.ATTACK);
-        if (taken[1] && !mc.options.keyUse.isDown()) up(PickButton.USE);
-        if (stroke != null && mc.screen != null) endStroke(PickPhase.CANCEL);
+        onTick(mc.screen != null, mc.options.keyAttack.isDown(), mc.options.keyUse.isDown());
+    }
+
+    void onTick(final boolean screen, final boolean attackDown, final boolean useDown) {
+        if (screen) endStroke(PickPhase.CANCEL);   // for a screen laid with no event, such as a mod's GUI layer
+        keys(attackDown, useDown);
+    }
+
+    /**
+     * A screen is opening (0.26.1). The keys are still as the player has them, and the game lifts every one right after,
+     * which is no release: one let go since the last tick releases, what is still held is cancelled.
+     */
+    void onScreen() {
+        final Minecraft mc = Minecraft.getInstance();
+        onScreen(mc.options.keyAttack.isDown(), mc.options.keyUse.isDown());
+    }
+
+    void onScreen(final boolean attackDown, final boolean useDown) {
+        keys(attackDown, useDown);
+        endStroke(PickPhase.CANCEL);
+    }
+
+    private void keys(final boolean attackDown, final boolean useDown) {
+        if (taken[0] && !attackDown) up(PickButton.ATTACK);
+        if (taken[1] && !useDown) up(PickButton.USE);
     }
 
     private void up(final PickButton button) {
