@@ -185,8 +185,10 @@ test('it reads only the land that could hold a better landing, and answers as if
 
 // The real leshyAsk (server_scripts/faetouched_leshy.js) asked each tick as Instinct does, of a creature that runs or stands before a
 // gap. A tick's time for looks is up after `steps` readings of the land; at most `ticks` ticks. Gives what it offers and when.
+// In a tick the game sets a creature's old place to where it is, then it thinks, and only then it moves: no step can be read off it.
+// slant: blocks along z for each along x of the line it is sent, which leads to where its goal was, and not to where that is now.
 const SERVER = read('server_scripts/faetouched_leshy.js'), ASKS = SERVER.slice(SERVER.indexOf('var LESHY_NEAR_EDGE'), SERVER.indexOf('// The first look of all'));
-function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer = 0, flees = 0, air = () => false, edit = (s) => s, ahead = null }) {
+function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, slant = 0, veer = 0, flees = 0, air = () => false, edit = (s) => s, ahead = null }) {
   let reads = 0, budget = 0, stands = false, told = '', got = null, asked = -99, longest = 0;
   const ground = land((x, y) => y < 0 && (x < 24 || x >= 30)), count = (f) => (...a) => { reads++; return f(...a); };
   const world = { ...ground, tops: count(ground.tops), free: count(ground.free), harm: count(ground.harm), open: count(ground.open) };
@@ -201,9 +203,9 @@ function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer 
   const all = [];
   for (let t = 0; t < ticks && got === null; t++) {
     mob.tickCount++;
-    const clear = 24.95 - me.x, moves = sprint && !stands;
+    const moves = sprint && !stands && 24.95 - me.x > v, dx = moves ? v / Math.hypot(1, slant) : 0;
+    me.x += dx; me.z += dx * slant + (moves && t > 20 ? veer : 0); // the tick before; a look that ends in a leap begins before tick 20
     me.xo = me.x; me.zo = me.z;
-    if (moves && clear > v) { me.x += v; me.z += t > 20 ? veer : 0; } // a look that ends in a leap begins before tick 20
     if (t > 20) goal.x -= flees;
     // while a look goes on it is asked each tick, else every five
     const on = asked === mob.tickCount - 1;
@@ -213,7 +215,7 @@ function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer 
     const before = reads;
     told = '';
     api.leshyAsk(mob, {
-      x: () => goal.x, y: () => goal.y, z: () => goal.z, clear: () => 24.95 - me.x, speed: () => (moves ? Math.hypot(me.x - me.xo, me.z - me.zo) : 0), paced: () => paced + t, allows: (w) => w === 'leap',
+      x: () => goal.x, y: () => goal.y, z: () => goal.z, clear: () => 24.95 - me.x, speed: () => (moves ? v : 0), stepX: () => dx, stepZ: () => dx * slant, paced: () => paced + t, allows: (w) => w === 'leap',
       goesOn: () => on, late: () => reads >= budget, later: (stand) => { asked = mob.tickCount; stands = stand; }, halt: () => { stands = true; },
       offer: (way, plan, x, y, z) => { got = { way, plan, land: { x, y, z }, tick: t, at: me.x, z: me.z }; return true; },
     });
@@ -236,6 +238,18 @@ test('a look is spread over ticks: it ends in the same leap, and no tick has mor
   }
   const all = looks({ steps: 30, edit: (s) => { assert.strictEqual(s.split(' && !ask.late()').length, 2); return s.replace(' && !ask.late()', ''); } });
   assert.ok(all.longest > 200, `a script that never asks for the time takes only ${all.longest} readings in one tick`);
+});
+
+test('it looks from where it will be, whether or not it runs straight at its goal', () => {
+  const step = 'step = { x: Number(ask.stepX()), z: Number(ask.stepZ()) }', by = (x, z) => (s) => { assert.strictEqual(s.split(step).length, 2); return s.replace(step, `step = { x: ${x}, z: ${z} }`); };
+  const old = by('at.x - Number(mob.xo)', 'at.z - Number(mob.zo)'), line = by('(goal.x - at.x) / Math.hypot(goal.x - at.x, goal.z - at.z) * speed', '(goal.z - at.z) / Math.hypot(goal.x - at.x, goal.z - at.z) * speed');
+  const runs = (r) => r.got !== null && PLAN.read(r.got.plan.slice(r.got.plan.indexOf(' ') + 1)).kind === 'run';
+  for (const steps of [30, 60, 120, 300]) for (const slant of [0, 0.03, -0.06]) {
+    const r = looks({ steps, slant });
+    assert.ok(runs(r), `${steps} readings a tick, ${slant}: ${JSON.stringify(r)}`);
+    assert.ok(!runs(looks({ steps, slant, edit: old })), 'by its old place, which is where it is, it leaps out of its sprint too: this shows nothing');
+  }
+  assert.ok(!runs(looks({ steps: 30, slant: -0.06, edit: line })) && runs(looks({ steps: 30, edit: line })), 'by the line to its goal it leaps as well: this shows nothing');
 });
 
 test('a tick in the air now and then, as on uneven ground, does not cost it its look', () => {
