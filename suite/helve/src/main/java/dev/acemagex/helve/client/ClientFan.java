@@ -17,6 +17,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -59,8 +60,8 @@ final class ClientFan {
         away();
         int middle = -1;
         for (int i = 0; i < choices.size(); i++) if (choices.get(i).choice().middle()) middle = i;
-        open = OpenFan.at(m.number(), m.flat(), new FanRing(choices.size(), middle), m.about(), mc.level.dimension(), p.getEyePosition(), p.getViewVector(1), p.getYRot(), p.position(),
-                button.hand(mc.options.keyUse.isDown()));
+        open = OpenFan.at(m.number(), m.flat(), new FanRing(choices.size(), middle), m.about(), mc.level.dimension(), p.getEyePosition(), step(p), p.getViewVector(1), p.getYRot(),
+                p.position(), button.hand(mc.options.keyUse.isDown()));
         away = 0;
         age = 0;
         aim = Aim.MIDDLE;
@@ -97,7 +98,12 @@ final class ClientFan {
     }
 
     private void look(final LocalPlayer p) {
-        aim = open.aimed(age, p.getEyePosition(), p.getViewVector(1));
+        aim = open.aimed(age, p.getEyePosition(), step(p), p.getViewVector(1));
+    }
+
+    /** How far they have come in the last tick. */
+    private static Vec3 step(final LocalPlayer p) {
+        return p.getEyePosition().subtract(p.getEyePosition(0));
     }
 
     /** Which choice is under the crosshair, or -1. */
