@@ -15,6 +15,7 @@ import dev.acemagex.stint.data.StintData;
 import dev.acemagex.stint.record.Rec;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -69,7 +70,7 @@ class StepNumbersTest {
     }
 
     private static List<Map<String, Double>> told(final Rec r, final SequenceFile seq) {
-        return Views.of(r, seq, Set.of(), List.of()).steps().stream().map(StepView::numbers).toList();
+        return Views.of(r, seq, Set.of(), List.of(), i -> Optional.empty()).steps().stream().map(StepView::numbers).toList();
     }
 
     @Test
@@ -80,7 +81,7 @@ class StepNumbersTest {
     @Test
     void aViewKeepsTheNumbersOfItsMoment() {
         final Rec r = rec();
-        final List<StepView> before = Views.of(r, sequence(), Set.of(), List.of()).steps();
+        final List<StepView> before = Views.of(r, sequence(), Set.of(), List.of(), i -> Optional.empty()).steps();
         r.steps.get(0).value = 9;
         r.steps.get(1).value = 6;
         assertEquals(Map.of("told", 7.0), before.get(0).numbers());

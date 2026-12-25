@@ -80,7 +80,7 @@
       "summary": "Seven fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and for mods that listen for a crossing.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**",
@@ -3616,7 +3616,7 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.26.4), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.27.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -4500,7 +4500,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.26.4.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.27.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
@@ -4665,7 +4665,7 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.26.4), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.27.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
@@ -4802,6 +4802,24 @@
       ],
       "depends_on": [
         "suite/heddle/docs/rules-context.md"
+      ],
+      "relates_to": []
+    },
+    "suite/heddle/docs/scenes-in-front.md": {
+      "id": "suite/heddle/docs/scenes-in-front.md",
+      "title": "Heddle Scenes in Front of the World",
+      "summary": "SceneLook: a scene nothing in the world covers, and props in full light; what goes in front, the order within, portals and cost.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/client/SceneLook.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/FrontDraw.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/FrontPass.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scenes-props-and-drawings.md"
       ],
       "relates_to": []
     },

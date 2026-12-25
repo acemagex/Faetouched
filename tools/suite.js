@@ -185,11 +185,12 @@ const SUITE_MODS = [
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
   // Pollard (CR-8 and CR-10, #52): requires Heddle and Stint, and Dynamic Trees, whose trees it fells.
-  { id: 'pollard', name: 'Pollard', requires: ['heddle', 'stint'], optional: {}, compileAgainst: ['dynamictrees'], notInstalled: 'being built: nobody has seen it in a game yet',
+  { id: 'pollard', name: 'Pollard', requires: ['heddle', 'stint'], optional: {}, compileAgainst: ['dynamictrees'],
     requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
-      clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } } },
-  // Nock (CR-19a, 0.1.0: the tillering stick). Held out of the game until its first pass is written for the author.
-  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its tillering stick first' },
+      clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
+    notInstalled: 'being built: no player has tried it in a game yet' },
+  // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/). Held out of the game until its first pass is written for the author.
+  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: { emi: ['dev/emi/emi/'] }, compileAgainst: ['emi'], notInstalled: 'being built: the author tries its tillering stick first' },
   // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
   // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but

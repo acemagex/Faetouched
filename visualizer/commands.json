@@ -138,6 +138,8 @@
         { "cmd": "/heddle test draw hud [on|off]", "does": "The HUD row's test bar (off until asked for).", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw dark", "does": "Strips that darken the block face you look at, beside a plain tint.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw text", "does": "Words on the block face you look at, on nothing above it, and as labels in the air in front of it.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw front [nine] [usual]", "does": "A small ring of items ahead of you, drawn in front of the world; usual draws it among the blocks, nine is the larger one for the cost.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw front cost", "does": "What scenes in front, and scenes among the blocks, took in the last frames.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw faces [near|facing|all]", "does": "Outlines the faces of the blocks like the one you look at; the word picks which edges.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw faces grid [near|facing|all]", "does": "The same outline drawn as a grid.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw faces over", "does": "The same outline with a test spike, ribbon and block outline on it, which must lie over its lines.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
@@ -327,6 +329,7 @@
       "commands": [
         { "cmd": "/nock setup", "does": "A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock setup tillered", "does": "A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/nock setup stave", "does": "Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock setup arrows", "does": "A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock bow", "does": "A rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock longbow <weight> <trueness>", "does": "A longbow with that shot: weight 0.1 to 2, trueness 0 to 1.", "side": "server", "op": 2, "use": "check", "example": "/nock longbow 1.15 0.9" },

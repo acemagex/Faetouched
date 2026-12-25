@@ -69,12 +69,12 @@ final class TextDraw {
 
     /** Draws a text; {@code to} draws what waits in it whenever the type changes. */
     static void draw(final Font font, final PoseStack pose, final MultiBufferSource to, final AnchorFrame.Frame posed, final Drawing.Text t,
-                     final TextLayout<FormattedCharSequence> laid, final Vec3 cam) {
+                     final TextLayout<FormattedCharSequence> laid, final RenderType backing, final Vec3 cam) {
         if (shows(t.backing())) {
             pose.pushPose();
             place(pose, posed, t, SHEET, cam);
             final Matrix4f m = pose.last().pose();
-            final VertexConsumer sheet = to.getBuffer(RenderType.textBackground());
+            final VertexConsumer sheet = to.getBuffer(backing);
             for (final float[] c : corners(laid.left(), 0, laid.right(), laid.bottom())) {
                 sheet.addVertex(m, c[0], c[1], 0).setColor(t.backing()).setLight(LightTexture.FULL_BRIGHT);
             }
