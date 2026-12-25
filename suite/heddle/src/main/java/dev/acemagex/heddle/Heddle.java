@@ -588,7 +588,7 @@ public final class Heddle {
         public RuleReader rules() {
             final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if (server == null) {
-                throw new IllegalStateException("Heddle: HeddleApi.rules() needs a running server; inside a reload listener use HeddleApi.rules(registries) with the registries it was handed");
+                throw new IllegalStateException("Heddle: HeddleApi.rules() needs a running server; in AddReloadListenerEvent use HeddleApi.rules(event.getServerResources().getRegistryLookup())");
             }
             return reader(server.registryAccess());
         }
