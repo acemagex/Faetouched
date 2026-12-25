@@ -3,7 +3,7 @@ title: Biomes & Lithostitched Injectors
 summary: Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**
   - minecraft/config/biomesoplenty/biome_toggles.json
@@ -56,6 +56,26 @@ In total, the pack loads **274 injector JSON files** under `minecraft/kubejs/dat
 | `terralith` | 49 | `lithostitched:replace_fully` (45) + sliced `retarget_*` `replace_partially` (4) | `kubejs/data/faetouched/lithostitched/biome_injector/` |
 
 BOP's two wastelands (`wasteland`, `wasteland_steppe`) are disabled via toggle (falling back to vanilla desert/badlands and thus into `joshua_desert` / dry replacements) rather than direct rows, by the author's call: river and stony shore slots go back to vanilla, while hot beaches become `joshua_desert` too.
+
+## Switching Off One More Biome
+
+A Biomes O' Plenty, Oh The Biomes We've Gone or Regions Unexplored biome has a toggle in its config above. A vanilla or Terralith biome has none and needs a replacement. Write one file into `biome_injector/`, or add the biome to the `targets` of the file that already has the replacement you want:
+
+```json
+{
+  "type": "lithostitched:replace_fully",
+  "dimension": "minecraft:overworld",
+  "priority": 900,
+  "targets": ["terralith:jungle_mountains"],
+  "replacement": "terralith:amethyst_rainforest"
+}
+```
+
+- **`priority`:** every `replace_fully` file of the pack has `900`.
+- **Each biome is a target once** in all `replace_fully` files. Search the folder for its ID first, also as a `replacement` in other files. What `balance_*` and `retarget_*` place is overwritten by the new file; what a pool or cave-zone file places (`force_placement`) is not, since those return before this step.
+- **Which biomes stay is the author's choice,** kept in `visualizer/biome-picks.json`. A biome marked `disable` there that has no toggle also needs its row in `tools/biome-replacements.json`.
+- **`node tools/apply-biome-picks.js --check`** compares those two files. It needs the visualizer's data (`visualizer/public/data/`, not in git), and always reports injector files as changed or stale, for the reason given under Invariants.
+- **The files are read as a world opens,** not by `/reload`. Land that is already generated keeps its biomes.
 
 ## Active Consequences & Tag Impacts
 
