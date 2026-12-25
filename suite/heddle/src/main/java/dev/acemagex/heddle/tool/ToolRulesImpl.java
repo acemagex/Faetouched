@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import org.slf4j.Logger;
 
@@ -25,6 +26,12 @@ import org.slf4j.Logger;
 public final class ToolRulesImpl implements ToolRules {
 
     private static final Logger LOG = LogUtils.getLogger();
+
+    static {
+        // 0.26.1: NeoForge makes its own abilities when their class is first used. On a server where nobody swung a tool yet
+        // that is after the first rule asks, and a pickaxe could not dig (found by Knack's first server rows).
+        ItemAbilities.PICKAXE_DIG.name();
+    }
 
     @Override
     public boolean can(final ItemStack stack, final ItemAbility ability) {
