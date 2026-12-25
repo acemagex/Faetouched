@@ -39,6 +39,11 @@ public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map
         return fit(i -> work.dose(doses.get(i).name()));
     }
 
+    /** Whether there is a right measure to it at all: a stage without one is as it is, never right nor too much. */
+    public boolean measured() {
+        return doses.stream().anyMatch(d -> !d.right().equals(Span.ALL));
+    }
+
     /** As what it is seen when it stands so. */
     public Fit shown(final Fit fit) {
         return shows.orElse(fit);
