@@ -40,7 +40,7 @@ class CourseTest {
         for (int run = 0; run < 200; run++) {
             // the soak and the fade swapped or alike too: the formula takes another form where they are the same
             final double soak = 20 + random.nextInt(200);
-            final Fire fire = new Fire(900 + random.nextInt(400), soak, 60, 300, run % 3 == 0 ? soak : 20 + random.nextInt(200), 12);
+            final Fire fire = new Fire(900 + random.nextInt(400), soak, 60, 300, run % 3 == 0 ? soak : 20 + random.nextInt(200), 12, Forge.HEARTH.beside(), 1);
             final Blaze blaze = new Blaze(random.nextDouble() * 300, 500);
             final Piece start = Piece.blank(20 + random.nextDouble() * 1300, 500 + random.nextInt(50));
             final long end = start.at() + 1 + random.nextInt(3000);
@@ -91,18 +91,19 @@ class CourseTest {
     @Test
     void anUnattendedHearthNeverBurnsAPieceHoweverHotItsFire() {
         for (final double steady : new double[] {980, 1149, 1500, 9000}) {
-            final Fire fire = new Fire(steady, 100, 60, 300, 120, 12);
+            final Fire fire = new Fire(steady, 100, 60, 300, 120, 12, new Fire.Beside(steady, 100), 1);
             final Piece p = Piece.blank(20, 0);
             final Piece later = p.settled(fire.heating(IRON, p, Blaze.NONE), IRON, SHAPING, 1_000_000);
             assertEquals(0, later.burnt(), "a fire of " + steady);
             assertTrue(IRON.band(later.degrees()).works(), "it gets hot enough to work: " + later.degrees());
+            assertEquals(0, p.settled(fire.tempering(IRON, p), IRON, SHAPING, 1_000_000).burnt(), "beside a fire of " + steady);
         }
     }
 
     @Test
     void twoSidesReadTheSame() {
         // a client is sent the files and the stored reading, never the temperature: from those and the clock both work out the same bits
-        final Piece stored = new Piece(1093.7251, 777, 12, 1, false, 5, 0, Piece.UNTOLD);
+        final Piece stored = new Piece(1093.7251, 777, 12, 1, false, 5, 0, Piece.UNTOLD, Quenched.NEVER);
         final Course server = IRON.cooling(stored.degrees());
         final Course client = Shipped.sent(Forge.DEFS).metals().values().iterator().next().cooling(stored.degrees());
         for (long t = 777; t < 2000; t += 7) {

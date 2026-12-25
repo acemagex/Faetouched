@@ -30,7 +30,7 @@ relates_to:
 
 **While the author plays**, this PC's side waits until 5 minutes after the game closes ([While the Author Plays](while-the-author-plays.md)). GitHub's side starts at once if the checkout is clean, its commit is pushed and no limit below holds it back. The command ends with this PC's side.
 
-Jobs: `suite-tests`, `fixes-tests`, `suite-server` (every suite mod on bare servers), `<mod>-mutants` for Anneal, Cantrip, Effluvia, Knack, Stint and Trellis, and two for each mod with a `testing/world-faults.json`: `rows-<mod>`, the rows its faults use, which must pass, and `faults-<mod>`, where every planted fault must fail its row. Both run on bare servers. A new mod gets them by itself. The few faults whose row needs the whole pack are left out; `suite.js world-faults` runs them here.
+Jobs: `suite-tests`, `fixes-tests`, `suite-server` (every suite mod on bare servers), `<mod>-mutants` for Anneal, Cantrip, Effluvia, Hand and Hearth, Knack, Stint and Trellis, and two for each mod with a `testing/world-faults.json`: `rows-<mod>`, the rows its faults use, which must pass, and `faults-<mod>`, where every planted fault must fail its row. Both run on bare servers. A new mod gets them by itself. The few faults whose row needs the whole pack are left out; `suite.js world-faults` runs them here.
 
 ## A Branch's Own Rows on GitHub
 
@@ -100,7 +100,7 @@ Every log ends with one `JOB VERDICT ["name","verdict"]` line per test, planted 
 
 ## Parts
 
-A long job is split over several of GitHub's machines (`parts` in `JOBS`): each runs every n-th fault, and the clean copy first. One run works on 3 parts at a time (`max-parallel` in `twin.yml`), and the next begins as one ends. The result counts only if every part is there, came to its end, and agrees on what all of them ran. This PC runs a job whole. A run with `--only` stays on one machine.
+A long job is split over several of GitHub's machines (`parts` in `JOBS`): each runs every n-th fault, and the clean copy first. One run works on 3 parts at a time (`max-parallel` in `twin.yml`), and the next begins as one ends. The result counts only if every part is there, came to its end, and agrees on what all of them ran. This PC runs a job whole. A run with `--only` stays on one machine; for planted server faults it takes several beginnings (`--only "a cut,a hit"`), so a few runs do where each small group would start one.
 
 ## The Comparison (`tools/github-twin.js`)
 

@@ -11,15 +11,22 @@ import dev.acemagex.anneal.rules.Fire;
 import dev.acemagex.anneal.rules.Fire.Blaze;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.rules.Shaping;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationEntity;
 import dev.acemagex.heddle.api.MadeEvent;
+import dev.acemagex.heddle.api.TouchActor;
+import dev.acemagex.heddle.api.TouchQuery;
+import dev.acemagex.heddle.api.Verdict;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,11 +43,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * The server's own rows ({@code /anneal test row <name>}, testing/world.json): what only a running world shows, played with
@@ -48,11 +57,13 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  */
 public final class Rows {
 
-    private static final ResourceLocation BLADE = ResourceLocation.fromNamespaceAndPath("anneal", "plain_blade");
+    static final ResourceLocation BLADE = ResourceLocation.fromNamespaceAndPath("anneal", "plain_blade");
     private static final Map<String, Consumer<Scene>> ROWS = new LinkedHashMap<>();
     /** The score the last made notice of the blade carried. */
     private static OptionalDouble made = OptionalDouble.empty();
     private static boolean listening;
+    /** Whom {@link #guards} keeps out: nobody once a row begins. */
+    private static final Set<UUID> BARRED = new HashSet<>();
 
     static {
         ROWS.put("cools", Rows::cools);
@@ -76,6 +87,11 @@ public final class Rows {
         ROWS.put("not-loaded", Rows::notLoaded);
         ROWS.put("crumbles", Rows::crumbles);
         ROWS.put("sneaks", Rows::sneaks);
+        ROWS.put("guarded", Rows::guarded);
+        QuenchRows.register(ROWS);
+        BloomRows.register(ROWS);
+        HearthRows.register(ROWS);
+        DeployerRows.register(ROWS);
     }
 
     private Rows() {
@@ -85,16 +101,27 @@ public final class Rows {
         return ROWS.keySet();
     }
 
+    /** The rows' own touch guard, there only under the test switch: it keeps out whom a row names. */
+    public static Verdict guards(final TouchQuery q) {
+        return q.actor() instanceof TouchActor.Player p && BARRED.contains(p.player().getUUID()) ? Verdict.no(Component.literal("kept out by the row")) : Verdict.yes();
+    }
+
+    static void bar(final FakePlayer p) {
+        BARRED.add(p.getUUID());
+    }
+
     /** Runs a row by name; false when there is none. */
     public static boolean run(final ServerLevel level, final String name) {
         final Consumer<Scene> row = ROWS.get(name);
         if (row == null) return false;
+        BARRED.clear();
         if (!listening) {
             listening = true;
             NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> Scene.tick(e.getServer().overworld()));
             NeoForge.EVENT_BUS.addListener(MadeEvent.class, e -> {
                 if (e.process().equals(BLADE)) made = e.context().score();
             });
+            BloomRows.listen();
         }
         // the second half of the restart pair goes on where the first one stood, and must not clear it
         final boolean again = name.equals("restart-after");
@@ -109,7 +136,7 @@ public final class Rows {
 
     // ---- what the rows read ------------------------------------------------------------------------------------------
 
-    private static WorkFile<Item> work() {
+    static WorkFile<Item> work() {
         return AnnealData.server().works().get(BLADE);
     }
 
@@ -117,7 +144,7 @@ public final class Rows {
         return AnnealData.server().metalOf(work()).orElseThrow();
     }
 
-    private static Shaping shaping() {
+    static Shaping shaping() {
         return work().shaping();
     }
 
@@ -125,19 +152,33 @@ public final class Rows {
         return AnnealData.server().fires().get(ResourceLocation.fromNamespaceAndPath("anneal", "forge_hearth"));
     }
 
-    private static Piece stored(final StationEntity station) {
+    /** From here on no blade was made. */
+    static void nothingMade() {
+        made = OptionalDouble.empty();
+    }
+
+    static boolean somethingMade() {
+        return made.isPresent();
+    }
+
+    /** The score of the last blade made. */
+    static double score() {
+        return made.orElse(Double.NaN);
+    }
+
+    static Piece stored(final StationEntity station) {
         return station.held().get(AnnealItems.PIECE_STATE.get()).piece();
     }
 
-    private static Reading reading(final Scene s, final StationEntity station) {
+    static Reading reading(final Scene s, final StationEntity station) {
         return station.reading().orElseGet(() -> {
             s.fail("no piece lies there: " + Scene.at(station));
             return null;
         });
     }
 
-    private static ItemStack piece(final Scene s, final double degrees, final int burnt, final int blows, final int cracks) {
-        return AnnealItems.piece(new PieceState(BLADE, new Piece(degrees, s.level.getGameTime(), burnt, blows > 0 ? 1 : 0, blows == 0, blows, cracks, Piece.UNTOLD)));
+    static ItemStack piece(final Scene s, final double degrees, final int burnt, final int blows, final int cracks) {
+        return AnnealItems.piece(new PieceState(BLADE, new Piece(degrees, s.level.getGameTime(), burnt, blows > 0 ? 1 : 0, blows == 0, blows, cracks, Piece.UNTOLD, Quenched.NEVER)));
     }
 
     private static final double HOT = 1080;
@@ -211,7 +252,7 @@ public final class Rows {
         s.ok("");
     }
 
-    /** A chunk away is time passed: the piece is as hot and as burnt as if someone had watched, and never lost. */
+    /** A chunk away is time passed: the piece is as hot and as burnt as if someone had watched, and never lost. The hearth's fuel runs out meanwhile. */
     private static void unloads(final Scene near) {
         final BlockPos spawn = near.level.getSharedSpawnPos();
         final ChunkPos c = new ChunkPos((spawn.getX() >> 4) + 44, (spawn.getZ() >> 4) - 44);
@@ -220,6 +261,8 @@ public final class Rows {
         s.until(200, () -> s.level.isLoaded(s.at), "the far chunk", () -> {
             final HearthEntity hearth = s.hearth();
             final AnvilEntity anvil = s.anvil();
+            // two sticks: 66 ticks
+            hearth.setFuel(new ItemStack(Items.STICK, 2));
             hearth.lay(piece(s, 1200, 5, 3, 1));
             hearth.pull();
             anvil.lay(piece(s, 1250, 90, 3, 3));
@@ -227,7 +270,7 @@ public final class Rows {
             final Piece inAir = stored(anvil);
             final Blaze blaze = new Blaze(hearth.extra(), s.level.getGameTime());
             s.level.setChunkForced(c.x, c.z, false);
-            s.until(2400, () -> !s.level.isLoaded(s.at), "the far chunk to unload", () -> s.later(60, () -> {
+            s.until(2400, () -> !s.level.isLoaded(s.at), "the far chunk to unload", () -> s.later(90, () -> {
                 s.check(!s.level.isLoaded(s.at), "a station loaded its chunk again");
                 s.level.setChunkForced(c.x, c.z, true);
                 s.until(200, () -> s.level.isLoaded(s.at), "the far chunk again", () -> {
@@ -235,9 +278,13 @@ public final class Rows {
                     final HearthEntity h = s.hearth();
                     final AnvilEntity a = s.anvil();
                     s.check(h != hearth && a != anvil, "the stations were never unloaded");
-                    final Piece wantedFire = inFire.settled(fire().heating(metal(), inFire, blaze), metal(), shaping(), now);
+                    final Piece fed = inFire.settled(fire().heating(metal(), inFire, blaze), metal(), shaping(), inFire.at() + 66);
+                    final Piece wantedFire = fed.settled(metal().cooling(fed.degrees()), metal(), shaping(), now);
                     final Piece wantedAir = inAir.settled(metal().cooling(inAir.degrees()), metal(), shaping(), now);
-                    s.check(reading(s, h).now().equals(wantedFire), "in the hearth: " + reading(s, h).now() + ", not " + wantedFire);
+                    final Piece isFire = reading(s, h).now();
+                    s.near(wantedFire.degrees(), isFire.degrees(), 1e-6, "in the hearth");
+                    s.check(isFire.burnt() == wantedFire.burnt() && isFire.blows() == 3 && isFire.cracks() == 1, "in the hearth: " + isFire + ", not " + wantedFire);
+                    s.check(h.lasts() == 0, "the fire outlived its fuel: " + Scene.at(h));
                     s.check(reading(s, a).now().equals(wantedAir), "on the anvil: " + reading(s, a).now() + ", not " + wantedAir);
                     s.check(wantedAir.burnt() > 90 && wantedAir.degrees() < 1150, "the row waited too short to show anything: " + wantedAir);
                     s.level.setBlock(s.hearthPos(), Blocks.AIR.defaultBlockState(), 3);
@@ -251,7 +298,7 @@ public final class Rows {
 
     // ---- the work -------------------------------------------------------------------------------------------------
 
-    /** The whole of it by hand: a blank, two or three heats, and a blade, with nothing left behind that holds the anvil. */
+    /** The whole of it by hand: a blank, two or three heats, the quench, a temper colour and a blade, with nothing left behind that holds a station. */
     private static void forges(final Scene s) {
         s.hearth();
         s.anvil();
@@ -284,19 +331,13 @@ public final class Rows {
     }
 
     private static void strikes(final Scene s, final FakePlayer p, final int left) {
-        if (s.anvil().held().is(AnnealItems.PLAIN_BLADE.get())) {
-            s.check(!s.visited(s.anvilPos()), "the visit was not over with the blade made");
-            s.check(made.isPresent() && made.getAsDouble() >= 0.85, "the made notice carried " + made);
-            final boolean qualia = ModList.get().isLoaded("qualia");
-            if (qualia) {
-                final String saved = s.anvil().held().save(s.level.registryAccess()).toString();
-                s.check(saved.contains("anneal:forging"), "the blade carries no Forging: " + saved);
-            }
+        if (stored(s.anvil()).forged(shaping())) {
+            s.check(!s.visited(s.anvilPos()) && !somethingMade(), "the last blow did not end the visit, or made the blade before the quench");
             // at once: the last blow is no press of the use key
             s.use(p, s.anvilPos(), Direction.UP);
-            s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && s.anvil().held().isEmpty(), "the blade was not lifted off: " + p.getOffhandItem());
+            s.check(p.getOffhandItem().is(AnnealItems.PIECE.get()) && s.anvil().held().isEmpty(), "the forged piece was not lifted off: " + p.getOffhandItem());
             breaks(s, p);
-            s.ok("forged at " + made.getAsDouble() + (qualia ? "" : "; Qualia is not here, so its Forging was not looked for"));
+            s.later(8, () -> QuenchRows.finishes(s, p));
             return;
         }
         final Reading r = reading(s, s.anvil());
@@ -310,8 +351,8 @@ public final class Rows {
         final int before = r.now().blows();
         s.attack(p, s.anvilPos());
         s.attack(p, s.anvilPos());
-        s.check(s.anvil().held().is(AnnealItems.PLAIN_BLADE.get()) || stored(s.anvil()).blows() == before + 1, "two presses in one tick are one blow: " + before + ", then " + Scene.at(s.anvil()));
-        if (s.anvil().held().is(AnnealItems.PLAIN_BLADE.get())) strikes(s, p, left);
+        s.check(stored(s.anvil()).blows() == before + 1, "two presses in one tick are one blow: " + before + ", then " + Scene.at(s.anvil()));
+        if (stored(s.anvil()).forged(shaping())) strikes(s, p, left);
         else s.later(8, () -> strikes(s, p, left));
     }
 
@@ -454,13 +495,15 @@ public final class Rows {
         });
     }
 
-    /** Leaves a hot piece in the hearth, one on the anvil in the middle of a visit and one in a chest, with the tick it did so. */
+    /** Leaves a hot piece in the hearth, one on the anvil and one over the trough, each in the middle of a visit, and one in a chest, with the tick it did so. */
     private static void restartBefore(final Scene s) {
         final AnvilEntity anvil = s.anvil();
         s.hearth().lay(piece(s, 400, 7, 5, 2));
         anvil.lay(piece(s, HOT, 0, 3, 1));
         s.attack(s.smith("anneal_a"), s.anvilPos());
         s.check(stored(anvil).blows() == 4 && s.visited(s.anvilPos()), "no visit began: " + Scene.at(anvil));
+        QuenchRows.leavesWaiting(s);
+        BloomRows.leavesLit(s);
         s.level.setBlock(s.at.north(3), Blocks.CHEST.defaultBlockState(), 3);
         final Container chest = (Container) s.level.getBlockEntity(s.at.north(3));
         chest.setItem(0, piece(s, HOT, 0, 6, 2));
@@ -494,6 +537,8 @@ public final class Rows {
             s.use(next, s.anvilPos(), Direction.UP);
             s.check(s.anvil().held().isEmpty() && !s.visited(s.anvilPos()), "a visit was left behind");
             breaks(s, next);
+            QuenchRows.takesOver(s);
+            BloomRows.findsLit(s, s.level.getGameTime() - Long.parseLong(chest.getItem(1).getHoverName().getString()));
             s.ok(since + " ticks after");
         });
     }
@@ -566,15 +611,28 @@ public final class Rows {
         else s.later(8, then);
     }
 
-    /** Sneaking with an empty main hand lifts the piece from a side of either station, though the off hand holds something; one press does no more than that. */
+    /** Sneaking with an empty main hand lifts the piece from a side of any station, though the off hand holds something; one press does no more than that. At the trough it ends the visit, with nothing plunged. */
     private static void sneaks(final Scene s) {
         final FakePlayer p = s.smith("anneal_a");
         final AnvilEntity anvil = s.anvil();
         final HearthEntity hearth = s.hearth();
-        sneaksAt(s, p, hearth, () -> sneaksAt(s, p, anvil, () -> {
+        sneaksAt(s, p, hearth, () -> sneaksAt(s, p, anvil, () -> sneaksAt(s, p, s.trough(), () -> {
             s.check(hearth.extra() == 0, "it pulled the bellows");
-            s.ok("");
-        }));
+            s.later(8, () -> {
+                QuenchRows.filled(s).lay(QuenchRows.forged(s, 1000, 2));
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(s.visited(s.troughPos()), "no visit to the trough began: " + Scene.at(s.trough()));
+                s.later(8, () -> {
+                    p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    p.setShiftKeyDown(true);
+                    s.use(p, s.troughPos(), Direction.SOUTH);
+                    p.setShiftKeyDown(false);
+                    s.check(!s.visited(s.troughPos()) && s.trough().held().isEmpty() && QuenchRows.untouched(p.getMainHandItem()), "with the line there it was not lifted as it was: " + Scene.at(s.trough()) + ", in hand " + p.getMainHandItem());
+                    s.ok("");
+                });
+            });
+        })));
     }
 
     private static void sneaksAt(final Scene s, final FakePlayer p, final StationEntity station, final Runnable then) {
@@ -597,9 +655,54 @@ public final class Rows {
                     p.setShiftKeyDown(true);
                     p.setItemInHand(InteractionHand.OFF_HAND, p.getMainHandItem().copy());
                     p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    if (station instanceof HearthEntity hearth) hearth.setFuel(ItemStack.EMPTY);
                     s.check(!s.use(p, pos, Direction.SOUTH).consumesAction() && station.held().isEmpty(), "with nothing to lift the click was not left to the game");
                     p.setShiftKeyDown(false);
                     then.run();
+                });
+            });
+        });
+    }
+
+    /** Whom a guard keeps out does nothing at any station, with either key, a bucket or a piece; let in, the same press begins the visit. */
+    private static void guarded(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        BARRED.add(p.getUUID());
+        s.anvil().lay(piece(s, HOT, 0, 0, 0));
+        s.hearth().lay(piece(s, HOT, 0, 0, 0));
+        s.trough().fill(new FluidStack(Fluids.WATER, 1000));
+        s.trough().lay(QuenchRows.forged(s, 1000, 0));
+        s.attack(p, s.anvilPos());
+        s.check(stored(s.anvil()).blows() == 0 && !s.visited(s.anvilPos()), "they struck: " + Scene.at(s.anvil()));
+        s.use(p, s.hearthPos(), Direction.SOUTH);
+        s.check(s.hearth().extra() == 0, "they pulled the bellows");
+        s.use(p, s.troughPos(), Direction.SOUTH);
+        s.check(!s.visited(s.troughPos()), "they began a visit to the trough");
+        s.later(8, () -> {
+            for (final BlockPos pos : new BlockPos[] {s.anvilPos(), s.hearthPos(), s.troughPos()}) s.use(p, pos, Direction.UP);
+            s.check(!s.anvil().held().isEmpty() && !s.hearth().held().isEmpty() && !s.trough().held().isEmpty(), "they lifted a piece");
+            s.later(8, () -> {
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+                s.use(p, s.troughPos(), Direction.SOUTH);
+                s.check(!s.trough().fluid().isEmpty(), "they took the water");
+                s.hearth().clear();
+                p.setItemInHand(InteractionHand.OFF_HAND, QuenchRows.forged(s, 1000, 0));
+                s.use(p, s.hearthPos(), Direction.UP);
+                s.check(s.hearth().held().isEmpty(), "they laid a piece in");
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHARCOAL));
+                s.use(p, s.hearthPos(), Direction.SOUTH);
+                s.check(p.getMainHandItem().getCount() == 1, "they fed the fire");
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                p.setShiftKeyDown(true);
+                s.use(p, s.hearthPos(), Direction.SOUTH);
+                p.setShiftKeyDown(false);
+                s.check(p.getMainHandItem().isEmpty() && !s.hearth().fuel().isEmpty(), "they took the fuel");
+                BARRED.clear();
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
+                s.later(8, () -> {
+                    s.use(p, s.troughPos(), Direction.SOUTH);
+                    s.check(s.visited(s.troughPos()), "let in, they could not begin");
+                    s.ok("");
                 });
             });
         });
@@ -626,7 +729,7 @@ public final class Rows {
         s.check(AnnealData.ITEM.parse(JsonOps.INSTANCE, new JsonPrimitive("minecraft:air")).isError(), "a file may name air as an item");
         final HearthEntity hearth = s.hearth();
         final FakePlayer p = s.smith("anneal_a");
-        final PieceState state = new PieceState(ResourceLocation.fromNamespaceAndPath("anneal", "no_such_work"), new Piece(HOT, s.level.getGameTime(), 0, 1, false, 3, 0, Piece.UNTOLD));
+        final PieceState state = new PieceState(ResourceLocation.fromNamespaceAndPath("anneal", "no_such_work"), new Piece(HOT, s.level.getGameTime(), 0, 1, false, 3, 0, Piece.UNTOLD, Quenched.NEVER));
         hearth.lay(AnnealItems.piece(state));
         s.later(10, () -> {
             s.use(p, s.hearthPos(), Direction.SOUTH);
@@ -646,7 +749,7 @@ public final class Rows {
             s.withoutBlockDrops(() -> s.level.setBlock(s.hearthPos(), Blocks.STONE.defaultBlockState(), 3));
             s.later(5, () -> {
                 s.check(s.dropped(AnnealItems.PIECE.get()) == 2, s.dropped(AnnealItems.PIECE.get()) + " pieces fell from two stations");
-                s.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(s.at).inflate(6)).forEach(e -> {
+                s.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(s.at).inflate(6), e -> e.getItem().is(AnnealItems.PIECE.get())).forEach(e -> {
                     final Piece p = e.getItem().get(AnnealItems.PIECE_STATE.get()).piece();
                     s.check(p.cracks() == 1 && (p.blows() == 4 || p.blows() == 5) && p.degrees() > 900, "it fell changed: " + p);
                 });
