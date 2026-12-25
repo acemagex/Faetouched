@@ -48,7 +48,7 @@ public interface Combatant {
 
     Vec3 position();
 
-    /** Whether its feet are on the ground, or those of what carries it: not one that flies, swims or jumps. */
+    /** Whether a block is right under its feet, or under what carries it: not one that flies, swims or jumps clear of it. */
     boolean onGround();
 
     /** The middle of its body, which what is aimed at it goes for. */

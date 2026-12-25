@@ -3,7 +3,7 @@ title: "Cantrip Documentation"
 summary: "Canonical standalone technical documentation for Cantrip (0.16.0), the carved-staff real-time magic and enemy-break mod."
 kind: router
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/cantrip/gradle.properties
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**
