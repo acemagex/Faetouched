@@ -36,7 +36,7 @@ anneal:quenching_oil
 anneal:quench
 anneal:plunge_line
 # CR-14b, the bloomery: the block, its item and block entity type, its data file (data/anneal/anneal/bloomery/bloomery.json); the
-# half-smelted charge (item); its data component type; the charge file (data/anneal/anneal/charge/bog_iron.json); its four sounds
+# half-smelted charge (item); its data component type; the charge file (data/anneal/anneal/charge/bog_iron.json); its four sounds, and the one of fuel
 anneal:bloomery
 anneal:half_smelted_charge
 anneal:charge
@@ -45,6 +45,7 @@ anneal:bloomery_forms
 anneal:bloomery_sinks
 anneal:bloomery_ready
 anneal:bloomery_lit
+anneal:fuel
 # what the bloomery gives (item), hammered clean first by the work of the same name (data/anneal/anneal/work/raw_lump.json); the fuels that
 # burn steadier than others (data/anneal/anneal/fuel/)
 anneal:raw_lump

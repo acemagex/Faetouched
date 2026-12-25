@@ -32,5 +32,9 @@
     "max_power": 1.2,
     "fire": false,
     "breaks_blocks": false
+  },
+  "rig": {
+    "block": "minecraft:fire",
+    "floor": "minecraft:netherrack"
   }
 }

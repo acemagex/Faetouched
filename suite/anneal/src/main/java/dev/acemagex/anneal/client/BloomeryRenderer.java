@@ -71,16 +71,18 @@ final class BloomeryRenderer implements BlockEntityRenderer<BloomeryEntity> {
         final TextureAtlasSprite picture = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(HEAP);
         int colour = 0xFFFFFFFF;
         int lit = light;
+        int overlay = OverlayTexture.NO_OVERLAY;
         if (furnace.burn().isPresent() && furnace.rules().isPresent()) {
             final BloomeryEntity.Rules rules = furnace.rules().get();
             final double flame = furnace.burn().get().flame(rules.furnace(), rules.smelt());
             final Metal metal = rules.metal();
             colour = 0xFF000000 | metal.colour(flame);
             lit = PieceDrawer.lit(light, metal.glow(flame));
+            overlay = OverlayTexture.pack((float) metal.whiteness(flame), false);
         }
         final float top = 1 + LAYER * furnace.unformed();
         final VertexConsumer out = buffers.getBuffer(Sheets.cutoutBlockSheet());
-        final Box box = new Box(out, pose, picture, colour, lit);
+        final Box box = new Box(out, pose, picture, colour, lit, overlay);
         box.corner(IN, top, IN, IN, IN, Direction.UP);
         box.corner(IN, top, OUT, IN, OUT, Direction.UP);
         box.corner(OUT, top, OUT, OUT, OUT, Direction.UP);
@@ -91,7 +93,7 @@ final class BloomeryRenderer implements BlockEntityRenderer<BloomeryEntity> {
         box.side(IN, OUT, IN, IN, top, Direction.WEST);
     }
 
-    private record Box(VertexConsumer out, PoseStack pose, TextureAtlasSprite picture, int colour, int light) {
+    private record Box(VertexConsumer out, PoseStack pose, TextureAtlasSprite picture, int colour, int light, int overlay) {
 
         /** One wall of the heap, from the block's top up. */
         void side(final float x, final float z, final float toX, final float toZ, final float top, final Direction faces) {
@@ -102,7 +104,7 @@ final class BloomeryRenderer implements BlockEntityRenderer<BloomeryEntity> {
         }
 
         void corner(final float x, final float y, final float z, final float u, final float v, final Direction faces) {
-            out.addVertex(pose.last(), x, y, z).setColor(colour).setUv(picture.getU(u), picture.getV(v)).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+            out.addVertex(pose.last(), x, y, z).setColor(colour).setUv(picture.getU(u), picture.getV(v)).setOverlay(overlay).setLight(light)
                     .setNormal(pose.last(), faces.getStepX(), faces.getStepY(), faces.getStepZ());
         }
     }

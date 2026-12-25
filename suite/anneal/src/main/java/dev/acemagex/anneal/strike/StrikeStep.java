@@ -149,6 +149,12 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
         return Component.translatable(blow == Blow.CRUMBLED ? "anneal.lost.crumbled" : "anneal.lost.broken").withStyle(ChatFormatting.RED);
     }
 
+    private static Component goesOn(final Reading next) {
+        final String key = next.band().works() ? "anneal.strike.goes_on" : "anneal.strike.goes_on.cold";
+        final Component name = next.work().blank().getDescription();
+        return next.withDangers(Component.translatable(key, name), Component.translatable(key + ".cut", name));
+    }
+
     /** What a blow sounds and looks like, and its word to the smith. */
     private static void show(final ServerLevel level, final BlockPos pos, final ServerPlayer smith, final Landed l) {
         final Reading r = l.struck();
@@ -163,8 +169,7 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                 if (l.blow() == Blow.FINISHED) {
                     AnnealSounds.play(level, pos, AnnealSounds.FINISHED, 1, 1);
                     // the next piece is warned of already: its dangers are in this line
-                    StationBlock.say(smith, l.next().map(next -> next.withDangers(Component.translatable(next.band().works() ? "anneal.strike.goes_on" : "anneal.strike.goes_on.cold",
-                            next.work().blank().getDescription()))).orElseGet(() -> Component.translatable("anneal.strike.finished", r.work().result().item().getDescription(), l.after().forgingWord())));
+                    StationBlock.say(smith, l.next().map(StrikeStep::goesOn).orElseGet(() -> Component.translatable("anneal.strike.finished", r.work().result().item().getDescription(), l.after().forgingWord())));
                 } else if (l.blow() == Blow.FORGED) {
                     AnnealSounds.play(level, pos, AnnealSounds.FINISHED, 1, 1);
                     StationBlock.say(smith, withWord(Component.translatable("anneal.strike.forged"), l.after()));

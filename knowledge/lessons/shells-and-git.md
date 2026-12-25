@@ -45,6 +45,7 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 - PowerShell's default output encoding turns arrows, curly quotes and section signs into control characters or bare quotes, so `ConvertTo-Json` read by Node throws: set `[Console]::OutputEncoding` to UTF-8 in the same command (it stays set for that console, so a test must set the old one first). Never try such a fault with a real process while other sessions wait: every older `headless-test.js` reads its command line, and one test ended about 20 waits. (2026-12-23)
 - `gh api .../jobs/<id>/logs` refuses a log with colour codes ("the response contains terminal escape sequences"): add `--allow-escape-sequences` (gh 2.89.0 in a cloud session knows no such flag and needs none: there the "log" was the usage text, so look at its size). In such a log a download that took 0.07 s does not prove a cache was used: a run with no cache shows the same. Compare with a run that had none. (2026-12-23)
 - `powershell.exe -File tools/recycle.ps1` from Git Bash is refused by the execution policy (`suite/heddle/logs/`): run the script from the PowerShell tool, where it works. (2026-12-24)
+- `gh api ... --jq` that fails (rate limit, 403) prints GitHub's error text on stdout, past the filter: a waiter that took "not empty" for its answer ended on "API rate limit exceeded". The limit of 5,000 calls an hour is shared by every session. Check the exit code first, and wait by `git ls-remote` where a branch says enough. (2026-12-24)
 
 ## Git
 

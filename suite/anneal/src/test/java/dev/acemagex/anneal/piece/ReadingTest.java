@@ -12,6 +12,7 @@ import dev.acemagex.anneal.rules.Quenched;
 import dev.acemagex.anneal.rules.Shaping;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
@@ -55,15 +56,21 @@ class ReadingTest {
         assertEquals(List.of("anneal.danger.cracking.short"), said(burnt, cracks), "at the trough a crack more is what takes it");
     }
 
+    /** What the anvil says of the same piece as it goes on: the line it chose, then the dangers. */
+    private static List<String> anvil(final int burnt, final int cracks) {
+        final Component line = forged(burnt, cracks).withDangers(Component.literal("a line"), Component.literal("short"));
+        return Stream.concat(Stream.of(line.plainCopy().getString()), words(line).stream()).toList();
+    }
+
     /** As a lump goes on as a blade: a blow can take it for its cracks and for its burning, and its smith is warned of both. */
     @Test
     void onTheAnvilEveryDangerIsSaid() {
         final int burnt = SHAPING.burn().most();
         final int cracks = SHAPING.crack().warn();
-        assertEquals(List.of(), words(forged(0, 0).withDangers(Component.literal("a line"))));
-        assertEquals(List.of("anneal.danger.spent.short"), words(forged(burnt, 0).withDangers(Component.literal("a line"))));
-        assertEquals(List.of("anneal.danger.cracking.short"), words(forged(0, cracks).withDangers(Component.literal("a line"))));
-        assertEquals(List.of("anneal.danger.spent.short", "anneal.danger.cracking.short"), words(forged(burnt, cracks).withDangers(Component.literal("a line"))));
+        assertEquals(List.of("a line"), anvil(0, 0));
+        assertEquals(List.of("a line", "anneal.danger.spent.short"), anvil(burnt, 0));
+        assertEquals(List.of("a line", "anneal.danger.cracking.short"), anvil(0, cracks));
+        assertEquals(List.of("short", "anneal.danger.spent.short", "anneal.danger.cracking.short"), anvil(burnt, cracks), "both fit the window only after fewer words");
     }
 
     /** A blade quenched and tempered without a fault but for its cracks. */

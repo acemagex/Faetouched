@@ -1049,8 +1049,16 @@
       "key": "anneal/hammered-clean-it-goes-on",
       "row": "anneal-bloom-lump",
       "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
-      "from": "next -> next.withDangers(",
-      "to": "next -> next.withDanger("
+      "from": "return next.withDangers(Component.translatable(key, name), Component.translatable(key + \".cut\", name));",
+      "to": "return next.withDanger(Component.translatable(key, name));"
+    },
+    {
+      "name": "in danger twice over, a lump goes on with a line too wide for the window",
+      "key": "anneal/hammered-clean-it-goes-on",
+      "row": "anneal-bloom-lump",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
+      "from": "Component.translatable(key + \".cut\", name)",
+      "to": "Component.translatable(key, name)"
     }
   ]
 }
