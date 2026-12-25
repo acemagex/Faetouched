@@ -1978,7 +1978,7 @@
       "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [
         "tools/line.js",
