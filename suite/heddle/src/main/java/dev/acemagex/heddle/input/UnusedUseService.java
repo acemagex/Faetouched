@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
@@ -125,7 +126,8 @@ public final class UnusedUseService {
                 // reaches): no farther than that, and a block's grace
                 final double reach = Math.max(player.blockInteractionRange(), player.entityInteractionRange()) + 1.0;
                 if (player.getEyePosition().distanceToSqr(at) > reach * reach) return "a point out of reach";
-                hit = BlockHitResult.miss(at, p.face(), p.pos());
+                // the block the point is in, as the game's own miss has it: the report's block is unchecked, and could be anywhere
+                hit = BlockHitResult.miss(at, p.face(), BlockPos.containing(at));
             }
         }
         if (p.whileMining() && !settings.whileMining()) return "while mining (input.while_mining is off)";

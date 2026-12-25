@@ -14,15 +14,15 @@ depends_on:
 
 # Systems Suite Roadmap
 
-Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod suite (`suite/`). Standalone technical docs, schemas, and tests live beside each mod under `suite/<mod>/docs/` (zero pack lore); pack-specific wiring lives in `knowledge/technical/suite-bridges/suite-*.md`.
+Pack-level roadmap for Faetouched's NeoForge 1.21.1 mod suite (`suite/`). Docs, schemas and tests live beside each mod under `suite/<mod>/docs/` (zero pack lore); pack-specific wiring lives in `knowledge/technical/suite-bridges/suite-*.md`.
 
 ## Built Suite Mods
 
 | Mod (`id`, ver) | Role | Standalone Docs | Pack Integration Bridge |
 |---|---|---|---|
-| **Heddle** (`heddle`, `0.26.0`) | Shared library: rules, activities, scenes, picking, effects, `Medium`, `Worn`, `CellGrid` | [suite/heddle/docs](../../../suite/heddle/docs/index.md) | [suite-heddle.md](../../technical/suite-bridges/suite-heddle.md) |
+| **Heddle** (`heddle`, `0.27.0`) | Shared library: rules, activities, scenes, picking, effects, `Medium`, `Worn`, `CellGrid` | [suite/heddle/docs](../../../suite/heddle/docs/index.md) | [suite-heddle.md](../../technical/suite-bridges/suite-heddle.md) |
 | **Qualia** (`qualia`, `0.11.2`) | Graded item/fluid/gas/entity traits, carry/combine rules, looks, EMI/Jade | [suite/qualia/docs](../../../suite/qualia/docs/index.md) | [suite-qualia.md](../../technical/suite-bridges/suite-qualia.md) |
-| **Knack** (`knack`, `0.4.3`) | Skill-based tool abilities (`Momentum`, `Surge`; `Tempo` archived) | [suite/knack/docs](../../../suite/knack/docs/index.md) | [suite-knack.md](../../technical/suite-bridges/suite-knack.md) |
+| **Knack** (`knack`, `0.4.4`) | Skill-based tool abilities (`Momentum`, `Surge`; `Tempo` archived) | [suite/knack/docs](../../../suite/knack/docs/index.md) | [suite-knack.md](../../technical/suite-bridges/suite-knack.md) |
 | **Stint** (`stint`, `0.13.2`) | Shared library: resumable scored sequences, veins, carving, tracing, live sessions | [suite/stint/docs](../../../suite/stint/docs/index.md) | [suite-stint.md](../../technical/suite-bridges/suite-stint.md) |
 | **Cantrip** (`cantrip`, `0.11.1`) | Real-time four-face carved-staff magic, 8 elements, enemy resistances & Break Meter | [suite/cantrip/docs](../../../suite/cantrip/docs/index.md) | [suite-cantrip.md](../../technical/suite-bridges/suite-cantrip.md) |
 | **Lode** (`lode`, `0.2.3`) | Sealed face-connected ore vein worldgen & attuned dowsing rods | [suite/lode/docs](../../../suite/lode/docs/index.md) | [suite-lode.md](../../technical/suite-bridges/suite-lode.md) |
@@ -31,12 +31,12 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 ## Begun & Planned Mods, Roadmap Docs
 
-Begun: `effluvia`, `helve`, `handandhearth`, `nock`, `cotter`, [`pollard`](../../../suite/pollard/docs/index.md). Begun, and installed by `tools/suite.js`: `instinct`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
+Begun: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite/pollard/docs/index.md). Begun, and installed by `tools/suite.js`: `instinct`, `helve`, `handandhearth`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). Not installed: `snag`, a hitch recorder. `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
 
 | Doc | Kind | Scope |
 |---|---|---|
 | [Effluvia (Phase 3a)](effluvia.md) | proposal | Planned Java gas engine (`effluvia`), per-cell gas Qualia, chunk-hold ticking, AgriCraft fluidlogging/under-soil decision, open host-block gaslogging |
-| [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Hand-worked blocks that go on while unloaded (`handandhearth`; core built), ADR 0013 MBD2 boundary, Tailor first client, hand stations |
+| [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Hand-worked blocks that go on while unloaded (`handandhearth`; its four kinds of block built), ADR 0013 MBD2 boundary, Tailor first client |
 | [Station Contract](station-contract.md) | proposal | How a stint holds a station block: reserved and attended, shut slots, leaving, breaking, crash recovery; used by Hand and Hearth and Stint |
 | [Haft and Helm (Phase 5)](haft-and-helm.md) | proposal | Built: parts that wear, symptoms, a mending bench (`haftandhelm`). Planned: nested-stack assembly, cloth linings |
 | [Cotter (Create)](cotter.md) | proposal | Grades and gas through Create's machines |
