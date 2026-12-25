@@ -52,6 +52,7 @@ final class TestCommand {
                 .then(Commands.literal("keep").executes(c -> start(LiveRows.keep())))
                 .then(Commands.literal("medium").executes(c -> start(LiveRows.medium())))
                 .then(Commands.literal("api").executes(c -> start(LiveRows.api())))
+                .then(Commands.literal("fan").executes(c -> start(FanRow.fan())))
                 .then(Commands.literal("rig").executes(c -> start(LiveRows.rig())))
                 .then(Commands.literal("between").executes(c -> start(LiveRows.between())))
                 .then(Commands.literal("cells").executes(c -> row("cells", c.getSource(), CloudRows::cells)))
