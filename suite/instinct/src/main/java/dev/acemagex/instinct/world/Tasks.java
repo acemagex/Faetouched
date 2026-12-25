@@ -139,7 +139,7 @@ final class Tasks {
         private double edge;
         /** It keeps to the straight line up to what cuts it, to cross that: walking leads nowhere, or a long way round. */
         private boolean crosses;
-        /** Its goal has moved aside, so the line it is on is to be laid anew before its look is done. No other look turns it: one tells where it will be. */
+        /** Its goal has moved aside, so the line it is on is laid anew before the look for there. No other look turns it: one tells where it will be. */
         private boolean turns;
         /** How far the line was clear when it last stood because a look asked for that. */
         private double halted;
@@ -210,13 +210,13 @@ final class Tasks {
         private boolean across(final Vec3 to, final double gap) {
             final Mob mob = life.mob;
             if (life.thinks != life.age - 1) ended = mob.getNavigation().isDone(); // as the look begins: it may have it stand
-            life.offer = Crossings.look(life, to, clear);
-            final boolean moved = turns;
+            if (turns) toEdge(to, gap);
             turns = false;
+            life.offer = Crossings.look(life, to, clear);
             if (life.thinks == life.age) { // it is not done: until then it goes on as it went, so that a look can tell where it will be
                 open = clear > (open ? 7 : 12);
                 if (life.stands || clear < 1) mob.getNavigation().stop();
-                else if (moved || mob.getNavigation().isDone()) toEdge(to, gap);
+                else if (mob.getNavigation().isDone()) toEdge(to, gap);
                 return true;
             }
             // one that is offered and not taken is in vain too, and so is a look from where its last steps ended short of the edge

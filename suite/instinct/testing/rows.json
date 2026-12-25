@@ -31,6 +31,7 @@
   {"id":"mind-cross-halt","watches":["instinct/cross-halt"],"cmd":"instinct test cross-halt","waitFor":"\\[instinct-test\\] cross-halt ok","failOn":"\\[instinct-test\\] cross-halt FAIL","timeoutMin":2},
   {"id":"mind-cross-late","watches":["instinct/cross-late","instinct/cross-goes-on","instinct/cross-shared"],"cmd":"instinct test cross-late","waitFor":"\\[instinct-test\\] cross-late ok","failOn":"\\[instinct-test\\] cross-late FAIL","timeoutMin":2},
   {"id":"mind-cross-while","watches":["instinct/cross-hop","instinct/cross-aside"],"cmd":"instinct test cross-while","waitFor":"\\[instinct-test\\] cross-while ok","failOn":"\\[instinct-test\\] cross-while FAIL","timeoutMin":2},
+  {"id":"mind-cross-ahead","watches":["instinct/cross-ahead","instinct/cross-turns"],"cmd":"instinct test cross-ahead","waitFor":"\\[instinct-test\\] cross-ahead ok","failOn":"\\[instinct-test\\] cross-ahead FAIL","timeoutMin":2},
   {"id":"mind-cross-round","watches":["instinct/cross-round"],"cmd":"instinct test cross-round","waitFor":"\\[instinct-test\\] cross-round ok","failOn":"\\[instinct-test\\] cross-round FAIL","timeoutMin":2},
   {"id":"mind-cross-above","watches":["instinct/cross-above"],"cmd":"instinct test cross-above","waitFor":"\\[instinct-test\\] cross-above ok","failOn":"\\[instinct-test\\] cross-above FAIL","timeoutMin":2},
   {"id":"mind-chase","watches":["instinct/chase"],"cmd":"instinct test chase","waitFor":"\\[instinct-test\\] chase ok","failOn":"\\[instinct-test\\] chase FAIL","timeoutMin":2},
