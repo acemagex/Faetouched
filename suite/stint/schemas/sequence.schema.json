@@ -114,6 +114,7 @@
         "optional": { "type": "boolean" },
         "length": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity", "description": "Ticks, worked out when the step opens (at least 1): a time-gated step." },
         "on_fail": { "enum": ["count_as_missed", "end_with_score", "fail_stint"] },
+        "fail_text": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "\\S", "description": "Since Stint 0.22.0: what the player reads after \"Failed: \" when the step's work fails its stint, a translation key or plain text. Without it, the step type's own words. Only with on_fail fail_stint." },
         "needs": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition" },
         "input": {
           "description": "What the step draws from the player as it begins; since Stint 0.14.0 also a list, drawn all at once or not at all. A stint:set_props step takes one.",
@@ -123,6 +124,7 @@
         "settings": { "type": "object", "description": "The step type's own settings." }
       },
       "allOf": [
+        { "if": { "required": ["fail_text"] }, "then": { "required": ["on_fail"], "properties": { "on_fail": { "const": "fail_stint" } } } },
         { "if": { "properties": { "type": { "const": "stint:set_props" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/set_props" }, "optional": { "const": false } } } },
         { "if": { "properties": { "type": { "const": "stint:live_session" } }, "required": ["type"] },

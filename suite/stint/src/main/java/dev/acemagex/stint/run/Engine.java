@@ -1181,7 +1181,8 @@ public final class Engine implements Stints, StintRecords {
                             LOG.error("Stint: step {} of {} asked to fail a stint on ore: refused (the builder's floor); counted as missed", c.def.id(), r.identity().asKey());
                             resolve(r, seq, c.index, StepState.FAILED, c.score, reason, c.player);
                         } else {
-                            end(r, StintEndReason.FAILED, Optional.of(Component.translatable("stint.failed.step", c.def.id())), c.player);
+                            LOG.debug("Stint: {} fails at its step {} ({})", r.identity().asKey(), c.def.id(), reason);
+                            end(r, StintEndReason.FAILED, Optional.of(FailWords.of(c.def, reason)), c.player);
                         }
                     }
                 }
@@ -1578,8 +1579,40 @@ public final class Engine implements Stints, StintRecords {
     /** The target file a half-worked piece's stint began under, while nobody has taken it up again; empty for any other, or when that file is gone. */
     private Optional<TargetFile> workFile(final ServerLevel level, final BlockPos pos) {
         if (!level.isLoaded(pos)) return Optional.empty();
-        return dev.acemagex.stint.work.Workpiece.at(level, pos).flatMap(dev.acemagex.stint.work.Workpiece.Entity::work)
-                .map(t -> ResourceLocation.tryParse(t.getString("file"))).flatMap(id -> data().target(id));
+        return dev.acemagex.stint.work.Workpiece.at(level, pos).flatMap(this::workFile);
+    }
+
+    private Optional<TargetFile> workFile(final dev.acemagex.stint.work.Workpiece.Entity piece) {
+        return piece.work().map(t -> ResourceLocation.tryParse(t.getString("file"))).flatMap(id -> data().target(id));
+    }
+
+    /** The target files of one data load that start from a workpiece. */
+    private record Takers(StintData of, List<TargetFile> files) { }
+
+    private volatile Takers takers = new Takers(null, List.of());
+
+    /**
+     * Whether some target file would take this workpiece (0.22.0): the one its stint began under, else any that is for it.
+     * The files that start from a workpiece at all are found once for each data load, since a kind looks through every block.
+     * Asked of the piece alone, never of the world: it is asked while a chunk is made ready to send.
+     */
+    public boolean takes(final dev.acemagex.stint.work.Workpiece.Entity piece) {
+        final StintData now = data();
+        Takers t = takers;
+        if (t.of() != now) {
+            t = new Takers(now, now.asked().stream().filter(Engine::forPieces).toList());
+            takers = t;
+        }
+        return workFile(piece).isPresent() || t.files().stream().anyMatch(tf -> Placed.fits(tf.pieces(), piece));
+    }
+
+    private static boolean forPieces(final TargetFile tf) {
+        try {
+            return tf.spec().claimBlocks().stream().anyMatch(b -> dev.acemagex.stint.work.Workpiece.is(b.defaultBlockState()));
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: target file {} failed naming the blocks it starts from: {}", tf.id(), ex.toString());
+            return false;
+        }
     }
 
     /** Whether a record went with its piece: given back with it, and that piece stands there no more. */

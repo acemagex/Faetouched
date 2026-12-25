@@ -50,10 +50,15 @@ public record Placed(List<Piece> pieces) {
         for (final BlockPos p : places) {
             final Workpiece.Entity e = level.isLoaded(p) ? Workpiece.at(level, p).orElse(null) : null;
             if (e == null) return false;
-            final ItemStack from = e.from();
-            if (!rule.fits(from.isEmpty() ? Optional.empty() : Optional.of(BuiltInRegistries.ITEM.getKey(from.getItem())), from::is, e.pattern())) return false;
+            if (!fits(rule, e)) return false;
         }
         return !places.isEmpty();
+    }
+
+    /** Whether a target file is for this workpiece. */
+    public static boolean fits(final PieceRule rule, final Workpiece.Entity e) {
+        final ItemStack from = e.from();
+        return rule.fits(from.isEmpty() ? Optional.empty() : Optional.of(BuiltInRegistries.ITEM.getKey(from.getItem())), from::is, e.pattern());
     }
 
     /** What rules read: the item of the first piece. */
