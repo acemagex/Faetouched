@@ -20,6 +20,8 @@ LDLib2 scans every loaded mod for its registration annotation, so a class of our
 | A panel inside **Photon's own** window (`/photon_editor`) | Its constructor and `initMenus` would have to be changed | Yes |
 | An input that the shader graph reads by name | Not looked into | Unsure |
 
+Two calls the player needs are there (sure, read): `FXRuntime.setRate` speeds or slows the objects and the timeline together, which fits a wind-up to its cast time (above 1 it costs extra steps, and may step over a very short clip); and a light's range can be set while it plays, by its runtime value.
+
 What cannot be done, or not well (sure):
 
 - A project holding a kind that isn't registered loses it without a word when it is opened and saved. Whoever edits our files needs our editor mod.
