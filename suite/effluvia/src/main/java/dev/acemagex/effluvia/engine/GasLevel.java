@@ -210,6 +210,42 @@ public final class GasLevel {
         return taken;
     }
 
+    /**
+     * Moves gas out of one cell into exactly another, with its grade. The two need not touch, what lies between them is not
+     * looked at, and gas that has no room there stays where it is.
+     *
+     * @return the layers moved
+     */
+    public int move(final long from, final long to, final int layers, final long now) {
+        final int cell = read(from);
+        final int gas = CellAccess.gasOf(cell);
+        if (gas < 0 || from == to || claimed.contains(from)) {
+            return 0;
+        }
+        final int there = read(to);
+        final int moved = Math.min(Math.min(layers, CellAccess.layersOf(cell)), roomFor(to, there, gas));
+        if (moved <= 0) {
+            return 0;
+        }
+        claim(from);
+        final boolean went = join(to, gas, moved, gradeOf(from), there);
+        // This one alone: a block told of an update's write may call here while that update still counts on its own cells.
+        claimed.rem(from);
+        if (!went) {
+            return 0;
+        }
+        final int left = CellAccess.layersOf(cell) - moved;
+        if (!write(from, gas, left, cell)) {
+            LOG.warn("{} layer(s) of {} moved from {} {} {} could not be taken away there, so they are there twice",
+                    moved, gases.get(gas).key(), Pos.x(from), Pos.y(from), Pos.z(from));
+        }
+        final long due = now + GasEngine.pace(gases.get(gas));
+        queue.add(to, due);
+        wakeIfGas(from, due);
+        wakeBeside(from, due);
+        return moved;
+    }
+
     /** Pours an amount of gas in at a cell. Whole layers appear on the next tick; the rest waits for more. */
     public void pour(final int x, final int y, final int z, final int gas, final int mb) {
         if (mb > 0) {
@@ -278,9 +314,27 @@ public final class GasLevel {
         wakeWide(Pos.of(x, y, z), now);
     }
 
-    /** Keeps a cell from moving by itself until a game time. Nothing wakes it then: see {@link #release}. */
+    /** Keeps a cell from moving by itself until a game time. Of several holds the longest counts. */
     public void hold(final int x, final int y, final int z, final long until) {
-        heldUntil.put(Pos.of(x, y, z), until);
+        heldUntil.mergeLong(Pos.of(x, y, z), until, Math::max);
+    }
+
+    /**
+     * Wakes the gas whose hold has run out. Once a tick, before the engine's. In a chunk that does not tick a hold goes on
+     * until it does: gas there cannot be woken.
+     *
+     * @param ticks as for {@link #sortChunks}
+     */
+    public void endHolds(final LongPredicate ticks, final long now) {
+        final var all = heldUntil.long2LongEntrySet().fastIterator();
+        while (all.hasNext()) {
+            final Long2LongMap.Entry hold = all.next();
+            if (hold.getLongValue() <= now && ticks.test(Pos.chunk(hold.getLongKey()))) {
+                final long pos = hold.getLongKey();
+                all.remove();
+                wakeIfGas(pos, now);
+            }
+        }
     }
 
     /** Ends a hold early, or cleans up one that ran out, and wakes the gas there. */

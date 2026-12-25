@@ -27,6 +27,14 @@ public final class EffluviaApi {
         int add(ServerLevel level, BlockPos pos, String gas, int layers);
 
         int take(ServerLevel level, BlockPos pos, int layers);
+
+        GasCell cellAt(ServerLevel level, BlockPos pos);
+
+        int move(ServerLevel level, BlockPos from, BlockPos to, int layers);
+
+        void hold(ServerLevel level, BlockPos pos, long until);
+
+        void release(ServerLevel level, BlockPos pos);
     }
 
     private static volatile Backend backend;
@@ -100,6 +108,37 @@ public final class EffluviaApi {
      */
     public static int take(final ServerLevel level, final BlockPos pos, final int layers) {
         return backend().take(level, pos, layers);
+    }
+
+    /** What a cell is to gas, from one look at it. It never waits for a chunk. */
+    public static GasCell cellAt(final ServerLevel level, final BlockPos pos) {
+        return backend().cellAt(level, pos);
+    }
+
+    /**
+     * Moves up to so many layers out of one cell into exactly another, with the value they carry. The two need not touch, and
+     * nothing between them is looked at. Unlike {@link #add} it spills into no other cell: what has no room stays where it is.
+     * Two gases never trade places. A cell whose gas is on the move at this moment gives nothing and has no room.
+     *
+     * @return the layers that moved
+     */
+    public static int move(final ServerLevel level, final BlockPos from, final BlockPos to, final int layers) {
+        return backend().move(level, from, to, layers);
+    }
+
+    /**
+     * Keeps the gas in a cell from moving by itself until a game time ({@code level.getGameTime()}), as in the current of a
+     * fan. It still reacts, takes in gas, thins out at its ceiling, and can be moved and taken. The hold is on the cell, so gas
+     * that comes there is held as well. Of several holds the longest counts. Afterwards the gas goes on by itself. Holds are
+     * not saved with the world.
+     */
+    public static void hold(final ServerLevel level, final BlockPos pos, final long until) {
+        backend().hold(level, pos, until);
+    }
+
+    /** Ends every hold on a cell at once, and lets its gas go on. */
+    public static void release(final ServerLevel level, final BlockPos pos) {
+        backend().release(level, pos);
     }
 
     private static Backend backend() {

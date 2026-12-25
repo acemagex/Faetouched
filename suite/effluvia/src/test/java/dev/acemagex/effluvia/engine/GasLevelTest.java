@@ -90,6 +90,122 @@ class GasLevelTest {
         assertFalse(room.read(0, 1, 0) >= 0, "a released cell stayed");
     }
 
+    // --- What a fan asks ---
+
+    private static final long HERE = Pos.of(0, 1, 0);
+    private static final long THERE = Pos.of(4, 1, 3);
+
+    @Test
+    void movedGasGoesIntoThatCellAndNoOther() {
+        room.write(0, 1, 0, CellAccess.gas(0, 5), CellAccess.AIR);
+        assertEquals(3, level.move(HERE, THERE, 3, 1));
+        assertEquals(CellAccess.gas(0, 2), room.read(0, 1, 0));
+        assertEquals(CellAccess.gas(0, 3), room.read(4, 1, 3));
+        room.write(4, 1, 3, CellAccess.gas(0, 7), CellAccess.gas(0, 3));
+        assertEquals(1, level.move(HERE, THERE, 8, 1), "more went than there is room for");
+        assertEquals(0, level.move(HERE, THERE, 8, 1));
+        assertEquals(1 + 8, room.layers(), "gas went somewhere else");
+        assertEquals(1, level.move(HERE, Pos.of(0, 0, 0), 8, 1), "more went than there is");
+        assertEquals(CellAccess.AIR, room.read(0, 1, 0));
+        assertEquals(1 + 8, room.layers());
+    }
+
+    @Test
+    void gasIsMovedOnlyWhereItCanBe() {
+        final GasLevel two = level(new Gas("steam", true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0),
+                new Gas("smoke", true, -100, 1, 0, Gas.NO_CEILING, Map.of(), 0));
+        room.write(0, 1, 0, CellAccess.gas(0, 5), CellAccess.AIR);
+        room.write(1, 1, 0, CellAccess.gas(1, 2), CellAccess.AIR);
+        room.write(2, 1, 0, CellAccess.BLOCKED, CellAccess.AIR);
+        room.write(3, 1, 0, CellAccess.PERMEABLE, CellAccess.AIR);
+        for (int x = 0; x <= 3; x++) {
+            assertEquals(0, two.move(HERE, Pos.of(x, 1, 0), 5, 1), "into " + room.read(x, 1, 0));
+        }
+        for (int x = 2; x <= 4; x++) {
+            assertEquals(0, two.move(Pos.of(x, 1, 0), THERE, 5, 1), "out of " + room.read(x, 1, 0));
+        }
+        assertEquals(0, two.move(HERE, THERE, 0, 1));
+        assertEquals(0, two.move(HERE, THERE, -3, 1));
+        assertEquals(CellAccess.gas(0, 5), room.read(0, 1, 0));
+        assertEquals(CellAccess.gas(1, 2), room.read(1, 1, 0));
+        assertEquals(CellAccess.AIR, room.read(4, 1, 3));
+    }
+
+    /** What stays, what came, and what could follow into the room it left: all look again after the gas's pace. */
+    @Test
+    void movedGasWakesWhatCouldMoveNow() {
+        final int pace = GasEngine.pace(level.gases.getFirst());
+        room.write(0, 1, 0, CellAccess.gas(0, 5), CellAccess.AIR);
+        room.write(-1, 1, 0, CellAccess.gas(0, 8), CellAccess.AIR);
+        level.move(HERE, THERE, 2, 10);
+        assertEquals(10 + pace, level.dueAt(4, 1, 3, -1));
+        assertEquals(10 + pace, level.dueAt(0, 1, 0, -1));
+        assertEquals(10 + pace, level.dueAt(-1, 1, 0, -1));
+        assertEquals(3, level.queued());
+        level.still(0, 1, 0);
+        level.move(HERE, THERE, 3, 11);
+        assertEquals(-1, level.dueAt(0, 1, 0, -1), "a cell without gas waits");
+    }
+
+    @Test
+    void aBlockToldOfGasAFanMovesCannotTouchWhereItComesFrom() {
+        room.write(0, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        room.told = () -> {
+            room.told = null;
+            assertEquals(0, level.take(0, 1, 0, 4, 1), "gas was taken that had moved on");
+            assertEquals(0, level.move(HERE, Pos.of(9, 1, 0), 4, 1), "gas was moved twice");
+            assertEquals(0, level.move(THERE, HERE, 1, 1), "gas went where it is written over");
+            assertEquals(1, level.take(4, 1, 3, 1, 1), "gas that has arrived is anyone's");
+        };
+        assertEquals(4, level.move(HERE, THERE, 4, 1));
+        assertEquals(3, room.layers(), "4 layers, and 1 taken");
+        assertEquals(8, level.roomAround(0, 1, 0, 0) - 5 * 8, "closed after the move");
+    }
+
+    /** A fan's block may be told in the middle of an update, and move other gas at once. */
+    @Test
+    void aMoveInsideAnUpdateLeavesItsCellsClosed() {
+        room.write(0, 1, 0, CellAccess.gas(0, 4), CellAccess.AIR);
+        room.write(9, 1, 0, CellAccess.gas(0, 2), CellAccess.AIR);
+        level.wake(0, 1, 0, 1);
+        room.told = () -> {
+            room.told = null;
+            assertEquals(2, level.move(Pos.of(9, 1, 0), THERE, 2, 1));
+            assertEquals(0, level.take(0, 1, 0, 4, 1), "the move opened a cell of the update");
+        };
+        engine.tick(List.of(level), 1);
+        assertEquals(6, room.layers());
+    }
+
+    @Test
+    void gasGoesOnByItselfWhenItsHoldRunsOut() {
+        room.write(0, 1, 0, CellAccess.gas(0, 1), CellAccess.AIR);
+        level.hold(0, 1, 0, 20);
+        level.hold(5, 1, 0, 20);
+        // Another fan's shorter hold on the same cell does not end this one.
+        level.hold(0, 1, 0, 10);
+        level.endHolds(chunk -> true, 19);
+        assertEquals(0, level.queued(), "woken while it was still held");
+        assertTrue(level.isHeld(HERE, 19));
+        level.endHolds(chunk -> true, 20);
+        assertEquals(1, level.queued(), "the gas waits, and the air does not");
+        engine.tick(List.of(level), 20);
+        assertFalse(room.read(0, 1, 0) >= 0, "it stayed when its hold had run out");
+    }
+
+    @Test
+    void aHoldRunsOutOnceItsChunkTicks() {
+        room.write(0, 1, 0, CellAccess.gas(0, 1), CellAccess.AIR);
+        level.hold(0, 1, 0, 20);
+        level.endHolds(chunk -> chunk != Pos.chunk(HERE), 30);
+        assertEquals(0, level.queued());
+        level.endHolds(chunk -> true, 31);
+        assertEquals(31, level.dueAt(0, 1, 0, -1));
+        level.queue.drop(HERE);
+        level.endHolds(chunk -> true, 32);
+        assertEquals(0, level.queued(), "a hold that has run out wakes only once");
+    }
+
     @Test
     void gasInAChunkThatDoesNotTickWaitsForIt() {
         final long[] stopped = {Pos.chunk(Pos.of(0, 1, 0))};

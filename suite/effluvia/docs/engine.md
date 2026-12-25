@@ -3,7 +3,7 @@ title: "Effluvia Engine"
 summary: "How gas moves and reacts: the queue, the order of one update, reactions and explosions, waking, settling, and the recorded runs the engine is held to."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/engine/**
   - suite/effluvia/src/test/java/dev/acemagex/effluvia/engine/**
@@ -33,7 +33,7 @@ The engine moves gas between cells and carries out its reactions. It names nothi
 2. **Go off,** if a blast has set it alight.
 3. **Thin out:** at its ceiling a rising gas loses a layer. A sinking gas that reaches the bottom of the world is gone.
 4. **React.**
-5. **Stay,** if it is held. Nothing wakes it when the hold runs out; `GasLevel.release` does.
+5. **Stay,** if it is held. When the hold runs out `GasLevel.endHolds` wakes it, which the service calls before each tick; `release` ends a hold at once.
 6. **Trade places** with a different gas ahead that it passes by density.
 7. **Go ahead,** through up to 64 permeable blocks. Into the very next cell it may drift: half goes diagonally.
 8. **Go diagonally ahead,** only along an open path, so gas never slips through a seam between wall and roof.
@@ -63,6 +63,8 @@ All worlds share 64 updates and 192 pressure visits a tick. Worlds take turns at
 
 A move writes its target before its source, and each write may tell the blocks beside it. If one of them then took gas from the source, that gas would be there twice, and what it put in there would be lost. So an update **claims** the cells it has read and has yet to write: `add` and `take` find them closed until then. All other cells are open, the new cloud among them. A change that has an update write one more cell after another must claim it too (`GasLevel.claim`), or read it again.
 
+`GasLevel.move`, which a fan calls, closes its source in the same way, and opens that one alone afterwards: it may run in the middle of an update.
+
 A reaction whose product goes to the partner needs room for all of it, so the cells it counted on, the emptied one among them, stay closed until the product is placed.
 
 **Two gaps are left,** both only where another mod's block acts on gas while it is told of a change. One that is told of the product itself can fill the cells the rest of it was to go into, and that rest is lost. And if one block takes just what was put into a cell and the next one throws, the cell looks as if the write was refused, so the source keeps its gas as well.
@@ -81,7 +83,8 @@ A cell already waiting keeps its place, even if it is woken for an earlier time.
 
 - Gas poured in at a pipe end whose own chunk is not ticking can still go into a neighbour cell whose chunk is. The script waits.
 - Pipe ends that fill a layer in the same tick take their turns in the order they were first poured into. The script uses hash order.
-- Gas written into the current of an idle fan does not wake the fan: there are no fans here yet.
+- Gas written into the current of an idle fan does not wake the fan: fans are for another mod to run, through the [api](architecture.md).
+- Gas whose hold has run out goes on by itself, and of two holds the longer counts. In the script it hangs still until something else wakes it, and the newer hold counts.
 - What a blocked pipe end has saved up stops at the largest `int`.
 - After half of a cell's gas has drifted sideways, the engine reads the cell ahead again, since a block told of the drift may have changed it. The script goes by what it read before.
 - Gas in a chunk that stops ticking keeps its place in the queue. The script drops it, and a random tick finds it again.

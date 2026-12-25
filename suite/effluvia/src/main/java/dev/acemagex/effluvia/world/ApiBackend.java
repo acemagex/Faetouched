@@ -2,8 +2,10 @@ package dev.acemagex.effluvia.world;
 
 import dev.acemagex.effluvia.api.CloudLook;
 import dev.acemagex.effluvia.api.EffluviaApi;
+import dev.acemagex.effluvia.api.GasCell;
 import dev.acemagex.effluvia.cloud.CloudBlock;
 import dev.acemagex.effluvia.engine.CellAccess;
+import dev.acemagex.effluvia.engine.Pos;
 import dev.acemagex.effluvia.gear.BlankFilterItem;
 import dev.acemagex.effluvia.gear.CollectorBlock;
 import dev.acemagex.effluvia.gear.ImprintedFilterItem;
@@ -51,6 +53,18 @@ public record ApiBackend(GasService service) implements EffluviaApi.Backend {
     }
 
     @Override
+    public GasCell cellAt(final ServerLevel level, final BlockPos pos) {
+        final var gases = service.definitions().gases();
+        final int cell = cell(level, pos);
+        return switch (cell) {
+            case CellAccess.AIR -> GasCell.OPEN;
+            case CellAccess.PERMEABLE -> GasCell.THROUGH;
+            case CellAccess.BLOCKED -> GasCell.BLOCKED;
+            default -> GasCell.of(gases.get(CellAccess.gasOf(cell)).id(), CellAccess.layersOf(cell));
+        };
+    }
+
+    @Override
     public int add(final ServerLevel level, final BlockPos pos, final String gas, final int layers) {
         final int number = service.definitions().gasIndex(gas);
         if (number < 0) {
@@ -63,6 +77,24 @@ public record ApiBackend(GasService service) implements EffluviaApi.Backend {
     public int take(final ServerLevel level, final BlockPos pos, final int layers) {
         service.definitions();
         return service.of(level).take(pos.getX(), pos.getY(), pos.getZ(), layers, level.getGameTime());
+    }
+
+    @Override
+    public int move(final ServerLevel level, final BlockPos from, final BlockPos to, final int layers) {
+        service.definitions();
+        return service.of(level).move(Pos.of(from.getX(), from.getY(), from.getZ()), Pos.of(to.getX(), to.getY(), to.getZ()), layers, level.getGameTime());
+    }
+
+    @Override
+    public void hold(final ServerLevel level, final BlockPos pos, final long until) {
+        service.definitions();
+        service.of(level).hold(pos.getX(), pos.getY(), pos.getZ(), until);
+    }
+
+    @Override
+    public void release(final ServerLevel level, final BlockPos pos) {
+        service.definitions();
+        service.of(level).release(pos.getX(), pos.getY(), pos.getZ(), level.getGameTime());
     }
 
     private int cell(final ServerLevel level, final BlockPos pos) {

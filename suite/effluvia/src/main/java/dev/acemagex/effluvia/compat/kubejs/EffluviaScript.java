@@ -4,7 +4,7 @@ import dev.acemagex.effluvia.api.EffluviaApi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
-/** The global {@code Effluvia} in server scripts: {@link EffluviaApi} as one object. */
+/** The global {@code Effluvia} in server scripts: of {@link EffluviaApi}, what a script needs. A machine's calls are for Java. */
 public final class EffluviaScript {
 
     EffluviaScript() {
