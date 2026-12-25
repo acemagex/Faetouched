@@ -95,6 +95,6 @@ What is left of such waits in 39 flights comes from Zombie Awareness (up to 5.3 
 ## What follows
 
 1. **spark's background profiler off.** Done (pull request 262). Price: spark can no longer show what happened before somebody asked.
-2. **Flywheel's helpers raised for good.** Decided by the author and built (Faetouched Fixes 1.24.0, pull request 341). It matters most whenever a profiler runs again.
-3. **ModernFix's lowering out.** Gain: ticks of half the length or less on a busy computer. Risk: small, no more late pictures in two flights. Effort: one line, `mixin.perf.thread_priorities=false` in `config/modernfix-mixins.properties`. How sure: high for the tick, fair for the picture. It is the author's choice.
+2. **Flywheel's helpers raised for good.** Decided by the author and built (Faetouched Fixes 1.22.1, pull request 341). It matters most whenever a profiler runs again.
+3. **ModernFix's lowering out.** Gain: ticks of half the length or less on a busy computer. Risk: small, no more late pictures in two flights. Effort: one line, `mixin.perf.thread_priorities=false` in `config/modernfix-mixins.properties`. How sure: high for the tick, fair for the picture. The author has decided (2026-12-24): yes, once a flight together with the raised helpers confirms it.
 4. **C2ME stays as it is.**
