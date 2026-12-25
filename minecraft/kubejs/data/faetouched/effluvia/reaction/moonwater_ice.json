@@ -12,5 +12,8 @@
   "result": {
     "gas": "faetouched:moonwater_condensate",
     "layers": "same"
+  },
+  "rig": {
+    "block": "minecraft:ice"
   }
 }
