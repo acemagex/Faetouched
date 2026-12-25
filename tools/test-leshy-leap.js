@@ -186,7 +186,7 @@ test('it reads only the land that could hold a better landing, and answers as if
 // The real leshyAsk (server_scripts/faetouched_leshy.js) asked each tick as Instinct does, of a creature that runs or stands before a
 // gap. A tick's time for looks is up after `steps` readings of the land; at most `ticks` ticks. Gives what it offers and when.
 const SERVER = read('server_scripts/faetouched_leshy.js'), ASKS = SERVER.slice(SERVER.indexOf('var LESHY_NEAR_EDGE'), SERVER.indexOf('// The first look of all'));
-function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer = 0, flees = 0, edit = (s) => s, ahead = null }) {
+function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer = 0, flees = 0, air = () => false, edit = (s) => s, ahead = null }) {
   let reads = 0, budget = 0, stands = false, told = '', got = null, asked = -99, longest = 0;
   const ground = land((x, y) => y < 0 && (x < 24 || x >= 30)), count = (f) => (...a) => { reads++; return f(...a); };
   const world = { ...ground, tops: count(ground.tops), free: count(ground.free), harm: count(ground.harm), open: count(ground.open) };
@@ -206,18 +206,18 @@ function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer 
     if (moves && clear > v) { me.x += v; me.z += t > 20 ? veer : 0; } // a look that ends in a leap begins before tick 20
     if (t > 20) goal.x -= flees;
     // while a look goes on it is asked each tick, else every five
-    if (asked !== mob.tickCount - 1 && mob.tickCount % 5 !== 0) continue;
+    const on = asked === mob.tickCount - 1;
+    if (!on && mob.tickCount % 5 !== 0) continue;
+    if (air(t)) { if (on) asked = mob.tickCount; continue; } // it waits for ground under it
     budget = reads + steps;
     const before = reads;
-    let on = false;
     told = '';
     api.leshyAsk(mob, {
       x: () => goal.x, y: () => goal.y, z: () => goal.z, clear: () => 24.95 - me.x, speed: () => (moves ? Math.hypot(me.x - me.xo, me.z - me.zo) : 0), paced: () => paced + t, allows: (w) => w === 'leap',
-      late: () => reads >= budget, later: (stand) => { on = true; stands = stand; }, halt: () => { stands = true; },
+      goesOn: () => on, late: () => reads >= budget, later: (stand) => { asked = mob.tickCount; stands = stand; }, halt: () => { stands = true; },
       offer: (way, plan, x, y, z) => { got = { way, plan, land: { x, y, z }, tick: t, at: me.x, z: me.z }; return true; },
     });
     longest = Math.max(longest, reads - before);
-    if (on) asked = mob.tickCount;
     if (told) all.push(told);
   }
   return { got, longest, reads, all, ahead: api.ahead() };
@@ -236,6 +236,15 @@ test('a look is spread over ticks: it ends in the same leap, and no tick has mor
   }
   const all = looks({ steps: 30, edit: (s) => { assert.strictEqual(s.split(' && !ask.late()').length, 2); return s.replace(' && !ask.late()', ''); } });
   assert.ok(all.longest > 200, `a script that never asks for the time takes only ${all.longest} readings in one tick`);
+});
+
+test('a tick in the air now and then, as on uneven ground, does not cost it its look', () => {
+  for (const steps of [30, 60, 120, 300, 1e9]) for (const every of [4, 6]) {
+    const air = Array.from({ length: every }, (_, n) => looks({ steps, air: (t) => t % every === n }));
+    assert.ok(air.filter((r) => r.got && / run /.test(r.got.plan)).length >= every - 1, `one tick in ${every} in the air, ${steps} readings a tick: ${JSON.stringify(air.map((r) => [r.got && r.got.plan, r.all]))}`);
+  }
+  const drops = looks({ steps: 60, air: (t) => t % 6 === 0, edit: (s) => { assert.strictEqual(s.split('!ask.goesOn()').length, 2); return s.replace('!ask.goesOn()', 'mob.tickCount % 6 === 2'); } });
+  assert.ok(!drops.got || !/ run /.test(drops.got.plan), 'a look begun anew after each such tick ends in a leap too: this shows nothing');
 });
 
 test('from standing it waits for its answer, however long that takes', () => {

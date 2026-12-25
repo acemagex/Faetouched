@@ -286,6 +286,26 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "cross-shared",
+      "says": "creatures that look at once share the time for looks, whoever comes first",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-hop",
+      "says": "a tick in the air does not end a look that goes on",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-aside",
+      "says": "a look ends when whom it is for moves well aside or comes over",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-round",
+      "says": "one whose long looks were in vain takes the way round at once",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
       "name": "cross-comes-on",
       "says": "one that stands while it looks comes on between its looks, and gives up only at the edge",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"

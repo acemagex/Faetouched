@@ -278,7 +278,7 @@ var LESHY_LEAPT_FOR = 100 // ticks it keeps from the place it last leapt from, s
 var LESHY_STRIDES_FROM = 7 // clear blocks before the edge from which it still leaps out of its sprint: nearer, Instinct lets it slow down
 var LESHY_AHEAD = [4, 20] // ticks, least and most, that it looks ahead at a sprint
 var leshyLeapt = {}      // by UUID: { x, y, z, time }
-var leshyLooks = {}      // by UUID, the look it is on: { search, from, step: its way in a tick, at a sprint, began, tick: when it was last asked, got }
+var leshyLooks = {}      // by UUID, the look it is on: { search, from, step: its way in a tick, at a sprint, began, got }
 var leshyAhead = LESHY_AHEAD[1] // ticks ahead that the next look is made for: twice as many as the last that found a leap took
 
 // The look it begins now, or null where none can succeed yet.
@@ -301,14 +301,14 @@ function leshyLookBegun(mob, ask, at, goal) {
     if (ground.length == 0) return null
     from.y = ground[0]
   }
-  return { search: leshyLeap(world, from, goal), from: from, step: step, began: Number(mob.tickCount), tick: 0, got: null }
+  return { search: leshyLeap(world, from, goal), from: from, step: step, began: Number(mob.tickCount), got: null }
 }
 
 function leshyAsk(mob, ask) {
   var id = String(mob.getStringUuid()), look = leshyLooks[id], tick = Number(mob.tickCount), end = null
   var at = { x: Number(mob.getX()), y: Number(mob.getY()), z: Number(mob.getZ()) }, goal = { x: Number(ask.x()), y: Number(ask.y()), z: Number(ask.z()) }
   delete leshyLooks[id]
-  if (look == null || tick - look.tick != 1) look = leshyLookBegun(mob, ask, at, goal) // one it was not asked on for is of long ago
+  if (look == null || !ask.goesOn()) look = leshyLookBegun(mob, ask, at, goal)
   if (look == null) return
   var from = look.from, step = look.step, says = function (why) { mob.persistentData.putString('leshy_leapt', why) }
   if (look.got == null) {
@@ -322,7 +322,6 @@ function leshyAsk(mob, ask) {
   var more = step == null ? 0 : ((from.x - at.x) * step.x + (from.z - at.z) * step.z) / (step.x * step.x + step.z * step.z)
   if (step != null && Number(ask.speed()) <= Number(LeshyPaces.sprint.blocksPerTick) * 0.97) { says('it came out of its stride'); return }
   if (more >= 0.5 || look.got == null && step == null) {
-    look.tick = tick
     if (Object.keys(leshyLooks).length > 200) leshyLooks = {}
     leshyLooks[id] = look
     ask.later(step == null)
