@@ -948,7 +948,7 @@
     "knowledge/gameplay/professions/bloomery.md": {
       "id": "knowledge/gameplay/professions/bloomery.md",
       "title": "The Bloomery (First Act of Smithing)",
-      "summary": "Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
+      "summary": "Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
@@ -1137,7 +1137,7 @@
       "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1394,16 +1394,21 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
         "knowledge/gameplay/suite-roadmap/index.md",
-        "suite/handandhearth/docs/core.md"
+        "suite/handandhearth/docs/core.md",
+        "suite/handandhearth/docs/stack.md",
+        "suite/handandhearth/docs/surface.md",
+        "suite/handandhearth/docs/vessel.md",
+        "suite/handandhearth/docs/site.md",
+        "suite/handandhearth/docs/scripts-and-viewers.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -2143,7 +2148,8 @@
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
-        "prototypes/**/kubejs/**"
+        "prototypes/**/kubejs/**",
+        "suite/*/src/**/compat/kubejs/**"
       ],
       "depends_on": [],
       "relates_to": [
@@ -2215,6 +2221,27 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/lessons/index.md"
+      ]
+    },
+    "knowledge/lessons/rows-faults-and-clients.md": {
+      "id": "knowledge/lessons/rows-faults-and-clients.md",
+      "title": "Lessons: Server Rows, Planted Faults & Test Clients",
+      "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md",
+        "knowledge/guides/testing/headless-server.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {
@@ -2476,13 +2503,14 @@
       "summary": "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
         "reference/research/2026-12-23-performance-profile.md",
         "reference/research/2026-12-24-spark-and-thread-ranks.md",
+        "reference/research/2026-12-25-frame-limit-and-vsync.md",
         "knowledge/lessons/measuring.md"
       ]
     },

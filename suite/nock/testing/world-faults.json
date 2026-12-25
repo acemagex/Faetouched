@@ -17,8 +17,8 @@
       "key": "nock/asks-for-nothing",
       "row": "nock-draws",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "        if (pull == null) return;\n        if (now()",
-      "to": "        if (pull == null) { level.scheduleTick(worldPosition, getBlockState().getBlock(), 1); return; }\n        if (now()"
+      "from": "        if (!busy()) return;\n        if (now()",
+      "to": "        if (!busy()) { level.scheduleTick(worldPosition, getBlockState().getBlock(), 1); return; }\n        if (now()"
     },
     {
       "name": "nothing tells of a full draw",
@@ -113,15 +113,15 @@
       "key": "nock/one-draws-at-a-time",
       "row": "nock-two-bowyers",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "if (pull != null && puller == player) letGo();",
-      "to": "if (pull != null) letGo();"
+      "from": "        if (puller != player) return;\n        if (stringing != null) strung(player);",
+      "to": "        if (stringing != null) strung(player);"
     },
     {
       "name": "the bow is scraped while somebody draws it",
       "key": "nock/one-draws-at-a-time",
       "row": "nock-two-bowyers",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
-      "from": "        if (pull != null) {\n            say(Word.BUSY, 0);",
+      "from": "        if (busy()) {\n            say(Word.BUSY, 0);",
       "to": "        if (false) {\n            say(Word.BUSY, 0);"
     },
     {
@@ -129,7 +129,7 @@
       "key": "nock/one-draws-at-a-time",
       "row": "nock-two-bowyers",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java",
-      "from": "if (stick.pull().isPresent()) {",
+      "from": "if (stick.busy()) {",
       "to": "if (false) {"
     },
     {
@@ -193,8 +193,8 @@
       "key": "nock/asks-before-it-touches",
       "row": "nock-guarded",
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickPicks.java",
-      "from": "else if (StickBlock.may(player, stick.getBlockPos(), TouchKind.INTERACT)) stick.draw",
-      "to": "else stick.draw"
+      "from": "        else if (!StickBlock.may(player, stick.getBlockPos(), TouchKind.INTERACT)) return;\n",
+      "to": ""
     },
     {
       "name": "a bow is scraped where nothing may be touched",
@@ -259,6 +259,166 @@
       "file": "nock/src/main/java/dev/acemagex/nock/stick/StickBlock.java",
       "from": "player.isCreative() && ",
       "to": "false && "
+    },
+    {
+      "name": "every bow shoots as fast",
+      "key": "nock/weight-is-speed",
+      "row": "nock-shoots",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "(float) (velocity * shot.speed())",
+      "to": "velocity"
+    },
+    {
+      "name": "every bow draws as fast",
+      "key": "nock/weight-is-speed",
+      "row": "nock-shoots",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "whole - shot.asTheGamesOwn(whole - left)",
+      "to": "left"
+    },
+    {
+      "name": "every bow strays as far",
+      "key": "nock/true-is-straight",
+      "row": "nock-shoots",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "(float) (inaccuracy * shot.spread())",
+      "to": "inaccuracy"
+    },
+    {
+      "name": "a longbow without a shot is a light one",
+      "key": "nock/plain-without-a-shot",
+      "row": "nock-shoots",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "        final Shot shot = bow.get(NockItems.SHOT.get());",
+      "to": "        final Shot shot = bow.getOrDefault(NockItems.SHOT.get(), new Shot(0.5, 0.4));"
+    },
+    {
+      "name": "a strung bow forgets how it was tillered",
+      "key": "nock/strung-as-tillered",
+      "row": "nock-strings",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "Shot.of(bow().orElseThrow(), figures())",
+      "to": "new Shot(1, 1)"
+    },
+    {
+      "name": "a strung bow loses its name",
+      "key": "nock/strung-as-tillered",
+      "row": "nock-strings",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "        if (name != null) bow.set(DataComponents.CUSTOM_NAME, name);\n",
+      "to": ""
+    },
+    {
+      "name": "the string is not used up",
+      "key": "nock/uses-one-string",
+      "row": "nock-strings",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "        string.consume(1, player);\n",
+      "to": ""
+    },
+    {
+      "name": "a rough bow is strung",
+      "key": "nock/full-draw-first",
+      "row": "nock-strings",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "if (!bow().get().tillered(figures())) {",
+      "to": "if (false) {"
+    },
+    {
+      "name": "no client is told of the bending",
+      "key": "nock/clients-see-it-bend",
+      "row": "nock-strings",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "        if (stringing != null) tag.putLong(\"bent\", stringing.start());\n",
+      "to": ""
+    },
+    {
+      "name": "a loop far from the tip goes on",
+      "key": "nock/too-early-slips",
+      "row": "nock-string-slips",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "? Stringing.end(held, figures()) :",
+      "to": "? Stringing.End.STRUNG :"
+    },
+    {
+      "name": "anything in the hand is a string",
+      "key": "nock/too-early-slips",
+      "row": "nock-string-slips",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "string.is(NockItems.BOWSTRINGS) ? ",
+      "to": "true ? "
+    },
+    {
+      "name": "a hand the client lost strings the bow",
+      "key": "nock/too-early-slips",
+      "row": "nock-string-slips",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickPicks.java",
+      "from": "else if (ends) stick.loses(player);",
+      "to": "else if (ends) stick.letGo(player);"
+    },
+    {
+      "name": "a bow being strung is drawn by another",
+      "key": "nock/one-bends-at-a-time",
+      "row": "nock-string-slips",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "        if (!busy()) return false;\n",
+      "to": "        if (pull == null) return false;\n"
+    },
+    {
+      "name": "a strained bow shoots as true",
+      "key": "nock/too-far-strains",
+      "row": "nock-string-strains",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": ".strained(Stringing.strain(held, figures()))",
+      "to": ""
+    },
+    {
+      "name": "a hand fallen silent strings the bow",
+      "key": "nock/silence-strings-nothing",
+      "row": "nock-string-strains",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "            lost();\n            return;",
+      "to": "            if (stringing != null) strung(puller); else lost();\n            return;"
+    },
+    {
+      "name": "a late player's delay is their own fault",
+      "key": "nock/a-delay-is-forgiven",
+      "row": "nock-string-late",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "player.connection.latency()",
+      "to": "0"
+    },
+    {
+      "name": "a finished bow goes into a full pack",
+      "key": "nock/a-full-pack-drops-it",
+      "row": "nock-string-full",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "else ItemHandlerHelper.giveItemToPlayer(player, bow);",
+      "to": "else if (!player.getInventory().add(bow)) player.drop(bow, false);"
+    },
+    {
+      "name": "two worn longbows make a plain one",
+      "key": "nock/two-worn-make-none",
+      "row": "nock-shoots",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/NockItems.java",
+      "from": ".durability(384).setNoRepair()",
+      "to": ".durability(384)"
+    },
+    {
+      "name": "a changed save makes a stick busy",
+      "key": "nock/no-pull-is-kept",
+      "row": "nock-saved",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "        if (level == null || !level.isClientSide()) {",
+      "to": "        if (level == null) {"
+    },
+    {
+      "name": "a hand stays on a bow that was changed under it",
+      "key": "nock/no-pull-is-kept",
+      "row": "nock-saved",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "            pull = null;\n            stringing = null;\n            puller = null;\n            return;",
+      "to": "            return;"
     }
   ]
 }

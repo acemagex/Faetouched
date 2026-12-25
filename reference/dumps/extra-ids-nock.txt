@@ -4,10 +4,15 @@
 nock:rough_bow
 nock:drawknife
 nock:bow
+# CR-19b (0.2.0): the finished bow and its string (the string's recipe has the same name); nock:shot is a data component type
+nock:longbow
+nock:bowstring
+nock:shot
 # the block, its item and its block entity type (stick/NockBlocks.java); its pick scene has the same name
 nock:tillering_stick
 # the item tag (data/nock/tags/item/scrapers.json) and the loot table (data/nock/loot_table/gameplay/cracked_bow.json)
 nock:scrapers
+nock:bowstrings
 nock:gameplay/cracked_bow
 # sounds (stick/NockSounds.java)
 nock:creak
@@ -16,3 +21,5 @@ nock:scrape
 nock:notch
 nock:full_draw
 nock:laid
+nock:string_on
+nock:string_off

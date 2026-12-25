@@ -142,7 +142,7 @@ public final class StickBlock extends BaseEntityBlock {
     /** Lifts the bow into the main hand, which {@link #lifting} found empty; while somebody draws it, it stays (server). Whether it was lifted. */
     static boolean take(final ServerPlayer player, final StickEntity stick) {
         if (stick.held().isEmpty() || !may(player, stick.getBlockPos(), TouchKind.EXTRACT)) return false;
-        if (stick.pull().isPresent()) {
+        if (stick.busy()) {
             stick.say(Word.BUSY, 0);
             return false;
         }
@@ -174,7 +174,7 @@ public final class StickBlock extends BaseEntityBlock {
 
     // ---- time -------------------------------------------------------------------------------------------------------
 
-    /** Asked for by the stick itself, only while its string is drawn. */
+    /** Asked for by the stick itself, only while a hand draws or bends the bow. */
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
         if (level.getBlockEntity(pos) instanceof StickEntity stick) stick.pulled(level);

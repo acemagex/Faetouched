@@ -27,6 +27,10 @@ public final class NockSounds {
     public static final Supplier<SoundEvent> FULL_DRAW = sound("full_draw");
     /** A bow was laid on the stick. */
     public static final Supplier<SoundEvent> LAID = sound("laid");
+    /** The loop of its string is in the notch. */
+    public static final Supplier<SoundEvent> STRING_ON = sound("string_on");
+    /** The loop slipped off. */
+    public static final Supplier<SoundEvent> STRING_OFF = sound("string_off");
 
     private NockSounds() {
     }
