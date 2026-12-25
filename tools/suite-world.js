@@ -604,7 +604,7 @@ function runFaults(opts, deps, folders) {
   for (const id of mods) {
     const mod = deps.SUITE_MODS.find((m) => m.id === id);
     const set = modFaults(suiteDir, id, []);
-    const all = set.faults.filter((f) => (!opts.only || opts.only.split('|').some((o) => f.name.startsWith(o))) && !(opts.bareOnly && f.test !== undefined));
+    const all = set.faults.filter((f) => (!opts.only || opts.only.split(',').some((o) => f.name.startsWith(o))) && !(opts.bareOnly && f.test !== undefined));
     if (!all.length) continue;
     const faults = ofPart(all, opts.part);
     const need = deps.withRequirements(mod, deps.SUITE_MODS).map((m) => m.id);
