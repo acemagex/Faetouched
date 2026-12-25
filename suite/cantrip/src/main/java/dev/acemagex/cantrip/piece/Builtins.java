@@ -76,7 +76,7 @@ public final class Builtins {
             this.json = json;
             for (final String k : json.keySet()) {
                 if (!allowed.contains(k)) {
-                    fail("unknown setting \"" + k + "\" (this piece reads " + String.join(", ", allowed.stream().sorted().toList()) + ")");
+                    fail("unknown setting \"" + k + "\" (it reads " + String.join(", ", allowed.stream().sorted().toList()) + ")");
                     break;
                 }
             }
@@ -133,6 +133,17 @@ public final class Builtins {
             return Optional.ofNullable(r);
         }
 
+        /** A word of small letters, digits and underscores. */
+        Optional<String> word(final String key) {
+            final JsonElement e = json.get(key);
+            if (e == null) return Optional.empty();
+            if (!(e instanceof JsonPrimitive p) || !p.isString() || !p.getAsString().matches("[a-z0-9_]{1,64}")) {
+                fail("\"" + key + "\" must be a word of small letters, digits and underscores");
+                return Optional.empty();
+            }
+            return Optional.of(p.getAsString());
+        }
+
         <E extends Enum<E>> Optional<E> choice(final String key, final Class<E> type) {
             final JsonElement e = json.get(key);
             if (e == null) return Optional.empty();
@@ -181,9 +192,24 @@ public final class Builtins {
         }
     }
 
+    /** The most a blink may write as its range; less than the other pieces. */
+    public static final float MOST_BLINK = 128;
+
+    /** The most a piece may write for each. */
+    private static final double MOST_RANGE = 256, MOST_RADIUS = 32, MOST_SPEED = 10, MOST_KNOCKBACK = 16;
+
     static double either(final OptionalDouble setting, final PieceRun run, final ResourceLocation stat, final double fallback) {
         if (setting.isPresent()) return setting.getAsDouble();
-        return run.stat(stat).orElse(fallback);
+        return upTo(stat, run.stat(stat).orElse(fallback));
+    }
+
+    /** A stat goes no further than a piece's own setting may: a radius of millions stops the server where it looks for whom it reaches. */
+    public static double upTo(final ResourceLocation stat, final double value) {
+        if (stat.equals(StatDef.RANGE)) return Math.min(value, MOST_RANGE);
+        if (stat.equals(StatDef.RADIUS)) return Math.min(value, MOST_RADIUS);
+        if (stat.equals(StatDef.SPEED)) return Math.min(value, MOST_SPEED);
+        if (stat.equals(StatDef.KNOCKBACK)) return Math.clamp(value, -MOST_KNOCKBACK, MOST_KNOCKBACK);
+        return value;
     }
 
     static DeliveryRun delivery(final PieceRun run) {
@@ -204,14 +230,14 @@ public final class Builtins {
         @Override
         public DataResult<BoltSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("speed", "range", "gravity", "pierce", "spread"));
-            return in.done(new BoltSettings(in.number("speed", 0.01, 10), in.number("range", 1, 256), in.bool("gravity", false),
+            return in.done(new BoltSettings(in.number("speed", 0.01, MOST_SPEED), in.number("range", 1, MOST_RANGE), in.bool("gravity", false),
                     in.whole("pierce", 0, 16).orElse(0), in.number("spread", 0, 90).orElse(8)));
         }
 
         @Override
         public void run(final BoltSettings s, final PieceRun run) {
             final int n = (int) run.stat(StatDef.NUM_PROJECTILES).orElse(1);
-            delivery(run).bolts(Math.max(1, n), s.spread(), either(s.speed(), run, StatDef.SPEED, 1.5), either(s.range(), run, StatDef.RANGE, 32),
+            delivery(run).bolts(delivery(run).volley(n), s.spread(), either(s.speed(), run, StatDef.SPEED, 1.5), either(s.range(), run, StatDef.RANGE, 32),
                     s.gravity(), s.pierce(), "on_hit");
         }
     }
@@ -227,7 +253,7 @@ public final class Builtins {
         @Override
         public DataResult<LineSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("range", "width", "max_targets", "who"));
-            return in.done(new LineSettings(in.number("range", 1, 256), in.number("width", 0, 8).orElse(0.5), in.whole("max_targets", 1, 256).orElse(256), in.who("who")));
+            return in.done(new LineSettings(in.number("range", 1, MOST_RANGE), in.number("width", 0, 8).orElse(0.5), in.whole("max_targets", 1, 256).orElse(256), in.who("who")));
         }
 
         @Override
@@ -247,7 +273,7 @@ public final class Builtins {
         @Override
         public DataResult<BurstSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("range", "radius", "needs_surface", "who"));
-            return in.done(new BurstSettings(in.number("range", 0, 256), in.number("radius", 0.5, 32), in.bool("needs_surface", false), in.who("who")));
+            return in.done(new BurstSettings(in.number("range", 0, MOST_RANGE), in.number("radius", 0.5, MOST_RADIUS), in.bool("needs_surface", false), in.who("who")));
         }
 
         @Override
@@ -290,7 +316,7 @@ public final class Builtins {
         @Override
         public DataResult<ZoneSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("range", "radius", "duration", "pulse", "who"));
-            return in.done(new ZoneSettings(in.number("range", 0, 256), in.number("radius", 0.5, 32), in.whole("duration", 1, 72000), in.whole("pulse", 1, 1200), in.who("who")));
+            return in.done(new ZoneSettings(in.number("range", 0, MOST_RANGE), in.number("radius", 0.5, MOST_RADIUS), in.whole("duration", 1, 72000), in.whole("pulse", 1, 1200), in.who("who")));
         }
 
         @Override
@@ -331,12 +357,12 @@ public final class Builtins {
         @Override
         public DataResult<BlinkSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("range"));
-            return in.done(new BlinkSettings(in.number("range", 1, 128)));
+            return in.done(new BlinkSettings(in.number("range", 1, MOST_BLINK)));
         }
 
         @Override
         public void run(final BlinkSettings s, final PieceRun run) {
-            delivery(run).blink(either(s.range(), run, StatDef.RANGE, 12));
+            delivery(run).blink(Math.min(MOST_BLINK, either(s.range(), run, StatDef.RANGE, 12)));
         }
     }
 
@@ -377,7 +403,7 @@ public final class Builtins {
             final Optional<ResourceLocation> el = in.id("element");
             el.ifPresent(e -> { if (!env.isElement(e)) in.fail("no element " + e); });
             return in.done(new DamageSettings(el, in.whole("amount", 0, 100000), in.bool("hits_caster", false), in.choice("to", To.class).orElse(To.TARGET),
-                    in.number("knockback", -16, 16), in.choice("from", PushFrom.class).orElse(PushFrom.IMPACT)));
+                    in.number("knockback", -MOST_KNOCKBACK, MOST_KNOCKBACK), in.choice("from", PushFrom.class).orElse(PushFrom.IMPACT)));
         }
 
         @Override
@@ -386,7 +412,7 @@ public final class Builtins {
             if (who.isEmpty()) return;
             final int amount = (s.amount().isPresent() ? s.amount().getAsInt() : (int) run.stat(StatDef.DAMAGE).orElse(0)) * delivery(run).stacks();
             // The spell's own stat is for its own cast: a pulse and a triggered hit push only by what their piece says (contract 2.12).
-            final double push = s.knockback().orElseGet(() -> run.paid() && !run.periodic() ? run.stat(StatDef.KNOCKBACK).orElse(0) : 0);
+            final double push = s.knockback().orElseGet(() -> run.paid() && !run.periodic() ? upTo(StatDef.KNOCKBACK, run.stat(StatDef.KNOCKBACK).orElse(0)) : 0);
             final Optional<net.minecraft.world.phys.Vec3> from = s.from() == PushFrom.CASTER ? delivery(run).casterAt() : run.point();
             if (s.element().isPresent()) {
                 run.hit(who.get(), s.element().get(), amount, s.hitsCaster(), push, from);
@@ -438,7 +464,7 @@ public final class Builtins {
     }
 
     /** {@code upTo}: shields fill up to a number and do not add on [contract, "Ways of writing that need no rule"]. */
-    public record WardSettings(OptionalDouble amount, OptionalInt upTo) { }
+    public record WardSettings(OptionalInt amount, OptionalInt upTo) { }
 
     static final class Ward implements EffectPiece<WardSettings> {
         @Override public PieceKind kind() { return PieceKind.EFFECT; }
@@ -446,12 +472,12 @@ public final class Builtins {
         @Override
         public DataResult<WardSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("amount", "up_to"));
-            return in.done(new WardSettings(in.number("amount", 0, 64), in.whole("up_to", 1, 64)));
+            return in.done(new WardSettings(in.whole("amount", 0, 64), in.whole("up_to", 1, 64)));
         }
 
         @Override
         public void run(final WardSettings s, final PieceRun run) {
-            run.target().ifPresent(t -> run.ward(t, (int) either(s.amount(), run, StatDef.WARD, 1), s.upTo()));
+            run.target().ifPresent(t -> run.ward(t, s.amount().orElseGet(() -> (int) run.stat(StatDef.WARD).orElse(1)), s.upTo()));
         }
     }
 
@@ -472,7 +498,8 @@ public final class Builtins {
         }
     }
 
-    /** A free cast [contract 3.5]: from the target's place (or the point, or the caster), aimed by a rule within range. */
+    /** A free cast [contract 3.5]: from the target's place (or the point, or the caster), aimed by a rule within range. One
+     *  aimed at the target itself comes from the caster unless it says otherwise. */
     public enum From { TARGET, POINT, CASTER }
 
     public record CastSettings(ResourceLocation spell, AimRule aim, double range, From from) { }
@@ -486,13 +513,18 @@ public final class Builtins {
             final Optional<ResourceLocation> spell = in.id("spell");
             if (spell.isEmpty()) in.fail("a cast names its \"spell\"");
             spell.ifPresent(x -> { if (!env.isSpell(x)) in.fail("no spell " + x); });
-            return in.done(new CastSettings(spell.orElse(id("none")), in.choice("aim", AimRule.class).orElse(AimRule.NEAREST_ENEMY),
-                    in.number("range", 1, 128).orElse(12), in.choice("from", From.class).orElse(From.TARGET)));
+            final AimRule aim = in.choice("aim", AimRule.class).orElse(AimRule.NEAREST_ENEMY);
+            return in.done(new CastSettings(spell.orElse(id("none")), aim, in.number("range", 1, 128).orElse(12),
+                    in.choice("from", From.class).orElse(aim == AimRule.AT_TARGET ? From.CASTER : From.TARGET)));
         }
 
         @Override
         public void run(final CastSettings s, final PieceRun run) {
-            final Optional<net.minecraft.world.phys.Vec3> at = run.point();
+            final Optional<net.minecraft.world.phys.Vec3> at = switch (s.from()) {
+                case TARGET -> run.target().flatMap(run::place).or(run::point);
+                case POINT -> run.point();
+                case CASTER -> run.place(run.caster());
+            };
             if (at.isEmpty()) return;
             final Set<java.util.UUID> exclude = run.target().map(Set::of).orElse(Set.of());
             run.freeCast(s.spell(), at.get(), exclude, s.aim(), s.range());
