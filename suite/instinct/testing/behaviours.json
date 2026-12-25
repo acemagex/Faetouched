@@ -281,6 +281,16 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
     },
     {
+      "name": "cross-late",
+      "says": "a look for a crossing takes no more of a tick than the time for looks, all creatures together, however long it is",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-goes-on",
+      "says": "a look that is not done goes on in the next tick, and the creature runs on meanwhile",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
       "name": "chase",
       "says": "one who runs away a little slower than a creature runs is caught",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"

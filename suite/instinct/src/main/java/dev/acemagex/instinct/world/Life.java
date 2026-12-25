@@ -78,6 +78,10 @@ public final class Life {
     @Nullable Crossings.Offer offer;
     /** Whether the last look for a crossing asked it to stand. */
     boolean halts;
+    /** When a look for a crossing last said that it is not done, and when that one began; and whether it is to stand meanwhile. */
+    int thinks = -999;
+    int thinksFrom;
+    boolean stands;
     /** How its last crossing ended. */
     String landed = "feet";
     @Nullable private Crossings.Cross crossing;
