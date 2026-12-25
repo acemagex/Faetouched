@@ -45,7 +45,8 @@ Run it in the background, from the branch's checkout. It needs only `git` and `g
 3. **Then the planted faults** (`faults-<mod>`), on up to 8 machines. `--only "<name prefix>"` runs those faults alone, on one machine.
 4. **It prints** the failing row, the server's last 40 lines, a `FAILS <name>` line per failure and the run's link. Exit 0: all passed; 1: something failed; 3: no result, which is no pass.
 
-- **What it is worth:** an early look, until GitHub's result counts for `servers` (below). Say so in the pull request.
+- **It counts** (below): give the run's link in the pull request. For a commit whose ID starts with 0 the command says that this PC runs it too.
+- **A job that waits here for the same rows** is withdrawn only once its GitHub run has started.
 - **When GitHub is full** it asks again every 5 minutes for up to 4 hours. There is no order among those that wait, and a set that needs 8 machines gets them only when at most 6 others are busy: push once, when the branch is ready, not after each edit.
 - **Not covered:** command files that no fault names (a second start, a row beside another mod) and rows that need the full pack. This PC runs those.
 
@@ -75,12 +76,12 @@ Run it in the background, from the branch's checkout. It needs only `git` and `g
 | Kind | Jobs | Counts |
 |---|---|---|
 | `gradle` | `-tests` and `-mutants` | GitHub's result, for a job of which one whole run matched here and there |
-| `servers` | `suite-server`, `rows-`, `faults-` | This PC's. GitHub runs it beside, for the comparison |
+| `servers` | `suite-server`, `rows-`, `faults-` | GitHub's result, for every mod: all run through the same code, so one matching set of planted faults stood for all (`onePairForAll`) |
 | | Full-pack servers, clients, anything that draws or is timed | This PC only, never a job here |
 
 For the caller nothing changes: `jobs.js run <job>`, started in the background from a clean checkout whose commit is pushed. GitHub runs it also while the author plays. It prints a `FAILS <name>: <why>` line per failure and the run's link, and its exit code is the result's. `--where pc` keeps a run here. `jobs.js status` says per job where it stands. The checks a pull request needs never change with it.
 
-**Still compared:** a commit whose ID starts with 0, one in sixteen, runs in both places. If they differ once, every job of that kind runs in both places again, with this PC's result counting. Tell the delegating session. Once the cause is known and mended, a pull request puts the GitHub run's number under `settled`.
+**Still compared:** a commit whose ID starts with 0, one in sixteen, runs in both places. If they differ once, every job of that kind runs in both places again, with this PC's result counting. Tell the delegating session, and turn the kind off in `jobs.json` by pull request: a cloud session sees only that file, not the comparisons. Once the cause is known and mended, a pull request puts the GitHub run's number under `settled`.
 
 | GitHub | What `jobs.js run` does when its result counts |
 |---|---|
