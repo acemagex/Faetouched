@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -48,6 +50,7 @@ final class SpellRows {
         rows.put("bolt-three", SpellRows::boltThree);
         rows.put("bolt-pierce", SpellRows::boltPierce);
         rows.put("bolt-dodged", SpellRows::boltDodged);
+        rows.put("bolt-passes", SpellRows::passes);
         rows.put("zone-pulses", SpellRows::zone);
         rows.put("blink-fits", SpellRows::blink);
         rows.put("summon-fights", SpellRows::summonFights);
@@ -111,7 +114,27 @@ final class SpellRows {
     }
 
     private static Arena.Delivery delivery(final Entity by, final int count, final double spread, final double range, final int pierce) {
-        return new Arena.Delivery(Arena.Delivery.Kind.BOLT, by.getUUID(), Optional.empty(), Optional.empty(), range, 0, count, spread, 1.5, false, pierce, false, CastRecord.reactive(1, by.getUUID()), false, List.of());
+        return new Arena.Delivery(Arena.Delivery.Kind.BOLT, by.getUUID(), Optional.empty(), Optional.empty(), range, 0, count, spread, 1.5, false, pierce, false, CastRecord.reactive(1, by.getUUID()), false, List.of(), Set.of());
+    }
+
+    /** A bolt and a line let go where a creature stands, as a free cast's are, reach the one they are meant for: they go through
+     *  the one they pass, and meet it first where they pass nobody. */
+    private static void passes(final Row r) {
+        final ServerPlayer p = r.player(r.name).player;
+        final Mob[] m = new Mob[2];
+        final List<List<UUID>> bolts = new ArrayList<>();
+        final List<List<UUID>> lines = new ArrayList<>();
+        r.then(5, () -> {
+            for (int i = 0; i < 2; i++) m[i] = mob(r, EntityType.IRON_GOLEM, 0, 4 + 4 * i);
+        }).then(2, () -> {
+            for (final Set<UUID> through : List.of(Set.of(m[0].getUUID()), Set.<UUID>of())) {
+                world(r).arena().deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, p.getUUID(), Optional.of(m[0].position()), Optional.of(m[1].getUUID()), 12, 0.5, 1, 0, 0,
+                        false, 0, false, CastRecord.reactive(1, p.getUUID()), false, List.of(), through), l -> lines.add(l.targets()));
+                world(r).arena().deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, p.getUUID(), Optional.of(m[0].position()), Optional.of(m[1].getUUID()), 12, 0, 1, 0, 1.5,
+                        false, 0, false, CastRecord.reactive(1, p.getUUID()), false, List.of(), through), l -> bolts.add(l.targets()));
+            }
+            r.equal(List.of(List.of(m[1].getUUID()), List.of(m[0].getUUID(), m[1].getUUID())), lines, "a line's, passing the first and passing nobody");
+        }).then(12, () -> r.equal(List.of(List.of(m[0].getUUID()), List.of(m[1].getUUID())), bolts, "a bolt's that passes nobody, then one's that passes the first"));
     }
 
     /** Three in a level fan: each its own instance, the middle one straight ahead; one that meets nothing lands at its range. */

@@ -45,6 +45,7 @@
   { "id": "bolt-three", "cmd": "cantrip test row bolt-three", "waitFor": "\\[cantrip-test\\] bolt-three ok", "failOn": "\\[cantrip-test\\] bolt-three FAIL", "timeoutMin": 2 },
   { "id": "bolt-pierce", "cmd": "cantrip test row bolt-pierce", "waitFor": "\\[cantrip-test\\] bolt-pierce ok", "failOn": "\\[cantrip-test\\] bolt-pierce FAIL", "timeoutMin": 2 },
   { "id": "bolt-dodged", "cmd": "cantrip test row bolt-dodged", "waitFor": "\\[cantrip-test\\] bolt-dodged ok", "failOn": "\\[cantrip-test\\] bolt-dodged FAIL", "timeoutMin": 2, "watches": ["cantrip/dodged-bolt-flies-on"] },
+  { "id": "bolt-passes", "cmd": "cantrip test row bolt-passes", "waitFor": "\\[cantrip-test\\] bolt-passes ok", "failOn": "\\[cantrip-test\\] bolt-passes FAIL", "timeoutMin": 2, "watches": ["cantrip/a-free-cast-passes-whom-it-comes-from"] },
   { "id": "zone-pulses", "cmd": "cantrip test row zone-pulses", "waitFor": "\\[cantrip-test\\] zone-pulses ok", "failOn": "\\[cantrip-test\\] zone-pulses FAIL", "timeoutMin": 2 },
   { "id": "blink-fits", "cmd": "cantrip test row blink-fits", "waitFor": "\\[cantrip-test\\] blink-fits ok", "failOn": "\\[cantrip-test\\] blink-fits FAIL", "timeoutMin": 2 },
   { "id": "summon-fights", "cmd": "cantrip test row summon-fights", "waitFor": "\\[cantrip-test\\] summon-fights ok", "failOn": "\\[cantrip-test\\] summon-fights FAIL", "timeoutMin": 2, "watches": ["cantrip/summon-strikes-by-the-spell"] },

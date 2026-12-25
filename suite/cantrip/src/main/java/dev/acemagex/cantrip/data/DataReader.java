@@ -611,7 +611,7 @@ public final class DataReader {
             if (!env.damageTypeExists().test(damageType)) throw bad("no damage type " + damageType + " (data/" + damageType.getNamespace() + "/damage_type/" + damageType.getPath() + ".json)");
             final int colour = colour(o);
             final int resistance = whole(need(o, "default_resistance"), "default_resistance", -100, 100);
-            tagOfKind(id, Defs.TagKind.ELEMENT, "element");
+            tagOfKind(id, Defs.TagKind.ELEMENT, "an element");
             return new Defs.Element(id, damageType, colour, resistance, look(o));
         }
 
@@ -665,12 +665,12 @@ public final class DataReader {
         /** Every element, Kind, Type and Species needs a tag of its kind under the same ID. */
         void tagOfKind(final ResourceLocation id, final Defs.TagKind wanted, final String what) {
             if (!known("tag", id)) {
-                throw bad("no tag of kind " + wanted.name().toLowerCase(Locale.ROOT) + " under the same ID (a " + what + " needs one: data/" + id.getNamespace()
+                throw bad("no tag of kind " + wanted.name().toLowerCase(Locale.ROOT) + " under the same ID (" + what + " needs one: data/" + id.getNamespace()
                         + "/cantrip/tag/" + id.getPath() + ".json)");
             }
             final Optional<Defs.Tag> t = def("tag", id);
             if (t.isPresent() && t.get().kind() != wanted) {
-                throw bad("the tag " + id + " is of kind " + t.get().kind().name().toLowerCase(Locale.ROOT) + ", and a " + what + " needs kind "
+                throw bad("the tag " + id + " is of kind " + t.get().kind().name().toLowerCase(Locale.ROOT) + ", and " + what + " needs kind "
                         + wanted.name().toLowerCase(Locale.ROOT));
             }
         }
@@ -1364,18 +1364,18 @@ public final class DataReader {
         // ---- enemies [contract 2.13] ----
 
         Defs.Kind kind(final ResourceLocation id, final JsonObject o) {
-            tagOfKind(id, Defs.TagKind.CREATURE_KIND, "kind");
+            tagOfKind(id, Defs.TagKind.CREATURE_KIND, "a kind");
             final int priority = o.has("priority") ? whole(o.get("priority"), "priority", -1_000_000, 1_000_000) : 0;
             return new Defs.Kind(id, entities(o), priority, percentages(o, "immunities"), reactions(id, o, "a kind"));
         }
 
         Defs.Type type(final ResourceLocation id, final JsonObject o) {
-            tagOfKind(id, Defs.TagKind.CREATURE_TYPE, "type");
+            tagOfKind(id, Defs.TagKind.CREATURE_TYPE, "a type");
             return new Defs.Type(id, entities(o), amounts(o), starts(o), reactions(id, o, "a type"));
         }
 
         Defs.Species species(final ResourceLocation id, final JsonObject o) {
-            tagOfKind(id, Defs.TagKind.SPECIES, "species");
+            tagOfKind(id, Defs.TagKind.SPECIES, "a species");
             final List<ResourceLocation> entities = new ArrayList<>();
             for (final JsonElement x : array(need(o, "entities"), "entities")) {
                 final String s = text(x, "entities");

@@ -266,6 +266,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
     },
     {
+      "name": "a-free-cast-passes-whom-it-comes-from",
+      "says": "a free cast's bolt or line goes through the creature it starts from, and strikes the one it is aimed at",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
       "name": "a-bolt-past-the-ticking-world-is-over",
       "says": "a bolt that flies out of the chunks where creatures move is over, and does not hang there till somebody comes near",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java"

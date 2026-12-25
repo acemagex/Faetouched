@@ -336,7 +336,7 @@ class DataReaderTest {
     @Test
     void anElementNeedsATagOfKindElementUnderTheSameId() {
         final String el = "{\"format\":1,\"damage_type\":\"cantrip_test:wind\",\"colour\":\"#AABBCC\",\"default_resistance\":0}";
-        assertTrue(refusal(slicePlus("element", "cantrip_test:wind", el), "refused element cantrip_test:wind: ").contains("no tag of kind element"));
+        assertTrue(refusal(slicePlus("element", "cantrip_test:wind", el), "refused element cantrip_test:wind: ").contains("no tag of kind element under the same ID (an element needs one: "));
         final DataReader.Result wrong = slicePlus("element", "cantrip_test:blood", el);
         assertTrue(refusal(wrong, "refused element cantrip_test:blood: ").contains("is of kind theme"));
         final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files = TestEnv.sliceFiles();
@@ -370,6 +370,8 @@ class DataReaderTest {
         assertTrue(line.contains("cast/on_hit/1: cantrip:damage"), line);
         assertTrue(refusal(slicePlus("spell", "cantrip_test:sx", head + "{\"piece\":\"cantrip:bolt\",\"speed\":99}}"), "refused spell cantrip_test:sx: ")
                 .contains("speed"));
+        assertTrue(refusal(slicePlus("spell", "cantrip_test:sx", head + "{\"piece\":\"cantrip:self\",\"do\":[{\"piece\":\"cantrip:ward\",\"amount\":1.9}]}}"),
+                "refused spell cantrip_test:sx: ").contains("\"amount\" must be a whole number"), "a part of a ward stops nothing");
     }
 
     @Test

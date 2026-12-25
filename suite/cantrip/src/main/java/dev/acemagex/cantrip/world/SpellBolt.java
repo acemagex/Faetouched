@@ -107,6 +107,11 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         updateRotation();
     }
 
+    /** Server: whom it goes through, as if it had passed them already. */
+    void passes(final Set<UUID> whom) {
+        met.addAll(whom);
+    }
+
     @Override
     protected void defineSynchedData(final SynchedEntityData.Builder b) {
         b.define(ITEM, ItemStack.EMPTY);

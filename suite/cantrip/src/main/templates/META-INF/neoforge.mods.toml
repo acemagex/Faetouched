@@ -1,6 +1,5 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
-# A placeholder until the author chooses a licence (suite/README.md).
 license="${mod_license}"
 
 [[mods]]

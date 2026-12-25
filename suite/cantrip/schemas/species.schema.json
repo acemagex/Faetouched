@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip species file",
-  "description": "A Species: data/<namespace>/cantrip/species/<path>.json. The whole answer for its entity types: their one Kind, their Types and what is their own. Needs a Cantrip tag of kind species under the same ID (suite/cantrip/docs/data-formats.md).",
+  "description": "A Species: data/<namespace>/cantrip/species/<path>.json. The whole answer for its entity types: their one Kind, their Types and what is their own. Needs a Cantrip tag of kind species under the same ID (suite/cantrip/docs/data-formats-enemies.md).",
   "type": "object",
   "required": [
     "format",

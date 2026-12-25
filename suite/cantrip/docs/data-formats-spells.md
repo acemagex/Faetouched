@@ -15,7 +15,7 @@ depends_on:
 ---
 # Cantrip's data files
 
-For pack makers, at Cantrip 0.6.0. Every Cantrip file lives under `data/<namespace>/cantrip/<kind>/<path>.json`, carries `"format": 1`, and has a JSON Schema in `suite/cantrip/schemas/`, which also travels in the jar at `META-INF/cantrip/schemas/` (`suite/README.md`, rule 7). A file that fails to read is refused whole, with one line in the log naming it and why (for text that is not JSON, the line and column); every file that names a refused file is refused in turn and says so, round after round, until nothing more changes. See [architecture.md](architecture.md) and [rules-engine.md](rules-engine.md) for engine invariants.
+For pack makers. Every Cantrip file lives under `data/<namespace>/cantrip/<kind>/<path>.json`, carries `"format": 1`, and has a JSON Schema in `suite/cantrip/schemas/`, which also travels in the jar at `META-INF/cantrip/schemas/` (`suite/README.md`, rule 7). A file that fails to read is refused whole, with one line in the log naming it and why (for text that is not JSON, the line and column); every file that names a refused file is refused in turn and says so, round after round, until nothing more changes. See [architecture.md](architecture.md) and [rules-engine.md](rules-engine.md) for engine invariants.
 
 **Spelling.** `color`, `behavior` and `behaviors` are read as `colour`, `behaviour` and `behaviours` (since 0.5.1); a file that gives both spellings of one key is refused.
 
@@ -156,6 +156,8 @@ Cantrip's built-in pieces, with the settings they read and the child lists they 
 **A chain** starts at the event's target and each time takes the nearest enemy within its jump that it has not reached. Like any aim that picks for itself, it passes over allies, what is spared, and a creature at peace: one that hunts neither the player nor theirs and that the player has not struck, by spell or weapon, in the last three seconds. It needs a target to start from, so it is for named effects and triggers, not a spell's own cast.
 
 **One at a time: `max_active`.** At most this many of a summon's creature stand for one player, whichever spell made them. One more takes the oldest's place, which is lost as `dismissed`.
+
+**A free cast** (`cantrip:cast`) comes `from` the `target` this piece acts on, from the `point` where it happened (a burst's middle) or from the `caster`. Its `aim` is `nearest_enemy` (left out: that), `away` (the farthest) or `random`, each within `range` blocks (1 to 128; left out: 12) of where it comes from, with a clear way there, and never the one this piece acts on, whom its bolt or line goes through (a burst reaches it like anyone); or `at_target`: just that one, however far, but never the caster. Left out, `from` is `target`, and `caster` for a cast `at_target`.
 
 **Pulses.** A pulse spends none of the engine's budgets, so the pieces `cantrip:cast`, `cantrip:zone`, `cantrip:summon` and `cantrip:blink` are refused inside a status's `pulse.do`, a zone's `each_pulse`, the whole `cast` of a spell whose `channel` is `"stream"`, and the results of a named effect that pulses, at any depth below them.
 

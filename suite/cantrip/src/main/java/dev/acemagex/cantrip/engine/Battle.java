@@ -496,9 +496,10 @@ public final class Battle {
 
     /** A free cast (a trigger's): resolved through the bearer's loadout when the spell is in it (sketch 6.3); no checks
      *  but that the caster is there. It is a cast of its own: a new ID, one deeper than what cast it, so a spell whose
-     *  tree casts itself (or A casting B casting A) meets the depth cap like any chain. */
+     *  tree casts itself (or A casting B casting A) meets the depth cap like any chain. {@code at}: whom the piece that
+     *  casts it acts on, for a cast aimed at just that one. */
     private void freeCast(final CastRecord record, final UUID caster, final ResourceLocation spellId, final Vec3 from, final Set<UUID> exclude,
-            final AimRule aim, final double range) {
+            final AimRule aim, final double range, final Optional<UUID> at) {
         if (arena.get(caster).filter(Combatant::alive).isEmpty()) return;
         if (record.depth() + 1 > s().maxDepth()) {
             refuse(caster, Instruments.Drop.DEPTH);                                       // its action was let through and now does nothing: the player is told
@@ -506,10 +507,12 @@ public final class Battle {
         }
         final Optional<ResolvedSpell> r = pipeline.resolveFree(defs, caster, loadouts.of(caster), spellId, statusBoons(caster), statuses.version(caster), ctxOf(caster));
         if (r.isEmpty()) return;
-        final Optional<Combatant> aimed = arena.aim(from, exclude, aim, range, random, aimableBy(caster));
+        final Optional<Combatant> aimed = aim == AimRule.AT_TARGET ? at.filter(t -> !t.equals(caster)).flatMap(arena::get).filter(Combatant::alive)
+                : arena.aim(from, exclude, aim, range, random, aimableBy(caster));
         final CastRecord free = record.freeCast(id(), caster, CastRecord.About.of(r.get()));
         fire(new Event(Model.EventKind.CAST, free, Optional.of(caster), aimed.map(Combatant::id), Optional.of(from), Optional.empty(), Event.Fields.NONE));
-        new Run(r.get(), free, r.get().cast(), aimed.map(Combatant::id), Optional.of(from), aimed.map(Combatant::id), 1, null).runNode();
+        new Run(r.get(), free, r.get().cast(), aimed.map(Combatant::id), Optional.of(from), aimed.map(Combatant::id), 1, null)
+                .passes(aim == AimRule.AT_TARGET ? Set.of() : exclude).runNode();
     }
 
     /** How long ago a player's spell or weapon may have struck a creature that hunts nobody and still keep it from being at
@@ -1698,6 +1701,7 @@ public final class Battle {
         private Optional<UUID> source = Optional.empty();
         private boolean delivered;
         private boolean first;
+        private Set<UUID> passes = Set.of();
         private boolean reachesSelf;
 
         /** What this run acts on was reached by a delivery (a bolt, a line, a burst, a zone's pulse), not chosen (self, a
@@ -1735,6 +1739,12 @@ public final class Battle {
         /** The first piece of a spell as it is cast; what it lets go in turn is not. */
         Run first() {
             first = true;
+            return this;
+        }
+
+        /** Whom its own bolts and lines go through: a free cast starts where they stand, and is meant for somebody else. */
+        Run passes(final Set<UUID> whom) {
+            passes = whom;
             return this;
         }
 
@@ -1789,6 +1799,7 @@ public final class Battle {
         @Override public UUID caster() { return record.caster(); }
         @Override public Optional<UUID> target() { return target; }
         @Override public Optional<Vec3> point() { return point.or(() -> target.flatMap(arena::get).map(Combatant::position)); }
+        @Override public Optional<Vec3> place(final UUID who) { return arena.get(who).map(Combatant::position); }
         @Override public int stacks() { return stacks; }
 
         @Override
@@ -1889,7 +1900,7 @@ public final class Battle {
                 refuse(record.caster(), Instruments.Drop.DEPTH);
                 return;
             }
-            Battle.this.freeCast(record, record.caster(), spellId, from, exclude, aim, range);
+            Battle.this.freeCast(record, record.caster(), spellId, from, exclude, aim, range, target);
         }
 
         @Override
@@ -1955,19 +1966,19 @@ public final class Battle {
 
         @Override
         public void bolts(final int count, final double spread, final double speed, final double range, final boolean gravity, final int pierce, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record, first, damageTypes()),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record, first, damageTypes(), passes),
                     l -> land(Arena.Delivery.Kind.BOLT, l, child, Who.ALL, Integer.MAX_VALUE));
         }
 
         @Override
         public void line(final double range, final double width, final int maxTargets, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record, first, damageTypes()),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record, first, damageTypes(), passes),
                     l -> land(Arena.Delivery.Kind.LINE, l, child, who, maxTargets));
         }
 
         @Override
         public void burst(final double range, final double radius, final boolean needsSurface, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record, first, damageTypes()),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record, first, damageTypes(), Set.of()),
                     l -> land(Arena.Delivery.Kind.BURST, l, child, who, Integer.MAX_VALUE));
         }
 

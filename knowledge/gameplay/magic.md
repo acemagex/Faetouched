@@ -33,7 +33,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
   - **Sorcery:** projectile damage, range, radius, target count, charges.
   - **Ritualism:** channel/windup time, damage, radius, charges.
   - **Enchanting:** duration, radius, damage, charges.
-- **Hybrid charge model (author call, 2026-12-12):** Per-spell charges plus optional cooldowns — workhorse spells recharge out of combat while heavy spells refill on rest, at `#cantrip:recharge_sites` (workstations/shrines), or via items/triggers.
+- **Hybrid charge model (author call, 2026-12-12):** Per-spell charges plus optional cooldowns — workhorse spells recharge out of combat while heavy spells refill on rest, at a workstation or a block of `#cantrip:recharge_sites` (the pack names none yet; shrines are meant), or via items/triggers.
 - **Unforgiving sandbox combat ethos (author call, 2026-12-10/11):**
   - **Zero-charge hard lockout:** An empty spell simply cannot cast until recharged (no weak fallback attack).
   - **Tangible, problematic spells:** Spells are not softened to spare the caster's base or pets — casting an earthquake next to machines destroys them. Only `#cantrip:spared` protects Keeper Wisps and Easy NPCs ([Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md)).
