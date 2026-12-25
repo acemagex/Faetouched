@@ -122,7 +122,7 @@ public final class Plunges {
         final Reading r = q.plunged();
         if (q.plunge() == Piece.Plunge.CRACKED) AnnealSounds.play(level, pos, AnnealSounds.STRIKE_COLD, 1, 1);
         if (q.plunge() == Piece.Plunge.BROKEN) AnnealSounds.play(level, pos, AnnealSounds.RUINED, 1, 1);
-        StationBlock.say(smith, word(q.plunge(), new Reading(r.state(), r.work(), r.metal(), q.after()), cut));
+        StationBlock.say(smith, word(q.plunge(), r.with(q.after()), cut));
     }
 
     /**

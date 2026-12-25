@@ -23,6 +23,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -150,9 +151,13 @@ final class Scene {
         return at.east();
     }
 
+    /** The hearth, with fuel for half an hour when it is new. */
     HearthEntity hearth() {
-        if (!level.getBlockState(hearthPos()).is(AnnealBlocks.FORGE_HEARTH)) level.setBlock(hearthPos(), AnnealBlocks.FORGE_HEARTH.get().defaultBlockState(), 3);
-        return (HearthEntity) level.getBlockEntity(hearthPos());
+        final boolean stands = level.getBlockState(hearthPos()).is(AnnealBlocks.FORGE_HEARTH);
+        if (!stands) level.setBlock(hearthPos(), AnnealBlocks.FORGE_HEARTH.get().defaultBlockState(), 3);
+        final HearthEntity hearth = (HearthEntity) level.getBlockEntity(hearthPos());
+        if (!stands) hearth.setFuel(new ItemStack(Items.CHARCOAL, 64));
+        return hearth;
     }
 
     AnvilEntity anvil() {
@@ -198,7 +203,15 @@ final class Scene {
 
     /** A stand-in in survival, two blocks before both stations, with a hammer in the main hand and nothing else. */
     FakePlayer smith(final String name) {
-        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
+        return ready(FakePlayerFactory.get(level, profile(name)));
+    }
+
+    static GameProfile profile(final String name) {
+        return new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
+    }
+
+    /** A stand-in of any kind, made ready as {@link #smith} says. */
+    <P extends FakePlayer> P ready(final P p) {
         p.setGameMode(GameType.SURVIVAL);
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0);
         p.getInventory().clearContent();

@@ -4,18 +4,24 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.anneal.Anneal;
 import dev.acemagex.anneal.command.Describe;
 import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PieceItem;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.Cues;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -26,6 +32,7 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.slf4j.Logger;
 
 /** Anneal's client half: how a piece is drawn, and what a hot one gives off in the player's own hands. */
@@ -42,6 +49,7 @@ public final class AnnealClient {
             e.registerBlockEntityRenderer(AnnealBlocks.HEARTH.get(), c -> new StationRenderer<>(drawer()));
             e.registerBlockEntityRenderer(AnnealBlocks.ANVIL.get(), c -> new StationRenderer<>(drawer()));
             e.registerBlockEntityRenderer(AnnealBlocks.TROUGH.get(), c -> new TroughRenderer(drawer()));
+            e.registerBlockEntityRenderer(AnnealBlocks.BLOOMERY_ENTITY.get(), c -> new BloomeryRenderer(drawer()));
         });
         modBus.addListener(RegisterClientExtensionsEvent.class, e -> e.registerItem(new IClientItemExtensions() {
             @Override
@@ -50,6 +58,17 @@ public final class AnnealClient {
             }
         }, AnnealItems.PIECE.get()));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("a hot piece in the hand", AnnealClient::tick));
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
+            final ItemStack stack = e.getItemStack();
+            final Definitions<Item> defs = AnnealData.client();
+            defs.ofBlank(stack.getItem()).map(id -> defs.works().get(id)).filter(work -> defs.next(work).isPresent()).ifPresent(work -> e.getToolTip().add(PieceItem.goesOn(work)));
+            final int purity = AnnealItems.purity(stack);
+            final Optional<Double> best = AnnealItems.bestOfBlank(defs, stack).filter(b -> b < 1);
+            // a blank of metal that no bloomery made says so too: its smith is to know before the work, not after it
+            if (best.isEmpty() && !stack.has(AnnealItems.PURITY.get())) return;
+            e.getToolTip().add(best.map(b -> Component.translatable("anneal.purity.best", purity, Reading.percent(b)))
+                    .orElseGet(() -> Component.translatable("anneal.purity", purity)).withStyle(ChatFormatting.GRAY));
+        });
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/annealc", () -> e.getDispatcher().register(Commands.literal("annealc")
                 .then(Commands.literal("look").executes(c -> {
                     final Minecraft mc = Minecraft.getInstance();

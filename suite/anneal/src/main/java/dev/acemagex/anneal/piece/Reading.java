@@ -5,8 +5,10 @@ import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -15,9 +17,9 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * A piece as it is at one moment: worked out from its last stored reading, on either side, and never written back by being
- * asked for. {@code now} is the piece read again at that moment.
+ * asked for. {@code now} is the piece read again at that moment, {@code purity} what a bloomery made of its metal, 0 to 100.
  */
-public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece now) {
+public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int purity, Piece now) {
 
     /** Works a piece out at a time, on the course it is on; empty when the stack is no piece or its data has gone. */
     public static Optional<Reading> of(final Definitions<Item> defs, final ItemStack stack, final long time, final BiFunction<Metal, Piece, Course> course) {
@@ -25,7 +27,7 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         if (state == null) return Optional.empty();
         final WorkFile<Item> work = defs.works().get(state.work());
         if (work == null) return Optional.empty();
-        return defs.metalOf(work).map(metal -> new Reading(state, work, metal,
+        return defs.metalOf(work).map(metal -> new Reading(state, work, metal, AnnealItems.purity(stack),
                 state.piece().settled(course.apply(metal, state.piece()), metal, work.shaping(), time)));
     }
 
@@ -44,7 +46,35 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
 
     /** The same moment with its danger said: for whoever has just been shown {@link #danger}. */
     public Reading warned() {
-        return new Reading(state, work, metal, now.warned(work.shaping()));
+        return with(now.warned(work.shaping()));
+    }
+
+    /** The same moment with the piece as something just left it. */
+    public Reading with(final Piece after) {
+        return new Reading(state, work, metal, purity, after);
+    }
+
+    /** The same piece at a later moment, in still air since this one. */
+    public Reading cooled(final long time) {
+        return with(now.settled(metal.cooling(now.degrees()), metal, work.shaping(), time));
+    }
+
+    /** How well it is forged, 0 to 1: of the best its metal gives, the share that the smith's faults left. So each fault shows, on poor metal too. */
+    public double forging() {
+        return work.shaping().score(now) * metal.best().at(purity);
+    }
+
+    /** The same in words, beside the best its metal gives where that is not everything. */
+    public Component forgingWord() {
+        final int best = percent(metal.best().at(purity));
+        return best < 100 ? Component.translatable("anneal.forging.best", percent(forging()), best) : Component.translatable("anneal.forging", percent(forging()));
+    }
+
+    /** A share in whole percent, rounded down with Qualia's own tolerance (its {@code Landing.floor}), so that what a smith reads is what the blade carries. */
+    public static int percent(final double share) {
+        final double value = share * 100;
+        final double whole = Math.rint(value);
+        return (int) (Math.abs(value - whole) <= 4 * Math.ulp(value) ? whole : Math.floor(value));
     }
 
     /** Burnt so far that the player is told how close the end is. */
@@ -107,7 +137,8 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
         return metal.bands().stream().filter(Metal.Band::hardens).findFirst().map(Reading::name).orElseGet(Component::empty);
     }
 
-    private static MutableComponent name(final Metal.Band b) {
+    /** A colour's name, in the colour. */
+    public static MutableComponent name(final Metal.Band b) {
         return Component.translatableWithFallback("anneal.band." + b.name(), b.name().replace('_', ' ')).withColor(b.colour());
     }
 
@@ -118,10 +149,24 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, Piece 
 
     /** The same in fewer words where {@code brief}: after a line that says why a stroke was cut short, or the whole would be wider than the window. */
     public Component withDanger(final MutableComponent line, final boolean brief) {
-        final Optional<Component> danger = crackingApart()
-                ? Optional.of(Component.translatable("anneal.danger.cracking.short", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED)) : burnWord(brief);
-        danger.ifPresent(word -> line.append(". ").append(word));
+        crackWord().or(() -> burnWord(brief)).ifPresent(word -> line.append(". ").append(word));
         return line;
+    }
+
+    /**
+     * A line about a piece that goes on as another, on the anvil, and after it every danger it brings: there both can take it. With
+     * both it is the shorter line, or the whole would be wider than the window.
+     */
+    public Component withDangers(final MutableComponent line, final MutableComponent shorter) {
+        final List<Component> dangers = Stream.of(burnWord(), crackWord()).flatMap(Optional::stream).toList();
+        final MutableComponent out = dangers.size() > 1 ? shorter : line;
+        dangers.forEach(word -> out.append(". ").append(word));
+        return out;
+    }
+
+    private Optional<Component> crackWord() {
+        return crackingApart() ? Optional.of(Component.translatable("anneal.danger.cracking.short", now.cracks(), work.shaping().crack().most()).withStyle(ChatFormatting.RED))
+                : Optional.empty();
     }
 
     /** The danger of burning in a few words: it goes after a line about something else. */

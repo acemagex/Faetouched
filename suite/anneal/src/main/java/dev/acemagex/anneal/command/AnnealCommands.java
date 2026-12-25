@@ -12,6 +12,8 @@ import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.station.AnnealBlocks;
+import dev.acemagex.anneal.station.BloomeryBlock;
+import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationBlock;
 import dev.acemagex.anneal.station.TroughEntity;
 import dev.acemagex.anneal.test.Rows;
@@ -28,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
@@ -79,7 +82,7 @@ public final class AnnealCommands {
         return 1;
     }
 
-    /** A small forge three blocks ahead, a hammer and blanks, and survival mode, which the visits need. */
+    /** A small forge three blocks ahead, a hammer, blanks, ore and fuel, and survival mode, which the visits need. */
     private static int setup(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         final ServerPlayer player = c.getSource().getPlayerOrException();
         final ServerLevel level = player.serverLevel();
@@ -87,22 +90,26 @@ public final class AnnealCommands {
         final BlockPos middle = player.blockPosition().relative(ahead, 3);
         final BlockPos hearth = middle.relative(ahead.getCounterClockWise());
         final BlockPos anvil = middle.relative(ahead.getClockWise());
-        for (final BlockPos pos : new BlockPos[] {hearth, middle, anvil}) {
+        final BlockPos bloomery = hearth.relative(ahead.getCounterClockWise());
+        for (final BlockPos pos : new BlockPos[] {bloomery, hearth, middle, anvil}) {
             if (!level.getBlockState(pos).canBeReplaced() || !level.getBlockState(pos.above()).canBeReplaced()) {
                 c.getSource().sendFailure(Component.translatable("anneal.command.no_space"));
                 return 0;
             }
         }
-        for (final BlockPos pos : new BlockPos[] {hearth, middle, anvil}) {
+        for (final BlockPos pos : new BlockPos[] {bloomery, hearth, middle, anvil}) {
             if (level.getBlockState(pos.below()).canBeReplaced()) level.setBlockAndUpdate(pos.below(), Blocks.STONE_BRICKS.defaultBlockState());
             level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
         }
+        level.setBlockAndUpdate(bloomery, AnnealBlocks.BLOOMERY.get().defaultBlockState().setValue(BloomeryBlock.FACING, ahead.getOpposite()));
         level.setBlockAndUpdate(hearth, AnnealBlocks.FORGE_HEARTH.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getOpposite()));
+        if (level.getBlockEntity(hearth) instanceof HearthEntity fire) fire.setFuel(new ItemStack(Items.CHARCOAL, 16));
         level.setBlockAndUpdate(anvil, AnnealBlocks.SMITHS_ANVIL.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getClockWise()));
         level.setBlockAndUpdate(middle, AnnealBlocks.QUENCH_TROUGH.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getOpposite()));
         if (level.getBlockEntity(middle) instanceof TroughEntity trough) trough.fill(new FluidStack(Fluids.WATER, FluidType.BUCKET_VOLUME));
         player.setGameMode(GameType.SURVIVAL);
-        for (final ItemStack stack : new ItemStack[] {new ItemStack(AnnealItems.SMITHS_HAMMER.get()), new ItemStack(AnnealItems.BLADE_BLANK.get(), 8)}) {
+        for (final ItemStack stack : new ItemStack[] {new ItemStack(AnnealItems.SMITHS_HAMMER.get()), new ItemStack(AnnealItems.RAW_LUMP.get(), 4), new ItemStack(AnnealItems.BLADE_BLANK.get(), 8),
+                new ItemStack(Items.RAW_IRON, 16), new ItemStack(Items.CHARCOAL, 32), new ItemStack(Items.COAL, 16), new ItemStack(Items.FLINT_AND_STEEL)}) {
             if (!player.getInventory().add(stack)) player.drop(stack, false);
         }
         c.getSource().sendSuccess(() -> Component.translatable("anneal.command.setup"), false);

@@ -77,10 +77,10 @@
     "fixes/docs/immersive-portals.md": {
       "id": "fixes/docs/immersive-portals.md",
       "title": "Faetouched Fixes: Immersive Portals",
-      "summary": "Six fixes that run Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and what they cannot mend.",
+      "summary": "Seven fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and for mods that listen for a crossing.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**",
@@ -97,7 +97,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.25.2): 18 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.26.0): 18 active fixes, 7 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
@@ -954,7 +954,7 @@
     "knowledge/gameplay/professions/bloomery.md": {
       "id": "knowledge/gameplay/professions/bloomery.md",
       "title": "The Bloomery (First Act of Smithing)",
-      "summary": "Design of the bloomery, where ore becomes a hot piece by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
+      "summary": "Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
@@ -1143,7 +1143,7 @@
       "summary": "Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1496,7 +1496,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2509,13 +2509,14 @@
       "summary": "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
         "reference/research/2026-12-23-performance-profile.md",
         "reference/research/2026-12-24-spark-and-thread-ranks.md",
+        "reference/research/2026-12-25-frame-limit-and-vsync.md",
         "knowledge/lessons/measuring.md"
       ]
     },
@@ -3121,10 +3122,10 @@
     "knowledge/technical/mods/performance/immersive_portals.md": {
       "id": "knowledge/technical/mods/performance/immersive_portals.md",
       "title": "Immersive Portals",
-      "summary": "See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0, and 1.20.0 for Unium's far land.",
+      "summary": "See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0; 1.20.0 for far land, 1.26.0 for crossing events.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3618,7 +3619,7 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.26.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.26.4), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -3635,7 +3636,7 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.3): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -4483,7 +4484,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.26.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.26.4.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
@@ -4648,7 +4649,7 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.26.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.26.4), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
@@ -4714,7 +4715,7 @@
       "summary": "Persistent per-player data slots with death survival rules and private server-to-player synchronization.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/PlayerData.java"
@@ -4991,7 +4992,7 @@
       "summary": "Non-chunk-loading ZoneWatches with DisturbanceCause, Worn equipment (Curios hook), and UnusedUseEvent fresh-press reporting.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/zone/**",
@@ -5052,7 +5053,7 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.3), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.4), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -5070,7 +5071,7 @@
       "summary": "Schema-validated JSON formats for data/<ns>/knack/knack/ and data/<ns>/knack/tool_type/ files, slots, and activation costs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/knack/schemas/knack.schema.json",
@@ -5136,7 +5137,7 @@
       "summary": "Plain JUnit tests, behaviour mutants, schema and KubeJS typing validation, bare-server runs, and -Dknack.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
@@ -5702,7 +5703,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.16.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.16.1), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",

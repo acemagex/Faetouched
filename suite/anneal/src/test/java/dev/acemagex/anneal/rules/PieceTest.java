@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.anneal.rules.Piece.Blow;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /** What is done to a piece, and what can take its metal. */
@@ -40,6 +41,42 @@ class PieceTest {
         assertEquals(2, struck(out).piece().heats());
         // struck too cold it never was a heat
         assertEquals(1, struck(at(500, 0, 0).fromFire()).piece().heats());
+    }
+
+    @Test
+    void theHeatOfTheFurnaceIsNotCounted() {
+        final Piece out = Piece.smelted(1050, 0);
+        assertEquals(0, struck(out).piece().heats(), "struck straight from the bloomery");
+        assertEquals(1, struck(struck(out).piece().fromFire()).piece().heats(), "the first one from the hearth");
+        assertTrue(out.untouched(), "gone cold unworked, it is a blank again");
+    }
+
+    /** The next work begins with the metal as it is: its heat, its cracks and its burning stay, and its blows and heats are counted anew. */
+    @Test
+    void whatIsHammeredIntoTheNextBlankGoesOnAsItIs() {
+        final Piece clean = new Piece(1010, 500, 30, 2, true, SHAPING.blows(), 2, 480, new Quenched(0.1, 1, 200)).goingOn(SHAPING);
+        assertEquals(new Piece(1010, 500, 30, 0, false, 0, 2, Piece.UNTOLD, Quenched.NEVER), clean);
+        assertEquals(0, struck(clean).piece().heats(), "the heat it came with is a gift");
+        assertFalse(clean.untouched(), "gone cold it keeps its cracks");
+        assertTrue(new Piece(1010, 500, 0, 1, false, SHAPING.blows(), 0, Piece.UNTOLD, Quenched.NEVER).goingOn(SHAPING).untouched(), "sound, it is a blank again once cold");
+    }
+
+    /** The word that it is at its limit was about the old work's. Where the next one's is further off, its smith is told anew before a blow can take it; where it is not, the word stands. */
+    @Test
+    void whoIsToldOfOneLimitIsToldAgainOfTheNext() {
+        final int most = SHAPING.burn().most();
+        final Shaping longer = new Shaping(3, 20, new Shaping.Limit(2 * most, most), SHAPING.crack(), SHAPING.forging(), Optional.empty());
+        final Shaping shorter = new Shaping(3, 20, new Shaping.Limit(most / 2, most / 4), SHAPING.crack(), SHAPING.forging(), Optional.empty());
+        final Piece spent = new Piece(1200, 5000, most, 1, false, 5, 0, 100, Quenched.NEVER);
+        assertTrue(spent.taken(IRON, SHAPING));
+        final Piece on = new Piece(1200, 9000, 2 * most, 0, false, 0, 0, spent.goingOn(longer).told(), Quenched.NEVER);
+        assertFalse(on.taken(IRON, longer), "it burnt on to the new limit, and nobody said a word of that");
+        assertEquals(9000, on.warned(longer).told());
+        assertEquals(100, spent.goingOn(SHAPING).told(), "at the same limit still");
+        final Piece less = spent.goingOn(shorter);
+        assertEquals(most / 2, less.burnt(), "no more than the next work counts");
+        assertEquals(100, less.told());
+        assertEquals(most, spent.goingOn(longer).burnt());
     }
 
     @Test
@@ -111,7 +148,7 @@ class PieceTest {
     @Test
     void aBlowSaysWhetherTheMetalWasTooColdOrTooHot() {
         final Metal glass = new Metal(20, 600, 0, java.util.List.of(new Metal.Band("cold", 0, 0, 0, false, false, false), new Metal.Band("good", 500, 0, 0, true, false, false),
-                new Metal.Band("runny", 900, 0, 0, false, false, false)), Metal.Temper.NONE);
+                new Metal.Band("runny", 900, 0, 0, false, false, false)), Metal.Temper.NONE, Metal.Best.ANY);
         assertFalse(glass.tooHot(100));
         assertFalse(glass.tooHot(600));
         assertTrue(glass.tooHot(1000));
@@ -152,5 +189,13 @@ class PieceTest {
         for (double d = 0; d < 1400; d += 1) {
             assertTrue(Math.abs(IRON.glow(d + 1) - IRON.glow(d)) < 0.05, "the glow jumps at " + d);
         }
+    }
+
+    /** White laid over a dark picture leaves it dark: near white heat it goes over to white by itself, and nowhere else. */
+    @Test
+    void onlyNearWhiteHeatDoesAThingTurnWhite() {
+        assertEquals(0, IRON.whiteness(20), "cold and grey");
+        for (int i = 0; i < 5; i++) assertTrue(IRON.whiteness(IRON.bands().get(i + 1).from() - IRON.blend() - 1) < 0.1, IRON.bands().get(i).name());
+        assertTrue(IRON.whiteness(IRON.bands().get(5).from() + IRON.blend() + 1) > 0.8, "white");
     }
 }

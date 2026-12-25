@@ -24,6 +24,21 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         return new Piece(degrees, now, 0, 0, true, 0, 0, UNTOLD, Quenched.NEVER);
     }
 
+    /** A piece that comes hot from the furnace its metal was made in. That heat is a gift: only the first one from a hearth counts. */
+    public static Piece smelted(final double degrees, final long now) {
+        return new Piece(degrees, now, 0, 0, false, 0, 0, UNTOLD, Quenched.NEVER);
+    }
+
+    /**
+     * The same metal, hammered into the blank of its next work: as hot as it is, with its cracks and all it has burnt. That heat is a
+     * gift, as {@link #smelted}'s is. The word that it is at its limit goes on only where that is the limit still: where the next work
+     * lets it burn for longer, its smith is told anew.
+     */
+    public Piece goingOn(final Shaping next) {
+        final int burnt = Math.min(this.burnt, next.burn().most());
+        return new Piece(degrees, at, burnt, 0, false, 0, cracks, burnt < next.burn().most() ? UNTOLD : told, Quenched.NEVER);
+    }
+
     /** Whether nothing has been done to it yet but warming. */
     public boolean untouched() {
         return blows == 0 && cracks == 0 && burnt == 0;
@@ -55,6 +70,11 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
     /** Burnt as far as it can be: its next burning is its last, once its smith has been told ({@link #taken}). */
     public boolean spent(final Shaping shaping) {
         return burnt >= shaping.burn().most();
+    }
+
+    /** The same on a clock that reads {@code now}: one last read in a world whose clock is ahead goes on from here, and its smith is told of a danger again. */
+    public Piece on(final long now) {
+        return at <= now ? this : new Piece(degrees, now, burnt, heats, fresh, blows, cracks, UNTOLD, quenched);
     }
 
     /** Taken from the fire: the next good blow begins a new heat. */

@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Metal;
@@ -38,11 +39,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 
 /**
- * What a station keeps: one stack, a piece or what a piece became. It never ticks on the server: the piece's heat is worked
+ * What a station keeps: one stack, a piece or what a piece became. The piece never ticks on the server: its heat is worked
  * out from its last reading, so an unloaded chunk, a stopped server and a long absence all come to the same. No pipe or hopper
- * reaches it: it offers no item handler.
+ * reaches it.
  */
-public abstract class StationEntity extends BlockEntity implements Clearable {
+public abstract class StationEntity extends BlockEntity implements Clearable, Liftable {
 
     private static final Logger LOG = LogUtils.getLogger();
 
@@ -97,8 +98,14 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         return at != null && now() - at < HELD && now() >= at;
     }
 
+    @Override
+    public boolean liftable() {
+        return !held.isEmpty();
+    }
+
     /** The same for a press that would undo that: a key held down goes on being that one press, however long. */
-    boolean stillHeld(final Player player) {
+    @Override
+    public boolean stillHeld(final Player player) {
         if (!justPressed(player)) return false;
         pressed(player);
         return true;
@@ -131,7 +138,7 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
     ItemStack take(final ServerPlayer player) {
         final Optional<Reading> done = reading().filter(Reading::tempered);
         done.ifPresent(r -> write(r.now()));
-        final ItemStack out = done.map(r -> made(player, r.work(), r.state().work())).orElseGet(() -> lifted(Reading::warned));
+        final ItemStack out = done.map(r -> made(player, r)).orElseGet(() -> lifted(Reading::warned));
         clear();
         pressed(player);
         return out;
@@ -143,11 +150,12 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         changed();
     }
 
-    /** What the piece lying here, as it was last written, became: the work's result, after its own outcomes and every listener have had it (server). */
-    protected ItemStack made(final ServerPlayer player, final WorkFile<Item> work, final ResourceLocation id) {
+    /** What the piece lying here, read and written as it was done, became: the work's result, after its own outcomes and every listener have had it (server). */
+    protected ItemStack made(final ServerPlayer player, final Reading done) {
+        final WorkFile<Item> work = done.work();
+        final ResourceLocation id = done.state().work();
         final Outputs outputs = Outputs.ofItems(List.of(new ItemStack(work.result().item(), work.result().count())));
-        final double score = work.shaping().score(held.get(AnnealItems.PIECE_STATE.get()).piece());
-        final RuleContext context = RuleContext.of(level).position(worldPosition).actor(player).item(held).score(score).build();
+        final RuleContext context = RuleContext.of(level).position(worldPosition).actor(player).item(held).score(done.forging()).build();
         AnnealData.finish(id).ifPresent(finish -> {
             try {
                 finish.apply(context, outputs);
@@ -164,14 +172,22 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         for (final WorkFile.Portion<Item> p : leaves) fall(level, worldPosition.above(), new ItemStack(p.item(), p.count()));
     }
 
-    /** Metal falls whatever the game's rule for the drops of blocks says: it is what lay here, as in a chest. */
+    /** Metal falls whatever the game's rule for the drops of blocks says: it is what lay here, as in a chest. No more to a stack than the item allows. */
     static void fall(final Level level, final BlockPos pos, final ItemStack stack) {
-        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+        while (!stack.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.split(stack.getMaxStackSize()));
     }
 
     protected void changed() {
         setChanged();
         if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    /** Copied here from a world whose clock is ahead (server), the piece would keep its heat until this clock had caught up. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        final PieceState state = held.get(AnnealItems.PIECE_STATE.get());
+        if (!level.isClientSide() && state != null && state.piece().at() > now()) write(state.piece().on(now()));
     }
 
     static void clientTick(final Level level, final BlockPos pos, final StationEntity station) {

@@ -89,6 +89,9 @@ public final class Rows {
         ROWS.put("sneaks", Rows::sneaks);
         ROWS.put("guarded", Rows::guarded);
         QuenchRows.register(ROWS);
+        BloomRows.register(ROWS);
+        HearthRows.register(ROWS);
+        DeployerRows.register(ROWS);
     }
 
     private Rows() {
@@ -103,6 +106,10 @@ public final class Rows {
         return q.actor() instanceof TouchActor.Player p && BARRED.contains(p.player().getUUID()) ? Verdict.no(Component.literal("kept out by the row")) : Verdict.yes();
     }
 
+    static void bar(final FakePlayer p) {
+        BARRED.add(p.getUUID());
+    }
+
     /** Runs a row by name; false when there is none. */
     public static boolean run(final ServerLevel level, final String name) {
         final Consumer<Scene> row = ROWS.get(name);
@@ -114,6 +121,7 @@ public final class Rows {
             NeoForge.EVENT_BUS.addListener(MadeEvent.class, e -> {
                 if (e.process().equals(BLADE)) made = e.context().score();
             });
+            BloomRows.listen();
         }
         // the second half of the restart pair goes on where the first one stood, and must not clear it
         final boolean again = name.equals("restart-after");
@@ -128,7 +136,7 @@ public final class Rows {
 
     // ---- what the rows read ------------------------------------------------------------------------------------------
 
-    private static WorkFile<Item> work() {
+    static WorkFile<Item> work() {
         return AnnealData.server().works().get(BLADE);
     }
 
@@ -169,7 +177,7 @@ public final class Rows {
         });
     }
 
-    private static ItemStack piece(final Scene s, final double degrees, final int burnt, final int blows, final int cracks) {
+    static ItemStack piece(final Scene s, final double degrees, final int burnt, final int blows, final int cracks) {
         return AnnealItems.piece(new PieceState(BLADE, new Piece(degrees, s.level.getGameTime(), burnt, blows > 0 ? 1 : 0, blows == 0, blows, cracks, Piece.UNTOLD, Quenched.NEVER)));
     }
 
@@ -244,7 +252,7 @@ public final class Rows {
         s.ok("");
     }
 
-    /** A chunk away is time passed: the piece is as hot and as burnt as if someone had watched, and never lost. */
+    /** A chunk away is time passed: the piece is as hot and as burnt as if someone had watched, and never lost. The hearth's fuel runs out meanwhile. */
     private static void unloads(final Scene near) {
         final BlockPos spawn = near.level.getSharedSpawnPos();
         final ChunkPos c = new ChunkPos((spawn.getX() >> 4) + 44, (spawn.getZ() >> 4) - 44);
@@ -253,6 +261,8 @@ public final class Rows {
         s.until(200, () -> s.level.isLoaded(s.at), "the far chunk", () -> {
             final HearthEntity hearth = s.hearth();
             final AnvilEntity anvil = s.anvil();
+            // two sticks: 66 ticks
+            hearth.setFuel(new ItemStack(Items.STICK, 2));
             hearth.lay(piece(s, 1200, 5, 3, 1));
             hearth.pull();
             anvil.lay(piece(s, 1250, 90, 3, 3));
@@ -260,7 +270,7 @@ public final class Rows {
             final Piece inAir = stored(anvil);
             final Blaze blaze = new Blaze(hearth.extra(), s.level.getGameTime());
             s.level.setChunkForced(c.x, c.z, false);
-            s.until(2400, () -> !s.level.isLoaded(s.at), "the far chunk to unload", () -> s.later(60, () -> {
+            s.until(2400, () -> !s.level.isLoaded(s.at), "the far chunk to unload", () -> s.later(90, () -> {
                 s.check(!s.level.isLoaded(s.at), "a station loaded its chunk again");
                 s.level.setChunkForced(c.x, c.z, true);
                 s.until(200, () -> s.level.isLoaded(s.at), "the far chunk again", () -> {
@@ -268,9 +278,13 @@ public final class Rows {
                     final HearthEntity h = s.hearth();
                     final AnvilEntity a = s.anvil();
                     s.check(h != hearth && a != anvil, "the stations were never unloaded");
-                    final Piece wantedFire = inFire.settled(fire().heating(metal(), inFire, blaze), metal(), shaping(), now);
+                    final Piece fed = inFire.settled(fire().heating(metal(), inFire, blaze), metal(), shaping(), inFire.at() + 66);
+                    final Piece wantedFire = fed.settled(metal().cooling(fed.degrees()), metal(), shaping(), now);
                     final Piece wantedAir = inAir.settled(metal().cooling(inAir.degrees()), metal(), shaping(), now);
-                    s.check(reading(s, h).now().equals(wantedFire), "in the hearth: " + reading(s, h).now() + ", not " + wantedFire);
+                    final Piece isFire = reading(s, h).now();
+                    s.near(wantedFire.degrees(), isFire.degrees(), 1e-6, "in the hearth");
+                    s.check(isFire.burnt() == wantedFire.burnt() && isFire.blows() == 3 && isFire.cracks() == 1, "in the hearth: " + isFire + ", not " + wantedFire);
+                    s.check(h.lasts() == 0, "the fire outlived its fuel: " + Scene.at(h));
                     s.check(reading(s, a).now().equals(wantedAir), "on the anvil: " + reading(s, a).now() + ", not " + wantedAir);
                     s.check(wantedAir.burnt() > 90 && wantedAir.degrees() < 1150, "the row waited too short to show anything: " + wantedAir);
                     s.level.setBlock(s.hearthPos(), Blocks.AIR.defaultBlockState(), 3);
@@ -489,6 +503,7 @@ public final class Rows {
         s.attack(s.smith("anneal_a"), s.anvilPos());
         s.check(stored(anvil).blows() == 4 && s.visited(s.anvilPos()), "no visit began: " + Scene.at(anvil));
         QuenchRows.leavesWaiting(s);
+        BloomRows.leavesLit(s);
         s.level.setBlock(s.at.north(3), Blocks.CHEST.defaultBlockState(), 3);
         final Container chest = (Container) s.level.getBlockEntity(s.at.north(3));
         chest.setItem(0, piece(s, HOT, 0, 6, 2));
@@ -523,6 +538,7 @@ public final class Rows {
             s.check(s.anvil().held().isEmpty() && !s.visited(s.anvilPos()), "a visit was left behind");
             breaks(s, next);
             QuenchRows.takesOver(s);
+            BloomRows.findsLit(s, s.level.getGameTime() - Long.parseLong(chest.getItem(1).getHoverName().getString()));
             s.ok(since + " ticks after");
         });
     }
@@ -639,6 +655,7 @@ public final class Rows {
                     p.setShiftKeyDown(true);
                     p.setItemInHand(InteractionHand.OFF_HAND, p.getMainHandItem().copy());
                     p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    if (station instanceof HearthEntity hearth) hearth.setFuel(ItemStack.EMPTY);
                     s.check(!s.use(p, pos, Direction.SOUTH).consumesAction() && station.held().isEmpty(), "with nothing to lift the click was not left to the game");
                     p.setShiftKeyDown(false);
                     then.run();
@@ -672,6 +689,14 @@ public final class Rows {
                 p.setItemInHand(InteractionHand.OFF_HAND, QuenchRows.forged(s, 1000, 0));
                 s.use(p, s.hearthPos(), Direction.UP);
                 s.check(s.hearth().held().isEmpty(), "they laid a piece in");
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHARCOAL));
+                s.use(p, s.hearthPos(), Direction.SOUTH);
+                s.check(p.getMainHandItem().getCount() == 1, "they fed the fire");
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                p.setShiftKeyDown(true);
+                s.use(p, s.hearthPos(), Direction.SOUTH);
+                p.setShiftKeyDown(false);
+                s.check(p.getMainHandItem().isEmpty() && !s.hearth().fuel().isEmpty(), "they took the fuel");
                 BARRED.clear();
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AnnealItems.SMITHS_HAMMER.get()));
                 s.later(8, () -> {
@@ -724,7 +749,7 @@ public final class Rows {
             s.withoutBlockDrops(() -> s.level.setBlock(s.hearthPos(), Blocks.STONE.defaultBlockState(), 3));
             s.later(5, () -> {
                 s.check(s.dropped(AnnealItems.PIECE.get()) == 2, s.dropped(AnnealItems.PIECE.get()) + " pieces fell from two stations");
-                s.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(s.at).inflate(6)).forEach(e -> {
+                s.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(s.at).inflate(6), e -> e.getItem().is(AnnealItems.PIECE.get())).forEach(e -> {
                     final Piece p = e.getItem().get(AnnealItems.PIECE_STATE.get()).piece();
                     s.check(p.cracks() == 1 && (p.blows() == 4 || p.blows() == 5) && p.degrees() > 900, "it fell changed: " + p);
                 });

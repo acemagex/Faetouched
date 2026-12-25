@@ -4,12 +4,14 @@ import com.mojang.authlib.GameProfile;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.BathFile;
 import dev.acemagex.anneal.data.Definitions;
+import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Bath;
 import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
+import dev.acemagex.anneal.rules.Shaping;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.TroughEntity;
@@ -64,6 +66,7 @@ final class QuenchRows {
         rows.put("plunge-drawn", QuenchRows::plungeDrawn);
         rows.put("plunge-turned", QuenchRows::plungeTurned);
         rows.put("tempers", QuenchRows::tempers);
+        rows.put("best", QuenchRows::best);
         rows.put("temper-gone", QuenchRows::temperGone);
         rows.put("walled", QuenchRows::walled);
         rows.put("machine", QuenchRows::machine);
@@ -155,7 +158,7 @@ final class QuenchRows {
         final Map<ResourceLocation, BathFile> baths = new TreeMap<>(d.baths());
         final BathFile.Fluid water = new BathFile.Fluid(ResourceLocation.withDefaultNamespace("water"), tag);
         baths.put(ResourceLocation.fromNamespaceAndPath("anneal", file), new BathFile(water, ResourceLocation.fromNamespaceAndPath("anneal", "quench_water"), rules));
-        return new Definitions<>(d.metals(), d.works(), d.fires(), baths);
+        return new Definitions<>(d.metals(), d.works(), d.fires(), baths, d.bloomeries(), d.charges(), d.fuels());
     }
 
     /** A visit begins as a forged piece lies over a bath, and only then; whatever ends it before the line is drawn leaves the piece as it was. */
@@ -431,7 +434,7 @@ final class QuenchRows {
                         s.until(400, () -> Rows.reading(s, s.hearth()).tempered(), "straw", () -> {
                             s.use(p, s.hearthPos(), Direction.UP);
                             s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && s.hearth().held().isEmpty(), "no blade was lifted off: " + p.getOffhandItem());
-                            s.check(Rows.score() >= 0.8, "the made notice carried " + Rows.score());
+                            s.check(Rows.score() >= 0.6 * 0.8, "the made notice carried " + Rows.score());
                             final boolean qualia = ModList.get().isLoaded("qualia");
                             final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
                             s.check(!qualia || saved.contains("anneal:forging") && saved.contains("\"anneal:temper\":2"), "the blade does not carry its Forging and straw: " + saved);
@@ -448,7 +451,7 @@ final class QuenchRows {
         final HearthEntity hearth = s.hearth();
         final FakePlayer p = s.smith("anneal_a");
         Rows.nothingMade();
-        p.setItemInHand(InteractionHand.OFF_HAND, quenched(s, 60, 0, new Quenched(0.1, 1, 60)));
+        p.setItemInHand(InteractionHand.OFF_HAND, quenched(s, 60, 1, new Quenched(1, 1, 60)));
         s.use(p, s.hearthPos(), Direction.SOUTH);
         final long from = s.level.getGameTime();
         final double start = Rows.stored(hearth).degrees();
@@ -466,7 +469,7 @@ final class QuenchRows {
                     s.until(400, () -> Rows.reading(s, hearth).temper() == 1, "bronze", () -> {
                         s.use(p, s.hearthPos(), Direction.UP);
                         s.check(p.getOffhandItem().is(AnnealItems.PLAIN_BLADE.get()) && hearth.held().isEmpty(), "at bronze it was not lifted off as a blade: " + p.getOffhandItem());
-                        s.near(0.97, Rows.score(), 1e-6, "a warp of a tenth takes three hundredths");
+                        s.near(0.6 * 0.55, Rows.score(), 1e-6, "of the 0.6 that iron of no Purity gives, the worst warp takes three tenths and a crack half as much");
                         final boolean qualia = ModList.get().isLoaded("qualia");
                         final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
                         s.check(!qualia || saved.contains("\"anneal:temper\":3"), "the blade does not carry bronze: " + saved);
@@ -474,6 +477,53 @@ final class QuenchRows {
                     });
                 });
             });
+        });
+    }
+
+    /** A blade lifted off at a temper colour: its metal's Purity, its warp, and the Forging the shipped numbers give it. */
+    private record Lifted(int purity, double warp, double forging) { }
+
+    /** A perfect blade is as good as its metal lets it be, and a warped one has lost its share of that. */
+    private static void best(final Scene s) {
+        final FakePlayer p = s.smith("anneal_a");
+        Rows.nothingMade();
+        final ItemStack last = AnnealItems.piece(new PieceState(Rows.BLADE, new Piece(1100, s.level.getGameTime(), 0, 2, false, Rows.shaping().blows() - 1, 0, Piece.UNTOLD, Quenched.NEVER)));
+        last.set(AnnealItems.PURITY.get(), 80);
+        s.anvil().lay(last);
+        AnnealData.tried(QuenchRows::unquenched, () -> s.anvil().strike(p));
+        s.check(s.anvil().held().is(Rows.work().result().item()), "the last blow of a work without a quench did not finish it: " + s.anvil().held());
+        s.near(0.8, Rows.score(), 1e-6, "finished by its last blow, with a Purity of 80");
+        lifts(s, p, List.of(new Lifted(0, 0, 0.6), new Lifted(80, 0, 0.8), new Lifted(80, 1, 0.56)));
+    }
+
+    /** The loaded definitions with the shipped blade as a work that needs no quench. */
+    private static Definitions<Item> unquenched(final Definitions<Item> d) {
+        final WorkFile<Item> w = d.works().get(Rows.BLADE);
+        final Shaping h = w.shaping();
+        final Map<ResourceLocation, WorkFile<Item>> works = new TreeMap<>(d.works());
+        works.put(Rows.BLADE, new WorkFile<>(w.metal(), w.blank(), w.look(), w.result(),
+                new Shaping(h.blows(), h.chill(), h.burn(), h.crack(), h.forging(), Optional.empty()), w.burntLeaves(), w.brokenLeaves()));
+        return new Definitions<>(d.metals(), works, d.fires(), d.baths(), d.bloomeries(), d.charges(), d.fuels());
+    }
+
+    private static void lifts(final Scene s, final FakePlayer p, final List<Lifted> left) {
+        final boolean qualia = ModList.get().isLoaded("qualia");
+        if (left.isEmpty()) {
+            s.ok(qualia ? "" : "Qualia is not here, so the Forging on the blade was not looked for");
+            return;
+        }
+        final Lifted is = left.getFirst();
+        Rows.nothingMade();
+        final ItemStack hard = quenched(s, 240, 0, new Quenched(is.warp(), 1, 240));
+        hard.set(AnnealItems.PURITY.get(), is.purity());
+        s.anvil().lay(hard);
+        p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        s.later(8, () -> {
+            s.use(p, s.anvilPos(), Direction.UP);
+            s.near(is.forging(), Rows.score(), 1e-6, "forged with a Purity of " + is.purity() + " and a warp of " + is.warp());
+            final String saved = p.getOffhandItem().save(s.level.registryAccess()).toString();
+            s.check(!qualia || saved.contains("\"anneal:forging\":" + Math.round(is.forging() * 100)), "the blade does not carry its Forging: " + saved);
+            lifts(s, p, left.subList(1, left.size()));
         });
     }
 

@@ -15,7 +15,8 @@ import net.minecraft.resources.ResourceLocation;
  * @param metal  the metal file it is made of
  * @param blank  the item that becomes the piece when it is first laid on a station
  * @param look   the item whose model the piece is drawn with while it is worked
- * @param result what it becomes: at the last blow, or for a work that is quenched as it is lifted from tempering
+ * @param result what it becomes: at the last blow, or for a work that is quenched as it is lifted from tempering. Where the last blow makes the
+ *               blank of another work, the piece goes on with that one, still hot ({@link Definitions#next})
  * @param burntLeaves  what is left of a piece burnt away
  * @param brokenLeaves what is left of a piece that broke
  */
@@ -32,7 +33,8 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
         }
     }
 
-    private record Loss<I>(int limit, int warn, List<Portion<I>> leaves) {
+    /** How long or how often the metal bears something, and what is left of it. */
+    record Loss<I>(int limit, int warn, List<Portion<I>> leaves) {
         static <I> Codec<Loss<I>> codec(final Codec<I> items, final int most) {
             return Strict.object(RecordCodecBuilder.<Loss<I>>create(i -> i.group(
                     Strict.whole(2, most).fieldOf("limit").forGetter(Loss::limit),

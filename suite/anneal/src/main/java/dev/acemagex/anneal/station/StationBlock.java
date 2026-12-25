@@ -22,20 +22,12 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.TriState;
@@ -45,9 +37,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * A station worked by hand: a piece is laid on it and lifted off with the use key. Every hand on it is asked of Heddle first,
  * so whoever holds the station (a Stint visit) or guards the place has the last word. It has no screen.
  */
-public abstract class StationBlock extends BaseEntityBlock {
+public abstract class StationBlock extends FacingBlock {
 
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     /** Who asks, in Heddle's touch questions. */
     public static final ResourceLocation ASKER = ResourceLocation.fromNamespaceAndPath("anneal", "station");
     /** How the names of the rows' own smiths begin, who are stand-ins too. */
@@ -55,11 +46,29 @@ public abstract class StationBlock extends BaseEntityBlock {
 
     protected StationBlock(final Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     /** What the use key does when no piece is laid down (server). */
     protected abstract void used(ServerPlayer player, StationEntity station, Direction face);
+
+    /** What the use key does here when the main hand holds something of the station's own that goes before any piece; false when it holds nothing such (server). */
+    protected boolean feeds(final ServerPlayer player, final StationEntity station) {
+        return false;
+    }
+
+    /** What a machine that clicks as a player does can do here: nothing (server). */
+    protected void worked(final ServerPlayer machine, final StationEntity station) {
+    }
+
+    /** What the lifting gesture takes, when there is something to take (server). */
+    protected void lift(final ServerPlayer player, final StationEntity station) {
+        take(player, station);
+    }
+
+    /** The same press on the player's own client, which only notes that the key lays fuel in. */
+    protected boolean fuels(final Player player, final StationEntity station) {
+        return false;
+    }
 
     /** A piece was laid down by this player (server). */
     protected void laid(final ServerPlayer player, final StationEntity station) {
@@ -76,15 +85,19 @@ public abstract class StationBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof StationEntity station)) return ItemInteractionResult.sidedSuccess(level.isClientSide());
         if (level.isClientSide() || !(player instanceof ServerPlayer server)) {
             // the client knows a press that lifts or lays for as long as the server does, or the key held on would go over to a block in either hand
-            final boolean moves = station.held().isEmpty() ? Hands.carrying(AnnealData.client(), player).isPresent() : lifting(player);
-            if (!station.stillHeld(player) && moves) station.pressed(player);
+            final boolean moves = lifting(player) ? station.liftable() : station.held().isEmpty() && Hands.carrying(AnnealData.client(), player).isPresent();
+            if (!station.stillHeld(player) && !fuels(player, station) && moves) station.pressed(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
-        if (machine(server)) return ItemInteractionResult.CONSUME;
-        if (lifting(server) && !station.held().isEmpty()) {
-            take(server, station);
+        if (machine(server)) {
+            worked(server, station);
+            return ItemInteractionResult.CONSUME;
+        }
+        if (lifting(server) && station.liftable()) {
+            lift(server, station);
             return ItemInteractionResult.SUCCESS;
         }
+        if (feeds(server, station)) return ItemInteractionResult.SUCCESS;
         final Definitions<Item> defs = AnnealData.server();
         final Optional<InteractionHand> carrying = Hands.carrying(defs, server);
         if (station.held().isEmpty() && carrying.isPresent()) {
@@ -107,15 +120,15 @@ public abstract class StationBlock extends BaseEntityBlock {
     }
 
     /**
-     * Whether a machine clicks here as a player does, such as Create's deployer. It works no station: metal can be lost by a hand on
-     * it, and only a player reads the word that comes first. It may also carry its owner's ID, so their visit would count as its own.
+     * Whether a machine clicks here as a player does, such as Create's deployer. It feeds a fire and works no station: metal can be
+     * lost by a hand on it, and only a player reads the word that comes first. It may also carry its owner's ID, so their visit would count as its own.
      */
     public static boolean machine(final Player player) {
         return player instanceof FakePlayer && !(TestSwitch.on() && player.getGameProfile().getName().startsWith(ROW_SMITH));
     }
 
     /** The gesture that lifts a piece off any station, from any side of it, whatever the off hand holds: sneaking, with an empty main hand. */
-    private static boolean lifting(final Player player) {
+    static boolean lifting(final Player player) {
         return player.isSecondaryUseActive() && player.getMainHandItem().isEmpty();
     }
 
@@ -127,11 +140,11 @@ public abstract class StationBlock extends BaseEntityBlock {
     public static void usedSneaking(final PlayerInteractEvent.RightClickBlock e) {
         final Player player = e.getEntity();
         if (machine(player)) return;
-        if (!player.isSecondaryUseActive() || !(e.getLevel().getBlockEntity(e.getPos()) instanceof StationEntity station)) return;
+        if (!player.isSecondaryUseActive() || !(e.getLevel().getBlockEntity(e.getPos()) instanceof Liftable station)) return;
         if (station.stillHeld(player)) {
             e.setCanceled(true);
             e.setCancellationResult(InteractionResult.CONSUME);
-        } else if (e.getHand() == InteractionHand.MAIN_HAND && e.getUseBlock().isDefault() && lifting(player) && !station.held().isEmpty()) {
+        } else if (e.getHand() == InteractionHand.MAIN_HAND && e.getUseBlock().isDefault() && lifting(player) && station.liftable()) {
             e.setUseBlock(TriState.TRUE);
         }
     }
@@ -150,7 +163,7 @@ public abstract class StationBlock extends BaseEntityBlock {
         final ItemStack out = station.take(player);
         was.filter(Reading::tempered).ifPresent(r -> {
             AnnealSounds.play(player.level(), pos, AnnealSounds.FINISHED, 1, 1);
-            say(player, Component.translatable("anneal.temper.finished", out.getHoverName(), Math.round(r.work().shaping().score(r.now()) * 100), r.temperName()));
+            say(player, Component.translatable("anneal.temper.finished", out.getHoverName(), r.forgingWord(), r.temperName()));
         });
         Hands.give(player, out);
         lifted(player, pos);
@@ -184,30 +197,5 @@ public abstract class StationBlock extends BaseEntityBlock {
         return level.isClientSide() ? (l, pos, s, entity) -> {
             if (entity instanceof StationEntity station) StationEntity.clientTick(l, pos, station);
         } : null;
-    }
-
-    @Override
-    protected RenderShape getRenderShape(final BlockState state) {
-        return RenderShape.MODEL;
-    }
-
-    @Override
-    public BlockState getStateForPlacement(final BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
-    }
-
-    @Override
-    protected BlockState rotate(final BlockState state, final Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
-    }
-
-    @Override
-    protected BlockState mirror(final BlockState state, final Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
-    }
-
-    @Override
-    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
     }
 }

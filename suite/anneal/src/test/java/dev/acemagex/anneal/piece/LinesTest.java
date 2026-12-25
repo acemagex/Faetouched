@@ -19,6 +19,8 @@ class LinesTest {
 
     /** How wide the default window is, in the pixels the game's font counts in. */
     private static final int WINDOW = 427;
+    /** A name longer than any that ships, since the works are the author's to name. */
+    private static final String LONG = "Broadsword Blade";
     /** The game's own font: what is not 6 wide, the gap after it included. */
     private static final Map<Integer, String> WIDTHS = Map.of(2, "!',.:;i|", 3, "`l", 4, " \"()*I[]t{}", 5, "<>fk", 7, "@~");
 
@@ -76,5 +78,27 @@ class LinesTest {
             fits(say("anneal.quench.soft", say("anneal.band.cherry")) + ". " + danger);
         }
         fits(say("anneal.quench.cracked.near", 3, 4));
+    }
+
+    @Test
+    void aFinishedBladesLineFitsWithALongerName() {
+        for (final String colour : List.of("straw", "bronze", "purple", "blue")) {
+            fits(say("anneal.temper.finished", LONG, say("anneal.forging.best", 85, 85), say("anneal.temper." + colour)));
+        }
+        fits(say("anneal.strike.finished", LONG, say("anneal.forging.best", 85, 85)));
+    }
+
+    /** With one danger the long line fits, with two the shorter one does. */
+    @Test
+    void aLumpsLastLineFitsWithEveryDangerItCanName() {
+        final String cracked = say("anneal.danger.cracking.short", 3, 4);
+        for (final String key : List.of("anneal.strike.goes_on", "anneal.strike.goes_on.cold")) {
+            for (final String burnt : List.of("burning", "doomed", "spent")) {
+                final String burn = say("anneal.danger." + burnt + ".short");
+                fits(say(key, "Blade Blank") + ". " + burn);
+                fits(say(key + ".cut", LONG) + ". " + burn + ". " + cracked);
+            }
+            fits(say(key, LONG) + ". " + cracked);
+        }
     }
 }

@@ -1,0 +1,226 @@
+# The steady stutter: the game's own limit of 60 and vsync at once, each alone, and neither. Hidden window, so what the screen shows is not measured.
+# Written by make-limits.js: change it there. About 7 minutes.
+marker off
+open base
+waitworld
+fly on
+opt renderDistance 12
+cmd tp @s -300 150 0
+look 90 20
+settle 60
+sleep 3
+cmd spark profiler cancel
+sleep 2
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure warm 12
+forward off
+sprint off
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure warm 12
+forward off
+sprint off
+opt maxFps 60
+opt vsync on
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-both 10
+forward off
+sprint off
+opt maxFps 260
+opt vsync on
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-vsync 10
+forward off
+sprint off
+opt maxFps 60
+opt vsync off
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-limit 10
+forward off
+sprint off
+opt maxFps 260
+opt vsync off
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-free 10
+forward off
+sprint off
+opt maxFps 260
+opt vsync off
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-free 10
+forward off
+sprint off
+opt maxFps 60
+opt vsync off
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-limit 10
+forward off
+sprint off
+opt maxFps 260
+opt vsync on
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-vsync 10
+forward off
+sprint off
+opt maxFps 60
+opt vsync on
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-both 10
+forward off
+sprint off
+opt maxFps 260
+opt vsync off
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-free 10
+forward off
+sprint off
+opt maxFps 60
+opt vsync off
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-limit 10
+forward off
+sprint off
+opt maxFps 260
+opt vsync on
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-vsync 10
+forward off
+sprint off
+opt maxFps 60
+opt vsync on
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-both 10
+forward off
+sprint off
+opt maxFps 60
+opt vsync on
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-both 10
+forward off
+sprint off
+opt maxFps 260
+opt vsync on
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-vsync 10
+forward off
+sprint off
+opt maxFps 60
+opt vsync off
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-limit 10
+forward off
+sprint off
+opt maxFps 260
+opt vsync off
+cmd tp @s -300 150 0
+look 90 20
+sleep 4
+forward on
+sprint on
+sleep 1
+measure r-free 10
+forward off
+sprint off
+cmd tp @s -300 150 0
+sleep 5
+opt maxFps 60
+opt vsync on
+sleep 1
+measure s-both 8
+opt maxFps 260
+opt vsync on
+sleep 1
+measure s-vsync 8
+opt maxFps 60
+opt vsync off
+sleep 1
+measure s-limit 8
+opt maxFps 260
+opt vsync off
+sleep 1
+measure s-free 8
+quit

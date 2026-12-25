@@ -27,6 +27,17 @@ public final class NockSounds {
     public static final Supplier<SoundEvent> FULL_DRAW = sound("full_draw");
     /** A bow was laid on the stick. */
     public static final Supplier<SoundEvent> LAID = sound("laid");
+    /** The loop of its string is in the notch. */
+    public static final Supplier<SoundEvent> STRING_ON = sound("string_on");
+    /** The loop slipped off. */
+    public static final Supplier<SoundEvent> STRING_OFF = sound("string_off");
+
+    /** A part of an arrow was tapped: higher when it came nearer to its line. */
+    public static final Supplier<SoundEvent> ARROW_TAP = sound("arrow_tap");
+    /** A part of an arrow is true. */
+    public static final Supplier<SoundEvent> ARROW_SETTLES = sound("arrow_settles");
+    /** An arrow broke in a wall. */
+    public static final Supplier<SoundEvent> ARROW_BREAKS = sound("arrow_breaks");
 
     private NockSounds() {
     }
@@ -39,8 +50,8 @@ public final class NockSounds {
         SOUNDS.register(modBus);
     }
 
-    /** At the stick, heard by everyone near (server). */
-    static void play(final Level level, final BlockPos pos, final Supplier<SoundEvent> sound, final float volume, final float pitch) {
+    /** At a block, heard by everyone near (server). */
+    public static void play(final Level level, final BlockPos pos, final Supplier<SoundEvent> sound, final float volume, final float pitch) {
         level.playSound(null, pos, sound.get(), SoundSource.BLOCKS, volume, pitch);
     }
 }

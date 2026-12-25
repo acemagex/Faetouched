@@ -6,7 +6,8 @@
     { "file": "anneal_metal/bad-both-spellings.json", "kind": "anneal_metal", "path": "$.bands[1]", "keyword": "oneOf", "expect": "a band with colour and color" },
     { "file": "anneal_metal/bad-glow-too-bright.json", "kind": "anneal_metal", "path": "$.bands[5].glow", "keyword": "maximum", "expect": "a glow above 1" },
     { "file": "anneal_metal/bad-never-cools.json", "kind": "anneal_metal", "path": "$.air.slow", "keyword": "minimum", "expect": "a piece cold at once" },
-    { "file": "anneal_fire/bad-unknown-key.json", "kind": "anneal_fire", "path": "$.fuel", "keyword": "additionalProperties", "expect": "unknown key \"fuel\"" },
+    { "file": "anneal_fire/bad-unknown-key.json", "kind": "anneal_fire", "path": "$.burns", "keyword": "additionalProperties", "expect": "unknown key \"burns\"" },
+    { "file": "anneal_fire/bad-fuel-worth-nothing.json", "kind": "anneal_fire", "path": "$.fuel", "keyword": "minimum", "expect": "fuel that never burns" },
     { "file": "anneal_fire/bad-no-soak.json", "kind": "anneal_fire", "path": "$", "keyword": "required", "expect": "missing required key \"soak\"" },
     { "file": "anneal_fire/bad-stroke-in-parts.json", "kind": "anneal_fire", "path": "$.stroke", "keyword": "type", "expect": "a stroke of half a tick" },
     { "file": "anneal_work/bad-unknown-key.json", "kind": "anneal_work", "path": "$.anvil", "keyword": "additionalProperties", "expect": "unknown key \"anvil\"" },
@@ -23,7 +24,22 @@
     { "file": "anneal_bath/bad-hardens-nothing.json", "kind": "anneal_bath", "path": "$.hardness", "keyword": "minimum", "expect": "a bath no piece comes out of hard" },
     { "file": "anneal_metal/bad-temper-never-gone.json", "kind": "anneal_metal", "path": "$.temper", "keyword": "required", "expect": "a temper with no end" },
     { "file": "anneal_metal/bad-temper-both-spellings.json", "kind": "anneal_metal", "path": "$.temper", "keyword": "oneOf", "expect": "a temper with colours and colors" },
+    { "file": "anneal_metal/bad-best-of-poor-only.json", "kind": "anneal_metal", "path": "$.best", "keyword": "required", "expect": "a best that never says what pure metal gives" },
+    { "file": "anneal_metal/bad-best-above-one.json", "kind": "anneal_metal", "path": "$.best.pure", "keyword": "maximum", "expect": "better than faultless" },
     { "file": "anneal_fire/bad-beside-no-soak.json", "kind": "anneal_fire", "path": "$.beside", "keyword": "required", "expect": "a place by the fire that never says how slowly" },
-    { "file": "anneal_work/bad-quench-above-one.json", "kind": "anneal_work", "path": "$.quench.soft", "keyword": "maximum", "expect": "softness that costs more than everything" }
+    { "file": "anneal_work/bad-quench-above-one.json", "kind": "anneal_work", "path": "$.quench.soft", "keyword": "maximum", "expect": "softness that costs more than everything" },
+    { "file": "anneal_bloomery/bad-unknown-key.json", "kind": "anneal_bloomery", "path": "$.ore", "keyword": "additionalProperties", "expect": "unknown key \"ore\"" },
+    { "file": "anneal_bloomery/bad-no-layers.json", "kind": "anneal_bloomery", "path": "$.layers", "keyword": "minimum", "expect": "a furnace that holds nothing" },
+    { "file": "anneal_bloomery/bad-never-rests.json", "kind": "anneal_bloomery", "path": "$", "keyword": "required", "expect": "a furnace that never says when it rests" },
+    { "file": "anneal_bloomery/bad-fuel-worth-nothing.json", "kind": "anneal_bloomery", "path": "$.fuel", "keyword": "minimum", "expect": "fuel that never burns" },
+    { "file": "anneal_charge/bad-unknown-key.json", "kind": "anneal_charge", "path": "$.fuel", "keyword": "additionalProperties", "expect": "unknown key \"fuel\"" },
+    { "file": "anneal_charge/bad-ore-by-name.json", "kind": "anneal_charge", "path": "$.ore", "keyword": "pattern", "expect": "an ore that is no ID and no tag" },
+    { "file": "anneal_charge/bad-forms-at-once.json", "kind": "anneal_charge", "path": "$.forms", "keyword": "minimum", "expect": "metal that forms with no fire" },
+    { "file": "anneal_charge/bad-loss-not-told.json", "kind": "anneal_charge", "path": "$.burn", "keyword": "required", "expect": "a limit with no warning before it" },
+    { "file": "anneal_charge/bad-result-of-air.json", "kind": "anneal_charge", "path": "$.result.item", "keyword": "not", "expect": "a layer that gives nothing" },
+    { "file": "anneal_fuel/bad-unknown-key.json", "kind": "anneal_fuel", "path": "$.burns", "keyword": "additionalProperties", "expect": "unknown key \"burns\"" },
+    { "file": "anneal_fuel/bad-fuel-by-name.json", "kind": "anneal_fuel", "path": "$.fuel", "keyword": "pattern", "expect": "a fuel that is no ID and no tag" },
+    { "file": "anneal_fuel/bad-steadier-than-still.json", "kind": "anneal_fuel", "path": "$.drift", "keyword": "minimum", "expect": "a flame steadier than one that stands still" },
+    { "file": "anneal_fuel/bad-says-nothing.json", "kind": "anneal_fuel", "path": "$", "keyword": "required", "expect": "a fuel file that never says how steady it burns" }
   ]
 }

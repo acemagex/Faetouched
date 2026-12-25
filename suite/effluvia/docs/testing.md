@@ -66,14 +66,14 @@ depends_on:
 | `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
 | `data` | A reload reads the test files again, and each wrong one is left out for the right reasons; read as a client reads them, they say the same, and a gas with another mod's cloud is not shown |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
-| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, without gas and with what the command puts at 36 spots of a glass box |
+| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, KubeJS's included, without gas and with what the command puts at 36 spots of a glass box. Compare the means: a gas rests every other tick, so the middle tick can be a quiet one. The quarters show how fast a cloud comes to rest |
 | `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart. Both clouds keep their value |
 
 A run with C2ME always fails two of the server's own checks: its client mixins ask for client classes on a server, and it lists its nested mods. `suite-rows.js` says so and judges the run by its rows.
 
 `save` does not write a table while C2ME's worker is saving that chunk, so it is no proof of thread safety. The rules in [Architecture](architecture.md) are what keeps that safe.
 
-**No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes. Nor does one show a player's client (the collector's screen, clicks as a client sends them, the line above the hotbar), a mask in a Curios slot, Jade's lines and EMI's pages on screen, or gas in the pack.
+**No row or trace shows** a crop in light under 9 or a cold biome. A thunderstorm and a warm biome are shown only [in the pack](#in-the-pack). Nor does one show a player's client (the collector's screen, clicks as a client sends them, the line above the hotbar), a mask in a Curios slot, Jade's lines or EMI's pages on screen.
 
 ## The Test Rig
 
