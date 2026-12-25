@@ -9,7 +9,7 @@ covers:
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.15.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.26.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.16.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.26.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 
