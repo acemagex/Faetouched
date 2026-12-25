@@ -5,6 +5,9 @@ import static dev.acemagex.effluvia.test.TestCommand.require;
 import dev.acemagex.effluvia.data.DefinitionReader;
 import dev.acemagex.effluvia.data.Definitions;
 import dev.acemagex.effluvia.world.GasData;
+import dev.acemagex.effluvia.world.SharedData;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
@@ -18,6 +21,7 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 /**
  * The test gases in the jar's folder {@code effluvia_test/}, added as server data only under {@code -Deffluvia.test=true}, and
  * the row that reads them. The files named {@code bad_}, {@code wrong_way} and {@code into_air} are wrong on purpose.
+ * {@code foreign} is right, and has a block for its cloud that Effluvia did not make.
  */
 final class TestData {
 
@@ -56,6 +60,15 @@ final class TestData {
             final List<String> told = l.refused().getOrDefault(file.replace(" ", " effluvia_test:"), List.of());
             faults.forEach(f -> require(told.stream().anyMatch(t -> t.startsWith(f)), file + " should say \"" + f + "\", and says " + told));
         });
+        final ByteBuf sent = Unpooled.buffer();
+        SharedData.CODEC.encode(sent, GasData.text());
+        final String got = SharedData.CODEC.decode(sent);
+        require(SharedData.read(got).equals(d), "a client would not read what the server has");
+        // As beside a script that runs its own clouds: the file is good, and nothing here moves its gas.
+        require(d.gasIndex("effluvia_test:foreign") >= 0, "the gas with another mod's cloud is not loaded: " + l.refused());
+        final Definitions shown = SharedData.shown(got);
+        require(shown.gasIndex("effluvia_test:foreign") < 0, "a client would show a gas that Effluvia does not run");
+        require(shown.gases().size() == d.gases().size() - 1, "a client would show " + shown.gases().size() + " of " + d.gases().size() + " gases");
         return d.gases().size() + " gases and " + d.reactions().size() + " reactions, " + l.refused().size() + " files left out";
     }
 }

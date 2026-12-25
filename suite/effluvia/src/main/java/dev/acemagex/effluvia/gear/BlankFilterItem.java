@@ -71,7 +71,7 @@ public final class BlankFilterItem extends Item {
         final GasLevel gas = GasService.INSTANCE.of(player.serverLevel());
         final Vec3 eye = player.getEyePosition();
         final Vec3 look = player.getLookAngle();
-        final Sight sight = Sight.along(gas, new double[] {eye.x, eye.y, eye.z}, new double[] {look.x, look.y, look.z}, player.blockInteractionRange());
+        final Sight sight = Sight.along(gas::cellAt, new double[] {eye.x, eye.y, eye.z}, new double[] {look.x, look.y, look.z}, player.blockInteractionRange());
         if (sight == null || gas.take(sight.x(), sight.y(), sight.z(), 1, player.serverLevel().getGameTime()) == 0) {
             return false;
         }

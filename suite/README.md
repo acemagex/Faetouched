@@ -21,7 +21,7 @@ A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9
 | [Helve](helve/README.md) | `helve` | `0.5.0` | Heddle | [helve/docs/](helve/docs/index.md) | Being built, and not used by any mod yet. Working things by hand: sockets, captions, controls and pages that live in the world, with no menu. |
 | [Anneal](anneal/README.md) | `anneal` | `0.1.0` | Heddle, Stint (opt: Qualia) | [anneal/docs/](anneal/docs/index.md) | Smithing by colour: a hot piece that keeps its own heat, worked by hand at the forge hearth and the smith's anvil. One test blade |
 | [Pollard](pollard/README.md) | `pollard` | `0.1.0` | Heddle, Dynamic Trees | [pollard/docs/](pollard/docs/index.md) | Being built: a Dynamic Trees tree as a target, the lean of each tree, and an outcome that fells it one of four ways, breaking the branches it falls on. The felling by hand is not built. |
-| [Nock](nock/README.md) | `nock` | `0.0.1` | Heddle | [nock/docs/](nock/docs/index.md) | Empty shell. Bow making by hand, from the stave to the strung bow. |
+| [Nock](nock/README.md) | `nock` | `0.1.0` | Heddle | [nock/docs/](nock/docs/index.md) | Being built. Bow making by hand: a rough bow drawn on a tillering stick, its bend read by eye and evened with a knife |
 | [Cotter](cotter/README.md) | `cotter` | `0.0.1` | Heddle | [cotter/docs/](cotter/docs/index.md) | Empty shell. Compatibility between the suite and Create. |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
@@ -39,6 +39,7 @@ node tools/suite.js mutants           # Prove every build rule bites against del
 node tools/suite.js server --bare     # Load every mod on a bare dedicated server with only required deps
 node tools/suite.js server            # Load beside pack mods on the headless test server
 node tools/suite.js world-faults [--mod <id>] [--only <prefix>]   # Verify Rule 8 world-fault rows catch injected faults
+node tools/suite-rows.js <mod> [--with <mod>] [--list <file>]     # All of one mod's server rows on a bare server, and those after a restart
 node tools/suite.js staves [--data <dir>]                         # Run Cantrip's random-loadout balance audit
 node tools/suite.js install           # Install stamped jars to main minecraft/mods/ and refresh modlist/mod-meta
 node tools/suite.js remove            # Recycle suite jars from main minecraft/mods/
