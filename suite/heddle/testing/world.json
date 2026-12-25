@@ -11,5 +11,6 @@
   {"id":"text","watches":["heddle/text"],"cmd":"heddle test row text","waitFor":"\\[heddle-test\\] text ok","failOn":"\\[heddle-test\\] text FAIL","timeoutMin":2},
   {"id":"stroke-crossing","watches":["heddle/stroke-crossing"],"cmd":"heddle test row stroke-crossing","waitFor":"\\[heddle-test\\] stroke-crossing ok","failOn":"\\[heddle-test\\] stroke-crossing FAIL","timeoutMin":2},
   {"id":"stroke-refused","watches":["heddle/stroke-refused"],"cmd":"heddle test row stroke-refused","waitFor":"\\[heddle-test\\] stroke-refused ok","failOn":"\\[heddle-test\\] stroke-refused FAIL","timeoutMin":2},
+  {"id":"stroke-late","watches":["heddle/stroke-late"],"cmd":"heddle test row stroke-late","waitFor":"\\[heddle-test\\] stroke-late ok","failOn":"\\[heddle-test\\] stroke-late FAIL","timeoutMin":2},
   {"id":"hold-restart-before","cmd":"heddle test row hold-restart-before","waitFor":"\\[heddle-test\\] hold-restart-before ok","failOn":"\\[heddle-test\\] hold-restart-before FAIL","timeoutMin":6}
 ]

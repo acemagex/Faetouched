@@ -434,17 +434,20 @@ final class Picker implements Picks {
         final Target t = pressable[b];
         if (t == null) return;
         if (button == PickButton.ATTACK && mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK && timed.claims(bh)) return;   // the beat first
-        e.setCanceled(true);
-        e.setSwingHand(button == PickButton.ATTACK);
-        if (button == PickButton.ATTACK && mc.gameMode != null && mc.gameMode.isDestroying()) mc.gameMode.stopDestroyBlock();
-        press(t, button);
+        press(t, button, () -> {
+            e.setCanceled(true);
+            e.setSwingHand(button == PickButton.ATTACK);
+            if (button == PickButton.ATTACK && mc.gameMode != null && mc.gameMode.isDestroying()) mc.gameMode.stopDestroyBlock();
+        });
     }
 
-    /** A fresh press a volume took: the key is its own until it comes up, and a hold volume's stroke begins. */
-    void press(final Target t, final PickButton button) {
-        taken[button.ordinal()] = true;
+    /** A fresh press a volume took: {@code take} keeps it from the game, the key is the volume's own until it comes up, and a hold volume's stroke begins. */
+    void press(final Target t, final PickButton button, final Runnable take) {
         final long now = System.nanoTime();
         final PickSample first = sample(t, 0);
+        if (first.at().isEmpty()) return;   // no report can carry its point, and the server takes no press without one (0.26.3): the click stays the game's
+        take.run();
+        taken[button.ordinal()] = true;
         final int number = ++strokes;
         if (t.input.mode() == PickMode.HOLD) {
             endStroke(PickPhase.CANCEL);   // one held with the other button, if any: two are never open at once
