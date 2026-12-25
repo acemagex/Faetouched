@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.cantrip.data.Definitions;
+import dev.acemagex.cantrip.data.Defs;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -412,6 +413,16 @@ class PlayableRulesTest {
         });
         f.h.run(41);
         assertEquals(2, f.count(Model.EventKind.CHARGES), "both recharged in the one tick");
+    }
+
+    @Test
+    void aRechargeHeldByCombatGoesOnWhenAReloadLetsItRunInCombat() {
+        final ChargeBook b = new ChargeBook();
+        b.spend(rl("slow"), 0, Optional.of(new Defs.TimeAvenue(40, 1, false)), true, 100);
+        b.tick(rl("slow"), 4, Optional.of(new Defs.TimeAvenue(40, 1, false)), true, 101);
+        assertEquals(3, b.current(rl("slow"), 4), "held while the fight lasts");
+        for (long now = 102; now <= 200; now++) b.tick(rl("slow"), 4, Optional.of(new Defs.TimeAvenue(40, 1, true)), true, now);
+        assertEquals(4, b.current(rl("slow"), 4), "the file now says it goes on in a fight");
     }
 
     // ---- N4: what the core is told of statuses --------------------------------------------------------------------------------------
