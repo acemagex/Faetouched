@@ -195,6 +195,11 @@ public final class BloomeryEntity extends BlockEntity implements Clearable, Lift
         return !ore.isEmpty() || burn == null && charge != null && !charge.over();
     }
 
+    /** Whether the fuel is all there is to lift out. */
+    boolean onlyFuel() {
+        return pieces.isEmpty() && burn == null && charge == null && ore.isEmpty();
+    }
+
     /** What machines reach: fuel in, and what a fuel leaves behind out. */
     public IItemHandler machines() {
         return machines;

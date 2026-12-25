@@ -102,9 +102,9 @@ The author's own files replace these stand-ins. Paths are under `suite/anneal/sr
 | `models/block/bloomery.json` | The game's blast furnace |
 | `models/block/bloomery_lit.json` | The game's blast furnace, lit |
 | `models/item/half_smelted_charge.json` | The raw iron's picture |
-| `models/item/raw_lump.json` | The netherite scrap's picture. Also what the hot lump looks like; keep it pale, since the colour is laid over it |
+| `models/item/raw_lump.json` | The sugar's picture. Also what the hot lump looks like; keep it as pale as this, since the colour is laid over it: on a dark one yellow is brown and white looks cold |
 
-The heap on top is drawn by code from the game's `minecraft:raw_iron_block` (`BloomeryRenderer`). New textures go in `textures/block/` and `textures/item/` under the same names. Sounds: add the file under `sounds/`, then name it in `sounds.json` in place of the game's own sound.
+The heap on top is drawn by code from the game's `minecraft:raw_iron_block` (`BloomeryRenderer`). Near white heat it goes over to white by itself (`Metal.whiteness`), since white laid over a picture leaves it as it is, and it would look like cold ore. New textures go in `textures/block/` and `textures/item/` under the same names. Sounds: add the file under `sounds/`, then name it in `sounds.json` in place of the game's own sound.
 
 | File | Heard when | Stands in now |
 |---|---|---|
@@ -112,5 +112,6 @@ The heap on top is drawn by code from the game's `minecraft:raw_iron_block` (`Bl
 | `sounds/bloomery_sinks.ogg` | A layer is done | `minecraft:block.gravel.break`, low |
 | `sounds/bloomery_ready.ogg` | The pieces are ready | `minecraft:block.bell.use`, low |
 | `sounds/bloomery_lit.ogg` | It is lit | `minecraft:item.flintandsteel.use` |
+| `sounds/fuel.ogg` | Fuel goes into a fire, or comes out | `minecraft:block.gravel.place` |
 
-The bellows, the sparks, the note of the colour, the lost layer and laying in share the other stations' sounds ([architecture.md](architecture.md#art-and-sound-files)).
+The bellows, the sparks, the note of the colour, the lost layer and laying in ore share the other stations' sounds ([architecture.md](architecture.md#art-and-sound-files)).

@@ -301,7 +301,7 @@ final class BloomRows {
                     s.anvil().lay(AnnealItems.piece(new PieceState(LUMP, new Piece(1080, s.level.getGameTime(), 100, 1, false, 5, 3, Piece.UNTOLD, Quenched.NEVER))));
                     s.later(8, () -> {
                         s.attack(p, s.anvilPos());
-                        s.check(p.last.equals("anneal.strike.goes_on") && p.dangers.equals(List.of("anneal.danger.spent.short", "anneal.danger.cracking.short")),
+                        s.check(p.last.equals("anneal.strike.goes_on.cut") && p.dangers.equals(List.of("anneal.danger.spent.short", "anneal.danger.cracking.short")),
                                 "in danger twice over, the smith read " + p.last + " and " + p.dangers);
                         s.ok("");
                     });
