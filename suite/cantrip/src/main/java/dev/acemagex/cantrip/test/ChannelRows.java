@@ -38,6 +38,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** Spells that are held (the sketch of 0.5.0, section 7): S7 winds up for 30 ticks, S8 streams for 60, again every 10. */
 public final class ChannelRows {
@@ -59,6 +60,7 @@ public final class ChannelRows {
         rows.put("channel-windup-no-place", ChannelRows::windupNoPlace);
         rows.put("channel-stream", ChannelRows::stream);
         rows.put("channel-stream-early", ChannelRows::streamEarly);
+        rows.put("channel-stream-no-place", ChannelRows::streamNoPlace);
         rows.put("channel-outranked", ChannelRows::outranked);
         rows.put("channel-refused", ChannelRows::refused);
         rows.put("channel-hand", ChannelRows::hand);
@@ -161,6 +163,28 @@ public final class ChannelRows {
         }).then(33, () -> {
             r.equal(List.of(Answer.CHANNEL, Answer.NO_PLACE), answers(s), "wound up at the sky");
             r.equal(0, spent(r, p, "s7"), "charges spent");
+        });
+    }
+
+    /** A stream pays as it opens: one that needs a surface and has none under the look is refused before that. */
+    private static void streamNoPlace(final Row r) {
+        final StandIn s = r.player("streamsky");
+        final ServerPlayer p = s.player;
+        final String spell = "cantrip_rows:burst_stream";
+        r.then(5, () -> {
+            give(r, p, data(spell));
+            WorldRows.look(p, p.getEyePosition().add(0, 20, 0.5));
+            s.all();
+            press(p, 1);
+            r.equal(List.of(Answer.NO_PLACE), answers(s), "a stream opened at the sky");
+            r.equal(0, spent(r, p, spell), "charges spent on it");
+            r.check(!held(p), "it is held though it was refused");
+            WorldRows.look(p, Vec3.atBottomCenterOf(r.floor.offset(0, 1, 5)));
+        }).then(2, () -> {
+            press(p, 1);
+            r.equal(List.of(Answer.CHANNEL), answers(s), "a control: opened at the floor");
+            r.equal(1, spent(r, p, spell), "a control: charges spent");
+            r.check(held(p), "a control: it is not held");
         });
     }
 

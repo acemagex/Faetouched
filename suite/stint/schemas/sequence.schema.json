@@ -32,6 +32,18 @@
         }
       }
     },
+    "results": {
+      "type": "array", "minItems": 1, "maxItems": 8,
+      "description": "Since Stint 0.14.0: stacks a completed stint gives, after the yield's outcomes ran over them and Heddle's made notice was posted. Refused beside finish.",
+      "items": {
+        "type": "object", "required": ["id"], "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "count": { "type": "integer", "minimum": 1, "maximum": 64 },
+          "name": { "$ref": "#/$defs/subject_name", "description": "An outcome with this as its \"subject\" changes this stack alone; without a name it is among the harvest's drops." }
+        }
+      }
+    },
     "hand_off": { "$ref": "#/$defs/id", "description": "The target file every target the harvest hands off is recorded under." },
     "remains": {
       "type": "object",
@@ -104,14 +116,8 @@
         "on_fail": { "enum": ["count_as_missed", "end_with_score", "fail_stint"] },
         "needs": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition" },
         "input": {
-          "type": "object",
-          "required": ["item", "count"],
-          "additionalProperties": false,
-          "properties": {
-            "item": { "type": "string", "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$" },
-            "count": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity" },
-            "returns": { "enum": ["never", "on_complete"] }
-          }
+          "description": "What the step draws from the player as it begins; since Stint 0.14.0 also a list, drawn all at once or not at all. A stint:set_props step takes one.",
+          "anyOf": [ { "$ref": "#/$defs/input" }, { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/input" } } ]
         },
         "ended_by": { "$ref": "#/$defs/step_id", "description": "Since Stint 0.8.0: the next required step; an act on it while this step is open ends this one with what it has, and goes on to that step." },
         "settings": { "type": "object", "description": "The step type's own settings." }
@@ -132,13 +138,25 @@
         { "if": { "properties": { "type": { "const": "stint:carve" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/carve" }, "optional": { "const": false } } } },
         { "if": { "properties": { "type": { "const": "stint:trace" } }, "required": ["type"] },
-          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/trace" }, "optional": { "const": false } } } },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/trace" }, "optional": { "description": "Since 0.16.0 a trace may be optional, where no other step that takes the player's clicks can be open beside it: the loader looks." } } } },
         { "if": { "properties": { "type": { "const": "stint:chisel" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/chisel" }, "optional": { "const": false } } } },
         { "if": { "properties": { "type": { "const": "stint:hammer" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/hammer" }, "optional": { "const": false } } } }
       ]
     },
+    "input": {
+      "type": "object",
+      "required": ["item", "count"],
+      "additionalProperties": false,
+      "properties": {
+        "item": { "type": "string", "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$" },
+        "count": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantity" },
+        "returns": { "enum": ["never", "on_complete"] },
+        "name": { "$ref": "#/$defs/subject_name", "description": "Since Stint 0.14.0: rules read the stack drawn by it (\"subject\": \"<name>\"); of several stacks, the first." }
+      }
+    },
+    "subject_name": { "type": "string", "pattern": "^[a-z0-9_]{1,64}$", "description": "One name each over a sequence's inputs and results (not checked here: the load refuses two)." },
     "step_id": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
     "sound": { "$ref": "#/$defs/id", "description": "A sound event ID." },
     "prop_model": {
@@ -193,7 +211,7 @@
       }
     },
     "recall": {
-      "description": "stint:recall (Stint 0.3.0; suite/stint/docs/data-formats.md): a sequence of flashes on the target, repeated in one attempt. Never optional.",
+      "description": "Deprecated since 0.14.0, gone in a later version. stint:recall (Stint 0.3.0; suite/stint/docs/data-formats.md): a sequence of flashes on the target, repeated in one attempt. Never optional.",
       "type": "object",
       "required": ["length"],
       "additionalProperties": false,
@@ -397,6 +415,13 @@
         "path": { "$ref": "#/$defs/line_path" },
         "tolerance": { "type": "number", "minimum": 0.01, "maximum": 1, "description": "Blocks: a sample farther than this from every path is off it (default 0.06)." },
         "complete": { "type": "number", "minimum": 0.1, "maximum": 1, "description": "The share of the paths' length to cover (default 0.95)." },
+        "stroke": {
+          "type": "object",
+          "required": ["within"],
+          "additionalProperties": false,
+          "properties": { "within": { "type": "integer", "minimum": 1, "maximum": 1200, "description": "The server's ticks from the press to the end of the stroke." } },
+          "description": "0.16.0: the first stroke is the only one, and passes the step with what it covered, however it ends. Absent, as many strokes as the player likes."
+        },
         "look": {
           "type": "object",
           "additionalProperties": false,

@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "stacking": "refresh",
+  "duration": 20,
+  "show": {
+    "on_start": {
+      "type": "if",
+      "condition": {
+        "type": "predicate",
+        "predicate": {
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "type": "#cantrip_rows:named_only_here"
+          }
+        }
+      },
+      "then": {
+        "type": "cantrip:give_status",
+        "status": "cantrip_test:honed"
+      }
+    }
+  }
+}

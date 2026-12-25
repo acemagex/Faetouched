@@ -254,6 +254,7 @@ public final class Checker {
                 }
                 final String gives = String.valueOf(t.get("gives"));
                 final String is = gives.equals("rule") ? (f.get("condition") != null ? "yesno" : "number") : gives;
+                if (gives.equals("rule") && (f.get("condition") == null) == (f.get("quantity") == null)) err("facts." + n, "a rule needs one of the two: \"condition\" (it gives a yes or no) or \"quantity\" (it gives a number)");
                 if (f.get("quantity") != null && f.get("range") == null) err("facts." + n, "a quantity needs \"range\": [least, most], so that a run at random can vary it");
                 final List<String> values = t.get("values") instanceof List<?> l ? l.stream().map(String::valueOf).toList() : null;
                 final double[] range = range(f.get("range") != null ? f.get("range") : t.get("range"));
@@ -350,7 +351,7 @@ public final class Checker {
                     case "clip" -> {
                         if (!tree.body.clips.containsKey(String.valueOf(v))) err(where + "." + k, bodyName + " has no clip \"" + v + "\"" + near(String.valueOf(v), tree.body.clips.keySet()));
                     }
-                    case "mark" -> mark(where + "." + k, String.valueOf(v), clip);
+                    case "mark" -> mark(where + "." + k, String.valueOf(v), o.get("clip") instanceof String own ? own : clip);
                     default -> {
                         if (kind.matches(".*(creature|place|crossing).*")) {
                             final String nv = String.valueOf(v);
@@ -489,6 +490,10 @@ public final class Checker {
             for (final String n : all) {
                 final Json.Obj s = obj(states.get(n));
                 keys(s, STATE, n);
+                // what is of another shape would be read as if it were left out
+                for (final String k : List.of("do", "ignores")) if (s.get(k) != null && !(s.get(k) instanceof List<?>)) err(n + "." + k, "must be a list");
+                for (final String k : List.of("while", "set")) if (s.get(k) != null && !(s.get(k) instanceof Json.Obj)) err(n + "." + k, "must be an object of names");
+                for (final String k : List.of("commits", "stays")) if (s.get(k) != null && !(s.get(k) instanceof Boolean)) err(n + "." + k, "must be true or false");
                 if (!STATE_NAME.matcher(n).matches()) err(n, "a state's name is lower-case words joined by dots");
                 if (Tree.parent(n) != null && !all.contains(Tree.parent(n))) err(n, "lies inside \"" + Tree.parent(n) + "\", which is not written");
                 if (!(s.get("says") instanceof String says) || says.isEmpty()) err(n, "needs \"says\": one line in plain words");
@@ -611,6 +616,9 @@ public final class Checker {
                     else for (final Object w : l) if (!values.contains(String.valueOf(w))) err(at, "there is no way of going \"" + w + "\"" + near(String.valueOf(w), values));
                 }
                 case "number" -> read(at, v, "number");
+                case "yesno" -> {
+                    if (!(v instanceof Boolean)) err(at, "must be true or false");
+                }
                 case "clip" -> {
                     if (!tree.body.clips.containsKey(String.valueOf(v))) err(at, bodyName + " has no clip \"" + v + "\"" + near(String.valueOf(v), tree.body.clips.keySet()));
                 }
@@ -757,6 +765,7 @@ public final class Checker {
             }
             // come to, from the start
             final Set<String> reached = new HashSet<>();
+            final Set<String> begun = new HashSet<>();
             final List<String> todo = new ArrayList<>();
             todo.add(tree.start);
             for (final Tree.Door d : tree.anytime) todo.addAll(d.targets());
@@ -769,7 +778,7 @@ public final class Checker {
                     if (c.then != null) for (final Tree.Door d : c.then) todo.addAll(d.targets());
                     if (c.otherwise != null) todo.add(c.otherwise);
                 }
-                if (s(n).start != null) for (final Tree.Door d : s(n).start) todo.addAll(d.targets());
+                if (s(n).start != null && begun.add(n)) for (final Tree.Door d : s(n).start) todo.addAll(d.targets());
             }
             for (final String n : all) if (!reached.contains(n)) err(n, "nothing leads here");
         }

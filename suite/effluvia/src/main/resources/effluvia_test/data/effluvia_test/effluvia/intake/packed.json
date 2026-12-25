@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "gas": "effluvia_test:rising",
+  "block": "minecraft:packed_ice",
+  "every": 10
+}

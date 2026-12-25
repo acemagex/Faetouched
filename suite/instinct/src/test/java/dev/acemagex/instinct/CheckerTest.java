@@ -1,12 +1,14 @@
 package dev.acemagex.instinct;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.instinct.core.Checker;
 import dev.acemagex.instinct.core.json.Json;
 import dev.acemagex.instinct.tool.Load;
 import dev.acemagex.instinct.tool.Wild;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -114,6 +116,15 @@ class CheckerTest {
             st(t, "hunt.leap").remove("then");
         }, "hunt\\.leap: is a move \\(\"commits\"\\) that stays");
         fault("a key with no place in a number", t -> ((Json.Obj) ((Json.Obj) t.get("numbers")).get("gore_range")).put("vaule", 5.0), "numbers\\.gore_range: there is no \"vaule\" here: did you mean \"value\"");
+        fault("a rule that is neither asked nor counted", t -> ((Json.Obj) t.get("facts")).put("wet", o("{\"type\": \"rule\"}")), "facts\\.wet: a rule needs one of the two: \"condition\"");
+        fault("a rule both asked and counted", t -> ((Json.Obj) t.get("facts")).put("wet", o("{\"type\": \"rule\", \"condition\": {\"type\": \"chance\"}, \"quantity\": {\"type\": \"health\"}, \"range\": [0, 10]}")), "facts\\.wet: a rule needs one of the two: \"condition\"");
+        fault("a task that is not in a list", t -> st(t, "hunt").put("do", list(st(t, "hunt"), "do").get(0)), "hunt\\.do: must be a list");
+        fault("what it ignores, not in a list", t -> st(t, "hunt.leap").put("ignores", "calm"), "hunt\\.leap\\.ignores: must be a list");
+        fault("what holds, not by name", t -> st(t, "calm").put("while", "still"), "calm\\.while: must be an object of names");
+        fault("what is set, not by name", t -> st(t, "calm").put("set", new ArrayList<>(List.of("searched"))), "calm\\.set: must be an object of names");
+        fault("a yes in quotes", t -> st(t, "gore").put("commits", "true"), "gore\\.commits: must be true or false");
+        fault("a no in quotes that would count as yes", t -> ((Json.Obj) st(t, "calm").get("while")).put("untouchable", "false"), "calm\\.while\\.untouchable: must be true or false");
+        fault("a mark of another task's clip", t -> list(st(t, "gore"), "do").add(o("{\"type\": \"play\", \"clip\": \"land_feet\", \"from\": \"hook\"}")), "gore\\.do\\[3\\]\\.from: the clip \"land_feet\" has no mark \"hook\"");
     }
 
     @TestFactory
@@ -131,6 +142,15 @@ class CheckerTest {
             }));
         }
         return out;
+    }
+
+    /** The checker follows every "start" to learn what can be come to: round and round here, and the server with it. */
+    @Test
+    void refusedAStateThatBeginsInItself() {
+        final Json.Obj t = Creatures.raw("leshy.tree.json");
+        st(t, "calm").put("start", "calm");
+        final Checker.Result r = assertTimeoutPreemptively(Duration.ofSeconds(20), () -> Creatures.check("leshy.tree.json", t));
+        assertTrue(r.errors().contains("calm.start[1]: \"start\" must lead to a state directly inside calm, and calm is not"), r.errors().toString());
     }
 
     @Test
