@@ -197,6 +197,12 @@ public final class Minds {
             }
 
             @Override
+            public String leader(final Entity creature) {
+                final Life life = of(creature);
+                return life == null || life.member == null ? null : life.member.leader();
+            }
+
+            @Override
             public boolean boxed(final Entity e) {
                 return e.hasData(looks) && e.getData(looks).high > 0;
             }

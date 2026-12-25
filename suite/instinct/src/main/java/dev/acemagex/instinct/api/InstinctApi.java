@@ -47,6 +47,12 @@ public final class InstinctApi {
         return hands().clip(creature);
     }
 
+    /** The UUID of whoever it follows in its group; null for one that leads or is in none, and once its leader is dead. */
+    @Nullable
+    public static String leader(final Entity creature) {
+        return hands().leader(creature);
+    }
+
     /** Whether its state gives it a box of its own now. */
     public static boolean boxed(final Entity creature) {
         return hands().boxed(creature);
@@ -143,6 +149,9 @@ public final class InstinctApi {
         void call(Entity creature, @Nullable LivingEntity who);
 
         String clip(Entity creature);
+
+        @Nullable
+        String leader(Entity creature);
 
         boolean boxed(Entity creature);
 

@@ -956,6 +956,31 @@ class GroupTest {
         assertEquals("scatter", p.part(id(2)).name());
     }
 
+    /** One they hunted beside dies, and none of their own: they fall apart all the same, once. */
+    @Test
+    void aPackFallsApartWithAnothersLeader() {
+        final Turns t = new Turns(() -> 0);
+        final Pack p = new Pack(group(), t, () -> 0, 7);
+        for (int i = 1; i <= 3; i++) p.join(id(i), HOUND, new Pack.Spot(i, 0));
+        p.look(prey(0, 0), OPEN);
+        p.wish(id(2), "bite", List.of(), 3);
+        t.tick(7);
+        assertTrue(t.mine(id(2)));
+        p.fall();
+        assertEquals(0, p.lost());
+        assertNull(p.leader());
+        assertFalse(t.mine(id(2)));
+        assertEquals(List.of("lost", "lost", "lost"), p.calls().stream().map(Pack.Call::name).toList());
+        p.look(prey(0, 0), OPEN);
+        for (int i = 1; i <= 3; i++) assertEquals("scatter", p.part(id(i)).name());
+        p.tick(57);
+        p.fall();
+        assertEquals(50, p.lost(), "it does not scatter anew");
+        assertEquals(List.of(), p.calls());
+        p.join(id(4), HOUND, new Pack.Spot(4, 0));
+        assertNull(p.leader(), "nobody leads it any more");
+    }
+
     @Test
     void anotherHuntIsCalledAnew() {
         final Turns t = new Turns(() -> 0);
