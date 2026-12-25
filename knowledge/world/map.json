@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 345,
-  "total_kb": 2239.3,
+  "total_kb": 2240.1,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1189,16 +1189,17 @@
     "knowledge/gameplay/materials/metals-and-ores.md": {
       "id": "knowledge/gameplay/materials/metals-and-ores.md",
       "title": "Metals, Ores & Live Veins",
-      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
+      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8420,
-      "kb": 8.2,
+      "bytes": 8708,
+      "kb": 8.5,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_metals.js",
         "minecraft/kubejs/server_scripts/faetouched_metals.js",
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js",
         "minecraft/kubejs/startup_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_ore_excavation.js",
@@ -1460,10 +1461,12 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 3811,
-      "kb": 3.7,
+      "bytes": 3927,
+      "kb": 3.8,
       "depth": 2,
-      "covers": [],
+      "covers": [
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js"
+      ],
       "depends_on": [
         "knowledge/gameplay/materials/metals-and-ores.md",
         "suite/qualia/docs/recipes.md"
@@ -2906,8 +2909,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 12622,
-      "kb": 12.3,
+      "bytes": 12736,
+      "kb": 12.4,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2930,8 +2933,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8073,
-      "kb": 7.9,
+      "bytes": 8405,
+      "kb": 8.2,
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
