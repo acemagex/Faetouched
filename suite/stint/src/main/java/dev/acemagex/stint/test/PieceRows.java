@@ -63,7 +63,7 @@ final class PieceRows {
     private static final WorkpiecesImpl PIECES = WorkpiecesImpl.INSTANCE;
     private static final Component NAME = Component.literal("the piece's own log");
     private static final List<String> ROWS = List.of("piece-place", "piece-take", "piece-break", "piece-explode", "piece-used", "piece-lift", "piece-gone", "piece-moved");
-    /** The place of {@code piece-lift}, the two after it beside it: 33 to 44 are the crafts', 42, 43 and 47 the ear's. */
+    /** The place of {@code piece-lift}, the two after it beside it: 33 to 45 are the crafts', 42, 43 and 47 the ear's. */
     private static final int LIFT_SLOT = 44;
     private static boolean cancelBreaking;
     private static boolean cancelPlacing;

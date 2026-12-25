@@ -246,7 +246,8 @@ class RecorderTest {
         final long whose = found.stream().flatMap(l -> l.split.pieces().stream()).filter(p -> p.why() == Why.WORKING && "testmod".equals(p.mod())).mapToLong(Split.Piece::time).sum();
         assertTrue(2 * whose >= extra(found), "the looks name " + 100 * whose / extra(found) + "%");
         assertEquals(0, recorder.diary().hitches(Beat.Kind.PICTURE), "none of them is a standstill");
-        assertTrue(seconds.size() >= 1 && seconds.stream().mapToInt(Pace.Second::pictures).sum() > 200, seconds.toString());
+        // All of it takes two seconds, a little less where a wait of 5 ms is no longer than that: then only one of them is full.
+        assertTrue(seconds.size() >= 1 && seconds.stream().mapToInt(Pace.Second::pictures).sum() > 100 * seconds.size(), seconds.toString());
     }
 
     @Test
