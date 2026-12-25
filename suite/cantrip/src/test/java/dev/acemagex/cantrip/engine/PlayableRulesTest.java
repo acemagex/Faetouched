@@ -34,12 +34,27 @@ class PlayableRulesTest {
                 + "'recharge':'cantrip_test:workhorse','cast':{'piece':'burst','radius':0.5,'on_hit':[" + onHit + "]}}");
     }
 
+    private static String lies(final String piece) {
+        return "{'piece':'" + piece + "','radius':1,'duration':40,'pulse':20,'each_pulse':[{'piece':'damage','element':'cantrip:fire','amount':1}],"
+                + "'on_end':[{'piece':'burst','radius':1,'on_hit':[{'piece':'damage','element':'cantrip:fire','amount':7}]}]}";
+    }
+
+    private static String aimed(final String piece) {
+        return q("{'format':1,'tags':[],'stats':{'range':30,'max_charges':9,'recovery':0},'recharge':'cantrip_test:heavy','cast':" + lies(piece) + "}");
+    }
+
     private static final Definitions DEFS = EngineRulesTest.with(
             "spell", "cantrip_test:f10", spell("", "", "{'piece':'damage','element':'cantrip:fire','amount':10}"),
             "spell", "cantrip_test:shove", spell("'cantrip:fire','cantrip:ice'", ",'damage':2,'knockback':1.5", "{'piece':'damage','from':'caster'}"),
             "spell", "cantrip_test:pull", spell("", "", "{'piece':'damage','element':'cantrip:fire','amount':1,'knockback':-0.5}"),
             "spell", "cantrip_test:windy", q("{'format':1,'tags':['cantrip:fire'],'damage_types':['cantrip:fire'],'stats':{'damage':1,'range':30,'radius':9,'duration':20,'pulse':20,"
                     + "'max_charges':9,'recovery':0,'knockback':2},'recharge':'cantrip_test:heavy','cast':{'piece':'zone','each_pulse':[{'piece':'damage'}]}}"),
+            "spell", "cantrip_test:both", spell("", "", lies("zone") + "," + lies("pool")),
+            "spell", "cantrip_test:aimed_zone", aimed("zone"),
+            "spell", "cantrip_test:aimed_pool", aimed("pool"),
+            "spell", "cantrip_test:through", q("{'format':1,'tags':[],'stats':{'range':30,'max_charges':9,'recovery':0},'recharge':'cantrip_test:heavy','cast':{'piece':'line','on_hit':["
+                    + "{'piece':'damage','element':'cantrip:fire','amount':1,'knockback':1}," + lies("zone") + "," + lies("pool") + "]}}"),
+            "spell", "cantrip_test:calls", spell("", "", "{'piece':'cast','spell':'cantrip_test:aimed_zone','aim':'nearest_enemy'},{'piece':'cast','spell':'cantrip_test:aimed_pool','aim':'nearest_enemy'}"),
             "spell", "cantrip_test:slow", spell("", ",'cooldown':30", "{'piece':'damage','element':'cantrip:fire','amount':1}"),
             "spell", "cantrip_test:ache", spell("", "", "{'piece':'status','status':'cantrip_test:aching'}"),
             "spell", "cantrip_test:ache_twice", spell("", "", "{'piece':'status','status':'cantrip_test:aching'},{'piece':'status','status':'cantrip_test:aching'}"),
@@ -486,14 +501,74 @@ class PlayableRulesTest {
     void aZoneIsToldWithWhatItTakesToShowIt() {
         final F f = new F("windy");
         f.mob("m", 100);
-        final List<Battle.ZoneMade> made = new ArrayList<>();
-        f.h.battle.onZone(made::add);
+        final List<Battle.AreaMade> made = new ArrayList<>();
+        f.h.battle.onArea(made::add);
         f.cast(0);
         assertEquals(1, made.size());
         assertEquals(new Vec3(5, 0, 0), made.get(0).point());
         assertEquals(9, made.get(0).radius());
         assertEquals(20, made.get(0).duration());
         assertEquals(Optional.of(rl("windy")), made.get(0).spell().map(ResolvedSpell::spell));
+    }
+
+    @Test
+    void aZoneLiesWhereItWasLaidAndAPoolOnTheGroundUnderIt() {
+        // Aimed by a caster, and laid where a burst strikes: at one on the ground, 3 blocks up, and 6, where there is no ground near.
+        for (final String[] of : new String[][] {{"aimed_zone", "aimed_pool"}, {"both"}}) {
+            assertEquals(List.of("ZONE 0.0", "POOL 0.0"), laid(0, of));
+            assertEquals(List.of("ZONE 3.0", "POOL 0.0"), laid(3, of));
+            assertEquals(List.of("ZONE 6.0"), laid(6, of));
+        }
+    }
+
+    /** What the spells lay at a creature so far up, and how high each lies. */
+    private static List<String> laid(final double up, final String... spells) {
+        final F f = new F(spells);
+        f.mob("m", 100).pos = new Vec3(5, up, 0);
+        final List<String> made = new ArrayList<>();
+        f.h.battle.onArea(a -> {
+            assertEquals(new Vec3(5, a.point().y, 0), a.point());
+            made.add(a.kind() + " " + a.point().y);
+        });
+        for (int i = 0; i < spells.length; i++) f.cast(i);
+        return made;
+    }
+
+    @Test
+    void aLineStrikesEachWhereItMeetsThem() {
+        // 30 blocks long, through one at 5 and one at 9: what it lays lies at each of them, and it pushes from there, not from its end.
+        final F f = new F("through");
+        final Harness.Stand near = f.mob("near", 100), far = f.mob("far", 100);
+        far.pos = new Vec3(9, 0, 0);
+        final List<String> made = areas(f);
+        f.cast(0);
+        assertEquals(List.of("ZONE 5.0", "ZONE 9.0", "POOL 5.0", "POOL 9.0"), made);
+        assertEquals(List.of(List.of("1.0 from " + near.pos), List.of("1.0 from " + far.pos)), List.of(near.pushes, far.pushes));
+    }
+
+    @Test
+    void aFreeCastsZoneAndPoolGoToWhomItIsAimedAt() {
+        final F f = new F("calls");
+        f.mob("struck", 100);
+        f.mob("aimed at", 100).pos = new Vec3(9, 0, 0);
+        final List<String> made = areas(f);
+        f.cast(0);
+        assertEquals(List.of("ZONE 9.0", "POOL 9.0"), made);
+    }
+
+    private static List<String> areas(final F f) {
+        final List<String> made = new ArrayList<>();
+        f.h.battle.onArea(a -> made.add(a.kind() + " " + a.point().x));
+        return made;
+    }
+
+    @Test
+    void aZoneAndAPoolOfOneCastEachPulseAndEndByThemselves() {
+        final F f = new F("both");
+        f.mob("m", 100);
+        f.cast(0);
+        f.h.run(40);
+        assertEquals(List.of(1, 1, 1, 1, 7, 7), f.hits.stream().map(Battle.HitReport::landed).sorted().toList(), "two pulses of each, and what each does as it ends");
     }
 
     // ---- N10: versions ----------------------------------------------------------------------------------------------------------------------

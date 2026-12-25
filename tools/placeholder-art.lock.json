@@ -114,5 +114,6 @@
   "minecraft/kubejs/assets/faetouched/textures/item/haft_pickaxe_head.png": "56ea61fa360a513642106118b037c0b015aa15fe",
   "minecraft/kubejs/assets/faetouched/textures/item/haft_axe_head.png": "49929bb76dd2367a09ee98cbe6d4024e293f34f3",
   "minecraft/kubejs/assets/faetouched/textures/item/haft_whetstone.png": "50ec73be626e8e1d8444427d939944c78e3deea8",
-  "minecraft/kubejs/assets/faetouched/textures/item/haft_rag.png": "c355652de4fec7ba3e1f269d2b5db76200f87f9f"
+  "minecraft/kubejs/assets/faetouched/textures/item/haft_rag.png": "c355652de4fec7ba3e1f269d2b5db76200f87f9f",
+  "minecraft/kubejs/assets/faetouched/textures/cantrip/spell/s9.png": "4b920a6b213c59f0442431f25382a1e62b36f3c3"
 }

@@ -90,7 +90,7 @@ public final class World {
                 Services.Policies.DEFAULTS, id -> Cantrip.pieces().get(id), new Rereader(id -> Cantrip.pieces().get(id).orElse(null), READ));
         this.mirror = new StatusMirror(this);
         battle.onStatus(mirror::changed);
-        battle.onZone(arena::show);
+        battle.onArea(arena::show);
         battle.onEvent(x -> {
             behaves.heard(x);
             if (x.kind() == Model.EventKind.BREAK) x.target().flatMap(this::living).ifPresent(b -> Shows.broken(level, Aim.middle(b), x.record(), x.fields().element().orElseThrow()));
@@ -100,7 +100,7 @@ public final class World {
         });
     }
 
-    /** Only of those in this level: a zone whose caster has gone elsewhere finds no staff, and no context to ask for. */
+    /** Only of those in this level: a zone or a pool whose caster has gone elsewhere finds no staff, and no context to ask for. */
     private Optional<dev.acemagex.cantrip.engine.Loadout> loadout(final UUID who) {
         return level.getPlayerByUUID(who) == null ? Optional.empty() : staves.loadout(who);
     }
