@@ -337,24 +337,32 @@ final class Rows {
         final Plot plot = s.plot;
         final Mob[] husk = new Mob[1];
         final StandIn[] p = new StandIn[1];
+        final int[] n = new int[1];
+        // held where it is, each tick, so that the distances and what lies behind it are known: left alone it strolls, and turns round
+        final BooleanSupplier held = () -> {
+            if (!state(husk[0]).equals("rest")) return true;
+            place(plot, husk[0], 16);
+            return ++n[0] >= 6;
+        };
         s.run(() -> {
             husk[0] = plot.put(EntityType.HUSK, 16);
             p[0] = plot.join("crouches", 3);
             p[0].player.setShiftKeyDown(true);
         }).after(5, () -> {
-            // held where it is, so that the distances and what lies behind it are known
             place(plot, husk[0], 16);
             look(plot, p[0], 11);
-        }).after(6, () -> {
+        }).when("six ticks", 20, held, () -> {
             check(p[0].player.isCrouching(), () -> "the stand-in does not crouch");
             check(!husk[0].getType().equals(EntityType.HUSK) || state(husk[0]).equals("rest"), () -> "it sensed one who crouches 5 blocks behind it");
+            n[0] = 0;
             place(plot, husk[0], 16);
             look(plot, p[0], 26);
-        }).after(6, () -> {
+        }).when("six ticks more", 20, held, () -> {
             check(state(husk[0]).equals("rest"), () -> "it sensed one who crouches 10 blocks before it");
+            n[0] = 0;
             place(plot, husk[0], 16);
             look(plot, p[0], 22);
-        }).when("it to sense one who crouches 6 blocks before it", 6, () -> state(husk[0]).startsWith("hunt"), () -> {
+        }).when("six more", 20, held, () -> { }).when("it to sense one who crouches 6 blocks before it", 1, () -> state(husk[0]).startsWith("hunt"), () -> {
             look(plot, p[0], 30);
         }).after(6, () -> {
             check(state(husk[0]).startsWith("hunt"), () -> "it lost one it had, 14 blocks away and crouching");
