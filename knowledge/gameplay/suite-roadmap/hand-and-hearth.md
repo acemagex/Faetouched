@@ -22,7 +22,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page.
+**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page. The mod is not in `reference/modlist.csv` yet, and until it is, `tools/id-check.js` refuses types such as `handandhearth:surface` in the pack's scripts.
 
 ## Capability Boundaries
 

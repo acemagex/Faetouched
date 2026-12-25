@@ -27,6 +27,6 @@ public sealed interface StintStart {
         }
     }
 
-    /** No target file finds this touch: the click is not Stint's. */
+    /** No target file finds this touch, or the one named is not for this workpiece: the click is not Stint's. */
     record NotThis() implements StintStart { }
 }

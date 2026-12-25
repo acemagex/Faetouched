@@ -1811,7 +1811,7 @@
       "summary": "Post-mod-change workflow for regenerating modlist.csv, Prism .pw.toml indexes, registry dumps, mod-meta.json, testpack tiers, source clones, and docs indexes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "tools/modlist.ps1",
@@ -1924,7 +1924,7 @@
       "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2078,7 +2078,7 @@
       "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -3094,7 +3094,7 @@
       "summary": "A NeoForge mod that improves chunk loading and world generation performance (C2ME).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "minecraft/config/c2me.toml"
@@ -3136,7 +3136,7 @@
       "summary": "Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3406,7 +3406,7 @@
       "summary": "Adds flowing streams, rivers and lakes to any terrain.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "minecraft/config/streamsreflowing/**",
@@ -3463,7 +3463,7 @@
       "summary": "Overhauls overworld terrain and adds 95 biomes built from vanilla blocks, through Lithostitched.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "minecraft/config/terralith.json"
@@ -4144,7 +4144,7 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**",
