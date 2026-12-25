@@ -27,11 +27,11 @@ public final class KnackSet {
     private final Map<ResourceLocation, KnackDefinition<?>> knacks;
     private final List<ToolType> toolTypes;
     private final Map<ResourceLocation, ToolType> toolTypesById;
-    private final Map<ResourceLocation, String> refused;
+    private final Map<String, String> refused;
     private final List<String> warnings;
     private final int generation;
 
-    public KnackSet(final Map<ResourceLocation, KnackDefinition<?>> knacks, final List<ToolType> toolTypes, final Map<ResourceLocation, String> refused,
+    public KnackSet(final Map<ResourceLocation, KnackDefinition<?>> knacks, final List<ToolType> toolTypes, final Map<String, String> refused,
             final List<String> warnings) {
         this.knacks = Collections.unmodifiableMap(new TreeMap<>(knacks));
         final List<ToolType> sorted = new ArrayList<>(toolTypes);
@@ -63,8 +63,8 @@ public final class KnackSet {
         return Optional.ofNullable(toolTypesById.get(id));
     }
 
-    /** Each refused file's ID (a knack's or a tool type's) and why. */
-    public Map<ResourceLocation, String> refused() {
+    /** Each refused file, as {@code knack <id>} or {@code tool type <id>} (the two folders may hold one ID each), and why. */
+    public Map<String, String> refused() {
         return refused;
     }
 
