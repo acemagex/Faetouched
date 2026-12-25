@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 110,
   "entries": [
     {
       "id": "draw-in-front",
@@ -206,6 +205,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/choice-matrix.md",
       "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
+    },
+    {
+      "id": "cotter",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Cotter, the Create Compatibility Mod",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/cotter.md",
+      "summary": "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create."
     },
     {
       "id": "deferred-and-compat",

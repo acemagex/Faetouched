@@ -20,6 +20,7 @@ def unpackLdlib2 = tasks.register('unpackLdlib2', Sync) {
 
 dependencies {
     implementation project(':heddle')
+    compileOnly project(':instinct')                                 // optional: compat/instinct/ alone names it
     ldlib2Shell modDep('ldlib2Jar', ldlib2_modrinth_coord)
     compileOnly modDep('ldlib2Jar', ldlib2_modrinth_coord)
     compileOnly modDep('jadeJar', jade_modrinth_coord)

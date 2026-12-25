@@ -188,10 +188,10 @@ One evening's play with our builds and test servers stopped (2026-12-23, 21:42 t
 
 ## Kinds of solution worth looking into
 
-- **Flywheel's helpers:** another priority, no wake-up through a lock, or fewer helpers. The author chose the higher priority (Faetouched Fixes 1.24.0).
+- **Flywheel's helpers:** another priority, no wake-up through a lock, or fewer helpers. The author chose the higher priority (Faetouched Fixes 1.22.1).
 - **The computer's load:** what runs beside the game, when, and at what priority. The game fills the processors by itself over new land, so world generation (C2ME's workers) belongs here too.
 - **spark:** its background profiler off. Done.
-- **ModernFix:** its lowering of the server thread off.
+- **ModernFix:** its lowering of the server thread off. Done.
 - **JourneyMap:** writing map regions on its own thread, or fewer map layers.
 - **KubeJS's web server:** switched off, or waiting properly for its next visitor.
 - **Chunk waits on the server thread:** scripts and searches that ask only for chunks already there.

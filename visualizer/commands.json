@@ -5,6 +5,7 @@
     { "id": "heddle", "name": "Heddle test switch", "how": "`/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side.", "gates": "the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches" },
     { "id": "stint", "name": "Stint test switch", "how": "`-Dstint.test=true`, or Heddle's switch above.", "gates": "`/stint test ...`" },
     { "id": "qualia", "name": "Qualia test switch", "how": "`-Dqualia.test=true` (Java argument only).", "gates": "`/qualia test row` and the test qualia" },
+    { "id": "knack", "name": "Knack test switch", "how": "`-Dknack.test=true` (Java argument only).", "gates": "`/knack test row`, the test behaviours, and stand-in players counted as real" },
     { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
     { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
@@ -36,7 +37,7 @@
   "roots": {
     "heddle": { "src": ["suite/heddle/src/main/java/dev/acemagex/heddle/command/HeddleCommands.java", "suite/heddle/src/main/java/dev/acemagex/heddle/command/CommandPaths.java", "suite/heddle/src/main/java/dev/acemagex/heddle/hold/HoldRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/clock/ClockRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/parts/PartRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TextRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/StrokeRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/TestSwitchCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CueCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/LookCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/DescribeCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/EffectsCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimingCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/CalibrateCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestDraw.java", "suite/heddle/src/main/java/dev/acemagex/heddle/client/TestCarveClient.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestSceneCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/scene/TestCarve.java", "suite/heddle/src/main/java/dev/acemagex/heddle/timed/TestTimedCommand.java", "suite/heddle/src/main/java/dev/acemagex/heddle/zone/WatchRows.java", "suite/heddle/src/main/java/dev/acemagex/heddle/target/TargetRows.java"] },
     "qualia": { "src": ["suite/qualia/src/main/java/dev/acemagex/qualia/command/QualiaCommands.java", "suite/qualia/src/main/java/dev/acemagex/qualia/test/QualiaRows.java", "suite/qualia/src/main/java/dev/acemagex/qualia/client/LookCommand.java"] },
-    "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java"] },
+    "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java", "suite/knack/src/main/java/dev/acemagex/knack/test/KnackRows.java"] },
     "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
     "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
     "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java"] },
@@ -46,6 +47,7 @@
     "nock": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/command/NockCommands.java"] },
     "nockc": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/client/NockClient.java"] },
     "pollard": { "src": ["suite/pollard/src/main/java/dev/acemagex/pollard/command/PollardCommands.java"] },
+    "cotter": { "src": ["suite/cotter/src/main/java/dev/acemagex/cotter/test/Rows.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
     "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java", "minecraft/kubejs/server_scripts/faetouched_haft.js"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
@@ -196,7 +198,8 @@
         { "cmd": "/knack grant <player> <knack> [<slot>]", "does": "Puts the knack on the player's main-hand stack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/knack remove <player> <slot>", "does": "Takes the slot's conferred knack off the main-hand stack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/knack stop <player> <knack>", "does": "Ends the player's run of that knack.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/knack cooldown <player> <knack> clear", "does": "Clears the player's cooldown of that knack.", "side": "server", "op": 2, "use": "check" }
+        { "cmd": "/knack cooldown <player> <knack> clear", "does": "Clears the player's cooldown of that knack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/knack test row <name>", "does": "Runs one of Knack's own test rows.", "side": "server", "op": 2, "use": "check", "switch": "knack" }
       ]
     },
     {
@@ -408,6 +411,7 @@
         { "cmd": "/nock test row <name>", "does": "Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/handandhearth test row <name>", "does": "Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, and time with nobody there.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/pollard test row <name>", "does": "Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/cotter test row <name>", "does": "Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, counted, offered, kept waiting and saved.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test row <name>", "does": "Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory and no sockets.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
