@@ -6,7 +6,8 @@ import java.util.List;
 import net.faetouched.fixes.core.FixesMixinPlugin;
 
 /**
- * What Flywheel's helper threads do in this game, changed while playing by {@link HelperCommand}.
+ * What Flywheel's helper threads do in this game: {@link #AT_START} at every start, changed while playing by
+ * {@link HelperCommand}.
  *
  * <p>Flywheel gives its helpers a low priority. The drawing thread wakes them through a lock they hold themselves for a
  * moment as they fall asleep and wake up. With the processors busy a helper can lose its processor while it has that
@@ -42,7 +43,13 @@ public final class HelperThreads {
     private record Helper(Thread thread, int ownPriority) {
     }
 
-    private static volatile State state = State.FLYWHEEL;
+    /**
+     * The author's decision (2026-12-24), once one flight had shown it beside spark's stops and without them
+     * (fixes/docs/flywheel-helpers.md).
+     */
+    static final State AT_START = State.HIGHER;
+
+    private static volatile State state = AT_START;
     private static List<Helper> helpers = List.of();
 
     private HelperThreads() {
@@ -56,6 +63,7 @@ public final class HelperThreads {
         }
         helpers = List.copyOf(found);
         setPriorities();
+        FixesMixinPlugin.LOG.info("Flywheel has started its helper threads: {}", describe());
     }
 
     public static synchronized void use(State next) {

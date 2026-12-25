@@ -54,12 +54,16 @@ export interface KeptSave {
 }
 interface SaveRecord {
   time: string
+  /** The page saved it by itself, at an edit. */
+  live?: true
   tookBack?: string
   files: FileChange[]
 }
 
 const KEPT = 100
 const SHOWN = 20
+/** Live saves this far apart are still one piece of work. */
+const LIVE_GAP = 10 * 60_000
 
 /** A file's text; null when there is none, and also when something else stands there. */
 const textOf = (root: string, file: string): string | null => {
@@ -84,13 +88,14 @@ const isText = (v: unknown): v is string | null => v === null || typeof v === 's
 export const isChanges = (v: unknown): v is FileChange[] =>
   Array.isArray(v) && v.length > 0 && v.every((c) => isObject(c) && typeof c.file === 'string' && isText(c.before) && isText(c.after) && (c.before !== null || c.after !== null))
 
-export function saveFiles(desk: Desk, changes: unknown): SaveAnswer {
+/** `live`: the page saves at each edit. Such saves of the same files, one after another, are kept as one. */
+export function saveFiles(desk: Desk, changes: unknown, live = false): SaveAnswer {
   if (!isChanges(changes)) return refuse(400, 'the page sent no list of files.')
   const no = notNow(desk, changes)
   if (no) return no
   const why = desk.judge(changes)
   if (why) return refuse(why.status, why.error)
-  return write(desk, { time: new Date().toISOString(), files: changes })
+  return write(desk, { time: new Date().toISOString(), ...(live && { live }), files: changes })
 }
 
 /** Why these files can't be written at all, whatever they would hold. */
@@ -113,6 +118,17 @@ function moved(root: string, changes: readonly FileChange[], deed: Deed): Refuse
 // ---------- Writing ----------
 
 let temp = 0
+
+/** Windows refuses to replace a file that a program has open, as the running game has for a moment after a save: so try for half a second. */
+function whenFree(act: () => void): void {
+  for (let left = 25; ; left--)
+    try {
+      return act()
+    } catch (e) {
+      if (left === 0 || !['EPERM', 'EACCES', 'EBUSY'].includes((e as NodeJS.ErrnoException).code ?? '')) throw e
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
+    }
+}
 
 /** Every file or none. What is replaced is kept first: where that fails, nothing is touched. */
 function write(desk: Desk, record: SaveRecord): SaveAnswer {
@@ -144,13 +160,13 @@ function write(desk: Desk, record: SaveRecord): SaveAnswer {
     }
     for (const { change, beside } of laid) {
       at = change.file
-      renameSync(beside, join(desk.root, change.file))
+      whenFree(() => renameSync(beside, join(desk.root, change.file)))
       done.push(change)
     }
     for (const change of record.files) {
       if (change.after !== null) continue
       at = change.file
-      rmSync(join(desk.root, change.file))
+      whenFree(() => rmSync(join(desk.root, change.file)))
       done.push(change)
     }
   } catch (e) {
@@ -164,6 +180,8 @@ function write(desk: Desk, record: SaveRecord): SaveAnswer {
     // One left behind does no harm: the game reads only names that end in .json.
     for (const { beside } of laid) works(() => rmSync(beside, { force: true }))
   }
+  // The files are saved: where this fails, two saves are kept instead of one.
+  if (record.live) works(() => joinLive(desk, record))
   return { ok: true }
 }
 
@@ -198,6 +216,20 @@ function keep(desk: Desk, record: SaveRecord): string {
   writeFileSync(join(folder, file), JSON.stringify(record, null, 1), 'utf8')
   for (const old of all.slice(0, Math.max(0, all.length + 1 - KEPT))) works(() => rmSync(join(folder, old)))
   return `${folderOf(desk)}/${file}`
+}
+
+/** Makes one of a live save and the live save before it: taking it back then leads to where the work began, not one edit back. */
+function joinLive(desk: Desk, record: SaveRecord): void {
+  const [last, before] = records(desk)
+  if (!last || !before?.record.live || Date.parse(record.time) - Date.parse(before.record.time) > LIVE_GAP) return
+  const was = new Map(before.record.files.map((c) => [c.file, c]))
+  if (was.size !== record.files.length || !record.files.every((c) => was.get(c.file)?.after === c.before)) return
+  const files = record.files.map((c) => ({ ...c, before: was.get(c.file)!.before }))
+  const at = (id: string) => join(desk.root, folderOf(desk), `${id}.json`)
+  // Back where it began, there is nothing to take back.
+  if (files.every((c) => c.before === c.after)) rmSync(at(last.id))
+  else writeFileSync(at(last.id), JSON.stringify({ ...record, files }, null, 1), 'utf8')
+  rmSync(at(before.id))
 }
 
 const backOf = (record: SaveRecord): FileChange[] => record.files.map(({ file, before, after }) => ({ file, before: after, after: before }))
