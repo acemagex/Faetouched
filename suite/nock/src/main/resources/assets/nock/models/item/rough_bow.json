@@ -1,3 +1,14 @@
 {
-  "parent": "minecraft:item/bow"
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "nock:item/rough_bow"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "nock:tillered": 1
+      },
+      "model": "nock:item/rough_bow_tillered"
+    }
+  ]
 }
