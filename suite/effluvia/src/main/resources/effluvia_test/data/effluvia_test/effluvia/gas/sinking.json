@@ -14,7 +14,8 @@
     },
     {
       "damage": "minecraft:hot_floor",
-      "amount": 1
+      "amount": 1,
+      "every": 30
     }
   ]
 }
