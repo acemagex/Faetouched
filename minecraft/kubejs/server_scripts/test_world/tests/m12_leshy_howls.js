@@ -2,11 +2,14 @@
 //   howl       as it begins to hunt it stands and howls, everyone is told the clip, and no hound is there before howl_ahead is over
 //   come       then as many as a howl brings, one after another, no nearer to it or to the player than its numbers say; each
 //              follows it and hunts with it
-//   cost       no tick of all the minds takes long while they come
-//   rest       it loses them and hunts anew: it does not howl again so soon
-//   alone      one told to be alone calls nobody; let go again, it does
+//   cost       no tick of all the minds takes long while they come. One hound is put down before that and taken away again: the
+//              first of its kind makes the server load what it needs, and what that took stands beside the results
+//   rest       it hunts nobody for howl_calm, then hunts anew: it does not howl again so soon
+//   alone      one told to be alone calls nobody
+//   same       let go again, it loses them for a moment and finds them: that is the same hunt, and no howl
+//   anew       after howl_calm without a hunt it howls for a new one
 //   leaves     it dies, and whoever it called is gone once their hunt is over
-// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About two minutes.
+// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About three minutes.
 // Needs Instinct 0.8.0, and -Dcantrip.standin=true for the player, who stands there and is healed every tick.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
@@ -20,7 +23,7 @@ TEST_WORLD_TESTS['M12'] = {
   from: 'Instinct (issue 45)',
   where: 'overworld',
   timeout: 20 * 60 * 5,
-  expect: 130,
+  expect: 180,
   run: function (t) {
     if (!Platform.isLoaded('entityjs') || global.leshyMind() == null) { t.done('skipped', 'EntityJS or Instinct is not installed'); return }
     var StandIn, testRun = false
@@ -97,9 +100,29 @@ TEST_WORLD_TESTS['M12'] = {
         try { me.tick(); me.player.setHealth(20) } catch (err) { t.log('a tick of the stand-in: ' + err) }
         return false
       })
-      put(false)
-      calls()
+      var from = Date.now(), first = level.createEntity('faetouched:hound')
+      first.setPosition(X + 24.5, 151, 24.5)
+      level.addFreshEntity(first)
+      data.first_ms = Date.now() - from
+      watch(5, function () {}, never, function () {
+        sweep()
+        put(false)
+        calls()
+      })
     })
+
+    // They are gone for it, and once it has hunted nobody for so long they are there again.
+    function lose(quiet, then) {
+      mode('creative')
+      stand()
+      var since = 0
+      watch(quiet + 200, function () { since = /^calm/.test(state(leshy)) ? since + 1 : 0 }, function () { return since > quiet }, function (calm) {
+        t.cmd('tp ' + String(leshy.getStringUuid()) + ' ' + (X + 24.5) + ' 151 24.5') // it may have strolled off
+        stand()
+        mode('survival')
+        then(calm)
+      })
+    }
 
     function calls() {
       var began = -1, clip = '', came = [], ids = {}
@@ -135,14 +158,11 @@ TEST_WORLD_TESTS['M12'] = {
 
     function rest() {
       hounds().forEach(function (h) { h.discard() })
-      mode('creative')
-      stand()
-      watch(100, function () {}, function () { return /^calm/.test(state(leshy)) }, function (calm) {
-        mode('survival')
+      lose(number('howl_calm'), function (calm) {
         var howled = 0, hunted = 0
         watch(60, function () { if (state(leshy) == 'howl') howled++; if (hunts()) hunted++ }, never, function () {
           data.rest = { calm: calm, howled: howled, hunted: hunted, hounds: hounds().length }
-          check('rest', function () { return calm && howled == 0 && hunted > 20 && hounds().length == 0 ? true : JSON.stringify(data.rest) + ' in ' + state(leshy) }, 'a moment later it hunts anew, and does not howl again')
+          check('rest', function () { return calm && howled == 0 && hunted > 20 && hounds().length == 0 ? true : JSON.stringify(data.rest) + ' in ' + state(leshy) }, 'it hunts anew so soon after a howl, and does not howl again')
           alone()
         })
       })
@@ -155,17 +175,26 @@ TEST_WORLD_TESTS['M12'] = {
       var howled = 0, hunted = 0
       watch(60, function () { if (state(leshy) == 'howl') howled++; if (hunts()) hunted++ }, never, function () {
         data.alone = { howled: howled, hunted: hunted, hounds: hounds().length }
-        mode('creative')
-        stand()
-        watch(100, function () {}, function () { return /^calm/.test(state(leshy)) }, function () {
-          t.cmd('execute in minecraft:overworld positioned ' + Number(leshy.getX()).toFixed(1) + ' 151 ' + Number(leshy.getZ()).toFixed(1) + ' run leshy auto')
-          mode('survival')
-          watch(120, function () {}, function () { return hounds().length == number('howl_brings') }, function (came) {
-            data.alone.then = hounds().length
-            check('alone', function () { return howled == 0 && hunted > 20 && data.alone.hounds == 0 && came ? true : JSON.stringify(data.alone) + ' in ' + state(leshy) }, 'told to be alone it hunts and calls nobody; let go again it calls them')
-            leaves()
-          })
-        })
+        check('alone', function () { return howled == 0 && hunted > 20 && data.alone.hounds == 0 ? true : JSON.stringify(data.alone) + ' in ' + state(leshy) }, 'told to be alone it hunts and calls nobody')
+        t.cmd('execute in minecraft:overworld positioned ' + Number(leshy.getX()).toFixed(1) + ' 151 ' + Number(leshy.getZ()).toFixed(1) + ' run leshy auto')
+        lose(5, same)
+      })
+    }
+
+    function same(calm) {
+      var howled = 0, hunted = 0
+      watch(60, function () { if (state(leshy) == 'howl') howled++; if (hunts()) hunted++ }, never, function () {
+        data.same = { calm: calm, howled: howled, hunted: hunted, hounds: hounds().length }
+        check('same', function () { return calm && howled == 0 && hunted > 20 && data.same.hounds == 0 ? true : JSON.stringify(data.same) + ' in ' + state(leshy) }, 'it lost them for a moment and hunts on, with no howl')
+        lose(number('howl_calm'), anew)
+      })
+    }
+
+    function anew(calm) {
+      watch(120, function () {}, function () { return hounds().length == number('howl_brings') }, function (came, n) {
+        data.anew = { calm: calm, ticks: n, hounds: hounds().length }
+        check('anew', function () { return calm && came ? true : JSON.stringify(data.anew) + ' in ' + state(leshy) }, 'after ' + number('howl_calm') + ' ticks without a hunt it howls for a new one')
+        leaves()
       })
     }
 

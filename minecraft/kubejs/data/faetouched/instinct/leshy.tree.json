@@ -45,6 +45,7 @@
     "howl_brings": { "value": 3, "says": "hounds that come to one howl (placeholder)" },
     "howl_most": { "value": 4, "says": "hounds it has at the most once they have come, those that strayed counted (placeholder)" },
     "howl_left": { "value": 1, "says": "it howls only when it has no more hounds than this left (placeholder)" },
+    "howl_calm": { "value": 300, "says": "ticks without a hunt after which one that begins is a new one: a stagger or a fall in the middle of a fight brings no howl. More than any part of a fight takes (placeholder)" },
     "howl_rest": { "value": 1200, "says": "ticks from one howl to the next at the least: a minute (placeholder)" },
     "howl_ahead": { "value": 24, "says": "ticks from the howl to the first hound: a little over a second to be warned in (placeholder)" },
     "howl_apart": { "value": 8, "says": "ticks from one hound to the next (placeholder)" },
@@ -58,6 +59,7 @@
     "told_calm": { "type": "told", "word": "calm" },
     "told_shown": { "type": "told", "word": "shown" },
     "told_alone": { "type": "told", "word": "alone" },
+    "since_hunt": { "type": "since_state", "state": "hunt" },
     "helpers": { "type": "helpers" },
     "caller": { "type": "caller" },
     "call_gap": { "type": "distance", "to": "caller" },
@@ -114,7 +116,7 @@
       "start": "calm.stand",
       "stays": true,
       "go": [
-        { "to": "howl", "when": "has(prey) and not told_calm and not told_alone and helpers <= howl_left" },
+        { "to": "howl", "when": "has(prey) and not told_calm and not told_alone and since_hunt >= howl_calm and helpers <= howl_left" },
         { "to": "hunt", "when": "has(prey) and not told_calm" },
         { "to": "called", "when": "has(caller) and call_gap > 8 and not told_calm" },
         { "to": "calm.home", "when": "has(home) and home_gap > area_radius" },
@@ -156,7 +158,7 @@
         { "to": "called.leap", "when": "crossing == 'leap'" },
         { "to": "called.climb", "when": "crossing == 'climb'" },
         { "to": "calm", "when": "not has(caller) or going == 'arrived' or going == 'no_way'" },
-        { "to": "howl", "when": "has(prey) and not told_alone and helpers <= howl_left" },
+        { "to": "howl", "when": "has(prey) and not told_alone and since_hunt >= howl_calm and helpers <= howl_left" },
         { "to": "hunt", "when": "has(prey)" }
       ]
     },
