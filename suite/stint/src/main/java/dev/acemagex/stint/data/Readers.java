@@ -317,8 +317,9 @@ public final class Readers {
     }
 
     /** Stint's own steps that take the player's clicks on the target, so a trace open beside one would share them (0.16.0). */
-    private static final Set<ResourceLocation> CLICKED = Set.of(SET_PROPS, BEAT, RECALL, dev.acemagex.stint.step.CarveStep.ID,
-            dev.acemagex.stint.step.TraceStep.ID, dev.acemagex.stint.step.ChiselStep.ID, dev.acemagex.stint.step.HammerStep.ID, dev.acemagex.stint.step.LiveSession.ID);
+    static final Set<ResourceLocation> CLICKED = Set.of(SET_PROPS, BEAT, RECALL, dev.acemagex.stint.step.CarveStep.ID,
+            dev.acemagex.stint.step.TraceStep.ID, dev.acemagex.stint.step.ChiselStep.ID, dev.acemagex.stint.step.HammerStep.ID, dev.acemagex.stint.step.SoundStep.ID,
+            dev.acemagex.stint.step.LiveSession.ID);
 
     /**
      * 0.16.0: what is wrong with an optional trace, or null. The steps between one required step and the next are open together, that

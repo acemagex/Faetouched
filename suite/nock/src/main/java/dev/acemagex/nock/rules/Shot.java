@@ -12,8 +12,8 @@ public record Shot(double weight, double trueness) {
     /** The weights and the truenesses between which a bow's shot changes: about the worst and the best that tillering leaves. Placeholders. */
     private static final double LIGHT = 0.5;
     private static final double HEAVY = 1.15;
-    private static final double CROOKED = 0.4;
-    private static final double TRUE = 0.9;
+    static final double CROOKED = 0.4;
+    static final double TRUE = 0.9;
     /** The game's own bow takes this long to a full draw. */
     private static final int GAMES_DRAW = 20;
 

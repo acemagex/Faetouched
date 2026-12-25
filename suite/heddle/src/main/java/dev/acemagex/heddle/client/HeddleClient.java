@@ -102,6 +102,10 @@ public final class HeddleClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Unload.class, e -> guard("a level unloading", () -> entities.onUnload(e)));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> guard("picking", () -> picker.onRenderStage(e)));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> guard("drawing scenes", () -> draw.render(e)));
+        // 0.27.0: last of all, since it clears the depth, which another mod may read at the same stage
+        final FrontDraw front = new FrontDraw(scenes, entities, draw);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> guard("scenes in front, as a frame begins", front::frame));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, RenderLevelStageEvent.class, e -> guard("drawing scenes in front", () -> front.render(e)));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Post.class, e -> guard("a frame's end for GeckoLib props", () -> hooks.geo().ifPresent(GeoHook::endFrame)));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderHighlightEvent.Block.class, e -> guard("the pick's outline", () -> picker.onBlockHighlight(e)));
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Pre.class, e -> guard("a pick's key (mouse)", () -> picker.onMouse(e)));
@@ -194,7 +198,7 @@ public final class HeddleClient {
         });
         if (dev.acemagex.heddle.ServerConfig.testRun()) {
             // /heddle test draw and the watched round's client half, for the author's check (suite/heddle/docs/testing.md, 0.10.0)
-            final TestDraw test = new TestDraw(scenes, effects, hooks, outlines);
+            final TestDraw test = new TestDraw(scenes, effects, hooks, outlines, front.cost, draw.cost);
             scenes.register(TestDraw.LOCAL, test.listener());
             scenes.register(TestDraw.WATCHED, test.watchedListener());
             NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle test draw", () -> test.register(e.getDispatcher())));

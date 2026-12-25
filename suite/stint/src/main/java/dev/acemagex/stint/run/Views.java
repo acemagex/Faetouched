@@ -49,12 +49,10 @@ public final class Views {
         }
     }
 
-    /** A snapshot of {@code r}; {@code seq} gives each step's marks (null when the sequence no longer loads: every step taken as required, and none tells a number). */
-    public static RecordView of(final Rec r, final SequenceFile seq, final Set<UUID> holders, final List<StintProp> props) {
-        return of(r, seq, holders, props, i -> Optional.empty());
-    }
-
-    /** {@code strokes}: each step's one stroke, for a trace that has one (0.16.0). */
+    /**
+     * A snapshot of {@code r}; {@code seq} gives each step's marks (null when the sequence no longer loads: every step taken as
+     * required, and none tells a number), {@code strokes} each step's one stroke, for a trace that has one (0.16.0).
+     */
     static RecordView of(final Rec r, final SequenceFile seq, final Set<UUID> holders, final List<StintProp> props, final IntFunction<Optional<StrokeView>> strokes) {
         final List<StepView> steps = new ArrayList<>();
         final List<Boolean> optional = new ArrayList<>();
