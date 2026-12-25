@@ -18,8 +18,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -40,11 +42,16 @@ public final class StintClient {
     private static final Map<ResourceLocation, dev.acemagex.stint.api.client.LiveClient<?>> LIVES = new TreeMap<>();
     private static volatile boolean fixed;
 
-    public StintClient(final IEventBus modBus) {
+    public StintClient(final IEventBus modBus, final ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, WordsConfig.SPEC);
         final ClientMap map = new ClientMap(id -> Stint.registry().type(id), id -> Optional.ofNullable(CLIENTS.get(id)),
                 id -> Stint.registry().mechanic(id), id -> Optional.ofNullable(LIVES.get(id)));
         ClientSink.Holder.sink = map;
         StintClientApi.install(map);
+        // 0.22.0: the words beside a piece of work
+        final BesideWork beside = new BesideWork(map::at);
+        CarveClient.INSTANCE.chipped = beside::chipped;
+        modBus.addListener(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent.class, e -> e.registerAboveAll(BesideWork.LAYER, beside::screen));
         // the mark's note: a hash of the record this client holds at the block or entity clicked, 0 for none (net/MarkNote)
         modBus.addListener(RegisterHeddleClientEvent.class, e -> e.unusedUse(Stint.NOTE, click -> {
             final Optional<ClientRecord> seen = switch (click.hit()) {
@@ -112,6 +119,7 @@ public final class StintClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, e -> {
             if (e.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) return;
             CarveClient.INSTANCE.frame(e.getPartialTick().getGameTimeDeltaPartialTick(false));
+            beside.world(e);
         });
         // 0.7.0: sneak and scroll on a workpiece sets the chip's size
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent.class, CarveClient.INSTANCE::scroll);
@@ -143,6 +151,7 @@ public final class StintClient {
                     final java.util.List<ClientRecord> held = map.all();
                     dev.acemagex.stint.client.pattern.EditorClient.INSTANCE.describe().forEach(l -> c.getSource().sendSystemMessage(net.minecraft.network.chat.Component.literal(l)));
                     c.getSource().sendSystemMessage(net.minecraft.network.chat.Component.translatable("stint.client.count", held.size()));
+                    c.getSource().sendSystemMessage(net.minecraft.network.chat.Component.translatable("stint.client.beside", beside.describe()));
                     for (final ClientRecord r : held) {
                         final StringBuilder steps = new StringBuilder();
                         r.steps().forEach(s -> steps.append(' ').append(s.id()).append('=').append(s.state().name().toLowerCase(java.util.Locale.ROOT)));
@@ -154,6 +163,7 @@ public final class StintClient {
                 }))));
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
             map.clear();
+            beside.clear();
             SetPropsClient.INSTANCE.clear();
             beat.clear();
             DriveClient.INSTANCE.clear();

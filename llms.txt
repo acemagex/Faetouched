@@ -347,6 +347,8 @@
 
 - [Headless Server & Slots](knowledge/guides/testing/headless-server.md): Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and...
 
+- [How Much Is Tested](knowledge/guides/testing/how-much-is-tested.md): Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.
+
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 
 - [Waiting in Line](knowledge/guides/testing/waiting-in-line.md): A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.

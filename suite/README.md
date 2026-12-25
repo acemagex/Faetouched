@@ -39,7 +39,7 @@ node tools/suite.js check --no-build  # The same rules on the jars already built
 node tools/suite.js mutants           # Prove every build rule bites against deliberate single-rule breaches
 node tools/suite.js server --bare     # Load every mod on a bare dedicated server with only required deps
 node tools/suite.js server            # Load beside pack mods on the headless test server
-node tools/suite.js world-faults [--mod <id>] [--only <prefix>]   # Verify Rule 8 world-fault rows catch injected faults
+node tools/suite.js world-faults [--mod <id>] [--only <prefix>]   # Before a release, or --only a new row's fault: rows catch planted faults
 node tools/suite-rows.js <mod> [--with <mod>] [--list <file>]     # All of one mod's server rows on a bare server, and those after a restart
 node tools/suite.js staves [--data <dir>]                         # Run Cantrip's random-loadout balance audit
 node tools/suite.js install           # Install stamped jars to main minecraft/mods/ and refresh modlist/mod-meta
@@ -62,7 +62,7 @@ node tools/suite-typings.js           # Verify KubeJS .d.ts typings against Java
 5. **Verified mixin targets:** `@Mixin` classes, method selectors, and `@At` targets are verified against NeoForge's patched game classes (`tools/mixin-targets.js`), and Cotter's against Create's own jar (`tools/suite-patches.js`).
 6. **Complete translation keys:** Every full literal `<mod>.<key>...` referenced in bytecode exists in `assets/<mod>/lang/en_us.json`.
 7. **Embedded schemas & typings:** Every jar ships byte-identical copies of `suite/<mod>/schemas/**/*.schema.json` under `META-INF/<mod>/schemas/` and `typings/<mod>.d.ts` under `META-INF/<mod>/typings/`.
-8. **World-fault coverage:** Every world-acted data key (`schemas/kinds.json` `"world"`) and non-data behaviour (`testing/behaviours.json`) has a server watch row and a verified fault (`testing/world-faults.json`). `suite.js check` says what is missing only after a queued build; `worldProblems` (`tools/suite-world.js`) and `tableProblems` (`tools/suite.js`) say it at once, and each fault's and mutant's `from` text must stand once in its file.
+8. **World rows:** Every world-acted data key (`schemas/kinds.json` `"world"`) and non-data behaviour (`testing/behaviours.json`) has a server row that watches it. `testing/world-faults.json` names the mod's rows file (`"commands"`), which GitHub's rows job runs, and its planted faults: a list that may be empty, since [only rows that guard items or saves need one](../knowledge/guides/testing/how-much-is-tested.md). `suite.js check` says what is missing only after a queued build; `worldProblems` (`tools/suite-world.js`) and `tableProblems` (`tools/suite.js`) say it at once, and each fault's and mutant's `from` text must stand once in its file.
 
 Jars also embed `Suite-Source-Tree` (the git tree hash of `suite/`); `tools/testpack.js` refuses to release any jar whose stamp differs from the release commit.
 
