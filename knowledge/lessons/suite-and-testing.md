@@ -3,7 +3,7 @@ title: "Lessons: Suite Builds & Headless Testing"
 summary: "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-25
 covers:
   - suite/**
   - fixes/**
@@ -38,13 +38,13 @@ Loaded automatically when working on `suite/`, `fixes/`, `tools/headless-test.js
 - **A row that throws while it sets itself up must say FAIL:** a row that works through a list of steps says ok once the list is empty, so one whose setup threw before the first step was added passed without testing anything (the command only reports the exception, and the server goes on). Catch around the setup, and try it once with a setup that throws. A reviewer found it in a draft of Qualia's rows; `HoldRows` and `WatchRows` had it too. (2026-12-23)
 - **Leave the tree alone while `suite.js world-faults` starts, and until its last mod if it runs several:** it copies `suite/` once per mod, when that mod's turn comes, so an edit made before then is in the copy. (A half-made edit to Heddle once stopped a run.) To run one group of faults alone, start their names with the same word and pass it to `--only`. (2026-12-22)
 - **A build file that reads outside `suite/` breaks every copy of it:** Effluvia's tests took `prototypes/gases/traces/data` as `inputs.dir`, the copies held `suite/` alone, and Gradle refused the task, so every mod's `world-faults` stopped before a row ran. Effluvia's own checks passed, because they ran in the repository or a copy of their own. List such a path in `BESIDE_SUITE` ([the suite's README](../../suite/README.md)). (2026-12-23)
-- **Re-run all downstream mutant suites after shared library changes:** Refactoring a shared library (`heddle`, `qualia`) can silently break mutant patch targets in downstream mods (`knack-mutants.js`, `stint-mutants.js`) without `suite.js check` noticing. Always rebuild clean jars after deliberate fault tests, and verify a faulted jar actually differs from the clean jar before accepting a fault check. (2026-12-12, 2026-12-13)
+- **Shared library changes go stale in downstream mutant suites:** Refactoring a shared library (`heddle`, `qualia`) can silently break mutant patch targets in downstream mods (`knack-mutants.js`, `stint-mutants.js`) without `suite.js check` noticing. Rebuild clean jars after fault tests, and verify a faulted jar actually differs from the clean jar before accepting a fault check. (2026-12-12, 2026-12-13)
 - `goalSelector.removeAllGoals` leaves the flags of running goals locked, so goals added after it never start: stop each running goal first. (2026-12-22)
 - `EntityLeaveLevelEvent` can come with no join after it: let go of all a creature held when it leaves, and count on nothing later to do it. (2026-12-22)
 - Way-finding (1.21.1): `createPath` gives a partial path for a goal it cannot reach, so ask `path.canReach()`; and it gives back the path the creature is on when it was last asked for the same goal, even if a mod has since laid another with `moveTo(Path)`: call `stop()` before asking anew (read in the source by a reviewer). (2026-12-22)
 - A creature run by Instinct thinks every tenth tick with no player within 64 blocks: a server row that looks sooner needs a stand-in player near by, or it fails at a thing that works (row `box`). (2026-12-22)
 - A stand-in player cannot be hurt for its first 60 ticks (`ServerPlayer.spawnInvulnerableTime`): a row about a blow waits those out, or a real blow fails and "it strikes nobody" passes for nothing (row `hit`). Its name holds 16 characters at most: a longer one passes on a bare server and throws in the pack, where a mod has it sent (row `box`). (2026-12-23)
-- Plant a fault for each test before trusting it: some of Instinct's first tests passed with their rule taken out, because another check on the way hid it (`LineTest`'s low roof). (2026-12-22)
+- [Plant a fault where needed](../guides/testing/how-much-is-tested.md): some of Instinct's first tests passed with their rule taken out, because another check on the way hid it (`LineTest`'s low roof). (2026-12-22)
 - `node tools/verify.js` passes with merge conflict markers in a Knowledge page: a script that merges must stop on `git diff --name-only --diff-filter=U`. (2026-12-22)
 - **Isolate parallel test-world state & scope `where-said.js`:** Key shared test logs by record/scene so parallel test-world rows cannot mix output, and fence/drain dry-ground test pads against flat-world water. Remember `tools/where-said.js` scans `knowledge/` and rules only — also run `git grep` across `suite/` and `minecraft/kubejs/` on renames. (2026-12-13)
 - **A run queued behind a "no client is open" wait starts in the gap between another session's runs:** Effluvia's queued full-pack server started that way between two Immersive Portals test clients. Ask the other session, or the one that started both, before queueing. (2026-12-22)
