@@ -253,11 +253,11 @@ public final class Casting {
         // The place comes before the wait: a click on a stint's vein is the vein's, whatever the staff would have said.
         if (claimed(p, m.use(), shape)) return new Tried(Answer.CLAIMED, 0);
         if (ready.result() != Battle.CastResult.CAST) return new Tried(KeptPresses.of(ready.result()), ready.waits());
-        return ready.spell().get().held().isPresent() ? begin(p, c, press, w, ready.spell().get(), spends) : strike(p, w, m.slot(), spends, ready.spell().get(), shape);
+        return ready.spell().get().held().isPresent() ? begin(p, c, press, w, ready.spell().get(), spends) : strike(p, w, m, spends, ready.spell().get(), shape);
     }
 
     /** The cast itself, once nothing else stands against it: a place to land, then the charge. */
-    private static Tried strike(final ServerPlayer p, final World w, final int slot, final boolean spends, final ResolvedSpell spell, final SpellShape shape) {
+    private static Tried strike(final ServerPlayer p, final World w, final CastRequest m, final boolean spends, final ResolvedSpell spell, final SpellShape shape) {
         if (spell.cast().read() instanceof Builtins.SummonSettings s) {
             if (!w.battle().mayStand(p.getUUID(), s.entity(), s.maxActive())) return new Tried(Answer.TOO_MANY, 0);
             if (!w.summonFits(p, s.entity())) return new Tried(Answer.NO_PLACE, 0);
@@ -265,7 +265,7 @@ public final class Casting {
         // Where it leaves the hand, which a blink's caster has gone from by the time it is cast.
         final Vec3 eye = p.getEyePosition();
         final Vec3 way = p.getLookAngle();
-        final Battle.CastResult result = w.battle().cast(w.combatant(p), slot, spends);
+        final Battle.CastResult result = w.pressed(m.press(), () -> w.battle().cast(w.combatant(p), m.slot(), spends));
         if (result == Battle.CastResult.CAST) Shows.cast(p.serverLevel(), eye, way, spell.spell(), shape.kind(), p);
         return new Tried(KeptPresses.of(result), 0);
     }
@@ -285,7 +285,7 @@ public final class Casting {
         final Held h = new Held(press, spell, staves.data(p).orElseThrow(), spends, HeddleApi.activities().clock(p));
         h.activity = s.activity();
         if (spell.held().get() == Defs.Channel.STREAM) {
-            final Battle.Opened o = w.battle().open(w.combatant(p), press.asked().slot(), spends);
+            final Battle.Opened o = w.pressed(press.asked().press(), () -> w.battle().open(w.combatant(p), press.asked().slot(), spends));
             if (o.stream().isEmpty()) {
                 h.activity.end();
                 return new Tried(KeptPresses.of(o.result()), 0);
@@ -330,7 +330,7 @@ public final class Casting {
         c.hits = 0;
         final long since = System.nanoTime();
         final Optional<ResolvedSpell> spell = w.battle().resolve(p.getUUID(), m.slot());
-        answer(p, h.press, spell.isEmpty() ? new Tried(Answer.ENDED, 1) : strike(p, w, m.slot(), h.spends, spell.get(), SpellShape.of(spell.get())), since);
+        answer(p, h.press, spell.isEmpty() ? new Tried(Answer.ENDED, 1) : strike(p, w, m, h.spends, spell.get(), SpellShape.of(spell.get())), since);
         staves.write(p);
     }
 
