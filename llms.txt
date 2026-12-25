@@ -299,7 +299,7 @@
 
 - [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.2), data-driven properties on items, fluids, gases, and entities.
 
-- [Snag Documentation](suite/snag/docs/index.md): Standalone technical documentation for Snag (0.1.0): the hitch recorder that says in plain words what stuttered, and the table of what each mod costs.
+- [Snag Documentation](suite/snag/docs/index.md): Standalone technical documentation for Snag (0.1.1): the hitch recorder that says in plain words what stuttered, and the table of what each mod costs.
 
 - [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.20.0), the library for in-world physical crafting and gathering stints.
 
