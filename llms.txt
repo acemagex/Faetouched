@@ -77,6 +77,8 @@
 
 - [Grades in Use](knowledge/gameplay/professions/grades-in-use.md): Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed.
 
+- [Leaning Trees, Drawn (Trial)](knowledge/gameplay/professions/leaning-trees-drawn.md): Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.
+
 - [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,...
 
 - [Smithing by Colour (Bloomery, Anvil, Quench, Tempering)](knowledge/gameplay/professions/smithing-by-colour.md): Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.
@@ -189,6 +191,8 @@
 
 - [Lessons: Agent Tools & Workflows](knowledge/lessons/agent-tools.md): Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.
 
+- [Lessons: Client Drawing & Hidden-Client Trials](knowledge/lessons/client-drawing.md): Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.
+
 - [Lessons: Gas Prototype Stubs & Controls](knowledge/lessons/gases-prototype.md): Path-scoped lessons for testing the prototypes/gases/ KubeJS simulation stubs, multi-seed checks, and mutant controls.
 
 - [Lessons: Knowledge Base & Verification](knowledge/lessons/knowledge.md): Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps.
@@ -269,7 +273,7 @@
 
 - [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.11.1), the carved-staff real-time magic and enemy-break mod.
 
-- [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.1.0): gas from open ends of Create's pipes, through Heddle's medium.
+- [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.2.0): grades through Create's machines, and gas from open ends of its pipes.
 
 - [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
 
