@@ -240,6 +240,25 @@ class RootwardTest {
         wood.feet.add(FOOT);
         for (int up = 0; up < 6; up++) wood.logs.put(FOOT.above(up), new Wood.Log(1, up == 0 || up == 3 ? 8 : 14));
         for (final BlockPos at : wood.logs.keySet()) assertEquals(Optional.of(FOOT), Rootward.fromWood(wood, at, new Rootward.Known()), at.toShortString());
+        // and stripped it is a pixel thinner than a block
+        for (final BlockPos at : List.of(FOOT, FOOT.above(3))) {
+            wood.logs.put(at, new Wood.Log(1, 7));
+            assertEquals(Optional.empty(), Rootward.fromWood(wood, FOOT.above(5), new Rootward.Known()));
+            wood.stripped.add(at);
+        }
+        for (final BlockPos at : wood.logs.keySet()) assertEquals(Optional.of(FOOT), Rootward.fromWood(wood, at, new Rootward.Known()), at.toShortString());
+    }
+
+    /** Regions Unexplored's pine: stripping a block makes the one above it as thin, and that one is not stripped. */
+    @Test
+    void whatStandsOnStrippedPineIsAsThin() {
+        for (int thick = 2; thick <= 12; thick++) {
+            final Wood wood = new Wood();
+            wood.feet.add(FOOT);
+            for (int up = 0; up < 9; up++) wood.logs.put(FOOT.above(up), new Wood.Log(1, up == 2 || up == 3 ? thick - 1 : thick));
+            wood.stripped.add(FOOT.above(2));
+            for (final BlockPos at : wood.logs.keySet()) assertEquals(Optional.of(FOOT), Rootward.fromWood(wood, at, new Rootward.Known()), thick + " thick, " + at.toShortString());
+        }
     }
 
     /** Wood whose soil is gone stands loose though its twigs touch a neighbour of its kind, and is not looked through again for each piece. */

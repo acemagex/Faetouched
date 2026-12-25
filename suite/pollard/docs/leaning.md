@@ -42,7 +42,7 @@ Every Dynamic Trees tree is drawn leaning by [its lean](tree-and-fall.md#the-lea
 
 ## Which Tree a Block Belongs To
 
-`tree/Rooted` finds the foot of a block's tree. From leaves it goes to the wood beside them, by the distance Dynamic Trees keeps in each leaf block, and keeps to its own kind of tree. A leaf that has lost those it hung on goes with the nearest wood within 4 blocks. From wood it takes the shortest way to a foot that never goes from thick wood to thin, since a tree gets thicker all the way down. Two things make it thinner, and are known: a stripped block is a pixel thinner than it grew, and a trunk with no room beside it is held at one block. Where two trees of one kind touch, a piece goes with the nearer foot, whatever was drawn first. Wood whose soil is gone stands upright, but for twigs that touch a neighbour of their kind. One search looks at 1,024 pieces at most.
+`tree/Rooted` finds the foot of a block's tree. From leaves it goes to the wood beside them, by the distance Dynamic Trees keeps in each leaf block, and keeps to its own kind of tree. A leaf that has lost those it hung on goes with the nearest wood within 4 blocks. From wood it takes the shortest way to a foot that never goes from thick wood to thin, since a tree gets thicker all the way down. Two things make it thinner, and are known: a stripped block is a pixel thinner than it grew, of some trees the one above it too, and a trunk with no room beside it is held at one block. Where two trees of one kind touch, a piece goes with the nearer foot, whatever was drawn first. Wood whose soil is gone stands upright, but for twigs that touch a neighbour of their kind. One search looks at 1,024 pieces at most.
 
 | Block | Goes with |
 |---|---|

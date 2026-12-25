@@ -98,7 +98,8 @@ public final class Rootward {
             else if (on.foot != null) open.add(new Step(step.at, step.far + on.length, on.foot, step));
         }
         // all there is to come to from here has no foot, and none of it is looked at again. One given up says so of itself alone:
-        // what it saw may be nearer to a foot, though no way to one that is short enough leads through it
+        // what it saw may be nearer to a foot, though no way to one that is short enough leads through it. Past the patience for
+        // that, wood that has a foot may be told of as loose until all is forgotten
         if (open.isEmpty() || ++known.gaveUp > PATIENCE) for (final BlockPos at : seen) known.ways.put(at, NONE);
         else known.ways.put(wood, NONE);
         return Optional.empty();
@@ -114,9 +115,13 @@ public final class Rootward {
         }
     }
 
-    /** Whether a foot may lie that way: a tree is nowhere thinner than above, but where it was stripped or had no room. */
+    /**
+     * Whether a foot may lie that way. A tree is nowhere thinner than above, but where it had no room and where it was stripped:
+     * that takes a pixel off, and from some trees, as Regions Unexplored's pine, off the block above as well.
+     */
     private static boolean leads(final Grid grid, final int here, final BlockPos next, final int thick) {
-        return thick >= Math.min(here, BLOCK) || thick == here - 1 && grid.stripped(next);
+        final int least = Math.min(here, BLOCK);
+        return thick >= least || thick == least - 1 && (grid.stripped(next) || grid.stripped(next.below()));
     }
 
     /**

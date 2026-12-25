@@ -37,6 +37,8 @@ final class LeanRows {
     private static final int LONG = 3;
     /** A grown oak has more wood and leaves than this. */
     private static final int A_TREE = 100;
+    /** The radius of a trunk that is stripped, in pixels. */
+    private static final int STRAIGHT = 7;
     /** Set, and nothing told: a vine in the air would drop. */
     private static final int SILENT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
@@ -90,24 +92,21 @@ final class LeanRows {
         s.check(astray.isEmpty(), astray.size() + " answers of " + 2 * (wood + leaves) + " are wrong: " + astray.stream().limit(8).toList());
         s.check(wood + leaves > A_TREE && leaves > 0, "the oak has " + wood + " wood and " + leaves + " leaves");
         LOG.info("[pollard-test] rooted: {} wood and {} leaves in {} us", wood, leaves, took / 1000);
-        // stripped with an axe, trunk as thick as what stands on it is a pixel thinner than that, and still the way down
-        int up = 0;
-        while (thick(s, up) > thick(s, up + 1)) up++;
-        final int was = thick(s, up);
-        final BlockPos bare = s.base.above(up);
-        if (s.level.getBlockState(bare).getBlock() instanceof final BranchBlock trunk) trunk.stripBranch(s.level.getBlockState(bare), s.level, bare, was);
-        s.check(was > 1 && thick(s, up) == was - 1 && thick(s, up + 1) == was, "the trunk " + up + " up was " + was + " thick and is " + s.level.getBlockState(bare) + " now");
-        goesAt(s, "the trunk on stripped wood", bare.above(), up + 1);
         // the same oak without a foot
         s.level.setBlock(s.base.below(), Blocks.STONE.defaultBlockState(), SILENT);
         s.check(place(s, s.base.above(2), new Rootward.Known()).isEmpty(), "wood without soil goes with a tree");
-        s.ok();
+        s.lay(() -> stripped(s));
     }
 
-    /** Half the thickness of the trunk this high, in pixels; 0 where there is none. */
-    private static int thick(final Scene s, final int up) {
-        final BlockState state = s.level.getBlockState(s.base.above(up));
-        return state.getBlock() instanceof final BranchBlock wood ? wood.getRadius(state) : 0;
+    /** Stripped with an axe, one block of a trunk is a pixel thinner than what stands on it, and still the way down. */
+    private static void stripped(final Scene s) {
+        s.trunk("oak", STRAIGHT, 6);
+        final BlockPos bare = s.base.above();
+        if (s.level.getBlockState(bare).getBlock() instanceof final BranchBlock trunk) trunk.stripBranch(s.level.getBlockState(bare), s.level, bare, STRAIGHT);
+        final BlockState now = s.level.getBlockState(bare);
+        s.check(now.getBlock() instanceof final BranchBlock wood && wood.isStrippedBranch() && wood.getRadius(now) == STRAIGHT - 1, "the stripped block is " + now);
+        for (int up = 0; up < 6; up++) goesAt(s, "a trunk stripped 1 up, " + up + " up,", s.base.above(up), up);
+        s.ok();
     }
 
     /** What hangs on a tree goes with what it hangs on: a vine all the way down with the leaf it hangs from, the rest at its own height. */
