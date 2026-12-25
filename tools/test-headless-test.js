@@ -957,6 +957,8 @@ test('nestedModIds: the mods inside a jar, and inside those, but no library and 
   const outer = zipFiles([toml('create'), ['META-INF/jarjar/ponder-1.jar', inside], ['META-INF/jarjar/flywheel-1.jar', zipFiles([toml('flywheel')])], ['META-INF/jarjar/library-1.jar', zipFiles([['a/A.class', Buffer.from('x')]])], ['data/other.jar', zipFiles([toml('other')])]]);
   assert.deepStrictEqual(h.nestedModIds(outer).sort(), ['flywheel', 'ponder']);
   assert.deepStrictEqual(h.nestedModIds(zipFiles([toml('heddle')])), []);
+  const broken = ['META-INF/jarjar/broken-1.jar', Buffer.from('not a zip')];
+  assert.deepStrictEqual(h.nestedModIds(zipFiles([broken, ['META-INF/jarjar/ponder-1.jar', zipFiles([toml('ponder')])]])), ['ponder'], 'one that cannot be read');
 });
 
 // ---- template pools: a piece is a structure file, not a registry ID (B-062)

@@ -545,10 +545,15 @@ function nestedModIds(buf) {
   const ids = [];
   for (const e of jar.readEntries(buf)) {
     if (!/^META-INF\/jarjar\/[^/]+\.jar$/.test(e.name)) continue;
-    const inner = jar.readEntry(buf, e);
-    const toml = jar.readEntries(inner).find((x) => x.name === 'META-INF/neoforge.mods.toml');
-    if (toml) ids.push(...parseModsToml(String(jar.readEntry(inner, toml))).ids);
-    ids.push(...nestedModIds(inner));
+    try {
+      const inner = jar.readEntry(buf, e);
+      const toml = jar.readEntries(inner).find((x) => x.name === 'META-INF/neoforge.mods.toml');
+      if (toml) ids.push(...parseModsToml(String(jar.readEntry(inner, toml))).ids);
+      ids.push(...nestedModIds(inner));
+    } catch {
+      // It cannot be read here: the server has run by now, and its report must not be lost for this. If it holds a mod
+      // that loaded, the check on the mod list fails and names it.
+    }
   }
   return [...new Set(ids)];
 }
