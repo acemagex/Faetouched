@@ -109,6 +109,8 @@ class OpenFanTest {
         assertEquals(MIDDLE, picked(stops, 8, there, Vec3.ZERO, to(TILE, there)));
         final OpenFan starts = open(false, eye, to(TILE, eye), 0);
         assertEquals(MIDDLE, picked(starts, 8, there, step, to(TILE, there.subtract(step))));
+        final Vec3 past = eye.subtract(step.scale(3));
+        assertEquals(MIDDLE, picked(open(false, eye, step, to(TILE, eye), 0), 6, past, step.reverse(), to(TILE, past)), "turned back and past it, neither picture behind");
         assertEquals(MIDDLE, picked(stops, 6, eye, step.reverse(), to(TILE, eye.add(step))), "back where it opened");
     }
 
@@ -118,9 +120,7 @@ class OpenFanTest {
             final Vec3 eye = TILE.add(0, 1.62, -2);
             final OpenFan f = open(flat, eye, turned(20, pitch), 20);
             for (int i = 0; i < 9; i++) {
-                final FanRing.Spot s = f.ring().spots().get(i);
-                final Vec3 choice = f.middle().add(f.right().scale(s.right())).add(f.up().scale(s.up()));
-                assertEquals(i, picked(f, 0, eye, to(choice, eye)), "choice " + i + ", looking down " + pitch);
+                assertEquals(i, picked(f, 0, eye, to(choice(f, i), eye)), "choice " + i + ", looking down " + pitch);
             }
         }
     }
@@ -143,13 +143,30 @@ class OpenFanTest {
     @Test
     void whoLooksElsewhereWhileWalkingChooses() {
         final Vec3 eye = TILE.add(0, 1.62, -2.5);
-        final OpenFan f = open(false, eye, to(TILE, eye), 0);
-        final Vec3 now = eye.add(0.4, 0, 0);
-        for (final int i : List.of(0, 5)) {   // the topmost and the one opposite: a step to the side leads to neither
-            final FanRing.Spot s = f.ring().spots().get(i);
-            final Vec3 choice = f.middle().add(f.right().scale(s.right())).add(f.up().scale(s.up()));
-            assertEquals(i, picked(f, 5, now, to(choice, now)));
+        for (final double pace : new double[] {0, WALK, SPRINT, SPRINT_JUMP}) {
+            final Vec3 step = new Vec3(pace, 0, 0);
+            final OpenFan f = open(false, eye, step, to(TILE, eye), 0);
+            for (int age = 0; age <= 8; age++) {
+                final Vec3 now = eye.add(step.scale(age));
+                // the topmost and the one opposite: a step to the side leads to neither
+                for (final int i : List.of(0, 5)) assertEquals(i, picked(f, age, now, step, to(choice(f, i), now)), pace + " a tick, after " + age + " ticks");
+            }
         }
+    }
+
+    /** A step so long is a fall or a flight that ended: it says nothing of where a walking player looks. */
+    @Test
+    void whoLandsAndTurnsToAChoiceHasIt() {
+        final Vec3 eye = TILE.add(0, 1.62, -2.5);
+        for (final double fall : new double[] {0.4, 0.9, 2, 3.9}) {
+            final OpenFan f = open(false, eye, new Vec3(0, -fall, 0), to(TILE, eye), 0);
+            for (int age = 0; age <= 8; age++) assertEquals(0, picked(f, age, eye, to(choice(f, 0), eye)), "fallen at " + fall + " a tick");
+        }
+    }
+
+    private static Vec3 choice(final OpenFan f, final int i) {
+        final FanRing.Spot s = f.ring().spots().get(i);
+        return f.middle().add(f.right().scale(s.right())).add(f.up().scale(s.up()));
     }
 
     @Test
