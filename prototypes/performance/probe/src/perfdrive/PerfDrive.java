@@ -337,6 +337,7 @@ public class PerfDrive {
                         GLFW.glfwShowWindow(window);
                     }
                     case "focus" -> GLFW.glfwFocusWindow(window);
+                    case "active" -> mc.setWindowActive(true); // hidden as it is, the game takes itself for the one in front
                     case "iconify" -> GLFW.glfwIconifyWindow(window);
                     case "restore" -> GLFW.glfwRestoreWindow(window);
                     case "size" -> GLFW.glfwSetWindowSize(window, Integer.parseInt(w[1]), Integer.parseInt(w[2]));

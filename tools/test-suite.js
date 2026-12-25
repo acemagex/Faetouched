@@ -172,6 +172,23 @@ test('rule 4: no client class in common code, no class from an undeclared mod', 
   assert.deepStrictEqual(check(QUALIA, modJar(QUALIA, { files: [shipped] })), []);
 });
 
+test('rule 4: LWJGL is open to the classes an entry names, for its calls to the system, and to no other', () => {
+  const SNAG = s.SUITE_MODS.find((m) => m.id === 'snag');
+  const cls = (name, classes) => [`${name}.class`, classFile(name, { classes })];
+  const system = ['org/lwjgl/system/JNI', 'org/lwjgl/system/SharedLibrary'];
+  const cycles = cls('dev/acemagex/snag/look/Cycles', system);
+  assert.deepStrictEqual(check(SNAG, modJar(SNAG, { files: [cycles] })), []);
+  // Another class of the same mod, another part of LWJGL, and another mod: all refused.
+  expectOne(check(SNAG, modJar(SNAG, { files: [cycles, cls('dev/acemagex/snag/look/Beat', [system[0]])] })), /look.Beat.class: names org.lwjgl.system.JNI, which is not from/);
+  expectOne(check(SNAG, modJar(SNAG, { files: [cls('dev/acemagex/snag/look/Cycles', [...system, 'org/lwjgl/opengl/GL11C'])] })), /names org.lwjgl.opengl.GL11C, which is not from/);
+  expectOne(check(QUALIA, modJar(QUALIA, { files: [cls('dev/acemagex/qualia/client/S', [system[0]])] })), /names org.lwjgl.system.JNI, which is not from/);
+  // An opening that nothing needs any more is reported.
+  expectOne(check(SNAG, modJar(SNAG)), /look.Cycles.class: named under lwjgl in tools.suite.js, and not in the jar/);
+  expectOne(check(SNAG, modJar(SNAG, { files: [cls('dev/acemagex/snag/look/Cycles', [])] })), /uses none of it/);
+  for (const wrong of [[], true, ['dev/acemagex/snag/'], ['dev/acemagex/qualia/Q'], ['org/lwjgl/system/JNI']]) assert.match(s.tableProblems([{ ...SNAG, lwjgl: wrong }]).join(' '), /snag.* lwjgl/);
+  assert.doesNotMatch(s.tableProblems([SNAG]).join(' '), /lwjgl/);
+});
+
 test('rule 4: common code names nothing in the mod\'s own client packages, except from its @Mod entry class (B-124)', () => {
   const KNACK = s.SUITE_MODS.find((m) => m.id === 'knack');
   const own = ['dev/acemagex/knack/S.class', classFile('dev/acemagex/knack/S', { classes: ['dev/acemagex/knack/client/KnackClient'] })];
