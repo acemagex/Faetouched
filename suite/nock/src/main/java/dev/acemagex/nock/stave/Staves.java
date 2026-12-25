@@ -7,9 +7,11 @@ import dev.acemagex.heddle.api.UnusedUseEvent;
 import dev.acemagex.nock.Nock;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.stick.StickBlock;
+import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StintStart;
 import dev.acemagex.stint.api.WorkpieceResult;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -38,14 +40,19 @@ public final class Staves {
     /**
      * The use key on a stave nobody has begun. Nock answers it before Stint does. Stint would note a stint at any touch and only then ask for the knife,
      * and a stave with a stint is a half worked one when it is taken back. And Stint asks every file for workpieces in turn: a stave is carved by Nock's
-     * own and by no other. Once it is begun, every click on it is Stint's.
+     * own and by no other. Once it is begun, every click on it is Stint's; whoever takes it up with a knife is told how that is used, before Stint answers.
      */
     public static void used(final UnusedUseEvent e) {
         if (e.isHandled() || !(e.getHit() instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return;
         final ServerPlayer player = e.getPlayer();
         final ServerLevel level = player.serverLevel();
         final BlockPos at = hit.getBlockPos();
-        if (StaveTarget.stave(level, at).isEmpty() || StintApi.records(level.getServer()).at(level.dimension(), at).isPresent()) return;
+        if (StaveTarget.stave(level, at).isEmpty()) return;
+        final Optional<RecordView> begun = StintApi.records(level.getServer()).at(level.dimension(), at);
+        if (begun.isPresent()) {
+            if (player.getMainHandItem().is(NockItems.SCRAPERS) && !begun.get().holders().contains(player.getUUID())) tellHow(player);
+            return;
+        }
         e.setHandled();
         if (!StickBlock.may(player, at, TouchKind.INTERACT)) return;
         if (!player.getMainHandItem().is(NockItems.SCRAPERS)) {
@@ -54,6 +61,12 @@ public final class Staves {
         }
         final StintStart start = StintApi.stints().begin(player, CARVING, new Touched.Block(at, hit.getDirection(), hit.getLocation()));
         if (start instanceof StintStart.Refused no) player.displayClientMessage(no.reason(), true);
+        else tellHow(player);
+    }
+
+    /** Stint has the wheel change how much the knife takes, and says so only once it was turned. */
+    private static void tellHow(final ServerPlayer player) {
+        player.displayClientMessage(Component.translatable("nock.stave.carve"), true);
     }
 
     /** What a player reads whose stave was not set up. */

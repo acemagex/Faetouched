@@ -597,6 +597,30 @@
       "to": ""
     },
     {
+      "name": "nobody is told how a stave is carved",
+      "key": "nock/a-carver-is-told-how",
+      "row": "nock-stave-tells",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/Staves.java",
+      "from": "        else tellHow(player);",
+      "to": ""
+    },
+    {
+      "name": "nobody who goes on with a stave is told how",
+      "key": "nock/a-carver-is-told-how",
+      "row": "nock-stave-tells",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/Staves.java",
+      "from": " && !begun.get().holders().contains(player.getUUID())) tellHow(player);",
+      "to": " && !begun.get().holders().contains(player.getUUID())) return;"
+    },
+    {
+      "name": "a carver is told how at every click",
+      "key": "nock/a-carver-is-told-how",
+      "row": "nock-stave-tells",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/Staves.java",
+      "from": " && !begun.get().holders().contains(player.getUUID())",
+      "to": ""
+    },
+    {
       "name": "staves side by side are one piece",
       "key": "nock/staves-side-by-side",
       "row": "nock-staves-apart",
@@ -657,7 +681,7 @@
       "key": "nock/no-word-before-its-time",
       "row": "nock-bow-words",
       "file": "nock/src/main/java/dev/acemagex/nock/item/RoughBowItem.java",
-      "from": "if (bow != null && bow.tillered(Figures.PLACEHOLDER)) lines",
+      "from": "if (tillered(stack)) lines",
       "to": "if (bow != null) lines"
     },
     {

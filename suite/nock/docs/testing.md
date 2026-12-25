@@ -39,6 +39,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `EmiPluginFirstLoadTest` | EMI can load the pages, a fault in them stays inside, they count as the shipped files do, a slot shows a bow of each grade, and parts that do the same share a page |
 | `PureTest` | No game class is named in `rules` |
 | `LangTest` | Every text the code, the words, the sounds and the IDs ask for stands in `en_us.json` |
+| `ModelFilesTest` | Every model and picture of Nock's own that a model names is there, and the code gives what it goes by |
 
 ## Server Rows
 
@@ -68,6 +69,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `fletch-guards` | Creative mode, no room over the table, a far hand, adventure mode |
 | `arrow-flies`, `arrow-lasts`, `arrow-dispensed` | What each part does to a shot, how many break in a wall (and press a button first), and a dispenser's arrow |
 | `stave-stands` | A stave stands two blocks high where there is room; an empty hand leaves it a stave, a knife alone begins it; taken along half carved it holds its stave and goes on; another mod's workpiece is no stave |
+| `stave-tells` | Without a knife a player is told to take one; with it, once, how it carves and what the wheel does, on a stave half carved too |
 | `staves-apart` | Two staves side by side are begun each on its own |
 | `roughs-out` | A stave whose sequence is done is one rough bow with its name and components, and nothing of it is left. One click stands for the carving |
 | `clear-stave` | A yield that asks about the stave makes the limbs at once, as even as it says |

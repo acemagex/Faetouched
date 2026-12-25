@@ -17,10 +17,15 @@ public final class RoughBowItem extends Item {
         super(properties);
     }
 
+    /** Whether it holds a full draw: by its limbs alone, so it is tillered or not again as they change. */
+    public static boolean tillered(final ItemStack stack) {
+        final Bow bow = stack.get(NockItems.BOW.get());
+        return bow != null && bow.tillered(Figures.PLACEHOLDER);
+    }
+
     @Override
     public Component getName(final ItemStack stack) {
-        final Bow bow = stack.get(NockItems.BOW.get());
-        return bow != null && bow.tillered(Figures.PLACEHOLDER) ? Component.translatable("item.nock.rough_bow.tillered") : super.getName(stack);
+        return tillered(stack) ? Component.translatable("item.nock.rough_bow.tillered") : super.getName(stack);
     }
 
     @Override
@@ -29,6 +34,6 @@ public final class RoughBowItem extends Item {
         if (bow == null || bow.strokes() == 0) lines.add(Component.translatable("nock.bow.untouched").withStyle(ChatFormatting.GRAY));
         else lines.add(Component.translatable("nock.bow.strokes", bow.strokes()).withStyle(ChatFormatting.GRAY));
         // only once it holds a full draw: before that it would tell what the eye is to find
-        if (bow != null && bow.tillered(Figures.PLACEHOLDER)) lines.add(Component.translatable(Grade.of(bow.trueness(Figures.PLACEHOLDER)).key()).withStyle(ChatFormatting.GRAY));
+        if (tillered(stack)) lines.add(Component.translatable(Grade.of(bow.trueness(Figures.PLACEHOLDER)).key()).withStyle(ChatFormatting.GRAY));
     }
 }

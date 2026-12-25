@@ -251,6 +251,11 @@
       "file": "nock/src/main/java/dev/acemagex/nock/stave/Staves.java"
     },
     {
+      "name": "a-carver-is-told-how",
+      "says": "whoever takes up a stave with a knife reads which key carves and that the wheel changes how much, once",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/Staves.java"
+    },
+    {
       "name": "only-a-stave-is-a-bow",
       "says": "a workpiece that was no stave is carved to no bow",
       "file": "nock/src/main/java/dev/acemagex/nock/stave/StaveTarget.java"
