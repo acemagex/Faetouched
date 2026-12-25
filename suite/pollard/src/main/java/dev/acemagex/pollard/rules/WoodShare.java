@@ -1,6 +1,7 @@
 package dev.acemagex.pollard.rules;
 
 import java.util.Arrays;
+import java.util.function.IntPredicate;
 import java.util.function.IntUnaryOperator;
 
 /**
@@ -50,11 +51,30 @@ public final class WoodShare {
             return out;
         }
 
-        /** What it gives with no luck, by kind, in the smallest things given: so many voxels each. */
-        public int[] things(final int least) {
+        /**
+         * What it gives, by kind, in the smallest things given.
+         *
+         * @param worked what so many voxels become before anything is given for them
+         * @param least  the voxels of the smallest thing given
+         */
+        public int[] things(final IntUnaryOperator worked, final int least) {
             final int[] out = after();
-            for (int i = 0; i < out.length; i++) out[i] = out[i] / least - (i < before.length ? before[i] / least : 0);
+            for (int i = 0; i < out.length; i++) out[i] = worked.applyAsInt(out[i]) / least - (i < before.length ? worked.applyAsInt(before[i]) / least : 0);
             return out;
+        }
+
+        /** What is left of it once so many of the things it gives are taken, by kind and no more than there are: the wood they stand for goes, and what is left gives all the others. */
+        public Piece less(final int[] things, final IntUnaryOperator worked, final int least) {
+            final int[] after = after();
+            final int[] left = own.clone();
+            for (int i = 0; i < left.length; i++) {
+                if (things[i] == 0) continue;
+                final int gone = things[i] * least;
+                final int others = worked.applyAsInt(after[i]) / least - things[i];
+                final int upTo = Math.max(after[i] - fewest(v -> worked.applyAsInt(v) >= gone, after[i]), fewest(v -> worked.applyAsInt(v) / least >= others, after[i]));
+                left[i] = Math.max(0, upTo - (after[i] - own[i]));
+            }
+            return new Piece(before, left);
         }
 
         /**
@@ -66,20 +86,21 @@ public final class WoodShare {
          */
         public int[] asked(final IntUnaryOperator worked, final int least) {
             final int[] after = after();
-            final int[] out = new int[after.length];
+            final int[] out = things(worked, least);
             for (int i = 0; i < out.length; i++) {
-                out[i] = fewest(worked.applyAsInt(after[i]) / least - (i < before.length ? worked.applyAsInt(before[i]) / least : 0), after[i], worked, least);
+                final int things = out[i];
+                out[i] = fewest(v -> worked.applyAsInt(v) / least >= things, after[i]);
             }
             return out;
         }
 
-        /** The fewest voxels that come to so many of the smallest thing. */
-        private static int fewest(final int things, final int most, final IntUnaryOperator worked, final int least) {
+        /** The fewest voxels, up to this many, that are enough. */
+        private static int fewest(final IntPredicate enough, final int most) {
             int low = 0;
             int high = most;
             while (low < high) {
                 final int middle = (low + high) / 2;
-                if (worked.applyAsInt(middle) / least >= things) high = middle;
+                if (enough.test(middle)) high = middle;
                 else low = middle + 1;
             }
             return low;

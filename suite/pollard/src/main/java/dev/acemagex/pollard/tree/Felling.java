@@ -103,8 +103,8 @@ public final class Felling {
         return species.getFamily().getStick(1).isEmpty() ? WoodShare.LOG : WoodShare.STICK;
     }
 
-    /** What Dynamic Trees gives for when a tool with this luck cuts so many voxels: its own factors come after the luck. */
-    private static int worked(final Species species, final double luck, final int voxels) {
+    /** What Dynamic Trees gives for when a tool with this luck, 1 for none, cuts so many voxels: its own factors come after the luck. */
+    public static int worked(final Species species, final double luck, final int voxels) {
         final NetVolumeNode.Volume volume = new NetVolumeNode.Volume(voxels);
         volume.multiplyVolume(luck);
         species.processVolume(volume);

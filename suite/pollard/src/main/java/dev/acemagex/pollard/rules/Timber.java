@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
@@ -281,24 +282,23 @@ public final class Timber {
      * Split into pieces of so many blocks, one for each so many pixels of the radius the stem has all along that length, and
      * paid for with what this wood would have given: where that is whole logs only, a part of one may be another length's.
      *
-     * @param least the voxels of the smallest thing its wood gives
+     * @param worked what so many voxels become by the server's settings before anything is given for them
+     * @param least  the voxels of the smallest thing its wood gives
      */
-    public Riven riven(final int length, final int radius, final int least) {
-        final int[] gives = wood().things(least);
+    public Riven riven(final int length, final int radius, final IntUnaryOperator worked, final int least) {
+        final int[] gives = wood().things(worked, least);
         final int[] taken = new int[gives.length];
         int pieces = 0;
         for (int from = 0; from + length <= length(); from += length) {
             final int[] one = new int[gives.length];
             IntStream.range(from, from + length).forEach(up -> one[thickest(up).kind()] += WoodShare.voxels(radius));
             for (int side = IntStream.range(from, from + length).map(this::radius).min().orElseThrow() / radius; side > 0; side--) {
-                if (IntStream.range(0, one.length).anyMatch(kind -> taken[kind] + one[kind] >= gives[kind] * least + WoodShare.STICK)) break;
+                if (IntStream.range(0, one.length).anyMatch(kind -> taken[kind] + one[kind] > gives[kind] * least)) break;
                 Arrays.setAll(taken, kind -> taken[kind] + one[kind]);
                 pieces++;
             }
         }
-        final int[] left = wood().own();
-        for (int kind = 0; kind < left.length; kind++) left[kind] -= Math.min(gives[kind], Math.ceilDiv(taken[kind], least)) * least;
-        return new Riven(pieces, new WoodShare.Piece(before, left));
+        return new Riven(pieces, wood().less(Arrays.stream(taken).map(voxels -> Math.ceilDiv(voxels, least)).toArray(), worked, least));
     }
 
     private Block thickest(final int up) {

@@ -48,7 +48,8 @@ public final class Logs {
 
     /** What its stem comes to, split so. */
     static Timber.Riven riven(final Timber timber, final Split into) {
-        return timber.riven(into.length(), into.radius(), Felling.least(Species.findSpecies(timber.species())));
+        final Species species = Species.findSpecies(timber.species());
+        return timber.riven(into.length(), into.radius(), voxels -> Felling.worked(species, 1, voxels), Felling.least(species));
     }
 
     /** So much of its wood comes off, for this tool as much as chopping the tree would have given, and drops here. */

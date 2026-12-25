@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "readings": {
+    "sun": {
+      "is": {
+        "type": "light",
+        "kind": "sky"
+      }
+    }
+  }
+}
