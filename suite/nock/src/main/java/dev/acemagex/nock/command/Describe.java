@@ -6,6 +6,7 @@ import dev.acemagex.nock.rules.Figures;
 import dev.acemagex.nock.rules.Pull;
 import dev.acemagex.nock.rules.Shot;
 import dev.acemagex.nock.stick.StickEntity;
+import dev.acemagex.stint.api.RecordView;
 import java.util.Comparator;
 import java.util.Locale;
 import java.util.Optional;
@@ -33,6 +34,11 @@ public final class Describe {
         final ItemStack hand = player.getMainHandItem();
         return Optional.ofNullable(hand.get(NockItems.BOW.get())).map(Describe::bow).or(() -> Optional.ofNullable(hand.get(NockItems.SHOT.get())).map(Describe::shot))
                 .map(b -> Component.literal(side + ": " + b)).orElseGet(() -> Component.translatable("nock.command.nothing"));
+    }
+
+    /** An arrow being made, as the server's record of it has it. */
+    public static String arrow(final RecordView record) {
+        return record.identity().asKey() + ", held by " + record.holders().size() + ", parts " + record.inputs();
     }
 
     public static String stick(final StickEntity stick) {
