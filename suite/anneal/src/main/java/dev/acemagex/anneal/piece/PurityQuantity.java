@@ -23,7 +23,7 @@ public final class PurityQuantity implements QuantityType {
         return DataResult.success(new Quantity() {
             @Override
             public double value(final RuleContext ctx) {
-                return ctx.item().map(stack -> stack.getOrDefault(AnnealItems.PURITY.get(), 0)).orElse(0);
+                return ctx.item().map(AnnealItems::purity).orElse(0);
             }
 
             @Override

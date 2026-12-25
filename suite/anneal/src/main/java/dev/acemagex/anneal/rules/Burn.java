@@ -10,12 +10,13 @@ package dev.acemagex.anneal.rules;
  * @param burnt how far the metal is into its burning, in ticks: it recovers as fast as it burns
  * @param told  the ticks since the smith was told that a layer can be lost; {@link #UNTOLD} before that, and again once the flame has left white
  * @param fuel  the ticks its fire can still burn for
+ * @param drift the degrees the flame drifts up and down on the fuel that burns, at most
  */
-public record Burn(Charge charge, double extra, int stroke, int idle, int burnt, int told, int fuel) {
+public record Burn(Charge charge, double extra, int stroke, int idle, int burnt, int told, int fuel, double drift) {
 
     public static final int UNTOLD = -1;
     /** Closer than this to what the fire comes to alone, the flame is there. */
-    private static final double THERE = 0.5;
+    static final double THERE = 0.5;
 
     /** What a pull of the bellows came to. */
     public enum Pull {
@@ -43,12 +44,12 @@ public record Burn(Charge charge, double extra, int stroke, int idle, int burnt,
     public record Pulled(Burn burn, Pull pull) { }
 
     /** Just lit. */
-    public static Burn lit(final Charge charge, final int fuel) {
-        return new Burn(charge, 0, 0, 0, 0, UNTOLD, fuel);
+    public static Burn lit(final Charge charge, final int fuel, final double drift) {
+        return new Burn(charge, 0, 0, 0, 0, UNTOLD, fuel, drift);
     }
 
     public double flame(final Bloomery furnace, final Smelt smelt) {
-        return furnace.alone(smelt, charge.draught()) + extra;
+        return furnace.alone(smelt, charge.draught(), drift * charge.drift()) + extra;
     }
 
     public Zone zone(final Bloomery furnace, final Smelt smelt) {
@@ -71,15 +72,16 @@ public record Burn(Charge charge, double extra, int stroke, int idle, int burnt,
         return burnt >= smelt.burn().warn();
     }
 
-    public Burn fuelled(final int ticks) {
-        return new Burn(charge, extra, stroke, idle, burnt, told, fuel + ticks);
+    /** The next fuel caught. */
+    public Burn fuelled(final int ticks, final double drift) {
+        return new Burn(charge, extra, stroke, idle, burnt, told, fuel + ticks, drift);
     }
 
     /** One tick on. */
     public Burn step(final Bloomery furnace, final Smelt smelt) {
         if (charge.over()) return this;
         final double left = extra * StrictMath.exp(-1 / furnace.fade());
-        final Burn next = new Burn(charge, Math.abs(left) < THERE ? 0 : left, Math.max(0, stroke - 1), idle, burnt, told, fuel);
+        final Burn next = new Burn(charge, Math.abs(left) < THERE ? 0 : left, Math.max(0, stroke - 1), idle, burnt, told, fuel, drift);
         final int recovered = Math.max(0, burnt - 1);
         if (starved()) return next.with(charge, idle, recovered, UNTOLD, fuel);
         return switch (next.zone(furnace, smelt)) {
@@ -102,19 +104,21 @@ public record Burn(Charge charge, double extra, int stroke, int idle, int burnt,
     public Pulled pulled(final Bloomery furnace, final Smelt smelt, final boolean heard) {
         if (charge.over() || stroke > 0) return new Pulled(this, Pull.NOTHING);
         if (starved()) return new Pulled(this, Pull.STARVED);
-        final Burn next = new Burn(charge, Math.min(furnace.most(), extra + furnace.pull()), furnace.stroke(), 0, burnt, told, fuel);
-        if (zone(furnace, smelt) != Zone.WHITE || burnt < smelt.burn().most()) return new Pulled(next, Pull.PULLED);
+        final boolean white = zone(furnace, smelt) == Zone.WHITE;
+        // it may have drifted out of white since the last tick counted, and the word goes with that
+        final Burn next = new Burn(charge, Math.min(furnace.most(), extra + furnace.pull()), furnace.stroke(), 0, burnt, white ? told : UNTOLD, fuel, drift);
+        if (!white || burnt < smelt.burn().most()) return new Pulled(next, Pull.PULLED);
         if (told == UNTOLD || !heard) return new Pulled(next.with(charge, 0, burnt, 0, fuel), Pull.TOLD);
         if (told < smelt.grace()) return new Pulled(next, Pull.PULLED);
         return new Pulled(next.with(charge.burnt(), 0, 0, UNTOLD, fuel).sunk(furnace), Pull.BURNT_AWAY);
     }
 
     private Burn with(final Charge charge, final int idle, final int burnt, final int told, final int fuel) {
-        return new Burn(charge, extra, stroke, idle, burnt, told, fuel);
+        return new Burn(charge, extra, stroke, idle, burnt, told, fuel, drift);
     }
 
     /** A layer has gone: the charge sinks, and the flame with it. The last one leaves the flame as it was, and its metal is as hot. */
     private Burn sunk(final Bloomery furnace) {
-        return charge.over() ? this : new Burn(charge, extra - furnace.sink(), stroke, idle, burnt, told, fuel);
+        return charge.over() ? this : new Burn(charge, extra - furnace.sink(), stroke, idle, burnt, told, fuel, drift);
     }
 }

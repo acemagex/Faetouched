@@ -180,7 +180,7 @@ class QuenchTest {
     void oneLongGapIsManyShortOnesByTheFireToo() {
         final Random random = new Random(5);
         for (int run = 0; run < 300; run++) {
-            final Fire fire = new Fire(980, 100, 60, 300, 120, 12, new Fire.Beside(250 + random.nextInt(900), 100 + random.nextInt(1500)));
+            final Fire fire = new Fire(980, 100, 60, 300, 120, 12, new Fire.Beside(250 + random.nextInt(900), 100 + random.nextInt(1500)), 1);
             final Piece start = hard();
             final long end = 1 + random.nextInt(1200);
             Piece many = start;
@@ -216,7 +216,7 @@ class QuenchTest {
 
     @Test
     void aMetalNoBandOfWhichHardensNeverDoes() {
-        final Metal soft = new Metal(20, 600, 0, List.of(new Metal.Band("cold", 0, 0, 0, false, false, false), new Metal.Band("good", 500, 0, 0, true, false, false)), Metal.Temper.NONE);
+        final Metal soft = new Metal(20, 600, 0, List.of(new Metal.Band("cold", 0, 0, 0, false, false, false), new Metal.Band("good", 500, 0, 0, true, false, false)), Metal.Temper.NONE, Metal.Best.ANY);
         assertFalse(soft.hardens());
         for (double d = 0; d < 2000; d += 50) assertEquals(Fit.TOO_DULL, WATER.fit(soft, d));
     }

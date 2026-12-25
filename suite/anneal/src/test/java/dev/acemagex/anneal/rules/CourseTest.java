@@ -40,7 +40,7 @@ class CourseTest {
         for (int run = 0; run < 200; run++) {
             // the soak and the fade swapped or alike too: the formula takes another form where they are the same
             final double soak = 20 + random.nextInt(200);
-            final Fire fire = new Fire(900 + random.nextInt(400), soak, 60, 300, run % 3 == 0 ? soak : 20 + random.nextInt(200), 12, Forge.HEARTH.beside());
+            final Fire fire = new Fire(900 + random.nextInt(400), soak, 60, 300, run % 3 == 0 ? soak : 20 + random.nextInt(200), 12, Forge.HEARTH.beside(), 1);
             final Blaze blaze = new Blaze(random.nextDouble() * 300, 500);
             final Piece start = Piece.blank(20 + random.nextDouble() * 1300, 500 + random.nextInt(50));
             final long end = start.at() + 1 + random.nextInt(3000);
@@ -91,7 +91,7 @@ class CourseTest {
     @Test
     void anUnattendedHearthNeverBurnsAPieceHoweverHotItsFire() {
         for (final double steady : new double[] {980, 1149, 1500, 9000}) {
-            final Fire fire = new Fire(steady, 100, 60, 300, 120, 12, new Fire.Beside(steady, 100));
+            final Fire fire = new Fire(steady, 100, 60, 300, 120, 12, new Fire.Beside(steady, 100), 1);
             final Piece p = Piece.blank(20, 0);
             final Piece later = p.settled(fire.heating(IRON, p, Blaze.NONE), IRON, SHAPING, 1_000_000);
             assertEquals(0, later.burnt(), "a fire of " + steady);

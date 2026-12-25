@@ -13,6 +13,7 @@ import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.BloomeryBlock;
+import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationBlock;
 import dev.acemagex.anneal.station.TroughEntity;
 import dev.acemagex.anneal.test.Rows;
@@ -102,12 +103,13 @@ public final class AnnealCommands {
         }
         level.setBlockAndUpdate(bloomery, AnnealBlocks.BLOOMERY.get().defaultBlockState().setValue(BloomeryBlock.FACING, ahead.getOpposite()));
         level.setBlockAndUpdate(hearth, AnnealBlocks.FORGE_HEARTH.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getOpposite()));
+        if (level.getBlockEntity(hearth) instanceof HearthEntity fire) fire.setFuel(new ItemStack(Items.CHARCOAL, 16));
         level.setBlockAndUpdate(anvil, AnnealBlocks.SMITHS_ANVIL.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getClockWise()));
         level.setBlockAndUpdate(middle, AnnealBlocks.QUENCH_TROUGH.get().defaultBlockState().setValue(StationBlock.FACING, ahead.getOpposite()));
         if (level.getBlockEntity(middle) instanceof TroughEntity trough) trough.fill(new FluidStack(Fluids.WATER, FluidType.BUCKET_VOLUME));
         player.setGameMode(GameType.SURVIVAL);
-        for (final ItemStack stack : new ItemStack[] {new ItemStack(AnnealItems.SMITHS_HAMMER.get()), new ItemStack(AnnealItems.BLADE_BLANK.get(), 8),
-                new ItemStack(Items.RAW_IRON, 16), new ItemStack(Items.CHARCOAL, 32), new ItemStack(Items.FLINT_AND_STEEL)}) {
+        for (final ItemStack stack : new ItemStack[] {new ItemStack(AnnealItems.SMITHS_HAMMER.get()), new ItemStack(AnnealItems.RAW_LUMP.get(), 4), new ItemStack(AnnealItems.BLADE_BLANK.get(), 8),
+                new ItemStack(Items.RAW_IRON, 16), new ItemStack(Items.CHARCOAL, 32), new ItemStack(Items.COAL, 16), new ItemStack(Items.FLINT_AND_STEEL)}) {
             if (!player.getInventory().add(stack)) player.drop(stack, false);
         }
         c.getSource().sendSuccess(() -> Component.translatable("anneal.command.setup"), false);

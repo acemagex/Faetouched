@@ -19,7 +19,7 @@ relates_to:
 
 # Smithing by Colour
 
-A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. **Bog iron goes through all four, hardening and tempering included; steel later reaches a higher best** (the author, 2026-12-23). Consolidating the bloom, welding, grinding, hafting and casting are outside this design.
+A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. **Bog iron goes through all four, hardening and tempering included; steel later reaches a higher best** (the author, 2026-12-23). The bloomery gives **a raw lump that is hammered clean first**, one more step before the blade (the author, 2026-12-24). Welding, grinding, hafting and casting are outside this design.
 
 **Every figure and sound here is a placeholder.** All four stations are built, with one test blade that goes from ore to tempered; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md).
 
@@ -42,11 +42,12 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 ## The Four Acts
 
-**1. Bloomery.** The player lays fuel and ore in turn, up to four layers of ore, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow** until the iron has formed, about 85 seconds for a full charge: too dull and no iron forms, white and the iron burns. Each layer done changes how the next one draws, so a steady beat does not do. The share of time held in the band sets the iron's **Purity**, and each layer comes out as a hot piece. Its rules are in [The Bloomery](bloomery.md), and how it works in [Anneal's page](../../../suite/anneal/docs/bloomery.md).
+**1. Bloomery.** The player lays fuel and ore in turn, up to four layers of ore, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow** until the iron has formed, about 85 seconds for a full charge: too dull and no iron forms, white and the iron burns. Each layer done changes how the next one draws, so a steady beat does not do, and **good fuel burns steadier** than poor fuel. The share of time held in the band sets the iron's **Purity**, and each layer comes out as a hot raw lump. Its rules are in [The Bloomery](bloomery.md), and how it works in [Anneal's page](../../../suite/anneal/docs/bloomery.md).
 
 **2. Anvil.** The piece is heated on the forge hearth, carried over and struck with a hammer.
+- What comes from the bloomery is a raw lump: about 6 blows clean it, and it is the blade's blank then, still on the anvil and still hot.
 - A blow cools it by 20 degrees. A yellow piece takes about 7 blows before it is dull; one drawn just short of white takes 9.
-- It needs 18 blows, so a careful smith takes 3 heats and a bold one 2. **Fewer heats make a better piece.**
+- The blade needs 18 blows, so a careful smith takes 3 heats and a bold one 2. **Fewer heats make a better piece.**
 - A blow on dull metal shapes nothing and leaves a crack. Heating it white burns it.
 - The hearth alone stops at orange. The bellows take it to yellow, and past it. A piece forgotten there never burns.
 
@@ -61,8 +62,8 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 | Property | Set by | Values |
 |---|---|---|
-| `Purity` | Bloomery | 0 to 100% |
-| `Forging` | Heats, cracks, burns, hardness and warp | 0 to 100% |
+| `Purity` | Bloomery | 0 to 100%. It sets the best `Forging` the piece can reach |
+| `Forging` | Heats, cracks, burns, hardness and warp | 0 to 100%, a share of the best its metal gives: 60% for iron with no Purity, 85% for pure iron, and more for steel later (placeholders). So a small mistake shows on any metal |
 | `Temper` | Tempering | untempered, straw, bronze, purple, blue. An untempered piece is not finished yet, so no smith's blade is that; it is the value of a blade that carries none |
 
 **A bad smith can lose metal** (the author, 2026-12-22). Small mistakes only make a poorer piece; burning it or cracking it badly enough destroys some or all of it. How badly is a placeholder: the first build sets a clear limit, shows the danger before it is reached, and never takes metal for a crash, a logout or a full inventory. In the first builds these show in the tooltip and do nothing in use; what they do belongs with [Haft and Helm](../suite-roadmap/haft-and-helm.md).
@@ -75,7 +76,7 @@ Four single blocks: **bloomery**, **forge hearth** (heats for the anvil and temp
 
 **Lifting a half-worked piece off** (the author, 2026-12-23): sneak and right click the station with an empty main hand. The piece comes off still half worked and goes on from there on any station. The gesture is the same at every station of the pack. On the anvil, and on the hearth's top, a plain right click lifts the piece too, because there it is part of every heat, with the hammer in hand.
 
-**Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The bloomery takes fuel from every side. The hearth of the first build is always lit and takes no fuel yet.
+**Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The bloomery and the hearth take fuel from every side. The hearth uses it only while a piece lies there, and out of fuel the piece cools ([how it works](../../../suite/anneal/docs/hearth.md)).
 
 Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author on 2026-12-22. [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) is not needed: it later adds only what runs unattended.
 

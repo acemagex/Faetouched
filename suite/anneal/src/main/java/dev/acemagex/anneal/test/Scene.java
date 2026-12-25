@@ -23,6 +23,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -150,9 +151,13 @@ final class Scene {
         return at.east();
     }
 
+    /** The hearth, with fuel for half an hour when it is new. */
     HearthEntity hearth() {
-        if (!level.getBlockState(hearthPos()).is(AnnealBlocks.FORGE_HEARTH)) level.setBlock(hearthPos(), AnnealBlocks.FORGE_HEARTH.get().defaultBlockState(), 3);
-        return (HearthEntity) level.getBlockEntity(hearthPos());
+        final boolean stands = level.getBlockState(hearthPos()).is(AnnealBlocks.FORGE_HEARTH);
+        if (!stands) level.setBlock(hearthPos(), AnnealBlocks.FORGE_HEARTH.get().defaultBlockState(), 3);
+        final HearthEntity hearth = (HearthEntity) level.getBlockEntity(hearthPos());
+        if (!stands) hearth.setFuel(new ItemStack(Items.CHARCOAL, 64));
+        return hearth;
     }
 
     AnvilEntity anvil() {
