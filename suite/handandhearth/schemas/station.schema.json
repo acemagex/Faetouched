@@ -41,6 +41,14 @@
       "default": {},
       "description": "Stocks the slots share, by name."
     },
+    "handles": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "maxProperties": 8,
+      "additionalProperties": { "$ref": "#/$defs/handle" },
+      "default": {},
+      "description": "What a hand does at each handle of a site, by the names its block has for them (checked at load)."
+    },
     "levels": {
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/name" },
@@ -163,6 +171,36 @@
           "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
           "not": { "const": "minecraft:air" },
           "description": "The item the player gets back for each. Only a hand can fill with it."
+        }
+      }
+    },
+    "handle": {
+      "type": "object",
+      "required": ["fills", "gives"],
+      "additionalProperties": false,
+      "properties": {
+        "fills": {
+          "$ref": "#/$defs/name",
+          "description": "The pool of this station that a turn fills (checked at load)."
+        },
+        "gives": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000000000,
+          "description": "How much a turn fills it by: no more than the pool holds (checked at load). It goes in as far as there is room."
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 10,
+          "description": "How many ticks a turn takes while the use key is held."
+        },
+        "with": {
+          "type": "string",
+          "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+          "not": { "const": "minecraft:air" },
+          "description": "What the hand must hold, an item, or # and a tag; it wears by one a turn. Left out, any hand will do."
         }
       }
     },

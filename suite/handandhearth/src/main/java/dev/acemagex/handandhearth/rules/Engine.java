@@ -159,7 +159,7 @@ public final class Engine<R> {
      * @param looks  how far ahead it is worked out at most: a station full of other work takes more looks to get anywhere
      */
     public Optional<Next> next(final State state, final int slot, final long within, final int looks) {
-        final Run run = new Run(state, false, k -> false);
+        final Run run = new Run(state, false, k -> state.slots().get(k).isPresent());
         final Slot s = run.slots.get(slot);
         if (s.stage == null) return Optional.empty();
         run.watched = s;
@@ -247,8 +247,13 @@ public final class Engine<R> {
             for (int i = 0; i < pools.length; i++) value[pool(i)] = from.pools().getOrDefault(poolNames[i], 0L);
             for (int k = 0; k < from.slots().size(); k++) {
                 final Optional<Work> work = from.slots().get(k);
-                slots.add(new Slot((work.isPresent() || taken.test(k) ? work : first).orElse(null)));
+                slots.add(new Slot((taken.test(k) || work.filter(this::goesOn).isPresent() ? work : first).orElse(null)));
             }
+        }
+
+        /** Whether this stays where nothing lies: what no file knows any more makes room for what begins by itself now. */
+        private boolean goesOn(final Work work) {
+            return first.isEmpty() || stage(work).isPresent();
         }
 
         private int level(final int i) {

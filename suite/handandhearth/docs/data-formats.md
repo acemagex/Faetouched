@@ -45,6 +45,9 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
     "leaves": { "holds": 96000 },
     "fuel": { "holds": 8000, "drains": 1, "fills": [{ "item": "#minecraft:coals", "gives": 1600 }, { "item": "minecraft:lava_bucket", "gives": 8000, "leaves": "minecraft:bucket" }] }
   },
+  "handles": {
+    "bellows": { "fills": "fuel", "gives": 20, "every": 15 }
+  },
   "levels": {
     "heat": {
       "starts": 20,
@@ -74,6 +77,11 @@ They load with the server's data packs and again at `/reload`, and Heddle sends 
 | `item` | An item, or `#` and a tag | Required |
 | `gives` | How much is in one. One goes in only where all of it fits | Above 0 and at most what the pool `holds`; required |
 | `leaves` | The item the player gets back for each one. A machine cannot fill with such a thing | Optional |
+| `handles` | What a hand does at each handle of a [site](site.md), by the names its block has for them | Up to 8; default none |
+| `fills` | The pool a turn fills, as far as it has room | Required |
+| `gives` | How much a turn fills it by | Above 0 and at most what the pool `holds`; required |
+| `every` | How many ticks a turn takes | 1 to 200; default 10 |
+| `with` | What the hand must hold: an item, or `#` and a tag. It wears by one a turn | Default: anything |
 | `levels` | Numbers that move by themselves | Up to 16 |
 | `starts` | Where a new station's level stands | Default 0 |
 | `rises`, `falls` | How far it moves a tick, each way | 0 or more, not both 0; required |
@@ -122,7 +130,7 @@ A line after one with no `when` is never reached, and is refused.
 |---|---|---|
 | `format` | The format the file is written in | 1; required |
 | `at` | The stations it runs on | 1 to 64 IDs; required |
-| `takes` | What a hand lays down to start it: an item, or `#` and a tag; at a vessel, a batch (below). Without it, the process starts by itself in every empty slot, and is the only one its stations have | Optional |
+| `takes` | What a hand lays down to start it: an item, or `#` and a tag; at a vessel, a batch (below). Without it, the process [grows](site.md) by itself in every empty place, and is the only one its stations have. Stacks and vessels grow nothing | Optional |
 | `away` | With nobody there it goes on, or stands still, or goes on for so many ticks | `goes_on` (default), `waits`, or 1 to 6,307,200,000 |
 | `spoils_away` | With nobody there a dose may go over its window. Otherwise one that could go over stops halfway through it | Default false |
 | `stages` | What the work goes through; it starts in the first | 1 to 64; required |
@@ -205,4 +213,4 @@ A key of `lift` or `goes` for a way the stage can never stand is refused: `too_l
 
 **A station:** give the block's ID a station file. **A process:** write the file, name its stations in `at`, and use only the readings, levels and pools those stations have. Run `/reload` and read the log.
 
-The jar ships five stations and ten processes, `trial_*`. The [stack](stack.md)'s rack and heap, the [surface](surface.md)'s table and the [vessel](vessel.md)'s pot use four of the stations, and the server rows the other. All are placeholders.
+The jar ships seven stations and twelve processes, `trial_*`. The [stack](stack.md)'s rack and heap, the [surface](surface.md)'s table, the [vessel](vessel.md)'s pot and the [sites](site.md)' wheel and clam use six of the stations, and the server rows the other. All are placeholders.

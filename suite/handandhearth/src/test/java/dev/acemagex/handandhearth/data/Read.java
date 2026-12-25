@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -82,9 +83,14 @@ final class Read {
         return new Read(new Files(Map.of(ResourceLocation.parse("test:station"), JsonParser.parseString(station)), all, List.of()), id -> Optional.ofNullable(kind));
     }
 
-    /** The files the jar ships, with the one vessel among their blocks. */
+    /** The files the jar ships, with their blocks. */
     static Read shipped() {
-        return new Read(new Files(folder(Definitions.STATIONS), folder(Definitions.PROCESSES), List.of()), id -> Optional.of(id.getPath().equals("trial_vessel") ? new Kind(true, 4000) : new Kind(false, 0)));
+        return new Read(new Files(folder(Definitions.STATIONS), folder(Definitions.PROCESSES), List.of()), id -> Optional.of(switch (id.getPath()) {
+            case "trial_vessel" -> Kind.vessel(4000);
+            case "trial_wheel" -> Kind.places(true, Set.of("wheel"));
+            case "trial_rack", "trial_heap" -> Kind.places(false, Set.of());
+            default -> Kind.places(true, Set.of());
+        }));
     }
 
     private static Map<ResourceLocation, JsonElement> folder(final String folder) {

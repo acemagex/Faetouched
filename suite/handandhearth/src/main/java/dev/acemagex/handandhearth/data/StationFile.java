@@ -19,6 +19,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.TreeMap;
+import java.util.function.Predicate;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * A station as its file tells it (docs/data-formats.md).
@@ -26,18 +28,38 @@ import java.util.TreeMap;
  * @param <I>   an item: the game's own, or a name in the tests
  * @param clock what it counts its time by
  * @param fills what a hand or a machine fills each pool with; a pool nothing fills is not named
+ * @param handles what working each handle of a site does
  * @param reads the rule each reading is taken with, as the file has it: the server's alone, so empty on a client
  * @param colour what a vessel's contents are drawn in, where their stage says nothing: the server's alone
  */
-public record StationFile<I>(TimeClock clock, Station station, Map<String, List<Fill<I>>> fills, Map<String, JsonElement> reads, Optional<Integer> colour) {
+public record StationFile<I>(TimeClock clock, Station station, Map<String, List<Fill<I>>> fills, Map<String, Handle<I>> handles, Map<String, JsonElement> reads, Optional<Integer> colour) {
 
     /** One thing that fills a pool: how much of it there is in one, and what is left of that. */
     public record Fill<I>(What<I> item, long gives, Optional<I> leaves) { }
+
+    /**
+     * What a hand does at a handle: each turn of it fills a pool.
+     *
+     * @param every how many ticks a turn takes
+     * @param with  what the hand must hold, which wears by one a turn; empty for anything
+     */
+    public record Handle<I>(String fills, long gives, int every, Optional<What<I>> with) {
+
+        /** Whether a hand that holds this can work it. */
+        public boolean takes(final I item, final Predicate<ResourceLocation> inTag) {
+            return with.isEmpty() || with.get().by(item, inTag);
+        }
+    }
 
     /** A pool as its file has it. */
     private record Stock<I>(Pool pool, List<Fill<I>> fills) { }
 
     private static final int NAMES = 16;
+    /** As many as a hand tells apart on one block. */
+    public static final int HANDLES = 8;
+    /** A turn takes half a second unless the file says, and ten at most. */
+    private static final long TURN = 10;
+    private static final long LONGEST_TURN = 200;
     static final Codec<Long> ANY_AMOUNT = Strict.amount(-Amount.MOST, Amount.MOST);
 
     /** A bound at one end or at both. */
@@ -89,6 +111,15 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
                         .<DataResult<Stock<I>>>map(f -> DataResult.error(() -> "fills: one " + f.item() + " is more than the pool holds")).orElseGet(() -> DataResult.success(s)));
     }
 
+    private static <I> Codec<Handle<I>> handle(final Codec<I> items) {
+        return Strict.object(RecordCodecBuilder.create(i -> i.group(
+                Strict.field("fills", Strict.NAMED).forGetter(Handle::fills),
+                Strict.field("gives", Strict.amount(1, Amount.MOST)).forGetter(Handle::gives),
+                Strict.field("every", Strict.whole(1, LONGEST_TURN), TURN).forGetter(h -> (long) h.every()),
+                Strict.optional("with", What.codec(items)).forGetter(Handle::with)
+        ).apply(i, (fills, gives, every, with) -> new Handle<>(fills, gives, every.intValue(), with))), "fills", "gives", "every", "with");
+    }
+
     private record Read(Optional<JsonElement> is, Reading reading) { }
 
     private static final Codec<Read> READ = Strict.object(RecordCodecBuilder.create(i -> i.group(
@@ -104,16 +135,18 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
                 Strict.field("readings", Strict.named(READ, NAMES), Map.of()).forGetter(StationFile::written),
                 Strict.field("levels", Strict.named(LEVEL, NAMES), Map.of()).forGetter(f -> f.station().levels()),
                 Strict.field("pools", Strict.named(stock(items), NAMES), Map.of()).forGetter(StationFile::stocks),
+                Strict.field("handles", Strict.named(handle(items), HANDLES), Map.of()).forGetter(StationFile::handles),
                 Strict.unsent("colour", Strict.COLOUR).forGetter(StationFile::colour)
-        ).apply(i, StationFile::of)), "clock", "readings", "levels", "pools", "colour");
+        ).apply(i, StationFile::of)), "clock", "readings", "levels", "pools", "handles", "colour");
     }
 
     public StationFile {
         fills = Map.copyOf(fills);
+        handles = Map.copyOf(handles);
         reads = Map.copyOf(reads);
     }
 
-    private static <I> StationFile<I> of(final TimeClock clock, final Map<String, Read> read, final Map<String, Level> levels, final Map<String, Stock<I>> stocks, final Optional<Integer> colour) {
+    private static <I> StationFile<I> of(final TimeClock clock, final Map<String, Read> read, final Map<String, Level> levels, final Map<String, Stock<I>> stocks, final Map<String, Handle<I>> handles, final Optional<Integer> colour) {
         final Map<String, Reading> readings = new HashMap<>();
         final Map<String, JsonElement> reads = new HashMap<>();
         read.forEach((name, r) -> {
@@ -126,7 +159,7 @@ public record StationFile<I>(TimeClock clock, Station station, Map<String, List<
             pools.put(name, s.pool());
             if (!s.fills().isEmpty()) fills.put(name, List.copyOf(s.fills()));
         });
-        return new StationFile<>(clock, new Station(readings, levels, pools), fills, reads, colour);
+        return new StationFile<>(clock, new Station(readings, levels, pools), fills, handles, reads, colour);
     }
 
     private Map<String, Stock<I>> stocks() {

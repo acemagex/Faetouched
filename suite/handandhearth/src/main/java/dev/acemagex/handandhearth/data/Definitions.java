@@ -12,6 +12,7 @@ import dev.acemagex.handandhearth.rules.Checks;
 import dev.acemagex.handandhearth.rules.Engine;
 import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Lift;
+import dev.acemagex.handandhearth.rules.Pool;
 import dev.acemagex.handandhearth.rules.Process;
 import dev.acemagex.handandhearth.rules.Stage;
 import dev.acemagex.heddle.api.DataFormat;
@@ -22,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -85,10 +87,22 @@ public final class Definitions<I> {
     /**
      * What a block is to the files.
      *
-     * @param vessel whether it works batches
-     * @param holds  how much of a fluid it holds
+     * @param vessel  whether it works batches
+     * @param holds   how much of a fluid it holds
+     * @param grows   whether work begins by itself in it
+     * @param handles what a hand can work on it
      */
-    public record Kind(boolean vessel, int holds) { }
+    public record Kind(boolean vessel, int holds, boolean grows, Set<String> handles) {
+
+        public static Kind vessel(final int holds) {
+            return new Kind(true, holds, false, Set.of());
+        }
+
+        /** A block that works things one by one. */
+        public static Kind places(final boolean grows, final Set<String> handles) {
+            return new Kind(false, 0, grows, handles);
+        }
+    }
 
     /** A process whose batch is there, and how many times over. */
     public record Mixed(ResourceLocation process, int times) { }
@@ -203,7 +217,7 @@ public final class Definitions<I> {
         for (final Map.Entry<ResourceLocation, JsonElement> e : new TreeMap<>(files.stations()).entrySet()) {
             final Map<String, Q> taken = new HashMap<>();
             final DataResult<Optional<StationFile<I>>> read = one(e.getValue(), e.getKey(), STATION, StationFile.codec(readers.items()), readers.holds()).flatMap(file -> file.isEmpty() ? DataResult.success(file)
-                    : right(file, Checks.station(file.get().station(), file.get().clock() == TimeClock.DAY).or(() -> filled(file.get())).or(() -> taken(file.get(), readers.quantity(), taken))));
+                    : right(file, Checks.station(file.get().station(), file.get().clock() == TimeClock.DAY).or(() -> filled(file.get())).or(() -> handled(file.get(), e.getKey(), readers.game())).or(() -> taken(file.get(), readers.quantity(), taken))));
             read.error().ifPresent(why -> refuse.accept("station file " + e.getKey() + " refused: " + why.message()));
             read.result().flatMap(f -> f).ifPresent(f -> {
                 stations.put(e.getKey(), f);
@@ -230,6 +244,8 @@ public final class Definitions<I> {
 
         final Definitions<I> all = new Definitions<>(stations, processes);
         stations.forEach((id, s) -> {
+            readers.game().block(id).map(Kind::handles).orElse(Set.of()).stream().filter(h -> !s.handles().containsKey(h)).sorted()
+                    .forEach(h -> warn.accept("Hand and Hearth: station " + id + ": its handle \"" + h + "\" does nothing: the file does not name it"));
             if (s.clock() == TimeClock.DAY) Checks.remarks(s.station(), all.at(id)).forEach(line -> warn.accept("Hand and Hearth: station " + id + ": " + line));
         });
         return new Loaded<>(all, Map.copyOf(readings), Map.copyOf(runs), Map.copyOf(looks), refused[0]);
@@ -247,6 +263,18 @@ public final class Definitions<I> {
                 final String before = by.put(f.item(), e.getKey());
                 if (before != null) return Optional.of("pools: " + e.getKey() + ": fills: " + f.item() + " fills " + before + " already");
             }
+        }
+        return Optional.empty();
+    }
+
+    /** Whether every handle is one of the block's, and fills a pool that has room for a turn. */
+    private static <I> Optional<String> handled(final StationFile<I> file, final ResourceLocation station, final Game<I> game) {
+        final Optional<Kind> kind = game.block(station);
+        for (final Map.Entry<String, StationFile.Handle<I>> e : new TreeMap<>(file.handles()).entrySet()) {
+            final Pool pool = file.station().pools().get(e.getValue().fills());
+            if (pool == null) return Optional.of("handles: " + e.getKey() + ": fills: there is no pool \"" + e.getValue().fills() + "\"");
+            if (e.getValue().gives() > pool.holds()) return Optional.of("handles: " + e.getKey() + ": gives: one turn is more than the pool holds");
+            if (kind.filter(k -> !k.handles().contains(e.getKey())).isPresent()) return Optional.of("handles: " + station + " has no handle \"" + e.getKey() + "\"");
         }
         return Optional.empty();
     }
@@ -284,6 +312,7 @@ public final class Definitions<I> {
     private static <I> Optional<String> held(final ProcessFile<I> file, final ResourceLocation at, final Game<I> game) {
         final Kind kind = game.block(at).orElse(null);
         if (kind != null && kind.vessel() != file.mix().isPresent()) return Optional.of("takes: " + at + (kind.vessel() ? " is a vessel, and works what takes a batch: \"items\", a \"fluid\" or both" : " is no vessel, and works no batch"));
+        if (kind != null && !kind.grows() && file.process().byItself()) return Optional.of("takes: nothing begins by itself at " + at + ": say what is laid there");
         if (file.mix().isEmpty()) return Optional.empty();
         final Mix<I> mix = file.mix().get();
         final long holds = kind == null ? Long.MAX_VALUE : kind.holds();

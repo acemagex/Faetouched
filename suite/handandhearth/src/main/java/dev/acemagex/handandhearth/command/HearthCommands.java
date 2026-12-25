@@ -38,6 +38,7 @@ public final class HearthCommands {
         dispatcher.register(root.then(Commands.literal("list").executes(c -> list(c.getSource())))
                 .then(Commands.literal("look").executes(c -> look(c.getSource())))
                 .then(Commands.literal("trial").executes(c -> trial(c.getSource()))
+                        .then(Commands.literal("site").executes(c -> site(c.getSource())))
                         .then(Commands.literal("surface").executes(c -> surface(c.getSource())))
                         .then(Commands.literal("vessel").executes(c -> vessel(c.getSource())))));
     }
@@ -77,6 +78,15 @@ public final class HearthCommands {
             return 0;
         }
         to.sendSuccess(() -> Component.translatable("handandhearth.command.trial.vessel"), false);
+        return 1;
+    }
+
+    private static int site(final CommandSourceStack to) throws CommandSyntaxException {
+        if (!Trial.site(to.getPlayerOrException())) {
+            to.sendFailure(Component.translatable("handandhearth.command.trial.site.no_room"));
+            return 0;
+        }
+        to.sendSuccess(() -> Component.translatable("handandhearth.command.trial.site"), false);
         return 1;
     }
 

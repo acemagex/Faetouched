@@ -42,10 +42,10 @@ class GridTest {
     void noTwoPlacesMeetAndAllAreOnTheBlock() {
         for (final Direction front : Direction.Plane.HORIZONTAL) {
             for (int a = 0; a < TABLE.count(); a++) {
-                final AABB box = TABLE.box(a, front, 0.125);
+                final AABB box = TABLE.box(a, front);
                 assertTrue(box.minX >= -0.375 - 1e-9 && box.maxX <= 0.375 + 1e-9 && box.minZ >= -0.375 - 1e-9 && box.maxZ <= 0.375 + 1e-9, front + " " + a + ": " + box);
                 assertEquals(0.5, box.minY, 1e-9);
-                for (int b = 0; b < a; b++) assertFalse(box.deflate(1e-6).intersects(TABLE.box(b, front, 0.125)), front + ": " + a + " and " + b);
+                for (int b = 0; b < a; b++) assertFalse(box.deflate(1e-6).intersects(TABLE.box(b, front)), front + ": " + a + " and " + b);
             }
         }
     }

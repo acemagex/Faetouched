@@ -1394,7 +1394,7 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core, stack, surface and vessel built, Tailor first client, hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
@@ -1406,7 +1406,8 @@
         "suite/handandhearth/docs/core.md",
         "suite/handandhearth/docs/stack.md",
         "suite/handandhearth/docs/surface.md",
-        "suite/handandhearth/docs/vessel.md"
+        "suite/handandhearth/docs/vessel.md",
+        "suite/handandhearth/docs/site.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",

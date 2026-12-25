@@ -30,8 +30,8 @@ class LangTest {
     private static final Set<String> FITS = Arrays.stream(Fit.values()).map(f -> f.name().toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
     /** The keys the code puts together: how each begins, and every way it can end. */
     private static final Map<String, Set<String>> ENDS = Map.of("handandhearth.telling.stands.", FITS, "handandhearth.telling.next.", FITS, "handandhearth.telling.when.", words(),
-            // falls back on the name in the file
-            "handandhearth.stage.", Set.of());
+            // these fall back on the name in the file, or the block's own
+            "handandhearth.stage.", Set.of(), "handandhearth.handle.", Set.of());
 
     /** Every word there is for a time, found by asking for many. */
     private static Set<String> words() {
@@ -44,6 +44,11 @@ class LangTest {
         return out;
     }
 
+    /** Whether a key has a name of its own to fall back on, so that it needs no words: a row names one whole. */
+    private static boolean fallsBack(final String key) {
+        return ENDS.entrySet().stream().anyMatch(e -> e.getValue().isEmpty() && key.startsWith(e.getKey()));
+    }
+
     @Test
     void everyTextHasItsWords() throws IOException {
         final Set<String> asked = new TreeSet<>();
@@ -53,7 +58,7 @@ class LangTest {
                 while (m.find()) {
                     final String key = m.group(1);
                     if (!key.endsWith(".")) {
-                        asked.add(key);
+                        if (!fallsBack(key)) asked.add(key);
                         continue;
                     }
                     assertTrue(ENDS.containsKey(key), "nobody says how a key that begins with " + key + " may end");

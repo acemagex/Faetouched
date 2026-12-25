@@ -36,7 +36,7 @@ Begun: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite/pollard/docs/ind
 | Doc | Kind | Scope |
 |---|---|---|
 | [Effluvia (Phase 3a)](effluvia.md) | proposal | Planned Java gas engine (`effluvia`), per-cell gas Qualia, chunk-hold ticking, AgriCraft fluidlogging/under-soil decision, open host-block gaslogging |
-| [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Hand-worked blocks that go on while unloaded (`handandhearth`; all but process sites built), ADR 0013 MBD2 boundary, Tailor first client |
+| [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Hand-worked blocks that go on while unloaded (`handandhearth`; its four kinds of block built), ADR 0013 MBD2 boundary, Tailor first client |
 | [Station Contract](station-contract.md) | proposal | How a stint holds a station block: reserved and attended, shut slots, leaving, breaking, crash recovery; used by Hand and Hearth and Stint |
 | [Haft and Helm (Phase 5)](haft-and-helm.md) | proposal | Built: parts that wear, symptoms, a mending bench (`haftandhelm`). Planned: nested-stack assembly, cloth linings |
 | [Cotter (Create)](cotter.md) | proposal | Grades and gas through Create's machines |
