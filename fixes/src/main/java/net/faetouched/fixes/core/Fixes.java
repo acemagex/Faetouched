@@ -246,14 +246,14 @@ public final class Fixes {
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
     public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
 
-    /** A trial (author, 2026-12-23): armed, it changes nothing until {@code /flywheel_helpers} is used. */
+    /** A trial from 2026-12-23, and from 2026-12-24 at work from every start (the author's decision). */
     public static final Fix FLYWHEEL_HELPERS = new Fix(
             "flywheel_helpers",
             Fix.Side.CLIENT,
             Map.of("flywheel", List.of("1.0.6")),
             List.of("flywheel.ParallelTaskExecutorMixin"),
-            "/flywheel_helpers changes Flywheel's helper threads while playing: as Flywheel has them (every start), at a "
-                    + "higher priority, or not woken, so the drawing thread does their work");
+            "Flywheel's helper threads run at a higher priority, so the drawing thread no longer waits long for one that "
+                    + "lost its processor; /flywheel_helpers changes it while playing");
 
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
