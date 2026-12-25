@@ -2654,10 +2654,10 @@
     "knowledge/technical/mods/client-resources.md": {
       "id": "knowledge/technical/mods/client-resources.md",
       "title": "Client Resource Warnings & Overrides",
-      "summary": "Missing models and textures in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
+      "summary": "Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
@@ -2665,6 +2665,11 @@
         "minecraft/kubejs/assets/regions_unexplored/**",
         "minecraft/kubejs/assets/bits_n_bobs/**",
         "minecraft/kubejs/assets/struts/**",
+        "minecraft/kubejs/assets/betterend/**",
+        "minecraft/kubejs/assets/dtbwg/**",
+        "minecraft/kubejs/assets/framedblocks/**",
+        "minecraft/kubejs/assets/*/lang/en_us.json",
+        "reference/dumps/extra-assets.txt",
         "tools/missing-assets.js",
         "tools/missing-assets.json"
       ],

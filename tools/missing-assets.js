@@ -327,10 +327,12 @@ function verdictOf(f, known) {
 }
 
 // What of all this is new, what the log shows to be made at run time, and which explanations no longer fit.
-// `loaded`: the log reaches the end of loading. `newer`: packs put in after that log, which it can't judge.
-function sortOut({ findings, onlyLog, known, loaded, newer = new Set() }) {
+// `loaded`: the log reaches the end of loading. `newer`: packs put in after that log, and `changed`: files of ours
+// that differ from what its game read. It can't judge either.
+function sortOut({ findings, onlyLog, known, loaded, newer = new Set(), changed = new Set() }) {
   for (const f of [...findings, ...onlyLog]) f.verdict = verdictOf(f, known);
-  const atRun = findings.filter((f) => loaded && f.log === false && !newer.has(f.layer));
+  const named = (by) => changed.has(by) || changed.has(String(by).replace(/^([^/:]+):(.+)$/, 'assets/$1/models/$2.json'));
+  const atRun = findings.filter((f) => loaded && f.log === false && !newer.has(f.layer) && !named(f.by));
   const rest = findings.filter((f) => !atRun.includes(f));
   const count = new Map(known.map((k) => [k, 0]));
   for (const f of [...findings, ...onlyLog]) if (f.verdict) count.set(f.verdict, count.get(f.verdict) + 1);
@@ -399,7 +401,8 @@ function main(argv) {
     return false;
   });
   const known = JSON.parse(fs.readFileSync(path.join(__dirname, 'missing-assets.json'), 'utf8')).known;
-  const sorted = sortOut({ findings, onlyLog, known, loaded, newer: pack.newer });
+  const changed = started ? changedSince(root, minecraft, started).map((f) => `assets/${f.split(path.sep).join('/')}`) : [];
+  const sorted = sortOut({ findings, onlyLog, known, loaded, newer: pack.newer, changed: new Set(changed) });
   const { atRun, newInLog } = sorted;
   let rest = sorted.rest;
   if (value('--only')) { const only = value('--only').split(','); rest = rest.filter((f) => only.includes(f.layer) || only.includes(String(f.id).split(':')[0])); }
@@ -412,8 +415,7 @@ function main(argv) {
   if (pack.noJar.length) console.log(`in that log and no jar found: ${pack.noJar.join(', ')}`);
   if (log && !loaded) console.log('THAT LOG ENDS BEFORE THE GAME HAD LOADED ITS FILES: start the game once and run this again. Nothing is left out below, so files made at run time are listed too.');
   if (pack.newer.size) console.log(`put in after that log, so the log can't judge them (start the game once): ${[...pack.newer].join(', ')}`);
-  const changed = started ? changedSince(root, minecraft, started) : [];
-  if (changed.length) console.log(`asset files of ours that the game of that log hadn't read as they are here: ${changed.length} (${changed.slice(0, 3).map((f) => f.split(path.sep).join('/')).join(', ')}${changed.length > 3 ? ', …' : ''})`);
+  if (changed.length) console.log(`asset files of ours that the game of that log hadn't read as they are here: ${changed.length} (${changed.slice(0, 3).join(', ')}${changed.length > 3 ? ', …' : ''})`);
   for (const p of pack.problems) console.log(`NOT READ ${p}`);
   show(fresh, 'Missing and not explained yet');
   const spread = Object.keys(SEEN).map((s) => `${rest.filter((f) => f.verdict && f.verdict.seen === s).length} ${SEEN[s]}`).join(', ');
