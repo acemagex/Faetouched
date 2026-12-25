@@ -62,9 +62,9 @@ At resolution 1 the target is a real blob, for instance a block of ore round a g
 
 ### `stint:trace`: follow a path with the use button held
 
-What is traced stays traced, in as many strokes as the player likes and however short each is.
+What is traced stays traced, in as many strokes as the player likes and however short each is, unless the file asks for one `stroke`.
 
-The client draws the guide path and the growing stroke. Each sample of the held use button is judged on the server: it is **on** when within `tolerance` of a path, else off. Paths are cut into stations every `tolerance` of their length (at most 2,048 stations in all). Two consecutive on-samples of one stroke on the same path cover the stations between them; a jump across a gap, an off sample, or a sample that has not moved half a tolerance covers nothing new. The step **passes when coverage reaches `complete`**, with the score **coverage times accuracy** (accuracy is the share of samples that were on; 0 with no samples). Strokes are unlimited. It never fails by itself: with no `length` it waits; a `length` makes it time-gated and its deadline fails it with the coverage so far. A workpiece two blocks tall is refused (0.10.0), and an entity target is refused since 0.7.0 (the paths are fixed in world coordinates when the step begins).
+The client draws the guide path and the growing stroke. Each sample of the held use button is judged on the server: it is **on** when within `tolerance` of a path, else off. Paths are cut into stations every `tolerance` of their length (at most 2,048 stations in all). Two consecutive on-samples of one stroke on the same path cover the stations between them; a jump across a gap, an off sample, or a sample that has not moved half a tolerance covers nothing new. The step **passes when coverage reaches `complete`**, with the score **coverage times accuracy** (accuracy is the share of samples that were on; 0 with no samples). It never fails by itself: with no `length` it waits; a `length` makes it time-gated and its deadline fails it with the coverage so far. A workpiece two blocks tall is refused (0.10.0), and an entity target is refused since 0.7.0 (the paths are fixed in world coordinates when the step begins).
 
 <!-- schema: stint_sequence#/$defs/trace -->
 ```json
@@ -78,7 +78,10 @@ The client draws the guide path and the growing stroke. Each sample of the held 
 | `path` | required | A path source: `type` names a registered source (Stint's own are `stint:points` and `stint:web`, both below), and its other keys are that source's settings. An unknown or missing `type` is refused |
 | `tolerance` | 0.06 | Blocks: a sample farther than this from every path is off it (about one cell at 16 a block). 0.01 to 1 |
 | `complete` | 0.95 | The share of the paths' length that must be covered. 0.1 to 1 |
+| `stroke` | none | (0.16.0) `{ "within": 20 }`: the first stroke is the only one, and may take that many ticks of the server, 1 to 1,200, from the press. However it ends, the step passes with the coverage and accuracy so far. A `length` beside it is then the time to begin the stroke |
 | `look` | pale guide, gold stroke | `{ "guide_colour", "stroke_colour", "width", "area" }`: ARGB numbers as above, the ribbons' width in blocks, 0.01 to 0.5, and (0.8.0) whether the holder sees an outline round the faces to trace (default true) |
+
+**Optional (0.16.0).** A trace may be `"optional": true`. It is then open until the next required step is done, and is skipped if it was not drawn by then, a stroke on it included. The steps between two required ones are open together, so the file is refused, with both steps named, when another trace or another of Stint's own steps that take clicks (`set_props`, `recall`, `beat`, `carve`, `chisel`, `hammer`, `live_session`) stands there or is that next step. Two traces with a required step between them are fine; `needs` that exclude each other are no proof, for they are asked only as a step begins. Stint cannot see which clicks another mod's step takes: one beside an optional trace should not use the same button on the same faces. A `finish` runs only along a required line.
 
 **`stint:points`** writes the paths out in the data:
 
@@ -130,7 +133,7 @@ A failing stint ran nothing before 0.7.0. A sequence's `remains` names items giv
 - **On ore:** a stint on ore never fails, so a sequence with `remains` is refused where an ore target file names it (the target is refused, the sequence alone still loads).
 - **Marked for the world check** (rule 8): `remains` is in `schemas/kinds.json`'s `world` list, watched by the console row `stint-remains` and broken by a fault in `testing/world-faults.json`.
 
-Checked when the files load, beyond the schema: `resolution` is 1 or 16; box numbers whole, in bounds, `lo < hi`, at most 32 boxes; `blocks` only at resolution 1 and `look` only at 16; a trace's tolerance and complete within their bounds and its path source known and satisfied; `stint:points` within 16 paths, 2 to 64 points, 256 points in all, 63 blocks; a carve or trace step never optional; `remains` within 8 stacks, counts 1 to 64, a `run` score naming a step of the sequence, `consume` a boolean and not on a zone.
+Checked when the files load, beyond the schema: `resolution` is 1 or 16; box numbers whole, in bounds, `lo < hi`, at most 32 boxes; `blocks` only at resolution 1 and `look` only at 16; a trace's tolerance and complete within their bounds and its path source known and satisfied; `stint:points` within 16 paths, 2 to 64 points, 256 points in all, 63 blocks; a carve step never optional; an optional trace never where a second trace, or another step of Stint's own that takes clicks, could be open beside it; `remains` within 8 stacks, counts 1 to 64, a `run` score naming a step of the sequence, `consume` a boolean and not on a zone.
 
 ## A pattern file: `data/<namespace>/stint/pattern/<path>.json` (0.10.0)
 
