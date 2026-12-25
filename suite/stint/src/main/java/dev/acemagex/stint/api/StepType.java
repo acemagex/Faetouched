@@ -79,6 +79,16 @@ public interface StepType<S, T, A> {
         return clientActs();
     }
 
+    /**
+     * What the player reads after "Failed: " when this step fails its stint and its file has no words of its own
+     * ({@code "fail_text"}, Stint 0.22.0): a few words on what went wrong, in lower case and with no full stop. By default
+     * "the work went wrong". Asked for a failure with no reason of its own ({@code StepContext.fail}): one that
+     * {@code failStint} ends says the reason given there. Not asked when the time ran out or the work was left: Stint says that itself.
+     */
+    default Component failText(final S settings) {
+        return Component.translatable("stint.failed.work");
+    }
+
     /** The step became current (or, optional, open). It may resolve at once (the mark does). */
     void begin(StepContext<S, T> ctx);
 
@@ -136,7 +146,8 @@ public interface StepType<S, T, A> {
 
     /**
      * Asked before the step's inputs are drawn and before {@link #begin} (Stint 0.2.0): a reason refuses to begin, told
-     * to the player; the step stays pending and unbegun, its inputs undrawn, and the next touch asks again.
+     * to the player; the step stays pending and unbegun, its inputs undrawn, and the next touch asks again. A stint's first
+     * step is asked before there is a stint (since 0.21.0): the context's record is then in no world file and nobody holds it.
      */
     default Optional<Component> ready(final StepContext<S, T> ctx) {
         return Optional.empty();

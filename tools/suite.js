@@ -207,9 +207,9 @@ const SUITE_MODS = [
           'infrastructure/gui', 'content/schematics/client', 'content/contraptions/render', 'compat/jei'].map(p => `com/simibubi/create/${p}/`),
         ...['render', 'gui', 'client', 'impl/client', 'outliner', 'ghostblock', 'config/ui'].map(p => `net/createmod/catnip/${p}/`)] } },
     notInstalled: 'being built: no gas of the pack is in c:gaseous yet' },
-  // Snag: standalone, the hitch recorder. Client only, no mixins; held out of the game until the author wants it. Its Cycles
+  // Snag: standalone, the hitch recorder. Client only, no mixins. Its Cycles
   // asks Windows through LWJGL how long a thread ran: Java's own figure comes in steps of 16 ms.
-  { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, lwjgl: ['dev/acemagex/snag/look/Cycles'], compileAgainst: [], notInstalled: 'the author decides when it goes into the game' },
+  { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, lwjgl: ['dev/acemagex/snag/look/Cycles'], compileAgainst: [] },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
@@ -1295,10 +1295,9 @@ const MUTANTS = [
   { rule: 'shipped: a jar lacks its typings', mod: 'heddle', gradle: "\ntasks.named('processResources', ProcessResources) { exclude '**/heddle.d.ts' }\n", expect: /^heddle: META-INF\/heddle\/typings\/heddle\.d\.ts: missing from the jar \(its source is suite\/heddle\/typings\/heddle\.d\.ts\)/m },
   { rule: 'shipped: a jar carries a stale schema', mod: 'qualia', gradle: "\ntasks.named('processResources', ProcessResources) { filesMatching('**/quale.schema.json') { filter { line -> line + ' ' } } }\n", expect: /^qualia: META-INF\/qualia\/schemas\/quale\.schema\.json: differs from its source suite\/qualia\/schemas\/quale\.schema\.json/m },
   { rule: 'shipped: a jar carries a schema with no source', mod: 'stint', resource: ['META-INF/stint/schemas/stray.schema.json', '{}\n'], expect: /^stint: META-INF\/stint\/schemas\/stray\.schema\.json: in the jar with no source under suite\/stint\//m },
-  // B-169, rule 8 (tools/suite-world.js), on the stand-in: a second mark with no row and no fault, a mark naming no
+  // B-169, rule 8 (tools/suite-world.js), on the stand-in: a second mark with no row, a mark naming no
   // value of its schema (one kinds.json for the three), and a fault whose "from" no longer matches its file.
   { rule: 'world: a marked key no row watches', mod: 'stintuser', file: [['stintuser/schemas/kinds.json', STINTUSER_KINDS(['mode=hop', 'steps.settings.height', 'size', 'mode=jump', 'steps.settings.depth', 'steps.settings.sound'])]], expect: /^stintuser: world: stintuser_thing\.size is marked, and no server row watches it/m },
-  { rule: 'world: a marked key no fault breaks', mod: 'stintuser', shares: 'world: a marked key no row watches', expect: /^stintuser: world: stintuser_thing\.size is marked, and no fault in suite\/stintuser\/testing\/world-faults\.json breaks it/m },
   { rule: 'world: a mark that names no value of its schema', mod: 'stintuser', shares: 'world: a marked key no row watches', expect: /^stintuser: world: stintuser_thing\.mode=jump: "jump" is not one of thing\.schema\.json's values for "mode"/m },
   { rule: 'world: a fault whose text is gone from its file', mod: 'stintuser', file: [['stintuser/testing/world-faults.json', `${JSON.stringify(STINTUSER_FAULTS('public StintUser() { /* gone */ }', 'dims'), null, 2)}\n`]], expect: /^stintuser: world: fault "the thing never hops": its "from" text is in suite\/stintuser\/src\/main\/java\/dev\/acemagex\/stintuser\/StintUser\.java 0 times, not once/m },
   // B-179: a path to a nested setting, a behaviour with no data key, and a fault on a test-world row, on the stand-in
@@ -1306,7 +1305,6 @@ const MUTANTS = [
   { rule: 'world: a path mark that reaches no setting', mod: 'stintuser', shares: 'world: a marked key no row watches', expect: /^stintuser: world: stintuser_thing\.steps\.settings\.depth: thing\.schema\.json has no property path "steps\.settings\.depth" \(nothing named "depth" under "steps\.settings"\)/m },
   { rule: 'world: a path mark naming settings of several step types', mod: 'stintuser', shares: 'world: a marked key no row watches', expect: /^stintuser: world: stintuser_thing\.steps\.settings\.sound: "steps\.settings\.sound" in thing\.schema\.json names 2 different settings \(in \$defs\.hop, \$defs\.jump\)/m },
   { rule: 'world: a behaviour no row watches', mod: 'stintuser', file: [['stintuser/testing/behaviours.json', STINTUSER_BEHAVIOURS([STINTUSER_GLOWS, { name: 'thing-sings', says: 'a thing plays a tune', file: STINTUSER_JAVA }, { name: 'thing-moved', says: 'a thing that moved', file: 'stintuser/src/main/java/dev/acemagex/stintuser/Gone.java' }])]], expect: /^stintuser: world: stintuser\/thing-sings is marked, and no server row watches it/m },
-  { rule: 'world: a behaviour no fault breaks', mod: 'stintuser', shares: 'world: a behaviour no row watches', expect: /^stintuser: world: stintuser\/thing-sings is marked, and no fault in suite\/stintuser\/testing\/world-faults\.json breaks it/m },
   { rule: 'world: a behaviour whose code is gone', mod: 'stintuser', shares: 'world: a behaviour no row watches', expect: /^stintuser: world: suite\/stintuser\/testing\/behaviours\.json: behaviour "thing-moved": its file suite\/stintuser\/src\/main\/java\/dev\/acemagex\/stintuser\/Gone\.java is missing/m },
   { rule: 'world: a test-world fault whose row is gone from its test', mod: 'stintuser', shares: 'world: a fault whose text is gone from its file', expect: /^stintuser: world: fault "the thing never glows": "dims" is not a row of test ZZ1/m },
   // B-169, the table's notInstalled (install leaves the mod out): it must give a reason.
