@@ -201,6 +201,9 @@ public final class Heddle {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent.class, zoneWatches::onNeighborNotify);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> zoneWatches.onServerTick());
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, e -> zoneWatches.onServerStopped());
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Unload.class, e -> {
+            if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel l) zoneWatches.onLevelUnload(l);
+        });
         // last: the game ignores this event's cancel and places whatever new state it ends with
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, net.neoforged.neoforge.event.level.BlockEvent.FluidPlaceBlockEvent.class, gameGuards::onFluidPlace);
         final HeddleCommands commands = new HeddleCommands(lookup, mergers, sync, medium, chunkHolds, src -> reader(src.getServer().registryAccess()));
@@ -327,7 +330,7 @@ public final class Heddle {
                 if (ctx.player() instanceof ServerPlayer sp) timed.receiveHit(sp, p, System.nanoTime());
             });
             r.playToServer(TimedPayloads.Mistimed.TYPE, TimedPayloads.Mistimed.STREAM_CODEC, (p, ctx) -> {
-                if (ctx.player() instanceof ServerPlayer sp) timed.receiveMistimed(sp, p);
+                if (ctx.player() instanceof ServerPlayer sp) timed.receiveMistimed(sp, p, System.nanoTime());
             });
         });
         // before the arbiter's own logout (LOWEST), which saves the spec each run leaves with its activity
@@ -423,9 +426,14 @@ public final class Heddle {
     private void listenForScenes(final IEventBus modBus) {
         modBus.addListener(RegisterPayloadHandlersEvent.class, e -> {
             final var r = e.registrar(NETWORK_VERSION);
-            r.playToServer(dev.acemagex.heddle.scene.ScenePayloads.Pick.TYPE, dev.acemagex.heddle.scene.ScenePayloads.Pick.STREAM_CODEC, (p, ctx) -> {
-                if (ctx.player() instanceof ServerPlayer sp) picks.receive(sp, p.report());
-            });
+            // taken in on the network's thread for the moment it arrived, then handled on the server's, as every other payload is
+            r.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(dev.acemagex.heddle.scene.ScenePayloads.Pick.TYPE,
+                    dev.acemagex.heddle.scene.ScenePayloads.Pick.STREAM_CODEC, (p, ctx) -> {
+                        final long arrived = System.nanoTime();
+                        ctx.enqueueWork(() -> {
+                            if (ctx.player() instanceof ServerPlayer sp) picks.receive(sp, p.report(), arrived);
+                        });
+                    });
             r.playToClient(dev.acemagex.heddle.scene.ScenePayloads.Effect.TYPE, dev.acemagex.heddle.scene.ScenePayloads.Effect.STREAM_CODEC,
                     (p, ctx) -> dev.acemagex.heddle.scene.SceneClientBridge.receive(p));
             r.playToClient(dev.acemagex.heddle.scene.ScenePayloads.TestScene.TYPE, dev.acemagex.heddle.scene.ScenePayloads.TestScene.STREAM_CODEC,
@@ -588,7 +596,7 @@ public final class Heddle {
         public RuleReader rules() {
             final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if (server == null) {
-                throw new IllegalStateException("Heddle: HeddleApi.rules() needs a running server; inside a reload listener use HeddleApi.rules(registries) with the registries it was handed");
+                throw new IllegalStateException("Heddle: HeddleApi.rules() needs a running server; in AddReloadListenerEvent use HeddleApi.rules(event.getServerResources().getRegistryLookup())");
             }
             return reader(server.registryAccess());
         }

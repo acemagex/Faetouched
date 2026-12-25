@@ -133,7 +133,7 @@ put(path.join(DATA, 'faetouched/qualia/quale/cantrip_break.json'), {
   shape: { type: 'number', min: 0, max: 4, decimals: 0 },
   default: 0,
   carriers: ['entity'],
-  name: { text: 'Break' },
+  name: { text: 'Break step' }, // Cantrip calls its own meter "Break" in Jade
   colour: '#E8C040',
 });
 put(path.join(ASSETS, 'faetouched/qualia/look/cantrip_test.json'), {
