@@ -1,6 +1,6 @@
 { "format": 1,
   "steps": [
-    { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint",
+    { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint", "fail_text": "nock.stave.spoiled",
       "needs": { "type": "heddle:item_is", "item": "#nock:scrapers", "reason": "nock.stave.knife" },
       "settings": { "resolution": 16, "guide": { "pattern": "nock:rough_bow" } } } ],
   "yield": [ { "run": { "type": "nock:rough_out" } } ],

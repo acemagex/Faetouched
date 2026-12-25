@@ -54,6 +54,121 @@
       "name": "gone-or-unknown",
       "says": "a felled tree is gone at once, and one in a chunk that is not loaded is unknown and loads nothing",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
+    },
+    {
+      "name": "begins-with-axe-and-sneak",
+      "says": "a sneaking click with an axe begins a felling, any other click does not, and where a guard says no nothing is begun",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
+    },
+    {
+      "name": "falls-to-its-notch",
+      "says": "notched on a side and sawn until it creaks a tree falls to its notch, for as much wood as chopping gives, and the axe is worn",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/NotchPath.java"
+    },
+    {
+      "name": "sawn-through-falls-as-it-leans",
+      "says": "sawn right through a tree falls by itself, and as it leans",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java"
+    },
+    {
+      "name": "true-notch-holds",
+      "says": "a tree that leans hard to a side of its notch is pulled round by a rough notch and held by a true one",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Worked.java"
+    },
+    {
+      "name": "wedged-against-its-lean",
+      "says": "a tree that leans away from its notch stands until as many wedges as its lean asks for are driven, and the wedges come back",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/WedgesStep.java"
+    },
+    {
+      "name": "half-done-stands",
+      "says": "let go too early, left alone or sawn at with no axe a tree stands, and what is sawn stays sawn for whoever goes on",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java"
+    },
+    {
+      "name": "cut-on-its-bark",
+      "says": "a trunk three blocks thick is notched and sawn on its bark",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Bark.java"
+    },
+    {
+      "name": "given-up-is-over",
+      "says": "the work on a tree is over once it is chopped, cut off higher up or another tree stands there, and only who works on it may chop it",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/TreeKind.java"
+    },
+    {
+      "name": "asked-before-the-saw",
+      "says": "whoever takes up another's half-done tree may saw it only where they may break it",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java"
+    },
+    {
+      "name": "forbidden-late-it-waits",
+      "says": "a felling forbidden only when the tree is to fall keeps all the work on it, and the next click fells it once it may",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/FellOutcome.java"
+    },
+    {
+      "name": "wood-by-the-axe-that-cut",
+      "says": "what breaks in the fall is given for by the Fortune of the axe that made the back cut, though the cut broke it",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/fell/SawStep.java"
+    },
+    {
+      "name": "log-lies",
+      "says": "a tree felled by hand leaves one solid log where it came down, saved, which sinks when nothing bears it and is gone once it is under the world",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java"
+    },
+    {
+      "name": "log-is-the-wood",
+      "says": "a log and the sticks of what broke are worth as much as the tree chopped the ordinary way",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Felling.java"
+    },
+    {
+      "name": "log-finds-room",
+      "says": "a log lies on what is low in its way, is drawn back from what is high, and drops as wood where it has no room",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java"
+    },
+    {
+      "name": "log-chopped-to-pieces",
+      "says": "an axe takes a log to pieces blow by blow for its wood, where the guards allow it, and nothing else does",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java"
+    },
+    {
+      "name": "limbs-come-off",
+      "says": "a hold on a limb cuts it off, a cut let be keeps its depth, and one hold goes on from limb to limb",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java"
+    },
+    {
+      "name": "cut-into-lengths",
+      "says": "a hold on the stem cuts it in two there, both pieces lie where the whole lay, and one block is the end of the work",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java"
+    },
+    {
+      "name": "log-is-one-persons",
+      "says": "while one works on a log nobody else may, and once they are gone another goes on with it, where they may take it",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java"
+    },
+    {
+      "name": "wood-is-graded",
+      "says": "wood of a tree let down on its hinge is told of as sound, or clear where the notch was true, whenever some comes off; other wood is not, and there is as much of each",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Graded.java"
+    },
+    {
+      "name": "stem-is-split",
+      "says": "a hold with a wedge in the other hand splits a stem into what the file names, by its thickness and length, and what is left over is wood",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java"
+    },
+    {
+      "name": "every-part-has-its-tree",
+      "says": "all wood and every leaf of a grown tree is drawn with that tree, at its own height, and wood without a foot with none",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java"
+    },
+    {
+      "name": "what-hangs-goes-along",
+      "says": "snow, vines, cocoa and a bee nest on a tree are drawn with the part of it they hang on",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java"
+    },
+    {
+      "name": "falls-as-it-stood",
+      "says": "what falls is drawn with the lean of the tree it was cut from, a limb and a cut top too",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java"
     }
   ]
 }

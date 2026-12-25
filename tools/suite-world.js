@@ -1,7 +1,8 @@
 // Behaviours acted on in the world (B-169; suite/README.md, rule 8): a suite mod marks each data key the world acts on
 // (a swarm, a burrow, a flight) and each behaviour with no data key behind it (a chip list replayed into the server's
-// grid, a carved shape stopping an entity); every mark needs a server row that watches it over ticks and names it, and
-// one deliberate fault on the world side that the row catches. The author's call, 2026-12-13, after five review rounds
+// grid, a carved shape stopping an entity); every mark needs a server row that watches it over ticks and names it. A
+// deliberate fault on the world side that the row catches is for rows that guard items and saves, and no longer asked for
+// (the author's call, 2026-12-25: knowledge/guides/testing/how-much-is-tested.md). The author's call, 2026-12-13, after five review rounds
 // on the garden mod's world side found pest movements read from data and never acted on, which its rule tests (they
 // count pests, never watch one move) and server rows (counts and refusals) could not see. B-179 (2026-12-14) widened it
 // to what the first version could not mark, after three sessions proved those cases by hand: a setting nested in a
@@ -11,8 +12,7 @@
 //
 // Two halves:
 //   worldProblems  static, run by `node tools/suite.js check` every time (seconds): the marks name real schema
-//                  settings and values, or real behaviours with their code; each mark has a row that watches it and a
-//                  fault that breaks it; rows and faults name only marks; a fault's row exists and watches its key; a
+//                  settings and values, or real behaviours with their code; each mark has a row that watches it; rows and faults name only marks; a fault's row exists and watches its key; a
 //                  fault's "from" text is in its file exactly once (a fault gone stale after an edit fails at once).
 //   worldFaults    the run, `node tools/suite.js world-faults [--mod <id>] [--only <name prefix>[,<another>]]`: the clean tree's
 //                  rows first (all must pass), then each fault alone in one copy of suite/, built and run: a console
@@ -45,7 +45,7 @@
 //                                        "commands"?: "<another file in testing/>" },      a console row's fault
 //                                      { "name", "key", "test": "<test id>", "row": "<its row's name>",
 //                                        "file", "from", "to" } ] }                        a test-world row's fault
-//                                    ("commands" is needed only when a console fault names none of its own)
+//                                    ("commands" is the mod's own rows file: --rows runs it even if "faults" is empty)
 //                                    "with"?: { "<commands file>": ["<suite mod>", ...] }: suite mods whose jars join that
 //                                    file's bare rounds beside what the mod requires (Cantrip's rows with Instinct there)
 // A mod with no marks is read for nothing more and fails nothing.
@@ -480,7 +480,6 @@ function worldProblems(suiteDir, mods, testsDir) {
     }
     for (const m of p.marks) {
       if (!allRows.some((r) => r.watches.includes(m.key))) problems.push(`${p.mod}: world: ${m.key} is marked, and no server row watches it (a "watches" entry in suite/${p.mod}/testing/*.json, or a test-world test)`);
-      if (!faults.some((f) => f.key === m.key)) problems.push(`${p.mod}: world: ${m.key} is marked, and no fault in suite/${p.mod}/testing/${FAULTS_FILE} breaks it`);
     }
     for (const f of faults) {
       const at = `fault "${f.name}"`;
@@ -583,6 +582,12 @@ function readTestReport(dir) {
   return null;
 }
 
+// The rows files a run starts with: those its faults use, and with rowsOnly the mod's own too, so that a mod with no
+// faults still has its rows run.
+function rowFiles(set, faults, rowsOnly) {
+  return [...new Set([...(rowsOnly && set.commands ? [set.commands] : []), ...faults.map((f) => f.commands)])];
+}
+
 // deps (from tools/suite.js): { ROOT, SUITE_MODS, build(opts, suiteDir, stamp, mods, { tests }) -> { jars },
 // copySuite(src, dst), serverArgs(opts, main, jars) -> argv for headless-test.js, mainFolder(),
 // withRequirements(mod, mods), installedSuiteIds(main) -> the suite mods whose jars the pack holds }.
@@ -619,7 +624,7 @@ function runFaults(opts, deps, folders) {
     const mod = deps.SUITE_MODS.find((m) => m.id === id);
     const set = modFaults(suiteDir, id, []);
     const all = set.faults.filter((f) => here(f) && asked.has(f.name));
-    if (!all.length) continue;
+    if (!all.length && !(opts.rowsOnly && set.commands)) continue;
     const faults = ofPart(all, opts.part);
     const need = deps.withRequirements(mod, deps.SUITE_MODS).map((m) => m.id);
     // Every run is from one copy of suite/, the clean one too: building in suite/ itself would leave its jars
@@ -680,7 +685,7 @@ function runFaults(opts, deps, folders) {
     const commandFaults = faults.filter((f) => f.test === undefined);
     const testFaults = faults.filter((f) => f.test !== undefined);
     // The clean tree first, each commands file and each test the faults run: every row must pass.
-    for (const name of [...new Set(commandFaults.map((f) => f.commands))]) {
+    for (const name of rowFiles(set, commandFaults, opts.rowsOnly)) {
       const clean = run({ commands: name }, `${id}: the clean tree's rows (testing/${name})`, null);
       if (!clean.built || !clean.line || !/all \d+ finished/.test(clean.line) || clean.exit !== 0) {
         if (clean.stdout) process.stdout.write(clean.stdout);
@@ -737,4 +742,4 @@ function runFaults(opts, deps, folders) {
   return results;
 }
 
-module.exports = { worldProblems, modMarks, modBehaviours, modRows, testWorldRows, modFaults, faultVerdict, testVerdict, readTestReport, worldFaults, parseMark, firstLine, FAULTS_FILE, BEHAVIOURS_FILE };
+module.exports = { worldProblems, modMarks, modBehaviours, modRows, testWorldRows, modFaults, rowFiles, faultVerdict, testVerdict, readTestReport, worldFaults, parseMark, firstLine, FAULTS_FILE, BEHAVIOURS_FILE };

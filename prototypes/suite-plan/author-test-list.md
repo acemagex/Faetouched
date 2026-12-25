@@ -2,20 +2,22 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.24.0, Qualia 0.11.0, Knack 0.4.1, Stint 0.13.1, Lode 0.2.3, Trellis 0.5.0, Instinct 0.2.0, Haft and Helm 0.2.0, Anneal 0.1.0, Faetouched Fixes 1.26.0, Immersive Portals 6.0.7, Unium 2.1, Tendon 0.3.1 and Cantrip 0.6.0, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.24.0, Qualia 0.11.0, Knack 0.4.1, Stint 0.13.1, Lode 0.2.3, Trellis 0.5.0, Instinct 0.2.0, Haft and Helm 0.2.0, Anneal 0.1.0, Faetouched Fixes 1.26.0, Immersive Portals 6.0.7, Unium 2.1, Tendon 0.3.1, Cantrip 0.6.0 and Snag 0.1.0, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-### II. The morning's install (Faetouched Fixes 1.26.0, and our display by the crosshair)
+### II. The morning's install (Faetouched Fixes 1.26.0, Snag, and our display by the crosshair)
 
 Any world.
 
 1. Break a block or two with Haft and Helm's pickaxe or work a vein: our mods' own display shows by the crosshair again. It was switched off (`hide_hud`), and you chose to show it.
 2. Put a lead on a Biomes O' Plenty boat, tie it to a fence, leave the world and come back: the boat is still tied.
+3. Play for 20 to 30 minutes, over new land and over land you know. Then type `/snag` and open the link it gives: the page says what stuttered and which mod it was. Say where it is wrong, or where you could not tell what it means.
 
 Known, no need to try: the game now guards Create's items while it starts, and Create's drawing helpers run at the higher priority from every start.
+
 ### The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.

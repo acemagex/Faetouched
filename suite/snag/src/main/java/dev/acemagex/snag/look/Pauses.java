@@ -59,7 +59,8 @@ public final class Pauses {
         heard(System.nanoTime(), gc.getStartTime(), gc.getStartTime() + gc.getDuration(), info.getGcCause());
     }
 
-    void heard(final long now, final long start, final long end, final String cause) {
+    /** A report that came at {@code now}, on {@link System#nanoTime}'s clock. The other two are milliseconds on the reports' own. */
+    public void heard(final long now, final long start, final long end, final String cause) {
         zero.accumulateAndGet(now - end * 1_000_000L, Math::min);
         pauses.add(new Span(start * 1_000_000L, end * 1_000_000L, cause));
         final long old = end * 1_000_000L - KEEP;

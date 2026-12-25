@@ -1,5 +1,6 @@
 package dev.acemagex.trellis.wiring.client;
 
+import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.stint.api.client.LiveClient;
 import dev.acemagex.stint.api.client.LiveForgotten;
@@ -13,6 +14,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 
 /**
@@ -45,6 +49,19 @@ public final class GardenViews implements LiveClient<GardenView> {
             if (StintClientApi.records().get(e.getKey()).filter(r -> r.holders().contains(player)).isPresent()) return Optional.of(e.getValue());
         }
         return Optional.empty();
+    }
+
+    /** Whether a position lies in a garden this player is a gardener of. */
+    public static boolean holds(final UUID player, final ResourceKey<Level> dimension, final BlockPos at) {
+        for (final TargetIdentity garden : INSTANCE.views.keySet()) {
+            if (garden.dimension().filter(dimension::equals).isPresent() && garden.id() instanceof TargetId.Zone z && in(z, at) && StintClientApi.records().get(garden).filter(r -> r.holders().contains(player)).isPresent()) return true;
+        }
+        return false;
+    }
+
+    private static boolean in(final TargetId.Zone z, final BlockPos at) {
+        final BlockPos d = at.subtract(z.corner());
+        return d.getX() >= 0 && d.getY() >= 0 && d.getZ() >= 0 && d.getX() < z.size().getX() && d.getY() < z.size().getY() && d.getZ() < z.size().getZ();
     }
 
     @Override
