@@ -97,6 +97,11 @@ public final class Pack {
     private int lost;
     private int now;
     private UUID cleared; // for whom the way was last cleared
+    private UUID caller; // who called the hunt itself, and when
+    private int called;
+
+    /** Ticks for which one that has called the hunt itself is not heard again as it begins. */
+    private static final int HEARD = 20;
 
     /** A pack with no members yet, made at a tick. {@code turns} are the prey's own, shared by every pack that hunts it. */
     public Pack(final Group group, final Turns turns, final DoubleSupplier chance, final int now) {
@@ -156,7 +161,7 @@ public final class Pack {
         hunting = true;
         final Member lead = lead();
         final UUID who = lead == null ? first : lead.id;
-        call(now, who, "hunt");
+        if (!who.equals(caller) || now - called > HEARD) call(now, who, "hunt");
         int at = now;
         for (final Member m : members.values()) {
             if (m.id.equals(who)) continue;
@@ -168,7 +173,7 @@ public final class Pack {
     /** The hunt is over: no parts and no turns, and the next one is called anew. */
     public void over() {
         hunting = false;
-        due.clear();
+        due.removeIf(d -> !(called == now && d.call().who().equals(caller) && d.call().name().equals("hunt"))); // whoever called it itself is heard all the same
         for (final Member m : members.values()) {
             turns(m.id).takeBack(m.id);
             partless(m);
@@ -297,7 +302,11 @@ public final class Pack {
 
     /** A member is heard now, by the group's sound for this call. */
     public void call(final UUID who, final String name) {
-        if (members.containsKey(who)) call(now, who, name);
+        if (!members.containsKey(who)) return;
+        call(now, who, name);
+        if (!name.equals("hunt")) return;
+        caller = who;
+        called = now;
     }
 
     private void call(final int at, final UUID who, final String name) {

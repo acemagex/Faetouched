@@ -956,6 +956,34 @@ class GroupTest {
         assertEquals("scatter", p.part(id(2)).name());
     }
 
+    /** A leader that howls before its hunt begins is heard then, and not once more as the group sees whom it hunts; the others answer. */
+    @Test
+    void aLeaderThatCallsTheHuntItselfIsHeardOnce() {
+        final Turns t = new Turns(() -> 0);
+        final Pack p = new Pack(group(), t, () -> 0, 100);
+        p.join(id(1), WARDEN, new Pack.Spot(0, 0));
+        p.join(id(2), HOUND, new Pack.Spot(1, 0));
+        p.call(id(1), "hunt");
+        p.against(new Turns(() -> 0)); // as whom it hunts is first seen, before the call was heard
+        p.hunt(id(1));
+        assertEquals(List.of("hunt"), p.calls().stream().map(Pack.Call::name).toList());
+        p.tick(140);
+        assertEquals(List.of(id(2)), p.calls().stream().map(Pack.Call::who).toList(), "the other answers");
+        p.over();
+        p.hunt(id(1));
+        assertEquals(List.of("hunt"), p.calls().stream().map(Pack.Call::name).toList(), "a hunt after that is called as ever");
+        p.over();
+        p.tick(200);
+        p.call(id(2), "hunt");
+        p.hunt(id(1));
+        assertEquals(List.of(id(2), id(1)), p.calls().stream().map(Pack.Call::who).toList(), "another's call is not the leader's");
+        p.over();
+        p.tick(300);
+        p.call(id(1), "answer");
+        p.hunt(id(1));
+        assertEquals(List.of("answer", "hunt"), p.calls().stream().map(Pack.Call::name).toList(), "no other call of its stands for that one");
+    }
+
     /** One they hunted beside dies, and none of their own: they fall apart all the same, once. */
     @Test
     void aPackFallsApartWithAnothersLeader() {

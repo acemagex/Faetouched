@@ -416,6 +416,51 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
     },
     {
+      "name": "summon-comes",
+      "says": "whoever is called in comes a moment after the call, and one after another",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-looks",
+      "says": "for a place for whoever is called in, one way is looked along in a tick",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-place",
+      "says": "whoever is called in comes neither near whoever called it nor near a player",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-unseen",
+      "says": "whoever is called in comes out of sight where there is such a place",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-most",
+      "says": "no more come than make the most it may have, those that strayed counted",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-own",
+      "says": "whoever is called in answers, and is at home where whoever called it is",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "summon-leaves",
+      "says": "whoever was called in leaves once whoever called it is gone and its hunt is over",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-unload",
+      "says": "whoever was called in does not come back with its land",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "summon-kind",
+      "says": "a tree that calls in what no mod has is refused",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Trees.java"
+    },
+    {
       "name": "grip-reach",
       "says": "its hand closes on nobody who is out of its reach, behind it, or behind a wall",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"

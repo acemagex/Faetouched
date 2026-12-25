@@ -86,6 +86,7 @@ final class Tasks {
         KNOWN.put("throw", Throw::new);
         KNOWN.put("cross", Crossings.Cross::new);
         KNOWN.put("hold_turn", HoldTurn::new);
+        KNOWN.put("summon", Summons.Summon::new);
     }
 
     static boolean known(final String type) {

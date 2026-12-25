@@ -56,6 +56,8 @@ public final class Life {
     int thoughts;
     /** How often it looked for a way, for a test to count. */
     int looks;
+    /** And for a place for one it calls in. */
+    int probes;
     private int thought;
     private int looked = -SELDOM;
     private boolean far;
