@@ -530,7 +530,8 @@ final class WorldRows {
     }
 
     /** A file that names a tag in a predicate of its own is read at the server's first start, and the tag is known where it is
-     *  asked for. First of the rows: a reload before it would have read the file again, with every tag there. */
+     *  asked for. It runs before every row that reloads, since a reload reads the file again with every tag there, and after
+     *  rule-words, whose fault (a rule gives no status) it would catch too. */
     private static void inlineTag(final Row r) {
         final ResourceLocation tagged = slice("cantrip_rows:tagged");
         final Mob[] m = new Mob[2];
