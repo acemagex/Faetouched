@@ -223,8 +223,6 @@ public final class StackBlock extends BaseEntityBlock {
     protected void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState next, final boolean moving) {
         if (!state.is(next.getBlock()) && !level.isClientSide() && level.getBlockEntity(pos) instanceof StackEntity here) {
             for (final ItemStack s : here.fall()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), s);
-            // the game tells a comparator behind a solid block only of a block that has a signal itself
-            level.updateNeighbourForOutputSignal(pos, this);
         }
         super.onRemove(state, level, pos, next, moving);
     }
