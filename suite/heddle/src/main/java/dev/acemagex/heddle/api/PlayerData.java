@@ -192,6 +192,21 @@ public final class PlayerData<T> {
         return tag;
     }
 
+    /**
+     * The saved form of a value, or null when its own codec cannot write it (logged): the value is then left out of a save,
+     * and starts empty on a new player. NeoForge copies a value to the respawned player by writing it, with nothing to
+     * catch a throw there, which would stop the respawn.
+     */
+    @Nullable
+    Tag writeOrNull(final T value, @Nullable final HolderLookup.Provider registries) {
+        try {
+            return write(value, registries);
+        } catch (final RuntimeException e) {
+            LOG.error("Heddle: {} could not be written; it is left out", id, e);
+            return null;
+        }
+    }
+
     /** Reads a saved form: lifts an older format through the migrations; refuses a newer one, or one with no path. */
     DataResult<T> read(final Tag tag, @Nullable final HolderLookup.Provider registries) {
         if (!(tag instanceof CompoundTag c) || !c.contains("format", Tag.TAG_ANY_NUMERIC) || !c.contains("value")) {
@@ -225,8 +240,9 @@ public final class PlayerData<T> {
         }
 
         @Override
+        @Nullable
         public Tag write(final T attachment, final HolderLookup.Provider provider) {
-            return PlayerData.this.write(attachment, provider);
+            return PlayerData.this.writeOrNull(attachment, provider);
         }
     }
 

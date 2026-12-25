@@ -349,7 +349,7 @@ public final class Engine implements Stints, StintRecords {
     }
 
     /**
-     * 0.14.0: whether a record's target is a station: a block that is a target alone ({@code heddle:block}; since 0.17.0
+     * 0.14.0: whether a record's target is a station: a block that is a target alone ({@code heddle:block}; since 0.23.0
      * also one another mod's kind finds, such as a tree by its foot), which its sequence leaves standing. Such a block is
      * somebody's table or anvil, not ore: a touch must not shut it for good.
      */
@@ -1651,7 +1651,7 @@ public final class Engine implements Stints, StintRecords {
     }
 
     /**
-     * 0.17.0: whether this player may take the target now because their stint on it pays with it: a sequence that harvests
+     * 0.23.0: whether this player may take the target now because their stint on it pays with it: a sequence that harvests
      * nothing leaves the target to its own yield (a tree that falls), and that is asked for while the record still stands.
      */
     boolean mayTakeAsPay(final Rec r, final ServerPlayer p) {
@@ -1723,7 +1723,7 @@ public final class Engine implements Stints, StintRecords {
             if (r.unpaid && !seq.harvest()) break;
         }
         final boolean unpaid = r.unpaid && !seq.harvest();
-        // 0.17.0: as with nobody there to harvest, the record waits, every required step resolved, for the next touch
+        // 0.23.0: as with nobody there to harvest, the record waits, every required step resolved, for the next touch
         if (unpaid && alive(r) && !r.released && r.plays == play) {
             r.inputs.addAll(used);
             file().setDirty();

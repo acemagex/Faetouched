@@ -361,6 +361,7 @@ public final class ActivitiesImpl implements Activities {
 
     private void tell(final ServerPlayer player, final List<ActivitySet.Event> events) {
         for (final ActivitySet.Event e : events) {
+            if (!e.stands()) continue;                         // overtaken by what an owner did when told of an earlier one
             final Activity a = handle(player, e.activity());
             final Optional<Activity> by = e.by() == null ? Optional.empty() : Optional.of(handle(player, e.by()));
             final ActivityChange change = new ActivityChange(player, a, by, Optional.ofNullable(e.reason()), Optional.ofNullable(e.note()));

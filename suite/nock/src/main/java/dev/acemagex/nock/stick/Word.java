@@ -15,7 +15,15 @@ public enum Word {
     /** By a part: it takes a knife. */
     KNIFE(false, 40),
     /** By the string: somebody is drawing it. */
-    BUSY(false, 30);
+    BUSY(false, 30),
+    /** By the string: it is strung only once it bears a full draw. */
+    ROUGH(false, 50),
+    /** By the string: the loop slipped off, for the tip had not come to it. */
+    LOOSE(true, 40),
+    /** By the grip: the bow has its string. */
+    STRUNG(false, 50),
+    /** By the grip: it has, but was bent well past it. */
+    STRAINED(true, 60);
 
     /** Told in red. */
     public final boolean warns;
@@ -33,5 +41,10 @@ public enum Word {
     /** Whether it stands by the part it was said of. */
     public boolean ofPart() {
         return this == THIN || this == KNIFE;
+    }
+
+    /** Whether it stands by the grip: there is no bow any more. */
+    public boolean ofGrip() {
+        return this == CRACKED || this == STRUNG || this == STRAINED;
     }
 }

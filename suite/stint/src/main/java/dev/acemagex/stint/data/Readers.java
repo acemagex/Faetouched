@@ -402,6 +402,8 @@ public final class Readers {
         for (int i = 0; i < steps.size(); i++) {
             final StepDef d = steps.get(i);
             if (d.typeId().equals(dev.acemagex.stint.step.HammerStep.ID) && d.optional()) return err(id, "step " + d.id() + ": a stint:hammer step is required, never optional");
+            // 0.18.0: and a sound step, whose clicks are on the same faces
+            if (d.typeId().equals(dev.acemagex.stint.step.SoundStep.ID) && d.optional()) return err(id, "step " + d.id() + ": a stint:sound step is required, never optional");
             if (d.endedBy().isEmpty()) continue;
             int next = i + 1;
             while (next < steps.size() && steps.get(next).optional()) next++;
@@ -414,7 +416,7 @@ public final class Readers {
                 return err(id, "step " + d.id() + ": \"ended_by\" names " + d.endedBy().get() + ", a live session, which takes acts only once it has begun");
             }
         }
-        // 0.2.0: a beat's "along" and a drive's "props" name an earlier stint:set_props step; 0.17.0: a hammer's may be another mod's
+        // 0.2.0: a beat's "along" and a drive's "props" name an earlier stint:set_props step; 0.23.0: a hammer's may be another mod's
         for (int i = 0; i < steps.size(); i++) {
             final Optional<String> named = propsStepNamed(steps.get(i));
             if (named.isEmpty()) continue;

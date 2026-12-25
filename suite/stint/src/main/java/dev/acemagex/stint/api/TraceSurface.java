@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
  * A flat place to trace on that is no whole block face (a round trunk's side, thinner or thicker than its block), given by
  * a path source beside its paths ({@link TracePathSource#surface}): an upright or lying rectangle by the middle of its
  * front, the way it faces, and how wide (along the face's u) and how high (along its v) it is, each up to {@link #MAX}
- * blocks. The paths lie on it. What is solid in front of it hides it, as anything. Since Stint 0.17.0.
+ * blocks. The paths lie on it. What is solid in front of it hides it, as anything. Since Stint 0.23.0.
  */
 public record TraceSurface(Vec3 centre, Direction side, double width, double height) {
 
