@@ -650,6 +650,11 @@ const MUTANTS = [
     from: 'd.id().equals(along) && !d.optional()', to: 'd.id().equals(along)', expect: 'OptionalTraceTest' },
   { name: '0.14.0 lift: a cut that spreads stays behind', file: JAVA + 'step/ChiselStep.java',
     from: "s.at().add(by.getX(), by.getY(), by.getZ())", to: "s.at()", expect: 'ChiselTest' },
+  // 0.16.1: what a player holds after a change of dimension
+  { name: 'crossing: a record still watched is forgotten', file: JAVA + 'net/Recount.java',
+    from: 'gone.removeAll(watched.keySet());', to: '', expect: 'RecountTest' },
+  { name: 'crossing: a record held before is sent again', file: JAVA + 'net/Recount.java',
+    from: 'fresh.removeAll(before.keySet());', to: '', expect: 'RecountTest' },
   // 0.22.0: what a failed step says, and the words beside a piece of work
   { name: '0.22.0 fail: a step\'s own words go unsaid', file: JAVA + 'run/FailWords.java',
     from: 'd.failText().<Component>map(t -> Component.translatable(t)).orElseGet(() -> ofType(d))', to: 'ofType(d)', expect: 'FailWordsTest' },
