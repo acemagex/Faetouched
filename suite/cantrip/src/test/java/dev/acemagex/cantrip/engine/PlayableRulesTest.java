@@ -52,6 +52,8 @@ class PlayableRulesTest {
             "spell", "cantrip_test:both", spell("", "", lies("zone") + "," + lies("pool")),
             "spell", "cantrip_test:aimed_zone", aimed("zone"),
             "spell", "cantrip_test:aimed_pool", aimed("pool"),
+            "spell", "cantrip_test:high_zone", aimed("zone").replace("\"radius\":1,\"duration\"", "\"radius\":2,\"duration\""),
+            "spell", "cantrip_test:high_pool", aimed("pool").replace("\"radius\":1,\"duration\"", "\"radius\":2,\"duration\""),
             "spell", "cantrip_test:through", q("{'format':1,'tags':[],'stats':{'range':30,'max_charges':9,'recovery':0},'recharge':'cantrip_test:heavy','cast':{'piece':'line','on_hit':["
                     + "{'piece':'damage','element':'cantrip:fire','amount':1,'knockback':1}," + lies("zone") + "," + lies("pool") + "]}}"),
             "spell", "cantrip_test:calls", spell("", "", "{'piece':'cast','spell':'cantrip_test:aimed_zone','aim':'nearest_enemy'},{'piece':'cast','spell':'cantrip_test:aimed_pool','aim':'nearest_enemy'}"),
@@ -535,14 +537,15 @@ class PlayableRulesTest {
     }
 
     @Test
-    void aPoolReachesOnlyWhoStandsOnTheGround() {
-        for (final String of : List.of("aimed_zone", "aimed_pool")) {
+    void aPoolReachesAsHighAsAJumpAndAZoneEveryoneNear() {
+        for (final String of : List.of("high_zone", "high_pool")) {
             final F f = new F(of);
-            final Harness.Stand stands = f.mob("stands", 100), hovers = f.mob("hovers", 100);
-            hovers.pos = stands.pos.add(0, 0.5, 0);
+            final Harness.Stand stands = f.mob("stands", 100), jumps = f.mob("jumps", 100), flies = f.mob("flies", 100);
+            jumps.pos = stands.pos.add(0, 1.25, 0);
+            flies.pos = stands.pos.add(0, 1.5, 0);
             f.cast(0);
             f.h.run(20);
-            assertEquals(List.of(1.0, of.equals("aimed_zone") ? 1.0 : 0.0), List.of(stands.taken, hovers.taken), of);
+            assertEquals(List.of(1.0, 1.0, of.equals("high_zone") ? 1.0 : 0.0), List.of(stands.taken, jumps.taken, flies.taken), of);
         }
     }
 

@@ -123,15 +123,12 @@ public final class Aim {
         return out;
     }
 
-    /** How far under a creature's feet its ground may be: a sleeper lies an eighth of a block over their bed. */
-    private static final double UNDER = 0.15;
-
-    /** Whether a creature, or what carries it, has a block right under its feet. Not by the game's mark for it, which a player's
-     *  own client sends and a creature with no mind never gets. */
-    public static boolean stands(final LivingEntity creature) {
+    /** Whether a creature, or what carries it, has a block at most so far under its feet. Not by the game's mark for standing,
+     *  which a player's own client sends and a creature with no mind never gets. */
+    public static boolean groundWithin(final LivingEntity creature, final double under) {
         final Entity e = creature.getRootVehicle();
         final AABB body = e.getBoundingBox().deflate(1.0E-5, 0, 1.0E-5);                      // the wall it leans on is no ground
-        return !e.level().noBlockCollision(e, new AABB(body.minX, body.minY - UNDER, body.minZ, body.maxX, body.minY, body.maxZ));
+        return !e.level().noBlockCollision(e, new AABB(body.minX, body.minY - under, body.minZ, body.maxX, body.minY, body.maxZ));
     }
 
     /** How far down a place to stand is looked for, in blocks. */

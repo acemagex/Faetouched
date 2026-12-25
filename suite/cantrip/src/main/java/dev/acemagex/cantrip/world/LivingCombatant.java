@@ -73,8 +73,8 @@ record LivingCombatant(LivingEntity entity, World world) implements Combatant {
     }
 
     @Override
-    public boolean onGround() {
-        return Aim.stands(entity);
+    public boolean groundWithin(final double under) {
+        return Aim.groundWithin(entity, under);
     }
 
     @Override

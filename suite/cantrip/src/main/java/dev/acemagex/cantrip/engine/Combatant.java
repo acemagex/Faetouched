@@ -48,8 +48,8 @@ public interface Combatant {
 
     Vec3 position();
 
-    /** Whether a block is right under its feet, or under what carries it: not one that flies, swims or jumps clear of it. */
-    boolean onGround();
+    /** Whether a block is at most so far under its feet, or under what carries it. */
+    boolean groundWithin(double under);
 
     /** The middle of its body, which what is aimed at it goes for. */
     default Vec3 middle() {

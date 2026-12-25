@@ -63,7 +63,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.13.0`: The conditions `cantrip:staff_takes` and `cantrip:knows_spell`, which [ask before the work](data-formats-making.md).
 - `0.14.0`: [One effect for a whole spell](looks-and-sounds.md), a look for a spell being wound up, and a wood's colour; network v5, Heddle `0.26`.
 - `0.15.0`: [Zones and pools](playable-core.md#zones-and-pools) are two things: a zone may hang in the air, a pool lies on the ground; a line strikes each creature where it meets them, and pushes them from there; network v6.
-- `0.16.0`: A [pool](playable-core.md#zones-and-pools) reaches only those who stand on the ground.
+- `0.16.0`: A [pool](playable-core.md#zones-and-pools) reaches those on the ground and up to a jump above it, and nobody higher.
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
