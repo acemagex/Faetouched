@@ -79,7 +79,7 @@ public record PropPose(Vec3 offset, Vector3f turn, float scale, Vec3 pivot) {
     public static final Codec<PropPose> CODEC = FormCodecs.refusing(RecordCodecBuilder.create(i -> i.group(
             Vec3.CODEC.optionalFieldOf("offset", Vec3.ZERO).forGetter(PropPose::offset),
             FormCodecs.VECTOR3F_CODEC.optionalFieldOf("turn", new Vector3f()).forGetter(PropPose::turn),
-            Codec.floatRange(0.001F, 16F).optionalFieldOf("scale", 1F).forGetter(PropPose::scale),
+            Codec.floatRange(Float.MIN_VALUE, 16F).optionalFieldOf("scale", 1F).forGetter(PropPose::scale),
             Vec3.CODEC.optionalFieldOf("pivot", DEFAULT.pivot()).forGetter(PropPose::pivot)).apply(i, PropPose::new)));
 
     /** Sent as ten floats: offset, turn, scale, pivot (40 bytes). */
