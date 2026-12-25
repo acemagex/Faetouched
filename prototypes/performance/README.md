@@ -23,6 +23,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. With `--ticks` the world's long ticks instead. |
 | `pieces.js` | Every piece of a run by itself, with the share of its time inside late frames. For broken rounds, and for a game that stands still. |
 | `pace.js` | How evenly the pictures come, round by round: the small steady stutter that late frames don't show. |
+| `collectors.js` | Two ways of clearing Java's memory beside each other, over several runs each: late pictures, what a screen of 60, 120 and 144 Hz missed, stops, memory taken and left, by part of the flight. |
 | `asked.js` | Which code made the world wait for land that wasn't finished, over any number of runs. |
 | `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. It also lays the stops of the whole game that Snag counted beside Java's own log. |
 | `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
@@ -78,6 +79,8 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `spark.txt` (written by `make-spark.js`) | spark's background profiler, which is on in this pack, and none |
 | `snag.txt` | Snag on and off, after its planted hitches |
 | `limits.txt` (written by `make-limits.js`) | the game's frame limit and vsync: both, each alone, neither |
+| `allocations.txt` | nothing: Java's flight recorder counts who asks for memory over new land, known land and standing still. Then `JfrReport.java <file> alloc` |
+| `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |
 
 ```bash
 node prototypes/performance/run.js alt-ranks1 prototypes/performance/scenes/ranks.txt --world base --minutes 14
