@@ -103,10 +103,13 @@ TEST_WORLD_TESTS['E3'] = {
       t.poll(E3_EVERY, () => {
         ticks += E3_EVERY
         if (before == null) {
+          // A storm takes some 90 ticks to build up. Gas that came to rest before it would sleep on: only a random tick
+          // wakes it for the weather, and there are none here without a player.
+          if (name == 'thunder_flash' && t.level.isThundering() != true && ticks < E3_BUILD) return false
           t.cmd('execute positioned ' + t.x + ' ' + y + ' ' + z + ' run effluvia rig rule faetouched:' + name)
           var red = divider()
           if (red == null) {
-            if (ticks < E3_BUILD) return false
+            if (ticks < 2 * E3_BUILD) return false
             t.row(name, 'fail', 'no chamber was built')
           } else {
             before = census()
