@@ -32,7 +32,11 @@ function startup(text = START) {
     { loadClass: (n) => { if (/AABB$/.test(n)) return Box; throw new Error(`no ${n} here`); } }, out.global);
   return out;
 }
-const leaper = (global, edit = (s) => s) => vm.compileFunction(`${edit(LEAP)}\nreturn { leshyLeap, LESHY_LEAP, leshyClimb }`, ['global'])(global);
+const leaper = (global, edit = (s) => s) => {
+  const api = vm.compileFunction(`${edit(LEAP)}\nreturn { leshyLeap, leshyAtOnce, LESHY_LEAP, leshyClimb }`, ['global'])(global);
+  const whole = (search) => (world, from, goal) => api.leshyAtOnce(search(world, from, goal));
+  return { LESHY_LEAP: api.LESHY_LEAP, leshyLeap: whole(api.leshyLeap), leshyClimb: whole(api.leshyClimb) };
+};
 
 // ---- made-up land ----
 
@@ -250,12 +254,12 @@ test('it says why it will not climb: too high, a step, a roof, no room, lava, a 
 
 test('it comes on to a ledge as it was, stops at its foot and climbs; it never stops farther off to leap up there', () => {
   const server = read('server_scripts/faetouched_leshy.js'), part = (from, to) => { const a = server.indexOf(from), b = server.indexOf(to); assert.ok(a >= 0 && b > a, from); return server.slice(a, b); };
-  const text = part('function leshyOff(', '// Walks a straight line in thought') + part('var LESHY_NEAR_EDGE', 'function leshyCross(');
+  const text = part('function leshyOff(', '// Walks a straight line in thought') + part('var LESHY_NEAR_EDGE', '// The first look of all');
   const w = land((x, y) => y < (x < 9 ? 0 : 3)), walk = gait.paces.walk.blocksPerTick, jog = gait.paces.jog.blocksPerTick;
   const asked = (clear, speed, yaw = -90, edit = (t) => t, edge = 0.98) => {
-    const mob = { getStringUuid: () => 'u', level: { getTime: () => 100 }, getX: () => 9 - edge - clear, getY: () => 0, getZ: () => 0.5, getYaw: () => yaw, persistentData: { putString() {} } }, did = [];
-    const ask = { speed: () => speed, clear: () => clear, x: () => 14, y: () => 3, z: () => 0.5, paced: () => 5, allows: () => true, halt: () => { did.push('halt'); }, offer: (way) => { did.push(way); return true; } };
-    vm.compileFunction(`${edit(LEAP)}\nvar LESHY_IN_STRIDE = 20, LeshyPaces = paces\nfunction leshyWorld() { return world }\n${edit(text)}\nleshyAsk(mob, ask)`, ['global', 'paces', 'world', 'mob', 'ask'])(game.global, gait.paces, w, mob, ask);
+    const mob = { getStringUuid: () => 'u', level: { getTime: () => 100 }, getX: () => 9 - edge - clear, getY: () => 0, getZ: () => 0.5, getYaw: () => yaw, tickCount: 7, persistentData: { putString() {} } }, did = [];
+    const ask = { speed: () => speed, clear: () => clear, x: () => 14, y: () => 3, z: () => 0.5, paced: () => 5, allows: () => true, late: () => false, later: () => { did.push('later'); }, halt: () => { did.push('halt'); }, offer: (way) => { did.push(way); return true; } };
+    vm.compileFunction(`${edit(LEAP)}\nvar LESHY_IN_STRIDE = 20, LESHY_OFF_PLAN = 0.3, LeshyPaces = paces\nfunction leshyWorld() { return world }\n${edit(text)}\nleshyAsk(mob, ask)`, ['global', 'paces', 'world', 'mob', 'ask'])(game.global, gait.paces, w, mob, ask);
     return did.join(' ');
   };
   for (const clear of [5, 4, 3, 2]) for (const speed of [walk, jog]) assert.strictEqual(asked(clear, speed), '', `${clear} before it at ${speed}`);
@@ -290,6 +294,94 @@ test('random ledges: whatever it agrees to climb is climbed clear and stood on, 
   assert.ok(without('return world.free(sx + d.x * a, top, sz + d.z * a, 4.95, 0)', 'return true') > 0, 'the air over the ledge unchecked');
   assert.ok(without('    if (!clear) { fail(3); continue }\n', '') > 0, 'its last steps unchecked');
   console.log(`        ${good.climbs} climbs in ${lands.length} looks`);
+});
+
+// ---- the look, tick by tick ----
+
+// The real leshyAsk (server_scripts/faetouched_leshy.js) asked each tick as Instinct does, of a creature that runs or stands before a
+// gap, or before a ledge `high` blocks up. A tick's time for looks is up after `steps` readings of the land; at most `ticks` ticks. Gives what it offers and when.
+const SERVER = read('server_scripts/faetouched_leshy.js'), ASKS = SERVER.slice(SERVER.indexOf('var LESHY_NEAR_EDGE'), SERVER.indexOf('// The first look of all'));
+function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer = 0, flees = 0, high = 0, pace = 'sprint', edit = (s) => s, ahead = null }) {
+  let reads = 0, budget = 0, stands = false, told = '', got = null, asked = -99, longest = 0;
+  const ground = land(high > 0 ? (x, y) => y < (x < 24 ? 0 : high) : (x, y) => y < 0 && (x < 24 || x >= 30)), edge = high > 0 ? 23.05 : 24.95, count = (f) => (...a) => { reads++; return f(...a); };
+  const world = { ...ground, tops: count(ground.tops), free: count(ground.free), harm: count(ground.harm), open: count(ground.open) };
+  const v = gait.paces[pace].blocksPerTick, me = { x: from, y: 0, z: 0.5, xo: from, zo: 0.5 }, goal = { x: 45, y: high, z: 0.5 };
+  const text = edit(ASKS);
+  const api = vm.compileFunction(`${LEAP}\nvar LESHY_IN_STRIDE = 20, LESHY_OFF_PLAN = 0.3\n${text}\nreturn { leshyAsk, ahead: (n) => { if (n != null) leshyAhead = n; return leshyAhead } }`, ['global', 'LeshyPaces', 'leshyWorld', 'leshyOff'])(game.global, gait.paces, () => world, () => 0);
+  api.ahead(ahead);
+  const mob = {
+    getX: () => me.x, getY: () => me.y, getZ: () => me.z, get xo() { return me.xo; }, get zo() { return me.zo; }, getYaw: () => -90, tickCount: 0,
+    getStringUuid: () => 'it', level: { getTime: () => mob.tickCount }, persistentData: { putString: (_, s) => { told = s; } },
+  };
+  const all = [];
+  for (let t = 0; t < ticks && got === null; t++) {
+    mob.tickCount++;
+    const clear = edge - me.x, moves = sprint && !stands;
+    me.xo = me.x; me.zo = me.z;
+    if (moves && clear > v) { me.x += v; me.z += t > 20 ? veer : 0; } // a look that ends in a leap begins before tick 20
+    if (t > 20) goal.x -= flees;
+    // while a look goes on it is asked each tick, else every five
+    if (asked !== mob.tickCount - 1 && mob.tickCount % 5 !== 0) continue;
+    budget = reads + steps;
+    const before = reads;
+    let on = false;
+    told = '';
+    api.leshyAsk(mob, {
+      x: () => goal.x, y: () => goal.y, z: () => goal.z, clear: () => edge - me.x, speed: () => (moves ? Math.hypot(me.x - me.xo, me.z - me.zo) : 0), paced: () => paced + t, allows: (w) => w === (high > 0 ? 'climb' : 'leap'),
+      late: () => reads >= budget, later: (stand) => { on = true; stands = stand; }, halt: () => { stands = true; },
+      offer: (way, plan, x, y, z) => { got = { way, plan, land: { x, y, z }, tick: t, at: me.x, z: me.z }; return true; },
+    });
+    longest = Math.max(longest, reads - before);
+    if (on) asked = mob.tickCount;
+    if (told) all.push(told);
+  }
+  return { got, longest, reads, all, ahead: api.ahead() };
+}
+
+test('a look is spread over ticks: it ends in the same leap, and no tick has more of it than its time holds', () => {
+  const once = looks({ steps: 1e9 });
+  assert.ok(once.got && once.got.way === 'leap', JSON.stringify(once));
+  for (const steps of [30, 60, 120, 300]) {
+    const slow = looks({ steps });
+    assert.ok(slow.got, `${steps}: ${JSON.stringify(slow)}`);
+    assert.strictEqual(slow.got.plan, once.got.plan, `${steps} readings a tick`);
+    assert.ok(slow.longest < steps + 30, `${slow.longest} readings in one tick, where its time holds ${steps}`);
+    const p = PLAN.read(slow.got.plan.slice(slow.got.plan.indexOf(' ') + 1));
+    assert.ok(p.kind === 'run' && Math.abs(p.x - slow.got.at) < 0.2, `planned from ${p.x}, begun at ${slow.got.at}`);
+  }
+  const all = looks({ steps: 30, edit: (s) => { assert.strictEqual(s.split(' && !ask.late()').length, 2); return s.replace(' && !ask.late()', ''); } });
+  assert.ok(all.longest > 200, `a script that never asks for the time takes only ${all.longest} readings in one tick`);
+});
+
+test('a look for a climb is spread over ticks too: it comes on to the ledge meanwhile, and climbs from its foot', () => {
+  for (const pace of ['walk', 'jog', 'sprint']) for (const steps of [1, 10, 40, 1e9]) {
+    const r = looks({ steps, from: 16, high: 3, pace, ticks: 400 }), what = `${pace}, ${steps} readings a tick: ${JSON.stringify(r)}`;
+    assert.ok(r.got && r.got.way === 'climb' && r.got.at > 21.3, what);
+    assert.ok(r.longest < steps + 40, what);
+    const p = PLAN.read(r.got.plan.slice(r.got.plan.indexOf(' ') + 1)), at = PLAN.place(p, 0);
+    assert.ok(Math.hypot(at.x - r.got.at, at.z - r.got.z) < 0.3, what);
+  }
+  const whole = looks({ steps: 1e9, from: 16, high: 3, pace: 'jog' });
+  assert.ok(whole.longest > 60, `in one tick it reads only ${whole.longest} times: this shows nothing`);
+});
+
+test('from standing it waits for its answer, however long that takes', () => {
+  for (const steps of [1, 5, 40, 1e9]) {
+    const r = looks({ steps, from: 21, sprint: false });
+    assert.ok(r.got, `${steps}: ${JSON.stringify(r)}`);
+    assert.strictEqual(PLAN.read(r.got.plan.slice(r.got.plan.indexOf(' ') + 1)).kind, 'stand');
+  }
+});
+
+test('a look that comes too late, or that it or its goal has left behind, ends in no leap from there', () => {
+  const late = looks({ steps: 1, ahead: 4 });
+  assert.ok(late.got === null || PLAN.read(late.got.plan.slice(late.got.plan.indexOf(' ') + 1)).kind === 'stand', JSON.stringify(late.got));
+  assert.ok(late.all.includes('its look took too long') && late.ahead === 20, JSON.stringify(late.all) + late.ahead);
+  const veers = looks({ steps: 30, veer: 0.05, ticks: 40 });
+  assert.ok(veers.all.includes('it came to another place than it looked from'), JSON.stringify(veers));
+  const back = looks({ steps: 30, flees: 2.5, ticks: 35 });
+  assert.ok(back.got === null && back.all.some((s) => /no nearer any more/.test(s)), JSON.stringify(back));
+  assert.strictEqual(looks({ steps: 1e9, ahead: 20 }).ahead, 4, 'after a quick look it looks no farther ahead than it must');
 });
 
 // ---- the play ----
