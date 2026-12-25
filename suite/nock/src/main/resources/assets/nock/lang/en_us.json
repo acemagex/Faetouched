@@ -66,7 +66,6 @@
   "nock.stave.no_place": "The stave needs two free blocks to stand in",
   "nock.stave.in_the_way": "Something stands in the way",
   "nock.stave.knife": "Take a drawknife to it",
-  "nock.stave.carve": "Carve with the attack key. Sneak and scroll: take more or less",
   "nock.bow.grade_true": "Bends evenly",
   "nock.bow.grade_nearly": "Bends a little unevenly",
   "nock.bow.grade_crooked": "Bends unevenly",

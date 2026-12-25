@@ -9,7 +9,6 @@ import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StintStart;
 import dev.acemagex.stint.api.WorkpieceResult;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,7 +41,6 @@ final class StaveRows {
 
     static void addTo(final Map<String, Consumer<Scene>> rows) {
         rows.put("stave-stands", StaveRows::stands);
-        rows.put("stave-tells", StaveRows::tells);
         rows.put("staves-apart", StaveRows::apart);
         rows.put("roughs-out", StaveRows::roughsOut);
     }
@@ -137,37 +135,6 @@ final class StaveRows {
         click(p, s.at, knife());
         s.check(!carved(s, s.at), "and is carved to no bow: " + record(s, s.at));
         clear(s, s.at);
-        s.ok("");
-    }
-
-    private static void tells(final Scene s) {
-        clear(s, s.at);
-        final List<String> told = new ArrayList<>();
-        final FakePlayer p = s.listener("nock-tells", told);
-        place(s, p, s.at, stave());
-        click(p, s.at, ItemStack.EMPTY);
-        s.check(told.equals(List.of("nock.stave.knife")), "without a knife they are told to take one: " + told);
-        told.clear();
-        click(p, s.at, knife());
-        s.check(carved(s, s.at) && told.equals(List.of("nock.stave.carve")), "with one, how it carves and what the wheel does: " + told);
-        told.clear();
-        click(p, s.at, knife());
-        s.check(told.isEmpty(), "and not at every click after that: " + told);
-        final ItemStack begun = take(s, p, s.at).copy();
-        s.check(StintApi.workpieces().placeFrom(p, s.at, Direction.UP, begun, true, Optional.empty()) == WorkpieceResult.DONE, "it can be set down again");
-        told.clear();
-        click(p, s.at, knife());
-        s.check(carved(s, s.at) && told.equals(List.of("nock.stave.carve")), "whoever sets a stave half carved down again is told too: " + told);
-        // a player works one stave at a time, so the second takes them off the first, which stays as it is
-        final BlockPos beside = s.at.east();
-        place(s, p, beside, stave());
-        click(p, beside, knife());
-        s.check(carved(s, beside) && record(s, s.at).get().holders().isEmpty(), "they have gone over to another stave: " + record(s, s.at));
-        told.clear();
-        click(p, s.at, knife());
-        s.check(told.equals(List.of("nock.stave.carve")) && record(s, s.at).get().holders().contains(p.getUUID()), "and whoever comes back to one that still stands is told too: " + told);
-        take(s, p, beside);
-        take(s, p, s.at);
         s.ok("");
     }
 
