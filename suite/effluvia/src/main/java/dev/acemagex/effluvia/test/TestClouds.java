@@ -2,7 +2,12 @@ package dev.acemagex.effluvia.test;
 
 import dev.acemagex.effluvia.api.CloudLook;
 import dev.acemagex.effluvia.cloud.CloudBlock;
+import dev.acemagex.effluvia.gear.BlankFilterItem;
+import dev.acemagex.effluvia.gear.CollectorBlock;
+import dev.acemagex.effluvia.gear.ImprintedFilterItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -16,9 +21,10 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The clouds and the one other block the server rows use, registered only under {@code -Deffluvia.test=true}. */
+/** The clouds, the other blocks and the items the server rows use, registered only under {@code -Deffluvia.test=true}. */
 public final class TestClouds {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("effluvia");
@@ -33,11 +39,19 @@ public final class TestClouds {
         }
     });
 
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("effluvia");
+    static final DeferredBlock<CollectorBlock> COLLECTOR = BLOCKS.register("test_collector", () -> new CollectorBlock(BlockBehaviour.Properties.of().strength(3)));
+    static final DeferredItem<Item> FILTER = ITEMS.register("test_filter",
+            () -> new BlankFilterItem(new Item.Properties(), ResourceLocation.fromNamespaceAndPath("effluvia", "test_filter_imprinted")));
+    static final DeferredItem<Item> IMPRINTED = ITEMS.register("test_filter_imprinted", () -> new ImprintedFilterItem(new Item.Properties().stacksTo(1)));
+
     private TestClouds() {
     }
 
     public static void register(final IEventBus modBus) {
         BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        TestValues.register(modBus);
         modBus.addListener(AddPackFindersEvent.class, TestData::onAddPackFinders);
         final TestCommand command = new TestCommand();
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> command.register(e.getDispatcher()));

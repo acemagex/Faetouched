@@ -3,20 +3,21 @@ title: "Effluvia Data Formats"
 summary: "Effluvia's seven kinds of data file (gas, reaction, intake, sensor, mask, detector, bleach), what makes a file bad, and how the pack's own are exported."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/data/**
   - suite/effluvia/schemas/**
   - tools/effluvia-export.js
 relates_to:
   - suite/effluvia/docs/engine.md
+  - suite/effluvia/docs/gear.md
 ---
 
 # Effluvia Data Formats
 
 Files lie in `data/<namespace>/effluvia/<kind>/<path>.json` and are read on every data load, `/reload` included. The schemas in `suite/effluvia/schemas/` describe every key with its range and default; this page says what they cannot.
 
-The [engine](engine.md) carries out gases, their `effects`, reactions and bleaching. Intakes, sensors, masks and detectors are read and checked, and nothing acts on them yet: a mask does not protect.
+The [engine](engine.md) carries out gases, reactions and bleaching. What intakes, sensors, masks and detectors do is in [Gear](gear.md).
 
 ## When a File Is Bad
 
@@ -73,6 +74,7 @@ The [engine](engine.md) carries out gases, their `effects`, reactions and bleach
 - `with` asks for one neighbour out of a list; `when` asks for all its conditions, at the reacting cell. A rule needs at least one of the two.
 - **`order` matters.** A cell tries its reactions from the lowest up, and the first that fires ends its update. Two rules with the same order are tried by name, with a warning. A gas's first rule with an explosion is also the one a blast sets off.
 - `result` has five forms: `gas`, `block`, `fluid`, `state` (change the partner's properties) and `tick` (random ticks for the partner).
+- `rig` tells only the [test rig](testing.md#the-test-rig) how to show the rule: a gas, block or fluid to stand as the partner where `with` names a tag, what lies under it, and the line on its sign. The engine never reads it.
 - A block or fluid put at `self` needs a rule that uses up the whole cell (`consume` 8 or `"all"`). A result that changes the partner needs partners that are all blocks or fluids. Gas placed at the `partner` needs partners that are all gases.
 
 | Condition | Holds when |
