@@ -48,8 +48,8 @@ class DataReaderTest {
         assertEquals(List.of(), d.refused());
         assertEquals(8, d.elements().size());
         assertEquals(List.of(), r.reports(), "the slice keeps every writing rule the loader can see");
-        assertEquals("{elements=8, tags=27, spells=8, gems=5, glyphs=6, pairs=17, statuses=9, control groups=2, recharge profiles=2, frames=2, woods=2, "
-                + "enchantments=3, named effects=2, curio sources=3, curio results=4, kinds=3, types=4, species=1, resistance displays=1, break displays=0}", d.counts().toString());
+        assertEquals("{elements=8, tags=30, spells=8, gems=5, glyphs=6, pairs=17, statuses=9, control groups=2, recharge profiles=2, frames=2, woods=2, "
+                + "enchantments=3, named effects=2, curio sources=3, curio results=4, kinds=3, types=4, species=4, resistance displays=1, break displays=0}", d.counts().toString());
         assertEquals(List.of(rl("cantrip_test:s5"), rl("cantrip_test:s6")), d.cuts(rl("cantrip_test:j5")), "a gem type's cuts are the spells that name it");
     }
 
@@ -336,7 +336,7 @@ class DataReaderTest {
     @Test
     void anElementNeedsATagOfKindElementUnderTheSameId() {
         final String el = "{\"format\":1,\"damage_type\":\"cantrip_test:wind\",\"colour\":\"#AABBCC\",\"default_resistance\":0}";
-        assertTrue(refusal(slicePlus("element", "cantrip_test:wind", el), "refused element cantrip_test:wind: ").contains("no tag of kind element"));
+        assertTrue(refusal(slicePlus("element", "cantrip_test:wind", el), "refused element cantrip_test:wind: ").contains("no tag of kind element under the same ID (an element needs one: "));
         final DataReader.Result wrong = slicePlus("element", "cantrip_test:blood", el);
         assertTrue(refusal(wrong, "refused element cantrip_test:blood: ").contains("is of kind theme"));
         final SortedMap<String, SortedMap<ResourceLocation, JsonElement>> files = TestEnv.sliceFiles();
@@ -370,6 +370,8 @@ class DataReaderTest {
         assertTrue(line.contains("cast/on_hit/1: cantrip:damage"), line);
         assertTrue(refusal(slicePlus("spell", "cantrip_test:sx", head + "{\"piece\":\"cantrip:bolt\",\"speed\":99}}"), "refused spell cantrip_test:sx: ")
                 .contains("speed"));
+        assertTrue(refusal(slicePlus("spell", "cantrip_test:sx", head + "{\"piece\":\"cantrip:self\",\"do\":[{\"piece\":\"cantrip:ward\",\"amount\":1.9}]}}"),
+                "refused spell cantrip_test:sx: ").contains("\"amount\" must be a whole number"), "a part of a ward stops nothing");
     }
 
     @Test

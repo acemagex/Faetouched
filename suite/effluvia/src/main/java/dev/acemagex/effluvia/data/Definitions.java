@@ -39,6 +39,11 @@ public record Definitions(List<GasFile> gases, List<Reaction> reactions, List<In
         return -1;
     }
 
+    /** The rule a blast sets off in a gas, whatever else that rule asks for: its first with an explosion. Null if it has none. */
+    public Reaction ignition(final String gas) {
+        return reactions.stream().filter(r -> r.gas().equals(gas) && r.burst() instanceof Reaction.Explosion).findFirst().orElse(null);
+    }
+
     /** These definitions with only some of the gases, and only the reactions that need no other. */
     public Definitions only(final Predicate<GasFile> kept) {
         final List<GasFile> some = gases.stream().filter(kept).toList();

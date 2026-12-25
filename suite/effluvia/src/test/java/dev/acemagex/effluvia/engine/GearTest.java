@@ -205,8 +205,8 @@ class GearTest {
     void aLookBackIsMeasuredFromTheEye() {
         gas(-2, 10, 0, STEAM, 2);
         final double[] eye = {0.2, 10.5, 0.5};
-        assertEquals(-2, Sight.along(level, eye, new double[] {-1, 0, 0}, 1.3).x(), "it is 1.2 blocks away");
-        assertNull(Sight.along(level, eye, new double[] {-1, 0, 0}, 1.1));
+        assertEquals(-2, Sight.along(level::cellAt, eye, new double[] {-1, 0, 0}, 1.3).x(), "it is 1.2 blocks away");
+        assertNull(Sight.along(level::cellAt, eye, new double[] {-1, 0, 0}, 1.1));
     }
 
     @Test
@@ -229,7 +229,7 @@ class GearTest {
     }
 
     private Sight look(final double x, final double y, final double z, final double range) {
-        return Sight.along(level, new double[] {0.5, 10.5, 0.5}, new double[] {x, y, z}, range);
+        return Sight.along(level::cellAt, new double[] {0.5, 10.5, 0.5}, new double[] {x, y, z}, range);
     }
 
     // --- The world ---
