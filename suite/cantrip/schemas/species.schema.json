@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip species file",
-  "description": "A Species: data/<namespace>/cantrip/species/<path>.json. The whole answer for its entity types: their one Kind, their Types and what is their own. Needs a Cantrip tag of kind species under the same ID (suite/cantrip/docs/data-formats.md).",
+  "description": "A Species: data/<namespace>/cantrip/species/<path>.json. The whole answer for its entity types: their one Kind, their Types and what is their own. Needs a Cantrip tag of kind species under the same ID (suite/cantrip/docs/data-formats-enemies.md).",
   "type": "object",
   "required": [
     "format",
@@ -97,30 +97,9 @@
     "behaviours": {
       "type": "array",
       "items": {
-        "type": "object",
-        "properties": {
-          "behaviour": {
-            "$ref": "common.schema.json#/$defs/id"
-          },
-          "behavior": {
-            "$ref": "common.schema.json#/$defs/id",
-            "description": "The American spelling."
-          }
-        },
-        "oneOf": [
-          {
-            "required": [
-              "behaviour"
-            ]
-          },
-          {
-            "required": [
-              "behavior"
-            ]
-          }
-        ]
+        "$ref": "#/$defs/behaviour"
       },
-      "description": "How it acts: behaviours by ID, each with its settings beside it. Read and kept; nothing acts on them yet."
+      "description": "How it answers what is done to it: behaviours by ID, asked in this order; the first that does something is the answer."
     },
     "behaviors": {
       "$ref": "#/properties/behaviours",
@@ -132,5 +111,232 @@
       "behaviours",
       "behaviors"
     ]
+  },
+  "$defs": {
+    "behaviour": {
+      "type": "object",
+      "description": "One behaviour, with the keys that are the same for every one. Cantrip's own two are checked with their settings; one of another mod passes: that mod checks it.",
+      "properties": {
+        "behaviour": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "behavior": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The American spelling."
+        },
+        "chance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "In percent, rolled each time it might answer. 100 when left out."
+        },
+        "cooldown": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 72000,
+          "description": "Ticks it rests after an answer. 0 when left out."
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/elementId"
+          },
+          "description": "What it answers: a spell of one of these elements; a blow that is no spell's is of cantrip:physical. All when left out."
+        },
+        "when": {
+          "$ref": "rules.schema.json#/$defs/condition",
+          "description": "A Heddle condition, asked of the creature."
+        },
+        "show": {
+          "$ref": "rules.schema.json#/$defs/outcome",
+          "description": "A Heddle outcome, run on the creature as it answers."
+        },
+        "include_periodic": {
+          "type": "boolean",
+          "description": "Whether a status's and a zone's pulses count as blows. false when left out."
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "behaviour"
+          ]
+        },
+        {
+          "required": [
+            "behavior"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "behaviour"
+                ],
+                "properties": {
+                  "behaviour": {
+                    "type": "string",
+                    "pattern": "^cantrip:"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "behavior"
+                ],
+                "properties": {
+                  "behavior": {
+                    "type": "string",
+                    "pattern": "^cantrip:"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "behaviour": {
+                "enum": [
+                  "cantrip:turn_aside",
+                  "cantrip:blink_away"
+                ]
+              },
+              "behavior": {
+                "enum": [
+                  "cantrip:turn_aside",
+                  "cantrip:blink_away"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "behaviour"
+                ],
+                "properties": {
+                  "behaviour": {
+                    "const": "cantrip:turn_aside"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "behavior"
+                ],
+                "properties": {
+                  "behavior": {
+                    "const": "cantrip:turn_aside"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/turn_aside"
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "behaviour"
+                ],
+                "properties": {
+                  "behaviour": {
+                    "const": "cantrip:blink_away"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "behavior"
+                ],
+                "properties": {
+                  "behavior": {
+                    "const": "cantrip:blink_away"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/blink_away"
+          }
+        }
+      ]
+    },
+    "turn_aside": {
+      "type": "object",
+      "description": "A bolt about to strike the creature goes another way.",
+      "additionalProperties": false,
+      "properties": {
+        "behaviour": true,
+        "behavior": true,
+        "chance": true,
+        "cooldown": true,
+        "elements": true,
+        "when": true,
+        "show": true,
+        "include_periodic": true,
+        "arc": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 360,
+          "description": "How wide the side is that turns bolts, in degrees, about the way its body faces (default 360, all round)."
+        },
+        "angle": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 180,
+          "description": "By how many degrees a bolt is turned, to the left or to the right; 180 sends it back (default 90)."
+        }
+      }
+    },
+    "blink_away": {
+      "type": "object",
+      "description": "A creature that was hurt stands at once at a free place on the far side of whoever struck it.",
+      "additionalProperties": false,
+      "properties": {
+        "behaviour": true,
+        "behavior": true,
+        "chance": true,
+        "cooldown": true,
+        "elements": true,
+        "when": true,
+        "show": true,
+        "include_periodic": true,
+        "range": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 32,
+          "description": "How far at most, in blocks (default 8)."
+        },
+        "least": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 32,
+          "description": "How far at least, in blocks, and never above range. Left out: half of range."
+        },
+        "tells": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,64}$",
+          "description": "The word an Instinct tree that drives the creature is told in place of the blink. Left out: a driven creature does nothing."
+        },
+        "tells_for": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 1200,
+          "description": "For how many ticks it is told the word (default 40)."
+        }
+      }
+    }
   }
 }

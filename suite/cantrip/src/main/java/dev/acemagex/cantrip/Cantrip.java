@@ -18,6 +18,7 @@ import dev.acemagex.cantrip.test.Rows;
 import dev.acemagex.cantrip.test.ShownRows;
 import dev.acemagex.cantrip.test.SlicePack;
 import dev.acemagex.cantrip.world.CantripEntities;
+import dev.acemagex.cantrip.world.DriverHook;
 import dev.acemagex.cantrip.world.Worlds;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
@@ -29,6 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
@@ -88,6 +90,7 @@ public final class Cantrip {
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> { if (e.getEntity() instanceof ServerPlayer p) STAVES.arrive(p); });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> { if (e.getEntity() instanceof ServerPlayer p) STAVES.leave(p); });
         NeoForge.EVENT_BUS.addListener(WornChangeEvent.class, e -> { if (e.getEntity() instanceof ServerPlayer p) STAVES.worn(p); });
+        WORLDS.driver(DriverHook.load(ModList.get()::isLoaded));
         WORLDS.register(NeoForge.EVENT_BUS);
         CASTING.register(NeoForge.EVENT_BUS);
         modBus.addListener(RegisterPayloadHandlersEvent.class, e -> Messages.register(e, CASTING));
@@ -105,12 +108,13 @@ public final class Cantrip {
         ModLoader.postEventWrapContainerInModOrder(new RegisterCantripEvent(PIECES));
         PIECES.freeze();
         LOG.info("Cantrip: {} piece(s) registered: {}", PIECES.all().size(), PIECES.all().keySet());
+        LOG.info("Cantrip: {} species behaviour(s) registered: {}", PIECES.behaviours().size(), PIECES.behaviours().keySet());
     }
 
     /** The reader's environment for one load: Heddle's rules over its registries, and the game's items, blocks, entity
      *  types and mob effects as that load holds them. */
     private static ReadEnv env(final HolderLookup.Provider registries, final long generation) {
-        return new ReadEnv(HeddleApi.rules(registries), PIECES.all(),
+        return new ReadEnv(HeddleApi.rules(registries), PIECES.all(), PIECES.behaviours(),
                 id -> registries.lookupOrThrow(Registries.ITEM).get(ResourceKey.create(Registries.ITEM, id)).isPresent(),
                 id -> registries.lookupOrThrow(Registries.BLOCK).get(ResourceKey.create(Registries.BLOCK, id)).isPresent(),
                 id -> registries.lookupOrThrow(Registries.ENTITY_TYPE).get(ResourceKey.create(Registries.ENTITY_TYPE, id)).isPresent(),
