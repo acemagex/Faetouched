@@ -37,6 +37,7 @@
     { "file": "stint_sequence/bad-dots-both-spellings.json", "kind": "stint_sequence", "path": "$.steps[1].settings.dots", "keyword": "oneOf", "expect": "recall dots with colour and color" },
     { "file": "stint_sequence/bad-highlight-both-spellings.json", "kind": "stint_sequence", "path": "$.steps[1].settings.highlight", "keyword": "not", "expect": "a recall highlight with colour and color" },
     { "file": "stint_sequence/bad-carve-look-both-spellings.json", "kind": "stint_sequence", "path": "$.steps[1].settings.look", "keyword": "not", "expect": "a carve look with guide_colour and guide_color" },
+    { "file": "stint_sequence/bad-sound-optional.json", "kind": "stint_sequence", "path": "$.steps[1].optional", "keyword": "const", "expect": "a sound step that is optional" },
     { "file": "stint_sequence/bad-sounding-band.json", "kind": "stint_sequence", "path": "$.steps[1].settings.sounding.bands[0]", "keyword": "required", "expect": "a sounding band with no sound" },
     { "file": "stint_sequence/bad-wedge-grip.json", "kind": "stint_sequence", "path": "$.steps[2].settings.wedge.grip", "keyword": "minItems", "expect": "a wedge grip of one number" },
     { "file": "stint_sequence/bad-chisel-look-both-spellings.json", "kind": "stint_sequence", "path": "$.steps[1].settings.look", "keyword": "not", "expect": "a chisel look with cut_colour and cut_color" },

@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 public final class TestName implements OutcomeType {
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "test_name");
-    /** 0.17.0: says once, the next time it runs, that the stint is not paid. */
+    /** 0.23.0: says once, the next time it runs, that the stint is not paid. */
     static boolean unpaid;
     /** Run right after it has said so. */
     static Runnable ends;

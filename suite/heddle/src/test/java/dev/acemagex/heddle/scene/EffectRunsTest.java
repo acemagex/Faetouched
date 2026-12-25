@@ -95,6 +95,15 @@ class EffectRunsTest {
     }
 
     @Test
+    void aRunStandsStillWhileTheGameDoes() {
+        final RunCountdown c = new RunCountdown(12, 5);
+        for (int i = 0; i < 4; i++) assertEquals(RunCountdown.Step.WAIT, c.tick(5, false));
+        for (int i = 0; i < 100; i++) assertEquals(RunCountdown.Step.WAIT, c.tick(5, true), "paused, tick " + i);
+        assertEquals(8, c.left(), "the server counts nothing meanwhile either");
+        assertEquals(RunCountdown.Step.DRAW, c.tick(5, false), "and it goes on where it stood");
+    }
+
+    @Test
     void theFileReadsItsNewKeysAndRefusesBadOnes() {
         final String burst = "\"particles\":[{\"particle\":{\"type\":\"minecraft:crit\"}}]";
         final EffectFile plain = EffectFile.read(JsonParser.parseString("{" + burst + "}")).getOrThrow();

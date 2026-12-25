@@ -15,7 +15,7 @@ Felling Dynamic Trees by hand for NeoForge 1.21.1 (`pollard`, `dev.acemagex.poll
 
 A notch, a back cut and, against the lean, wedges put a tree down one of four ways, and the branches it falls on break. Ordinary chopping stays as it is. Not built: the trees drawn leaning, a recipe for the two items, and the felled log as a thing of its own.
 
-Requires Heddle `>= 0.24`, Stint `>= 0.17` and Dynamic Trees `>= 1.7.2`.
+Requires Heddle `>= 0.24`, Stint `>= 0.23` and Dynamic Trees `>= 1.7.2`.
 
 ## Documentation Map
 
