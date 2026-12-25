@@ -31,6 +31,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -83,7 +85,18 @@ public final class Acts {
     /** A stand-in with this in the main hand: each time another one, so that no two clicks are one key held down. */
     public static FakePlayer hand(final Scene s, final ItemStack stack) {
         final String name = "hearth" + hands++;
-        final FakePlayer p = FakePlayerFactory.get(s.level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
+        return ready(s, FakePlayerFactory.get(s.level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name)), stack);
+    }
+
+    /** Somebody real with this in the main hand, where a stand-in would be taken for the machine that clicks with one. What they are sent goes nowhere. */
+    public static ServerPlayer person(final Scene s, final ItemStack stack) {
+        final FakePlayer stand = hand(s, ItemStack.EMPTY);
+        final ServerPlayer p = new ServerPlayer(s.level.getServer(), s.level, stand.getGameProfile(), ClientInformation.createDefault());
+        p.connection = stand.connection;
+        return ready(s, p, stack);
+    }
+
+    private static <P extends ServerPlayer> P ready(final Scene s, final P p, final ItemStack stack) {
         p.setGameMode(GameType.SURVIVAL);
         p.moveTo(s.at.getX() + 0.5, s.at.getY(), s.at.getZ() + 2.5, 180, 0);
         p.getInventory().clearContent();
@@ -113,11 +126,11 @@ public final class Acts {
     }
 
     /** A press of the use key on the top of a block, as the game's own handler takes it. */
-    public static ItemStack use(final Scene s, final FakePlayer p, final BlockPos pos) {
+    public static ItemStack use(final Scene s, final ServerPlayer p, final BlockPos pos) {
         return use(s, p, pos, InteractionHand.MAIN_HAND);
     }
 
-    public static ItemStack use(final Scene s, final FakePlayer p, final BlockPos pos, final InteractionHand hand) {
+    public static ItemStack use(final Scene s, final ServerPlayer p, final BlockPos pos, final InteractionHand hand) {
         p.gameMode.useItemOn(p, s.level, p.getItemInHand(hand), hand, new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false));
         return p.getItemInHand(hand);
     }

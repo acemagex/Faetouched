@@ -7,6 +7,7 @@ import static dev.acemagex.handandhearth.test.Acts.handler;
 import static dev.acemagex.handandhearth.test.Acts.hopper;
 import static dev.acemagex.handandhearth.test.Acts.of;
 import static dev.acemagex.handandhearth.test.Acts.pass;
+import static dev.acemagex.handandhearth.test.Acts.person;
 import static dev.acemagex.handandhearth.test.Acts.sneaking;
 import static dev.acemagex.handandhearth.test.Acts.sweep;
 import static dev.acemagex.handandhearth.test.Acts.use;
@@ -41,6 +42,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -79,6 +81,15 @@ public final class VesselRows {
     private static final String SPOILS_FILE = """
             { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "items": [{ "item": "minecraft:brick" }], "most": 4 },
               "stages": [{ "name": "on", "doses": [{ "name": "one", "gains": 1, "right": { "min": 10, "max": 100 }, "most": 400 }, { "name": "two", "gains": 1, "right": { "min": 10, "max": 100 }, "most": 400 }] }] }""";
+    /** A brick that is a pot after 100 ticks, and a bucket of water that is lava: things and a fluid by turns, over a fire of sticks. */
+    private static final String SHUNS_STATION = """
+            { "format": 1, "machines": %s, "pools": { "fuel": { "holds": 10, "fills": [{ "item": "minecraft:stick", "gives": 1 }] } } }""";
+    private static final String SHUNS_THING = """
+            { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "items": [{ "item": "minecraft:brick" }] },
+              "stages": [{ "name": "on", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "lift": { "right": { "item": "minecraft:flower_pot" } } }] }""";
+    private static final String SHUNS_FLUID = """
+            { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "fluid": { "fluid": "minecraft:water", "amount": 1000 } },
+              "stages": [{ "name": "on", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "lift": { "right": { "fluid": { "fluid": "minecraft:lava", "amount": 1000 } } } }] }""";
     /** What else is done as one of them is made. */
     private static Consumer<Outputs> heard = out -> { };
     /** From cold to as hot as fuel gets it. */
@@ -120,6 +131,11 @@ public final class VesselRows {
         rows.put("stores", VesselRows::stores);
     }
 
+    /** After those of the scripts too. */
+    public static void last(final Map<String, Consumer<Scene>> rows) {
+        rows.put("shuns-vessel", VesselRows::shuns);
+    }
+
     // ---- the place -----------------------------------------------------------------------------------------------------
 
     /** Goes on once an empty vessel is in the world and its parts are Helve's. */
@@ -146,7 +162,7 @@ public final class VesselRows {
     }
 
     /** A press on a part as Helve hands it over; what is in the hand after it. */
-    private static ItemStack press(final VesselEntity here, final FakePlayer p, final String part) {
+    private static ItemStack press(final VesselEntity here, final ServerPlayer p, final String part) {
         final Use use = new Use(p, id(here), part, Use.Phase.PRESS);
         here.parts().beforeUse(use);
         if (here.parts().mayUse(use).yes()) here.parts().used(use);
@@ -154,7 +170,7 @@ public final class VesselRows {
         return p.getMainHandItem();
     }
 
-    private static ItemStack press(final VesselEntity here, final FakePlayer p) {
+    private static ItemStack press(final VesselEntity here, final ServerPlayer p) {
         return press(here, p, VesselParts.BATCH);
     }
 
@@ -638,6 +654,47 @@ public final class VesselRows {
             s.check(here.open(), "the lid went on behind a guard");
             Acts.open();
             s.check(here.parts().mayUse(arrow).yes() && press(here, hand(s, ItemStack.EMPTY)).getCount() == 4, "open again it gives nothing");
+            s.ok("");
+        });
+    }
+
+    // ---- for hands alone -----------------------------------------------------------------------------------------------
+
+    private static void let(final Scene s, final boolean machines) {
+        Acts.files(s, Map.of(ResourceLocation.fromNamespaceAndPath("handandhearth", "trial_vessel"), SHUNS_STATION.formatted(machines)),
+                Map.of(ResourceLocation.fromNamespaceAndPath("handandhearth", "row_shuns_thing"), SHUNS_THING, ResourceLocation.fromNamespaceAndPath("handandhearth", "row_shuns_fluid"), SHUNS_FLUID),
+                json -> DataResult.error(() -> "no outcomes here"));
+    }
+
+    /** Where the file keeps machines out no hopper, pipe or deployer puts anything in, takes anything out, feeds the fire or turns the lid, while a hand works as ever. */
+    private static void shuns(final Scene s) {
+        let(s, false);
+        vessel(s, here -> {
+            final IItemHandler h = handler(s, s.at);
+            final IFluidHandler f = pipe(s);
+            s.check(h.insertItem(0, of(Items.BRICK), false).getCount() == 1 && use(s, hand(s, of(Items.BRICK)), s.at).getCount() == 1 && here.isEmpty(), "a machine put a brick in");
+            s.check(!h.isItemValid(0, of(Items.BRICK)) && !h.isItemValid(VesselEntity.STACKS, of(Items.STICK)), "a machine is told that a brick goes in, or a stick under it");
+            s.check(h.insertItem(VesselEntity.STACKS, of(Items.STICK), false).getCount() == 1 && use(s, hand(s, of(Items.STICK)), s.at).getCount() == 1 && here.in("fuel") == 0, "a machine fed the fire");
+            s.check(use(s, person(s, of(Items.STICK)), s.at).isEmpty() && here.in("fuel") == 1000, "a hand did not feed the fire");
+            s.check(press(here, person(s, of(Items.BRICK))).isEmpty(), "a hand put no brick in");
+            pass(here, 100);
+            s.check(h.getStackInSlot(0).is(Items.FLOWER_POT) && h.extractItem(0, 1, false).isEmpty() && press(here, hand(s, ItemStack.EMPTY)).isEmpty(), "a machine took the pot, or does not see it");
+            s.check(press(here, person(s, ItemStack.EMPTY)).is(Items.FLOWER_POT), "a hand took no pot");
+
+            final FluidStack water = new FluidStack(Fluids.WATER, 1000);
+            s.check(f.fill(water, FluidAction.EXECUTE) == 0 && !f.isFluidValid(0, water) && use(s, hand(s, of(Items.WATER_BUCKET)), s.at).is(Items.WATER_BUCKET), "a machine poured water in, or is told that it goes there");
+            s.check(press(here, person(s, of(Items.WATER_BUCKET))).is(Items.BUCKET), "a hand poured nothing in");
+            pass(here, 100);
+            s.check(f.drain(1000, FluidAction.EXECUTE).isEmpty() && use(s, hand(s, of(Items.BUCKET)), s.at).is(Items.BUCKET), "a machine drew the lava off");
+            press(here, hand(s, ItemStack.EMPTY), VesselParts.LID);
+            s.check(here.open(), "a machine turned the lid");
+            press(here, person(s, ItemStack.EMPTY), VesselParts.LID);
+            s.check(!here.open(), "a hand did not turn the lid");
+            press(here, person(s, ItemStack.EMPTY), VesselParts.LID);
+            s.check(press(here, person(s, of(Items.BUCKET))).is(Items.LAVA_BUCKET), "a hand drew nothing off");
+
+            let(s, true);
+            s.check(f.fill(water, FluidAction.EXECUTE) == 1000 && f.isFluidValid(0, water), "let in again a pipe pours nothing in");
             s.ok("");
         });
     }
