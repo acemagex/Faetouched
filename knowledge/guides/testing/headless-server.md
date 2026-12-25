@@ -81,6 +81,7 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 
 - **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, `trees`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).
 - **HEAD-pinned by default:** Modified or deleted tracked files run at their `HEAD` version (listed under `Pinned to HEAD` in `report.md`); untracked/added files copy as-is. Pass `--use-working <comma-list>` to include specific uncommitted files/folders (including deletions), or `--working-tree` to copy all working changes. Do not edit pack files while a batch is copying.
+- **A planted fault needs `--working-tree`** (or a commit): a control run on an uncommitted breakage ran the good files and passed all its rows (N12, 2026-12-24). A control that passes has shown nothing until `Pinned to HEAD` in its report is empty.
 
 ## Core Modes & Options
 
