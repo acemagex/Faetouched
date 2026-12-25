@@ -1,0 +1,27 @@
+# New land with Flywheel's backend (the engine that draws Create's machines) on and off by turns, in the order A B B A within one
+# run. "DEFAULT" lets Flywheel choose, as the author has it. A switch builds the whole view anew, so four seconds after each one
+# are left out. The game's log names the backend after each switch. Read it with alternate.js. --world base. About 11 minutes.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+forward on
+sprint on
+repeat 8
+client flywheel backend DEFAULT
+sleep 4
+measure backend-on 10
+client flywheel backend flywheel:off
+sleep 4
+measure backend-off 10
+measure backend-off 10
+client flywheel backend DEFAULT
+sleep 4
+measure backend-on 10
+end
+forward off
+sprint off
+quit

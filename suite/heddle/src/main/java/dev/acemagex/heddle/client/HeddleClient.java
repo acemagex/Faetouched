@@ -140,6 +140,13 @@ public final class HeddleClient {
         // 0.13.0: /heddle look, the carving settings set from the game (api-sketch-0.13.md, 10.1)
         final LookCommand look = new LookCommand();
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle look", () -> look.register(e.getDispatcher())));
+        // 0.26.0: /heddle effects, the tools of whoever makes them
+        final EffectsCommand effectsCommand = new EffectsCommand(effects);
+        // the game leaves the last particles' blending set, and with no clouds the rain would be drawn with it
+        NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> {
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        });
+        NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle effects", () -> effectsCommand.register(e.getDispatcher())));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, cues::render);
         // 0.13.0: one pass for every see-through drawing, in a fixed order: face outlines, block outlines
         // (0.12.0's, which listened itself), chip outlines, x-ray guides (api-sketch-0.13.md, section 6; 0.18.2)
