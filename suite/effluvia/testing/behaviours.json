@@ -16,6 +16,15 @@
     { "name": "bleaching", "says": "a reaction bleaches the blocks in a sphere, but no exception and no block that holds things, and wakes no cloud by it", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java" },
     { "name": "explosions", "says": "an explosion breaks blocks only when its rule says so", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java" },
     { "name": "conditions", "says": "stained glass shades the sky, plain glass does not, and water dries up in an ultrawarm dimension", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/WorldSurroundings.java" },
-    { "name": "never-waits", "says": "a cell in a chunk that is still being made, or beside one, is blocked, and reading it waits for no chunk", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ReadyBlocks.java" }
+    { "name": "never-waits", "says": "a cell in a chunk that is still being made, or beside one, is blocked, and reading it waits for no chunk", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/ReadyBlocks.java" },
+    { "name": "throwing-neighbour", "says": "a block that throws when gas beside it changes stops neither the gas nor the server, nor does a listener that throws at a vibration", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/Writes.java" },
+    { "name": "saved-in-time", "says": "a cell woken between two ticks is saved before the next one, and a chunk whose waiting cells are the same is not saved again", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
+    { "name": "engine-runs", "says": "the engine runs the gases whose cloud is Effluvia's, and a cloud placed by a command, or a roof taken away by one, wakes it", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
+    { "name": "hands-wake", "says": "a block broken or placed by a player wakes gas that it does not touch", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
+    { "name": "cloud-effects", "says": "a living thing in a cloud gets the gas's mob effects, and its damage no more often than the gas says", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/CloudEffects.java" },
+    { "name": "blast-chain", "says": "an explosion spares each cell of a gas that explodes, and each goes off by itself", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
+    { "name": "reload-keeps", "says": "a data load gives every level the new rules and keeps the cells that wait", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
+    { "name": "queue-saved", "says": "the cells that wait are saved with their chunk, let go with it, and go on when it ticks again", "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java" },
+    { "name": "tags", "says": "gas passes through the blocks of the tag effluvia:permeable", "file": "effluvia/src/main/resources/data/effluvia/tags/block/permeable.json" }
   ]
 }

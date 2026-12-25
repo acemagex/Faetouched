@@ -17,6 +17,10 @@ final class ReadyBlocks {
      * is finished. The chunks beside it count because a write here makes the game read the blocks around it.
      */
     static BlockState at(final ServerLevel level, final BlockPos pos) {
-        return level.isOutsideBuildHeight(pos) || !level.getChunkSource().isPositionTicking(ChunkPos.asLong(pos)) ? null : level.getBlockState(pos);
+        return level.isOutsideBuildHeight(pos) || !ticks(level, ChunkPos.asLong(pos)) ? null : level.getBlockState(pos);
+    }
+
+    static boolean ticks(final ServerLevel level, final long chunk) {
+        return level.getChunkSource().isPositionTicking(chunk);
     }
 }

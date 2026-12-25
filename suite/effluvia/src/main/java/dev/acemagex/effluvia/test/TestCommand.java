@@ -2,8 +2,6 @@ package dev.acemagex.effluvia.test;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.logging.LogUtils;
-import dev.acemagex.effluvia.cloud.WakeSink;
-import dev.acemagex.effluvia.cloud.Wakes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -38,6 +36,13 @@ final class TestCommand {
                 .then(Commands.literal("bursts").executes(c -> row("bursts", c.getSource(), ReactionRows::bursts)))
                 .then(Commands.literal("conditions").executes(c -> row("conditions", c.getSource(), ReactionRows::conditions)))
                 .then(Commands.literal("making").executes(c -> start(new ReactionRows.Making())))
+                .then(Commands.literal("throwing").executes(c -> row("throwing", c.getSource(), CloudRows::throwing)))
+                .then(Commands.literal("runs").executes(c -> start(LiveRows.runs())))
+                .then(Commands.literal("hands").executes(c -> start(LiveRows.hands())))
+                .then(Commands.literal("inside").executes(c -> start(LiveRows.inside())))
+                .then(Commands.literal("chain").executes(c -> start(LiveRows.chain())))
+                .then(Commands.literal("keep").executes(c -> start(LiveRows.keep())))
+                .then(Commands.literal("between").executes(c -> start(LiveRows.between())))
                 .then(Commands.literal("cells").executes(c -> row("cells", c.getSource(), CloudRows::cells)))
                 .then(Commands.literal("cost").then(Commands.argument("block", ResourceLocationArgument.id()).executes(c -> row("cost", c.getSource(),
                         s -> CostRows.moves(s, BuiltInRegistries.BLOCK.get(ResourceLocationArgument.getId(c, "block")))))))
@@ -78,8 +83,6 @@ final class TestCommand {
             LOG.info("[effluvia-test] {} ok: {}", name, check.run(server));
         } catch (final RuntimeException e) {
             LOG.error("[effluvia-test] {} FAIL: {}", name, e.getMessage(), e);
-        } finally {
-            Wakes.sink(WakeSink.NONE);
         }
     }
 
