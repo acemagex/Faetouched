@@ -15,7 +15,7 @@ Bow and arrow making by hand for NeoForge 1.21.1 (`nock`, `dev.acemagex.nock`, M
 
 An arrow is put together from a head, a wood and feathers on a fletching table. It turns there on two rests, and a part that swings is tapped until it stands still. There is no menu screen.
 
-Requires Heddle `>= 0.21` and Stint `>= 0.14`. With EMI there are pages for each step and for what each part of an arrow does.
+Requires Heddle `>= 0.26.1` and Stint `>= 0.14`. With EMI there are pages for each step and for what each part of an arrow does.
 
 **Every number, material, model and sound is a placeholder.**
 

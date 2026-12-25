@@ -59,7 +59,7 @@ A tillered bow lies on the stick. Holding the use key **with a bowstring** (`#no
 | Well past it | Strung, less true by 1% a tick, 15% at most. The weight stays |
 
 - **A hand that is lost strings nothing**: a key release that never comes, a string swapped for another item, a player who dies or leaves. The loop slips off.
-- **A screen that opens counts as letting go**, so the bow is strung if the tip is there. The game lifts every key then, and Heddle's picker tells of the key before it looks at the screen, so its cancel never comes.
+- **A screen that opens lets the loop slip off**, wherever the tip is. The game lifts every key then, but Heddle (since 0.26.1) cancels the held pick before that, and only a release strings the bow.
 - **The player's delay is taken off** (at most the quarter second), since what they saw was that old.
 - A bow that bears no full draw takes no string, and says so.
 
