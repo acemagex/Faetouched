@@ -266,6 +266,11 @@
       "file": "nock/src/main/java/dev/acemagex/nock/stave/RoughOut.java"
     },
     {
+      "name": "evens-a-clear-stave",
+      "says": "a yield that asks about the stave decides how even the limbs start",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/RoughOut.java"
+    },
+    {
       "name": "all-can-be-crafted",
       "says": "the knife, the stick, the stave and the string come out of the crafting grid",
       "file": "nock/src/main/resources/data/nock/recipe/bow_stave.json"
@@ -274,6 +279,36 @@
       "name": "no-word-before-its-time",
       "says": "a bow that does not hold a full draw yet does not tell how true it is",
       "file": "nock/src/main/java/dev/acemagex/nock/item/RoughBowItem.java"
+    },
+    {
+      "name": "parts-say-what-they-do",
+      "says": "an arrow tells what each of its parts does otherwise than the game's own, by the pack's figures",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/MadeArrowItem.java"
+    },
+    {
+      "name": "only-the-string-gives",
+      "says": "a longbow that is worn out loses its string and nothing else, and its enchantments and creative mode spare it as they spare any bow",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java"
+    },
+    {
+      "name": "no-draw-without-a-string",
+      "says": "a longbow without its string is drawn by nobody",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java"
+    },
+    {
+      "name": "finished-takes-only-a-string",
+      "says": "a finished bow on the stick is neither drawn nor scraped",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "strung-again-as-it-was",
+      "says": "a longbow strung again is the bow it was, however far it was bent for its string",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java"
+    },
+    {
+      "name": "no-string-from-the-anvil",
+      "says": "an anvil joins no longbow with one that lost its string",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java"
     }
   ]
 }

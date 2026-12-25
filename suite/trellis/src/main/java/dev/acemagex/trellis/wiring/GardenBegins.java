@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
-/** Beginning a garden: what the begin screen will ask for (segment 10). Server thread. */
+/** Beginning a garden, however it was asked for: by hand in {@link SeedSockets}, or by the test host's command. Server thread. */
 public final class GardenBegins {
 
     /** A holder farther than this from the plot loses their place (Stint's rule for a session), so nobody begins one from there. */

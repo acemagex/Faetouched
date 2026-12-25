@@ -1,16 +1,16 @@
 ---
 title: "Cotter Documentation"
-summary: "Standalone technical documentation for Cotter (0.2.0): grades through Create's machines, and gas from open ends of its pipes."
+summary: "Standalone technical documentation for Cotter (0.2.1): grades through Create's machines, and gas from open ends of its pipes."
 kind: router
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/cotter/gradle.properties
   - suite/cotter/build.gradle
   - suite/cotter/src/main/java/dev/acemagex/cotter/Cotter.java
 ---
 
-# Cotter (`0.2.0`)
+# Cotter (`0.2.1`)
 
 Compatibility between the suite and Create (`cotter`, `dev.acemagex.cotter`, MIT).
 

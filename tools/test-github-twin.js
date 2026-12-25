@@ -266,13 +266,14 @@ test('every mod with faults for its server rows has a job, without those that ne
   const fs2 = require('fs');
   const dir = fs2.mkdtempSync(path.join(require('os').tmpdir(), 'twin-test-'));
   try {
-    const put = (mod, faults) => { fs2.mkdirSync(path.join(dir, mod, 'testing'), { recursive: true }); fs2.writeFileSync(path.join(dir, mod, 'testing', 'world-faults.json'), JSON.stringify({ faults })); };
+    const put = (mod, faults, more = {}) => { fs2.mkdirSync(path.join(dir, mod, 'testing'), { recursive: true }); fs2.writeFileSync(path.join(dir, mod, 'testing', 'world-faults.json'), JSON.stringify({ ...more, faults })); };
     put('few', [{}, { test: 'H1' }]);
     put('many', Array(500).fill({}));
     put('packonly', [{ test: 'H1' }]);
+    put('rowsonly', [], { commands: 'world.json' }); // no fault is asked for, and its rows run all the same
     fs2.mkdirSync(path.join(dir, 'none'));
     const jobs = t.faultJobs(dir);
-    assert.deepStrictEqual(Object.keys(jobs), ['rows-few', 'faults-few', 'rows-many', 'faults-many']);
+    assert.deepStrictEqual(Object.keys(jobs), ['rows-few', 'faults-few', 'rows-many', 'faults-many', 'rows-rowsonly']);
     assert.deepStrictEqual([jobs['faults-few'].parts, jobs['faults-many'].parts], [1, 8]);
     assert.deepStrictEqual(jobs['faults-few'].command, ['tools/suite-server.js', '--faults', 'few']);
     assert.deepStrictEqual([jobs['rows-few'].command, jobs['rows-few'].parts], [['tools/suite-server.js', '--rows', 'few'], undefined]);

@@ -1,11 +1,13 @@
 package dev.acemagex.nock.arrow;
 
+import dev.acemagex.nock.rules.Effect;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -39,10 +41,16 @@ public final class MadeArrowItem extends ArrowItem {
         super.appendHoverText(stack, context, lines, flag);
         final Made made = stack.get(Arrows.MADE.get());
         if (made == null) return;
-        lines.add(Component.translatable("nock.arrow.head", name(made.head())).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("nock.arrow.wood", name(made.wood())).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("nock.arrow.feathers", name(made.feathers())).withStyle(ChatFormatting.GRAY));
+        lines.add(does(Component.translatable("nock.arrow.head", name(made.head())), Fittings.head(made.head()).does()).withStyle(ChatFormatting.GRAY));
+        lines.add(does(Component.translatable("nock.arrow.wood", name(made.wood())), Fittings.wood(made.wood()).does()).withStyle(ChatFormatting.GRAY));
+        lines.add(does(Component.translatable("nock.arrow.feathers", name(made.feathers())), Fittings.feathers(made.feathers()).does()).withStyle(ChatFormatting.GRAY));
         lines.add(made(made.crooked()).copy().withStyle(ChatFormatting.GRAY));
+    }
+
+    /** A part's line with what it does behind it, where that is not what the game's own arrow does. */
+    private static MutableComponent does(final MutableComponent line, final List<Effect> effects) {
+        for (final Effect e : effects) if (!e.plain()) line.append(", ").append(Component.translatable(e.key(), e.percent() + "%"));
+        return line;
     }
 
     /** How true it was made, in words. */

@@ -4,6 +4,16 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-25
 
+- **Photon becomes the effects backbone (the author's call):** its editor is what our own effects editor builds on, with what our spells need added. This replaces the choice of 2026-12-24 (layers of our own, Photon as one kind). A design with proofs comes before any effect moves.
+- **The gases switch to Effluvia (the author's call; pull request 370):** the pack's steam costs 0.2 ms a tick there against 15.8 ms with the script, and from inside a cloud the view takes the gas's colour. Gas in standing collectors is lost.
+- **Leshy (the author's calls):** the player it holds keeps the unseen seat and their view is always turned to its face; the hounds it called run off after the hunt.
+- **Handwork (the author's calls):** carving needs the right tool in hand at every chip; felling by hand keeps its defaults, ordinary chopping stays for big trees, a log lies until somebody works on it, and a cut length goes on the shoulder or is dragged; the kind of wood does not matter to a bow for now.
+- **Magic (the author's calls):** a pool stays when its ground is dug away and reaches only creatures on the ground; the broken staff comes with the staff workshop.
+- **Golems (the author's call):** the five defaults of [their design](gameplay/professions/golem-assessment.md) are settled.
+- **Two mods ask Java for less memory (pull request 397):** flying back over known land, late pictures halved and chunks came in almost twice as fast; over new land late pictures rose by about a fifth. The author takes it now, and the new land is looked at next.
+- **Snag 0.1.0, the hitch recorder, is in the author's game** since 08:46.
+- **GitHub skips the build of the mods for documents alone (the author's call):** about 5 minutes a pull request in the merge queue.
+- **Testing is lean from now on (the author's call):** a test shows that a thing works, and runs once; planted faults are for tests that guard items and saves, full sets wait for a release, and `suite.js check` no longer asks for a fault per mark ([How Much Is Tested](guides/testing/how-much-is-tested.md)). ShipCoop made the same choice the same morning.
 - **Installed about 07:43:** Faetouched Fixes 1.26.0, after a first full start with the author's mods: no item of Create's missing, no fix failed, the world opened and closed twice. New since 1.22.0: Create loses no items while the game starts (1.23.0), Structurify's cache lets finished chunks go and cancelled hits leave a creature's memory (1.24), Biomes O' Plenty's chest boats keep their contents and boats their leash, a Bulk Fermenter keeps every stack (1.25), and other mods hear of a crossing through a portal (1.26.0). Our display by the crosshair is on again (the author's call).
 - **What still stutters (measured):** Java stopping the game to clear its memory makes about 80% of the late pictures while land loads and 95% without. Another way to clear it (ZGC) is compared next.
 - **The author's calls:** a half-worked piece spoils while nobody is there only if its file says so; a Leshy howls for its hounds; a worn-out longbow loses its string; the author plays without a frame limit or VSync.
