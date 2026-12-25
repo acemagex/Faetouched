@@ -3,7 +3,7 @@ title: "The Leshy: Design, Locomotion & Fight"
 summary: Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.
 kind: spec
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_leshy.js
   - minecraft/kubejs/server_scripts/faetouched_leshy.js
@@ -18,6 +18,7 @@ depends_on:
   - suite/tendon/docs/index.md
   - suite/instinct/docs/index.md
 relates_to:
+  - knowledge/world/creatures/hunting-together.md
   - knowledge/guides/cascadeur/index.md
   - knowledge/guides/blockbench/index.md
 ---
@@ -80,4 +81,5 @@ Animation clips and showcase commands exist for `gore`, `grab`, and `miss` (clip
 ## Sources
 
 - Archived v1 snapshot: [leshy.md](../../archive/pilot-v1-world/leshy.md).
+- How other games move creatures, warn, surround and cross water, with five proposed steps: [creature movement](../../../reference/research/2026-12-24-creature-movement.md) (research; decides nothing).
 - Clip authoring & move states: `art/blockbench/mobs/leshy-v2-locomotion-report.md`, `prototypes/leshy-moves/states.md`.

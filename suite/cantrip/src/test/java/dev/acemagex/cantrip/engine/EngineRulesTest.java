@@ -265,6 +265,10 @@ class EngineRulesTest {
         final F f = new F(List.of("s1"), none());
         final Harness.Stand p = f.h.pens.add(new Harness.Stand("rival", true, false, Nature.NONE, 20, 0, new Vec3(5, 0, 0)));
         f.h.loadout(p, Harness.staff(1, "f_fireproof", "w_fireproof", null, List.of()));
+        assertEquals(100, f.h.battle.ownResistance(p, rl("cantrip:fire")), "and is shown at 100");
+        f.h.loadout(p, Harness.staff(2, null, "w_fireproof", null, List.of()));
+        assertEquals(50, f.h.battle.ownResistance(p, rl("cantrip:fire")), "what the staff gives, whatever they gave before");
+        f.h.loadout(p, Harness.staff(3, "f_fireproof", "w_fireproof", null, List.of()));
         p.health = 10;
         f.h.battle.cast(f.caster, 0);
         assertEquals(10, p.health, 1e-6, "200% on a player counts as 100: immune, not healed");

@@ -4,7 +4,7 @@ summary: Assessment, not a design: what it takes for a golem to repeat a player'
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 depends_on:
   - suite/stint/docs/architecture.md
   - suite/heddle/docs/activities.md
@@ -66,7 +66,7 @@ Stint gives the author's rule almost for free. Props, block changes, sounds and 
 
 ## Beside Create and the Factories
 
-A golem works at the speed it was taught, one piece at a time, and keeps the maker's quality. [Factories](../factories.md) and Create make plain goods in bulk. They stay apart as long as a golem is never faster than its recording and machines do not produce crafted quality.
+A golem works at the speed it was taught, one piece at a time, and keeps the maker's quality. [Factories](../factories.md) and Create make goods in bulk. The first machines make [only stock](grades-by-craft.md#machines); later ones start below the best grades, and upgrades lift that limit, up to full replacement of the processes that may be automated ([Machines and Handwork](reusable-patterns.md#machines-and-handwork-settled)). So quality sets a golem apart only early on. What stays its own is that it needs one good recording and no factory, and is never faster than that recording.
 
 ## Cost of Many Golems
 

@@ -4,7 +4,7 @@ summary: Design for tin veins worked by ear: tapping rock to find its flaws, the
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - suite/stint/docs/veins.md
 relates_to:
@@ -85,7 +85,7 @@ Heddle and Qualia need nothing new. Station items and multiple inputs are not us
 
 ## Smallest Version First
 
-Sounding and wedges on the deep vein, in a **new test sequence** started by an operator. The live veins keep their memory step until the author has played this one. The stone vein follows.
+Sounding and wedges on the deep vein, in a **new test sequence** started by an operator. Until the author has played it, the live veins go from marking to chiselling, with no step between. The stone vein follows.
 
 ## Tests Without the Author
 
@@ -110,5 +110,5 @@ Finished sounds go under `minecraft/kubejs/assets/faetouched/sounds/vein/`: `rin
 
 ## Questions for the Author
 
-1. **What becomes of the separate property the memory game fed?** Default: it goes unused, and sounding, chiselling and wedges all feed Cut.
-2. **Does the memory step stay anywhere?** Default: no, once the ear version is approved; it stays in Stint for other packs.
+1. **What becomes of the separate property the memory game fed?** Answered: nothing writes or reads it ([metals and ores](../materials/metals-and-ores.md)); sounding, chiselling and wedges all feed Cut.
+2. **Does the memory step stay anywhere?** Answered: in no vein (the author, 2026-12-23); it stays in Stint for other packs.

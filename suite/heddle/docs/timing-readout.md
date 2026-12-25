@@ -3,7 +3,7 @@ title: "Heddle Timing Readout & Calibration"
 summary: "Client timing diagnostics, CSV logging, sound_on_frame clock alignment, and /heddle calibrate sound|sight workflow."
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/TimedClient.java
 depends_on:
@@ -11,11 +11,11 @@ depends_on:
 ---
 # The timing readout and the calibration (Heddle 0.9.1, B-138)
 
-A debug readout for timed input (Knack's Tempo striking; Stint's beat later): for each press on a beat, how far it was from each moment the player times against, on the player's own client, and what the server made of it. Off in ordinary play. Settings to shift each moment let you tune by feel and report the numbers. And a calibration any player can run, `/heddle calibrate`, which sets the sound's and the cue's leads from their own taps.
+A debug readout for timed input (Stint's beat, `stint:beat`; the test input, `/heddle test timed`): for each press on a beat, how far it was from each moment the player times against, on the player's own client, and what the server made of it. Off in ordinary play. Settings to shift each moment let you tune by feel and report the numbers. And a calibration any player can run, `/heddle calibrate`, which sets the sound's and the cue's leads from their own taps.
 
 ## Turning it on
 
-In `config/heddle-client.toml`, under `[timing]`, set `timing_readout = true`. The file is read again when it changes, so no restart is needed. Then strike with Tempo as usual.
+In `config/heddle-client.toml`, under `[timing]`, set `timing_readout = true`. The file is read again when it changes, so no restart is needed. Then strike on a beat as usual, in a `stint:beat` step or with `/heddle test timed`.
 
 - **Each press** prints a grey chat line (a mistimed press prints a darker one).
 - **Every 10 presses** a yellow line gives the running mean and spread of each moment.
@@ -46,7 +46,7 @@ The strike does not swing the arm (Heddle turns the swing off while a strike sup
 
 ## What the code already says (read before building)
 
-- **The yellow frame** is drawn every frame from the run's real-time clock, centred on the beat; the window is the knack's `window_ticks` either side (Tempo: 2 ticks, 100 ms).
+- **The yellow frame** is drawn every frame from the run's real-time clock, centred on the beat; the window is `window_ticks` either side, as the beat's owner sets it (2 ticks are 100 ms).
 - **The judging** uses the press's own time against the same clock, so it agrees with the frame.
 - **The beat's sound** was asked for on the first game tick after the beat, so it started 0 to 50 ms after the beat the frame and the judging keep. That lateness was roughly the same on every beat of one run, and different from run to run, since the beat (every 8 ticks) and the game's ticks keep the same spacing but not the same starting point. **Fixed in 0.9.1:** it is now asked for on the first frame after the beat, from the same clock (`sound_on_frame = true`, the default). Setting it to `false` brings back the old tick timing, so you can flip between them with the readout on and hear and see the difference: the `sound` figure moves by 0 to 50 ms.
 - **The break** comes back from the server: about a tick plus a round trip after the press, more on a busy server.
@@ -72,7 +72,7 @@ The author's idea: "some calibration system where a player does their best to cl
 - **`/heddle calibrate sight`:** the same beat as a square above the crosshair in the `/heddle cue` test's colours (blue fading in, gold in the window centred on the beat, as a block cue's), with no sound. Tap with each yellow flash, 24 taps.
 - **The result:** each tap's offset from the nearest beat is counted. Slips (taps more than three robust deviations from the round's middle, at least 40 ms off) are dropped. A round with fewer than 12 taps left, or whose taps spread more than 60 ms, is **refused** ("try again") rather than trusted. Otherwise `sound_lead_ms` (sound round) or `cue_lead_ms` (sight round) is set to the taps' mean, saved in `config/heddle-client.toml`, and a chat line says what was set, the spread and how many taps were kept.
 - **`/heddle calibrate`** alone shows the current leads; **`reset`** puts both back to 0; **`stop`** ends a round with nothing changed.
-- **What moves:** only what you hear (the sound's lead) or see (the cue's lead), so that your tap lands on the judged beat. The judging stays where it is. The round measures against the true beat, so if `judge_centre_ms` is not 0 the two would add up: the result line says so, and `/heddle calibrate` shows all three. A round does not start while a timed input runs (turn Tempo striking off first), and ends unchanged if one starts during it; while a round runs the attack key only taps: no mining, no hitting.
+- **What moves:** only what you hear (the sound's lead) or see (the cue's lead), so that your tap lands on the judged beat. The judging stays where it is. The round measures against the true beat, so if `judge_centre_ms` is not 0 the two would add up: the result line says so, and `/heddle calibrate` shows all three. A round does not start while a timed input runs (end it first), and ends unchanged if one starts during it; while a round runs the attack key only taps: no mining, no hitting.
 - **Its reach:** a tap is counted against the nearest beat, so a round measures offsets up to 300 ms either way; the leads go to 250.
 - **Where it lives:** Heddle's timed input, so Stint's beat will use the same leads. Knack only uses them. It is reached by a command for now; a key or a settings screen is the author's call.
 

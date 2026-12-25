@@ -3,7 +3,7 @@ title: "Knack KubeJS Scripting"
 summary: "Using Knack read-only helpers and KnackEvents activation/end hooks in KubeJS server scripts."
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/knack/src/main/java/dev/acemagex/knack/compat/kubejs/**
 depends_on:
@@ -36,7 +36,7 @@ With KubeJS installed, Knack adds two globals to **server scripts**: the events 
 
 ## Changing a stack's knacks
 
-Run one of Knack's outcomes through Heddle's binding (`Heddle.outcome` and `Heddle.apply`, `suite/heddle/docs/scripts.md`), with the player as actor and the stack as the output, then write the stack back:
+Run one of Knack's outcomes through Heddle's binding (`Heddle.outcome` and `Heddle.apply`, `suite/heddle/docs/scripts-rules.md`), with the player as actor and the stack as the output, then write the stack back:
 
 ```js
 const swap = Heddle.outcome({ type: 'knack:swap', slot: 'active' })

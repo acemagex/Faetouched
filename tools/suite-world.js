@@ -15,7 +15,7 @@
 //                  fault that breaks it; rows and faults name only marks; a fault's row exists and watches its key; a
 //                  fault's "from" text is in its file exactly once (a fault gone stale after an edit fails at once).
 //   worldFaults    the run, `node tools/suite.js world-faults [--mod <id>] [--only <name prefix>]`: the clean tree's
-//                  rows first (all must pass), then each fault in a copy of suite/ of its own, built and run: a console
+//                  rows first (all must pass), then each fault alone in one copy of suite/, built and run: a console
 //                  row on a bare server through headless-test.js --commands, a test-world row on the pack's server
 //                  through headless-test.js --test-world (the suite's installed jars swapped for the copy's). A fault
 //                  bites only if its own row catches it: a console run that stops AT its row, a test-world test whose
@@ -52,6 +52,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { GAVE_UP } = require('./headless-slots.js');
+const { ofPart } = require('./parts.js');
 
 const SEGMENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ROW_ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -574,6 +576,21 @@ function readTestReport(dir) {
 // copySuite(src, dst), serverArgs(opts, main, jars) -> argv for headless-test.js, mainFolder(),
 // withRequirements(mod, mods), installedSuiteIds(main) -> the suite mods whose jars the pack holds }.
 function worldFaults(opts, deps) {
+  const folders = []; // the copies, one per mod, removed however the run ends
+  try {
+    return runFaults(opts, deps, folders);
+  } finally {
+    for (const f of folders) fs.rmSync(f, { recursive: true, force: true });
+  }
+}
+
+// The console's last lines after a row failed: another machine's log is all that is left of its run.
+function showConsole(file, lines = 40) {
+  if (!file || !fs.existsSync(file)) return;
+  console.log(`world-faults: the last lines of ${path.basename(file)}:`);
+  for (const l of fs.readFileSync(file, 'utf8').trimEnd().split(/\r?\n/).slice(-lines)) console.log(`  | ${l.slice(0, 400)}`);
+}
+function runFaults(opts, deps, folders) {
   const suiteDir = path.join(deps.ROOT, 'suite');
   const ids = deps.SUITE_MODS.map((m) => m.id);
   const testsDir = path.join(deps.ROOT, 'minecraft', 'kubejs', 'server_scripts', 'test_world', 'tests');
@@ -587,22 +604,26 @@ function worldFaults(opts, deps) {
   for (const id of mods) {
     const mod = deps.SUITE_MODS.find((m) => m.id === id);
     const set = modFaults(suiteDir, id, []);
-    const faults = set.faults.filter((f) => !opts.only || f.name.startsWith(opts.only));
-    if (!faults.length) continue;
+    const all = set.faults.filter((f) => (!opts.only || f.name.startsWith(opts.only)) && !(opts.bareOnly && f.test !== undefined));
+    if (!all.length) continue;
+    const faults = ofPart(all, opts.part);
     const need = deps.withRequirements(mod, deps.SUITE_MODS).map((m) => m.id);
-    // Every run is from a copy of suite/ of its own, the clean one too: building in suite/ itself would leave its jars
-    // unstamped, and `server` and `install` would then refuse them until the next check (a review of 1595716e).
+    // Every run is from one copy of suite/, the clean one too: building in suite/ itself would leave its jars
+    // unstamped, and `server` and `install` would then refuse them until the next check (a review of 1595716e). Each
+    // fault is taken out again after its run, so the next build starts from the clean text and builds only what changed.
     // target: { commands } (a console run on a bare server) or { test } (a test-world run on the pack's server, the
     // pack's suite jars swapped for the copy's: every suite mod the pack holds, and this mod with what it requires).
-    // change(dir) edits the copy before its build (a fault), or nothing (the clean rows).
+    // change(dir) edits the copy before its build (a fault) and returns what puts it back, or nothing (the clean rows).
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-'));
+    folders.push(base);
+    const dir = path.join(base, 'suite');
+    deps.copySuite(suiteDir, dir);
     const run = (target, label, change) => {
       console.log(`world-faults: ${label}`);
-      const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-'));
-      const dir = path.join(base, 'suite');
       const collect = target.test ? fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-results-')) : null;
+      let undo = null;
       try {
-        deps.copySuite(suiteDir, dir);
-        if (change) change(dir);
+        if (change) undo = change(dir);
         let jars;
         let plainTests = null;
         try {
@@ -630,12 +651,14 @@ function worldFaults(opts, deps) {
         }
         for (const p of set.jvmProps) args.push('--jvm-prop', p);
         const r = spawnSync(process.execPath, args, { cwd: deps.ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
+        // No slot in time says nothing about the row.
+        if (r.status === GAVE_UP) throw Object.assign(new Error(`${label}: its server got no slot in time\nGAVE UP: not finished, the rest never ran (the server's own line is above)`), { exit: GAVE_UP });
         const out = r.stdout || '';
         const line = /^console commands: .+$/m.exec(out);
         const log = /^console output: (.+)$/m.exec(out);
         return { built: true, plainTests, line: line ? line[0] : null, exit: r.status, stdout: out, log: log ? log[1].trim() : null, report: collect ? readTestReport(collect) : null };
       } finally {
-        fs.rmSync(base, { recursive: true, force: true });
+        if (undo) undo();
         if (collect) fs.rmSync(collect, { recursive: true, force: true });
       }
     };
@@ -646,8 +669,14 @@ function worldFaults(opts, deps) {
       const clean = run({ commands: name }, `${id}: the clean tree's rows (testing/${name})`, null);
       if (!clean.built || !clean.line || !/all \d+ finished/.test(clean.line) || clean.exit !== 0) {
         if (clean.stdout) process.stdout.write(clean.stdout);
+        showConsole(clean.log);
         throw Object.assign(new Error(`${id}: the clean tree's rows in testing/${name} do not all pass (${clean.built ? `${clean.line || 'no commands line'}, exit ${clean.exit}` : `the build failed: ${clean.why}`}): fix them before proving faults`), { exit: 1 });
       }
+      console.log(`world-faults: ${id}: the clean tree's rows pass (testing/${name})`);
+    }
+    if (opts.rowsOnly) {
+      console.log(`world-faults: ${id}: rows only, no fault planted`);
+      continue;
     }
     for (const test of [...new Set(testFaults.map((f) => f.test))]) {
       const clean = run({ test }, `${id}: the clean tree's test-world test ${test}`, null);
@@ -675,6 +704,7 @@ function worldFaults(opts, deps) {
         const text = fs.readFileSync(target, 'utf8');
         if (text.split(f.from).length !== 2) throw new Error(`fault "${f.name}": its "from" text is not in suite/${f.file} exactly once`);
         fs.writeFileSync(target, text.split(f.from).join(f.to));
+        return () => fs.writeFileSync(target, text);
       });
       let v;
       if (!r.built) v = { bites: false, verdict: `CAUGHT BY THE BUILD even without the plain tests (${r.why}): the compiler or another build step, never its row` };
@@ -685,6 +715,7 @@ function worldFaults(opts, deps) {
     }
   }
   const bad = results.filter((r) => !r.bites);
+  if (opts.rowsOnly) return results;
   if (!results.length) console.log('world-faults: no faults to run');
   else if (bad.length) throw Object.assign(new Error(`${bad.length} of ${results.length} world fault(s) did not bite at their row`), { exit: 1, results });
   else console.log(`world-faults: OK, each of the ${results.length} fault(s) was caught by its own row`);

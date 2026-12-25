@@ -4,11 +4,12 @@
 // hit, its effect, weapon hits, whose kill it was, creatures' own budget, the display. Of the staff: the pair's tags, the frame and the wood, curios joined, a source in its own chain,
 // once a cast, admission before a cooldown, the minion's mark, a match's fields, the one rounding, the hit limit for each
 // player, clarity, who a piece reaches, aims and peace, the chain, up_to and max_active, the loader's reports, a dropped
-// action told. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
+// action told. Of making (MAG-1): what its outcomes may be written with, and that every text has its words. Of what shows a creature (MAG-3, "V "): its own resistance, when it is
+// shown, and what is kept of it. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
 // test class the mutant names. The clean copy runs first and must pass. One copy of suite/ serves them all, each
 // mutant's file put back after it (tools/trellis-mutants.js copies per mutant).
 //
-//   node tools/cantrip-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//   node tools/cantrip-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 //
 // The random-loadout test runs 200 staves here in place of 2,000 (-PcantripQuick). Some 20 s a mutant on this machine
 // (Gradle without its daemon): run the full list in the background.
@@ -18,15 +19,69 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
-const { withBuildSlot } = require('./headless-slots.js');
-const { mainFolder } = require('./game-guard.js');
-const { SUITE_MODS, copySuite } = require('./suite.js');
+const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
+const { compileJarArgs, copySuite } = require('./suite.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const E = 'cantrip/src/main/java/dev/acemagex/cantrip/engine/';
 const D = 'cantrip/src/main/java/dev/acemagex/cantrip/data/';
 
 const MUTANTS = [
+  { name: 'V an old number stays when the files take it away', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java',
+    from: 'if (value != was || afresh',
+    to: 'if (afresh', expect: 'ShownTest' },
+  { name: 'V a player comes with an old number', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java',
+    from: '(all || value != 0)',
+    to: '(value != 0)', expect: 'ShownTest' },
+  { name: 'V a creature at nothing is remembered', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java',
+    from: 'if (value != 0) out.put(d.element(), value);',
+    to: 'out.put(d.element(), value);', expect: 'ShownTest' },
+  { name: 'V what was shown is not saved', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Keeping.java',
+    from: 'if (k.isEmpty() && !joined && shown.isEmpty()) return null;',
+    to: 'if (k.isEmpty() && !joined) return null;', expect: 'KeepingTest' },
+  { name: 'V a status is shown for good', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'creature, element, List.of(), c.isPlayer()',
+    to: 'creature, element, statusBoons(c.id()), c.isPlayer()', expect: 'EnemyRulesTest' },
+  { name: 'V a player is shown past the ceiling', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'return DamageFunction.clamp(own, s().resistanceFloor(), s().ceilingFor(!creature));',
+    to: 'return own;', expect: 'EngineRulesTest' },
+  { name: 'V a broken creature\'s meter is empty', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'x.broken() > 0 ? 100 : ',
+    to: 'x.broken() > 0 ? 0 : ', expect: 'EnemyRulesTest' },
+  { name: 'V a player\'s summon shows its Kind', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: '        return !heldLikeAPlayer(c);\n',
+    to: '        return !c.isPlayer();\n', expect: 'EnemyRulesTest' },
+  { name: 'V two displays for one element', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/DataReader.java',
+    from: 'claims.put(r.element().toString(), "a resistance display for "',
+    to: 'claims.put(r.id().toString(), "a resistance display for "', expect: 'EnemyDataTest' },
+  { name: 'M a setting no outcome has is let through', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'if (!key.equals("type") && !key.equals(op.part) && !op.more.contains(key)) return',
+    to: 'if (false) return', expect: 'MakeSettingsTest' },
+  { name: 'M a wood named and read from a log', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'if (s.has("wood") && s.has("log")) return',
+    to: 'if (false) return', expect: 'MakeSettingsTest' },
+  { name: 'M a subject with no name', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'text(s.get(key)).filter(Subject::isValidName).isEmpty()',
+    to: 'false', expect: 'MakeSettingsTest' },
+  { name: 'M a fifth face', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'n >= 1 && n <= Loadout.FACES',
+    to: 'n >= 1 && n <= Loadout.FACES + 1', expect: 'MakeSettingsTest' },
+  { name: 'M a face between two', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: ' && Math.abs(face - n) < 1e-6',
+    to: '', expect: 'MakeSettingsTest' },
+  { name: 'M faces counted from 0', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'OptionalInt.of((int) n - 1)',
+    to: 'OptionalInt.of((int) n)', expect: 'MakeSettingsTest' },
+  { name: 'M the first carved face is the free one', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'if (glyphs.get(i).isEmpty()) return',
+    to: 'if (glyphs.get(i).isPresent()) return', expect: 'MakeSettingsTest' },
+  { name: 'M anyone may cut unless the file says no', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'known == null || known.getAsBoolean()',
+    to: 'known != null && known.getAsBoolean()', expect: 'MakeSettingsTest' },
+  { name: 'M a text with no words', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/StaffEdits.java',
+    from: '"cantrip.make.enchanted"',
+    to: '"cantrip.make.enchantd"', expect: 'LangTest' },
   { name: 'W a hold is not clear when its end runs', file: E + 'Battle.java',
     from: '        gone(d, who, record, reason);\n        afterEnd(d, who, record, reason);\n',
     to: '        afterEnd(d, who, record, reason);\n        gone(d, who, record, reason);\n', expect: 'PlayableRulesTest' },
@@ -591,25 +646,12 @@ function args() {
   const argv = process.argv.slice(2);
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--only' && i + 1 < argv.length) opts.only = argv[++i];
+    else if (argv[i] === '--part' && i + 1 < argv.length) opts.part = argv[++i];
     else if (argv[i] === '--java' && i + 1 < argv.length) opts.java = argv[++i];
-    else throw new Error('usage: node tools/cantrip-mutants.js [--only <name prefix>] [--java <JDK folder>]');
+    else throw new Error('usage: node tools/cantrip-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]');
   }
   if (opts.only && !MUTANTS.some((m) => m.name.startsWith(opts.only))) throw new Error(`cantrip-mutants: no mutant starts with "${opts.only}"`);
   return opts;
-}
-
-// The installed jars the suite's mods compile against, as tools/suite.js passes them (a task folder has none).
-function compileJarArgs() {
-  const main = mainFolder();
-  const csv = fs.readFileSync(path.join(main, 'reference', 'modlist.csv'), 'utf8').split(/\r?\n/);
-  const header = csv[0].split(',').map((h) => h.replace(/"/g, ''));
-  const col = (n) => header.indexOf(n);
-  return [...new Set(SUITE_MODS.flatMap((m) => m.compileAgainst || []))].map((id) => {
-    const row = csv.slice(1).map((l) => (l.match(/"([^"]*)"/g) || []).map((x) => x.slice(1, -1)))
-      .find((f) => (f[col('mod_ids')] || '').split(/[;, ]+/).includes(id) && f[col('enabled')] === 'True');
-    if (!row) throw new Error(`cantrip-mutants: ${id} is not an enabled mod in the main folder's modlist.csv`);
-    return `-P${id}Jar=${path.join(main, 'minecraft', 'mods', row[col('file')]).split(path.sep).join('/')}`;
-  });
 }
 
 function cantripTests(jdk, dir, jars) {
@@ -619,15 +661,15 @@ function cantripTests(jdk, dir, jars) {
   const opts = { cwd: dir, env, encoding: 'utf8', maxBuffer: 1 << 28 };
   const r = withBuildSlot('cantrip mutants', (mark) => process.platform === 'win32'
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', `"${[path.join(dir, 'gradlew.bat'), ...mark, ...all].map((x) => `"${x}"`).join(' ')}"`], { ...opts, windowsVerbatimArguments: true })
-    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], opts), { keep: true });
-  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+    : spawnSync(path.join(dir, 'gradlew'), [...mark, ...all], opts), { keep: true, minutes: PIECE_MINUTES });
+  return { status: r.status, timedOut: r.timedOut, out: (r.stdout || '') + (r.stderr || '') };
 }
 
 function main() {
   const opts = args();
   const jdk = findJdk(opts.java);
   const jars = compileJarArgs();
-  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'cantrip-mutants-'));
   const missed = [];
   try {
@@ -653,7 +695,7 @@ function main() {
       const failed = [...new Set([...r.out.matchAll(/^(\w+) > .* FAILED/gm)].map((x) => x[1]))];
       const caught = r.status !== 0 && failed.some((f) => new RegExp(`^(${m.expect})$`).test(f));
       if (!caught) missed.push(m.name);
-      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} [${failed.join(', ') || `no test failed, Gradle exit ${r.status}`}]`);
+      console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} [${failed.join(', ') || (r.timedOut ? 'it ran past its time limit' : `no test failed, Gradle exit ${r.status}`)}]`);
       if (!caught && r.status !== 0) console.log(r.out.split(/\r?\n/).filter((l) => /error:/.test(l)).slice(0, 4).join('\n'));
     }
   } finally {
@@ -670,5 +712,5 @@ try {
   main();
 } catch (e) {
   console.error(e.message);
-  process.exit(2);
+  process.exit(e.exit || 2);
 }

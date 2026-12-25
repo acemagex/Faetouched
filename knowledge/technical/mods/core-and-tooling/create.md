@@ -3,7 +3,7 @@ title: Create
 summary: Kinetic tech mod at the centre of the pack.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 ---
 
 # Create
@@ -16,7 +16,7 @@ The core tech mod. [Factories](../../../gameplay/factories.md) take Create stres
 
 ## Dependencies
 
-- **Required by:** [Create: Bells & Whistles](../../../archive/mods-legacy/bellsandwhistles.md), [Create Bits 'n' Bobs](../../../archive/mods-legacy/bits_n_bobs.md), [Create: Copycats+](../../../archive/mods-legacy/copycats.md), [Create Heat JS](../../../archive/mods-legacy/create_heat_js.md), [Create Jetpack](../../../archive/mods-legacy/create_jetpack.md), [Create Mechanical Extruder](../../../archive/mods-legacy/create_mechanical_extruder.md), [Create: Mobile Packages](../../../archive/mods-legacy/create_mobile_packages.md), [Create: Power Loader](../../../archive/mods-legacy/create_power_loader.md), [Create cobblestone](../../../archive/mods-legacy/createcobblestone.md), [Create Deco](../../../archive/mods-legacy/createdeco.md), [Create Diesel Generators](createdieselgenerators.md), [Create: Liquid Fuel](../../../archive/mods-legacy/createliquidfuel.md), [Create Ore Excavation](createoreexcavation.md), [KubeJS Diesel Generators](../../../archive/mods-legacy/dg_js.md), [Extended Wrenches](../../../archive/mods-legacy/extendedwrenches.md), and [KubeJS Create](kubejs_create.md).
+- **Required by:** [Create: Bells & Whistles](../../../archive/mods-legacy/bellsandwhistles.md), [Create Bits 'n' Bobs](../../../archive/mods-legacy/bits_n_bobs.md), [Create: Copycats+](../../../archive/mods-legacy/copycats.md), [Create Heat JS](../../../archive/mods-legacy/create_heat_js.md), Create: Better Belt, AgriCraft Create Compat, [Create Mechanical Extruder](../../../archive/mods-legacy/create_mechanical_extruder.md), [Create: Mobile Packages](../../../archive/mods-legacy/create_mobile_packages.md), [Create: Power Loader](../../../archive/mods-legacy/create_power_loader.md), [Create cobblestone](../../../archive/mods-legacy/createcobblestone.md), [Create Deco](../../../archive/mods-legacy/createdeco.md), [Create Diesel Generators](createdieselgenerators.md), [Create: Liquid Fuel](../../../archive/mods-legacy/createliquidfuel.md), [Create Ore Excavation](createoreexcavation.md), [KubeJS Diesel Generators](../../../archive/mods-legacy/dg_js.md), [Extended Wrenches](../../../archive/mods-legacy/extendedwrenches.md), and [KubeJS Create](kubejs_create.md).
 
 ## Integration points
 
@@ -43,6 +43,10 @@ The core tech mod. [Factories](../../../gameplay/factories.md) take Create stres
 Not installed; weighed only if a profile points at the cost they address (the author's call, 2026-11-11).
 
 - **Create: Threaded Trains**: runs the railway network's calculations on a second thread beside the server tick; server-side; its page says it works with all Create 6 versions and warns that add-ons touching Create's train code can freeze or crash the server. Evaluate if the spark scenario S1 in the [stack limits report](../../../../reference/research/2026-11-11-stack-limits.md) shows `GlobalRailwayManager.tick` as the cost. First check: [Create: Power Loader](../../../archive/mods-legacy/create_power_loader.md) adds a mixin to `Train#tick`, the kind of add-on the warning is about. Its version for NeoForge 1.21.1 and its mod ID are not confirmed yet.
+
+## Known fault: hitches from its drawing library
+
+Flywheel, inside Create's jar, gives its helper threads a low priority. By itself that makes the drawing thread wait for them whenever the processors are busy, above all over new land and with no machine near. [Faetouched Fixes raises them](../../../../fixes/docs/flywheel-helpers.md) at every start. Cause, reports and repairs: [Flywheel's hitches](../../../../reference/research/2026-12-24-flywheel-hitches.md). With a shader pack on, Flywheel turns itself off and the fault is gone.
 
 ## Open questions
 

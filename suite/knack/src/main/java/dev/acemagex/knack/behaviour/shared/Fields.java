@@ -13,6 +13,10 @@ import java.util.TreeSet;
  */
 public final class Fields {
 
+    /** How far past the top edge a number still counts as the edge: one worked out from another setting (1.4 - 1) can come
+     *  out a hair below the number a file writes for it (0.4). */
+    private static final double EDGE = 1e-9;
+
     private final JsonObject settings;
 
     public Fields(final JsonObject settings, final Set<String> known) {
@@ -25,10 +29,10 @@ public final class Fields {
     /** A number from min to max (each edge included unless the flag says otherwise), or the default when absent. */
     public double number(final String key, final double def, final double min, final boolean minIncluded, final double max) {
         final double v = read(key, def);
-        if (v < min || (!minIncluded && v == min) || v > max) {
+        if (v < min || (!minIncluded && v == min) || v > max + EDGE) {
             throw new Refused(key + ": " + (minIncluded ? "from " : "above ") + plain(min) + " to " + plain(max) + ", not " + plain(v));
         }
-        return v;
+        return Math.min(v, max);
     }
 
     /** A whole number from min to max, or the default when absent. */

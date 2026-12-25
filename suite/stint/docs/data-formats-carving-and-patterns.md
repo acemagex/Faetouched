@@ -3,7 +3,7 @@ title: "Stint Data Formats: Carving, Tracing & Patterns"
 summary: "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-22
 covers:
   - suite/stint/schemas/pattern.schema.json
   - suite/stint/schemas/sequence.schema.json
@@ -40,7 +40,7 @@ A guide needs `boxes`, `blocks` or both, or a `pattern`, or `workpiece` (`"guide
 
 At resolution 1, a member another way removed (a player mining it) counts as gone but is never a chip: it does not ruin, and it is not the step's. A chip may take at most 20 blocks a second there. Resolution 16 allows 200 chips a second.
 
-The workpiece's target file finds the block like any blob. A workpiece is one block, and two side by side are one blob too large and refused by `max_size`; one two blocks tall needs `"max_size": 2`, and the step then takes nothing but the two blocks of one tall piece, or a single one:
+The workpiece's target file finds the block like any blob. A workpiece is one block, and as a `heddle:block_blob` two side by side are one blob too large and refused by `max_size` (one-block pieces as `heddle:block` are a target each); one two blocks tall needs `"max_size": 2`, and the step then takes nothing but the two blocks of one tall piece, or a single one:
 
 <!-- schema: stint_target -->
 ```json
@@ -48,7 +48,7 @@ The workpiece's target file finds the block like any blob. A workpiece is one bl
   "sequence": "mypack:staff/carve" }
 ```
 
-`stint:workpiece` has no block item: a mod places one with `StintApi.workpieces().place(level, pos)`. It drops nothing when broken (a pack may add `data/stint/loot_table/blocks/workpiece.json`). A carving's target is never ore: a stint that can fail is refused on `"floor": "ore"`.
+`stint:workpiece` has no block item: a mod places one with `StintApi.workpieces().placeFrom(...)` from an item, or `place(level, pos)` from none. It gives back the item it was placed from, half worked if anything was done to it, until it is used ([Placed From an Item](carving-and-tracing.md#placed-from-an-item--taken-back-0140)), and otherwise drops nothing (a pack may add `data/stint/loot_table/blocks/workpiece.json`, which every broken piece then pays, an unused one beside its item). A carving's target is never ore: a stint that can fail is refused on `"floor": "ore"`.
 
 At resolution 1 the target is a real blob, for instance a block of ore round a gold seam:
 
@@ -73,7 +73,7 @@ The client draws the guide path and the growing stroke. Each sample of the held 
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `path` | required | A path source: `type` names a registered source (Stint's own is `stint:points`), and its other keys are that source's settings. An unknown or missing `type` is refused |
+| `path` | required | A path source: `type` names a registered source (Stint's own are `stint:points` and `stint:web`, both below), and its other keys are that source's settings. An unknown or missing `type` is refused |
 | `tolerance` | 0.06 | Blocks: a sample farther than this from every path is off it (about one cell at 16 a block). 0.01 to 1 |
 | `complete` | 0.95 | The share of the paths' length that must be covered. 0.1 to 1 |
 | `look` | pale guide, gold stroke | `{ "guide_colour", "stroke_colour", "width", "area" }`: ARGB numbers as above, the ribbons' width in blocks, 0.01 to 0.5, and (0.8.0) whether the holder sees an outline round the faces to trace (default true) |

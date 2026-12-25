@@ -3,7 +3,7 @@ title: "Lode Data Formats: Veins & Dowsing Rods"
 summary: "Schema-validated JSON formats for lode:vein datapack registries, cover/spacing placement rules, and lode:rod attunement files."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/lode/schemas/vein.schema.json
   - suite/lode/schemas/rod.schema.json
@@ -72,7 +72,8 @@ Any other key is refused, in the file and in `size`, `height` and each host line
   (`#minecraft:enderman_holdable`); it is not a Lode vein block, not in `#lode:not_cover` (empty in Lode; a pack may add
   blocks it wants treated as openings), and not a block generation left to be updated when the chunk starts ticking.
   Air, water, lava, glass, leaves, ice, sand, gravel, dirt and wood are not cover. A host that is not cover itself (sand)
-  can take a vein only where it is wrapped in cover; a host block with a block entity is never taken.
+  never takes a vein while `cover` is 1 or more, and nothing in the log says so: a vein starts only where every face
+  already has cover, and sand has sand beside it. A host block with a block entity is never taken.
 - **The vein block** must be a full opaque block with no fluid that does not fall, melt, hide a silverfish or catch fire
   from lava, and that blocks motion; a file naming another is refused as it is read, and the world does not load, naming
   the file. (The parts of the cover rule that need a place in a world, a block's flammability and the enderman tag, are
@@ -93,7 +94,7 @@ generator's numbers, the time per chunk among them.
 
 The item `lode:dowsing_rod` carries the data component `lode:attunement`, the ID of one of these files; the rod turns
 toward the nearest vein, measured across (column to column, depth not counted), of the vein files the file lists
-(suite/lode/README.md, "The dowsing rod"). A second ore is one
+([architecture](architecture.md), "Dowsing Rod"). A second ore is one
 more file, and a recipe or command giving a rod with that component: `/lode rod <file>` gives one to an operator.
 
 <!-- schema: lode_rod -->

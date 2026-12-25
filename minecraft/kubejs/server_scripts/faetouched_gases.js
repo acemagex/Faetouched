@@ -1944,7 +1944,7 @@ BlockEvents.blockEntityTick(gasId('gas_collector'), e => {
 // flow leaves that face; maxDistance, the reach cut by the first solid with collision, which gas clouds never are), its
 // getSpeed() (signed RPM) and IAirCurrentSource's default getMaxDistance() (3 blocks at the slowest to 20 at 256 RPM in this
 // pack's create-server.toml). No KubeJS mixin touches BlockEntity or LevelChunk (none in the 2101.7.2 jar), and LevelMixin
-// hides neither hasChunkAt nor getChunkAt.
+// hides getChunkSource; ServerChunkCache.getChunkNow(int, int) gives a finished chunk or null and never waits.
 // The fans' records live in this script copy (the tick copy: the airflow tick and the scan make and read them); events from
 // the other copy reach the tick through the startup-made sets and maps: GAS_FANS (fans to look at now), GAS_HELD (held cells)
 // and GAS_CURRENT_CELLS (idle fans' current cells).
@@ -1955,7 +1955,7 @@ var GAS_FAN_PACE_FAST = 2 // ticks between steps at GAS_FAN_RPM_FULL and over
 var GAS_FAN_RPM_FULL = 256 // the pack's fanRotationArgmax: full reach and pace from here
 var GAS_FAN_IDLE_TICKS = 20 // a fan or nozzle that found no gas looks again after this (an idle fan's current wakes it sooner)
 var GAS_FAN_SCAN_TICKS = 100 // each player's area is scanned for fans about this often, at most one player a tick
-var GAS_FAN_SCAN_CHUNKS = 6 // chunks around the player a scan reads (13 x 13, loaded chunks only)
+var GAS_FAN_SCAN_CHUNKS = 6 // chunks around the player a scan reads (13 x 13, finished chunks only)
 var GAS_NOZZLE_VISITS = 256 // cells a nozzle's search reads at most a step
 var GAS_NOZZLE_EDGE_READS = 32 // cells past the search a pushing nozzle may read a step, to push gas out of its region
 var GAS_NOZZLE_FACE_READS = 38 // with the edge reads, the margin over the search in a step's worst case: a pulling step reads the fan's 5 faces and at most 5 per output try (each refused try moves on to the next of at most 5 touching cells: at most GAS_NOZZLE_INTAKE_MAX + 5 = 13 tries, so 70 reads = 32 + 38) and no edge cells, a pushing step at most the 32 edge cells
@@ -2425,8 +2425,9 @@ function gasAirflow(level) {
   }
 }
 // The player-area scan: one player's surroundings at most each tick, each player about every GAS_FAN_SCAN_TICKS ticks. Every
-// fan block entity in a loaded chunk within GAS_FAN_SCAN_CHUNKS of the player is registered (a chunk not loaded is never
-// loaded for it). This finds fans again after a restart or /reload; gas only moves in ticking chunks anyway.
+// fan block entity in a finished chunk within GAS_FAN_SCAN_CHUNKS of the player is registered. A chunk still generating is
+// left for a later scan: hasChunkAt is already true for it, and getChunkAt then stops the server until it is done
+// (2026-12-23). This finds fans again after a restart or /reload; gas only moves in ticking chunks anyway.
 function gasFanScan(server) {
   var players = server.getPlayerList().getPlayers()
   var n = players.size()
@@ -2438,11 +2439,13 @@ function gasFanScan(server) {
 }
 function gasFanScanAround(level, at) {
   var now = Number(gasNow(level))
+  var source = level.getChunkSource()
+  var cx = Math.floor(at.getX() / 16), cz = Math.floor(at.getZ() / 16)
   for (var dx = -GAS_FAN_SCAN_CHUNKS; dx <= GAS_FAN_SCAN_CHUNKS; dx++) {
     for (var dz = -GAS_FAN_SCAN_CHUNKS; dz <= GAS_FAN_SCAN_CHUNKS; dz++) {
-      var cp = at.offset(dx * 16, 0, dz * 16)
-      if (!level.hasChunkAt(cp)) continue
-      var it = level.getChunkAt(cp).getBlockEntities().values().iterator()
+      var chunk = source.getChunkNow(cx + dx, cz + dz)
+      if (chunk == null) continue
+      var it = chunk.getBlockEntities().values().iterator()
       while (it.hasNext()) {
         var be = it.next()
         if (String(be.getBlockState().getId()) == GAS_FAN_ID) gasFanRegister(level, be.getBlockPos(), now)
@@ -4136,7 +4139,7 @@ function gasDebugBuild(level, server, origin, sections, only) {
   })
   all.forEach(c => { gasDebugLabel(server, dim, c) })
   server.persistentData.putString(GAS_DEBUG_DATA_KEY + dim, [b.x1, b.y1, b.z1, b.x2, b.y2, b.z2].join(' '))
-  lines.push('Gas test rig: ' + plan.count + ' chambers (' + what + ') in the box' + b.x1 + ' ' + b.y1 + ' ' + b.z1 + ' to ' + b.x2 + ' ' + b.y2 + ' ' + b.z2 + ' (' + gasDebugSize(b) + '). Everything that was in that box is gone. Building or clearing a rig this size can freeze the game for a moment.')
+  lines.push('Gas test rig: ' + plan.count + ' chambers (' + what + ') in the box ' + b.x1 + ' ' + b.y1 + ' ' + b.z1 + ' to ' + b.x2 + ' ' + b.y2 + ' ' + b.z2 + ' (' + gasDebugSize(b) + '). Everything that was in that box is gone. Building or clearing a rig this size can freeze the game for a moment.')
   lines.push('The gas is dormant until you break a red block. Random ticks wake it too (about 68 s on average): for timing tests run /gamerule randomTickSpeed 0. /gas debug clear removes the rig.')
   var blasts = all.filter(c => c.blast != null && c.blast.breaks) // flashes (mode 'none') warn in their legends only
   if (blasts.length > 0) {

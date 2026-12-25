@@ -9,7 +9,7 @@ covers:
 ---
 # Trellis Architecture & Stint Integration
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.0`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
 
 ## Layered Architecture
 
@@ -28,7 +28,7 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 
 ## Heddle & Display Boundaries
 
-- **Heddle services used:** `heddle:zone` (`max_size: [26, 3, 26]`, `#trellis:plot_ground`), `ZoneWatches` (`place` / `setExpected`, non-chunk-loading via `getChunkNow`), `PlayerData` (death-persistent species unlocks), weighted pick (seed summons), client outlines (the first click and the staked rectangle), the HUD row, a sync channel (`trellis:species`, below), and `Describers` (a seed's lines, below).
+- **Heddle services used:** `heddle:zone` (`max_size: [26, 3, 26]`, `#trellis:plot_ground`), `ZoneWatches` (`place` / `setExpected`, non-chunk-loading via `getChunkNow`), `PlayerData` (death-persistent species unlocks), client outlines (the first click and the staked rectangle), the HUD row, a sync channel (`trellis:species`, below), and `Describers` (a seed's lines, below).
 - **What clients are told of the data:** only the server reads the garden's files. Heddle sends every client the **seed book** (`SeedBook`): each species' values and whether it is a crossbreed, each weed's and pest's model, and each pest's grade, as they join and after each `/reload`. It never holds which two parents make one.
 - **A seed's lines:** `SeedLines` is Heddle's describer of the component `trellis:species`, so another mod can show them without naming Trellis; the seed's own tooltip asks through the same door.
 - **Names are language lines:** a species is called by `trellis.species.<namespace>.<path>` in a resource pack's language file, and by its path spelled out (`dew_cap`: Dew Cap) where there is none.
@@ -71,6 +71,7 @@ A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about
 | **0.3.0** | What a garden leaves (`produce`), the seed book, a seed's tooltip | **Built** |
 | **0.4.0** | Tiles that look different: soil, rock, grass and obstacle states, plants and weeds by species, placeholder models | **Built** |
 | **0.5.0** | HUD row, staking outline, pests by type, short effects and sounds | **Built** |
+| **0.5.1** | Fixes from a bug hunt: every species a win grows is unlocked, data limits, shown mana pays | **Built** |
 | **11** | The pack's garden data with unique crossbreeds per tier, checked by `PackDataTest` | **Built** as a placeholder roster; its names and looks are the author's |
 | **12** | Author play stop (4-plot feel check: T1 solo, T5 co-op, T9 two-round, T5 un-scythed) | Pending |
 

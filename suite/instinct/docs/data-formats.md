@@ -1,22 +1,23 @@
 ---
 title: "Instinct Data Formats"
-summary: "The body file, declarations, stories and the log: what each holds, its JSON Schema, and an example the tests run."
+summary: "The body file, declarations, groups, stories and the log: what each holds, its JSON Schema, and an example the tests run."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/instinct/schemas/**
 ---
 
 # Instinct's Files
 
-Four kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also in the jar, under `META-INF/instinct/schemas/`), and the log. A schema says the shape; `node tools/instinct.js check` says the rest. They lie side by side in one folder, as Instinct's test creatures do (`src/test/resources/creatures/`); in a data pack that folder is `data/<namespace>/instinct/` or one within it, and stories stay out of it.
+Five kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also in the jar, under `META-INF/instinct/schemas/`), and the log. A schema says the shape; `node tools/instinct.js check` says the rest. They lie side by side in one folder, as Instinct's test creatures do (`src/test/resources/creatures/`); in a data pack that folder is `data/<namespace>/instinct/` or one within it, and stories stay out of it.
 
 | File | Schema | What |
 |---|---|---|
 | `<creature>.tree.json` | `tree.schema.json` | the creature's behaviour: [writing a creature](writing-a-creature.md) |
 | `<creature>.body.json` | `body.schema.json` | what its body offers the tree |
 | `*.declares.json` | `declarations.schema.json` | names a pack script or another mod adds |
+| `<name>.group.json` | `group.schema.json` | creatures that hunt together |
 | a story | `story.schema.json` | a creature's test in text |
 
 ## The body
@@ -53,7 +54,42 @@ Names that neither Instinct's shelf nor Heddle has: a mod's rule types (Cantrip'
 }
 ```
 
-A fact's `gives` is `number` (with a `range`, so a random run can vary it, and a `unit`), `yesno`, `one_of` (with its `values`), `creature`, `place`, or `rule` (a Heddle rule, read as `condition` or `quantity`, as the shelf's own `rule`). A task's `ends` says whether it ends by itself, `ticks` how long it takes when that is known, `can_fail` whether a state doing it needs an `otherwise`. A setting is written as the shelf writes them: `number`, `creature|place`, `rule`, `clip`, `mark`, `word`; `?` may be left out, `=2` has a default.
+A fact's `gives` is `number` (with a `range`, so a random run can vary it, and a `unit`), `yesno`, `one_of` (with its `values`), `creature`, `place`, or `rule` (a Heddle rule, read as `condition` or `quantity`, as the shelf's own `rule`). A task's `ends` says whether it ends by itself, `ticks` how long it takes when that is known, `can_fail` whether a state doing it needs an `otherwise`. A setting is written as the shelf writes them: `number`, `rule`, `state`, `clip`, `mark`, `word`, `range`, `creature`, `place`, `crossing`, or two joined by `|`, as in `creature|place`; `?` may be left out, `=2` has a default. The file's `units` names units of its own for facts to give.
+
+## A group
+
+Who hunts together, and how. The game does not read it yet; `node tools/instinct.js check <name>.group.json` does. What each number does is in [the engine's page](engine.md).
+
+<!-- schema: instinct_group -->
+```json
+{
+  "format": 1,
+  "says": "A warden and its hounds.",
+  "leads": "examplemod:warden",
+  "members": {
+    "examplemod:warden": { "body": "warden.body.json", "attacks": { "gore": { "weight": "all", "clip": "gore", "at": "hook", "points": 4 } } },
+    "examplemod:hound": { "body": "hound.body.json", "attacks": { "bite": { "weight": 4, "clip": "bite", "at": "snap", "sound": "minecraft:entity.wolf.growl" } } }
+  },
+  "room": { "calm": 8, "angry": 12, "angry_below": 0.5 },
+  "between": 10,
+  "pause": [40, 60],
+  "begin_within": 20,
+  "openings": { "turned_away": 3, "healing": 3, "swinging": 2, "shield_elsewhere": 2 },
+  "places": { "off": 5, "outer": 8 },
+  "parts": { "cut_off": { "most": 1, "ahead": 6, "faster": 0.15 }, "drive": { "most": 1 }, "behind": { "most": 2 }, "feint": { "most": 1, "off": 3 } },
+  "keep_part": 30,
+  "disorder": { "scatter": 100, "off": 12 },
+  "calls": { "hunt": "minecraft:entity.wolf.howl", "answer": "minecraft:entity.wolf.howl", "answer_after": [5, 20], "cut_off": "minecraft:entity.wolf.howl", "feint": "minecraft:entity.wolf.ambient", "lost": "minecraft:entity.wolf.whine" }
+}
+```
+
+- **`members`:** each kind of creature, with its body file and its attacks. An attack's blow falls at the mark `at` of its `clip`, so the body alone says how long it warns. `weight` is what it takes of the room, or `"all"`. `points` are added to its openings.
+- **`room`:** `calm`, or `angry` while the leader has less than `angry_below` of its health.
+- **`openings`:** what each is worth: the prey is `turned_away`, `healing`, `swinging` a weapon, or holds its `shield_elsewhere`.
+- **`parts`:** the most at once of `cut_off` (one at most), `drive`, `behind` and `feint`. Whoever is left goes round.
+- **`calls`:** a sound for each; one left out is silent.
+
+The checker refuses a blow whose clip or mark the body has not got, an attack heavier than the calm room, an angry room smaller than the calm one, a pause shorter than `between`, a cut-off as far off as the places, and a leader that is not a member.
 
 ## Stories
 
@@ -70,7 +106,7 @@ Facts by tick, with what is expected. Every fact begins as "nobody about" (a num
 | `settle` | a reload or a fault before the tick: a state that stays begins anew, a move goes back to `start` |
 | `save_and_load` | its land unloads and loads again before the tick |
 
-And for the whole story: `tree` (from the story's folder), `says`, `seed` (1 when left out), `end`, `most_changes`, `runs_on`. The 25 stories of the Leshy and the wisp in `src/test/resources/creatures/stories/` are examples of every kind of step.
+And for the whole story: `tree` (from the story's folder), `says`, `seed` (1 when left out), `end`, `most_changes`, `runs_on`, `facts` (facts from the first tick, over "nobody about"). The 25 stories of the Leshy and the wisp in `src/test/resources/creatures/stories/` are examples of every kind of step.
 
 ## The log
 

@@ -3,13 +3,15 @@ title: "Heddle Commands"
 summary: "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, chunk holds, timing/calibration, and test switches."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/command/**
 depends_on:
   - suite/heddle/docs/architecture.md
 ---
 # Debug and test commands
+
+The tools of whoever makes effects, `/heddle effects`, are in [effect-files.md](effect-files.md).
 
 All under `/heddle`, operator permission (level 2). Each answers in chat, writes the same line to the log as `[heddle] <command> -> <answer>`, and **returns a number** a script can read, so a test needs no chat parsing. KubeJS 7's `server.runCommandSilent` gives nothing back (it is `void`), so a script calls Brigadier itself:
 
@@ -69,10 +71,10 @@ Examples:
 
 ## Client and test commands under `/heddle`
 
-Since 0.18.0 (B-201) these are all branches of `/heddle`, not roots of their own: the client ones (`cue`, `look`, `describe`, `timing`, `calibrate`) run in your own game, and the test ones (`test`, and `test draw|chip|scene|carve|timed`) exist only under the test switch, except `test on|off` itself. NeoForge runs a typed line on the client's tree first and sends it on only when no client branch takes it, and merges both trees for tab completion, so `/heddle eval` (server) and `/heddle cue` (client) sit side by side.
+Since 0.18.0 (B-201) these are all branches of `/heddle`, not roots of their own: the client ones (`cue`, `look`, `describe`, `timing`, `calibrate`) run in your own game, and the test ones (`test`, and `test draw|chip|scene|carve|timed|row`) exist only under the test switch, except `test on|off` itself. NeoForge runs a typed line on the client's tree first and sends it on only when no client branch takes it, and merges both trees for tab completion, so `/heddle eval` (server) and `/heddle cue` (client) sit side by side.
 
 - **`/heddle cue`**, a client command (no permission level): `test [<AARRGGBB>]` shows a test beat cue on the face of the block you look at, `test all [<AARRGGBB>]` on every face of it (since 0.7.1), (0.7.1's temporary `draw [own|shared]` went in 0.7.2: the draw path is the client setting `cue_draw`), `miss` flashes it red, `clear` removes it. Its table is in [client.md](client-cues-and-hud.md), "Looking at a cue".
 - **`/heddle timing`**, a client command (no permission level; since 0.9.1, B-138): the timing readout's running figures, whether it is on and where its file is; `reset` starts the figures again. The readout itself is the client setting `timing_readout`: [timing-readout.md](timing-readout.md).
 - **`/heddle calibrate`**, a client command for every player (since 0.9.1, B-138): `sound` and `sight` run a calibration round that sets `sound_lead_ms` or `cue_lead_ms`, `stop` ends one, `reset` puts both back to 0, and with no word it shows the leads and `judge_centre_ms`: [timing-readout.md](timing-readout.md), "Calibration".
-- **`/heddle test`** (since 0.14.0, B-183), registered in every launch: with no word (permission level 2) it says whether Heddle's test switch is on in this launch and at the next; `on` and `off` (permission level 4: the single-player host with cheats on, a server's console) write `local/heddle-test.json` in the game's folder for the next launch (the test commands, the test block and the test kinds are made at launch, so it says when to restart). `-Dheddle.test=true` turns the switch on whatever the file says, and only it lets fake players begin activities.
+- **`/heddle test`** (since 0.14.0, B-183), registered in every launch: with no word (permission level 2) it says whether Heddle's test switch is on in this launch and at the next; `on` and `off` (permission level 4: the single-player host with cheats on, a server's console) write `local/heddle-test.json` in the game's folder for the next launch (the test commands, the test block and the test kinds are made at launch, so it says when to restart). `-Dheddle.test=true` turns the switch on whatever the file says, and of the two only it lets fake players begin activities (the server setting `allow_fake_players` does too: [activities](activities.md)).
 - **`/heddle test timed`**, registered only with the test switch on (`-Dheddle.test=true`, or `/heddle test on` and a restart): starts and stops the test timed input; its steps are in [testing.md](testing.md), section 4.

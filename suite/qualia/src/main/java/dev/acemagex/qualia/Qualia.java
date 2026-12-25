@@ -188,7 +188,8 @@ public final class Qualia {
         // First among the data listeners, so the definitions are in place before other mods' rules are read.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, AddReloadListenerEvent.class, e -> {
             definitions.beginReload();
-            final Supplier<RuleReader> heddle = () -> HeddleApi.rules(e.getRegistryAccess());
+            // the lookup the game reads its recipes with: at a server's first start it knows a tag before the tag is filled
+            final Supplier<RuleReader> heddle = () -> HeddleApi.rules(e.getServerResources().getRegistryLookup());
             e.addListener(new QualeLoader(definitions, heddle));
             // Right after the quale files: listeners apply one after another in the order added, so each carry,
             // breeding and spawn rule is checked against the qualia of the same load.

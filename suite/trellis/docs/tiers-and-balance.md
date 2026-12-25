@@ -11,7 +11,7 @@ depends_on:
 ---
 # Trellis Tiers, Board Generation & Balance
 
-Reference data and simulation-checked balance targets for Trellis (`trellis` `0.5.0`). All values live in datapacks under `data/<namespace>/trellis/` ([data-formats.md](data-formats.md)) and are tunable without code changes.
+Reference data and simulation-checked balance targets for Trellis (`trellis` `0.5.1`). All values live in datapacks under `data/<namespace>/trellis/` ([data-formats.md](data-formats.md)) and are tunable without code changes.
 
 ## Eleven-Tier Progression
 
@@ -36,7 +36,7 @@ Session tier equals the highest-tier seed brought (`1`–`11`). Each tier inheri
 
 ## Board Generator
 
-`generate(size, tier, combinedDifficulty, tierData, seed)` is pure and deterministic (seeded from world seed + plot identity). `combinedDifficulty` is accepted for future within-tier scaling but currently unused (`tier` alone drives generation).
+`generate(size, tier, combinedDifficulty, tierData, seed)` is pure and deterministic (seeded from the world seed, the plot's corner and the game time at the start, so a plot staked again is another board). `combinedDifficulty` is accepted for future within-tier scaling but currently unused (`tier` alone drives generation).
 
 - **Edge ring:** Always empty untilled `trellis:soil` (`edge = true`).
 - **Interior tile shares (enabled only at/above introducing tier):**
