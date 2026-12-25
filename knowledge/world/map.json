@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 348,
-  "total_kb": 2278.1,
+  "total_kb": 2278.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1808,8 +1808,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 13607,
-      "kb": 13.3,
+      "bytes": 13700,
+      "kb": 13.4,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1832,8 +1832,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 6946,
-      "kb": 6.8,
+      "bytes": 7015,
+      "kb": 6.9,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1957,7 +1957,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6143,
+      "bytes": 6134,
       "kb": 6,
       "depth": 2,
       "covers": [
@@ -3096,7 +3096,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 16335,
+      "bytes": 16351,
       "kb": 16,
       "depth": 1,
       "covers": [
