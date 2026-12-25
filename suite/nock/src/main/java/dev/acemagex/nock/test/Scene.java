@@ -27,6 +27,8 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.resources.ResourceKey;
@@ -204,7 +206,20 @@ final class Scene {
      */
     FakePlayer bowyer(final String name) {
         final String shown = name.substring(0, Math.min(16, name.length()));
-        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), shown));
+        return ready(FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), shown)));
+    }
+
+    /** The same, who notes the key of all they are told: the game's own stand-in is told nothing. */
+    FakePlayer listener(final String name, final List<String> told) {
+        return ready(new FakePlayer(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name)) {
+            @Override
+            public void displayClientMessage(final Component what, final boolean overlay) {
+                told.add(what.getContents() instanceof TranslatableContents t ? t.getKey() : what.getString());
+            }
+        });
+    }
+
+    private FakePlayer ready(final FakePlayer p) {
         p.setGameMode(GameType.SURVIVAL);
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0);
         p.getInventory().clearContent();

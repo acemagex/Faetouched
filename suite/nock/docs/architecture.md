@@ -129,7 +129,7 @@ The author's own files replace these stand-ins. Paths are under `suite/nock/src/
 |---|---|
 | `models/block/tillering_stick.json`, `models/block/tillering_stick_top.json` | A plain post of the game's spruce with five pegs. The pegs stand where the string is at each notch: 17.2, 14.4, 11.6, 8.8 and 6 pixels over the floor |
 | `textures/block/bow_limb.png` (new) | The game's stripped oak log, on the bow itself |
-| `models/item/rough_bow.json` | The game's bow |
+| `textures/item/rough_bow.png`, `textures/item/rough_bow_tillered.png` | Two bows without a string, drawn by `tools/nock-bow-art.js`: thick and nearly straight, and slender and bent. The script never writes over another picture |
 | `models/item/drawknife.json` | The game's shears |
 | `models/item/bowstring.json` | The game's string |
 | `models/item/longbow.json`, `models/item/longbow_pulling_0.json` to `longbow_pulling_2.json` | The game's bow, at rest and at three stages of a draw |
