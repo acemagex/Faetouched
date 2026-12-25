@@ -1,0 +1,7 @@
+{
+  "parent": "handandhearth:block/template_stack_1",
+  "textures": {
+    "top": "minecraft:block/gray_wool",
+    "side": "minecraft:block/gray_wool"
+  }
+}

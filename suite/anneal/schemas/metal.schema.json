@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Anneal metal file",
-  "description": "How one metal cools and the colours it shows: data/<namespace>/anneal/metal/<path>.json (suite/anneal/docs/data-formats.md). Also checked at load: bands rise, each name is there once, one band works, the air's band neither works nor burns, no band above a burning one is safe, and blend fits inside every band.",
+  "description": "How one metal cools and the colours it shows: data/<namespace>/anneal/metal/<path>.json (suite/anneal/docs/data-formats.md). Also checked at load: bands rise, each name is there once, one band works, the air's band neither works nor burns, no band above a burning one is safe, blend fits inside every band, and best.poor is no higher than best.pure.",
   "type": "object",
   "required": [
     "format",
@@ -114,7 +114,115 @@
             "type": "boolean",
             "default": false,
             "description": "The metal burns here."
+          },
+          "hardens": {
+            "type": "boolean",
+            "default": false,
+            "description": "A quench from this colour hardens the metal; from a duller one it stays soft, from a brighter one it cracks. Bands that harden lie next to each other and do not burn."
           }
+        }
+      }
+    },
+    "temper": {
+      "type": "object",
+      "required": [
+        "gone"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "colours"
+          ]
+        },
+        {
+          "required": [
+            "colors"
+          ]
+        }
+      ],
+      "description": "The colours a hardened piece runs through beside the fire. Needed when a band hardens, and only then.",
+      "properties": {
+        "colours": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "description": "Palest first, by the heat of the edge.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "from"
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "colour"
+                ]
+              },
+              {
+                "required": [
+                  "color"
+                ]
+              }
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]{1,32}$",
+                "description": "Its text is the translation key anneal.temper.<name>; the name itself where there is none."
+              },
+              "from": {
+                "type": "number",
+                "minimum": -300,
+                "maximum": 10000,
+                "description": "The degrees from which it shows."
+              },
+              "colour": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "description": "What the piece is tinted with."
+              },
+              "color": {
+                "$ref": "#/properties/temper/properties/colours/items/properties/colour",
+                "description": "The American spelling."
+              }
+            }
+          }
+        },
+        "colors": {
+          "$ref": "#/properties/temper/properties/colours",
+          "description": "The American spelling."
+        },
+        "gone": {
+          "type": "number",
+          "minimum": -300,
+          "maximum": 10000,
+          "description": "The degrees from which the hardness is gone: above the last colour, and no hotter than where the metal can be hardened again."
+        }
+      }
+    },
+    "best": {
+      "type": "object",
+      "required": [
+        "poor",
+        "pure"
+      ],
+      "additionalProperties": false,
+      "description": "The best Forging a piece of it can reach, which the smith's score is multiplied by; rising evenly with its Purity. Without it the metal holds no smith back.",
+      "properties": {
+        "poor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "With no Purity, as all metal has that no bloomery made. No higher than pure."
+        },
+        "pure": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "With a Purity of 100."
         }
       }
     }
