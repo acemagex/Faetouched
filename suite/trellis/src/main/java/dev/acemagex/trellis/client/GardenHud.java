@@ -9,6 +9,7 @@ import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.world.GardeningTool;
 import dev.acemagex.trellis.core.world.LastPlanted;
 import dev.acemagex.trellis.wiring.client.GardenViews;
+import dev.acemagex.trellis.wiring.client.RingPress;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -72,7 +73,7 @@ final class GardenHud implements HudPiece {
 
     @Override
     public boolean visible(final HudQuery q) {
-        return row(q.player()).isPresent();
+        return !RingPress.ringOpen() && row(q.player()).isPresent();   // a ring is where this row would be
     }
 
     @Override
