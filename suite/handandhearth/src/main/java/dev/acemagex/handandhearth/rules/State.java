@@ -38,6 +38,19 @@ public record State(String clock, long at, long looked, long alone, Map<String, 
         return new State(clock, at, looked, alone, now, levels, pools, slots);
     }
 
+    /** The same as if so many more ticks of its clock had gone by since, with somebody there: to try a station without waiting. */
+    public State older(final long ticks) {
+        return new State(clock, at - ticks, looked - 1, 0, seen, levels, pools, slots);
+    }
+
+    /** The same with so many slots, new ones empty: for a save whose parts do not agree. */
+    public State resized(final int count) {
+        if (count == slots.size()) return this;
+        final List<Optional<Work>> next = new ArrayList<>(slots.subList(0, Math.min(count, slots.size())));
+        while (next.size() < count) next.add(Optional.empty());
+        return new State(clock, at, looked, alone, seen, levels, pools, next);
+    }
+
     State at(final Clock now, final long game) {
         return new State(now.name(), now.now(), game, alone, seen, levels, pools, slots);
     }
