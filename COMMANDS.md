@@ -277,6 +277,7 @@ The tillering stick with ready-made bows, a longbow to shoot, and arrows put tog
 |---|---|---|
 | `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
 | `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
+| `/nock setup stave` | Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode. | op 2 |
 | `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |
 | `/nock longbow <weight> <trueness>` | A longbow with that shot: weight 0.1 to 2, trueness 0 to 1. Example: `/nock longbow 1.15 0.9` | op 2 |
@@ -304,6 +305,16 @@ Tendon, which fits creatures' legs to the ground and folds their arms out of the
 | `/tendon show on\|off` | Draws each fitted leg's bones and footholds (green planted, yellow in the swing, red where the leg is too short), and the arms, blue where one gives way. | client, anyone |
 | `/tendon record start\|stop` | Counts how the fitted creatures' feet stand, and writes it to `tendon-records/` in the game folder. | client, anyone |
 | `/tendon cost` | The time Tendon takes in a frame, and for how many creatures. | client, anyone |
+
+## Find out why the game stuttered
+
+Snag, the hitch recorder. It isn't in the game yet.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/snag` | Says how many pictures come late and what holds them up most, shows the last five standstills with their causes, and links to the page with everything (`logs/snag/latest.html`). | client, anyone |
+| `/snag costs [<seconds>] [<name>]` | Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick. The name stands above it; the page keeps the last twelve. Example: `/snag costs 60` | client, anyone |
+| `/snag on\|off` | Looks for hitches, or stops until you restart the game. | client, anyone |
 
 ## Pack tools
 

@@ -1,5 +1,7 @@
 package dev.acemagex.nock.stick;
 
+import dev.acemagex.nock.rules.Grade;
+
 /** What stands beside the bow for a moment, seen by everyone near. Sent by its place in this list. */
 public enum Word {
     /** By the string: let go. */
@@ -20,8 +22,12 @@ public enum Word {
     ROUGH(false, 50),
     /** By the string: the loop slipped off, for the tip had not come to it. */
     LOOSE(true, 40),
-    /** By the grip: the bow has its string. */
+    /** By the grip: the bow has its string, and bends evenly. */
     STRUNG(false, 50),
+    /** The same, and it bends a little unevenly. */
+    STRUNG_NEARLY(false, 50),
+    /** The same, and it bends unevenly. */
+    STRUNG_CROOKED(false, 50),
     /** By the grip: it has, but was bent well past it. */
     STRAINED(true, 60);
 
@@ -32,6 +38,15 @@ public enum Word {
     Word(final boolean warns, final int ticks) {
         this.warns = warns;
         this.ticks = ticks;
+    }
+
+    /** That a bow has its string, and how true it is. */
+    static Word strung(final Grade grade) {
+        return switch (grade) {
+            case TRUE -> STRUNG;
+            case NEARLY -> STRUNG_NEARLY;
+            case CROOKED -> STRUNG_CROOKED;
+        };
     }
 
     public String key() {
@@ -45,6 +60,6 @@ public enum Word {
 
     /** Whether it stands by the grip: there is no bow any more. */
     public boolean ofGrip() {
-        return this == CRACKED || this == STRUNG || this == STRAINED;
+        return this == CRACKED || this == STRUNG || this == STRUNG_NEARLY || this == STRUNG_CROOKED || this == STRAINED;
     }
 }

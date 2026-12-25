@@ -1,6 +1,6 @@
 ---
 title: "Stint Woodcutting Design, Companion Systems & Open Items"
-summary: "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.18.0 status, and open technical questions."
+summary: "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.20.0 status, and open technical questions."
 kind: spec
 status: active
 updated: 2026-12-22
@@ -44,9 +44,10 @@ One mod does it, [Pollard](../../pollard/docs/index.md), which requires Dynamic 
 | **Woodcutting** | [Pollard](../../pollard/docs/index.md), being built | Above |
 | **Future professions** (alchemy, textiles, blacksmithing) | Data-only unless custom Java simulation/mechanics are needed | Decided per system |
 
-## Current Build Status (`0.18.0`)
+## Current Build Status (`0.20.0`)
 
-- **Shipped & tested:** Core library, world record, multiplayer sync, world clock, sessions, zone watches, KubeJS plugin (`0.1.0`); vein mechanics `set_props`, `beat`, `drive`, `recall`, wireframe reveal outline, outer-shell sphere spikes, `stint:web`, `hammer`, `clock`, `ended_by`, `stint:chisel` with rock-darkening spread & grain, and block-by-block `finish` (`0.2.0`–`0.8.0`, `0.11.0`–`0.13.0`); `stint:carve`, `stint:trace`, `stint:workpiece` (1- and 2-block tall; placed from an item and taken back), `remains`, and `stint:pattern_editor` (`0.7.0`–`0.7.3`, `0.10.0`, `0.12.0`, `0.12.2`, `0.14.0`); crafts with several inputs and `results` (`0.14.0`); veins worked by ear, with `sounding`, wedges (`0.15.0`) and `stint:sound` (`0.18.0`); full `stint:live_session` with party holders and world acts (`0.9.0`).
+- **Shipped & tested:** Core library, world record, multiplayer sync, world clock, sessions, zone watches, KubeJS plugin (`0.1.0`); vein mechanics `set_props`, `beat`, `drive`, `recall`, wireframe reveal outline, outer-shell sphere spikes, `stint:web`, `hammer`, `clock`, `ended_by`, `stint:chisel` with rock-darkening spread & grain, and block-by-block `finish` (`0.2.0`–`0.8.0`, `0.11.0`–`0.13.0`); `stint:carve`, `stint:trace`, `stint:workpiece` (1- and 2-block tall; placed from an item and taken back), `remains`, and `stint:pattern_editor` (`0.7.0`–`0.7.3`, `0.10.0`, `0.12.0`, `0.12.2`, `0.14.0`); a trace in one timed stroke, and an optional trace (`0.16.0`); crafts with several inputs and `results` (`0.14.0`); veins worked by ear, with `sounding` and wedges (`0.15.0`); full `stint:live_session` with party holders and world acts (`0.9.0`).
+- **Built, server rows not run yet:** `stint:sound` (`0.18.0`), the item a workpiece was placed from read by rules (`0.19.0`) and, internal, a carving's acts recorded and replayed, the [golem proofs](acts-and-replay.md) (`0.20.0`).
 - **Not yet built:** Entity-mounted carving (felled logs), dedicated tracing station block & `TraceView` zoomed camera/rotation layer, and woodcutting modules.
 
 ## Open Technical Questions

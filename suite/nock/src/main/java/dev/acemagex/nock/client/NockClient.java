@@ -9,6 +9,7 @@ import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.arrow.TrueStep;
 import dev.acemagex.nock.command.Describe;
 import dev.acemagex.nock.item.NockItems;
+import dev.acemagex.nock.item.RoughBowItem;
 import dev.acemagex.nock.rules.Shot;
 import dev.acemagex.nock.stick.NockBlocks;
 import dev.acemagex.nock.stick.StickEntity;
@@ -63,6 +64,8 @@ public final class NockClient {
         modBus.addListener(FMLClientSetupEvent.class, e -> e.enqueueWork(() -> {
             ItemProperties.register(NockItems.LONGBOW.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, level, who, seed) -> drawn(stack, who) > 0 ? 1 : 0);
             ItemProperties.register(NockItems.LONGBOW.get(), ResourceLocation.withDefaultNamespace("pull"), (stack, level, who, seed) -> drawn(stack, who));
+            // a rough bow and a tillered one are one item
+            ItemProperties.register(NockItems.ROUGH_BOW.get(), Nock.id("tillered"), (stack, level, who, seed) -> RoughBowItem.tillered(stack) ? 1 : 0);
         }));
         NeoForge.EVENT_BUS.addListener(ComputeFovModifierEvent.class, NockClient::zoom);
         StickEntity.clientTick = stick -> guard("a bow's picks", () -> StickScenes.tick(stick));
