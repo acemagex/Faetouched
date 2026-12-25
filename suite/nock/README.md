@@ -10,7 +10,7 @@ For arrows use `/nock setup arrows` in survival mode: click the table, and tap (
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.21.0`, Stint `>= 0.14.0`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.26.1`, Stint `>= 0.14.0`
 - **Optional:** EMI `>= 1.1` (pages for each step)
 
 ## Documentation (`docs/`)
