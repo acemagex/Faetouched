@@ -2,6 +2,7 @@
   "fixtures": [
     { "file": "hearth_station/bad-unknown-key.json", "kind": "hearth_station", "path": "$.slots", "keyword": "additionalProperties", "expect": "unknown key \"slots\"" },
     { "file": "hearth_station/bad-clock.json", "kind": "hearth_station", "path": "$.clock", "keyword": "enum", "expect": "a clock there is not" },
+    { "file": "hearth_station/bad-machines-by-word.json", "kind": "hearth_station", "path": "$.machines", "keyword": "type", "expect": "a word where it is yes or no" },
     { "file": "hearth_station/bad-day-by-the-game-clock.json", "kind": "hearth_station", "path": "$.readings.sun.only", "keyword": "false", "expect": "a reading by day on a clock that knows no day" },
     { "file": "hearth_station/bad-reading-of-nothing.json", "kind": "hearth_station", "path": "$.readings.sun", "keyword": "required", "expect": "missing required key \"is\"" },
     { "file": "hearth_station/bad-pool-holds-nothing.json", "kind": "hearth_station", "path": "$.pools.leaves.holds", "keyword": "minimum", "expect": "a pool that holds nothing" },
