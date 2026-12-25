@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes: Immersive Portals"
-summary: "Six fixes that run Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and what they cannot mend."
+summary: "Seven fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and for mods that listen for a crossing."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-25
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/immersiveportals/**
@@ -16,7 +16,7 @@ relates_to:
 
 # Immersive Portals Fixes
 
-Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodium `0.8.15`. Five of these six fixes are client-only, the far land fix runs on both sides, and every one is gated on `immersive_portals_core 6.0.7`, so nothing changes in a game without the mod.
+Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodium `0.8.15`. Five of these seven fixes are client-only, the far land and crossing fixes run on both sides, and every one is gated on `immersive_portals_core 6.0.7`, so nothing changes in a game without the mod.
 
 **The common cause:** a portal draws the world several times in one frame, from different places and dimensions. Sodium, Flywheel, Entity Culling and BadOptimizations each keep one answer for the one view they expect.
 
@@ -61,10 +61,22 @@ Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodi
 - **Both sides need it:** on a server without this fix (or with it switched off), a client that has it receives far land that nothing takes back until the player changes world.
 - **Limit:** Views into other dimensions show real chunks only. A portal within one dimension shares the store, so far land near the player may show through it.
 
+## `immersive_portals_crossing_events` (both sides)
+
+- **Problem:** Immersive Portals moves whoever walks through a portal itself (`ServerTeleportationManager`) and posts neither of NeoForge's events for a change of dimension. Mods that wait for them miss the crossing: Heddle, Stint and Trellis, KubeJS's stage sync, FTB Quests' dimension tasks, AStages' dimension locks and others. Advancements do count, since Immersive Portals fires those triggers.
+- **Fix, after:** `PlayerChangedDimensionEvent` is posted once, at the very end of the teleport, when the player's level is the new one. From and to are noted at the move, so a listener that moves the player on changes neither.
+- **Fix, before:** `EntityTravelToDimensionEvent`, which mods can refuse, is asked for players, mobs, items and empty vehicles. A refused player is put back by Immersive Portals' own check; anything else stays where it is.
+- **Fix, ender pearls:** Immersive Portals adds a teleport of its own to a pearl that lands in another dimension than its thrower. Minecraft 1.21 already does that, so the addition only acted when the game's own change had been refused, and overruled the refusal. `MixinRemoval` takes it out.
+- **Never twice:** Immersive Portals leaves `ServerPlayer.changeDimension` alone, so commands and ordinary changes post their own events and never pass through this code.
+- **Tested in a client** (Immersive Portals without the pack's other mods, 2026-12-24, [the test](../../prototypes/portal-crossing/README.md)), fix off and on: on foot there and back and on a horse, nothing is posted without it and each event once with it. A command posts each once either way. A refused walker, rider, item and pearl thrower stay, at the same place on both sides, and a refused rider keeps the horse and can steer away. The pack's listeners were read, not run.
+- **Limits:** The event before is not asked for a ridden vehicle, for the passengers of a mob, or for a teleport another mod starts through Immersive Portals' own code. A refused player who keeps walking is asked again, and Immersive Portals logs an error line each time.
+- **Not mended:** Immersive Portals sends no respawn, difficulty, ability or effect packets at a crossing, since the client keeps the same player. No fault from that is known.
+
 ## What Stays Broken
 
 - **A portal cannot show another save or another server.** Both sides must be dimensions of the world the player is in.
-- **`Chunk loading failure` in the log** is a false alarm. Immersive Portals asks a chunk whether it is ticking, and C2ME answers "not loaded" until it starts that last step, though the chunk itself is there (a real load error is thrown elsewhere). In three flights over new land it came 437, 571 and 746 times: every chunk named had already loaded, and at the end of the last two runs all of those in view were loaded and all near the player ticking. None appear without C2ME.
+- **`Chunk loading failure` in the log** is a false alarm. Immersive Portals asks a chunk whether it is ticking, and C2ME answers "not loaded" until it starts that last step, though the chunk itself is there (a real load error is thrown elsewhere). In three flights over new land it came 437, 571 and 746 times: every chunk named had already loaded, and at the end of the last two runs all of those in view were loaded and all near the player ticking. Without C2ME it comes now and then as a world is entered (three times in each of two runs): the game too answers "not loaded" until it begins that step, as the mod's own source notes.
+- **One `OpenGL Error1282` as a shader pack is switched on** is an old error found late. The welcome screen that the mod shows once per install asks for `immersive_portals:icon.png`, which its jar holds in the wrong place; Iris then binds a texture that isn't there (`<texture> is not a valid texture name`). OpenGL keeps an error until somebody asks, and the first to ask is the mod's own check before it draws portals under Iris. Read from the code and the logs of two runs, not tried without the screen.
 - **Shader packs draw a whole extra view per portal.** Immersive Portals warns that Complementary may break; the views tested draw correctly.
 - **A contraption or minecart halfway through a portal** may be drawn whole on both sides: Flywheel does not cut at the portal's plane. From source, not observed. Immersive Portals CE falls back to ordinary renderers there.
 

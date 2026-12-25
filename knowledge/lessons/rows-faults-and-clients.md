@@ -1,0 +1,45 @@
+---
+title: "Lessons: Server Rows, Planted Faults & Test Clients"
+summary: "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients."
+kind: reference
+status: active
+updated: 2026-12-25
+covers:
+  - suite/*/testing/**
+  - suite/*/src/test/**
+  - suite/*/src/main/java/**/test/**
+  - tools/*-mutants.js
+relates_to:
+  - knowledge/lessons/index.md
+  - knowledge/lessons/suite-and-testing.md
+  - knowledge/guides/testing/headless-server.md
+---
+
+# Lessons: Server Rows, Planted Faults & Test Clients
+
+Loaded automatically when working on a suite mod's tests. Builds, the slot queue and full-pack runs are in [Suite & Headless Testing](suite-and-testing.md).
+
+## Rows & Planted Faults
+
+- **Give every wait in a test a limit:** one of Anneal's tests waited with a bare `while` for a piece to burn; it cooled first, and the process ran on in a shared build slot with no failure to read. Wait through a helper that fails after a number of ticks and says what it waited for (`Forge.until`). (2026-12-23)
+- **Test the first entry of a list too:** straw was the lowest step of Anneal's temper quale, and Qualia never stores or shows a quale's lowest value, so a blade tempered to straw showed no temper. The row checked bronze, the second step, and passed; a client's tooltip showed it. Give a quale of levels a lowest step that means "none". (2026-12-23)
+- **A file can pass its schema, the build and every unit test and still be refused as the server loads it:** Anneal's `quench.json` was committed with an optional `stint:trace`, which Stint's reader refused; only the server's log said so (`refused sequence anneal:quench`), and the row that failed spoke of a visit that never began. A mod that ships files for another suite mod reads them with that mod's own reader in a unit test (Anneal's `ShippedStintsTest`), and in a new row's first run look for `refused` in the console output. (2026-12-23)
+- **A place for clicks laid over a block takes that block's other gestures too:** Stint's line on the side of Anneal's trough also took the sneaking click that lifts the piece out, and began the plunge instead. The rows tried the block and the line apart, so none showed it. List what the block does with each button, sneaking and not, and give each a row. (2026-12-23)
+- **A promise that another mod's rule keeps for you needs a check of your own:** Anneal's page said that nobody breaks the quench trough in the middle of a stroke, and it held only because Stint refused every such break. Stint then let whoever is at a station break it, and every row of Anneal's would have stayed green. When a page says that something can't happen, find what refuses it; if that is another mod, refuse it yourself too. (2026-12-23)
+- **A new row can take older faults:** a bare run ends at its first failed row, so a broad row put early stops faults that belong to later ones (Stint's stroke rows would have stopped four). Go through the older faults whenever you add a row. (2026-12-23)
+- **A planted fault that only an optional mod can show never bites:** `suite.js world-faults` runs a mod with what it requires and nothing else, and a row that skips a check when that mod is missing says ok. One of Anneal's faults changed the Temper a finished blade carries, which Qualia alone stores, and all 30 rows passed. Prove such a rule with a unit test that reads the shipped file, and plant the fault in `tools/<mod>-mutants.js`. (2026-12-24)
+- **Give fault jars dates of their own from this week:** Windows deletes files from the temporary folder when their date is more than 7 days old, even if they were made today. Jars dated three weeks back, so that no two looked alike to the server slots, were gone the same evening (76 of 87, as `SilentCleanup` and `StorageSense` ran), and the runs ended with "undefined is not a .jar". Files unpacked with their old dates are at risk too. (2026-12-23)
+- **A new key of a data file needs three entries, and `verify.js` looks at none:** the `world` list of `schemas/kinds.json`, a row that watches it and a planted fault. Anneal's `fuel` lacked the first and only GitHub's `suite.js check` said so, minutes on. That check needs every jar built; its static half takes a second: `node -e "const w=require('./tools/suite-world.js'),s=require('./tools/suite.js');console.log(w.worldProblems('suite',s.SUITE_IDS,'minecraft/kubejs/server_scripts/test_world/tests'))"`. (2026-12-24)
+- **A rule that says "never" is worked out, not tried on a few seeds:** Anneal took a furnace if a key held down lost the metal in 8 random burns, and a test of 300 furnaces with one burn each agreed. A reviewer found accepted furnaces where 3 burns in 10 gave metal. A bound in a few lines replaced it, and the test now burns 20 charges in each. (2026-12-24)
+- **`optionalFieldOf(key, default)` writes no key for the default value:** a row of Anneal's looked for `drift` in the save of a fire whose drift was 0, and could never have passed. Give such a test a value that is not the default. (2026-12-24)
+
+## Test Clients
+
+- **Aim a scripted click at the face you mean:** a click meant for the top of Anneal's trough met its side, and every later step showed nothing. (2026-12-23)
+- **Hide a test client's window from the thread that owns it:** `enqueueWork` in `FMLConstructModEvent` runs on a loading thread, and `glfwHideWindow` there hung the full pack's start for good, because the window's own thread was waiting for the loading. The first client tick is safe, and so is a mixin at the end of the constructor of `Window`. (2026-12-23)
+- **Code pushed without a local compile fails late, on small things:** GitHub is the first to compile it, minutes on, and a run of broken rules started on that commit fails with it. Three of Anneal's pushes did: a missing import, a missing static import, and a record with a part named `wait` (Java also refuses `clone`, `finalize`, `getClass`, `hashCode`, `notify`, `notifyAll` and `toString`). Compare a changed file's names with its imports before the push, and start a mutant run only once the build is green. (2026-12-24)
+- **Run planted faults on GitHub from a branch of their own at a fixed commit:** they start only after the rows, and only if the branch's tip is still the checked-out commit, so a push in between stops them. (2026-12-24, read in the code)
+- **A rows run on GitHub counts as failed without verdict lines,** even if every row passed. (2026-12-24)
+- **A driver that charges the same bloomery twice must first lift the fuel left over:** "coal" burnt charcoal, and only the drift in `/anneal look` showed it. (2026-12-24)
+- **Gradle's green build of a suite mod says nothing about the suite's rules:** Snag's 105 tests passed and its jar flew in the full pack, and GitHub then refused it for naming LWJGL. `node tools/suite.js check` holds the rules, and it had last run before that class came in. Run it on the last jar, before the flight that proves the jar: a class moved for a rule makes another jar. (2026-12-25)
+- **A test of a recorder that samples must not judge how often it got to look:** `aLittleTooMuchWork` asked that 70% of the lost time be named and got 65% on GitHub, where the watcher had one or two looks at some pictures instead of ten. Ask that nothing goes to a wrong cause, and let "unknown" count as an honest answer. (2026-12-25)

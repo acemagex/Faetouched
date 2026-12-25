@@ -1,0 +1,2 @@
+{ "format": 1, "harvest": false,
+  "steps": [ { "id": "mark", "type": "stint:mark" }, { "id": "open", "type": "stint:test_open" } ] }

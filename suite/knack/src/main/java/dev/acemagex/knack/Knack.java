@@ -109,10 +109,12 @@ public final class Knack {
                 e.behaviour(id("test_mode"), new TestMode());
             });
             NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.RegisterCommandsEvent.class, e -> dev.acemagex.knack.test.KnackRows.register(e.getDispatcher()));
+            modBus.addListener(net.neoforged.neoforge.event.AddPackFindersEvent.class, dev.acemagex.knack.test.TestPack::onAddPackFinders);
             LOG.warn("Knack: -Dknack.test=true: the test behaviours are on, and stand-in players count as real");
         }
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(
-                new DefinitionsLoader(DEFINITIONS, side -> env(side, e.getRegistryAccess()), Knack::checkSize)));
+                // the lookup the game reads its recipes with: at a server's first start it knows a tag before the tag is filled
+                new DefinitionsLoader(DEFINITIONS, side -> env(side, e.getServerResources().getRegistryLookup()), Knack::checkSize)));
         LOG.info("Knack {} loaded", container.getModInfo().getVersion());
     }
 

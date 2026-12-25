@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "pools": {
+    "salt": {
+      "holds": 8,
+      "fills": [
+        {
+          "item": "minecraft:sugar",
+          "gives": 1
+        },
+        {
+          "item": "minecraft:honey_bottle",
+          "gives": 4,
+          "leaves": "minecraft:glass_bottle"
+        }
+      ]
+    }
+  }
+}
