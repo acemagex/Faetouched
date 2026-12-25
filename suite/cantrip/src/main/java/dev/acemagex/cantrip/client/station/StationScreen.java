@@ -138,11 +138,11 @@ public final class StationScreen {
         pen.line(Component.translatable("cantrip.station.bench"), 30, 20, 68, Pen.WHITE);
         if (bench.isPresent()) {
             if (bench.get().yours()) pen.line(Component.translatable("cantrip.station.yours"), 30, 28, 68, Pen.GOOD);
-            else pen.button(Component.translatable("cantrip.station.attune"), 48, 25, 50, 11, false, () -> ask(Act.ATTUNE, Optional.empty()));
+            else pen.button(Component.translatable("cantrip.station.attune"), 30, 28, 50, 11, false, () -> ask(Act.ATTUNE, Optional.empty()));
         }
         pen.line(Component.translatable("cantrip.station.compare"), 30, 41, 68, Pen.WHITE);
         if (compare.filter(StationView.Staff::yours).isPresent()) pen.line(Component.translatable("cantrip.station.yours"), 30, 49, 30, Pen.GOOD);
-        if (bench.isPresent() || compare.isPresent()) pen.button(Component.translatable("cantrip.station.trade"), 64, 47, 34, 11, false, () -> ask(Act.TRADE, Optional.empty()));
+        if (compare.isPresent()) pen.button(Component.translatable("cantrip.station.trade"), 64, 47, 34, 11, false, () -> ask(Act.TRADE, Optional.empty()));
         pen.box(9, 62, 88, 1, 0xFF454C58);
         pen.done();
     }
@@ -186,9 +186,7 @@ public final class StationScreen {
 
     private void faces(final Pen pen, final Optional<StationView.Staff> bench, final Optional<StationView.Staff> compare, final Optional<StationView.Considered> considered) {
         pen.line(Component.translatable("cantrip.station.faces"), 108, 9, 30, Pen.HEAD);
-        if (bench.isEmpty()) {
-            pen.wrap(Component.translatable("cantrip.station.put_staff"), 130, 70, 120, Pen.DIM);
-        } else pen.line(parts(bench.get()), 138, 9, 122, Pen.DIM);
+        if (bench.isPresent()) pen.line(parts(bench.get()), 138, 9, 122, Pen.DIM);
         for (int i = 0; i < Loadout.FACES; i++) {
             final int y = Stations.FACES_Y + Stations.FACE_HEIGHT * i;
             if (pen.over(Stations.FACES_X, y, 154, 31)) {
@@ -199,6 +197,8 @@ public final class StationScreen {
             pen.box(Stations.FACES_X + (face == i ? 1 : 0), y + (face == i ? 1 : 0), face == i ? 152 : 154, face == i ? 29 : 31, face == i ? 0xFF353C48 : 0xFF2C323C);
         }
         pen.done();
+        // Over the four boxes, so after them.
+        if (bench.isEmpty()) pen.wrap(Component.translatable("cantrip.station.put_staff"), 130, 70, 120, Pen.DIM);
         for (int i = 0; i < Loadout.FACES; i++) {
             final int y = Stations.FACES_Y + Stations.FACE_HEIGHT * i;
             pen.line(Integer.toString(i + 1), Stations.FACES_X + 2, y + 12, Pen.DIM);
