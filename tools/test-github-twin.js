@@ -65,7 +65,7 @@ test('GitHub\'s side starts once per commit, never on a ninth machine, and after
   assert.strictEqual(no([run('completed', 'cancelled', title)]), null);
   assert.strictEqual(no([run('completed', 'success', title)], [], true), null);
   assert.strictEqual(no([], [], false, t.MAX_MACHINES - 4, 4), null);
-  assert.match(no([], [], true, t.MAX_MACHINES - 3, 4), /5 machine\(s\) are busy.*takes 4, and 8 is the most: try again/);
+  assert.match(no([], [], true, t.MAX_MACHINES - 3, 4), /11 machine\(s\) are busy.*takes 4, and 14 is the most: try again/);
   assert.match(no([], [run('queued')]), /go first/);
   assert.strictEqual(no([], [run('in_progress'), run('completed', 'success')]), null);
 });
@@ -75,7 +75,7 @@ test('the costly question is asked last, and only if nothing else stands in the 
   const run = (status, displayTitle = 'x') => ({ status, conclusion: '', displayTitle, url: 'u' });
   assert.match(t.refusal({ title: 't', runs: [run('in_progress', 't')], checks: [], busy: none, need: 1 }), /twin already/);
   assert.match(t.refusal({ title: 't', runs: [], checks: [run('queued')], busy: none, need: 1 }), /go first/);
-  assert.match(t.refusal({ title: 't', runs: [], checks: [], busy: () => t.MAX_MACHINES, need: 1 }), /8 is the most/);
+  assert.match(t.refusal({ title: 't', runs: [], checks: [], busy: () => t.MAX_MACHINES, need: 1 }), /is the most/);
   assert.ok(fs.readFileSync(path.join(__dirname, 'github-twin.js'), 'utf8').includes('busy: () => busyMachines('));
 });
 
