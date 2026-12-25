@@ -37,7 +37,7 @@ public record VesselFluids(VesselEntity here, @Nullable ServerPlayer by) impleme
 
     @Override
     public boolean isFluidValid(final int tank, final FluidStack stack) {
-        return here.wants(stack);
+        return (by != null || here.machines()) && here.wants(stack);
     }
 
     @Override

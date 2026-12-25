@@ -3,7 +3,7 @@ title: Hand and Hearth (Planned Phase 3b/4 Mod)
 summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.
 kind: proposal
 status: draft
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -34,6 +34,7 @@ relates_to:
 Blocks use non-ticking block entities settled on chunk load or player/hopper interaction (proven registerable from KubeJS `createCustom` in Phase 0 spike `C1`), declaring geometry/IDs at startup while reloading stages, rates, and rules cleanly:
 
 - **Event-stepping unloaded simulation (built):** the core steps from event to event across elapsed time, with **doses accumulated inside windows** (`too little`, `right`, `too much`) and many timers on one shared pool ([the core](../../../suite/handandhearth/docs/core.md)).
+- **Hands alone, where a file says so (built):** `"machines": false` in a [station file](../../../suite/handandhearth/docs/data-formats.md) shuts out hoppers, pipes and deployers. The author's "Only stock" for the first machines (2026-12-24) is then a pack's data: a station whose work is a finished thing gets that line.
 - **Gas-coupled site modes (built against [Effluvia](effluvia.md)):**
   - `settled`: pure elapsed-time catch-up for sky/time/dry processes (seasoning stacks, sealed cementation).
   - `live`: asks for a Heddle [chunk hold](../../../suite/heddle/docs/chunk-holds.md) while running so live gas flow/venting simulates continuously (flax retting emitting `bog_miasma`, fae clams feeding on gas).

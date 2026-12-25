@@ -3,7 +3,7 @@ title: "Hand and Hearth Stacks: Layers Laid & Lifted by Hand"
 summary: "The layered stack: racks and heaps of up to eight layers, what a click and a machine may do, what a half-worked piece keeps, and how to add one."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/stack/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/api/Stacks.java
@@ -53,6 +53,8 @@ A stack offers NeoForge's item handler on every side: eight slots of one thing, 
 - **Out:** only a finished top layer. A half-worked piece is never handed over, and a stack that takes a tool hands over nothing.
 - **In parts:** a layer that gives three things may be taken one by one. What is left lies there as a layer with no work, and a hand lifts it as it is. A stage with a `then` gives all or nothing, because its layer starts over.
 - **Asked every tick,** a stack that had nothing ready says so for 20 ticks without looking again. What a machine is offered is the very thing it is then handed.
+
+Where the [station file](data-formats.md) says `"machines": false` none of this moves anything, and no machine begins a heap.
 
 `Stacks.pile` lays things down for a machine with nothing behind it to take them, and begins a heap if need be, but not in snow more than one layer deep.
 
