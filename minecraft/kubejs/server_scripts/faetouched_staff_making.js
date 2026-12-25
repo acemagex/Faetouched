@@ -30,8 +30,6 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
   var SmVec = Java.loadClass('net.minecraft.world.phys.Vec3')
   var SM_BEGUN = {}                             // a player's UUID, the tick they last used the tool on a log
   var SM_TABLE = 'faetouched:cantrip_tracing_table'
-  var SM_CUT = SmLocation.parse('faetouched:s1') // what the study teaches (stint/sequence/staff/study.json)
-  var SmItems = Java.loadClass('dev.acemagex.cantrip.staff.CantripItems') // no part of Cantrip's api: test C3 tells when it moves
   var SM_LAID = {}                              // a tracing table's place, when the stint began whose staff is shown there
   var SM_LAID_TAG = 'faetouched_staff_making'
   // What a finished step says and sounds like, by its sequence. The study's word is Cantrip's own.
@@ -110,7 +108,7 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
     level.getServer().runCommandSilent('execute in ' + dimension + ' run summon minecraft:item_display ' + (pos.x + 0.5) + ' ' + (pos.y + 1.7) + ' ' + (pos.z + 0.5)
       + ' {Tags:["' + SM_LAID_TAG + '"],billboard:"vertical",item_display:"fixed",item:' + record.inputs().get(0).save(level.registryAccess())
       + ',transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]}}')
-    // An earlier "carry only the staff" would stay over the hotbar while the line is followed.
+    // An earlier refusal would stay over the hotbar while the line is followed.
     player.displayClientMessage(Text.of(''), true)
     smTell(player, level, pos, 'follow')
   }
@@ -120,11 +118,11 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
     var m = /^[^|]*\|([^|]+)\|b:(-?\d+),(-?\d+),(-?\d+)$/.exec(String(key))
     return m == null ? null : { dimension: m[1], x: Number(m[2]), y: Number(m[3]), z: Number(m[4]) }
   }
-  // The first press at a station only begins, the second one draws. A study that refuses has begun too, so it is asked for whom.
+  // The first press at a station only begins, the second one draws. A study that refuses has not begun, so nobody is told to draw.
   StintEvents.begun(function (e) {
     var at = smPlace(e.target)
     if (at == null || e.player == null || String(e.record.file) != 'faetouched:staff/study') return
-    if (!SmItems.CASTER.get(e.player).known().contains(SM_CUT)) smTell(e.player, e.player.level, new SmBlockPos(at.x, at.y, at.z), 'follow')
+    smTell(e.player, e.player.level, new SmBlockPos(at.x, at.y, at.z), 'follow')
   })
   StintEvents.completed(function (e) {
     var done = SM_DONE[String(e.record.sequence)]
@@ -220,22 +218,6 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
     e.cancel()
   })
   ItemEvents.rightClicked(function (e) { if (String(e.hand) != 'MAIN_HAND' && smJustBegan(e.entity)) e.cancel() })
-
-  // Stint takes a step's input from the first stack that fits, not from the hand: with two staves on a player, the other one could
-  // be given the glyph, for good. Until it takes the held one, the table wants one staff only.
-  HeddleEvents.registerTypes(function (event) {
-    event.condition('faetouched:carries_one', function (ctx, settings) {
-      var player = ctx.actor().orElse(null)
-      if (player == null) return false
-      var n = 0
-      var inv = player.getInventory()
-      for (var i = 0; i < inv.getContainerSize(); i++) {
-        var stack = inv.getItem(i)
-        if (String(stack.id) == String(settings.item)) n += Number(stack.getCount())
-      }
-      return n == 1
-    })
-  })
 
   ServerEvents.recipes(function (e) {
     e.shapeless(SM_TOOL, ['minecraft:iron_ingot', 'minecraft:flint', 'minecraft:stick']).id('faetouched:staff_making/carving_tool')
