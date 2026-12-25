@@ -24,10 +24,11 @@
       "description": "The stations it runs on."
     },
     "takes": {
-      "type": "string",
-      "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
-      "not": { "const": "minecraft:air" },
-      "description": "What a hand lays down to start it: an item, or # and a tag. Without it, it starts by itself in every empty slot."
+      "oneOf": [
+        { "$ref": "#/$defs/what" },
+        { "$ref": "#/$defs/batch" }
+      ],
+      "description": "What a hand lays down to start it: an item, or # and a tag; at a vessel a batch. Without it, it starts by itself in every empty slot."
     },
     "away": {
       "oneOf": [
@@ -51,6 +52,64 @@
     }
   },
   "$defs": {
+    "what": {
+      "type": "string",
+      "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "not": { "const": "minecraft:air" }
+    },
+    "batch": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["item"],
+            "additionalProperties": false,
+            "properties": {
+              "item": { "$ref": "#/$defs/what" },
+              "count": { "$ref": "#/$defs/count" }
+            }
+          },
+          "description": "Its things, once over. No two alike (checked at load)."
+        },
+        "fluid": {
+          "type": "object",
+          "required": ["fluid", "amount"],
+          "additionalProperties": false,
+          "properties": {
+            "fluid": { "type": "string", "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+            "amount": { "$ref": "#/$defs/poured" }
+          },
+          "description": "Its fluid, once over: an ID, or # and a tag."
+        },
+        "most": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "default": 1,
+          "description": "How many times over it may be in the vessel, which has to hold that much of it (checked at load)."
+        }
+      },
+      "description": "All that a vessel holds, together: items, a fluid or both (one of them is checked at load)."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64,
+      "default": 1,
+      "description": "How many of it."
+    },
+    "poured": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000,
+      "description": "How much of it, in thousandths of a bucket."
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
@@ -112,6 +171,15 @@
           "enum": ["too_little", "right", "too_much"],
           "description": "As what its block shows it, however its doses stand: too_much for a stage in which it is spoilt. Default: as it stands."
         },
+        "look": {
+          "$ref": "#/$defs/look",
+          "description": "What is drawn in its place during this stage. Default: the thing a hand would get."
+        },
+        "colour": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "What a vessel's contents are drawn in during this stage. Default: the station's colour, or the fluid's own."
+        },
         "lift": {
           "type": "object",
           "additionalProperties": false,
@@ -123,6 +191,18 @@
           "description": "What a hand gets, by how the stage stands. Where nothing is said it is the half-worked piece, or nothing for a process that starts by itself."
         }
       }
+    },
+    "look": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "item": { "type": "object", "required": ["id"], "properties": { "id": { "$ref": "#/$defs/id" } } },
+        "block": { "type": "object", "required": ["Name"], "properties": { "Name": { "$ref": "#/$defs/id" }, "Properties": { "type": "object" } } },
+        "model": { "type": "string", "pattern": "^[a-z0-9_.-]+:heddle_prop/[a-z0-9_./-]+$" }
+      },
+      "description": "Heddle's prop model: exactly one of an item (vanilla's single-item form), a block state, or a model of a mod's own under models/heddle_prop/."
     },
     "dose": {
       "type": "object",
@@ -201,6 +281,42 @@
             "run": {
               "type": ["object", "array"],
               "description": "What Heddle does with the item: any outcome."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "gives": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": ["item"],
+                "additionalProperties": false,
+                "properties": {
+                  "item": { "$ref": "#/$defs/id", "not": { "const": "minecraft:air" } },
+                  "count": { "$ref": "#/$defs/count" }
+                }
+              },
+              "description": "The things a batch gives, once over."
+            },
+            "fluid": {
+              "type": "object",
+              "required": ["fluid", "amount"],
+              "additionalProperties": false,
+              "properties": {
+                "fluid": { "$ref": "#/$defs/id" },
+                "amount": { "$ref": "#/$defs/poured" }
+              },
+              "description": "The fluid a batch gives, once over."
+            },
+            "run": {
+              "type": ["object", "array"],
+              "description": "What Heddle does with all of it: any outcome."
             }
           }
         }
