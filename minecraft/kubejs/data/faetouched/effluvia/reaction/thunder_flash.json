@@ -16,5 +16,8 @@
     "max_power": 1.2,
     "fire": false,
     "breaks_blocks": false
+  },
+  "rig": {
+    "expect": "the firedamp should flash now and then (2% a check) and leave carbon dioxide; under a glass roof, or in dry weather, it should not"
   }
 }

@@ -12,7 +12,7 @@ Canonical home for Faetouched's metals, ores, coal-less overworld rules, Lode/St
 
 | Doc | Kind | Status | Read when you need... |
 |---|---|---|---|
-| [Metals, Ores & Live Veins](metals-and-ores.md) | spec | active | Live 15-metal / 13-ore B-017 slice, 105 recipes, coal-less overworld, 151-biome worldgen, Lode/Stint tin veins + Qualia (`cut`, `richness`, `vein_memory`), dowsing rod, deprecated loose tin ore, and KubeJS 7 traps |
+| [Metals, Ores & Live Veins](metals-and-ores.md) | spec | active | Live 15-metal / 13-ore B-017 slice, 112 recipes, coal-less overworld, 151-biome worldgen, Lode/Stint tin veins + Qualia (`cut`, `richness`, `vein_memory`), dowsing rod, deprecated loose tin ore, and KubeJS 7 traps |
 | [Backbone Chains & Catalogue](chains-and-catalogue.md) | proposal | draft | Cold-iron folklore spine, 7-step tool ladder, 8 backbone chains, 184-entry catalogue summary, dropped Ore Growth note, Create Heat JS tiers, and open rework questions |
 
 ## Settled Material Invariants
