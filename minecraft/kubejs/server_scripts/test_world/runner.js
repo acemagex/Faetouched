@@ -626,9 +626,11 @@ ServerEvents.tick(function (e) {
     var due = TW_RUN.tasks.filter(function (k) { return k.at <= now })
     if (due.length) {
       var run = TW_RUN
-      run.tasks = run.tasks.filter(function (k) { return k.at > now })
+      // A task leaves the list only as it runs. An error thrown while Rhino converts an argument passes every catch and ends this
+      // handler: the tasks after it then come a tick later, where they were lost before (C2 waited for ever after a fault in C3).
       due.forEach(function (k) {
         if (TW_RUN !== run) return
+        run.tasks.splice(run.tasks.indexOf(k), 1)
         if (k.entry != null && k.entry.status != 'running') return
         try { k.fn() } catch (err) { if (k.entry != null) twFinish(server, run, k.entry, 'error', String(err)) }
       })

@@ -4,8 +4,8 @@
   "updated": "2026-12-25",
   "counts": {
     "light": 35,
-    "test": 129,
-    "full": 120
+    "test": 134,
+    "full": 121
   },
   "mods": {
     "addonslib": {
@@ -472,6 +472,14 @@
       "integrates": [],
       "reason": "`test`: adds 684 items, 1 block, no recipe types."
     },
+    "cotter": {
+      "title": "Cotter",
+      "tier": "full",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`full`: stands between Create and the suite (gas at open pipe ends, grades through machines); adds no blocks or items of its own."
+    },
     "craftingtweaks": {
       "title": "Crafting Tweaks",
       "tier": "full",
@@ -845,6 +853,12 @@
       ],
       "reason": "`full`: adds no blocks, items, fluids or entities."
     },
+    "effluvia": {
+      "title": "Effluvia",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: the engine of the pack's gases, which the pack's own scripts need."
+    },
     "effortlessbuilding": {
       "title": "Effortless Building",
       "tier": "test",
@@ -1129,6 +1143,12 @@
       ],
       "reason": "`test`: tools of parts that wear and are mended by hand, from the pack's own data files."
     },
+    "handandhearth": {
+      "title": "Hand and Hearth",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: stations worked by hand, blocks of our own."
+    },
     "hangglider": {
       "title": "Hang Glider",
       "tier": "test",
@@ -1150,6 +1170,12 @@
         "kubejs"
       ],
       "reason": "`light`: suite foundation required by light-tier suite mods."
+    },
+    "helve": {
+      "title": "Helve",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: a library that Trellis and Hand and Hearth require."
     },
     "highlight": {
       "title": "Highlight",
@@ -1665,6 +1691,14 @@
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, social, utility)."
     },
+    "nock": {
+      "title": "Nock",
+      "tier": "test",
+      "integrates": [
+        "stint"
+      ],
+      "reason": "`test`: bows and arrows made by hand, items and a block of our own."
+    },
     "ohthetreesyoullgrow": {
       "title": "Oh The Trees You'll Grow",
       "tier": "test",
@@ -1727,6 +1761,15 @@
       "tier": "full",
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "pollard": {
+      "title": "Pollard",
+      "tier": "test",
+      "integrates": [
+        "stint",
+        "dynamictrees"
+      ],
+      "reason": "`test`: felling Dynamic Trees by hand; hooks into how trees are drawn."
     },
     "polymorph": {
       "title": "Polymorph",

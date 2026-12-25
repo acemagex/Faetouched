@@ -8,6 +8,7 @@ relates_to:
   - reference/research/2026-12-23-performance-profile.md
   - reference/research/2026-12-24-spark-and-thread-ranks.md
   - reference/research/2026-12-25-frame-limit-and-vsync.md
+  - reference/research/2026-12-25-java-memory-measured.md
   - knowledge/lessons/measuring.md
 ---
 
@@ -23,7 +24,7 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 | The whole game stops, 100 times a second, and each stop lasts until every running thread has got a processor | Everywhere. 1 to 2% of the time on a quiet computer. On a completely full one the game stands still, and without it the game goes on. In between it costs the world, not the picture: ticks 1.5 to 3 times as long | spark's background profiler (`config/spark/config.json`). Off in this pack |
 | The server thread gets no processor | New land, long ticks | Everything that runs at once, world generation first. ModernFix's low rank for the thread made the average tick two to six times as long on a busy computer. Off in this pack |
 | Code on the server thread waits for land that isn't made yet | New land, ticks of up to 5 seconds | Zombie Awareness, Alex's Caves, redstone and liquids at the edge of new land. Our gas script did it most (up to 12 seconds) until pull request 161 |
-| A map region is written on the drawing thread | Now and then while exploring, 50 to 250 ms | JourneyMap |
+| A map region is written on the drawing thread | About once a minute while exploring, 50 to 250 ms | JourneyMap |
 | Minecraft looks for a place for a new Nether portal | The first way through, one tick | Minecraft |
 
 **The common ground is a full computer.** World generation takes every processor it finds. Whatever then waits for a thread of low priority stands still. New land on a busy computer has some ten times the hitches of the same land once it is made.
@@ -32,10 +33,12 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 
 **A steady small stutter is something else.** With the game's own limit of 60 and vsync at once, 11 to 22% of the pictures leave the game too early or too late; with vsync alone 1 to 3% ([measured](../../reference/research/2026-12-25-frame-limit-and-vsync.md)). No count of hitches shows it: a missed refresh takes about 33 ms. Whether it is the stutter seen in play is for the author to test.
 
+**Java's memory clearing is most of the rest of it.** G1 stops the game about twice a second over new land, for 15 to 20 ms each, and nearly every stop costs a refresh at 60 Hz. The option `-XX:MaxTenuringThreshold=1` halves the usual stop, and a later start of the background rounds takes away most of the long ones (11 to 2 a minute); ZGC hardly stops the game but ran out of memory here ([measured](../../reference/research/2026-12-25-java-memory-measured.md)).
+
 ## Not to Blame
 
 - The graphics card and the drawing itself: both have most of each frame to spare without shaders.
-- Java's memory clearing, for the long hitches: 4 of 3,371 pauses took over 50 ms. Its usual 16 ms may be felt as unevenness.
+- Java's memory clearing, for the long hitches: 4 of 3,371 pauses took over 50 ms. For the small stutter it is the main cause, see above.
 - Immersive Portals, on entering the Nether on a quiet computer (one pair of runs).
 
 ## Rules for Mods and Scripts of This Pack

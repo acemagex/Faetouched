@@ -41,4 +41,4 @@ Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`
 
 ## 4. Built-In Test Slice Switch
 
-Passing `-Dcantrip.test=true` loads Cantrip's built-in placeholder datapack (`data/cantrip_test/`) containing spells `S1`–`S8`, glyphs `L1`–`L6`, frames `F1`–`F2`, woods `W1`–`W2`, enchantments `N1`–`N3`, curios, and test enemies `E1`–`E4`. A second one, `cantrip_rows/`, holds what only the server's rows need. Without the switch, Cantrip loads only pack-supplied data.
+Passing `-Dcantrip.test=true` loads Cantrip's built-in placeholder datapack (`data/cantrip_test/`) containing spells `S1`–`S9`, glyphs `L1`–`L6`, frames `F1`–`F2`, woods `W1`–`W2`, enchantments `N1`–`N3`, curios, and test enemies `E1`–`E4`. A second one, `cantrip_rows/`, holds what only the server's rows need. Without the switch, Cantrip loads only pack-supplied data.

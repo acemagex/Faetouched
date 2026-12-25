@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes: Worldgen, Unium & C2ME Patches"
-summary: "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, dormant C2ME OpenCL translators, and 3 parked worldgen fixes."
+summary: "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, dormant C2ME OpenCL translators, and 2 parked worldgen fixes."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/c2me/**
   - fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/**
@@ -16,7 +16,7 @@ depends_on:
 
 # Worldgen, Unium & C2ME Fixes
 
-Covers the 3 active worldgen/preview fixes, 1 dormant OpenCL fix, and 3 parked fixes kept in `fixes/src/` outside `Fixes.ALL`.
+Covers the 3 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked fixes kept in `fixes/src/` outside `Fixes.ALL`. How Lithostitched's biome lookup asks for less memory is in [less-memory.md](less-memory.md).
 
 ## Active Fixes
 
@@ -63,11 +63,10 @@ Covers the 3 active worldgen/preview fixes, 1 dormant OpenCL fix, and 3 parked f
 
 ## Parked Fixes (Kept in `fixes/src/`, Excluded from `Fixes.ALL`)
 
-None of the three parked fixes is listed in `Fixes.ALL` or applied at runtime. Re-enabling any of them requires adding it back to `Fixes.ALL` and verifying against current target versions.
+Neither of the two parked fixes is listed in `Fixes.ALL` or applied at runtime. Re-enabling one requires adding it back to `Fixes.ALL` and verifying against current target versions.
 
 | Fix ID | Targets | Reason Parked |
 |---|---|---|
-| `litho_density_memo` | `lithostitched 1.8.1` | Replaces per-lookup `HashMap<DensityFunction, Double>` with identity-lookup `IdentityMemo`. Exact (`762.5M` verify checks, `0` mismatches), but gave no measurable gain on top of `litho_parameter_order` (author call, 2026-12-16). |
 | `litho_cellular_cells` | `lithostitched 1.8.1` | Lock-free 4,096-entry cache of `CellularDensityFunction` cell points. Exact (`55.2M` verify checks, `1.4M` unit samples, `0` mismatches), but gave no measurable gain on top of `litho_parameter_order` (author call, 2026-12-16). |
 | `surface_stored_biomes` | `minecraft 1.21.1`, `lithostitched 1.8.1`, `biomeswevegone 2.6.3` (pack now on `2.6.4`) | Answers surface-step biome lookups from stored chunk biomes. **Not exact** in verify mode (`14` mismatches in `144,097` lookups: stored biome can differ from biome source). Status note in `prototypes/unium-bench/B-111-RESUME.md`. |
 

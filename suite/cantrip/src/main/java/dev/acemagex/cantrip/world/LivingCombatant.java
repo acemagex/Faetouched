@@ -72,6 +72,11 @@ record LivingCombatant(LivingEntity entity, World world) implements Combatant {
         return entity.position();
     }
 
+    @Override
+    public Vec3 middle() {
+        return Aim.middle(entity);
+    }
+
     /**
      * The game's own hurt: the element's damage type, the caster as the cause, nothing as what struck [contract 2.4 step 7].
      * Where a creature refuses it as a whole and the hit met a part of it, the part is tried: some answer only for their

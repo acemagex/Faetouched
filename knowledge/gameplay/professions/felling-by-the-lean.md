@@ -118,7 +118,7 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 
 ## Smallest Version First
 
-**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**: all [built](../../../suite/pollard/docs/index.md). No client has shown the tilt yet.
+**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**: all [built](../../../suite/pollard/docs/index.md). Test clients have shown all four; no player has tried them yet.
 
 ## Tests Without the Author
 

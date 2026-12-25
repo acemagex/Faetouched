@@ -16,7 +16,7 @@
     },
     "deliver": {
       "$ref": "pieces.schema.json#/$defs/loneCall",
-      "description": "The delivery: a chain, a zone, a burst.",
+      "description": "The delivery: a chain, a zone, a pool, a burst.",
       "properties": {
         "piece": {
           "not": {
@@ -40,14 +40,14 @@
               "modify_hit",
               "cantrip:modify_hit"
             ],
-            "description": "It must be a delivery: a chain, a zone, a burst."
+            "description": "It must be a delivery: a chain, a zone, a pool, a burst."
           }
         }
       }
     },
     "results": {
       "type": "string",
-      "description": "The child list worn results go into: on_hit for a chain, each_pulse for a zone."
+      "description": "The child list worn results go into: on_hit for a chain, each_pulse for a zone or a pool."
     }
   }
 }
