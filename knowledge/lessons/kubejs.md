@@ -3,7 +3,7 @@ title: "Lessons: KubeJS 7 & Rhino"
 summary: "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-25
 covers:
   - "minecraft/kubejs/**"
   - "prototypes/**/kubejs/**"
@@ -43,3 +43,5 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - Rhino scripts can't call `getClass()` on a Java object ("Cannot find function getClass", E1 in game), and the headless tool still says its commands ran: read the `[testworld]` line, not only the PASS rows. To ask for a class use `obj instanceof Java.loadClass(...)`. (2026-12-22)
 - `level.hasChunkAt`, `level.isLoaded(pos)` and `getChunkSource().hasChunk` are true on the server as soon as a chunk is asked for, even while it still generates; `getChunkAt`, `getChunk` and `getBlockState` then stop the server until it is done. The gas fan scan did this every 100 ticks and held the server for up to 8 s over new land. In anything that runs by itself use `level.getChunkSource().getChunkNow(cx, cz)`: the finished chunk or null, never a wait. A test stand-in needs that third state too: the gas simulation shared the wrong belief and passed. (2026-12-23)
 - In 1.21 a loot table entry of type `minecraft:loot_table` names its table in `value`; with the old `name` the whole table fails to load ("Couldn't parse element ... loot_table") and its block drops nothing. Beautify 2.0.2 ships 11 such tables (9 trellises, the hanging pot, the lamp jar); mended copies are in `minecraft/kubejs/data/beautify/loot_table/blocks/`, checked by `tools/test-loot-tables.js`. Delete them when Beautify mends its own. (2026-12-23)
+- Client scripts load inside KubeJS's own constructor, before any mod's item is registered, so `Item.exists` at the top of one is always false for a mod's item, and what it guards never registers: ask inside the event's handler. (a reviewer, read in KubeJS 2101.7.2, 2026-12-25)
+- Rhino gives every array and every collection parameter the same weight, so `new ClientboundRemoveEntitiesPacket(x)` (an `IntList` or `int...`) is "ambiguous" whatever `x` is: name the constructor, `new (TheClass['(int[])'])([id])`. Stand-ins in Node hide this, and a `catch` with a fallback hides it in the game: run such a call on the real Rhino jar beside the merged Minecraft jar. (2026-12-25)
