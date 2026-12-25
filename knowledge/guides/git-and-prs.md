@@ -94,6 +94,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - It never touches a session's worktree or local branch. The report names each session that must run `git pull --ff-only` before more work on its branch. It knows a session's branch by its name or its upstream; a worktree at the same commit under another name is only pointed out.
 - **Start a branch on top of an open pull request's branch with `--no-track`** (`git worktree add --no-track -b <new> <folder> origin/<its branch>`). Without it git gives the new branch that upstream, its work counts as unpushed work on the pull request below, and that one is set aside. `git branch --unset-upstream <new>` mends it.
 - **Reasons are whole:** a refused commit shows everything the hook said, and each line starts with `Set aside: <number>`, so a filter on that keeps them all.
+- If the account's GitHub requests for the hour are used up, it says so, waits until the reset (up to an hour) and goes on; that time doesn't count as waiting for checks. It keeps its lock, and another run is told why ([the limit](testing/where-jobs-run.md)).
 - Exit code: 0 all merged, 1 some were not, 2 refused to start. Fix the cause of a set-aside pull request and give its number again. Test: `node tools/test-merge-train.js`.
 
 ## KubeJS Linter
