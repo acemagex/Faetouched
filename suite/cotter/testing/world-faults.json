@@ -1,0 +1,294 @@
+{
+  "commands": "world.json",
+  "jvmProps": ["heddle.test=true"],
+  "faults": [
+    {
+      "name": "Create asks and is told nothing",
+      "key": "cotter/create-asks-cotter",
+      "row": "cotter-asked",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java",
+      "from": "? this : null",
+      "to": "? null : null"
+    },
+    {
+      "name": "gas runs out and nobody counts it",
+      "key": "cotter/create-asks-cotter",
+      "row": "cotter-asked",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java",
+      "from": "if (level instanceof ServerLevel server) PipeEnds.add(server, outlet(area), fluid);",
+      "to": ""
+    },
+    {
+      "name": "gas comes out in the middle of Create's area",
+      "key": "cotter/create-asks-cotter",
+      "row": "cotter-asked",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java",
+      "from": "area.maxY - 0.5",
+      "to": "(area.minY + area.maxY) / 2"
+    },
+    {
+      "name": "a fluid with a block counts as gas",
+      "key": "cotter/blocks-stay-creates",
+      "row": "cotter-solid",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/GasOutlet.java",
+      "from": " && fluid.defaultFluidState().createLegacyBlock().isAir()",
+      "to": ""
+    },
+    {
+      "name": "no settings file is ever read",
+      "key": "cotter/a-packs-file-counts",
+      "row": "cotter-layer",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/Cotter.java",
+      "from": "e.addListener(new PipeRules.Loader())",
+      "to": "{ }"
+    },
+    {
+      "name": "the layer of the file is not looked at",
+      "key": "cotter_pipe_ends.layer",
+      "row": "cotter-layer",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "final int layer = PipeRules.now().layer();",
+      "to": "final int layer = 1;"
+    },
+    {
+      "name": "any amount may wait",
+      "key": "cotter_pipe_ends.waits",
+      "row": "cotter-waits",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "rules.layer(), rules.most()",
+      "to": "rules.layer(), Integer.MAX_VALUE"
+    },
+    {
+      "name": "gas that found no room is not offered again",
+      "key": "cotter_pipe_ends.waits",
+      "row": "cotter-waits",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "if (after == 0) it.remove();",
+      "to": "it.remove();"
+    },
+    {
+      "name": "a gas forgets its data at the pipe end",
+      "key": "cotter/grades-stay-apart",
+      "row": "cotter-grades",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "return new Gas(stack.copyWithAmount(1));",
+      "to": "return new Gas(new FluidStack(stack.getFluid(), 1));"
+    },
+    {
+      "name": "the world is not told that gas came to wait",
+      "key": "cotter/saved-with-the-world",
+      "row": "cotter-saved",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "here.setDirty();",
+      "to": ""
+    },
+    {
+      "name": "every end is saved at the same place",
+      "key": "cotter/saved-with-the-world",
+      "row": "cotter-saved",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "end.putLong(\"at\", at.asLong());",
+      "to": "end.putLong(\"at\", 0L);"
+    },
+    {
+      "name": "Heddle's medium is asked and does nothing",
+      "key": "cotter/given-to-heddle",
+      "row": "cotter-heddle",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "IFluidHandler.FluidAction.EXECUTE).accepted()",
+      "to": "IFluidHandler.FluidAction.EXECUTE).accepted() * 0"
+    },
+    {
+      "name": "the gas engine is only asked what it would take",
+      "key": "cotter/given-to-heddle",
+      "row": "cotter-heddle",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/pipe/PipeEnds.java",
+      "from": "IFluidHandler.FluidAction.EXECUTE)",
+      "to": "IFluidHandler.FluidAction.SIMULATE)"
+    },
+    {
+      "name": "a machine tells nobody of a stack",
+      "key": "cotter/whole-stacks-post",
+      "row": "cotter-washed",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/patch/RecipeApplierPatch.java",
+      "from": "Machines.applied(results, level, in, recipe)",
+      "to": "results"
+    },
+    {
+      "name": "a machine gives its results as they were",
+      "key": "cotter/whole-stacks-post",
+      "row": "cotter-washed",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Machines.java",
+      "from": ".<List<ItemStack>>map(r -> new ArrayList<>(r.items()))",
+      "to": ".<List<ItemStack>>map(r -> results)"
+    },
+    {
+      "name": "a furnace's recipe has one ID everywhere",
+      "key": "cotter/machines-have-their-own-id",
+      "row": "cotter-furnace",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/RecipeIds.java",
+      "from": "h.value() instanceof ProcessingRecipe<?, ?> ? h.id()",
+      "to": "h.value() instanceof Recipe<?> ? h.id()"
+    },
+    {
+      "name": "a listener that throws stops the machine",
+      "key": "cotter/a-listener-may-throw",
+      "row": "cotter-threw",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Notices.java",
+      "from": "if (THREW.add(process)) LOG.error(",
+      "to": "if (process != null) throw ex;\n            if (THREW.add(process)) LOG.error("
+    },
+    {
+      "name": "nobody hears of a deployer's item",
+      "key": "cotter/a-deployers-item-goes-in",
+      "row": "cotter-deployer",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/patch/BeltDeployerPatch.java",
+      "from": "Machines.holds(deployer, recipe);",
+      "to": ""
+    },
+    {
+      "name": "what a deployer keeps is told as used up",
+      "key": "cotter/a-deployers-item-goes-in",
+      "row": "cotter-deployer",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Machines.java",
+      "from": "if (!keeps && !held.isEmpty()",
+      "to": "if (!held.isEmpty()"
+    },
+    {
+      "name": "what a deployer wears is told as used up",
+      "key": "cotter/a-deployers-item-goes-in",
+      "row": "cotter-deployer",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Machines.java",
+      "from": " && held.getMaxDamage() == 0",
+      "to": ""
+    },
+    {
+      "name": "a deployer's item goes into what comes after",
+      "key": "cotter/a-deployers-item-goes-in",
+      "row": "cotter-deployer",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/patch/BeltDeployerPatch.java",
+      "from": "Machines.done();",
+      "to": ""
+    },
+    {
+      "name": "nobody hears of a spout",
+      "key": "cotter/a-spouts-fluid-goes-in",
+      "row": "cotter-spout",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/patch/FillingBySpoutPatch.java",
+      "from": "Machines.filled(create.call(recipe, random), level, in, recipe)",
+      "to": "create.call(recipe, random)"
+    },
+    {
+      "name": "a spout tells of its whole tank",
+      "key": "cotter/a-spouts-fluid-goes-in",
+      "row": "cotter-spout",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Machines.java",
+      "from": "fluid.copyWithAmount(amount)",
+      "to": "fluid.copy()"
+    },
+    {
+      "name": "nobody hears of an assembly",
+      "key": "cotter/an-assembly-speaks-once",
+      "row": "cotter-assembly",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/patch/SequencedAssemblyPatch.java",
+      "from": "Machines.step(result, level, in, assembly)",
+      "to": "result"
+    },
+    {
+      "name": "an assembly forgets its first steps",
+      "key": "cotter/an-assembly-speaks-once",
+      "row": "cotter-assembly",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Machines.java",
+      "from": "(before == null ? WentIn.item(one) : before)",
+      "to": "WentIn.item(one)"
+    },
+    {
+      "name": "the item between two steps shows no grade",
+      "key": "cotter/an-assembly-speaks-once",
+      "row": "cotter-assembly",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Machines.java",
+      "from": "keep(kept.value(), in, out);",
+      "to": "keep(kept.value(), out, out);"
+    },
+    {
+      "name": "nobody hears of a basin",
+      "key": "cotter/a-basin-speaks-once",
+      "row": "cotter-basin",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/patch/BasinRecipePatch.java",
+      "from": "Basins.before(basin, recipe, items, fluids, simulate, alone)",
+      "to": "Basins.Takes.AS_CREATE_SAYS"
+    },
+    {
+      "name": "a look at a recipe tells of a run",
+      "key": "cotter/a-basin-speaks-once",
+      "row": "cotter-basin",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "if (alone && kept == null) return perhaps(basin, items, fluids) ? Takes.PERHAPS : Takes.AS_CREATE_SAYS;\n",
+      "to": "if (alone && kept == null) return before(basin, recipe, items, fluids, true, false);\n"
+    },
+    {
+      "name": "two results are given one place",
+      "key": "cotter/results-fit-together",
+      "row": "cotter-room",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "? Takes.AS_CREATE_SAYS : Takes.NO;",
+      "to": "? Takes.AS_CREATE_SAYS : Takes.AS_CREATE_SAYS;"
+    },
+    {
+      "name": "plain results are given one place",
+      "key": "cotter/results-fit-together",
+      "row": "cotter-room",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "if (kept.answer.isEmpty()) return fits(basin, items, fluids);",
+      "to": "if (kept.answer.isEmpty()) return Takes.AS_CREATE_SAYS;"
+    },
+    {
+      "name": "a basin asks anew after each refusal",
+      "key": "cotter/results-fit-together",
+      "row": "cotter-room",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "            asked.put(recipe, kept);\n",
+      "to": ""
+    },
+    {
+      "name": "another grade in the way stops a recipe for good",
+      "key": "cotter/another-grade-may-start",
+      "row": "cotter-starts",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "return perhaps(basin, items, fluids) ? Takes.PERHAPS : Takes.AS_CREATE_SAYS;",
+      "to": "return Takes.AS_CREATE_SAYS;"
+    },
+    {
+      "name": "two recipes in one basin start in turns for ever",
+      "key": "cotter/another-grade-may-start",
+      "row": "cotter-starts",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "            asked.put(recipe, kept);\n",
+      "to": "            asked.clear();\n            asked.put(recipe, kept);\n"
+    },
+    {
+      "name": "a basin starts in vain over and over",
+      "key": "cotter/another-grade-may-start",
+      "row": "cotter-starts",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "if (alone && kept == null) return",
+      "to": "if (alone) return"
+    },
+    {
+      "name": "a refused basin gives what was answered before a reload",
+      "key": "cotter/a-reload-keeps-ids",
+      "row": "cotter-reload",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/Basins.java",
+      "from": "Kept kept = asked.get(recipe);",
+      "to": "Kept kept = asked.values().stream().filter(k -> k.used().equals(used.get())).findFirst().orElse(null);"
+    },
+    {
+      "name": "a reload forgets what still runs",
+      "key": "cotter/a-reload-keeps-ids",
+      "row": "cotter-reload",
+      "file": "cotter/src/main/java/dev/acemagex/cotter/grade/RecipeIds.java",
+      "from": "        final Optional<ResourceLocation> known = KNOWN.get(recipe);",
+      "to": "        KNOWN.clear();\n        final Optional<ResourceLocation> known = KNOWN.get(recipe);"
+    }
+  ]
+}
