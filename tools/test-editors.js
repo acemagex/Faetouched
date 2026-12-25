@@ -46,8 +46,8 @@ const COVERS = [
   'tools/test-editors.js',
   'tools/editor-tests-trace.mjs',
 ];
-// Folders whose names alone are read, to look for a covered path in each.
-const LISTED = ['suite/'];
+// Folders whose names alone are read, to look for a covered path in each; without the slash: a look whether it is there.
+const LISTED = ['suite', 'suite/'];
 
 const RULES = COVERS.map((c) => new RegExp(`^${c.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]+')}${c.endsWith('/') ? '' : '/?$'}`));
 const covered = (p) => RULES.some((r) => r.test(p) || r.test(`${p}/`));

@@ -9,6 +9,7 @@ depends_on:
   - suite/stint/docs/architecture.md
   - suite/anneal/docs/architecture.md
 relates_to:
+  - knowledge/gameplay/professions/bloomery.md
   - knowledge/gameplay/professions/craft-designs.md
   - knowledge/gameplay/professions/vein-by-ear.md
   - knowledge/gameplay/suite-roadmap/haft-and-helm.md
@@ -41,7 +42,7 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 ## The Four Acts
 
-**1. Bloomery.** The player lays in fuel and ore, up to four layers, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow**: too dull and no iron forms, white and the iron burns. Each layer done changes how the next one draws, so a steady beat does not do. The share of time held in the band sets the **Purity** of the hot pieces that come out, one for each layer ([how it works](../../../suite/anneal/docs/bloomery.md)).
+**1. Bloomery.** The player lays fuel and ore in turn, up to four layers of ore, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow** until the iron has formed, about 85 seconds for a full charge: too dull and no iron forms, white and the iron burns. Each layer done changes how the next one draws, so a steady beat does not do. The share of time held in the band sets the iron's **Purity**, and each layer comes out as a hot piece. Its rules are in [The Bloomery](bloomery.md), and how it works in [Anneal's page](../../../suite/anneal/docs/bloomery.md).
 
 **2. Anvil.** The piece is heated on the forge hearth, carried over and struck with a hammer.
 - A blow cools it by 20 degrees. A yellow piece takes about 7 blows before it is dull; one drawn just short of white takes 9.
@@ -82,7 +83,7 @@ Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author o
 
 **Uses:** Stint's sequences and `stint:trace` (the plunge line); Heddle's picks and props; Qualia for the three properties.
 
-**The mod brings:** the heat rule, the piece and its stored history, the four blocks, step types for striking and quenching, and one drawer for a glowing piece. Heddle's props have no tint and no glow, so the mod draws the piece itself, in the block and in the hand.
+**The mod brings:** the heat rule, the piece and its stored history, the four blocks, step types for striking and the plunge, and one drawer for a glowing piece. Heddle's props have no tint and no glow, so the mod draws the piece itself, in the block and in the hand.
 
 **Needed from others:**
 
