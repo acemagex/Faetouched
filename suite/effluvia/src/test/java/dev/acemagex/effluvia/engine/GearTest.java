@@ -138,6 +138,39 @@ class GearTest {
         assertEquals(1, sources.get(1).chance(), "more than a layer a turn");
     }
 
+    /** A fan brings gas from a cell that the collector does not touch. */
+    @Test
+    void aFanFillsTheTankFromAfar() {
+        gas(5, 10, 0, STEAM, 6);
+        level.restoreGrade(Pos.of(5, 10, 0), "fine");
+        final Tank tank = new Tank(5);
+        assertEquals(0, draw(tank, MIASMA, 2), "a filter for another gas let it in");
+        assertEquals(2, draw(tank, STEAM, 2));
+        assertEquals(CellAccess.gas(STEAM, 4), read(5, 10, 0));
+        assertEquals(3, draw(tank, Collecting.ANY, 8), "more went than fits");
+        assertEquals(List.of("fine", "fine", "fine", "fine", "fine"), tank.grades);
+        assertEquals(0, draw(tank, Collecting.ANY, 1));
+        assertEquals(CellAccess.gas(STEAM, 1), read(5, 10, 0));
+    }
+
+    @Test
+    void whatIsNotThereFillsNoTank() {
+        final Tank tank = new Tank(32);
+        assertEquals(0, draw(tank, Collecting.ANY, 8), "out of air");
+        gas(5, 10, 0, STEAM, 2);
+        refuses = true;
+        assertEquals(0, draw(tank, Collecting.ANY, 8), "what the world refused");
+        assertEquals(List.of(), tank.held);
+        refuses = false;
+        assertEquals(2, draw(tank, Collecting.ANY, Integer.MAX_VALUE), "more than there is");
+        assertEquals(2, tank.asked, "the tank was asked about more than there is");
+        assertEquals(2, tank.held.size());
+    }
+
+    private int draw(final Tank tank, final int only, final int layers) {
+        return Collecting.draw(level, Pos.of(5, 10, 0), tank, only, layers, 5);
+    }
+
     private void turn(final Tank tank, final int only, final List<Collecting.Source> sources, final DoubleSupplier random) {
         Collecting.turn(level, 0, 10, 0, tank, only, sources, random, 5);
     }
@@ -246,20 +279,24 @@ class GearTest {
         private final List<Integer> held = new ArrayList<>();
         private final List<Object> grades = new ArrayList<>();
         private final int most;
+        private int asked;
 
         Tank(final int most) {
             this.most = most;
         }
 
         @Override
-        public boolean takes(final int gas, final Object grade) {
-            return held.size() < most && (held.isEmpty() || held.getFirst() == gas);
+        public int room(final int gas, final Object grade, final int layers) {
+            asked = layers;
+            return held.isEmpty() || held.getFirst() == gas ? Math.min(layers, most - held.size()) : 0;
         }
 
         @Override
-        public void add(final int gas, final Object grade) {
-            held.add(gas);
-            grades.add(grade);
+        public void add(final int gas, final Object grade, final int layers) {
+            for (int i = 0; i < layers; i++) {
+                held.add(gas);
+                grades.add(grade);
+            }
         }
     }
 
