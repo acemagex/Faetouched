@@ -3,7 +3,7 @@ title: "Lessons: Server Rows, Planted Faults & Test Clients"
 summary: "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/*/testing/**
   - suite/*/src/test/**
@@ -41,3 +41,5 @@ Loaded automatically when working on a suite mod's tests. Builds, the slot queue
 - **Run planted faults on GitHub from a branch of their own at a fixed commit:** they start only after the rows, and only if the branch's tip is still the checked-out commit, so a push in between stops them. (2026-12-24, read in the code)
 - **A rows run on GitHub counts as failed without verdict lines,** even if every row passed. (2026-12-24)
 - **A driver that charges the same bloomery twice must first lift the fuel left over:** "coal" burnt charcoal, and only the drift in `/anneal look` showed it. (2026-12-24)
+- **Gradle's green build of a suite mod says nothing about the suite's rules:** Snag's 105 tests passed and its jar flew in the full pack, and GitHub then refused it for naming LWJGL. `node tools/suite.js check` holds the rules, and it had last run before that class came in. Run it on the last jar, before the flight that proves the jar: a class moved for a rule makes another jar. (2026-12-25)
+- **A test of a recorder that samples must not judge how often it got to look:** `aLittleTooMuchWork` asked that 70% of the lost time be named and got 65% on GitHub, where the watcher had one or two looks at some pictures instead of ten. Ask that nothing goes to a wrong cause, and let "unknown" count as an honest answer. (2026-12-25)
