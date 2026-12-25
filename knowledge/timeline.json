@@ -27,6 +27,18 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
     },
     {
+      "id": "biomes-and-injectors",
+      "category": "world",
+      "date": "2026-12-25",
+      "title": "Biomes & Lithostitched Injectors",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
+      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
+    },
+    {
       "id": "draw-in-front",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -349,18 +361,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
       "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
-    },
-    {
-      "id": "biomes-and-injectors",
-      "category": "world",
-      "date": "2026-12-24",
-      "title": "Biomes & Lithostitched Injectors",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
-      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
       "id": "fae-glades",
