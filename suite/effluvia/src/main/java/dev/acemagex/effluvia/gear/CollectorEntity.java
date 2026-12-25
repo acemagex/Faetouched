@@ -112,22 +112,38 @@ public final class CollectorEntity extends BlockEntity implements MenuProvider {
         // The gear before the level: that takes up a new data load.
         final Gear gear = GasService.INSTANCE.gear();
         final GasLevel gas = GasService.INSTANCE.of(in);
-        Collecting.turn(gas, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), new Collecting.Tank() {
+        Collecting.turn(gas, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), intake(gear), only(gear), gear.sources(),
+                in.getRandom()::nextDouble, now);
+    }
+
+    /**
+     * Takes gas out of a cell that need not touch it, as far as its filter and its tank let it in.
+     *
+     * @param from the cell, as the engine writes a place
+     * @return the layers taken
+     */
+    public int draw(final ServerLevel in, final long from, final int layers) {
+        final Gear gear = GasService.INSTANCE.gear();
+        return Collecting.draw(GasService.INSTANCE.of(in), from, intake(gear), only(gear), layers, in.getGameTime());
+    }
+
+    private Collecting.Tank intake(final Gear gear) {
+        return new Collecting.Tank() {
             @Override
-            public boolean takes(final int number, final Object grade) {
-                return fill(number, grade, IFluidHandler.FluidAction.SIMULATE) == GasLevel.LAYER_MB;
+            public int room(final int number, final Object grade, final int layers) {
+                return fill(number, grade, layers, IFluidHandler.FluidAction.SIMULATE) / GasLevel.LAYER_MB;
             }
 
             @Override
-            public void add(final int number, final Object grade) {
-                fill(number, grade, IFluidHandler.FluidAction.EXECUTE);
+            public void add(final int number, final Object grade, final int layers) {
+                fill(number, grade, layers, IFluidHandler.FluidAction.EXECUTE);
             }
 
-            private int fill(final int number, final Object grade, final IFluidHandler.FluidAction action) {
-                final FluidStack layer = new FluidStack(gear.fluids().get(number), GasLevel.LAYER_MB);
-                return tank.fill(layer, Gradings.current().intoTank(grade, layer), action);
+            private int fill(final int number, final Object grade, final int layers, final IFluidHandler.FluidAction action) {
+                final FluidStack gas = new FluidStack(gear.fluids().get(number), layers * GasLevel.LAYER_MB);
+                return tank.fill(gas, Gradings.current().intoTank(grade, gas), action);
             }
-        }, only(gear), gear.sources(), in.getRandom()::nextDouble, now);
+        };
     }
 
     /** The fluid of the gas its filter lets through, or null without one. */

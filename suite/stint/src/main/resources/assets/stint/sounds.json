@@ -1,0 +1,47 @@
+{
+  "vein.ring": {
+    "subtitle": "subtitles.stint.vein.ring",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "vein.dull": {
+    "subtitle": "subtitles.stint.vein.dull",
+    "sounds": [
+      {
+        "name": "minecraft:block.deepslate.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "vein.hollow": {
+    "subtitle": "subtitles.stint.vein.hollow",
+    "sounds": [
+      {
+        "name": "minecraft:block.decorated_pot.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "vein.wedge": {
+    "subtitle": "subtitles.stint.vein.wedge",
+    "sounds": [
+      {
+        "name": "minecraft:block.lantern.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "vein.strain": {
+    "subtitle": "subtitles.stint.vein.strain",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.break",
+        "type": "event"
+      }
+    ]
+  }
+}

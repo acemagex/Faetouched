@@ -11,7 +11,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Heddle test switch | `/heddle test on`, then restart the game (or the Java argument `-Dheddle.test=true`). Also turns on Stint's test side. | the draw, chip, scene, carve and timed commands, and Stint's and Anneal's `test` branches |
 | Stint test switch | `-Dstint.test=true`, or Heddle's switch above. | `/stint test ...` |
 | Qualia test switch | `-Dqualia.test=true` (Java argument only). | `/qualia test row` and the test qualia |
-| Knack test switch | `-Dknack.test=true` (Java argument only). | `/knack test row`, the test behaviours, and stand-in players counted as real |
+| Knack test switch | `-Dknack.test=true` (Java argument only). | `/knack test row`, the test behaviours, a test knack, and stand-in players counted as real |
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
@@ -86,6 +86,8 @@ The author's in-game checks of Heddle's drawing, carving and timed input. They e
 | `/heddle test draw hud [on\|off]` | The HUD row's test bar (off until asked for). | client, test switch: heddle, anyone |
 | `/heddle test draw dark` | Strips that darken the block face you look at, beside a plain tint. | client, test switch: heddle, anyone |
 | `/heddle test draw text` | Words on the block face you look at, on nothing above it, and as labels in the air in front of it. | client, test switch: heddle, anyone |
+| `/heddle test draw front [nine] [usual]` | A small ring of items ahead of you, drawn in front of the world; usual draws it among the blocks, nine is the larger one for the cost. | client, test switch: heddle, anyone |
+| `/heddle test draw front cost` | What scenes in front, and scenes among the blocks, took in the last frames. | client, test switch: heddle, anyone |
 | `/heddle test draw faces [near\|facing\|all]` | Outlines the faces of the blocks like the one you look at; the word picks which edges. | client, test switch: heddle, anyone |
 | `/heddle test draw faces grid [near\|facing\|all]` | The same outline drawn as a grid. | client, test switch: heddle, anyone |
 | `/heddle test draw faces over` | The same outline with a test spike, ribbon and block outline on it, which must lie over its lines. | client, test switch: heddle, anyone |
@@ -239,7 +241,7 @@ The Java gas engine being built beside the live one. Its test commands need its 
 | `/effluvia rig rule <reaction>` | The test chamber of one reaction. Example: `/effluvia rig rule faetouched:freezing` | op 2 |
 | `/effluvia rig clear [force]` | Takes away the last rig built in this dimension. `force` empties its box even if the rig is gone. | op 2 |
 | `/effluvia put <gas> <layers>` | Puts 1 to 48 layers of a gas 3 blocks above you. Example: `/effluvia put faetouched:steam 8` | op 2 |
-| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|blocks\|ticks\|bleach\|bursts\|conditions\|making\|throwing\|runs\|hands\|inside\|collector\|filter\|mask\|lamp\|sensor\|values\|chain\|keep\|between\|medium\|api\|rig\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
+| `/effluvia test cloud\|wakes\|liquid\|blast\|cells\|blocks\|ticks\|bleach\|bursts\|conditions\|making\|throwing\|runs\|hands\|inside\|collector\|filter\|mask\|lamp\|sensor\|values\|chain\|keep\|between\|medium\|api\|fan\|rig\|data\|tablecost\|save\|reload` | Runs one of Effluvia's server test rows. `reload` reads what `save` left, after a restart. | test switch: effluvia, op 2 |
 | `/effluvia test cost <block>` | Times 1,000 moves and 1,000 layer changes of a cloud block. | test switch: effluvia, op 2 |
 | `/effluvia test ticktime <ticks> <command>` | Times all listeners of a server tick together, without gas and with what a gas command puts at 36 spots of a glass box. | test switch: effluvia, op 2 |
 
@@ -275,6 +277,7 @@ The tillering stick with ready-made bows, a longbow to shoot, and arrows put tog
 |---|---|---|
 | `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
 | `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
+| `/nock setup stave` | Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode. | op 2 |
 | `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |
 | `/nock longbow <weight> <trueness>` | A longbow with that shot: weight 0.1 to 2, trueness 0 to 1. Example: `/nock longbow 1.15 0.9` | op 2 |
@@ -326,6 +329,8 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | `/gas debug gas\|rule [<key>]` | Focuses the debug print on one gas or one rule. | op 2 |
 | `/gas debug clear [force]` | Clears the gas test rig recorded in this dimension. | op 2 |
 | `/vein [tin\|deepslate] [<size>]` | Places a test vein directly above you. Example: `/vein deepslate 40` | op 2 |
+| `/vein ear [<size>]` | Places a deepslate tin vein above you, marked for the test sequence worked by ear, with spikes and a pickaxe. Example: `/vein ear` | op 2 |
+| `/vein ear tin [<size>]` | Places a stone tin vein above you, marked for the test sequence worked by ear: one flaw to find by tapping, one blow. Example: `/vein ear tin` | op 2 |
 | `/leshy spawn` | Puts a Leshy eight blocks in front of you, facing you. It hunts any player in survival that it senses (30 blocks, 10 crouching, 5 crouching behind it), within 48 blocks of where it was put. | op 2 |
 | `/leshy come\|stay` | The nearest Leshy within 64 blocks comes to you, sprinting from far, jogging nearer and walking the last of it (in survival it hunts you instead); or is calm: it hunts nobody and strolls, until come or auto. | op 2 |
 | `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |
@@ -368,6 +373,8 @@ The author never types these; the test scripts do.
 | `/heddle test row parts` | Runs the row of stacks in a stack on a bare server: a bundle in a bundle, found by its path, and a stack that says it contains itself. | test switch: heddle, op 2 |
 | `/heddle test row text` | Runs the row of a scene's text on a bare server: its styled words and colours survive being stored and being sent. | test switch: heddle, op 2 |
 | `/heddle test row stroke-crossing` | Runs the row of a stroke held across dimensions: it must end with one cancel. From the console a stand-in player crosses; run as a player, it waits a minute for you to cross. | test switch: heddle, op 2 |
+| `/heddle test row stroke-refused` | Runs the row of a held stroke whose release the server refuses, with a stand-in player: its handler must hear one cancel. | test switch: heddle, op 2 |
+| `/heddle test row stroke-late` | Runs the row of a held stroke the server reads all at once, as after a hitch, with a stand-in player: its handler must hear all of it. | test switch: heddle, op 2 |
 | `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
