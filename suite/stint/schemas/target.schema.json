@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Stint target file",
-  "description": "A target file: data/<namespace>/stint/target/<path>.json. Stint's keys (format, sequence, floor, numbers, shown, watch, reveal) beside a Heddle kind of target and its settings (suite/stint/docs/data-formats.md). A pack writes it in its own namespace: stint is refused at load. For Heddle's own kinds every key is known; another mod's kind may take keys of its own.",
+  "description": "A target file: data/<namespace>/stint/target/<path>.json. Stint's keys (format, sequence, floor, numbers, shown, watch, reveal, session) beside a Heddle kind of target and its settings (suite/stint/docs/data-formats.md). A pack writes it in its own namespace: stint is refused at load. For Heddle's own kinds every key is known; another mod's kind may take keys of its own.",
   "type": "object",
   "required": ["format", "kind", "sequence", "floor"],
   "properties": {
     "format": { "const": 1, "description": "The file format: 1." },
-    "kind": { "$ref": "#/$defs/id", "description": "A kind of target, Heddle's (heddle:block_blob, heddle:zone, heddle:entity; a bare name is Heddle's) or another mod's." },
+    "kind": { "$ref": "#/$defs/id", "description": "A kind of target, Heddle's (heddle:block_blob, heddle:block, heddle:zone, heddle:entity; a bare name is Heddle's) or another mod's." },
     "sequence": { "$ref": "#/$defs/id", "description": "The sequence file a new stint on this target plays." },
     "floor": { "enum": ["ore", "none"], "description": "Required. \"ore\": the builder's floor (the sequence may not fail the stint, has no live session, asks only heddle:tool_can of a required step, and harvests); \"none\" otherwise. A zone is never ore." },
     "numbers": {
@@ -24,7 +24,7 @@
     },
     "reveal": {
       "type": "object",
-      "description": "0.5.0, blobs only (heddle:block_blob): every open face of every member on the outer shell, shown on every watching client while the stint is in play: tinted, or since 0.8.0 outlined.",
+      "description": "0.5.0, targets made of blocks only (heddle:block_blob, heddle:block): every open face of every member on the outer shell, shown on every watching client while the stint is in play: tinted, or since 0.8.0 outlined.",
       "oneOf": [ { "required": ["colour"] }, { "required": ["color"] } ],
       "additionalProperties": false,
       "properties": {
@@ -37,6 +37,16 @@
       },
       "if": { "not": { "properties": { "style": { "const": "outline" } }, "required": ["style"] } },
       "then": { "properties": { "edges": false, "flat_joins": false, "width": false } }
+    },
+    "session": {
+      "type": "object",
+      "description": "0.14.0: how long a player may do nothing here, and how far they may go, before their session ends (the stint itself waits). Each absent key is Stint's own: 1200 ticks, 8 blocks.",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "idle_ticks": { "type": "integer", "minimum": 1, "maximum": 72000, "description": "Refused at load where the sequence has a live session, which has no idle time." },
+        "max_distance": { "type": "number", "minimum": 0, "maximum": 64, "description": "Blocks from the target." }
+      }
     },
     "watch": {
       "type": "object",
@@ -58,7 +68,19 @@
           "unbreakable": { "type": "boolean" },
           "watch": false
         },
-        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "blocks", "max_size", "reach", "unbreakable", "reveal"] }
+        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "blocks", "max_size", "reach", "unbreakable", "reveal", "session"] }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "enum": ["heddle:block", "block"] } }, "required": ["kind"] },
+      "then": {
+        "required": ["blocks"],
+        "properties": {
+          "blocks": { "description": "An ID, a #tag, or a list of them.", "anyOf": [ { "type": "string" }, { "type": "array", "items": { "type": "string" } } ] },
+          "unbreakable": { "type": "boolean" },
+          "watch": false
+        },
+        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "blocks", "unbreakable", "reveal", "session"] }
       }
     },
     {
@@ -69,7 +91,7 @@
           "max_size": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "integer", "minimum": 1, "maximum": 64 } },
           "ground": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition" }
         },
-        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "watch", "max_size", "ground"] }
+        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "watch", "max_size", "ground", "session"] }
       }
     },
     {
@@ -80,7 +102,7 @@
           "entities": { "description": "An entity type ID, a #tag, or a list of them.", "anyOf": [ { "type": "string" }, { "type": "array", "items": { "type": "string" } } ] },
           "watch": false
         },
-        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "entities"] }
+        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "entities", "session"] }
       }
     }
   ],
