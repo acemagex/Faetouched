@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "order": 1,
+  "gas": "a:g",
+  "with": [
+    {
+      "block": "#a:b"
+    }
+  ],
+  "consume": 1,
+  "rig": {
+    "state": {
+      "lit": true
+    }
+  }
+}
