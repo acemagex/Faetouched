@@ -51,6 +51,41 @@
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenMechanic.java"
     },
     {
+      "name": "garden-pest-unseen",
+      "says": "a burrower under the ground takes no click, on the server or on a client, and one that eats does",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/PestEntity.java"
+    },
+    {
+      "name": "garden-pest-uncaught",
+      "says": "no lead holds a pest, and no boat takes it up",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/PestEntity.java"
+    },
+    {
+      "name": "garden-pest-pace",
+      "says": "a pest looks about once a second",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/PestEntity.java"
+    },
+    {
+      "name": "garden-ground-gone",
+      "says": "what grew in a garden falls once its ground is dug away, never while a garden holds it, and at the latest as that garden ends",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TileBlocks.java"
+    },
+    {
+      "name": "garden-sockets",
+      "says": "two clicks stake a plot and hang four sockets before the player; four marks and the tool held begin the garden, and take the seeds only then",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/SeedSockets.java"
+    },
+    {
+      "name": "garden-seed-ring",
+      "says": "a press on an empty tilled tile opens the ring of seeds, a second one plants the kind planted last, a hold leaves it open, and only a near gardener's presses with the tool in the main hand count",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRings.java"
+    },
+    {
+      "name": "garden-mana-ring",
+      "says": "the button held opens the ring of what mana buys, true to the garden while it is open, and nobody pays more than it showed",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRings.java"
+    },
+    {
       "name": "garden-held-tiles",
       "says": "a player's own break of a garden's tile is cancelled while the garden is there",
       "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisEvents.java"

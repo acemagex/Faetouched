@@ -145,8 +145,9 @@ public interface StepContext<S, T> {
      * and sent to every watcher with the next summary, inside this step's shown data. Throws when the key is longer than
      * 24 characters, or the step or the record would hold more than 8 or 32 props (0.2.0's bounds, so a step's shown
      * data stays under its 4 KiB), or the line names a backing entity (not supported in 0.2.0: Stint would
-     * have to make and remove the entity), and draws it without its {@code pick} (no handler of Stint's hears a
-     * prop's pick in 0.2.0: a step that wants its props picked puts a scene of its own).
+     * have to make and remove the entity), and draws it without its {@code pick}: that is only
+     * where a {@code stint:hammer} strikes it (0.23.0), a shape in the prop's posed frame. A step that wants its props picked
+     * otherwise puts a scene of its own.
      */
     void setProp(PropLine line);
 
