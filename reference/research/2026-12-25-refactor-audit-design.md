@@ -55,7 +55,7 @@ All 113 old pages are read whole. With the archived texts of Part Two there are 
 
 **The five that matter most**
 
-- **43:** open pull request 329 builds the way of holding a player that the author answered against.
+- **43 (answered 2026-12-25):** open pull request 329 builds the way of holding a player that the author had answered against. The seat stays, and the camera turn is added.
 - **1:** the author's own notes on cast and places are linked nowhere, and the story page contradicts them.
 - **50 and 51:** what the author wants from biomes and caves stands on no live page.
 - **2 and 3:** two decisions on the suite read as changed, with no words of the author's to show it.
@@ -159,7 +159,7 @@ Both profession tables lie unchanged in the archive. Their rules, notes and exce
 
 ## Changed
 
-43. **How the Leshy holds a player: a pull request is building what you turned down.** You were asked twice on 2026-12-17: it holds a player who rides the Leshy itself ("we can do A and if it looks wrong we can go fromt here"), with the camera always turned (178: "B"). No live page has either. `prototypes/leshy-moves/README.md:58` says "**The player does not ride the Leshy.**", and open pull request 329 builds the unseen seat, with no camera turn that I found. It gives a reason: the game would let the first rider steer. → **Put back** both answers in `leshy-design.md`. **Ask before 329 goes in:** is the seat fine for that reason, and does the camera turn come with it?
+43. **How the Leshy holds a player: a pull request is building what you turned down.** You were asked twice on 2026-12-17: it holds a player who rides the Leshy itself ("we can do A and if it looks wrong we can go fromt here"), with the camera always turned (178: "B"). No live page has either. `prototypes/leshy-moves/README.md:58` says "**The player does not ride the Leshy.**", and open pull request 329 builds the unseen seat, with no camera turn that I found. It gives a reason: the game would let the first rider steer. → **Answered on 2026-12-25** (asked by the delegating session): "1. A", which is "Keep the seat and add the camera turn". It was chosen over "Ride the Leshy itself, with the camera turn" and "Keep the seat, no camera turn". The session that owns the creature pull requests builds the turn and writes both decisions into `leshy-design.md`.
 44. **Momentum's stalled bar is shown as open; you answered it.** You: "A stalled momentum bar can last for 1 second". `suite-knack.md:37` says it "remains open". → **Correct.**
 45. **Terralith is said to own the caves.** `world/worldgen/index.md:18` and two more. About 70% of the open space is carved, almost all by YUNG's Better Caves, and the pack changes both. → **Correct.**
 46. **Quenching makes scalding steam, not steam.** Before (`archive/proposals/quest-gases.md:129`): "quenches make scalding steam". `techniques-extraction-and-thermal.md:56` has the harmless one. → **Correct.**
