@@ -3,7 +3,7 @@ title: Performance & Rendering Mods
 summary: Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 kind: router
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Performance & Rendering Mods
@@ -36,5 +36,9 @@ The author's call, 2026-12-24. Each switches off work that nothing in the pack u
 | `"forceMobsToPickUp": false` in [immersive_melodies.json](../../../../minecraft/config/immersive_melodies.json) | For every creature on every tick, the question whether it may take an instrument from the ground, and for zombies, skeletons and piglins a search for dropped items. | They no longer go for dropped instruments. Some still appear with one. |
 | `cacheRetentionTicks = 10000` in [incontrol-server.toml](../../../../minecraft/config/incontrol-server.toml) | In Control counts every creature every 10 ticks, for rules that count; the pack has no rules. | Nothing. **Back to 10 before writing a rule that counts.** |
 | `mixin.perf.thread_priorities=false` in [modernfix-mixins.properties](../../../../minecraft/config/modernfix-mixins.properties) | ModernFix gives the server thread and Minecraft's workers a low rank. On a busy computer they then wait for a processor, and the average tick takes two to six times as long ([figures](../../../../reference/research/2026-12-24-spark-and-thread-ranks.md#modernfixs-switch-with-raised-helpers)). | The picture's right of way over the world. In three flights it brought no fewer late pictures. |
+
+## Setting Kept So Land Arrives Whole
+
+`mixin.perf.biome=false` in [zfastnoise.mixin.properties](../../../../minecraft/config/zfastnoise.mixin.properties). With it on, Fast Noise 1.0.13 stores a 16-high layer where nine or more biomes meet in a form the player's side can't read, and that piece of new land is lost (or, without Connectivity, the game disconnects). Off, the game stores biomes itself, for at most 0.05 ms more per chunk. `mixin.perf.noise`, the faster terrain noise, stays on. Proof and numbers: [issue 381](https://github.com/acemagex/Faetouched/issues/381). Turn it on again only when a newer Fast Noise mends it.
 
 **What every mod does each tick and frame** (read, not measured), with the twenty worst: [the audit of 2026-12-24](../../../../reference/research/2026-12-24-tick-and-frame-audit.md).
