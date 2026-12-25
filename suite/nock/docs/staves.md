@@ -36,10 +36,29 @@ The use key on a block sets a stave up there as Stint's tall workpiece. With a k
 - **`StaveItem`** places the piece through Stint's service, so the game's rules for placing hold, the piece keeps the stave with all that was put on it, and a stave half carved can be taken along.
 - **`Staves.used`** answers the first click, before Stint does, and begins `nock:bow_stave` by name. Stint would ask every target file for `stint:workpiece` in turn (by path, then by namespace), and would note a stint before it asks for the knife. From then on every click is Stint's.
 - **`nock:stave`** is a target kind with no settings: the two blocks of one workpiece placed from a stave, and no other mod's. Staves that stand side by side are carved each on its own. Its harvest hands on the stave.
-- **`nock:rough_out`** is a yield outcome with no settings: every stave about to be given becomes a rough bow with the same name and other components.
+- **`nock:rough_out`** is a yield outcome: every stave about to be given becomes a rough bow with the same name and other components. Its one setting is for [better wood](#better-wood).
 - **`stint/sequence/rough_bow.json`** holds the knife it needs and what a spoiled stave leaves: two sticks. The bow in the wood is **`stint/pattern/rough_bow.json`**, 16 by 32 by 16 cells: a guide of boxes ends at one block's height.
 
 A rough bow gets its limbs, with their stiff places, when it is first laid on a tillering stick. How well it was carved does not tell in them.
+
+### Better Wood
+
+`nock:rough_out` takes an optional `evenness`, a Heddle quantity from 0 to 1, asked about the stave: how far every part of the limbs goes towards their mean stiffness (`Limbs.evened`). Above 0 the limbs are made with the rough bow. The shipped file sets none.
+
+A pack uses it for a stave with a grade of its own. With Pollard's `pollard:soundness`, a quale of Qualia's, the `yield` in the pack's `data/nock/stint/sequence/rough_bow.json` reads:
+
+<!-- schema: stint_sequence#/properties/yield -->
+```json
+[ { "run": { "type": "nock:rough_out",
+    "evenness": { "type": "if", "then": 0.3,
+      "condition": { "type": "qualia:quale_is", "quale": "pollard:soundness", "at_least": "clear" } } } },
+  { "run": { "type": "qualia:set_quale", "quale": "pollard:soundness", "value": "plain" } } ]
+```
+
+- **0.3 is a placeholder.** By the rules a careful bowyer then needs about 13 strokes instead of 21, and the bow keeps about an eighth more weight (`BowyersTest`). Up to 0.5 no bow holds a full draw before its first stroke.
+- **The second line** takes the grade off the rough bow, since it has done its work: a longbow shows its own grade alone.
+- **Without Qualia or Pollard** the rules answer no, and every stave makes a plain bow.
+- **Two logs crafted into a stave** hand on nothing. Whether they should is the pack's too, by Qualia's carry rules for recipes.
 
 ## Grades
 
@@ -63,5 +82,7 @@ A bow **bends evenly** from a trueness of 90%, **a little unevenly** from 65%, a
 `compat/emi/client/` is loaded by EMI alone. It adds a tab for bow making (carving, tillering, stringing) and one for fletching, whose workstation is the fletching table. A page shows what goes in, the knife and the tillering stick where they are needed (a stave is carved on the ground, so its page has no stick), what comes of it in its three grades one after the other, and in a few words what the hands do. A rough bow and a tillered one are one item, and each leads to its own page.
 
 EMI writes a repair page for each thing that wears, also where the game refuses it. The plugin takes out two of the longbow's: the crafting grid's, since two longbows make nothing there, and the grindstone's, which uses one up and mends nothing. The anvil's stays: it joins two and keeps the first one's shot.
+
+Everything that may be a part of an arrow has a page of EMI's own information kind, which says what it does as that part. Parts that do the same share a page, so a pack's hundred kinds of planks have one. The figures are the data maps' own.
 
 The pages hold their own counts, which a test compares with the shipped files. A pack that changes `arrow.json` still reads the shipped counts there.

@@ -7,6 +7,7 @@ import dev.acemagex.nock.arrow.Fittings;
 import dev.acemagex.nock.arrow.Made;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
+import dev.acemagex.nock.rules.Effect;
 import dev.acemagex.nock.rules.Figures;
 import dev.acemagex.nock.rules.Flight;
 import dev.acemagex.nock.rules.Limbs;
@@ -15,26 +16,34 @@ import dev.acemagex.nock.stick.NockBlocks;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
+import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 
 /**
  * Nock's pages in EMI, which finds this class through its annotation; nothing of Nock's names it, so without EMI it is never loaded. A page for each
- * step that no recipe file holds: carving, tillering, stringing and the arrows. The counts are those of the shipped files (a test compares them). A
- * fault is logged and leaves EMI without these pages.
+ * step that no recipe file holds: carving, tillering, stringing and the arrows; and one for what each part of an arrow does. The counts are those of the
+ * shipped files (a test compares them). A fault is logged and leaves EMI without these pages.
  */
 @EmiEntrypoint
 public final class NockEmiPlugin implements EmiPlugin {
@@ -95,6 +104,9 @@ public final class NockEmiPlugin implements EmiPlugin {
                 return bow != null && bow.tillered(Figures.PLACEHOLDER);
             }));
             for (final Step s : all) registry.addRecipe(new StepRecipe(s.arrows() ? arrows : bows, s));
+            parts(registry, "head", "nock.emi.as_head", Fittings.ARE_HEADS, id -> Fittings.head(id).does());
+            parts(registry, "wood", "nock.emi.as_wood", Fittings.ARE_WOODS, id -> Fittings.wood(id).does());
+            parts(registry, "feathers", "nock.emi.as_feathers", Fittings.ARE_FEATHERS, id -> Fittings.feathers(id).does());
         } catch (final RuntimeException | LinkageError e) {
             LOG.error("Nock: its pages could not be given to EMI, which goes on without them", e);
         }
@@ -104,6 +116,20 @@ public final class NockEmiPlugin implements EmiPlugin {
         final Tab tab = new Tab(path, icon, name);
         registry.addCategory(tab);
         return tab;
+    }
+
+    /** What each thing that may be one part of an arrow does as that part: a page of EMI's own kind for all that do the same. The figures came from the server before EMI asks. */
+    private static void parts(final EmiRegistry registry, final String part, final String says, final TagKey<Item> tag, final Function<ResourceLocation, List<Effect>> does) {
+        final Stream<ResourceLocation> items = StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(tag).spliterator(), false).map(h -> BuiltInRegistries.ITEM.getKey(h.value()));
+        alike(items, does).forEach((effects, ids) -> registry.addRecipe(new EmiInfoRecipe(
+                ids.stream().<EmiIngredient>map(id -> EmiStack.of(BuiltInRegistries.ITEM.get(id))).toList(),
+                Stream.concat(Stream.of(Component.translatable(says)), effects.stream().map(f -> Component.translatable(f.key(), f.percent() + "%"))).<Component>map(c -> c).toList(),
+                Nock.id("/part/" + part + "/" + ids.getFirst().getNamespace() + "/" + ids.getFirst().getPath()))));
+    }
+
+    /** Those that do the same together, in the order they came. */
+    static <T> Map<List<Effect>, List<T>> alike(final Stream<T> parts, final Function<T, List<Effect>> does) {
+        return parts.collect(Collectors.groupingBy(does, LinkedHashMap::new, Collectors.toList()));
     }
 
     private static List<Step> steps() {

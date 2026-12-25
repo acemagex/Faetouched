@@ -34,7 +34,9 @@ import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
@@ -68,6 +70,8 @@ public final class NockClient {
             ItemProperties.register(NockItems.ROUGH_BOW.get(), Nock.id("tillered"), (stack, level, who, seed) -> RoughBowItem.tillered(stack) ? 1 : 0);
         }));
         NeoForge.EVENT_BUS.addListener(ComputeFovModifierEvent.class, NockClient::zoom);
+        modBus.addListener(RegisterClientExtensionsEvent.class, e -> e.registerItem(new LongbowHand(), NockItems.LONGBOW.get()));
+        NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, LongbowHand::otherHand);
         StickEntity.clientTick = stick -> guard("a bow's picks", () -> StickScenes.tick(stick));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             guard("the bows' picks", StickScenes::tick);
