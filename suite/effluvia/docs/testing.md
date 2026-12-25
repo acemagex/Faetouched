@@ -31,6 +31,7 @@ depends_on:
 | the same `--with c2me` | The rows with C2ME beside them, which saves chunks on its own threads |
 | the same `--list times.json` | `tablecost`, `ticktime` and `cost`: times for a person to read. Tell whoever plans the computer's runs first, since nothing else may run beside them |
 | `node tools/suite.js world-faults --mod effluvia` | Every planted fault, one server each, and expects its own row to fail; `--only <name prefix>` runs some |
+| `node tools/jobs.js github effluvia` | The rows and then the planted faults of a pushed branch, on GitHub's machines alone; no restart |
 | `node tools/jobs.js run faults-effluvia` | The same here and, for the comparison, on GitHub's machines ([Where Jobs Run](../../../knowledge/guides/testing/where-jobs-run.md)) |
 
 | Row | Shows |
