@@ -9,8 +9,17 @@ package dev.acemagex.anneal.rules;
  * @param most   the most the pulls can add together
  * @param fade   how slowly what the pulls added sinks again, in ticks
  * @param stroke the ticks one pull takes: another before it is over does nothing
+ * @param beside where a hardened piece lies to be tempered
  */
-public record Fire(double steady, double soak, double pull, double most, double fade, int stroke) {
+public record Fire(double steady, double soak, double pull, double most, double fade, int stroke, Beside beside) {
+
+    /**
+     * Beside the fire, with the back to it: gentler than in it, and out of the bellows' reach.
+     *
+     * @param steady the heat the edge would come to in the end
+     * @param soak   how slowly the edge follows, in ticks
+     */
+    public record Beside(double steady, double soak) { }
 
     /** How far below its burning a metal stops when nobody works the bellows. */
     public static final double SHORT_OF_BURNING = 20;
@@ -44,7 +53,18 @@ public record Fire(double steady, double soak, double pull, double most, double 
      * its burning, however hot a file makes it: a piece forgotten in a hearth is safe, and only the bellows burn one.
      */
     public Course heating(final Metal metal, final Piece piece, final Blaze blaze) {
-        final double stands = Math.min(steady, metal.burnsFrom() - SHORT_OF_BURNING);
-        return new Course.Heating(piece.degrees(), stands, soak, extra(blaze, piece.at()), fade);
+        return new Course.Heating(piece.degrees(), safe(steady, metal), soak, extra(blaze, piece.at()), fade);
+    }
+
+    /**
+     * How the edge of a hardened piece warms beside this fire. It only rises there, so its hottest is always its latest: what
+     * {@link Quenched#heated} rests on.
+     */
+    public Course tempering(final Metal metal, final Piece piece) {
+        return new Course.Heating(piece.degrees(), safe(beside.steady(), metal), beside.soak(), 0, fade);
+    }
+
+    private static double safe(final double stands, final Metal metal) {
+        return Math.min(stands, metal.burnsFrom() - SHORT_OF_BURNING);
     }
 }

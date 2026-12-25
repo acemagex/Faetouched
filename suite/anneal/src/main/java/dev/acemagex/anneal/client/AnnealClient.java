@@ -41,6 +41,7 @@ public final class AnnealClient {
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerBlockEntityRenderer(AnnealBlocks.HEARTH.get(), c -> new StationRenderer<>(drawer()));
             e.registerBlockEntityRenderer(AnnealBlocks.ANVIL.get(), c -> new StationRenderer<>(drawer()));
+            e.registerBlockEntityRenderer(AnnealBlocks.TROUGH.get(), c -> new TroughRenderer(drawer()));
         });
         modBus.addListener(RegisterClientExtensionsEvent.class, e -> e.registerItem(new IClientItemExtensions() {
             @Override

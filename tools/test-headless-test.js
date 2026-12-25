@@ -929,6 +929,9 @@ test('--extra-mod repeats; --bare needs one and refuses pack content', () => {
     assert.ok(o.bare && o.flat);
     assert.throws(() => h.parseArgs(['run', '--bare']), /needs at least one --extra-mod/);
     assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', a, '--test-world', 'C1']), /drop --test-world/);
+    assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', a, '--collect-dir', 'out']), /drop --collect-dir/);
+    // an overlay is the run's own, not the pack's: a startup script beside the jars
+    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', a, '--overlay', 'ov']).overlay, path.resolve('ov'));
     // B-169: a commands file is not pack content, so a bare run takes one (the suite's server rows and world faults)
     const withCommands = h.parseArgs(['run', '--bare', '--extra-mod', a, '--commands', 'rows.json', '--jvm-prop', 'x.test=true']);
     assert.ok(withCommands.bare && withCommands.flat);

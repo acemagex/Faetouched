@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "pools": {
+    "fuel": {
+      "holds": 8,
+      "fills": [
+        {
+          "item": "#mypack:oils",
+          "gives": 1,
+          "leaves": "#mypack:empty"
+        }
+      ]
+    }
+  }
+}
