@@ -209,7 +209,7 @@ final class Tasks {
             if (life.thinks == life.age) { // it is not done: until then it goes on as it went, so that a look can tell where it will be
                 open = clear > (open ? 7 : 12);
                 if (life.stands || clear < 1) mob.getNavigation().stop();
-                else if (mob.getNavigation().isDone()) make(mob.getX() + (to.x - mob.getX()) / gap * clear, edge, mob.getZ() + (to.z - mob.getZ()) / gap * clear);
+                else if (life.thinksFrom == life.age || mob.getNavigation().isDone()) make(mob.getX() + (to.x - mob.getX()) / gap * clear, edge, mob.getZ() + (to.z - mob.getZ()) / gap * clear);
                 return true;
             }
             // one that is offered and not taken is in vain too
@@ -239,7 +239,7 @@ final class Tasks {
             if (far < 1) return to.distanceTo(aim) > ASIDE; // right over or under it there is no line
             final double along = (x * (to.x - at.x) + z * (to.z - at.z)) / far;
             final double aside = Math.abs(x * (to.z - at.z) - z * (to.x - at.x)) / far;
-            return aside > ASIDE || along < 0 || along < clear && Math.abs(to.y - at.y) < 1.5;
+            return aside > ASIDE || along < 0 || along < clear - 0.5 && Math.abs(to.y - at.y) < 1.5;
         }
 
         private static double length(final Path path) {
@@ -267,6 +267,7 @@ final class Tasks {
         void pause(final boolean on) {
             waits = on;
             crosses = false; // it may stand elsewhere when it goes on
+            life.thinks = -999;
             if (on) {
                 life.mob.getNavigation().stop();
                 return;
@@ -286,6 +287,7 @@ final class Tasks {
         @Override
         void stop() {
             life.mob.getNavigation().stop();
+            life.thinks = -999; // nor does whoever goes somewhere next go on with this one's look
         }
 
         @Override
