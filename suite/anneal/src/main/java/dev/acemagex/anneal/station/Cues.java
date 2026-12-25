@@ -22,25 +22,27 @@ public final class Cues {
      * One client tick of a piece.
      *
      * @param at   where it is seen
-     * @param seen the band it was in at the last call
-     * @return the band it is in now, for the next call; {@link #NONE} with no piece
+     * @param seen what the last call returned
+     * @return the colour it has now, for the next call; {@link #NONE} with no piece
      */
     public static int tick(final Level level, final Vec3 at, final Optional<Reading> reading, final int seen) {
         if (reading.isEmpty()) return NONE;
         final Reading r = reading.get();
-        final int band = r.metal().index(r.now().degrees());
-        if (seen != NONE && seen != band) play(level, at, AnnealSounds.COLOUR, 0.5f, pitch(band, r.metal().bands().size()));
-        final Metal.Band now = r.metal().bands().get(band);
+        final int bands = r.metal().bands().size();
+        // the temper colours of a hard piece are counted on from the glowing ones
+        final int colour = r.now().quenched().hard() ? bands + 1 + r.temper() : r.metal().index(r.now().degrees());
+        if (seen != NONE && seen != colour) play(level, at, AnnealSounds.COLOUR, 0.5f, colour < bands ? pitch(colour, bands) : pitch(colour - bands, 1 + r.metal().temper().colours().size()));
+        final Metal.Band now = r.band();
         final RandomSource random = level.getRandom();
         if (now.burns()) {
             if (random.nextInt(3) == 0) level.addParticle(ParticleTypes.LAVA, at.x, at.y, at.z, 0, 0, 0);
-            if (seen != band && seen != NONE || random.nextInt(12) == 0) play(level, at, AnnealSounds.SPARKS, 0.7f, 0.9f + random.nextFloat() * 0.3f);
+            if (seen != colour && seen != NONE || random.nextInt(12) == 0) play(level, at, AnnealSounds.SPARKS, 0.7f, 0.9f + random.nextFloat() * 0.3f);
         }
         // now and then: a puff each tick hid the piece from the smith who has to save it
         if ((r.burningAway() && now.burns() || r.doomed()) && random.nextInt(4) == 0) {
             level.addParticle(ParticleTypes.LARGE_SMOKE, at.x + spread(random), at.y, at.z + spread(random), 0, 0.05, 0);
         }
-        return band;
+        return colour;
     }
 
     /** From an octave down for the coldest band to an octave up for the hottest. */

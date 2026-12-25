@@ -3,7 +3,7 @@ title: "Hand and Hearth Surfaces: Places Worked One by One"
 summary: "The slotted surface: a block with places on its top, what a click on each does, what is read there, how pools are filled, sending on, and how to add one."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/surface/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/host/**
@@ -51,6 +51,7 @@ NeoForge's item handler on every side: a slot for each place, and after those on
 
 - **In:** one thing to a free place; to a pool as many as there is room for. A thing that `leaves` something is for hands alone, since a hopper would lose the empty bucket.
 - **Out:** only what is finished, from any place.
+- **Neither** where the [station file](data-formats.md) says `"machines": false`.
 
 Everything else a machine meets is as at a [stack](stack.md). A process that takes nothing begins by itself in every free place ([what grows](site.md)).
 
