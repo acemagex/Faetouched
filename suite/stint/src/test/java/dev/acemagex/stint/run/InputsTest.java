@@ -1,0 +1,39 @@
+package dev.acemagex.stint.run;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+/** Which stacks a step's inputs are drawn from (0.14.0). Slots here: 0 oak planks, 1 birch planks, 2 sticks. */
+class InputsTest {
+
+    private static final int PLANKS = 0;
+    private static final int OAK = 1;
+
+    /** Input 0 takes any planks and input 1 oak planks alone. */
+    private static boolean fits(final int input, final int slot) {
+        return input == PLANKS ? slot < 2 : slot == 0;
+    }
+
+    @Test
+    void anInputThatNamesAnItemChoosesBeforeATag() {
+        final Inputs.Allotted a = Inputs.allot(new int[] {2, 1}, k -> k == OAK, new int[] {2, 1, 9}, InputsTest::fits);
+        assertEquals(-1, a.lacking());
+        assertArrayEquals(new int[] {1, 1, 0}, a.taken()[PLANKS]);
+        assertArrayEquals(new int[] {1, 0, 0}, a.taken()[OAK]);
+    }
+
+    @Test
+    void oneStackNeverCountsForTwoInputs() {
+        final Inputs.Allotted a = Inputs.allot(new int[] {2, 1}, k -> k == OAK, new int[] {2, 0, 9}, InputsTest::fits);
+        assertEquals(PLANKS, a.lacking());
+        assertEquals(1, a.have());
+    }
+
+    @Test
+    void anInputThatWantsNoneLacksNone() {
+        final Inputs.Allotted a = Inputs.allot(new int[] {0, 0}, k -> false, new int[] {0}, (k, slot) -> true);
+        assertEquals(-1, a.lacking());
+    }
+}

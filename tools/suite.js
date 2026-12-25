@@ -25,10 +25,11 @@
 //                                                with what it requires and nothing else (B-124, B-144).
 //                                                --wait: how long each server waits for a slot and for the
 //                                                game to be closed (headless-test.js)
-//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>[,<another>]] [--part <n>/<of>] [--bare]
+//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>[,<another>]] [--part <n>/<of>] [--bare [--rows]]
 //                                                prove each world fault (rule 8, tools/suite-world.js) is caught
 //                                                by its own row, each in a copy: a console row on a bare server, a
-//                                                test-world row on the pack's server with the copy's suite jars
+//                                                test-world row on the pack's server with the copy's suite jars.
+//                                                --rows: only the clean rows that the faults use, no fault
 //   node tools/suite.js staves [--data <folder>] [--count <n>] [--damage <n>] [--cast <n>] [--charges <n>] [--held <n>] [--effects <n>] [--spent <n>]
 //                                                Cantrip's random-loadout test over a data folder (B-208): random
 //                                                staves of its parts, each fought for ten seconds, and a list, worst
@@ -1636,15 +1637,17 @@ function parseArgs(argv) {
     // --part <n>/<of>: one of several machines' share; --bare: only the faults whose rows a bare server runs
     else if (argv[i] === '--part' && opts.command === 'world-faults' && i + 1 < argv.length) opts.part = argv[++i];
     else if (argv[i] === '--bare' && opts.command === 'world-faults') opts.bareOnly = true;
+    else if (argv[i] === '--rows' && opts.command === 'world-faults') opts.rowsOnly = true;
     else if (argv[i] === '--data' && opts.command === 'staves' && i + 1 < argv.length) opts.data = argv[++i];
     else if (opts.command === 'staves' && argv[i].startsWith('--') && Object.hasOwn(STAVES, argv[i].slice(2)) && i + 1 < argv.length) {
       const name = argv[i].slice(2);
       opts[name] = number(argv[++i], name);
     } else throw new Error(`unknown option ${argv[i]}`);
   }
+  if (opts.rowsOnly && (!opts.bareOnly || opts.only || opts.part)) throw new Error('--rows plants no fault: it takes --bare, and neither --only nor --part');
   if (opts.noBuild && opts.java) throw new Error('--no-build builds nothing, so it takes no --java');
   if (!['build', 'check', 'mutants', 'server', 'world-faults', 'staves', 'install', 'remove', 'status', 'stamp'].includes(opts.command)) {
-    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
+    throw new Error('usage: node tools/suite.js build|check [--no-build]|gradle <arguments>|mutants|server [--bare] [--wait <min>]|world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare [--rows]]|staves [--data <folder>] [--count|--damage|--cast|--charges|--held|--effects|--spent <n>]|install|remove|status|stamp [--java <JDK folder>]');
   }
   return opts;
 }
