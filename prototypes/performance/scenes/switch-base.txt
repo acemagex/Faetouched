@@ -1,0 +1,110 @@
+# The Create base (about 1,400 machines, all turning) with no limit on the frames: first quiet, then beside eight threads.
+# Here the helpers have the most to do. About 10 minutes. Start it through load.js like switch-fly.txt.
+# Written by make-switch.js: change it there.
+marker off
+open base
+waitworld
+opt maxFps 260
+opt vsync off
+fly on
+cmd tp @s 25 215 -12
+look 0 35
+settle 45
+sleep 8
+state base
+shot base
+client flywheel_helpers flywheel
+measure warm 15
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers higher
+measure base-higher 10
+client flywheel_helpers none
+measure base-none 10
+client flywheel_helpers flywheel
+measure base-flywheel 10
+marker on
+client flywheel_helpers flywheel
+measure fullbase-flywheel 10
+client flywheel_helpers higher
+measure fullbase-higher 10
+client flywheel_helpers none
+measure fullbase-none 10
+client flywheel_helpers none
+measure fullbase-none 10
+client flywheel_helpers higher
+measure fullbase-higher 10
+client flywheel_helpers flywheel
+measure fullbase-flywheel 10
+marker off
+marker on
+client flywheel_helpers higher
+measure fullbase-higher 10
+client flywheel_helpers none
+measure fullbase-none 10
+client flywheel_helpers flywheel
+measure fullbase-flywheel 10
+client flywheel_helpers flywheel
+measure fullbase-flywheel 10
+client flywheel_helpers none
+measure fullbase-none 10
+client flywheel_helpers higher
+measure fullbase-higher 10
+marker off
+marker on
+client flywheel_helpers none
+measure fullbase-none 10
+client flywheel_helpers flywheel
+measure fullbase-flywheel 10
+client flywheel_helpers higher
+measure fullbase-higher 10
+client flywheel_helpers higher
+measure fullbase-higher 10
+client flywheel_helpers flywheel
+measure fullbase-flywheel 10
+client flywheel_helpers none
+measure fullbase-none 10
+marker off
+client flywheel_helpers flywheel
+sleep 2
+quit

@@ -1,0 +1,59 @@
+# What each mod costs in a frame and in a tick, by Snag's own table (/snag costs), in every named place. About 11 minutes.
+#   node run.js <label> scenes/costs.txt --world base --add <snag jar> --set "FOREST=x y z" --minutes 14
+#   node costs.js <label> [label ...]
+# FOREST is the place the prepare run logged as PLACE biomesoplenty:rainforest. No limit on the frames.
+open base
+waitworld
+opt maxFps 260
+opt vsync off
+fly on
+cmd tp @s $FOREST
+look 45 10
+settle 60
+spin 30
+sleep 30
+spin 0
+look 45 10
+sleep 5
+client snag costs 40 forest
+measure forest 43
+screen inventory
+sleep 3
+client snag costs 25 inventory with EMI
+measure inventory 28
+screen close
+cmd tp @s 25 215 -12
+look 0 35
+settle 45
+sleep 8
+client snag costs 40 Create base
+measure base 43
+cmd tp @s 420 212 -8
+look 0 30
+settle 45
+sleep 5
+client snag costs 40 many creatures
+measure mobs 43
+cmd tp @s 790 215 -12
+look 0 30
+settle 45
+sleep 5
+client snag costs 40 gases
+measure gas 43
+cmd tp @s -300 230 0
+look 90 20
+settle 45
+sleep 5
+client snag costs 40 open land
+measure open 43
+forward on
+sprint on
+sleep 10
+client snag costs 60 new land
+measure newland 63
+forward off
+sprint off
+sleep 3
+client snag
+sleep 2
+quit

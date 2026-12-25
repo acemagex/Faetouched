@@ -34,7 +34,15 @@ public final class TestOpen implements StepType<Unit, Integer, TestOpen.Score> {
 
     private static final StepFormat<Integer> STATE = StepFormat.of(Codec.INT, () -> 0);
 
+    /** The rows' switch: whether its state cannot go along with a lifted piece. */
+    static boolean stays;
+
     private TestOpen() {
+    }
+
+    @Override
+    public java.util.Optional<Integer> moved(final Unit settings, final Integer state, final net.minecraft.core.Vec3i by) {
+        return stays ? java.util.Optional.empty() : java.util.Optional.of(state);
     }
 
     @Override

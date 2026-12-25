@@ -35,6 +35,8 @@ import org.slf4j.Logger;
  * Stint's pick handler ({@link RecallPicks}), a notch or prop counting only within a radius of it. It passes with the
  * share repeated: at the first wrong answer ("in one shot") or at the last; leaving keeps the attempt open (the author's R7). A vein never fails
  * (the floor): a miss lowers Cut, never the count.
+ *
+ * <p><b>Deprecated since 0.14.0</b> (the author, 2026-12-23) and gone in a later version: docs/data-formats-veins-core.md.
  */
 public final class RecallStep implements StepType<RecallStep.Settings, CompoundTag, RecallStep.RecallAct> {
 

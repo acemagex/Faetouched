@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hand and Hearth station file",
+  "description": "What the slots of one block share: data/<namespace>/handandhearth/station/<path>.json, whose ID is the block's own (suite/handandhearth/docs/data-formats.md). Also checked at load: every number has at most three decimals, no two things share a name, a line of towards names readings and pools of this file only, and no line stands after one that always holds.",
+  "type": "object",
+  "required": ["format"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The format this file is written in."
+    },
+    "neoforge:conditions": {
+      "type": "array",
+      "items": { "type": "object", "required": ["type"] },
+      "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+    },
+    "clock": {
+      "enum": ["game", "day"],
+      "default": "game",
+      "description": "What its time is counted by: game is one a tick, day goes as the sky does, sleeping included."
+    },
+    "readings": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "maxProperties": 16,
+      "additionalProperties": { "$ref": "#/$defs/reading" },
+      "default": {},
+      "description": "Numbers taken from the surroundings at each look, by name."
+    },
+    "pools": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "maxProperties": 16,
+      "additionalProperties": { "$ref": "#/$defs/pool" },
+      "default": {},
+      "description": "Stocks the slots share, by name."
+    },
+    "levels": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "maxProperties": 16,
+      "additionalProperties": { "$ref": "#/$defs/level" },
+      "default": {},
+      "description": "Numbers of the station itself that move at a steady pace, by name."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "not": { "required": ["clock"], "properties": { "clock": { "const": "day" } } } },
+      "then": {
+        "properties": {
+          "readings": { "additionalProperties": { "properties": { "only": false } } }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,32}$"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": -1000000000,
+      "maximum": 1000000000
+    },
+    "pace": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "span": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "min": { "$ref": "#/$defs/amount" },
+        "max": { "$ref": "#/$defs/amount" }
+      },
+      "description": "From the one to the other, both included; either may be left out. min is not above max (checked at load)."
+    },
+    "when": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "maxProperties": 16,
+      "additionalProperties": {
+        "oneOf": [
+          { "enum": ["any", "none"] },
+          { "$ref": "#/$defs/span" }
+        ]
+      },
+      "description": "What must hold, all of it: each name, and where it must stand. any is more than 0, none is 0."
+    },
+    "reading": {
+      "type": "object",
+      "required": ["is"],
+      "additionalProperties": false,
+      "properties": {
+        "is": {
+          "type": ["number", "object"],
+          "description": "What it reads: a quantity of Heddle's, asked with the station's place."
+        },
+        "only": {
+          "enum": ["day", "night"],
+          "description": "It counts by day or by night alone, and is 0 otherwise. On the day clock only."
+        },
+        "away": {
+          "$ref": "#/$defs/amount",
+          "description": "What it counts as with nobody there; as it was last seen where this is left out."
+        }
+      }
+    },
+    "pool": {
+      "type": "object",
+      "required": ["holds"],
+      "additionalProperties": false,
+      "properties": {
+        "holds": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000000000,
+          "description": "How much fits."
+        },
+        "drains": {
+          "$ref": "#/$defs/pace",
+          "default": 0,
+          "description": "What it loses by itself each tick, while there is any."
+        }
+      }
+    },
+    "level": {
+      "type": "object",
+      "required": ["rises", "falls", "towards"],
+      "additionalProperties": false,
+      "properties": {
+        "starts": {
+          "$ref": "#/$defs/amount",
+          "default": 0,
+          "description": "Where it stands in a new station."
+        },
+        "rises": {
+          "$ref": "#/$defs/pace",
+          "description": "How far it moves up a tick. It and falls are not both 0 (checked at load)."
+        },
+        "falls": {
+          "$ref": "#/$defs/pace",
+          "description": "How far it moves down a tick."
+        },
+        "towards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": ["to"],
+            "additionalProperties": false,
+            "properties": {
+              "to": {
+                "oneOf": [
+                  { "$ref": "#/$defs/amount" },
+                  { "$ref": "#/$defs/name" }
+                ],
+                "description": "A number, or the name of a reading."
+              },
+              "when": { "$ref": "#/$defs/when" }
+            }
+          },
+          "description": "Where it goes: the first line that holds. With none it stays."
+        }
+      }
+    }
+  }
+}
