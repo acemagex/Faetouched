@@ -8,7 +8,7 @@
 //   broken off     a wall put in its way in mid-air: it falls, the clients are told, and it hunts on
 //   course         /leshy course: its gap and its ledge are leapt, nothing of it is left after "course off"
 //   cost           what its looks for a leap take, in all these: of any one tick, the first after the server's start with the rest,
-//                  and altogether
+//                  and altogether. By the clock, so a pause of Java's own in a look counts: one tick over the limit is worth a second run
 // Stone floors at y 150 in the overworld, their chunks held loaded and let go at the end. About 2 minutes.
 // Needs Instinct, and -Dcantrip.standin=true for the player.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
