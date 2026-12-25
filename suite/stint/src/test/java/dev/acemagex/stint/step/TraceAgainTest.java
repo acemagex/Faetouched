@@ -1,7 +1,9 @@
 package dev.acemagex.stint.step;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.mojang.serialization.DataResult;
@@ -15,6 +17,8 @@ import dev.acemagex.stint.api.TracePoint;
 import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
@@ -75,7 +79,7 @@ class TraceAgainTest {
                 case "identity" -> target.identity();
                 default -> throw new UnsupportedOperationException(method.getName());
             });
-            final TraceStep.Settings settings = new TraceStep.Settings(SOURCE, source, 0.06, 0.9, TraceStep.Look.DEFAULT);
+            final TraceStep.Settings settings = new TraceStep.Settings(SOURCE, source, 0.06, 0.9, TraceStep.Look.DEFAULT, OptionalInt.empty());
             ctx = (StepContext<TraceStep.Settings, TraceStep.State>) Proxy.newProxyInstance(StepContext.class.getClassLoader(), new Class<?>[] {StepContext.class}, (self, method, args) -> {
                 switch (method.getName()) {
                     case "settings": return settings;
@@ -105,7 +109,7 @@ class TraceAgainTest {
         }
 
         private void traced(final long... covered) {
-            state = new TraceStep.State(state.points(), state.counts(), state.faces(), covered, 3, 1, 0, 0, 0, List.of(), 0, List.of(), state.surface());
+            state = new TraceStep.State(state.points(), state.counts(), state.faces(), covered, 3, 1, 0, 0, 0, List.of(), 0, List.of(), Optional.empty(), state.surface());
         }
     }
 
@@ -121,6 +125,13 @@ class TraceAgainTest {
         final TraceStep.State before = t.state;
         t.takenUpFrom(0.75);
         assertSame(before, t.state, "what is traced stays, and the path with it");
+    }
+
+    @Test
+    void aStrokeThatIsItsOnlyOneKeepsThePathsItBeganOn() {
+        final TraceStep.State begun = new Traced(true).state;
+        assertTrue(TraceStep.fresh(begun));
+        assertFalse(TraceStep.fresh(begun.with(Stroke.pressed(new UUID(1, 2), 1, 100))), "it was pressed, though nothing is traced yet");
     }
 
     @Test

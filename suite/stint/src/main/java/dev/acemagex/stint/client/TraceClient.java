@@ -68,7 +68,7 @@ import org.slf4j.Logger;
  * listener throws, so this half catches its own faults, logs them and puts its scene again. On a wall the holder also
  * sees an outline round the block faces the paths lie on, in the guide's colour, depth tested (the author's request).
  */
-public final class TraceClient implements StepClient<TraceStep.Sample>, SceneListener {
+public final class TraceClient implements StepClient<TraceStep.Act>, SceneListener {
 
     public static final TraceClient INSTANCE = new TraceClient();
     public static final ResourceLocation SCENE = TraceStep.ID;
@@ -96,6 +96,8 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         int stroke;
         float width;
         boolean mine;
+        /** 0.16.0: whether its first stroke is the only one. */
+        boolean one;
         Vec3 builtAt;
         /** 0.14.0: whether the player's click would have lifted a piece when this was put, so its picks were left out. */
         boolean lifting;
@@ -143,6 +145,7 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         o.faces = faces;
         o.covered = t.getLongArray("covered");
         o.tolerance = t.getDouble("tolerance");
+        o.one = t.getBoolean("one");
         final CompoundTag look = t.getCompound("look");
         o.guide = look.getInt("guide");
         o.stroke = look.getInt("stroke");
@@ -189,11 +192,11 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
             drawings.add(new Drawing.Ribbon("path." + p, pts, o.width, o.guide, marks(layout, covered, p, o.stroke), Layer.RIBBON));
         }
         if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) {
-            o.volumes = o.surface.isPresent() ? List.of(SurfaceGrid.volume(o.surface.get(), HOLD_USE)) : volumes(o.record, o.paths, HOLD_USE);
+            o.lifting = HalfWorked.lifting(mc.player);
+            o.volumes = o.one && o.lifting ? List.of() : o.surface.isPresent() ? List.of(SurfaceGrid.volume(o.surface.get(), HOLD_USE)) : volumes(o.record, o.paths, HOLD_USE);
         }
         o.drawn.put(canvas(o), drawings, o.width * 0.75F, o.stroke);
         o.builtAt = mc.player.getEyePosition();
-        o.lifting = HalfWorked.lifting(mc.player);
         outline(o);
     }
 

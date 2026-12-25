@@ -133,12 +133,23 @@ final class DiscSource {
                     + "private layout from now on", DtPreviewTrees.FIX_ID, LAYOUT_CAP);
         }
         privately.increment();
-        LevelPoissonDiscProvider p = PRIVATE.get(dim);
-        if (p == null || size(p) > PRIVATE_CAP) {
-            p = new LevelPoissonDiscProvider(new BiomeRadiusCoordinator(dim, level)).setSeed(seed);
-            PRIVATE.put(dim, p);
+        return privateProvider(level, dim, seed).getPoissonDiscs(cx, 0, cz);
+    }
+
+    /**
+     * Our own provider for the dimension, one for all of Unium's threads: a second one would not know the layouts the
+     * first gave, and the crowns of neighbouring previews would not meet.
+     */
+    static LevelPoissonDiscProvider privateProvider(ServerLevel level, ResourceLocation dim, long seed)
+            throws ReflectiveOperationException {
+        synchronized (PRIVATE) {
+            LevelPoissonDiscProvider p = PRIVATE.get(dim);
+            if (p == null || size(p) > PRIVATE_CAP) {
+                p = new LevelPoissonDiscProvider(new BiomeRadiusCoordinator(dim, level)).setSeed(seed);
+                PRIVATE.put(dim, p);
+            }
+            return p;
         }
-        return p.getPoissonDiscs(cx, 0, cz);
     }
 
     /**
@@ -271,6 +282,7 @@ final class DiscSource {
     static void clear() {
         PRIVATE.clear();
         DISK.clear();
+        CAP_LOGGED.set(false);
     }
 
     static String summary() {
