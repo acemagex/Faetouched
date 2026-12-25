@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
-  "doc_count": 344,
-  "total_kb": 2228.5,
+  "doc_count": 346,
+  "total_kb": 2239.2,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -24,12 +24,35 @@
       ],
       "relates_to": [],
       "used_by": [
+        "fixes/docs/cancelled-hits.md",
         "fixes/docs/development.md",
         "fixes/docs/flywheel-helpers.md",
         "fixes/docs/immersive-portals.md",
+        "fixes/docs/item-losses.md",
         "fixes/docs/runtime-and-ui.md",
         "fixes/docs/worldgen-and-c2me.md"
       ],
+      "related_by": []
+    },
+    "fixes/docs/cancelled-hits.md": {
+      "id": "fixes/docs/cancelled-hits.md",
+      "title": "Fixes: NeoForge's Cancelled Hits",
+      "summary": "neoforge_cancelled_hits: a hit that a mod cancels no longer stays in the creature's memory; what cancels hits, tests and measured result.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 2056,
+      "kb": 2,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/neoforge/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/neoforge/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
       "related_by": []
     },
     "fixes/docs/development.md": {
@@ -39,8 +62,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7709,
-      "kb": 7.5,
+      "bytes": 8335,
+      "kb": 8.1,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -109,12 +132,12 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.22.1): 12 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.25.0): 16 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 5437,
-      "kb": 5.3,
+      "updated": "2026-12-24",
+      "bytes": 6110,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -129,15 +152,37 @@
         "knowledge/decisions/0017-faetouched-fixes.md"
       ]
     },
+    "fixes/docs/item-losses.md": {
+      "id": "fixes/docs/item-losses.md",
+      "title": "Fixes for Lost Items",
+      "summary": "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's chest boats.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 1936,
+      "kb": 1.9,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/biomesoplenty/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/biomesoplenty/**",
+        "fixes/src/faultmod/java/net/faetouched/faults/Losses.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "fixes/docs/runtime-and-ui.md": {
       "id": "fixes/docs/runtime-and-ui.md",
       "title": "Faetouched Fixes: Runtime, Startup & UI Patches",
       "summary": "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 13176,
-      "kb": 12.9,
+      "updated": "2026-12-24",
+      "bytes": 16275,
+      "kb": 15.9,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
@@ -160,17 +205,18 @@
     "fixes/docs/worldgen-and-c2me.md": {
       "id": "fixes/docs/worldgen-and-c2me.md",
       "title": "Faetouched Fixes: Worldgen, Unium & C2ME Patches",
-      "summary": "Worldgen performance, Unium Dynamic Trees distant previews, dormant C2ME OpenCL translators, and 3 parked Lithostitched/surface fixes.",
+      "summary": "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, dormant C2ME OpenCL translators, and 3 parked worldgen fixes.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7633,
-      "kb": 7.5,
+      "bytes": 9696,
+      "kb": 9.5,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/c2me/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/minecraft/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/structurify/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/unium/**"
       ],
       "depends_on": [
@@ -2672,7 +2718,7 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9048,
+      "bytes": 9052,
       "kb": 8.8,
       "depth": 2,
       "covers": [
@@ -2722,8 +2768,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8563,
-      "kb": 8.4,
+      "bytes": 8809,
+      "kb": 8.6,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4560,8 +4606,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6748,
-      "kb": 6.6,
+      "bytes": 7036,
+      "kb": 6.9,
       "depth": 3,
       "covers": [
         "minecraft/config/structurify.json",
