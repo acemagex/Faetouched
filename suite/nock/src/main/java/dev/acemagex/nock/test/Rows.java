@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
@@ -70,6 +71,8 @@ public final class Rows {
         ROWS.put("string-strains", Rows::stringStrains);
         ROWS.put("string-late", Rows::stringLate);
         ArrowRows.addTo(ROWS);
+        StaveRows.addTo(ROWS);
+        MakingRows.addTo(ROWS);
         ROWS.put("string-full", Rows::stringFull);
     }
 
@@ -489,6 +492,7 @@ public final class Rows {
         final Bow bow = new Bow(new Limbs(List.of(1.0, 1.1, 1.0, 1.0, 1.05, 1.0, 1.0, 1.0)), 0, 9);
         final ItemStack named = NockItems.roughBow(bow);
         named.set(DataComponents.CUSTOM_NAME, Component.literal("Old Yew"));
+        named.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Cut at the ford"))));
         s.until(5, () -> s.stick().word().filter(w -> w == Word.ROUGH).isPresent(), "the word that it must hold a full draw", () -> {
             s.stick().lay(named);
             s.press(p);
@@ -501,7 +505,8 @@ public final class Rows {
                 final ItemStack made = made(p);
                 s.check(Shot.of(bow, F).equals(made.get(NockItems.SHOT.get())), "it shoots as it was tillered: " + made.get(NockItems.SHOT.get()) + ", not " + Shot.of(bow, F));
                 s.check(made.getHoverName().getString().equals("Old Yew"), "with its name: " + made.getHoverName().getString());
-                s.until(5, () -> s.stick().word().filter(w -> w == Word.STRUNG).isPresent(), "the word that it is strung", () -> s.ok(""));
+                s.check(made.has(DataComponents.LORE) && !made.has(NockItems.BOW.get()), "and all else that was put on it, but its limbs: " + made.getComponentsPatch());
+                s.until(5, () -> s.stick().word().filter(w -> w.key().equals("nock.word.strung_nearly")).isPresent(), "the word that it is strung, and bends a little unevenly: " + Shot.of(bow, F), () -> s.ok(""));
             });
         });
     }
