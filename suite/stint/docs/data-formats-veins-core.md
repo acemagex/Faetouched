@@ -29,7 +29,7 @@ Four step types on Stint's shelf, for ores and anything shaped like them. Each t
 | `set_ticks` | 6 | How long a set prop takes to settle, 0 to 40 |
 | `sound` | none | A sound event, played where a prop is set |
 | `draw` (0.3.0) | `"at_begin"` | `"at_begin"`: the input is drawn whole when the step begins; `"each"`: one is drawn as each prop is set (the player needs one to begin, and is refused "you need another" when out) |
-| `take_back` (0.3.0) | `true` | Whether a click on a set prop takes it back; `false`: the click is refused ("there is one there already") |
+| `take_back` (0.3.0) | `true` | Whether a click on a set prop takes it back: its accuracy leaves the score, its ideal place is free again, and an input drawn for it (`"each"`) serves the next prop; `false`: the click is refused ("there is one there already") |
 | `min_count` (0.3.0) | 0 | The least props before the step may complete, 0 to 8: the count wanted is the larger of this and `count`. With an input it needs `draw: "each"` (the load refuses otherwise) |
 | `placement` (0.3.0) | `"strict"` | `"strict"` refuses a prop too close or too far over the faces; `"lenient"` sets it, scored by where it stands, so a step with no take-back is never stranded (a buried face or a cell already taken is still refused) |
 | `score` (0.3.0) | `"set"` | The step's score: `"set"`, 1 once complete (0.2.0's meaning); `"accuracy"`, the mean of its props' accuracy over the count wanted |
