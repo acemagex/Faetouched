@@ -43,6 +43,11 @@ public final class Hands {
         return state.with(slot, Optional.of(piece));
     }
 
+    /** Takes the work out of a slot, however it stands. */
+    public static State off(final State state, final int slot) {
+        return state.with(slot, Optional.empty());
+    }
+
     public static <R> Lifted<R> lift(final Engine<R> engine, final State state, final int slot) {
         final Work work = state.slots().get(slot).orElse(null);
         if (work == null) return new Lifted.Nothing<>(state, false);

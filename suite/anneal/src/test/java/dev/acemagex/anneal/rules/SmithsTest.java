@@ -140,24 +140,56 @@ class SmithsTest {
         assertTrue(lost > 1000 && untold > 50, "the test plays the danger: " + lost + " lost, " + untold + " at the limit with nothing said yet");
     }
 
-    /** Pulls on without a look until the piece is at its limit. */
+    /** Pulls on without a look until the smith is told that the piece is at its limit. */
     private static Forge atTheLimit() {
         final Forge f = new Forge();
         f.intoFire();
-        for (int t = 0; t < 2000 && !f.read().doomed(Forge.IRON, Forge.SHAPING); t++) {
+        for (int t = 0; t < 2000 && f.told < 0; t++) {
             f.pull();
             f.wait(1);
         }
-        assertTrue(!f.lost && f.told >= 0 && f.read().doomed(Forge.IRON, Forge.SHAPING), "at its limit, its smith told on the way");
+        assertTrue(!f.lost && f.told >= 0 && f.read().doomed(Forge.IRON, Forge.SHAPING), "at its limit, and its smith told");
         return f;
     }
 
     @Test
     void aSmithDeafToTheWarningsLosesItOnTheAnvilToo() {
         final Forge f = atTheLimit();
+        while (f.now - f.told < TIME - 10) {
+            f.pull();
+            f.wait(1);
+        }
+        assertFalse(f.lost, "the bellows give the whole time too");
         f.outOfFire();
         f.wait(20);
         assertEquals(Piece.Blow.CRUMBLED, f.strike());
+    }
+
+    /** Whether a piece taken out now burns on to its limit before it cools under white. */
+    private static boolean spentInTheHand(final Forge f) {
+        final Piece is = f.read();
+        return is.settled(Forge.IRON.cooling(is.degrees()), Forge.IRON, SHAPING, f.now + 500).spent(SHAPING);
+    }
+
+    /** Carried white, it comes to its limit in the hand: whoever lays it down is told so, and has the time from there. */
+    @Test
+    void aLimitReachedInTheHandIsToldAsThePieceIsLaidDown() {
+        final Forge f = new Forge();
+        f.intoFire();
+        for (int t = 0; t < 2000 && !spentInTheHand(f); t++) {
+            f.pull();
+            f.wait(1);
+        }
+        f.outOfFire();
+        f.until(() -> f.read().spent(SHAPING), "its limit in the hand");
+        assertEquals(-1, f.told, "nobody could tell them on the way");
+        f.intoFire();
+        assertEquals(f.now, f.piece.told());
+        for (int t = 0; t < TIME; t++) {
+            f.pull();
+            assertFalse(f.lost, "taken " + t + " ticks after the word");
+            f.wait(1);
+        }
     }
 
     @Test
@@ -166,7 +198,7 @@ class SmithsTest {
         int rounds = 0;
         for (; rounds < 40 && !f.lost; rounds++) {
             f.outOfFire();
-            while (Forge.IRON.band(f.read().degrees()).burns()) f.wait(1);
+            f.until(() -> !f.band().burns(), "a colour under white");
             f.intoFire();
             for (int t = 0; t < TIME - 10 && !f.lost; t++) {
                 f.pull();
@@ -215,6 +247,7 @@ class SmithsTest {
         assertTrue(white >= 10, "only " + white + " were still burning on the anvil");
     }
 
+    private static final Shaping SHAPING = Forge.SHAPING;
     private static final int TIME = Forge.SHAPING.burn().most() - Forge.SHAPING.burn().warn();
     private static final int SHORT = Forge.SHAPING.burn().most() - 5;
 }

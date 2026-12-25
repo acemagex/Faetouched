@@ -1,5 +1,6 @@
 package dev.acemagex.anneal.piece;
 
+import com.mojang.serialization.Codec;
 import dev.acemagex.anneal.Anneal;
 import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.rules.Piece;
@@ -7,6 +8,7 @@ import dev.acemagex.anneal.station.AnnealBlocks;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -28,8 +30,17 @@ public final class AnnealItems {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PieceState>> PIECE_STATE =
             COMPONENTS.registerComponentType("piece", b -> b.persistent(PieceState.CODEC).networkSynchronized(PieceState.STREAM_CODEC).cacheEncoding());
 
+    /** {@code anneal:charge}: which ore a half-smelted charge is of, and how far it has come. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ChargeState>> CHARGE_STATE =
+            COMPONENTS.registerComponentType("charge", b -> b.persistent(ChargeState.CODEC).networkSynchronized(ChargeState.STREAM_CODEC).cacheEncoding());
+    /** {@code anneal:purity}: how clean a bloomery made this metal, 0 to 100. It stays on whatever the piece becomes until it is finished. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PURITY =
+            COMPONENTS.registerComponentType("purity", b -> b.persistent(Codec.intRange(0, 100)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Any blank once it has been in the fire or under the hammer, whatever it is to become. */
     public static final DeferredItem<PieceItem> PIECE = ITEMS.registerItem("piece", PieceItem::new, new Item.Properties().stacksTo(1));
+    /** A charge lifted out of a bloomery before it was done. */
+    public static final DeferredItem<ChargeItem> HALF_SMELTED_CHARGE = ITEMS.registerItem("half_smelted_charge", ChargeItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BLADE_BLANK = ITEMS.registerSimpleItem("blade_blank");
     public static final DeferredItem<Item> PLAIN_BLADE = ITEMS.registerSimpleItem("plain_blade", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> SMITHS_HAMMER = ITEMS.registerSimpleItem("smiths_hammer", new Item.Properties().stacksTo(1));
@@ -40,6 +51,8 @@ public final class AnnealItems {
     static {
         ITEMS.registerSimpleBlockItem(AnnealBlocks.FORGE_HEARTH);
         ITEMS.registerSimpleBlockItem(AnnealBlocks.SMITHS_ANVIL);
+        ITEMS.registerSimpleBlockItem(AnnealBlocks.QUENCH_TROUGH);
+        ITEMS.registerSimpleBlockItem(AnnealBlocks.BLOOMERY);
     }
 
     private AnnealItems() {
@@ -50,8 +63,10 @@ public final class AnnealItems {
         ITEMS.register(modBus);
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, e -> {
             if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+                e.accept(AnnealBlocks.BLOOMERY);
                 e.accept(AnnealBlocks.FORGE_HEARTH);
                 e.accept(AnnealBlocks.SMITHS_ANVIL);
+                e.accept(AnnealBlocks.QUENCH_TROUGH);
             } else if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 e.accept(SMITHS_HAMMER);
             } else if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
@@ -79,12 +94,12 @@ public final class AnnealItems {
     }
 
     /**
-     * The one piece a station takes from this stack, read at {@code now}: a piece as it has cooled since, or a new one from a
+     * The one piece a station takes from this stack, read at {@code now} and its danger said, as whoever lays it down does: a piece as it has cooled since, or a new one from a
      * blank, at the air's heat, with the blank's own name and whatever else was put on it. The stack itself is not changed; empty when it is neither.
      */
     public static ItemStack laid(final Definitions<Item> defs, final ItemStack stack, final long now) {
         final Optional<Reading> reading = Reading.inAir(defs, stack, now);
-        if (reading.isPresent()) return with(stack.copyWithCount(1), reading.get().now());
+        if (reading.isPresent()) return with(stack.copyWithCount(1), reading.get().warned().now());
         return defs.ofBlank(stack.getItem()).flatMap(id -> defs.metalOf(defs.works().get(id)).map(metal -> {
             final ItemStack piece = piece(id, metal.air(), now);
             piece.applyComponents(stack.getComponentsPatch());

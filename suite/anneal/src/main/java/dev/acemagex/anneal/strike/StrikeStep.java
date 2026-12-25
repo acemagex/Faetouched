@@ -103,7 +103,7 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
     /** Taken up on an anvil with nothing to strike (Stint's own mark was used on it): over at once, so it holds nobody's anvil. */
     @Override
     public void begin(final StepContext<Settings, State> ctx) {
-        if (anvil(ctx).flatMap(AnvilEntity::reading).isEmpty()) ctx.passUnscored();
+        if (anvil(ctx).flatMap(AnvilEntity::reading).filter(r -> !r.now().forged(r.work().shaping())).isEmpty()) ctx.passUnscored();
     }
 
     @Override
@@ -125,7 +125,7 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
         ctx.touch();
         show(ctx.level(), anvil.get().getBlockPos(), smith.get(), landed.get());
         if (landed.get().blow().lost()) ctx.failStint(lost(landed.get().blow()));
-        else if (landed.get().blow() == Blow.FINISHED) over(ctx);
+        else if (landed.get().blow() == Blow.FINISHED || landed.get().blow() == Blow.FORGED) over(ctx);
     }
 
     /** The smith walked off, stood idle, died or left the world: the visit is over, and the piece lies there as it is. */
@@ -156,13 +156,16 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
         final double y = pos.getY() + 1.1;
         final double z = pos.getZ() + 0.5;
         switch (l.blow()) {
-            case SHAPED, FINISHED -> {
+            case SHAPED, FORGED, FINISHED -> {
                 final double heat = r.metal().glow(r.now().degrees());
                 AnnealSounds.play(level, pos, AnnealSounds.STRIKE_HOT, 0.7f, (float) (0.6 + 0.6 * heat));
                 level.sendParticles(ParticleTypes.LAVA, x, y, z, 2 + (int) (6 * heat), 0.1, 0.02, 0.1, 0);
                 if (l.blow() == Blow.FINISHED) {
                     AnnealSounds.play(level, pos, AnnealSounds.FINISHED, 1, 1);
                     StationBlock.say(smith, Component.translatable("anneal.strike.finished", r.work().result().item().getDescription(), Math.round(l.score() * 100)));
+                } else if (l.blow() == Blow.FORGED) {
+                    AnnealSounds.play(level, pos, AnnealSounds.FINISHED, 1, 1);
+                    StationBlock.say(smith, withWord(Component.translatable("anneal.strike.forged"), new Reading(r.state(), r.work(), r.metal(), l.after())));
                 } else {
                     // the piece as the blow left it: a colour gone too cold is said before the next blow cracks it
                     final Reading after = new Reading(r.state(), r.work(), r.metal(), l.after());

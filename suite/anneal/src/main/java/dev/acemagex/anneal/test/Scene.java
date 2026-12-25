@@ -7,6 +7,7 @@ import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationEntity;
+import dev.acemagex.anneal.station.TroughEntity;
 import dev.acemagex.stint.api.StintApi;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -51,7 +52,7 @@ final class Scene {
 
     final ServerLevel level;
     final String row;
-    /** The middle of the floor, one block above it: the hearth is one to the west, the anvil one to the east. */
+    /** The middle of the floor, one block above it: the hearth is one to the west, the anvil one to the east, and the trough here. */
     final BlockPos at;
     private boolean over;
 
@@ -159,6 +160,15 @@ final class Scene {
         return (AnvilEntity) level.getBlockEntity(anvilPos());
     }
 
+    BlockPos troughPos() {
+        return at;
+    }
+
+    TroughEntity trough() {
+        if (!level.getBlockState(troughPos()).is(AnnealBlocks.QUENCH_TROUGH)) level.setBlock(troughPos(), AnnealBlocks.QUENCH_TROUGH.get().defaultBlockState(), 3);
+        return (TroughEntity) level.getBlockEntity(troughPos());
+    }
+
     /** How many of an item lie about. */
     int dropped(final Item item) {
         return level.getEntitiesOfClass(ItemEntity.class, box()).stream().map(ItemEntity::getItem).filter(s -> s.is(item)).mapToInt(ItemStack::getCount).sum();
@@ -188,7 +198,15 @@ final class Scene {
 
     /** A stand-in in survival, two blocks before both stations, with a hammer in the main hand and nothing else. */
     FakePlayer smith(final String name) {
-        final FakePlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name));
+        return ready(FakePlayerFactory.get(level, profile(name)));
+    }
+
+    static GameProfile profile(final String name) {
+        return new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
+    }
+
+    /** A stand-in of any kind, made ready as {@link #smith} says. */
+    <P extends FakePlayer> P ready(final P p) {
         p.setGameMode(GameType.SURVIVAL);
         p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 0);
         p.getInventory().clearContent();

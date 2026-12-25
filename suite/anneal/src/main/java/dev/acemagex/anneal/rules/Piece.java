@@ -11,22 +11,32 @@ package dev.acemagex.anneal.rules;
  * @param fresh   it was in the fire since the last good blow: the next one begins a new heat
  * @param blows   the good blows it has taken
  * @param cracks  the blows it took too cold
- * @param told    when, in the burning it is in now, its smith was first told that it burns away; {@link #UNTOLD} before that, and
- *                again as soon as it burns no more, unless it was read at its limit before: then the word is for good
+ * @param told    when its smith was first told that it is burnt to its limit; {@link #UNTOLD} before that
+ * @param quenched what the quench and tempering have made of it
  */
-public record Piece(double degrees, long at, int burnt, int heats, boolean fresh, int blows, int cracks, long told) {
+public record Piece(double degrees, long at, int burnt, int heats, boolean fresh, int blows, int cracks, long told, Quenched quenched) {
 
-    /** Nothing was said of the burning it is in, or it does not burn and may burn again. */
+    /** Its smith was not told yet that it is at its limit, or it is not. */
     public static final long UNTOLD = -1;
 
     /** A piece nothing has been done to. */
     public static Piece blank(final double degrees, final long now) {
-        return new Piece(degrees, now, 0, 0, true, 0, 0, UNTOLD);
+        return new Piece(degrees, now, 0, 0, true, 0, 0, UNTOLD, Quenched.NEVER);
+    }
+
+    /** A piece that comes hot from the furnace its metal was made in. That heat is a gift: only the first one from a hearth counts. */
+    public static Piece smelted(final double degrees, final long now) {
+        return new Piece(degrees, now, 0, 0, false, 0, 0, UNTOLD, Quenched.NEVER);
     }
 
     /** Whether nothing has been done to it yet but warming. */
     public boolean untouched() {
         return blows == 0 && cracks == 0 && burnt == 0;
+    }
+
+    /** It has taken every blow it needs, and wants the quench: another blow would do nothing for it. */
+    public boolean forged(final Shaping shaping) {
+        return shaping.quench().isPresent() && blows >= shaping.blows();
     }
 
     /** Its temperature at a time, on its course; a time before the reading (another world's piece) gives the reading. */
@@ -43,17 +53,8 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
     public Piece settled(final Course course, final Metal metal, final Shaping shaping, final long now) {
         final double is = degrees(course, now);
         final int all = burnt(course, metal, shaping, now);
-        return new Piece(is, now, all, heats, fresh, blows, cracks, told <= now ? kept(is, burnt, metal, shaping) : UNTOLD);
-    }
-
-    /**
-     * The word it keeps, so hot now and so far burnt when it was last read. Burning at both ends of a gap it burnt all
-     * through it, since a fire only sinks between two pulls. At its limit it keeps the word cold too: a moment under white
-     * must not buy a burning more. One that came to its limit since, and burns no more, has a word to come: nobody was told
-     * yet that its next burning is its last.
-     */
-    private long kept(final double is, final int seen, final Metal metal, final Shaping shaping) {
-        return metal.band(is).burns() || seen >= shaping.burn().most() ? told : UNTOLD;
+        return new Piece(is, now, all, heats, fresh, blows, cracks, told <= now ? told : UNTOLD,
+                quenched.heated(degrees, metal).heated(is, metal));
     }
 
     /** Burnt as far as it can be: its next burning is its last, once its smith has been told ({@link #taken}). */
@@ -63,7 +64,7 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
 
     /** Taken from the fire: the next good blow begins a new heat. */
     public Piece fromFire() {
-        return new Piece(degrees, at, burnt, heats, true, blows, cracks, told);
+        return new Piece(degrees, at, burnt, heats, true, blows, cracks, told, quenched);
     }
 
     /** {@link #spent} and burning still: a pull or a blow destroys it, once its smith has been told in time ({@link #taken}). */
@@ -71,15 +72,15 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         return spent(shaping) && metal.band(degrees).burns();
     }
 
-    /** Its smith is told, at its reading, how it burns. The first word in a burning counts, and goes with the piece from hand to hand. */
-    public Piece warned(final Metal metal, final Shaping shaping) {
-        if (told != UNTOLD || burnt < shaping.burn().warn() || !metal.band(degrees).burns() && !spent(shaping)) return this;
-        return new Piece(degrees, at, burnt, heats, fresh, blows, cracks, at);
+    /** Its smith is told, at its reading, what danger it is in. The first word that it is at its limit counts, and goes with the piece from hand to hand for good. */
+    public Piece warned(final Shaping shaping) {
+        if (told != UNTOLD || !spent(shaping)) return this;
+        return new Piece(degrees, at, burnt, heats, fresh, blows, cracks, at, quenched);
     }
 
     /**
-     * Whether a pull or a blow at its reading takes it: doomed, and since the first word the ticks have passed that the work puts
-     * between its warning and its limit. Whoever let it burn unseen, or holds a key down, has that long to let go.
+     * Whether a pull or a blow at its reading takes it: doomed, and since its smith was told of the limit the ticks have passed that
+     * the work puts between its warning and that limit. Whoever let it burn unseen, or holds a key down, has that long to let go.
      */
     public boolean taken(final Metal metal, final Shaping shaping) {
         return doomed(metal, shaping) && told != UNTOLD && at - told >= shaping.burn().most() - shaping.burn().warn();
@@ -89,8 +90,10 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
     public enum Blow {
         /** It took shape. */
         SHAPED,
-        /** That was the last blow it needed. */
+        /** That was the last blow it needed, and it is done. */
         FINISHED,
+        /** That was the last blow it needed; it wants the quench now. */
+        FORGED,
         /** Too cold: it cracked. */
         CRACKED,
         /** One crack too many. */
@@ -104,7 +107,7 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         }
 
         public boolean good() {
-            return this == SHAPED || this == FINISHED;
+            return this == SHAPED || this == FINISHED || this == FORGED;
         }
     }
 
@@ -115,12 +118,46 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
     public Struck struck(final Metal metal, final Shaping shaping) {
         if (taken(metal, shaping)) return new Struck(this, Blow.CRUMBLED);
         final double cooler = Math.max(Math.min(degrees, metal.air()), degrees - shaping.chill());
-        final long word = kept(cooler, burnt, metal, shaping);
         if (metal.band(degrees).works()) {
-            final Piece next = new Piece(cooler, at, burnt, fresh ? heats + 1 : heats, false, blows + 1, cracks, word);
-            return new Struck(next, next.blows() >= shaping.blows() ? Blow.FINISHED : Blow.SHAPED);
+            final Piece next = new Piece(cooler, at, burnt, fresh ? heats + 1 : heats, false, blows + 1, cracks, told, quenched);
+            return new Struck(next, next.blows() < shaping.blows() ? Blow.SHAPED : shaping.quench().isPresent() ? Blow.FORGED : Blow.FINISHED);
         }
-        final Piece next = new Piece(cooler, at, burnt, heats, fresh, blows, cracks + 1, word);
+        final Piece next = new Piece(cooler, at, burnt, heats, fresh, blows, cracks + 1, told, quenched);
         return new Struck(next, next.cracks() >= shaping.crack().most() ? Blow.BROKEN : Blow.CRACKED);
+    }
+
+    /** What a plunge did. */
+    public enum Plunge {
+        /** It is hard now. */
+        HARDENED,
+        /** Too dull: it is as it was, and cold. */
+        SOFT,
+        /** Too bright: it is hard, and has a crack more. */
+        CRACKED,
+        /** Too bright, and one crack too many. */
+        BROKEN
+    }
+
+    /** A plunge and the piece after it. */
+    public record Plunged(Piece piece, Plunge plunge) { }
+
+    /**
+     * Plunged into a bath now: read it again first ({@link #settled}). Its colour sets how hard it gets, how straight it went in
+     * how crooked it comes out.
+     *
+     * @param straight how true it was drawn down the line, 0 to 1
+     */
+    public Plunged plunged(final Metal metal, final Shaping shaping, final Bath bath, final double straight) {
+        final Bath.Fit fit = bath.fit(metal, degrees);
+        final double is = Math.min(degrees, bath.to());
+        final double warp = Math.clamp(quenched.warp() + 1 - straight, 0, 1);
+        final boolean cracks = fit == Bath.Fit.TOO_BRIGHT;
+        final Quenched made = fit == Bath.Fit.TOO_DULL ? new Quenched(warp, quenched.hardness(), quenched.peak()) : new Quenched(warp, bath.hardness(), is);
+        final Piece next = new Piece(is, at, burnt, heats, fresh, blows, this.cracks + (cracks ? 1 : 0), told, made);
+        return new Plunged(next, switch (fit) {
+            case TOO_DULL -> Plunge.SOFT;
+            case RIGHT -> Plunge.HARDENED;
+            case TOO_BRIGHT -> next.cracks() >= shaping.crack().most() ? Plunge.BROKEN : Plunge.CRACKED;
+        });
     }
 }

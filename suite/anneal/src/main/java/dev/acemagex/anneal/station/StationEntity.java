@@ -1,5 +1,6 @@
 package dev.acemagex.anneal.station;
 
+import com.mojang.logging.LogUtils;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
@@ -7,6 +8,9 @@ import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.heddle.api.MadeEvent;
+import dev.acemagex.heddle.api.Outputs;
+import dev.acemagex.heddle.api.RuleContext;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +23,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
@@ -29,13 +35,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.slf4j.Logger;
 
 /**
  * What a station keeps: one stack, a piece or what a piece became. It never ticks on the server: the piece's heat is worked
  * out from its last reading, so an unloaded chunk, a stopped server and a long absence all come to the same. No pipe or hopper
  * reaches it: it offers no item handler.
  */
-public abstract class StationEntity extends BlockEntity implements Clearable {
+public abstract class StationEntity extends BlockEntity implements Clearable, Liftable {
+
+    private static final Logger LOG = LogUtils.getLogger();
 
     private ItemStack held = ItemStack.EMPTY;
     /** The client's own: the band the piece was last seen in, for its sound as the colour turns. */
@@ -62,7 +71,12 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
 
     /** The piece as it is now, on either side; empty when there is none, or what lies here is finished. */
     public Optional<Reading> reading() {
-        return level == null ? Optional.empty() : Reading.of(AnnealData.of(level), held, now(), this::course);
+        return level == null ? Optional.empty() : readingAt(now());
+    }
+
+    /** The piece as it was at a moment since it was last touched. */
+    protected Optional<Reading> readingAt(final long time) {
+        return Reading.of(AnnealData.of(level), held, time, this::course);
     }
 
     /** Lays a piece here (server): one taken by {@link AnnealItems#laid}, read at this moment. */
@@ -83,8 +97,14 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         return at != null && now() - at < HELD && now() >= at;
     }
 
+    @Override
+    public boolean liftable() {
+        return !held.isEmpty();
+    }
+
     /** The same for a press that would undo that: a key held down goes on being that one press, however long. */
-    boolean stillHeld(final Player player) {
+    @Override
+    public boolean stillHeld(final Player player) {
         if (!justPressed(player)) return false;
         pressed(player);
         return true;
@@ -110,9 +130,14 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         changed();
     }
 
-    /** Hands over what {@link #lifted} reads now, its danger said, and empties the station: this player's use key took it (server). */
-    ItemStack take(final Player player) {
-        final ItemStack out = lifted(Reading::warned);
+    /**
+     * Hands over what {@link #lifted} reads now, its danger said, and empties the station: this player's use key took it (server).
+     * A hard piece that shows a temper colour is done, and is handed over as what it became.
+     */
+    ItemStack take(final ServerPlayer player) {
+        final Optional<Reading> done = reading().filter(Reading::tempered);
+        done.ifPresent(r -> write(r.now()));
+        final ItemStack out = done.map(r -> made(player, r.work(), r.state().work())).orElseGet(() -> lifted(Reading::warned));
         clear();
         pressed(player);
         return out;
@@ -124,15 +149,30 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         changed();
     }
 
+    /** What the piece lying here, as it was last written, became: the work's result, after its own outcomes and every listener have had it (server). */
+    protected ItemStack made(final ServerPlayer player, final WorkFile<Item> work, final ResourceLocation id) {
+        final Outputs outputs = Outputs.ofItems(List.of(new ItemStack(work.result().item(), work.result().count())));
+        final double score = work.shaping().score(held.get(AnnealItems.PIECE_STATE.get()).piece());
+        final RuleContext context = RuleContext.of(level).position(worldPosition).actor(player).item(held).score(score).build();
+        AnnealData.finish(id).ifPresent(finish -> {
+            try {
+                finish.apply(context, outputs);
+            } catch (final RuntimeException ex) {
+                LOG.error("Anneal: the finish of {} failed: {}", id, ex.toString(), ex);
+            }
+        });
+        return MadeEvent.post(id, List.of(held), List.of(), outputs, context).items().getFirst();
+    }
+
     /** The piece is lost: what is left of it falls beside the station (server). */
     protected void lose(final List<WorkFile.Portion<Item>> leaves) {
         clear();
         for (final WorkFile.Portion<Item> p : leaves) fall(level, worldPosition.above(), new ItemStack(p.item(), p.count()));
     }
 
-    /** Metal falls whatever the game's rule for the drops of blocks says: it is what lay here, as in a chest. */
+    /** Metal falls whatever the game's rule for the drops of blocks says: it is what lay here, as in a chest. No more to a stack than the item allows. */
     static void fall(final Level level, final BlockPos pos, final ItemStack stack) {
-        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+        while (!stack.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.split(stack.getMaxStackSize()));
     }
 
     protected void changed() {

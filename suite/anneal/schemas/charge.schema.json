@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anneal charge file",
+  "description": "An ore a bloomery smelts: data/<namespace>/anneal/charge/<path>.json (suite/anneal/docs/data-formats.md). Also checked at load: the metal has loaded and has a colour to hold the flame at, every item exists, a layer is no more than one stack of its ore holds (not checked where the ore is a tag), and no other charge names the same ore.",
+  "type": "object",
+  "required": [
+    "format",
+    "ore",
+    "metal",
+    "forms",
+    "burn",
+    "result"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The format this file is written in."
+    },
+    "neoforge:conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ]
+      },
+      "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+    },
+    "ore": {
+      "type": "string",
+      "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "not": {
+        "const": "minecraft:air"
+      },
+      "description": "The item a layer is laid of, or with a # a tag of items. One charge file for each."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64,
+      "default": 1,
+      "description": "How many of them make a layer."
+    },
+    "metal": {
+      "$ref": "#/$defs/id",
+      "description": "The metal file whose colours the flame shows. Metal forms in its last colour before one that burns."
+    },
+    "forms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 72000,
+      "description": "The ticks in that colour a layer needs."
+    },
+    "burn": {
+      "type": "object",
+      "required": [
+        "limit",
+        "warn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 72000,
+          "description": "The ticks the metal can burn for. Time alone never takes it: at the limit a pull at white does, and only once the ticks from warn to limit have passed since the smith was told."
+        },
+        "warn": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 72000,
+          "description": "From here on the player is told how close the limit is: below it (checked at load)."
+        },
+        "leaves": {
+          "type": "array",
+          "maxItems": 9,
+          "items": {
+            "$ref": "#/$defs/portion"
+          },
+          "default": [],
+          "description": "What is left of the layer."
+        }
+      },
+      "description": "What burning can cost a layer."
+    },
+    "result": {
+      "$ref": "#/$defs/portion",
+      "description": "What a layer gives: a hot piece where it is the blank of a work, else a plain item."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+    },
+    "portion": {
+      "type": "object",
+      "required": [
+        "item"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/item"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "default": 1
+        }
+      }
+    },
+    "item": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "not": {
+        "const": "minecraft:air"
+      }
+    }
+  }
+}

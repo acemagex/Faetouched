@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "target": "cotter:test/graded_mix",
+  "carry": [
+    { "quale": "cotter_test:evenness", "from": ["minecraft:rabbit_hide"], "aggregate": "lowest", "to": ["minecraft:leather"] }
+  ]
+}

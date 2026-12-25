@@ -26,12 +26,16 @@ class DefinitionsTest {
     private static final ResourceLocation IRON = ResourceLocation.parse("anneal:iron");
     private static final ResourceLocation BLADE = ResourceLocation.parse("anneal:plain_blade");
     private static final ResourceLocation HEARTH = ResourceLocation.parse("anneal:forge_hearth");
+    private static final ResourceLocation BOG = ResourceLocation.parse("anneal:bog_iron");
+
+    /** What a stack of an item holds, where it is not 64. */
+    private static final Map<String, Integer> STACKS = Map.of("anneal:plain_blade", 1, "minecraft:ender_pearl", 16);
 
     private final List<String> log = new ArrayList<>();
 
     private Loaded<String, JsonElement> read(final Files files) {
         log.clear();
-        return Definitions.read(files, Codec.STRING, item -> item.equals("anneal:plain_blade") ? 1 : 64, json -> json.isJsonObject() ? DataResult.success(json) : DataResult.error(() -> "an outcome is an object"), DefinitionsTest::holds, log::add);
+        return Definitions.read(files, Codec.STRING, item -> STACKS.getOrDefault(item, 64), json -> json.isJsonObject() ? DataResult.success(json) : DataResult.error(() -> "an outcome is an object"), DefinitionsTest::holds, log::add);
     }
 
     /** Stands in for the game's own conditions: "yes", "no", or one it cannot read. */
@@ -90,7 +94,10 @@ class DefinitionsTest {
         assertEquals(1, l.definitions().metals().size());
         assertEquals(1, l.definitions().works().size());
         assertEquals(1, l.definitions().fires().size());
-        assertEquals("qualia:set_quale_from_score", l.finishes().get(BLADE).getAsJsonObject().get("type").getAsString());
+        assertEquals(2, l.definitions().baths().size());
+        assertEquals(1, l.definitions().bloomeries().size());
+        assertEquals(1, l.definitions().charges().size());
+        assertEquals("sequence", l.finishes().get(BLADE).getAsJsonObject().get("type").getAsString());
         assertTrue(!l.finishes().get(BLADE).getAsJsonObject().has(Definitions.CONDITIONS), "the outcome is read without them");
         assertEquals(BLADE, l.definitions().ofBlank("anneal:blade_blank").orElseThrow());
         assertTrue(l.definitions().ofBlank("minecraft:stick").isEmpty());
@@ -121,6 +128,123 @@ class DefinitionsTest {
         metal(band(4, "burns", "true").andThen(band(5, "burns", "false")), "\"white\" is hotter than a band that burns");
     }
 
+    private static Consumer<JsonObject> temper(final String json) {
+        return put("temper", "{ " + json + " }");
+    }
+
+    @Test
+    void aBadTemperIsRefused() {
+        metal(o -> o.remove("temper"), "temper: missing");
+        metal(band(2, "hardens", "false"), "temper: no band has \"hardens\": true");
+        metal(temper("\"colours\": [], \"gone\": 320"));
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 200, \"colour\": \"#E8C860\" } ]"), "gone");
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 200, \"colour\": \"#E8C860\" } ], \"gone\": 200"), "gone: 200.0 is not above the last colour at 200.0");
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 200, \"colour\": \"#E8C860\" } ], \"gone\": 781"), "gone: 781.0 is above 780.0", "it must be soft by then");
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 20, \"colour\": \"#E8C860\" } ], \"gone\": 320"), "\"straw\" starts at 20.0, not above 20.0");
+        metal(temper("\"colours\": [ { \"name\": \"straw\", \"from\": 200, \"colour\": \"#E8C860\" }, { \"name\": \"straw\", \"from\": 230, \"colour\": \"#E8C860\" } ], \"gone\": 320"), "\"straw\" is there twice");
+        metal(band(4, "hardens", "true"), "\"yellow\" hardens and a duller band between it and \"cherry\" does not");
+        metal(band(3, "hardens", "true").andThen(band(4, "hardens", "true")).andThen(band(5, "hardens", "true")), "\"white\" burns, so it cannot be the colour to quench from");
+        metal(put("air", "{ \"degrees\": 790, \"slow\": 600 }"), "air: at 790.0 degrees the metal would harden with no heat at all");
+    }
+
+    @Test
+    void aTemperInTheOtherSpellingIsTheSame() {
+        final Files f = with(o -> {
+            final JsonObject temper = o.getAsJsonObject("temper");
+            temper.getAsJsonArray("colours").forEach(c -> c.getAsJsonObject().add("color", c.getAsJsonObject().remove("colour")));
+            temper.add("colors", temper.remove("colours"));
+        }, same(), same());
+        assertEquals(Shipped.definitions(), read(f).definitions());
+        assertEquals(List.of(), log);
+    }
+
+    private void bath(final String key, final String json, final String... why) {
+        final Files f = Shipped.files();
+        put(key, json).accept(f.baths().get(ResourceLocation.parse("anneal:oil")).getAsJsonObject());
+        refused(f, "bath file anneal:oil", why);
+    }
+
+    @Test
+    void aBadBathIsRefused() {
+        bath("fluid", "\"oil\"", "\"oil\" is not a fluid (write \"namespace:path\", or \"#namespace:path\" for a tag)");
+        bath("fluid", "\"#Bad:oil\"", "is not a fluid");
+        final Files twice = Shipped.files();
+        put("fluid", "\"#minecraft:water\"").accept(twice.baths().get(ResourceLocation.parse("anneal:oil")).getAsJsonObject());
+        refused(twice, "bath file anneal:water", "fluid: #minecraft:water is the bath anneal:oil already");
+        bath("hardness", "0", "0.0 is not from 0.01 to 1");
+        bath("forgives", "-1");
+        bath("cost", "10", "unknown key \"cost\"");
+    }
+
+    private void bloomery(final String key, final String json, final String... why) {
+        final Files f = Shipped.files();
+        put(key, json).accept(f.bloomeries().get(ResourceLocation.parse("anneal:bloomery")).getAsJsonObject());
+        refused(f, "bloomery file anneal:bloomery", why);
+    }
+
+    @Test
+    void aBadBloomeryIsRefused() {
+        bloomery("fuel", "0", "0.0 is not from 0.001 to 100");
+        bloomery("fade", "0", "0.0 is not from 1 to 72000");
+        bloomery("layers", "0", "0.0 is not from 1 to 16");
+        bloomery("layers", "2.5", "2.5 is not a whole number");
+        bloomery("ore", "4", "unknown key \"ore\"");
+        bloomery("steady", "\"hot\"");
+    }
+
+    private void charge(final String key, final String json, final String... why) {
+        final Files f = Shipped.files();
+        put(key, json).accept(f.charges().get(BOG).getAsJsonObject());
+        refused(f, "charge file anneal:bog_iron", why);
+    }
+
+    @Test
+    void aBadChargeIsRefused() {
+        charge("metal", "\"anneal:gold\"", "metal: no metal file anneal:gold has loaded");
+        charge("forms", "0", "0.0 is not from 1 to 72000");
+        charge("count", "65", "65.0 is not from 1 to 64");
+        charge("burn", "{ \"limit\": 60, \"warn\": 60 }", "warn: 60 is not below the limit of 60");
+        charge("result", "{ \"item\": \"anneal:blade_blank\", \"count\": 0 }");
+        charge("fuel", "3", "unknown key \"fuel\"");
+        // a metal that never burns, or burns in its second colour: no colour to hold the flame at
+        refused(with(band(5, "burns", "false"), same(), same()), "charge file anneal:bog_iron", "metal: anneal:iron has no colour between its coldest and one that \"burns\"");
+    }
+
+    /** A layer goes in with one click, out of one stack. */
+    @Test
+    void aLayerIsNoMoreThanAStackOfItsOre() {
+        final Files f = Shipped.files();
+        final JsonObject charge = f.charges().get(BOG).getAsJsonObject();
+        put("ore", "\"anneal:plain_blade\"").andThen(put("count", "1")).accept(charge);
+        assertEquals(1, read(f).definitions().charges().size(), log.toString());
+        put("count", "2").accept(charge);
+        refused(f, "charge file anneal:bog_iron", "count: 2 of anneal:plain_blade, but a stack of it holds 1");
+        put("ore", "\"minecraft:ender_pearl\"").andThen(put("count", "16")).accept(charge);
+        assertEquals(1, read(f).definitions().charges().size(), log.toString());
+        put("count", "17").accept(charge);
+        refused(f, "charge file anneal:bog_iron", "count: 17 of minecraft:ender_pearl, but a stack of it holds 16");
+        put("ore", "\"#anneal:blades\"").accept(charge);
+        assertEquals(1, read(f).definitions().charges().size(), "what a tag holds is not known yet: " + log);
+    }
+
+    @Test
+    void oneOreIsOneCharge() {
+        final Files f = Shipped.files();
+        final Map<ResourceLocation, JsonElement> charges = new TreeMap<>(f.charges());
+        charges.put(ResourceLocation.parse("anneal:second"), f.charges().get(BOG).deepCopy());
+        refused(new Files(f.metals(), f.works(), f.fires(), f.baths(), f.bloomeries(), charges, List.of()), "charge file anneal:second", "ore: minecraft:raw_iron is the ore of anneal:bog_iron already");
+    }
+
+    @Test
+    void anOreMayBeATag() {
+        final Files f = Shipped.files();
+        put("ore", "\"#c:raw_materials/iron\"").accept(f.charges().get(BOG).getAsJsonObject());
+        final Definitions<String> d = read(f).definitions();
+        assertEquals(List.of(), log);
+        assertEquals(ResourceLocation.parse("c:raw_materials/iron"), d.charges().get(BOG).ore().is().left().orElseThrow());
+        assertEquals(d, Shipped.sent(d));
+    }
+
     @Test
     void aMetalMayHaveBandsColderThanTheAir() {
         final Metal metal = read(with(band(0, "from", "-100").andThen(band(1, "from", "0")), same(), same())).definitions().metals().get(IRON);
@@ -133,6 +257,8 @@ class DefinitionsTest {
 
     @Test
     void aBadFireIsRefused() {
+        fire(put("beside", "{ \"steady\": 900 }"), "soak");
+        fire(put("beside", "{ \"steady\": 900, \"soak\": 0 }"), "0.0 is not from 1 to 72000");
         fire(put("fuel", "\"coal\""), "unknown key \"fuel\"");
         fire(o -> o.remove("steady"), "steady");
         fire(put("soak", "0"), "0.0 is not from 1 to 72000");
@@ -152,20 +278,37 @@ class DefinitionsTest {
         work(put("result", "{ \"item\": \"anneal:plain_blade\", \"count\": 3 }"), "result: 3 of anneal:plain_blade", "a stack of it holds 1");
         work(put("finish", "3"), "finish: an outcome is an object");
         work(o -> o.remove("forging"), "forging");
+        work(put("quench", "{ \"soft\": 0.3 }"), "warp");
+        work(put("quench", "{ \"soft\": 2, \"warp\": 0 }"), "2.0 is not from 0 to 1");
     }
 
     @Test
     void aFileThatIsNoJsonIsCountedToo() {
         final Files f = Shipped.files();
-        refused(new Files(f.metals(), f.works(), f.fires(), List.of("Anneal: work file anneal:torn refused: it could not be read")), "work file anneal:torn", "could not be read");
+        refused(new Files(f.metals(), f.works(), f.fires(), f.baths(), f.bloomeries(), f.charges(), List.of("Anneal: work file anneal:torn refused: it could not be read")), "work file anneal:torn", "could not be read");
     }
 
     @Test
-    void aMetalThatIsRefusedTakesItsWorksWithIt() {
+    void aMetalThatIsRefusedTakesItsWorksAndChargesWithIt() {
         final Loaded<String, JsonElement> l = read(with(put("blend", "60"), same(), same()));
-        assertEquals(2, l.refused());
-        assertTrue(l.definitions().works().isEmpty() && l.finishes().isEmpty());
+        assertEquals(3, l.refused());
+        assertTrue(l.definitions().works().isEmpty() && l.finishes().isEmpty() && l.definitions().charges().isEmpty());
         assertEquals(1, l.definitions().fires().size(), "the rest still load");
+    }
+
+    @Test
+    void aWorkIsQuenchedOnlyWhenItsMetalHardens() {
+        final Consumer<JsonObject> soft = band(2, "hardens", "false").andThen(o -> o.remove("temper"));
+        refused(with(soft, same(), same()), "work file anneal:plain_blade", "quench: no band of the metal anneal:iron has \"hardens\": true");
+        read(with(soft, o -> o.remove("quench"), same()));
+        assertEquals(List.of(), log, "without one it is only forged");
+    }
+
+    @Test
+    void aFireThatDoesNotSayWhereAHardPieceLiesTempersAsTheShippedOneDoes() {
+        final Loaded<String, JsonElement> l = read(with(same(), same(), o -> o.remove("beside")));
+        assertEquals(List.of(), log);
+        assertEquals(Shipped.definitions().fires(), l.definitions().fires());
     }
 
     @Test
@@ -192,7 +335,7 @@ class DefinitionsTest {
         final Files f = Shipped.files();
         final Map<ResourceLocation, JsonElement> works = new TreeMap<>(f.works());
         works.put(ResourceLocation.parse("anneal:second"), f.works().get(BLADE).deepCopy());
-        refused(new Files(f.metals(), works, f.fires(), List.of()), "work file anneal:second", "blank: anneal:blade_blank is the blank of anneal:plain_blade already");
+        refused(new Files(f.metals(), works, f.fires(), f.baths(), f.bloomeries(), f.charges(), List.of()), "work file anneal:second", "blank: anneal:blade_blank is the blank of anneal:plain_blade already");
     }
 
     @Test
