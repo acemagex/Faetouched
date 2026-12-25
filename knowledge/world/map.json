@@ -1295,13 +1295,33 @@
         "knowledge/guides/custom-npcs/index.md"
       ]
     },
+    "knowledge/gameplay/suite-roadmap/cotter.md": {
+      "id": "knowledge/gameplay/suite-roadmap/cotter.md",
+      "title": "Cotter, the Create Compatibility Mod",
+      "summary": "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/suite-roadmap/deferred-and-compat.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/suite-roadmap/effluvia.md",
+        "knowledge/gameplay/professions/reusable-patterns.md",
+        "knowledge/gameplay/gases/machines-and-gear.md",
+        "suite/qualia/docs/carry-rules.md",
+        "suite/heddle/docs/medium.md"
+      ]
+    },
     "knowledge/gameplay/suite-roadmap/deferred-and-compat.md": {
       "id": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
       "title": "Deferred Suite Features, Compat Mods & Parked Work",
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1381,7 +1401,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [
         "suite/README.md",

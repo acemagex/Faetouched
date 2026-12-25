@@ -3,7 +3,7 @@ title: Systems Suite Roadmap
 summary: Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/README.md
   - tools/suite.js
@@ -31,7 +31,7 @@ Authoritative pack-level roadmap for Faetouched's custom NeoForge 1.21.1 mod sui
 
 ## Begun & Planned Mods, Roadmap Docs
 
-Empty: `cotter`. Begun: `effluvia`, `helve`, `handandhearth`, `nock`, [`pollard`](../../../suite/pollard/docs/index.md). Begun, and installed by `tools/suite.js`: `instinct`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
+Begun: `effluvia`, `helve`, `handandhearth`, `nock`, `cotter`, [`pollard`](../../../suite/pollard/docs/index.md). Begun, and installed by `tools/suite.js`: `instinct`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md). `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
 
 | Doc | Kind | Scope |
 |---|---|---|
@@ -39,15 +39,16 @@ Empty: `cotter`. Begun: `effluvia`, `helve`, `handandhearth`, `nock`, [`pollard`
 | [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Hand-worked blocks that go on while unloaded (`handandhearth`; core built), ADR 0013 MBD2 boundary, Tailor first client, hand stations |
 | [Station Contract](station-contract.md) | proposal | How a stint holds a station block: reserved and attended, shut slots, leaving, breaking, crash recovery; used by Hand and Hearth and Stint |
 | [Haft and Helm (Phase 5)](haft-and-helm.md) | proposal | Built: parts that wear, symptoms, a mending bench (`haftandhelm`). Planned: nested-stack assembly, cloth linings |
-| [Deferred Features, Compat Mods & Parked Work](deferred-and-compat.md) | proposal | Deferred work on the built mods; Create/Dynamic Trees/AgriCraft compat mods; Woodcutting (`B-237`); parked `Instinct` (`#45`); shelved Phase 2 ideas |
+| [Cotter (Create)](cotter.md) | proposal | Grades and gas through Create's machines |
+| [Deferred Features, Compat Mods & Parked Work](deferred-and-compat.md) | proposal | Deferred work on the built mods; AgriCraft compat mod; Pollard, Instinct, Helve; shelved ideas |
 
 ## Surviving Suite Architecture Policies
 
 Enforced across `suite/` via `node tools/suite.js check`:
 
 - **Professions are data (3-layer contract):** **Data** holds definitions, structure, curves, windows, and `condition/quantity/outcome` rules (no loops/variables); **KubeJS callbacks** handle server-side settling/custom outcomes only (never ticking/drawing); **Java registries** hold reusable step types, effect pieces, block kinds, renderers, and target providers.
-- **Amended Decision 9 (content boundary, 2026-12-20):** Suite mods **may** register generic, pack-agnostic mechanic primitives (`stint:workpiece`, `lode:dowsing_rod`, `trellis:*`, `cantrip:spell_bolt`, broken staff) so every mod loads and plays standalone without KubeJS; all pack-themed content stays `faetouched:`.
-- **Enforced dependency tiers (`tools/suite.js`):** Two shared libraries (`heddle`, `stint`), one standalone exception (`tendon`, zero suite deps), and two required outside mods (`cantrip`: LDLib2, `pollard`: Dynamic Trees). All other third-party bridges (KubeJS, EMI, Jade, Curios, Photon, GeckoLib, FTB Teams) load as optional hooks inside each mod; version-pinned mixin hooks into Create, Dynamic Trees, or AgriCraft live in dedicated compatibility mods.
+- **Amended Decision 9 (content boundary, 2026-12-20):** Suite mods **may** register generic, pack-agnostic mechanic primitives (`stint:workpiece`, `lode:dowsing_rod`, `trellis:*`, `cantrip:spell_bolt`, broken staff) so every mod plays standalone without KubeJS; all pack-themed content stays `faetouched:`.
+- **Enforced dependency tiers (`tools/suite.js`):** Two shared libraries (`heddle`, `stint`), one standalone exception (`tendon`, zero suite deps), and three required outside mods (`cantrip`: LDLib2, `pollard`: Dynamic Trees, `cotter`: Create). All other bridges (KubeJS, EMI, Jade, Curios, Photon, GeckoLib, FTB Teams) load as optional hooks inside each mod; version-pinned mixin hooks into Create, Dynamic Trees, or AgriCraft live in dedicated compatibility mods.
 - **Fit-to-publish & parity bar:** MIT license, standalone docs & JSON schemas (`suite-schemas.js`), dedicated-server & single-player parity, EntityJS + scripts + suite mods for creatures, zero existing-world migration burden, market integration excluded ([Economy](../economy.md)), and full agent parity under [ADR 0019](../../decisions/0019-equal-agent-parity.md).
 
 ## Sources
