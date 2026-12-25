@@ -36,7 +36,7 @@ Simulation and engine verification (`SliceFiguresTest`, `RandomLoadoutTest`, and
   - Single hit `<= 45` (slice max `38`); single cast 1-target `<= 75` (`80` w/ break); whole-life cast `<= 85`; AoE cast `<= 180` (`215` w/ break); minion cast lifetime `<= 220`; max charges `<= 18` and `<= 2x` base; non-break free actions `<= 10` (free casts `<= 6`); break effects `<= 1` per player/creature/break; budget drops `0`; queue drains `<= 5` ticks; CC uptime `<= 50%` (slice max `29%`); deepest broken weakness `>= -150`.
 - **Self-minion sacrifice ceilings:** Killing one's own minions with AoE/lines counts as a legitimate kill (`relation` filters allies when unwanted) and carries dedicated limits: 1-target `<= 300` (`280`), AoE `<= 1,050` (`1,011`), non-break free actions `<= 24` (`18`), free casts `<= 16` (`14`).
 - **Negative controls:** Depth-loop termination, mutual hurt-boon termination, free minion-death chain cap, `N3` no-break-chaining, one-shot break kill ordering, 30-mob crowd trigger isolation, mutual curio source non-recursion, duplicate-element result paths, 2-player 9-hit per-player cap, and continuous root-vs-clarity (`29%`).
-- **Pack runner:** `node tools/suite.js staves --data <dir>` runs random staves over real pack data and ranks outliers worst-first without failing builds (held spells are currently evaluated manually until hold duration is modelled).
+- **Pack runner:** `node tools/suite.js staves --data <dir>` runs random staves over real pack data and ranks outliers worst-first without failing builds. Its caster casts what is ready the tick it may, and holds a held spell to its end.
 
 ## Stint Integration (`stint:carve` & `stint:trace`)
 
@@ -48,7 +48,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 
 ## Build Roadmap & Open Questions
 
-**Shipped (`0.1.0`–`0.5.0`):**
+**Shipped:**
 - `0.1.0`–`0.3.0`: Complete pure rules engine, 4-face staff/curio/clarity rules, Kind/Type/Species + break meter + weapon hits + creature bearers, schemas, and oracle tests.
 - `0.4.0`: Playable staff items, casting/buffering/prediction, stint input priority, bolt/zone/summon entities, entity attachments, weapon hits, HUD, `/cantrip` commands.
 - `0.5.0`: LDLib2 workstation & codex screens, gem cutting, two-staff preview, worn curios via Heddle, held spells (`windup` / `stream`), `#cantrip:recharge_sites`, network v2.
@@ -56,15 +56,17 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.8.0`: Resistance displays run, with `cantrip:resistance`; a creature's Kind, resistances and break meter in Jade.
 - `0.9.0`: A spell's and an element's own `look`: a sound and an effect for each moment; network v3.
 - `0.10.0`: The caster's own bolts are drawn at the press and handed over to the server's; network v4.
+- `0.11.0`: A Species' behaviours answer spells and blows: `cantrip:turn_aside`, `cantrip:blink_away`, and other mods' own.
+- `0.11.1`: Tests of held spells, known answers for the two held test spells, a message's wording, a free cast's `from` and `at_target`, and a ward's `amount` as a whole number.
 
 **Remaining segments:**
-- **Segment 5 (Real Enemies & Polish):** Registered Species Java behaviours, real pack Kinds/Types/Species balanced against full staves.
+- **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.
 - **Segment 6 (Survival Acquisition):** Gem veins, dungeon cut unlocks, Stint stave carving & dedicated tracing station sequences, glyph & enchantment acquisition systems, EMI pages.
 - **Segment 7 (Final Pack Roster):** Authoring final spells, glyphs, frames, woods, enchantments, and curios from scratch, audited via `tools/suite.js staves`.
 
 **Open technical items:**
 - Final Kind immunity profiles (pack data, Segment 5).
 - Non-staff weapon typed-damage & effect-source schema (awaits smithing/engraving design; whether multi-element weapon hits make separate judged hits).
-- Exact damage type IDs for `#cantrip:not_weapon_hits` and whether protection enchantments (`bypasses_enchantments`) should apply to player spell damage.
+- Whether protection enchantments (`bypasses_enchantments`) should apply to player spell damage.
 - Client feel checks: real-network held-spell responsiveness, high-ping aim-assist accuracy, and break audio/flash feedback when not looking at the target.
 - Heddle `H-C7` (placing/replacing blocks as a player) for future block-placing spells.
