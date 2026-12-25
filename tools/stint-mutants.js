@@ -250,7 +250,7 @@ const MUTANTS = [
   { name: 'order: a block open only into a pocket flashes', file: JAVA + 'step/RecallStep.java',
     from: 'if (shell.on(m, d) && !full.test(m.relative(d))) {', to: 'if (!members.contains(m.relative(d)) && !full.test(m.relative(d))) {', expect: 'Vein08Test' },
   { name: 'order: a spike may stand in a pocket', file: JAVA + 'step/VeinFaces.java',
-    from: 'if (!exposed(m, full, pos, face) || !Shell.of(members).on(pos, face)) return', to: 'if (!exposed(m, full, pos, face)) return', expect: 'Vein08Test' },
+    from: 'if (!exposed(m, full, pos, face) || !shell.on(pos, face)) return', to: 'if (!exposed(m, full, pos, face)) return', expect: 'Vein08Test' },
   { name: 'order: the ideal places are not stretched to the vein', file: JAVA + 'step/Ideals.java',
     from: 'final Vec3 want = centre.add(d.x * half.x, d.y * half.y, d.z * half.z);', to: 'final Vec3 want = centre.add(d);', expect: 'Vein08Test' },
   { name: 'order: one place is given twice', file: JAVA + 'step/Ideals.java',
