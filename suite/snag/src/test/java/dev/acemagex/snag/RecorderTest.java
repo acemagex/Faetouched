@@ -241,7 +241,8 @@ class RecorderTest {
     @Test
     void aLittleTooMuchWork() throws InterruptedException {
         final List<Late> found = choppy(() -> work(15));
-        assertTrue(10 * time(found, Why.WORKING) >= 7 * extra(found), found.toString());
+        // How often the watcher gets to look is this computer's doing; what it can't tell must be unknown, never another cause.
+        assertTrue(10 * time(found, Why.WORKING, Why.UNKNOWN) >= 8 * extra(found) && 2 * time(found, Why.WORKING) >= extra(found), found.toString());
         final long whose = found.stream().flatMap(l -> l.split.pieces().stream()).filter(p -> p.why() == Why.WORKING && "testmod".equals(p.mod())).mapToLong(Split.Piece::time).sum();
         assertTrue(2 * whose >= extra(found), "the looks name " + 100 * whose / extra(found) + "%");
         assertEquals(0, recorder.diary().hitches(Beat.Kind.PICTURE), "none of them is a standstill");
