@@ -39,7 +39,7 @@ Verified from the installed KubeJS 7 (`2101.7.2-build.381`) and NeoForge `21.1.2
 | `EntityEvents.death`, `beforeHurt`, `afterHurt`, `checkSpawn`, `spawned`, `drops` | `entity`, damage source, drops | Results on all except `afterHurt`. |
 | `LevelEvents.tick` (per dimension), `beforeExplosion`, `afterExplosion` | `level`, `explosion` | Keep per-tick polls cheap. No native weather-change or lightning event: compare `level.raining` / `level.thundering` on tick and catch lightning via `EntityEvents.spawned('minecraft:lightning_bolt')`. |
 | `PlayerEvents.tick`, `inventoryChanged`, `loggedOut`, `stageAdded` | `player` | `loggedOut` fires `SimplePlayerKubeEvent` (`e.player`); always clear held references to block entities on logout. |
-| `ServerEvents.tick` | `server` | Global per-tick poll. |
+| `ServerEvents.tick` | `server` | Global per-tick poll. Fires as `MinecraftServer.tickServer` returns, after every `ServerTickEvent.Post` listener, so a timer in such a listener misses all scripts. |
 
 ## Recipe Hooks
 

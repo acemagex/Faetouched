@@ -249,29 +249,39 @@ The forge hearth and the smith's anvil, with one test blade.
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/anneal setup` | A hearth and an anvil ahead of you, a hammer and 8 blanks in your pack, and survival mode. | op 2 |
+| `/anneal setup` | A bloomery, a burning hearth, a trough of water and an anvil ahead of you; a hammer, 4 raw lumps, 8 blanks, raw iron, charcoal, coal and flint and steel in your pack; and survival mode. | op 2 |
 | `/anneal piece <work> [<degrees>]` | A piece of that work in your pack, at that heat or cold. Example: `/anneal piece anneal:plain_blade 1080` | op 2 |
 | `/anneal look` | What the server makes of the station you look at, or the piece you hold: heat, colour, blows, cracks, burning. | op 2 |
 | `/annealc look` | The same line as `/anneal look`, worked out by your own game: the two should agree. | client, anyone |
 
 ## Hand and Hearth: stations
 
-Blocks worked by hand and left to go on alone. Being built: no block yet.
+Blocks worked by hand and left to go on alone. Being built: the layered stack, the slotted surface and the vessel are there, with placeholders to try them.
 
 | Command | What it does | Needs |
 |---|---|---|
 | `/handandhearth list` | The stations and processes the server holds, how many files it left out, and what runs where. | op 2 |
+| `/handandhearth look` | Of each thing on the station you look at: what it is, its stage and how far along it is; and what its pools hold. | op 2 |
+| `/handandhearth trial` | Sets three racks before you, one with a finished hide and one whose hide soon cracks, and hands you hides, string and shears. | op 2 |
+| `/handandhearth trial surface` | Sets a table before you with beef that wants salt, and beside it a rack whose bricks one click sends over, and hands you beef, sugar, honey and clay. | op 2 |
+| `/handandhearth trial vessel` | Sets two pots before you, one shut over potatoes that are nearly done, and hands you potatoes, carrots, ice, coal and buckets. | op 2 |
+| `/handandhearth trial site` | Sets a wheel before you with wool on it to spin, and a clam in water beside it whose crystals are done in about ten seconds, and hands you wool. | op 2 |
 
-## Nock: bows by the bend
+## Nock: bows and arrows
 
-The tillering stick, with ready-made rough bows.
+The tillering stick with ready-made bows, a longbow to shoot, and arrows put together on a fletching table.
 
 | Command | What it does | Needs |
 |---|---|---|
 | `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
+| `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
+| `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |
-| `/nock look` | What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness. | op 2 |
+| `/nock longbow <weight> <trueness>` | A longbow with that shot: weight 0.1 to 2, trueness 0 to 1. Example: `/nock longbow 1.15 0.9` | op 2 |
+| `/nock look` | What the server makes of the nearest tillering stick, or the bow you hold: its limbs, its notch, how deep it can be drawn, its weight and trueness; of a longbow, what its shot does. | op 2 |
+| `/nock arrows` | What the server holds of the nearest arrow being made: how far each part is off, and the taps so far. | op 2 |
 | `/nockc look` | The same line as `/nock look`, worked out by your own game: the two should agree. | client, anyone |
+| `/nockc arrows` | Every arrow being made that your own game knows: how far each part is off, and how far it is drawn. | client, anyone |
 
 ## Pollard: felling by the lean
 
@@ -355,7 +365,8 @@ The author never types these; the test scripts do.
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/anneal test row <name>` | Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players. | test switch: heddle, op 2 |
 | `/nock test row <name>` | Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players. | test switch: heddle, op 2 |
-| `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, and time with nobody there. | test switch: heddle, op 2 |
+| `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, time with nobody there, and what hands and machines do at a stack, a surface, a vessel and a site. | test switch: heddle, op 2 |
+| `/nock test stand <part> <pixels>` | Puts one part (head, wood or feathers) of the arrow you are making that far off and the others true, for pictures and tests. | test switch: heddle, op 2 |
 | `/pollard test row <name>` | Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted. | test switch: heddle, op 2 |
 | `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly. | test switch: heddle, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |

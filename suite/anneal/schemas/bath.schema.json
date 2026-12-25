@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anneal bath file",
+  "description": "A fluid to quench in: data/<namespace>/anneal/bath/<path>.json (suite/anneal/docs/data-formats.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "fluid",
+    "sound",
+    "hardness"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1,
+      "description": "The format this file is written in."
+    },
+    "neoforge:conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ]
+      },
+      "description": "NeoForge's own data conditions: when one does not hold, this is passed over in silence."
+    },
+    "fluid": {
+      "type": "string",
+      "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The fluid, or with a # a tag of fluids. One bath for each."
+    },
+    "sound": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The sound of a plunge."
+    },
+    "hardness": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1,
+      "description": "How hard it makes a piece of the right colour."
+    },
+    "forgives": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000,
+      "default": 0,
+      "description": "The degrees by which a piece may be too dull or too bright and still count as right."
+    },
+    "to": {
+      "type": "number",
+      "minimum": -300,
+      "maximum": 2000,
+      "default": 60,
+      "description": "The degrees a piece comes out at."
+    }
+  }
+}
