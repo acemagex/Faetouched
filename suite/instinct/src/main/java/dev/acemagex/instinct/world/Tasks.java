@@ -230,6 +230,21 @@ final class Tasks {
             return sum;
         }
 
+        /**
+         * Whether its goal has moved on and the game will call its straight way to where that was done as it next moves. Looking
+         * only then would cost a tick without a way, a whole step: one a little faster than its goal would never win it back.
+         */
+        private boolean runsOut(final Vec3 to) {
+            final Mob mob = life.mob;
+            final Path path = mob.getNavigation().getPath();
+            if (!straight || path == null || path.isDone() || to.distanceTo(aim) < 0.5) return false;
+            // the game's own reckoning, along each axis by itself
+            final double half = mob.getBbWidth() / 2;
+            final double near = half > 0.375 ? half : 0.75 - half;
+            final Vec3 end = path.getEntityPosAtNode(mob, path.getNodeCount() - 1);
+            return Math.abs(end.x - mob.getX()) <= near && Math.abs(end.z - mob.getZ()) <= near;
+        }
+
         @Override
         void pause(final boolean on) {
             waits = on;
@@ -283,7 +298,7 @@ final class Tasks {
                 looked = life.age - 1;
                 return null;
             }
-            if (since < (crosses ? LOOKS : going.equals("no_way") || partly && !way.isDone() ? NO_WAY_AGAIN : way.isDone() ? 2 : AGAIN)) return null;
+            if (since < (crosses ? LOOKS : going.equals("no_way") || partly && !way.isDone() ? NO_WAY_AGAIN : way.isDone() || runsOut(to) ? 2 : AGAIN)) return null;
             if (!mob.onGround() && !mob.isInLiquid()) return null; // the game finds no way from the air
             if (!life.mayLook()) return null;
             looked = life.age;
