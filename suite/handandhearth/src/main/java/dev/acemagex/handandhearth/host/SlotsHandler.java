@@ -8,7 +8,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * Slots as hoppers and pipes see them: places of one thing each, and after those one for each pool that something fills. They
- * take only what is finished, and nothing at all where it takes a tool.
+ * take only what is finished, and nothing at all where it takes a tool. Where the station's file keeps machines out they move
+ * nothing, and still see what lies there.
  */
 public record SlotsHandler(SlotsEntity here) implements IItemHandler {
 
@@ -54,7 +55,7 @@ public record SlotsHandler(SlotsEntity here) implements IItemHandler {
     /** Whatever lies there now. */
     @Override
     public boolean isItemValid(final int slot, final ItemStack stack) {
-        if (!server()) return false;
+        if (!server() || !here.machines()) return false;
         return slot < here.count() ? here.knows(stack) : here.feeds(slot - here.count(), stack);
     }
 }
