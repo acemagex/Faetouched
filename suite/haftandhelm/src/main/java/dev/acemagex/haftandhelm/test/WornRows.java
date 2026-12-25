@@ -8,15 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.commands.FillBiomeCommand;
@@ -96,8 +92,7 @@ final class WornRows {
                 Map.entry("worn-dries", joined(WornRows::wornDries)),
                 Map.entry("wet", joined(WornRows::wet)),
                 Map.entry("reload-attributes", WornRows::reloadAttributes),
-                Map.entry("told-whose", joined(WornRows::toldWhose)),
-                Map.entry("told-at-once", WornRows::toldAtOnce),
+                Map.entry("told-whose", WornRows::toldWhose),
                 Map.entry("puts-on", joined(WornRows::putsOn)),
                 Map.entry("mends-first", joined(WornRows::mendsFirst)),
                 Map.entry("puts-on-few", joined(WornRows::putsOnFew)),
@@ -613,36 +608,29 @@ final class WornRows {
         });
     }
 
-    private static void toldWhose(final Rows.Row r, final StandIn who) {
-        who.player.setItemSlot(CHEST, garment(r, "test_coat"));
+    /** A line over the hotbar takes the place of the one before: the last one of a tick says it all, and none that of an earlier tick. */
+    private static void toldWhose(final Rows.Row r) {
+        final StandIn who = StandIn.join(r.level, "HaftTester", Rows.SPOT.getX() + 0.5, Rows.SPOT.getY() + 1, Rows.SPOT.getZ() + 0.5);
+        final ItemStack coat = garment(r, "test_coat");
+        final String its = coat.getHoverName().getString();
+        who.player.setItemSlot(CHEST, coat);
         r.wearTo("lining", 9.75);
         who.told();
         for (int i = 0; i < 20; i++) {
             who.player.tickCount++;
             who.player.doTick();                                                          // what it is told is kept, to be looked at
         }
-        final List<Component> shown = who.shown();
-        r.want("told", List.of(r.stack.getHoverName().getString() + ", Lining: packed"), shown.stream().map(Component::getString).toList());
-        for (final Component line : shown) r.want("in dark grey", Optional.empty(), line.visit((style, text) -> dark(style) ? Optional.of(text) : Optional.empty(), Style.EMPTY));
-    }
+        r.want("told", List.of(its + ", Lining: packed"), who.told());
+        r.want("dark in its tooltip", Optional.of("Lining"), StandIn.dark(r.hover().getFirst()));
 
-    private static boolean dark(final Style style) {
-        return TextColor.fromLegacyFormat(ChatFormatting.DARK_GRAY).equals(style.getColor());
-    }
-
-    /** A line over the hotbar takes the place of the one before: the last one of a tick says it all, and none that of an earlier tick. */
-    private static void toldAtOnce(final Rows.Row r) {
-        final StandIn who = StandIn.join(r.level, "HaftTester", Rows.SPOT.getX() + 0.5, Rows.SPOT.getY() + 1, Rows.SPOT.getZ() + 0.5);
-        who.player.setItemSlot(CHEST, garment(r, "test_coat"));
         r.wearTo("lining", 9.5).wearTo("plate", 7.5);
-        final String coat = r.stack.getHoverName().getString();
         who.player.setItemSlot(HEAD, garment(r, "test_cap"));
-        r.wearTo("lining", 9.5);
         final String cap = r.stack.getHoverName().getString();
+        r.wearTo("lining", 9.5);
         who.settles();
         who.told();
         costs(who.player, r.level.damageSources().inFire(), 1);
-        r.want("told of a blow", coat + ", Lining: packed, Plate: off; " + cap + ", Lining: packed", Iterables.getLast(who.told(), "nothing"));
+        r.want("told of a blow", its + ", Lining: packed, Plate: off; " + cap + ", Lining: packed", Iterables.getLast(who.told(), "nothing"));
         r.wearTo("lining", 19.5);
         final long then = r.level.getGameTime();
         r.later("the next tick", () -> r.level.getGameTime() > then, () -> {

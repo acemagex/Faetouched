@@ -75,6 +75,10 @@ final class Effects {
         if (!faults.isEmpty() && who instanceof Player player) told.tell(player, stack, whose, faults);
     }
 
+    void ticked() {
+        told.ticked();
+    }
+
     static void play(final ResourceLocation sound, final LivingEntity who, final float volume) {
         final Level level = who.level();
         level.playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvent.createVariableRangeEvent(sound), SoundSource.PLAYERS, volume, 0.9F + level.getRandom().nextFloat() * 0.2F);

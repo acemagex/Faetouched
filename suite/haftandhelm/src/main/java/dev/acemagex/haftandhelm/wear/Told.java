@@ -15,11 +15,11 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What players are told over the hotbar as parts get worse. A line there takes the place of the one before, and a blow may be the end
- * of several parts, of several garments: so each line has in it all that its player was told in the same tick.
+ * of several parts, of several garments: so each line has in it all that its player was told in the same tick. On the server only.
  */
 final class Told {
 
-    /** Up to so many parts are told of in one line, which has to fit a small screen. */
+    /** Up to so many parts are told of in one line: the game cuts one that is too long. */
     private static final int MOST = 4;
 
     /**
@@ -30,17 +30,18 @@ final class Told {
      */
     record Of(@Nullable Component whose, Map<String, Component> parts) { }
 
-    /** By player, then by the very stack. */
+    /** By player, then by the very stack. Empty between ticks: a stack that fell from a body leads to its whole world. */
     private final Map<UUID, Map<ItemStack, Of>> now = new HashMap<>();
-    private long at;
 
     void tell(final Player who, final ItemStack stack, @Nullable final Component whose, final Map<String, Component> parts) {
-        final long tick = who.level().getGameTime();
-        if (tick != at) now.clear();
-        at = tick;
         final Map<ItemStack, Of> all = now.computeIfAbsent(who.getUUID(), id -> new LinkedHashMap<>());
         all.computeIfAbsent(stack, s -> new Of(whose, new LinkedHashMap<>())).parts().putAll(parts);
         who.displayClientMessage(line(all.values()), true);
+    }
+
+    /** The tick is over: the next line starts anew. */
+    void ticked() {
+        now.clear();
     }
 
     /** {@code Doublet, Cloth: torn, Lining: packed; Cap, Lining: packed}. */
