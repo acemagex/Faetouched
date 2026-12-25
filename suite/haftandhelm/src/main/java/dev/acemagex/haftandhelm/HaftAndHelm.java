@@ -45,6 +45,7 @@ import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
 /**
@@ -82,6 +83,7 @@ public final class HaftAndHelm {
         NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class, Bodies::reloaded);
         NeoForge.EVENT_BUS.addListener(ItemAttributeModifierEvent.class, wearing::attributes);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.BreakSpeed.class, wearing::digs);
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, wearing::ticked);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, benches::tick);
         final Garments garments = new Garments(wearing);
         // last, so that what other mods make armour take off is known

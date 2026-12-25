@@ -67,6 +67,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
@@ -193,6 +194,10 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         // of the four garments on a body, or while something else is in the hand, a part's name alone would not say whose it is
         final Component whose = stack.getItem() instanceof WearingArmor ? stack.getHoverName() : null;
         effects.begun(tool, stack, before, now, who, whose, place -> state(tool.parts().get(place), now.part(place)));
+    }
+
+    public void ticked(final ServerTickEvent.Post e) {
+        effects.ticked();
     }
 
     // ---- what its wear does ----

@@ -404,9 +404,14 @@ final class Rows {
         }
 
         List<String> tooltip() {
+            return hover().stream().map(Component::getString).toList();
+        }
+
+        /** The tooltip with its colours. */
+        List<Component> hover() {
             final List<Component> lines = new ArrayList<>();
             stack.getItem().appendHoverText(stack, Item.TooltipContext.of(level), lines, TooltipFlag.NORMAL);
-            return lines.stream().map(Component::getString).toList();
+            return lines;
         }
 
         void want(final String what, final Object wanted, final Object got) {

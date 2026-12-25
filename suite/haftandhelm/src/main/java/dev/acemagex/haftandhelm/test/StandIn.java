@@ -8,12 +8,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -75,16 +79,16 @@ final class StandIn {
         tick(1);
     }
 
-    /** The lines shown over the hotbar since the last time. */
-    List<String> told() {
-        return shown().stream().map(Component::getString).toList();
+    /** The first words of a line in the tooltip's dark grey, which is lost over the world. */
+    static Optional<String> dark(final Component line) {
+        return line.visit((style, text) -> TextColor.fromLegacyFormat(ChatFormatting.DARK_GRAY).equals(style.getColor()) ? Optional.of(text) : Optional.empty(), Style.EMPTY);
     }
 
-    /** The same with their colours. */
-    List<Component> shown() {
-        final List<Component> out = new ArrayList<>();
+    /** The lines shown over the hotbar since the last time, and of one that is not to be read there, that it is not. */
+    List<String> told() {
+        final List<String> out = new ArrayList<>();
         for (Object sent = channel.readOutbound(); sent != null; sent = channel.readOutbound()) {
-            if (sent instanceof ClientboundSystemChatPacket line && line.overlay()) out.add(line.content());
+            if (sent instanceof ClientboundSystemChatPacket line && line.overlay()) out.add((dark(line.content()).isPresent() ? "in the dark: " : "") + line.content().getString());
         }
         return out;
     }
