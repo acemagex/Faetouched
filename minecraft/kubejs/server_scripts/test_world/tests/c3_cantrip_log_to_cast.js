@@ -120,11 +120,14 @@ TEST_WORLD_TESTS['C3'] = {
     var namesLog = false
     try { namesLog = String(Java.loadClass('dev.acemagex.stint.api.Workpieces').PLACED_FROM) == 'placed_from' } catch (err) { namesLog = false }
     var stroke = 7000
+    // The tag by its full signature: of two forms with three arguments KubeJS prefers the one with a Vec3, since it can make one of
+    // anything, and what that throws passes every catch.
+    var tag = Carving['tag(int,double,double)'](1, 0.5, 0.5)
     // One chip through the path a player's picks take.
     var chip = function (x, cell, face, millis) {
       var rec = recordAt(x)
       if (!rec.isPresent()) return
-      var picked = new PickSample(Opt.of(new Face(pos(x), Direction.UP, 0.5, 0.5)), face, cell, millis, List.of(new CellChip(cell, face, Carving.tag(1, 0.5, 0.5))))
+      var picked = new PickSample(Opt.of(new Face(pos(x), Direction.UP, 0.5, 0.5)), face, cell, millis, List.of(new CellChip(cell, face, tag)))
       StintMod.CARVE_PICKS.replayForTest(me.player, rec.get(), picked, stroke)
     }
     // Follows a line of the block's top, corner to corner, in small steps.
