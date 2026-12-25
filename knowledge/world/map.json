@@ -1941,13 +1941,32 @@
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
+    "knowledge/guides/testing/how-much-is-tested.md": {
+      "id": "knowledge/guides/testing/how-much-is-tested.md",
+      "title": "How Much Is Tested",
+      "summary": "Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "tools/suite-world.js",
+        "tools/*-mutants.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/where-jobs-run.md",
+        "knowledge/guides/testing/dev-loop-and-author-checks.md",
+        "knowledge/lessons/rows-faults-and-clients.md"
+      ]
+    },
     "knowledge/guides/testing/index.md": {
       "id": "knowledge/guides/testing/index.md",
       "title": "Testing & Verification",
       "summary": "Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1997,7 +2016,7 @@
       "summary": "One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2009,7 +2028,8 @@
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/how-much-is-tested.md"
       ]
     },
     "knowledge/guides/testing/while-the-author-plays.md": {
@@ -2242,7 +2262,8 @@
       "relates_to": [
         "knowledge/lessons/index.md",
         "knowledge/lessons/suite-and-testing.md",
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/how-much-is-tested.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {
@@ -2266,7 +2287,7 @@
       "summary": "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "suite/**",
@@ -2359,7 +2380,7 @@
       "summary": "Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "tools/out-file.js",
