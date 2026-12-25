@@ -50,7 +50,7 @@
 //   2. No suite mod names another, except through the api package of a suite library it requires (SUITE_LIBRARIES:
 //      Heddle, which every mod requires but one marked standalone (B-214); Stint, which a system mod may require where its SUITE_MODS entry says so,
 //      B-144, and Heddle, Qualia and Knack never), or of a suite mod its entry lists as optional (SUITE_OPTIONAL:
-//      Qualia), and that one only from classes under dev/acemagex/<mod>/compat/<that mod>/: any dev/acemagex/<other>/
+//      Qualia, Instinct), and that one only from classes under dev/acemagex/<mod>/compat/<that mod>/: any dev/acemagex/<other>/
 //      (slashes or dots) elsewhere fails, and so does naming one that mods.toml does not declare. In mods.toml a mod declares only neoforge, minecraft, the libraries its entry
 //      requires (as required), its listed optional mods, and an outside mod its entry allows by the author's name
 //      (requiresOutside, B-144). Its versionRange on each suite mod it declares is one this tool reads, with a lower
@@ -156,7 +156,8 @@ const SUITE_MODS = [
   // required dependency anyways", the author, 2026-12-11). Taffy is the layout library inside LDLib2's jar, which LDLib2's own
   // signatures name. gui/holder/ holds the menu beside the client's screens, so it is no client prefix: common code that named one
   // of those screens would be caught by the bare server alone.
-  { id: 'cantrip', name: 'Cantrip', requires: ['heddle'], optional: { jade: ['snownee/jade/'] }, compileAgainst: ['ldlib2', 'jade'],
+  // Instinct, for the creatures its trees drive, is optional: Cantrip runs without it (0.11.0).
+  { id: 'cantrip', name: 'Cantrip', requires: ['heddle'], optional: { jade: ['snownee/jade/'], instinct: ['dev/acemagex/instinct/api/'] }, compileAgainst: ['ldlib2', 'jade'],
     requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/'],
       clientPrefixes: ['com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] } } },
   // Trellis (B-163, segment 9a): the gardening mod, the first that requires Stint; 0.1.0 is its core and names nothing of Stint (its own ArchitectureTest).
@@ -196,8 +197,9 @@ const SUITE_MODS = [
 // author, 2026-12-09), first used by the garden (knowledge/archive/apis/suite-stint-legacy.md, "The build's rule, changed").
 const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/` };
 // The suite mods another may list as optional (rule 2), each with the one package of its own that classes under the
-// other's compat/<mod>/ may name. A mod that lists one runs without it. First used by Effluvia (2026-12-23).
-const SUITE_OPTIONAL = { qualia: `${ROOT_PACKAGE}/qualia/api/` };
+// other's compat/<mod>/ may name. A mod that lists one runs without it. It goes one way: no two list each other. Qualia
+// was first listed by Effluvia, Instinct by Cantrip (both 2026-12-23).
+const SUITE_OPTIONAL = { qualia: `${ROOT_PACKAGE}/qualia/api/`, instinct: `${ROOT_PACKAGE}/instinct/api/` };
 // Suite mod IDs that are planned but have no entry yet: none may appear among another's dependencies before it exists.
 // The built mods' own IDs join from SUITE_MODS, so a new mod's line is the only place its ID is written.
 const PLANNED_IDS = [];
@@ -601,7 +603,7 @@ const OUTSIDE_PREFIX = /^[a-z][a-z0-9_]*(\/[A-Za-z0-9_$]+){2,}\/$/;
 
 // Rule 2 on the table itself: each mod requires Heddle (Heddle none, and a mod marked standalone none), and only suite libraries, never itself, nor one
 // NEVER_REQUIRE forbids it; a library requires only libraries; a suite mod listed as optional is one of SUITE_OPTIONAL,
-// brings its api package alone, and is listed by no library or standalone mod; an outside allowance names no suite mod and gives
+// brings its api package alone, is listed by no library or standalone mod, and lists none that lists it; an outside allowance names no suite mod and gives
 // package prefixes (its client ones among them), none the suite's own or an always-allowed library's.
 function tableProblems(mods) {
   const out = [];
@@ -628,6 +630,8 @@ function tableProblems(mods) {
       else if (SUITE_LIBRARIES[m.id] || m.standalone) say(`lists the suite mod ${id} as optional: a library or a standalone mod names no such mod`);
       else if (!mods.some((x) => x.id === id)) say(`lists ${id} as optional, which has no entry`);
       else if (!Array.isArray(prefixes) || prefixes.length !== 1 || prefixes[0] !== SUITE_OPTIONAL[id]) say(`gives the optional suite mod ${id} other class prefixes than ${SUITE_OPTIONAL[id]}`);
+      const back = mods.find((x) => x.id === id);
+      if (id !== m.id && back && Object.keys(back.optional || {}).includes(m.id)) say(`lists the suite mod ${id} as optional, which lists ${m.id} in return: it goes one way`);
     }
     // notInstalled (B-169, the plan session's call after Cantrip reached the author's game unrun): install leaves the
     // mod out until it is cleared; the value says why, so a bare "true" or an empty reason is refused.
@@ -1168,6 +1172,11 @@ const MUTANTS = [
   { rule: '2 Cantrip names Knack (a feature mod naming another)', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Cross', 'final class Cross {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.knack.api.KnackApi"); }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Cross\.class: names dev\.acemagex\.knack\.api, another suite mod outside heddle's api package/m },
   { rule: '2 Cantrip names Heddle outside its api', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Reach', 'final class Reach {\n    static String name() { return dev.acemagex.heddle.Heddle.class.getName(); }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Reach\.class: names dev\/acemagex\/heddle\/Heddle, another suite mod outside heddle's api package/m },
   { rule: '2 Cantrip declares a feature mod', mod: 'cantrip', toml: '\n[[dependencies.${mod_id}]]\nmodId="qualia"\ntype="optional"\nversionRange="[0.1,)"\nordering="NONE"\nside="BOTH"\n', expect: /^cantrip: mods\.toml declares a dependency on the suite mod qualia/m },
+  // Instinct is Cantrip's optional suite mod: its api alone, from compat/instinct/ alone, never required, and never in return.
+  { rule: '2 Cantrip names Instinct outside its compat package', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Minds', 'final class Minds {\n    static Class<?> asks() { return dev.acemagex.instinct.api.InstinctApi.class; }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Minds\.class: names dev\/acemagex\/instinct\/api, another suite mod outside heddle's api package and instinct's from compat\/instinct\/$/m },
+  { rule: '2 Cantrip names Instinct outside its api', mod: 'cantrip', add: [J('dev.acemagex.cantrip.compat.instinct', 'Inside', 'final class Inside {\n    static Class<?> mod() { return dev.acemagex.instinct.Instinct.class; }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/compat\/instinct\/Inside\.class: names dev\/acemagex\/instinct\/Instinct, another suite mod outside/m },
+  { rule: '2 Cantrip requires Instinct', mod: 'cantrip', toml: '\n[[dependencies.${mod_id}]]\nmodId="instinct"\ntype="required"\nversionRange="[0.2,)"\nordering="AFTER"\nside="BOTH"\n', expect: /^cantrip: mods\.toml declares a dependency on the suite mod instinct: cantrip may depend only on heddle, as required, and on instinct, as optional/m },
+  { rule: '2 Instinct names Cantrip in return', mod: 'instinct', add: [J('dev.acemagex.instinct', 'Back', 'final class Back {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.cantrip.api.RegisterCantripEvent"); }\n}')], expect: /^instinct: dev\/acemagex\/instinct\/Back\.class: names dev\.acemagex\.cantrip\.api, another suite mod outside heddle's api package/m },
   // B-220: LDLib2 is Cantrip's by the author's allowance, and nothing else is; and its client classes are for client code.
   { rule: '2 Cantrip requires another outside mod than LDLib2', mod: 'cantrip', toml: '\n[[dependencies.${mod_id}]]\nmodId="photon"\ntype="required"\nversionRange="[2.0,)"\nordering="NONE"\nside="BOTH"\n', expect: /^cantrip: mods\.toml requires photon, which is not one of its declared dependencies/m },
   { rule: '4 LDLib2 client class in common code (Cantrip)', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Paint', 'final class Paint {\n    static Class<?> brush() { return com.lowdragmc.lowdraglib2.gui.ui.rendering.GUIContext.class; }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Paint\.class/m },
@@ -1376,7 +1385,9 @@ function mutants(opts) {
     console.log(`suite mutants: ${MUTANTS.length} breaches applied to a copy in ${dir}, with the stand-in mod ${FIXTURE_MOD.mod.id}`);
     // A mutant's "entry" changes its mod's table entry for this run (B-169: the notInstalled rule).
     const mods = [...SUITE_MODS, FIXTURE_MOD.mod].map((m) => Object.assign({}, m, ...MUTANTS.filter((x) => x.entry && x.mod === m.id).map((x) => x.entry)));
-    const { jars } = build(opts, dir, null, mods);
+    // Without the plain tests: some of them catch a breach too (a word with no text, Instinct naming another mod), and a
+    // failed build has no jars for the rules to read.
+    const { jars } = build(opts, dir, null, mods, { tests: false });
     const problems = checkJars(jars, null, dir, mods, testsDir);
     const text = problems.join('\n');
     let missed = 0;

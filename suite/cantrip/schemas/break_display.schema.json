@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip break display file",
-  "description": "A break display: data/<namespace>/cantrip/break_display/<path>.json. How a break meter is shown on its creature; one for the pack (suite/cantrip/docs/data-formats.md).",
+  "description": "A break display: data/<namespace>/cantrip/break_display/<path>.json. How a break meter is shown on its creature; one for the pack (suite/cantrip/docs/data-formats-enemies.md).",
   "type": "object",
   "required": [
     "format"
