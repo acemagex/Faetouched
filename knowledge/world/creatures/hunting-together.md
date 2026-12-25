@@ -60,7 +60,7 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Circle | the rest | goes round, a place at a time; 8 blocks off when the inner places are full |
 
 - **Many groups at once:** one looks in a tick, whichever has waited longest, so a crowd of packs costs no more than one.
-- **What it costs:** a Leshy and six hounds in a fight take about 0.4 ms of a server tick with the group and 0.3 ms without it, for all that Instinct does for them (M9 on the author's PC, 200 ticks a round).
+- **What it costs:** a Leshy and six hounds in a fight take 0.4 to 0.5 ms of a server tick with the group and 0.3 to 0.4 ms without it, for all that Instinct does for them; the group itself adds 0.1 ms (M9, two runs on the author's PC, 200 ticks a round).
 - **Places:** eight round the player, 5 blocks off. Two members never share one.
 - **The gap is on purpose.** The places on the leader's side stay empty, so the open way leads to the Leshy.
 - **The gore's lane is kept clear:** as soon as the Leshy has its turn, hounds in its way step aside, and none is sent into it until the gore is over.
