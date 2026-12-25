@@ -23,7 +23,7 @@ DataResult<TargetSpec> spec = HeddleApi.targets().read(json, Set.of("format", "n
 
 `"kind"` names the kind (a bare name is Heddle's own). The kind refuses any key it does not know.
 
-**Keys a kind must not take** (0.11.0): a calling mod's own keys sit beside the kind's in the same object, so a kind never uses a name a mod reserves. Stint reserves `format`, `sequence`, `floor`, `numbers`, `shown`, `watch` and (since Stint 0.5.0) `reveal` on its target files (`Readers.TARGET_KEYS` in Stint), beside `kind`, which is the kind's selector in every file. A kind added later checks its keys against these.
+**Keys a kind must not take** (0.11.0): a calling mod's own keys sit beside the kind's in the same object, so a kind never uses a name a mod reserves. Stint reserves `format`, `sequence`, `floor`, `numbers`, `shown`, `watch`, `reveal`, `session` and (since Stint 0.21.0) `placed_from` and `pattern` on its target files (`Readers.TARGET_KEYS` in Stint), beside `kind`, which is the kind's selector in every file. A kind added later checks its keys against these.
 
 <!-- schema: none: a target file is the calling mod's format; its kind's settings are below -->
 ```json
