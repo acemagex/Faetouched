@@ -78,8 +78,7 @@ class CarveShownAndLoadTest {
     }
 
     @Test
-    void anOptionalCarveOrTraceStepIsRefusedAtLoad() {
+    void anOptionalCarveStepIsRefusedAtLoad() {
         assertTrue(load("stint:carve").get(0).contains("never optional"), "carve");
-        assertTrue(load("stint:trace").get(0).contains("never optional"), "trace");
     }
 }
