@@ -131,7 +131,7 @@
       "from": "            gas.forgetChunk(e.getChunk().getPos().toLong());\n", "to": "" },
     { "name": "a chunk that ticks again unseen", "key": "effluvia/queue-saved", "row": "effluvia-save",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasService.java",
-      "from": "            gas.sortChunks(chunk -> ReadyBlocks.ticks(level, chunk), now);\n", "to": "" },
+      "from": "            gas.sortChunks(ticks, now);\n", "to": "" },
     { "name": "an engine Heddle never hears of", "key": "effluvia/medium", "row": "effluvia-medium",
       "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasMedium.java",
       "from": "            e.mediumEngine(ID, new GasMedium(GasService.INSTANCE));\n", "to": "" },
