@@ -74,7 +74,7 @@ const ON = { gradle: true, servers: false };
       assert.throws(() => j.readSwitch(f), why);
     }
     fs.rmSync(path.dirname(f), { recursive: true });
-    for (const [name, job] of Object.entries(t.JOBS)) assert.strictEqual(job.kind, /server|^faults-/.test(name) ? 'servers' : 'gradle', name);
+    for (const [name, job] of Object.entries(t.JOBS)) assert.strictEqual(job.kind, /server|^(faults|rows)-/.test(name) ? 'servers' : 'gradle', name);
   });
 
   // A stand-in for GitHub, and for this PC's side.
@@ -155,6 +155,35 @@ const ON = { gradle: true, servers: false };
     const refused = on({ refuse: 'gh failed' });
     await refused.run();
     assert.deepStrictEqual(refused.did, ['start', 'pc']);
+  });
+
+  await test('GitHub alone: the rows first, the faults only if they pass, a full GitHub waited for longer, and never this PC', async () => {
+    const go = async (w, jobs = ['rows-stint', 'faults-stint'], more = {}) => j.onGithub({ jobs, ...more }, { github: w.github, githubDecides: OFF, log: (x) => w.said.push(x), sleep: async (ms) => { w.slept = (w.slept || 0) + ms; } });
+    const good = world();
+    good.result = [verdicts(true), verdicts(true)];
+    assert.strictEqual(await go(good), 0);
+    assert.deepStrictEqual(good.did, ['start', 'wait 7', 'start', 'wait 7']);
+    assert.match(good.said.join('\n'), /an early look/);
+    const broken = world();
+    broken.result = [{ ...verdicts(true, 1), failed: ['FAIL  command 3'], url: 'u' }];
+    assert.strictEqual(await go(broken), 1);
+    assert.deepStrictEqual(broken.did, ['start', 'wait 7'], 'no fault is planted on broken rows');
+    assert.ok(broken.said.includes('FAIL  command 3') && broken.said.includes('FAILS b: fails'));
+    const none = world();
+    none.result = verdicts(false);
+    assert.strictEqual(await go(none), j.NO_RESULT);
+    assert.match(none.said.join('\n'), /that is no pass/);
+    const full = world();
+    full.refuse = '8 machine(s) are busy with twin runs: try again when a run has ended';
+    assert.strictEqual(await go(full), j.NO_RESULT);
+    assert.strictEqual(full.slept, 240 * 60000);
+  });
+
+  await test('a mod\'s name stands for its rows and its faults; with --only for those faults', () => {
+    assert.deepStrictEqual(j.parseArgs(['github', 'stint']), { command: 'github', jobs: ['rows-stint', 'faults-stint'] });
+    assert.deepStrictEqual(j.parseArgs(['github', 'stint', '--only', 'the ']), { command: 'github', jobs: ['faults-stint'], only: 'the ' });
+    assert.deepStrictEqual(j.parseArgs(['github', 'suite-tests']), { command: 'github', jobs: ['suite-tests'] });
+    for (const bad of [['github'], ['github', 'nomod'], ['github', 'stint', '--only', '$(x)'], ['github', 'stint', '--part', '1/2']]) assert.throws(() => j.parseArgs(bad), Error, bad.join(' '));
   });
 
   await test('a result reads the same from every place, and one cut short is not done', () => {
