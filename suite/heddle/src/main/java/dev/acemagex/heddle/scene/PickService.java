@@ -25,8 +25,8 @@ import org.slf4j.Logger;
 /**
  * The server side of picking (H5; api-sketch-0.10.md, section 4): the registered pick handlers, one {@link PickGate}
  * per player, the {@code heddle:pick} payload's handling on the server thread, and the strokes Heddle ends itself (a
- * player logging out, dying, changing dimension, or pressing again) with a {@code CANCEL} to the handler. A report that
- * fails a check is dropped whole, logged once per player and kind of refusal ({@link PickGate.Refusal}) at debug; a handler that throws is
+ * player logging out, dying, changing dimension or pressing again, or a stroke's own end that the gate refused) with a
+ * {@code CANCEL} to the handler. A report that fails a check is dropped whole, logged once per player and kind of refusal ({@link PickGate.Refusal}) at debug; a handler that throws is
  * logged once per ID and the game goes on. Internal.
  */
 public final class PickService {
@@ -62,15 +62,25 @@ public final class PickService {
         if (gate != null) gate.cancelOpen().ifPresent(c -> deliver(player, c));
     }
 
-    /** A pick from a player, on the server thread. */
+    /** A pick that arrives now, on the server thread (the test rows, which send none over the network). */
     public void receive(final ServerPlayer player, final PickReport r) {
+        receive(player, r, System.nanoTime());
+    }
+
+    /**
+     * A pick from a player, on the server thread. {@code arrivedNanos} is {@code System.nanoTime()} when the network took it
+     * in (0.26.3): after a hitch the server thread gets to a whole stroke in one moment, and by that moment an honest one
+     * would run ahead of the server's own count, and a queue of reports be over the rate.
+     */
+    public void receive(final ServerPlayer player, final PickReport r, final long arrivedNanos) {
         final PickHandler h = handlers.get(r.scene());
         final double reach = h == null ? 0 : safeReach(h, new ReachQuery(player, r.scene(), r.target()));
         final PickGate gate = gates.computeIfAbsent(player.getUUID(), k -> new PickGate());
         final Optional<UUID> entityTarget = r.target().id() instanceof TargetId.OfEntity e ? Optional.of(e.uuid()) : Optional.empty();
         final PickGate.Result result = gate.check(r, new PickGate.World(h != null, player.isAlive() && !player.isSpectator(),
                 inPlayersLevel(player, r), entityTarget, player.getEyePosition(), reach, a -> place(player, r, a),
-                uuid -> moved(player, uuid), System.nanoTime()));
+                uuid -> moved(player, uuid), arrivedNanos));
+        result.cancelled().ifPresent(c -> deliver(player, c));
         if (result.refused().isPresent()) {
             final String why = result.refused().get();
             // once per player and kind of refusal (the gate names it), cleared at logout: a client cannot grow the set with new scene IDs
@@ -79,7 +89,6 @@ public final class PickService {
             }
             return;
         }
-        result.cancelled().ifPresent(c -> deliver(player, c));
         deliver(player, r);
     }
 

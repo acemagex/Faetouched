@@ -1,6 +1,6 @@
 ---
 title: "Cantrip (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Cantrip (0.11.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions."
+summary: "Faetouched pack integration notes for Cantrip (0.12.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions."
 kind: reference
 status: active
 updated: 2026-12-25
@@ -14,7 +14,7 @@ depends_on:
 
 # Cantrip (Pack Integration)
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.11.1`, requiring Heddle `>= 0.21.0` and LDLib2 `>= 2.2.49`) is the suite's real-time carved-staff magic and enemy-break mod.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.12.0`, requiring Heddle `>= 0.21.0` and LDLib2 `>= 2.2.49`) is the suite's real-time carved-staff magic and enemy-break mod.
 
 > **Canonical standalone technical docs:** [suite/cantrip/docs/index.md](../../../suite/cantrip/docs/index.md) ([README](../../../suite/cantrip/README.md)).
 > **Historical Phase M0/B-203 contract & build diary:** [archive/apis/suite-cantrip-legacy.md](../../archive/apis/suite-cantrip-legacy.md) and [archive/suite-v1-mods/cantrip.md](../../archive/suite-v1-mods/cantrip.md).
@@ -24,7 +24,7 @@ Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.11.1`, requiring 
 | Area | Canonical Docs |
 |---|---|
 | Architecture & gameplay | [architecture.md](../../../suite/cantrip/docs/architecture.md), [rules-engine.md](../../../suite/cantrip/docs/rules-engine.md), [enemies-and-break.md](../../../suite/cantrip/docs/enemies-and-break.md), [playable-core.md](../../../suite/cantrip/docs/playable-core.md), [slice-and-roadmap.md](../../../suite/cantrip/docs/slice-and-roadmap.md) |
-| Data formats & tests | [data-formats-spells.md](../../../suite/cantrip/docs/data-formats-spells.md), [data-formats-staff-and-curios.md](../../../suite/cantrip/docs/data-formats-staff-and-curios.md), [data-formats-enemies.md](../../../suite/cantrip/docs/data-formats-enemies.md), [data-formats-making.md](../../../suite/cantrip/docs/data-formats-making.md), [testing.md](../../../suite/cantrip/docs/testing.md) |
+| Data formats & tests | [data-formats-spells.md](../../../suite/cantrip/docs/data-formats-spells.md), [data-formats-staff-and-curios.md](../../../suite/cantrip/docs/data-formats-staff-and-curios.md), [data-formats-enemies.md](../../../suite/cantrip/docs/data-formats-enemies.md), [data-formats-making.md](../../../suite/cantrip/docs/data-formats-making.md), [recipe-viewer.md](../../../suite/cantrip/docs/recipe-viewer.md), [testing.md](../../../suite/cantrip/docs/testing.md) |
 
 ## Faetouched Pack Integration Notes
 

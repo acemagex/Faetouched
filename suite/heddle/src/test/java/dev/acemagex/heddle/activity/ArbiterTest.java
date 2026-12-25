@@ -360,4 +360,27 @@ class ArbiterTest {
         assertEquals(begun + 3, strike.changes(), "ended");
         assertEquals(begun + 3, strike.changes(), "reading it changes nothing");
     }
+
+    /**
+     * An owner told of a change may begin or end an activity itself, and is told of that at once; what is left of the first
+     * list may then be out of date, and is not told (ActivitiesImpl.tell asks this of every event).
+     */
+    @Test
+    void aChangeOvertakenWhileTellingIsNotTold() {
+        final ActivitySet.Kind low = on("low", 10, P);
+        final ActivitySet.Kind high = on("high", 20, P);
+        final ActivitySet set = new ActivitySet();
+        final ActivitySet.Live waiting = begin(set, low, "w", 0).activity();
+        final ActivitySet.Live first = begin(set, high, "one", 0).activity();                      // pauses it
+        final List<ActivitySet.Event> events = set.end(first, EndReason.OWNER, 1);                  // ended, then resumed
+        assertTrue(events.stream().allMatch(ActivitySet.Event::stands), "nothing has changed since");
+        final ActivitySet.Begin again = begin(set, high, "two", 1);                                 // its owner, told of the end, begins the next
+        assertTrue(waiting.paused());
+        assertTrue(events.get(0).stands(), "an end stands");
+        assertFalse(events.get(1).stands(), "the resume does not: it is paused again");
+        assertTrue(again.events().get(0).stands(), "the pause does");
+        // and a pause overtaken by a resume
+        set.end(again.activity(), EndReason.OWNER, 2);
+        assertFalse(again.events().get(0).stands());
+    }
 }
