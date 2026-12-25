@@ -13,6 +13,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -26,15 +28,41 @@ public final class Defs {
 
     /** A target file: {@code data/<namespace>/stint/target/<path>.json}. */
     public record TargetFile(ResourceLocation id, TargetSpec spec, ResourceLocation sequence, Map<String, Quantity> numbers, List<String> shown,
-                             boolean ore, int watchAbove, Optional<dev.acemagex.stint.step.Reveal.Look> reveal, SessionDef session) {
+                             boolean ore, int watchAbove, Optional<dev.acemagex.stint.step.Reveal.Look> reveal, SessionDef session, PieceRule pieces) {
         public TargetFile {
             Objects.requireNonNull(session, "session");
+            Objects.requireNonNull(pieces, "pieces");
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(reveal, "reveal");
             Objects.requireNonNull(spec, "spec");
             Objects.requireNonNull(sequence, "sequence");
             numbers = Map.copyOf(numbers);
             shown = List.copyOf(shown);
+        }
+    }
+
+    /**
+     * Which workpieces a target file is for (0.21.0): the items one may have been placed from ({@code placed_from}) and the
+     * patterns it may be to be carved into ({@code pattern}). An absent one asks nothing; with neither, the file takes any target.
+     */
+    public record PieceRule(Set<ResourceLocation> items, Set<TagKey<Item>> tags, Set<ResourceLocation> patterns) {
+        public static final PieceRule ANY = new PieceRule(Set.of(), Set.of(), Set.of());
+
+        public PieceRule {
+            items = Set.copyOf(items);
+            tags = Set.copyOf(tags);
+            patterns = Set.copyOf(patterns);
+        }
+
+        /** How many of the two it asks for: a file that asks more is asked first. */
+        public int asks() {
+            return (items.isEmpty() && tags.isEmpty() ? 0 : 1) + (patterns.isEmpty() ? 0 : 1);
+        }
+
+        /** Whether a workpiece fits: the ID of the item it was placed from and whether that is in a tag, and its own pattern; empty for none. */
+        public boolean fits(final Optional<ResourceLocation> from, final Predicate<TagKey<Item>> in, final Optional<ResourceLocation> pattern) {
+            if (!(items.isEmpty() && tags.isEmpty()) && (from.isEmpty() || !items.contains(from.get()) && tags.stream().noneMatch(in))) return false;
+            return patterns.isEmpty() || pattern.isPresent() && patterns.contains(pattern.get());
         }
     }
 
@@ -60,9 +88,12 @@ public final class Defs {
         }
     }
 
-    /** One step of a sequence, with Stint's marks and the type's own settings. */
+    /**
+     * One step of a sequence, with Stint's marks and the type's own settings. {@code failText} (0.22.0): what the player reads
+     * when the step fails its stint, a translation key or plain text; absent, the step type's own.
+     */
     public record StepDef(String id, ResourceLocation typeId, StepType<?, ?, ?> type, Object settings, boolean optional, Optional<Quantity> length,
-                          OnFail onFail, Optional<Condition> needs, List<InputDef> inputs, Optional<String> endedBy) {
+                          OnFail onFail, Optional<Condition> needs, List<InputDef> inputs, Optional<String> endedBy, Optional<String> failText) {
         /** The first input: the only one of a step that draws for itself. */
         public Optional<InputDef> input() {
             return inputs.stream().findFirst();
@@ -70,6 +101,7 @@ public final class Defs {
 
         public StepDef {
             Objects.requireNonNull(endedBy, "endedBy");
+            Objects.requireNonNull(failText, "failText");
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(typeId, "typeId");
             Objects.requireNonNull(type, "type");

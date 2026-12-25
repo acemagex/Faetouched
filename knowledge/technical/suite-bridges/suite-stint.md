@@ -1,6 +1,6 @@
 ---
 title: "Stint (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Stint (0.20.0): tin vein sequences, block protection checks, and Cantrip broken staff hook."
+summary: "Faetouched pack integration notes for Stint (0.22.0): tin vein sequences, block protection checks, and Cantrip broken staff hook."
 kind: reference
 status: active
 updated: 2026-12-22
@@ -13,7 +13,7 @@ depends_on:
 
 # Stint (Pack Integration)
 
-Stint (`stint`, package `dev.acemagex.stint`, version `0.20.0`, requiring Heddle `>= 0.21.0`) is the suite's library for in-world physical crafting and gathering sequences. System mods such as [Trellis](suite-trellis.md) depend on `dev.acemagex.stint.api`, while tiered ore mining runs purely through Faetouched datapacks on Stint's built-in step types.
+Stint (`stint`, package `dev.acemagex.stint`, version `0.22.0`, requiring Heddle `>= 0.21.0`) is the suite's library for in-world physical crafting and gathering sequences. System mods such as [Trellis](suite-trellis.md) depend on `dev.acemagex.stint.api`, while tiered ore mining runs purely through Faetouched datapacks on Stint's built-in step types.
 
 > **Canonical standalone technical docs:** [suite/stint/docs/index.md](../../../suite/stint/docs/index.md) ([README](../../../suite/stint/README.md)).
 > **Historical Phase 2b contract & build diary:** [archive/apis/suite-stint-legacy.md](../../archive/apis/suite-stint-legacy.md), [archive/suite-v1-mods/stint.md](../../archive/suite-v1-mods/stint.md), and deprecated [archive/apis/suite-first-vein-stint.md](../../archive/apis/suite-first-vein-stint.md).

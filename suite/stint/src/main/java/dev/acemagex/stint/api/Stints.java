@@ -8,18 +8,22 @@ import net.minecraft.server.level.ServerPlayer;
 /** Beginning stints and acting on them, server thread only. Only Stint implements it. */
 public interface Stints {
 
-    /** A system mod's own way in: a stint on what {@code touched} finds under one target file (a staked plot). */
+    /**
+     * A system mod's own way in: a stint on what {@code touched} finds under one target file (a staked plot). A workpiece the
+     * file is not for ({@code placed_from}, {@code pattern}; Stint 0.21.0) answers {@link StintStart.NotThis}. Nothing begins when
+     * each step open from the start refuses (0.21.0): {@link StintStart.Refused}, and no {@link StintBegunEvent}.
+     */
     StintStart begin(ServerPlayer player, ResourceLocation targetFile, Touched touched);
 
     /**
      * {@link #begin(ServerPlayer, ResourceLocation, Touched)} with arguments for the live mechanic the sequence runs
      * (Stint 0.9.0): handed to {@link LiveMechanic#begun}. Arguments of another type than the mechanic's
-     * {@link LiveMechanic#beginArgs()} are refused before anything changes; on a target already in play, or a sequence
+     * {@link LiveMechanic#beginArgs()} are refused before anything changes; on a target where a step has begun already or whose stint is another file's, or a sequence
      * with no live step beginning at once, they are ignored (logged).
      */
     StintStart begin(ServerPlayer player, ResourceLocation targetFile, Touched touched, Object args);
 
-    /** What the mark does: the record a member or entity already belongs to, else every target file in ID order. */
+    /** What the mark does: the record a member or entity already belongs to, else every target file, those for certain workpieces first (Stint 0.21.0), then in ID order. */
     StintStart touch(ServerPlayer player, Touched touched);
 
     /** A server-side act on an open step (a step type's own timed-input handler, a system mod's hit); checked against the step. */
