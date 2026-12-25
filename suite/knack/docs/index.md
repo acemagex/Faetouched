@@ -1,6 +1,6 @@
 ---
 title: "Knack Documentation"
-summary: "Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation."
+summary: "Canonical standalone technical documentation for Knack (0.4.3), data-driven tool abilities with unused-right-click activation."
 kind: router
 status: active
 updated: 2026-12-20
@@ -9,7 +9,7 @@ covers:
   - suite/knack/src/main/java/dev/acemagex/knack/api/**
 ---
 
-# Knack (`0.4.1`)
+# Knack (`0.4.3`)
 
 Standalone NeoForge 1.21.1 mod (`knack`, `dev.acemagex.knack`, requires Heddle `>= 0.21.0`, MIT). Supplies Java tool behaviours (`knack:ramp`, `knack:burst`) while packs declare knacks, tool types, slots, costs, and cues as data. *(Retired rhythm behaviour `knack:timed_strike` is archived in `suite/archive/tempo/`.)*
 

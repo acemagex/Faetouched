@@ -13,6 +13,7 @@ import dev.acemagex.effluvia.engine.Gas;
 import dev.acemagex.effluvia.engine.GasEngine;
 import dev.acemagex.effluvia.engine.GasLevel;
 import dev.acemagex.effluvia.engine.Rules;
+import dev.acemagex.effluvia.world.GasService;
 import dev.acemagex.effluvia.world.WorldCells;
 import dev.acemagex.effluvia.world.WorldSurroundings;
 import java.util.ArrayList;
@@ -61,7 +62,7 @@ final class ReactionRows {
     private static WorldSurroundings around(final ServerLevel level) {
         return new WorldSurroundings(level, List.of(
                 new Definitions.Bleach("effluvia_test:wool", 1, "#minecraft:wool", "minecraft:white_wool", Set.of("minecraft:black_wool")),
-                new Definitions.Bleach("effluvia_test:chest", 2, "minecraft:chest", "minecraft:white_wool", Set.of())), s -> s.is(Blocks.RED_STAINED_GLASS));
+                new Definitions.Bleach("effluvia_test:chest", 2, "minecraft:chest", "minecraft:white_wool", Set.of())), s -> s.is(GasService.SKY_SHADE));
     }
 
     /** Puts the cloud and its partner in place, updates the cloud once and gives the layers left in its cell, or -1 if it holds no gas. */
@@ -163,11 +164,11 @@ final class ReactionRows {
         final BlockPos cloud = SPOT.north(2).above();
         level.setBlock(cloud, TestClouds.SINKING.get().defaultBlockState(), Block.UPDATE_ALL);
         final List<BlockPos> woken = new ArrayList<>();
-        Wakes.sink((l, p) -> woken.add(p));
+        final WakeSink engine = Wakes.sink((l, p) -> woken.add(p));
         try {
             react(level, rule(null, 1, null, null, 2), Blocks.STONE.defaultBlockState());
         } finally {
-            Wakes.sink(WakeSink.NONE);
+            Wakes.sink(engine);
         }
         require(!woken.contains(cloud), "bleaching a block woke the cloud beside it");
         expect(level, SPOT.north(2), Blocks.WHITE_WOOL.defaultBlockState(), "wool two blocks away");
