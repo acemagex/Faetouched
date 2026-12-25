@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "target": "cotter:test/graded",
+  "carry": [
+    { "quale": "cotter_test:evenness", "from": ["minecraft:rabbit_hide"], "aggregate": "lowest", "through": { "points": [[0, 0], [60, 60], [100, 60]] }, "to": ["minecraft:leather"] }
+  ]
+}

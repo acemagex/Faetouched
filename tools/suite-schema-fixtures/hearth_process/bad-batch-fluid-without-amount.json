@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "at": [
+    "mypack:vat"
+  ],
+  "takes": {
+    "fluid": {
+      "fluid": "minecraft:water"
+    }
+  },
+  "stages": [
+    {
+      "name": "wet"
+    }
+  ]
+}

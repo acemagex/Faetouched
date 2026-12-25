@@ -1,0 +1,8 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "true", "type": "nock:true", "input": [
+      { "item": "#nock:arrowheads", "count": 1, "name": "head" },
+      { "item": "#nock:arrow_woods", "count": 1, "name": "wood" },
+      { "item": "#nock:fletchings", "count": 1, "name": "feathers" } ] } ],
+  "results": [ { "id": "nock:arrow", "count": 4, "name": "arrows" } ],
+  "yield": [ { "score": { "true": 1 }, "run": { "type": "nock:fletch" } } ] }

@@ -3,10 +3,13 @@ package dev.acemagex.cotter.test;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 
 /**
@@ -42,6 +45,8 @@ public final class Scene {
     void lay() {
         level.setChunkForced(base.getX() >> 4, base.getZ() >> 4, true);
         for (final BlockPos p : BlockPos.betweenClosed(base.offset(-3, -3, -3), base.offset(3, 3, 3))) level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+        // what the row before left in its machines falls out, and would fall into this one's
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(base).inflate(6)).forEach(ItemEntity::discard);
         for (final Direction out : Direction.Plane.HORIZONTAL) {
             final BlockPos edge = base.relative(out, 3);
             level.setChunkForced(edge.getX() >> 4, edge.getZ() >> 4, true);
@@ -72,6 +77,16 @@ public final class Scene {
 
     public void later(final int ticks, final Runnable what) {
         PENDING.add(new Pending(this, level.getGameTime() + ticks, what));
+    }
+
+    /** Goes on as soon as this holds, and fails if it does not in so many ticks. */
+    public void until(final int most, final BooleanSupplier so, final String why, final Runnable then) {
+        if (so.getAsBoolean()) {
+            then.run();
+            return;
+        }
+        check(most > 0, why);
+        later(1, () -> until(most - 1, so, why, then));
     }
 
     public void check(final boolean so, final String why) {
