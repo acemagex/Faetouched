@@ -363,7 +363,7 @@
     {
       "id": "snag",
       "title": "Find out why the game stuttered",
-      "blurb": "Snag, the hitch recorder. It isn't in the game yet.",
+      "blurb": "Snag, the hitch recorder.",
       "commands": [
         { "cmd": "/snag", "does": "Says how many pictures come late and what holds them up most, shows the last five standstills with their causes, and links to the page with everything (`logs/snag/latest.html`).", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/snag costs [<seconds>] [<name>]", "does": "Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick. The name stands above it; the page keeps the last twelve.", "side": "client", "op": 0, "use": "check", "example": "/snag costs 60" },
