@@ -38,7 +38,7 @@ function chunk(file, end) {
       let seen = false;
       for (let i = 6; i < c.length; i++) {
         const v = Number(c[i]);
-        if (c[i] === '' || !(v >= 0) || head[i] === '_total' || head[i] === 'idle') continue;
+        if (c[i] === '' || !(v >= 0) || v > 100 * cores || head[i] === '_total' || head[i] === 'idle') continue; // once a program that ended read 664 processors
         if (head[i] === GAME) seen = true;
         by.set(head[i], (by.get(head[i]) || 0) + v / 100);
       }
