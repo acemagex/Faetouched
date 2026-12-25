@@ -47,7 +47,7 @@ This order is the definition. The jumping below is only a faster way to the same
 
 A stage is **too much** if any dose is over its window, else **too little** if any is under it, else **right**. A dose without a window is always right, and so is a stage without doses.
 
-An empty slot of a station whose process starts by itself begins its first stage before step 1.
+An empty slot of a station whose process starts by itself begins its first stage before step 1. Where nothing lies, work that no file knows any more leaves its slot empty.
 
 ### Why it Always Ends
 

@@ -1,6 +1,8 @@
 package dev.acemagex.handandhearth.surface;
 
+import dev.acemagex.handandhearth.data.Definitions.Kind;
 import dev.acemagex.handandhearth.host.SlotsBlock;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,23 +33,33 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * nothing opens; the places are Helve's parts. A click anywhere else on the block fills a pool, if the thing in the hand does
  * (docs/surface.md). The station's file has the ID of the block.
  */
-public final class SurfaceBlock extends SlotsBlock {
+public class SurfaceBlock extends SlotsBlock {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    private final Grid grid;
+    private final Spots spots;
     private final VoxelShape shape;
 
     /** @param tool what lifts a finished thing; null for an empty hand */
     public SurfaceBlock(final Properties properties, @Nullable final TagKey<Item> tool, final Grid grid) {
-        super(grid.height() < 1 ? properties.noOcclusion() : properties, tool);
-        this.grid = grid;
-        this.shape = box(0, 0, 0, 16, 16 * grid.height(), 16);
+        this(grid.height() < 1 ? properties.noOcclusion() : properties, tool, grid, grid.height());
+    }
+
+    /** @param height how high the block is */
+    protected SurfaceBlock(final Properties properties, @Nullable final TagKey<Item> tool, final Spots spots, final double height) {
+        super(properties, tool);
+        this.spots = spots;
+        this.shape = box(0, 0, 0, 16, 16 * height, 16);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    public Grid grid() {
-        return grid;
+    public final Spots spots() {
+        return spots;
+    }
+
+    @Override
+    public Kind kind() {
+        return Kind.places(true, Set.of());
     }
 
     /** What lies there is lifted by its part, never by a click on the block. */
@@ -88,7 +100,7 @@ public final class SurfaceBlock extends SlotsBlock {
     /** How full it is, as the game has it for a chest. */
     @Override
     protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof final SurfaceEntity here && !here.isEmpty() ? 1 + 14 * here.lying() / here.count() : 0;
+        return level.getBlockEntity(pos) instanceof final SurfaceEntity here && here.lying() > 0 ? 1 + 14 * here.lying() / here.count() : 0;
     }
 
     @Override

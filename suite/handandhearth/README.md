@@ -1,8 +1,8 @@
 # Hand and Hearth
 
-Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near. NeoForge 1.21.1 (`handandhearth`, package `dev.acemagex.handandhearth`, version `0.4.0`, MIT).
+Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near. NeoForge 1.21.1 (`handandhearth`, package `dev.acemagex.handandhearth`, version `0.5.0`, MIT).
 
-**Status:** being built. The core, its data files, the layered stack, the slotted surface and the vessel work; the four blocks in it are placeholders.
+**Status:** being built. The core, its data files, the layered stack, the slotted surface, the vessel and the process site work; the six blocks in it are placeholders.
 
 ## Dependencies
 

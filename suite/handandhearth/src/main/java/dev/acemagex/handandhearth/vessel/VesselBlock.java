@@ -1,7 +1,8 @@
 package dev.acemagex.handandhearth.vessel;
 
+import dev.acemagex.handandhearth.data.Definitions.Kind;
 import dev.acemagex.handandhearth.data.HearthData;
-import dev.acemagex.handandhearth.data.Tank;
+import dev.acemagex.handandhearth.data.Stationed;
 import dev.acemagex.handandhearth.host.HostBlock;
 import dev.acemagex.handandhearth.host.Pieces;
 import dev.acemagex.handandhearth.host.Presses;
@@ -50,7 +51,7 @@ import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
  * takes a stack out, a bucket pours and draws, and nothing opens. Its lid is a part of Helve's. The station's file has the ID of
  * the block.
  */
-public final class VesselBlock extends HostBlock implements Tank {
+public final class VesselBlock extends HostBlock implements Stationed {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     /** Whether its lid is on it. */
@@ -74,9 +75,14 @@ public final class VesselBlock extends HostBlock implements Tank {
         return body;
     }
 
-    @Override
-    public int holds() {
+    /** How much of a fluid goes in, in thousandths of a bucket. */
+    int holds() {
         return body.holds();
+    }
+
+    @Override
+    public Kind kind() {
+        return Kind.vessel(body.holds());
     }
 
     @Override

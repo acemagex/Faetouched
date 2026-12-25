@@ -23,6 +23,7 @@ import dev.acemagex.heddle.api.TimeClock;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -96,8 +97,8 @@ class DefinitionsTest {
         final Read read = Read.shipped();
         assertEquals(List.of(), read.errors);
         assertEquals(List.of(), read.warnings);
-        assertEquals(5, read.data().stations().size());
-        assertEquals(10, read.data().processes().size());
+        assertEquals(7, read.data().stations().size());
+        assertEquals(12, read.data().processes().size());
     }
 
     @Test
@@ -194,7 +195,7 @@ class DefinitionsTest {
         final Codec<Definitions<String>> codec = Definitions.codec(Codec.STRING);
         final Definitions<String> sent = codec.parse(ops, codec.encodeStart(ops, data).getOrThrow()).getOrThrow();
         assertEquals(data.stations().keySet(), sent.stations().keySet());
-        data.stations().forEach((id, s) -> assertEquals(new StationFile<>(s.clock(), s.station(), s.fills(), Map.of(), Optional.empty()), sent.stations().get(id)));
+        data.stations().forEach((id, s) -> assertEquals(new StationFile<>(s.clock(), s.station(), s.fills(), s.handles(), Map.of(), Optional.empty()), sent.stations().get(id)));
         assertEquals(data.processes().keySet(), sent.processes().keySet());
         data.processes().forEach((id, p) -> {
             final ProcessFile<String> got = sent.processes().get(id);
@@ -271,7 +272,7 @@ class DefinitionsTest {
                   "lift": { "too_little": "refused", "right": { "gives": [{ "item": "cake" }, { "item": "ash", "count": 3 }], "fluid": { "fluid": "test:broth", "amount": 100 }, "run": { "type": "x" } } } },
                 { "name": "two", "lift": { "right": { "item": "coal" } } } ]
             }""";
-    private static final Kind VESSEL = new Kind(true, 1000);
+    private static final Kind VESSEL = Kind.vessel(1000);
 
     private static Read mixes(final String... processes) {
         return Read.at(VESSEL, "{ \"format\": 1, \"colour\": \"#010203\" }", processes);
@@ -372,8 +373,63 @@ class DefinitionsTest {
         refused(mixes(plain("{ \"name\": \"one\" }").replace("\"egg\"", "{}")), "process file test:p0", "takes: a batch takes \"items\", a \"fluid\" or both");
         refused(mixes(MIXES, MIXES), "process file test:p1", "takes: the same batch starts test:p0 at test:station already");
         refused(mixes(plain("{ \"name\": \"one\" }")), "process file test:p0", "takes: test:station is a vessel, and works what takes a batch");
-        refused(Read.at(new Kind(false, 0), "{ \"format\": 1 }", MIXES), "process file test:p0", "takes: test:station is no vessel, and works no batch");
+        refused(Read.at(Kind.places(true, Set.of()), "{ \"format\": 1 }", MIXES), "process file test:p0", "takes: test:station is no vessel, and works no batch");
         refusedStage("\"lift\": { \"right\": { \"gives\": [{ \"item\": \"a\" }, { \"item\": \"b\" }] } }", "stage one: lift: only what takes a batch gives a list of things, or a fluid");
+    }
+
+    // ---- handles ---------------------------------------------------------------------------------------------------------------
+
+    private static final Kind SITE = Kind.places(true, Set.of("crank", "pedal"));
+    private static final String TURNED = """
+            { "format": 1, "pools": { "spin": { "holds": 5, "drains": 0.5 } },
+              "handles": { "crank": { "fills": "spin", "gives": 5, "every": 7, "with": "#test:tools" }, "pedal": { "fills": "spin", "gives": 0.25 } } }""";
+
+    private static void turned(final String from, final String to, final String why) {
+        assertEquals(1, TURNED.split(java.util.regex.Pattern.quote(from), -1).length - 1, from);
+        refused(Read.at(SITE, TURNED.replace(from, to)), "station file test:station", why);
+    }
+
+    @Test
+    void whatAHandleDoesIsRead() {
+        final Read read = Read.at(SITE, TURNED);
+        assertEquals(List.of(), read.errors);
+        assertEquals(List.of(), read.warnings);
+        final Map<String, StationFile.Handle<String>> handles = read.data().stations().get(STATION).handles();
+        final StationFile.Handle<String> crank = handles.get("crank");
+        assertEquals(new StationFile.Handle<>("spin", 5000, 7, Optional.of(new What<String>(Either.right(ResourceLocation.parse("test:tools"))))), crank);
+        assertEquals(new StationFile.Handle<String>("spin", 250, 10, Optional.empty()), handles.get("pedal"));
+        assertTrue(crank.takes("hammer", tag -> tag.getPath().equals("tools")) && !crank.takes("egg", tag -> false) && handles.get("pedal").takes("egg", tag -> false));
+        same(read.data(), JsonOps.INSTANCE);
+    }
+
+    @Test
+    void aWrongHandleIsRefused() {
+        turned("\"crank\": { \"fills\": \"spin\"", "\"crank\": { \"fills\": \"heat\"", "handles: crank: fills: there is no pool \"heat\"");
+        turned("\"gives\": 5", "\"gives\": 5.001", "handles: crank: gives: one turn is more than the pool holds");
+        turned("\"gives\": 0.25", "\"gives\": 0", "handles: pedal: gives: 0 is not from 0.001 to ");
+        turned("\"every\": 7", "\"every\": 0", "handles: crank: every: 0 is not from 1 to 200");
+        turned("\"every\": 7", "\"every\": 201", "handles: crank: every: 201 is not from 1 to 200");
+        turned("\"every\": 7", "\"each\": 7", "handles: crank: unknown key \"each\"");
+        turned("\"pedal\"", "\"lever\"", "handles: test:station has no handle \"lever\"");
+    }
+
+    /** Where no block has the station's ID yet nobody can say. */
+    @Test
+    void aHandleNobodyNamesIsRemarkedOn() {
+        final Read read = Read.at(SITE, "{ \"format\": 1 }");
+        assertEquals(List.of(), read.errors);
+        assertEquals(List.of("Hand and Hearth: station test:station: its handle \"crank\" does nothing: the file does not name it",
+                "Hand and Hearth: station test:station: its handle \"pedal\" does nothing: the file does not name it"), read.warnings);
+        assertEquals(List.of(), Read.of(TURNED).errors);
+    }
+
+    /** On a stack a layer is a thing that was laid. */
+    @Test
+    void nothingGrowsOnAStack() {
+        final String grows = plain("{ \"name\": \"one\" }").replace("\"takes\": \"egg\", ", "");
+        refused(Read.at(Kind.places(false, Set.of()), "{ \"format\": 1 }", grows), "process file test:p0", "takes: nothing begins by itself at test:station: say what is laid there");
+        assertEquals(List.of(), Read.at(Kind.places(true, Set.of()), "{ \"format\": 1 }", grows).errors);
+        assertEquals(List.of(), Read.at(Kind.places(false, Set.of()), "{ \"format\": 1 }", plain("{ \"name\": \"one\" }")).errors);
     }
 
     // ---- what is refused ----------------------------------------------------------------------------------------------------

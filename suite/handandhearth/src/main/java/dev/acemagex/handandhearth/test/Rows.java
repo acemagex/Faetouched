@@ -15,6 +15,7 @@ import dev.acemagex.handandhearth.rules.Span;
 import dev.acemagex.handandhearth.rules.Stage;
 import dev.acemagex.handandhearth.rules.State;
 import dev.acemagex.handandhearth.rules.Station;
+import dev.acemagex.handandhearth.site.SiteRows;
 import dev.acemagex.handandhearth.stack.StackRows;
 import dev.acemagex.handandhearth.surface.SurfaceRows;
 import dev.acemagex.handandhearth.vessel.VesselRows;
@@ -57,6 +58,7 @@ public final class Rows {
         StackRows.all(ROWS);
         SurfaceRows.all(ROWS);
         VesselRows.all(ROWS);
+        SiteRows.all(ROWS);
     }
 
     private Rows() {

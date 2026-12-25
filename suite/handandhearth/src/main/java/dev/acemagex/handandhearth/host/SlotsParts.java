@@ -5,6 +5,7 @@ import dev.acemagex.handandhearth.rules.Work;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.HelveApi;
+import dev.acemagex.helve.api.Hold;
 import dev.acemagex.helve.api.Look;
 import dev.acemagex.helve.api.Offer;
 import dev.acemagex.helve.api.Part;
@@ -36,6 +37,7 @@ public final class SlotsParts implements SurfaceOwner {
 
     /** The arrow: there only while something may be sent. */
     public static final String SEND = "send";
+    private static final String HANDLE = "handle_";
 
     private final SlotsEntity here;
     /** How each part was when it was last called changed. */
@@ -50,6 +52,16 @@ public final class SlotsParts implements SurfaceOwner {
         this.here = here;
     }
 
+    /** The key of a handle's part. */
+    public static String handle(final String name) {
+        return HANDLE + name;
+    }
+
+    /** The handle that this is the part of. */
+    private Optional<String> turns(final String part) {
+        return here.handles().keySet().stream().filter(name -> handle(name).equals(part)).findFirst();
+    }
+
     // ---- what is there -------------------------------------------------------------------------------------------------
 
     /** Puts them into the world, in place of any that are there. */
@@ -61,6 +73,7 @@ public final class SlotsParts implements SurfaceOwner {
             was.put(part.key(), standing(slot));
             parts.add(part);
         }
+        parts.addAll(here.handles().values());
         if (sends().isPresent()) parts.add(here.arrow());
         handle = HelveApi.surfaces().put(here.server(), new SurfaceId(here.asker(), here.getBlockPos()), Vec3.atBottomCenterOf(here.getBlockPos()), parts, this);
     }
@@ -108,10 +121,12 @@ public final class SlotsParts implements SurfaceOwner {
 
     @Override
     public Look look(final ServerPlayer player, final String part) {
-        final OptionalInt slot = here.slot(part);
-        if (slot.isEmpty()) return Look.NOTHING;
-        here.glance();
         final ItemStack held = player.getMainHandItem();
+        final Optional<String> turns = turns(part);
+        final OptionalInt slot = here.slot(part);
+        if (turns.isEmpty() && slot.isEmpty()) return Look.NOTHING;
+        here.glance();
+        if (turns.isPresent()) return new Look(here.telling(turns.get(), held), ItemStack.EMPTY);
         return new Look(here.telling(slot.getAsInt()), here.takes(slot.getAsInt(), held) ? held.copyWithCount(1) : ItemStack.EMPTY);
     }
 
@@ -123,14 +138,23 @@ public final class SlotsParts implements SurfaceOwner {
 
     @Override
     public Answer mayUse(final Use use) {
+        final Optional<String> turns = turns(use.part());
+        if (turns.isPresent()) return here.mayTurn(use.player(), turns.get());
         if (!use.part().equals(SEND)) return Answer.YES;
         if (!here.block().mayWork(use.player(), here.getBlockPos(), use.player().getMainHandItem())) return Answer.NO;
         return here.answer(use.player(), TouchKind.EXTRACT);
     }
 
-    /** Helve hands over one press for each time the key goes down, so none of them goes on with the one before. */
+    /** A handle is turned for as long as the key is down. */
+    @Override
+    public Hold hold(final Use use) {
+        return turns(use.part()).flatMap(here::handle).map(h -> Hold.every(h.every())).orElse(Hold.NONE);
+    }
+
+    /** Helve hands over one press for each time the key goes down, so none of them goes on with the one before. A turn counts once its time is full: tapping is no faster than holding. */
     @Override
     public void used(final Use use) {
+        if (use.phase() == Use.Phase.HELD) turns(use.part()).ifPresent(name -> SlotsBlock.turn(use.player(), here, name));
         if (use.phase() != Use.Phase.PRESS || !here.byParts()) return;
         here.slot(use.part()).ifPresent(slot -> here.block().used(use.player(), here, slot, use.player().getMainHandItem(), act -> true));
     }

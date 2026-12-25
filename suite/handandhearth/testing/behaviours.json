@@ -142,7 +142,7 @@
     },
     {
       "name": "slots-gone",
-      "says": "what a save has in slots its block no longer has falls beside it",
+      "says": "what a save has in slots its block no longer has falls beside it, and work left without its thing leaves its slot free",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
     },
     {
@@ -234,6 +234,41 @@
       "name": "vessel-hand",
       "says": "what holds a fluid is poured out and not topped up, none of a stack of buckets is lost where one does not fit whole, and the key that took something out does not go on with it",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselBlock.java"
+    },
+    {
+      "name": "site-handles",
+      "says": "each full turn of a handle fills its pool as far as there is room, and a tap does not; the work goes on while the pool lasts, the block shows it, and whoever looks reads how full it is; a machine at a full one places nothing, and the block shows within a second that a pool ran dry",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsParts.java"
+    },
+    {
+      "name": "site-tools",
+      "says": "a handle that takes a tool is worked by nothing else, says so, and wears it by one for each turn that filled anything; a machine that clicks turns it once a click",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsBlock.java"
+    },
+    {
+      "name": "site-door",
+      "says": "every turn of a handle asks whoever guards the place first, a hand's and a machine's",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
+    },
+    {
+      "name": "site-water",
+      "says": "a site placed in water stands in it, and the water flows on from there",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/site/SiteBlock.java"
+    },
+    {
+      "name": "site-grows",
+      "says": "what begins by itself grows in a free place as its surroundings let it, is nobody's before it is done, and then a hand's, a machine's or on the ground; the next begins after it, and a comparator counts what is done",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
+    },
+    {
+      "name": "site-anchor",
+      "says": "a site the world sets begins with its chunk and is looked at from then on; a copy of it in a structure is as it was when that was saved",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
+    },
+    {
+      "name": "site-reaps",
+      "says": "what has grown is made and given once, whatever whoever hears of it does with the block or the thing; what grew by a file that is gone makes room",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
     }
   ]
 }
