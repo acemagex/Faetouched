@@ -354,8 +354,15 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
     public void act(final StepAct<Settings, State, Act> act) {
         final StepContext<Settings, State> ctx = act.ctx();
         if (ctx.state().counts().isEmpty()) return;
-        if (ctx.settings().within().isPresent() && !hear(ctx, act.act(), ctx.settings().within().getAsInt())) return;
-        if (act.act() instanceof Sample sample) sample(ctx, sample);
+        // a sample on no cell of the surface there is, or on one out of reach, tells no more than a ray that hit nothing
+        final Act told = act.act() instanceof final Sample s && placed(ctx, s).isEmpty() ? new Missed(s.stroke()) : act.act();
+        if (ctx.settings().within().isPresent() && !hear(ctx, told, ctx.settings().within().getAsInt())) return;
+        if (told instanceof final Sample sample) sample(ctx, sample);
+    }
+
+    /** Where a sample is. Heddle has measured a surface's sample to the surface's middle only: the cell it names must be in reach itself. */
+    private static Optional<Vec3> placed(final StepContext<Settings, State> ctx, final Sample told) {
+        return ctx.state().at(told).filter(at -> told.cell().isEmpty() || ctx.player().filter(p -> p.getEyePosition().distanceTo(at) <= p.blockInteractionRange() + SLACK).isPresent());
     }
 
     /** 0.16.0: what an act does to the one stroke ({@link Stroke#hear}); whether it goes on with a sample that counts. */
@@ -381,10 +388,8 @@ public final class TraceStep implements StepType<TraceStep.Settings, TraceStep.S
         final Settings s = ctx.settings();
         final Tracing.Layout layout = Tracing.layout(st.paths(), s.tolerance());
         final BitSet covered = BitSet.valueOf(st.covered());
-        final Optional<Vec3> placed = st.at(told);
+        final Optional<Vec3> placed = placed(ctx, told);
         if (placed.isEmpty()) return;
-        // Heddle has measured a surface's sample to the surface's middle only: the cell it names must be in reach itself
-        if (told.cell().isPresent() && ctx.player().filter(p -> p.getEyePosition().distanceTo(placed.get()) <= p.blockInteractionRange() + SLACK).isEmpty()) return;
         final Sample sample = new Sample(told.stroke(), placed.get());
         // a sample that has not moved half a tolerance from the last one counted in its stroke is not counted at all, so
         // holding still on the path does not raise the accuracy (the analyst's check, 9)
