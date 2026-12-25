@@ -9,8 +9,10 @@ import dev.acemagex.effluvia.data.Reaction;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /** What a reaction file can ask for that none of the pack's does, so no recorded trace shows it. */
@@ -42,6 +44,24 @@ class ReactionsTest {
     private static Reaction rule(final Reaction.Partner with, final List<Condition> when, final int consume, final int consumeOther,
                                  final Reaction.Result result, final Reaction.Burst burst, final String vibration) {
         return new Reaction("a:rule", 1, "a:steam", List.of(with), when, 1, 1, consume, consumeOther, result, burst, false, vibration, 0);
+    }
+
+    /** A gas another mod moves is left out, and a reaction that would need it anywhere goes with it. */
+    @Test
+    void onlySomeGasesTakeOnlyTheirReactionsAlong() {
+        final Map<String, Reaction> rules = new LinkedHashMap<>();
+        rules.put("alone", new Reaction("alone", 1, "a:steam", List.of(STONE), List.of(), 1, 1, 1, 0, null, null, false, null, 0));
+        rules.put("reacts", new Reaction("reacts", 2, "a:fume", List.of(STONE), List.of(), 1, 1, 1, 0, null, null, false, null, 0));
+        rules.put("partner", new Reaction("partner", 3, "a:steam", List.of(STONE, FUME), List.of(), 1, 1, 1, 0, null, null, false, null, 0));
+        rules.put("makes", new Reaction("makes", 4, "a:steam", List.of(STONE), List.of(), 1, 1, 1, 0,
+                new Reaction.MakeGas("a:fume", 0, 0, false, false), null, false, null, 0));
+        final Gas moves = new Gas("any", true, -600, 1, 0, Gas.NO_CEILING, Map.of(), 0);
+        final List<GasFile> gases = Stream.of("a:fume", "a:steam").map(id -> new GasFile(id, id + "_cloud", id, moves, null, List.of())).toList();
+        final Definitions some = new Definitions(gases, List.copyOf(rules.values()), List.of(), List.of(), List.of(), List.of(), List.of())
+                .only(g -> g.id().equals("a:steam"));
+        assertEquals(List.of("a:steam"), some.gases().stream().map(GasFile::id).toList());
+        assertEquals(List.of("alone"), some.reactions().stream().map(Reaction::id).toList());
+        assertEquals(1, Rules.of(some).gases.size());
     }
 
     private static void run(final GasLevel level, final int x) {
@@ -160,6 +180,71 @@ class ReactionsTest {
         assertEquals(CellAccess.AIR, place.at(6));
     }
 
+    /** Told that the reacting gas is gone, while the partner has yet to lose its share. */
+    @Test
+    void aBlockToldOfAReactionCannotTakeThePartner() {
+        place.steam(2);
+        place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(1, 4));
+        final GasLevel level = level(rule(FUME, List.of(), 2, 3, null, null, null));
+        final List<Integer> taken = new ArrayList<>();
+        place.told = () -> taken.add(level.take(6, 5, 5, 4, 1));
+        run(level, 5);
+        // The second write is the partner's own, and nothing is left to write after it.
+        assertEquals(List.of(0, 1), taken);
+        assertEquals(CellAccess.AIR, place.at(6));
+    }
+
+    /** Whichever of the two cells is updated: the product counts on the cell that the rule empties, and on those around the partner. */
+    @Test
+    void whatIsToldOfAReactionCannotFillTheRoomItsProductNeeds() {
+        for (final int updated : new int[] {5, 6}) {
+            for (final int filled : new int[] {5, 7}) {
+                place.east = 7;
+                place.steam(1);
+                place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(SMOKE, 8));
+                place.cells.put(Pos.of(7, 5, 5), filled == 7 ? CellAccess.AIR : CellAccess.gas(SMOKE, 8));
+                final GasLevel level = level(rule(new Reaction.OfGas("a:smoke"), 1, new Reaction.MakeGas("a:smoke", 0, 0, true, false)));
+                final List<Integer> left = new ArrayList<>();
+                place.told = () -> {
+                    if (left.isEmpty()) {
+                        left.add(level.add(filled, 5, 5, 1, 8, 1));
+                    }
+                };
+                run(level, updated);
+                place.told = null;
+                assertEquals(List.of(8), left, "cell " + filled + " took gas while " + updated + " was updated");
+                assertEquals(filled == 7 ? 9 : 17, CellAccess.layersOf(place.at(5)) + CellAccess.layersOf(place.at(6)) + CellAccess.layersOf(place.at(7)));
+            }
+        }
+    }
+
+    /** A block that puts gas into the cell just emptied, before the rule's block is refused, would keep the gas from coming back. */
+    @Test
+    void theCellAReactionMayHaveToFillAgainIsClosed() {
+        place.steam(4);
+        place.stone(6);
+        place.refuses = true;
+        final GasLevel level = level(rule(STONE, Reaction.ALL, new Reaction.PutBlock("a:ice", true)));
+        place.told = () -> level.add(5, 5, 5, 1, 8, 1);
+        run(level, 5);
+        assertEquals(CellAccess.gas(STEAM, 4), place.at(5));
+    }
+
+    /** Its last write leaves the reacting cell as it is, so what is told of it may take what was made there. */
+    @Test
+    void whatAReactionMakesInItsPlaceIsOpenAtOnce() {
+        for (final boolean flips : new boolean[] {false, true}) {
+            place.steam(4);
+            place.cells.put(Pos.of(6, 5, 5), CellAccess.gas(1, 8));
+            final GasLevel level = level(rule(FUME, flips ? 3 : Reaction.ALL, new Reaction.MakeGas("a:smoke", 0, 0, flips, flips)));
+            final List<Integer> taken = new ArrayList<>();
+            place.told = () -> taken.add(level.take(5, 5, 5, 4, 1));
+            run(level, 5);
+            assertEquals(4, taken.getFirst(), flips ? "turned in its place" : "made in its place");
+            assertEquals(CellAccess.AIR, place.at(5));
+        }
+    }
+
     @Test
     void aBlastMarksOnlyTheGasThatIsThere() {
         place.steam(2);
@@ -227,6 +312,7 @@ class ReactionsTest {
         final Map<Long, Integer> cells = new HashMap<>();
         final List<String> said = new ArrayList<>();
         int writes;
+        Runnable told;
         boolean refuses;
         boolean cannot;
         int sunny = -1;
@@ -255,6 +341,12 @@ class ReactionsTest {
             assertEquals(read(x, y, z), had);
             writes++;
             cells.put(Pos.of(x, y, z), cell);
+            if (told != null) {
+                final Runnable once = told;
+                told = null;
+                once.run();
+                told = once;
+            }
             return true;
         }
 
