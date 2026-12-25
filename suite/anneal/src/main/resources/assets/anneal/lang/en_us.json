@@ -100,6 +100,7 @@
   "anneal.charge.layers": "Smelted: %s of %s layers",
   "anneal.charge.purity": "Purity so far: %s%%",
   "anneal.charge.unknown": "Its ore (%s) is not loaded",
+  "anneal.hearth.no_fuel": "The hearth has no fuel: lay some in by hand",
   "anneal.bloomery.empty": "Lay fuel in it, then ore",
   "anneal.bloomery.wants_ore": "Lay ore on the fuel",
   "anneal.bloomery.light_it": "Light it with flint and steel",

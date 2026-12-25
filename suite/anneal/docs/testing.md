@@ -51,13 +51,17 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 |---|---|
 | `cools` | On the anvil and in the pack a piece cools by the clock, and nothing is written meanwhile |
 | `heats`, `bellows` | The hearth's heat, one pull a stroke, and how far the pulls can drive it |
-| `unloads` | A real chunk unload on both stations comes to the same as time passed |
+| `hearth-out` | A hearth without fuel heats nothing and its bellows do nothing; two sticks heat for 66 ticks and then the piece cools; new fuel heats it again, and with nothing in it none is used |
+| `unloads` | A real chunk unload on both stations comes to the same as time passed, the hearth's fuel running out meanwhile |
 | `pours` | A bucket fills and empties the trough, once a press, and only with what something is quenched in |
 | `plunges` | What the colour, the bath and the line make of a piece in water, and that the colour as the stroke began counts |
 | `baths` | Of two baths for one fluid the one that names it counts before one that names its tag, and of two tags the first by its file's name; a bath that forgives does |
 | `plunge-drawn` | A stroke let go plunges the piece at the colour it had at the press; one that a restart cut off changed nothing |
 | `plunge-turned` | A smith who turns to another station mid-stroke has plunged the piece; one who logged out, died or changed dimension has changed nothing |
 | `machine` | A machine that clicks as a player does lays nothing on a station, works none and takes nothing from one; with its owner's ID it ends no visit of theirs and holds no key of theirs down |
+| `hearth-hands` | Fuel in the main hand goes in before a blank in the other, the key that laid the last one does nothing more, and a bow or another fuel does not go in; sneaking lifts the piece, then the fuel; a hearth taken away drops its fuel once |
+| `hearth-fed` | A hopper feeds a hearth and lays no blank in, one below takes only an empty bucket, and a machine that clicks lays in one fuel a click |
+| `hearth-copied` | A hearth placed as a structure is, dark, with fuel and a piece in it, saved in a world whose clock is far ahead: it lights, and fuel and piece go on from there without the bellows' heat |
 | `trough-visit` | A visit begins with a forged piece over a bath; lifted off or logged out before the line is drawn, the piece is as it was |
 | `trough-broken` | The smith at the trough can break it while their line is not begun |
 | `trough-emptied` | The water taken out from under a piece ends the visit and changes nothing; another smith can't take it; poured back in, a new line is drawn |
@@ -71,7 +75,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `broken`, `full-pack` | A piece falls once from a removed station, however it was removed, and stays where it is with no room |
 | `shown` | The packets a client gets show the piece, and then that it has gone |
 | `sneaks` | Sneaking with an empty main hand lifts the piece from a side of any station, though the off hand is full; the key held on does nothing more; with nothing to lift the click is left to the game |
-| `guarded` | Whom a guard of Heddle's keeps out strikes, pulls, plunges, lays, lifts and empties nothing. The guard is the rows' own (`Rows.guards`) |
+| `guarded` | Whom a guard of Heddle's keeps out strikes, pulls, plunges, lays, lifts, feeds and empties nothing. The guard is the rows' own (`Rows.guards`) |
 | `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
 | `bloom-two-smiths` | Two at one furnace in the same moment: one stroke, and one piece to one of them; each is told that a layer can go before their pull can take it |
@@ -94,6 +98,12 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs. The planted faults run without Qualia, so one that only Qualia can show belongs in `tools/anneal-mutants.js`, with a unit test.
+- The row `deployer` stands apart, in `testing/deployer.json`, because it needs Create's jar: a real Deployer over a hearth, a bloomery, an anvil, a trough and a bloomery ready to light. They may only feed the two fires. Its run ends with exit code 1 even when it passes, since the report counts the mods inside Create's jar: read the row's line.
+
+```bash
+node tools/headless-test.js run --bare --extra-mod <create.jar> --extra-mod <heddle.jar> --extra-mod <stint.jar> --extra-mod <anneal.jar> --jvm-prop heddle.test=true --commands suite/anneal/testing/deployer.json --wait 60
+```
+
 - `node tools/suite.js world-faults --mod anneal` plants each fault in `testing/world-faults.json` and fails unless its row notices.
 
 ## Not Covered by a Server

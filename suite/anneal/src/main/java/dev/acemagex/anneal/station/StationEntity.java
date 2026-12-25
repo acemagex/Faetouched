@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Metal;
@@ -38,9 +39,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 
 /**
- * What a station keeps: one stack, a piece or what a piece became. It never ticks on the server: the piece's heat is worked
+ * What a station keeps: one stack, a piece or what a piece became. The piece never ticks on the server: its heat is worked
  * out from its last reading, so an unloaded chunk, a stopped server and a long absence all come to the same. No pipe or hopper
- * reaches it: it offers no item handler.
+ * reaches it.
  */
 public abstract class StationEntity extends BlockEntity implements Clearable, Liftable {
 
@@ -179,6 +180,14 @@ public abstract class StationEntity extends BlockEntity implements Clearable, Li
     protected void changed() {
         setChanged();
         if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    /** Copied here from a world whose clock is ahead (server), the piece would keep its heat until this clock had caught up. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        final PieceState state = held.get(AnnealItems.PIECE_STATE.get());
+        if (!level.isClientSide() && state != null && state.piece().at() > now()) write(state.piece().on(now()));
     }
 
     static void clientTick(final Level level, final BlockPos pos, final StationEntity station) {

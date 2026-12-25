@@ -52,22 +52,20 @@ Laying a blank on a station turns one of it into a piece. A piece nothing has be
 
 ## The Stations
 
-`anneal:bloomery`, where ore becomes hot pieces, has [a page of its own](bloomery.md). The other three:
+`anneal:bloomery`, where ore becomes hot pieces, has [a page of its own](bloomery.md), and so has [the hearth's fire and fuel](hearth.md). The other three:
 
 | Station | Use key | Attack key |
 |---|---|---|
-| `anneal:forge_hearth` | Lays a piece in. Then a side pulls the bellows, the top lifts it out | Breaks it, as any block |
+| `anneal:forge_hearth` | Lays fuel or a piece in. Then a side pulls the bellows, the top lifts it out | Breaks it, as any block |
 | `anneal:quench_trough` | A bucket fills or empties it. Lays a piece over it; then a side is where the line is drawn, the top lifts the piece off | Ends the visit, then breaks it; nothing while the line is being drawn |
 | `anneal:smiths_anvil` | Lays a piece on, lifts it off | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
 
 - A piece is carried in either hand, so the hammer can stay in the other.
 - **Sneaking with an empty main hand** lifts the piece from any side of any station, whatever the off hand holds (`StationBlock.lifting`). With nothing there to lift, the click is the game's own. The press does nothing more while the key stays down (`StationBlock.usedSneaking`). It is the one gesture for every station of the pack, the bloomery included (`Liftable`).
-- A use key held down lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`): one player's presses less than 6 ticks apart count as one. On a hearth's side, a key held on after laying a piece goes on to pull the bellows.
-- Each of the three holds one stack in its block entity and **never ticks on the server**. No hopper or pipe reaches it.
-- **A machine that clicks as a player does,** such as Create's deployer, works none of the three and takes nothing from one (`StationBlock.machine`): metal can be lost by a hand on it, and only a player reads the word that comes first. It can break one, as any block. At the bloomery it only [feeds the fire](bloomery.md#fuel-and-machines).
+- A use key held down lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`): one player's presses less than 6 ticks apart count as one. On a hearth's side, a key held on after laying a piece goes on to pull the bellows; one that laid fuel does not.
+- Each of the three holds one piece in its block entity. **No heat is ever stepped by a tick**: only the hearth ticks on the server, for its [fuel](hearth.md#fuel). No hopper or pipe reaches a piece.
+- **A machine that clicks as a player does,** such as Create's deployer, works none of the three and takes nothing from one (`StationBlock.machine`): metal can be lost by a hand on it, and only a player reads the word that comes first. It can break one, as any block. At the hearth and the bloomery it only [feeds the fire](bloomery.md#fuel-and-machines).
 - Before any hand goes on a station it asks Heddle (`HeddleApi.actions().mayTouch`), so a visit in progress or a claim has the last word.
-- The hearth's fire is the fire file named as its block is. It is always lit. **By itself it never heats a metal to burning**, whatever the file says (`Fire.heating` stops 20 degrees short), so a forgotten piece is safe.
-- **A piece laid down hard lies beside the fire, not in it**, by the fire file's `beside`, and the bellows do not reach it. It stays there even once its hardness has gone (`HearthEntity.beside`).
 - The trough holds one bucket, and only of a fluid that a bath file names. A piece over it cools in air.
 - Striking and quenching need survival mode, because Stint's visits do. In creative the anvil says so, and a hammer does not break it.
 
@@ -136,11 +134,10 @@ Every sound has a subtitle.
 
 ## Art and Sound Files
 
-The author's own files replace these stand-ins; the bloomery's are on [its page](bloomery.md#art-and-sound-files). Paths are under `suite/anneal/src/main/resources/assets/anneal/`.
+The author's own files replace these stand-ins; the bloomery's are on [its page](bloomery.md#art-and-sound-files) and the hearth's models on [its own](hearth.md#art-files). Paths are under `suite/anneal/src/main/resources/assets/anneal/`.
 
 | File | Stands in now |
 |---|---|
-| `models/block/forge_hearth.json` | The game's lit blast furnace |
 | `models/block/quench_trough.json` | The game's cauldron. The fluid and the piece are drawn at its rim |
 | `models/block/smiths_anvil.json` | The game's anvil; a new shape also needs `SmithsAnvilBlock`'s outline changed |
 | `models/item/smiths_hammer.json` | The iron axe's picture |

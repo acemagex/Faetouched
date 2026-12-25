@@ -25,8 +25,9 @@ public final class FireFile {
             Strict.number(0, 5000).fieldOf("most").forGetter(Fire::most),
             Strict.number(1, 72000).fieldOf("fade").forGetter(Fire::fade),
             Strict.whole(0, 1200).optionalFieldOf("stroke", 12).forGetter(Fire::stroke),
-            LYING.optionalFieldOf("beside", BESIDE).forGetter(Fire::beside)
-    ).apply(i, Fire::new)), "steady", "soak", "pull", "most", "fade", "stroke", "beside");
+            LYING.optionalFieldOf("beside", BESIDE).forGetter(Fire::beside),
+            Strict.number(0.001, 100).optionalFieldOf("fuel", 1.0).forGetter(Fire::fuel)
+    ).apply(i, Fire::new)), "steady", "soak", "pull", "most", "fade", "stroke", "beside", "fuel");
 
     private FireFile() {
     }

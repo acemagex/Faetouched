@@ -72,7 +72,7 @@
     },
     {
       "name": "a-guard-has-the-last-word",
-      "says": "whom a guard of Heddle's keeps out does nothing at a station: no visit, no blow, no pull, no piece laid or lifted, no bucket",
+      "says": "whom a guard of Heddle's keeps out does nothing at a station: no visit, no blow, no pull, no piece laid or lifted, no bucket, no fuel",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/QuenchTroughBlock.java"
     },
     {
@@ -112,7 +112,7 @@
     },
     {
       "name": "no-machine-at-a-station",
-      "says": "a machine that clicks as a player does, such as Create's deployer, works no station and takes nothing from one",
+      "says": "a machine that clicks as a player does, such as Create's deployer, works no station and takes nothing from one: it only feeds a fire",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/StationBlock.java"
     },
     {
@@ -158,12 +158,12 @@
     {
       "name": "a-bow-is-no-fuel",
       "says": "a tool, a weapon or a boat in the hand is not laid into the fire, though it burns",
-      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Fuelled.java"
     },
     {
       "name": "a-bucket-comes-back",
       "says": "what a fuel leaves behind stays in its place, and comes out for the next fuel",
-      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Fuelled.java"
     },
     {
       "name": "as-hot-as-the-flame",
@@ -264,6 +264,41 @@
       "name": "the-word-is-for-each-smith",
       "says": "a smith who was not there for the word that a layer can go hears it before a pull of theirs can take one",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "out-of-fuel-it-cools",
+      "says": "a hearth heats a piece for as long as it has fuel, and from that moment on the piece cools as in still air, whoever looks",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
+    },
+    {
+      "name": "an-idle-fire-keeps-its-fuel",
+      "says": "with nothing in it a hearth uses no fuel",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
+    },
+    {
+      "name": "a-hand-feeds-the-hearth",
+      "says": "the main hand's fuel goes into a hearth before a piece in the other hand, one for each press while the key is down, and the key that laid the last one does nothing more",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java"
+    },
+    {
+      "name": "fuel-falls-with-the-hearth",
+      "says": "whatever takes a hearth away, the fuel that lay ready in it falls once",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthBlock.java"
+    },
+    {
+      "name": "machines-feed-the-hearth",
+      "says": "a hopper feeds a hearth at any time and gets out only what a fuel left behind, and a machine that clicks lays in one fuel a click",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnnealBlocks.java"
+    },
+    {
+      "name": "a-hearth-from-another-world",
+      "says": "a hearth copied from a world whose clock is ahead goes on from the moment it is placed: its fuel burns, its piece heats, and no pull of the bellows came with it",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
+    },
+    {
+      "name": "it-shows-its-fire",
+      "says": "a hearth that burns is lit, however its fuel came into it",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/HearthEntity.java"
     }
   ]
 }

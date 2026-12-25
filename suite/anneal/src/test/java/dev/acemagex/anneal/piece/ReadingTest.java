@@ -72,6 +72,17 @@ class ReadingTest {
     }
 
     @Test
+    void outOfTheFireItCoolsFromThatMomentOn() {
+        final Reading hot = blade(50, 1).with(new Piece(1200, 100, 5, 2, false, 18, 1, Piece.UNTOLD, Quenched.NEVER));
+        final Piece later = hot.cooled(400).now();
+        assertEquals(20 + 1180 * Math.exp(-0.5), later.degrees(), 1e-9);
+        assertEquals(400, later.at());
+        assertTrue(later.burnt() > 5, "it burns on while it is over white");
+        assertEquals(later.degrees(), hot.cooled(250).cooled(400).now().degrees(), 1e-9, "in one gap as in two");
+        assertEquals(hot.now(), hot.cooled(100).now());
+    }
+
+    @Test
     void noMetalGivesMoreThanItsBest() {
         assertTrue(0.067 + (1 - 0.067) * 100 / 100 > 1, "the sum alone is over 1, or this shows nothing");
         for (int poor = 0; poor <= 1000; poor++) assertEquals(1, new Metal.Best(poor / 1000.0, 1).at(100), 0, "from " + poor);

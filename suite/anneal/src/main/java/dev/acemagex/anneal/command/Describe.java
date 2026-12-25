@@ -37,7 +37,7 @@ public final class Describe {
     public static String station(final StationEntity station) {
         final Optional<Reading> r = station.reading();
         final String fire = station instanceof HearthEntity hearth
-                ? String.format(Locale.ROOT, "; the fire is %.0f degrees above its own", hearth.extra()) : "";
+                ? String.format(Locale.ROOT, "; the fire is %.0f degrees above its own, with fuel for %d ticks, %s ready", hearth.extra(), hearth.lasts(), hearth.fuel()) : "";
         return r.map(Describe::piece).orElseGet(() -> station.held().isEmpty() ? "empty" : station.held().toString()) + fire;
     }
 
