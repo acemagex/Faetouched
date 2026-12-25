@@ -1,8 +1,8 @@
 # Cotter
 
-Compatibility between the suite and Create. NeoForge 1.21.1 (`cotter`, package `dev.acemagex.cotter`, version `0.1.0`, MIT).
+Compatibility between the suite and Create. NeoForge 1.21.1 (`cotter`, package `dev.acemagex.cotter`, version `0.2.0`, MIT).
 
-**Status:** gas that runs out of an open end of Create's pipes goes into the world, through whichever gas engine answers at Heddle. Grades through Create's machines, fans and nozzles are not built.
+**Status:** Create's fans, presses, basins, deployers, spouts and sequenced assemblies tell what they make, so that a carry rule keeps its grade. Gas that runs out of an open end of its pipes goes into the world, through whichever gas engine answers at Heddle. Fans and nozzles that move gas are not built.
 
 ## Dependencies
 

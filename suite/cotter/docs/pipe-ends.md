@@ -55,6 +55,6 @@ Lowering `waits` throws nothing away: an end with more than that takes no more u
 
 - **Plain tests** (every build): the sums of an end, over fixed cases and 200 random runs, and the settings file.
 - **Server rows** (`testing/world.json`): `/cotter test row <name>` with Heddle's test switch on, on a bare server with Create. Each fills the end of a pipe of Create's own, as its pipes do each tick. The rows bring a data pack that puts milk, which has no block, and Create's chocolate, which has one, into `c:gaseous`, and has a settings file with other numbers than the mod's own. The row `heddle` stands in for a gas engine, so it needs a server without one.
-- **Planted faults** (`testing/world-faults.json`): thirteen, each caught by its own row.
+- **Planted faults** (`testing/world-faults.json`): each caught by its own row.
 
 No row builds a pump and a line of pipes: how fast a real line runs is Create's.

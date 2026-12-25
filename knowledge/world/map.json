@@ -1093,6 +1093,23 @@
         "knowledge/gameplay/processing/index.md"
       ]
     },
+    "knowledge/gameplay/professions/leaning-trees-drawn.md": {
+      "id": "knowledge/gameplay/professions/leaning-trees-drawn.md",
+      "title": "Leaning Trees, Drawn (Trial)",
+      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-24",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/felling-by-the-lean.md"
+      ],
+      "relates_to": [
+        "knowledge/lessons/client-drawing.md",
+        "suite/pollard/docs/index.md"
+      ]
+    },
     "knowledge/gameplay/professions/reusable-patterns.md": {
       "id": "knowledge/gameplay/professions/reusable-patterns.md",
       "title": "Reusable Profession Structural Patterns",
@@ -2049,6 +2066,23 @@
         "knowledge/lessons/archive/index.md"
       ]
     },
+    "knowledge/lessons/client-drawing.md": {
+      "id": "knowledge/lessons/client-drawing.md",
+      "title": "Lessons: Client Drawing & Hidden-Client Trials",
+      "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "depth": 1,
+      "covers": [
+        "suite/**/client/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ]
+    },
     "knowledge/lessons/gases-prototype.md": {
       "id": "knowledge/lessons/gases-prototype.md",
       "title": "Lessons: Gas Prototype Stubs & Controls",
@@ -2072,7 +2106,7 @@
       "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -3121,7 +3155,7 @@
       "summary": "Free and open-source game-logic optimisation mod with many performance improvements.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "minecraft/config/lithium.properties"
