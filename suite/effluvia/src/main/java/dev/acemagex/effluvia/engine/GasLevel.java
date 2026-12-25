@@ -7,6 +7,9 @@ import static dev.acemagex.effluvia.engine.CellAccess.PERMEABLE;
 import it.unimi.dsi.fastutil.ints.Int2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -50,6 +53,11 @@ public final class GasLevel {
     private final Long2LongOpenHashMap heldUntil;
     /** Cells a blast has set alight: each goes off at its next update. */
     private final LongOpenHashSet primed;
+    final Grading grading;
+    /** The grade of each cell whose gas is not plain, by chunk. */
+    private final Long2ObjectOpenHashMap<Long2ObjectOpenHashMap<Object>> grades;
+    /** The cells the update under way has read and has yet to write: see {@link #claim}. */
+    private final LongArrayList claimed = new LongArrayList(3);
     /** Gas poured in that has not made a whole layer yet, or found no room: position, then gas, then mB. */
     private final Map<Long, Int2IntLinkedOpenHashMap> poured = new LinkedHashMap<>();
 
@@ -62,6 +70,11 @@ public final class GasLevel {
      */
     public GasLevel(final CellAccess cells, final Surroundings around, final Rules rules, final String dimension, final int bottom, final int top,
                     final boolean ultraWarm) {
+        this(cells, around, rules, dimension, bottom, top, ultraWarm, Grading.UNKNOWN);
+    }
+
+    public GasLevel(final CellAccess cells, final Surroundings around, final Rules rules, final String dimension, final int bottom, final int top,
+                    final boolean ultraWarm, final Grading grading) {
         this.cells = cells;
         this.around = around;
         this.rules = rules;
@@ -75,6 +88,8 @@ public final class GasLevel {
         this.stillSince = new Long2LongOpenHashMap();
         this.heldUntil = new Long2LongOpenHashMap();
         this.primed = new LongOpenHashSet();
+        this.grading = grading;
+        this.grades = new Long2ObjectOpenHashMap<>();
         stillSince.defaultReturnValue(NEVER);
         heldUntil.defaultReturnValue(NEVER);
     }
@@ -97,6 +112,8 @@ public final class GasLevel {
         this.stillSince = before.stillSince;
         this.heldUntil = before.heldUntil;
         this.primed = before.primed;
+        this.grading = before.grading;
+        this.grades = before.grades;
         before.poured.forEach((pos, byGas) -> byGas.int2IntEntrySet().forEach(e -> {
             final int gas = rules.gasNamed(before.gases.get(e.getIntKey()).key());
             if (gas >= 0) {
@@ -117,16 +134,36 @@ public final class GasLevel {
      * @return the layers that found no room
      */
     public int add(final int x, final int y, final int z, final int gas, final int layers, final long now) {
-        return add(Pos.of(x, y, z), gas, layers, now);
+        return add(Pos.of(x, y, z), gas, layers, null, now);
     }
 
-    int add(final long pos, final int gas, final int layers, final long now) {
+    /** @param grade the grade of what is put in */
+    public int add(final int x, final int y, final int z, final int gas, final int layers, final Object grade, final long now) {
+        return add(Pos.of(x, y, z), gas, layers, grade, now);
+    }
+
+    int add(final long pos, final int gas, final int layers, final Object grade, final long now) {
         final LongArrayList cells = cellsToFill(pos, gas);
         int left = layers;
         for (int i = 0; i < cells.size(); i++) {
-            left = put(cells.getLong(i), gas, left, now);
+            left = put(cells.getLong(i), gas, left, grade, now);
         }
         return left;
+    }
+
+    /** The layers {@link #add} would find room for at a cell. */
+    public int roomAround(final int x, final int y, final int z, final int gas) {
+        final LongArrayList cells = cellsToFill(Pos.of(x, y, z), gas);
+        int sum = 0;
+        for (int i = 0; i < cells.size(); i++) {
+            sum += Math.max(0, roomFor(cells.getLong(i), read(cells.getLong(i)), gas));
+        }
+        return sum;
+    }
+
+    /** What is at a cell, as {@link CellAccess} codes it. */
+    public int cellAt(final int x, final int y, final int z) {
+        return cells.read(x, y, z);
     }
 
     /** Where gas put in at a cell goes, in order. */
@@ -140,13 +177,13 @@ public final class GasLevel {
         return cells;
     }
 
-    private int put(final long pos, final int gas, final int layers, final long now) {
+    private int put(final long pos, final int gas, final int layers, final Object grade, final long now) {
         if (layers <= 0) {
             return layers;
         }
         final int cell = read(pos);
-        final int fits = Math.min(layers, room(cell, gas));
-        if (fits <= 0 || !write(pos, gas, CellAccess.layersOf(cell) + fits, cell)) {
+        final int fits = Math.min(layers, roomFor(pos, cell, gas));
+        if (fits <= 0 || !join(pos, gas, fits, grade, cell)) {
             return layers;
         }
         queue.add(pos, now + 1);
@@ -162,7 +199,7 @@ public final class GasLevel {
         final long pos = Pos.of(x, y, z);
         final int cell = read(pos);
         final int had = CellAccess.layersOf(cell);
-        final int taken = Math.min(had, layers);
+        final int taken = claimed.contains(pos) ? 0 : Math.min(had, layers);
         if (taken <= 0 || !write(pos, CellAccess.gasOf(cell), had - taken, cell)) {
             return 0;
         }
@@ -208,6 +245,24 @@ public final class GasLevel {
         }
     }
 
+    /**
+     * Closes a cell to {@link #add} and {@link #take} until {@link #letGo}. An update writes several cells, and each write
+     * may tell the blocks beside it. If one of those took gas from a cell the update has read and not yet written, that gas
+     * would be there twice; what it put in there would be lost.
+     */
+    void claim(final long pos) {
+        claimed.add(pos);
+    }
+
+    /** The update under way counts on no cell any more. */
+    void letGo() {
+        claimed.clear();
+    }
+
+    private int roomFor(final long pos, final int cell, final int gas) {
+        return claimed.contains(pos) ? 0 : room(cell, gas);
+    }
+
     // --- Waking ---
 
     /**
@@ -232,6 +287,60 @@ public final class GasLevel {
     public void release(final int x, final int y, final int z, final long now) {
         heldUntil.remove(Pos.of(x, y, z));
         wakeIfGas(x, y, z, now);
+    }
+
+    /** Forgets all that waits, is held or was poured in at a cell. What gas is there stays, asleep until something wakes it. */
+    public void still(final int x, final int y, final int z) {
+        final long pos = Pos.of(x, y, z);
+        queue.drop(pos);
+        stillSince.remove(pos);
+        heldUntil.remove(pos);
+        primed.remove(pos);
+        poured.remove(pos);
+    }
+
+    // --- Grades ---
+
+    /** The grade of a cell's gas; null for plain gas, and where there is none. */
+    public Object gradeAt(final int x, final int y, final int z) {
+        return gradeOf(Pos.of(x, y, z));
+    }
+
+    /** A cell that its chunk was saved with, graded. For a cell that still holds its gas. */
+    public void restoreGrade(final long pos, final Object grade) {
+        grades.computeIfAbsent(Pos.chunk(pos), c -> new Long2ObjectOpenHashMap<>()).put(pos, grade);
+    }
+
+    /** The cloud of a cell was taken away by something other than the engine: what comes there next is other gas. */
+    public void cloudGone(final int x, final int y, final int z) {
+        grade(Pos.of(x, y, z), null);
+    }
+
+    /** The graded cells of a chunk. Not to be kept or changed. */
+    public Long2ObjectMap<Object> gradesIn(final long chunk) {
+        final Long2ObjectMap<Object> in = grades.get(chunk);
+        return in == null ? Long2ObjectMaps.emptyMap() : in;
+    }
+
+    Object gradeOf(final long pos) {
+        final Long2ObjectOpenHashMap<Object> in = grades.get(Pos.chunk(pos));
+        return in == null ? null : in.get(pos);
+    }
+
+    void grade(final long pos, final Object grade) {
+        final long chunk = Pos.chunk(pos);
+        final Long2ObjectOpenHashMap<Object> in = grades.get(chunk);
+        if (grade != null) {
+            if (grade == (in == null ? null : in.get(pos))) {
+                return;
+            }
+            restoreGrade(pos, grade);
+        } else if (in == null || in.remove(pos) == null) {
+            return;
+        } else if (in.isEmpty()) {
+            grades.remove(chunk);
+        }
+        queue.changed().add(chunk);
     }
 
     /** The cells waiting for an update. */
@@ -272,7 +381,7 @@ public final class GasLevel {
         return queue.cells(chunk);
     }
 
-    /** The chunks whose waiting cells have changed. The caller takes out each one it has saved. */
+    /** The chunks whose waiting cells or grades have changed. The caller takes out each one it has saved. */
     public LongSet unsaved() {
         return queue.changed();
     }
@@ -284,6 +393,7 @@ public final class GasLevel {
             primed.remove(pos);
         }
         heldUntil.keySet().removeIf((final long pos) -> Pos.chunk(pos) == chunk);
+        grades.remove(chunk);
         queue.forget(chunk);
     }
 
@@ -394,10 +504,28 @@ public final class GasLevel {
         return Pos.y(pos) >= ceilings[gas];
     }
 
-    /** Leaves {@code layers} of a gas, or air for none, in a cell that held {@code had}. */
+    /** Leaves {@code layers} of the gas a cell holds, of the grade it has, or air for none. {@code had} is what it held. */
     boolean write(final long pos, final int gas, final int layers, final int had) {
+        return write(pos, gas, layers, had, layers == 0 ? null : gradeOf(pos));
+    }
+
+    /** Any gas, with a grade for what is there then. The grade comes first, since a block told of the write may take the gas at once. */
+    boolean write(final long pos, final int gas, final int layers, final int had, final Object grade) {
         stillSince.remove(pos);
-        return set(pos, layers == 0 ? AIR : CellAccess.gas(gas, layers), had);
+        final Object before = gradeOf(pos);
+        grade(pos, grade);
+        if (set(pos, layers == 0 ? AIR : CellAccess.gas(gas, layers), had)) {
+            return true;
+        }
+        grade(pos, before);
+        return false;
+    }
+
+    /** Puts {@code n} more layers of a gas and of one grade into a cell that held {@code had}: air, or the same gas. */
+    boolean join(final long pos, final int gas, final int n, final Object grade, final int had) {
+        final int layers = CellAccess.layersOf(had);
+        final Object there = layers == 0 ? null : gradeOf(pos);
+        return write(pos, gas, layers + n, had, layers == 0 || there == null && grade == null ? grade : grading.merge(there, layers, grade, n));
     }
 
     /** Trades what two cells hold. If the second write fails the first is taken back. */
@@ -412,6 +540,9 @@ public final class GasLevel {
             LOG.warn("a swap at {} {} {} failed and was taken back", Pos.x(p), Pos.y(p), Pos.z(p));
             return false;
         }
+        final Object fromP = gradeOf(p);
+        grade(p, gradeOf(q));
+        grade(q, fromP);
         return true;
     }
 
@@ -494,6 +625,7 @@ public final class GasLevel {
         if (!cells.settle(Pos.x(pos), Pos.y(pos), Pos.z(pos), gas)) {
             return false;
         }
+        grade(pos, null);
         wakeWide(pos, now + 1);
         vibrate(pos, Rule.FLUID_PLACED);
         return true;
