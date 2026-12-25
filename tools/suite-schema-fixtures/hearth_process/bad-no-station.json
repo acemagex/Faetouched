@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "at": [],
+  "takes": "mypack:egg",
+  "stages": [
+    {
+      "name": "egg",
+      "doses": [
+        {
+          "name": "age",
+          "gains": 1,
+          "right": {
+            "min": 5
+          }
+        }
+      ],
+      "goes": {
+        "right": "worm"
+      }
+    },
+    {
+      "name": "worm",
+      "lift": {
+        "right": {
+          "item": "mypack:worm"
+        }
+      }
+    }
+  ]
+}
