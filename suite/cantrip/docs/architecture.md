@@ -1,9 +1,9 @@
 ---
 title: "Cantrip Architecture & Invariants"
-summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v5 payloads, configs, and public API."
+summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v6 payloads, configs, and public API."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/**
 ---
@@ -57,7 +57,7 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
 | `spell_bolt`, `spell_zone`, `spell_pool`, `wind_up` | Cantrip entities | **Not saved**; vanilla entity sync only. |
 
 - **Definition sync channels (Heddle, `< 64 KiB` guidance):** Four channels (`cantrip:parts`, `cantrip:pairs`, `cantrip:curios`, `cantrip:making`) sent on join and `/reload`.
-- **Network payloads (version `5`):** Client→Server: `cantrip:cast`, `cantrip:select`, `cantrip:release`, `cantrip:station`. Server→Client: `cantrip:cast_answer`, `cantrip:charges`, `cantrip:loadout`, `cantrip:dropped` (at most 1/s), `cantrip:preview`.
+- **Network payloads (version `6`):** Client→Server: `cantrip:cast`, `cantrip:select`, `cantrip:release`, `cantrip:station`. Server→Client: `cantrip:cast_answer`, `cantrip:charges`, `cantrip:loadout`, `cantrip:dropped` (at most 1/s), `cantrip:preview`.
 - **Configs:** `config/cantrip-server.toml` (budgets, caps, `hits_per_target_tick`, `combat_linger`, `cast_buffer`, summon cap, creative casting, `rounding`, `break_*`, `physical_ceiling`, `physical_elements`, `resistance_floor`/`ceiling`) and `config/cantrip-client.toml` (HUD position & scale, `bolts_at_once`, `recipe_viewer`).
 
 ## Public API & Suite Boundaries

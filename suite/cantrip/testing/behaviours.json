@@ -266,6 +266,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
     },
     {
+      "name": "a-landing-is-where-it-struck",
+      "says": "a bolt lands off the wall it strikes, and a line strikes each creature where it meets them: what is laid there and which way it pushes go by that",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
       "name": "a-pool-lies-on-the-ground",
       "says": "a pool lies on the ground under what its caster looks at, 4 blocks down at most; with none so near it is refused and costs nothing",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"

@@ -52,6 +52,9 @@ class PlayableRulesTest {
             "spell", "cantrip_test:both", spell("", "", lies("zone") + "," + lies("pool")),
             "spell", "cantrip_test:aimed_zone", aimed("zone"),
             "spell", "cantrip_test:aimed_pool", aimed("pool"),
+            "spell", "cantrip_test:through", q("{'format':1,'tags':[],'stats':{'range':30,'max_charges':9,'recovery':0},'recharge':'cantrip_test:heavy','cast':{'piece':'line','on_hit':["
+                    + "{'piece':'damage','element':'cantrip:fire','amount':1,'knockback':1}," + lies("zone") + "," + lies("pool") + "]}}"),
+            "spell", "cantrip_test:calls", spell("", "", "{'piece':'cast','spell':'cantrip_test:aimed_zone','aim':'nearest_enemy'},{'piece':'cast','spell':'cantrip_test:aimed_pool','aim':'nearest_enemy'}"),
             "spell", "cantrip_test:slow", spell("", ",'cooldown':30", "{'piece':'damage','element':'cantrip:fire','amount':1}"),
             "spell", "cantrip_test:ache", spell("", "", "{'piece':'status','status':'cantrip_test:aching'}"),
             "spell", "cantrip_test:ache_twice", spell("", "", "{'piece':'status','status':'cantrip_test:aching'},{'piece':'status','status':'cantrip_test:aching'}"),
@@ -528,6 +531,34 @@ class PlayableRulesTest {
             made.add(a.kind() + " " + a.point().y);
         });
         for (int i = 0; i < spells.length; i++) f.cast(i);
+        return made;
+    }
+
+    @Test
+    void aLineStrikesEachWhereItMeetsThem() {
+        // 30 blocks long, through one at 5 and one at 9: what it lays lies at each of them, and it pushes from there, not from its end.
+        final F f = new F("through");
+        final Harness.Stand near = f.mob("near", 100), far = f.mob("far", 100);
+        far.pos = new Vec3(9, 0, 0);
+        final List<String> made = areas(f);
+        f.cast(0);
+        assertEquals(List.of("ZONE 5.0", "ZONE 9.0", "POOL 5.0", "POOL 9.0"), made);
+        assertEquals(List.of(List.of("1.0 from " + near.pos), List.of("1.0 from " + far.pos)), List.of(near.pushes, far.pushes));
+    }
+
+    @Test
+    void aFreeCastsZoneAndPoolGoToWhomItIsAimedAt() {
+        final F f = new F("calls");
+        f.mob("struck", 100);
+        f.mob("aimed at", 100).pos = new Vec3(9, 0, 0);
+        final List<String> made = areas(f);
+        f.cast(0);
+        assertEquals(List.of("ZONE 9.0", "POOL 9.0"), made);
+    }
+
+    private static List<String> areas(final F f) {
+        final List<String> made = new ArrayList<>();
+        f.h.battle.onArea(a -> made.add(a.kind() + " " + a.point().x));
         return made;
     }
 

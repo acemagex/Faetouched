@@ -237,7 +237,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         left -= way;
         if (wall.block().isPresent()) {
             if (!EventHooks.onProjectileImpact(this, wall.block().get())) onHitBlock(wall.block().get());
-            end(wall.at());
+            end(wall.centre());   // off the face: in it, what it lays there would lie in the wall
         } else if (left <= 1.0E-4) end(wall.at());
         else if (!((ServerLevel) level()).isPositionEntityTicking(blockPosition())) discard();   // it would hang there, and fly on once somebody came near
     }
