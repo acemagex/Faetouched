@@ -4,7 +4,7 @@ summary: Design for smithing read by the metal's glow, in four hands-on steps at
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-23
+updated: 2026-12-24
 depends_on:
   - suite/stint/docs/architecture.md
   - suite/anneal/docs/architecture.md
@@ -19,9 +19,9 @@ relates_to:
 
 # Smithing by Colour
 
-A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. **Bog iron goes through all four, hardening and tempering included; steel later reaches a higher best** (the author, 2026-12-23). Consolidating the bloom, welding, grinding, hafting and casting are outside this design.
+A smith reads heat by eye. Ore becomes a tempered blade in four acts ([issue 53](https://github.com/acemagex/Faetouched/issues/53)): the **bloomery**, the **anvil**, the **quench** and **tempering**. **Bog iron goes through all four, hardening and tempering included; steel later reaches a higher best** (the author, 2026-12-23). The bloomery gives **a raw lump that is hammered clean first**, one more step before the blade (the author, 2026-12-24). Welding, grinding, hafting and casting are outside this design.
 
-**Every figure and sound here is a placeholder.** The forge hearth and the smith's anvil are built, with one test blade; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md). The bloomery, the quench and tempering are not built.
+**Every figure and sound here is a placeholder.** All four stations are built, with one test blade that goes from ore to tempered; how they work and every file format are in [Anneal's docs](../../../suite/anneal/docs/index.md).
 
 ## The Idea That Holds It Together
 
@@ -42,11 +42,12 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 
 ## The Four Acts
 
-**1. Bloomery.** The player lays fuel and ore in turn, up to four layers of ore, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow** until the iron has formed, about 85 seconds for a full charge: too dull and no iron forms, white and the iron burns. The share of time held in the band sets the iron's **Purity**, and each layer comes out as a hot piece. Its rules are in [The Bloomery](bloomery.md).
+**1. Bloomery.** The player lays fuel and ore in turn, up to four layers of ore, and lights it. Each pull of the bellows raises the flame's heat, which sinks again by itself. The smith keeps the flame **yellow** until the iron has formed, about 85 seconds for a full charge: too dull and no iron forms, white and the iron burns. Each layer done changes how the next one draws, so a steady beat does not do, and **good fuel burns steadier** than poor fuel. The share of time held in the band sets the iron's **Purity**, and each layer comes out as a hot raw lump. Its rules are in [The Bloomery](bloomery.md), and how it works in [Anneal's page](../../../suite/anneal/docs/bloomery.md).
 
 **2. Anvil.** The piece is heated on the forge hearth, carried over and struck with a hammer.
+- What comes from the bloomery is a raw lump: about 6 blows clean it, and it is the blade's blank then, still on the anvil and still hot.
 - A blow cools it by 20 degrees. A yellow piece takes about 7 blows before it is dull; one drawn just short of white takes 9.
-- It needs 18 blows, so a careful smith takes 3 heats and a bold one 2. **Fewer heats make a better piece.**
+- The blade needs 18 blows, so a careful smith takes 3 heats and a bold one 2. **Fewer heats make a better piece.**
 - A blow on dull metal shapes nothing and leaves a crack. Heating it white burns it.
 - The hearth alone stops at orange. The bellows take it to yellow, and past it. A piece forgotten there never burns.
 
@@ -55,15 +56,15 @@ In still air a piece loses heat fast while bright and slowly while dull: yellow 
 - **Straightness** sets warp.
 - **Fluid** is a choice. Water is hard and strict about colour. Oil is a little softer and forgiving.
 
-**4. Tempering.** The piece lies with its back to the hearth. Colours run from the back to the edge: straw, bronze, purple, blue, each about 2 seconds at the edge. The smith lifts it when the wanted one arrives. Straw is hard and brittle; blue is tough and soft. **None is a mistake.** Past blue the hardness is gone, and it goes back to the quench.
+**4. Tempering.** A hard piece laid on the forge hearth lies beside the fire, its back to it, and the bellows do not reach it. Colours run from the back to the edge: straw, bronze, purple, blue, each about 2 seconds at the edge. The smith lifts it when the wanted one arrives, and the blade is finished. Straw is hard and brittle; blue is tough and soft. **None is a mistake.** Past blue the hardness is gone, and it goes back to the quench.
 
 ## Good and Bad Results
 
 | Property | Set by | Values |
 |---|---|---|
-| `Purity` | Bloomery | 0 to 100% |
-| `Forging` | Heats, cracks, burns, hardness and warp | 0 to 100% |
-| `Temper` | Tempering | untempered, straw, bronze, purple, blue |
+| `Purity` | Bloomery | 0 to 100%. It sets the best `Forging` the piece can reach |
+| `Forging` | Heats, cracks, burns, hardness and warp | 0 to 100%, a share of the best its metal gives: 60% for iron with no Purity, 85% for pure iron, and more for steel later (placeholders). So a small mistake shows on any metal |
+| `Temper` | Tempering | untempered, straw, bronze, purple, blue. An untempered piece is not finished yet, so no smith's blade is that; it is the value of a blade that carries none |
 
 **A bad smith can lose metal** (the author, 2026-12-22). Small mistakes only make a poorer piece; burning it or cracking it badly enough destroys some or all of it. How badly is a placeholder: the first build sets a clear limit, shows the danger before it is reached, and never takes metal for a crash, a logout or a full inventory. In the first builds these show in the tooltip and do nothing in use; what they do belongs with [Haft and Helm](../suite-roadmap/haft-and-helm.md).
 
@@ -75,7 +76,7 @@ Four single blocks: **bloomery**, **forge hearth** (heats for the anvil and temp
 
 **Lifting a half-worked piece off** (the author, 2026-12-23): sneak and right click the station with an empty main hand. The piece comes off still half worked and goes on from there on any station. The gesture is the same at every station of the pack. On the anvil, and on the hearth's top, a plain right click lifts the piece too, because there it is part of every heat, with the hammer in hand.
 
-**Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The hearth of the first build is always lit and takes no fuel yet.
+**Fuel** (the author, 2026-12-23): hoppers and other machines may feed fuel into a forge or hearth at any time, also while a player works at it by hand. The bloomery and the hearth take fuel from every side. The hearth uses it only while a piece lies there, and out of fuel the piece cools ([how it works](../../../suite/anneal/docs/hearth.md)).
 
 Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author on 2026-12-22. [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) is not needed: it later adds only what runs unattended.
 
@@ -87,12 +88,12 @@ Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author o
 
 **Needed from others:**
 
-1. **Single-block targets:** Heddle has them (`heddle:block`), and the anvil uses one.
-2. **Results from a station.** Because the block keeps the piece and the strike step writes to it, the anvil does not wait for Stint's planned item outputs. The bloomery is simpler with them.
+1. **Single-block targets:** Heddle has them (`heddle:block`), and the anvil and the trough use one.
+2. **Results from a station.** Because the block keeps the piece and the strike step writes to it, the anvil does not wait for Stint's planned item outputs. The bloomery needs none either: it is no Stint visit, so that two can work it and leaving costs nothing.
 
 ## Smallest Version First
 
-**The anvil and the forge hearth, with one test blade.** It proves the glow, the cooling, the blows and the count of heats, which everything else rests on. This part is built. Then the quench and tempering, then the bloomery. Until then the test blank comes from a command (`/anneal setup`).
+**The anvil and the forge hearth, with one test blade.** It proves the glow, the cooling, the blows and the count of heats, which everything else rests on. The quench and tempering follow it, then the bloomery. All three parts are built (`/anneal setup` places the stations); what a blade's grades do in use is next.
 
 ## Tests Without the Author
 
@@ -105,11 +106,9 @@ Smithing is a suite mod of its own, **Anneal** (`anneal`), named by the author o
 
 ## Sounds and Art Needed
 
-Anneal ships its own assets, under `suite/anneal/src/main/resources/assets/anneal/`. The files for the hearth, the anvil, the hammer and the blade are listed in [its architecture page](../../../suite/anneal/docs/architecture.md) with what stands in for each. Still to come:
+Anneal ships its own assets, under `suite/anneal/src/main/resources/assets/anneal/`. The files for the hearth, the anvil, the trough, the hammer and the blade are listed in [its architecture page](../../../suite/anneal/docs/architecture.md), and the bloomery's on [its own](../../../suite/anneal/docs/bloomery.md#art-and-sound-files), with what stands in for each. Still to come:
 
-- **Models** (`models/block/`): `bloomery.json`, `quench_trough.json`; and in `models/item/`: `tongs.json`.
-- **Sounds** (`sounds/`): `quench_water.ogg`, `quench_oil.ogg`.
-- **Stand-ins:** the game's blast furnace and cauldron models; `minecraft:block.fire.extinguish`.
+- **Model:** `models/item/tongs.json`.
 
 Inputs already in the pack: `minecraft:raw_iron`, `minecraft:charcoal`, water, and `createdieselgenerators:plant_oil`.
 
