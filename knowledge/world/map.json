@@ -3530,6 +3530,23 @@
       "depends_on": [],
       "relates_to": []
     },
+    "knowledge/technical/photon-effects.md": {
+      "id": "knowledge/technical/photon-effects.md",
+      "title": "Photon as the Effects Backbone",
+      "summary": "How spell visuals are built on Photon, an editor of ours that extends Photon's, what Heddle plays, what becomes of the layered effects, and the build order.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-25",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "suite/heddle/docs/effect-files.md",
+        "suite/cantrip/docs/looks-and-sounds.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/magic.md"
+      ]
+    },
     "knowledge/technical/scripting/create-and-mod-hooks.md": {
       "id": "knowledge/technical/scripting/create-and-mod-hooks.md",
       "title": "Create & Mod Scripting Hooks",

@@ -4,9 +4,11 @@ The question (the author's point 17): an effect authoring system that builds spe
 
 **Sure** means read in source, a licence file or official documentation. **Likely** and **unsure** are marked. Nothing was run in the game for this page.
 
+> **The choice on this page is replaced.** On 2026-12-25 the author chose way B: "Photon should be our effects backbone", with its editor extended for our use. The design is [Photon as the Effects Backbone](../../knowledge/technical/photon-effects.md), its evidence [the page of 2026-12-25](2026-12-25-photon-backbone.md). That page finds an answer to three things held against B here: files that are text, named colours, and the moments of a cast. The rest of this page still holds.
+
 # What matters
 
-1. **The way chosen: Heddle's own layered effect files, with Photon as one kind of layer.** Built in Heddle 0.26.0: [Making effects](../../suite/heddle/docs/effect-files.md). It binds us to nobody, is text in git, takes gem and wood colours, follows the moments of a cast, and is drawn by the game's own particle shader, which shader packs support.
+1. **The way chosen on 2026-12-24: Heddle's own layered effect files, with Photon as one kind of layer.** Built in Heddle 0.26.0: [Making effects](../../suite/heddle/docs/effect-files.md). It binds us to nobody, is text in git, takes gem and wood colours, follows the moments of a cast, and is drawn by the game's own particle shader, which shader packs support.
 2. **Photon is the richest editor we have, and already installed.** It can do what our layers can't: trails, beams, meshes, materials, force fields. It suits show pieces. Making it the *main* tool is the author's choice (below), since its files are binary, only Photon reads them, and it knows nothing of a cast.
 3. **No installed mod gives colour from the gem, timing by the cast and a budget together.** Photon has run-time colour for a whole effect; the other two had to be ours either way.
 4. **An outside library is a third way with one good candidate**, Particle Storm (Bedrock particle files, edited in Snowstorm). It would be one more mod to depend on for the same gaps.
@@ -27,7 +29,7 @@ The question (the author's point 17): an effect authoring system that builds spe
 - **From code:** an effect can be placed, moved, scaled, coloured as a whole, let go gently or killed. There are no named inputs, so "bigger as the charge grows" has to be done in Java.
 - **Cost:** simulated on the client tick; its own threads and GPU instancing are off by default; 2,000 particles an emitter unless the file says more; no cap over all effects; its editor shows a count and CPU time, the world nothing.
 - **Shaders:** its own bridge for Iris draws into the pack's picture, or over it afterwards, or not at all, by setting. An [open issue](https://github.com/Low-Drag-MC/Photon/issues/73) reports a red screen with several shader packs.
-- **Licence:** the jar's metadata says GPL-3.0; the repository's licence file and README say CC BY-NC-SA 4.0; Modrinth links the [latter](https://raw.githubusercontent.com/Low-Drag-MC/Photon/refs/heads/1.20.1/LICENSE). By the stricter reading, effects we make are ours and a non-commercial pack may include it; its code can't go into ours. LDLib2 is LGPL-3.0.
+- **Licence:** the jar's metadata says GPL-3.0; the repository's licence file and README say CC BY-NC-SA 4.0; Modrinth links a [third file, on the 1.20.1 branch](https://raw.githubusercontent.com/Low-Drag-MC/Photon/refs/heads/1.20.1/LICENSE), which is GPL-3.0 (corrected 2026-12-25; it was given here as the CC licence). By the stricter reading, effects we make are ours and a non-commercial pack may include it; its code can't go into ours. LDLib2 is LGPL-3.0.
 - **Upkeep:** very active, one main author. [2.2.14](https://modrinth.com/mod/photon-editor) (2026-12-20) needs a newer LDLib2 and KilaGraph than installed.
 
 # How other editors let an artist work
@@ -67,9 +69,9 @@ The question (the author's point 17): an effect authoring system that builds spe
 - **[Lodestone](https://modrinth.com/mod/lodestonelib) 1.8.2** (LGPL-3.0): effects are written in Java, so not for an artist. **[Cascade](https://github.com/ChocoBooyy/cascade) 1.0.0** (MIT): upkeep on 1.21.1 doubtful.
 - **[Iron's Spellbooks](https://github.com/iron431/irons-spells-n-spellbooks)** draws its spells in hand-written Java and reserves all rights: nothing to reuse.
 
-# For the author to choose
+# For the author to choose (answered on 2026-12-25: B)
 
-**How far do we lean on Photon?** Nothing waits on this.
+**How far do we lean on Photon?**
 
 - **A. Our layers for all spells, Photon for a few show pieces (recommended).** Every spell keeps gem colour, budget and live editing.
 - **B. Photon for every spell.** The richest editor and look; binds each spell's visuals to Photon, gives up colour by layer, and first needs a word from its author on the licence.

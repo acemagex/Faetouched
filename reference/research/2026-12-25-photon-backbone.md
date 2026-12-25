@@ -1,0 +1,95 @@
+# Photon as the effects backbone: the evidence (2026-12-25)
+
+The author's choice of 2026-12-25: "More on photon. Photon should be our effects backbone", with its editor extended for our use. This page holds what was read, and which proofs are written; the design that follows from it is [Photon as the Effects Backbone](../../knowledge/technical/photon-effects.md).
+
+**Sure** means read in source. **Compiled** means that code of ours that does it is written and fits the classes of the installed jars, but has **not run in a game yet**. **Likely** and **unsure** are marked. Source read: Photon tag `v2.2.13` (1f92f04) and LDLib2 tag `v2.2.51` (668dca9). The classes in the installed jars are the same lists as in those tags.
+
+# 1. What can be added without touching Photon's jar
+
+LDLib2 scans every loaded mod for its registration annotation, so a class of ours that carries it is in the registry with no other step (sure, read).
+
+| What | How | Mixin |
+|---|---|---|
+| A new kind of object in the hierarchy and its Add menu, with its own settings, saved with the project | A static `FXObjectType` in the registry `photon:fx_object`; its fields marked `@Configurable` | No, compiled |
+| A new kind of value, such as a colour that means "the gem's" | A `NumberFunction` in `photon:number_function` | No, compiled |
+| That value offered in the dropdown of Photon's own fields | Each field's annotation names the kinds it offers, but the row is built by whichever `ldlib2:configurator_accessor` comes first by priority. One of ours, ahead of Photon's, hands Photon's own row a longer list | No, compiled |
+| Materials, emitter shapes, mesh sources, timeline tracks, animated properties | The registries `photon:material`, `photon:shape`, `photon:model_source`, `photon:timeline_track`, `photon:animated_property` | No, read only |
+| Panels, menus, keys, our own project type, a creature in the preview | A subclass of `FXEditor` under a window of its own | No, compiled |
+| Our file format | `ProjectType.saveProjectToFile` and `loadProjectFromFile` can be overridden | No, compiled |
+| Saving into the pack's folders | `AssetMounts.mount(namespace, folder, name)`, or the Java property `ldlib2.assets.<namespace>` | No, compiled |
+| A panel inside **Photon's own** window (`/photon_editor`) | Its constructor and `initMenus` would have to be changed | Yes |
+| An input that the shader graph reads by name | Not looked into | Unsure |
+
+What cannot be done, or not well (sure):
+
+- A project holding a kind that isn't registered loses it without a word when it is opened and saved. Whoever edits our files needs our editor mod.
+- The few plain colours inside a material (`HDRColor`) are no value fields, so nothing of ours can stand there. The colour of a sprite, trail, beam or light can.
+- Timeline tracks build their value rows by themselves, past the accessor, so a colour curve on the timeline does not offer our colour.
+- A material slot's own blend mode is passed over in silence unless its `renderStateSource` is `CUSTOM`: by default the slot follows its material. This matters for effects made in code or by a script.
+- None of this is promised to stay. These are public classes, not a documented add-on interface, and any update may move them.
+
+# 2. The licence, exactly
+
+Three places say different things:
+
+| Where | Says |
+|---|---|
+| The jar's metadata, from `mod_license` in the source's `gradle.properties` | GPL-3.0 |
+| [`LICENSE` on the branch `1.21`](https://github.com/Low-Drag-MC/Photon/blob/1.21/LICENSE), which the installed version is built from | CC BY-NC-SA 4.0 with clauses of its own. It took GPL's place on 2025-07-20 and gained clauses on 2026-07-19 |
+| Modrinth's "custom licence" link | [`LICENSE` on the branch `1.20.1`](https://github.com/Low-Drag-MC/Photon/blob/1.20.1/LICENSE): GPL-3.0 |
+
+What each reading allows (a reading of the texts, not legal advice):
+
+| | If GPL-3.0 | If CC BY-NC-SA 4.0 with its clauses |
+|---|---|---|
+| Photon in our free, public pack | Yes, with its source pointed to | Yes: packs are named, as long as they are given out non-commercially |
+| Effects made in its editor | Ours | Ours: named as not covered |
+| A mod of ours that calls it (Heddle today) | Allowed; a strict reading wants the whole to be under GPL terms when given out together. MIT code may be combined so | Allowed under any licence: a clause says that other mods and add-ons "are not required to adopt this license" |
+| A mod of ours that extends its classes (the editor) | As above, with less room to argue: such a mod is best under GPL-3.0 or a licence that fits it | The same clause, unless Photon's own code or assets are reused |
+| Mixins into it | As the row above | **Not named.** They reuse no code of Photon's, so the clause likely covers them |
+| A fork | GPL-3.0, source open | CC BY-NC-SA 4.0, with credit and never sold. A port to a Minecraft version other than 1.21.x needs written consent first |
+
+Uncertain: which text governs the jar as shipped; whether advertising money or donations around a pack count as commercial. LDLib2 is LGPL-3.0 and KilaGraph, inside Photon's jar, is MIT: neither is in the way.
+
+**So the design holds under both readings:** nothing of Photon's is copied, nothing is forked, no mixin is needed, and the part that extends its classes is a jar of its own whose licence can be set by itself.
+
+Draft of a question to Photon's author. **Not sent; for the author to decide on:**
+
+> Hello! We make a free Minecraft 1.21.1 modpack and use Photon 2 for its spell effects. The jar's metadata says GPL-3.0, the `LICENSE` on the `1.21` branch says CC BY-NC-SA 4.0 with extra clauses, and Modrinth links the GPL text of the `1.20.1` branch. Which one applies to the 1.21.1 jars? And is an open-source add-on fine that registers its own FX objects and subclasses `FXEditor`, with none of your code or assets copied? Thank you for Photon.
+
+# 3. The maintainer
+
+One person wrote 438 commits; the next contributor has 6 (GitHub, 2026-12-25). Releases come often: 2.2.13 on 2026-12-15, 2.2.14 on 2026-12-20. That is good for repairs, and it means that an editor of ours that extends Photon's classes is checked again at every update.
+
+2.2.14 matters to us: it mends precision far from the world's origin, ribbon sampling and constant vertex colours. It needs LDLib2 2.2.52 and KilaGraph 21.1.0.20. LDLib2 is also a required mod for Multiblocked2 and Cantrip, so that update is tested with the machines, not only with effects.
+
+# 4. Shader packs: what others report
+
+| Issue | State | Says |
+|---|---|---|
+| [73](https://github.com/Low-Drag-MC/Photon/issues/73) | Open since 2026-12-14 | A red screen while an effect shows, with the shader pack that is also named Photon (v1.4), and with Eclipse, Derivative and BSL. No cause named yet. **Complementary, our pack's, is not among them** |
+| [36](https://github.com/Low-Drag-MC/Photon/issues/36) | Open since 2025-10-27 | With Complementary, a player is sometimes seen through fog while an effect shows |
+| [45](https://github.com/Low-Drag-MC/Photon/issues/45) | Open | Fire is drawn wrong while an effect shows with shaders |
+| [47](https://github.com/Low-Drag-MC/Photon/issues/47) | Open | Effects lie beneath clouds, and in Fabulous graphics beneath water |
+
+Photon picks by itself how to hand its picture to a shader pack. `/photon_iris status` says what it picked, and `iris_composite_mode` in its config overrides it: into the pack's picture, over the finished one (no bloom or fog from the pack), or not at all.
+
+# 5. What the proofs show
+
+**Nothing yet: they are written and compile, and have not run.** They are in [`prototypes/photon-effects/`](../../prototypes/photon-effects/README.md), one hidden, muted client of about five minutes. It checks itself and prints what held:
+
+| Scene | Settles |
+|---|---|
+| Our elements in Photon's own editor | That both show up, that the inspector draws our colour's row, and that a project saved by the editor's own Save reads back the same |
+| An editor of ours | The panel, the preview of one moment alone, a creature in the preview, text saved into a folder outside `ldlib2/assets`, and the same text when saved again |
+| A cast from that text | Six moments, two gem colours, a moving flight, a wider zone, a cap of 20, and that nothing of ours is left in what Photon is given |
+| Frame times | 2,000 of Photon's sprites two ways, 2,000 of Heddle's and none, there and back, without and with the pack's shader pack |
+
+Two points of the design hang on the run: that the longer dropdown behaves when a value is picked, and that a colour put in as a gradient looks as it did in the preview. Should the first fail, a small mixin or a button of our own does the same; should the second, a runtime colour for each emitter does, which Photon has.
+
+# 6. Not checked
+
+- Trails, beams, meshes, force fields, post effects and the timeline as part of a cast; only particles and one light were played.
+- Photon beside Immersive Portals, Distant Horizons and Vivecraft; more than one player; other shader packs than Complementary Reimagined r5.6.1.
+- The whole pack: the proof's client holds only Photon, LDLib2, Heddle, Sodium and Iris.
+- Whether an update to 2.2.14 changes any of this.

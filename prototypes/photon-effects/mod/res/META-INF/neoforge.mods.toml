@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="photonproof"
+version="1.0.0"
+displayName="Photon effects proof"
+[[dependencies.photonproof]]
+modId="photon"
+type="required"
+versionRange="[2.2.13,)"
+ordering="AFTER"
+side="CLIENT"

@@ -33,7 +33,7 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 ## Integration points
 
 - [Iris](../performance/iris.md): a shader compatibility bridge (`client/compat/iris`).
-- [Heddle's effect files](../../../../suite/heddle/docs/effect-files.md): a layer of a spell's effect may be a Photon effect. What Photon's editor, files and licence allow, beside the other ways of making effects: [effect authoring research](../../../../reference/research/2026-12-24-effect-authoring.md).
+- [Heddle's effect files](../../../../suite/heddle/docs/effect-files.md): a layer of a spell's effect may be a Photon effect. What Photon's editor, files and licence allow: [the evidence](../../../../reference/research/2026-12-25-photon-backbone.md); how spell visuals are to be built on it: [Photon as the Effects Backbone](../../photon-effects.md).
 
 ## Test pack
 
