@@ -93,6 +93,15 @@ public final class InstinctApi {
         /** Blocks it went over the ground in the last tick. */
         double speed();
 
+        /**
+         * How far it comes along x in each tick that this look goes on: as fast as in the last tick, along the line it is sent
+         * now. The creature itself cannot tell: while it thinks, its old place, {@code xo}, is the one it is at.
+         */
+        double stepX();
+
+        /** The same along z. */
+        double stepZ();
+
         /** Ticks since its state gave it the pace it has. */
         int paced();
 
