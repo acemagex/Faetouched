@@ -7,6 +7,8 @@ faetouched:effluvia_sinking_cloud
 # EFF-0: registered by the mod only under -Deffluvia.test=true (TestClouds.java)
 effluvia:test_rising
 effluvia:test_sinking
+effluvia:test_burning
+effluvia:test_throwing
 
 # EFF-0: the chunk attachment (ChunkTables.java)
 effluvia:gas

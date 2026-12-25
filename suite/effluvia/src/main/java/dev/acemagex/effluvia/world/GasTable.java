@@ -3,6 +3,9 @@ package dev.acemagex.effluvia.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.effluvia.engine.Pos;
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
+import it.unimi.dsi.fastutil.longs.Long2LongMaps;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
@@ -43,6 +46,70 @@ public final class GasTable {
     /** A table of these cells, which must be in rising order with no cell twice. The arrays are copied. */
     public static GasTable of(final int[] cells, final long[] due) {
         return cells.length == 0 && due.length == 0 ? EMPTY : load(new Saved(FORMAT, cells.clone(), due.clone())).getOrThrow(IllegalArgumentException::new);
+    }
+
+    /** The cells of one chunk that wait for an update, as the engine numbers them, and when each is due. */
+    public static GasTable of(final Long2LongMap waiting) {
+        final int[] found = new int[waiting.size()];
+        final long[] when = new long[found.length];
+        int n = 0;
+        for (final Long2LongMap.Entry e : Long2LongMaps.fastIterable(waiting)) {
+            found[n] = cell(e.getLongKey());
+            when[n++] = e.getLongValue();
+        }
+        final int[] rank = ranks(found);
+        final int[] cells = new int[n];
+        final long[] due = new long[n];
+        for (int i = 0; i < n; i++) {
+            cells[rank[i]] = found[i];
+            due[rank[i]] = when[i];
+        }
+        return n == 0 ? EMPTY : new GasTable(cells, due);
+    }
+
+    /**
+     * For each of these cells, how many of them have a lower number: where it goes in rising order. No cell may be there
+     * twice. They are counted, not compared: a table is made for every chunk whose gas moved, every tick, and sorting its
+     * cells took most of that time.
+     */
+    static int[] ranks(final int[] cells) {
+        int low = Integer.MAX_VALUE;
+        int high = 0;
+        for (final int cell : cells) {
+            low = Math.min(low, cell);
+            high = Math.max(high, cell);
+        }
+        final int first = low >> 6;
+        final long[] there = new long[cells.length == 0 ? 0 : (high >> 6) - first + 1];
+        for (final int cell : cells) {
+            there[(cell >> 6) - first] |= 1L << cell;
+        }
+        final int[] before = new int[there.length];
+        for (int i = 1; i < there.length; i++) {
+            before[i] = before[i - 1] + Long.bitCount(there[i - 1]);
+        }
+        final int[] rank = new int[cells.length];
+        for (int i = 0; i < cells.length; i++) {
+            final int word = (cells[i] >> 6) - first;
+            rank[i] = before[word] + Long.bitCount(there[word] & (1L << cells[i]) - 1);
+        }
+        return rank;
+    }
+
+    private static int cell(final long pos) {
+        return cell(Pos.x(pos), Pos.y(pos), Pos.z(pos));
+    }
+
+    /** Hands out each listed cell, as the engine numbers cells, with its due time. */
+    public void forEach(final int chunkX, final int chunkZ, final LongBinaryConsumer to) {
+        for (int i = 0; i < cells.length; i++) {
+            to.accept(Pos.of(chunkX << 4 | cells[i] & 15, (cells[i] >> 8) - Y_OFFSET, chunkZ << 4 | cells[i] >> 4 & 15), due[i]);
+        }
+    }
+
+    @FunctionalInterface
+    public interface LongBinaryConsumer {
+        void accept(long pos, long due);
     }
 
     private static DataResult<GasTable> load(final Saved s) {

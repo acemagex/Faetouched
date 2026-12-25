@@ -1,0 +1,318 @@
+package dev.acemagex.effluvia.test;
+
+import static dev.acemagex.effluvia.test.TestCommand.require;
+
+import dev.acemagex.effluvia.cloud.CloudBlock;
+import dev.acemagex.effluvia.engine.GasLevel;
+import dev.acemagex.effluvia.world.ChunkTables;
+import dev.acemagex.effluvia.world.GasService;
+import dev.acemagex.effluvia.world.GasTable;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.Event;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** The rows in which the real engine runs the test gases, over several ticks. */
+final class LiveRows {
+
+    /** Well above the other rows' scene, in the same chunk. */
+    private static final BlockPos AT = CloudRows.SPOT.above(40);
+    private static final long NOT_WAITING = -1;
+
+    private LiveRows() {
+    }
+
+    // --- A scene of steps ---
+
+    private interface Step {
+        void run(ServerLevel level);
+    }
+
+    private record Later(int ticks, Step step) {
+    }
+
+    /** Steps with a wait before each. The first that throws ends the row as a failure, the setup included. */
+    private static final class Scene implements Predicate<MinecraftServer> {
+        private final String name;
+        private final String says;
+        private final Deque<Later> steps = new ArrayDeque<>();
+        private final List<Consumer<? extends Event>> ears = new ArrayList<>();
+        private int waited;
+        private boolean started;
+
+        Scene(final String name, final String says) {
+            this.name = name;
+            this.says = says;
+        }
+
+        Scene then(final int ticks, final Step step) {
+            steps.add(new Later(ticks, step));
+            return this;
+        }
+
+        <E extends Event> void listen(final Class<E> type, final Consumer<E> to) {
+            ears.add(to);
+            NeoForge.EVENT_BUS.addListener(type, to);
+        }
+
+        @Override
+        public boolean test(final MinecraftServer server) {
+            final ServerLevel level = server.overworld();
+            if (!started) {
+                CloudRows.hold(level);
+                if (!CloudRows.ready(level) && waited++ < 600) {
+                    return false;
+                }
+                started = true;
+                waited = 0;
+                clear(level);
+            }
+            if (waited++ < steps.element().ticks) {
+                return false;
+            }
+            waited = 0;
+            try {
+                steps.remove().step.run(level);
+            } catch (final RuntimeException e) {
+                return end(level, s -> {
+                    throw e;
+                });
+            }
+            return steps.isEmpty() && end(level, s -> says);
+        }
+
+        private boolean end(final ServerLevel level, final TestCommand.Check result) {
+            ears.forEach(NeoForge.EVENT_BUS::unregister);
+            clear(level);
+            TestCommand.say(name, result, level.getServer());
+            return true;
+        }
+    }
+
+    private static void clear(final ServerLevel level) {
+        fill(level, AT.offset(-3, -3, -3), AT.offset(7, 7, 3), Blocks.AIR);
+    }
+
+    private static void fill(final ServerLevel level, final BlockPos from, final BlockPos to, final Block block) {
+        for (final BlockPos p : BlockPos.betweenClosed(from, to)) {
+            level.setBlock(p, block.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** A closed glass box around the cells from {@link #AT} to {@code last}. */
+    private static void box(final ServerLevel level, final BlockPos last) {
+        fill(level, AT.offset(-1, -1, -1), last.offset(1, 1, 1), Blocks.GLASS);
+        fill(level, AT, last, Blocks.AIR);
+    }
+
+    private static int layers(final ServerLevel level, final BlockPos pos, final Block cloud) {
+        final BlockState state = level.getBlockState(pos);
+        return state.is(cloud) ? state.getValue(CloudBlock.LAYERS) : 0;
+    }
+
+    private static GasLevel gas(final ServerLevel level) {
+        return GasService.INSTANCE.of(level);
+    }
+
+    private static long due(final ServerLevel level, final BlockPos pos) {
+        return gas(level).dueAt(pos.getX(), pos.getY(), pos.getZ(), NOT_WAITING);
+    }
+
+    private static void command(final ServerLevel level, final BlockPos pos, final String block) {
+        level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack(),
+                "setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + block);
+    }
+
+    // --- Rows ---
+
+    /** The cloud is let out into a closed room: one left rising would still change the chunk while the next row plays. */
+    static Scene runs() {
+        final Block cloud = TestClouds.RISING.get();
+        final BlockPos top = AT.above(3);
+        final BlockPos roof = top.above();
+        final BlockPos upper = roof.above();
+        return new Scene("runs", "gas placed by /setblock rises to the roof whole, and rises on when /setblock opens it")
+                .then(1, level -> {
+                    box(level, upper);
+                    level.setBlock(roof, Blocks.GLASS.defaultBlockState(), Block.UPDATE_ALL);
+                    command(level, AT, "effluvia:test_rising[layers=5]");
+                })
+                .then(60, level -> {
+                    require(layers(level, top, cloud) == 5, "after 60 ticks the roof cell holds " + layers(level, top, cloud) + " layers, not 5");
+                    require(level.getBlockState(AT).isAir(), "gas is left where it was placed");
+                    require(due(level, top) == NOT_WAITING, "gas at rest still waits for an update");
+                    command(level, roof, "minecraft:air");
+                })
+                .then(40, level -> {
+                    require(level.getBlockState(top).isAir(), "with the roof open, " + level.getBlockState(top) + " is still there");
+                    require(layers(level, upper, cloud) == 5, "above the open roof there are " + layers(level, upper, cloud) + " layers, not 5");
+                });
+    }
+
+    /** One layer in a closed tunnel, asleep. A block broken or placed that does not touch it must wake it all the same. */
+    static Scene hands() {
+        final BlockPos hole = AT.offset(3, 1, 0);
+        return new Scene("hands", "a block placed near resting gas wakes it, and a roof broken three cells away lets it out")
+                .then(1, level -> {
+                    box(level, AT.east(4));
+                    level.setBlock(AT, TestClouds.RISING.get().defaultBlockState(), Block.UPDATE_ALL);
+                })
+                .then(40, level -> {
+                    require(layers(level, AT, TestClouds.RISING.get()) == 1, "the gas did not stay in its corner");
+                    require(due(level, AT) == NOT_WAITING, "gas at rest still waits for an update");
+                    final FakePlayer player = FakePlayerFactory.getMinecraft(level);
+                    final ItemStack stone = new ItemStack(Items.STONE);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, stone);
+                    stone.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(AT.above()), Direction.UP, AT.above(), false)));
+                    require(level.getBlockState(AT.above(2)).is(Blocks.STONE), "the stone was not placed");
+                    require(due(level, AT) != NOT_WAITING, "a block placed two cells above woke nothing");
+                })
+                .then(40, level -> {
+                    require(due(level, AT) == NOT_WAITING, "the gas did not come to rest again");
+                    require(FakePlayerFactory.getMinecraft(level).gameMode.destroyBlock(hole), "the roof was not broken");
+                    require(due(level, AT) != NOT_WAITING, "a block broken three cells away woke nothing");
+                })
+                .then(80, level -> require(level.getBlockState(AT).isAir(), "the gas never left through the hole"));
+    }
+
+    static Scene inside() {
+        final AtomicInteger hits = new AtomicInteger();
+        final Pig[] pig = new Pig[1];
+        final Scene scene = new Scene("inside", "a pig in a cloud is poisoned, and hurt once in 30 ticks");
+        return scene
+                .then(1, level -> {
+                    box(level, AT.above());
+                    pig[0] = EntityType.PIG.spawn(level, AT, MobSpawnType.COMMAND);
+                    require(pig[0] != null, "no pig");
+                    // Enough to outlast the poison as well.
+                    pig[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+                    pig[0].setHealth(100);
+                    scene.listen(LivingIncomingDamageEvent.class, e -> {
+                        if (e.getEntity() == pig[0] && e.getSource().is(DamageTypes.HOT_FLOOR)) {
+                            hits.incrementAndGet();
+                        }
+                    });
+                    level.setBlock(AT, TestClouds.SINKING.get().defaultBlockState().setValue(CloudBlock.LAYERS, 4), Block.UPDATE_ALL);
+                })
+                .then(100, level -> {
+                    final boolean poisoned = pig[0].hasEffect(MobEffects.POISON);
+                    final float health = pig[0].getHealth();
+                    pig[0].discard();
+                    require(poisoned, "the pig is not poisoned");
+                    require(health < 100, "the pig was not hurt");
+                    require(hits.get() == 3 || hits.get() == 4, hits + " hits in 100 ticks, not 3 or 4");
+                });
+    }
+
+    static Scene chain() {
+        final AtomicInteger blasts = new AtomicInteger();
+        final Block burning = TestClouds.BURNING.get();
+        final Scene scene = new Scene("chain", "a blast clears a cloud, spares three that explode, and each of those goes off by itself");
+        return scene
+                .then(1, level -> {
+                    for (int i = 0; i < 3; i++) {
+                        level.setBlock(AT.east(i), burning.defaultBlockState().setValue(CloudBlock.LAYERS, 8), Block.UPDATE_ALL);
+                    }
+                    level.setBlock(AT.east().south(), TestClouds.SINKING.get().defaultBlockState(), Block.UPDATE_ALL);
+                    final Vec3 middle = Vec3.atCenterOf(AT.east().above());
+                    level.explode(null, middle.x, middle.y, middle.z, 2, Level.ExplosionInteraction.TNT);
+                    require(level.getBlockState(AT.east().south()).isAir(), "the blast did not clear a cloud that does not explode");
+                    for (int i = 0; i < 3; i++) {
+                        require(layers(level, AT.east(i), burning) == 8, "the blast cleared a cloud that explodes: cell " + i);
+                    }
+                    scene.listen(ExplosionEvent.Detonate.class, e -> blasts.incrementAndGet());
+                })
+                .then(10, level -> {
+                    for (int i = 0; i < 3; i++) {
+                        require(level.getBlockState(AT.east(i)).isAir(), "a cloud set alight is still there: cell " + i);
+                    }
+                    require(blasts.get() == 3, blasts + " explosions followed, not 3");
+                });
+    }
+
+    /** What a player wakes between two ticks is in the table before the next one starts, and a look at resting gas saves nothing. */
+    static Scene between() {
+        final BlockPos woken = AT.above(6);
+        final long[] listed = new long[1];
+        final boolean[] look = new boolean[1];
+        final Scene scene = new Scene("between", "a cell woken between two ticks is saved before the next, and looking at resting gas saves nothing");
+        return scene
+                .then(1, level -> {
+                    box(level, AT);
+                    level.setBlock(AT, TestClouds.RISING.get().defaultBlockState().setValue(CloudBlock.LAYERS, 8), Block.UPDATE_ALL);
+                    // This row's steps run after the service's tick, and its ears after the service's.
+                    scene.listen(ServerTickEvent.Pre.class, e -> {
+                        if (listed[0] == 0) {
+                            listed[0] = ChunkTables.read(level.getChunkAt(woken)).due(GasTable.cell(woken.getX(), woken.getY(), woken.getZ()), NOT_WAITING);
+                        }
+                    });
+                    scene.listen(LevelTickEvent.Post.class, e -> {
+                        if (look[0] && e.getLevel() == level) {
+                            look[0] = false;
+                            gas(level).wake(AT.getX(), AT.getY(), AT.getZ(), level.getGameTime());
+                        }
+                    });
+                    gas(level).wake(woken.getX(), woken.getY(), woken.getZ(), level.getGameTime() + 5000);
+                })
+                .then(40, level -> {
+                    require(listed[0] > level.getGameTime(), "the cell was not in the table before the next tick: " + listed[0]);
+                    require(due(level, AT) == NOT_WAITING, "gas at rest still waits for an update");
+                    level.getChunkAt(AT).setUnsaved(false);
+                    look[0] = true;
+                })
+                .then(0, level -> {
+                    require(!look[0], "nobody looked at the gas");
+                    require(due(level, AT) == NOT_WAITING, "the gas looked at still waits");
+                    require(!level.getChunkAt(AT).isUnsaved(), "the chunk is to be saved again, and nothing in it changed");
+                });
+    }
+
+    /** A cell waiting far ahead must still wait after the data is loaded anew, in a level that has the new rules. */
+    static Scene keep() {
+        final long[] due = new long[1];
+        final GasLevel[] before = new GasLevel[1];
+        return new Scene("keep", "a data load gives the level new rules and keeps the cell that waits")
+                .then(1, level -> {
+                    due[0] = level.getGameTime() + 5000;
+                    before[0] = gas(level);
+                    before[0].wake(AT.getX(), AT.getY(), AT.getZ(), due[0]);
+                    level.getServer().reloadResources(level.getServer().getPackRepository().getSelectedIds()).join();
+                })
+                .then(3, level -> {
+                    require(gas(level) != before[0], "the level still runs the old rules");
+                    require(due(level, AT) == due[0], "the cell is due at " + due(level, AT) + ", not " + due[0]);
+                });
+    }
+}

@@ -1,7 +1,9 @@
 package dev.acemagex.effluvia.data;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * One reaction, from {@code data/<namespace>/effluvia/reaction/<path>.json}.
@@ -32,6 +34,21 @@ public record Reaction(String id, int order, String gas, List<Partner> with, Lis
     public Reaction {
         with = List.copyOf(with);
         when = List.copyOf(when);
+    }
+
+    /** Every gas the rule names. */
+    public Set<String> gases() {
+        final Set<String> named = new HashSet<>();
+        named.add(gas);
+        with.forEach(p -> {
+            if (p instanceof final OfGas g) {
+                named.add(g.gas);
+            }
+        });
+        if (result instanceof final MakeGas g) {
+            named.add(g.gas);
+        }
+        return named;
     }
 
     /** What a neighbour can be asked to be. A {@code ref} is an id, or a tag with its {@code #}. */

@@ -166,9 +166,9 @@ const SUITE_MODS = [
   { id: 'lode', name: 'Lode', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Tendon (B-214): standalone, so it requires no suite mod; GeckoLib through a client hook, as Heddle's.
   { id: 'tendon', name: 'Tendon', standalone: true, requires: [], optional: { geckolib: ['software/bernie/geckolib/'] }, compileAgainst: ['geckolib'] },
-  // Effluvia: an empty shell (tools/suite-new.js), held out of the game until it has content. Qualia, for the qualities
+  // Effluvia: being built, held out of the game until the pack's live gases switch over to it. Qualia, for the qualities
   // of its gases, is optional: it runs without it (2026-12-23).
-  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: [], notInstalled: 'being built: not in use until the live gases switch over' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: being built, held out of the game until it has a block to work at.
