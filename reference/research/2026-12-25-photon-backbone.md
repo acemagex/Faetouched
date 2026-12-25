@@ -26,6 +26,10 @@ What cannot be done, or not well (sure):
 - The few plain colours inside a material (`HDRColor`) are no value fields, so nothing of ours can stand there. The colour of a sprite, trail, beam or light can.
 - Timeline tracks build their value rows by themselves, past the accessor, so a colour curve on the timeline does not offer our colour.
 - A material slot's own blend mode is passed over in silence unless its `renderStateSource` is `CUSTOM`: by default the slot follows its material. This matters for effects made in code or by a script.
+- A timeline can't be split by target alone. A control track's clips each name their own object, sound, post effect and signal tracks name none, and sections and markers belong to the whole timeline, which has one clock.
+- An FX placed inside another is saved as its name and changes only; Photon reads the named `.fx` itself, so a kind of ours in it is never replaced and reads as 0 on a client without the editor.
+- Trails and beams clamp their colour at full brightness, so a glow above it is lost; sprites and lights keep it. Scaling an object leaves a light's range and a beam's width as they are.
+- `FX.deserializeNBT` doesn't bring an older file up to date; Photon's own readers do that first (`FXHelper.applyVersionFixes`).
 - None of this is promised to stay. These are public classes, not a documented add-on interface, and any update may move them.
 
 # 2. The licence, exactly
@@ -89,7 +93,8 @@ Two points of the design hang on the run: that the longer dropdown behaves when 
 
 # 6. Not checked
 
-- Trails, beams, meshes, force fields, post effects and the timeline as part of a cast; only particles and one light were played.
+- Trails, beams, meshes, force fields, post effects and the timeline as part of a cast: the proof's scenes hold only particles and one light.
+- Turning an effect, a line between two points, a wind-up's length, the stand-in without Photon, and the refusals: the design has them, the proof does not. It drops objects under no moment and keeps the last of two alike without a word.
 - Photon beside Immersive Portals, Distant Horizons and Vivecraft; more than one player; other shader packs than Complementary Reimagined r5.6.1.
 - The whole pack: the proof's client holds only Photon, LDLib2, Heddle, Sodium and Iris.
 - Whether an update to 2.2.14 changes any of this.

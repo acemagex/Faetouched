@@ -3,6 +3,7 @@ title: Photon as the Effects Backbone
 summary: How spell visuals are built on Photon, an editor of ours that extends Photon's, what Heddle plays, what becomes of the layered effects, and the build order.
 kind: proposal
 status: draft
+date: 2026-12-25
 updated: 2026-12-25
 depends_on:
   - suite/heddle/docs/effect-files.md
@@ -22,14 +23,14 @@ The author's choice (2026-12-25): "Photon should be our effects backbone. The ef
 | Part | Does | Lives in | Needed by |
 |---|---|---|---|
 | **The spell editor** | Photon's editor in a window of its own, with our two elements, our file type and our panels | A new small client mod | Whoever makes effects |
-| **The player** | Reads a spell file, splits it into moments, puts the colours in, moves, scales, caps and ends it | Heddle, `compat/photon/` | Every client that has Photon |
-| **The fallback** | Heddle's layered effect files, as they are | Heddle | A client without Photon; small everyday effects |
+| **The player** | Reads a spell file, splits it into moments, puts the colours in; moves, turns, scales, caps and ends it, and spans it between two points | Heddle, `compat/photon/` | Every client that has Photon |
+| **The stand-in** | Heddle's layered effect files, as they are | Heddle | A client without Photon; small everyday effects |
 | **The assignment** | A spell's or an element's [`look`](../../suite/cantrip/docs/looks-and-sounds.md) names an effect by ID | Cantrip | The server and every client |
 
 **Why two mods.** The player only *calls* Photon, as Heddle does today. The editor *extends* its classes, and that differs in three ways:
 
 1. A Photon update can break the editor. Spells must go on playing when it does.
-2. If the stricter reading of Photon's licence holds, a mod that extends it wants a licence that fits GPL-3.0. A jar of its own can have one; Heddle stays MIT.
+2. If Photon's licence is read as GPL-3.0, a mod that extends it is best under GPL-3.0 too. A jar of its own can be; Heddle stays MIT.
 3. Players need none of it. What the player hands to Photon holds no element of ours.
 
 Heddle is the home of the player because it already owns effect IDs, the moments, the colours of a call, the cap and the live reading of saved files.
@@ -40,25 +41,38 @@ No mixin and no change to its jar: Photon and LDLib2 take new elements from any 
 
 | A spell needs | How it is there |
 |---|---|
-| **The moments of a cast** | A **Spell moment** object in the hierarchy: `charge`, `release`, `flight`, `impact`, `linger`, `fade`, Heddle's words. Everything below it plays in that moment. Its timeline tracks go with it, as each track names its target |
-| **Colour from gem and wood** | A **Spell colour** kind in the dropdown of every colour field: of the gem or the wood, how white it begins, how it fades, how it glows. Before Photon reads a file, Heddle puts a gradient of Photon's own in its place, once for each pair of colours. It costs nothing while the effect plays, and it reaches trails, beams and lights too |
-| **The size of a zone or a pool** | The whole moment is scaled by the radius. An emitter set to Photon's scaling mode `Shape` then covers a wider area with sprites of the same size |
+| **The moments of a cast** | A **Spell moment** object in the hierarchy: `charge`, `release`, `flight`, `impact`, `linger`, `fade`, Heddle's words. Everything below it plays in that moment, from a clock that starts at 0 |
+| **Colour from gem and wood** | A **Spell colour** kind in the dropdown of every colour field: of the gem or the wood, how white it begins, how it fades, how it glows. Before Photon reads a file, Heddle puts a gradient of Photon's own in its place, once for each pair of colours, so it costs nothing while the effect plays. It reaches trails, beams and lights; the glow reaches sprites and lights only |
+| **Its place and direction** | The player turns a moment to the anchor's direction, a flight to where it moves, and spans a line spell from the hand to its far end, as it does for a layered effect |
+| **The length of a wind-up** | A `charge` has a length in the editor and is played faster or slower, so that it is full as the spell is cast |
+| **The size of a zone or a pool** | The whole moment is scaled by the radius. An emitter set to Photon's scaling mode `Shape` then covers a wider area with sprites of the same size. A light's range and a beam's width don't grow with it in Photon: the player sets the range, the width stays |
 | **A preview of the whole spell** | A **Cast** panel: play one moment or the whole cast from a hand to a creature that stands in the preview, in any gem's and wood's colour |
 | **A budget** | "Most particles" on each Spell moment, shared among its emitters when it starts; and Heddle's cap over all effects together, thinned by distance as today. Lights, trails and beams count as a fixed number each |
 | **Sounds** | They stay in `look`, where a spell's word goes before its element's. The preview plays them. An accent that belongs to the picture can be a sound on Photon's own timeline |
 | **One place to assign** | `look` is that place. The visualizer gets a table of every spell and element with its effect and sound, that says what is missing |
-| **Files for git** | Our file type saves the project as text, sorted, the same text for the same project. Photon's `.fx` is not used |
+| **Files for git** | `assets/<namespace>/heddle_effects/<path>.spellfx`, beside the layered files: the project as sorted text. Photon's binary `.fx` is not used, and its Export is taken out of our editor's menu, since Photon alone can't read our elements |
 | **The pack's folders** | LDLib2 can give a namespace another home: `faetouched` is `minecraft/kubejs/assets/faetouched` in the editor too |
 
-**What Photon still can't do for us:** the few plain colours inside a material take no spell colour; a colour curve on the timeline doesn't either; and a file opened in Photon's own editor *without our mod* loses our elements when saved. So the editor's file type keeps them apart (`.spellfx`), and Photon's own editor doesn't list it.
+**What a spell file may not hold.** The editor says so while the effect is made, and the player refuses the file with a line in the log, never in silence:
+
+- An object under no Spell moment, or a second moment of the same kind. A moment's own place and turn count for all that is under it.
+- Another `.fx` placed inside it: the file keeps only its name, and Photon reads that one past Heddle, without our colours.
+- A sub-emitter that points into another moment.
+- Sections of the timeline: they belong to the whole project, not to a moment.
+
+**Timeline tracks** go with the moment of the object they move. In a control track that is each clip's own object. Sounds, post effects and signals have no object: they go by the track group they lie in, one for each moment.
+
+**What Photon still can't do for us:** the few plain colours inside a material take no spell colour, and a colour curve on the timeline doesn't either. A file opened in Photon's own editor *without our mod* loses our elements when saved; so it has a type of its own, which Photon's editor doesn't list.
 
 ## How an effect ID is answered
 
-Heddle looks for `x:firebolt/impact` in this order: a plain effect file of that very ID, the moment `impact` of the spell file `x:firebolt` if Photon is installed, the moment of the layered file `x:firebolt`. An effect that has both looks right with Photon and still shows without it.
+For `x:firebolt/impact` Heddle plays a plain effect file of that very ID if there is one. Otherwise **one file answers all of `x:firebolt`**: the spell file if Photon can play it, else the layered file. A moment that file lacks shows nothing, and it plays its own `fade` once, after its linger or impact.
+
+**Without Photon a spell must still show.** An ID that no file answers plays nothing at all, and the server, which knows only the ID, can't step in. So a spell file names a layered effect as its **stand-in**, which Heddle reads without Photon, as the file is text; a new spell begins with its element's plain one. It plays when Photon is missing, when it is switched off for Heddle (`photon_colour`), and when it fails on the file.
 
 ## Cost and shaders
 
-**Not measured yet.** The proof's last scene weighs 2,000 of Photon's sprites, drawn the processor's way and the graphics card's, against 2,000 of Heddle's, without and with Complementary Reimagined. The numbers of package 4 wait for it. What the source says:
+**Not measured yet.** The proof's last scene weighs 2,000 of Photon's sprites, drawn the processor's way and the graphics card's, against 2,000 of Heddle's, without and with Complementary Reimagined. The numbers of the budget wait for it. What the source says:
 
 - Photon moves its particles on the game's tick, as our layers do. Drawing by the card (its "GPU instance" switch) is off by default, for each emitter by itself.
 - An emitter may hold 2,000 particles unless its file says less, and there is no cap over all effects. That is why ours is not optional.
@@ -68,7 +82,7 @@ Heddle looks for `x:firebolt/impact` in this order: a plain effect file of that 
 
 | Today | Becomes |
 |---|---|
-| Heddle's layered effects (format 2) | **Kept** as the fallback and for small effects that many things play at once, as Stint's marks and Cantrip's defaults. No new abilities |
+| Heddle's layered effects (format 2) | **Kept** as stand-ins and for small effects that many things play at once, as Stint's marks and Cantrip's defaults. No new abilities |
 | A Photon `.fx` named as a layer | **Kept** until nothing uses it; no file in the repository does |
 | The visualizer's effect editor | **Kept** for layered files until the spell editor has every package below; then the author says whether it goes |
 | Cantrip's `cantrip:burst` and `cantrip:line`, its test slice, Stint's `t_split` and `vein_split` | **Kept as they are.** They are defaults and tests, and must show without Photon |
@@ -84,19 +98,19 @@ Sizes: **S** an evening of one session, **M** a night, **L** more. Each package 
 
 | | Package | Holds | Size | After |
 |---|---|---|---|---|
-| 1 | **The player** (Heddle) | Reads `.spellfx`; splits by moment with its timeline tracks; colours; move, scale, wind down; the order of answers; live reading as for layers; tests of the splitting and colouring that need no client | M | |
-| 2 | **The spell editor** (new mod) | The window and its command, the two elements, the text file type, the pack's folder as the namespace's home, a new spell with its six moments ready | M | 1 |
-| 3 | **The Cast panel** | The whole cast in the preview against a creature or a block, gem and wood pickers from the real items, the spell's sounds, what each moment draws beside its cap | M | 2 |
-| 4 | **The budget** | The cap of a moment and the cap over all, counting both kinds of effect; how many sprites one spell may have, set from the measured cost | S | 1 |
-| 5 | **Starting points** | One plain placeholder for each element and each delivery, to copy from; the page that shows the author how to make an effect | S | 3 |
-| 6 | **The assignment table** | The visualizer's page of spells, elements, effects and sounds, with what is missing | M | 1 |
-| 7 | **Photon 2.2.14** | It with LDLib2 2.2.52 and KilaGraph; mends precision far from the world's origin. Tested with the machines too, as Multiblocked2 stands on LDLib2 | S | any time before 5 |
+| 1 | **The player** (Heddle) | Reads `.spellfx`, brought up to date by Photon's own fixer where an older version wrote it; splits by moment, with the timeline's rules; colours; place, direction, far end, size, length; the refusals; the stand-in and the order of answers; live reading as for layers; tests of splitting and colouring that need no client | L | |
+| 2 | **Photon 2.2.14** | It with LDLib2 2.2.52 and KilaGraph; mends precision far from the world's origin. Tested with the machines too, as Multiblocked2 stands on LDLib2 | S | |
+| 3 | **The spell editor** (new mod) | The window and its command, the two elements, the text file type, the warnings, the pack's folder as the namespace's home, a new spell with its six moments ready, the mod's licence | M | 1, 2 |
+| 4 | **The Cast panel** | The whole cast in the preview against a creature or a block, gem and wood pickers from the real items, the spell's sounds, what each moment draws beside its cap | M | 3 |
+| 5 | **The budget** | The cap of a moment and the cap over all, counting both kinds of effect; how many sprites one spell may have, set from the measured cost | S | 1 |
+| 6 | **Starting points** | One plain placeholder for each element and each delivery, to copy from, and each element's plain stand-in; the page that shows the author how to make an effect | S | 4 |
+| 7 | **The assignment table** | The visualizer's page of spells, elements, effects, stand-ins and sounds, with what is missing | M | 1 |
 
-Packages 1 and 2 together let the author make a first real spell. Cantrip's open pull requests are untouched by all of them.
+**A first real spell needs packages 1 to 3 and Cantrip 0.14.0** (its pull request 331): the wind-up's moment, one effect name for a whole spell and the wood's colour come with that version. The table reads that name too. The order of answers fits what Cantrip's open pull requests ask Heddle for.
 
 ## Risks
 
-- **One maintainer.** Photon is one person's work, and a busy one. If it stops, spells fall back to layers and go on working, and our files are text that a tool can read.
+- **One maintainer.** Photon is one person's work, and a busy one. If it stops, spells play their stand-ins, and our files are text that a tool can read.
 - **The licence says three different things** ([the texts](../../reference/research/2026-12-25-photon-backbone.md)). The design holds under each. Only Photon's author can settle it; a question is drafted there and not sent.
 - **An update can break the editor.** It is a jar of its own, compiled against one Photon version and looked at with each update.
 - **Shader packs.** Reports of a red screen are open for several packs, not for Complementary, the pack's own. Every effect is looked at with it on, by day and by night.

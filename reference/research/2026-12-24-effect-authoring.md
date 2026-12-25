@@ -4,7 +4,7 @@ The question (the author's point 17): an effect authoring system that builds spe
 
 **Sure** means read in source, a licence file or official documentation. **Likely** and **unsure** are marked. Nothing was run in the game for this page.
 
-> **The choice on this page is replaced.** On 2026-12-25 the author chose way B: "Photon should be our effects backbone", with its editor extended for our use. The design is [Photon as the Effects Backbone](../../knowledge/technical/photon-effects.md), its evidence [the page of 2026-12-25](2026-12-25-photon-backbone.md). That page finds an answer to three things held against B here: files that are text, named colours, and the moments of a cast. The rest of this page still holds.
+> **The choice on this page is replaced.** On 2026-12-25 the author chose way B: "Photon should be our effects backbone", with its editor extended for our use. The design is [Photon as the Effects Backbone](../../knowledge/technical/photon-effects.md), its evidence [the page of 2026-12-25](2026-12-25-photon-backbone.md). The design proposes an answer, not yet run in a game, to three things held against B here: files that are text, named colours, and the moments of a cast. The rest of this page still holds.
 
 # What matters
 
