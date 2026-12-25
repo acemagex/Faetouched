@@ -39,6 +39,7 @@ Packs can define distinct sequences per ore or tier. The established two-tier re
   6. **Lit-web progressive `finish` (`0.11.0`):** On the final hammer blow, a light pulse travels along the web and breaks each vein block one by one in the order the light reaches it, running the yield per block. If the server stops or a chunk unloads mid-finish, remaining blocks stay intact and nothing is lost or double-paid.
 
 - **By ear (Stint `0.15.0`):** the same vein with its ideal places hidden. The player taps the rock and goes by its sound to set the spikes, then drives them evenly by their ring ([data-formats-veins-ear.md](data-formats-veins-ear.md)).
+- **One flaw, one blow (`stint:sound`, `0.18.0`):** a vein with no spikes, whose single flaw is found by tapping and struck once.
 
 Two older step types, `stint:beat` (timed-input streaks) and `stint:drive` (automatic staggered choreography), remain supported for alternate ore designs. `stint:recall` is [deprecated](data-formats-veins-core.md).
 

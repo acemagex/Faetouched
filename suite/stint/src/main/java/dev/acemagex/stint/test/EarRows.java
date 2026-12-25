@@ -77,7 +77,7 @@ final class EarRows {
     }
 
     /** The answers given to a target's taps since the last call. */
-    private static List<String> heard(final String key) {
+    static List<String> heard(final String key) {
         return drain(Sounding.TEST_HEARD, key);
     }
 
@@ -95,7 +95,7 @@ final class EarRows {
     private static int watchers;
 
     /** Null when a client who comes to look now is sent the open step with the allowed keys and no others, else what it was sent. */
-    private static String told(final ServerLevel level, final BlockPos at, final String allowed) {
+    static String told(final ServerLevel level, final BlockPos at, final String allowed) {
         // a new one each time: a watcher who has the chunk is not sent it again
         final String name = "ear_w" + ++watchers;
         final FakePlayer w = new FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name));
@@ -224,13 +224,13 @@ final class EarRows {
     // ---- ear-leave: no two veins' flaws alike, and what a vein hides outlasts its player and serves the next -----------
 
     /** Off beyond the reach a stint keeps its player in, and seen to be. */
-    private static boolean away(final FakePlayer p, final BlockPos at) {
+    static boolean away(final FakePlayer p, final BlockPos at) {
         p.moveTo(at.getX() + 1.5, at.getY(), at.getZ() - 14.0, 180F, 0F);
         CraftRows.ticks(p, 20);
         return !holds(p, at);
     }
 
-    private static boolean holds(final FakePlayer p, final BlockPos at) {
+    static boolean holds(final FakePlayer p, final BlockPos at) {
         return Stint.engine().file().at(p.serverLevel().dimension(), at).filter(r -> Stint.engine().sessions().holds(p, r)).isPresent();
     }
 

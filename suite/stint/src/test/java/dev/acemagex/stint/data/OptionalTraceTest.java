@@ -15,6 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
@@ -44,6 +47,7 @@ class OptionalTraceTest {
         return "{ \"id\": \"" + id + "\", \"type\": \"stint:hammer\", \"settings\": { \"props\": \"spikes\" } }";
     }
 
+    private static final String FLAW = "{ \"id\": \"flaw\", \"type\": \"stint:sound\" }";
     private static final String DRIVE = "{ \"id\": \"drive\", \"type\": \"stint:drive\", \"settings\": { \"props\": \"spikes\" } }";
 
     /** A step with more keys. */
@@ -98,10 +102,30 @@ class OptionalTraceTest {
     void norMayAnotherStepOfStintsThatTakesClicksBeOpenBesideIt() {
         refused("line", "hammer", trace("line"), hammer("hammer"));
         refused("line", "cut", trace("line"), line("cut", "stint:chisel", false));
+        refused("line", "flaw", trace("line"), FLAW);
         loads(trace("line"), plain("go", false), hammer("hammer"));
+        loads(trace("line"), plain("go", false), FLAW);
         // one that takes none may
         loads(trace("line"), DRIVE);
         loads(DRIVE.replace("\"stint:drive\"", "\"stint:drive\", \"optional\": true"), trace("line"), plain("go", false));
+    }
+
+    /** A step type of Stint's that is added later must say here whether it takes clicks, or an optional trace could stand beside it. */
+    @Test
+    void everyStepOfStintsOwnIsKnownToTakeClicksOrNone() throws Exception {
+        final String source = Files.readString(Path.of(System.getProperty("stint.sources"), "dev/acemagex/stint/Stint.java"));
+        final Matcher m = Pattern.compile("e\\.stepType\\((?:[\\w.]*\\.)?(\\w+)\\.ID,").matcher(source);
+        final Set<String> clicked = new TreeSet<>();
+        final Set<String> others = new TreeSet<>();
+        int read = 0;
+        while (m.find()) {
+            read++;
+            final ResourceLocation id = (ResourceLocation) Class.forName("dev.acemagex.stint." + (m.group(1).startsWith("Test") ? "test." : "step.") + m.group(1)).getField("ID").get(null);
+            (Readers.CLICKED.contains(id) ? clicked : others).add(m.group(1));
+        }
+        assertEquals(source.split("stepType\\(", -1).length - 1, read, "a step registered in another way of writing, which this test does not see");
+        assertEquals(Set.of("Mark", "Drive", "TestOpen"), others, "steps that take no click");
+        assertEquals(Readers.CLICKED.size(), clicked.size(), "a step in the list that Stint does not register: " + clicked);
     }
 
     @Test

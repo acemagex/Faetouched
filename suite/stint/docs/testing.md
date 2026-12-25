@@ -18,7 +18,7 @@ Stint is verified across JUnit tests, dedicated mechanic mutants, schema/typing 
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :stint:test` or `node tools/suite.js check`. Fifty-seven test classes verify:
+Run with `./suite/gradlew -p suite :stint:test` or `node tools/suite.js check`. Fifty-nine test classes verify:
 
 - **Core library & persistence:** Target/sequence readers (`StintLoaderTest`: a file that is not JSON is refused by name), builder's floor validation, `stint_records.dat` serialization & forward-version freeze, sync summary size caps (`≤ 8 KiB`), world clock deadlines, input draw/return, held-zone failure rules, and live-session `ActBucketsTest`.
 - **Vein mechanics:** `BeatAndDriveTest`, `RecallTest`, `SetPropsTest`, `ChiselTest` (click radius, progressive spread, cut grain), `ClockTest`, `FinishReadTest` (lit-web block-by-block completion), sphere layout & web wrapping.

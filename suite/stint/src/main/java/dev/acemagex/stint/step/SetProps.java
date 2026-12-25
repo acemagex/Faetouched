@@ -115,7 +115,7 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
             return new State(count, set - 1, ideals, places, acc, each ? Math.min(MAX_COUNT, spare + 1) : spare);
         }
 
-        private static final Codec<Anchor.Face> FACE = Anchor.CODEC.comapFlatMap(
+        static final Codec<Anchor.Face> FACE = Anchor.CODEC.comapFlatMap(
                 a -> a instanceof Anchor.Face f ? DataResult.success(f) : DataResult.error(() -> "an ideal place is a face point"), f -> f);
         static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, MAX_COUNT).fieldOf("count").forGetter(State::count),
@@ -247,7 +247,7 @@ public final class SetProps implements StepType<SetProps.Settings, SetProps.Stat
         final Settings s = ctx.settings();
         final State st = ctx.state();
         if (a.act().tap()) {
-            if (s.sounding().isPresent()) Sounding.tap(ctx, a.act());
+            s.sounding().ifPresent(o -> Sounding.tap(ctx, o, s.grid(), st.ideals(), st.taken(), a.act()));
             return;
         }
         final List<PropLine> set = ctx.props(ctx.step());
