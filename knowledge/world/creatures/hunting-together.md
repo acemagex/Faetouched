@@ -3,7 +3,7 @@ title: "Hunting Together: Packs, Turns & the Hound"
 summary: How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 kind: spec
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 date: 2026-12-24
 depends_on:
   - knowledge/world/creatures/leshy-design.md
@@ -77,7 +77,7 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Bark | whoever feints, as it snaps | no bite |
 | Whine | all | the leader is dead |
 
-**Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
+**Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that hunt the same player within 48 blocks of it scatter too, though they had lost it or not caught up with it yet. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
 
 ## In Data
 

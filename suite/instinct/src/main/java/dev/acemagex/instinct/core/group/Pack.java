@@ -132,6 +132,14 @@ public final class Pack {
             if (members.size() == 1 && !disorder) partless(members.values().iterator().next()); // what it did beside the others is over
             return;
         }
+        fall();
+    }
+
+    /** It falls into disorder, for good: its leader died, or one that it hunted beside. */
+    public void fall() {
+        if (disorder) return; // it does not scatter anew
+        leader = null;
+        leaderHealth = 1;
         disorder = true;
         lost = now;
         due.clear();

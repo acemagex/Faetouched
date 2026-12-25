@@ -111,6 +111,7 @@ final class Rows {
         rows.put("pack-still", this::packStill);
         rows.put("way-asked", this::wayAsked);
         rows.put("pack-lost", this::packLost);
+        rows.put("pack-beside", this::packBeside);
         rows.put("pack-alone", this::packAlone);
         rows.put("pack-meet", this::packMeet);
         rows.put("pack-many", this::packMany);
@@ -1604,6 +1605,35 @@ final class Rows {
             check(after.get(0) > died[0] + 55, () -> "one bites while they scatter: it died at " + died[0] + ", blows at " + h.blows);
             for (int i = 1; i < after.size(); i++) if (after.get(i) - after.get(i - 1) < 38) throw new Failed("they strike together with no leader: " + h.blows);
         });
+    }
+
+    /** A leader dies while others hunt beside it, too far off to be its own: they fall apart as its own would. */
+    private void packBeside(final Script s) {
+        final Hunt h = new Hunt(s.plot);
+        final int[] died = new int[1];
+        s.run(() -> {
+            s.plot.yard(LONG - 1);
+            h.p = s.plot.join("hunted by two", 28);
+        }).after(SPARED, () -> {
+            STRUCK.clear();
+            h.bear = s.plot.put(EntityType.POLAR_BEAR, 6); // it stands: 16 blocks from them at the least, and 14 is near enough to be its own
+            for (int i = 0; i < 2; i++) h.ocelots.add(s.plot.put(EntityType.OCELOT, s.plot.at(25).add(0, 0, 4 * i - 2), m -> { }));
+        }).when("a first blow", 400, () -> {
+            h.watch();
+            return !h.blows.isEmpty() && state(h.bear).startsWith("hunt");
+        }, () -> {
+            for (final Mob o : h.ocelots) check(!h.bear.getStringUUID().equals(h.says(o, "leader")) && h.says(o, "size").equals(2.0), () -> "they are the bear's, so this row shows nothing: " + s.plot.say());
+            h.bear.kill();
+            died[0] = h.now;
+        }).after(4, () -> {
+            for (final Mob o : h.ocelots) {
+                check((Double) h.says(o, "lost") < 10, () -> "it does not know that the one it hunted beside is dead: " + s.plot.say());
+                check(h.says(o, "part").equals("scatter") || state(o).equals("bite"), () -> "it does not scatter: " + s.plot.say());
+            }
+        }).when("them to have scattered", 70, () -> {
+            h.watch();
+            return h.now >= died[0] + 50;
+        }, () -> check(h.blows.stream().noneMatch(b -> b > died[0] + 14), () -> "one bites while they scatter: it died at " + died[0] + ", blows at " + h.blows));
     }
 
     /** One alone hunts and bites; it follows a leader that comes, and no more once it is far from it. */
