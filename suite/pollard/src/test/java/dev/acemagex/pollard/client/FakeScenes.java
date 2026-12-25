@@ -15,6 +15,7 @@ import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.client.BodyHandle;
 import dev.acemagex.heddle.api.client.RibbonHandle;
 import dev.acemagex.heddle.api.client.SceneHandle;
+import dev.acemagex.heddle.api.client.SceneLook;
 import dev.acemagex.heddle.api.client.Scenes;
 import dev.acemagex.heddle.api.client.TextSize;
 import java.util.HashMap;
@@ -82,6 +83,12 @@ final class FakeScenes implements Scenes {
         final Shown s = new Shown(scene);
         shown.put(scene.target(), s);
         return s;
+    }
+
+    /** Heddle 0.27: a scene drawn in another way. No view of Pollard's asks for one. */
+    @Override
+    public SceneHandle put(final ResourceLocation id, final Scene scene, final SceneLook look) {
+        throw new UnsupportedOperationException();
     }
 
     @Override
