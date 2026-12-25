@@ -22,11 +22,12 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
   var SmPiece = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(SmLocation.parse('stint:workpiece'))
   var SM_BEGUN = {}                             // a player's UUID, the tick they last used the tool on a log
 
-  function smTell(player, word) { player.displayClientMessage(Text.translate('message.faetouched.staff_making.' + word), true) }
+  // Each function here is a var on purpose: KubeJS's Rhino never defines one that is declared inside an if block.
+  var smTell = function (player, word) { player.displayClientMessage(Text.translate('message.faetouched.staff_making.' + word), true) }
 
   // Why no stave can stand here, or null: all of it asked before the log is touched. Two staves side by side are one piece to Stint,
   // too large for its work, so a second one cannot be begun beside the first.
-  function smInTheWay(player, level, pos) {
+  var smInTheWay = function (player, level, pos) {
     var top = pos.above()
     if (!level.getBlockState(top).canBeReplaced()) return 'no_room'
     var whole = SmPiece.defaultBlockState()
@@ -38,7 +39,7 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
 
   // The log goes as the player's own break of it would, so what may not be broken stays; then the stave stands in its place, holding
   // the log. Should Stint still refuse, the log is set back.
-  function smBegin(player, level, pos) {
+  var smBegin = function (player, level, pos) {
     var state = level.getBlockState(pos)
     var why = smInTheWay(player, level, pos)
     if (why != null) { smTell(player, why); return }
@@ -64,7 +65,7 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
   }
 
   // The game goes on to the off hand after a click the client saw no use for: what it holds is not used in the same moment.
-  function smJustBegan(player) {
+  var smJustBegan = function (player) {
     var at = SM_BEGUN[String(player.getStringUuid())]
     return at != null && Math.abs(Number(player.level.getTime()) - at) <= 1
   }

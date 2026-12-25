@@ -1,0 +1,44 @@
+# What sessions waiting in the queue do to the game: new land, then the same land again, with that load on and off by turns.
+# Start it through the load maker, which waits for the marker this scene sets; <work>/client is the game's folder:
+#   node pollers.js 25 25 --when <work>/client/perf.marker -- node run.js <label> scenes/crowd.txt --world base --minutes 14
+# Read it with alternate.js. About 11 minutes. The first half second of a block is left out there; the load needs that to start.
+marker off
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+forward on
+sprint on
+repeat 6
+marker off
+measure new-alone 10
+marker on
+measure new-crowd 10
+measure new-crowd 10
+marker off
+measure new-alone 10
+end
+forward off
+sprint off
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 5
+forward on
+sprint on
+repeat 4
+marker off
+measure made-alone 10
+marker on
+measure made-crowd 10
+measure made-crowd 10
+marker off
+measure made-alone 10
+end
+forward off
+sprint off
+marker off
+quit

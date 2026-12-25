@@ -595,6 +595,12 @@ function worldFaults(opts, deps) {
   }
 }
 
+// The console's last lines after a row failed: another machine's log is all that is left of its run.
+function showConsole(file, lines = 40) {
+  if (!file || !fs.existsSync(file)) return;
+  console.log(`world-faults: the last lines of ${path.basename(file)}:`);
+  for (const l of fs.readFileSync(file, 'utf8').trimEnd().split(/\r?\n/).slice(-lines)) console.log(`  | ${l.slice(0, 400)}`);
+}
 function runFaults(opts, deps, folders) {
   const suiteDir = path.join(deps.ROOT, 'suite');
   const ids = deps.SUITE_MODS.map((m) => m.id);
@@ -675,9 +681,14 @@ function runFaults(opts, deps, folders) {
       const clean = run({ commands: name }, `${id}: the clean tree's rows (testing/${name})`, null);
       if (!clean.built || !clean.line || !/all \d+ finished/.test(clean.line) || clean.exit !== 0) {
         if (clean.stdout) process.stdout.write(clean.stdout);
+        showConsole(clean.log);
         throw Object.assign(new Error(`${id}: the clean tree's rows in testing/${name} do not all pass (${clean.built ? `${clean.line || 'no commands line'}, exit ${clean.exit}` : `the build failed: ${clean.why}`}): fix them before proving faults`), { exit: 1 });
       }
       console.log(`world-faults: ${id}: the clean tree's rows pass (testing/${name})`);
+    }
+    if (opts.rowsOnly) {
+      console.log(`world-faults: ${id}: rows only, no fault planted`);
+      continue;
     }
     for (const test of [...new Set(testFaults.map((f) => f.test))]) {
       const clean = run({ test }, `${id}: the clean tree's test-world test ${test}`, null);
@@ -716,6 +727,7 @@ function runFaults(opts, deps, folders) {
     }
   }
   const bad = results.filter((r) => !r.bites);
+  if (opts.rowsOnly) return results;
   if (!results.length) console.log('world-faults: no faults to run');
   else if (bad.length) throw Object.assign(new Error(`${bad.length} of ${results.length} world fault(s) did not bite at their row`), { exit: 1, results });
   else console.log(`world-faults: OK, each of the ${results.length} fault(s) was caught by its own row`);
