@@ -308,7 +308,7 @@ Tendon, which fits creatures' legs to the ground and folds their arms out of the
 
 ## Find out why the game stuttered
 
-Snag, the hitch recorder. It isn't in the game yet.
+Snag, the hitch recorder.
 
 | Command | What it does | Needs |
 |---|---|---|

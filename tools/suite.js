@@ -207,9 +207,9 @@ const SUITE_MODS = [
           'infrastructure/gui', 'content/schematics/client', 'content/contraptions/render', 'compat/jei'].map(p => `com/simibubi/create/${p}/`),
         ...['render', 'gui', 'client', 'impl/client', 'outliner', 'ghostblock', 'config/ui'].map(p => `net/createmod/catnip/${p}/`)] } },
     notInstalled: 'being built: no gas of the pack is in c:gaseous yet' },
-  // Snag: standalone, the hitch recorder. Client only, no mixins; held out of the game until the author wants it. Its Cycles
+  // Snag: standalone, the hitch recorder. Client only, no mixins. Its Cycles
   // asks Windows through LWJGL how long a thread ran: Java's own figure comes in steps of 16 ms.
-  { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, lwjgl: ['dev/acemagex/snag/look/Cycles'], compileAgainst: [], notInstalled: 'the author decides when it goes into the game' },
+  { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, lwjgl: ['dev/acemagex/snag/look/Cycles'], compileAgainst: [] },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
