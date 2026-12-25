@@ -26,12 +26,14 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobSplitEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 
 /**
@@ -62,6 +64,9 @@ final class GameHits {
         // A summon is a spell, not a herd: it drops nothing.
         bus.addListener(LivingDropsEvent.class, e -> { if (e.getEntity().hasData(CantripEntities.SUMMON.get())) e.setCanceled(true); });
         bus.addListener(LivingExperienceDropEvent.class, e -> { if (e.getEntity().hasData(CantripEntities.SUMMON.get())) e.setCanceled(true); });
+        // Nor does it leave a wild creature behind: what it turned or split into would bear no mark of ours, and stay for good.
+        bus.addListener(LivingConversionEvent.Pre.class, e -> { if (e.getEntity().hasData(CantripEntities.SUMMON.get())) e.setCanceled(true); });
+        bus.addListener(MobSplitEvent.class, e -> { if (e.getParent().hasData(CantripEntities.SUMMON.get())) e.setCanceled(true); });
     }
 
     private Optional<World> at(final LivingEntity e) {

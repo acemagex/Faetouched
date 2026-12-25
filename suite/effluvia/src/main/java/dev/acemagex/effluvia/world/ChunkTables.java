@@ -34,7 +34,8 @@ public final class ChunkTables {
      * attachment away while C2ME writes the chunk on another thread would break that write.
      */
     public static void write(final LevelChunk chunk, final GasTable table) {
-        if (table.isEmpty() && !chunk.hasData(GAS)) {
+        // A cloud at rest is looked at now and then and waits no longer than that tick: no reason to save its chunk again.
+        if (table.equals(read(chunk))) {
             return;
         }
         chunk.setData(GAS, table);

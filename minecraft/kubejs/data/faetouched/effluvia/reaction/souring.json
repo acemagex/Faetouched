@@ -14,5 +14,9 @@
     "layers": 1,
     "at": "partner",
     "when_full": "flip"
+  },
+  "rig": {
+    "gas": "faetouched:bog_miasma",
+    "layers": 1
   }
 }

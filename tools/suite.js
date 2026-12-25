@@ -168,9 +168,10 @@ const SUITE_MODS = [
   { id: 'lode', name: 'Lode', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Tendon (B-214): standalone, so it requires no suite mod; GeckoLib through a client hook, as Heddle's.
   { id: 'tendon', name: 'Tendon', standalone: true, requires: [], optional: { geckolib: ['software/bernie/geckolib/'] }, compileAgainst: ['geckolib'] },
-  // Effluvia: an empty shell (tools/suite-new.js), held out of the game until it has content. Qualia, for the qualities
+  // Effluvia: being built, held out of the game until the pack's live gases switch over to it. Qualia, for the qualities
   // of its gases, is optional: it runs without it (2026-12-23).
-  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'] }, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // KubeJS too: its plugin gives server scripts the object Effluvia.
+  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'], notInstalled: 'being built: not in use until the live gases switch over' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: being built, held out of the game until it has a block to work at.
@@ -187,8 +188,8 @@ const SUITE_MODS = [
     requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
     notInstalled: 'being built: only a command fells a tree yet' },
-  // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Nock (CR-19a, 0.1.0: the tillering stick). Held out of the game until its first pass is written for the author.
+  { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its tillering stick first' },
   // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
   // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but

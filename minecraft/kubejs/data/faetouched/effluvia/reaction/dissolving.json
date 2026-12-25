@@ -8,5 +8,8 @@
     }
   ],
   "chance": 0.2,
-  "consume": 1
+  "consume": 1,
+  "rig": {
+    "fluid": "minecraft:water"
+  }
 }
