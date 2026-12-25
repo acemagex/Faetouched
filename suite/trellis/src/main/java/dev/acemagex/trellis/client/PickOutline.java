@@ -45,6 +45,9 @@ final class PickOutline {
     private FaceOutlineHandle plot;
     private BlockPos aimed;
     private long lookedAt;
+    /** What the plot's outline shows now. */
+    private Set<BlockFace> faces = Set.of();
+    private boolean may;
     private String said = "";
 
     static void register() {
@@ -100,13 +103,15 @@ final class PickOutline {
         final String why = GardeningTool.stakeProblem(level, from, at);
         final int w = Math.abs(from.getX() - at.getX()) + 1;
         final int d = Math.abs(from.getZ() - at.getZ()) + 1;
-        if (plot != null) plot.remove();
-        plot = null;
+        final Set<BlockFace> now = new HashSet<>();
         // a rectangle past the largest plot is not looked over: only its reason is given
-        if (GardeningTool.withinSize(w, d)) {
-            final Set<BlockFace> faces = new HashSet<>();
-            for (final BlockPos g : GardeningTool.grounds(level, from, at)) faces.add(new BlockFace(g, Direction.UP));
-            plot = HeddleClientApi.outlines().showFaces(new FaceOutline(faces, why == null ? MAY : NOT, OutlineWidth.MEDIUM, true, false));
+        if (GardeningTool.withinSize(w, d)) for (final BlockPos g : GardeningTool.grounds(level, from, at)) now.add(new BlockFace(g, Direction.UP));
+        // the same ground looked at again keeps its outline
+        if (plot == null || !plot.shown() || may != (why == null) || !faces.equals(now)) {
+            if (plot != null) plot.remove();
+            faces = now;
+            may = why == null;
+            plot = now.isEmpty() ? null : HeddleClientApi.outlines().showFaces(new FaceOutline(now, may ? MAY : NOT, OutlineWidth.MEDIUM, true, false));
         }
         final String say = w + " " + d + " " + why;
         if (say.equals(said)) return;

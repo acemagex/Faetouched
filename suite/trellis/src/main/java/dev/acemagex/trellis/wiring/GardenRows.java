@@ -61,6 +61,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -109,6 +110,7 @@ final class GardenRows {
     private static final List<String> QUICK = ids("trellis_test_quick", "ash", "bell", "clover", "dill");
     private static final String ELDER = "trellis_test_quick:elder";
     private static final String NIBBLER = "trellis_test:nibbler";
+    private static final String GRUBLING = "trellis_test:grubling";
 
     private GardenRows() {
     }
@@ -492,6 +494,10 @@ final class GardenRows {
             case "garden-changed" -> changed(s, plot(s, level, 12, 12), plot(s, level, 12, 12), plot(s, level, 12, 12));
             case "garden-finished" -> finished(s, plot(s, level, 12, 12), plot(s, level, 12, 12));
             case "garden-pests" -> pests(s, plot(s, level, 14, 14));
+            case "garden-unseen" -> unseen(s, plot(s, level, 12, 12));
+            case "garden-caught" -> caught(s, plot(s, level, 12, 12));
+            case "garden-pace" -> pace(s, plot(s, level, 14, 14));
+            case "garden-dug" -> dug(s, plot(s, level, 12, 12));
             case "garden-nodata" -> nodata(s, plot(s, level, 12, 12));
             default -> false;
         };
@@ -785,8 +791,8 @@ final class GardenRows {
             check(gone < 0.1, () -> "with nobody there its pest walked " + gone + " blocks");
             click(plot, b, Mode.FIST, new Tile(0, 0));
             check(plot.board().holds(b), () -> "a second gardener could not take it up");
-        }).after(40, () -> {
-            check(plot.session().now() >= at[0] + 35, () -> "taken up again it ticked " + (plot.session().now() - at[0]) + " times in 40");
+        }).after(60, () -> {   // longer than a pest may stand before it looks for a way again
+            check(plot.session().now() >= at[0] + 55, () -> "taken up again it ticked " + (plot.session().now() - at[0]) + " times in 60");
             final double gone = plot.pests().get(0).position().distanceTo(stood[0]);
             check(gone > 0.7, () -> "taken up again its pest walked " + gone + " blocks");
             plot.agrees();
@@ -892,26 +898,37 @@ final class GardenRows {
         }).after(20, () -> {
             check(plot.find().isPresent(), () -> "a punch lost the garden");
             plot.agrees();
+            plot.next(g -> g.testPutPlant(new Tile(5, 5), QUICK.get(0)));
+        }).after(5, () -> {
+            check(plot.level.getBlockState(plot.origin.offset(5, 1, 5)).getBlock() instanceof TileBlocks.Plant, () -> "no plant stands on the tile that is changed");
             plot.level.setBlock(plot.origin.offset(5, 0, 5), Blocks.STONE.defaultBlockState(), 3);
         }).when("the garden to be lost", 100, () -> plot.find().isEmpty(), () -> { }).after(GONE, () -> {
             plot.over();
             check(plot.end().startsWith("FAILED stint.zone.disturbed"), () -> "it ended as " + plot.end());
             check(plot.level.getBlockState(plot.origin.offset(5, 0, 5)).is(Blocks.STONE), () -> "the block that was changed was changed again");
+            check(plot.level.getBlockState(plot.origin.offset(5, 1, 5)).isAir(), () -> "the plant whose soil was taken hangs in the air");
             check(HeddleApi.activities().list(a).isEmpty(), () -> "its gardener's session still runs");
             check(QUICK.stream().allMatch(q -> seeds(a, q) == 0), () -> "seeds came back");
             // and what nobody holds breaks like any block
             a.gameMode.destroyBlock(plot.origin.offset(2, 0, 2));
             check(plot.level.getBlockState(plot.origin.offset(2, 0, 2)).isAir(), () -> "a tile of a garden that is over does not break");
-            // another, changed while nobody watched it: its end is heard with no loading before it
+            // another, changed while nobody watched it: its end is heard with no loading before it, and long after the change,
+            // so nothing but the garden's own end takes the plant that stood there
             a.moveTo(away.origin.getX() - 1.5, Y + 1, away.origin.getZ() - 1.5);
             begun(away, a, QUICK);
             stocked(away);
-        }).after(10, () -> {
+        }).after(10, () -> away.next(g -> {
+            g.testPutPlant(new Tile(5, 5), QUICK.get(0));
+            // an obstacle cleared beside it would make the plant fall by itself
+            for (final Tile t : List.of(new Tile(4, 5), new Tile(6, 5), new Tile(5, 4), new Tile(5, 6))) g.testEmpty(t);
+        })).after(5, () -> {
             restart(away);
             away.level.setBlock(away.origin.offset(5, 0, 5), Blocks.STONE.defaultBlockState(), 2);
+            check(away.level.getBlockState(away.origin.offset(5, 1, 5)).getBlock() instanceof TileBlocks.Plant, () -> "no plant stands on the tile that is changed unseen");
         }).when("the second garden to be lost", 100, () -> away.find().isEmpty(), () -> { }).after(GONE, () -> {
             away.over();
             check(away.end().equals("FAILED stint.zone.changed_while_down"), () -> "the second ended as " + away.end());
+            check(away.level.getBlockState(away.origin.offset(5, 1, 5)).isAir(), () -> "the plant whose soil was taken unseen hangs in the air");
             // and one taken from under its tiles by an operator: they stay held, and break by hand
             a.moveTo(pruned.origin.getX() - 1.5, Y + 1, pruned.origin.getZ() - 1.5);
             leave(a);
@@ -1015,6 +1032,101 @@ final class GardenRows {
 
     private static void punch(final PestEntity e, final ServerPlayer by) {
         e.hurt(by.damageSources().playerAttack(by), 1);
+    }
+
+    /** Under the ground a burrower takes no click, on the server and on a client, which has no garden to ask: what is sent to it must say so. */
+    private static boolean unseen(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_unseen");
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            plot.next(g -> g.testAddPest(GRUBLING, 3, 3));
+        }).after(5, () -> {
+            check(plot.session().pests().iterator().next().under(), () -> "it did not begin under the ground");
+            check(!plot.pests().get(0).isPickable(), () -> "the server lets a click hit it under the ground");
+            check(!asSent(plot).isPickable(), () -> "a client lets a click hit it under the ground");
+            plot.next(g -> g.testPutPlant(new Tile(4, 3), QUICK.get(0)));
+        }).when("it to come up beside a plant", 100, () -> !plot.session().pests().iterator().next().under(), () -> { }).after(2, () -> {
+            check(plot.pests().get(0).isPickable(), () -> "the server lets no click hit it as it eats");
+            check(asSent(plot).isPickable(), () -> "a client lets no click hit it as it eats");
+        });
+        return true;
+    }
+
+    /** The plot's one pest as a client has it: made anew from what is sent of it, and bound to no garden. */
+    private static PestEntity asSent(final Plot plot) {
+        final PestEntity e = plot.pests().get(0);
+        final PestEntity seen = (PestEntity) java.util.Objects.requireNonNull(e.getType().create(plot.level));
+        final var sent = e.getEntityData().getNonDefaultValues();
+        if (sent != null) seen.getEntityData().assignValues(sent);
+        return seen;
+    }
+
+    /** Nobody leads a pest away, and no boat takes it up. */
+    private static boolean caught(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_caught");
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            plot.next(g -> g.testAddPest(NIBBLER, 3, 3));
+        }).after(5, () -> {
+            final PestEntity e = plot.pests().get(0);
+            a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LEAD));
+            e.interact(a, InteractionHand.MAIN_HAND);
+            check(!e.isLeashed(), () -> "a lead holds it");
+            check(a.getMainHandItem().getCount() == 1, () -> "the lead is gone");
+            final Boat boat = new Boat(plot.level, e.getX(), e.getY(), e.getZ());
+            plot.level.addFreshEntity(boat);
+            s.cleanup.add(boat::discard);
+        }).after(20, () -> check(!plot.pests().get(0).isPassenger(), () -> "a boat took it up"));
+        return true;
+    }
+
+    /**
+     * A pest looks about once a second: more often is paths found for nothing, less often is a pest that seems asleep.
+     * Counted by the ways it sets out on, not by what it reports; and played before the rows that need a pest in time.
+     */
+    private static boolean pace(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_pace");
+        final int[] before = new int[1];
+        s.run(() -> {
+            begun(plot, a, QUICK);
+            plot.next(g -> {
+                g.testPutPlant(new Tile(12, 12), QUICK.get(0));
+                g.testAddPest(NIBBLER, 1, 1);
+            });
+        }).after(40, () -> before[0] = PestEntity.pathsStarted()).after(100, () -> {
+            final int looks = PestEntity.pathsStarted() - before[0];
+            check(looks >= 4 && looks <= 6, () -> "it looked about " + looks + " times in 100 ticks, not 5");
+        });
+        return true;
+    }
+
+    /** What grew in a garden stands on its ground afterwards: dug away below, a plant falls with what it leaves, and grass goes. */
+    private static boolean dug(final Script s, final Plot plot) {
+        final BlockPos grown = plot.at(new Tile(3, 3));
+        final BlockPos grass = plot.at(new Tile(6, 3));
+        final BlockPos left = plot.at(new Tile(9, 3));
+        final BlockPos held = plot.at(new Tile(3, 7));
+        s.run(() -> {
+            for (final BlockPos p : List.of(grown, grass, left, held)) {
+                plot.level.setBlockAndUpdate(p, TrellisRegistry.SOIL.get().defaultBlockState().setValue(TileBlocks.HELD, p == held));
+                plot.level.setBlockAndUpdate(p.above(), p == grass ? TrellisRegistry.GRASS.get().defaultBlockState()
+                        : TrellisRegistry.PLANT.get().defaultBlockState().setValue(TileBlocks.STAGE, 3).setValue(TileBlocks.HELD, p == held));
+                if (plot.level.getBlockEntity(p.above()) instanceof TileEntity e) e.id(QUICK.get(0));
+            }
+            // beside the one that stays, a block that changes: nothing to it
+            plot.level.setBlockAndUpdate(left.above().east(), Blocks.STONE.defaultBlockState());
+            for (final BlockPos p : List.of(grown, grass, held)) plot.level.destroyBlock(p, false);
+        }).after(5, () -> {
+            check(plot.level.getBlockState(grown.above()).isAir(), () -> "the plant hangs in the air");
+            check(plot.level.getBlockState(grass.above()).isAir(), () -> "the grass hangs in the air");
+            check(plot.level.getBlockState(left.above()).getBlock() instanceof TileBlocks.Plant, () -> "a plant on its own soil fell");
+            check(plot.level.getBlockState(held.above()).getBlock() instanceof TileBlocks.Plant, () -> "a plant in play fell by itself: that is the garden's to say");
+            final int seeds = plot.level.getEntitiesOfClass(ItemEntity.class, new AABB(grown).inflate(2)).stream().map(ItemEntity::getItem)
+                    .filter(i -> QUICK.get(0).equals(SeedItem.species(i))).mapToInt(ItemStack::getCount).sum();
+            check(seeds == 2, () -> "the plant that fell left " + seeds + " seed(s), not 2");
+            plot.level.getEntitiesOfClass(ItemEntity.class, new AABB(grown).inflate(8)).forEach(Entity::discard);
+        });
+        return true;
     }
 
     /** The garden's seeds gone from the data: it stands still, comes back with them, and otherwise is lost in good order. */

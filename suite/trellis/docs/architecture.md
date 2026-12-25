@@ -3,13 +3,13 @@ title: "Trellis Architecture & Stint Wiring"
 summary: "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/trellis/src/main/java/dev/acemagex/trellis/**
 ---
 # Trellis Architecture & Stint Integration
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.2`) is the first system mod depending on both **Heddle** (`[0.18.1,)`) and **Stint** (`[0.9,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
 
 ## Layered Architecture
 
@@ -72,6 +72,7 @@ A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about
 | **0.4.0** | Tiles that look different: soil, rock, grass and obstacle states, plants and weeds by species, placeholder models | **Built** |
 | **0.5.0** | HUD row, staking outline, pests by type, short effects and sounds | **Built** |
 | **0.5.1** | Fixes from a bug hunt: every species a win grows is unlocked, data limits, shown mana pays | **Built** |
+| **0.5.2** | the bug hunt's suspects mended, and no view or tile state made anew each tick for a quiet garden | **Built** |
 | **11** | The pack's garden data with unique crossbreeds per tier, checked by `PackDataTest` | **Built** as a placeholder roster; its names and looks are the author's |
 | **12** | Author play stop (4-plot feel check: T1 solo, T5 co-op, T9 two-round, T5 un-scythed) | Pending |
 

@@ -1,15 +1,15 @@
 ---
 title: "Trellis Documentation"
-summary: "Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod."
+summary: "Canonical standalone technical documentation for Trellis (0.5.2), the Stint-based live-session gardening mod."
 kind: router
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/trellis/gradle.properties
   - suite/trellis/src/main/java/dev/acemagex/trellis/**
 ---
 
-# Trellis (`0.5.1`)
+# Trellis (`0.5.2`)
 
 Standalone NeoForge 1.21.1 gardening mod (`trellis`, `dev.acemagex.trellis`, requires Heddle `>= 0.18.1` and Stint `>= 0.9.0`, MIT). Runs timed multi-round crossbreeding plots on staked real blocks with shared party tools, mana, pests, weeds, and permanent species unlocks.
 

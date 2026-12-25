@@ -3,7 +3,7 @@ title: "Trellis Gardening Gameplay Rules"
 summary: "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**
 depends_on:
@@ -11,7 +11,7 @@ depends_on:
 ---
 # Trellis Gameplay Rules & Mechanics
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.5.2`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
 
 ## Staking, Board Layers & Edge Rules
 
@@ -84,7 +84,8 @@ One item (`trellis:gardening_tool`) performs every action via modes switched wit
 ## Pests & Weeds
 
 - **Pests (`trellis:walking_pest`, `flying_pest`, `burrowing_pest`):** Spawn on edge tiles every `pest_interval` seconds up to `pest_cap`.
-  - Patterns: plain walking, `flee` (avoids players within `3` blocks), `swarm` (stays within `2` blocks of group mean and targets plant nearest the swarm), and burrowing (untargetable underground until surfacing beside a plant).
+  - Patterns: plain walking, `flee` (avoids players within `3` blocks), `swarm` (stays within `2` blocks of group mean and targets plant nearest the swarm), and burrowing (untargetable underground until surfacing beside a plant: a click goes through it to the tile).
+  - A pest looks about once a second (20 game ticks), and only then finds a path. No lead holds it, and no boat or cart takes it up.
   - Eating destroys a plant after `8 × hardiness / strength` simulation seconds (hits do not reset progress).
   - **Damage filter:** Damaged **only by a plot holder's `trellis:gardening_tool` in Fist mode** (no vanilla attack cooldown; immune to swords, arrows, fire, lava, TNT, other mobs, and modded AoE; `/kill` and void still remove). Peaceful-safe (not `Monster`), no drops/XP, no chunk persistence (recreated from checkpoint on chunk load, frozen when unheld).
 - **Weeds:** Spawn on any empty tile (edge included) every `weed_interval` seconds per `100` board tiles (capped at `196` tiles so giant boards stay playable), spread to random empty cardinal neighbours every `fertility` seconds, take `health` scythe hits, and drain `damage/s` extra water from cardinally adjacent plants.
@@ -92,6 +93,6 @@ One item (`trellis:gardening_tool`) performs every action via modes switched wit
 ## Ending, Failing, Aftermath & Species Unlocks
 
 - **Two failure conditions only:** Tier world-clock timer expires, or the held zone is disturbed (C12: block changes against expected tiles, or caused changes in air above; mobs walking across do not fail it). Stints cannot be abandoned.
-- **Plot aftermath (win or fail):** All weeds and pests vanish. Every Trellis block switches to `held = false`: rocks/obstacles become breakable decoration, plants (including bred crossbreeds) become ordinary farmable crops, and soil remains reusable (`#trellis:plot_ground`).
+- **Plot aftermath (win or fail):** All weeds and pests vanish. Every Trellis block switches to `held = false`: rocks/obstacles become breakable decoration, plants (including bred crossbreeds) become ordinary farmable crops, and soil remains reusable (`#trellis:plot_ground`). A plant or grass whose ground is dug away falls as if broken by hand; one still `held` stays until its garden ends, and goes then if its ground is gone. A plant that was pollinating, and a weed's tile, get their soil back.
 - **Harvest by hand:** an old garden's plant grows on by random ticks. Broken before stage `3` it gives one seed of its species; at stage `3`, two seeds and one of the item its species' `produce` names, if any. A plant that is still `held` gives nothing.
 - **Unlocks (win only):** Every holder present at the win unlocks every species bred and defended during that session in Heddle `PlayerData` (persisted across death), allowing them to bring those seeds to future plots.
