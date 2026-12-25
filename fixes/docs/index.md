@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.25.0): 14 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.25.0): 16 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked."
 kind: router
 status: active
 updated: 2026-12-24
@@ -20,9 +20,10 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | Doc | Kind | Scope |
 |---|---|---|
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
-| [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime/UI/startup patches (Caelus, Registrate, the lock and check for Create's items, EMI, AttributeSetter, Citadel, Zombie Awareness, Common Network, Mixin signature repair) |
-| [item-losses.md](item-losses.md) | reference | Mods that delete players' items: Biomes O' Plenty's chest boats; how to show a loss on a server |
-| [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches (`litho_parameter_order`, `unium_dt_preview`), dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
+| [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime, UI and startup patches, the lock and check for Create's items among them |
+| [item-losses.md](item-losses.md) | reference | Mods that delete players' items (chest boats); how to show a loss |
+| [cancelled-hits.md](cancelled-hits.md) | reference | Hits that a mod cancels, which NeoForge leaves in the creature's memory |
+| [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches (`litho_parameter_order`, `unium_dt_preview`, `structurify_height_cache`), dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
 | [immersive-portals.md](immersive-portals.md) | reference | 6 fixes for Immersive Portals `6.0.7` beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium; what stays broken |
 | [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads at a higher priority from every start, `/flywheel_helpers` to compare, and what was measured |
 | [development.md](development.md) | guide | Adding fixes, Gradle build & shell jars, `tools/fixes.js`, headless/Java 25 testing, target updates, packwiz stamping |
@@ -44,6 +45,8 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | `mixin_signature_repair` | both | **Active** | `neoforge 21.1.265`-`268` (Mixin extension) | [runtime-and-ui.md](runtime-and-ui.md) |
 | `litho_parameter_order` | both | **Active** | `lithostitched 1.8.1` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `unium_dt_preview` | both | **Active** | `unium 2.1 / 2.0.1`, `dynamictrees 1.7.2` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
+| `structurify_height_cache` | both | **Active** | `structurify 2.0.43` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
+| `neoforge_cancelled_hits` | both | **Active** | `neoforge 21.1.265 / 21.1.268` | [cancelled-hits.md](cancelled-hits.md) |
 | `flywheel_helpers` | client | **Active** | `flywheel 1.0.6` (in Create `6.0.10`) | [flywheel-helpers.md](flywheel-helpers.md) |
 | `immersive_portals_sodium` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `sodium 0.8.15+mc1.21.1` | [immersive-portals.md](immersive-portals.md) |
 | `immersive_portals_nested` | client | **With the mod only** | `immersive_portals_core 6.0.7` | [immersive-portals.md](immersive-portals.md) |
