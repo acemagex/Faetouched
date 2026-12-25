@@ -1,0 +1,3 @@
+[
+  { "id": "anneal-deployer", "cmd": "anneal test row deployer", "waitFor": "\\[anneal-test\\] deployer ok", "failOn": "\\[anneal-test\\] deployer FAIL", "timeoutMin": 3 }
+]

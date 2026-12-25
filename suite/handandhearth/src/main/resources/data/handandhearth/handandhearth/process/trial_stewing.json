@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "at": [
+    "handandhearth:trial_vessel"
+  ],
+  "takes": {
+    "items": [
+      {
+        "item": "minecraft:potato"
+      },
+      {
+        "item": "minecraft:carrot",
+        "count": 2
+      }
+    ],
+    "fluid": {
+      "fluid": "minecraft:water",
+      "amount": 250
+    },
+    "most": 4
+  },
+  "stages": [
+    {
+      "name": "stewing",
+      "doses": [
+        {
+          "name": "cooked",
+          "gains": [
+            {
+              "add": 1,
+              "when": {
+                "heat": {
+                  "min": 80
+                }
+              }
+            }
+          ],
+          "right": {
+            "min": 1200
+          }
+        }
+      ],
+      "lift": {
+        "too_little": "refused",
+        "right": {
+          "gives": [
+            {
+              "item": "minecraft:rabbit_stew"
+            }
+          ]
+        }
+      },
+      "colour": "#b5651d"
+    }
+  ]
+}

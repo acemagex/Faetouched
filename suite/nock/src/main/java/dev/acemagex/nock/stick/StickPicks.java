@@ -9,13 +9,14 @@ import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.nock.Nock;
+import dev.acemagex.nock.item.NockItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-/** What a hand on the bow means: held on the string it draws, pressed on a part of a limb it scrapes. */
+/** What a hand on the bow means: held on the string it draws, held with a bowstring it bends the bow for it, pressed on a part of a limb it scrapes. */
 public final class StickPicks implements PickHandler {
 
     /** The scene a stick's bow is picked in, and the kind of its target. */
@@ -43,7 +44,8 @@ public final class StickPicks implements PickHandler {
         if (r.volume().equals(STRING) || r.volume().equals(LIMBS)) {
             if (r.phase() == PickPhase.PRESS) press(player, stick);
             else if (r.phase() == PickPhase.SAMPLES) stick.holds(player);
-            else if (ends) stick.letGo(player);
+            else if (r.phase() == PickPhase.RELEASE) stick.letGo(player);
+            else if (ends) stick.loses(player);
         } else if (r.volume().startsWith(PART) && r.button() == PickButton.ATTACK && r.phase() == PickPhase.CLICK && StickBlock.may(player, at.pos(), TouchKind.INTERACT)) {
             try {
                 stick.scrape(player, Integer.parseInt(r.volume().substring(PART.length())));
@@ -60,6 +62,9 @@ public final class StickPicks implements PickHandler {
     /** A press is always a fresh one: Heddle never makes one of a key held down. */
     private static void press(final ServerPlayer player, final StickEntity stick) {
         if (StickBlock.lifting(player)) StickBlock.take(player, stick);
-        else if (StickBlock.may(player, stick.getBlockPos(), TouchKind.INTERACT)) stick.draw(player);
+        else if (!StickBlock.may(player, stick.getBlockPos(), TouchKind.INTERACT)) return;
+        else if (!player.getMainHandItem().is(NockItems.BOWSTRINGS)) stick.draw(player);
+        // the bow leaves the stick for their hand once it is strung
+        else if (StickBlock.may(player, stick.getBlockPos(), TouchKind.EXTRACT)) stick.string(player);
     }
 }

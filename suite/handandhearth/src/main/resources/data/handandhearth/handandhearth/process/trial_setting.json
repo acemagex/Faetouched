@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "at": [
+    "handandhearth:trial_rack"
+  ],
+  "takes": "minecraft:clay_ball",
+  "stages": [
+    {
+      "name": "setting",
+      "doses": [
+        {
+          "name": "time",
+          "gains": 1,
+          "right": {
+            "min": 600
+          }
+        }
+      ],
+      "lift": {
+        "too_little": "refused",
+        "right": {
+          "item": "minecraft:brick",
+          "count": 3
+        }
+      }
+    }
+  ]
+}

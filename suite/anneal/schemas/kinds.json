@@ -6,7 +6,9 @@
       "pack": "suite/anneal/src/main/resources/data/anneal/anneal/metal",
       "world": [
         "air",
-        "bands"
+        "bands",
+        "temper",
+        "best"
       ]
     },
     "anneal_work": {
@@ -18,7 +20,8 @@
         "result",
         "burn",
         "crack",
-        "forging"
+        "forging",
+        "quench"
       ]
     },
     "anneal_fire": {
@@ -30,7 +33,56 @@
         "pull",
         "most",
         "fade",
-        "stroke"
+        "stroke",
+        "beside",
+        "fuel"
+      ]
+    },
+    "anneal_bath": {
+      "schema": "bath.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/bath",
+      "world": [
+        "fluid",
+        "hardness",
+        "forgives",
+        "to"
+      ]
+    },
+    "anneal_bloomery": {
+      "schema": "bloomery.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/bloomery",
+      "world": [
+        "steady",
+        "wander",
+        "drift",
+        "pull",
+        "most",
+        "fade",
+        "stroke",
+        "sink",
+        "layers",
+        "rest",
+        "fuel"
+      ]
+    },
+    "anneal_charge": {
+      "schema": "charge.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/charge",
+      "world": [
+        "ore",
+        "count",
+        "metal",
+        "forms",
+        "burn",
+        "result"
+      ]
+    },
+    "anneal_fuel": {
+      "schema": "fuel.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/fuel",
+      "world": [
+        "fuel",
+        "drift"
       ]
     }
   }
