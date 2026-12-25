@@ -150,8 +150,13 @@ public final class GasService {
         return running;
     }
 
+    /** Whether Effluvia runs a gas: only one whose cloud block it made. A server and its clients answer alike, since both have the blocks. */
+    static boolean runs(final GasFile gas) {
+        return block(gas.cloud()) instanceof CloudBlock;
+    }
+
     private static Running read(final DefinitionReader.Loaded loaded) {
-        final Definitions d = loaded.definitions().only(g -> block(g.cloud()) instanceof CloudBlock);
+        final Definitions d = loaded.definitions().only(GasService::runs);
         final List<CloudBlock> clouds = new ArrayList<>();
         final List<BlockState> settled = new ArrayList<>();
         final CloudEffects effects = new CloudEffects();

@@ -139,6 +139,12 @@ test('a job is split into its parts, one of its faults alone is not', () => {
 });
 
 const part = (name, verdicts, more = {}) => t.readResult(t.resultLines({ job: 'j', only: null, part: name, commit: 'c', exit: 0, ...more }, { verdicts: new Map(verdicts), done: true, ...more.result }).join('\n'));
+test('a job that is split runs a tool that takes a part', () => {
+  const split = Object.entries(t.JOBS).filter(([, j]) => j.parts > 1);
+  assert.ok(split.some(([name]) => name === 'effluvia-mutants'));
+  for (const [name, j] of split) assert.match(fs.readFileSync(path.join(__dirname, '..', j.command[0]), 'utf8'), /--part/, name);
+});
+
 test('the parts are one result only if each is there once, done, and agrees on what they share', () => {
   const one = part('1/2', [['(the clean copy)', 'passes'], ['a', 'BITES']]);
   const two = part('2/2', [['(the clean copy)', 'passes'], ['b', 'MISSED']], { exit: 1 });

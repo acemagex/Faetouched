@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 346,
-  "total_kb": 2251.6,
+  "total_kb": 2253.7,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1331,9 +1331,9 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 5480,
-      "kb": 5.4,
+      "updated": "2026-12-23",
+      "bytes": 6734,
+      "kb": 6.6,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1341,7 +1341,8 @@
       ],
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
-        "knowledge/gameplay/professions/smithing-by-colour.md"
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "suite/nock/docs/architecture.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1827,7 +1828,7 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 6231,
+      "bytes": 6297,
       "kb": 6.1,
       "depth": 2,
       "covers": [
@@ -2722,8 +2723,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 10063,
-      "kb": 9.8,
+      "bytes": 10449,
+      "kb": 10.2,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2772,8 +2773,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8809,
-      "kb": 8.6,
+      "bytes": 9146,
+      "kb": 8.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -3017,8 +3018,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 12418,
-      "kb": 12.1,
+      "bytes": 12523,
+      "kb": 12.2,
       "depth": 1,
       "covers": [],
       "depends_on": [],

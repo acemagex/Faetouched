@@ -7,7 +7,7 @@ A gas engine: clouds that drift, settle and react, block by block, with every ga
 ## Dependencies
 
 - **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.20.0`
-- **Optional:** KubeJS `>= 2101.7` (the `Effluvia` object in server scripts), Qualia `>= 0.11` (values of gas)
+- **Optional:** KubeJS `>= 2101.7` (the `Effluvia` object in server scripts), Qualia `>= 0.11` (values of gas), Jade `>= 15.10` and EMI `>= 1.1` ([lines and pages](docs/viewers.md))
 
 ## Documentation (`docs/`)
 
