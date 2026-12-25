@@ -1,0 +1,98 @@
+# Java's memory clearing, measured: one option for G1, and why not ZGC (2026-12-25)
+
+What came of proposals 1 and 2 of the [memory research](2026-12-24-java-memory.md), measured with the pack in a hidden client. Nothing was changed in the author's game. Written by claude-code/claude-opus-5-6.
+
+## In short
+
+1. **Add `-XX:MaxTenuringThreshold=1` to the Java arguments.** The usual stop for memory over new land falls to 8 ms (15 ms as installed, 18 and 21 with the new Fixes). At 60 Hz, 32 pictures a minute are missed there instead of 52 to 67, and Windows keeps 1.5 to 2 GB more free.
+2. **Don't switch to ZGC.** It is the smoothest over new land, but in one of its two starts it ran out of its 12 GB while the world opened, and in the other it left Windows 2 GB.
+3. **Java's clearing is most of the steady small stutter.** Over new land ZGC, which hardly stops the game, missed 4 pictures a minute where G1 missed 35 and 48.
+4. **Two mods asked for a third of the memory.** Faetouched Fixes 1.27.0 mends both ([what it gains](../../fixes/docs/less-memory.md)).
+
+## The line for Prism
+
+Edit the instance, Settings, Java, Java arguments. The memory sizes stay as they are (512 and 12,000 MB).
+
+```
+-XX:+UseCompactObjectHeaders -XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges -XX:MaxTenuringThreshold=1
+```
+
+- **Gain:** the table below.
+- **Risk: low.** It is an ordinary, documented option of the collector already in use. It changes when memory is moved, not what the game computes. Memory that lives for more than two stops is cleared later, by Java's background rounds: they came 11 times a minute, against 9 and 10 without the option and 12 and 13 as installed. No stop of the whole memory (`Pause Full`) came in any flight.
+- **Undo:** remove the last option and start again.
+- **Not measured:** an evening's play. The flights last six minutes. Snag's page and its table in `logs/snag/` show after a session whether late pictures by memory stay rare.
+
+## The figures
+
+The same flight each time, at the author's settings (view distance 16, simulation 12, no frame limit, vsync off): 80 seconds over new land, 50 back over it, 20 standing still, then known and new land beside 12 busy threads. Two figures are two flights.
+
+| | G1, as installed | with Fixes 1.27.0 | and the option | ZGC, without the fixes |
+|---|---|---|---|---|
+| Missed pictures a minute at 60 Hz, new land | 35, 48 | 67, 52 | **32** | 4 |
+| the way back | 80, 68 | 59, 66 | **42** | 49 |
+| standing still | 33, 30 | 33, 39 | **24** | 12 |
+| full computer, known land | 243, 163 | 154, 265 | **74** | 153 |
+| full computer, new land | 215, 40 | 40, 84 | **41** | 166 |
+| Pictures over 20 ms a minute, new land | 45, 56 | 82, 83 | **31** | 3 |
+| the way back | 88, 79 | 49, 38 | **19** | 19 |
+| Missed at 120 Hz, new land | 195, 214 | 276, 271 | **179** | 126 |
+| the way back | 403, 312 | 228, 229 | **199** | 481 |
+| New chunks a second, new land | 48, 45 | 77, 77 | **74** | 51 |
+| Java's memory at its largest, GB | 7.1, 6.7 | 7.8, 9.2 | **6.8** | 12.0 |
+| Windows' least free memory, GB | 4.9, 5.9 | 4.7, 4.2 | **6.3** | 2.0 |
+| Starts that reached the world | all | all | all | 1 of 2 |
+
+- **How sure:** one flight with the option against two without it, which agree. The stops' length is certain (85 of them over new land in each flight). On the full computer two flights of the same thing differ by up to a factor of five, so read those rows as "not worse".
+- **Pictures over 50 ms** are 0 to 6 a minute (up to 21 on the full computer), too few to compare. Their causes are [others](../../knowledge/technical/hitches.md).
+- **Between 8 and 17 ms** there are more pictures with the fixes than without, because land comes in 1.6 times as fast. A 60 Hz screen doesn't show them.
+
+## Why the option helps
+
+A stop of G1 is mostly copying: 15 of 17 ms go into moving the memory still in use out of the new part. How much new memory there was hardly matters: 280 MB took 16 ms, 2,300 MB took 17. So a shorter target (`MaxGCPauseMillis`) would bring more stops, not shorter ones.
+
+What gets copied is the same memory again and again. Java's own table of ages over new land, the middle of 92 stops:
+
+| Survived stops | Memory |
+|---|---|
+| 1 | 26 MB |
+| 2 | 17 MB |
+| 3 | 16 MB |
+| 4 to 12 | 14 falling to 10 MB each |
+
+What outlives two stops mostly stays, yet G1 copies it up to 12 times before it moves it to the old part. With the option it moves after the first copy: 56 MB copied at a stop instead of 184.
+
+## What is left
+
+With the option, only 1 usual stop a minute is over 14 ms. The long ones are G1's "mixed" stops, 11 a minute at 30 ms, one after each background round. The rounds follow each other without a break, because Java starts one when about 45% of the memory it holds is in lasting use, and it holds little: 3.4 GB of 5.6 to 6.7.
+
+**Being tried:** `-XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=65`, which starts a round later. Not part of the recommendation until it has flown.
+
+## ZGC, and why not
+
+Line: `-XX:+UseZGC -XX:SoftMaxHeapSize=8g` and the other options as today.
+
+- **It ran out of memory.** At the first start BCLib was reading all of the world's files to apply its one-time fixes. Java's memory went from 7 to 12 GB in three seconds, faster than ZGC cleared it, and the game stayed on the loading screen ("Ran out of memory trying to read level data"). G1 held at most 4.9 GB at the same point. A world already fixed probably doesn't go through this (not tried); an old copy, or a world after an update of BCLib, does.
+- **It takes far more.** ZGC can't shorten Java's pointers, and it clears beside the game, so memory must be there in advance: all 12 GB, with 2 GB left to Windows.
+- **On a full computer it falls behind:** 460 waits for memory, up to 1.2 s for the drawing thread and 3.3 s for a helper thread.
+- **Small late pictures rise:** by Snag's rule 479 a minute over new land instead of 210 and 245, nearly all of 8 to 12 ms.
+
+It may be worth another look with more memory in the computer.
+
+## Who asks for the memory
+
+Without the fixes the game asked for 2.8 GB a second over new land, 3.4 on the way back and 1.1 standing still. With them, 3.3 (for nearly twice the land), 2.3 and 0.85. The largest askers left, by the topmost mod in the call:
+
+| New land | The way back | Standing still |
+|---|---|---|
+| Better Caves 17% | JourneyMap 22% | Just Enough Structures 16% |
+| JourneyMap 14% | Sodium 17% | JourneyMap 12% |
+| Lithostitched 9% | More Culling 13% | EMI 8% |
+| C2ME 9% | Streams Reflowing 5% | KubeJS's web server 7% |
+
+None stands out as the first two did. Fewer requests bring fewer stops, not shorter ones, so this comes after the option.
+
+## How it was measured
+
+`prototypes/performance/scenes/collectors.txt` and `allocations.txt`, read with `collectors.js`, `g1-stops.js` and `JfrReport.java` (the ages: `jfr print --events jdk.TenuringDistribution`); the options go in with `run.js --jvm`. Late pictures by Snag's rule: longer than 8 ms and than twice the middle one of the 63 before. A picture is missed when a refresh of the screen gets no new one. The flight "as installed" has the mods of 2026-12-25 with Fixes 1.26.0, once as 1.27.0 with both fixes switched off. One G1 flight and one ZGC flight of the plan are missing: another session's program needed 2.1 GB, and the failed start.
+
+**Not checked:** a long session, a large base, shaders, view distances above 16, and the option without the fixes.

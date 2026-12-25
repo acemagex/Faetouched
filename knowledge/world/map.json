@@ -2191,7 +2191,7 @@
       "summary": "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
@@ -2559,6 +2559,7 @@
         "reference/research/2026-12-23-performance-profile.md",
         "reference/research/2026-12-24-spark-and-thread-ranks.md",
         "reference/research/2026-12-25-frame-limit-and-vsync.md",
+        "reference/research/2026-12-25-java-memory-measured.md",
         "knowledge/lessons/measuring.md"
       ]
     },
