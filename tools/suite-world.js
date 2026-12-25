@@ -604,7 +604,7 @@ function runFaults(opts, deps, folders) {
   for (const id of mods) {
     const mod = deps.SUITE_MODS.find((m) => m.id === id);
     const set = modFaults(suiteDir, id, []);
-    const all = set.faults.filter((f) => (!opts.only || f.name.startsWith(opts.only)) && !(opts.bareOnly && f.test !== undefined));
+    const all = set.faults.filter((f) => (!opts.only || opts.only.split('|').some((o) => f.name.startsWith(o))) && !(opts.bareOnly && f.test !== undefined));
     if (!all.length) continue;
     const faults = ofPart(all, opts.part);
     const need = deps.withRequirements(mod, deps.SUITE_MODS).map((m) => m.id);
@@ -712,6 +712,7 @@ function runFaults(opts, deps, folders) {
       if (r.plainTests) v = { ...v, plainTests: true, verdict: `${v.verdict}; the plain tests catch it too (${r.plainTests}), so it was built again without them` };
       results.push({ mod: id, name: f.name, key: f.key, ...v });
       console.log(`${v.bites ? 'BITES ' : 'FAILED'} ${id}: ${f.name} (${f.key}): ${v.verdict}${!v.bites && r.log ? `; console: ${r.log}` : ''}`);
+      if (!v.bites) showConsole(r.log, 12); // trial branch only
     }
   }
   const bad = results.filter((r) => !r.bites);

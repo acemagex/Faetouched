@@ -301,8 +301,8 @@ test('random ledges: whatever it agrees to climb is climbed clear and stood on, 
 // The real leshyAsk (server_scripts/faetouched_leshy.js) asked each tick as Instinct does, of a creature that runs or stands before a
 // gap, or before a ledge `high` blocks up. A tick's time for looks is up after `steps` readings of the land; at most `ticks` ticks. Gives what it offers and when.
 const SERVER = read('server_scripts/faetouched_leshy.js'), ASKS = SERVER.slice(SERVER.indexOf('var LESHY_NEAR_EDGE'), SERVER.indexOf('// The first look of all'));
-function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer = 0, flees = 0, high = 0, pace = 'sprint', edit = (s) => s, ahead = null }) {
-  let reads = 0, budget = 0, stands = false, told = '', got = null, asked = -99, longest = 0;
+function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer = 0, flees = 0, high = 0, pace = 'sprint', air = () => false, ways = [high > 0 ? 'climb' : 'leap'], edit = (s) => s, ahead = null }) {
+  let reads = 0, budget = 0, stands = false, told = '', got = null, asked = -99, longest = 0, halted = 999;
   const ground = land(high > 0 ? (x, y) => y < (x < 24 ? 0 : high) : (x, y) => y < 0 && (x < 24 || x >= 30)), edge = high > 0 ? 23.05 : 24.95, count = (f) => (...a) => { reads++; return f(...a); };
   const world = { ...ground, tops: count(ground.tops), free: count(ground.free), harm: count(ground.harm), open: count(ground.open) };
   const v = gait.paces[pace].blocksPerTick, me = { x: from, y: 0, z: 0.5, xo: from, zo: 0.5 }, goal = { x: 45, y: high, z: 0.5 };
@@ -321,18 +321,19 @@ function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer 
     if (moves && clear > v) { me.x += v; me.z += t > 20 ? veer : 0; } // a look that ends in a leap begins before tick 20
     if (t > 20) goal.x -= flees;
     // while a look goes on it is asked each tick, else every five
-    if (asked !== mob.tickCount - 1 && mob.tickCount % 5 !== 0) continue;
+    const on = asked === mob.tickCount - 1;
+    if (!on && mob.tickCount % 5 !== 0) continue;
+    if (air(t)) { if (on) asked = mob.tickCount; continue; } // it waits for ground under it
     budget = reads + steps;
     const before = reads;
-    let on = false;
     told = '';
+    stands = false; // a look that says nothing lets it come on
     api.leshyAsk(mob, {
-      x: () => goal.x, y: () => goal.y, z: () => goal.z, clear: () => edge - me.x, speed: () => (moves ? Math.hypot(me.x - me.xo, me.z - me.zo) : 0), paced: () => paced + t, allows: (w) => w === (high > 0 ? 'climb' : 'leap'),
-      late: () => reads >= budget, later: (stand) => { on = true; stands = stand; }, halt: () => { stands = true; },
+      x: () => goal.x, y: () => goal.y, z: () => goal.z, clear: () => edge - me.x, speed: () => (moves ? Math.hypot(me.x - me.xo, me.z - me.zo) : 0), paced: () => paced + t, allows: (w) => ways.includes(w),
+      goesOn: () => on, late: () => reads >= budget, later: (stand) => { asked = mob.tickCount; stands = stand; }, halt: () => { if (edge - me.x <= halted - 1.5) { stands = true; halted = edge - me.x; } },
       offer: (way, plan, x, y, z) => { got = { way, plan, land: { x, y, z }, tick: t, at: me.x, z: me.z }; return true; },
     });
     longest = Math.max(longest, reads - before);
-    if (on) asked = mob.tickCount;
     if (told) all.push(told);
   }
   return { got, longest, reads, all, ahead: api.ahead() };
@@ -356,13 +357,31 @@ test('a look is spread over ticks: it ends in the same leap, and no tick has mor
 test('a look for a climb is spread over ticks too: it comes on to the ledge meanwhile, and climbs from its foot', () => {
   for (const pace of ['walk', 'jog', 'sprint']) for (const steps of [1, 10, 40, 1e9]) {
     const r = looks({ steps, from: 16, high: 3, pace, ticks: 400 }), what = `${pace}, ${steps} readings a tick: ${JSON.stringify(r)}`;
-    assert.ok(r.got && r.got.way === 'climb' && r.got.at > 21.3, what);
+    assert.ok(r.got && r.got.way === 'climb' && r.got.at > (steps < 1e9 ? 20.05 : 21.3), what); // a slow look ends where a fast one stopped for it
     assert.ok(r.longest < steps + 40, what);
     const p = PLAN.read(r.got.plan.slice(r.got.plan.indexOf(' ') + 1)), at = PLAN.place(p, 0);
     assert.ok(Math.hypot(at.x - r.got.at, at.z - r.got.z) < 0.3, what);
   }
   const whole = looks({ steps: 1e9, from: 16, high: 3, pace: 'jog' });
   assert.ok(whole.longest > 60, `in one tick it reads only ${whole.longest} times: this shows nothing`);
+});
+
+test('one that looks for a ledge to climb where there is a gap stops while it has the room to leap from standing', () => {
+  for (const pace of ['jog', 'sprint']) for (const steps of [1, 3, 10, 40, 1e9]) {
+    const r = looks({ steps, from: 18, pace, ways: ['climb', 'leap'], ticks: 600 });
+    assert.ok(r.got && r.got.way === 'leap' && / stand /.test(r.got.plan), `${pace}, ${steps} readings a tick: ${JSON.stringify(r)}`);
+  }
+  const runsOn = looks({ steps: 3, from: 18, ways: ['climb', 'leap'], ticks: 600, edit: (s) => { assert.strictEqual(s.split('? LESHY_STOPS_BY :').length, 2); return s.replace('? LESHY_STOPS_BY :', '? LESHY_NEAR_LEDGE :'); } });
+  assert.ok(!runsOn.got, 'one that runs on to the edge while it looks leaps too: this shows nothing');
+});
+
+test('a tick in the air now and then, as on uneven ground, does not cost it its look', () => {
+  for (const steps of [30, 60, 120, 300, 1e9]) for (const every of [4, 6]) {
+    const air = Array.from({ length: every }, (_, n) => looks({ steps, air: (t) => t % every === n }));
+    assert.ok(air.filter((r) => r.got && / run /.test(r.got.plan)).length >= every - 1, `one tick in ${every} in the air, ${steps} readings a tick: ${JSON.stringify(air.map((r) => [r.got && r.got.plan, r.all]))}`);
+  }
+  const drops = looks({ steps: 60, air: (t) => t % 6 === 0, edit: (s) => { assert.strictEqual(s.split('!ask.goesOn()').length, 2); return s.replace('!ask.goesOn()', 'mob.tickCount % 6 === 2'); } });
+  assert.ok(!drops.got || !/ run /.test(drops.got.plan), 'a look begun anew after each such tick ends in a leap too: this shows nothing');
 });
 
 test('from standing it waits for its answer, however long that takes', () => {
