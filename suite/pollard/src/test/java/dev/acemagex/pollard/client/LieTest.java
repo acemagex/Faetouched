@@ -51,7 +51,7 @@ class LieTest {
         }
     }
 
-    /** On the right shoulder, its middle beside the neck; seen with one's own eyes no more than half a block of it is ahead. */
+    /** On the right shoulder, its middle beside the neck; seen with one's own eyes no more than a bit of it is ahead. */
     @Test
     void itLiesOnTheRightShoulder() {
         final Timber log = stem(2, Direction.EAST);
@@ -62,7 +62,7 @@ class LieTest {
         // whoever looks south has the west at their right
         assertEquals(-0.7, middle.x, NEAR);
         final Lie own = Lie.shoulder(FEET, 1.4, 0, log, true);
-        assertEquals(0.5, own.butt().add(own.points().scale(2)).subtract(FEET).z, NEAR);
+        assertEquals(0.3, own.butt().add(own.points().scale(2)).subtract(FEET).z, NEAR);
     }
 
     /** Whichever end is held, that end is at the hands of whoever pulls it and the other on the ground. */

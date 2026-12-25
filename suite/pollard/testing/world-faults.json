@@ -557,12 +557,12 @@
       "to": "load.by.level()"
     },
     {
-      "name": "log: whoever falls out of the world takes it along",
+      "name": "log: it is laid where nothing bears it",
       "key": "pollard/let-go-it-is-there-once",
       "row": "pollard-abyss",
-      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java",
-      "from": "borne(load, load.middle()) ? load.middle() : load.stood",
-      "to": "load.middle()"
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Landing.java",
+      "from": " && borne(log, spot)",
+      "to": ""
     },
     {
       "name": "log: two may carry one",

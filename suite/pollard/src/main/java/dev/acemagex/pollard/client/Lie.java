@@ -18,7 +18,7 @@ record Lie(Vec3 butt, Vec3 points) {
     /** From the middle of whoever carries it to its bark. */
     private static final double NECK = 0.2;
     /** How far the front end of one's own log is ahead of one's eyes: a longer end would hide what lies ahead. */
-    private static final double IN_SIGHT = 0.5;
+    private static final double IN_SIGHT = 0.3;
     /** How high the end that is pulled is held: its middle, or a thick log's underside. */
     private static final double HANDS = 0.8;
     private static final double OFF_THE_GROUND = 0.2;

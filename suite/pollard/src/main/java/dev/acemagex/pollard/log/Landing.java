@@ -14,6 +14,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
@@ -75,13 +77,20 @@ public final class Landing {
 
     /**
      * Where a log that is moved could be put down with its middle about here: as near as may be to the way it points, and then
-     * as near as may be to the place, on the ground there or on top of what is in its way. None when there is no room.
+     * as near as may be to the place, on the ground there or on top of what is in its way. None when there is no room, or
+     * nothing under it all the way down: what falls out of the world is gone.
      */
     static Optional<Spot> room(final FelledLog log, final Vec3 middle, final Vec3 points, final double high) {
         final Timber timber = log.timber().orElseThrow();
         return ways(points).flatMap(way -> ASTRAY.stream().map(off -> middle.relative(way, off.getX()).relative(way.getClockWise(), off.getZ()))
                 .flatMap(at -> DoubleStream.iterate(0, up -> up <= high + RISE, up -> up + 1).mapToObj(up -> about(timber, at.add(0, up, 0), way))))
-                .filter(spot -> log.loaded(spot.timber().whole().move(spot.at())) && log.fits(spot.timber(), spot.at())).findFirst();
+                .filter(spot -> log.loaded(spot.timber().whole().move(spot.at())) && log.fits(spot.timber(), spot.at()) && borne(log, spot)).findFirst();
+    }
+
+    private static boolean borne(final FelledLog log, final Spot spot) {
+        final Vec3 middle = spot.at().relative(spot.timber().toward(), spot.timber().length() / 2.0);
+        final Vec3 bottom = middle.with(Direction.Axis.Y, log.level().getMinBuildHeight() - 1);
+        return middle.y > bottom.y && log.level().clip(new ClipContext(middle, bottom, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, log)).getType() != HitResult.Type.MISS;
     }
 
     /** The four ways a log may lie, the one nearest to this first. */

@@ -270,16 +270,22 @@ final class CarryRows {
         });
     }
 
-    /** Whoever falls out of the world with a log leaves it where they fell from. */
+    /** Beside the abyss a log is put down on the edge, and whoever falls out of the world with one leaves it where they fell from. */
     private static void abyss(final Scene s) {
         final int fall = 5;
-        final BlockPos beside = s.base.east(15);
-        for (int y = s.level.getMinBuildHeight(); y < s.base.getY(); y++) s.level.setBlockAndUpdate(beside.atY(y), Blocks.AIR.defaultBlockState());
+        for (final BlockPos p : BlockPos.betweenClosed(s.base.offset(14, 0, -2).atY(s.level.getMinBuildHeight()), s.base.offset(16, -1, 2))) s.level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
         final Timber wood = stem(SHORT, false);
         final FelledLog log = lay(s, wood, middle(s).add(10, 0, 0));
         final Mover a = new Mover(s, "pollard_a", middle(s).add(12, 0, 0), Direction.SOUTH);
         a.click(log);
-        s.later(1, () -> {
+        s.later(ANOTHER_CLICK, () -> {
+            final BlockPos edge = s.base.offset(13, -1, 0);
+            a.player.gameMode.useItemOn(a.player, s.level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(edge).add(0.5, 0, 0), Direction.EAST, edge, false));
+            s.check(!log.held() && middle(log).distanceTo(middle(s).add(13, 0, 0)) < NEAR, "beside the abyss it is put down at " + middle(log).subtract(middle(s)));
+        });
+        s.later(2 * ANOTHER_CLICK, () -> a.click(log));
+        s.later(2 * ANOTHER_CLICK + 1, () -> {
+            s.check(log.held(), "from the edge it can't be taken up again");
             a.player.setOnGround(false);
             a.player.moveTo(middle(s).add(15, -fall, 0));
             s.later(1, () -> a.walk(new Vec3(0, -fall, 0), (s.base.getY() - s.level.getMinBuildHeight()) / fall, () -> s.later(20, () -> {

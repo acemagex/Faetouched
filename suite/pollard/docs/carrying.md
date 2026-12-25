@@ -40,7 +40,7 @@ A [felled log](felled-log.md) with no limbs left can be moved by hand. One of 1 
 The log stays the one entity it is, in the level it is in, and only follows whoever holds it. Who that is stands in `log/Carriers` alone and is never saved; no item stands for the log and no copy is made.
 
 - **Let go by itself:** as soon as they die, leave, change the dimension, come more than 8 blocks farther in one tick (a teleport), mount, glide, sleep or only look on, and when its other end would go where nothing is loaded. It then lies where they were, and no guard is asked. With no room at all it lies in the wall; it never turns into wood.
-- **Over the void** there is nothing to bear it, so it lies where they last stood.
+- **Over the void** nothing would bear it, so nobody can put it down there, and whoever falls in with it leaves it where they last stood.
 - **The server stops:** all are let go before anything is saved.
 - **Saved in the middle,** as at a crash or when its chunk goes, it is written as a log that lies there, held by nobody.
 - **The slowness** is a passing modifier of the game (`pollard:carrying`), never saved and gone with the log.
@@ -64,7 +64,7 @@ So an oak length 2 blocks long and one thick leaves 80 percent of the speed, and
 
 ## What Players See
 
-`client/Lie` tells where it is drawn, from whoever moves it as they are drawn, so it neither lags nor shakes. On the right shoulder it lies along the way their body faces; to whoever carries it, it ends half a block ahead of their eyes. Pulled, one end is in their hands and the other on the ground. Taken up or put down it goes there within 5 ticks.
+`client/Lie` tells where it is drawn, from whoever moves it as they are drawn, so the end they hold neither lags nor shakes. On the right shoulder it lies along the way their body faces; to whoever carries it, it ends a little ahead of their eyes, or it would hide the way. Pulled, one end is in their hands and the other on the ground. Taken up or put down it goes there within 5 ticks.
 
 ## What It Costs
 

@@ -63,7 +63,7 @@ public final class Carriers {
         /** How it is pulled; none when it is on a shoulder. */
         private Tow tow;
         private Vec3 was;
-        /** Where they last had ground under them. */
+        /** Where they last had ground under them: in the middle of the block, for they may stand on its very edge. */
         private Vec3 stood;
         private double pulled;
 
@@ -129,7 +129,7 @@ public final class Carriers {
         final Load load = LOADS.get(by);
         if (load == null || !by.isSecondaryUseActive()) return false;
         if (load.log.clickedAgain()) return true;
-        final Optional<Landing.Spot> spot = load.tow == null ? Landing.room(load.log, there, load.points(), 0) : Landing.room(load.log, load.middle(), load.points(), load.steep());
+        final Optional<Landing.Spot> spot = Landing.room(load.log, load.tow == null ? there : load.middle(), load.points(), load.steep());
         final Optional<Component> no = spot.isEmpty() ? Optional.of(Component.translatable("pollard.carry.no_room")) : HeddleApi.actions().mayTouch(
                 new TouchActor.Player(by), by.serverLevel(), BlockPos.containing(spot.get().at()), TouchKind.PLACE, LogKind.ID).reason();
         if (no.isPresent()) by.displayClientMessage(no.get(), true);
@@ -137,23 +137,15 @@ public final class Carriers {
         return true;
     }
 
-    /** They hold it no longer, whether they mean to or not: it lies where it was, in the wall if there is no room at all. It never drops as wood, and is never gone. */
+    /** They hold it no longer, whether they mean to or not: it lies where it was, else where they last stood, in the wall if there is no room at all. It never drops as wood, and is never gone. */
     private static void drop(final Load load) {
         // killed by a command, or gone with its chunk, which has saved it lying
         if (load.log.isRemoved()) {
             free(load);
             return;
         }
-        // what falls out of the world is gone, so there it stays where they fell from
-        final Vec3 middle = borne(load, load.middle()) ? load.middle() : load.stood;
-        lay(load, Landing.room(load.log, middle, load.points(), load.steep())
-                .orElseGet(() -> Landing.about(load.log.timber().orElseThrow(), middle, Landing.ways(load.points()).findFirst().orElseThrow())));
-    }
-
-    /** Whether there is any ground below here. */
-    private static boolean borne(final Load load, final Vec3 at) {
-        final Vec3 bottom = new Vec3(at.x, load.log.level().getMinBuildHeight() - 1, at.z);
-        return at.y > bottom.y && load.log.level().clip(new ClipContext(at, bottom, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, load.by)).getType() != HitResult.Type.MISS;
+        lay(load, Landing.room(load.log, load.middle(), load.points(), load.steep()).or(() -> Landing.room(load.log, load.stood, load.points(), 0))
+                .orElseGet(() -> Landing.about(load.log.timber().orElseThrow(), load.stood, Landing.ways(load.points()).findFirst().orElseThrow())));
     }
 
     private static void lay(final Load load, final Landing.Spot spot) {
@@ -191,7 +183,7 @@ public final class Carriers {
     /** It comes along. A log whose far end would go where nothing is loaded is let go. */
     private static void move(final Load load) {
         final Vec3 feet = load.by.position();
-        if (load.by.onGround()) load.stood = feet;
+        if (load.by.onGround()) load.stood = Vec3.atBottomCenterOf(load.by.getOnPos()).with(Direction.Axis.Y, feet.y);
         if (load.tow != null) {
             final Tow next = load.tow.after(feet);
             if (!load.log.loaded(new AABB(next.far(), feet))) {
