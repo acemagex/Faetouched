@@ -137,6 +137,7 @@ final class LiveCtx implements LiveContext<Object, Object, Object> {
     @Override public void setProp(final PropLine line) { c.setProp(line); }
     @Override public void changeProp(final String step, final String key, final UnaryOperator<PropLine> change) { c.changeProp(step, key, change); }
     @Override public void removeProp(final String step, final String key) { c.removeProp(step, key); }
+    @Override public void deadlineIn(final long ticks) { setLength(ticks); }
 
     /** A zone has no members to drop. */
     @Override

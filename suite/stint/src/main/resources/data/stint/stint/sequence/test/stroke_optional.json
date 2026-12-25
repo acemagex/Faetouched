@@ -1,0 +1,9 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "line", "type": "stint:trace", "optional": true,
+      "settings": { "path": { "type": "stint:points", "paths": [ { "points": [[0.5, 0.9, 0.0], [0.5, 0.2, 0.0]], "face": "north" } ] }, "tolerance": 0.06, "complete": 0.95, "stroke": { "within": 20 } } },
+    { "id": "go", "type": "stint:test_open" },
+    { "id": "after", "type": "stint:trace", "optional": true,
+      "settings": { "path": { "type": "stint:points", "paths": [ { "points": [[0.5, 0.9, 0.0], [0.5, 0.2, 0.0]], "face": "north" } ] }, "tolerance": 0.06, "complete": 0.95, "stroke": { "within": 20 } } },
+    { "id": "end", "type": "stint:test_open" } ] }

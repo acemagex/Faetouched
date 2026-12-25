@@ -167,7 +167,7 @@ public final class Turns {
         final int blow = now + w.attack().blowAt();
         if (blow < quietUntil) return false;
         if (count == 0) return true;
-        if (broken || used + w.attack().weight() > w.room() + 1e-6) return false;
+        if (broken || w.attack().weight() == Group.ALL || used + w.attack().weight() > w.room() + 1e-6) return false;
         int last = lastBlow;
         for (final Turn x : turns.values()) last = Math.max(last, x.blow);
         return blow >= last + w.group().between;

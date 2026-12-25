@@ -5,13 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.heddle.api.Anchor;
+import dev.acemagex.heddle.api.PropModel;
+import dev.acemagex.heddle.api.PropPose;
+import java.util.AbstractList;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /** set_props' placement rules and the web (docs/api-sketch-0.2.md, sections 4.1 and 6), with no game. */
@@ -47,6 +52,42 @@ class VeinRulesTest {
         assertEquals(Optional.of(VeinFaces.Refusal.NOT_MEMBER), VeinFaces.check(BAR, FLOOR, new BlockPos(5, 0, 0), Direction.UP, 2, 0, 0, 0, List.of(), null, false));
         assertEquals(Optional.of(VeinFaces.Refusal.OUTSIDE_GRID), VeinFaces.check(BAR, FLOOR, BAR.get(0), Direction.UP, 2, 2, 0, 0, List.of(), null, false));
         assertEquals(Optional.empty(), VeinFaces.check(BAR, FLOOR, BAR.get(0), Direction.UP, 2, 1, 1, 0, List.of(), null, false));
+    }
+
+    /**
+     * Under strict placement with no take-back every prop set asks each free cell of the open faces whether the next may
+     * stand there. The members' set and shell are the same for all of them: worked out for each cell, they cost up to
+     * 0.18 s in one tick on a vein of 64.
+     */
+    @Test
+    void lookingForALegalCellReadsTheVeinOnce() {
+        final int[] reads = {0};
+        final List<BlockPos> vein = new AbstractList<>() {
+            @Override
+            public BlockPos get(final int i) {
+                return BAR.get(i);
+            }
+
+            @Override
+            public int size() {
+                return BAR.size();
+            }
+
+            @Override
+            public Iterator<BlockPos> iterator() {
+                reads[0]++;
+                return super.iterator();
+            }
+        };
+        final List<Anchor.Face> set = List.of(VeinFaces.cell(BAR.get(0), Direction.UP, 4, 0, 0));
+        assertFalse(SetProps.anyLegal(vein, FLOOR, strict(8), set, null, false), "no cell is 8 blocks from the first");
+        assertTrue(reads[0] <= 4, "the members were read " + reads[0] + " times for 176 cells");
+        assertTrue(SetProps.anyLegal(vein, FLOOR, strict(1.5), set, null, false), "the control: at a smaller spacing there is one");
+    }
+
+    private static SetProps.Settings strict(final double spacing) {
+        return new SetProps.Settings(new PropModel.Model(ResourceLocation.parse("test:heddle_prop/spike")), Optional.empty(), 4, spacing, 0, PropPose.DEFAULT, 0,
+                Optional.empty(), false, false, 0, false, false, 1.0);
     }
 
     @Test

@@ -87,7 +87,7 @@ class SurfaceGridTest {
 
     @Test
     void aTraceTellsHowTrueItsStrokesAre() {
-        final TraceStep.State s = new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of((byte) 6), new long[0], 8, 6, -1, -1, 0, java.util.List.of(), -1, java.util.List.of(), java.util.Optional.empty());
+        final TraceStep.State s = new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of((byte) 6), new long[0], 8, 6, -1, -1, 0, java.util.List.of(), -1, java.util.List.of());
         assertEquals(java.util.Map.of("accuracy", 0.75), new TraceStep(id -> java.util.Optional.empty()).numbers(null, s));
     }
 
@@ -95,7 +95,7 @@ class SurfaceGridTest {
     @Test
     void goingOverALineAgainHidesNothing() {
         final double tolerance = 0.09;
-        final TraceStep.Settings s = new TraceStep.Settings(null, null, tolerance, 0.9, null);
+        final TraceStep.Settings s = new TraceStep.Settings(null, null, tolerance, 0.9, null, java.util.OptionalInt.empty());
         final java.util.List<Double> points = java.util.List.of(0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0);
         final int pass = 2 * (int) Math.floor(1 / (tolerance / 2)) + 2;
         double was = 0;
@@ -110,18 +110,19 @@ class SurfaceGridTest {
     }
 
     private static TraceStep.State traced(final java.util.List<Double> points, final int samples, final int on) {
-        return new TraceStep.State(points, java.util.List.of(2, 2), java.util.List.of((byte) 2, (byte) 2), new long[0], samples, on, -1, -1, 0, java.util.List.of(), -1, java.util.List.of(), java.util.Optional.empty());
+        return new TraceStep.State(points, java.util.List.of(2, 2), java.util.List.of((byte) 2, (byte) 2), new long[0], samples, on, -1, -1, 0, java.util.List.of(), -1, java.util.List.of());
     }
 
     @Test
     void aTraceTellsHowLargeItsSurfaceIs() {
         final TraceStep.State s = new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of((byte) 2), new long[0], 0, 0, -1, -1, 0, java.util.List.of(), -1, java.util.List.of(),
-                java.util.Optional.of(new TraceSurface(MIDDLE, Direction.NORTH, 3.5, 1.25)));
+                java.util.Optional.empty(), java.util.Optional.of(new TraceSurface(MIDDLE, Direction.NORTH, 3.5, 1.25)));
         assertEquals(java.util.Map.of("face", 2.0, "wide", 3.5, "high", 1.25), new TraceStep(id -> java.util.Optional.empty()).numbers(null, s));
+        assertEquals(s.surface(), s.with(Stroke.pressed(new java.util.UUID(1, 2), 1, 100)).surface(), "the one stroke of a trace leaves it its surface");
     }
 
     private static TraceStep.State lying(final Byte... sides) {
-        return new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of(sides), new long[0], 0, 0, -1, -1, 0, java.util.List.of(), -1, java.util.List.of(), java.util.Optional.empty());
+        return new TraceStep.State(java.util.List.of(), java.util.List.of(), java.util.List.of(sides), new long[0], 0, 0, -1, -1, 0, java.util.List.of(), -1, java.util.List.of());
     }
 
     @Test
