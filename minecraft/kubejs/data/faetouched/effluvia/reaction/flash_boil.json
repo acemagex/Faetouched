@@ -11,5 +11,8 @@
   "result": {
     "gas": "faetouched:steam",
     "ratio": 2
+  },
+  "rig": {
+    "fluid": "minecraft:lava"
   }
 }

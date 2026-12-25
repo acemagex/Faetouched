@@ -1,0 +1,18 @@
+# CR-19a (Nock 0.1.0): what suite/nock registers and ships; nock is the mod ID of suite/nock (gradle.properties),
+# not in reference/modlist.csv until it is installed.
+# items (suite/nock/src/main/java/dev/acemagex/nock/item/NockItems.java); nock:bow is a data component type
+nock:rough_bow
+nock:drawknife
+nock:bow
+# the block, its item and its block entity type (stick/NockBlocks.java); its pick scene has the same name
+nock:tillering_stick
+# the item tag (data/nock/tags/item/scrapers.json) and the loot table (data/nock/loot_table/gameplay/cracked_bow.json)
+nock:scrapers
+nock:gameplay/cracked_bow
+# sounds (stick/NockSounds.java)
+nock:creak
+nock:crack
+nock:scrape
+nock:notch
+nock:full_draw
+nock:laid
