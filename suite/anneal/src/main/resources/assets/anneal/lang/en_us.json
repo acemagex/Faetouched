@@ -32,7 +32,7 @@
   "anneal.temper.purple": "purple",
   "anneal.temper.blue": "blue",
   "anneal.forging": "%s%%",
-  "anneal.forging.best": "%s%% (at most %s%% at this Purity)",
+  "anneal.forging.best": "%s%% (Purity allows %s%%)",
   "anneal.temper.finished": "%s finished, forged at %s, tempered to %s",
   "anneal.colour": "%s: %s",
   "anneal.means.cold": "too cold to strike",
