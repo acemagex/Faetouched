@@ -1,0 +1,10 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "lay", "type": "stint:test_open", "input": [
+      { "item": "#minecraft:planks", "count": 2, "name": "wood" },
+      { "item": "minecraft:oak_planks", "count": 1, "name": "grip" },
+      { "item": "minecraft:stick", "count": 1, "returns": "on_complete" } ] },
+    { "id": "work", "type": "stint:test_open", "needs": { "type": "heddle:item_is", "item": "minecraft:oak_planks", "subject": "grip" } } ],
+  "results": [ { "id": "minecraft:wooden_sword", "name": "blade" }, { "id": "minecraft:string", "count": 3 } ],
+  "yield": [ { "score": { "lay": 1, "work": 1 }, "run": { "type": "stint:test_name", "subject": "blade" } } ] }
