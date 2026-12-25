@@ -42,6 +42,8 @@ final class CostScene {
         d.ticks(SETTLE);
         d.client(() -> {
             d.frameCount = 0;
+            d.tickNanos = 0;
+            d.tickCount = 0;
             d.frames = new long[200_000];
         });
         d.ticks(MEASURE);
@@ -54,6 +56,7 @@ final class CostScene {
             o.addProperty("shaders", shaders);
             o.addProperty("frames", f.length);
             o.add("ms mean, middle, slowest 1%", Driver.rounded(Arrays.stream(f).average().orElse(0) / 1e6, f[f.length / 2] / 1e6, f[f.length * 99 / 100] / 1e6));
+            o.add("ms a tick", Driver.rounded(d.tickNanos / 1e6 / d.tickCount));
             if (photon != null) o.addProperty("sprites", photon.particles());
             o.add("picture", Driver.rounded(Driver.shot("6-" + what + (shaders ? "-shaders" : ""))));
             Driver.say(o);

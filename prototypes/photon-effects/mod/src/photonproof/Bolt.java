@@ -57,7 +57,8 @@ final class Bolt {
         e.config.setStartLifetime(NumberFunction.constant(life));
         e.config.setStartSpeed(NumberFunction.constant(speed));
         e.config.setStartSize(new NumberFunction3(size, size, size));
-        e.config.emission.setEmissionRate(NumberFunction.constant(perSecond));
+        // Photon counts a rate by the tick
+        e.config.emission.setEmissionRate(NumberFunction.constant(perSecond / 20F));
         final Sphere sphere = new Sphere();
         sphere.setRadius(radius);
         e.config.shape.setShape(sphere);

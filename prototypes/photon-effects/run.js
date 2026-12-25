@@ -7,7 +7,7 @@
 //
 // The client needs a turn of the whole computer:
 //   node tools/line.js add --what "..." -- node tools/headless-test.js whole --minutes 8 -- node prototypes/photon-effects/run.js
-// Nothing is written into the author's game. Exit code 6: the author's game or another client runs; 7: too little free memory.
+// Nothing is written into the author's game. Exit code 6: Minecraft, Shipbreaker or another client is open; 7: too little free memory.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -15,6 +15,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
+const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
 
 const argv = process.argv.slice(2);
 const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : argv[i + 1] || env.fail(`--${k} wants a value`); };
@@ -108,12 +109,17 @@ function commandLine(game) {
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1600', '--height', '900'];
 }
 
-// Prism runs the author's game as javaw.exe; ours is java.exe
-const authorPlays = () => (spawnSync('tasklist', ['/FI', 'IMAGENAME eq javaw.exe', '/NH'], { encoding: 'utf8' }).stdout || '').toLowerCase().includes('javaw.exe');
+/** The game the author has open, or ''. Prism runs Minecraft as javaw.exe; ours is java.exe. The line doesn't look for Shipbreaker. */
+function authorPlays() {
+  const said = spawnSync('tasklist', ['/FO', 'CSV', '/NH'], { encoding: 'utf8', maxBuffer: 2 ** 24 });
+  if (said.status !== 0 || !/"tasklist\.exe"/i.test(said.stdout)) return 'unknown: tasklist gave no list';
+  return (/^"(javaw|shipbreaker)\.exe"/im.exec(said.stdout) || ['', ''])[1];
+}
 const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
 
 async function play(test) {
-  if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
+  const open = authorPlays() || (otherClient() ? 'another test client' : '');
+  if (open) { console.log(`NOT STARTED, a game is open (${open})`); process.exit(6); }
   const free = os.freemem() / 2 ** 30;
   if (free < NEEDS_GB) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${NEEDS_GB}`); process.exit(7); }
   const game = prepare(test), begun = Date.now();
@@ -122,7 +128,7 @@ async function play(test) {
   const end = () => java.kill();
   process.on('exit', end);
   let why = '';
-  const guard = setInterval(() => { if (!why && authorPlays()) { why = 'the author started the game'; end(); } }, 5000);
+  const guard = setInterval(() => { const g = authorPlays(); if (!why && g && !g.startsWith('unknown')) { why = `the author started a game (${g})`; end(); } }, 5000);
   const limit = setTimeout(() => { why = `over ${MINUTES} minutes`; end(); }, MINUTES * 60000);
   const code = await new Promise((r) => java.on('exit', r));
   clearInterval(guard);
@@ -131,7 +137,7 @@ async function play(test) {
   const log = fs.readFileSync(path.join(game, 'console.log'), 'utf8').split(/\r?\n/);
   const said = log.filter((l) => l.includes('PROOF {')).map((l) => JSON.parse(l.slice(l.indexOf('PROOF {') + 6)));
   for (const s of said) console.log(JSON.stringify(s));
-  console.log(log.filter((l) => /STEP FAILED|\/(ERROR|FATAL)\]|\[Iris compat\]/.test(l)).slice(0, 25).map((l) => l.slice(0, 300)).join('\n'));
+  console.log(log.filter((l) => /STEP FAILED|\/(ERROR|FATAL)\]|\[Iris compat\]|Parent transform/.test(l)).slice(0, 25).map((l) => l.slice(0, 300)).join('\n'));
   const checks = said.filter((s) => 'check' in s), bad = checks.filter((s) => !s.ok), over = log.some((l) => l.includes('PROOF OVER'));
   console.log(`exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s${why ? ', STOPPED: ' + why : ''}; ${checks.length} checks, ${bad.length} failed${over ? '' : '; IT DID NOT REACH THE END'}`);
   if (/author/.test(why)) process.exit(6);
@@ -139,6 +145,9 @@ async function play(test) {
 }
 
 (async () => {
+  // a compile by itself takes a build slot, so that it never runs inside another session's measurement
+  const code = argv[0] === 'build' ? inSlot(__filename, argv, 'Photon proof: compile the test mod') : null;
+  if (code !== null) return void (process.exitCode = code);
   fs.mkdirSync(work, { recursive: true });
   const test = build();
   if (argv[0] === 'build') return;

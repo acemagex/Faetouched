@@ -42,7 +42,7 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 ## Open questions
 
 - Whether factory testing in the light pack should keep Photon, once machines use its effects.
-- Its cost with Iris shaders on, once effects are used.
+- What its lights, trails and beams cost. Sprites are measured, without and with Complementary: [the evidence](../../../../reference/research/2026-12-25-photon-backbone.md), section 5.
 
 ## Sources
 

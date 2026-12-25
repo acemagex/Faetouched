@@ -7,6 +7,7 @@ import com.lowdragmc.lowdraglib2.gui.texture.Icons;
 import com.lowdragmc.photon.gui.editor.FXProject;
 import java.io.File;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.SnbtPrinterTagVisitor;
 import net.minecraft.nbt.TagParser;
@@ -18,7 +19,7 @@ public final class SpellProject extends FXProject {
         @Override
         public void saveProjectToFile(final IProject project, final File file) throws Exception {
             Files.createDirectories(file.toPath().getParent());
-            Files.writeString(file.toPath(), new SnbtPrinterTagVisitor().visit(project.serializeNBT(Platform.getFrozenRegistry())) + "\n");
+            Files.writeString(file.toPath(), new SnbtPrinterTagVisitor(" ", 0, new ArrayList<>()).visit(project.serializeNBT(Platform.getFrozenRegistry())) + "\n");
         }
 
         @Override

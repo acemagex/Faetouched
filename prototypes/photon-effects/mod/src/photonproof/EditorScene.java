@@ -2,6 +2,7 @@ package photonproof;
 
 import com.google.gson.JsonObject;
 import com.lowdragmc.lowdraglib2.Platform;
+import com.lowdragmc.lowdraglib2.configurator.ui.ConfiguratorGroup;
 import com.lowdragmc.lowdraglib2.editor.project.ProjectType;
 import com.lowdragmc.lowdraglib2.editor.ui.Editor;
 import com.lowdragmc.lowdraglib2.editor.ui.EditorWindow;
@@ -9,6 +10,10 @@ import com.lowdragmc.lowdraglib2.gui.holder.ModularUIScreen;
 import com.lowdragmc.lowdraglib2.gui.ui.ModularUI;
 import com.lowdragmc.lowdraglib2.gui.ui.UI;
 import com.lowdragmc.lowdraglib2.gui.ui.UIElement;
+import com.lowdragmc.lowdraglib2.gui.ui.elements.Menu;
+import com.lowdragmc.lowdraglib2.gui.ui.event.UIEvent;
+import com.lowdragmc.lowdraglib2.gui.ui.event.UIEventDispatcher;
+import com.lowdragmc.lowdraglib2.gui.ui.event.UIEvents;
 import com.lowdragmc.lowdraglib2.utils.AssetMounts;
 import com.lowdragmc.photon.PhotonRegistries;
 import com.lowdragmc.photon.client.gameobject.IFXObject;
@@ -66,6 +71,7 @@ final class EditorScene {
             Driver.check("the inspector shows a spell colour", rows[1] > 0);
             Driver.shot("2-photons-editor-colour");
         });
+        pick(d);
         // changed in the editor, saved by the editor's own Save, read again
         d.client(() -> {
             final CompoundTag before = editor.getCurrentProject().serializeNBT(Platform.getFrozenRegistry());
@@ -77,6 +83,66 @@ final class EditorScene {
             Driver.check("saved as .fxproj and read again, the same", read.equals(now) && read.toString().contains("spell_moment") && read.toString().contains(SpellColour.NAME));
         });
         close(d);
+    }
+
+    /** Picks another kind of colour in the dropdown, and ours again, by the presses a hand would make. */
+    private static void pick(final Driver d) {
+        final NumberFunctionConfigurator[] row = new NumberFunctionConfigurator[1];
+        final int[] had = new int[1];
+        d.client(() -> {
+            walk(editor.inspectorView, e -> {
+                if (row[0] == null && e instanceof final NumberFunctionConfigurator c && c.getValue() instanceof SpellColour) row[0] = c;
+            });
+            for (UIElement e = row[0]; e != null; e = e.getParent()) if (e instanceof final ConfiguratorGroup g) g.setCollapse(false);
+            had[0] = colours();
+            press(row[0].numberFunctionButton);
+        });
+        d.ticks(10);
+        d.client(() -> {
+            final var rows = menu(row[0]);
+            final JsonObject o = new JsonObject();
+            o.addProperty("dropdown", String.join(", ", rows.keySet()));
+            Driver.say(o);
+            Driver.check("the dropdown offers the spell colour", rows.containsKey("Spell colour"));
+            Driver.shot("2-photons-editor-dropdown");
+            press(rows.entrySet().stream().filter(r -> !r.getKey().equals("Spell colour")).findFirst().orElseThrow().getValue());
+        });
+        d.ticks(10);
+        d.client(() -> {
+            Driver.check("another kind picked takes its place in the project", colours() == had[0] - 1 && !(row[0].getValue() instanceof SpellColour));
+            Driver.shot("2-photons-editor-other-kind");
+            press(row[0].numberFunctionButton);
+        });
+        d.ticks(10);
+        d.client(() -> press(menu(row[0]).get("Spell colour")));
+        d.ticks(10);
+        d.client(() -> {
+            Driver.check("the spell colour picked is in the project again", colours() == had[0] && row[0].getValue() instanceof SpellColour);
+            Driver.shot("2-photons-editor-picked");
+        });
+    }
+
+    /** How many spell colours the open project would save. */
+    private static int colours() {
+        return editor.getCurrentProject().serializeNBT(Platform.getFrozenRegistry()).toString().split(SpellColour.NAME, -1).length - 1;
+    }
+
+    /** The rows of the menu that is open in this element's window, by what they say. */
+    private static java.util.Map<String, UIElement> menu(final UIElement in) {
+        final java.util.Map<String, UIElement> rows = new java.util.LinkedHashMap<>();
+        walk(in.getModularUI().ui.rootElement, e -> {
+            if (e instanceof final Menu<?, ?> m) m.getNodeUIs().forEach((node, ui) -> rows.put(((net.minecraft.util.Tuple<?, ?>) node.getKey()).getB() instanceof final Component c ? c.getString() : "?", ui));
+        });
+        return rows;
+    }
+
+    private static void press(final UIElement on) {
+        for (final String what : new String[]{UIEvents.MOUSE_DOWN, UIEvents.MOUSE_UP}) {
+            final UIEvent e = UIEvent.create(what);
+            e.button = 0;
+            e.target = on;
+            UIEventDispatcher.dispatchEvent(e);
+        }
     }
 
     private static void ours(final Driver d) {

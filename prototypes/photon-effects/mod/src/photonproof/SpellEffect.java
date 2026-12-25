@@ -65,7 +65,7 @@ final class SpellEffect {
         return o.getCompound("data").getCompound("transform").getString("id");
     }
 
-    /** Everything below the object {@code top}, as an effect of its own. */
+    /** Everything below the moment {@code top}, as an effect of its own; a plain empty object of Photon's stands for the moment, with its place and turn. */
     private static CompoundTag under(final ListTag all, final String top) {
         final Set<String> in = new HashSet<>(Set.of(top));
         final ListTag kept = new ListTag();
@@ -78,6 +78,14 @@ final class SpellEffect {
                     more = true;
                 }
             }
+        }
+        for (final Tag t : all) {
+            if (!top.equals(id((CompoundTag) t))) continue;
+            final CompoundTag stand = ((CompoundTag) t).copy();
+            stand.putString("type", "empty");
+            stand.getCompound("data").remove("moment");
+            stand.getCompound("data").remove("most");
+            kept.add(0, stand);
         }
         final CompoundTag data = new CompoundTag(), fx = new CompoundTag();
         data.put("fxObjects", kept);
@@ -155,8 +163,9 @@ final class SpellEffect {
             runtime.getRoot().updateScale(new Vector3f(size));
             final List<ParticleEmitter> emitters = new ArrayList<>();
             for (final IFXObject o : runtime.objects.values()) if (o instanceof final ParticleEmitter e) emitters.add(e);
-            for (final ParticleEmitter e : emitters) e.runtime().maxParticles.set(Math.min(e.config.getMaxParticles(), Math.max(1, most / emitters.size())));
             runtime.emit(this);
+            // only now: emit() puts every object back to what its file says, and a cap set before it is lost without a word
+            for (final ParticleEmitter e : emitters) e.runtime().maxParticles.set(Math.min(e.config.getMaxParticles(), Math.max(1, most / emitters.size())));
         }
 
         void move(final Vec3 at) {

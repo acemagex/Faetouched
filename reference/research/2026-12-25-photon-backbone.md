@@ -1,8 +1,8 @@
 # Photon as the effects backbone: the evidence (2026-12-25)
 
-The author's choice of 2026-12-25: "More on photon. Photon should be our effects backbone", with its editor extended for our use. This page holds what was read, and which proofs are written; the design that follows from it is [Photon as the Effects Backbone](../../knowledge/technical/photon-effects.md).
+The author's choice of 2026-12-25: "More on photon. Photon should be our effects backbone", with its editor extended for our use. This page holds what was read, and what the proofs showed; the design that follows from it is [Photon as the Effects Backbone](../../knowledge/technical/photon-effects.md).
 
-**Sure** means read in source. **Compiled** means that code of ours that does it is written and fits the classes of the installed jars, but has **not run in a game yet**. **Likely** and **unsure** are marked. Source read: Photon tag `v2.2.13` (1f92f04) and LDLib2 tag `v2.2.51` (668dca9). The classes in the installed jars are the same lists as in those tags.
+**Sure** means read in source. **Seen** means that code of ours did it in a small client with the installed jars, on 2026-12-25 (section 5). **Likely** and **unsure** are marked. Source read: Photon tag `v2.2.13` (1f92f04) and LDLib2 tag `v2.2.51` (668dca9). The classes in the installed jars are the same lists as in those tags.
 
 # 1. What can be added without touching Photon's jar
 
@@ -10,13 +10,13 @@ LDLib2 scans every loaded mod for its registration annotation, so a class of our
 
 | What | How | Mixin |
 |---|---|---|
-| A new kind of object in the hierarchy and its Add menu, with its own settings, saved with the project | A static `FXObjectType` in the registry `photon:fx_object`; its fields marked `@Configurable` | No, compiled |
-| A new kind of value, such as a colour that means "the gem's" | A `NumberFunction` in `photon:number_function` | No, compiled |
-| That value offered in the dropdown of Photon's own fields | Each field's annotation names the kinds it offers, but the row is built by whichever `ldlib2:configurator_accessor` comes first by priority. One of ours, ahead of Photon's, hands Photon's own row a longer list | No, compiled |
+| A new kind of object in the hierarchy and its Add menu, with its own settings, saved with the project | A static `FXObjectType` in the registry `photon:fx_object`; its fields marked `@Configurable` | No, seen |
+| A new kind of value, such as a colour that means "the gem's" | A `NumberFunction` in `photon:number_function` | No, seen |
+| That value offered in the dropdown of Photon's own fields | Each field's annotation names the kinds it offers, but the row is built by whichever `ldlib2:configurator_accessor` comes first by priority. One of ours, ahead of Photon's, hands Photon's own row a longer list | No, seen |
 | Materials, emitter shapes, mesh sources, timeline tracks, animated properties | The registries `photon:material`, `photon:shape`, `photon:model_source`, `photon:timeline_track`, `photon:animated_property` | No, read only |
-| Panels, menus, keys, our own project type, a creature in the preview | A subclass of `FXEditor` under a window of its own | No, compiled |
-| Our file format | `ProjectType.saveProjectToFile` and `loadProjectFromFile` can be overridden | No, compiled |
-| Saving into the pack's folders | `AssetMounts.mount(namespace, folder, name)`, or the Java property `ldlib2.assets.<namespace>` | No, compiled |
+| Panels, menus, keys, our own project type, a creature in the preview | A subclass of `FXEditor` under a window of its own | No, seen |
+| Our file format | `ProjectType.saveProjectToFile` and `loadProjectFromFile` can be overridden | No, seen |
+| Saving into the pack's folders | `AssetMounts.mount(namespace, folder, name)`, or the Java property `ldlib2.assets.<namespace>` | No, seen |
 | A panel inside **Photon's own** window (`/photon_editor`) | Its constructor and `initMenus` would have to be changed | Yes |
 | An input that the shader graph reads by name | Not looked into | Unsure |
 
@@ -24,6 +24,9 @@ Two calls the player needs are there (sure, read): `FXRuntime.setRate` speeds or
 
 What cannot be done, or not well (sure):
 
+- What is set on an effect at run time before it starts is lost without a word: `FXRuntime.emit` puts every object back to what its file says. A cap on particles, a light's range and the like are set right after it (seen: a cap of 20 set before gave 2,000 sprites, set after gave 20).
+- An emission rate counts by the tick, not by the second as in Heddle's layers.
+- An object cut out of its project without its parent plays, but LDLib2 logs "Parent transform ... not found" each time, and the parent's place and turn are gone. With Photon's own `empty` object in the parent's stead the warning ends (seen), and the place and turn should stay (not tried: the proof's moments have none).
 - A project holding a kind that isn't registered loses it without a word when it is opened and saved. Whoever edits our files needs our editor mod.
 - The few plain colours inside a material (`HDRColor`) are no value fields, so nothing of ours can stand there. The colour of a sprite, trail, beam or light can.
 - Timeline tracks build their value rows by themselves, past the accessor, so a colour curve on the timeline does not offer our colour.
@@ -82,21 +85,35 @@ Photon picks by itself how to hand its picture to a shader pack. `/photon_iris s
 
 # 5. What the proofs show
 
-**Nothing yet: they are written and compile, and have not run.** They are in [`prototypes/photon-effects/`](../../prototypes/photon-effects/README.md), one hidden, muted client of about five minutes. It checks itself and prints what held:
+[`prototypes/photon-effects/`](../../prototypes/photon-effects/README.md), one hidden, muted client with Photon, LDLib2, Heddle, Sodium and Iris, run twice on 2026-12-25 (3.4 minutes each). In the first run 26 of 27 checks held; the one that failed was the cap set too early (section 1), and its clouds held four times the sprites meant, as rates count by the tick. In the second, mended run **all 30 held**.
 
-| Scene | Settles |
+| Scene | Seen |
 |---|---|
-| Our elements in Photon's own editor | That both show up, that the inspector draws our colour's row, and that a project saved by the editor's own Save reads back the same |
-| An editor of ours | The panel, the preview of one moment alone, a creature in the preview, text saved into a folder outside `ldlib2/assets`, and the same text when saved again |
-| A cast from that text | Six moments, two gem colours, a moving flight, a wider zone, a cap of 20, and that nothing of ours is left in what Photon is given |
-| Frame times | 2,000 of Photon's sprites two ways, 2,000 of Heddle's and none, there and back, without and with the pack's shader pack |
+| Our elements in Photon's own editor | The Spell moment stands in the hierarchy with its two settings. The dropdown of a colour field lists "Spell colour" under Photon's eight kinds; another kind picked there takes its place in the project, and ours picked again comes back. The editor's own Save writes both, and they read back the same |
+| An editor of ours | Its panel, the preview of one moment alone, a pig to aim at, and a project saved as text into a folder outside `ldlib2/assets`. Read again it is the same, and saving again writes the same text |
+| A cast from that text | All six moments draw, in a violet and in a green gem; the flight moves and its light has the gem's colour; a zone three times as wide has as many sprites of the same size, further apart; the cap of 20 holds. Nothing of ours is left in what Photon is given. The violet of the preview and of the game are alike |
+| Complementary Reimagined on | The effects show in their colour, at night, with no red screen and no error in the log |
 
-Two points of the design hang on the run: that the longer dropdown behaves when a value is picked, and that a colour put in as a gradient looks as it did in the preview. Should the first fail, a small mixin or a button of our own does the same; should the second, a runtime colour for each emitter does, which Photon has.
+**Cost.** Milliseconds beside the same scene with nothing in it, on the maintainer's computer (RTX 3060, 1600 x 900, an empty flat world at night), each measured there and back over 80 ticks; the two agree within 0.03 a frame and 0.08 a tick. A frame is the middle one of all; a tick is the mean.
+
+| One cloud, four emitters | A frame, no shaders | A frame, Complementary | A tick |
+|---|---|---|---|
+| 2,200 of Photon's sprites, drawn as it does by default | +0.32 | +0.29 | +0.25 |
+| The same with its "GPU instance" switch | +0.26 | +0.29 | +0.25 |
+| 2,000 of Heddle's, by its file | +0.07 | +0.31 | +0.1 |
+| 8,000 of Photon's (first run) | +0.84 | +0.53 | not measured |
+| The same with the switch (first run) | +0.55 | +0.50 | not measured |
+
+So 3.6 times the sprites cost 2.6 times as much, and 1.8 times with shaders: by these two points a part of 0.1 to 0.2 ms is there however few there are, likely Photon's own glow pass, which is on by default, with a shader pack too (`enable_bloom`, `enable_bloom_with_iris_shader`). It also makes the two clouds unlike: Photon's is the brighter one, so this weighs two ways to draw a cloud and not one sprite against another. Whether the halo under Complementary is the pack's or Photon's was not looked into.
+
+The text file of a spell with six emitters and a light is 127 KB in 5,861 lines, since Photon saves every setting of an emitter (about 800 lines). With Minecraft's usual four spaces for each step inwards it is 311 KB, so our file type uses one.
 
 # 6. Not checked
 
 - Trails, beams, meshes, force fields, post effects and the timeline as part of a cast: the proof's scenes hold only particles and one light.
 - Turning an effect, a line between two points, a wind-up's length, the stand-in without Photon, and the refusals: the design has them, the proof does not. It drops objects under no moment and keeps the last of two alike without a word.
 - Photon beside Immersive Portals, Distant Horizons and Vivecraft; more than one player; other shader packs than Complementary Reimagined r5.6.1.
-- The whole pack: the proof's client holds only Photon, LDLib2, Heddle, Sodium and Iris.
+- The whole pack: the proof's client holds only Photon, LDLib2, Heddle, Sodium and Iris, and an empty world.
+- What a light, a trail or a beam costs, and many small emitters in place of four large ones. Photon's config grants the shadows of its lights up to 2 ms (`voxel_budget_ms`).
+- Effects by day. The editor under a real hand: the test sent its presses straight to the dropdown and its rows.
 - Whether an update to 2.2.14 changes any of this.

@@ -19,6 +19,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -40,9 +41,18 @@ public final class Driver {
     /** Frame times in nanoseconds while a cost is being measured; null otherwise. */
     long[] frames;
     int frameCount;
-    private long lastFrame;
+    private long lastFrame, tickBegan;
+    /** What the client's ticks took while a cost was being measured. */
+    long tickNanos;
+    int tickCount;
 
     public Driver() {
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ClientTickEvent.Pre.class, e -> tickBegan = System.nanoTime());
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ClientTickEvent.Post.class, e -> {
+            if (frames == null) return;
+            tickNanos += System.nanoTime() - tickBegan;
+            tickCount++;
+        });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Post.class, e -> frame());
         world();
