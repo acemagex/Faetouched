@@ -10,7 +10,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.Property;
 
-/** {@link GameNames} from the game's registries. */
+/**
+ * {@link GameNames} from the game's registries.
+ *
+ * @param registries those of the world, or null to take every damage type for a real one
+ */
 record RegistryNames(RegistryAccess registries) implements GameNames {
 
     @Override
@@ -23,7 +27,7 @@ record RegistryNames(RegistryAccess registries) implements GameNames {
             case EFFECT -> BuiltInRegistries.MOB_EFFECT.containsKey(at);
             case PARTICLE -> BuiltInRegistries.PARTICLE_TYPE.get(at) instanceof SimpleParticleType;
             case EVENT -> BuiltInRegistries.GAME_EVENT.containsKey(at);
-            case DAMAGE -> registries.registryOrThrow(Registries.DAMAGE_TYPE).containsKey(at);
+            case DAMAGE -> registries == null || registries.registryOrThrow(Registries.DAMAGE_TYPE).containsKey(at);
         };
     }
 

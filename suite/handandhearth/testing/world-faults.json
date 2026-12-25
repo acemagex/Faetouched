@@ -189,14 +189,6 @@
       "to": "if (false) for (final ItemStack s : here.fall()) Containers"
     },
     {
-      "name": "a comparator behind a stone keeps the signal of a stack that is gone",
-      "key": "handandhearth/stack-falls",
-      "row": "handandhearth-falls",
-      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
-      "from": "level.updateNeighbourForOutputSignal(pos, this);",
-      "to": ""
-    },
-    {
       "name": "what cannot be lifted yet is lost with the block",
       "key": "handandhearth/stack-falls",
       "row": "handandhearth-falls",

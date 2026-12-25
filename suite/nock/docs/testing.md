@@ -1,0 +1,59 @@
+---
+title: "Nock Testing & Verification"
+summary: "Nock's JUnit tests, the server rows with the faults that prove they bite, and what only a client can show."
+kind: guide
+status: active
+updated: 2026-12-23
+covers:
+  - suite/nock/src/test/java/**
+  - suite/nock/testing/**
+  - suite/nock/src/main/java/dev/acemagex/nock/test/**
+depends_on:
+  - suite/nock/docs/architecture.md
+---
+
+# Nock Testing & Verification
+
+## JUnit
+
+They run in every build (`node tools/suite.js check`), with no game.
+
+| Test | Shows |
+|---|---|
+| `LimbsTest`, `BowTest` | Bend, limit and weight; strokes, slipping, trueness |
+| `PullTest` | The creak comes in time before every crack and never without one; the string falls back to the last notch |
+| `BowyersTest` | Scripted bowyers on the shipped numbers: every rough bow can be finished, a careful one ends strong and true, one who scrapes at random does not |
+| `BowShapeTest`, `BowMeshTest` | The bend is drawn as the rule has it, and every face is whole |
+| `WordPlaceTest` | A word stands over its place, on the screen and never on the crosshair, and goes when its place leaves the screen to the side |
+| `StickFrameTest` | The bow lies before the post whichever way it faces, and what is picked is where it is drawn |
+| `BowFormTest` | The bow survives being saved and sent; a wrong one is refused |
+| `PureTest` | No game class is named in `rules` |
+| `LangTest` | Every text the code, the words, the sounds and the IDs ask for stands in `en_us.json` |
+
+## Server Rows
+
+Each row in `testing/world.json` runs `/nock test row <name>`, which exists only under Heddle's test switch (`-Dheddle.test=true`). Stand-in players press the keys, each row on its own floor in the air. A row ends with one line, `[nock-test] <name> ok` or `FAIL: <why>`.
+
+| Row | Shows |
+|---|---|
+| `draws` | Notch by notch down to a full draw; let go, it falls back, and the stick asks for no more ticks |
+| `lays` | A bow comes back as it was laid on and worked, its string slack, its name kept |
+| `creaks`, `cracks` | A second to let go after the creak, then the break, and sticks once |
+| `scrapes`, `slips` | One stroke takes from one part and wears the knife by one; too uneven, the string slips back |
+| `walks-off`, `falls-silent`, `two-bowyers` | A bowyer who leaves, or whose client is not heard from, lets go; one draws at a time, and anyone goes on |
+| `broken`, `saved` | The bow falls once, both halves go together; a pull is not saved |
+| `shown` | The packets a client gets tell of a pull, its end and an empty stick |
+| `guarded` | In adventure mode nothing is laid, drawn, scraped or lifted |
+| `far-hands` | A client that names a stick out of reach or in another dimension gets nothing done |
+| `held-key`, `sneaks` | A key held down lifts or lays, never both; the off hand may hold anything |
+| `missed` | A knife beside the bow leaves the stick standing; in creative it drops nothing |
+| `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
+
+- `node tools/suite.js world-faults --mod nock --bare --rows` builds the suite and runs every row on a bare server.
+- `node tools/suite.js world-faults --mod nock` runs the rows, then plants each fault in `testing/world-faults.json`, and fails unless its row notices.
+
+## Not Covered by a Server
+
+- How the bow and the words are drawn, the sounds, and whether the flat place can be seen.
+- That a real mouse button reaches the picks. The rows hand Nock what Heddle hands over after its own checks.
+- What the client works out: compare `/nockc look` with `/nock look`.
