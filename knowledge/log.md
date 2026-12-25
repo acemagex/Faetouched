@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-25
 
+- **GitHub skips the build of the mods for documents alone (the author's call):** about 5 minutes a pull request in the merge queue.
 - **Testing is lean from now on (the author's call):** a test shows that a thing works, and runs once; planted faults are for tests that guard items and saves, full sets wait for a release, and `suite.js check` no longer asks for a fault per mark ([How Much Is Tested](guides/testing/how-much-is-tested.md)). ShipCoop made the same choice the same morning.
 - **Installed about 07:43:** Faetouched Fixes 1.26.0, after a first full start with the author's mods: no item of Create's missing, no fix failed, the world opened and closed twice. New since 1.22.0: Create loses no items while the game starts (1.23.0), Structurify's cache lets finished chunks go and cancelled hits leave a creature's memory (1.24), Biomes O' Plenty's chest boats keep their contents and boats their leash, a Bulk Fermenter keeps every stack (1.25), and other mods hear of a crossing through a portal (1.26.0). Our display by the crosshair is on again (the author's call).
 - **What still stutters (measured):** Java stopping the game to clear its memory makes about 80% of the late pictures while land loads and 95% without. Another way to clear it (ZGC) is compared next.
