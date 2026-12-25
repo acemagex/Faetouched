@@ -1,2 +1,10 @@
 {
+  "effluvia.collector.empty": "Empty",
+  "effluvia.collector.holds": "%s, %s mB (layers: %s)",
+  "effluvia.collector.holds_part": "%s, %s mB (layers: %s, and %s mB)",
+  "effluvia.detector.blue": "The flame burns blue: %s",
+  "effluvia.detector.gutter": "The flame gutters: %s",
+  "effluvia.detector.other": "%s: %s",
+  "effluvia.filter.imprinted": "The filter now lets through %s",
+  "effluvia.filter.lets_through": "Lets through %s"
 }
