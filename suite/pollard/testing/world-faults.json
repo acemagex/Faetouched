@@ -421,7 +421,7 @@
       "to": "lay(level, timber, at);"
     },
     {
-      "name": "log: it hangs in the air",
+      "name": "a log hangs in the air",
       "key": "pollard/log-lies",
       "row": "pollard-sinks",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
@@ -501,7 +501,7 @@
       "to": "report.phase()"
     },
     {
-      "name": "log: a hold cuts what is behind the limb that is looked at",
+      "name": "a log is cut behind the limb that is looked at",
       "key": "pollard/limbs-come-off",
       "row": "pollard-limbed",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutPicks.java",
