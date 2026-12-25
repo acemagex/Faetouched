@@ -15,7 +15,7 @@ relates_to:
 
 # Hunting Together
 
-[Instinct](../../../suite/instinct/docs/in-the-game.md#hunting-together) plays the rules in the game; `minecraft/kubejs/data/faetouched/instinct/leshy.group.json` holds the numbers for the Leshy and its hounds. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
+[Instinct](../../../suite/instinct/docs/groups.md) plays the rules in the game; `minecraft/kubejs/data/faetouched/instinct/leshy.group.json` holds the numbers for the Leshy and its hounds. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
 
 ## The Five Rules
 
@@ -78,6 +78,21 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Bark | whoever feints, as it snaps | no bite |
 | Whine | all | the leader is dead |
 
+**The Leshy howls for them** (author call, 2026-12-25): as it begins to hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come up round about, one after another, out of the player's sight where the land allows it. Each answers as it comes, so the player hears from where. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
+
+| Number | Value |
+|---|---|
+| Hounds that come to one howl | 3 |
+| The most it ever has, those that strayed counted | 4 |
+| Hounds it may have left and still howl | 1 |
+| From one howl to the next | at least 1200 ticks, a minute |
+| From the howl to the first hound, and from one to the next | 24 and 8 ticks |
+| Where they come up | 10 to 20 blocks from it, no nearer to a player than 8, with a straight way to it |
+
+- **They stay with it while it lives,** also when a hunt is over (placeholder). Once it is dead and they hunt nobody, they are gone after 30 seconds, or after a minute if the player watches them.
+- **Calls can't pile up:** the most it may have and the minute hold together, and called hounds don't come back once their land has been unloaded.
+- **With no room nobody comes:** in a hollow or a dense wood it may howl for fewer, or for none.
+
 **Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that hunt the same player within 48 blocks of it scatter too, though they had lost it or not caught up with it yet. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
 
 ## In Data
@@ -94,7 +109,7 @@ The tree still decides what each creature does; the group only answers its quest
 
 `faetouched:hound` is a working name. It says nothing of its lore: the Cù-sìth and the Cŵn Annwn are [candidates](../folklore/creatures-celtic-british.md), and the choice is the author's.
 
-- **Put down only on purpose:** `/leshy hounds [count]` beside a Leshy, `/summon`, or the test world. It never spawns naturally. Ordinary wolves don't change.
+- **Comes only to a Leshy's howl,** or by `/leshy hounds [count]` beside one, `/summon` and the test world; `/leshy alone` keeps a Leshy from howling. It never spawns naturally. Ordinary wolves don't change.
 - **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops.
 - **In a group** it runs to its place, faces the player and springs from there. Whoever outruns it for 3 seconds, it runs straight at, and goes on with that once the Leshy's gore is over.
 - **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. It guards 48 blocks round where it was put down.
@@ -110,6 +125,8 @@ Placeholders to replace; none is copied from the game or another mod. The model,
 | Texture | `minecraft/kubejs/assets/faetouched/textures/entity/hound.png` |
 | Sounds: howl, short howl, growl, bark, whine | `minecraft/kubejs/assets/faetouched/sounds/entity/hound/{howl,howl_short,growl,bark,whine}.ogg` |
 
+The Leshy's howl has neither a clip nor a sound of its own: it plays the clip of a landing on its feet, which drops low and rises, and the wolf's howl. The author's go to `animation.leshy.howl` in `minecraft/kubejs/assets/faetouched/animations/entity/leshy.animation.json` and `minecraft/kubejs/assets/faetouched/sounds/entity/leshy/howl.ogg`.
+
 Until the sound files exist, the group file names the game's own wolf sounds.
 
 ## Cost
@@ -124,11 +141,12 @@ Speed comes first. The group thinks once for all its members, every 10 ticks, an
 2. The hound: placeholder body, its own simple hunt and bite, the command. **Built.**
 3. The group in the game: openings, places round the player, turns. **Built.**
 4. The Leshy as leader: driving, howls and answers, disorder. **Built;** test M9 makes the measurement.
+5. The Leshy howls for its hounds. **Built;** test M12.
 
 ## Open Questions
 
 - The hound's name, look, sounds and drops.
-- Whether the Leshy calls its hounds by itself, and how many. They come only by command until then.
+- Whether called hounds stay with the Leshy after a hunt, as now, or run off.
 
 ## Sources
 

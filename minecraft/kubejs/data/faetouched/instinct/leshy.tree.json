@@ -1,7 +1,7 @@
 {
   "format": 1,
   "creature": "faetouched:leshy",
-  "says": "Territorial: hunts any player it senses, at a walk, a jog and on all fours. It climbs and leaps what it cannot walk, and gores out of its sprint. Whom it has caught it lifts, carries to a wall and throws at it.",
+  "says": "Territorial: hunts any player it senses, at a walk, a jog and on all fours. As it begins to hunt it howls for its hounds. It climbs and leaps what it cannot walk, and gores out of its sprint. Whom it has caught it lifts, carries to a wall and throws at it.",
   "body": "leshy.body.json",
   "area": { "radius": "area_radius", "under": "area_under" },
   "comes_back": "fresh",
@@ -41,12 +41,24 @@
     "gore_rest": { "value": 60, "says": "ticks from one gore to the next" },
     "gore_ask": { "value": 15, "says": "ticks before its head goes down at which it asks its hounds for the room, so that they clear its way: fewer than the begin_within of its group, or the turn goes back unused (placeholder)" },
     "gore_push": { "value": 1.1, "says": "how hard it throws them along its way (placeholder)" },
-    "hold_pace": { "value": 16, "says": "ticks it keeps a pace on its way to a caller" }
+    "hold_pace": { "value": 16, "says": "ticks it keeps a pace on its way to a caller" },
+    "howl_brings": { "value": 3, "says": "hounds that come to one howl (placeholder)" },
+    "howl_most": { "value": 4, "says": "hounds it has at the most once they have come, those that strayed counted (placeholder)" },
+    "howl_left": { "value": 1, "says": "it howls only when it has no more hounds than this left (placeholder)" },
+    "howl_rest": { "value": 1200, "says": "ticks from one howl to the next at the least: a minute (placeholder)" },
+    "howl_ahead": { "value": 24, "says": "ticks from the howl to the first hound: a little over a second to be warned in (placeholder)" },
+    "howl_apart": { "value": 8, "says": "ticks from one hound to the next (placeholder)" },
+    "howl_near": { "value": 10, "says": "blocks from it at the least at which they come up (placeholder)" },
+    "howl_within": { "value": 20, "says": "and at the most: nearer than the together of its group, or they would not follow it (placeholder)" },
+    "howl_clear": { "value": 8, "says": "blocks from any player at the least at which they come up (placeholder)" },
+    "howl_stay": { "value": 600, "says": "ticks they stay once it is dead and they hunt nobody; as long again where a player would see them go (placeholder)" }
   },
 
   "facts": {
     "told_calm": { "type": "told", "word": "calm" },
     "told_shown": { "type": "told", "word": "shown" },
+    "told_alone": { "type": "told", "word": "alone" },
+    "helpers": { "type": "helpers" },
     "caller": { "type": "caller" },
     "call_gap": { "type": "distance", "to": "caller" },
     "call_off": { "type": "facing_off", "to": "caller" },
@@ -102,6 +114,7 @@
       "start": "calm.stand",
       "stays": true,
       "go": [
+        { "to": "howl", "when": "has(prey) and not told_calm and not told_alone and helpers <= howl_left" },
         { "to": "hunt", "when": "has(prey) and not told_calm" },
         { "to": "called", "when": "has(caller) and call_gap > 8 and not told_calm" },
         { "to": "calm.home", "when": "has(home) and home_gap > area_radius" },
@@ -143,6 +156,7 @@
         { "to": "called.leap", "when": "crossing == 'leap'" },
         { "to": "called.climb", "when": "crossing == 'climb'" },
         { "to": "calm", "when": "not has(caller) or going == 'arrived' or going == 'no_way'" },
+        { "to": "howl", "when": "has(prey) and not told_alone and helpers <= howl_left" },
         { "to": "hunt", "when": "has(prey)" }
       ]
     },
@@ -190,6 +204,21 @@
       "do": [{ "type": "cross" }],
       "then": "called.walk",
       "otherwise": "calm"
+    },
+
+    "howl": {
+      "says": "Has found somebody to hunt: crouches, rises to its full height and howls, and its hounds come up round about, one after another.",
+      "rest": "howl_rest",
+      "while": { "pace": "still", "box": "upright", "hunts": "prey" },
+      "do": [
+        { "type": "face", "to": "prey" },
+        { "type": "play", "clip": "land_feet", "call": "hunt" },
+        {
+          "type": "summon", "kind": "faetouched:hound", "many": "howl_brings", "most": "howl_most", "after": "howl_ahead", "every": "howl_apart",
+          "near": "howl_near", "within": "howl_within", "clear_of": "howl_clear", "leave_after": "howl_stay"
+        }
+      ],
+      "then": [{ "to": "hunt", "when": "has(prey)" }, { "to": "calm" }]
     },
 
     "hunt": {

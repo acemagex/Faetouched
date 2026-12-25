@@ -3,7 +3,7 @@ title: "The Leshy: Design, Locomotion & Fight"
 summary: Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_leshy.js
   - minecraft/kubejs/server_scripts/faetouched_leshy.js
@@ -25,7 +25,7 @@ relates_to:
 
 # The Leshy: Design, Locomotion & Fight
 
-`faetouched:leshy` is Faetouched's first custom creature — a five-block-tall forest lord (33 bones, 133 cubes; ~7 blocks to antler tips) built on EntityJS + GeckoLib + [Tendon](../../../suite/tendon/docs/index.md) IK. It is put down by command only (`/leshy spawn`, `come`, `stay`, `walk`, `jog`, `sprint`, `jump`, `course`, `auto`, `gore`, `grab`, `miss`, `info`, `remove`; see `COMMANDS.md`). Textures and glowmasks are placeholders awaiting final author art.
+`faetouched:leshy` is Faetouched's first custom creature — a five-block-tall forest lord (33 bones, 133 cubes; ~7 blocks to antler tips) built on EntityJS + GeckoLib + [Tendon](../../../suite/tendon/docs/index.md) IK. It is put down by command only (`/leshy spawn`, `come`, `stay`, `walk`, `jog`, `sprint`, `jump`, `course`, `auto`, `gore`, `grab`, `miss`, `alone`, `hounds`, `info`, `remove`; see `COMMANDS.md`). Textures and glowmasks are placeholders awaiting final author art.
 
 ## Invariants
 
@@ -46,13 +46,14 @@ relates_to:
 - **Speed & steering:** Server switches pace via transient `movement_speed` (never saved); client chooses clips from actual displacement. Uses vanilla `SmoothSwimmingMoveControl` on land (max 4°/tick turn, pauses if > 60° off heading), straight one-point paths on clear ground, vanilla pathfinding around obstacles (never sprinting while turning/pathing), and full-block step-ups with no hopping.
 - **8-phase clip copies:** Because GeckoLib blends to frame 0 of the next clip, `mob-export.js` writes 8 phase-shifted copies (`.0`..`.7`) per gait and `tools/mob-paces.js` precomputes optimal phase, delay (≤ 6 ticks), and blend (3–8 ticks) across 16 stride slices with joint-velocity limits. Worst-case transition slide drops from 1.56–4.20 blocks down to **0.32–0.78 blocks** (with 60% hysteresis to stop flickering).
 - **Placeholder recall distances (`/leshy come`):** Sprint > 24 blocks, jog > 12 blocks, walk final 8 blocks.
-- **Its hounds** come only by `/leshy hounds [count]` ([Hunting Together](hunting-together.md)); `stay`, `come`, `auto` and `remove` act on them too.
+- **Its hounds** also come by `/leshy hounds [count]`; `stay`, `come`, `auto` and `remove` act on them too. `alone` keeps it from howling for them, until `auto`.
 
 ## The Hunt (Built — By Itself)
 
 `data/faetouched/instinct/leshy.tree.json` says what it does and when, and holds every number; [Instinct](../../../suite/instinct/docs/index.md) plays it. `leshy.body.json` repeats the paces, boxes and clip lengths of the gait file (`tools/test-leshy-moves.js` compares them).
 
 - **Hunts** whom it senses in its area, 48 blocks round where it was put down and 15 below the surface: turns to them, walks, jogs, goes on all fours beyond 8 blocks, and does not slow as it comes near. On stairs and round obstacles it jogs.
+- **Howls for its hounds** as it begins to hunt (author call, 2026-12-25), at most once a minute, and stands about two seconds for it: [how many come, and when](hunting-together.md#howl-and-answer).
 - **Gores** out of its sprint: one blow as its antlers hook, at the sprint's pace. It **shows it 18 ticks, about 0.9 seconds, before it strikes** (author call, 2026-12-24): its head goes down and stays down while it charges straight on, so whoever gets 2.8 blocks to the side in time is spared: 13 of the 18 ticks at a walk, 10 at a sprint. The blow itself begins 5 blocks from them (the author's figure), so the head goes down about 9 blocks from one who stands, later for one who runs away. It throws them along its way, runs on past, stops before a wall or a drop, and turns back. Damage (8), reach (4.5, and 2.8 to a side) and push (1.1) are placeholders.
 - **Stuns whom it gores** with the status `faetouched:gored`: they cannot walk, jump or cast for **1.5 seconds** (30 ticks; author call, 2026-12-23).
 - **Broken** (its guard, by [Cantrip](../../../suite/cantrip/docs/index.md)) it staggers: it stands and does nothing until its guard is back, in the middle of a gore too, but never in the air. Without Cantrip 0.6.0 it gores with neither stun nor stagger.

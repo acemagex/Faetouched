@@ -9,7 +9,7 @@
 //   taken away     removed while it hangs: nothing of it stays behind
 // In all of them it is never hurt, never in a block once it stands, and goes no faster than its clip.
 // Stone at y 150 in the overworld, its chunks held loaded and let go at the end. About two minutes.
-// Needs Instinct 0.6.0, and -Dcantrip.standin=true for the player.
+// Needs Instinct 0.8.0, and -Dcantrip.standin=true for the player.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
 var TW_M10_KEY = 'tw_m10_leshy_climbs'
@@ -112,6 +112,7 @@ TEST_WORLD_TESTS['M10'] = {
       mob.setBodyYaw(yaw)
       mob.setYHeadRot(yaw)
       level.addFreshEntity(mob)
+      Mind.tell(mob, 'alone', true) // it calls no hounds: M12 has those
       var order = [], climbs = [], plan = null, health = -1, fast = 0, was = null, hung = 0, pushed = false, inside = '', top = 151 + c.high
       watch(500, function (n) {
         if (n == 3 && c.called) t.cmd('execute as ' + name() + ' at @s run leshy come')

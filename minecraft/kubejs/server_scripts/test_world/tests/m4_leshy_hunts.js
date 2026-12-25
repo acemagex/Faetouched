@@ -81,6 +81,7 @@ TEST_WORLD_TESTS['M4'] = {
       mob.setBodyYaw(-90)
       mob.setYHeadRot(-90)
       level.addFreshEntity(mob)
+      Mind.tell(mob, 'alone', true) // it calls no hounds: M12 has those
     }
     function here(c) { return run('positioned ' + Number(mob.getX()).toFixed(1) + ' 151 ' + Number(mob.getZ()).toFixed(1) + ' run leshy ' + c) }
 

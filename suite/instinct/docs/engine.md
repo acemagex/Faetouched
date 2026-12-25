@@ -3,7 +3,7 @@ title: "Instinct: How the Mind Works"
 summary: "The engine's tick order, its seams to a host, saving and reloading, the checker's groups of refusals, and what each package may name."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/core/**
   - suite/instinct/src/main/java/dev/acemagex/instinct/tool/**
@@ -61,7 +61,7 @@ Beyond a state that `commits` nothing is asked, and the tasks around it are paus
 
 ## Groups
 
-What the game tells a group, and who belongs to one, is in [the mind in the game](in-the-game.md#hunting-together).
+What the game tells a group, and who belongs to one, is on [the page for groups](groups.md).
 
 **Turns belong to the prey,** so that every group that hunts it shares one room. Each tick, whoever would strike says so (`wish`), and `Turns.tick` gives at most one turn that waits to be begun.
 

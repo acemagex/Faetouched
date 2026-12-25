@@ -2004,6 +2004,10 @@ final class Rows {
         final ResourceLocation file = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/polar_bear.tree.json");
         s.run(() -> {
             plot.fill(3, 3, 1, 4, Blocks.STONE); // behind it, nearer than anyone comes
+            // five blocks wide: on the whole strip a way aslant is long enough, and ends far enough from the player
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin, plot.origin.offset(LONG - 1, 0, WIDE - 1))) {
+                if (Math.abs(b.getZ() - plot.origin.getZ() - WIDE / 2) > 2) plot.level.setBlock(b, Blocks.AIR.defaultBlockState(), 2);
+            }
             c.begin(8, 18);
             c.call();
         }).when("its call to be over", 120, c::over, () -> check(c.came.isEmpty(), () -> "one came where there was no room: " + plot.say())).after(65, () -> {

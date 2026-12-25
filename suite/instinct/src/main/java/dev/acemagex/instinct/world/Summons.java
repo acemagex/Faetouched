@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 
-/** Creatures that another calls in (docs/in-the-game.md, "Calling others in"): where they come, and when they go again. */
+/** Creatures that another calls in (docs/groups.md, "Calling others in"): where they come, and when they go again. */
 final class Summons {
     /** Ways looked along for places, all round whoever calls. Placeholders, both. */
     static final int WAYS = 16;

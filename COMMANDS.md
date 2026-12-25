@@ -314,6 +314,7 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | `/leshy gore\|grab\|miss` | Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held. | op 2 |
 | `/leshy course [off]` | Builds a course for its leaps 30 blocks above you, in clear air: a gap six wide between a Leshy and you, and a ledge four high behind you with steps only you fit. Puts you there in survival. With off, takes the course and its Leshys away. | op 2 |
 | `/leshy auto` | It does as it likes again: hunts, comes to whom it was called by, or strolls. | op 2 |
+| `/leshy alone` | The nearest Leshy calls no hounds as it begins to hunt, until auto. | op 2 |
 | `/leshy info` | Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went. | op 2 |
 | `/leshy hounds [count]` | Puts three placeholder hounds beside the nearest Leshy, or up to eight. | op 2 |
 | `/leshy remove` | Removes every Leshy within 64 blocks, and every hound. | op 2 |

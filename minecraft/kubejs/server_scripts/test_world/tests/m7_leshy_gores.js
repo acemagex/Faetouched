@@ -83,6 +83,7 @@ TEST_WORLD_TESTS['M7'] = {
       mob.setBodyYaw(-90)
       mob.setYHeadRot(-90)
       level.addFreshEntity(mob)
+      Mind.tell(mob, 'alone', true) // it calls no hounds: M12 has those
     }
 
     server.persistentData.putBoolean(TW_M7_KEY, true)

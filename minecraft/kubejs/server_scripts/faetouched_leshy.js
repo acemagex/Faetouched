@@ -18,9 +18,10 @@
 //   /leshy auto     it does as it likes again: hunts, or comes to whom it was called by, or strolls
 //   /leshy stay     it is calm: it hunts nobody, forgets who called it and where it was to leap, and strolls, until auto or come
 //   /leshy info     its state, its pace, its speed and turn right now beside what its clip needs, where the clip came from, and its leap
+//   /leshy alone    it calls no hounds as it begins to hunt, until auto
 //   /leshy hounds   three placeholder hounds beside the nearest one, or as many as you say, eight at most
 //   /leshy remove   every one within 64 blocks, its hounds too
-// Operators only (permission 2). By itself it gores, and grabs whom it has caught.
+// Operators only (permission 2). By itself it howls for its hounds as it begins to hunt, gores, and grabs whom it has caught.
 //
 // Every goal moves at speed 1.0. A pace is a change to its movement_speed (a transient modifier, never saved), to what
 // that pace's clip needs (assets/faetouched/gait/leshy.json). Which clip shows follows from how fast it moves.
@@ -702,6 +703,7 @@ ServerEvents.commandRegistry(function (event) {
     mob.setBodyYaw(-90)
     mob.setYHeadRot(-90)
     if (!level.addFreshEntity(mob)) return fail(ctx, 'The Leshy could not be added here')
+    global.leshyMind().tell(mob, 'alone', true) // the course is for its leaps
     say(ctx, 'A Leshy beyond a gap, and a ledge behind you with steps in its middle. /leshy course off takes it away')
     return 1
   }
@@ -802,6 +804,7 @@ ServerEvents.commandRegistry(function (event) {
     mob.persistentData.remove('leshy_lane')
     if (global.leshyMind() != null) {
       global.leshyMind().tell(mob, 'calm', false)
+      global.leshyMind().tell(mob, 'alone', false)
       leshyNear(ctx.source.getLevel(), ctx.source.getPosition(), 'faetouched:hound').forEach(function (h) { global.leshyMind().tell(h, 'calm', false) })
     }
     say(ctx, 'The Leshy does as it likes again')
@@ -819,6 +822,14 @@ ServerEvents.commandRegistry(function (event) {
       leshyNear(ctx.source.getLevel(), ctx.source.getPosition(), 'faetouched:hound').forEach(function (h) { global.leshyMind().tell(h, 'calm', true) })
     }
     say(ctx, 'The Leshy is calm: it hunts nobody and strolls, until /leshy auto or come')
+    return 1
+  }
+  var alone = function (ctx) {
+    var mob = nearest(ctx)
+    if (mob == null) return 0
+    if (global.leshyMind() == null) return fail(ctx, 'It calls nobody without the mod Instinct')
+    global.leshyMind().tell(mob, 'alone', true)
+    say(ctx, 'The Leshy calls no hounds as it begins to hunt, until /leshy auto')
     return 1
   }
   var info = function (ctx) {
@@ -874,6 +885,7 @@ ServerEvents.commandRegistry(function (event) {
     .then(LeshyCommands.literal('course').executes(course).then(LeshyCommands.literal('off').executes(courseOff)))
     .then(LeshyCommands.literal('auto').executes(auto))
     .then(LeshyCommands.literal('stay').executes(stay))
+    .then(LeshyCommands.literal('alone').executes(alone))
     .then(LeshyCommands.literal('info').executes(info))
     .then(LeshyCommands.literal('hounds').executes(hounds(function () { return 3 }))
       .then(LeshyCommands.argument('count', LeshyNumber.integer(1, 8)).executes(hounds(function (ctx) { return Number(LeshyNumber.getInteger(ctx, 'count')) }))))
