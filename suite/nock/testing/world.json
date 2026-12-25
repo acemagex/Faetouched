@@ -33,6 +33,11 @@
   { "id": "nock-stave-stands", "watches": ["nock/a-stave-stands", "nock/asks-before-it-touches", "nock/a-knife-begins-it", "nock/only-a-stave-is-a-bow"], "cmd": "nock test row stave-stands", "waitFor": "\\[nock-test\\] stave-stands ok", "failOn": "\\[nock-test\\] stave-stands FAIL", "timeoutMin": 2 },
   { "id": "nock-staves-apart", "watches": ["nock/staves-side-by-side"], "cmd": "nock test row staves-apart", "waitFor": "\\[nock-test\\] staves-apart ok", "failOn": "\\[nock-test\\] staves-apart FAIL", "timeoutMin": 2 },
   { "id": "nock-roughs-out", "watches": ["nock/a-stave-makes-one-bow"], "cmd": "nock test row roughs-out", "waitFor": "\\[nock-test\\] roughs-out ok", "failOn": "\\[nock-test\\] roughs-out FAIL", "timeoutMin": 2 },
+  { "id": "nock-clear-stave", "watches": ["nock/evens-a-clear-stave"], "cmd": "nock test row clear-stave", "waitFor": "\\[nock-test\\] clear-stave ok", "failOn": "\\[nock-test\\] clear-stave FAIL", "timeoutMin": 2 },
   { "id": "nock-recipes", "watches": ["nock/all-can-be-crafted"], "cmd": "nock test row recipes", "waitFor": "\\[nock-test\\] recipes ok", "failOn": "\\[nock-test\\] recipes FAIL", "timeoutMin": 2 },
-  { "id": "nock-bow-words", "watches": ["nock/no-word-before-its-time"], "cmd": "nock test row bow-words", "waitFor": "\\[nock-test\\] bow-words ok", "failOn": "\\[nock-test\\] bow-words FAIL", "timeoutMin": 2 }
+  { "id": "nock-bow-words", "watches": ["nock/no-word-before-its-time"], "cmd": "nock test row bow-words", "waitFor": "\\[nock-test\\] bow-words ok", "failOn": "\\[nock-test\\] bow-words FAIL", "timeoutMin": 2 },
+  { "id": "nock-arrow-words", "watches": ["nock/parts-say-what-they-do"], "cmd": "nock test row arrow-words", "waitFor": "\\[nock-test\\] arrow-words ok", "failOn": "\\[nock-test\\] arrow-words FAIL", "timeoutMin": 2 },
+  { "id": "nock-string-gives", "watches": ["nock/only-the-string-gives", "nock/no-draw-without-a-string"], "cmd": "nock test row string-gives", "waitFor": "\\[nock-test\\] string-gives ok", "failOn": "\\[nock-test\\] string-gives FAIL", "timeoutMin": 2 },
+  { "id": "nock-strings-again", "watches": ["nock/finished-takes-only-a-string", "nock/strung-again-as-it-was"], "cmd": "nock test row strings-again", "waitFor": "\\[nock-test\\] strings-again ok", "failOn": "\\[nock-test\\] strings-again FAIL", "timeoutMin": 2 },
+  { "id": "nock-string-anvil", "watches": ["nock/no-string-from-the-anvil"], "cmd": "nock test row string-anvil", "waitFor": "\\[nock-test\\] string-anvil ok", "failOn": "\\[nock-test\\] string-anvil FAIL", "timeoutMin": 2 }
 ]

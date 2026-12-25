@@ -77,9 +77,41 @@ class LimbsTest {
     }
 
     @Test
+    void evenedLimbsKeepTheirWoodAndBendMoreAlike() {
+        final Random random = new Random(5);
+        for (int run = 0; run < 1000; run++) {
+            final Limbs l = Limbs.rough(random, F);
+            assertEquals(l, l.evened(0));
+            final Limbs some = l.evened(0.3);
+            assertEquals(sum(l), sum(some), 1e-9);
+            assertTrue(some.unevenness() < l.unevenness() && some.limit(F) > l.limit(F), l + " to " + some);
+            assertEquals(Wood.flattest(l), Wood.flattest(some), "the stiffest place is where it was");
+            assertEquals(0, l.evened(1).unevenness(), 1e-9);
+        }
+        assertThrows(IllegalArgumentException.class, () -> Wood.even(1).evened(1.1));
+        assertThrows(IllegalArgumentException.class, () -> Wood.even(1).evened(Double.NaN));
+    }
+
+    private static double sum(final Limbs l) {
+        return l.stiffness().stream().mapToDouble(s -> s).sum();
+    }
+
+    @Test
     void refusesWhatIsNoBow() {
         assertThrows(IllegalArgumentException.class, () -> new Limbs(List.of(1.0)));
         assertThrows(IllegalArgumentException.class, () -> Wood.with(1, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> Wood.with(1, 0, Double.NaN));
+    }
+
+    /** What is left to know of a finished bow is its weight: limbs made from it have that weight, bend alike and bear a full draw. */
+    @Test
+    void limbsMadeFromAWeightHaveIt() {
+        final Figures f = Figures.PLACEHOLDER;
+        for (final double weight : new double[] {0.1, 0.5, 1, 1.15, 100}) {
+            final Limbs even = Limbs.even(weight);
+            assertEquals(weight, even.weight(), 1e-9 * weight);
+            assertEquals(0, even.unevenness(), 1e-9);
+            assertTrue(new Bow(even, 0, 0).tillered(f), "it takes a string: " + even);
+        }
     }
 }
