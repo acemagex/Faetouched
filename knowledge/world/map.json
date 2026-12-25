@@ -2,7 +2,7 @@
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
   "doc_count": 342,
-  "total_kb": 2205.4,
+  "total_kb": 2207.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -62,12 +62,12 @@
     "fixes/docs/flywheel-helpers.md": {
       "id": "fixes/docs/flywheel-helpers.md",
       "title": "Faetouched Fixes: Flywheel's Helper Threads",
-      "summary": "The trial switch /flywheel_helpers: Flywheel's helper threads as they are, at priority 7, or not used, against hitches over new land, and what was measured.",
+      "summary": "Flywheel's helper threads at priority 7 from every start, against hitches over new land; /flywheel_helpers to compare; and what was measured.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7766,
-      "kb": 7.6,
+      "bytes": 9700,
+      "kb": 9.5,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/**",
@@ -109,12 +109,12 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.22.0): 11 active fixes, a Flywheel trial switch, 6 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.22.1): 12 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-22",
-      "bytes": 5484,
-      "kb": 5.4,
+      "bytes": 5437,
+      "kb": 5.3,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -3641,8 +3641,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6127,
-      "kb": 6,
+      "bytes": 6251,
+      "kb": 6.1,
       "depth": 3,
       "covers": [],
       "depends_on": [],
