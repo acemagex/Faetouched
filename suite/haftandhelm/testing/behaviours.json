@@ -201,6 +201,16 @@
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
     },
     {
+      "name": "told-legibly",
+      "says": "The line said as a part gets worse has none of the tooltip's dark grey, which is lost over the world.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "told-at-once",
+      "says": "All the parts that one blow makes worse, on every garment worn, are told in one line, and a later one starts anew.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Told.java"
+    },
+    {
       "name": "puts-on",
       "says": "Using a garment puts it on.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingArmor.java"

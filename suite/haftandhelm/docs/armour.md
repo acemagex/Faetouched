@@ -82,7 +82,7 @@ A blow a garment stops altogether still wears it. A creature that wears one is t
 
 A rule there reads the garment, its wearer, and who struck ([what a rule reads](data-files.md#a-cause-datanamespacehaftandhelmcausepathjson)). So one part's wear can be another's trouble: here the mail tears sooner over a lining that has gone flat.
 
-A line above the hotbar names the garment and the part as a fault begins, since a body has four: `Doublet, Mail: torn open`.
+A line above the hotbar names the garment and the part as a fault begins, since a body has four: `Doublet, Mail: torn open`. Whatever begins in the same tick is in one line, up to four parts: `Doublet, Cloth: torn, Lining: packed; Cap, Lining: packed`.
 
 ## Putting it on and mending it
 
