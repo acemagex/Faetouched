@@ -76,7 +76,7 @@ Every log ends with one `JOB VERDICT ["name","verdict"]` line per test, planted 
 
 ## Parts
 
-A long job is split over several of GitHub's machines (`parts` in `JOBS`): each runs every n-th fault, and the clean copy first. The result counts only if every part is there, came to its end, and agrees on what all of them ran. This PC runs a job whole. A run with `--only` stays on one machine.
+A long job is split over several of GitHub's machines (`parts` in `JOBS`): each runs every n-th fault, and the clean copy first. The result counts only if every part is there, came to its end, and agrees on what all of them ran. This PC runs a job whole. A run with `--only` stays on one machine; for planted server faults it takes several beginnings (`--only "a cut,a hit"`), so a few runs do where each small group would start one.
 
 ## The Comparison (`tools/github-twin.js`)
 

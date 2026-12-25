@@ -25,7 +25,7 @@
 //                                                with what it requires and nothing else (B-124, B-144).
 //                                                --wait: how long each server waits for a slot and for the
 //                                                game to be closed (headless-test.js)
-//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare]
+//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>[,<another>]] [--part <n>/<of>] [--bare]
 //                                                prove each world fault (rule 8, tools/suite-world.js) is caught
 //                                                by its own row, each in a copy: a console row on a bare server, a
 //                                                test-world row on the pack's server with the copy's suite jars

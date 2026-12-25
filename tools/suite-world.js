@@ -14,7 +14,7 @@
 //                  settings and values, or real behaviours with their code; each mark has a row that watches it and a
 //                  fault that breaks it; rows and faults name only marks; a fault's row exists and watches its key; a
 //                  fault's "from" text is in its file exactly once (a fault gone stale after an edit fails at once).
-//   worldFaults    the run, `node tools/suite.js world-faults [--mod <id>] [--only <name prefix>]`: the clean tree's
+//   worldFaults    the run, `node tools/suite.js world-faults [--mod <id>] [--only <name prefix>[,<another>]]`: the clean tree's
 //                  rows first (all must pass), then each fault alone in one copy of suite/, built and run: a console
 //                  row on a bare server through headless-test.js --commands, a test-world row on the pack's server
 //                  through headless-test.js --test-world (the suite's installed jars swapped for the copy's). A fault
@@ -53,7 +53,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { GAVE_UP } = require('./headless-slots.js');
-const { ofPart } = require('./parts.js');
+const { ofPart, beginSo } = require('./parts.js');
 
 const SEGMENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ROW_ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -595,10 +595,11 @@ function runFaults(opts, deps, folders) {
   const main = deps.mainFolder();
   const installed = deps.installedSuiteIds ? deps.installedSuiteIds(main) : [];
   const results = [];
+  const asked = new Set(beginSo(mods.flatMap((id) => modFaults(suiteDir, id, []).faults.map((f) => f.name)), opts.only));
   for (const id of mods) {
     const mod = deps.SUITE_MODS.find((m) => m.id === id);
     const set = modFaults(suiteDir, id, []);
-    const all = set.faults.filter((f) => (!opts.only || f.name.startsWith(opts.only)) && !(opts.bareOnly && f.test !== undefined));
+    const all = set.faults.filter((f) => asked.has(f.name) && !(opts.bareOnly && f.test !== undefined));
     if (!all.length) continue;
     const faults = ofPart(all, opts.part);
     const need = deps.withRequirements(mod, deps.SUITE_MODS).map((m) => m.id);
