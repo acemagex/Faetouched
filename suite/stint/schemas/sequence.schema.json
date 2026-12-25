@@ -142,7 +142,9 @@
         { "if": { "properties": { "type": { "const": "stint:chisel" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/chisel" }, "optional": { "const": false } } } },
         { "if": { "properties": { "type": { "const": "stint:hammer" } }, "required": ["type"] },
-          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/hammer" }, "optional": { "const": false } } } }
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/hammer" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:sound" } }, "required": ["type"] },
+          "then": { "properties": { "settings": { "$ref": "#/$defs/sound_step" }, "optional": { "const": false } } } }
       ]
     },
     "input": {
@@ -171,6 +173,40 @@
         "model": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?heddle_prop/[a-z0-9_./-]+$" }
       }
     },
+    "sound_step": {
+      "description": "stint:sound (Stint 0.18.0; docs/data-formats-veins-ear.md): one hidden flaw on an open face, found by tapping, and one blow that ends the step, scored by how near it fell. The step is never optional.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grid": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Cells along a face's edge (default 3): a tap is judged, and a blow falls, at a cell's middle." },
+        "radius": { "type": "number", "minimum": 0.05, "maximum": 8, "description": "How far from the flaw, in blocks, a blow scores 0 (default 1)." },
+        "sound": { "$ref": "#/$defs/sound" },
+        "sounding": { "$ref": "#/$defs/sounding" }
+      }
+    },
+    "sounding": {
+      "description": "Stint 0.15.0: the ideal places are hidden, and a left-click on the rock answers with how near the nearest one is (docs/data-formats-veins-ear.md). On stint:set_props it needs score accuracy and take_back false.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bands": { "type": "array", "minItems": 1, "maxItems": 12, "description": "The answers, nearest first, each within above the last.", "items": { "type": "object", "required": ["within", "sound"], "additionalProperties": false, "properties": { "within": { "type": "number", "minimum": 0.01, "maximum": 64, "description": "Heard up to this many blocks from the flaw." }, "sound": { "$ref": "#/$defs/sound" }, "pitch": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "How high it plays (default 1)." }, "dust": { "type": "integer", "minimum": 0, "maximum": 32, "description": "Puffs of the rock's own dust; 0, a spark (default 0)." }, "runs": { "type": "boolean", "description": "Dust also runs out of the face (default false)." }, "open": { "type": "boolean", "description": "Only for a flaw whose own face is open; one under rock answers the next band (default false)." } } } },
+        "clear": { "type": "object", "required": ["sound"], "additionalProperties": false, "description": "What is heard beyond every band, and once every flaw is taken.", "properties": { "sound": { "$ref": "#/$defs/sound" }, "pitch": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "How high it plays (default 1)." }, "dust": { "type": "integer", "minimum": 0, "maximum": 32, "description": "Puffs of the rock's own dust; 0, a spark (default 0)." } } },
+        "every_ticks": { "type": "integer", "minimum": 1, "maximum": 100, "description": "A player's taps are answered at most this often (default 6)." }
+      }
+    },
+    "wedge": {
+      "description": "Stint 0.15.0: each prop is a wedge gripped differently, its ring telling how tight it is (docs/data-formats-veins-ear.md). Not beside blows.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grip": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0.05, "maximum": 16 }, "description": "What a blow tightens a wedge by, drawn for each between these two (default 0.7 and 1.5)." },
+        "home": { "type": "number", "minimum": 0.1, "maximum": 64, "description": "The tightness at which a wedge is home (default 4)." },
+        "even": { "type": "number", "minimum": 0, "maximum": 64, "description": "How much tighter than the slackest a wedge may be and still take a good blow (default 0.5)." },
+        "pitch": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0.5, "maximum": 2 }, "description": "The ring's pitch, slack and home (default 0.7 and 1.6)." },
+        "ring_sound": { "$ref": "#/$defs/sound" },
+        "strain_sound": { "$ref": "#/$defs/sound" }
+      }
+    },
     "set_props": {
       "description": "stint:set_props (Stint 0.2.0; suite/stint/docs/data-formats.md): props set on the target's exposed faces, one a click. The step is never optional.",
       "type": "object",
@@ -191,7 +227,8 @@
         "placement": { "enum": ["strict", "lenient"], "description": "0.3.0: strict refuses a prop too close or too far (default); lenient sets it all the same, scored by where it stands." },
         "score": { "enum": ["set", "accuracy"], "description": "0.3.0: the step's score: 1 once set (default), or its props' mean accuracy against the ideal places." },
         "accuracy_radius": { "type": "number", "minimum": 0.05, "maximum": 8, "description": "0.3.0: blocks from an ideal place at which a prop's accuracy falls to 0 (default 1)." },
-        "layout": { "enum": ["spread", "sphere"], "description": "0.8.0: where the ideal places lie: spread over the open faces (default), or evenly round the whole vein's outer shell, buried faces included." }
+        "layout": { "enum": ["spread", "sphere"], "description": "0.8.0: where the ideal places lie: spread over the open faces (default), or evenly round the whole vein's outer shell, buried faces included." },
+        "sounding": { "$ref": "#/$defs/sounding" }
       }
     },
     "beat": {
@@ -451,7 +488,8 @@
         "blow_sound": { "$ref": "#/$defs/sound" },
         "pop_sound": { "$ref": "#/$defs/sound" },
         "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect ID, played when the last prop is home." },
-        "effect_at": { "enum": ["props", "centre", "center"], "description": "The effect at every prop (default) or once at the centre (or center)." }
+        "effect_at": { "enum": ["props", "centre", "center"], "description": "The effect at every prop (default) or once at the centre (or center)." },
+        "wedge": { "$ref": "#/$defs/wedge" }
       }
     }
   }

@@ -18,6 +18,11 @@ public final class RunCountdown {
         untilRepeat = Math.max(1, repeat);
     }
 
+    /** As {@link #tick(int)}, but while the game is still (paused, or frozen by {@code /tick freeze}) nothing is counted, as the server counts nothing then. */
+    public Step tick(final int repeat, final boolean still) {
+        return still ? Step.WAIT : tick(repeat);
+    }
+
     /** One client tick: END once the ticks are spent, DRAW every {@code repeat} ticks, else WAIT. */
     public Step tick(final int repeat) {
         if (--left <= 0) return Step.END;

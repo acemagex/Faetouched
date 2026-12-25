@@ -3,7 +3,7 @@ title: "Effluvia Testing"
 summary: "Effluvia's plain tests, its server rows under -Deffluvia.test=true and what each proves, the pack's test E1, and what only a person can judge."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/effluvia/src/test/java/**
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/test/**
@@ -54,6 +54,7 @@ depends_on:
 | `medium` | Another mod hands gas in and reads it back through Heddle: whole layers only, and asking changes nothing |
 | `values` | Gas put in through Heddle brings its [value](values.md), mixes, and takes it into a tank, which mixes and is saved to the fraction |
 | `api` | A script's way in: gas goes in, is read and is taken by its id, and an unknown id is refused |
+| `fan` | What another mod's fan calls: air, glass, leaves and a chunk that is not loaded are told apart; gas is moved into one cell alone, stays while it is held, and rises on when the hold runs out or is ended; gas with a value goes into a collector by its filter |
 | `rig` | A chamber of the test rig keeps its gas asleep, reacts once opened, and is cleared; the next build takes it away; a rig that is gone is left alone |
 | `throwing` | Gas is written beside a block that throws, also where some of it is taken first, and a listener throws at a vibration |
 | `between` | A cell woken between two ticks is saved before the next, and looking at resting gas saves nothing |
@@ -65,7 +66,7 @@ depends_on:
 | `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
 | `data` | A reload reads the test files again, and each wrong one is left out for the right reasons; read as a client reads them, they say the same, and a gas with another mod's cloud is not shown |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
-| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, without gas and with what the command puts at 36 spots of a glass box. On the pack's server `testing/pack-times.json` times the live script's steam and a test gas in turn, three times each: `node tools/headless-test.js run --extra-mod <effluvia jar> --jvm-prop effluvia.test=true --commands suite/effluvia/testing/pack-times.json`. The two gases differ in pace and rules, so it compares sizes, not percent |
+| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, KubeJS's included, without gas and with what the command puts at 36 spots of a glass box. Compare the means: a gas rests every other tick, so the middle tick can be a quiet one. The quarters show how fast a cloud comes to rest. On the pack's server `testing/pack-times.json` times the live script's steam and a test gas in turn, three times each: `node tools/headless-test.js run --mods <the pack's mods folder> --extra-mod <effluvia jar> --jvm-prop effluvia.test=true --commands suite/effluvia/testing/pack-times.json` (`--mods` in a worktree, which has none). The two gases differ in pace and rules, so it compares sizes, not percent |
 | `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart. Both clouds keep their value |
 
 A run with C2ME always fails two of the server's own checks: its client mixins ask for client classes on a server, and it lists its nested mods. `suite-rows.js` says so and judges the run by its rows.
@@ -98,7 +99,7 @@ A run with C2ME always fails two of the server's own checks: its client mixins a
 
 A cloud saved from the live KubeJS block loads unchanged when `EffluviaApi.cloud` registers the same id, so one startup flag can choose who registers the clouds.
 
-`E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. The folder `testing/gate/` puts that file on a test server alone, so nothing is left behind in the pack: `node tools/headless-test.js run --test-world E1 --overlay suite/effluvia/testing/gate --extra-mod <effluvia jar>`.
+`E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. The folder `testing/gate/` puts that file on a test server alone, so nothing is left behind in the pack: `node tools/headless-test.js run --test-world E1 --overlay suite/effluvia/testing/gate --extra-mod <effluvia jar>`. A worktree has no jars of its own, so there add `--mods <the pack's mods folder>`.
 
 **With the gate open Effluvia answers for Heddle's medium**, since a cloud block of its own exists. It runs no gas yet, so it refuses every emission, and the live script's engine is not asked: `H2` fails, and a machine that emits keeps its gas. Take a gate file placed in the pack away afterwards.
 

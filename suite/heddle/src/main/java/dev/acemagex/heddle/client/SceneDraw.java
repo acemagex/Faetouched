@@ -140,7 +140,7 @@ final class SceneDraw {
         grains.trim();
         // 0.16.1 (B-192): first, before any prop, drawing or body: the world's depth for the x-ray guides, which a wall then
         // hides and their own body (not yet drawn, so not in the copy) does not; it catches its own failures
-        if (guides != null) guides.capture(scenes);
+        if (guides != null) guides.capture(scenes, new ClientFrames(mc.level, entities, 1F));
         if (outlines != null) outlines.captureWorld();
         final MultiBufferSource.BufferSource source;
         if (ClientConfig.cueDraw() == CueService.DrawPath.SHARED) {
@@ -165,10 +165,11 @@ final class SceneDraw {
         for (final SceneService.Shown s : scenes.live()) if (frames.inLevel(s.scene.target())) here.add(s);
         final List<Laid> laid = new ArrayList<>();
         final List<Words> words = new ArrayList<>();
+        final SceneService.FontBasis font = scenes.fontBasis();
         for (final SceneService.Shown s : here) {
             s.drawProps(pose, base, props(mc, pose, frames, s, cam, now, propReach, false));
             for (final Drawing d : s.drawingsNow()) if (!(d instanceof Drawing.Text)) laid.add(new Laid(s, d));
-            if (!s.look.front()) words(mc, pose, frames, s, cam, words);
+            if (!s.look.front()) words(font, pose, frames, s, cam, words);
         }
         // 0.13.0: bodies of cells, solid, drawn as far as props are; a body's failure stops that body alone. Before the
         // drawings (0.19.0): a ribbon may lie on a body, and writes no depth to keep the body off it
@@ -196,14 +197,13 @@ final class SceneDraw {
             pose.popPose();
         }
         end(source, used);
-        hooks.geo().ifPresent(GeoHook::endFrame);
         cost.add(System.nanoTime() - start);
     }
 
     /** The texts of a scene to draw now, added to {@code out}. */
-    void words(final Minecraft mc, final PoseStack pose, final ClientFrames frames, final SceneService.Shown s, final Vec3 cam, final List<Words> out) {
+    void words(final SceneService.FontBasis font, final PoseStack pose, final ClientFrames frames, final SceneService.Shown s, final Vec3 cam, final List<Words> out) {
         final double reach = ClientConfig.drawingDistance();
-        for (final Drawing d : s.drawingsNow()) if (d instanceof Drawing.Text t) guarded(pose, s, () -> words(mc, frames, s, t, cam, reach).ifPresent(out::add));
+        for (final Drawing d : s.drawingsNow()) if (d instanceof Drawing.Text t) guarded(pose, s, () -> words(font, frames, s, t, cam, reach).ifPresent(out::add));
     }
 
     /**
@@ -214,7 +214,7 @@ final class SceneDraw {
      * @return whether all were drawn
      */
     boolean drawWords(final Minecraft mc, final PoseStack pose, final Ordered to, final List<Words> words, final RenderType backing, final Vec3 cam) {
-        words.sort(Comparator.comparingDouble((final Words w) -> TextDraw.middle(w.at, w.text, w.laid).distanceToSqr(cam)).reversed());
+        words.sort(Comparator.comparingDouble(Words::far).reversed());
         for (final Words w : words) {
             if (w.scene.failed) continue;
             guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, to, w.at, w.text, w.laid, backing, cam));
@@ -240,13 +240,16 @@ final class SceneDraw {
     /** One drawing of a shown scene. */
     private record Laid(SceneService.Shown scene, Drawing drawing) { }
 
-    /** One text of a shown scene, where it is, and its rows (0.25.0). */
-    record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at, TextLayout<FormattedCharSequence> laid) { }
+    /** One text of a shown scene, where it is, its rows, and how far its middle is, squared (0.25.0). */
+    record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at, TextLayout<FormattedCharSequence> laid, double far) { }
 
     /** A text and its place, unless its anchor is gone, it is too far off or it is seen from behind. */
-    private static Optional<Words> words(final Minecraft mc, final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
+    private static Optional<Words> words(final SceneService.FontBasis font, final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
         return frames.frame(s.scene.target(), t.at()).map(f -> TextDraw.posed(f, t))
-                .filter(at -> at.origin().distanceToSqr(cam) <= reach * reach && TextDraw.faces(at, cam)).map(at -> new Words(s, t, at, TextDraw.layout(mc.font, t)));
+                .filter(at -> at.origin().distanceToSqr(cam) <= reach * reach && TextDraw.faces(at, cam)).map(at -> {
+                    final TextLayout<FormattedCharSequence> laid = s.laid(t, font);
+                    return new Words(s, t, at, laid, TextDraw.middle(at, t, laid).distanceToSqr(cam));
+                });
     }
 
     /**
@@ -336,6 +339,7 @@ final class SceneDraw {
         final double reach = ClientConfig.drawingDistance();
         final double propReach = mc.options.getEffectiveRenderDistance() * 16.0;
         final PoseStack pose = event.getPoseStack();
+        final SceneService.FontBasis font = scenes.fontBasis();
         for (final SceneService.Shown s : scenes.live()) {
             if (!frames.inLevel(s.scene.target())) continue;
             final PoseStack.Pose outside = pose.last();
@@ -345,7 +349,7 @@ final class SceneDraw {
                 for (final Drawing d : s.drawingsNow()) {
                     drawDrawing(pose, out, frames, s, d, cam, now, reach);
                     if (d instanceof Drawing.Text t && !s.look.front()) {
-                        words(mc, frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(pose, out.getBuffer(CueService.CUE), w.at, t, w.laid, cam));
+                        words(font, frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(pose, out.getBuffer(CueService.CUE), w.at, t, w.laid, cam));
                     }
                 }
                 for (final BodyState b : s.bodies.values()) {

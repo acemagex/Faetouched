@@ -128,6 +128,7 @@ final class FrontDraw {
         final double reach = mc.options.getEffectiveRenderDistance() * 16.0;
         final List<Later> later = new ArrayList<>();
         final List<SceneDraw.Words> words = new ArrayList<>();
+        final SceneService.FontBasis font = scenes.fontBasis();   // asks the game's options: once a frame
         for (final SceneService.Shown s : front) {
             if (!frames.inLevel(s.scene.target())) continue;
             final SceneService.PropDraw props = draw.props(mc, pose, frames, s, cam, frames.now(), reach, true);
@@ -151,7 +152,7 @@ final class FrontDraw {
                     return props.takes(p);
                 }
             });
-            draw.words(mc, pose, frames, s, cam, words);
+            draw.words(font, pose, frames, s, cam, words);
         }
         if (broken) return;
         source.endBatch();

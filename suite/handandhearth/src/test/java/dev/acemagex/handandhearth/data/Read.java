@@ -25,9 +25,9 @@ import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
 /** Reads files as the server does, with an item being its name and stand-ins for what Heddle and NeoForge read. */
-final class Read {
+public final class Read {
 
-    final List<String> errors = new ArrayList<>();
+    public final List<String> errors = new ArrayList<>();
     final List<String> warnings = new ArrayList<>();
     final Loaded<String, JsonElement, JsonElement, JsonElement> loaded;
 
@@ -52,7 +52,7 @@ final class Read {
         }), errors::add, warnings::add);
     }
 
-    Definitions<String> data() {
+    public Definitions<String> data() {
         return loaded.definitions();
     }
 
@@ -72,7 +72,7 @@ final class Read {
     }
 
     /** One station, {@code test:station}, and processes {@code test:p0}, {@code test:p1} and so on. */
-    static Read of(final String station, final String... processes) {
+    public static Read of(final String station, final String... processes) {
         return at(null, station, processes);
     }
 
@@ -84,7 +84,7 @@ final class Read {
     }
 
     /** The files the jar ships, with their blocks. */
-    static Read shipped() {
+    public static Read shipped() {
         return new Read(new Files(folder(Definitions.STATIONS), folder(Definitions.PROCESSES), List.of()), id -> Optional.of(switch (id.getPath()) {
             case "trial_vessel" -> Kind.vessel(4000);
             case "trial_wheel" -> Kind.places(true, Set.of("wheel"));

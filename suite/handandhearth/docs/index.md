@@ -1,19 +1,19 @@
 ---
 title: "Hand and Hearth Documentation"
-summary: "Technical documentation for Hand and Hearth (0.5.0): the core that works out what went on while nobody looked, and stacks, surfaces, vessels and sites worked by hand."
+summary: "Documentation of Hand and Hearth (0.7.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts."
 kind: router
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/handandhearth/gradle.properties
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/**
 ---
 
-# Hand and Hearth (`0.5.0`)
+# Hand and Hearth (`0.7.0`)
 
 Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near.
 
-**Built:** the core, its data files, the layered stack, the slotted surface, the vessel and the process site, with six placeholder blocks. **Not built:** the gas modes of a site, blocks from scripts, and what Jade and EMI show. The mod requires Heddle `>= 0.23.0` and Helve `>= 0.4.0`, loads on both sides, and adds one command.
+**Built:** the core, its data files, the layered stack, the slotted surface, the vessel and the process site, with six placeholder blocks; blocks from KubeJS scripts, and what Jade and EMI show. **Not built:** the gas modes of a site. The mod requires Heddle `>= 0.23.0` and Helve `>= 0.4.0`, works with KubeJS, Jade and EMI where they are, loads on both sides, and adds one command.
 
 | Page | Holds |
 |---|---|
@@ -23,6 +23,7 @@ Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels
 | [surface.md](surface.md) | The slotted surface: places, what is read there, pools, sending on, and how to add one |
 | [vessel.md](vessel.md) | The vessel: batches, buckets, the lid, colours, and how to add one |
 | [site.md](site.md) | The process site: handles, what grows, water, anchors, and how to add one |
+| [scripts-and-viewers.md](scripts-and-viewers.md) | Stations from a KubeJS script, Jade's lines, EMI's pages, and the keys that name things |
 | [testing.md](testing.md) | The tests, the planted faults and the server rows |
 
 ## Where Things Stand
@@ -37,6 +38,8 @@ Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels
 | `surface` | The slotted surface |
 | `vessel` | The vessel, its lid and its fluid |
 | `site` | The process site: its layout, handles and water |
+| `page` | What a recipe viewer shows of a process, worked out from the files alone |
+| `compat` | The plugins of KubeJS, Jade and EMI, each in its own folder |
 | `api` | What other mods and scripts may call: `Stacks` |
 | `client` | The tooltip of a half-worked piece, and the colour of what is in a vessel |
 | `command`, `test` | `/handandhearth`, and the server rows |

@@ -10,6 +10,12 @@ configurations {
 dependencies {
     implementation project(':heddle')
     implementation project(':helve')
+    // optional: compiled against alone, never shipped (suite/gradle.properties pins them)
+    compileOnly modDep('kubejsJar', kubejs_modrinth_coord)
+    compileOnly modDep('rhinoJar', rhino_modrinth_coord)
+    compileOnly modDep('jadeJar', jade_modrinth_coord)
+    compileOnly modDep('emiJar', emi_modrinth_coord)
+    testImplementation modDep('emiJar', emi_modrinth_coord)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

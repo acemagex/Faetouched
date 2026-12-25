@@ -49,6 +49,11 @@
       "default": {},
       "description": "What a hand does at each handle of a site, by the names its block has for them (checked at load)."
     },
+    "machines": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether machines may work here. With false only hands lay, lift, fill, pour and turn: no hopper, pipe or funnel, and nothing that clicks for a machine."
+    },
     "levels": {
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/name" },

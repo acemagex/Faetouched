@@ -1,10 +1,12 @@
 package dev.acemagex.heddle.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
@@ -92,5 +94,22 @@ class PlayerDataTest {
         assertThrows(IllegalArgumentException.class, () -> builder().migrate(0, d -> d));
         assertThrows(IllegalArgumentException.class, () -> builder().migrate(1, d -> d).migrate(1, d -> d));
         assertThrows(IllegalArgumentException.class, () -> PlayerData.unregistered(builder().format(2).migrate(2, d -> d), ID));
+    }
+
+    /**
+     * A value its own codec cannot write is left out with a log line: NeoForge copies attachments to the new player at a
+     * respawn by writing them, with nothing around it, so a throw there would leave the player unable to respawn.
+     */
+    @Test
+    void aValueThatCannotBeWrittenIsLeftOut() {
+        final Codec<State> picky = State.CODEC.validate(s -> s.count() >= 0 ? DataResult.success(s) : DataResult.error(() -> "a count is 0 or more"));
+        final PlayerData<State> data = PlayerData.unregistered(PlayerData.builder(picky, ByteBufCodecs.STRING_UTF8.map(s -> new State(s, 0), State::name),
+                () -> new State("", 0)), ID);
+        assertNull(data.writeOrNull(new State("ore", -1), null));
+        assertEquals(new State("ore", 4), data.read(data.writeOrNull(new State("ore", 4), null), null).getOrThrow());
+        final PlayerData<State> throwing = PlayerData.unregistered(PlayerData.builder(State.CODEC.xmap(s -> s, s -> {
+            throw new IllegalArgumentException("no");
+        }), ByteBufCodecs.STRING_UTF8.map(s -> new State(s, 0), State::name), () -> new State("", 0)), ID);
+        assertNull(throwing.writeOrNull(new State("ore", 1), null));
     }
 }

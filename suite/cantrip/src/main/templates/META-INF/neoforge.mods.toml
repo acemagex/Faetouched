@@ -42,6 +42,14 @@ versionRange="[15.10,)"
 ordering="NONE"
 side="BOTH"
 
+# Optional (0.12.0): pages for cuts, staff parts and glyphs load only with EMI, on the client.
+[[dependencies.${mod_id}]]
+modId="emi"
+type="optional"
+versionRange="[1.1,)"
+ordering="NONE"
+side="CLIENT"
+
 # Optional (0.11.0): a creature that one of its trees drives is told a word, not moved. 0.2 is the first with an api.
 [[dependencies.${mod_id}]]
 modId="instinct"

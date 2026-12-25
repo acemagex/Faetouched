@@ -481,7 +481,7 @@
       "key": "handandhearth/stack-door",
       "row": "handandhearth-shut",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java",
-      "from": "|| !HostBlock.told(server, HostEntity.mayTouch(server.serverLevel(), pos, new TouchActor.Player(server), TouchKind.INSERT, StackEntity.ASKER))) return;",
+      "from": "|| !HostBlock.told(server, HostEntity.mayTouch(server.serverLevel(), pos, station(heap), new TouchActor.Player(server), TouchKind.INSERT, StackEntity.ASKER))) return;",
       "to": ") return;"
     },
     {
@@ -1419,6 +1419,102 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
       "from": "work(slot).filter(w -> engine().stage(w).isPresent()).isEmpty();",
       "to": "work(slot).isEmpty();"
+    },
+    {
+      "name": "who asks for the fire is told of the last look",
+      "key": "handandhearth/stores-told",
+      "row": "handandhearth-stores",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "        glance();\n        final Station is",
+      "to": "        final Station is"
+    },
+    {
+      "name": "the heat of a vessel is not told",
+      "key": "handandhearth/stores-told",
+      "row": "handandhearth-stores",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "is.levels().entrySet().stream().sorted(",
+      "to": "is.levels().entrySet().stream().limit(0).sorted("
+    },
+    {
+      "name": "machines work at a station for hands alone",
+      "key": "handandhearth/stack-by-hand",
+      "row": "handandhearth-shuns-stack",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "if (!hand(who) && !machines(level, station)) return BY_HAND;",
+      "to": ""
+    },
+    {
+      "name": "what clicks for a machine passes for a hand",
+      "key": "handandhearth/stack-by-hand",
+      "row": "handandhearth-shuns-stack",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "final ServerPlayer player) && !player.isFakePlayer();",
+      "to": "final ServerPlayer player);"
+    },
+    {
+      "name": "a station that keeps machines out keeps hands out too",
+      "key": "handandhearth/stack-by-hand",
+      "row": "handandhearth-shuns-stack",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "if (!hand(who) && !machines(level, station)) return BY_HAND;",
+      "to": "if (!machines(level, station)) return BY_HAND;"
+    },
+    {
+      "name": "a hopper is told that something goes where only hands work",
+      "key": "handandhearth/stack-by-hand",
+      "row": "handandhearth-shuns-stack",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "from": "if (!server() || !here.machines()) return false;",
+      "to": "if (!server()) return false;"
+    },
+    {
+      "name": "a heap for hands alone keeps a machine's thing from its own use",
+      "key": "handandhearth/stack-by-hand",
+      "row": "handandhearth-shuns-stack",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java",
+      "from": " || player.isFakePlayer() && !HostEntity.machines(level, station(heap))",
+      "to": ""
+    },
+    {
+      "name": "a machine piles up a heap for hands alone",
+      "key": "handandhearth/stack-by-hand",
+      "row": "handandhearth-shuns-stack",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/stack/Heaps.java",
+      "from": "pos, station(stack), new TouchActor.None()",
+      "to": "pos, StackEntity.ASKER, new TouchActor.None()"
+    },
+    {
+      "name": "a machine turns a handle for hands alone",
+      "key": "handandhearth/site-by-hand",
+      "row": "handandhearth-shuns-site",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "if (!hand(who) && !machines(level, station)) return BY_HAND;",
+      "to": "if (kind != TouchKind.INTERACT && !hand(who) && !machines(level, station)) return BY_HAND;"
+    },
+    {
+      "name": "a hopper is told that something goes into a pool for hands alone",
+      "key": "handandhearth/site-by-hand",
+      "row": "handandhearth-shuns-site",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsHandler.java",
+      "from": "if (!server() || !here.machines()) return false;",
+      "to": "if (!server() || slot < here.count() && !here.machines()) return false;"
+    },
+    {
+      "name": "a hopper is told that something goes into a vessel for hands alone",
+      "key": "handandhearth/vessel-by-hand",
+      "row": "handandhearth-shuns-vessel",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselHandler.java",
+      "from": "server() && here.machines() && (slot",
+      "to": "server() && (slot"
+    },
+    {
+      "name": "a pipe is told that a fluid goes into a vessel for hands alone",
+      "key": "handandhearth/vessel-by-hand",
+      "row": "handandhearth-shuns-vessel",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselFluids.java",
+      "from": "(by != null || here.machines()) && here.wants(stack)",
+      "to": "here.wants(stack)"
     }
   ]
 }
