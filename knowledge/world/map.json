@@ -80,7 +80,7 @@
       "summary": "Seven fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and for mods that listen for a crossing.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**",
