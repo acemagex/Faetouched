@@ -1466,7 +1466,8 @@ final class Rows {
                 parts.add(part);
                 check(place != null, () -> "it has the part " + part + " and no place");
                 final Vec3 at = life(o).where("place");
-                check(at.x < s.plot.at(27).x, () -> "its place is over the edge, at " + at.subtract(s.plot.at(0)));
+                // it stands wherever some of its box has ground under it
+                check(at.x < s.plot.at(27).x + o.getBbWidth() / 2, () -> "its place is over the edge, at " + at.subtract(s.plot.at(0)));
                 for (final Vec3 other : places) check(other.distanceTo(at) > 1, () -> "two have one place");
                 places.add(at);
             }
