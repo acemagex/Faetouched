@@ -163,4 +163,16 @@ public interface StepContext<S, T> {
      * the target is ignored; the last member is never dropped (refused and logged). Written into the record at once.
      */
     void dropMembers(java.util.Collection<BlockPos> gone);
+
+    // ---- Stint 0.16.0 --------------------------------------------------------------------------------------------
+
+    /**
+     * Sets this step's deadline anew, {@code ticks} (at least 1) of the server from now: {@link StepType#deadline} is called when
+     * they have passed, whatever {@code "length"} its file gave it. Saved with the record. A live mechanic sets its length once,
+     * as it begins ({@code LiveContext.setLength}), and this is the same there. Stint's own contexts all have it; the default is for
+     * another mod's stand-in for a test.
+     */
+    default void deadlineIn(final long ticks) {
+        throw new UnsupportedOperationException("this context sets no deadline");
+    }
 }
