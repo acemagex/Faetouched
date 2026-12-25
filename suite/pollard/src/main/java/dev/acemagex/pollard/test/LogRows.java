@@ -33,6 +33,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
@@ -41,6 +42,7 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -551,9 +553,25 @@ final class LogRows {
                     s.gave(Items.OAK_LOG, LONG / 2, BROKEN + 8 * LONG / 2);
                     s.check(Rows.told().equals(Map.of(Graded.CLEAR, LONG / 2 + 8 * LONG / 2)), "of the pieces was told " + Rows.told());
                     s.check(a.wear() == 4, "the split wears the axe by " + a.wear());
-                    s.lay(() -> thin(s));
+                    s.lay(() -> lucky(s, clear));
                 });
             });
+        });
+    }
+
+    /** Split with Fortune a log gives what it gives chopped with Fortune. */
+    private static void lucky(final Scene s, final CompoundTag clear) {
+        s.check(Landing.lay(s.level, Timber.read(clear).orElseThrow(), Vec3.atBottomCenterOf(s.base)), "the second log finds no room");
+        final Hand a = new Hand(s, "pollard_a", s.log());
+        a.player.getMainHandItem().enchant(s.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 3);
+        a.wedge(true);
+        a.click();
+        a.hold(PickPhase.PRESS, a.stem(3.2));
+        s.later(THE_STEM + NOTICED, () -> {
+            s.check(s.logs().isEmpty(), "with Fortune it is not split");
+            // three quarters more than its 8 logs, and 4 of all those are in the pieces
+            s.gave(Items.OAK_LOG, LONG * 7 / 4 - LONG / 2, 8 * LONG / 2);
+            s.lay(() -> thin(s));
         });
     }
 

@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -46,22 +47,22 @@ public final class Logs {
         return branch == null ? Blocks.OAK_LOG.defaultBlockState() : branch.defaultBlockState();
     }
 
-    /** What its stem comes to, split so. */
-    static Timber.Riven riven(final Timber timber, final Split into) {
+    /** What its stem comes to, split so with this tool. */
+    static Timber.Riven riven(final Level level, final Timber timber, final Split into, final ItemStack tool) {
         final Species species = Species.findSpecies(timber.species());
-        return timber.riven(into.length(), into.radius(), voxels -> Felling.worked(species, 1, voxels), Felling.least(species));
+        return timber.riven(into.length(), into.radius(), Felling.worked(level, species, tool), Felling.least(species));
     }
 
     /** So much of its wood comes off, for this tool as much as chopping the tree would have given, and drops here. */
     static void drop(final ServerLevel level, final Timber timber, final WoodShare.Piece off, final Vec3 at, final ItemStack tool) {
-        drop(level, timber, off, List.of(), at, tool);
+        drop(level, timber, off, new Timber.Riven(0, new int[0]), List.of(), at, tool);
     }
 
-    /** The same, with something else that was made of it. */
-    static void drop(final ServerLevel level, final Timber timber, final WoodShare.Piece off, final List<ItemStack> made, final Vec3 at, final ItemStack tool) {
+    /** The same, but for what was made of it, which is given in its place. */
+    static void drop(final ServerLevel level, final Timber timber, final WoodShare.Piece off, final Timber.Riven riven, final List<ItemStack> made, final Vec3 at, final ItemStack tool) {
         final BlockPos here = BlockPos.containing(at);
         final List<ItemStack> all = new ArrayList<>(made);
-        all.addAll(Felling.wood(level, Species.findSpecies(timber.species()), off, tool));
+        all.addAll(Felling.wood(level, Species.findSpecies(timber.species()), off, tool, riven.paid()));
         for (final ItemStack stack : Graded.wood(level, here, timber.soundness(), all)) FallingTreeEntity.spawnItemAsEntity(level, here, stack);
     }
 }

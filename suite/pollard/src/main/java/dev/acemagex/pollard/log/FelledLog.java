@@ -159,8 +159,8 @@ public final class FelledLog extends Entity {
     void split(final Timber.Cut cut, final Split into, final ItemStack tool) {
         if (timber == null || !(level() instanceof ServerLevel level)) return;
         final Vec3 at = position().add(timber.lying(cut.at()));
-        final Timber.Riven riven = Logs.riven(timber, into);
-        Logs.drop(level, timber, riven.rest(), into.stacks(riven.pieces()), at, tool);
+        final Timber.Riven riven = Logs.riven(level, timber, into, tool);
+        Logs.drop(level, timber, timber.wood(), riven, into.stacks(riven.pieces()), at, tool);
         Handling.splinters(level, timber, at);
         discard();
     }

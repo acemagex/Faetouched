@@ -366,7 +366,12 @@ class TimberTest {
         return Timber.felled(OAK, toward, Soundness.PLAIN, wood, Limbs.of(wood), new BitSet());
     }
 
-    /** One piece for each 4 pixels of radius in every whole 2 blocks, by the thinnest of them; the wood that is not in a piece is left, of each kind what there was. */
+    /** What a length gives beside the pieces it is split into. */
+    private static int left(final Timber length, final Timber.Riven riven, final IntUnaryOperator worked, final int least) {
+        return Arrays.stream(length.wood().asked(worked, least, riven.paid())).map(v -> worked.applyAsInt(v) / least).sum();
+    }
+
+    /** One piece for each 4 pixels of radius in every whole 2 blocks, by the thinnest of them; the wood that is not in a piece is left. */
     @Test
     void aStemIsSplitByItsThickness() {
         for (final int[] radii : new int[][] {{8, 8}, {3, 3}, {4, 4}, {11, 9, 9}, {24, 23, 16, 7, 5}, {8, 8, 3, 3}, {8}}) {
@@ -380,27 +385,27 @@ class TimberTest {
             }
             final Timber.Riven riven = stem.riven(2, 4, v -> v, WoodShare.STICK);
             assertEquals(pieces, riven.pieces(), Arrays.toString(radii));
-            assertEquals(left, Arrays.stream(riven.rest().own()).sum(), Arrays.toString(radii));
-            assertTrue(Arrays.stream(riven.rest().own()).allMatch(v -> v >= 0));
+            assertEquals(left / WoodShare.STICK, left(stem, riven, v -> v, WoodShare.STICK), Arrays.toString(radii));
         }
     }
 
     /**
-     * Cut up at random, some lengths split and the others chopped, on servers that give more or less for wood: where wood gives
-     * sticks it all comes to what the whole log gives there, and where it gives whole logs only, or a piece is no whole number of
-     * sticks, never to more.
+     * Cut up at random with one tool, lucky or not, some lengths split and the others chopped, on servers that give more or less
+     * for wood: where wood gives sticks it all comes to what the whole log gives there, and where it gives whole logs only, or a
+     * piece is no whole number of sticks, never to more.
      */
     @Test
     void splittingMakesNoWood() {
         final SplittableRandom random = new SplittableRandom(349);
         int split = 0;
-        for (int i = 0; i < 40_000; i++) {
+        for (int i = 0; i < 60_000; i++) {
             final int least = random.nextBoolean() ? WoodShare.LOG : WoodShare.STICK;
             final int radius = i % 4 == 0 ? random.nextInt(1, 9) : 4;
             final int along = i % 4 == 0 ? random.nextInt(2, 5) : 2;
             final int piece = along * WoodShare.voxels(radius);
             final double gives = new double[] {1, 1, 0.5, 0.25, 2, 0.37, 0}[random.nextInt(7)];
-            final IntUnaryOperator worked = v -> (int) (v * gives);
+            final double luck = 1 + 0.25 * random.nextInt(4);
+            final IntUnaryOperator worked = v -> (int) ((int) (v * luck) * gives);
             final Timber log = stem(Direction.NORTH, random.ints(random.nextInt(2, 17), 1, 17).toArray());
             final List<Timber> lengths = new ArrayList<>(List.of(log));
             for (int cuts = random.nextInt(5); cuts > 0; cuts--) {
@@ -415,31 +420,45 @@ class TimberTest {
             }
             int given = 0;
             for (final Timber length : lengths) {
-                final Timber.Riven riven = random.nextBoolean() ? length.riven(along, radius, worked, least) : new Timber.Riven(0, length.wood());
+                final Timber.Riven riven = random.nextBoolean() ? length.riven(along, radius, worked, least) : new Timber.Riven(0, new int[0]);
                 split += riven.pieces();
-                given += riven.pieces() * piece + gives(riven.rest(), worked, least) * least;
+                given += riven.pieces() * piece + left(length, riven, worked, least) * least;
             }
             final int whole = gives(log.wood(), worked, least) * least;
-            if (least == WoodShare.STICK && piece % least == 0) assertEquals(whole, given, gives + " for wood in pieces of " + along + " by " + radius);
-            else assertTrue(given <= whole, given + " of " + whole + ", " + gives + " for wood in pieces of " + along + " by " + radius);
+            final String what = gives + " for wood, luck " + luck + ", pieces of " + along + " by " + radius;
+            if (least == WoodShare.STICK && piece % least == 0) assertEquals(whole, given, what);
+            else assertTrue(given <= whole, given + " of " + whole + ", " + what);
         }
         assertTrue(split > 30_000, "only " + split + " pieces");
     }
 
-    /** A server that gives half as much for wood gives no more for wood that is split; one that gives twice as much gives the rest beside the pieces. */
+    /** What a tool's luck and a server's setting bring is wood beside the pieces, and what a server gives less for wood is less of either. */
     @Test
-    void aSplitGoesByWhatTheServerGivesForWood() {
+    void aSplitGivesWhatChoppingGives() {
         final Timber stem = stem(Direction.NORTH, 8, 8, 8, 8, 8, 8, 8, 8);
-        final double[] gives = {0.25, 0.5, 1, 2};
-        final int[] pieces = {4, 8, 8, 8};
-        final int[] sticks = {0, 0, 32, 96};
+        final double[] gives = {0.25, 0.5, 1, 1.75, 2};
+        final int[] pieces = {4, 8, 8, 8, 8};
+        final int[] sticks = {0, 0, 32, 80, 96};
         for (int i = 0; i < gives.length; i++) {
             final double much = gives[i];
             final IntUnaryOperator worked = v -> (int) (v * much);
             final Timber.Riven riven = stem.riven(2, 4, worked, WoodShare.STICK);
             assertEquals(pieces[i], riven.pieces(), much + " for wood");
-            assertEquals(sticks[i], gives(riven.rest(), worked, WoodShare.STICK), much + " for wood");
+            assertEquals(sticks[i], left(stem, riven, worked, WoodShare.STICK), much + " for wood");
         }
+    }
+
+    /** Wood that gives whole logs only: with luck the one log here is of the butt's length, without it of the other's. It is given once. */
+    @Test
+    void aLogIsNotOfTwoLengths() {
+        final IntUnaryOperator lucky = v -> (int) (v * 1.25);
+        final Timber log = stem(Direction.NORTH, 6, 5, 4, 4);
+        int given = 0;
+        for (final Timber length : List.of(kept(log.below(2)), kept(log.above(2)))) {
+            final Timber.Riven riven = length.riven(2, 4, lucky, WoodShare.LOG);
+            given += riven.pieces() * 2 * WoodShare.voxels(4) + left(length, riven, lucky, WoodShare.LOG) * WoodShare.LOG;
+        }
+        assertTrue(given <= gives(log.wood(), lucky, WoodShare.LOG) * WoodShare.LOG, given + " given");
     }
 
     /** A whole log of wood that gives no sticks is split into as many pieces as any other. */
