@@ -1,0 +1,7 @@
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "spikes", "type": "stint:set_props",
+      "settings": { "prop": { "model": "stint:heddle_prop/test" }, "count": 3, "grid": 3, "min_spacing": 0, "placement": "lenient", "take_back": false, "score": "accuracy", "layout": "sphere", "sounding": {} } },
+    { "id": "hammer", "type": "stint:hammer", "settings": { "props": "spikes", "wedge": { "grip": [1, 1], "home": 2 } } } ],
+  "yield": [ { "score": { "hammer": 1 }, "run": { "type": "stint:test_score" } } ] }
