@@ -136,7 +136,8 @@ public interface StepType<S, T, A> {
 
     /**
      * Asked before the step's inputs are drawn and before {@link #begin} (Stint 0.2.0): a reason refuses to begin, told
-     * to the player; the step stays pending and unbegun, its inputs undrawn, and the next touch asks again.
+     * to the player; the step stays pending and unbegun, its inputs undrawn, and the next touch asks again. A stint's first
+     * step is asked before there is a stint (since 0.21.0): the context's record is then in no world file and nobody holds it.
      */
     default Optional<Component> ready(final StepContext<S, T> ctx) {
         return Optional.empty();
