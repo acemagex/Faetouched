@@ -279,15 +279,16 @@ public final class Workpiece {
         private static final Next[] ALL = values();
 
         /**
-         * A piece that is used up starts nothing: its shape is cut into, or it is done. One placed by code keeps no word of
-         * that, so of those only a whole one starts.
+         * Nothing is said of a piece that is used up, most often ruined or done. One placed by code keeps no word of that, so of
+         * those only a whole one is spoken of.
          *
          * @param placed whether it was placed from an item
+         * @param fresh whether it is whole, and keeps no stint it was lifted off with
          * @param taken whether some target file would take it, asked last
          */
-        static Next of(final boolean placed, final boolean used, final boolean whole, final java.util.function.BooleanSupplier taken) {
-            if (used || !placed && !whole || !taken.getAsBoolean()) return NOTHING;
-            return whole ? START : GO_ON;
+        static Next of(final boolean placed, final boolean used, final boolean fresh, final java.util.function.BooleanSupplier taken) {
+            if (used || !placed && !fresh || !taken.getAsBoolean()) return NOTHING;
+            return fresh ? START : GO_ON;
         }
 
         static Next read(final int sent) {
@@ -399,8 +400,7 @@ public final class Workpiece {
         public Next next() {
             if (level != null && level.isClientSide()) return toldNext;
             final Engine engine = Stint.engine();
-            if (!(level instanceof ServerLevel l) || engine == null) return Next.NOTHING;
-            return Next.of(!from.isEmpty(), used, grid.solidCount() == grid.size(), () -> engine.takes(l, worldPosition));
+            return engine == null ? Next.NOTHING : Next.of(!from.isEmpty(), used, work == null && grid.solidCount() == grid.size(), () -> engine.takes(this));
         }
 
         /** Server: it did not go after all. */

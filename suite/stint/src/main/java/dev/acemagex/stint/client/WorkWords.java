@@ -46,8 +46,16 @@ final class WorkWords {
     /**
      * With no stint there, a workpiece says what the server told of it. Blocks of the world say nothing until their carving has
      * begun: a client is not told that a target file is for them.
+     *
+     * @param lifting whether a right-click would lift the piece off, sneaking with an empty hand: then it does neither, while
+     *                the wheel goes on changing the chip
      */
-    static Say of(final Work w, final boolean sizeKnown) {
+    static Say of(final Work w, final boolean sizeKnown, final boolean lifting) {
+        final Say say = of(w, sizeKnown);
+        return lifting && say != Say.SIZE ? Say.NOTHING : say;
+    }
+
+    private static Say of(final Work w, final boolean sizeKnown) {
         if (!w.inPlay()) return switch (w.next()) {
             case NOTHING -> Say.NOTHING;
             case START -> Say.START;

@@ -87,10 +87,9 @@ final class BesideWork {
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return null;
         final BlockPos at = hit.getBlockPos();
         final Optional<Workpiece.Entity> piece = Workpiece.at(mc.level, at);
-        // sneaking with an empty hand, the click lifts the piece off
-        if (piece.filter(Workpiece.Entity::liftable).isPresent() && HalfWorked.lifting(p)) return null;
         final WorkWords.Work work = WorkWords.Work.of(piece.map(Workpiece.Entity::next), records.apply(at), p.getUUID());
-        final Component words = work.mine() && chip != null && System.currentTimeMillis() < chipUntil ? chip : text(WorkWords.of(work, WordsConfig.SIZE_KNOWN.get()));
+        final Component words = work.mine() && chip != null && System.currentTimeMillis() < chipUntil ? chip
+                : text(WorkWords.of(work, WordsConfig.SIZE_KNOWN.get(), piece.filter(Workpiece.Entity::liftable).isPresent() && HalfWorked.lifting(p)));
         if (words == null) return null;
         final BlockPos foot = piece.map(e -> e.getBlockPos()).orElse(at);
         return new Looked(new AABB(foot).expandTowards(0, piece.filter(e -> CarveStep.tall(e.grid())).isPresent() ? 1 : 0, 0), words);

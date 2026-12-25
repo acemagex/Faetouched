@@ -216,8 +216,8 @@
     {"name":"fail: a step's own words go unsaid","key":"stint_sequence.steps.fail_text","row":"fail-words","file":"stint/src/main/java/dev/acemagex/stint/run/FailWords.java","from":"d.failText().<Component>map(t -> Component.translatable(t)).orElseGet(() -> ofType(d))","to":"ofType(d)"},
     {"name":"fail: time run out is told as failed work","key":"stint/fail-says-the-time","row":"fail-words","file":"stint/src/main/java/dev/acemagex/stint/run/FailWords.java","from":"if (how == StepReason.DEADLINE_PASSED) return Component.translatable(\"stint.failed.time\");","to":""},
     {"name":"fail: a carving does not say what went wrong","key":"stint/fail-says-what","row":"carve-ruin","file":"stint/src/main/java/dev/acemagex/stint/step/CarveStep.java","from":"Component.translatable(\"stint.failed.carve\")","to":"Component.translatable(\"stint.failed.work\")"},
-    {"name":"next: a used piece may be started","key":"stint/workpiece-next","row":"piece-take","file":"stint/src/main/java/dev/acemagex/stint/work/Workpiece.java","from":"if (used || !placed && !whole ||","to":"if (!placed && !whole ||"},
-    {"name":"next: a ruined piece placed by code may be gone on with","key":"stint/workpiece-next","row":"carve-ruin","file":"stint/src/main/java/dev/acemagex/stint/work/Workpiece.java","from":"if (used || !placed && !whole ||","to":"if (used ||"},
-    {"name":"next: a chipped piece is started anew","key":"stint/workpiece-next","row":"piece-take","file":"stint/src/main/java/dev/acemagex/stint/work/Workpiece.java","from":"return whole ? START : GO_ON;","to":"return START;"}
+    {"name":"next: a used piece may be started","key":"stint/workpiece-next","row":"piece-take","file":"stint/src/main/java/dev/acemagex/stint/work/Workpiece.java","from":"if (used || !placed && !fresh ||","to":"if (!placed && !fresh ||"},
+    {"name":"next: a ruined piece placed by code may be gone on with","key":"stint/workpiece-next","row":"carve-ruin","file":"stint/src/main/java/dev/acemagex/stint/work/Workpiece.java","from":"if (used || !placed && !fresh ||","to":"if (used ||"},
+    {"name":"next: a chipped piece is started anew","key":"stint/workpiece-next","row":"piece-take","file":"stint/src/main/java/dev/acemagex/stint/work/Workpiece.java","from":"return fresh ? START : GO_ON;","to":"return START;"}
   ]
 }

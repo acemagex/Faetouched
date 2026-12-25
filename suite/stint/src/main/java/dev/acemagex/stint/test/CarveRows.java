@@ -487,7 +487,8 @@ public final class CarveRows {
         final FakePlayer p = who[0];
         Stint.takeRefusalForTest(p.getScoreboardName());
         final CellGrid g = entity(level, pos).grid();
-        FailRows.listen();
+        final java.util.concurrent.atomic.AtomicReference<dev.acemagex.stint.work.Workpiece.Next> told = new java.util.concurrent.atomic.AtomicReference<>();
+        FailRows.listen(() -> told.set(PieceRows.told(level, pos)));
         // a 3x3x3 tunnel straight in from the south at the ring's height (y 5): z 15 to 13, then 12 to 10, which takes the ring (z 6 to 10)
         Stint.CARVE_PICKS.replayForTest(p, r.get(), sample(pos, Direction.SOUTH, List.of(new CellChip(g.index(8, 5, 15), Direction.SOUTH, Carving.tag(3, 0.5, 0.5))), 100), 3);
         if (e.at(level.dimension(), pos).isEmpty()) {
@@ -499,8 +500,8 @@ public final class CarveRows {
             fail(row, "a chip taking guide cells did not end the stint");
             return;
         }
-        if (PieceRows.told(level, pos) != dev.acemagex.stint.work.Workpiece.Next.NOTHING) {
-            fail(row, "clients are told " + PieceRows.told(level, pos) + " of a ruined piece");
+        if (told.get() != dev.acemagex.stint.work.Workpiece.Next.NOTHING) {
+            fail(row, "clients are told " + told.get() + " of a ruined piece");
             return;
         }
         final String said = FailRows.said(r.get().identity().asKey()).orElse("nothing");

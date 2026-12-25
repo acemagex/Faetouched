@@ -1554,24 +1554,31 @@ public final class Engine implements Stints, StintRecords {
     /** The target file a half-worked piece's stint began under, while nobody has taken it up again; empty for any other, or when that file is gone. */
     private Optional<TargetFile> workFile(final ServerLevel level, final BlockPos pos) {
         if (!level.isLoaded(pos)) return Optional.empty();
-        return dev.acemagex.stint.work.Workpiece.at(level, pos).flatMap(dev.acemagex.stint.work.Workpiece.Entity::work)
-                .map(t -> ResourceLocation.tryParse(t.getString("file"))).flatMap(id -> data().target(id));
+        return dev.acemagex.stint.work.Workpiece.at(level, pos).flatMap(this::workFile);
     }
 
-    private StintData takersOf;
-    private List<TargetFile> takers = List.of();
+    private Optional<TargetFile> workFile(final dev.acemagex.stint.work.Workpiece.Entity piece) {
+        return piece.work().map(t -> ResourceLocation.tryParse(t.getString("file"))).flatMap(id -> data().target(id));
+    }
+
+    /** The target files of one data load that start from a workpiece. */
+    private record Takers(StintData of, List<TargetFile> files) { }
+
+    private volatile Takers takers = new Takers(null, List.of());
 
     /**
-     * Whether some target file would take the workpiece there (0.22.0): the one its stint began under, else any that is for it.
+     * Whether some target file would take this workpiece (0.22.0): the one its stint began under, else any that is for it.
      * The files that start from a workpiece at all are found once for each data load, since a kind looks through every block.
+     * Asked of the piece alone, never of the world: it is asked while a chunk is made ready to send.
      */
-    public boolean takes(final ServerLevel level, final BlockPos pos) {
+    public boolean takes(final dev.acemagex.stint.work.Workpiece.Entity piece) {
         final StintData now = data();
-        if (takersOf != now) {
-            takers = now.asked().stream().filter(Engine::forPieces).toList();
-            takersOf = now;
+        Takers t = takers;
+        if (t.of() != now) {
+            t = new Takers(now, now.asked().stream().filter(Engine::forPieces).toList());
+            takers = t;
         }
-        return workFile(level, pos).isPresent() || takers.stream().anyMatch(tf -> Placed.fits(tf.pieces(), level, List.of(pos)));
+        return workFile(piece).isPresent() || t.files().stream().anyMatch(tf -> Placed.fits(tf.pieces(), piece));
     }
 
     private static boolean forPieces(final TargetFile tf) {

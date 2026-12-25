@@ -71,7 +71,7 @@ Short words stand just right of the work a survival player looks at, and are gon
 | The work | The words |
 |---|---|
 | A whole workpiece with no stint on it that a target file is for | Right-click to start |
-| One chipped, or put down half worked; a workpiece whose stint nobody is at; blocks whose carving nobody is at; one's own work whose carving comes next and has not begun, for want of its tool, say | Right-click to go on |
+| One placed from an item and chipped, or put down half worked; a workpiece whose stint nobody is at; blocks whose carving nobody is at; one's own work whose carving comes next and has not begun, for want of its tool, say | Right-click to go on |
 | A carving this player is at, until they have changed the chip once | Sneak and scroll to change the chip |
 | Work somebody else is at; a workpiece used up or ruined; one that no target file is for; a piece the click would lift off instead; blocks of the world with no carving begun | None: a client is not told which blocks a target file is for |
 

@@ -44,7 +44,7 @@ class WorkWordsTest {
     }
 
     private static Say said(final Optional<Next> next, final Optional<ClientRecord> record, final boolean sizeKnown) {
-        return WorkWords.of(Work.of(next, record, ME), sizeKnown);
+        return WorkWords.of(Work.of(next, record, ME), sizeKnown, false);
     }
 
     @Test
@@ -59,6 +59,14 @@ class WorkWordsTest {
         assertEquals(Say.GO_ON, said(Optional.of(Next.GO_ON), Optional.empty(), true), "one put down half worked");
         assertEquals(Say.NOTHING, said(Optional.of(Next.NOTHING), Optional.empty(), false), "a ruined one, or one that no target file takes");
         assertEquals(Say.GO_ON, said(Optional.of(Next.NOTHING), record(false, List.of(CARVING)), true), "a stint on it is under way, whatever was told before");
+    }
+
+    @Test
+    void whereTheClickLiftsThePieceOffOnlyTheChipIsSpokenOf() {
+        final Optional<Next> start = Optional.of(Next.START);
+        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, Optional.empty(), ME), false, true));
+        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, record(false, List.of(CARVING)), ME), false, true));
+        assertEquals(Say.SIZE, WorkWords.of(Work.of(start, record(false, List.of(CARVING), ME), ME), false, true), "a carver with an empty hand sneaks to scroll");
     }
 
     @Test
