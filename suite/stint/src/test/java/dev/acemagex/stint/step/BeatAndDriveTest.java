@@ -98,5 +98,6 @@ class BeatAndDriveTest {
         assertEquals(1000, mv.startTick());
         assertEquals(6, mv.lengthTicks());
         assertEquals(SetProps.SET_RISE, mv.from().offset().y, 1e-9);
+        assertTrue(line.pick().isEmpty(), "a spike has no shape of its own, so a hammer strikes close round where it stands");
     }
 }

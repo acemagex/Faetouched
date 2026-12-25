@@ -8,6 +8,7 @@ relates_to:
   - reference/research/2026-12-23-performance-profile.md
   - reference/research/2026-12-24-spark-and-thread-ranks.md
   - reference/research/2026-12-25-frame-limit-and-vsync.md
+  - reference/research/2026-12-25-java-memory-measured.md
   - knowledge/lessons/measuring.md
 ---
 
@@ -32,10 +33,12 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 
 **A steady small stutter is something else.** With the game's own limit of 60 and vsync at once, 11 to 22% of the pictures leave the game too early or too late; with vsync alone 1 to 3% ([measured](../../reference/research/2026-12-25-frame-limit-and-vsync.md)). No count of hitches shows it: a missed refresh takes about 33 ms. Whether it is the stutter seen in play is for the author to test.
 
+**Java's memory clearing is most of the rest of it.** G1 stops the game about twice a second over new land, for 15 to 20 ms each, and nearly every stop costs a refresh at 60 Hz. The option `-XX:MaxTenuringThreshold=1` halves the usual stop; ZGC hardly stops the game but ran out of memory here ([measured](../../reference/research/2026-12-25-java-memory-measured.md)).
+
 ## Not to Blame
 
 - The graphics card and the drawing itself: both have most of each frame to spare without shaders.
-- Java's memory clearing, for the long hitches: 4 of 3,371 pauses took over 50 ms. Its usual 16 ms may be felt as unevenness.
+- Java's memory clearing, for the long hitches: 4 of 3,371 pauses took over 50 ms. For the small stutter it is the main cause, see above.
 - Immersive Portals, on entering the Nether on a quiet computer (one pair of runs).
 
 ## Rules for Mods and Scripts of This Pack

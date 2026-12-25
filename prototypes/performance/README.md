@@ -23,9 +23,12 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. With `--ticks` the world's long ticks instead. |
 | `pieces.js` | Every piece of a run by itself, with the share of its time inside late frames. For broken rounds, and for a game that stands still. |
 | `pace.js` | How evenly the pictures come, round by round: the small steady stutter that late frames don't show. |
+| `g1-stops.js` | What G1's stops consist of: how much new memory there was, how much was copied, and how long that took, by part of the flight. |
 | `collectors.js` | Two ways of clearing Java's memory beside each other, over several runs each: late pictures, what a screen of 60, 120 and 144 Hz missed, stops, memory taken and left, by part of the flight. |
 | `asked.js` | Which code made the world wait for land that wasn't finished, over any number of runs. |
 | `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. It also lays the stops of the whole game that Snag counted beside Java's own log. |
+| `stutter.js` | Whether Snag's list of late pictures holds the ones `perfrecord` measured by the same rule, whether short planted hitches got their right cause, how much stays unknown, and what recording costs. Reads `scenes/snag-stutter.txt`. |
+| `starts.js` | What a start's own log says: the pack's jars, every line of Faetouched Fixes that says skipped, failed or warn, who wrote Create's entries and which items are missing, whether a world opened and closed, crash reports. |
 | `where.js` | The innermost lines of the late thread's stacks, by its state: at which line it is blocked. |
 | `find.js` | Where a class, a method or a mod stands in the stacks of late frames and ticks, over all runs at once. |
 | `stops.js` | Every kind of stop of the whole game by phase: how many a second, how long, their share of the time. From Java's own log. |
@@ -78,6 +81,10 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `cost.txt` | the recorder itself, all of it and almost none |
 | `spark.txt` (written by `make-spark.js`) | spark's background profiler, which is on in this pack, and none |
 | `snag.txt` | Snag on and off, after its planted hitches |
+| `snag-stutter.txt` | short planted hitches and the small steady stutter at the author's settings, Snag on and off in turns over known land, then new land |
+| `snag-first.txt` | a first full start with the exact jar somebody is about to get, and what it costs: Snag on and off in turns, with no second recorder |
+| `menu.txt` | a start as far as the title screen, about a minute, for comparing what loading does with and without one mod; read with `starts.js` |
+| `snag-busy.txt` | a full computer planted six times, with spark's profiler off, for Snag to name |
 | `limits.txt` (written by `make-limits.js`) | the game's frame limit and vsync: both, each alone, neither |
 | `allocations.txt` | nothing: Java's flight recorder counts who asks for memory over new land, known land and standing still. Then `JfrReport.java <file> alloc` |
 | `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |

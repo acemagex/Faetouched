@@ -14,7 +14,7 @@ depends_on:
 
 ### The veins' new order (0.8.0)
 
-**`stint:hammer`** has the player strike an earlier `set_props` step's props in by hand, left-clicking each, in any order. The last one home ends with the split, `drive_ticks` later, and the step passes with 1.
+**`stint:hammer`** has the player strike an earlier `set_props` step's props in by hand, left-clicking each, in any order. The last one home ends with the split, `drive_ticks` later, and the step passes with 1 (with a `wedge`, the share of good blows).
 
 <!-- schema: stint_sequence#/$defs/hammer -->
 ```json
@@ -24,12 +24,13 @@ depends_on:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `props` | required | The earlier `stint:set_props` step whose props are struck |
+| `props` | required | The earlier step whose props are struck: a `stint:set_props` step or, since 0.23.0, one of another mod's type. A prop that carries a pick shape of its own is struck on that, posed as the prop is; one at a free point (`Anchor.Point`) cannot be struck |
 | `tool` | any hand | `{ "mines": <block ID> }`: the striking hand must hold a right tool for that block's drops, its tier included. A block that does not exist is refused at load |
 | `blows` | 1 | Blows a prop, 1 to 8; each sinks it its share of `depth`. A prop drawn at half size sinks half its model's length: 9/32 for a shaft of 9/16 leaves the head on the face |
 | `depth`, `drive_ticks` | 0.35, 8 | How far a prop sinks in all, 0 to 1 block, and how long one blow's sinking takes, 1 to 40 ticks |
 | `blow_sound`, `pop_sound` | none | Sound events the server plays to everyone near: at each blow, and when the split plays |
 | `effect`, `effect_at` | none, `"props"` | As `stint:drive` |
+| `wedge` (0.15.0) | none | Props gripped differently, judged by their ring, in place of `blows`: [a vein by ear](data-formats-veins-ear.md) |
 
 With no props to strike it ends at once. It is never optional.
 

@@ -3,7 +3,7 @@ title: Waiting in Line
 summary: A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - tools/line.js
   - tools/line-wait.sh
@@ -18,7 +18,8 @@ A command that waits for its slot by itself holds about 35 MB, and 15 to 20 MB m
 
 | To | Command |
 |---|---|
-| Queue a command | `node tools/line.js add [--what "<text>"] [--wait <min>] -- <the same command as before>` |
+| Queue a command | `node tools/line.js add [--what "<text>"] [--wait <min>] [--not-after <HH:MM>] -- <the same command as before>` |
+| Let it wait longer | `node tools/line.js longer <job> --until <HH:MM>` or `--minutes <n>` (added to its present end) |
 | Be woken when it ends | `sh tools/line-wait.sh <job> [<job>...]`, in the background. One for all your jobs: it ends with the first of them |
 | See every job | `node tools/line.js list` |
 | Read a result | `node tools/line.js show <job>`: its last lines, and its exit code |
@@ -27,6 +28,10 @@ A command that waits for its slot by itself holds about 35 MB, and 15 to 20 MB m
 `add` returns at once and prints the job's name and where its output goes.
 
 - **What can queue:** `headless-test.js run`, `series` and `whole`, and what builds first (`suite.js`, `fixes.js`, `*-mutants.js`, `jobs.js run`). For a script of your own say `--kind pack`, `bare`, `build` or `whole`: the slot it takes first. The rest starts by itself: `hold`, `place`, `whole --first`, `--no-wait`, and anything inside a slot or a turn.
+- **Limits:** `whole` takes at most 120 minutes and `place` whole gigabytes only. A turn booked for another program must carry exactly the name that program looks for.
+- **Two waits, one after the other:** `--wait` limits only the one in this line. The command then waits for its slot by its own `--wait` (240 or 900 minutes), so a job meant for the night can begin by day. `--not-after 08:00` holds for both: it gives up (75) at that time, and hours that the author's game took don't move it. It is about the job's first slot, so a set that has begun goes on. A script of your own must use this version's `headless-slots.js`, or only the line's wait keeps it. Times are this computer's; one that has passed means tomorrow.
+- **Never edit a job's file.** The runner may write it at that moment, and the job could start twice. `longer` leaves a request that the runner takes up, and says what came of it: the new time, or an error (exit 2) if the job had started, ended or been cancelled. `NOT YET` (exit 1) means that the runner hasn't taken it up: one of an older version first makes way, which it does once nothing that it started runs.
+- **Whose job it is** stands at the end of its line in `list`, as the session's name for `SendMessage`. `longer` refuses another session's job unless you say `--anyone`. Jobs from before 2026-12-25 name nobody.
 - **Same order, same rules:** the job's ticket is an ordinary one with the time of `add`. Its program takes over that place and gets its slot as every run does ([Headless Server & Slots](headless-server.md)). Only its first slot has the old place: a mutant set that queues again for its next build stands behind the others, as before.
 - **One of each kind waits as a program:** the first in the line, since it looks at memory, turns and the author's game.
 - **Your checkout must contain `tools/line.js`,** or the program would queue again at the end: `add` refuses then. It must also stay as it is until the job has ended.

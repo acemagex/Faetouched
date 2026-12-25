@@ -10,6 +10,8 @@ configurations {
 dependencies {
     implementation project(':heddle')
     implementation project(':stint')
+    compileOnly modDep('emiJar', emi_modrinth_coord)                 // optional: compat/emi/client/ alone names it
+    testImplementation modDep('emiJar', emi_modrinth_coord)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

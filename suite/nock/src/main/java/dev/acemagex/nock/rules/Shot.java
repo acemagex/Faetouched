@@ -12,8 +12,8 @@ public record Shot(double weight, double trueness) {
     /** The weights and the truenesses between which a bow's shot changes: about the worst and the best that tillering leaves. Placeholders. */
     private static final double LIGHT = 0.5;
     private static final double HEAVY = 1.15;
-    private static final double CROOKED = 0.4;
-    private static final double TRUE = 0.9;
+    static final double CROOKED = 0.4;
+    static final double TRUE = 0.9;
     /** The game's own bow takes this long to a full draw. */
     private static final int GAMES_DRAW = 20;
 
@@ -49,6 +49,12 @@ public record Shot(double weight, double trueness) {
     /** The ticks the game's own bow would have been drawn for, to be as far drawn as this one is after so many. */
     public int asTheGamesOwn(final int ticks) {
         return (int) Math.min(Integer.MAX_VALUE, (long) ticks * GAMES_DRAW / drawTicks());
+    }
+
+    /** How far back the hand is that draws it, after so many ticks: from 0 to 1, and slowly at first, as the game's own bow is held. */
+    public double back(final double ticks) {
+        final double drawn = Math.max(0, ticks) / drawTicks();
+        return Math.min(1, (drawn * drawn + drawn * 2) / 3);
     }
 
     private static double share(final double value, final double least, final double most) {

@@ -8,6 +8,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.acemagex.heddle.api.TestSwitch;
 import dev.acemagex.nock.arrow.TrueStep;
+import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
 import dev.acemagex.nock.rules.Figures;
@@ -22,7 +23,6 @@ import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StintApi;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -77,15 +77,20 @@ public final class NockCommands {
                 }))
                 .then(Commands.literal("bow").executes(c -> {
                     final ServerPlayer player = c.getSource().getPlayerOrException();
-                    give(player, rough(player));
+                    give(player, rough(c));
                     return 1;
                 }))
                 .then(Commands.literal("longbow").then(Commands.argument("weight", DoubleArgumentType.doubleArg(0.1, 2)).then(Commands.argument("trueness", DoubleArgumentType.doubleArg(0, 1)).executes(c -> {
                     give(c.getSource().getPlayerOrException(), NockItems.longbow(new Shot(DoubleArgumentType.getDouble(c, "weight"), DoubleArgumentType.getDouble(c, "trueness"))));
                     return 1;
                 }))))
-                .then(Commands.literal("setup").executes(c -> setup(c, false)).then(Commands.literal("tillered").executes(c -> setup(c, true)))
-                        .then(Commands.literal("arrows").executes(NockCommands::setupArrows))));
+                .then(Commands.literal("setup")
+                        .executes(c -> setup(c, "nock.command.setup", rough(c), new ItemStack(NockItems.DRAWKNIFE.get()), rough(c)))
+                        .then(Commands.literal("tillered").executes(c -> setup(c, "nock.command.setup_tillered", tillered(), new ItemStack(NockItems.BOWSTRING.get(), 3), tillered())))
+                        .then(Commands.literal("unstrung").executes(c -> setup(c, "nock.command.setup_unstrung", LongbowItem.withoutString(NockItems.longbow(new Shot(1, 0.95))),
+                                new ItemStack(NockItems.BOWSTRING.get(), 3), nearlyWorn(), new ItemStack(Items.ARROW, 16))))
+                        .then(Commands.literal("arrows").executes(NockCommands::setupArrows))
+                        .then(Commands.literal("stave").executes(NockCommands::setupStave))));
     }
 
     /** The arrow being made nearest to a player. */
@@ -130,16 +135,36 @@ public final class NockCommands {
         return 1;
     }
 
-    private static ItemStack rough(final ServerPlayer player) {
-        return NockItems.roughBow(Bow.rough(new Random(player.getRandom().nextLong()), Figures.PLACEHOLDER));
+    /** What a bow is begun with. The player sets a stave up where they like. */
+    private static int setupStave(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        final ServerPlayer player = c.getSource().getPlayerOrException();
+        give(player, new ItemStack(NockItems.BOW_STAVE.get(), 3));
+        give(player, new ItemStack(NockItems.DRAWKNIFE.get()));
+        c.getSource().sendSuccess(() -> Component.translatable("nock.command.setup_stave"), false);
+        return 1;
+    }
+
+    private static ItemStack rough(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        return NockItems.roughBow(Bow.rough(new Random(c.getSource().getPlayerOrException().getRandom().nextLong()), Figures.PLACEHOLDER));
+    }
+
+    private static ItemStack tillered() {
+        return NockItems.roughBow(new Bow(Limbs.even(1), 0, 0));
+    }
+
+    /** A longbow whose string bears one more shot. */
+    private static ItemStack nearlyWorn() {
+        final ItemStack bow = NockItems.longbow(new Shot(1, 0.95));
+        bow.setDamageValue(bow.getMaxDamage() - 1);
+        return bow;
     }
 
     private static void give(final ServerPlayer player, final ItemStack stack) {
         ItemHandlerHelper.giveItemToPlayer(player, stack); // the inventory's own add loses it when a creative player's is full
     }
 
-    /** A stick two blocks ahead with a rough bow on it, a knife and a second rough bow; or one that is tillered, and strings for it. */
-    private static int setup(final CommandContext<CommandSourceStack> c, final boolean tillered) throws CommandSyntaxException {
+    /** A stick two blocks ahead with a bow on it, and what is needed to work on it. */
+    private static int setup(final CommandContext<CommandSourceStack> c, final String says, final ItemStack laid, final ItemStack... given) throws CommandSyntaxException {
         final ServerPlayer player = c.getSource().getPlayerOrException();
         final ServerLevel level = player.serverLevel();
         final Direction ahead = player.getDirection();
@@ -151,16 +176,9 @@ public final class NockCommands {
         final BlockState state = NockBlocks.TILLERING_STICK.get().defaultBlockState().setValue(StickBlock.FACING, ahead.getOpposite());
         level.setBlockAndUpdate(foot, state);
         level.setBlockAndUpdate(foot.above(), state.setValue(StickBlock.HALF, DoubleBlockHalf.UPPER));
-        final ItemStack bow = tillered ? NockItems.roughBow(new Bow(new Limbs(Collections.nCopies(Limbs.PARTS, 1.0)), 0, 0)) : rough(player);
-        if (level.getBlockEntity(foot) instanceof StickEntity stick) stick.lay(bow);
-        if (tillered) {
-            give(player, new ItemStack(NockItems.BOWSTRING.get(), 3));
-            give(player, bow);
-        } else {
-            give(player, new ItemStack(NockItems.DRAWKNIFE.get()));
-            give(player, rough(player));
-        }
-        c.getSource().sendSuccess(() -> Component.translatable(tillered ? "nock.command.setup_tillered" : "nock.command.setup"), false);
+        if (level.getBlockEntity(foot) instanceof StickEntity stick) stick.lay(laid);
+        for (final ItemStack stack : given) give(player, stack);
+        c.getSource().sendSuccess(() -> Component.translatable(says), false);
         return 1;
     }
 }

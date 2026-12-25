@@ -52,6 +52,7 @@ public final class TestEnv {
         TYPES.put(dev.acemagex.stint.step.Drive.ID, new dev.acemagex.stint.step.Drive());
         TYPES.put(dev.acemagex.stint.step.RecallStep.ID, new dev.acemagex.stint.step.RecallStep());
         TYPES.put(dev.acemagex.stint.step.HammerStep.ID, new dev.acemagex.stint.step.HammerStep());
+        TYPES.put(dev.acemagex.stint.step.SoundStep.ID, new dev.acemagex.stint.step.SoundStep());
         TYPES.put(dev.acemagex.stint.step.TraceStep.ID, new dev.acemagex.stint.step.TraceStep(id -> id.equals(dev.acemagex.stint.step.WebSource.ID)
                 ? Optional.of(dev.acemagex.stint.step.WebSource.INSTANCE) : Optional.empty()));
         TYPES.put(dev.acemagex.stint.step.ChiselStep.ID, new dev.acemagex.stint.step.ChiselStep(id -> id.equals(dev.acemagex.stint.step.WebSource.ID)
@@ -116,6 +117,11 @@ public final class TestEnv {
         @Override
         public Class<Unit> actType() {
             return Unit.class;
+        }
+
+        @Override
+        public Map<String, Double> numbers(final Unit settings, final Integer state) {
+            return Map.of("told", (double) state);
         }
 
         @Override

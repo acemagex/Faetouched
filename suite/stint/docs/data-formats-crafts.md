@@ -3,7 +3,7 @@ title: "Stint Data Formats: Crafts"
 summary: "How a Stint sequence takes several inputs and gives results, how rules read them by name, and a target's own idle time and distance."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/stint/schemas/sequence.schema.json
   - suite/stint/schemas/target.schema.json
@@ -30,13 +30,62 @@ A craft is a stint that takes things from the player and gives something new (0.
 
 ## Inputs
 
-A step's `input` is one input or a list of 1 to 8. All of a list is drawn at once as the step begins, or none of it: a player who lacks one is told which, and the step waits for the next touch.
+A step's `input` is one input or a list of 1 to 8. All of a list is drawn at once as the step begins, or none of it: a player who lacks one is told which, and the step waits for the next touch (as a stint's first step: [below](#a-first-step-that-refuses)).
 
+- **The held stack is drawn from first** (0.21.0), then the first slot that fits, the off hand last. Of two woods that would both do, the player takes the one in hand.
 - **One item never counts twice.** Inputs that name an item choose before those that name a tag; otherwise the first in the file does. Two overlapping tags can therefore fall short where the other order would do, so put the narrower one first.
 - **`name`** (1 to 64 lower-case letters, digits and underscores) lets every later rule of the stint read what was drawn: a rule with `"subject": "metal"` is asked about that stack. It works in `yield` and `remains.run`, and in the `needs`, `length` and counts of **later** steps. A step's own are worked out before it draws, when its names mean nothing yet and a number read by one is 0. Where an input came from several stacks, the name means the first.
 - **A `stint:set_props` step takes one input**, since its count is the number of props. So does any step type that draws for itself.
 
 What was drawn stays in the target's record. It waits there when the player leaves, logs out or the server stops, and whoever goes on with the stint uses it. A reset or a target that is gone drops it at the target; a failed stint loses it.
+
+### The item a workpiece was placed from
+
+On a [workpiece](carving-and-tracing.md) a player placed from an item, every rule of the stint can also read **that item, by the name `placed_from`** (0.19.0): `"subject": "placed_from"` asks about the log or the stave being carved, components and all. No input and no result may have that name, and the load refuses a file that gives it to one.
+
+- It is there from the start, in the target file's `numbers`, in `needs`, `length` and counts, and to the end, in `yield` and `remains.run`, though the harvest takes the piece before the outcomes run.
+- A stint that gives `results` also counts it among what was used up, once its piece is gone (see 3 below), so a Qualia carry rule can bring the log's values onto the bow. A piece that stays (`"harvest": false`) is not counted yet: the stint that takes it counts it. Broken by hand, a finished piece gives nothing back either way.
+- It is a copy to read. The item itself is spent with the piece and never given back, so an outcome that hands it out would pay it twice.
+- Of several pieces in one target it is the first one's (in a `finish`, whose yields run block by block, each piece's own), and a piece placed by code has none.
+- Give a craft one piece at a time (`max_size` 1, or 2 for a tall one). Of several, protection can refuse some: those taken are spent, and as nothing is made, no notice tells of them.
+
+<!-- schema: stint_sequence -->
+```json
+{ "format": 1,
+  "steps": [ { "id": "mark", "type": "stint:mark" }, { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint", "settings": { "resolution": 16, "guide": { "boxes": [[7, 0, 7, 9, 16, 9]] } } } ],
+  "results": [ { "id": "mypack:bow", "name": "bow" } ],
+  "yield": [ { "run": { "type": "mypack:name_after_wood", "wood": "placed_from", "subject": "bow" } } ],
+  "remains": { "items": [ { "id": "minecraft:stick", "count": 2 } ], "consume": true } }
+```
+
+## A first step that refuses
+
+A stint's open steps are asked before it begins (0.21.0). When each refuses (its `needs`, its type, a missing input), nothing begins: the player reads why, holds nothing and keeps the target they held elsewhere, and no begin is told. Nothing is left on the target either, so anyone may try next or break it.
+
+- **Its numbers wait.** What the target file's `numbers` drew at the first touch waits in the server's memory for a begin, so asking again draws no better ones. They are drawn anew once the target is another one (a block more or fewer, a piece placed from another item) and after a data load or a server start.
+- **Each is worked out once.** `needs` and counts may be random: what a step said before the stint began is what it then draws.
+- **One step is enough.** Of several open from the start, the stint begins with those that can. Once one has begun, those after it are asked anew, so a step may need what an optional one before it drew.
+- **A mark has begun.** After `stint:mark` the stint is under way, so a second step that refuses waits for the next touch, and the player holds the target. Where a craft must not be held without its tool or its material, let that step be the first.
+
+## Which workpieces a target file is for
+
+Every workpiece is the same block, so by `blocks` alone the first file by ID takes them all. Since 0.21.0 a file can say which it is for:
+
+<!-- schema: stint_target -->
+```json
+{ "format": 1, "kind": "heddle:block_blob", "blocks": "stint:workpiece", "max_size": 2, "floor": "none",
+  "placed_from": ["#minecraft:birch_logs", "minecraft:jungle_log"], "pattern": "mypack:longbow", "sequence": "mypack:carve/longbow" }
+```
+
+| Key | Meaning |
+|---|---|
+| `placed_from` | The item the piece was [placed from](#the-item-a-workpiece-was-placed-from): an ID, a `#tag`, or a list of 1 to 64, any of which will do. An item that does not exist refuses the file. A piece placed by code has none |
+| `pattern` | The pattern the piece was placed to be carved into: an ID, or a list of 1 to 64 |
+
+- **A file that asks for both is asked first,** then one that asks for either, then the rest; equal ones by ID. So one file without either key can stand for every other wood.
+- **Every piece of the target must fit.** A file they do not all fit is passed over as if it were not there, also when a mod names it outright (`StintApi.stints().begin` answers `NotThis`).
+- **What is under way stays.** A stint in play goes on under its own file, and so does a piece put down half worked, or one reset by an operator.
+- Both keys are refused on `heddle:zone` and `heddle:entity`, which are made of no blocks.
 
 ## Results
 
@@ -44,7 +93,7 @@ What was drawn stays in the target's record. It waits there when the player leav
 
 1. The target is harvested, unless `harvest` is false (a station that stays).
 2. The `yield` outcomes run. One with a result's name as its `subject` changes that stack alone. Results with no name are handled together with the harvest's drops, by outcomes with no `subject`.
-3. Heddle's [made notice](../../heddle/docs/made-notice.md) is posted: its process is the sequence's ID, and what it lists as used up is every input that does not come back. A Qualia [carry rule](../../qualia/docs/carry-rules.md) whose `target` is the sequence's ID so carries the wood's or the metal's values onto the result, reading every stack used up. (An input that comes back is not on that list; a rule reads it by its name.) It reaches a named result with `{ "slot": "blade" }`, and runs after the `yield`, so it replaces a value both of them set.
+3. Heddle's [made notice](../../heddle/docs/made-notice.md) is posted: its process is the sequence's ID, and what it lists as used up is what the taken workpiece was placed from and every input that does not come back. A Qualia [carry rule](../../qualia/docs/carry-rules.md) whose `target` is the sequence's ID so carries the wood's or the metal's values onto the result, reading every stack used up. (An input that comes back is not on that list; a rule reads it by its name.) It reaches a named result with `{ "slot": "blade" }`, and runs after the `yield`, so it replaces a value both of them set.
 4. Everything goes to the player. What does not fit lies at their feet.
 
 **A result is given once.** It is given with the end of the stint, in one tick, to a survival player who is there; with none, the finished stint waits for the next touch. When part of the target still stands after the harvest (a protected block, say), it could be worked again, so no result is given, no `yield` runs, and all the inputs go back. The same holds when the stint is reset from inside its own harvest.
@@ -55,7 +104,7 @@ What was drawn stays in the target's record. It waits there when the player leav
 
 `"kind": "heddle:block"` makes each block a target of its own, so two anvils side by side are two stations with a player each. `heddle:block_blob` takes touching blocks as one.
 
-**Breaking a station.** A `heddle:block` target whose sequence says `"harvest": false` can be broken by hand: by the player at it, or by anyone once nobody is. Its stint ends, and what was laid in lies there. Explosions are refused as long as a stint waits on it, even one with nothing laid in. Any other target stays shut to all but creative players until its stint is over, like a vein; a [workpiece](carving-and-tracing.md) has rules of its own.
+**Breaking a station.** A `heddle:block` target (since 0.23.0 also a single block that another mod's kind finds) whose sequence says `"harvest": false` can be broken by hand: by the player at it, or by anyone once nobody is. Its stint ends, and what was laid in lies there. Explosions are refused as long as a stint waits on it, even one with nothing laid in. Any other target stays shut to all but creative players until its stint is over, like a vein; a [workpiece](carving-and-tracing.md) has rules of its own.
 
 <!-- schema: stint_target -->
 ```json

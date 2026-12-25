@@ -8,7 +8,9 @@ import dev.acemagex.nock.arrow.ArrowPicks;
 import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.arrow.TrueStep;
 import dev.acemagex.nock.command.Describe;
+import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
+import dev.acemagex.nock.item.RoughBowItem;
 import dev.acemagex.nock.rules.Shot;
 import dev.acemagex.nock.stick.NockBlocks;
 import dev.acemagex.nock.stick.StickEntity;
@@ -33,7 +35,9 @@ import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
@@ -63,8 +67,13 @@ public final class NockClient {
         modBus.addListener(FMLClientSetupEvent.class, e -> e.enqueueWork(() -> {
             ItemProperties.register(NockItems.LONGBOW.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, level, who, seed) -> drawn(stack, who) > 0 ? 1 : 0);
             ItemProperties.register(NockItems.LONGBOW.get(), ResourceLocation.withDefaultNamespace("pull"), (stack, level, who, seed) -> drawn(stack, who));
+            ItemProperties.register(NockItems.LONGBOW.get(), Nock.id("unstrung"), (stack, level, who, seed) -> LongbowItem.unstrung(stack) ? 1 : 0);
+            // a rough bow and a tillered one are one item
+            ItemProperties.register(NockItems.ROUGH_BOW.get(), Nock.id("tillered"), (stack, level, who, seed) -> RoughBowItem.tillered(stack) ? 1 : 0);
         }));
         NeoForge.EVENT_BUS.addListener(ComputeFovModifierEvent.class, NockClient::zoom);
+        modBus.addListener(RegisterClientExtensionsEvent.class, e -> e.registerItem(new LongbowHand(), NockItems.LONGBOW.get()));
+        NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, LongbowHand::otherHand);
         StickEntity.clientTick = stick -> guard("a bow's picks", () -> StickScenes.tick(stick));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             guard("the bows' picks", StickScenes::tick);

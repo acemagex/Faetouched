@@ -7,6 +7,7 @@ date: 2026-12-22
 updated: 2026-12-24
 depends_on:
   - suite/stint/docs/architecture.md
+  - suite/stint/docs/acts-and-replay.md
   - suite/heddle/docs/activities.md
 relates_to:
   - knowledge/gameplay/professions/craft-designs.md
@@ -16,13 +17,13 @@ relates_to:
 
 # Golems That Repeat a Stint
 
-**This is an assessment ([issue 54](https://github.com/acemagex/Faetouched/issues/54)). Nothing here is designed or approved to build.**
+**This is an assessment ([issue 54](https://github.com/acemagex/Faetouched/issues/54)). Only the first two proof stages are approved to build; nothing else here is designed.**
 
 The author's idea: a worn curio records each stint a player performs. A golem is animated at a place and given a recording. It repeats those exact steps at the stations around it, and others see it do whatever they could have seen the player do. In their words, "it is a big and important one".
 
 ## Verdict
 
-**It can be built, at stations.** Stint already routes every player act through one place on the server, and already shows a stint to everyone nearby without caring who works it. Three things are missing: a notice when an act happens, a worker that is not a player, and an answer to what "exactly" means when the work differs.
+**It can be built, at stations.** Stint already routes every player act through one place on the server, and already shows a stint to everyone nearby without caring who works it. Three things stand between it and a golem: a notice when an act happens (Stint 0.20.0 has one, for its tests), a worker that is not a player, and an answer to what "exactly" means when the work differs.
 
 **It does not fit veins or trees as "the exact steps".** Each vein's shape and places differ, so recorded clicks land on nothing.
 
@@ -34,7 +35,7 @@ It is best started after one station craft has been played, since no station exi
 |---|---|
 | The sequence, its steps, each step's score, the items put in | Yes, until the stint ends; the end notice carries the last state |
 | Which tool was held | No |
-| Each act, in order, with its time | No. Each passes through one method and is then gone |
+| Each act, in order, with its time | Only while a recorder listens, which nothing in play does |
 | Aim and camera movement | No, only where a click or stroke landed |
 | Whether the recorder curio is worn | Heddle can already tell |
 
@@ -104,7 +105,7 @@ Each stage can stop the idea cheaply. All but the last run without the author.
 | **4. Chance** | Reading B at a station with luck in it | The piece carries the recorded scores |
 | **5. Body** | A placeholder golem at one station, with a chest | The author watches it and says whether it feels right |
 
-The curio, the hearth, several stations and walking come after stage 5, as a design of their own. Stages 1 and 2 belong to Stint, with one small change in Heddle.
+The curio, the hearth, several stations and walking come after stage 5, as a design of their own. Stages 1 and 2 are built in Stint 0.20.0 as [recorded acts and replays](../../../suite/stint/docs/acts-and-replay.md), for carving a workpiece only and with nothing of it in play. Neither has passed yet: their server rows have not run. The one small change in Heddle, a stand-in allowed for golems alone, waits for the design.
 
 ## Risks
 
@@ -112,11 +113,12 @@ The curio, the hearth, several stations and walking come after stage 5, as a des
 - **Duplicated items.** A golem interrupted between taking and paying is where items double or vanish. It needs the same tests as a player's logout.
 - **Recordings freeze the crafts.** Once players own recordings, changing a sequence's steps breaks them.
 
-## Questions for the Author
+## Settled by the Author
 
-1. **What does a golem's work come out as?** Default: the quality you recorded, never better.
-2. **Stations only, or veins and trees one day?** Default: stations only.
-3. **What holds it to its place?** Default: the hearth.
-4. **What does it cost to run?** Default: the hearth's fuel, with no other upkeep.
-5. **May a recording be given or sold to another player?** Default: yes.
-**Settled, 2026-12-22:** the first two proof stages (record and replay) may be built once Stint is free, after the vein by ear. Everything past them waits for the author.
+1. **What a golem's work comes out as:** the quality that was recorded, never better.
+2. **Where it works:** at stations only, not at veins or trees.
+3. **What holds it to its place:** the hearth.
+4. **What it costs to run:** the hearth's fuel, with no other upkeep.
+5. **Recordings** may be given or sold to other players.
+
+The first two proof stages (record and replay) come first, after the author has played the vein by ear.
