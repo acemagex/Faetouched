@@ -102,6 +102,7 @@ final class Rows {
         rows.put("cross-halt", this::crossHalt);
         rows.put("cross-above", this::crossAbove);
         rows.put("closing", this::closing);
+        rows.put("chase", this::chase);
         rows.put("hit", this::hit);
         rows.put("hit-not", this::hitNot);
         rows.put("crowd", this::crowd);
@@ -1048,6 +1049,34 @@ final class Rows {
                     said[0] = (Double) life(golem[0]).senses.read("nearing");
                     return life(golem[0]).speed > 0.1 && golem[0].distanceTo(p[0].player) < 16;
                 }, () -> check(Math.abs(said[0] - life(golem[0]).speed) < 0.05, () -> "it runs at them at " + life(golem[0]).speed + ", and it says " + said[0]));
+    }
+
+    /** One who runs straight away from it a little slower than it runs is caught, and not followed for ever a few steps behind. */
+    private void chase(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] golem = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final double[] at = {7};
+        final int[] n = new int[2];
+        s.run(() -> {
+            golem[0] = plot.put(EntityType.IRON_GOLEM, 2);
+            p[0] = plot.join("flees", at[0]);
+            minds.tell(golem[0], "chase", true);
+            minds.call(golem[0], p[0].player);
+        }).when("it to run at them", 20, () -> state(golem[0]).equals("chase") && golem[0].distanceTo(p[0].player) < 4.5, () -> n[1] = life(golem[0]).looks)
+                .when("it to catch one who runs from it", 100, () -> {
+                    if (state(golem[0]).equals("there")) return true;
+                    n[0]++;
+                    at[0] += 0.28;
+                    final Vec3 to = plot.at(at[0]);
+                    p[0].player.teleportTo(to.x, to.y, to.z);
+                    return false;
+                }, () -> {
+                    check(n[0] > 30, () -> "it was there after " + n[0] + " ticks, so this row shows nothing");
+                    check(golem[0].distanceTo(p[0].player) < 2.3, () -> "it gave up " + golem[0].distanceTo(p[0].player) + " blocks from them");
+                    final int looks = life(golem[0]).looks - n[1];
+                    check(looks < n[0] / 3, () -> "it looked for its way " + looks + " times in " + n[0] + " ticks");
+                });
     }
 
     /** Whom the test creature's blow ran its outcome on, as often as it did. */

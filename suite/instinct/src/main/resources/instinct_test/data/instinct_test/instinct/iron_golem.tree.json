@@ -39,6 +39,10 @@
       "type": "told",
       "word": "charge"
     },
+    "chase": {
+      "type": "told",
+      "word": "chase"
+    },
     "nearing": {
       "type": "closing",
       "to": "caller"
@@ -63,6 +67,10 @@
         {
           "to": "charge",
           "when": "charge and has(caller) and turn"
+        },
+        {
+          "to": "chase",
+          "when": "chase and has(caller)"
         },
         {
           "to": "low",
@@ -161,6 +169,34 @@
         {
           "to": "calm",
           "when": "not charge"
+        }
+      ]
+    },
+    "chase": {
+      "says": "Runs after whoever calls it, as fast as it can.",
+      "stays": true,
+      "while": {
+        "pace": "chase",
+        "box": "upright",
+        "ways": [
+          "walk"
+        ]
+      },
+      "do": [
+        {
+          "type": "go_to",
+          "to": "caller",
+          "within": 2
+        }
+      ],
+      "go": [
+        {
+          "to": "there",
+          "when": "going == 'arrived' or going == 'no_way'"
+        },
+        {
+          "to": "calm",
+          "when": "not has(caller)"
         }
       ]
     },
