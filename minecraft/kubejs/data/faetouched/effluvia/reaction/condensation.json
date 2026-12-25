@@ -13,5 +13,9 @@
     "gas": "faetouched:condensate",
     "ratio": 0.5
   },
-  "skip_ultrawarm": true
+  "skip_ultrawarm": true,
+  "rig": {
+    "block": "minecraft:ice",
+    "cells": 2
+  }
 }
