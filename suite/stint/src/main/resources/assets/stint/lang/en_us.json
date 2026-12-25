@@ -170,5 +170,10 @@
   "stint.zone.disturbed.mob": "a creature disturbed the zone at %s",
   "stint.zone.disturbed.piston": "a piston disturbed the zone at %s",
   "stint.zone.disturbed.player": "a block of the zone was changed at %s",
-  "stint.zone.disturbed.unknown": "the zone changed at %s"
+  "stint.zone.disturbed.unknown": "the zone changed at %s",
+  "subtitles.stint.vein.ring": "Rock rings",
+  "subtitles.stint.vein.dull": "Rock thuds",
+  "subtitles.stint.vein.hollow": "Rock sounds hollow",
+  "subtitles.stint.vein.wedge": "Wedge rings",
+  "subtitles.stint.vein.strain": "Rock strains"
 }
