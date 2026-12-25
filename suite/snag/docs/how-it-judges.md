@@ -29,7 +29,7 @@ Each hitch also leaves one line in `debug.log` (`HITCH PICTURE at <clock> for 31
 
 ## What It Looks At
 
-While nothing is late, a frame costs two looks at the clock, one at the thread's processor time and three into memory, and one thread wakes some fifty times a second. Once a frame or tick is old enough, that thread looks at it every 5 ms, and less and less often the longer it lasts (every 20 ms after 60 looks, every 100 ms after 200, once a second after 400). It looks at:
+While nothing is late, a frame costs two looks at the clock, one at the thread's processor time and three into memory, and one thread wakes some fifty times a second. Once a frame or tick is old enough, that thread looks at it every 5 ms, and less and less often the longer it lasts (every 20 ms after 60 looks, every 100 ms after 200, once a second after 400). It looks at: Measured in the full game, on and off in turns in two flights: no difference in the picture, and an average tick of 3.8 instead of 3.6 ms and 4.2 instead of 4.0, less than two stretches in the same state differ.
 
 - **the late thread:** its stack and its state;
 - **the lock it waits for, if any:** who holds it, and what that thread is doing;

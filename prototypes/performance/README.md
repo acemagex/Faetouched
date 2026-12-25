@@ -76,6 +76,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `cost.txt` | the recorder itself, all of it and almost none |
 | `spark.txt` (written by `make-spark.js`) | spark's background profiler, which is on in this pack, and none |
 | `snag.txt` | Snag on and off, after its planted hitches |
+| `snag-busy.txt` | a full computer planted six times, with spark's profiler off, for Snag to name |
 
 ```bash
 node prototypes/performance/run.js alt-ranks1 prototypes/performance/scenes/ranks.txt --world base --minutes 14
