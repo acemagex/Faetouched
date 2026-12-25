@@ -1,0 +1,241 @@
+# Does the hitch recorder see the small steady stutter, and what does it cost? The author's own settings, whatever options.txt says. About 10 minutes.
+#   node run.js <label> scenes/snag-stutter.txt --world base --add <snag jar> --minutes 12, then node stutter.js <label>
+# Long hitches of known cause, short ones as they come in play, standing still, the recorder on and off in turns over known land, new land, and back over it.
+marker off
+open base
+waitworld
+window active
+opt maxFps 260
+opt vsync off
+opt renderDistance 16
+opt simulationDistance 12
+fly on
+cmd tp @s -300 150 0
+look 90 20
+settle 45
+sleep 3
+forward on
+sprint on
+sleep 14
+forward off
+sprint off
+cmd tp @s -300 230 0
+look 90 20
+settle 20
+sleep 5
+client snag
+phase planted
+plant drawing 300
+sleep 3
+plant helper 300
+sleep 3
+plant world 400
+sleep 3
+plant memory 0
+sleep 3
+plant wait 300
+sleep 3
+plant file 300
+sleep 3
+plant busy 400
+sleep 3
+plant busy 400
+sleep 3
+plant card 300
+sleep 3
+phase short
+plant call 18
+sleep 0.35
+plant drawing 20
+sleep 0.35
+plant helper 12
+sleep 0.35
+plant wait 18
+sleep 0.35
+plant file 25
+sleep 0.35
+plant card 15
+sleep 0.35
+plant card 15
+sleep 0.35
+plant call 25
+sleep 0.35
+plant wait 20
+sleep 0.35
+plant drawing 12
+sleep 0.35
+plant helper 18
+sleep 0.35
+plant file 25
+sleep 0.35
+plant helper 15
+sleep 0.35
+plant file 20
+sleep 0.35
+plant call 12
+sleep 0.35
+plant card 12
+sleep 0.35
+plant drawing 18
+sleep 0.35
+plant wait 25
+sleep 0.35
+plant wait 15
+sleep 0.35
+plant drawing 20
+sleep 0.35
+plant file 12
+sleep 0.35
+plant call 20
+sleep 0.35
+plant card 18
+sleep 0.35
+plant helper 25
+sleep 0.35
+plant file 18
+sleep 0.35
+plant card 25
+sleep 0.35
+plant helper 15
+sleep 0.35
+plant wait 20
+sleep 0.35
+plant call 15
+sleep 0.35
+plant drawing 12
+sleep 0.35
+plant drawing 20
+sleep 0.35
+plant card 12
+sleep 0.35
+plant wait 18
+sleep 0.35
+plant file 25
+sleep 0.35
+plant helper 15
+sleep 0.35
+plant call 18
+sleep 0.35
+plant call 25
+sleep 0.35
+plant helper 15
+sleep 0.35
+plant wait 20
+sleep 0.35
+plant file 12
+sleep 0.35
+plant drawing 18
+sleep 0.35
+plant card 25
+sleep 0.35
+plant card 15
+sleep 0.35
+plant call 12
+sleep 0.35
+plant file 20
+sleep 0.35
+plant drawing 12
+sleep 0.35
+plant helper 18
+sleep 0.35
+plant wait 25
+sleep 0.35
+phase -
+client snag
+measure still 25
+client snag on
+cmd tp @s -300 150 0
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-on 10
+forward off
+sprint off
+client snag off
+cmd tp @s -300 150 0
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-off 10
+forward off
+sprint off
+client snag off
+cmd tp @s -300 150 0
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-off 10
+forward off
+sprint off
+client snag on
+cmd tp @s -300 150 0
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-on 10
+forward off
+sprint off
+client snag off
+cmd tp @s -300 150 0
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-off 10
+forward off
+sprint off
+client snag on
+cmd tp @s -300 150 0
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-on 10
+forward off
+sprint off
+client snag on
+cmd tp @s -300 150 0
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-on 10
+forward off
+sprint off
+client snag off
+cmd tp @s -300 150 0
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-off 10
+forward off
+sprint off
+client snag on
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure newland 80
+look -90 20
+sleep 1
+measure back 40
+forward off
+sprint off
+client snag
+sleep 3
+quit

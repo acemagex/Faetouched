@@ -1,0 +1,1 @@
+{ "format": 1, "kind": "heddle:block_blob", "blocks": "minecraft:cut_red_sandstone", "max_size": 64, "floor": "none", "sequence": "stint:test/sound" }
