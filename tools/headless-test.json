@@ -10,6 +10,7 @@
     "faetouched:cut": "a Qualia quale file (kubejs/data/faetouched/qualia/quale/cut.json, B-146); quales are held by no registry, and N1 checks it loads",
     "faetouched:richness": "a Qualia quale file (kubejs/data/faetouched/qualia/quale/richness.json, B-146), as faetouched:cut",
     "faetouched:vein_memory": "a Qualia quale file (kubejs/data/faetouched/qualia/quale/vein_memory.json, B-156), as faetouched:cut; only veins begun before 2026-12-23 write it, N9 checks that",
+    "create:crushing/raw_tin": "Create's recipe for raw tin, which faetouched_ore_cut.js takes out for one recipe a cut; so it is gone by the time the probe looks, and N12 fails if it is left in",
     "faetouched:vein_tin": "the old stone tin vein feature, removed in B-166 when Lode took the veins over; N2 names it to check it is gone",
     "faetouched:vein_deepslate_tin": "the old deepslate tin vein feature, removed in B-166 as faetouched:vein_tin; N2 names it to check it is gone",
     "faetouched:burning": "one of Cantrip's parts, a file under kubejs/data/faetouched/cantrip/ written by prototypes/magic/pack-slice.js (B-212); no registry holds them, Cantrip refuses a name with no file, and C1 checks they load",

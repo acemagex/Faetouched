@@ -74,7 +74,7 @@ class FormsTest {
     void theClientsPartsComeThroughTheWireAndSayWhatHasADesign() {
         final ResourceLocation s1 = ResourceLocation.parse("a:s1");
         final ResourceLocation j1 = ResourceLocation.parse("a:j1");
-        final PartsValue v = new PartsValue(new TreeMap<>(Map.of(s1, new PartsValue.Spell(0x4A7FD6, Optional.of(j1), 2))),
+        final PartsValue v = new PartsValue(new TreeMap<>(Map.of(s1, new PartsValue.Spell(0x4A7FD6, Optional.of(j1), 2, dev.acemagex.cantrip.data.Look.NONE))),
                 new TreeMap<>(Map.of(j1, new PartsValue.Gem(new Defs.Things(List.of(), Optional.of(ResourceLocation.parse("a:raw"))), ResourceLocation.parse("a:cut"), 5))),
                 new TreeSet<>(Set.of(ResourceLocation.parse("a:l1"))), Set.of("a:s1|a:l1"));
         final ByteBuf b = Unpooled.buffer();

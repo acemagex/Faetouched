@@ -9,9 +9,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import com.mojang.serialization.DataResult;
 import dev.acemagex.cantrip.TestEnv;
 import dev.acemagex.cantrip.api.EffectPiece;
 import dev.acemagex.cantrip.api.PieceKind;
+import dev.acemagex.cantrip.api.SpeciesBehaviour;
 import dev.acemagex.cantrip.engine.Model;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.piece.Builtins;
@@ -97,10 +99,11 @@ class SchemasMatchTheCodeTest {
         assertEquals(TestEnv.PIECES.size() * 2, own.get(0).getAsJsonObject().getAsJsonObject("then").getAsJsonObject("properties").getAsJsonObject("piece").getAsJsonArray("enum").size());
     }
 
-    /** What a piece answers to these settings: nothing if it reads them. */
+    /** What a piece or a behaviour answers to these settings: nothing if it reads them. */
     private static Optional<String> refusal(final ResourceLocation piece, final JsonObject settings) {
         final EffectPiece<?> p = TestEnv.PIECES.get(piece);
-        return p.read(settings, TestEnv.READ_ENV).error().map(e -> e.message());
+        final DataResult<?> r = p != null ? p.read(settings, TestEnv.READ_ENV) : TestEnv.BEHAVIOURS.get(piece).read(settings, TestEnv.READ_ENV);
+        return r.error().map(e -> e.message());
     }
 
     /** What the settings a piece cannot do without may be. */
@@ -133,9 +136,7 @@ class SchemasMatchTheCodeTest {
             final Set<String> settings = new TreeSet<>(properties.keySet());
             settings.remove("piece");
             for (final String list : piece.children()) assertTrue(settings.remove(list), id + " has the list " + list);
-            final String unknown = refusal(id, TestEnv.json("{\"no_such_setting\":1}")).orElseThrow();
-            final String reads = unknown.substring(unknown.indexOf("(this piece reads ") + "(this piece reads ".length(), unknown.lastIndexOf(')'));
-            assertEquals(reads.isEmpty() ? Set.of() : new TreeSet<>(Arrays.asList(reads.split(", "))), settings, id + "'s settings");
+            assertEquals(read(id), settings, id + "'s settings");
 
             assertEquals(piece.openSettings().isEmpty() ? Set.of() : new TreeSet<>(piece.openSettings()), keysOf(id.getPath() + "_open"), "what a pair may change of " + id);
             assertEquals(piece.openChildren().isEmpty() ? Set.of() : new TreeSet<>(piece.openChildren()), keysOf(id.getPath() + "_adds"), "what a pair may add to " + id);
@@ -147,6 +148,41 @@ class SchemasMatchTheCodeTest {
                 without.remove(key);
                 assertTrue(refusal(id, without).isPresent(), id + " needs " + key);
             }
+            for (final String key : settings) setting(id, key, settled(properties.getAsJsonObject(key)), least);
+        }
+    }
+
+    /** The settings a piece or a behaviour names when it is given one it does not know. */
+    private static Set<String> read(final ResourceLocation id) {
+        final String unknown = refusal(id, TestEnv.json("{\"no_such_setting\":1}")).orElseThrow();
+        final int from = unknown.indexOf(" reads ");
+        assertTrue(from > 0, id + " says what it reads: " + unknown);
+        final String reads = unknown.substring(from + " reads ".length(), unknown.lastIndexOf(')'));
+        return reads.isEmpty() ? Set.of() : new TreeSet<>(Arrays.asList(reads.split(", ")));
+    }
+
+    @Test
+    void eachBehaviourReadsWhatItsSchemaSays() {
+        final JsonObject species = defs("species");
+        final JsonObject any = species.getAsJsonObject("behaviour");
+        final Set<String> common = any.getAsJsonObject("properties").keySet();
+        final Set<String> own = TestEnv.BEHAVIOURS.keySet().stream().filter(id -> id.getNamespace().equals("cantrip")).map(ResourceLocation::toString).collect(Collectors.toCollection(TreeSet::new));
+        final JsonArray branches = any.getAsJsonArray("allOf");
+        for (final String key : List.of("behaviour", "behavior")) {
+            assertEquals(own, words(branches.get(0).getAsJsonObject().getAsJsonObject("then").getAsJsonObject("properties").getAsJsonObject(key).get("enum")), key);
+        }
+        assertEquals(own.size() + 1, branches.size(), "one branch for each behaviour, and the one that knows them all");
+        for (final Map.Entry<ResourceLocation, SpeciesBehaviour<?>> e : TestEnv.BEHAVIOURS.entrySet()) {
+            final ResourceLocation id = e.getKey();
+            if (!own.contains(id.toString())) continue;
+            final JsonObject def = species.getAsJsonObject(id.getPath());
+            assertFalse(def.get("additionalProperties").getAsBoolean(), id + " is closed");
+            final JsonObject properties = def.getAsJsonObject("properties");
+            final Set<String> settings = new TreeSet<>(properties.keySet());
+            assertTrue(settings.removeAll(common) && settings.size() == properties.size() - common.size(), id + " takes the keys of every behaviour");
+            assertEquals(read(id), settings, id + "'s settings");
+            // How far a creature blinks at least goes up to how far at most, so that stands at its own limit.
+            final JsonObject least = settings.contains("least") ? with(new JsonObject(), "range", properties.getAsJsonObject("range").get("maximum")) : new JsonObject();
             for (final String key : settings) setting(id, key, settled(properties.getAsJsonObject(key)), least);
         }
     }
@@ -186,6 +222,9 @@ class SchemasMatchTheCodeTest {
             twice.add(all.get(0));
             twice.add(all.get(0));
             reads(!s.get("uniqueItems").getAsBoolean(), id, what, key, twice, least);
+        } else if (s.has("pattern") && s.get("pattern").getAsString().equals("^[a-z0-9_]{1,64}$")) {
+            reads(true, id, what, key, new JsonPrimitive("a_word"), least);
+            for (final String no : List.of("", "A Word", "a_mod:a_word", "w".repeat(65))) reads(false, id, what, key, new JsonPrimitive(no), least);
         } else if (s.has("pattern")) {
             reads(true, id, what, key, new JsonPrimitive("a_mod:a_thing"), least);
             reads(true, id, what, key, new JsonPrimitive("a_thing"), least);
