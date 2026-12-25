@@ -1,0 +1,1 @@
+{ "format": 1, "target": "pollard:sound_wood", "carry": [ { "quale": "pollard:soundness", "value": "sound", "to": ["#pollard:keeps_soundness"] } ] }

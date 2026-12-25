@@ -40,7 +40,7 @@ class HudRowTest {
 
     @Test
     void aPlainGardenShowsItsTierItsManaAndItsThreeTools() {
-        final HudRow r = HudRow.of(PLAIN, 0, null);
+        final HudRow r = HudRow.of(PLAIN, 0, null, "");
         assertEquals(List.of("tier", "mana", "mode/mattock", "mode/watering_can", "mode/scythe"), r.tools().stream().map(Cell::icon).toList());
         assertEquals("trellis.hud.tier 3", said(cell(r.tools(), "tier").text()));
         assertEquals("12", said(cell(r.tools(), "mana").text()));
@@ -50,7 +50,7 @@ class HudRowTest {
 
     @Test
     void chargesAreLitSpentAndSpare() {
-        final List<Cell> t = HudRow.of(PLAIN, 0, Mode.SCYTHE).tools();
+        final List<Cell> t = HudRow.of(PLAIN, 0, Mode.SCYTHE, "").tools();
         assertEquals(new Cell("mode/mattock", 1, 3, 0, cell(t, "mode/mattock").text(), false), cell(t, "mode/mattock"));
         assertEquals(2, cell(t, "mode/watering_can").full());
         final Cell scythe = cell(t, "mode/scythe");
@@ -60,16 +60,16 @@ class HudRowTest {
 
     @Test
     void theNextChargeComesNearerBetweenViews() {
-        assertEquals("trellis.hud.seconds 5", said(cell(HudRow.of(PLAIN, 0, null).tools(), "mode/mattock").text()));
-        assertEquals("trellis.hud.seconds 5", said(cell(HudRow.of(PLAIN, 19, null).tools(), "mode/mattock").text()), "a started second is counted whole");
-        assertEquals("trellis.hud.seconds 4", said(cell(HudRow.of(PLAIN, 20, null).tools(), "mode/mattock").text()));
-        assertEquals("trellis.hud.seconds 1", said(cell(HudRow.of(PLAIN, 500, null).tools(), "mode/mattock").text()), "due, and the server's word still on its way");
-        assertEquals("", said(cell(HudRow.of(PLAIN, 0, null).tools(), "mode/watering_can").text()), "none is on its way");
+        assertEquals("trellis.hud.seconds 5", said(cell(HudRow.of(PLAIN, 0, null, "").tools(), "mode/mattock").text()));
+        assertEquals("trellis.hud.seconds 5", said(cell(HudRow.of(PLAIN, 19, null, "").tools(), "mode/mattock").text()), "a started second is counted whole");
+        assertEquals("trellis.hud.seconds 4", said(cell(HudRow.of(PLAIN, 20, null, "").tools(), "mode/mattock").text()));
+        assertEquals("trellis.hud.seconds 1", said(cell(HudRow.of(PLAIN, 500, null, "").tools(), "mode/mattock").text()), "due, and the server's word still on its way");
+        assertEquals("", said(cell(HudRow.of(PLAIN, 0, null, "").tools(), "mode/watering_can").text()), "none is on its way");
     }
 
     @Test
     void roundsTheTrowelAndADefenceShowWhereThereAreAny() {
-        final List<Cell> t = HudRow.of(view(2, 1, 4, List.of(), true), 0, Mode.TROWEL).tools();
+        final List<Cell> t = HudRow.of(view(2, 1, 4, List.of(), true), 0, Mode.TROWEL, "").tools();
         assertEquals("trellis.hud.tier_rounds 3 1 2", said(cell(t, "tier").text()));
         assertEquals("4", said(cell(t, "mode/trowel").text()));
         assertTrue(cell(t, "mode/trowel").chosen());
@@ -77,31 +77,33 @@ class HudRowTest {
     }
 
     @Test
-    void theHandNamesTheSeedAClickPlants() {
-        final List<Cell> s = HudRow.of(view(1, 0, 0, List.of(new Seeds("mypack:dewcap", false, 0, 2), new Seeds("mypack:gone", false, 0, 0), new Seeds("mypack:moonbell", true, 1, 1)), false), 0, null).seeds();
-        assertEquals(List.of("bred/mypack:moonbell", "seed/mypack:dewcap"), s.stream().map(Cell::icon).toList(), "a bred seed goes first, and none of a kind is no cell");
-        assertEquals("trellis.hud.next trellis.species.mypack.moonbell 1", said(s.get(0).text()));
-        assertEquals("2", said(s.get(1).text()));
-        assertTrue(s.get(0).chosen() && !s.get(1).chosen());
+    void theHandNamesTheSeedTwoClicksPlant() {
+        final GardenView v = view(1, 0, 0, List.of(new Seeds("mypack:ash", false, 0, 3), new Seeds("mypack:dewcap", true, 1, 1), new Seeds("mypack:dewcap", false, 0, 2),
+                new Seeds("mypack:gone", false, 0, 0)), false);
+        final List<Cell> s = HudRow.of(v, 0, null, "mypack:dewcap").seeds();
+        assertEquals(List.of("seed/mypack:dewcap", "bred/mypack:dewcap", "seed/mypack:ash"), s.stream().map(Cell::icon).toList(), "the one planted last, then bred ones; and none of a kind is no cell");
+        assertEquals(List.of("trellis.hud.next trellis.species.mypack.dewcap 2", "1", "3"), s.stream().map(c -> said(c.text())).toList());
+        assertEquals(List.of(true, false, false), s.stream().map(Cell::chosen).toList(), "a bred one lies in no middle");
+        for (final String last : List.of("", "mypack:gone")) assertTrue(HudRow.of(v, 0, null, last).seeds().stream().noneMatch(Cell::chosen), "none is planted by two clicks");
     }
 
     @Test
     void aKindBredInTwoRoundsIsOneCell() {
-        final List<Cell> s = HudRow.of(view(2, 1, 0, List.of(new Seeds("mypack:elder", true, 1, 2), new Seeds("mypack:elder", true, 2, 1), new Seeds("mypack:elder", false, 0, 4)), false), 0, null).seeds();
-        assertEquals(List.of("trellis.hud.next trellis.species.mypack.elder 3", "4"), s.stream().map(c -> said(c.text())).toList(), "a click takes the last round's first, and says the kind");
+        final List<Cell> s = HudRow.of(view(2, 1, 0, List.of(new Seeds("mypack:elder", true, 1, 2), new Seeds("mypack:elder", true, 2, 1), new Seeds("mypack:elder", false, 0, 4)), false), 0, null, "").seeds();
+        assertEquals(List.of("3", "4"), s.stream().map(c -> said(c.text())).toList());
     }
 
     @Test
     void aFullHandIsCutShortAndTheRestCounted() {
         final List<Seeds> hand = IntStream.range(0, HudRow.MOST_SEEDS + 2).mapToObj(i -> new Seeds("mypack:p" + i, false, 0, 3)).toList();
-        final List<Cell> s = HudRow.of(view(1, 0, 0, hand, false), 0, null).seeds();
+        final List<Cell> s = HudRow.of(view(1, 0, 0, hand, false), 0, null, "").seeds();
         assertEquals(HudRow.MOST_SEEDS + 1, s.size());
         assertEquals("trellis.hud.more 6", said(s.get(HudRow.MOST_SEEDS).text()));
     }
 
     @Test
     void everyPictureInTheRowHasAStandIn() {
-        final HudRow r = HudRow.of(view(2, 1, 4, List.of(), true), 0, null);
+        final HudRow r = HudRow.of(view(2, 1, 4, List.of(), true), 0, null, "");
         for (final Cell c : r.tools()) assertTrue(GardenHud.STAND_INS.containsKey(c.icon()), c.icon());
     }
 

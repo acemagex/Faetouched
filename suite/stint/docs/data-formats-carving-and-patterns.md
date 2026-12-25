@@ -101,7 +101,7 @@ The client draws the guide path and the growing stroke. Each sample of the held 
 
 A stretch under rock is not seen and cannot be traced until it is dug open. A vein no web can be laid on is never stuck: the trace passes without a score, which a yield's weighted mean leaves out.
 
-The points should lie on a surface the player can aim at: the target's own block faces, or a carved workpiece's cells (a sample on cells is judged to the cell, no finer). Another mod may register a path source with `RegisterStintEvent.tracePath`; one whose paths come from the world says whether a trace with none passes (`TracePathSource.passesWithoutPaths`). The paths are worked out once, when the step begins, and kept.
+The points should lie on a surface the player can aim at: the target's own block faces, a carved workpiece's cells, or a flat surface the source itself gives (`TracePathSource.surface`, 0.23.0: picked in cells of 1/32 block, so a tolerance under 0.02 may not be met there). A sample on cells is judged to the cell, no finer. Another mod may register a path source with `RegisterStintEvent.tracePath`; one whose paths come from the world says whether a trace with none passes (`TracePathSource.passesWithoutPaths`). The paths are worked out once, when the step begins, and kept; a source may ask to draw them afresh for whoever takes the stint up, until some of them is traced (`againUntilTraced`, 0.23.0).
 
 A carve followed by a trace, with `remains` for a ruined carving:
 

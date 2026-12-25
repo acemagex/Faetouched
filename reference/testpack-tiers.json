@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "description": "Authoritative test-pack tier assignments (light, test, full) for every enabled mod in Faetouched, consumed by tools/testpack-list.ps1.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "counts": {
     "light": 35,
-    "test": 127,
-    "full": 119
+    "test": 129,
+    "full": 120
   },
   "mods": {
     "addonslib": {
@@ -1871,6 +1871,12 @@
       "tier": "full",
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: decoration)."
+    },
+    "snag": {
+      "title": "Snag",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: client-only hitch recorder, adds no blocks, items, fluids, entities or worldgen."
     },
     "sodium": {
       "title": "Sodium",

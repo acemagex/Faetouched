@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -107,6 +108,8 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
     private final CarveFrames frames = new CarveFrames();
     private String held;
     private int size = 1;
+    /** Hears the chip's new name when the player changes it (0.22.0: it stands beside the work). */
+    Consumer<Component> chipped = name -> { };
     private Vec3 lastEye;
     private Vec3 lastLook;
 
@@ -542,7 +545,7 @@ public final class CarveClient implements StepClient<CarveStep.Chips>, SceneList
         // at a piece of real blocks the sizes are 1 to 3: no plane there
         final int sizes = blocks ? 3 : PLANE;
         size = Math.floorMod(Math.min(size, sizes) - 1 + (e.getScrollDeltaY() > 0 ? 1 : -1), sizes) + 1;
-        mc.player.displayClientMessage(size == PLANE ? Component.translatable("stint.carve.plane") : Component.translatable("stint.carve.size", size, size, size), true);
+        chipped.accept(size == PLANE ? Component.translatable("stint.carve.plane") : Component.translatable("stint.carve.size", size, size, size));
     }
 
     /** Test and diagnosis: what this client holds of a record's carve step ("none" when nothing). */
