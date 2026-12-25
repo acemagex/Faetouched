@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  * act on the record's open trace step, with its point worked out here, never taken from the client beyond the face it
  * names: on a face volume ({@code f.<n>}) the face anchor's point; on the workpiece's cells volume ({@code cells}) the
  * centre of the hit cell's face, placed by Heddle's {@link CellWorld} at the workpiece (exact to a cell: Heddle's sample
- * carries no finer point, docs/api-sketch-0.7.md section 10, ask 1). On a source's own surface (0.17.0, {@link SurfaceGrid})
+ * carries no finer point, docs/api-sketch-0.7.md section 10, ask 1). On a source's own surface (0.23.0, {@link SurfaceGrid})
  * the act names the cell, and the step places it.
  *
  * <p>0.16.0: a trace of one stroke also hears the press, a sample that misses and the end; any other is sent samples alone. The
@@ -105,7 +105,7 @@ public final class TracePicks implements PickHandler {
         return Optional.empty();
     }
 
-    /** 0.17.0: a sample on a source's surface is measured to the block face its middle is on, wherever on it the sample is; {@link TraceStep} measures to the cell. */
+    /** 0.23.0: a sample on a source's surface is measured to the block face its middle is on, wherever on it the sample is; {@link TraceStep} measures to the cell. */
     @Override
     public double reach(final ReachQuery query) {
         return PickHandler.super.reach(query) + StintApi.records(query.player().server).get(query.target()).flatMap(TracePicks::openStep).map(s -> past(s.numbers())).orElse(0.0);

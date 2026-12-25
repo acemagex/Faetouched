@@ -92,6 +92,9 @@ public final class FixesMixinPlugin implements IMixinConfigPlugin {
             if (d.active() && d.fix() == Fixes.IMMERSIVE_PORTALS_SODIUM) {
                 removeReplaced(d.fix(), Fixes.IMMERSIVE_PORTALS_CONFIG, Fixes.IMMERSIVE_PORTALS_REPLACED);
             }
+            if (d.active() && d.fix() == Fixes.IMMERSIVE_PORTALS_CROSSING_EVENTS) {
+                removeReplaced(d.fix(), Fixes.IMMERSIVE_PORTALS_CORE_CONFIG, Fixes.IMMERSIVE_PORTALS_PEARL);
+            }
         }
     }
 

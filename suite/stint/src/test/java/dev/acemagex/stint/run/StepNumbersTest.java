@@ -25,10 +25,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.Test;
 
-/** 0.17.0: what a step type tells of its state, read off a record's view: from a state in use, a stored one and none yet. */
+/** 0.23.0: what a step type tells of its state, read off a record's view: from a state in use, a stored one and none yet. */
 class StepNumbersTest {
 
-    /** 0.17.0: a worked block that is a target alone may still be broken by hand, whichever mod's kind found it; a vein may not. */
+    /** 0.23.0: a worked block that is a target alone may still be broken by hand, whichever mod's kind found it; a vein may not. */
     @Test
     void aBlockAnotherModsKindFindsAloneIsAStationToo() {
         final TargetId at = new TargetId.AtBlock(new BlockPos(1, 2, 3));

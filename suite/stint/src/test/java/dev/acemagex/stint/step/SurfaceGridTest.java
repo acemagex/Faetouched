@@ -16,7 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** 0.17.0: a surface to trace on, picked by its cells: what the client's ray hits, the server places at the same point. */
+/** 0.23.0: a surface to trace on, picked by its cells: what the client's ray hits, the server places at the same point. */
 class SurfaceGridTest {
 
     private static final Vec3 MIDDLE = new Vec3(100.5, 64.75, -20.1875);

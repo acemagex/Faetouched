@@ -336,6 +336,13 @@ public final class ZoneWatchesImpl implements ZoneWatches {
         for (final Map.Entry<ServerLevel, CauseBook> c : causes.entrySet()) c.getValue().expire(c.getKey().getGameTime());
     }
 
+    /** LevelEvent.Unload: a level taken away while the server runs keeps no watch, and nothing here keeps the level. */
+    public void onLevelUnload(final ServerLevel level) {
+        for (final Watch w : List.copyOf(watches)) if (w.level == level) w.stop();
+        causes.remove(level);
+        pending.remove(level);
+    }
+
     public void onServerStopped() {
         for (final Watch w : watches) w.live = false;
         watches.clear();

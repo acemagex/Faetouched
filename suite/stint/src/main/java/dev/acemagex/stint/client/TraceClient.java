@@ -107,7 +107,7 @@ public final class TraceClient implements StepClient<TraceStep.Act>, SceneListen
         List<PickVolume> volumes = List.of();
         /** 0.8.0: whether the faces to trace are outlined (not on a vein, which its own outline shows). */
         boolean outlined = true;
-        /** 0.17.0: the source's own surface, in place of the faces. */
+        /** 0.23.0: the source's own surface, in place of the faces. */
         Optional<TraceSurface> surface = Optional.empty();
         /** 0.7.3: the outline round the faces the paths lie on (a wall; none on a workpiece), shown to the holder. */
         FaceOutlineHandle area;
