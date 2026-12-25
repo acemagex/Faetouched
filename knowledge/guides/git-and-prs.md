@@ -3,12 +3,13 @@ title: Git, Branches & Pull Requests
 summary: Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - tools/task.js
   - tools/merge-train.js
   - tools/check-docs-follow.js
   - .github/workflows/docs-follow.yml
+  - tools/gen-knowledge-v2-map.js
   - tools/verify.js
   - tools/kubejs-lint.js
   - .githooks/pre-commit
@@ -58,7 +59,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/
    - GitHub's cache holds only Gradle and the libraries (key: the build files), saved by `main` alone. Minecraft's own files may not be given out and pull requests can read the cache, so each run fetches the game from Mojang, and a step fails if a game file is among the cached ones.
    - `main` uses `required_approving_review_count: 0` so the solo maintainer can merge verified agent PRs without self-approval deadlock; external fork PRs still require maintainer merge.
    - Always check CI results after pushing (`gh pr checks <pr#>` or `gh run list --limit 3`, `gh run view <id> --log-failed`).
-   - Two PRs that both edit docs conflict in the generated files (`llms.txt`, `knowledge/timeline.json`, `knowledge/world/map.json`, `knowledge/world/llms-pilot.txt`), and CI doesn't start on a conflicting PR. Merge `origin/main` into the branch, then rebuild them instead of resolving by hand: `node tools/gen-docs-index.js --write` and `node tools/gen-knowledge-v2-map.js --write`.
+   - The generated files (`llms.txt`, `knowledge/timeline.json`, `knowledge/world/map.json`, `knowledge/world/llms-pilot.txt`) say of each page only what stands in it, with no totals or backlinks, so two PRs conflict there only where both change the same entry or add neighbouring ones. CI doesn't start on a conflicting PR. Merge `origin/main` into the branch, then rebuild them instead of resolving by hand: `node tools/gen-docs-index.js --write` and `node tools/gen-knowledge-v2-map.js --write`.
    - **No need to do that just for the merge train:** a PR that GitHub calls conflicting only because of these four files can go on its list as it is; the train merges `main` in, rebuilds them and waits for the checks. Do it by hand if another file conflicts too, or if you need CI's answer sooner.
 6. **Sync `main` and remove the worktree after merge:**
    Fast-forward `main` in the live Prism instance (`git pull --ff-only`), then remove the merged worktree:
@@ -75,6 +76,8 @@ A pull request that changes behaviour also updates a page that describes it. `to
 - **Anything else:** one of the pages whose `covers:` list matches a changed file. A file that no page covers needs nothing, so a page's `covers:` list decides whether it is kept up.
 - **Never counted:** lesson files, patterns as wide as `tools/**`, and a page where only the `updated:` date changed. **Never asked about:** tests, generated files, art, and edits to white space or comments only.
 - **No page needs it?** Put this line in the pull request's description; editing it runs the check again: `Docs: none needed, because <reason>`
+
+**A pull request on top of another one:** locally the check compares with `main`, on GitHub with the branch below, so it can pass here and fail there (acemagex/Faetouched#259). Ask it as GitHub does: `node tools/check-docs-follow.js --base <the branch below>`.
 
 The check is not required by branch protection, but the merge tool below honours it. Test: `node tools/test-check-docs-follow.js`.
 
@@ -94,6 +97,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - It never touches a session's worktree or local branch. The report names each session that must run `git pull --ff-only` before more work on its branch. It knows a session's branch by its name or its upstream; a worktree at the same commit under another name is only pointed out.
 - **Start a branch on top of an open pull request's branch with `--no-track`** (`git worktree add --no-track -b <new> <folder> origin/<its branch>`). Without it git gives the new branch that upstream, its work counts as unpushed work on the pull request below, and that one is set aside. `git branch --unset-upstream <new>` mends it.
 - **Reasons are whole:** a refused commit shows everything the hook said, and each line starts with `Set aside: <number>`, so a filter on that keeps them all.
+- If the account's GitHub requests for the hour are used up, it says so, waits until the reset (up to an hour) and goes on; that time doesn't count as waiting for checks. It keeps its lock, and another run is told why ([the limit](testing/where-jobs-run.md)).
 - Exit code: 0 all merged, 1 some were not, 2 refused to start. Fix the cause of a set-aside pull request and give its number again. Test: `node tools/test-merge-train.js`.
 
 ## KubeJS Linter
@@ -116,6 +120,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - **Files the game rewrites on launch:** Do not stage runtime-dirtied configs unless intentionally modified (`iris.properties`, `jade/*.json`, `fabric/indigo-renderer.properties`, `zfastnoise.mixin.properties`, `sound_physics_remastered/`, `spark/activity.json`, `world_preview/`, `biomeswevegone/world_generation.json`, `.claude/routing-log.md`).
 - **Stage explicit paths:** Never run `git add -A` or `git add .` in a shared working copy. Always inspect `git diff --cached --stat` before committing.
 - **Transient Windows `git status` hiccups:** If `git status` briefly prints `"warning: could not open directory"` and marks untouched files deleted, rerun `git status` before restoring or staging anything.
+- **Compile every branch of a stack by itself:** A mend tried only on the top branch and committed on a lower one can lean on something a branch in between brings. Cantrip's bolt lacked an import that way (2026-12-24): the whole stack built, its fifth branch alone did not. Build the lower branch right after the commit.
 - **Ignored runtime files in worktrees:** Mod jars (`minecraft/mods/`), `reference/source/`, and `node_modules/` live only in the main instance checkout. `tools/jar.js` falls back to the main checkout's `minecraft/mods/` automatically; Gradle resolves dependencies from Modrinth Maven with zero local jars required. Run `<worktree>/tools/verify.js` by absolute path so you execute the branch's tools rather than `main`'s.
 - **Claude's commits on `main` are refused:** `.githooks/prepare-commit-msg` (and `pre-applypatch`, for `git am`) stops a commit, amend, merge commit, cherry-pick or revert made on `main` where `CLAUDECODE=1`, which Claude Code sets in its shells. A person's own commits and `git pull --ff-only` pass. Git runs neither hook for a local fast-forward merge or a rebase, and `git am --no-verify` skips its hook, so never use those to move `main`; branch protection stops the push. The hooks run only in a clone that set `git config core.hooksPath .githooks`. Test: `node tools/test-main-guard.js`.
 

@@ -14,7 +14,7 @@
 //                  settings and values, or real behaviours with their code; each mark has a row that watches it and a
 //                  fault that breaks it; rows and faults name only marks; a fault's row exists and watches its key; a
 //                  fault's "from" text is in its file exactly once (a fault gone stale after an edit fails at once).
-//   worldFaults    the run, `node tools/suite.js world-faults [--mod <id>] [--only <name prefix>]`: the clean tree's
+//   worldFaults    the run, `node tools/suite.js world-faults [--mod <id>] [--only <name prefix>[,<another>]]`: the clean tree's
 //                  rows first (all must pass), then each fault alone in one copy of suite/, built and run: a console
 //                  row on a bare server through headless-test.js --commands, a test-world row on the pack's server
 //                  through headless-test.js --test-world (the suite's installed jars swapped for the copy's). A fault
@@ -46,6 +46,8 @@
 //                                      { "name", "key", "test": "<test id>", "row": "<its row's name>",
 //                                        "file", "from", "to" } ] }                        a test-world row's fault
 //                                    ("commands" is needed only when a console fault names none of its own)
+//                                    "with"?: { "<commands file>": ["<suite mod>", ...] }: suite mods whose jars join that
+//                                    file's bare rounds beside what the mod requires (Cantrip's rows with Instinct there)
 // A mod with no marks is read for nothing more and fails nothing.
 'use strict';
 const fs = require('fs');
@@ -53,7 +55,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { GAVE_UP } = require('./headless-slots.js');
-const { ofPart } = require('./parts.js');
+const { ofPart, beginSo } = require('./parts.js');
 
 const SEGMENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ROW_ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -429,6 +431,11 @@ function modFaults(suiteDir, mod, problems) {
     return null;
   }
   if (j.jvmProps !== undefined && (!Array.isArray(j.jvmProps) || j.jvmProps.some((p) => typeof p !== 'string' || !/^[\w.-]+=/.test(p)))) say('"jvmProps" must be a list of "name=value"');
+  let beside = j.with === undefined ? {} : j.with;
+  if (!beside || typeof beside !== 'object' || Array.isArray(beside) || Object.values(beside).some((l) => !Array.isArray(l) || !l.length || l.some((x) => typeof x !== 'string'))) {
+    say('"with" must be { "<commands file>": ["<suite mod>", ...] }');
+    beside = {};
+  }
   const names = new Set();
   const faults = [];
   j.faults.forEach((f, i) => {
@@ -445,7 +452,7 @@ function modFaults(suiteDir, mod, problems) {
     if (f.test !== undefined) faults.push({ ...f, commands: undefined });
     else faults.push({ ...f, commands: typeof f.commands === 'string' ? f.commands : j.commands });
   });
-  return { commands: j.commands, jvmProps: j.jvmProps || [], faults, file };
+  return { commands: j.commands, jvmProps: j.jvmProps || [], beside, faults, file };
 }
 
 // Every problem of the rule, each "<mod>: world: <what>". mods: the suite mods' IDs (their folders under suiteDir).
@@ -467,6 +474,10 @@ function worldProblems(suiteDir, mods, testsDir) {
   }
   for (const p of per) {
     const faults = p.faults ? p.faults.faults : [];
+    for (const [file, ids] of Object.entries(p.faults ? p.faults.beside : {})) {
+      if (!fs.existsSync(path.join(suiteDir, p.mod, 'testing', file))) problems.push(`${p.mod}: world: "with" names testing/${file}, which is missing`);
+      for (const id of ids) if (id === p.mod || !mods.includes(id)) problems.push(`${p.mod}: world: "with" names ${id} for testing/${file}, which is not another suite mod`);
+    }
     for (const m of p.marks) {
       if (!allRows.some((r) => r.watches.includes(m.key))) problems.push(`${p.mod}: world: ${m.key} is marked, and no server row watches it (a "watches" entry in suite/${p.mod}/testing/*.json, or a test-world test)`);
       if (!faults.some((f) => f.key === m.key)) problems.push(`${p.mod}: world: ${m.key} is marked, and no fault in suite/${p.mod}/testing/${FAULTS_FILE} breaks it`);
@@ -584,6 +595,12 @@ function worldFaults(opts, deps) {
   }
 }
 
+// The console's last lines after a row failed: another machine's log is all that is left of its run.
+function showConsole(file, lines = 40) {
+  if (!file || !fs.existsSync(file)) return;
+  console.log(`world-faults: the last lines of ${path.basename(file)}:`);
+  for (const l of fs.readFileSync(file, 'utf8').trimEnd().split(/\r?\n/).slice(-lines)) console.log(`  | ${l.slice(0, 400)}`);
+}
 function runFaults(opts, deps, folders) {
   const suiteDir = path.join(deps.ROOT, 'suite');
   const ids = deps.SUITE_MODS.map((m) => m.id);
@@ -595,10 +612,13 @@ function runFaults(opts, deps, folders) {
   const main = deps.mainFolder();
   const installed = deps.installedSuiteIds ? deps.installedSuiteIds(main) : [];
   const results = [];
+  // without the faults this run leaves out anyway: a group that holds no others must not go missing in silence
+  const here = (f) => !(opts.bareOnly && f.test !== undefined);
+  const asked = new Set(beginSo(mods.flatMap((id) => modFaults(suiteDir, id, []).faults.filter(here).map((f) => f.name)), opts.only));
   for (const id of mods) {
     const mod = deps.SUITE_MODS.find((m) => m.id === id);
     const set = modFaults(suiteDir, id, []);
-    const all = set.faults.filter((f) => (!opts.only || f.name.startsWith(opts.only)) && !(opts.bareOnly && f.test !== undefined));
+    const all = set.faults.filter((f) => here(f) && asked.has(f.name));
     if (!all.length) continue;
     const faults = ofPart(all, opts.part);
     const need = deps.withRequirements(mod, deps.SUITE_MODS).map((m) => m.id);
@@ -640,7 +660,8 @@ function runFaults(opts, deps, folders) {
           args = deps.serverArgs({ ...opts, bare: false, replaceInstalled: true }, main, jars.filter((j) => need.includes(j.mod.id) || installed.includes(j.mod.id)));
           args.push('--test-world', target.test, '--collect-dir', collect);
         } else {
-          args = deps.serverArgs({ ...opts, bare: true }, main, jars.filter((j) => need.includes(j.mod.id)));
+          const there = (set.beside[target.commands] || []).flatMap((x) => deps.withRequirements(deps.SUITE_MODS.find((m) => m.id === x), deps.SUITE_MODS).map((m) => m.id));
+          args = deps.serverArgs({ ...opts, bare: true }, main, jars.filter((j) => need.includes(j.mod.id) || there.includes(j.mod.id)));
           args.push('--commands', path.join(dir, id, 'testing', target.commands));
         }
         for (const p of set.jvmProps) args.push('--jvm-prop', p);
@@ -663,9 +684,14 @@ function runFaults(opts, deps, folders) {
       const clean = run({ commands: name }, `${id}: the clean tree's rows (testing/${name})`, null);
       if (!clean.built || !clean.line || !/all \d+ finished/.test(clean.line) || clean.exit !== 0) {
         if (clean.stdout) process.stdout.write(clean.stdout);
+        showConsole(clean.log);
         throw Object.assign(new Error(`${id}: the clean tree's rows in testing/${name} do not all pass (${clean.built ? `${clean.line || 'no commands line'}, exit ${clean.exit}` : `the build failed: ${clean.why}`}): fix them before proving faults`), { exit: 1 });
       }
       console.log(`world-faults: ${id}: the clean tree's rows pass (testing/${name})`);
+    }
+    if (opts.rowsOnly) {
+      console.log(`world-faults: ${id}: rows only, no fault planted`);
+      continue;
     }
     for (const test of [...new Set(testFaults.map((f) => f.test))]) {
       const clean = run({ test }, `${id}: the clean tree's test-world test ${test}`, null);
@@ -704,6 +730,7 @@ function runFaults(opts, deps, folders) {
     }
   }
   const bad = results.filter((r) => !r.bites);
+  if (opts.rowsOnly) return results;
   if (!results.length) console.log('world-faults: no faults to run');
   else if (bad.length) throw Object.assign(new Error(`${bad.length} of ${results.length} world fault(s) did not bite at their row`), { exit: 1, results });
   else console.log(`world-faults: OK, each of the ${results.length} fault(s) was caught by its own row`);

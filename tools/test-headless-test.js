@@ -929,6 +929,9 @@ test('--extra-mod repeats; --bare needs one and refuses pack content', () => {
     assert.ok(o.bare && o.flat);
     assert.throws(() => h.parseArgs(['run', '--bare']), /needs at least one --extra-mod/);
     assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', a, '--test-world', 'C1']), /drop --test-world/);
+    assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', a, '--collect-dir', 'out']), /drop --collect-dir/);
+    // an overlay is the run's own, not the pack's: a startup script beside the jars
+    assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', a, '--overlay', 'ov']).overlay, path.resolve('ov'));
     // B-169: a commands file is not pack content, so a bare run takes one (the suite's server rows and world faults)
     const withCommands = h.parseArgs(['run', '--bare', '--extra-mod', a, '--commands', 'rows.json', '--jvm-prop', 'x.test=true']);
     assert.ok(withCommands.bare && withCommands.flat);
@@ -948,6 +951,17 @@ test('parseModList reads the IDs of FML\'s mod list, null without one', () => {
   const text = '[10:00:00.000] [main/INFO] [loading.moddiscovery.ModDiscoverer/]: \n     Mod List:\n\t\tName Version (Mod Id)\n\n\t\tHeddle 0.1.0 (heddle)\n\t\tMinecraft 1.21.1 (minecraft)\n\t\tNeoForge 21.1.265 (neoforge)\n\t\tQualia 0.1.0 (qualia)\n[10:00:01.000] [main/INFO] [x]: next\n\t\tNot (counted)\n';
   assert.deepStrictEqual(h.parseModList(text), ['heddle', 'minecraft', 'neoforge', 'qualia']);
   assert.strictEqual(h.parseModList('[x] nothing'), null);
+});
+
+test('nestedModIds: the mods inside a jar, and inside those, but no library and no jar elsewhere', () => {
+  const { zipFiles } = require('./testpack.js');
+  const toml = (id) => ['META-INF/neoforge.mods.toml', Buffer.from(`[[mods]]\nmodId="${id}"\n[[dependencies.${id}]]\nmodId="neoforge"\n`)];
+  const inside = zipFiles([toml('ponder'), ['META-INF/jarjar/flywheel-1.jar', zipFiles([toml('flywheel')])]]);
+  const outer = zipFiles([toml('create'), ['META-INF/jarjar/ponder-1.jar', inside], ['META-INF/jarjar/flywheel-1.jar', zipFiles([toml('flywheel')])], ['META-INF/jarjar/library-1.jar', zipFiles([['a/A.class', Buffer.from('x')]])], ['data/other.jar', zipFiles([toml('other')])]]);
+  assert.deepStrictEqual(h.nestedModIds(outer).sort(), ['flywheel', 'ponder']);
+  assert.deepStrictEqual(h.nestedModIds(zipFiles([toml('heddle')])), []);
+  const broken = ['META-INF/jarjar/broken-1.jar', Buffer.from('not a zip')];
+  assert.deepStrictEqual(h.nestedModIds(zipFiles([broken, ['META-INF/jarjar/ponder-1.jar', zipFiles([toml('ponder')])]])), ['ponder'], 'one that cannot be read');
 });
 
 // ---- template pools: a piece is a structure file, not a registry ID (B-062)

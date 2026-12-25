@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cantrip glyph file",
-  "description": "A glyph: data/<namespace>/cantrip/glyph/<path>.json. The symbol carved in a face; what it does is always a pair's (suite/cantrip/docs/data-formats.md).",
+  "description": "A glyph: data/<namespace>/cantrip/glyph/<path>.json. The symbol carved in a face; what it does is always a pair's (suite/cantrip/docs/data-formats-spells.md).",
   "type": "object",
   "required": [
     "format",

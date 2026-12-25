@@ -1,6 +1,6 @@
 # Knack
 
-Data-driven tool abilities (**knacks**) for NeoForge 1.21.1 (`knack`, package `dev.acemagex.knack`, version `0.4.2`, MIT).
+Data-driven tool abilities (**knacks**) for NeoForge 1.21.1 (`knack`, package `dev.acemagex.knack`, version `0.4.4`, MIT).
 
 Knack supplies Java **behaviours** while packs declare **knacks**, tool types, slots, costs, and sounds as datapack JSON. Running state and cooldowns live on the player rather than the item stack, and each tool holds at most one active knack activated by Heddle's unused right-click.
 

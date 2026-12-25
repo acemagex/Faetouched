@@ -18,13 +18,15 @@ Stint is verified across JUnit tests, dedicated mechanic mutants, schema/typing 
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :stint:test` or `node tools/suite.js check`. Forty-five test classes verify:
+Run with `./suite/gradlew -p suite :stint:test` or `node tools/suite.js check`. Fifty-two test classes verify:
 
-- **Core library & persistence:** Target/sequence readers, builder's floor validation, `stint_records.dat` serialization & forward-version freeze, sync summary size caps (`≤ 8 KiB`), world clock deadlines, input draw/return, held-zone failure rules, and live-session `ActBucketsTest`.
+- **Core library & persistence:** Target/sequence readers (`StintLoaderTest`: a file that is not JSON is refused by name), builder's floor validation, `stint_records.dat` serialization & forward-version freeze, sync summary size caps (`≤ 8 KiB`), world clock deadlines, input draw/return, held-zone failure rules, and live-session `ActBucketsTest`.
 - **Vein mechanics:** `BeatAndDriveTest`, `RecallTest`, `SetPropsTest`, `ChiselTest` (click radius, progressive spread, cut grain), `ClockTest`, `FinishReadTest` (lit-web block-by-block completion), sphere layout & web wrapping.
-- **Carving, tracing & patterns:** `CarveDataTest`, `CarvingTest`, `CarvedIdentityTest`, `CarveDragPredictTest`, `CarveSweepTest` (walking drag face-skip regression), `CarveShownAndLoadTest`, `TraceStrokeTest`, `EditorInputTest` (box/push-pull/undo), `PortalFrameTest` (a portal's view of another dimension changes no stroke), and `SceneRegistrationTest` (source check ensuring every client scene Stint renders is registered).
+- **Carving, tracing & patterns:** `CarveDataTest`, `CarvingTest`, `CarvedIdentityTest`, `CarveDragPredictTest`, `CarveSweepTest` (walking drag face-skip regression), `CarveShownAndLoadTest`, `TraceStrokeTest`, `StrokeTest` (a trace of one stroke), `OptionalTraceTest`, `EditorInputTest` (box/push-pull/undo), `PortalFrameTest` (a portal's view of another dimension changes no stroke), and `SceneRegistrationTest` (source check ensuring every client scene Stint renders is registered).
 
 A plain test that starts the registries (`Bootstrap.bootStrap()`) gives the game an empty mod list first, `LoadingModList.of(...)`, or `FeatureFlagLoader` fails for want of one (`PortalFrameTest`).
+
+- `RecountTest`: what a player is told after a change of dimension (`0.16.1`). That the chunks are counted rightly beside Immersive Portals shows only in a client that walks through a portal beside a running stint.
 
 ## 2. Mutants, Schemas, Typings & Rule 8 World Faults
 
@@ -33,6 +35,7 @@ A plain test that starts the registries (`Bootstrap.bootStrap()`) gives the game
 - `node tools/suite-schemas.js` validates `target.schema.json`, `sequence.schema.json`, and `pattern.schema.json` against every marked JSON block in `suite/stint/docs/`.
 - `node tools/suite-typings.js` verifies `suite/stint/typings/stint.d.ts` against Java KubeJS bindings.
 - `node tools/suite.js world-faults --mod stint` runs `suite/stint/testing/world.json` and `world-faults.json` (plus `behaviours.json`) on a bare server, proving every marked world behaviour is watched over ticks and caught when faulted.
+- **How long a row list takes:** on 2026-12-24 the 84 rows before `piece-place` took about seven minutes and the 18 `piece-` and `craft-` rows after them eight seconds. A fault is judged at its own row, so a set of faults for the late rows is quick on a command list that holds only `place-loaded` and those rows. It no longer shows whether an older row breaks first, as the full list does.
 
 ## 3. Bare Server & Test Switch
 

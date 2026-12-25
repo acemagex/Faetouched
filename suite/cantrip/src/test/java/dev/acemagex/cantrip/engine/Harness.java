@@ -128,6 +128,14 @@ public final class Harness {
         final Map<UUID, Stand> stands = new TreeMap<>();
         Stand caster;
         int summoned;
+        /** What the arena was told each bolt and line came to: its kind and whom it acts on, or how far off it ended. */
+        final List<String> landed = new ArrayList<>();
+        final List<Delivery> delivered = new ArrayList<>();
+
+        @Override
+        public void landed(final Delivery.Kind kind, final CastRecord record, final List<UUID> on, final Vec3 at) {
+            landed.add(kind + " " + (on.isEmpty() ? "at " + Math.round(at.length()) : String.join(" ", on.stream().map(id -> stands.get(id).name).toList())));
+        }
 
         public Stand add(final Stand s) {
             stands.put(s.id, s);
@@ -156,14 +164,15 @@ public final class Harness {
         }
 
         /** Every living stand but the shooter (its allies are in the way like anything else) whose centre lies within
-         *  {@code half} of the ray from {@code from} along {@code dir}, ahead of it and within range, nearest first. */
-        private List<Stand> along(final Vec3 from, final Vec3 dir, final double range, final double half, final UUID shooter) {
+         *  {@code half} of the ray from {@code from} along {@code dir}, there or ahead of it and within range, nearest first; none
+         *  of those it passes. */
+        private List<Stand> along(final Vec3 from, final Vec3 dir, final double range, final double half, final UUID shooter, final Set<UUID> passes) {
             final List<Stand> out = new ArrayList<>();
             for (final Stand s : stands.values()) {
-                if (!s.alive() || s.id.equals(shooter)) continue;
+                if (!s.alive() || s.id.equals(shooter) || passes.contains(s.id)) continue;
                 final Vec3 rel = s.pos.subtract(from);
                 final double t = rel.dot(dir);
-                if (t <= 0 || t > range) continue;
+                if (t < 0 || t > range) continue;
                 final double off = rel.subtract(dir.scale(t)).length();
                 if (off <= half) out.add(s);
             }
@@ -173,6 +182,7 @@ public final class Harness {
 
         @Override
         public void deliver(final Delivery d, final Consumer<Landing> landed) {
+            delivered.add(d);
             final Stand shooter = stands.get(d.caster());
             final Vec3 from = d.from().orElse(shooter == null ? Vec3.ZERO : shooter.pos);
             final Optional<Vec3> aim = aimOf(d);
@@ -184,17 +194,18 @@ public final class Harness {
                 case LINE -> {
                     if (aim.isEmpty()) return;
                     final Vec3 dir = aim.get().subtract(from).normalize();
-                    final List<UUID> hits = along(from, dir, d.range(), d.radiusOrWidth() / 2 + 0.3, d.caster()).stream().map(s -> s.id).toList();
+                    final List<UUID> hits = along(from, dir, d.range(), d.radiusOrWidth() / 2 + 0.3, d.caster(), d.passes()).stream().map(s -> s.id).toList();
                     landed.accept(new Landing(0, hits, from.add(dir.scale(d.range()))));
                 }
                 case BOLT -> {
+                    bolts += d.count();
                     if (aim.isEmpty()) return;
                     final Vec3 base = aim.get().subtract(from).normalize();
                     for (int i = 0; i < d.count(); i++) {
                         final double deg = (i - (d.count() - 1) / 2.0) * d.spread();
                         final double rad = Math.toRadians(deg);
                         final Vec3 dir = new Vec3(base.x * Math.cos(rad) - base.z * Math.sin(rad), 0, base.x * Math.sin(rad) + base.z * Math.cos(rad)).normalize();
-                        final List<Stand> hit = along(from, dir, d.range(), 0.6, d.caster());
+                        final List<Stand> hit = along(from, dir, d.range(), 0.6, d.caster(), d.passes());
                         final List<UUID> ids = hit.stream().limit(1L + d.pierce()).map(s -> s.id).toList();
                         landed.accept(new Landing(i, ids, ids.isEmpty() ? from.add(dir.scale(d.range())) : stands.get(ids.get(0)).pos));
                     }
@@ -208,8 +219,15 @@ public final class Harness {
             return e.isEmpty() ? Optional.empty() : Optional.of(e.get(0).pos);
         }
 
+        /** Bolts let fly so far, and times a place for a summon was looked for; with none, none is made. */
+        int bolts;
+        int tries;
+        boolean noPlace;
+
         @Override
         public Optional<Combatant> summon(final SummonRequest r) {
+            tries++;
+            if (noPlace) return Optional.empty();
             final Stand owner = stands.get(r.owner());
             final Stand m = add(new Stand("minion" + summoned++, false, owner == null || owner.team, defs.nature(r.entity(), x -> false), r.health(), 0,
                     owner == null ? Vec3.ZERO : owner.pos.add(1, 0, summoned)));

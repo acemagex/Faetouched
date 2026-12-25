@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "cloud": "effluvia:test_burning",
+  "fluid": "minecraft:flowing_lava",
+  "density": -500,
+  "interval": 4
+}

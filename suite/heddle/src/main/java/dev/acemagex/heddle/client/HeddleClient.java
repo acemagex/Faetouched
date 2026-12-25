@@ -106,12 +106,17 @@ public final class HeddleClient {
         final FrontDraw front = new FrontDraw(scenes, entities, draw);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> guard("scenes in front, as a frame begins", front::frame));
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, RenderLevelStageEvent.class, e -> guard("drawing scenes in front", () -> front.render(e)));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Post.class, e -> guard("a frame's end for GeckoLib props", () -> hooks.geo().ifPresent(GeoHook::endFrame)));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderHighlightEvent.Block.class, e -> guard("the pick's outline", () -> picker.onBlockHighlight(e)));
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Pre.class, e -> guard("a pick's key (mouse)", () -> picker.onMouse(e)));
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> guard("a pick's key (keyboard)", () -> picker.onKey(e)));
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, InputEvent.InteractionKeyMappingTriggered.class,
                 e -> guard("a pick's press", () -> picker.onInteraction(e)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("a pick's tick", picker::onTick));
+        // LOWEST: another mod may cancel the screen, or put none in its place, and then nothing opens
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, e -> guard("a screen over a pick", () -> {
+            if (e.getNewScreen() != null) picker.onScreen();
+        }));
         // 0.11.0: effect runs count down and replay each tick; a beam is aimed each frame (api-sketch-0.11.md, 4.4)
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("an effect run's tick", effects::tick));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> guard("an effect run's frame", effects::frame));
@@ -119,6 +124,9 @@ public final class HeddleClient {
         // 0.13.0: a resource reload moves the atlas, whose coordinates a body's buffer has baked in
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class,
                 e -> e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> draw.bodies.invalidate()));
+        // 0.26.1: and may bring other fonts, whose widths the kept layouts of texts were made with
+        modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class,
+                e -> e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> scenes.resourcesReloaded()));
         modBus.addListener(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional.class, e -> guard("prop models", () -> PropModels.register(e)));
         dev.acemagex.heddle.scene.SceneClientBridge.set(p -> guard("a scene message", () -> receive(p, scenes, effects)));
         HeddleClientApi.install(new Services(cues, playerData, timed, scenes, effects, picker, outlines));
@@ -172,7 +180,7 @@ public final class HeddleClient {
             playerData.clearAll();
             guard("scenes at a respawn", () -> sceneParts.clear(false));
         });
-        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
+        final Runnable left = () -> {
             guard("timed input at logout", timed::clear);
             sync.clearClient();
             cues.clear();
@@ -181,6 +189,12 @@ public final class HeddleClient {
             guard("scenes at logout", () -> sceneParts.clear(true));
             entities.clear();
             guard("the x-ray guide's picture at logout", guides::close);
+        };
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> left.run());
+        // Another server behind the same connection (a proxy's) is entered with no logging out said and no Clone.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ClientPlayerNetworkEvent.LoggingIn.class, e -> {
+            guard("the input claims' login", dev.acemagex.heddle.claim.ClaimClientBridge::loggedOut);
+            left.run();
         });
         if (dev.acemagex.heddle.ServerConfig.testRun()) {
             // /heddle test draw and the watched round's client half, for the author's check (suite/heddle/docs/testing.md, 0.10.0)

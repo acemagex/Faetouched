@@ -192,17 +192,20 @@ final class Reactions {
             }
             ignitions++;
         }
+        level.letGo();
         final Reaction def = r.def();
         final int had = CellAccess.gas(r.gas(), s.layers);
         final int taken = r.taken(s.layers);
         final int left = s.layers - taken;
         int made = r.made(taken);
+        final Object own = level.gradeOf(s.cell);
+        final Object grade = made == 0 ? null : gradeMade(level, def, s, taken);
         // Set off by a blast there may be no partner: then the product stays where the gas was.
         final boolean atPartner = made > 0 && s.partnerCell >= 0 && def.result() instanceof final Reaction.MakeGas g && g.atPartner();
         final long due = now + GasEngine.pace(level.gases.get(r.gas()));
         if (atPartner) {
             if (!hasRoomAtPartner(level, r, s)) {
-                if (!((Reaction.MakeGas) def.result()).flip() || !level.write(s.cell, r.product(), s.layers, had)) {
+                if (!((Reaction.MakeGas) def.result()).flip() || !level.write(s.cell, r.product(), s.layers, had, own)) {
                     return Outcome.NOTHING;
                 }
                 level.wakeWide(s.cell, due);
@@ -211,13 +214,14 @@ final class Reactions {
             }
         }
         final boolean changesPartner = def.result() != null && def.result().changesBlock() && s.partnerCell == A_BLOCK && !isAtSelf(def.result());
+        claim(level, r, s, atPartner, changesPartner);
         if (def.result() != null && def.result().changesBlock()) {
             if (!(changesPartner ? changePartner(level, r, s, left, had) : replace(level, def.result(), s, left))) {
                 return Outcome.NOTHING;
             }
         } else if (!atPartner && left == 0 && made > 0) {
             final int inCell = Math.min(MAX_LAYERS, made);
-            if (!level.write(s.cell, r.product(), inCell, had)) {
+            if (!level.write(s.cell, r.product(), inCell, had, grade)) {
                 return Outcome.NOTHING;
             }
             made -= inCell;
@@ -226,13 +230,17 @@ final class Reactions {
         }
 
         boolean partnerChanged = changesPartner || atPartner;
+        if (!atPartner) {
+            level.letGo();
+        }
         if (s.partnerCell >= 0 && def.consumeOther() > 0) {
             final int layers = CellAccess.layersOf(s.partnerCell);
             partnerChanged |= level.write(s.partner, CellAccess.gasOf(s.partnerCell), Math.max(0, layers - def.consumeOther()), s.partnerCell);
         }
+        level.letGo();
         if (made > 0) {
             // What finds no room beside the reacting cell is lost.
-            level.add(atPartner ? s.partner : s.cell, r.product(), made, now);
+            level.add(atPartner ? s.partner : s.cell, r.product(), made, grade, now);
         }
         burst(level, def.burst(), s.cell, taken);
         level.wakeWide(s.cell, due);
@@ -241,6 +249,28 @@ final class Reactions {
         }
         vibrate(level, r, s.cell);
         return Outcome.FIRED;
+    }
+
+    /** What is made has the grade of the gas used up for it: of both gases, where the partner loses some too, mixed as any two are. */
+    private static Object gradeMade(final GasLevel level, final Reaction def, final Site s, final int taken) {
+        final Object own = level.gradeOf(s.cell);
+        if (s.partnerCell < 0 || def.consumeOther() == 0) {
+            return own;
+        }
+        final Object other = level.gradeOf(s.partner);
+        return own == null && other == null ? null : level.grading.merge(own, taken, other, Math.min(def.consumeOther(), CellAccess.layersOf(s.partnerCell)));
+    }
+
+    /** The reacting cell is written first. Closed meanwhile is what may be written after it, and all the room a product at the partner counts on. */
+    private static void claim(final GasLevel level, final Rule r, final Site s, final boolean atPartner, final boolean changesPartner) {
+        if (atPartner) {
+            level.cellsToFill(s.partner, r.product()).forEach(level::claim);
+        } else if (s.partnerCell >= 0) {
+            level.claim(s.partner);
+        }
+        if (changesPartner) {
+            level.claim(s.cell);
+        }
     }
 
     private static boolean isAtSelf(final Reaction.Result result) {
@@ -253,7 +283,11 @@ final class Reactions {
             return false;
         }
         level.forgetStill(s.cell);
-        return level.around.put(Pos.x(s.cell), Pos.y(s.cell), Pos.z(s.cell), result);
+        if (!level.around.put(Pos.x(s.cell), Pos.y(s.cell), Pos.z(s.cell), result)) {
+            return false;
+        }
+        level.grade(s.cell, null);
+        return true;
     }
 
     /** Uses the gas up first, and gives it back if the world refuses the block. */
@@ -262,6 +296,7 @@ final class Reactions {
         final int x = Pos.x(s.partner);
         final int y = Pos.y(s.partner);
         final int z = Pos.z(s.partner);
+        final Object grade = level.gradeOf(s.cell);
         if (!level.around.canPut(x, y, z, result) || left < s.layers && !level.write(s.cell, r.gas(), left, had)) {
             return false;
         }
@@ -269,7 +304,7 @@ final class Reactions {
             return true;
         }
         if (left < s.layers) {
-            level.write(s.cell, r.gas(), s.layers, left == 0 ? AIR : CellAccess.gas(r.gas(), left));
+            level.write(s.cell, r.gas(), s.layers, left == 0 ? AIR : CellAccess.gas(r.gas(), left), grade);
         }
         return false;
     }

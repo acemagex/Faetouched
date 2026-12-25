@@ -1,0 +1,104 @@
+{
+  "creak": {
+    "subtitle": "nock.subtitle.creak",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_middle",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "crack": {
+    "subtitle": "nock.subtitle.crack",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.break",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "scrape": {
+    "subtitle": "nock.subtitle.scrape",
+    "sounds": [
+      {
+        "name": "minecraft:item.axe.strip",
+        "type": "event"
+      }
+    ]
+  },
+  "notch": {
+    "subtitle": "nock.subtitle.notch",
+    "sounds": [
+      {
+        "name": "minecraft:block.tripwire.click_on",
+        "type": "event"
+      }
+    ]
+  },
+  "full_draw": {
+    "subtitle": "nock.subtitle.full_draw",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event"
+      }
+    ]
+  },
+  "laid": {
+    "subtitle": "nock.subtitle.laid",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.place",
+        "type": "event"
+      }
+    ]
+  },
+  "string_on": {
+    "subtitle": "nock.subtitle.string_on",
+    "sounds": [
+      {
+        "name": "minecraft:block.tripwire.attach",
+        "type": "event"
+      }
+    ]
+  },
+  "string_off": {
+    "subtitle": "nock.subtitle.string_off",
+    "sounds": [
+      {
+        "name": "minecraft:block.tripwire.detach",
+        "type": "event"
+      }
+    ]
+  },
+  "arrow_tap": {
+    "subtitle": "nock.subtitle.arrow_tap",
+    "sounds": [
+      {
+        "name": "minecraft:block.scaffolding.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "arrow_settles": {
+    "subtitle": "nock.subtitle.arrow_settles",
+    "sounds": [
+      {
+        "name": "minecraft:block.tripwire.click_off",
+        "type": "event"
+      }
+    ]
+  },
+  "arrow_breaks": {
+    "subtitle": "nock.subtitle.arrow_breaks",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.break",
+        "type": "event",
+        "pitch": 1.4
+      }
+    ]
+  }
+}
