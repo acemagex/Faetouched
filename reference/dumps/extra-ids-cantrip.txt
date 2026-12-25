@@ -6,8 +6,7 @@ cantrip:broken_staff
 faetouched:cantrip_carving_tool
 faetouched:cantrip_tracing_table
 faetouched:cantrip_study
-# The rule type and the cause its server script names: minecraft/kubejs/server_scripts/faetouched_staff_making.js
-faetouched:carries_one
+# The cause its server script names: minecraft/kubejs/server_scripts/faetouched_staff_making.js
 faetouched:staff_making
 # A stave's pattern: minecraft/kubejs/data/faetouched/stint/pattern/stave_1.json
 faetouched:stave_1

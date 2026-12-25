@@ -2,8 +2,9 @@
 // 125), so that every step can be tried in play. The real tools, stations, shapes, sources and recipes are the author's. What
 // belongs to this, and how to take it out: knowledge/technical/suite-bridges/cantrip-log-to-cast.md.
 
-// Needs Cantrip 0.13.0 (it can ask before the work) and Stint 0.14.0 (crafts, and pieces placed from an item): without either
-// nothing is registered, and the server script does nothing.
+// Needs Cantrip 0.13.0 (it can ask before the work) and Stint 0.21.0 (it takes the staff in the hand, and a player it refuses does
+// not hold the station): without either nothing is registered, and the server script does nothing. A Stint from 0.14.0 on is not
+// noticed here, but it could put the glyph on another staff the player carries.
 var StaffMaking = false
 if (Platform.isLoaded('cantrip') && Platform.isLoaded('stint')) {
   try {

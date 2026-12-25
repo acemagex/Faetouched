@@ -63,7 +63,6 @@
   "block.faetouched.cantrip_tracing_table": "Test Tracing Table (glyph L1)",
   "block.faetouched.cantrip_study": "Test Study (cut S1)",
   "message.faetouched.staff_making.tool": "Carving wants the carving tool in your hand",
-  "message.faetouched.staff_making.one_staff": "Carry only the staff you mean to work on",
   "message.faetouched.staff_making.known": "You know this cut already",
   "message.faetouched.staff_making.strip_first": "Strip this log first",
   "message.faetouched.staff_making.not_this": "This log makes no staff",

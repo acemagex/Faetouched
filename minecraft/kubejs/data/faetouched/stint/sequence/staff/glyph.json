@@ -6,18 +6,8 @@
       "id": "trace",
       "type": "stint:trace",
       "needs": {
-        "type": "heddle:all",
-        "conditions": [
-          {
-            "type": "cantrip:staff_takes",
-            "glyph": "faetouched:l1"
-          },
-          {
-            "type": "faetouched:carries_one",
-            "item": "faetouched:cantrip_staff",
-            "reason": "message.faetouched.staff_making.one_staff"
-          }
-        ]
+        "type": "cantrip:staff_takes",
+        "glyph": "faetouched:l1"
       },
       "input": {
         "item": "faetouched:cantrip_staff",
