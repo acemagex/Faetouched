@@ -239,6 +239,24 @@ class MakingTest {
         assertInstanceOf(Making.Join.Fits.class, making.join(c, List.of(tool), new ItemStack(Items.PAPER)));
     }
 
+    // ---- what a place still lacks ----
+
+    /** One of each piece file first, so that a long tag hides no other kind; and none that is a piece of another place by its own file. */
+    @Test
+    void whatFitsAPlaceIsReadFromThePieceFiles() {
+        final TagKey<Item> many = TagKey.create(Registries.ITEM, ResourceLocation.parse("my:many"));
+        BuiltInRegistries.ITEM.bindTags(Map.of(many, List.of(Items.BONE.builtInRegistryHolder(), Items.OAK_LOG.builtInRegistryHolder(), Items.BIRCH_LOG.builtInRegistryHolder())));
+        final Catalog c = catalog(MADE.replace("'joint':'wedge'", "'joint':['wedge','peg','glue']"),
+                "piece/a_peg", "{'format':1,'items':'#my:many','place':'joint','shape':'peg'}",
+                "piece/b_glue", "{'format':1,'items':['minecraft:slime_ball','minecraft:honeycomb'],'place':'joint','shape':'glue'}",
+                "piece/c_nail", "{'format':1,'items':'minecraft:iron_nugget','place':'joint','shape':'nail'}");
+        final Build build = c.builds().values().iterator().next();
+        assertEquals(List.of(Items.OAK_LOG, Items.HONEYCOMB, Items.CLAY_BALL, Items.BIRCH_LOG, Items.SLIME_BALL),
+                making.fitting(c, build, "joint").stream().map(ItemStack::getItem).toList());
+        assertEquals(List.of(Items.PAPER), making.fitting(c, build, "wrap").stream().map(ItemStack::getItem).toList(), "a place it may have");
+        assertEquals(List.of(), making.fitting(c, build, "crown"));
+    }
+
     // ---- what is remembered, and how much is read ----
 
     /** What the pieces come to is worked out once, but anew when the game binds its tags: that comes after the files are read. */

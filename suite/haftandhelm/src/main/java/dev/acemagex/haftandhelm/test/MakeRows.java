@@ -133,9 +133,11 @@ final class MakeRows {
         use(r, who, new ItemStack(Items.IRON_INGOT));
         r.want("told of a head", List.of("This can still become: " + made + ", " + name("test_made_long")), who.told());
         use(r, who, new ItemStack(Items.BONE));
-        r.want("told of a haft to it", List.of("For " + made + " it still lacks: joint"), who.told());
+        r.want("told of a haft to it", List.of(made + " still lacks: joint (Honeycomb or Clay Ball)"), who.told());
         use(r, who, new ItemStack(Items.CLAY_BALL));
         r.want("told of a wedge to them", List.of("That makes " + made), who.told());
+        puts(r, who, Items.BLAZE_ROD);
+        r.want("told of a long haft", List.of(name("test_made_long") + " still lacks: head (Iron Ingot or Gold Ingot), joint (Clay Ball)"), who.told());
     }
 
     private void heard(final Rows.Row r, final StandIn who) {

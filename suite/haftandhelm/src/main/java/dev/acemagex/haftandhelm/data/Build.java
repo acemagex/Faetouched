@@ -38,6 +38,11 @@ public record Build(ResourceLocation id, Map<String, Set<String>> of, Map<String
         return pieces.keySet().containsAll(of.keySet()) ? Fit.WHOLE : Fit.BEGUN;
     }
 
+    /** Whether a piece of this shape fits at that place. */
+    public boolean takes(final String place, final String shape) {
+        return shapes(place).contains(shape);
+    }
+
     /** The places it needs that have none of these pieces, in its order. */
     public List<String> lacks(final Map<String, String> pieces) {
         return of.keySet().stream().filter(place -> !pieces.containsKey(place)).toList();

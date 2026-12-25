@@ -20,7 +20,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,6 +52,8 @@ public final class BenchWork implements BenchHooks {
     private static final int REMINDS = 100;
     /** How many of the tools that some pieces could still become are told by name. */
     private static final int TOLD = 4;
+    /** Up to so many items that fit a place are all told by name, of more only the first: the line has to fit a small screen. */
+    private static final int FITTING = 2;
 
     private final Wearing wearing;
     private final Making making;
@@ -200,7 +202,17 @@ public final class BenchWork implements BenchHooks {
             final MutableComponent some = Wearing.listed(names.stream().limit(TOLD).toList());
             return Component.translatable("haftandhelm.make.becomes", names.size() > TOLD ? some.append(", ...") : some);
         }
-        return Component.translatable("haftandhelm.make.lacks", names.getFirst(), Wearing.listed(making.lacks(catalog, now, builds.getFirst()).stream().map(BenchWork::place).toList()));
+        final Build build = builds.getFirst();
+        return Component.translatable("haftandhelm.make.lacks", names.getFirst(),
+                Wearing.listed(making.lacks(catalog, now, build).stream().map(place -> lacking(catalog, build, place)).toList()));
+    }
+
+    /** A place with what would fit there: by its word alone nobody knows that a joint is a wedge. */
+    private Component lacking(final Catalog catalog, final Build build, final String place) {
+        final List<Component> fits = making.fitting(catalog, build, place).stream().map(ItemStack::getHoverName).distinct().toList();
+        if (fits.isEmpty()) return place(place);
+        return Component.translatable("haftandhelm.make.fits", place(place), fits.size() > FITTING ? Component.empty().append(fits.getFirst()).append(", ...")
+                : ComponentUtils.formatList(fits, Component.translatable("haftandhelm.make.or"), c -> c));
     }
 
     /** A place's name: a pack's translation, or the word its files use. */
