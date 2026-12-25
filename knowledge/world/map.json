@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
-  "generated_at": "2026-12-24",
-  "doc_count": 340,
-  "total_kb": 2192,
+  "generated_at": "2026-12-25",
+  "doc_count": 342,
+  "total_kb": 2207.3,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1093,7 +1093,6 @@
         "knowledge/gameplay/diegetic-ui/staff-station.md",
         "knowledge/gameplay/enchanting-and-mining.md",
         "knowledge/gameplay/enchantment-ledger.md",
-        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ]
@@ -1364,8 +1363,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8384,
-      "kb": 8.2,
+      "bytes": 8463,
+      "kb": 8.3,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1383,12 +1382,12 @@
     "knowledge/gameplay/professions/grades-by-craft.md": {
       "id": "knowledge/gameplay/professions/grades-by-craft.md",
       "title": "Grades by Craft",
-      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff.",
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head and felled log. A staff has none.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 7049,
-      "kb": 6.9,
+      "bytes": 5797,
+      "kb": 5.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1399,8 +1398,7 @@
         "knowledge/gameplay/professions/bows-by-the-bend.md",
         "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/professions/felling-by-the-lean.md",
-        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-        "knowledge/gameplay/magic.md"
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1414,8 +1412,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 4163,
-      "kb": 4.1,
+      "bytes": 3811,
+      "kb": 3.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1439,7 +1437,7 @@
       "kind": "router",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 5636,
+      "bytes": 5663,
       "kb": 5.5,
       "depth": 2,
       "covers": [],
@@ -1464,8 +1462,8 @@
       "kind": "reference",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8538,
-      "kb": 8.3,
+      "bytes": 8691,
+      "kb": 8.5,
       "depth": 2,
       "covers": [
         "prototypes/professions/palette.js",
@@ -1838,17 +1836,18 @@
     "knowledge/gameplay/suite-roadmap/hand-and-hearth.md": {
       "id": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "summary": "Planned interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, event-stepping hosts, Tailor first client, and hand stations.",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, the built core, planned hosts, Tailor first client, and hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 5726,
-      "kb": 5.6,
+      "updated": "2026-12-23",
+      "bytes": 5878,
+      "kb": 5.7,
       "depth": 2,
       "covers": [],
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md",
-        "knowledge/gameplay/suite-roadmap/index.md"
+        "knowledge/gameplay/suite-roadmap/index.md",
+        "suite/handandhearth/docs/core.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -2547,8 +2546,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 5392,
-      "kb": 5.3,
+      "bytes": 6131,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -2672,8 +2671,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7375,
-      "kb": 7.2,
+      "bytes": 9048,
+      "kb": 8.8,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2722,8 +2721,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8013,
-      "kb": 7.8,
+      "bytes": 8563,
+      "kb": 8.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2803,7 +2802,7 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2723,
+      "bytes": 2794,
       "kb": 2.7,
       "depth": 1,
       "covers": [],
@@ -2819,6 +2818,7 @@
         "knowledge/lessons/gases-prototype.md",
         "knowledge/lessons/knowledge.md",
         "knowledge/lessons/kubejs.md",
+        "knowledge/lessons/measuring.md",
         "knowledge/lessons/node-tools.md",
         "knowledge/lessons/pack.md",
         "knowledge/lessons/powershell.md",
@@ -2835,8 +2835,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6398,
-      "kb": 6.2,
+      "bytes": 6642,
+      "kb": 6.5,
       "depth": 1,
       "covers": [
         "knowledge/**",
@@ -2873,6 +2873,29 @@
       "used_by": [],
       "related_by": [
         "knowledge/lessons/gases-prototype.md"
+      ]
+    },
+    "knowledge/lessons/measuring.md": {
+      "id": "knowledge/lessons/measuring.md",
+      "title": "Lessons: Measuring Smoothness",
+      "summary": "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 8073,
+      "kb": 7.9,
+      "depth": 1,
+      "covers": [
+        "prototypes/performance/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
+      ],
+      "used_by": [],
+      "related_by": [
+        "knowledge/technical/hitches.md"
       ]
     },
     "knowledge/lessons/node-tools.md": {
@@ -2943,8 +2966,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11609,
-      "kb": 11.3,
+      "bytes": 11724,
+      "kb": 11.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2981,6 +3004,7 @@
       "used_by": [],
       "related_by": [
         "knowledge/guides/testing/headless-server.md",
+        "knowledge/lessons/measuring.md",
         "knowledge/maintainer/delegation-and-briefs.md"
       ]
     },
@@ -3267,6 +3291,26 @@
         "knowledge/maintainer/knowledge-tools.md"
       ]
     },
+    "knowledge/technical/hitches.md": {
+      "id": "knowledge/technical/hitches.md",
+      "title": "What Makes the Pack Hitch",
+      "summary": "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 4441,
+      "kb": 4.3,
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "reference/research/2026-12-23-performance-profile.md",
+        "reference/research/2026-12-24-spark-and-thread-ranks.md",
+        "knowledge/lessons/measuring.md"
+      ],
+      "used_by": [],
+      "related_by": []
+    },
     "knowledge/technical/index.md": {
       "id": "knowledge/technical/index.md",
       "title": "Technical Reference",
@@ -3274,8 +3318,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 1266,
-      "kb": 1.2,
+      "bytes": 1430,
+      "kb": 1.4,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4099,8 +4143,8 @@
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3723,
-      "kb": 3.6,
+      "bytes": 3839,
+      "kb": 3.7,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -4761,7 +4805,7 @@
     "knowledge/technical/suite-bridges/suite-knack.md": {
       "id": "knowledge/technical/suite-bridges/suite-knack.md",
       "title": "Knack (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Knack (0.4.1): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
+      "summary": "Faetouched pack integration notes for Knack (0.4.2): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
@@ -6129,8 +6173,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9883,
-      "kb": 9.7,
+      "bytes": 10105,
+      "kb": 9.9,
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
@@ -6680,7 +6724,7 @@
     "suite/knack/docs/index.md": {
       "id": "suite/knack/docs/index.md",
       "title": "Knack Documentation",
-      "summary": "Canonical standalone technical documentation for Knack (0.4.1), data-driven tool abilities with unused-right-click activation.",
+      "summary": "Canonical standalone technical documentation for Knack (0.4.2), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -6705,7 +6749,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7850,
+      "bytes": 7896,
       "kb": 7.7,
       "depth": 3,
       "covers": [
@@ -6746,9 +6790,9 @@
       "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 3906,
-      "kb": 3.8,
+      "updated": "2026-12-23",
+      "bytes": 4034,
+      "kb": 3.9,
       "depth": 3,
       "covers": [
         "suite/knack/schemas/rules.schema.json"
@@ -6789,8 +6833,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2410,
-      "kb": 2.4,
+      "bytes": 2570,
+      "kb": 2.5,
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
@@ -6850,8 +6894,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 10545,
-      "kb": 10.3,
+      "bytes": 10659,
+      "kb": 10.4,
       "depth": 3,
       "covers": [
         "suite/lode/schemas/vein.schema.json",

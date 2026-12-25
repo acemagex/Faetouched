@@ -238,17 +238,17 @@ public final class KnackRules {
         return Optional.of(before.with(slot.get().id(), new KnackSlots.Conferred(s.knack(), s.fixed())));
     }
 
-    /** knack:remove: by slot, or the first slot holding the knack; a fixed one only with force. */
+    /** knack:remove: by slot, or by knack from every slot holding it; a fixed one only with force. */
     static Optional<KnackSlots> remove(final Remove s, final KnackSlots before, final List<ResourceLocation> takenOff) {
-        Optional<String> slot = s.slot();
-        if (slot.isEmpty()) {
-            slot = before.slots().entrySet().stream().filter(e -> e.getValue().knack().equals(s.knack().orElseThrow())).map(java.util.Map.Entry::getKey).findFirst();
+        KnackSlots after = before;
+        for (final java.util.Map.Entry<String, KnackSlots.Conferred> e : before.slots().entrySet()) {
+            final KnackSlots.Conferred held = e.getValue();
+            final boolean named = s.slot().isPresent() ? s.slot().get().equals(e.getKey()) : held.knack().equals(s.knack().orElseThrow());
+            if (!named || (held.fixed() && !s.force())) continue;
+            if (!takenOff.contains(held.knack())) takenOff.add(held.knack());
+            after = after.without(e.getKey());
         }
-        if (slot.isEmpty()) return Optional.empty();
-        final Optional<KnackSlots.Conferred> held = before.get(slot.get());
-        if (held.isEmpty() || (held.get().fixed() && !s.force())) return Optional.empty();
-        takenOff.add(held.get().knack());
-        return Optional.of(before.without(slot.get()));
+        return after.equals(before) ? Optional.empty() : Optional.of(after);
     }
 
     /** knack:swap: the slot's knack moved along its list; a fixed one left. */
@@ -261,6 +261,12 @@ public final class KnackRules {
         if (next.isEmpty() || held.map(h -> h.knack().equals(next.get())).orElse(false)) return Optional.empty();
         held.ifPresent(h -> takenOff.add(h.knack()));
         return Optional.of(before.with(s.slot(), new KnackSlots.Conferred(next.get(), false)));
+    }
+
+    /** Of the knacks taken out of a slot, those the changed stack no longer carries in effect: their modes end. One that
+     *  another slot carries yet goes on, and a stored one that is not in effect holds nothing. */
+    static List<ResourceLocation> gone(final List<ResourceLocation> takenOff, final List<ResourceLocation> inEffect) {
+        return takenOff.stream().filter(k -> !inEffect.contains(k)).toList();
     }
 
     // ---------- run time ----------
@@ -351,7 +357,9 @@ public final class KnackRules {
             host.setSlots(copy, next.get());
             items.set(i, copy);
             // R2: the actor's mode of a knack taken off this stack ends
-            if (ctx.actor().orElse(null) instanceof ServerPlayer p) for (final ResourceLocation k : takenOff) host.endModeOf(p, k);
+            if (!takenOff.isEmpty() && ctx.actor().orElse(null) instanceof ServerPlayer p) {
+                for (final ResourceLocation k : gone(takenOff, host.on(copy, ctx.level()).stream().map(o -> o.knack().id()).toList())) host.endModeOf(p, k);
+            }
         }
     }
 

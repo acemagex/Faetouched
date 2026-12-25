@@ -1,0 +1,116 @@
+# spark's background profiler on and off in turns beside a full load (load.js, 16 threads): standing still, then over new land. About 6 minutes.
+#   node load.js 16 10 --when <work>/client/perf.marker -- node run.js <label> scenes/spark-full.txt --world base --minutes 9 --jvm -XX:+SafepointTimeout --jvm -XX:SafepointTimeoutDelay=20
+#   node alternate.js <label> --a stillfull-on --b stillfull-off, and --a flyfull-on --b flyfull-off; node stopped.js <label>
+# The two Java options write into the log which threads the others had to wait for, whenever a stop took more than 20 ms to begin.
+# Written by make-spark.js: change it there.
+marker off
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+marker on
+sleep 3
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure stillfull-on 10
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure stillfull-off 10
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure stillfull-off 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure stillfull-on 10
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure stillfull-off 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure stillfull-on 10
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure stillfull-on 10
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure stillfull-off 10
+marker off
+forward on
+sprint on
+measure warm 15
+marker on
+sleep 3
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure flyfull-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure flyfull-off 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure flyfull-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure flyfull-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure flyfull-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure flyfull-on 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure flyfull-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure flyfull-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure flyfull-on 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure flyfull-off 12
+cmd spark profiler cancel
+sleep 1
+sleep 2
+measure flyfull-off 12
+cmd spark profiler cancel
+sleep 1
+cmd spark profiler start --interval 10
+sleep 2
+measure flyfull-on 12
+marker off
+forward off
+sprint off
+sleep 2
+quit
