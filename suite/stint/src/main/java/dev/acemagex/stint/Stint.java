@@ -102,6 +102,7 @@ public final class Stint {
         StintApi.install(new Services());
         // 0.7.0: the workpiece block, always; the test remains item only under the test switch
         dev.acemagex.stint.work.Workpiece.register(modBus);
+        dev.acemagex.stint.step.VeinSounds.register(modBus);
         dev.acemagex.stint.work.HalfWorked.register(modBus);
         dev.acemagex.stint.pattern.PatternServer.register(modBus, container);
         if (TEST) {
