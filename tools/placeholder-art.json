@@ -789,6 +789,11 @@
    "palette": "cantrip_j3"
   },
   {
+   "id": "faetouched:cantrip/spell/s9",
+   "template": "crushed",
+   "palette": "cantrip_j2"
+  },
+  {
    "id": "faetouched:item/haft_pickaxe_dull",
    "template": "haft_pickaxe_dull",
    "palette": "haft_dull"

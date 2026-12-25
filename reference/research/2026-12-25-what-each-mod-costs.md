@@ -72,7 +72,7 @@ Nothing was won. Whole ticks were 6 to 21% longer in the flights without the hoo
 
 | Audit | Verdict |
 |---|---|
-| Row 2, juxtui (Smooth Loading Screen) | **Mend.** It also asks for 170 to 290 MB of memory a second. The mend is built in Faetouched Fixes 1.27.0 (`juxtui_full_ui_check`) and not merged yet. |
+| Row 2, juxtui (Smooth Loading Screen) | **Mend.** It also asks for 170 to 290 MB of memory a second. The mend is `juxtui_full_ui_check` in Faetouched Fixes 1.27.0 ([what it gains](../../fixes/docs/less-memory.md)). |
 | Row 3, FancyMenu | Not worth it: 0.01 to 0.12 ms a picture. |
 | Row 8, Fairy Lights | Not worth it: 0.01 ms at most in these places. |
 | Rows 5, 6, 9 and 15: Alex's Caves, Zombie Awareness, BCLib, Citadel | Not worth it for smoothness: 0.36, 0.24, 0.00 and 0.13 ms a tick at most. A large farm or a big factory could change that. |
@@ -83,7 +83,7 @@ Nothing was won. Whole ticks were 6 to 21% longer in the flights without the hoo
 
 | # | Do this | Gain | Risk | Effort |
 |---|---|---|---|---|
-| 1 | juxtui's mend, with Faetouched Fixes 1.27.0 | Up to 1.6 ms a picture with the inventory open, 0.1 to 0.2 elsewhere, and less memory asked for | Low: one answer is remembered that can't change while the game runs | Built; waits for its measuring |
+| 1 | juxtui's mend, with Faetouched Fixes 1.27.0 | Up to 1.6 ms a picture with the inventory open, 0.1 to 0.2 elsewhere, and less memory asked for | Low: one answer is remembered that can't change while the game runs | Built and flown: the memory it asks for while standing still falls from 350 to 44 MB a second |
 | 2 | Switch KubeJS's web server off (`enabled` in its settings, by the author: that file holds a login) | One processor free, and 43 to 55 MB of memory a second not asked for | Tools that read the running game over that server stop working; which the author uses isn't known here | A minute |
 
 ## Not checked

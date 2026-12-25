@@ -1,0 +1,34 @@
+# Who makes the garbage: Java's flight recorder counts what each line allocates, over new land, over known land and standing still.
+#   node run.js <label> scenes/allocations.txt --world base --jvm -Dperfprobe.light=true --minutes 7
+# The recorder costs time of its own: take shares from it, never frame times. About 5 minutes. Then: java JfrReport.java <run>/newland.jfr alloc 25
+open base
+waitworld
+window active
+opt maxFps 260
+opt vsync off
+opt renderDistance 16
+opt simulationDistance 12
+fly on
+cmd tp @s -300 230 3000
+look 90 20
+settle 25
+sleep 3
+forward on
+sprint on
+sleep 5
+jfr start newland
+measure newland 70
+jfr stop
+look -90 20
+sleep 5
+jfr start known
+measure known 50
+jfr stop
+forward off
+sprint off
+sleep 5
+jfr start still
+measure still 25
+jfr stop
+sleep 1
+quit

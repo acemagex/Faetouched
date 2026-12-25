@@ -97,10 +97,10 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.26.0): 18 active fixes, 7 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.27.0): 20 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -131,6 +131,28 @@
       ],
       "relates_to": []
     },
+    "fixes/docs/less-memory.md": {
+      "id": "fixes/docs/less-memory.md",
+      "title": "Faetouched Fixes: Less Memory Asked For",
+      "summary": "The two fixes that make mods ask Java for less memory: Lithostitched's biome lookup and juxtui's check for its full version.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/juxtui/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/juxtui/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/LeanLookup.java",
+        "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/LeanParameters.java",
+        "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/IdentityMemo.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "fixes/docs/worldgen-and-c2me.md"
+      ]
+    },
     "fixes/docs/runtime-and-ui.md": {
       "id": "fixes/docs/runtime-and-ui.md",
       "title": "Faetouched Fixes: Runtime, Startup & UI Patches",
@@ -158,10 +180,10 @@
     "fixes/docs/worldgen-and-c2me.md": {
       "id": "fixes/docs/worldgen-and-c2me.md",
       "title": "Faetouched Fixes: Worldgen, Unium & C2ME Patches",
-      "summary": "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, dormant C2ME OpenCL translators, and 3 parked worldgen fixes.",
+      "summary": "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, dormant C2ME OpenCL translators, and 2 parked worldgen fixes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/c2me/**",
@@ -693,7 +715,8 @@
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
-        "minecraft/kubejs/server_scripts/faetouched_gases.js"
+        "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**"
       ],
       "depends_on": [
         "knowledge/gameplay/gases/index.md"
@@ -705,7 +728,7 @@
     "knowledge/gameplay/gases/index.md": {
       "id": "knowledge/gameplay/gases/index.md",
       "title": "Gases",
-      "summary": "Live dual-form KubeJS gas engine (17 fluids + replaceable cloud blocks), 40 reactions, Create airflow, gear, Heddle medium bridge, and Phase 3a Effluvia link.",
+      "summary": "The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -713,6 +736,7 @@
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
         "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**",
         "mbd2/machines/gas_vent.json"
       ],
       "depends_on": [],
@@ -724,7 +748,7 @@
     "knowledge/gameplay/gases/machines-and-gear.md": {
       "id": "knowledge/gameplay/gases/machines-and-gear.md",
       "title": "Gases — Machines, Airflow, Gear & Heddle Bridge",
-      "summary": "Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art.",
+      "summary": "Create pipes, the kinetic Gas Vent and its screen, the Collector, fans, nozzles and filters, rime intake, sensors, mask, lamp, crops, Heddle, art.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
@@ -732,6 +756,9 @@
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
         "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/server_scripts/faetouched_gas_vent.js",
+        "minecraft/kubejs/server_scripts/faetouched_gas_fans.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**",
         "mbd2/machines/gas_vent.json",
         "minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm"
       ],
@@ -754,7 +781,8 @@
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
-        "minecraft/kubejs/server_scripts/faetouched_gases.js"
+        "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**"
       ],
       "depends_on": [
         "knowledge/gameplay/gases/index.md"
@@ -767,7 +795,7 @@
     "knowledge/gameplay/gases/testing-and-open-items.md": {
       "id": "knowledge/gameplay/gases/testing-and-open-items.md",
       "title": "Gases — Testing & Open Items",
-      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.",
+      "summary": "Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions.",
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
@@ -814,7 +842,7 @@
       "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1005,7 +1033,7 @@
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -2150,7 +2178,7 @@
       "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2169,7 +2197,7 @@
       "summary": "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
@@ -2537,6 +2565,7 @@
         "reference/research/2026-12-23-performance-profile.md",
         "reference/research/2026-12-24-spark-and-thread-ranks.md",
         "reference/research/2026-12-25-frame-limit-and-vsync.md",
+        "reference/research/2026-12-25-java-memory-measured.md",
         "knowledge/lessons/measuring.md"
       ]
     },
@@ -2654,10 +2683,10 @@
     "knowledge/technical/mods/client-resources.md": {
       "id": "knowledge/technical/mods/client-resources.md",
       "title": "Client Resource Warnings & Overrides",
-      "summary": "Missing models and textures in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
+      "summary": "Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
@@ -2665,6 +2694,11 @@
         "minecraft/kubejs/assets/regions_unexplored/**",
         "minecraft/kubejs/assets/bits_n_bobs/**",
         "minecraft/kubejs/assets/struts/**",
+        "minecraft/kubejs/assets/betterend/**",
+        "minecraft/kubejs/assets/dtbwg/**",
+        "minecraft/kubejs/assets/framedblocks/**",
+        "minecraft/kubejs/assets/*/lang/en_us.json",
+        "reference/dumps/extra-assets.txt",
         "tools/missing-assets.js",
         "tools/missing-assets.json"
       ],
@@ -3588,13 +3622,34 @@
         "knowledge/technical/mbd2/index.md"
       ]
     },
+    "knowledge/technical/suite-bridges/cantrip-log-to-cast.md": {
+      "id": "knowledge/technical/suite-bridges/cantrip-log-to-cast.md",
+      "title": "Cantrip: From a Log to a Cast (Placeholders)",
+      "summary": "The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
+        "minecraft/kubejs/server_scripts/faetouched_staff_making.js",
+        "minecraft/kubejs/client_scripts/faetouched_staff_making.js",
+        "minecraft/kubejs/data/faetouched/stint/sequence/staff/**",
+        "minecraft/kubejs/data/faetouched/stint/target/staff/**",
+        "minecraft/kubejs/data/faetouched/stint/pattern/**"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/data-formats-making.md"
+      ],
+      "relates_to": []
+    },
     "knowledge/technical/suite-bridges/index.md": {
       "id": "knowledge/technical/suite-bridges/index.md",
       "title": "Suite Pack Integration Bridges",
       "summary": "Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -3603,14 +3658,15 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.12.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.15.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
-        "minecraft/kubejs/startup_scripts/faetouched_cantrip.js"
+        "minecraft/kubejs/startup_scripts/faetouched_cantrip.js",
+        "prototypes/magic/pack-slice.js"
       ],
       "depends_on": [
         "suite/cantrip/docs/index.md"
@@ -4262,10 +4318,10 @@
     "suite/cantrip/docs/architecture.md": {
       "id": "suite/cantrip/docs/architecture.md",
       "title": "Cantrip Architecture & Invariants",
-      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v4 payloads, configs, and public API.",
+      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v6 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -4296,14 +4352,15 @@
     "suite/cantrip/docs/data-formats-making.md": {
       "id": "suite/cantrip/docs/data-formats-making.md",
       "title": "Cantrip Data Formats: Making Staves & Gems",
-      "summary": "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; what each refuses; the broken staff item.",
+      "summary": "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; two conditions that ask before the work; the broken staff.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java",
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Asking.java",
         "suite/cantrip/schemas/rules.schema.json"
       ],
       "depends_on": [
@@ -4317,7 +4374,7 @@
       "summary": "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -4337,7 +4394,7 @@
       "summary": "Schema-validated JSON formats for Cantrip glyph pairs, frames, woods, enchantments, named effects, curios, statuses, control groups, recharge, and boons.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/pair.schema.json",
@@ -4371,7 +4428,7 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.12.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.15.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",
@@ -4386,15 +4443,16 @@
     "suite/cantrip/docs/looks-and-sounds.md": {
       "id": "suite/cantrip/docs/looks-and-sounds.md",
       "title": "Cantrip Data Formats: Looks & Sounds",
-      "summary": "The look key of a Cantrip spell or element: its sound and effect at each moment, whose word counts where one is left out, and how to have none.",
+      "summary": "The look key of a Cantrip spell or element: a sound and an effect for each moment or one effect for all, whose word counts, and how to have none.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/common.schema.json",
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java",
-        "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/WindUp.java"
       ],
       "depends_on": [
         "suite/cantrip/docs/data-formats-spells.md"

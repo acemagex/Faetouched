@@ -6,16 +6,6 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 
 | Texture | Template | Palette |
 |---|---|---|
-| `textures/item/haft_on/pickaxe_head.png` | haft_on_pickaxe_head | haft_iron |
-| `textures/item/haft_on/soft_pickaxe_head.png` | haft_on_pickaxe_head | haft_copper |
-| `textures/item/haft_on/axe_head.png` | haft_on_axe_head | haft_iron |
-| `textures/item/haft_on/sword_blade.png` | haft_on_sword_blade | haft_iron |
-| `textures/item/haft_on/sword_hilt.png` | haft_on_sword_hilt | haft_wood |
-| `textures/item/haft_on/handle.png` | haft_on_handle | haft_wood |
-| `textures/item/haft_on/long_handle.png` | haft_on_long_handle | haft_wood |
-| `textures/item/haft_on/wedge.png` | haft_on_wedge | haft_rag |
-| `textures/item/haft_on/glue.png` | haft_on_glue | haft_glue |
-| `textures/item/haft_on/wrap.png` | haft_on_wrap | haft_rag |
 | `textures/item/tin_ingot.png` | ingot | tin |
 | `textures/item/tin_nugget.png` | nugget | tin |
 | `textures/item/lead_ingot.png` | ingot | lead |
@@ -124,6 +114,7 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 | `textures/item/cantrip_r4.png` | nugget | cantrip_result |
 | `textures/cantrip/spell/s7.png` | crushed | cantrip_j1 |
 | `textures/cantrip/spell/s8.png` | crushed | cantrip_j3 |
+| `textures/cantrip/spell/s9.png` | crushed | cantrip_j2 |
 | `textures/item/haft_pickaxe_dull.png` | haft_pickaxe_dull | haft_dull |
 | `textures/item/haft_axe_dull.png` | haft_axe_dull | haft_dull |
 | `textures/item/haft_sword_dull.png` | haft_sword_dull | haft_dull |
@@ -138,3 +129,13 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 | `textures/item/haft_wedge.png` | haft_wedge | haft_wood |
 | `textures/item/haft_whetstone.png` | haft_whetstone | haft_stone |
 | `textures/item/haft_rag.png` | sheet | haft_rag |
+| `textures/item/haft_on/pickaxe_head.png` | haft_on_pickaxe_head | haft_iron |
+| `textures/item/haft_on/soft_pickaxe_head.png` | haft_on_pickaxe_head | haft_copper |
+| `textures/item/haft_on/axe_head.png` | haft_on_axe_head | haft_iron |
+| `textures/item/haft_on/sword_blade.png` | haft_on_sword_blade | haft_iron |
+| `textures/item/haft_on/sword_hilt.png` | haft_on_sword_hilt | haft_wood |
+| `textures/item/haft_on/handle.png` | haft_on_handle | haft_wood |
+| `textures/item/haft_on/long_handle.png` | haft_on_long_handle | haft_wood |
+| `textures/item/haft_on/wedge.png` | haft_on_wedge | haft_rag |
+| `textures/item/haft_on/glue.png` | haft_on_glue | haft_glue |
+| `textures/item/haft_on/wrap.png` | haft_on_wrap | haft_rag |

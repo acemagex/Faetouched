@@ -1,15 +1,15 @@
 ---
 title: "Cantrip Architecture & Invariants"
-summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v4 payloads, configs, and public API."
+summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v6 payloads, configs, and public API."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-25
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/**
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.12.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.21.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.15.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.26.0`) and **LDLib2** (`>= 2.2.49`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 
@@ -54,10 +54,10 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
 | `cantrip:cut_gem` | Item stack component | `{ format: 1, spell }`, preserved alongside foreign components (e.g., Qualia grades). |
 | `cantrip:statuses` | Entity attachment (`LivingEntity`) | Active status stacks (applier record + ticks left), clarity, ward count, break fill/window/lockout/triggered players. Times stored as ticks remaining so chunk unloads pause timers. Not synced directly (rendered via mirrored mob effects & `show`/break outcomes). |
 | `cantrip:summon` | Entity attachment | Owner UUID only; unloaded/reloaded summons are dismissed on reload. |
-| `spell_bolt`, `spell_zone` | Cantrip entities | **Not saved**; vanilla entity sync only. |
+| `spell_bolt`, `spell_zone`, `spell_pool`, `wind_up` | Cantrip entities | **Not saved**; vanilla entity sync only. |
 
 - **Definition sync channels (Heddle, `< 64 KiB` guidance):** Four channels (`cantrip:parts`, `cantrip:pairs`, `cantrip:curios`, `cantrip:making`) sent on join and `/reload`.
-- **Network payloads (version `4`):** Client→Server: `cantrip:cast`, `cantrip:select`, `cantrip:release`, `cantrip:station`. Server→Client: `cantrip:cast_answer`, `cantrip:charges`, `cantrip:loadout`, `cantrip:dropped` (at most 1/s), `cantrip:preview`.
+- **Network payloads (version `6`):** Client→Server: `cantrip:cast`, `cantrip:select`, `cantrip:release`, `cantrip:station`. Server→Client: `cantrip:cast_answer`, `cantrip:charges`, `cantrip:loadout`, `cantrip:dropped` (at most 1/s), `cantrip:preview`.
 - **Configs:** `config/cantrip-server.toml` (budgets, caps, `hits_per_target_tick`, `combat_linger`, `cast_buffer`, summon cap, creative casting, `rounding`, `break_*`, `physical_ceiling`, `physical_elements`, `resistance_floor`/`ceiling`) and `config/cantrip-client.toml` (HUD position & scale, `bolts_at_once`, `recipe_viewer`).
 
 ## Public API & Suite Boundaries
@@ -66,7 +66,7 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
   - `RegisterCantripEvent`: lets addon mods register custom `EffectPiece` implementations (each taking a single context object, declaring `openSettings` and `openChildren`), and `SpeciesBehaviour`s: `bolt` answers a bolt about to strike, `struck` a blow, each given an `Answering` (the creature, who did it, which way it came, and the free ground about it).
   - `api.item.StaffItem`, `api.item.CutGemItem`, `api.item.SpellbookItem` and `api.block.WorkstationBlock`: classes registered by packs under their own item/block IDs.
   - Items registered by Cantrip: `cantrip:broken_staff` alone.
-  - Heddle rule hooks registered by Cantrip: outcomes `cantrip:restore_charges` and `cantrip:give_status`, the five that [make staves and gems](data-formats-making.md), condition `cantrip:broken`, quantities `cantrip:break_step` and `cantrip:resistance`, and `cantrip:staff` item describer.
-- **Dependencies:** Requires **Heddle** (`>= 0.21.0`, `dev.acemagex.heddle.api` only) and **LDLib2** (`>= 2.2.49`, required from `0.5.0` for workstation/codex screens; LDLib2 client classes remain strictly in client packages). **Jade** is optional: `compat/jade/` alone names it, and asks `world.CreatureView`. **EMI** is optional: `compat/emi/client/` alone names it, and [its pages](recipe-viewer.md) are `station.Pages`. **Instinct** (`>= 0.2`) is optional too: `compat/instinct/` alone names its `api`, as the `world.Driver` that `world.DriverHook` finds by `META-INF/cantrip/common-hooks.properties` when Instinct is there. Instinct names nothing of Cantrip's.
+  - Heddle rule hooks registered by Cantrip: outcomes `cantrip:restore_charges` and `cantrip:give_status`, the five that [make staves and gems](data-formats-making.md), conditions `cantrip:broken`, `cantrip:staff_takes` and `cantrip:knows_spell`, quantities `cantrip:break_step` and `cantrip:resistance`, and `cantrip:staff` item describer.
+- **Dependencies:** Requires **Heddle** (`>= 0.26.0`, `dev.acemagex.heddle.api` only) and **LDLib2** (`>= 2.2.49`, required from `0.5.0` for workstation/codex screens; LDLib2 client classes remain strictly in client packages). **Jade** is optional: `compat/jade/` alone names it, and asks `world.CreatureView`. **EMI** is optional: `compat/emi/client/` alone names it, and [its pages](recipe-viewer.md) are `station.Pages`. **Instinct** (`>= 0.2`) is optional too: `compat/instinct/` alone names its `api`, as the `world.Driver` that `world.DriverHook` finds by `META-INF/cantrip/common-hooks.properties` when Instinct is there. Instinct names nothing of Cantrip's.
 - **Suite isolation:** Cantrip **never names** Qualia, Stint, or Curios in code. It queries worn equipment through `HeddleApi.worn()`, respects stint input claims through Heddle `InputClaims`, and delegates status/resistance/break visuals to pack-configured Heddle outcomes.
 - **Future non-staff weapon room:** Hit records identify an abstract **effect source** (item + enchantment) rather than assuming a staff, weapon hits accept a multi-element list, and bearer triggers key on source IDs—keeping future smithing/engraving weapon effects additive.
