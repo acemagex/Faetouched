@@ -15,12 +15,14 @@ import dev.acemagex.heddle.api.TouchKind;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -95,7 +97,7 @@ public final class BloomeryBlock extends FacingBlock {
     /** A machine that clicks as a player does feeds the fire, as a hopper may, one fuel a click, and does nothing else. No key is noted for it: it may carry its owner's ID, and theirs may be down. */
     private static void feeds(final ServerPlayer machine, final BloomeryEntity furnace, final ItemStack stack) {
         furnace.advance();
-        if (BloomeryEntity.ofOre(AnnealData.server(), stack).isEmpty() && furnace.fuelByHand(stack) && may(machine, furnace, TouchKind.INSERT)) laid(machine, furnace, furnace.layFuel(stack, machine));
+        if (BloomeryEntity.ofOre(AnnealData.server(), stack).isEmpty() && furnace.fuelByHand(stack) && may(machine, furnace, TouchKind.INSERT)) laid(machine, furnace, furnace.layFuel(stack, machine), AnnealSounds.FUEL);
     }
 
     private static void used(final ServerPlayer player, final BloomeryEntity furnace, final ItemStack stack) {
@@ -104,11 +106,11 @@ public final class BloomeryBlock extends FacingBlock {
         if (furnace.unlit() && stack.canPerformAction(ItemAbilities.FIRESTARTER_LIGHT)) {
             if (goesOn(player, furnace, Key.LIGHT) && may(player, furnace, TouchKind.INTERACT)) light(player, furnace, stack);
         } else if (stack.has(AnnealItems.CHARGE_STATE.get())) {
-            if (goesOn(player, furnace, Key.CHARGE) && may(player, furnace, TouchKind.INSERT)) laid(player, furnace, furnace.layCharge(stack));
+            if (goesOn(player, furnace, Key.CHARGE) && may(player, furnace, TouchKind.INSERT)) laid(player, furnace, furnace.layCharge(stack), AnnealSounds.LAID);
         } else if (BloomeryEntity.ofOre(defs, stack).isPresent()) {
-            if (goesOn(player, furnace, Key.ORE) && may(player, furnace, TouchKind.INSERT)) laid(player, furnace, furnace.layOre(stack));
+            if (goesOn(player, furnace, Key.ORE) && may(player, furnace, TouchKind.INSERT)) laid(player, furnace, furnace.layOre(stack), AnnealSounds.LAID);
         } else if (furnace.fuelByHand(stack)) {
-            if (goesOn(player, furnace, Key.FUEL) && may(player, furnace, TouchKind.INSERT)) laid(player, furnace, furnace.layFuel(stack, player));
+            if (goesOn(player, furnace, Key.FUEL) && may(player, furnace, TouchKind.INSERT)) laid(player, furnace, furnace.layFuel(stack, player), AnnealSounds.FUEL);
         } else if (!furnace.pieces().isEmpty()) {
             lift(player, furnace);
         } else if (goesOn(player, furnace, Key.PULL)) {
@@ -130,12 +132,12 @@ public final class BloomeryBlock extends FacingBlock {
         return Component.translatable(furnace.unlit() ? "anneal.bloomery.light_it" : furnace.fuel().isEmpty() ? "anneal.bloomery.empty" : "anneal.bloomery.wants_ore");
     }
 
-    private static void laid(final ServerPlayer player, final BloomeryEntity furnace, final Laid came) {
+    private static void laid(final ServerPlayer player, final BloomeryEntity furnace, final Laid came, final Supplier<SoundEvent> sound) {
         if (came != Laid.LAID) {
             StationBlock.say(player, came == Laid.TOO_FEW ? Component.translatable(came.key, wants(player, furnace)) : Component.translatable(came.key));
             return;
         }
-        AnnealSounds.play(player.level(), furnace.getBlockPos(), AnnealSounds.LAID, 0.6f, 0.8f);
+        AnnealSounds.play(player.level(), furnace.getBlockPos(), sound, 0.6f, 0.8f);
         if (!furnace.ore().isEmpty()) StationBlock.say(player, Component.translatable("anneal.bloomery.layers", furnace.ore().size(), furnace.furnace().map(f -> f.layers()).orElse(0)));
     }
 
@@ -209,8 +211,9 @@ public final class BloomeryBlock extends FacingBlock {
             StationBlock.say(player, Component.translatable("anneal.no_room"));
             return;
         }
+        final Supplier<SoundEvent> sound = furnace.onlyFuel() ? AnnealSounds.FUEL : AnnealSounds.LAID;
         final List<ItemStack> out = furnace.lift(player, pieces ? room : next.size());
-        AnnealSounds.play(player.level(), furnace.getBlockPos(), AnnealSounds.LAID, 0.6f, 1.2f);
+        AnnealSounds.play(player.level(), furnace.getBlockPos(), sound, 0.6f, 1.2f);
         if (pieces) {
             final Integer purity = out.stream().map(s -> s.get(AnnealItems.PURITY.get())).filter(p -> p != null).findFirst().orElse(null);
             if (!furnace.pieces().isEmpty()) StationBlock.say(player, Component.translatable("anneal.no_room"));
