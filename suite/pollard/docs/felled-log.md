@@ -31,6 +31,7 @@ A tree felled by hand leaves its stem on the ground, with the limbs that did not
 
 - **Flat, always,** along the way the tree fell, resting on the lowest side of its stem. Limbs go through blocks; only the stem is solid.
 - **Something in its way:** it lies on top of it, up to 2 blocks higher. If that is not enough it is drawn back towards the stump, a block at a time, by its own length at most. Leaves are not in its way; another log is.
+- **The ground under it is loaded:** a falling tree moves only while the chunks are loaded for 32 blocks around it.
 - **No room at all:** its wood drops, as when it is chopped without Fortune.
 - **It bears** whatever walks or falls on it, and no block can be set inside it. When the ground under it goes, it sinks to the next ground within a second, and logs on top of it sink with it. Under the world it is gone.
 - **Nothing else moves or hurts it:** no piston, explosion, fire or water.
