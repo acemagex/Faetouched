@@ -1,4 +1,14 @@
 {
+  "ignoreIds": {
+    "faetouched:cantrip_spark": "an effect file (kubejs/assets/faetouched/heddle_effects/cantrip_spark.json) named by the test magic. No registry holds one, a server never reads the folder, and a client says in its log what is missing",
+    "faetouched:cantrip_burn": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_shatter": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_flame": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_mire": "as faetouched:cantrip_spark",
+    "faetouched:cantrip_arrive": "as faetouched:cantrip_spark",
+    "faetouched:k1": "one of Cantrip's parts, a file under kubejs/data/faetouched/cantrip/ written by prototypes/magic/pack-slice.js. No registry holds one, Cantrip refuses a name with no file, and C1 checks they load",
+    "faetouched:y4": "as faetouched:k1"
+  },
   "modNames": {
     "cantrip": {
       "why": "every name Cantrip itself defines (B-212): its effect pieces, stats, trigger events, its seven outcomes, its condition and its quantity, and the tags, elements, statuses and control groups its jar ships. No registry holds them. test-headless-test.js compares both lists with suite/cantrip's source, so a name added there is added here",
