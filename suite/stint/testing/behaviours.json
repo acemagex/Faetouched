@@ -6,6 +6,16 @@
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveFrames.java"
     },
     {
+      "name": "fail-says-what",
+      "says": "a carving with no words of its own says that a cut went into the shape, never the step's ID (0.22.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
+    },
+    {
+      "name": "fail-says-the-time",
+      "says": "a step whose time ran out says so, and not what its file says of failed work (0.22.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/FailWords.java"
+    },
+    {
       "name": "carve-wet-member",
       "says": "a waterlogged block chipped away leaves the target with its water still there, and the stint goes on (0.16.2)",
       "file": "stint/src/main/java/dev/acemagex/stint/step/CarveStep.java"
@@ -231,6 +241,11 @@
       "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
     },
     {
+      "name": "workpiece-next",
+      "says": "clients are told whether a right-click starts a workpiece or goes on with it, and neither of one that is used up or ruined (0.22.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
+    },
+    {
       "name": "workpiece-unpushed",
       "says": "a piston neither moves nor breaks either block of a tall workpiece",
       "file": "stint/src/main/java/dev/acemagex/stint/work/Workpiece.java"
@@ -324,6 +339,56 @@
       "name": "results-only-whole",
       "says": "a target the harvest could not take gives no result, and its inputs go back",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "placed-named",
+      "says": "rules read what a workpiece was placed from from its target's numbers to the end, in yield and remains too, and nobody is given it back",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "placed-told",
+      "says": "the made notice counts what a workpiece was placed from as used up once the piece is gone, once for a tall one, and not while it stands",
+      "file": "stint/src/main/java/dev/acemagex/stint/work/Placed.java"
+    },
+    {
+      "name": "acts-told",
+      "says": "every act a step takes is announced once, in order, before the step hears it, so a carving's log holds each of its chips",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "replay-same",
+      "says": "a recorded carving played by a stand-in at a piece turned another way takes the same cells in the same time, and has the same chips refused",
+      "file": "stint/src/main/java/dev/acemagex/stint/replay/Replay.java"
+    },
+    {
+      "name": "replay-refuses",
+      "says": "a recording is not played on a piece that starts otherwise, or is to be carved into something else, and begins nothing there",
+      "file": "stint/src/main/java/dev/acemagex/stint/replay/Recording.java"
+    },
+    {
+      "name": "inputs-held-first",
+      "says": "a step draws an input from the held stack first, then from the first slot that fits",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Inputs.java"
+    },
+    {
+      "name": "refused-holds-nothing",
+      "says": "a player whose first step refuses holds nothing and keeps the target they held; no begin is told and no record is left",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "refused-keeps-numbers",
+      "says": "a target asked again after a refused begin draws no other numbers, and another log in its place draws its own",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "begin-asked-once",
+      "says": "how much a step draws is worked out once, before its stint begins, so a random count cannot refuse it afterwards",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "begin-asked-after",
+      "says": "once a step has begun, those after it are asked anew, so one may need what the one before it drew",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Begins.java"
     },
     {
       "name": "paying-ends-its-own",

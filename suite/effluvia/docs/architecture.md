@@ -30,6 +30,21 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 | `client/` | The translucent layer and the tint of every registered cloud block, and the collector's screen |
 | `test/` | Test clouds and `/effluvia test ...`, only under `-Deffluvia.test=true` |
 
+## Moving Gas from Another Mod
+
+One step of a fan or nozzle, from one cell to the next. `level` is a `ServerLevel`, `from` and `to` are `BlockPos`:
+
+```java
+final GasCell cell = EffluviaApi.cellAt(level, from);
+if (cell.kind() == GasCell.Kind.GAS && EffluviaApi.move(level, from, to, cell.layers()) > 0) {
+    EffluviaApi.hold(level, to, ticks);
+}
+```
+
+- **`move`** returns the layers that moved, 0 to 8. What has no room stays at `from`. The way between the two cells is not looked at, so check it with `cellAt`: `OPEN` and `THROUGH` let gas by, `BLOCKED` doesn't.
+- **`hold`** keeps gas from rising or sinking out of the current. Hold a little longer than the time to the next step; the gas goes on by itself when the hold runs out.
+- **`roomAt`, `add` and `rises`** take the ID of a gas and throw `IllegalArgumentException` for one that Effluvia does not run. Every call throws `IllegalStateException` before Effluvia has loaded.
+
 ## The Service
 
 `GasService` holds one `GasLevel` for each level and hands the engine the world:

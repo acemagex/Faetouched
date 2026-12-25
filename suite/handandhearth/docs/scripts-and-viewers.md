@@ -3,7 +3,7 @@ title: "Hand and Hearth in Scripts, Jade and EMI"
 summary: "Making stations in a KubeJS startup script, what Jade says of a station's pools and levels, and the pages EMI has for its processes."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/compat/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/page/**
@@ -19,7 +19,7 @@ KubeJS, Jade and EMI are optional, each by itself. Without one of them the mod i
 
 ## Stations from a Script
 
-A startup script makes the block. What happens in it is for a [station file and process files](data-formats.md) of the pack's data, which `/reload` reads anew; the block itself changes only with a restart.
+A startup script makes the block. What happens in it is for a [station file and process files](data-formats.md) of the pack's data, which `/reload` reads anew; the block itself changes only with a restart. The station file has the block's own ID, and `"machines": false` in it leaves the station to hands alone. A whole set, five blocks with their files, is in `testing/scripts/kubejs/`.
 
 ```js
 // kubejs/startup_scripts/stations.js
