@@ -629,6 +629,14 @@
       "to": "new ItemStack(NockItems.ROUGH_BOW.get())"
     },
     {
+      "name": "a clear stave makes a plain bow",
+      "key": "nock/evens-a-clear-stave",
+      "row": "nock-clear-stave",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/RoughOut.java",
+      "from": "q.value(ctx.toBuilder().item(stack).build())",
+      "to": "q.value(ctx)"
+    },
+    {
       "name": "every strung bow is called true",
       "key": "nock/strung-as-tillered",
       "row": "nock-strings",
@@ -651,6 +659,14 @@
       "file": "nock/src/main/java/dev/acemagex/nock/item/RoughBowItem.java",
       "from": "if (tillered(stack)) lines",
       "to": "if (bow != null) lines"
+    },
+    {
+      "name": "an arrow names its parts and not what they do",
+      "key": "nock/parts-say-what-they-do",
+      "row": "nock-arrow-words",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/MadeArrowItem.java",
+      "from": "if (!e.plain()) line",
+      "to": "if (e.plain()) line"
     }
   ]
 }

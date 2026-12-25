@@ -49,11 +49,11 @@ class LangTest {
         assertEquals(Set.of(), asked);
     }
 
-    /** "Scraped 1 times": a count stands after its word, where one reads as well as many. */
+    /** "Scraped 1 times": a count stands after its word, where one reads as well as many ("%s less" is a share, no count). */
     @Test
     void noWordFollowsACount() throws IOException {
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
-        assertEquals(List.of(), words.entrySet().stream().filter(e -> e.getValue().getAsString().matches(".*%s [a-z]+s\\b.*")).map(Map.Entry::getKey).toList());
+        assertEquals(List.of(), words.entrySet().stream().filter(e -> e.getValue().getAsString().matches(".*%s [a-z]+[^s]s\\b.*")).map(Map.Entry::getKey).toList());
     }
 
     private static List<String> ids(final Path folder) throws IOException {
