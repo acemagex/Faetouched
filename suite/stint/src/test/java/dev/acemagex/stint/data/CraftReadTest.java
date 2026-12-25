@@ -88,6 +88,14 @@ class CraftReadTest {
         bad(sequence(PLAIN, ", \"results\": [ { \"id\": \"minecraft:bow\", \"name\": \"b\" }, { \"id\": \"minecraft:bow\", \"name\": \"b\" } ]"), "another result");
     }
 
+    /** 0.19.0: rules read what a workpiece was placed from by it. */
+    @Test
+    void nothingIsNamedPlaced() {
+        bad(input("{ \"item\": \"minecraft:stick\", \"count\": 1, \"name\": \"placed_from\" }"), "what a workpiece was placed from");
+        bad(sequence(PLAIN, ", \"results\": [ { \"id\": \"minecraft:bow\", \"name\": \"placed_from\" } ]"), "what a workpiece was placed from");
+        good(input("{ \"item\": \"minecraft:stick\", \"count\": 1, \"name\": \"placed_log\" }"));
+    }
+
     @Test
     void resultsAndAFinishAreRefused() {
         final String steps = "{ \"id\": \"mark\", \"type\": \"stint:mark\" }, { \"id\": \"p\", \"type\": \"stint:set_props\", \"settings\": { \"prop\": { \"model\": \"mypack:heddle_prop/spike\" }, \"count\": 2 } },"

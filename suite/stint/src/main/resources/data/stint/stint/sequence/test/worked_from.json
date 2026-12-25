@@ -1,0 +1,7 @@
+{ "format": 1,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "work", "type": "stint:test_open", "on_fail": "fail_stint", "needs": { "type": "heddle:item_is", "item": "minecraft:birch_log", "subject": "placed_from" } } ],
+  "results": [ { "id": "minecraft:bowl", "name": "bowl" } ],
+  "yield": [ { "run": { "type": "stint:test_name", "of": "placed_from", "subject": "bowl" } } ],
+  "remains": { "items": [ { "id": "minecraft:stick", "count": 1 } ], "run": [ { "run": { "type": "stint:test_name", "of": "placed_from" } } ], "consume": true } }
