@@ -3,7 +3,7 @@ title: "Qualia Built-In Shapes & Custom Shape Registry"
 summary: "Built-in shapes (levels, percentage, number, labels with strength groups) and registering custom shapes via RegisterShapesEvent."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/qualia/src/main/java/dev/acemagex/qualia/shape/**
 depends_on:
@@ -47,6 +47,6 @@ A `ShapeType` reads the quale file's `shape` object (its `type` included) into a
 
 **Reserved names.** A test or write mode may not be named any of Qualia's own reserved names (`quale`, `carrier`, `mode`, `value`, `score`, `outputs`, `stored`, `subject`: `Shape.RESERVED`; `stored` since 0.8.0, `subject` since 0.9.0, with `type` and `reason` moved to Heddle) or Heddle's (`type`, `reason`, `subject`, and every name starting with `heddle_`: `RuleReader.RESERVED` and `RuleReader.RESERVED_PREFIX`, since Heddle 0.6.0). Check both with `Shape.reserved(name)`. A quale file whose shape offers one is refused.
 
-**The two rules every shape keeps.** What is shown is what is stored: never store more precision than `display` shows, so two values that read the same are the same. Landing on the stored values rounds down, toward the lower number, never toward zero (use `Math.floor` or `Combines`, never a cast). Qualia's own shapes guard floating point noise with a tolerance of a few ulps before the floor (`0.29 * 100` is 28.999999999999996 as a double and must land on 29).
+**The two rules every shape keeps.** What is shown is what is stored: never store more precision than `display` shows, so two values that read the same are the same. Landing on the stored values rounds down, toward the lower number, never toward zero (use `Math.floor` or `Combines`, never a cast). Qualia's own shapes guard floating point noise before the floor: a number of smallest units within a millionth, or a few ulps, of a whole number is that number (`0.29 * 100` is 28.999999999999996 as a double and must land on 29; 10.1 less 10 is 0.09999999999999964 and must land on 0.1).
 
 **Test them.** Qualia's JUnit tests hold its own shapes to both rules; do the same for yours: for every stored value `v`, `parse(written(v))` is `land(v)`, and for an ordered shape `fromNumber(read(v))` is `v`; and the edges of `fromScore` (a score just under and exactly at each threshold). `ShapesTest.writtenRoundTripsForEveryStoredValue` and `LabelsTest` in Qualia's sources are the patterns.

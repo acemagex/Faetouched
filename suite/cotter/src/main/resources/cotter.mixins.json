@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.acemagex.cotter.patch",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BasinRecipePatch",
+    "BeltDeployerPatch",
+    "FillingBySpoutPatch",
+    "RecipeApplierPatch",
+    "SequencedAssemblyPatch"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

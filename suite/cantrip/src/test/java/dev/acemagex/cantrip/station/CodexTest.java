@@ -23,11 +23,11 @@ class CodexTest {
     /** Red: three cuts, of levels 3, 1 and 1. Blue: one. Grey: a gem type nobody has written a cut for. */
     private static PartsValue parts() {
         final SortedMap<ResourceLocation, PartsValue.Spell> spells = new TreeMap<>();
-        spells.put(id("ash"), new PartsValue.Spell(1, Optional.of(id("red")), 3));
-        spells.put(id("bolt"), new PartsValue.Spell(1, Optional.of(id("red")), 1));
-        spells.put(id("coal"), new PartsValue.Spell(1, Optional.of(id("red")), 1));
-        spells.put(id("drip"), new PartsValue.Spell(1, Optional.of(id("blue")), 1));
-        spells.put(id("echo"), new PartsValue.Spell(1, Optional.empty(), 1));
+        spells.put(id("ash"), new PartsValue.Spell(1, Optional.of(id("red")), 3, dev.acemagex.cantrip.data.Look.NONE));
+        spells.put(id("bolt"), new PartsValue.Spell(1, Optional.of(id("red")), 1, dev.acemagex.cantrip.data.Look.NONE));
+        spells.put(id("coal"), new PartsValue.Spell(1, Optional.of(id("red")), 1, dev.acemagex.cantrip.data.Look.NONE));
+        spells.put(id("drip"), new PartsValue.Spell(1, Optional.of(id("blue")), 1, dev.acemagex.cantrip.data.Look.NONE));
+        spells.put(id("echo"), new PartsValue.Spell(1, Optional.empty(), 1, dev.acemagex.cantrip.data.Look.NONE));
         final SortedMap<ResourceLocation, PartsValue.Gem> gems = new TreeMap<>();
         for (final String g : List.of("red", "blue", "grey")) gems.put(id(g), new PartsValue.Gem(new Defs.Things(List.of(id("raw_" + g)), Optional.empty()), id("cut_" + g), 0));
         return new PartsValue(spells, gems, new TreeSet<>(Set.of(id("split"), id("wide"), id("idle"))),

@@ -32,7 +32,7 @@ class ChestBoatContentsTest {
             "readAdditionalSaveData", "readChestVehicleSaveData");
 
     /** Everything the boat does in them, which is about its wood. */
-    private static final Map<String, List<String>> ONLY_THE_WOOD = Map.of(
+    static final Map<String, List<String>> ONLY_THE_WOOD = Map.of(
             "addAdditionalSaveData", List.of("getModel", "getName", "putString"),
             "readAdditionalSaveData", List.of("contains", "getString", "byName", "ordinal", "valueOf", "set"));
 
@@ -57,21 +57,24 @@ class ChestBoatContentsTest {
     /** Mixin only logs a target that does not exist, and the fix would still say that it is armed. */
     @Test
     void theMixinIsForThisBoat() throws IOException {
-        AnnotationNode mixin = read(MIXIN).invisibleAnnotations.stream()
-                .filter(annotation -> annotation.desc.endsWith("/Mixin;")).findFirst().orElseThrow();
-        assertEquals(List.of(BOAT.replace('/', '.')), value(mixin, "targets"));
+        assertEquals(List.of(BOAT.replace('/', '.')), targets(MIXIN));
     }
 
     @Test
     void savingSavesAndLoadingLoadsAtTheEndOfTheBoatsOwnMethods() throws IOException {
-        assertEquals("save", helperAddedTo("addAdditionalSaveData"));
-        assertEquals("load", helperAddedTo("readAdditionalSaveData"));
+        assertEquals("save", addedTo(MIXIN, "addAdditionalSaveData"));
+        assertEquals("load", addedTo(MIXIN, "readAdditionalSaveData"));
     }
 
-    /** The helper that the mixin calls at the end of this method of the boat. */
-    private static String helperAddedTo(String name) throws IOException {
+    static Object targets(String mixin) throws IOException {
+        return value(read(mixin).invisibleAnnotations.stream()
+                .filter(annotation -> annotation.desc.endsWith("/Mixin;")).findFirst().orElseThrow(), "targets");
+    }
+
+    /** What the mixin calls at the end of this method of the boat. */
+    static String addedTo(String mixin, String name) throws IOException {
         List<String> helpers = new ArrayList<>();
-        for (MethodNode handler : read(MIXIN).methods) {
+        for (MethodNode handler : read(mixin).methods) {
             for (AnnotationNode inject : handler.visibleAnnotations == null ? List.<AnnotationNode>of() : handler.visibleAnnotations) {
                 if (inject.desc.endsWith("/Inject;") && ((List<?>) value(inject, "method")).contains(name + DESC)) {
                     assertEquals("TAIL", value((AnnotationNode) ((List<?>) value(inject, "at")).get(0), "value"));
@@ -82,11 +85,11 @@ class ChestBoatContentsTest {
         return String.join(",", helpers);
     }
 
-    private static MethodNode method(ClassNode type, String name) {
+    static MethodNode method(ClassNode type, String name) {
         return type.methods.stream().filter(method -> method.name.equals(name)).findFirst().orElseThrow();
     }
 
-    private static List<String> calls(MethodNode method) {
+    static List<String> calls(MethodNode method) {
         List<String> names = new ArrayList<>();
         method.instructions.forEach(instruction -> {
             if (instruction instanceof MethodInsnNode call) {
@@ -100,7 +103,7 @@ class ChestBoatContentsTest {
         return annotation.values.get(annotation.values.indexOf(name) + 1);
     }
 
-    private static ClassNode read(String type) throws IOException {
+    static ClassNode read(String type) throws IOException {
         try (InputStream in = ChestBoatContentsTest.class.getClassLoader().getResourceAsStream(type + ".class")) {
             ClassNode node = new ClassNode();
             new ClassReader(in).accept(node, 0);

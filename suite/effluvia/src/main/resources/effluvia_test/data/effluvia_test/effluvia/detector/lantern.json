@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "item": "minecraft:lantern",
+  "signals": {
+    "effluvia_test:rising": "blue",
+    "effluvia_test:sinking": "gutter"
+  }
+}
