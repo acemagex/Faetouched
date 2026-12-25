@@ -131,9 +131,11 @@ TEST_WORLD_TESTS['M8'] = {
     function moving(what, then) {
       var from = what == 'flees' ? 13.5 : 20.5
       begin(from)
-      var told = -1, was = -1, hit = false, px = X + from, pz = 16.5, ran = 0, notice = -1
+      var told = -1, was = -1, hit = false, px = X + from, pz = 16.5, ran = 0, notice = -1, least = 99, order = []
       watch(500, function () {
-        var h = hearts()
+        var h = hearts(), s = state()
+        if (order[order.length - 1] != s) order.push(s)
+        least = Math.min(least, Number(mob.distanceToEntity(me.player)))
         if (told < 0) told = shows()
         if (!hit && was >= 0 && h < was - 0.01) { hit = true; notice = Number(level.getTime()) - told }
         was = h
@@ -144,8 +146,8 @@ TEST_WORLD_TESTS['M8'] = {
           else pz += 0.21
           me.player.teleportTo(px, 151, pz)
         }
-      }, function () { return hit || told >= 0 && state() != 'bite' }, function (there) {
-        data[what] = { shown: told >= 0, hit: hit, notice: notice, ticks: ran, ran: px - X - from, aside: pz - 16.5 }
+      }, function () { return hit || told >= 0 && state() != 'bite' || px > X + 61 /* the floor ends */ }, function (there) {
+        data[what] = { shown: told >= 0, hit: hit, notice: notice, ticks: ran, ran: px - X - from, aside: pz - 16.5, least: least, order: order.slice(0, 20).join(' ') }
         if (what == 'flees') check('flees', function () { return hit && ran > 12 && notice >= Number(BITE.snap) && notice <= Number(BITE.snap_end) ? true : JSON.stringify(data.flees) }, 'one who runs from it without a stop is bitten after ' + data.flees.ran.toFixed(1) + ' blocks')
         else check('aside', function () { return there && told >= 0 && !hit ? true : JSON.stringify(data.aside) }, 'one who walks aside once it shows its bite is not bitten')
         then()
