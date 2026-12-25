@@ -1,2 +1,5 @@
 {
+  "handandhearth.command.list": "%s station(s), %s process(es), %s file(s) refused",
+  "handandhearth.command.list.none": "nothing",
+  "handandhearth.command.list.station": "%s, by the %s clock: %s"
 }
