@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -106,6 +107,23 @@ public final class Carving {
             }
         }
         return out;
+    }
+
+    /**
+     * The same chip on a grid turned about its upright middle, where its cell is {@code cell} (0.20.0): it takes the same cells
+     * there. The two lean bits go with the sides they lean toward.
+     */
+    public static CellChip turned(final CellChip chip, final int cell, final Rotation r) {
+        final Direction face = r.rotate(chip.face());
+        final int[] from = otherAxes(chip.face());
+        final int[] to = otherAxes(face);
+        int tag = chip.tag() & ~(4 | 8);
+        for (int i = 0; i < 2; i++) {
+            final boolean low = (chip.tag() & (i == 0 ? 4 : 8)) != 0;
+            final Direction side = r.rotate(Direction.fromAxisAndDirection(Direction.Axis.VALUES[from[i]], low ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE));
+            if (side.getAxisDirection() == Direction.AxisDirection.NEGATIVE) tag |= side.getAxis().ordinal() == to[0] ? 4 : 8;
+        }
+        return new CellChip(cell, face, tag);
     }
 
     /**
