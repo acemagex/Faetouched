@@ -42,7 +42,7 @@ Every Dynamic Trees tree is drawn leaning by [its lean](tree-and-fall.md#the-lea
 
 ## Which Tree a Block Belongs To
 
-`tree/Rooted` finds the foot of a block's tree. From leaves it goes to the wood beside them, by the distance Dynamic Trees keeps in each leaf block, and keeps to its own kind of tree. A leaf that has lost those it hung on goes with the nearest wood within 4 blocks. From wood it takes the shortest way to a foot that does not go from thick wood to thin. Where two trees of one kind touch, a piece goes with the nearer foot, whatever was drawn first. One search looks at 1,024 pieces at most; wood whose soil is gone is searched once and stands upright.
+`tree/Rooted` finds the foot of a block's tree. From leaves it goes to the wood beside them, by the distance Dynamic Trees keeps in each leaf block, and keeps to its own kind of tree. A leaf that has lost those it hung on goes with the nearest wood within 4 blocks. From wood it takes the shortest way to a foot that never goes from thick wood to thin, since a tree gets thicker all the way down. Two things make it thinner, and are known: a stripped block is a pixel thinner than it grew, and a trunk with no room beside it is held at one block. Where two trees of one kind touch, a piece goes with the nearer foot, whatever was drawn first. Wood whose soil is gone stands upright, but for twigs that touch a neighbour of their kind. One search looks at 1,024 pieces at most.
 
 | Block | Goes with |
 |---|---|
@@ -85,7 +85,7 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 ## What It Costs
 
 - **A frame:** nothing for standing trees. A falling tree has its faces made anew each frame until it has turned by 45 degrees.
-- **Building a section:** a look for the foot for each tree block. What is found is kept for half a second for each building thread. The server row `rooted` writes how long a whole oak takes.
+- **Building a section:** a look for the foot for each tree block. What is found is kept for half a second for each building thread. The server row `rooted` writes how long a whole oak takes. A leaf with neither wood nor better leaves beside it is the dearest: it looks through up to 729 places.
 - **Measured in the trial,** whose code slanted the wood and moved the leaves whole as this does, with Sodium and Iris, in a wood of 324 trees: no difference in a frame, with shaders or without, and 3 to 6 ms more to build all 196 sections in view, on top of about 40. Pollard's own code, the whole pack and a flight through new land are not measured.
 
 ## Tests

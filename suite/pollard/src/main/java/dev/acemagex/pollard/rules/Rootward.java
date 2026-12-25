@@ -13,9 +13,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
 /**
- * From any part of a tree to its foot, by the shortest way that never goes from thick wood to thin where it need not. What is
- * found is remembered block by block with the length of its way. So the next part finds the rest of it known, and finds the
- * same foot as if nothing were: where two trees of one kind touch, no piece changes sides with who asks first.
+ * From any part of a tree to its foot, by the shortest way that never goes from thick wood to thin, as a tree gets thicker all
+ * the way down. What is found is remembered block by block with the length of its way. So the next part finds the rest of it
+ * known, and finds the same foot as if nothing were: where two trees of one kind touch, no piece changes sides with who asks first.
  */
 public final class Rootward {
 
@@ -28,6 +28,9 @@ public final class Rootward {
         /** Half the thickness of the wood here, in pixels; 0 where there is none. */
         int wood(BlockPos at);
 
+        /** Whether the wood here was stripped, which may have made it a pixel thinner than it grew. */
+        boolean stripped(BlockPos at);
+
         /** Whether the wood or leaves at both places are of one kind of tree. */
         boolean alike(BlockPos one, BlockPos other);
 
@@ -38,9 +41,11 @@ public final class Rootward {
     /** What was found so far, good for as long as nothing changes. For one thread. */
     public static final class Known {
         private final Map<BlockPos, Way> ways = new HashMap<>();
+        private int gaveUp;
 
         public void clear() {
             ways.clear();
+            gaveUp = 0;
         }
 
         /** The foot that is known for this place, if any. */
@@ -59,8 +64,10 @@ public final class Rootward {
     static final int CROWN = 4;
     /** The most wood looked at before a tree is given up. */
     static final int WOOD = 1024;
-    /** What a step from thick wood to thin counts as: farther than any tree is high, as a tree gets thicker all the way down. */
-    private static final int THINNER = 64;
+    /** How many pieces may be given up before all that was looked at is given up with the next, for what it costs. */
+    static final int PATIENCE = 16;
+    /** Wood as thick as a block. Any trunk may be held at that where there is no room beside it, however thick it is above. */
+    private static final int BLOCK = 8;
 
     /** One place on the way from where the search began; with a foot, the whole of a way to it. */
     private record Step(BlockPos at, int far, BlockPos foot, Step from) { }
@@ -90,8 +97,10 @@ public final class Rootward {
             if (on == null) further(grid, step, seen, open);
             else if (on.foot != null) open.add(new Step(step.at, step.far + on.length, on.foot, step));
         }
-        // a loose piece, or one too big: none of it is looked at again
-        for (final BlockPos at : seen) known.ways.put(at, NONE);
+        // all there is to come to from here has no foot, and none of it is looked at again. One given up says so of itself alone:
+        // what it saw may be nearer to a foot, though no way to one that is short enough leads through it
+        if (open.isEmpty() || ++known.gaveUp > PATIENCE) for (final BlockPos at : seen) known.ways.put(at, NONE);
+        else known.ways.put(wood, NONE);
         return Optional.empty();
     }
 
@@ -101,8 +110,13 @@ public final class Rootward {
             final BlockPos next = step.at.relative(way);
             if (seen.contains(next)) continue;
             final int thick = grid.wood(next);
-            if (thick > 0 && grid.alike(next, step.at)) open.add(new Step(next, step.far + (thick < here ? THINNER : 1), null, step));
+            if (thick > 0 && leads(grid, here, next, thick) && grid.alike(next, step.at)) open.add(new Step(next, step.far + 1, null, step));
         }
+    }
+
+    /** Whether a foot may lie that way: a tree is nowhere thinner than above, but where it was stripped or had no room. */
+    private static boolean leads(final Grid grid, final int here, final BlockPos next, final int thick) {
+        return thick >= Math.min(here, BLOCK) || thick == here - 1 && grid.stripped(next);
     }
 
     /**

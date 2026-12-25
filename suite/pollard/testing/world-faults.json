@@ -669,6 +669,14 @@
       "to": "private static final int LEAVES = 1;"
     },
     {
+      "name": "lean: a stripped foot is no way down",
+      "key": "pollard/every-part-has-its-tree",
+      "row": "pollard-rooted",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "instanceof final BranchBlock wood && wood.isStrippedBranch();",
+      "to": "instanceof final BranchBlock wood && wood.isStrippedBranch() && at == null;"
+    },
+    {
       "name": "lean: any wood is a foot",
       "key": "pollard/every-part-has-its-tree",
       "row": "pollard-rooted",

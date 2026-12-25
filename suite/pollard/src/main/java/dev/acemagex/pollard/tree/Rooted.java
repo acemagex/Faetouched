@@ -137,6 +137,11 @@ public final class Rooted {
         }
 
         @Override
+        public boolean stripped(final BlockPos at) {
+            return state(at).getBlock() instanceof final BranchBlock wood && wood.isStrippedBranch();
+        }
+
+        @Override
         public boolean alike(final BlockPos one, final BlockPos other) {
             final Family family = family(state(one).getBlock());
             return family != null && family == family(state(other).getBlock());

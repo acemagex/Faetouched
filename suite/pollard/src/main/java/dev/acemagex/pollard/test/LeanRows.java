@@ -1,5 +1,6 @@
 package dev.acemagex.pollard.test;
 
+import com.dtteam.dynamictrees.block.branch.BranchBlock;
 import com.dtteam.dynamictrees.block.leaves.DynamicLeavesBlock;
 import com.dtteam.dynamictrees.entity.FallingTreeEntity;
 import com.mojang.logging.LogUtils;
@@ -62,7 +63,7 @@ final class LeanRows {
         return BlockPos.betweenClosed(s.base.offset(-AROUND, 0, -AROUND), s.base.offset(AROUND, HIGH, AROUND));
     }
 
-    /** All wood and every leaf of a grown oak finds its foot, one after the other as each by itself; a twig in the air finds none. */
+    /** All wood and every leaf of a grown oak finds its foot, one after the other as each by itself, and by way of stripped trunk too; wood without soil finds none. */
     private static void rooted(final Scene s) {
         s.grown("oak", Rows.GROWN);
         final Rootward.Known known = new Rootward.Known();
@@ -89,10 +90,24 @@ final class LeanRows {
         s.check(astray.isEmpty(), astray.size() + " answers of " + 2 * (wood + leaves) + " are wrong: " + astray.stream().limit(8).toList());
         s.check(wood + leaves > A_TREE && leaves > 0, "the oak has " + wood + " wood and " + leaves + " leaves");
         LOG.info("[pollard-test] rooted: {} wood and {} leaves in {} us", wood, leaves, took / 1000);
+        // stripped with an axe, trunk as thick as what stands on it is a pixel thinner than that, and still the way down
+        int up = 0;
+        while (thick(s, up) > thick(s, up + 1)) up++;
+        final int was = thick(s, up);
+        final BlockPos bare = s.base.above(up);
+        if (s.level.getBlockState(bare).getBlock() instanceof final BranchBlock trunk) trunk.stripBranch(s.level.getBlockState(bare), s.level, bare, was);
+        s.check(was > 1 && thick(s, up) == was - 1 && thick(s, up + 1) == was, "the trunk " + up + " up was " + was + " thick and is " + s.level.getBlockState(bare) + " now");
+        goesAt(s, "the trunk on stripped wood", bare.above(), up + 1);
         // the same oak without a foot
         s.level.setBlock(s.base.below(), Blocks.STONE.defaultBlockState(), SILENT);
         s.check(place(s, s.base.above(2), new Rootward.Known()).isEmpty(), "wood without soil goes with a tree");
         s.ok();
+    }
+
+    /** Half the thickness of the trunk this high, in pixels; 0 where there is none. */
+    private static int thick(final Scene s, final int up) {
+        final BlockState state = s.level.getBlockState(s.base.above(up));
+        return state.getBlock() instanceof final BranchBlock wood ? wood.getRadius(state) : 0;
     }
 
     /** What hangs on a tree goes with what it hangs on: a vine all the way down with the leaf it hangs from, the rest at its own height. */

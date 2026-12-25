@@ -30,6 +30,7 @@ class RootwardTest {
         /** Leaves of another kind than the first. */
         private final Map<BlockPos, Integer> ofKind = new HashMap<>();
         private final Set<BlockPos> feet = new HashSet<>();
+        private final Set<BlockPos> stripped = new HashSet<>();
         private int asked;
 
         /** A trunk with four limbs at a height, thinner toward their ends, the last three blocks equally thin. */
@@ -51,6 +52,12 @@ class RootwardTest {
             asked++;
             final Log here = logs.get(at);
             return here == null ? 0 : here.thick;
+        }
+
+        @Override
+        public boolean stripped(final BlockPos at) {
+            asked++;
+            return stripped.contains(at);
         }
 
         @Override
@@ -124,6 +131,11 @@ class RootwardTest {
             }
 
             @Override
+            public boolean stripped(final BlockPos at) {
+                return false;
+            }
+
+            @Override
             public boolean alike(final BlockPos one, final BlockPos other) {
                 return true;
             }
@@ -192,7 +204,9 @@ class RootwardTest {
             }
             final Map<BlockPos, Optional<BlockPos>> alone = new HashMap<>();
             for (final BlockPos at : wood.logs.keySet()) alone.put(at, Rootward.fromWood(wood, at, new Rootward.Known()));
-            if (Rootward.fromWood(only(wood, FOOT), other, new Rootward.Known()).isPresent()) touching++;
+            final Wood one = only(wood, FOOT);
+            final Wood two = only(wood, other);
+            if (wood.logs.keySet().stream().anyMatch(at -> List.of(one, two).stream().allMatch(w -> Rootward.fromWood(w, at, new Rootward.Known()).isPresent()))) touching++;
             final List<BlockPos> order = new ArrayList<>(wood.logs.keySet());
             for (int turn = 0; turn < 6; turn++) {
                 Collections.shuffle(order, random);
@@ -203,6 +217,61 @@ class RootwardTest {
         assertTrue(touching > 100, "only " + touching + " pairs touch");
     }
 
+    /** Two trees of a kind whose limbs touch: one of them stripped at the foot, a pixel thinner than what stands on it, keeps all it had. */
+    @Test
+    void aStrippedTreeKeepsItsWood() {
+        final Wood wood = new Wood().tree(1, FOOT, 9).tree(1, OTHER, 9);
+        final Map<BlockPos, Optional<BlockPos>> before = new HashMap<>();
+        for (final BlockPos at : wood.logs.keySet()) before.put(at, Rootward.fromWood(wood, at, new Rootward.Known()));
+        for (final BlockPos at : List.of(FOOT, FOOT.above(5), FOOT.above(7).east())) {
+            wood.logs.computeIfPresent(at, (p, log) -> new Wood.Log(1, log.thick - 1));
+            wood.stripped.add(at);
+        }
+        for (final BlockPos at : wood.logs.keySet()) assertEquals(before.get(at), Rootward.fromWood(wood, at, new Rootward.Known()), at.toShortString());
+        // thinner by more than that is no way down
+        wood.logs.put(FOOT, new Wood.Log(1, 4));
+        assertEquals(Optional.empty(), Rootward.fromWood(wood, FOOT.above(), new Rootward.Known()));
+    }
+
+    /** A trunk thicker than a block stands on wood of one block where something kept it from growing. */
+    @Test
+    void aTrunkHeldAtABlockIsATrunk() {
+        final Wood wood = new Wood();
+        wood.feet.add(FOOT);
+        for (int up = 0; up < 6; up++) wood.logs.put(FOOT.above(up), new Wood.Log(1, up == 0 || up == 3 ? 8 : 14));
+        for (final BlockPos at : wood.logs.keySet()) assertEquals(Optional.of(FOOT), Rootward.fromWood(wood, at, new Rootward.Known()), at.toShortString());
+    }
+
+    /** Wood whose soil is gone stands loose though its twigs touch a neighbour of its kind, and is not looked through again for each piece. */
+    @Test
+    void looseWoodBesideATreeStaysLooseAndCostsLittle() {
+        final Wood wood = new Wood().tree(1, FOOT, 40).tree(1, OTHER, 40);
+        for (int up = 4; up < 40; up += 2) for (final BlockPos foot : List.of(FOOT, OTHER)) {
+            for (final Direction out : Direction.Plane.HORIZONTAL) for (int i = 1; i <= 4; i++) wood.logs.put(foot.above(up).relative(out, i), new Wood.Log(1, i == 1 ? 2 : 1));
+        }
+        wood.feet.remove(OTHER);
+        final Rootward.Known known = new Rootward.Known();
+        for (final BlockPos at : wood.logs.keySet()) Rootward.fromWood(wood, at, known);
+        assertTrue(wood.asked < wood.logs.size() * 20, wood.asked + " looks for " + wood.logs.size() + " pieces");
+        for (int up = 0; up < 40; up++) {
+            assertEquals(Optional.empty(), known.foot(OTHER.above(up)), up + " up");
+            assertEquals(Optional.of(FOOT), known.foot(FOOT.above(up)), up + " up");
+        }
+    }
+
+    /** More loose wood than one search looks through, at a tree's limb: whoever asks first in it, the tree is told of as if it stood alone. */
+    @Test
+    void whatIsGivenUpTakesNoTreeWithIt() {
+        final Wood wood = new Wood().tree(1, FOOT, 9);
+        final Set<BlockPos> tree = Set.copyOf(wood.logs.keySet());
+        for (final BlockPos at : BlockPos.betweenClosed(5, 0, -8, 20, 15, 8)) wood.logs.put(at.immutable(), new Wood.Log(1, 1));
+        final Rootward.Known known = new Rootward.Known();
+        int gaveUp = 0;
+        for (int x = 8; x <= 20 && gaveUp < Rootward.PATIENCE; x++) if (Rootward.fromWood(wood, new BlockPos(x, 7, 0), known).isEmpty()) gaveUp++;
+        assertTrue(gaveUp > 0, "nothing was given up");
+        for (final BlockPos at : tree) assertEquals(Optional.of(FOOT), Rootward.fromWood(wood, at, known), at.toShortString());
+    }
+
     /** The same wood with one foot alone. */
     private static Wood only(final Wood wood, final BlockPos foot) {
         final Wood one = new Wood();
@@ -211,14 +280,15 @@ class RootwardTest {
         return one;
     }
 
-    /** Wood whose soil is gone: the first piece looks at all of it, the others at nothing. */
+    /** Wood whose soil is gone: each piece looks as far as wood that is known, and once all are, at nothing. */
     @Test
     void woodWithoutAFootIsLookedThroughOnce() {
         final Wood wood = new Wood().tree(1, FOOT, 30);
         wood.feet.clear();
         final Rootward.Known known = new Rootward.Known();
-        assertEquals(Optional.empty(), Rootward.fromWood(wood, FOOT, known));
+        for (final BlockPos at : wood.logs.keySet()) assertEquals(Optional.empty(), Rootward.fromWood(wood, at, known));
         final int once = wood.asked;
+        assertTrue(once < wood.logs.size() * 20, once + " looks for " + wood.logs.size() + " pieces");
         for (final BlockPos at : wood.logs.keySet()) assertEquals(Optional.empty(), Rootward.fromWood(wood, at, known));
         assertEquals(once, wood.asked);
     }
