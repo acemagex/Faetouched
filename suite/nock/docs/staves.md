@@ -3,7 +3,7 @@ title: "Nock: Staves, Grades & Pages in EMI"
 summary: "How a survival player comes by every bow and arrow part, how a stave is carved to a rough bow, which grade each step shows and keeps, and the EMI pages."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/nock/src/main/java/dev/acemagex/nock/stave/**
   - suite/nock/src/main/java/dev/acemagex/nock/compat/**
@@ -69,6 +69,7 @@ How true a thing is stands in one of three words. The figure behind the word is 
 | Roughing out | Nothing: a rough bow is a rough bow | The stave's name and components |
 | Tillering | The word, on the item, once the bow holds a full draw. Before that it would tell what the eye is to find | The limbs, in `nock:bow` |
 | Stringing | The word, on the longbow, and beside the bow as it is strung. Of one that was bent too far the stick says only that | All components; the limbs become `nock:shot` |
+| Stringing again | The word stays on the longbow, without its string too | All components, `nock:shot` among them |
 | Fletching | The word, over the table and on the arrow | `crooked` in `nock:made`, a whole number so that sheaves stack |
 
 A bow **bends evenly** from a trueness of 90%, **a little unevenly** from 65%, and unevenly below that (`rules/Grade`). The percentage on a longbow is never rounded up, so it agrees with the word. An arrow flies true, is a little crooked, or is crooked (`rules/Flight`).
@@ -79,7 +80,7 @@ A bow **bends evenly** from a trueness of 90%, **a little unevenly** from 65%, a
 
 ## Pages in EMI
 
-`compat/emi/client/` is loaded by EMI alone. It adds a tab for bow making (carving, tillering, stringing) and one for fletching, each with its workstation. A page shows what goes in, the knife where one is needed, what comes of it in its three grades one after the other, and in a few words what the hands do. A rough bow and a tillered one are one item, and each leads to its own page.
+`compat/emi/client/` is loaded by EMI alone. It adds a tab for bow making (carving, tillering, stringing, and stringing again) and one for fletching, each with its workstation. A page shows what goes in, the knife where one is needed, what comes of it in its three grades one after the other, and in a few words what the hands do. A rough bow and a tillered one are one item, and so are a longbow and one without its string: each leads to its own page.
 
 Everything that may be a part of an arrow has a page of EMI's own information kind, which says what it does as that part. Parts that do the same share a page, so a pack's hundred kinds of planks have one. The figures are the data maps' own.
 

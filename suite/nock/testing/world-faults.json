@@ -667,6 +667,102 @@
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/MadeArrowItem.java",
       "from": "if (!e.plain()) line",
       "to": "if (e.plain()) line"
+    },
+    {
+      "name": "a worn-out longbow is gone",
+      "key": "nock/only-the-string-gives",
+      "row": "nock-string-gives",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "stack.getDamageValue() + amount < stack.getMaxDamage()) return amount;",
+      "to": "amount > 0) return amount;"
+    },
+    {
+      "name": "a creative player's string gives way",
+      "key": "nock/only-the-string-gives",
+      "row": "nock-string-gives",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "if (entity != null && entity.hasInfiniteMaterials() || stack",
+      "to": "if (stack"
+    },
+    {
+      "name": "Unbreaking spares no last string",
+      "key": "nock/only-the-string-gives",
+      "row": "nock-string-gives",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "EnchantmentHelper.processDurabilityChange(level, stack, amount) : amount",
+      "to": "amount : amount"
+    },
+    {
+      "name": "the wear stays when the string is gone",
+      "key": "nock/only-the-string-gives",
+      "row": "nock-string-gives",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "        stack.setDamageValue(0);\n",
+      "to": ""
+    },
+    {
+      "name": "a bow without a string wears on",
+      "key": "nock/only-the-string-gives",
+      "row": "nock-string-gives",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "        if (unstrung(stack)) return 0;\n",
+      "to": ""
+    },
+    {
+      "name": "a skeleton draws a bow without a string",
+      "key": "nock/no-draw-without-a-string",
+      "row": "nock-string-gives",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "return unstrung(stack) ? -1 : super",
+      "to": "return super"
+    },
+    {
+      "name": "a bow without a string keeps the other hand from its turn",
+      "key": "nock/no-draw-without-a-string",
+      "row": "nock-string-gives",
+      "file": "nock/src/main/java/dev/acemagex/nock/item/LongbowItem.java",
+      "from": "return InteractionResultHolder.fail(stack);",
+      "to": "return InteractionResultHolder.consume(stack);"
+    },
+    {
+      "name": "a finished bow is drawn on the stick",
+      "key": "nock/finished-takes-only-a-string",
+      "row": "nock-strings-again",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "taken(player) || wantsString()) return;",
+      "to": "taken(player)) return;"
+    },
+    {
+      "name": "a finished bow is scraped",
+      "key": "nock/finished-takes-only-a-string",
+      "row": "nock-strings-again",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "        if (wantsString()) return;\n",
+      "to": ""
+    },
+    {
+      "name": "a finished bow is given new limbs as it is laid on",
+      "key": "nock/finished-takes-only-a-string",
+      "row": "nock-strings-again",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "        if (!finished()) held = NockItems.with",
+      "to": "        held = NockItems.with"
+    },
+    {
+      "name": "a bow strung again forgets what was put on it",
+      "key": "nock/strung-again-as-it-was",
+      "row": "nock-strings-again",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "bow = LongbowItem.restrung(this.held);",
+      "to": "bow = NockItems.longbow(this.held.get(NockItems.SHOT.get()));"
+    },
+    {
+      "name": "a bow strung again is strained",
+      "key": "nock/strung-again-as-it-was",
+      "row": "nock-strings-again",
+      "file": "nock/src/main/java/dev/acemagex/nock/stick/StickEntity.java",
+      "from": "            word = Word.RESTRUNG;\n",
+      "to": "            bow.set(NockItems.SHOT.get(), bow.get(NockItems.SHOT.get()).strained(Stringing.strain(held, figures())));\n            word = Word.RESTRUNG;\n"
     }
   ]
 }

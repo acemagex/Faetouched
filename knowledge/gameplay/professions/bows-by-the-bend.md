@@ -4,7 +4,7 @@ summary: Short design for bow making read by how the limbs bend: carve the stave
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-24
+updated: 2026-12-25
 depends_on:
   - suite/stint/docs/carving-and-tracing.md
 relates_to:
@@ -46,6 +46,14 @@ Scraping the right places keeps a strong bow. Overshooting one place means bring
 
 Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26 ticks, spread from a quarter to double. The game's bow stays as it is, a plain one-recipe tool.
 
+## When It Is Worn Out
+
+**Settled by the author, 2026-12-25: only the string gives.** The bow keeps its name, its grade and its enchantments, and can be strung again. So the work of making a good bow is never lost to wear.
+
+- **It lasts as many shots as the game's bow,** and Unbreaking and Mending count as they do there. The last shot still flies.
+- **Without a string it can't be drawn,** by a skeleton as little as by a player. Its picture shows the torn string, its name is Unstrung Longbow, and its tooltip says what to do.
+- **It is strung again by the third act** on the tillering stick, with one bowstring. There it is neither drawn nor scraped any more. Bending it too far costs no trueness this time, since its grade is to stay.
+
 ## Arrows: One Act
 
 **Settled by the author, 2026-12-23: the arrow shows what is wrong with it by spinning, without rings.** They judged a clip of the trial, not the game. Issue 55 settles the rest: one stint takes an arrowhead, a wood and feathers and settles all three in the one act, for a batch.
@@ -76,7 +84,7 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 
 - A stave of a felled log. It is crafted from two logs until woodcutting has a whole log to give.
 - A mark of how well the stave was carved. It becomes a rough bow or it is ruined.
-- A way to restring or mend a worn longbow by hand. An anvil joins two, and keeps the first one's shot.
+- A new string before the old one gives way. An anvil joins two longbows, and keeps the first one's shot.
 
 ## Tests Without the Author
 
