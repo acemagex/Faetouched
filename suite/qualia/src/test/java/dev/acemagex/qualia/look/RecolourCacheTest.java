@@ -249,6 +249,39 @@ class RecolourCacheTest {
         assertEquals(Optional.of(RecolourCache.Miss.FULL), f.get("new").miss());
     }
 
+    /** A lookup runs per entity, per frame: a texture there is no room for is sized (its header read) once, not at each. */
+    @Test
+    void aTextureThatDoesNotFitIsSizedOnce() {
+        final Fake f = new Fake();
+        f.sizes.put("held", RecolourCache.MAX_PIXELS);
+        f.cache.frame(1);
+        assertTrue(f.get("held").handle().isPresent());
+        for (int frame = 2; frame < 12; frame++) {
+            f.cache.frame(frame);
+            f.get("held");
+            for (int entity = 0; entity < 5; entity++) assertEquals(Optional.of(RecolourCache.Miss.FULL), f.get("new").miss());
+        }
+        assertEquals(List.of("held", "new"), f.sized, "no header read twice while the cache is full");
+
+        // the same for one that waits on the frame's pixel budget
+        final Fake g = new Fake();
+        g.sizes.put("wide", RecolourCache.FRAME_PIXELS);
+        g.cache.frame(1);
+        assertTrue(g.get("small").handle().isPresent());
+        for (int entity = 0; entity < 5; entity++) assertEquals(Optional.of(RecolourCache.Miss.DEFERRED), g.get("wide").miss());
+        assertEquals(List.of("small", "wide"), g.sized);
+        g.cache.frame(2);
+        assertTrue(g.get("wide").handle().isPresent());
+
+        // a resource reload may bring another picture: sized anew
+        f.cache.releaseAll();
+        f.sizes.put("new", 16);
+        f.cache.frame(12);
+        assertTrue(f.get("new").handle().isPresent());
+        assertEquals(16, f.cache.pixels());
+        assertEquals(List.of("held", "new", "new"), f.sized);
+    }
+
     @Test
     void thePixelCapDropsEnoughOrNothing() {
         final Fake f = new Fake();
