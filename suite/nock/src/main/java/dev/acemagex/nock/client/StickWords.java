@@ -19,7 +19,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 /**
- * The words beside the bows. Each is drawn on the screen, over the place in the world it is about, and not in the world itself: there Heddle's
+ * The words beside the bows and the arrows. Each is drawn on the screen, over the place in the world it is about, and not in the world itself: there Heddle's
  * outline ran across the letters and a shader pack drew them in patches. Client thread only.
  */
 final class StickWords {
@@ -31,12 +31,12 @@ final class StickWords {
     private static final int WHITE = 0xFFFFFFFF;
     private static final int RED = 0xFFFF6A5A;
 
-    private record Said(Word word, Vec3 at) { }
+    private record Said(Component text, boolean warns, Vec3 at) { }
 
     /** How a frame was seen, and how far from the player's eye that was. */
     private record View(Matrix4f onScreen, Vec3 eye, double off) { }
 
-    /** What the bows of this frame say. */
+    /** What the things drawn in this frame say, one word each. */
     private final Map<BlockPos, Said> said = new HashMap<>();
     private View view;
 
@@ -48,10 +48,15 @@ final class StickWords {
             final StickFrame.Place p = StickFrame.part(stick.shownLimbs(time), stick.wordPart(), stick.shownDraw(time));
             x = p.x();
             y = p.y() + 4 * PIXEL;
-        } else if (word != Word.CRACKED) {
+        } else if (!word.ofGrip()) {
             y = -BowShape.hook(stick.shownDraw(time)) - 2 * PIXEL;
         }
-        said.put(stick.getBlockPos(), new Said(word, StickFrame.world(stick.getBlockPos(), stick.facing(), x, y, -3 * PIXEL)));
+        say(stick.getBlockPos(), Component.translatable(word.key()), word.warns, StickFrame.world(stick.getBlockPos(), stick.facing(), x, y, -3 * PIXEL));
+    }
+
+    /** Whatever is drawn at a block in this frame has a word beside it. */
+    void say(final BlockPos of, final Component text, final boolean warns, final Vec3 at) {
+        said.put(of, new Said(text, warns, at));
     }
 
     /** Remembers how this frame was seen. A portal is a view of its own in the same frame: the one nearest the player's eye is their own. */
@@ -81,13 +86,12 @@ final class StickWords {
         if (d.lengthSqr() > NEAR * NEAR) return;
         final Vector4f v = view.onScreen().transform(new Vector4f((float) d.x, (float) d.y, (float) d.z, 1));
         if (v.w <= 0.01F) return;
-        final Component text = Component.translatable(s.word().key());
-        final int wide = font.width(text);
+        final int wide = font.width(s.text());
         final int x = Math.round((v.x / v.w + 1) / 2 * g.guiWidth());
         if (WordPlace.aside(g.guiWidth(), x)) return;
         final int y = Math.round((1 - v.y / v.w) / 2 * g.guiHeight());
         final WordPlace p = WordPlace.of(g.guiWidth(), g.guiHeight(), wide, font.lineHeight, x, y);
         g.fill(p.x() - 3, p.y() - 2, p.x() + wide + 2, p.y() + font.lineHeight, BACKING);
-        g.drawString(font, text, p.x(), p.y(), s.word().warns ? RED : WHITE);
+        g.drawString(font, s.text(), p.x(), p.y(), s.warns() ? RED : WHITE);
     }
 }

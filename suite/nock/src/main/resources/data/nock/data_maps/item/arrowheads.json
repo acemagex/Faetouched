@@ -1,0 +1,16 @@
+{
+  "values": {
+    "minecraft:flint": {
+      "damage": 2,
+      "colour": "#5C5C66"
+    },
+    "minecraft:iron_ingot": {
+      "damage": 2.5,
+      "colour": "#E6E6E6"
+    },
+    "minecraft:gold_ingot": {
+      "damage": 1.75,
+      "colour": "#F2C84B"
+    }
+  }
+}

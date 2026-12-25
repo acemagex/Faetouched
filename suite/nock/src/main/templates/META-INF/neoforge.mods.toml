@@ -26,6 +26,21 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
-versionRange="[0.20,)"
+versionRange="[0.26.1,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="stint"
+type="required"
+versionRange="[0.14,)"
+ordering="AFTER"
+side="BOTH"
+
+# Optional (0.4.0): the pages for carving, tillering, stringing and fletching load only with EMI, on the client.
+[[dependencies.${mod_id}]]
+modId="emi"
+type="optional"
+versionRange="[1.1,)"
+ordering="NONE"
+side="CLIENT"

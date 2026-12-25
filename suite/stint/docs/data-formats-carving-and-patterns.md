@@ -40,6 +40,8 @@ A guide needs `boxes`, `blocks` or both, or a `pattern`, or `workpiece` (`"guide
 
 At resolution 1, a member another way removed (a player mining it) counts as gone but is never a chip: it does not ruin, and it is not the step's. A chip may take at most 20 blocks a second there. Resolution 16 allows 200 chips a second.
 
+**What a chip's break takes along** in the same moment, such as the other half of a door or of a tall plant, counts as chipped too: it leaves the target, and a guide cell among it fails the step. A member that only turned into another block stays. One that falls a tick or more later (sugar cane, sand over a chipped block) isn't covered: the next touch ends the stint as `TARGET_GONE`, so leave such blocks out of `blocks`.
+
 The workpiece's target file finds the block like any blob. A workpiece is one block, and as a `heddle:block_blob` two side by side are one blob too large and refused by `max_size` (one-block pieces as `heddle:block` are a target each); one two blocks tall needs `"max_size": 2`, and the step then takes nothing but the two blocks of one tall piece, or a single one:
 
 <!-- schema: stint_target -->
@@ -79,7 +81,7 @@ The client draws the guide path and the growing stroke. Each sample of the held 
 | `stroke` | none | (0.16.0) `{ "within": 20 }`: the first stroke is the only one, and may take that many ticks of the server, 1 to 1,200, from the press. However it ends, the step passes with the coverage and accuracy so far. A `length` beside it is then the time to begin the stroke |
 | `look` | pale guide, gold stroke | `{ "guide_colour", "stroke_colour", "width", "area" }`: ARGB numbers as above, the ribbons' width in blocks, 0.01 to 0.5, and (0.8.0) whether the holder sees an outline round the faces to trace (default true) |
 
-**Optional (0.16.0).** A trace may be `"optional": true`. It is then open until the next required step is done, and is skipped if it was not drawn by then, a stroke on it included. The steps between two required ones are open together, so the file is refused, with both steps named, when another trace or another of Stint's own steps that take clicks (`set_props`, `recall`, `beat`, `carve`, `chisel`, `hammer`, `live_session`) stands there or is that next step. Two traces with a required step between them are fine; `needs` that exclude each other are no proof, for they are asked only as a step begins. Stint cannot see which clicks another mod's step takes: one beside an optional trace should not use the same button on the same faces. A `finish` runs only along a required line.
+**Optional (0.16.0).** A trace may be `"optional": true`. It is then open until the next required step is done, and is skipped if it was not drawn by then, a stroke on it included. The steps between two required ones are open together, so the file is refused, with both steps named, when another trace or another of Stint's own steps that take clicks (`set_props`, `recall`, `beat`, `carve`, `chisel`, `hammer`, `sound`, `live_session`) stands there or is that next step. Two traces with a required step between them are fine; `needs` that exclude each other are no proof, for they are asked only as a step begins. Stint cannot see which clicks another mod's step takes: one beside an optional trace should not use the same button on the same faces. A `finish` runs only along a required line.
 
 **`stint:points`** writes the paths out in the data:
 

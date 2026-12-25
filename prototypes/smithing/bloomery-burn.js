@@ -1,6 +1,7 @@
 // How a bloomery's burn plays out for several smiths (knowledge/gameplay/professions/bloomery.md).
 //
-//   node prototypes/smithing/bloomery-burn.js                      the page's figures
+//   node prototypes/smithing/bloomery-burn.js                      the page's figures, on charcoal
+//   node prototypes/smithing/bloomery-burn.js drift=60             on a fuel that is not steady
 //   node prototypes/smithing/bloomery-burn.js layers=1 wander=0    the same with some of them changed
 //
 // Degrees, and ticks of 1/20 second. Each smith burns 400 charges, seeded, so two runs print the same.
@@ -9,6 +10,9 @@
 const RULES = {
   steady: 880,  // what the fire comes to alone
   wander: 80,   // how much more or less than that for each layer
+  drift: 10,    // how far the flame drifts up and down on the fuel, at most: charcoal 10, coal 35, any other 60
+  drifts: 40,   // the ticks from one height of that drift to the next
+  short: 20,    // the fire alone stays this much under yellow
   pull: 100,    // what one pull adds
   most: 400,    // the most the pulls add together
   fade: 300,    // the ticks in which two thirds of that is gone
@@ -31,6 +35,10 @@ for (const arg of process.argv.slice(2)) {
   }
   R[key] = Number(value);
 }
+// the fuel lets the flame drift no lower than this: from here up, a key held down drives it white before a layer has formed (Bloomery.low)
+const BEAT = Math.max(1, Math.ceil(R.stroke / 4)) * 4;
+const LEFT = Math.exp(-BEAT / R.fade);
+const LOW = R.white - Math.min(R.most, R.pull * (1 - LEFT ** Math.floor((R.forms - 1) / BEAT)) / (1 - LEFT)) * LEFT + 1;
 const BURNS = 400;
 const LONGEST = 20 * 1200;
 
@@ -46,11 +54,25 @@ function random(seed) {
 function burn(pulls, seed) {
   const rnd = random(seed);
   const draught = Array.from({ length: R.layers + 1 }, () => (rnd() * 2 - 1) * R.wander);
+  const sways = random(seed + 1);
+  const heights = [];
   const o = { ticks: LONGEST, pulls: 0, lost: 0, soonest: Infinity, right: 0, dull: 0, white: 0, danger: 0, purity: 0 };
   let ore = R.layers;
   // `gone`: the layers that have formed or burnt away; `burnt`: how far the iron is into its burning; `told`: when the smith was told
   let extra = 0, formed = 0, gone = 0, idle = 0, burnt = 0, told = -1, last = -R.stroke;
-  const flame = () => R.steady + draught[gone] + extra;
+  // from one chance height to the next, and still while nothing counts
+  const height = n => {
+    while (heights.length <= n) heights.push(sways() * 2 - 1);
+    return heights[n] * R.drift;
+  };
+  const drifted = () => {
+    const counted = o.right + o.dull + o.white, n = Math.floor(counted / R.drifts), part = counted / R.drifts - n;
+    return height(n) * (1 - part) + height(n + 1) * part;
+  };
+  const flame = () => {
+    const draws = R.steady + draught[gone];
+    return Math.min(Math.max(draws + drifted(), Math.min(draws, LOW)), R.from - R.short) + extra;
+  };
   const layerGone = () => {
     ore--;
     gone++;

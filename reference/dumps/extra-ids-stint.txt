@@ -1,2 +1,13 @@
 # Stint 0.14.0: the item a workpiece lifted off half worked is, registered always (suite/stint/docs/carving-and-tracing.md)
 stint:half_worked
+# Stint 0.15.0: the sounds a vein worked by ear answers with, registered always (suite/stint, step/VeinSounds.java)
+stint:vein.ring
+stint:vein.dull
+stint:vein.hollow
+stint:vein.wedge
+stint:vein.strain
+# Stint 0.17.0: a step type and its scene (suite/stint, step/SoundStep.java); held by Stint, not a registry
+stint:sound
+# the pack's own Stint files for the stone vein by ear (issue 51; minecraft/kubejs/data/faetouched/stint); file IDs, not a registry
+faetouched:vein/tin_by_ear
+faetouched:vein/stone_by_ear

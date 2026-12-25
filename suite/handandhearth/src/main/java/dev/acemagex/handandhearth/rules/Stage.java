@@ -2,15 +2,21 @@ package dev.acemagex.handandhearth.rules;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.IntToLongFunction;
 
 /**
  * One stage of a process.
  *
  * @param goes which later stage it enters by itself, once its doses are right or too much
- * @param lift what lifting it gives; the half-worked piece where nothing is said
+ * @param lift  what lifting it gives; the half-worked piece where nothing is said
+ * @param shows as what it is seen whatever its doses; as it stands where nothing is said
  */
-public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map<Fit, Lift<R>> lift) {
+public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map<Fit, Lift<R>> lift, Optional<Fit> shows) {
+
+    public Stage(final String name, final List<Dose> doses, final Map<Fit, String> goes, final Map<Fit, Lift<R>> lift) {
+        this(name, doses, goes, lift, Optional.empty());
+    }
 
     public Stage {
         doses = List.copyOf(doses);
@@ -31,6 +37,16 @@ public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map
 
     public Fit fit(final Work work) {
         return fit(i -> work.dose(doses.get(i).name()));
+    }
+
+    /** Whether there is a right measure to it at all: a stage without one is as it is, never right nor too much. */
+    public boolean measured() {
+        return doses.stream().anyMatch(d -> !d.right().equals(Span.ALL));
+    }
+
+    /** As what it is seen when it stands so. */
+    public Fit shown(final Fit fit) {
+        return shows.orElse(fit);
     }
 
     public Lift<R> lifted(final Fit fit) {
