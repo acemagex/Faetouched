@@ -63,32 +63,19 @@ public final class WoodShare {
             return out;
         }
 
-        /** What is left of it once so many of the things it gives are taken, by kind and no more than there are: the wood they stand for goes, and what is left gives all the others. */
-        public Piece less(final int[] things, final IntUnaryOperator worked, final int least) {
-            final int[] after = after();
-            final int[] left = own.clone();
-            for (int i = 0; i < left.length; i++) {
-                if (things[i] == 0) continue;
-                final int gone = things[i] * least;
-                final int others = worked.applyAsInt(after[i]) / least - things[i];
-                final int upTo = Math.max(after[i] - fewest(v -> worked.applyAsInt(v) >= gone, after[i]), fewest(v -> worked.applyAsInt(v) / least >= others, after[i]));
-                left[i] = Math.max(0, upTo - (after[i] - own[i]));
-            }
-            return new Piece(before, left);
-        }
-
         /**
          * The wood to have Dynamic Trees give for, so that it gives what is this piece's: at times a stick more than its own
          * wood by itself would come to.
          *
          * @param worked what becomes of so many voxels by the tool's luck and the server's settings, which is what is given for
          * @param least  the voxels of the smallest thing given
+         * @param paid   the things of it, by kind, that are given in another shape; none for all of it as wood
          */
-        public int[] asked(final IntUnaryOperator worked, final int least) {
+        public int[] asked(final IntUnaryOperator worked, final int least, final int... paid) {
             final int[] after = after();
             final int[] out = things(worked, least);
             for (int i = 0; i < out.length; i++) {
-                final int things = out[i];
+                final int things = out[i] - (i < paid.length ? paid[i] : 0);
                 out[i] = fewest(v -> worked.applyAsInt(v) / least >= things, after[i]);
             }
             return out;

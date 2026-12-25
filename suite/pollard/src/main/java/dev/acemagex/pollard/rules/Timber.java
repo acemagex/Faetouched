@@ -274,15 +274,20 @@ public final class Timber {
         return new Cut(new Vec3(0, length() / 2.0, 0), Direction.UP, radius(0));
     }
 
-    /** What a stem comes to that is split. */
-    public record Riven(int pieces, WoodShare.Piece rest) {
+    /**
+     * What a stem comes to that is split.
+     *
+     * @param paid what its wood gives less for them, by kind, in the smallest things it gives
+     */
+    public record Riven(int pieces, int[] paid) {
     }
 
     /**
      * Split into pieces of so many blocks, one for each so many pixels of the radius the stem has all along that length, and
-     * paid for with what this wood would have given: where that is whole logs only, a part of one may be another length's.
+     * paid for with what this wood would have given for the same tool: where that is whole logs only, a part of one may be
+     * another length's.
      *
-     * @param worked what so many voxels become by the server's settings before anything is given for them
+     * @param worked what becomes of so many voxels by the tool's luck and the server's settings, which is what is given for
      * @param least  the voxels of the smallest thing its wood gives
      */
     public Riven riven(final int length, final int radius, final IntUnaryOperator worked, final int least) {
@@ -298,7 +303,7 @@ public final class Timber {
                 pieces++;
             }
         }
-        return new Riven(pieces, wood().less(Arrays.stream(taken).map(voxels -> Math.ceilDiv(voxels, least)).toArray(), worked, least));
+        return new Riven(pieces, Arrays.stream(taken).map(voxels -> Math.ceilDiv(voxels, least)).toArray());
     }
 
     private Block thickest(final int up) {

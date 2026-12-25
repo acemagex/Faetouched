@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntUnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -88,10 +90,14 @@ public final class Felling {
         return !state.is(BlockTags.LEAVES) && state.isCollisionShapeFullBlock(level, pos);
     }
 
-    /** What a piece of a tree gives, as Dynamic Trees gives it for this tool: all its pieces, what the whole would have given. */
-    public static List<ItemStack> wood(final ServerLevel level, final Species species, final WoodShare.Piece piece, final ItemStack tool) {
+    /**
+     * What a piece of a tree gives, as Dynamic Trees gives it for this tool: all its pieces, what the whole would have given.
+     *
+     * @param paid the smallest things of it, by kind, that are given in another shape
+     */
+    public static List<ItemStack> wood(final ServerLevel level, final Species species, final WoodShare.Piece piece, final ItemStack tool, final int... paid) {
         final double luck = luck(fortune(level, tool));
-        final int[] asked = piece.asked(voxels -> worked(species, luck, voxels), least(species));
+        final int[] asked = piece.asked(worked(level, species, tool), least(species), paid);
         final NetVolumeNode.Volume volume = new NetVolumeNode.Volume();
         for (int i = 0; i < asked.length; i++) volume.addVolume(asked[i], i);
         volume.multiplyVolume(luck);
@@ -103,16 +109,19 @@ public final class Felling {
         return species.getFamily().getStick(1).isEmpty() ? WoodShare.LOG : WoodShare.STICK;
     }
 
-    /** What Dynamic Trees gives for when a tool with this luck, 1 for none, cuts so many voxels: its own factors come after the luck. */
-    public static int worked(final Species species, final double luck, final int voxels) {
-        final NetVolumeNode.Volume volume = new NetVolumeNode.Volume(voxels);
-        volume.multiplyVolume(luck);
-        species.processVolume(volume);
-        return volume.getRawVolume(0);
+    /** What Dynamic Trees gives for when this tool cuts so many voxels: its own factors come after the tool's luck. */
+    public static IntUnaryOperator worked(final Level level, final Species species, final ItemStack tool) {
+        final double luck = luck(fortune(level, tool));
+        return voxels -> {
+            final NetVolumeNode.Volume volume = new NetVolumeNode.Volume(voxels);
+            volume.multiplyVolume(luck);
+            species.processVolume(volume);
+            return volume.getRawVolume(0);
+        };
     }
 
     /** The level of Fortune a tool cuts wood with. */
-    public static int fortune(final ServerLevel level, final ItemStack tool) {
+    public static int fortune(final Level level, final ItemStack tool) {
         return ItemUtils.getEnchantmentLevel(Enchantments.FORTUNE, tool, level.registryAccess());
     }
 

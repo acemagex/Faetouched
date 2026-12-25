@@ -653,6 +653,14 @@
       "to": "new int[taken.length]"
     },
     {
+      "name": "split: what is left over goes without the axe's Fortune",
+      "key": "pollard/stem-is-split",
+      "row": "pollard-split",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java",
+      "from": "into.stacks(riven.pieces()), at, tool);",
+      "to": "into.stacks(riven.pieces()), at, ItemStack.EMPTY);"
+    },
+    {
       "name": "split: the pieces are not told of as clear wood",
       "key": "pollard/stem-is-split",
       "row": "pollard-split",

@@ -24,6 +24,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -144,7 +145,8 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
     }
 
     private static Optional<Component> thin(final StepContext<Settings, Cutting> ctx, final Timber timber, final int place) {
-        return ctx.settings().split().filter(split -> place == Cuts.ALONG && Logs.riven(timber, split).pieces() == 0).map(split -> Component.translatable("pollard.split.thin"));
+        final ItemStack tool = ctx.player().map(ServerPlayer::getMainHandItem).orElse(ItemStack.EMPTY);
+        return ctx.settings().split().filter(split -> place == Cuts.ALONG && Logs.riven(ctx.level(), timber, split, tool).pieces() == 0).map(split -> Component.translatable("pollard.split.thin"));
     }
 
     /** Whether the cutting hand holds what it must: at the press, and still when the cut is through. */
