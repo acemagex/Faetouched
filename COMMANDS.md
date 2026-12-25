@@ -86,6 +86,8 @@ The author's in-game checks of Heddle's drawing, carving and timed input. They e
 | `/heddle test draw hud [on\|off]` | The HUD row's test bar (off until asked for). | client, test switch: heddle, anyone |
 | `/heddle test draw dark` | Strips that darken the block face you look at, beside a plain tint. | client, test switch: heddle, anyone |
 | `/heddle test draw text` | Words on the block face you look at, on nothing above it, and as labels in the air in front of it. | client, test switch: heddle, anyone |
+| `/heddle test draw front [nine] [usual]` | A small ring of items ahead of you, drawn in front of the world; usual draws it among the blocks, nine is the larger one for the cost. | client, test switch: heddle, anyone |
+| `/heddle test draw front cost` | What scenes in front, and scenes among the blocks, took in the last frames. | client, test switch: heddle, anyone |
 | `/heddle test draw faces [near\|facing\|all]` | Outlines the faces of the blocks like the one you look at; the word picks which edges. | client, test switch: heddle, anyone |
 | `/heddle test draw faces grid [near\|facing\|all]` | The same outline drawn as a grid. | client, test switch: heddle, anyone |
 | `/heddle test draw faces over` | The same outline with a test spike, ribbon and block outline on it, which must lie over its lines. | client, test switch: heddle, anyone |
@@ -318,6 +320,7 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | `/gas debug clear [force]` | Clears the gas test rig recorded in this dimension. | op 2 |
 | `/vein [tin\|deepslate] [<size>]` | Places a test vein directly above you. Example: `/vein deepslate 40` | op 2 |
 | `/vein ear [<size>]` | Places a deepslate tin vein above you, marked for the test sequence worked by ear, with spikes and a pickaxe. Example: `/vein ear` | op 2 |
+| `/vein ear tin [<size>]` | Places a stone tin vein above you, marked for the test sequence worked by ear: one flaw to find by tapping, one blow. Example: `/vein ear tin` | op 2 |
 | `/leshy spawn` | Puts a Leshy eight blocks in front of you, facing you. It hunts any player in survival that it senses (30 blocks, 10 crouching, 5 crouching behind it), within 48 blocks of where it was put. | op 2 |
 | `/leshy come\|stay` | The nearest Leshy within 64 blocks comes to you, sprinting from far, jogging nearer and walking the last of it (in survival it hunts you instead); or is calm: it hunts nobody and strolls, until come or auto. | op 2 |
 | `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |

@@ -18,6 +18,7 @@ import dev.acemagex.heddle.api.client.ClientHover;
 import dev.acemagex.heddle.api.client.ClientPick;
 import dev.acemagex.heddle.api.client.SceneHandle;
 import dev.acemagex.heddle.api.client.SceneListener;
+import dev.acemagex.heddle.api.client.SceneLook;
 import dev.acemagex.heddle.api.client.TextSize;
 import dev.acemagex.heddle.scene.ScenePayloads;
 import dev.acemagex.heddle.scene.TestSceneCommand;
@@ -54,6 +55,9 @@ final class TestDraw {
     private final EffectPlayer effects;
     private final Hooks hooks;
     private final OutlineService outlines;
+    /** 0.27.0: what scenes in front of the world, and among the blocks, took of the last frames. */
+    private final FrameCost inFront;
+    private final FrameCost among;
     /** 0.15.0: the test face outline, or null. */
     private dev.acemagex.heddle.api.client.FaceOutlineHandle facesShown;
     /** 0.18.2: the block outline {@code faces over} lays on top, or null. */
@@ -65,11 +69,13 @@ final class TestDraw {
     private List<Vec3> guide = List.of();
     private long meterStart;
 
-    TestDraw(final SceneService scenes, final EffectPlayer effects, final Hooks hooks, final OutlineService outlines) {
+    TestDraw(final SceneService scenes, final EffectPlayer effects, final Hooks hooks, final OutlineService outlines, final FrameCost inFront, final FrameCost among) {
         this.scenes = scenes;
         this.effects = effects;
         this.hooks = hooks;
         this.outlines = outlines;
+        this.inFront = inFront;
+        this.among = among;
     }
 
     void register(final CommandDispatcher<CommandSourceStack> d) {
@@ -98,6 +104,14 @@ final class TestDraw {
                 .then(Commands.literal("dark").executes(this::dark))
                 // 0.25.0: words on the face, on nothing and in the air
                 .then(Commands.literal("text").executes(this::text))
+                // 0.27.0: a small ring in front of the world, and the same among the blocks beside it
+                .then(Commands.literal("front").executes(c -> front(c, SceneLook.FRONT, false))
+                        .then(Commands.literal("usual").executes(c -> front(c, SceneLook.USUAL, false)))
+                        .then(Commands.literal("nine").executes(c -> front(c, SceneLook.FRONT, true))
+                                .then(Commands.literal("usual").executes(c -> front(c, SceneLook.USUAL, true))))
+                        .then(Commands.literal("cost").executes(c -> ok(c, String.format(Locale.ROOT,
+                                "Scenes took, in the middle one of the last frames: in front %.3f ms (%d frames), among the blocks %.3f ms (%d frames). The processor's part only.",
+                                inFront.middle(), inFront.frames(), among.middle(), among.frames())))))
                 // 0.17.1 (B-200): the HUD row's test bar, off until asked for (testing.md, section 4)
                 .then(Commands.literal("hud")
                         .executes(c -> ok(c, "HUD test bar: " + (TestHudPieces.barShown ? "on" : "off") + "."))
@@ -254,6 +268,23 @@ final class TestDraw {
         scenes.put(LOCAL, scene.withDrawings(all));
         return ok(c, String.format(Locale.ROOT, "A page on the face over a gold line, two see-through lines above it, and in the air a label of %d rows (%.2f by %.2f blocks), one right under it, one right beside it and one behind it."
                 + " /heddle test draw clear takes them away.", size.rows(), size.width(), size.height()));
+    }
+
+    /**
+     * 0.27.0: {@code /heddle test draw front [nine] [usual]}: {@link TestScenes#ring} two and a half blocks ahead, in front of the
+     * world and in full light, or as any scene is drawn. It stays there: put a wall, water or a creature before it.
+     */
+    private int front(final CommandContext<CommandSourceStack> c, final SceneLook look, final boolean nine) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return fail(c, "No world.");
+        clear();
+        inFront.clear();
+        among.clear();
+        final Vec3 way = mc.player.getLookAngle();
+        final float yaw = (float) Math.toDegrees(Math.atan2(-way.x, -way.z));
+        scenes.put(LOCAL, TestScenes.ring(mc.level.dimension(), mc.player.getEyePosition().add(way.scale(2.5)), yaw, nine), look);
+        return ok(c, "A ring of " + (nine ? "nine enchanted swords" : "an enchanted sword, a block and a grey apple, each before a dark sheet and over its price")
+                + (look.front() ? ": nothing in the world covers it, not a wall either." : ", drawn as any scene is.") + " /heddle test draw front cost says what it takes, /heddle test draw clear takes it away.");
     }
 
     /** {@code clicks}: whether the prop takes clicks, so the answer says so ({@code faces over} takes them away). */
