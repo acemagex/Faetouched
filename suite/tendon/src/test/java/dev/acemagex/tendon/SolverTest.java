@@ -66,6 +66,15 @@ class SolverTest {
     }
 
     @Test
+    void aLimbOfAShortAndALongBoneThatHardlyFoldsIsSolvedToo() {
+        // hung straight, it is longer than a limb may be drawn, and folded all it may it still is
+        final Pose p = new Pose(new Pose.Joint(-1, new Vector3d(0, 64, 0)), new Pose.Joint(0, new Vector3d(0, 60, 0)), new Pose.Joint(1, new Vector3d(0, 0, 0)));
+        p.place();
+        TwoBone.solve(p, new TwoBone.Limb(0, 1, 2, new Vector3d(), false, Math.toRadians(10), true), new Vector3d(0, 1, 0.2), new Quaterniond());
+        assertEquals(4 * 0.999, p.pivot(0, new Vector3d()).distance(p.pivot(2, new Vector3d())), 1e-9);
+    }
+
+    @Test
     void anArmAskedToStayStays() {
         final Random r = new Random(163);
         int seen = 0;

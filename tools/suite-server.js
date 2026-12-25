@@ -5,8 +5,10 @@
 //
 //   node tools/suite-server.js
 //   node tools/suite-server.js --faults <mod> [--only <name prefix>] [--part <n>/<of>]
+//   node tools/suite-server.js --rows <mod>
 //
 // The second is one mod's planted faults (tools/suite.js world-faults): each must fail its own row on a bare server.
+// The third is only the rows those faults use, on the code as it is: each must pass.
 //
 // Its servers run as one series (tools/headless-test.js series), so they queue once and not some twenty times.
 // It accepts no licence: a server starts only where someone has accepted Minecraft's already. On GitHub's machines
@@ -113,11 +115,12 @@ function main() {
   const [flag, mod, ...rest] = process.argv.slice(2);
   if (flag !== undefined) {
     const own = SUITE_MODS.find((m) => m.id === mod);
-    if (flag !== '--faults' || !own) throw new Error('usage: node tools/suite-server.js [--faults <mod> [--only <name prefix>] [--part <n>/<of>]]');
+    if (!['--faults', '--rows'].includes(flag) || !own || (flag === '--rows' && rest.length)) throw new Error('usage: node tools/suite-server.js [--faults <mod> [--only <name prefix>] [--part <n>/<of>] | --rows <mod>]');
     outside(withRequirements(own, SUITE_MODS), () => node([path.join(__dirname, 'suite.js'), 'gradle', 'compileJava']));
-    const part = rest.indexOf('--part');
-    if (mod === 'anneal' && (part < 0 || rest[part + 1].startsWith('1/'))) annealRows(node, SUITE_MODS);
-    return node([path.join(__dirname, 'suite.js'), 'world-faults', '--mod', mod, '--bare', ...rest]);
+    // On this trial branch only, twice: the rows run whole, and --only "part 3/8" takes one part of the faults on one machine.
+    if (flag === '--rows' && mod === 'anneal') return annealRows(node, SUITE_MODS);
+    const one = rest[0] === '--only' && /^part (\d+\/\d+)$/.exec(rest[1]);
+    return node([path.join(__dirname, 'suite.js'), 'world-faults', '--mod', mod, '--bare', ...(flag === '--rows' ? [flag] : one ? ['--part', one[1]] : rest)]);
   }
   node([path.join(__dirname, 'suite.js'), 'check']);
   console.log('suite-server: the jars keep the rules');
