@@ -3,7 +3,7 @@ title: "Lessons: Server Rows, Planted Faults & Test Clients"
 summary: "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/*/testing/**
   - suite/*/src/test/**
@@ -30,9 +30,12 @@ Loaded automatically when working on a suite mod's tests. Builds, the slot queue
 - **A planted fault that only an optional mod can show never bites:** `suite.js world-faults` runs a mod with what it requires and nothing else, and a row that skips a check when that mod is missing says ok. One of Anneal's faults changed the Temper a finished blade carries, which Qualia alone stores, and all 30 rows passed. Prove such a rule with a unit test that reads the shipped file, and plant the fault in `tools/<mod>-mutants.js`. (2026-12-24)
 - **Give fault jars dates of their own from this week:** Windows deletes files from the temporary folder when their date is more than 7 days old, even if they were made today. Jars dated three weeks back, so that no two looked alike to the server slots, were gone the same evening (76 of 87, as `SilentCleanup` and `StorageSense` ran), and the runs ended with "undefined is not a .jar". Files unpacked with their old dates are at risk too. (2026-12-23)
 - **A new key of a data file needs three entries, and `verify.js` looks at none:** the `world` list of `schemas/kinds.json`, a row that watches it and a planted fault. Anneal's `fuel` lacked the first and only GitHub's `suite.js check` said so, minutes on. That check needs every jar built; its static half takes a second: `node -e "const w=require('./tools/suite-world.js'),s=require('./tools/suite.js');console.log(w.worldProblems('suite',s.SUITE_IDS,'minecraft/kubejs/server_scripts/test_world/tests'))"`. (2026-12-24)
+- **A mod's test commands exist only under Heddle's test switch:** three bare runs of Pollard's rows, copied from a pull request's list, ended at row 1 with "Incorrect argument for command", because `--jvm-prop heddle.test=true` was missing. `node tools/suite-rows.js <mod> --with <other mod>` passes it by itself. (2026-12-25)
+- **A control must fail for its own reason:** one of those three runs was the control and "failed as it should", at row 1 like the others. Read which row failed and what it says before counting it. (2026-12-25)
 
 ## Test Clients
 
 - **Aim a scripted click at the face you mean:** a click meant for the top of Anneal's trough met its side, and every later step showed nothing. (2026-12-23)
+- **Work by hand is tried in survival, with the feet on the ground:** Heddle refuses an activity in creative ("That works in survival only"), and a player set down with the feet in the ground is pushed away by the game, so the pictures of Pollard's first hands run showed no trunk. Put the eye 1.62 blocks above the ground. (2026-12-25)
 - **Hide a test client's window from the thread that owns it:** `enqueueWork` in `FMLConstructModEvent` runs on a loading thread, and `glfwHideWindow` there hung the full pack's start for good, because the window's own thread was waiting for the loading. The first client tick is safe, and so is a mixin at the end of the constructor of `Window`. (2026-12-23)
 - **Code pushed without a local compile fails late, on small things:** GitHub is the first to compile it, minutes on, and a run of broken rules started on that commit fails with it. Three of Anneal's pushes did: a missing import, a missing static import, and a record with a part named `wait` (Java also refuses `clone`, `finalize`, `getClass`, `hashCode`, `notify`, `notifyAll` and `toString`). Compare a changed file's names with its imports before the push, and start a mutant run only once the build is green. (2026-12-24)
