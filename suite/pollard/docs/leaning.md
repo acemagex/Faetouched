@@ -42,7 +42,7 @@ Every Dynamic Trees tree is drawn leaning by [its lean](tree-and-fall.md#the-lea
 
 ## Which Tree a Block Belongs To
 
-`tree/Rooted` finds the foot of a block's tree. From leaves it goes to the wood beside them, by the distance Dynamic Trees keeps in each leaf block, and keeps to its own kind of tree. From wood it takes the shortest way to a foot that does not go from thick wood to thin. Where two trees of one kind touch, a piece goes with the nearer foot, whatever was drawn first. One search looks at 1,024 pieces at most; wood whose soil is gone is searched once and stands upright.
+`tree/Rooted` finds the foot of a block's tree. From leaves it goes to the wood beside them, by the distance Dynamic Trees keeps in each leaf block, and keeps to its own kind of tree. A leaf that has lost those it hung on goes with the nearest wood within 4 blocks. From wood it takes the shortest way to a foot that does not go from thick wood to thin. Where two trees of one kind touch, a piece goes with the nearer foot, whatever was drawn first. One search looks at 1,024 pieces at most; wood whose soil is gone is searched once and stands upright.
 
 | Block | Goes with |
 |---|---|

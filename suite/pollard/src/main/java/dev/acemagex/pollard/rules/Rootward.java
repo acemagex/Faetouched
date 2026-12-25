@@ -55,6 +55,8 @@ public final class Rootward {
     private static final Way NONE = new Way(null, 0);
     /** The most leaves on the way to the wood. */
     private static final int LEAVES = 8;
+    /** How far from wood a leaf stands at most: Dynamic Trees lays them up to three blocks round a twig, and they grow on by one. */
+    static final int CROWN = 4;
     /** The most wood looked at before a tree is given up. */
     static final int WOOD = 1024;
     /** What a step from thick wood to thin counts as: farther than any tree is high, as a tree gets thicker all the way down. */
@@ -105,7 +107,8 @@ public final class Rootward {
 
     /**
      * The foot of the tree these leaves are on. From each leaf there is one way on, to wood beside it or to leaves nearer to
-     * wood: of its own kind if there are any, else of any.
+     * wood: of its own kind if there are any, else of any. Leaves may have lost those they hung on, as Dynamic Trees thins a crown
+     * and lets what is left over go later. They go with the nearest wood round about.
      */
     public static Optional<BlockPos> fromLeaves(final Grid grid, final BlockPos leaves, final Known known) {
         final List<BlockPos> way = new ArrayList<>();
@@ -123,6 +126,7 @@ public final class Rootward {
                 wood = woodBeside(grid, at, any == 0);
                 if (wood == null) next = nearer(grid, at, any == 0);
             }
+            if (wood == null && next == null) wood = woodNear(grid, at);
             if (wood != null) found = fromWood(grid, wood, known).map(foot -> new Way(foot, 0)).orElse(NONE);
             at = next;
         }
@@ -143,6 +147,17 @@ public final class Rootward {
             }
         }
         return best;
+    }
+
+    /** The nearest wood in a crown's reach, of the leaves' own kind if there is any; null where there is none. */
+    private static BlockPos woodNear(final Grid grid, final BlockPos at) {
+        BlockPos other = null;
+        for (final BlockPos near : BlockPos.withinManhattan(at, CROWN, CROWN, CROWN)) {
+            if (grid.wood(near) == 0) continue;
+            if (grid.alike(near, at)) return near.immutable();
+            if (other == null) other = near.immutable();
+        }
+        return other;
     }
 
     /** The leaves beside these that are the nearest to wood, and nearer than these; null where there are none. */

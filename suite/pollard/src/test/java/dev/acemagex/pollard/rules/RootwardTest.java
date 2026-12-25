@@ -238,4 +238,23 @@ class RootwardTest {
         wood.ofKind.put(beside, 3);
         assertEquals(Optional.of(OTHER), Rootward.fromLeaves(wood, beside, new Rootward.Known()));
     }
+
+    /** Dynamic Trees thins a crown from within, and what is left over stands on for a while: it goes with the nearest wood of its own kind. */
+    @Test
+    void aLeafThatLostWhatItHungOnGoesWithTheWoodNearby() {
+        final Wood wood = new Wood().tree(1, FOOT, 7).tree(2, OTHER, 7);
+        final BlockPos left = new BlockPos(1, 8, 1);
+        wood.leaves.put(left, 1);
+        assertEquals(Optional.of(FOOT), Rootward.fromLeaves(wood, left, new Rootward.Known()));
+        final BlockPos by = OTHER.offset(1, 8, 1);
+        wood.leaves.put(by, 1);
+        wood.ofKind.put(by, 2);
+        assertEquals(Optional.of(OTHER), Rootward.fromLeaves(wood, by, new Rootward.Known()));
+        // a leaf of the first kind near the second tree alone goes with that; one beyond a crown's reach with none
+        wood.ofKind.remove(by);
+        assertEquals(Optional.of(OTHER), Rootward.fromLeaves(wood, by, new Rootward.Known()));
+        final BlockPos far = new BlockPos(0, 7 + Rootward.CROWN, 0);
+        wood.leaves.put(far, 1);
+        assertEquals(Optional.empty(), Rootward.fromLeaves(wood, far, new Rootward.Known()));
+    }
 }

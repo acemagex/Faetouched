@@ -7,6 +7,7 @@ import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.Rootward;
 import dev.acemagex.pollard.tree.Rooted;
 import dev.acemagex.pollard.tree.Trunk;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -68,6 +69,7 @@ final class LeanRows {
         int wood = 0;
         int leaves = 0;
         long took = 0;
+        final List<String> astray = new ArrayList<>();
         for (final BlockPos p : about(s)) {
             final BlockState state = s.level.getBlockState(p);
             final boolean leaf = state.getBlock() instanceof DynamicLeavesBlock;
@@ -77,11 +79,14 @@ final class LeanRows {
             final Optional<Rooted.Place> place = Rooted.of(s.level, at, state, known);
             took += System.nanoTime() - began;
             final double up = at.getY() - s.base.getY() + (leaf ? HALF : 0);
-            s.check(place.equals(Optional.of(new Rooted.Place(s.base, up))), state + " at " + at.subtract(s.base).toShortString() + " from the foot goes with " + place);
-            goesAt(s, "alone, " + state, at, up);
+            final Optional<Rooted.Place> right = Optional.of(new Rooted.Place(s.base, up));
+            if (!place.equals(right)) astray.add(state + " at " + at.subtract(s.base).toShortString() + " from the foot goes with " + place);
+            final Optional<Rooted.Place> alone = place(s, at, new Rootward.Known());
+            if (!alone.equals(right)) astray.add("alone, " + state + " at " + at.subtract(s.base).toShortString() + " goes with " + alone);
             if (leaf) leaves++;
             else wood++;
         }
+        s.check(astray.isEmpty(), astray.size() + " answers of " + 2 * (wood + leaves) + " are wrong: " + astray.stream().limit(8).toList());
         s.check(wood + leaves > A_TREE && leaves > 0, "the oak has " + wood + " wood and " + leaves + " leaves");
         LOG.info("[pollard-test] rooted: {} wood and {} leaves in {} us", wood, leaves, took / 1000);
         // the same oak without a foot
