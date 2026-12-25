@@ -704,7 +704,7 @@ public final class CarveRows {
     }
 
     /**
-     * {@code carve-wet} (0.16.1): a waterlogged block of the target chipped away leaves its water, and no longer belongs to
+     * {@code carve-wet} (0.16.2): a waterlogged block of the target chipped away leaves its water, and no longer belongs to
      * the target: the stint goes on, touched again at once and still two ticks later, once the broken block was looked at.
      * The water goes before it can run (it moves after five ticks).
      */

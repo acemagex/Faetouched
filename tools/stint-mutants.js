@@ -650,6 +650,11 @@ const MUTANTS = [
     from: 'd.id().equals(along) && !d.optional()', to: 'd.id().equals(along)', expect: 'OptionalTraceTest' },
   { name: '0.14.0 lift: a cut that spreads stays behind', file: JAVA + 'step/ChiselStep.java',
     from: "s.at().add(by.getX(), by.getY(), by.getZ())", to: "s.at()", expect: 'ChiselTest' },
+  // 0.16.1: what a player holds after a change of dimension
+  { name: 'crossing: a record still watched is forgotten', file: JAVA + 'net/Recount.java',
+    from: 'gone.removeAll(watched.keySet());', to: '', expect: 'RecountTest' },
+  { name: 'crossing: a record held before is sent again', file: JAVA + 'net/Recount.java',
+    from: 'fresh.removeAll(before.keySet());', to: '', expect: 'RecountTest' },
 ];
 
 const USAGE = `usage: node tools/stint-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
