@@ -11,6 +11,7 @@
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
     { "id": "haftandhelm", "name": "Haft and Helm test switch", "how": "`-Dhaftandhelm.test=true` (Java argument only).", "gates": "`/haftandhelm test ...`, the seven test tools and the test bench" },
     { "id": "effluvia", "name": "Effluvia test switch", "how": "`-Deffluvia.test=true` (Java argument only).", "gates": "`/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests" },
+    { "id": "cotter", "name": "Cotter test switch", "how": "`-Dcotter.test=true` (Java argument only).", "gates": "`/cotter test row` and its test data, in which milk is a gas" },
     { "id": "instinct", "name": "Instinct test switch", "how": "`-Dinstinct.test=true` (Java argument only).", "gates": "`/instinct test ...` and the minds of its three test creatures (husk, cow, villager)" },
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
   ],
@@ -438,7 +439,7 @@
         { "cmd": "/handandhearth test row <name>", "does": "Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, time with nobody there, and what hands and machines do at a stack, a surface, a vessel and a site.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/nock test stand <part> <pixels>", "does": "Puts one part (head, wood or feathers) of the arrow you are making that far off and the others true, for pictures and tests.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/pollard test row <name>", "does": "Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
-        { "cmd": "/cotter test row <name>", "does": "Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/cotter test row <name>", "does": "Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly.", "side": "server", "op": 2, "use": "harness", "switch": "cotter" },
         { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test row <name>", "does": "Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
