@@ -76,6 +76,8 @@ A pull request that changes behaviour also updates a page that describes it. `to
 - **Never counted:** lesson files, patterns as wide as `tools/**`, and a page where only the `updated:` date changed. **Never asked about:** tests, generated files, art, and edits to white space or comments only.
 - **No page needs it?** Put this line in the pull request's description; editing it runs the check again: `Docs: none needed, because <reason>`
 
+**A pull request on top of another one:** locally the check compares with `main`, on GitHub with the branch below, so it can pass here and fail there (acemagex/Faetouched#259). Ask it as GitHub does: `node tools/check-docs-follow.js --base <the branch below>`.
+
 The check is not required by branch protection, but the merge tool below honours it. Test: `node tools/test-check-docs-follow.js`.
 
 ## Merging Several Pull Requests

@@ -144,7 +144,12 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int pu
 
     /** A line at the trough, and after it the danger the piece is in, where there is one. The cracks come first: there a crack can take it, burning cannot. */
     public Component withDanger(final MutableComponent line) {
-        crackWord().or(this::burnWord).ifPresent(word -> line.append(". ").append(word));
+        return withDanger(line, false);
+    }
+
+    /** The same in fewer words where {@code brief}: after a line that says why a stroke was cut short, or the whole would be wider than the window. */
+    public Component withDanger(final MutableComponent line, final boolean brief) {
+        crackWord().or(() -> burnWord(brief)).ifPresent(word -> line.append(". ").append(word));
         return line;
     }
 
@@ -166,10 +171,14 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int pu
 
     /** The danger of burning in a few words: it goes after a line about something else. */
     public Optional<Component> burnWord() {
+        return burnWord(false);
+    }
+
+    private Optional<Component> burnWord(final boolean brief) {
         final boolean burns = band().burns();
         final boolean spent = now.spent(work.shaping());
         if (!burningAway() || !burns && !spent) return Optional.empty();
-        final String key = !spent ? "anneal.danger.burning.short" : burns ? "anneal.danger.doomed.short" : "anneal.danger.spent.short";
+        final String key = !spent ? "anneal.danger.burning.short" : brief ? "anneal.danger.spent.cut" : burns ? "anneal.danger.doomed.short" : "anneal.danger.spent.short";
         return Optional.of(Component.translatable(key).withStyle(ChatFormatting.RED));
     }
 
