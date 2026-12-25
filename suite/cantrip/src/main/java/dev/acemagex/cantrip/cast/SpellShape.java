@@ -1,5 +1,6 @@
 package dev.acemagex.cantrip.cast;
 
+import dev.acemagex.cantrip.CantripConfig;
 import dev.acemagex.cantrip.engine.ResolvedSpell;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.piece.Builtins;
@@ -31,6 +32,11 @@ public record SpellShape(Kind kind, float range, float radius, float width, floa
     /** How far from its caster a summon can be put. */
     public static final float SUMMON_RANGE = 8;
 
+    /** No hand is told of more bolts than the engine lets fly. */
+    public SpellShape {
+        if (kind == Kind.BOLT) count = Math.min(count, CantripConfig.current().boltCap());
+    }
+
     public static SpellShape of(final ResolvedSpell s) {
         return switch (s.cast().read()) {
             case Builtins.BoltSettings b -> new SpellShape(Kind.BOLT, stat(b.range(), s, StatDef.RANGE, 32), 0, 0, stat(b.speed(), s, StatDef.SPEED, 1.5),
@@ -39,13 +45,13 @@ public record SpellShape(Kind kind, float range, float radius, float width, floa
             case Builtins.BurstSettings b -> new SpellShape(Kind.BURST, stat(b.range(), s, StatDef.RANGE, 0), stat(b.radius(), s, StatDef.RADIUS, 2), 0, 0, 1, 0, b.needsSurface());
             case Builtins.ZoneSettings z -> new SpellShape(Kind.ZONE, stat(z.range(), s, StatDef.RANGE, 16), stat(z.radius(), s, StatDef.RADIUS, 2), 0, 0, 1, 0, true);
             case Builtins.SummonSettings x -> new SpellShape(Kind.SUMMON, SUMMON_RANGE, 0, 0, 0, Math.max(1, s.whole(StatDef.NUM_SUMMONS, 1)), 0, true);
-            case Builtins.BlinkSettings b -> new SpellShape(Kind.BLINK, stat(b.range(), s, StatDef.RANGE, 8), 0, 0, 0, 1, 0, true);
+            case Builtins.BlinkSettings b -> new SpellShape(Kind.BLINK, Math.min(Builtins.MOST_BLINK, stat(b.range(), s, StatDef.RANGE, 12)), 0, 0, 0, 1, 0, true);
             default -> new SpellShape(Kind.OTHER, 0, 0, 0, 0, 1, 0, false);
         };
     }
 
     private static float stat(final OptionalDouble written, final ResolvedSpell s, final ResourceLocation stat, final double otherwise) {
-        return (float) (written.isPresent() ? written.getAsDouble() : s.stat(stat).orElse(otherwise));
+        return (float) (written.isPresent() ? written.getAsDouble() : Builtins.upTo(stat, s.stat(stat).orElse(otherwise)));
     }
 
     public static final StreamCodec<ByteBuf, SpellShape> STREAM_CODEC = StreamCodec.of((b, s) -> {
