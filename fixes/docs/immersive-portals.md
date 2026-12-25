@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Immersive Portals"
 summary: "Seven fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and for mods that listen for a crossing."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/immersiveportals/**
@@ -75,7 +75,8 @@ Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodi
 ## What Stays Broken
 
 - **A portal cannot show another save or another server.** Both sides must be dimensions of the world the player is in.
-- **`Chunk loading failure` in the log** is a false alarm. Immersive Portals asks a chunk whether it is ticking, and C2ME answers "not loaded" until it starts that last step, though the chunk itself is there (a real load error is thrown elsewhere). In three flights over new land it came 437, 571 and 746 times: every chunk named had already loaded, and at the end of the last two runs all of those in view were loaded and all near the player ticking. None appear without C2ME.
+- **`Chunk loading failure` in the log** is a false alarm. Immersive Portals asks a chunk whether it is ticking, and C2ME answers "not loaded" until it starts that last step, though the chunk itself is there (a real load error is thrown elsewhere). In three flights over new land it came 437, 571 and 746 times: every chunk named had already loaded, and at the end of the last two runs all of those in view were loaded and all near the player ticking. Without C2ME it comes now and then as a world is entered (three times in each of two runs): the game too answers "not loaded" until it begins that step, as the mod's own source notes.
+- **One `OpenGL Error1282` as a shader pack is switched on** is an old error found late. The welcome screen that the mod shows once per install asks for `immersive_portals:icon.png`, which its jar holds in the wrong place; Iris then binds a texture that isn't there (`<texture> is not a valid texture name`). OpenGL keeps an error until somebody asks, and the first to ask is the mod's own check before it draws portals under Iris. Read from the code and the logs of two runs, not tried without the screen.
 - **Shader packs draw a whole extra view per portal.** Immersive Portals warns that Complementary may break; the views tested draw correctly.
 - **A contraption or minecart halfway through a portal** may be drawn whole on both sides: Flywheel does not cut at the portal's plane. From source, not observed. Immersive Portals CE falls back to ordinary renderers there.
 

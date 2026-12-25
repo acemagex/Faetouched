@@ -8549,13 +8549,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.22.0",
+        "version":  "1.26.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.22.0.jar",
+        "file":  "faetouched_fixes-1.26.0.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -17207,6 +17207,61 @@
                          "source_url":  "https://github.com/Schauweg/Smooth-Swapping",
                          "wiki_url":  null
                      }
+    },
+    {
+        "name":  "Snag",
+        "mod_ids":  [
+                        "snag"
+                    ],
+        "version":  "0.1.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "snag-0.1.0.jar",
+        "description":  "Notices every hitch while you play and says in plain words what the game was doing, and which mod, when the evidence shows it.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
     },
     {
         "name":  "Sodium",
