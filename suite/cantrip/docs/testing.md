@@ -18,7 +18,7 @@ Cantrip's pure rules engine, enemy break system, playable casting core, and LDLi
 
 ## 1. Plain JUnit & Balance Oracle Suite (`src/test/java`)
 
-Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`. Twenty-one test classes verify:
+Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`. Its test classes verify:
 
 - **Data loaders & forms:** `DataReaderTest`, `EnemyDataTest`, `FormsTest`, `CodexTest` (all 21 data kinds, transitive refusal on broken references).
 - **What a pack writes & what a player reads:** `MakeSettingsTest` (the settings of the five making outcomes), `LangTest` (every text the code asks for is in `en_us.json`).
@@ -40,4 +40,4 @@ Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`
 
 ## 4. Built-In Test Slice Switch
 
-Passing `-Dcantrip.test=true` loads Cantrip's built-in placeholder datapack (`data/cantrip_test/`) containing spells `S1`–`S8`, glyphs `L1`–`L6`, frames `F1`–`F2`, woods `W1`–`W2`, enchantments `N1`–`N3`, curios, and test enemies `E1`–`E4`. Without the switch, Cantrip loads only pack-supplied data.
+Passing `-Dcantrip.test=true` loads Cantrip's built-in placeholder datapack (`data/cantrip_test/`) containing spells `S1`–`S8`, glyphs `L1`–`L6`, frames `F1`–`F2`, woods `W1`–`W2`, enchantments `N1`–`N3`, curios, and test enemies `E1`–`E4`. A second one, `cantrip_rows/`, holds what only the server's rows need. Without the switch, Cantrip loads only pack-supplied data.
