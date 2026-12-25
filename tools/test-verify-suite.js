@@ -7,7 +7,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 
 const { checkDocs } = require('./check-docs');
 const { generateAll, run: runGen, shortSummary } = require('./gen-docs-index');
@@ -113,6 +113,36 @@ async function runTests() {
       const cat = fs.readFileSync(path.join(d, 'knowledge/generated/mod-catalog.md'), 'utf8');
       assert(cat.includes('[Create](../technical/mods/core-and-tooling/create.md)'));
       assert(cat.includes('OldMod'));
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  await test('llms.txt: branches that change different pages merge by themselves, to what the generator writes', () => {
+    const page = (d, rel, summary) => write(d, rel, `---\ntitle: ${rel}\nsummary: ${summary}\nkind: spec\nstatus: active\nupdated: 2026-12-20\n---\n# Page\n`);
+    // The two mods' lines stand next to each other, and so do the two old pages'; each side also adds a page of its own.
+    const one = (d) => { page(d, 'suite/loom/docs/index.md', 'Loom (0.2.0).'); page(d, 'knowledge/world/bogs.md', 'Wet bogs.'); page(d, 'knowledge/world/ants.md', 'New: ants.'); };
+    const two = (d) => { page(d, 'suite/mill/docs/index.md', 'Mill (0.3.0).'); page(d, 'knowledge/world/caves.md', 'Deep caves.'); page(d, 'knowledge/guides/dyes.md', 'New: dyes.'); };
+    const made = (...changes) => {
+      const d = mkTmp();
+      try {
+        write(d, 'AGENTS.md', '# Agents\n');
+        write(d, 'reference/modlist.csv', '"name","mod_ids","version","source","enabled"\n');
+        for (const m of ['loom', 'mill']) page(d, `suite/${m}/docs/index.md`, `${m} (0.1.0).`);
+        for (const p of ['bogs', 'caves']) page(d, `knowledge/world/${p}.md`, `${p}.`);
+        changes.forEach((c) => c(d));
+        runGen(d, 'write');
+        return fs.readFileSync(path.join(d, 'llms.txt'), 'utf8');
+      } finally {
+        fs.rmSync(d, { recursive: true, force: true });
+      }
+    };
+    const d = mkTmp();
+    try {
+      const files = [made(one), made(), made(two)].map((text, i) => { write(d, `${i}.txt`, text); return path.join(d, `${i}.txt`); });
+      const r = spawnSync('git', ['merge-file', '-p', ...files], { encoding: 'utf8' });
+      assert.strictEqual(r.status, 0, `conflicts:\n${r.stdout || r.error}`);
+      assert.strictEqual(r.stdout, made(one, two));
     } finally {
       fs.rmSync(d, { recursive: true, force: true });
     }
