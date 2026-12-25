@@ -1,0 +1,117 @@
+# Immersive Portals: machines beside a lit portal and beyond it, seen from both sides, with the helpers in every state. About 7 minutes.
+# Written by make-switch.js: change it there.
+open base
+waitworld
+fly on
+cmd tp @s 1600.5 201 0.5
+settle 60
+cmd fill 1590 200 -10 1610 200 10 minecraft:stone
+cmd fill 1590 201 -10 1610 208 10 minecraft:air
+cmd fill 1599 201 5 1602 205 5 minecraft:obsidian
+cmd fill 1600 202 5 1601 204 5 minecraft:air
+cmd execute in minecraft:overworld run setblock 1594 202 3 create:creative_motor[facing=east]{ScrollValue:64}
+cmd execute in minecraft:overworld run setblock 1595 202 3 create:shaft[axis=x]
+cmd execute in minecraft:overworld run setblock 1596 202 3 create:shaft[axis=x]
+cmd execute in minecraft:overworld run setblock 1597 202 3 create:mechanical_press[facing=east]
+cmd execute in minecraft:overworld run setblock 1598 202 3 create:mechanical_press[facing=east]
+cmd execute in minecraft:overworld run setblock 1594 202 8 create:creative_motor[facing=east]{ScrollValue:64}
+cmd execute in minecraft:overworld run setblock 1595 202 8 create:shaft[axis=x]
+cmd execute in minecraft:overworld run setblock 1596 202 8 create:shaft[axis=x]
+cmd execute in minecraft:overworld run setblock 1597 202 8 create:mechanical_press[facing=east]
+cmd execute in minecraft:overworld run setblock 1598 202 8 create:mechanical_press[facing=east]
+cmd tp @s 1601.0 202 0.5
+look 0 5
+fly off
+sleep 10
+shot before
+cmd setblock 1600 202 5 minecraft:fire
+sleep 30
+state lit
+shot lit
+client flywheel_helpers flywheel
+measure view-flywheel 10
+client flywheel_helpers higher
+measure view-higher 10
+client flywheel_helpers none
+measure view-none 10
+client flywheel_helpers none
+measure view-none 10
+client flywheel_helpers higher
+measure view-higher 10
+client flywheel_helpers flywheel
+measure view-flywheel 10
+client flywheel_helpers higher
+measure view-higher 10
+client flywheel_helpers none
+measure view-none 10
+client flywheel_helpers flywheel
+measure view-flywheel 10
+client flywheel_helpers flywheel
+measure view-flywheel 10
+client flywheel_helpers none
+measure view-none 10
+client flywheel_helpers higher
+measure view-higher 10
+client flywheel_helpers flywheel
+sleep 2
+shot view-flywheel
+client flywheel_helpers higher
+sleep 2
+shot view-higher
+client flywheel_helpers none
+sleep 2
+shot view-none
+client flywheel_helpers none
+forward on
+sleep 3
+forward off
+sleep 30
+state through
+cmd execute at @s run fill ~-3 ~ ~2 ~3 ~2 ~4 minecraft:air
+cmd execute at @s run setblock ~-3 ~1 ~3 create:creative_motor[facing=east]{ScrollValue:64}
+cmd execute at @s run setblock ~-2 ~1 ~3 create:mechanical_press[facing=east]
+cmd execute at @s run setblock ~-1 ~1 ~3 create:mechanical_press[facing=east]
+sleep 5
+shot beyond
+client flywheel_helpers none
+measure beyond-none 10
+client flywheel_helpers flywheel
+measure beyond-flywheel 10
+client flywheel_helpers higher
+measure beyond-higher 10
+client flywheel_helpers higher
+measure beyond-higher 10
+client flywheel_helpers flywheel
+measure beyond-flywheel 10
+client flywheel_helpers none
+measure beyond-none 10
+client flywheel_helpers flywheel
+measure beyond-flywheel 10
+client flywheel_helpers none
+measure beyond-none 10
+client flywheel_helpers higher
+measure beyond-higher 10
+client flywheel_helpers higher
+measure beyond-higher 10
+client flywheel_helpers none
+measure beyond-none 10
+client flywheel_helpers flywheel
+measure beyond-flywheel 10
+look 180 5
+sleep 5
+shot back
+client flywheel_helpers none
+measure back-none 10
+client flywheel_helpers higher
+measure back-higher 10
+client flywheel_helpers flywheel
+measure back-flywheel 10
+client flywheel_helpers flywheel
+measure back-flywheel 10
+client flywheel_helpers higher
+measure back-higher 10
+client flywheel_helpers none
+measure back-none 10
+client flywheel_helpers flywheel
+sleep 2
+quit
