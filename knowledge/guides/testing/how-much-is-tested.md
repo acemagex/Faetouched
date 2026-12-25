@@ -6,6 +6,7 @@ status: active
 updated: 2026-12-25
 covers:
   - tools/suite-world.js
+  - tools/needs-build.js
   - tools/*-mutants.js
 relates_to:
   - knowledge/guides/testing/where-jobs-run.md
@@ -36,7 +37,7 @@ The author, 2026-12-25: "How much is necessary to ensure things function, as opp
 
 - **Until its code changes:** the mod's own, or that of a mod it requires. Bringing `main` into a branch is no reason to run again if neither changed.
 - **In a stack of branches,** once, at the top. A layer below runs alone only if it lands alone.
-- **A document, a comment or a version number** changes no result.
+- **A document, a comment or a version number** changes no result. GitHub leaves the build of the mods out of a pull request that changes documents alone (`tools/needs-build.js`; Instinct's docs still build, since its tests run their examples); the document checks still run.
 - **Don't wait** for a set that isn't needed any more. Go on, and cancel it if you started it.
 
 ## When a Test Fails
