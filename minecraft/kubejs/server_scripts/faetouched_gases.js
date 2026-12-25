@@ -4051,7 +4051,7 @@ function gasDebugLabel(server, dim, c) {
   var x = c.ox + (c.w + 2) / 2
   var y = c.oy + c.h + 2.2
   var z = c.oz + (c.d + 2) / 2
-  server.runCommandSilent('execute in ' + dim + ' run summon minecraft:text_display ' + x + ' ' + y + ' ' + z + ' {Tags:["' + GAS_DEBUG_LABEL_TAG + '"],billboard:"center",line_width:' + GAS_DEBUG_SIGN_WIDTH + ',text:' + gasDebugSignNbt(gasDebugSignLines(c)) + '}')
+  server.runCommandSilent('execute in ' + dim + ' run summon minecraft:text_display ' + x + ' ' + y + ' ' + z + ' {Tags:["' + GAS_DEBUG_LABEL_TAG + '"],billboard:"center",alignment:"center",line_width:' + GAS_DEBUG_SIGN_WIDTH + ',text:' + gasDebugSignNbt(gasDebugSignLines(c)) + '}')
 }
 
 // Writes one block spec at pos with flags GAS_DEBUG_FLAGS. Blocks with state properties go through KubeJS's
