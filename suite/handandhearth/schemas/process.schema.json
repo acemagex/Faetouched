@@ -108,6 +108,10 @@
           },
           "description": "The later stage it enters by itself, once its doses are right or one is too much."
         },
+        "shows": {
+          "enum": ["too_little", "right", "too_much"],
+          "description": "As what its block shows it, however its doses stand: too_much for a stage in which it is spoilt. Default: as it stands."
+        },
         "lift": {
           "type": "object",
           "additionalProperties": false,
