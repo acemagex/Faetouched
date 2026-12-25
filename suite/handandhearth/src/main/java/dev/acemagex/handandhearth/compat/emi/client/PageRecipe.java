@@ -36,7 +36,8 @@ import net.minecraft.world.item.Item;
 
 /**
  * One {@link Page} as EMI draws it. At the top what starts the work; under it a row for each pool it goes by, with what fills
- * it; then a row for each stage: its name, what it wants, and at the right what lifting it gives. All else is in the tooltips.
+ * it; then a row for each stage: its name, what it wants, and at the right what lifting it gives; and a line where the station
+ * is for hands alone. All else is in the tooltips.
  */
 final class PageRecipe implements EmiRecipe {
 
@@ -130,7 +131,7 @@ final class PageRecipe implements EmiRecipe {
 
     @Override
     public int getDisplayHeight() {
-        return (rows(takes.size(), IN) + filled.size()) * SLOT + GAP + page.steps().stream().mapToInt(PageRecipe::high).sum();
+        return (rows(takes.size(), IN) + filled.size()) * SLOT + GAP + page.steps().stream().mapToInt(PageRecipe::high).sum() + (page.machines() ? 0 : LINE);
     }
 
     @Override
@@ -151,6 +152,7 @@ final class PageRecipe implements EmiRecipe {
             step(widgets, s, y);
             y += high(s);
         }
+        if (!page.machines()) text(widgets, Component.translatable("handandhearth.page.by_hand"), 0, y, WIDE, FAINT);
     }
 
     private static void stock(final WidgetHolder widgets, final Filled filled, final int y) {

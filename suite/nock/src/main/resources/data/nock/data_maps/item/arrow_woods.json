@@ -1,0 +1,24 @@
+{
+  "values": {
+    "minecraft:stick": {
+      "speed": 1,
+      "lasts": 0.5,
+      "colour": "#C9A06C"
+    },
+    "#minecraft:planks": {
+      "speed": 1,
+      "lasts": 0.8,
+      "colour": "#D8B27A"
+    },
+    "minecraft:birch_planks": {
+      "speed": 1.1,
+      "lasts": 0.75,
+      "colour": "#F0E0B0"
+    },
+    "minecraft:dark_oak_planks": {
+      "speed": 0.9,
+      "lasts": 0.95,
+      "colour": "#6B4A2B"
+    }
+  }
+}
