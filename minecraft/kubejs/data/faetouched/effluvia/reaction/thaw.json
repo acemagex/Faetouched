@@ -26,5 +26,9 @@
   "result": {
     "gas": "faetouched:steam",
     "layers": "same"
+  },
+  "rig": {
+    "block": "minecraft:fire",
+    "floor": "minecraft:netherrack"
   }
 }

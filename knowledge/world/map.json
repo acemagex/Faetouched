@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
-  "doc_count": 342,
-  "total_kb": 2205.4,
+  "doc_count": 345,
+  "total_kb": 2243,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -10,9 +10,9 @@
       "summary": "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 5144,
-      "kb": 5,
+      "updated": "2026-12-24",
+      "bytes": 5304,
+      "kb": 5.2,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java",
@@ -24,12 +24,35 @@
       ],
       "relates_to": [],
       "used_by": [
+        "fixes/docs/cancelled-hits.md",
         "fixes/docs/development.md",
         "fixes/docs/flywheel-helpers.md",
         "fixes/docs/immersive-portals.md",
+        "fixes/docs/item-losses.md",
         "fixes/docs/runtime-and-ui.md",
         "fixes/docs/worldgen-and-c2me.md"
       ],
+      "related_by": []
+    },
+    "fixes/docs/cancelled-hits.md": {
+      "id": "fixes/docs/cancelled-hits.md",
+      "title": "Fixes: NeoForge's Cancelled Hits",
+      "summary": "neoforge_cancelled_hits: a hit that a mod cancels no longer stays in the creature's memory; what cancels hits, tests and measured result.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 2056,
+      "kb": 2,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/neoforge/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/neoforge/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
       "related_by": []
     },
     "fixes/docs/development.md": {
@@ -39,8 +62,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7709,
-      "kb": 7.5,
+      "bytes": 8335,
+      "kb": 8.1,
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -62,12 +85,12 @@
     "fixes/docs/flywheel-helpers.md": {
       "id": "fixes/docs/flywheel-helpers.md",
       "title": "Faetouched Fixes: Flywheel's Helper Threads",
-      "summary": "The trial switch /flywheel_helpers: Flywheel's helper threads as they are, at priority 7, or not used, against hitches over new land, and what was measured.",
+      "summary": "Flywheel's helper threads at priority 7 from every start, against hitches over new land; /flywheel_helpers to compare; and what was measured.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7766,
-      "kb": 7.6,
+      "bytes": 9700,
+      "kb": 9.5,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/**",
@@ -109,12 +132,12 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.22.0): 11 active fixes, a Flywheel trial switch, 6 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.25.2): 18 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 5484,
-      "kb": 5.4,
+      "updated": "2026-12-24",
+      "bytes": 6119,
+      "kb": 6,
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -129,15 +152,39 @@
         "knowledge/decisions/0017-faetouched-fixes.md"
       ]
     },
+    "fixes/docs/item-losses.md": {
+      "id": "fixes/docs/item-losses.md",
+      "title": "Fixes for Lost Items",
+      "summary": "Mods that delete what players put into them, and the fixes: Biomes O' Plenty's boats and packages sent to a Bulk Fermenter.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-24",
+      "bytes": 4248,
+      "kb": 4.1,
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/biomesoplenty/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/biomesoplenty/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/dieselgenerators/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/dieselgenerators/**",
+        "fixes/src/faultmod/java/net/faetouched/faults/*Loss*.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "fixes/docs/runtime-and-ui.md": {
       "id": "fixes/docs/runtime-and-ui.md",
       "title": "Faetouched Fixes: Runtime, Startup & UI Patches",
       "summary": "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
-      "bytes": 13176,
-      "kb": 12.9,
+      "updated": "2026-12-24",
+      "bytes": 16275,
+      "kb": 15.9,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
@@ -160,17 +207,18 @@
     "fixes/docs/worldgen-and-c2me.md": {
       "id": "fixes/docs/worldgen-and-c2me.md",
       "title": "Faetouched Fixes: Worldgen, Unium & C2ME Patches",
-      "summary": "Worldgen performance, Unium Dynamic Trees distant previews, dormant C2ME OpenCL translators, and 3 parked Lithostitched/surface fixes.",
+      "summary": "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, dormant C2ME OpenCL translators, and 3 parked worldgen fixes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 6843,
-      "kb": 6.7,
+      "updated": "2026-12-24",
+      "bytes": 9696,
+      "kb": 9.5,
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/c2me/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/minecraft/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/structurify/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/unium/**"
       ],
       "depends_on": [
@@ -1141,16 +1189,17 @@
     "knowledge/gameplay/materials/metals-and-ores.md": {
       "id": "knowledge/gameplay/materials/metals-and-ores.md",
       "title": "Metals, Ores & Live Veins",
-      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
+      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8420,
-      "kb": 8.2,
+      "bytes": 8708,
+      "kb": 8.5,
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_metals.js",
         "minecraft/kubejs/server_scripts/faetouched_metals.js",
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js",
         "minecraft/kubejs/startup_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_veins.js",
         "minecraft/kubejs/server_scripts/faetouched_ore_excavation.js",
@@ -1282,9 +1331,9 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 5480,
-      "kb": 5.4,
+      "updated": "2026-12-23",
+      "bytes": 6734,
+      "kb": 6.6,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1292,7 +1341,8 @@
       ],
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
-        "knowledge/gameplay/professions/smithing-by-colour.md"
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "suite/nock/docs/architecture.md"
       ],
       "used_by": [],
       "related_by": [
@@ -1412,10 +1462,12 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 3811,
-      "kb": 3.7,
+      "bytes": 3927,
+      "kb": 3.8,
       "depth": 2,
-      "covers": [],
+      "covers": [
+        "minecraft/kubejs/server_scripts/faetouched_ore_cut.js"
+      ],
       "depends_on": [
         "knowledge/gameplay/materials/metals-and-ores.md",
         "suite/qualia/docs/recipes.md"
@@ -1776,8 +1828,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-22",
-      "bytes": 6338,
-      "kb": 6.2,
+      "bytes": 6297,
+      "kb": 6.1,
       "depth": 2,
       "covers": [
         "reference/research/2026-11-27-gas-mod-plans/compared.md"
@@ -1899,12 +1951,12 @@
     "knowledge/gameplay/suite-roadmap/station-contract.md": {
       "id": "knowledge/gameplay/suite-roadmap/station-contract.md",
       "title": "Station Contract",
-      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery.",
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
-      "bytes": 6740,
-      "kb": 6.6,
+      "updated": "2026-12-23",
+      "bytes": 8817,
+      "kb": 8.6,
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2309,8 +2361,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 12867,
-      "kb": 12.6,
+      "bytes": 13448,
+      "kb": 13.1,
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -2671,8 +2723,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9048,
-      "kb": 8.8,
+      "bytes": 10449,
+      "kb": 10.2,
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2721,8 +2773,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8563,
-      "kb": 8.4,
+      "bytes": 9146,
+      "kb": 8.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2835,8 +2887,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 6642,
-      "kb": 6.5,
+      "bytes": 7011,
+      "kb": 6.8,
       "depth": 1,
       "covers": [
         "knowledge/**",
@@ -2858,8 +2910,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 11896,
-      "kb": 11.6,
+      "bytes": 12736,
+      "kb": 12.4,
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2882,8 +2934,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8073,
-      "kb": 7.9,
+      "bytes": 8405,
+      "kb": 8.2,
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
@@ -2905,8 +2957,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 7579,
-      "kb": 7.4,
+      "bytes": 7913,
+      "kb": 7.7,
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2966,8 +3018,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11724,
-      "kb": 11.4,
+      "bytes": 12172,
+      "kb": 11.9,
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -3641,8 +3693,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6127,
-      "kb": 6,
+      "bytes": 6251,
+      "kb": 6.1,
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -4532,8 +4584,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 6748,
-      "kb": 6.6,
+      "bytes": 7036,
+      "kb": 6.9,
       "depth": 3,
       "covers": [
         "minecraft/config/structurify.json",
@@ -4880,12 +4932,12 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.13.2): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.16.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 4491,
-      "kb": 4.4,
+      "updated": "2026-12-22",
+      "bytes": 4567,
+      "kb": 4.5,
       "depth": 2,
       "covers": [
         "suite/stint/gradle.properties",
@@ -5742,8 +5794,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15185,
-      "kb": 14.8,
+      "bytes": 15469,
+      "kb": 15.1,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5836,8 +5888,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9530,
-      "kb": 9.3,
+      "bytes": 9580,
+      "kb": 9.4,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -5859,8 +5911,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11246,
-      "kb": 11,
+      "bytes": 11513,
+      "kb": 11.2,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**"
@@ -5881,12 +5933,13 @@
       "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
-      "bytes": 7734,
-      "kb": 7.6,
+      "updated": "2026-12-24",
+      "bytes": 8080,
+      "kb": 7.9,
       "depth": 3,
       "covers": [
-        "suite/cantrip/src/main/resources/cantrip_slice/**"
+        "suite/cantrip/src/main/resources/cantrip_slice/**",
+        "suite/cantrip/src/main/resources/cantrip_rows/**"
       ],
       "depends_on": [
         "suite/cantrip/docs/architecture.md"
@@ -5902,8 +5955,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3931,
-      "kb": 3.8,
+      "bytes": 3995,
+      "kb": 3.9,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -6342,7 +6395,7 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 11096,
+      "bytes": 11105,
       "kb": 10.8,
       "depth": 3,
       "covers": [
@@ -7431,8 +7484,8 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 11504,
-      "kb": 11.2,
+      "bytes": 11622,
+      "kb": 11.3,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -7459,9 +7512,9 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 8750,
-      "kb": 8.5,
+      "updated": "2026-12-23",
+      "bytes": 12968,
+      "kb": 12.7,
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -7484,9 +7537,9 @@
       "summary": "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 14068,
-      "kb": 13.7,
+      "updated": "2026-12-22",
+      "bytes": 15645,
+      "kb": 15.3,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/pattern.schema.json",
@@ -7499,6 +7552,27 @@
       "used_by": [],
       "related_by": []
     },
+    "suite/stint/docs/data-formats-crafts.md": {
+      "id": "suite/stint/docs/data-formats-crafts.md",
+      "title": "Stint Data Formats: Crafts",
+      "summary": "How a Stint sequence takes several inputs and gives results, how rules read them by name, and a target's own idle time and distance.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-22",
+      "bytes": 5751,
+      "kb": 5.6,
+      "depth": 3,
+      "covers": [
+        "suite/stint/schemas/sequence.schema.json",
+        "suite/stint/schemas/target.schema.json"
+      ],
+      "depends_on": [
+        "suite/stint/docs/data-formats-targets-and-sequences.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/stint/docs/data-formats-targets-and-sequences.md": {
       "id": "suite/stint/docs/data-formats-targets-and-sequences.md",
       "title": "Stint Data Formats: Targets & Sequences",
@@ -7506,8 +7580,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15826,
-      "kb": 15.5,
+      "bytes": 15679,
+      "kb": 15.3,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -7517,7 +7591,9 @@
         "suite/stint/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "suite/stint/docs/data-formats-crafts.md"
+      ],
       "related_by": []
     },
     "suite/stint/docs/data-formats-veins-core.md": {
@@ -7527,8 +7603,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 15348,
-      "kb": 15,
+      "bytes": 15881,
+      "kb": 15.5,
       "depth": 3,
       "covers": [
         "suite/stint/schemas/sequence.schema.json",
@@ -7565,12 +7641,12 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.13.2), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.16.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 2414,
-      "kb": 2.4,
+      "bytes": 2572,
+      "kb": 2.5,
       "depth": 3,
       "covers": [
         "suite/stint/gradle.properties",
@@ -7610,8 +7686,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 3105,
-      "kb": 3,
+      "bytes": 3618,
+      "kb": 3.5,
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",
@@ -7652,7 +7728,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
-      "bytes": 7455,
+      "bytes": 7523,
       "kb": 7.3,
       "depth": 3,
       "covers": [
@@ -7672,11 +7748,11 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.13.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.14.0 status, and open technical questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 5497,
+      "updated": "2026-12-22",
+      "bytes": 5543,
       "kb": 5.4,
       "depth": 3,
       "covers": [

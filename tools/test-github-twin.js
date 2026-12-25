@@ -3,7 +3,9 @@
 
 const assert = require('assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 const t = require('./github-twin.js');
 
 let passed = 0;
@@ -65,9 +67,51 @@ test('GitHub\'s side starts once per commit, never on a ninth machine, and after
   assert.strictEqual(no([run('completed', 'cancelled', title)]), null);
   assert.strictEqual(no([run('completed', 'success', title)], [], true), null);
   assert.strictEqual(no([], [], false, t.MAX_MACHINES - 4, 4), null);
-  assert.match(no([], [], true, t.MAX_MACHINES - 3, 4), /5 machine\(s\) are busy.*takes 4, and 8 is the most: try again/);
+  assert.match(no([], [], true, t.MAX_MACHINES - 3, 4), /11 machine\(s\) are busy.*takes 4, and 14 is the most: try again/);
   assert.match(no([], [run('queued')]), /go first/);
   assert.strictEqual(no([], [run('in_progress'), run('completed', 'success')]), null);
+});
+
+test('the costly question is asked last, and only if nothing else stands in the way', () => {
+  const none = () => { throw new Error('asked for the busy machines'); };
+  const run = (status, displayTitle = 'x') => ({ status, conclusion: '', displayTitle, url: 'u' });
+  assert.match(t.refusal({ title: 't', runs: [run('in_progress', 't')], checks: [], busy: none, need: 1 }), /twin already/);
+  assert.match(t.refusal({ title: 't', runs: [], checks: [run('queued')], busy: none, need: 1 }), /go first/);
+  assert.match(t.refusal({ title: 't', runs: [], checks: [], busy: () => t.MAX_MACHINES, need: 1 }), /is the most/);
+  assert.ok(fs.readFileSync(path.join(__dirname, 'github-twin.js'), 'utf8').includes('busy: () => busyMachines('));
+});
+
+test('a pair is found by its commit, also when GitHub has begun a hundred runs since', () => {
+  const store = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-'));
+  const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).stdout.trim();
+  const text = t.resultLines({ job: 'suite-server', only: null, commit, exit: 1 }, { verdicts: new Map([['a', 'passes'], ['b', 'fails: x']]), done: true }).join('\n');
+  const file = path.join(store, t.logName('suite-server', undefined, commit));
+  fs.writeFileSync(file, text);
+  const run = (id, title) => ({ id, display_title: title, status: 'completed', conclusion: 'failure', html_url: `u/${id}` });
+  const asked = [];
+  const gh = ([, url]) => {
+    asked.push(url);
+    if (/head_sha=/.test(url)) return JSON.stringify({ workflow_runs: url.endsWith(`head_sha=${commit}`) ? [run(7, t.titleOf('suite-server', undefined, commit))] : [] });
+    if (/runs\?per_page/.test(url)) return JSON.stringify({ workflow_runs: [run(200, 'another')] });
+    return /\/jobs\?/.test(url) ? '{"jobs":[{"id":1}]}' : text;
+  };
+  const ask = (args) => gh(args[1].startsWith('--') ? args.slice(1) : args);
+  try {
+    const open = [{ job: 'suite-server', only: undefined, commit }];
+    assert.deepStrictEqual(t.uncompared(ask, store), open);
+    const old = new Date(Date.now() - 3 * 86400000);
+    fs.utimesSync(file, old, old);
+    assert.deepStrictEqual(t.uncompared(ask, store), [], 'an old one costs no question');
+    fs.utimesSync(file, new Date(), new Date());
+    assert.strictEqual(t.compare({ job: 'suite-server' }, ask, store), 0);
+    const [pair] = t.readPairs(path.join(store, 'pairs.jsonl'));
+    assert.deepStrictEqual([pair.run, pair.same, pair.differ, pair.failing], [7, 2, [], 1]);
+    asked.length = 0;
+    assert.deepStrictEqual(t.uncompared(ask, store), []);
+    assert.strictEqual(asked.length, 1, 'what was compared is not asked for again');
+  } finally {
+    fs.rmSync(store, { recursive: true, force: true });
+  }
 });
 
 test('only known jobs and plain words get through', () => {
@@ -95,6 +139,12 @@ test('a job is split into its parts, one of its faults alone is not', () => {
 });
 
 const part = (name, verdicts, more = {}) => t.readResult(t.resultLines({ job: 'j', only: null, part: name, commit: 'c', exit: 0, ...more }, { verdicts: new Map(verdicts), done: true, ...more.result }).join('\n'));
+test('a job that is split runs a tool that takes a part', () => {
+  const split = Object.entries(t.JOBS).filter(([, j]) => j.parts > 1);
+  assert.ok(split.some(([name]) => name === 'effluvia-mutants'));
+  for (const [name, j] of split) assert.match(fs.readFileSync(path.join(__dirname, '..', j.command[0]), 'utf8'), /--part/, name);
+});
+
 test('the parts are one result only if each is there once, done, and agrees on what they share', () => {
   const one = part('1/2', [['(the clean copy)', 'passes'], ['a', 'BITES']]);
   const two = part('2/2', [['(the clean copy)', 'passes'], ['b', 'MISSED']], { exit: 1 });
