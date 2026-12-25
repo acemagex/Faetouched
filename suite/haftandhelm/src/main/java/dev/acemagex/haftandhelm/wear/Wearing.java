@@ -230,8 +230,8 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         setWear(stack, after);
         final Wear now = after;
         // of the four garments on a body, or while something else is in the hand, a part's name alone would not say whose it is
-        effects.begun(tool, stack, before, now, who, place -> stack.getItem() instanceof WearingArmor
-                ? Component.translatable("haftandhelm.worn_line", stack.getHoverName(), line(tool, now, place)) : line(tool, now, place));
+        final Component whose = stack.getItem() instanceof WearingArmor ? stack.getHoverName() : null;
+        effects.begun(tool, stack, before, now, who, whose, place -> state(tool.parts().get(place), now.part(place)));
     }
 
     // ---- what its wear does ----
@@ -440,7 +440,7 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         for (final Has has : traits(stack, catalog, anywhere())) {
             out.add(Component.translatable("haftandhelm.trait_line", has.stack().getHoverName(), Component.translatable(has.trait().name())).withStyle(ChatFormatting.GRAY));
         }
-        toolOf(stack, catalog).ifPresent(t -> t.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place)))));
+        toolOf(stack, catalog).ifPresent(t -> t.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place)).withStyle(ChatFormatting.DARK_GRAY))));
         return out;
     }
 
@@ -456,24 +456,28 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
         final List<Component> out = new ArrayList<>();
         catalog.pieceOf(stack).ifPresent(p -> {
             for (final Has has : has(p.place(), stack, catalog, anywhere())) out.add(Component.translatable(has.trait().name()).withStyle(ChatFormatting.GRAY));
-            p.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place))));
+            p.parts().forEach((place, part) -> out.add(line(catalog, part, wearOf(stack).part(place)).withStyle(ChatFormatting.DARK_GRAY)));
         });
         return out;
     }
 
-    /** The same line of one part, on the server. */
+    /** The same line of one part, on the server, to be read over the hotbar: with no frame behind it, a tooltip's dark grey is lost there. */
     public Component line(final Tool tool, final Wear wear, final String place) {
         return line(catalogs.server(), tool.parts().get(place), wear.part(place));
     }
 
-    private static Component line(final Catalog catalog, final Part part, final PartWear own) {
-        final Part.State state = part.states().get(own.index(part));
-        final MutableComponent out = Component.translatable("haftandhelm.part_line", words(part.name()),
-                words(state.name()).withStyle(state.fault() ? ChatFormatting.GOLD : ChatFormatting.GRAY)).withStyle(ChatFormatting.DARK_GRAY);
+    private static MutableComponent line(final Catalog catalog, final Part part, final PartWear own) {
+        final MutableComponent out = state(part, own);
         final long ground = Math.round(own.lost() * 100);
         if (ground > 0) out.append(Component.translatable("haftandhelm.part_ground", ground));
         own.marks().forEach((mark, n) -> out.append(Component.translatable(n == 1 ? "haftandhelm.part_mark" : "haftandhelm.part_marks", words(catalog.markName(mark)), n)));
         return out;
+    }
+
+    /** {@code Edge: dull}. */
+    private static MutableComponent state(final Part part, final PartWear own) {
+        final Part.State state = part.states().get(own.index(part));
+        return Component.translatable("haftandhelm.part_line", words(part.name()), words(state.name()).withStyle(state.fault() ? ChatFormatting.GOLD : ChatFormatting.GRAY));
     }
 
     public static SoundEvent sound(final ResourceLocation id) {
@@ -487,7 +491,11 @@ public final class Wearing implements ItemHooks, HaftRules.Host {
 
     /** {@code one, two, three}. */
     public static MutableComponent listed(final List<Component> all) {
-        return ComponentUtils.formatList(all, Component.literal(", "), c -> c);
+        return listed(all, ", ");
+    }
+
+    static MutableComponent listed(final List<Component> all, final String between) {
+        return ComponentUtils.formatList(all, Component.literal(between), c -> c);
     }
 
     @Override

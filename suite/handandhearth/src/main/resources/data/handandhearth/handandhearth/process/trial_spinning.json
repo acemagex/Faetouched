@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "at": [
+    "handandhearth:trial_wheel"
+  ],
+  "takes": "#minecraft:wool",
+  "stages": [
+    {
+      "name": "spinning",
+      "doses": [
+        {
+          "name": "twist",
+          "gains": [
+            {
+              "add": 1,
+              "when": {
+                "spin": "any"
+              }
+            }
+          ],
+          "right": {
+            "min": 200,
+            "max": 600
+          }
+        }
+      ],
+      "goes": {
+        "too_much": "snarled"
+      },
+      "lift": {
+        "right": {
+          "item": "minecraft:string",
+          "count": 4
+        }
+      }
+    },
+    {
+      "name": "snarled",
+      "shows": "too_much",
+      "lift": {
+        "right": {
+          "item": "minecraft:string"
+        }
+      }
+    }
+  ]
+}

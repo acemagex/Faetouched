@@ -26,6 +26,7 @@
   { "id": "effluvia-medium", "watches": ["effluvia/medium"], "cmd": "effluvia test medium", "waitFor": "\\[effluvia-test\\] medium ok", "failOn": "\\[effluvia-test\\] medium FAIL", "timeoutMin": 2 },
   { "id": "effluvia-values", "watches": ["effluvia/values"], "cmd": "effluvia test values", "waitFor": "\\[effluvia-test\\] values ok", "failOn": "\\[effluvia-test\\] values FAIL", "timeoutMin": 2 },
   { "id": "effluvia-api", "watches": ["effluvia/api"], "cmd": "effluvia test api", "waitFor": "\\[effluvia-test\\] api ok", "failOn": "\\[effluvia-test\\] api FAIL", "timeoutMin": 2 },
+  { "id": "effluvia-fan", "watches": ["effluvia/fan"], "cmd": "effluvia test fan", "waitFor": "\\[effluvia-test\\] fan ok", "failOn": "\\[effluvia-test\\] fan FAIL", "timeoutMin": 2 },
   { "id": "effluvia-rig", "watches": ["effluvia/rig"], "cmd": "effluvia test rig", "waitFor": "\\[effluvia-test\\] rig ok", "failOn": "\\[effluvia-test\\] rig FAIL", "timeoutMin": 2 },
   { "id": "effluvia-cost", "cmd": "effluvia test cost effluvia:test_sinking", "waitFor": "\\[effluvia-test\\] cost ok", "failOn": "\\[effluvia-test\\] cost FAIL", "timeoutMin": 2 },
   { "id": "effluvia-cost-light", "cmd": "effluvia test cost effluvia:test_rising", "waitFor": "\\[effluvia-test\\] cost ok", "failOn": "\\[effluvia-test\\] cost FAIL", "timeoutMin": 2 },

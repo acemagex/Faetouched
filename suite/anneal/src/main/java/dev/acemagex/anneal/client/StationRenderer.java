@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /** What lies on a station, flat on its top, in the colour it has there. */
-final class StationRenderer<T extends StationEntity> implements BlockEntityRenderer<T> {
+class StationRenderer<T extends StationEntity> implements BlockEntityRenderer<T> {
 
     private final PieceDrawer drawer;
 

@@ -111,6 +111,11 @@
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
     },
     {
+      "name": "make-fits",
+      "says": "What is still lacking is told with the items that fit there, as the piece files have them.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
       "name": "make-kept",
       "says": "The pieces are saved and sent in the tool as the stacks they are, and read again the same.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/MadeOf.java"
@@ -199,6 +204,16 @@
       "name": "told-whose",
       "says": "The line said as a garment's part gets worse names the garment.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "told-legibly",
+      "says": "The line said as a part gets worse has none of the tooltip's dark grey, which is lost over the world.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "told-at-once",
+      "says": "All the parts that one blow makes worse, on every garment worn, are told in one line, and a later one starts anew.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Told.java"
     },
     {
       "name": "puts-on",

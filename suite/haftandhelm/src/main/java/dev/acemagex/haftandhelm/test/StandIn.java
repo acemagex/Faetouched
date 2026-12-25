@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -76,9 +77,14 @@ final class StandIn {
 
     /** The lines shown over the hotbar since the last time. */
     List<String> told() {
-        final List<String> out = new ArrayList<>();
+        return shown().stream().map(Component::getString).toList();
+    }
+
+    /** The same with their colours. */
+    List<Component> shown() {
+        final List<Component> out = new ArrayList<>();
         for (Object sent = channel.readOutbound(); sent != null; sent = channel.readOutbound()) {
-            if (sent instanceof ClientboundSystemChatPacket line && line.overlay()) out.add(line.content().getString());
+            if (sent instanceof ClientboundSystemChatPacket line && line.overlay()) out.add(line.content());
         }
         return out;
     }

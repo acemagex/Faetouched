@@ -87,13 +87,13 @@ The [mending bench](mending.md#at-a-mending-bench) does both, with no screen. An
 | Use it with | What happens |
 |---|---|
 | A piece, on a bare bench | It lies there. A line says what it can become |
-| A piece that fits with what lies there | It goes in. As soon as the pieces are all a build needs, they are that tool. A piece from `may_have` goes on a finished tool the same way. A line says which tool it is, or what is still lacking |
+| A piece that fits with what lies there | It goes in. As soon as the pieces are all a build needs, they are that tool. A piece from `may_have` goes on a finished tool the same way. A line says which tool it is, or which places still lack a piece and what fits there |
 | What knocks a piece of the tool out | Every such piece goes to its owner's pack. What is left is still a tool, if that is a build, or loose pieces. Without room in the pack for all of them nothing happens |
 | An empty hand | The tool, or the loose piece laid last |
 
 Where a click could do several of these, the first in this order is done: the held piece goes in, it knocks a piece out, it is a stroke of a [mend](mending.md). Only the player whose pieces lie there adds to them, knocks them apart or takes them. Loose pieces are not mended. They are as safe on the bench as a tool is ([A tool is never lost](mending.md#a-tool-is-never-lost)).
 
-The names of places in those lines are the words of the files (`joint`), or the translations `haftandhelm.place.<place>` where a pack has them.
+The names of places in those lines are the words of the files (`joint`), or the translations `haftandhelm.place.<place>` where a pack has them. The items beside them come from the piece files that fit the build: `joint (Slimeball or Wedge)`. Of more than two it names the first.
 
 ## What stays with a piece
 

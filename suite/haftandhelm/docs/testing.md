@@ -32,7 +32,7 @@ depends_on:
 node tools/headless-test.js run --bare --extra-mod <create.jar> --extra-mod <heddle.jar> --extra-mod <haftandhelm.jar> --jvm-prop haftandhelm.test=true --commands suite/haftandhelm/testing/deployer.json --wait 60
 ```
 
-  That run ends with exit code 1 even when both rows pass, because the report's "Only the given mods are loaded" counts Flywheel and Ponder, which Create carries inside its jar. Read the lines of the two rows.
+  That run ends with exit code 0 when both rows pass. Flywheel and Ponder, which Create carries inside its jar, are in its mod list too.
 
 ## Not tested by any of these
 
