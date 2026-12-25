@@ -53,6 +53,14 @@ public final class Fixes {
                     + "registered after all. At setup every kind is looked up, and a loss stops the start before a "
                     + "world can be opened. A healthy start gets two lines");
 
+    public static final Fix BOP_CHEST_BOAT_CONTENTS = new Fix(
+            "bop_chest_boat_contents",
+            Fix.Side.BOTH,
+            Map.of("biomesoplenty", List.of("21.1.0.14")),
+            List.of("biomesoplenty.ChestBoatContentsMixin"),
+            "Biomes O' Plenty's chest boats save and load what is in them, as the game's own do (their contents were gone "
+                    + "after a reload or a portal)");
+
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",
             Fix.Side.CLIENT,
@@ -279,7 +287,7 @@ public final class Fixes {
                     + "its record off the stack), so creatures that cancel many hits don't fill the heap");
 
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
-            REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
+            REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
