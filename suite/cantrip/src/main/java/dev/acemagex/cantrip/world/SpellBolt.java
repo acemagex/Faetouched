@@ -1,5 +1,7 @@
 package dev.acemagex.cantrip.world;
 
+import dev.acemagex.cantrip.data.Look;
+import dev.acemagex.cantrip.staff.CantripItems;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -8,6 +10,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.ItemSupplier;
@@ -36,12 +39,15 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Integer> COLOUR = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FALLS = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.BOOLEAN);
+    /** Its spell, by whose look a client shows it; empty for a bolt of no spell's. */
+    private static final EntityDataAccessor<String> SPELL = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.STRING);
     /** An arrow's, in blocks a tick each tick. */
     static final double GRAVITY = 0.05;
     /** A bolt that gets nowhere (turned round and round, or with no speed) ends all the same. */
     private static final int LIFE = 200;
 
     private @Nullable Landed landed;
+    private Look.@Nullable Cue flies;
     private double left;
     private int through;
     private boolean metAny;
@@ -55,13 +61,14 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
 
     /** Server: sets it off. */
     void launch(final @Nullable Entity shooter, final Vec3 from, final Vec3 dir, final double speed, final double range, final boolean falls, final int pierce,
-            final ItemStack looks, final int colour, final Landed to) {
+            final ItemStack looks, final int colour, final Optional<ResourceLocation> spell, final Landed to) {
         setOwner(shooter);
         setPos(from);
         setDeltaMovement(dir.scale(speed));
         entityData.set(ITEM, looks);
         entityData.set(COLOUR, colour);
         entityData.set(FALLS, falls);
+        entityData.set(SPELL, spell.map(ResourceLocation::toString).orElse(""));
         left = range;
         through = pierce;
         landed = to;
@@ -73,6 +80,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         b.define(ITEM, ItemStack.EMPTY);
         b.define(COLOUR, 0xFFFFFF);
         b.define(FALLS, false);
+        b.define(SPELL, "");
     }
 
     @Override
@@ -82,6 +90,11 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
 
     public int colour() {
         return entityData.get(COLOUR);
+    }
+
+    /** Its spell's ID; the empty one's for a bolt of no spell's, which is nobody's. */
+    public ResourceLocation spell() {
+        return ResourceLocation.parse(entityData.get(SPELL));
     }
 
     @Override
@@ -110,9 +123,18 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         }
         applyGravity();
         updateRotation();
-        if (level().isClientSide) {
+        if (level().isClientSide && !shownByItsOwn()) {
             level().addParticle(new DustParticleOptions(Vec3.fromRGB24(colour()).toVector3f(), 0.7F), getX(), getY() + 0.1, getZ(), 0, 0, 0);
         }
+    }
+
+    /** Client: whether its spell's look has an effect for its way, begun with the bolt's first tick here. */
+    private boolean shownByItsOwn() {
+        if (flies == null) {
+            flies = CantripItems.sentParts().look(spell()).cue(Look.Moment.TRAVEL);
+            Shows.follow(this, flies, colour(), 1);
+        }
+        return flies.effect().isPresent();
     }
 
     private void travel() {
