@@ -27,15 +27,25 @@ public final class Fixes {
             "Registrate (in Create) drops a mod listener it is asked to add twice, as Azimuth's per-registrate flush "
                     + "can do (the intermittent duplicate client extensions launch crash on create:cardboard_helmet)");
 
-    /** The cause of the crash is still open, so every rescue leaves a full record. Retire it once the cause is fixed. */
+    /** Retire it once every addon in the pack that loads Create's classes early is constructed after Create. */
+    public static final Fix REGISTRATE_TABLE_LOCK = new Fix(
+            "registrate_table_lock",
+            Fix.Side.BOTH,
+            Map.of("create", List.of("6.0.10")),
+            List.of("registrate.TableLockMixin", "registrate.WaitingListenersLockMixin"),
+            "Registrate (in Create) fills its tables under a lock, so two mods constructed at once can't lose one of "
+                    + "Create's items or blocks (Create Deco 2.1.3 does this: the rare unbound-item launch crash)");
+
+    /** Watches over {@link #REGISTRATE_TABLE_LOCK}: with the lock in place it should never find anything. */
     public static final Fix CREATE_ITEM_RESCUE = new Fix(
             "create_item_rescue",
             Fix.Side.BOTH,
             Map.of("create", List.of("6.0.10"), "neoforge", List.of("21.1.265")),
-            List.of("create.CreateItemsMixin", "create.DeferredHolderMixin"),
-            "Just before Create builds its advancements, any Create item the item registry cannot find is logged and, in "
-                    + "the states this knows, repaired; so is a Create entry whose own holder misses what the registry "
-                    + "has (the rare unbound-item launch crash). A healthy start is untouched");
+            List.of("registrate.WritesMixin", "create.CreateItemsMixin", "create.DeferredHolderMixin"),
+            "Just before Create builds its advancements, every item and block its list was asked to take is looked up in "
+                    + "the registries; a lost one is named with the mods that were writing then, and a lost item is "
+                    + "registered after all. At setup every kind is looked up, and a loss stops the start before a "
+                    + "world can be opened. A healthy start gets two lines");
 
     public static final Fix EMI_SEARCH_ORDER = new Fix(
             "emi_search_order",
@@ -236,17 +246,17 @@ public final class Fixes {
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
     public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
 
-    /** A trial (author, 2026-12-23): armed, it changes nothing until {@code /flywheel_helpers} is used. */
+    /** A trial from 2026-12-23, and from 2026-12-24 at work from every start (the author's decision). */
     public static final Fix FLYWHEEL_HELPERS = new Fix(
             "flywheel_helpers",
             Fix.Side.CLIENT,
             Map.of("flywheel", List.of("1.0.6")),
             List.of("flywheel.ParallelTaskExecutorMixin"),
-            "/flywheel_helpers changes Flywheel's helper threads while playing: as Flywheel has them (every start), at a "
-                    + "higher priority, or not woken, so the drawing thread does their work");
+            "Flywheel's helper threads run at a higher priority, so the drawing thread no longer waits long for one that "
+                    + "lost its processor; /flywheel_helpers changes it while playing");
 
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
-            CREATE_ITEM_RESCUE, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
+            REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
             LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             FLYWHEEL_HELPERS,

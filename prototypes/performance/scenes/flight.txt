@@ -1,0 +1,28 @@
+# New land, then the same land once it is made, at the settings of the copy (the author's: 60 frames a second, vsync). --world base
+# The land west of the start is new in the prepared world, so every run makes the same chunks. About 6 minutes with the start.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 20
+state start
+forward on
+sprint on
+measure flynew 120
+forward off
+sprint off
+state flynew
+shot flynew
+settle 40
+measure rest 15
+look -90 20
+forward on
+sprint on
+measure flymade 60
+forward off
+sprint off
+state flymade
+gc end
+quit
