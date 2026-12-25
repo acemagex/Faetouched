@@ -40,6 +40,8 @@ A guide needs `boxes`, `blocks` or both, or a `pattern`, or `workpiece` (`"guide
 
 At resolution 1, a member another way removed (a player mining it) counts as gone but is never a chip: it does not ruin, and it is not the step's. A chip may take at most 20 blocks a second there. Resolution 16 allows 200 chips a second.
 
+**What a chip's break takes along** in the same moment, such as the other half of a door or of a tall plant, counts as chipped too: it leaves the target, and a guide cell among it fails the step. A member that only turned into another block stays. One that falls a tick or more later (sugar cane, sand over a chipped block) isn't covered: the next touch ends the stint as `TARGET_GONE`, so leave such blocks out of `blocks`.
+
 The workpiece's target file finds the block like any blob. A workpiece is one block, and two side by side are one blob too large and refused by `max_size`; one two blocks tall needs `"max_size": 2`, and the step then takes nothing but the two blocks of one tall piece, or a single one:
 
 <!-- schema: stint_target -->

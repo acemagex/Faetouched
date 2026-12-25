@@ -16,6 +16,7 @@ import dev.acemagex.stint.api.client.ClientStepQuery;
 import dev.acemagex.stint.api.client.StepClient;
 import dev.acemagex.stint.step.BeatStep;
 import dev.acemagex.stint.step.CarveStep;
+import dev.acemagex.stint.step.RecallState;
 import dev.acemagex.stint.step.RecallStep;
 import dev.acemagex.stint.step.SetProps;
 import dev.acemagex.stint.step.Web;
@@ -105,6 +106,44 @@ class SameTypeTwiceTest {
         // a beat on the whole vein, begun after one along a web: the web of the first is over
         tell(beat, step("a", BeatStep.ID, StepState.PASSED, web), step("b", BeatStep.ID, StepState.PENDING, new CompoundTag()));
         assertTrue(held(beat, "drawn").isEmpty(), "a begun beat with no web takes the old web away");
+        tell(beat, step("a", BeatStep.ID, StepState.PASSED, web), step("b", BeatStep.ID, StepState.PASSED, new CompoundTag()));
+        assertTrue(held(beat, "drawn").isEmpty(), "and it stays away once that beat is over");
+    }
+
+    /** The first memory's last right answer comes in the same summary that opens the second: its highlight runs on all the same. */
+    @Test
+    void theLastHighlightOutlivesItsStep() throws ReflectiveOperationException {
+        final RecallClient recall = RecallClient.INSTANCE;
+        tell(recall, step("a", RecallStep.ID, StepState.PENDING, memory(1)), step("b", RecallStep.ID, StepState.PENDING, null));
+        assertEquals("a", drawnStep(recall, "drawn"));
+        tell(recall, step("a", RecallStep.ID, StepState.PASSED, memory(2)), step("b", RecallStep.ID, StepState.PENDING, memory(0)));
+        assertEquals("b", drawnStep(recall, "drawn"));
+        final Object second = held(recall, "drawn").get(VEIN.asKey());
+        assertEquals(new BlockPos(1, 2, 3).above(2), highlighted(second), "the last answer's place is still highlighted");
+        // the second's own first answer takes over from it
+        tell(recall, step("a", RecallStep.ID, StepState.PASSED, memory(2)), step("b", RecallStep.ID, StepState.PENDING, memory(1)));
+        assertEquals(new BlockPos(1, 2, 3).above(1), highlighted(second));
+        tell(recall, step("a", RecallStep.ID, StepState.PASSED, memory(2)), step("b", RecallStep.ID, StepState.SKIPPED, null));
+        assertTrue(held(recall, "drawn").isEmpty());
+    }
+
+    /** A memory's shown data with this many right answers, each a block above the last, and a highlight of ten ticks. */
+    private static CompoundTag memory(final int answers) {
+        final CompoundTag t = new CompoundTag();
+        final List<Anchor.Face> at = new java.util.ArrayList<>();
+        for (int i = 1; i <= answers; i++) at.add(new Anchor.Face(new BlockPos(1, 2, 3).above(i), Direction.UP, 0.5F, 0.5F));
+        RecallState.writeFaces(t, "ans", at);
+        final byte[] right = new byte[answers];
+        java.util.Arrays.fill(right, (byte) 1);
+        t.putByteArray("right", right);
+        t.putInt("hl", 0xFF40C040);
+        t.putByte("hl_ticks", (byte) 10);
+        return t;
+    }
+
+    private static BlockPos highlighted(final Object drawn) throws ReflectiveOperationException {
+        final Object h = field(drawn.getClass(), "highlight").get(drawn);
+        return h == null ? null : ((Anchor.Face) field(h.getClass(), "at").get(h)).pos();
     }
 
     /** The first step open, then the second, then neither. */

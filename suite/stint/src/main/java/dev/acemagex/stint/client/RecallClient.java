@@ -75,14 +75,39 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
         int alphaLast = -1;
         /** 0.6.0: how many answers this client knew; -1 before its first sight of the step (nothing old fires). */
         int answersSeen = -1;
-        /** 0.6.0: the right answer highlighted, its block's outline (a block pool), its end in game time and its alpha last stamped. */
-        Anchor.Face highlightAt;
-        dev.acemagex.heddle.api.client.OutlineHandle highlightOutline;
-        double highlightFrom;
-        double highlightUntil;
-        int highlightAlphaLast = -1;
+        /** 0.6.0: the right answer highlighted now; null for none. */
+        Highlight highlight;
         /** 0.6.0: a step that ended on a right answer, kept drawn (no picks) until its highlight is over, then removed. */
         boolean closing;
+    }
+
+    /** 0.6.0: a right answer's highlight, with what its own step showed it in: it may run on over the step after it. */
+    private static final class Highlight {
+        final Anchor.Face at;
+        /** Game times. */
+        final double from;
+        final double until;
+        final int colour;
+        final ResourceLocation texture;
+        /** Whether it is its whole block, outlined (a block pool), and not a spot. */
+        final boolean block;
+        dev.acemagex.heddle.api.client.OutlineHandle outline;
+        /** The spot's alpha last stamped; -1 to stamp again. */
+        int alphaLast = -1;
+
+        Highlight(final Drawn d, final Anchor.Face at, final double now) {
+            this.at = at;
+            from = now;
+            until = now + Math.max(1, d.shown.getByte("hl_ticks"));
+            colour = d.shown.getInt("hl");
+            texture = texture(d);
+            block = d.state.judge() == Recall.Judge.FACE;
+        }
+
+        void dropOutline() {
+            if (outline != null) outline.remove();
+            outline = null;
+        }
     }
 
     /** 0.6.0: the records whose drawing failed and was dropped, so each is logged once a session. */
@@ -98,10 +123,8 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
 
     /** 0.6.0: takes a highlight away (its drawing, its outline). */
     private static void dropHighlight(final Drawn d) {
-        if (d.highlightOutline != null) d.highlightOutline.remove();
-        d.highlightOutline = null;
-        d.highlightAt = null;
-        d.highlightUntil = 0;
+        if (d.highlight != null) d.highlight.dropOutline();
+        d.highlight = null;
         HeddleClientApi.scenes().get(RecallPicks.SCENE, d.record.identity()).ifPresent(h -> h.removeDrawing("hl"));
     }
 
@@ -115,13 +138,10 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
         d.answersSeen = answers.size();
         if (fresh.isEmpty() || !d.shown.contains("hl")) return;
         dropHighlight(d);
-        final Anchor.Face at = answers.get(fresh.get(fresh.size() - 1));
-        d.highlightAt = at;
-        d.highlightFrom = now;
-        d.highlightUntil = now + Math.max(1, d.shown.getByte("hl_ticks"));
-        d.highlightAlphaLast = -1;
-        if (d.state.judge() == Recall.Judge.FACE) {
-            d.highlightOutline = HeddleClientApi.outlines().show(new dev.acemagex.heddle.api.client.BlockOutline(at.pos(), d.shown.getInt("hl"),
+        final Highlight h = new Highlight(d, answers.get(fresh.get(fresh.size() - 1)), now);
+        d.highlight = h;
+        if (h.block) {
+            h.outline = HeddleClientApi.outlines().show(new dev.acemagex.heddle.api.client.BlockOutline(h.at.pos(), h.colour,
                     dev.acemagex.heddle.api.client.OutlineWidth.MEDIUM, !d.shown.contains("outline_through") || d.shown.getBoolean("outline_through")));
         }
     }
@@ -192,8 +212,15 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
             return;
         }
         final Drawn before = drawn.get(key);
-        if (before != null && !before.step.equals(q.step().id())) remove(key);
+        Highlight runsOn = null;
+        if (before != null && !before.step.equals(q.step().id())) {
+            // the last right answer of the step before may come in the summary that opens this one: its highlight runs on
+            runsOn = before.highlight;
+            before.highlight = null;
+            remove(key);
+        }
         final Drawn d = drawn.computeIfAbsent(key, k -> new Drawn());
+        if (runsOn != null) d.highlight = runsOn;
         d.record = q.record();
         d.step = q.step().id();
         d.shown = q.step().shown().get();
@@ -218,7 +245,7 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
         final Drawn gone = drawn.remove(key);
         if (gone == null) return;
         dropOutline(gone);
-        if (gone.highlightOutline != null) gone.highlightOutline.remove();
+        if (gone.highlight != null) gone.highlight.dropOutline();
         HeddleClientApi.scenes().remove(RecallPicks.SCENE, gone.record.identity());
     }
 
@@ -278,7 +305,7 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
         // a new scene drops the drawings added with putDrawing: the next frame draws the flash of the moment again
         d.litLast = -2;
         d.alphaLast = -1;
-        d.highlightAlphaLast = -1;
+        if (d.highlight != null) d.highlight.alphaLast = -1;
     }
 
     /**
@@ -292,7 +319,7 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
         for (final Map.Entry<String, Drawn> e : List.copyOf(drawn.entrySet())) {
             final Drawn d = e.getValue();
             try {
-                if (d.closing && now >= d.highlightUntil) {
+                if (d.closing && (d.highlight == null || now >= d.highlight.until)) {
                     remove(e.getKey());
                     continue;
                 }
@@ -399,16 +426,17 @@ public final class RecallClient implements StepClient<RecallStep.RecallAct>, Sce
 
     /** 0.6.0: a highlight's frame: a point pool's spot fading out over its ticks; its end takes it away. */
     private void highlightFrame(final Minecraft mc, final Drawn d, final Optional<SceneHandle> h, final double time) {
-        if (d.highlightAt == null) return;
-        if (time >= d.highlightUntil) {
+        final Highlight hl = d.highlight;
+        if (hl == null) return;
+        if (time >= hl.until) {
             dropHighlight(d);
             return;
         }
-        if (d.state.judge() == Recall.Judge.FACE || h.isEmpty()) return;
-        final float left = (float) ((d.highlightUntil - time) / Math.max(1e-9, d.highlightUntil - d.highlightFrom));
-        final int colour = Recall.withAlpha(d.shown.getInt("hl"), left);
-        if ((colour >>> 24) == d.highlightAlphaLast) return;
-        d.highlightAlphaLast = colour >>> 24;
-        h.get().putDrawing(new Drawing.Decal("hl", Recall.flashAnchor(mc.level.dimension(), d.highlightAt), texture(d), HIGHLIGHT, 0, colour, Layer.MARK));
+        if (hl.block || h.isEmpty()) return;
+        final float left = (float) ((hl.until - time) / Math.max(1e-9, hl.until - hl.from));
+        final int colour = Recall.withAlpha(hl.colour, left);
+        if ((colour >>> 24) == hl.alphaLast) return;
+        hl.alphaLast = colour >>> 24;
+        h.get().putDrawing(new Drawing.Decal("hl", Recall.flashAnchor(mc.level.dimension(), hl.at), hl.texture, HIGHLIGHT, 0, colour, Layer.MARK));
     }
 }
