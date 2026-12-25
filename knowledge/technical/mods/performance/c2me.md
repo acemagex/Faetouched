@@ -3,7 +3,7 @@ title: Concurrent Chunk Management Engine
 summary: A NeoForge mod that improves chunk loading and world generation performance (C2ME).
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-25
 covers:
   - minecraft/config/c2me.toml
 ---
@@ -45,7 +45,7 @@ C2ME finishes a chunk first, so the game counts it as loaded, and tells the game
 
 ## Open questions
 
-- Is `chunkSystem.asyncSerialization` behind the "Network Protocol Error" disconnects (a chunk packet the client can't decode, seen 2026-11-06 and 2026-11-21 while new land generated)? Candidate 2, untested. Under test since 2026-11-22 00:23 is Streams Reflowing's `fastChunkLoading=false` (92066ec, the author's call); if the error comes back, set `chunkSystem.asyncSerialization = false` next, one suspect at a time (evidence and the test order are in [Streams Reflowing](../worldgen/streamsreflowing.md) "Open questions"). Seen twice more on 2026-11-22 (00:15, minutes before that change), not since (newest report in `minecraft/debug/`: 2026-11-22 00:15).
+- `chunkSystem.asyncSerialization` is no longer a suspect for the "Network Protocol Error" disconnects of November 2026: Fast Noise very likely caused them ([performance index](index.md), "Setting Kept So Land Arrives Whole").
 - The separate OpenCL addon is installed but disabled, see [C2ME OpenCL Acceleration Module](../../../archive/mods-legacy/c2me-ocl.md).
 
 ## Sources
