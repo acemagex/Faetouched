@@ -17,7 +17,7 @@ relates_to:
 
 A bowyer reads wood by how it bends. Three acts make a bow ([issue 55](https://github.com/acemagex/Faetouched/issues/55)): **roughing out**, **tillering** and **stringing**. [Arrows](#arrows-one-act) are a stint of their own.
 
-**Every figure and sound here is a placeholder.** The mod is Nock; tillering, stringing, the bow item and the arrows are built ([Nock](../../../suite/nock/docs/index.md)).
+**Every figure and sound here is a placeholder.** The mod is Nock; roughing out, tillering, stringing, the bow item and the arrows are built, with a survival way to each and pages in EMI ([Nock](../../../suite/nock/docs/index.md)).
 
 ## The Three Acts
 
@@ -90,7 +90,7 @@ Around the game's own bow: arrow speed from 80% to 110%, full draw from 16 to 26
 
 ## Sounds and Art Needed
 
-Nock ships its own assets, under `suite/nock/src/main/resources/assets/nock/`. What tillering, stringing and the longbow use is listed with its stand-ins in [its architecture](../../../suite/nock/docs/architecture.md). Still to come:
+Nock ships its own assets, under `suite/nock/src/main/resources/assets/nock/`. What tillering, stringing and the longbow use is listed with its stand-ins in [its architecture](../../../suite/nock/docs/architecture.md). Beside those:
 
 - **Model:** `models/item/bow_stave.json`; the game's stick stands in.
 
