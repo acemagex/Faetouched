@@ -45,7 +45,8 @@ public interface Stints {
      * Said by an outcome in the yield of a sequence with {@code "harvest": false}, while it runs: what the stint pays with
      * could not be taken (a claim forbids it). The stint is not over then: the outcomes after this one are left out, nothing is given, what
      * was laid in stays, and the next touch pays again. An outcome that may say so comes first, since those before it have
-     * run and will run again. Nothing happens at any other time (since 0.23.0).
+     * run and will run again. It is meant for a target that pays by itself: a workpiece counts as used by then, so one that is
+     * broken while the stint waits gives nothing back. Nothing happens at any other time (since 0.23.0).
      */
     void unpaid(TargetIdentity target);
 
