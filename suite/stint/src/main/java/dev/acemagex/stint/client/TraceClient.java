@@ -32,6 +32,7 @@ import dev.acemagex.stint.step.TraceStep;
 import dev.acemagex.stint.step.TraceStroke;
 import dev.acemagex.stint.step.Tracing;
 import dev.acemagex.stint.step.WebDrawing;
+import dev.acemagex.stint.work.HalfWorked;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -65,7 +66,7 @@ import org.slf4j.Logger;
  * listener throws, so this half catches its own faults, logs them and puts its scene again. On a wall the holder also
  * sees an outline round the block faces the paths lie on, in the guide's colour, depth tested (the author's request).
  */
-public final class TraceClient implements StepClient<TraceStep.Sample>, SceneListener {
+public final class TraceClient implements StepClient<TraceStep.Act>, SceneListener {
 
     public static final TraceClient INSTANCE = new TraceClient();
     public static final ResourceLocation SCENE = TraceStep.ID;
@@ -93,7 +94,11 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         int stroke;
         float width;
         boolean mine;
+        /** 0.16.0: whether its first stroke is the only one. */
+        boolean one;
         Vec3 builtAt;
+        /** 0.14.0: whether the player's click would have lifted a piece when this was put, so its picks were left out. */
+        boolean lifting;
         /** The held stroke and its ribbon (0.7.3: stamped, never put with the scene). */
         final TraceStroke drawn = new TraceStroke();
         TraceView view = TraceView.WORLD;
@@ -136,6 +141,7 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         o.faces = faces;
         o.covered = t.getLongArray("covered");
         o.tolerance = t.getDouble("tolerance");
+        o.one = t.getBoolean("one");
         final CompoundTag look = t.getCompound("look");
         o.guide = look.getInt("guide");
         o.stroke = look.getInt("stroke");
@@ -166,7 +172,7 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         final Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         for (final Open o : open.values()) {
-            if (o.mine && !o.drawn.holding() && (o.builtAt == null || o.builtAt.distanceToSqr(mc.player.getEyePosition()) >= 1)) put(o);
+            if (o.mine && !o.drawn.holding() && (o.builtAt == null || o.lifting != HalfWorked.lifting(mc.player) || o.builtAt.distanceToSqr(mc.player.getEyePosition()) >= 1)) put(o);
         }
     }
 
@@ -180,7 +186,10 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
             final List<RibbonPoint> pts = points(o.paths.get(p), o.faces.get(p));
             drawings.add(new Drawing.Ribbon("path." + p, pts, o.width, o.guide, marks(layout, covered, p, o.stroke), Layer.RIBBON));
         }
-        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) o.volumes = volumes(o.record, o.paths, HOLD_USE);
+        if (o.mine && (!o.drawn.holding() || o.volumes.isEmpty())) {
+            o.lifting = HalfWorked.lifting(mc.player);
+            o.volumes = o.one && o.lifting ? List.of() : volumes(o.record, o.paths, HOLD_USE);
+        }
         o.drawn.put(canvas(o), drawings, o.width * 0.75F, o.stroke);
         o.builtAt = mc.player.getEyePosition();
         outline(o);
@@ -265,6 +274,8 @@ public final class TraceClient implements StepClient<TraceStep.Sample>, SceneLis
         final Minecraft mc = Minecraft.getInstance();
         final List<BlockPos> members = record.members();
         if (members.size() == 1 && mc.level.getBlockEntity(members.get(0)) instanceof Workpiece.Entity e) {
+            // 0.14.0: a sneaking player's click with an empty hand lifts the piece, so nothing here takes it
+            if (e.liftable() && HalfWorked.lifting(mc.player)) return List.of();
             return List.of(new PickVolume(TracePicks.CELLS, CarveStep.at(members.get(0)), CarveStep.POSE, new PickShape.Cells(e.grid().snapshot()), input));
         }
         final Vec3 eye = mc.player.getEyePosition();

@@ -1,0 +1,56 @@
+# What the recorder itself costs. All of it and almost none of it (only when a frame begins) take turns within one run, in the
+# order A B B A, so that whatever else the computer does falls on both. Read it with alternate.js. --world base. About 12 minutes.
+# Separate runs with and without it could not tell: on 2026-12-23 equal runs differed by more than the recorder costs.
+open base
+waitworld
+fly on
+cmd tp @s 25 215 -12
+look 0 35
+settle 60
+sleep 15
+cost
+# without the frame limit, so that a small cost shows
+opt maxFps 260
+opt vsync off
+sleep 3
+repeat 8
+light off
+measure still-full 5
+light on
+measure still-light 5
+measure still-light 5
+light off
+measure still-full 5
+end
+spin 30
+repeat 8
+light off
+measure turning-full 5
+light on
+measure turning-light 5
+measure turning-light 5
+light off
+measure turning-full 5
+end
+spin 0
+# new land at the author's settings: does the recording add hitches?
+opt maxFps 60
+opt vsync on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 5
+forward on
+sprint on
+repeat 6
+light off
+measure land-full 10
+light on
+measure land-light 10
+measure land-light 10
+light off
+measure land-full 10
+end
+forward off
+sprint off
+quit

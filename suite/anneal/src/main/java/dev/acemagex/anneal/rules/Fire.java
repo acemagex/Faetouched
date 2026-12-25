@@ -18,6 +18,11 @@ public record Fire(double steady, double soak, double pull, double most, double 
     /** What the pulls have added, as it stood at the last of them. */
     public record Blaze(double extra, long at) {
         public static final Blaze NONE = new Blaze(0, -72_000);
+
+        /** The same on a clock that reads {@code now}: pulls still to come were made in another world, and drive no fire here. */
+        public Blaze on(final long now) {
+            return at > now ? NONE : this;
+        }
     }
 
     /** What the pulls still add at a time. */
