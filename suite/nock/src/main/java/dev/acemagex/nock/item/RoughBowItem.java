@@ -1,0 +1,31 @@
+package dev.acemagex.nock.item;
+
+import dev.acemagex.nock.rules.Bow;
+import dev.acemagex.nock.rules.Figures;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+
+/** A bow without its string, roughed out or part-way through its tillering. It never says where it is stiff: the bend shows that. */
+public final class RoughBowItem extends Item {
+
+    public RoughBowItem(final Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public Component getName(final ItemStack stack) {
+        final Bow bow = stack.get(NockItems.BOW.get());
+        return bow != null && bow.tillered(Figures.PLACEHOLDER) ? Component.translatable("item.nock.rough_bow.tillered") : super.getName(stack);
+    }
+
+    @Override
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> lines, final TooltipFlag flag) {
+        final Bow bow = stack.get(NockItems.BOW.get());
+        if (bow == null || bow.strokes() == 0) lines.add(Component.translatable("nock.bow.untouched").withStyle(ChatFormatting.GRAY));
+        else lines.add(Component.translatable("nock.bow.strokes", bow.strokes()).withStyle(ChatFormatting.GRAY));
+    }
+}

@@ -25,7 +25,7 @@ Active direction for Faetouched's craft professions, reusable questline design p
 | [Felling by the Lean](felling-by-the-lean.md) | proposal | draft | Felling a Dynamic Trees tree by hand: its lean, the notch, the back cut, the wedges, and what breaks (issue 52) |
 | [Leaning Trees, Drawn](leaning-trees-drawn.md) | proposal | draft | What the trial of drawing trees tilted found: cost, looks, and what the real thing must solve (issue 52) |
 | [Grades in Use](grades-in-use.md) | proposal | draft | What a grade does once an item has it: a vein's Cut first |
-| [Grades by Craft](grades-by-craft.md) | proposal | draft | What a grade does in use for the bow and arrow, blade, tool head, felled log and staff |
+| [Grades by Craft](grades-by-craft.md) | proposal | draft | What a grade does in use for the bow and arrow, blade, tool head and felled log; what the first machines may make |
 | [Golem Assessment](golem-assessment.md) | proposal | draft | Whether and how a golem can repeat a recorded stint at stations: findings, proof plan and questions, no design (issue 54) |
 | [Teaching without text](../../../reference/research/2026-12-24-teaching-without-text.md) | research | | How games teach without words, worked through for the first carving, the first blade and the first garden |
 

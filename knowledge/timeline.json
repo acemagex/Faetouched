@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "generator": "tools/gen-docs-index.js",
-  "count": 111,
   "entries": [
     {
       "id": "draw-in-front",
@@ -97,7 +96,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/materials/metals-and-ores.md",
-      "summary": "Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
+      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
     },
     {
       "id": "techniques-shaping-growth-and-attunement",
@@ -145,7 +144,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/grades-by-craft.md",
-      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head, felled log and staff."
+      "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head and felled log. A staff has none."
     },
     {
       "id": "grades-in-use",
@@ -218,6 +217,30 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/story/choice-matrix.md",
       "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
+    },
+    {
+      "id": "cotter",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Cotter, the Create Compatibility Mod",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/cotter.md",
+      "summary": "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create."
+    },
+    {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-24",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
       "id": "haft-and-helm",
@@ -386,18 +409,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/felling-by-the-lean.md",
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over."
-    },
-    {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-23",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
       "id": "hand-and-hearth",
@@ -649,7 +660,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/station-contract.md",
-      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, breaking and crash recovery."
+      "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes."
     },
     {
       "id": "guardians",

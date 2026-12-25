@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:polar_bear"
+  ],
+  "kind": "cantrip_test:k2",
+  "behaviours": [
+    {
+      "behaviour": "cantrip:turn_aside",
+      "elements": [
+        "cantrip:fire"
+      ],
+      "angle": 90
+    }
+  ]
+}

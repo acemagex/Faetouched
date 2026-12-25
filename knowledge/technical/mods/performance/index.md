@@ -8,7 +8,7 @@ updated: 2026-12-24
 
 # Performance & Rendering Mods
 
-Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries.
+Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries. **Start with [What Makes the Pack Hitch](../../hitches.md)** for what costs smoothness and how to measure a change.
 
 Research: [every performance mod for 1.21.1](../../../../reference/research/2026-12-24-performance-mods.md) and [Java memory and collectors](../../../../reference/research/2026-12-24-java-memory.md) (2026-12-24, proposals only).
 

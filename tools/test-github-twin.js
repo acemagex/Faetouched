@@ -3,7 +3,9 @@
 
 const assert = require('assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 const t = require('./github-twin.js');
 
 let passed = 0;
@@ -65,9 +67,83 @@ test('GitHub\'s side starts once per commit, never on a ninth machine, and after
   assert.strictEqual(no([run('completed', 'cancelled', title)]), null);
   assert.strictEqual(no([run('completed', 'success', title)], [], true), null);
   assert.strictEqual(no([], [], false, t.MAX_MACHINES - 4, 4), null);
-  assert.match(no([], [], true, t.MAX_MACHINES - 3, 4), /5 machine\(s\) are busy.*takes 4, and 8 is the most: try again/);
+  assert.match(no([], [], true, t.MAX_MACHINES - 3, 4), /11 machine\(s\) are busy.*takes 4, and 14 is the most: try again/);
   assert.match(no([], [run('queued')]), /go first/);
   assert.strictEqual(no([], [run('in_progress'), run('completed', 'success')]), null);
+});
+
+test('the costly question is asked last, and only if nothing else stands in the way', () => {
+  const none = () => { throw new Error('asked for the busy machines'); };
+  const run = (status, displayTitle = 'x') => ({ status, conclusion: '', displayTitle, url: 'u' });
+  assert.match(t.refusal({ title: 't', runs: [run('in_progress', 't')], checks: [], busy: none, need: 1 }), /twin already/);
+  assert.match(t.refusal({ title: 't', runs: [], checks: [run('queued')], busy: none, need: 1 }), /go first/);
+  assert.match(t.refusal({ title: 't', runs: [], checks: [], busy: () => t.MAX_MACHINES, need: 1 }), /is the most/);
+  assert.ok(fs.readFileSync(path.join(__dirname, 'github-twin.js'), 'utf8').includes('busy: () => busyMachines('));
+});
+
+test('a pair is found by its commit, also when GitHub has begun a hundred runs since', () => {
+  const store = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-'));
+  const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).stdout.trim();
+  const text = t.resultLines({ job: 'suite-server', only: null, commit, exit: 1 }, { verdicts: new Map([['a', 'passes'], ['b', 'fails: x']]), done: true }).join('\n');
+  const file = path.join(store, t.logName('suite-server', undefined, commit));
+  fs.writeFileSync(file, text);
+  const run = (id, title) => ({ id, display_title: title, status: 'completed', conclusion: 'failure', html_url: `u/${id}` });
+  const asked = [];
+  const gh = ([, url]) => {
+    asked.push(url);
+    if (/head_sha=/.test(url)) return JSON.stringify({ workflow_runs: url.endsWith(`head_sha=${commit}`) ? [run(7, t.titleOf('suite-server', undefined, commit))] : [] });
+    if (/runs\?per_page/.test(url)) return JSON.stringify({ workflow_runs: [run(200, 'another')] });
+    return /\/jobs\?/.test(url) ? '{"jobs":[{"id":1}]}' : text;
+  };
+  const ask = (args) => gh(args[1].startsWith('--') ? args.slice(1) : args);
+  try {
+    const open = [{ job: 'suite-server', only: undefined, commit }];
+    assert.deepStrictEqual(t.uncompared(ask, store), open);
+    const old = new Date(Date.now() - 3 * 86400000);
+    fs.utimesSync(file, old, old);
+    assert.deepStrictEqual(t.uncompared(ask, store), [], 'an old one costs no question');
+    fs.utimesSync(file, new Date(), new Date());
+    assert.strictEqual(t.compare({ job: 'suite-server' }, ask, store), 0);
+    const [pair] = t.readPairs(path.join(store, 'pairs.jsonl'));
+    assert.deepStrictEqual([pair.run, pair.same, pair.differ, pair.failing], [7, 2, [], 1]);
+    asked.length = 0;
+    assert.deepStrictEqual(t.uncompared(ask, store), []);
+    assert.strictEqual(asked.length, 1, 'what was compared is not asked for again');
+  } finally {
+    fs.rmSync(store, { recursive: true, force: true });
+  }
+});
+
+test('a log is read by a gh that knows the flag for colour codes and by one that does not', () => {
+  const text = t.resultLines({ job: 'suite-tests', only: null, commit: 'c', exit: 0 }, { verdicts: new Map([['a', 'passes']]), done: true }).join('\n');
+  for (const knows of [true, false]) {
+    const asked = [];
+    const gh = (args) => {
+      if (args[1] === '--help') return knows ? 'FLAGS\n      --allow-escape-sequences   Allow them\n' : 'FLAGS\n  -X, --method string\n';
+      asked.push(args);
+      if (/\/jobs\?/.test(args[1])) return '{"jobs":[{"id":1}]}';
+      const flagged = args.includes('--allow-escape-sequences');
+      if (flagged && !knows) throw new Error('unknown flag: --allow-escape-sequences');
+      if (!flagged && knows) throw new Error('the response contains terminal escape sequences');
+      return text;
+    };
+    assert.strictEqual(t.theirResult('suite-tests', { databaseId: 9, url: 'u' }, gh).done, true, String(knows));
+    assert.match(asked[1][asked[1].length - 1], /actions\/jobs\/1\/logs$/);
+  }
+});
+
+test('a set in many parts works on three machines at a time, and is counted so', () => {
+  assert.strictEqual(t.machinesOf({ job: 'stint-mutants' }), 3);
+  assert.strictEqual(t.machinesOf({ job: 'knack-mutants' }), 2);
+  assert.strictEqual(t.machinesOf({ job: 'stint-mutants', only: 'x' }), 1);
+  const busy = (...states) => t.busyMachines(() => JSON.stringify({ jobs: states.map((status) => ({ status })) }), [{ databaseId: 1, status: 'in_progress' }]);
+  assert.strictEqual(busy('in_progress', 'in_progress', 'in_progress', 'queued', 'queued', 'completed'), 3);
+  assert.strictEqual(busy('in_progress', 'in_progress', 'in_progress', 'in_progress', 'queued'), 4, 'a run from before the limit');
+  assert.strictEqual(busy('queued', 'completed', 'completed'), 1);
+  assert.strictEqual(busy('queued', 'queued', 'queued', 'queued'), 3);
+  const yml = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'twin.yml'), 'utf8');
+  assert.strictEqual(Number(/^ {6}max-parallel: (\d+)/m.exec(yml)[1]), t.AT_ONCE);
+  assert.ok(fs.readFileSync(path.join(__dirname, 'github-twin.js'), 'utf8').includes('need: machinesOf(opts)'));
 });
 
 test('only known jobs and plain words get through', () => {
@@ -95,6 +171,12 @@ test('a job is split into its parts, one of its faults alone is not', () => {
 });
 
 const part = (name, verdicts, more = {}) => t.readResult(t.resultLines({ job: 'j', only: null, part: name, commit: 'c', exit: 0, ...more }, { verdicts: new Map(verdicts), done: true, ...more.result }).join('\n'));
+test('a job that is split runs a tool that takes a part', () => {
+  const split = Object.entries(t.JOBS).filter(([, j]) => j.parts > 1);
+  assert.ok(split.some(([name]) => name === 'effluvia-mutants'));
+  for (const [name, j] of split) assert.match(fs.readFileSync(path.join(__dirname, '..', j.command[0]), 'utf8'), /--part/, name);
+});
+
 test('the parts are one result only if each is there once, done, and agrees on what they share', () => {
   const one = part('1/2', [['(the clean copy)', 'passes'], ['a', 'BITES']]);
   const two = part('2/2', [['(the clean copy)', 'passes'], ['b', 'MISSED']], { exit: 1 });
@@ -148,6 +230,38 @@ test('a planted fault on a server reads the same from both machines, and a slow 
   for (const words of ["the clean tree's rows pass (testing/", "the clean tree's rows in testing/", 'do not all pass (', 'world-faults: OK, each of the ', 'world fault(s) did not bite at their row', "'BITES ' : 'FAILED'", '; the plain tests catch it too (', 'CAUGHT BY THE BUILD', 'ABORTED during command ', '; console: ']) assert.ok(world.includes(words), words);
 });
 
+test('the rows alone are a result, and so are a broken rule and a row that fails; a dead network is none', () => {
+  const read = (lines, exit) => t.faultVerdicts(lines.join('\n'), { exit });
+  const pass = "world-faults: stint: the clean tree's rows pass (testing/world.json)";
+  const rows = read([pass, 'world-faults: stint: rows only, no fault planted'], 0);
+  assert.deepStrictEqual([rows.done, [...rows.verdicts]], [true, [['(the clean rows in testing/world.json)', 'passes']]]);
+  assert.strictEqual(read([pass], 0).done, false, 'cut short');
+  const rule = read(["suite: fix the rule's static problems first (node tools/suite.js check):", 'stint: world: x'], 1);
+  assert.deepStrictEqual([rule.done, [...rule.verdicts]], [true, [['(the rule about rows and faults)', 'fails']]]);
+  assert.strictEqual(read(["suite: stint: the clean tree's rows in testing/world.json do not all pass (the build failed: Could not resolve x): fix them"], 1).done, false);
+  // the words are the runner's own
+  const world = fs.readFileSync(path.join(__dirname, 'suite-world.js'), 'utf8');
+  for (const words of ['rows only, no fault planted', "fix the rule's static problems first"]) assert.ok(world.includes(words), words);
+});
+
+test('what failed is told from the logs: each line once, the rule\'s problems, the console, and no more than asked', () => {
+  const log = theirs(['PASS  a: b', 'FAIL  The console commands run: command 3 said no', '  | [12:00:00] the console', 'JOB VERDICT ["x","fails"]']);
+  assert.deepStrictEqual(t.failedLines([log, log]), ['FAIL  The console commands run: command 3 said no', '  | [12:00:00] the console']);
+  assert.deepStrictEqual(t.failedLines([theirs(["suite: fix the rule's static problems first (x):", 'stint: world: y is marked', 'JOB VERDICT ["x","fails"]', 'stint: later'])]),
+    ["suite: fix the rule's static problems first (x):", 'stint: world: y is marked']);
+  const many = t.failedLines([Array.from({ length: 9 }, (_, i) => `FAILED ${i}`).join('\n')], 5);
+  assert.deepStrictEqual([many.length, many[5]], [6, '... and 4 more line(s) in its log']);
+});
+
+test('GitHub is asked through gh api alone, as a cloud session can', () => {
+  const code = ['github-twin.js', 'jobs.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const calls = code.match(/\bgh\(\[[^,\]]+/g);
+  assert.ok(calls.length >= 4);
+  for (const c of calls) assert.strictEqual(c, "gh(['api'");
+  const gh = (args) => { assert.match(args[1], /workflows\/twin\.yml\/runs\?per_page=100$/); return JSON.stringify({ workflow_runs: [{ id: 5, display_title: 't', status: 'queued', conclusion: null, html_url: 'u' }] }); };
+  assert.strictEqual(t.busyMachines((args) => (/runs\/5\/jobs/.test(args[1]) ? '{"jobs":[]}' : gh(args))), 1);
+});
+
 test('every mod with faults for its server rows has a job, without those that need the pack', () => {
   const fs2 = require('fs');
   const dir = fs2.mkdtempSync(path.join(require('os').tmpdir(), 'twin-test-'));
@@ -158,9 +272,10 @@ test('every mod with faults for its server rows has a job, without those that ne
     put('packonly', [{ test: 'H1' }]);
     fs2.mkdirSync(path.join(dir, 'none'));
     const jobs = t.faultJobs(dir);
-    assert.deepStrictEqual(Object.keys(jobs), ['faults-few', 'faults-many']);
+    assert.deepStrictEqual(Object.keys(jobs), ['rows-few', 'faults-few', 'rows-many', 'faults-many']);
     assert.deepStrictEqual([jobs['faults-few'].parts, jobs['faults-many'].parts], [1, 8]);
     assert.deepStrictEqual(jobs['faults-few'].command, ['tools/suite-server.js', '--faults', 'few']);
+    assert.deepStrictEqual([jobs['rows-few'].command, jobs['rows-few'].parts], [['tools/suite-server.js', '--rows', 'few'], undefined]);
   } finally {
     fs2.rmSync(dir, { recursive: true, force: true });
   }
