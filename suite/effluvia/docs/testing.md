@@ -8,6 +8,7 @@ covers:
   - suite/effluvia/src/test/java/**
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/test/**
   - suite/effluvia/testing/**
+  - tools/suite-rows.js
 depends_on:
   - suite/effluvia/docs/architecture.md
   - suite/effluvia/docs/engine.md
@@ -17,11 +18,21 @@ depends_on:
 
 ## Plain Tests
 
-`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `GearTest` covers the collector's turn, a sensor's reading and what a look meets. `GradeTest` lets two gases pass and mix in a room with walls and holds amount times value to what it was at the start; `GradeTableTest` covers the saved form. The rig's test runs each of its chambers for the pack's gases with the real engine, shut and then opened: the rule on the sign fires, and of two gases the denser gets under the other. Two that react, settle or change by themselves need only not end upside down. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
+`:effluvia:test` covers cell codes, the queue by chunk against a plain list in random order, which cloud faces are hidden (against the layer boxes themselves), the gas table's saved form, and the [engine](engine.md) against every recorded trace. The [data files](data-formats.md) have two tests: the pack's own files against the tables the traces were recorded with, and every fault a file can have. `GearTest` covers the collector's turn, a sensor's reading and what a look meets. `GradeTest` lets two gases pass and mix in a room with walls and holds amount times value to what it was at the start; `GradeTableTest` covers the saved form. `PagesTest` sends the pack's files the way a client gets them and makes every [EMI page](viewers.md) of them. The rig's test runs each of its chambers for the pack's gases with the real engine, shut and then opened: the rule on the sign fires, and of two gases the denser gets under the other. Two that react, settle or change by themselves need only not end upside down. `node tools/effluvia-mutants.js` breaks the code one line at a time and expects these tests to notice.
 
 ## Server Rows
 
-`-Deffluvia.test=true` registers three test clouds, a collector with its filters, a block that throws, and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. `testing/world.json` runs these rows, and `testing/world-again.json` runs `reload` after a restart. `node tools/suite.js world-faults --mod effluvia` breaks each marked behaviour and expects its row to fail.
+`-Deffluvia.test=true` registers three test clouds, a collector with its filters, a block that throws, and `/effluvia test <row>`, and adds the test gases in the jar's folder `effluvia_test/`, some files of which are wrong on purpose. One command runs each part, on bare servers, and builds what it needs first:
+
+| Command | Runs |
+|---|---|
+| `node tools/suite-rows.js effluvia` | Every row below (`testing/world.json`), then `reload` after a restart (`testing/world-again.json`) |
+| the same `--with qualia` | The rows with Qualia in its stand-in's place (`values`, `save`) |
+| the same `--with c2me` | The rows with C2ME beside them, which saves chunks on its own threads |
+| the same `--list times.json` | `tablecost`, `ticktime` and `cost`: times for a person to read. Tell whoever plans the computer's runs first, since nothing else may run beside them |
+| `node tools/suite.js world-faults --mod effluvia` | Every planted fault, one server each, and expects its own row to fail; `--only <name prefix>` runs some |
+| `node tools/jobs.js github effluvia` | The rows and then the planted faults of a pushed branch, on GitHub's machines alone; no restart |
+| `node tools/jobs.js run faults-effluvia` | The same here and, for the comparison, on GitHub's machines ([Where Jobs Run](../../../knowledge/guides/testing/where-jobs-run.md)) |
 
 | Row | Shows |
 |---|---|
@@ -52,17 +63,16 @@ depends_on:
 | `bursts` | One explosion breaks glass, the other does not |
 | `conditions` | Sky, stained glass and the Nether are told apart, and water dries up there |
 | `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
-| `data` | A reload reads the test files again, and each wrong one is left out for the right reasons |
+| `data` | A reload reads the test files again, and each wrong one is left out for the right reasons; read as a client reads them, they say the same, and a gas with another mod's cloud is not shown |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
+| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, without gas and with what the command puts at 36 spots of a glass box. On the pack's server `testing/pack-times.json` times the live script's steam and a test gas in turn, three times each: `node tools/headless-test.js run --extra-mod <effluvia jar> --jvm-prop effluvia.test=true --commands suite/effluvia/testing/pack-times.json`. The two gases differ in pace and rules, so it compares sizes, not percent |
 | `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart. Both clouds keep their value |
 
-`values` and `save` work with a stand-in for Qualia, whose place Qualia takes where it is installed: run both once with Qualia as another `--extra-mod`.
-
-Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run always fails two of the tool's own checks: C2ME's client mixins ask for client classes on a server, and it lists its nested mods.
+A run with C2ME always fails two of the server's own checks: its client mixins ask for client classes on a server, and it lists its nested mods. `suite-rows.js` says so and judges the run by its rows.
 
 `save` does not write a table while C2ME's worker is saving that chunk, so it is no proof of thread safety. The rules in [Architecture](architecture.md) are what keeps that safe.
 
-**No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes. Nor does one show a player's client (the collector's screen, clicks as a client sends them, the line above the hotbar), a mask in a Curios slot, or gas in the pack.
+**No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes. Nor does one show a player's client (the collector's screen, clicks as a client sends them, the line above the hotbar), a mask in a Curios slot, Jade's lines and EMI's pages on screen, or gas in the pack.
 
 ## The Test Rig
 
@@ -88,9 +98,9 @@ Run them with C2ME as a third `--extra-mod` to test saving beside it. Such a run
 
 A cloud saved from the live KubeJS block loads unchanged when `EffluviaApi.cloud` registers the same id, so one startup flag can choose who registers the clouds.
 
-`E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. Run it by name: `--test-world E1`.
+`E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. The folder `testing/gate/` puts that file on a test server alone, so nothing is left behind in the pack: `node tools/headless-test.js run --test-world E1 --overlay suite/effluvia/testing/gate --extra-mod <effluvia jar>`.
 
-**With the gate open Effluvia answers for Heddle's medium**, since a cloud block of its own exists. It runs no gas yet, so it refuses every emission, and the live script's engine is not asked: `H2` fails, and a machine that emits keeps its gas. Take the gate file away after `E1`.
+**With the gate open Effluvia answers for Heddle's medium**, since a cloud block of its own exists. It runs no gas yet, so it refuses every emission, and the live script's engine is not asked: `H2` fails, and a machine that emits keeps its gas. Take a gate file placed in the pack away afterwards.
 
 ## Only a Person Can Judge
 

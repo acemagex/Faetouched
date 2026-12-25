@@ -6,9 +6,10 @@
 // The work is done in one copy of suite/, the traces and the pack's gas files in the system's temp folder. The clean copy runs first and must
 // pass; each replacement must occur exactly once.
 //
-//   node tools/effluvia-mutants.js [--only <part of a name>[,<another>]] [--from <part of a name>] [--java <JDK folder>]
+//   node tools/effluvia-mutants.js [--only <part of a name>[,<another>]] [--from <part of a name>] [--part <n>/<of>] [--java <JDK folder>]
 //
-// --from starts at the first mutant with that in its name, to go on after a run that stopped.
+// --from starts at the first mutant with that in its name, to go on after a run that stopped. --part runs every n-th one
+// of those chosen (tools/parts.js), so that several machines or runs share the list.
 //
 // About 6 s a mutant, one after another, on two Gradle workers. A build slot is kept for a batch of them, about as long as
 // one ordinary build, and then given up: queueing for each one took minutes apiece while other sessions were building.
@@ -19,6 +20,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
 const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'effluvia/src/main/java/dev/acemagex/effluvia/';
@@ -41,6 +43,11 @@ const VIEW = JAVA + 'data/JsonView.java';
 const DEFS = JAVA + 'data/Definitions.java';
 const REACTION = JAVA + 'data/Reaction.java';
 const PLAN = JAVA + 'rig/RigPlan.java';
+const FILES = JAVA + 'data/FileText.java';
+const GASPAGE = JAVA + 'guide/GasPage.java';
+const PAGE = JAVA + 'guide/ReactionPage.java';
+const NOTES = JAVA + 'guide/Notes.java';
+const PAGES = 'PagesTest';
 const PACK = 'minecraft/kubejs/data/faetouched/effluvia';
 const REPLAY = 'TraceReplayTest';
 const OTHER = 'ReactionsTest';
@@ -122,8 +129,9 @@ const MUTANTS = [
   { name: "one condition is enough", file: REACT, from: "                if ((holding & bit) == 0) {\n                    return false;", to: "                if ((holding & bit) != 0) {\n                    return true;", expect: REPLAY },
   { name: "conditions read at the partner", file: REACT, from: "new Weather(level, n).holds", to: "new Weather(level, p).holds", expect: OTHER },
   { name: "a pair tried from one side", file: RULES, from: "                    rules.byGas.get(partner).add(new Listed(rule, true));\n", to: "", expect: REPLAY },
-  { name: "a cell without fire goes off", file: RULES, from: "if (rule.explodes() && rules", to: "if (rules", expect: REPLAY },
-  { name: "the last explosion rule of a gas", file: RULES, from: " && rules.ignitions[rule.gas()] == null", to: "", expect: OTHER },
+  { name: "a cell without fire goes off", file: DEFS, from: " && r.burst() instanceof Reaction.Explosion", to: "", expect: REPLAY },
+  { name: "the last explosion rule of a gas", file: DEFS, from: "r.burst() instanceof Reaction.Explosion).findFirst()", to: "r.burst() instanceof Reaction.Explosion).reduce((a, b) -> b)", expect: OTHER },
+  { name: "a rule of another gas set off", file: DEFS, from: "r.gas().equals(gas) && r.burst()", to: "r.burst()", expect: PAGES },
   { name: "a blast does not prime", file: LEVEL, from: "                spared.add(pos);\n                prime(pos, now);\n", to: "                spared.add(pos);\n", expect: REPLAY },
   { name: "primed gas is blown away", file: LEVEL, from: "                spared.add(pos);\n", to: "", expect: REPLAY },
   { name: "a blast wakes nobody", file: LEVEL, from: "        if (seen.add(pos)) {", to: "        if (false) {", expect: REPLAY },
@@ -320,6 +328,46 @@ const MUTANTS = [
   { name: "a grade that comes after the gas", file: LEVEL, from: "        grade(pos, grade);\n        if (set(pos, layers == 0 ? AIR : CellAccess.gas(gas, layers), had)) {\n", to: "        if (set(pos, layers == 0 ? AIR : CellAccess.gas(gas, layers), had)) {\n            grade(pos, grade);\n", expect: 'GradeTest' },
   { name: "the partner's grade left out", file: REACT, from: "s.partnerCell < 0 || def.consumeOther() == 0", to: "true", expect: 'GradeTest' },
   { name: "all of the partner's gas mixed in", file: REACT, from: "Math.min(def.consumeOther(), CellAccess.layersOf(s.partnerCell))", to: "CellAccess.layersOf(s.partnerCell)", expect: 'GradeTest' },
+  // What a client is sent, and its pages
+  { name: 'a refused file sent', file: FILES, from: 'if (!refused.contains(kind + " " + id)) {', to: 'if (true) {', expect: PAGES },
+  { name: 'one kind of file not sent', file: FILES, from: '            all.add(kind, one);\n', to: '            if (!kind.equals("intake")) {\n                all.add(kind, one);\n            }\n', expect: PAGES },
+  { name: 'rising and sinking swapped', file: GASPAGE, from: 'rising() ? "rises" : "sinks"', to: 'rising() ? "sinks" : "rises"', expect: PAGES },
+  { name: 'settling not told', file: GASPAGE, from: 'gas.settlesInto() != null', to: 'false', expect: PAGES },
+  { name: 'a level one too low', file: GASPAGE, from: 'p.amplifier() + 1', to: 'p.amplifier()', expect: PAGES },
+  { name: 'a mask on every page', file: GASPAGE, from: 'm.gases().contains(gas.id())', to: 'true', expect: PAGES },
+  { name: 'a detector on every page', file: GASPAGE, from: 'd.signals().containsKey(gas.id())', to: 'true', expect: PAGES },
+  { name: 'a sensor on every page', file: GASPAGE, from: 's.gases().contains(gas.id())', to: 'true', expect: PAGES },
+  { name: 'an intake on every page', file: GASPAGE, from: 'i.gas().equals(gas.id())', to: 'true', expect: PAGES },
+  { name: 'always told as a condition', file: NOTES, from: 'c != Condition.ALWAYS', to: 'true', expect: PAGES },
+  { name: 'ticks told as seconds', file: NOTES, from: 'number(ticks / TICKS)', to: 'number(ticks)', expect: PAGES },
+  { name: 'all of a gas shown as a layer', file: PAGE, from: 'r.consume() == Reaction.ALL ? CellAccess.MAX_LAYERS : r.consume()', to: 'Math.abs(r.consume())', expect: PAGES },
+  { name: 'a slot of no gas', file: PAGE, from: '(used == 0 ? r.minLayers() : used)', to: 'used', expect: PAGES },
+  { name: 'a partner slot of no gas', file: PAGE, from: 'Math.max(1, r.consumeOther())', to: 'r.consumeOther()', expect: PAGES },
+  { name: 'air shown as a product', file: PAGE, from: 'when b.block().equals(AIR) -> null', to: 'when b.block().isEmpty() -> null', expect: PAGES },
+  { name: 'a page that ignores the ratio', file: PAGE, from: 'if (g.ratio() > 0) {', to: 'if (false) {', expect: PAGES },
+  { name: 'a page that makes more than was used', file: PAGE, from: 'Math.min(g.layers(), used)', to: 'g.layers()', expect: PAGES },
+  { name: 'the layers needed not told', file: PAGE, from: 'r.minLayers() > 1 && r.minLayers() > r.consume()', to: 'false', expect: PAGES },
+  { name: 'the least it works with not told', file: PAGE, from: 'r.consume() > r.minLayers()', to: 'false', expect: PAGES },
+  { name: 'gas at the neighbour not told', file: PAGE, from: 'case final Reaction.MakeGas g when g.atPartner() ->', to: 'case final Reaction.MakeGas g when g.flip() ->', expect: PAGES },
+  { name: 'what happens without room not told', file: PAGE, from: 'if (g.flip()) {', to: 'if (false) {', expect: PAGES },
+  { name: 'every blast rule set off by any blast', file: PAGE, from: 'if (r.equals(all.ignition(r.gas()))) {', to: 'if (true) {', expect: PAGES },
+  { name: 'the amount of a gas among blocks not told', file: PAGE, from: 'allMatch(Reaction.OfGas.class::isInstance) ? gas', to: 'anyMatch(Reaction.OfGas.class::isInstance) ? gas', expect: PAGES },
+  { name: 'the Nether not told', file: PAGE, from: 'if (r.skipUltrawarm()) {', to: 'if (false) {', expect: PAGES },
+  { name: 'the chance not told', file: PAGE, from: 'if (r.chance() < 1) {', to: 'if (false) {', expect: PAGES },
+  { name: 'a partner said to stay always', file: PAGE, from: 'r.consumeOther() == 0 && ', to: '', expect: PAGES },
+  { name: 'a layer of the partner not told to be enough', file: PAGE, from: 'r.consumeOther() > 1 && ', to: 'r.consumeOther() < 0 && ', expect: PAGES },
+  { name: 'a block told as a gas used up', file: PAGE, from: 'r.consumeOther() > 1 && r.with().stream().anyMatch(Reaction.OfGas.class::isInstance)', to: 'r.consumeOther() > 1', expect: PAGES },
+  { name: 'water told to stay in the Nether', file: PAGE, from: 'f.fluid().equals(WATER)', to: 'f.fluid().isEmpty()', expect: PAGES },
+  { name: 'a gas that turns to water told to dry up', file: PAGE, from: 'f.atPartner() && f.fluid()', to: 'f.fluid()', expect: PAGES },
+  { name: 'an explosion told as a loss', file: PAGE, from: 'if (!(r.burst() instanceof Reaction.Explosion)) {', to: 'if (true) {', expect: PAGES },
+  { name: 'the cell and the neighbour swapped', file: PAGE, from: '!b.atPartner() ? "gas_becomes"', to: 'b.atPartner() ? "gas_becomes"', expect: PAGES },
+  { name: 'a fluid in the wrong place', file: PAGE, from: 'f.atPartner() ? "neighbour_becomes" : "gas_becomes"', to: 'f.atPartner() ? "gas_becomes" : "neighbour_becomes"', expect: PAGES },
+  { name: 'a blast that spares told as one that breaks', file: PAGE, from: 'e.breaksBlocks() ? "explodes" : "flashes"', to: '"explodes"', expect: PAGES },
+  { name: 'fire not told', file: PAGE, from: 'if (e.fire()) {', to: 'if (false) {', expect: PAGES },
+  { name: 'bleaching not told', file: PAGE, from: 'if (r.bleachRadius() > 0) {', to: 'if (false) {', expect: PAGES },
+  { name: 'a source not told', file: PAGE, from: 'f.source() ? line("source", names.fluid(f.ref())) : names.fluid(f.ref())', to: 'names.fluid(f.ref())', expect: PAGES },
+  { name: 'a state not told', file: PAGE, from: 'b.state().isEmpty() ? ', to: 'true ? ', expect: PAGES },
+  { name: 'a crop told as any block', file: PAGE, from: 'case final Reaction.OfBlock b when b.growing()', to: 'case final Reaction.OfBlock b when b.ref().isEmpty()', expect: PAGES },
 ];
 
 /** Mutants run in one turn of a build slot. */
@@ -338,14 +386,15 @@ function run(suite, java) {
 
 function main() {
   const args = process.argv.slice(2);
-  const unknown = args.find((a, i) => i % 2 === 0 && !['--from', '--only', '--java'].includes(a));
-  if (unknown || args.length % 2) throw new Error(`usage: node tools/effluvia-mutants.js [--from <name>] [--only <name,name>] [--java <home>]${unknown ? `; not known: ${unknown}` : ''}`);
+  const unknown = args.find((a, i) => i % 2 === 0 && !['--from', '--only', '--part', '--java'].includes(a));
+  if (unknown || args.length % 2) throw new Error(`usage: node tools/effluvia-mutants.js [--from <name>] [--only <name,name>] [--part <n>/<of>] [--java <home>]${unknown ? `; not known: ${unknown}` : ''}`);
   const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
   const first = opt('--from') ? MUTANTS.findIndex((m) => m.name.includes(opt('--from'))) : 0;
   if (first < 0) throw new Error('no mutant has the --from text in its name');
   const only = opt('--only') && opt('--only').split(',');
-  const chosen = MUTANTS.slice(first).filter((m) => !only || only.some((o) => m.name.includes(o)));
-  if (!chosen.length) throw new Error('no mutant has that in its name');
+  const named = MUTANTS.slice(first).filter((m) => !only || only.some((o) => m.name.includes(o)));
+  if (!named.length) throw new Error('no mutant has that in its name');
+  const chosen = ofPart(named, opt('--part') || undefined);
   const twice = MUTANTS.find((m, i) => MUTANTS.findIndex((o) => o.name === m.name) !== i);
   if (twice) throw new Error(`two mutants are called "${twice.name}"`);
   const java = findJdk(opt('--java') || undefined).home;

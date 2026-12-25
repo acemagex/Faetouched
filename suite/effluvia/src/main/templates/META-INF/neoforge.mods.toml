@@ -38,6 +38,22 @@ versionRange="[0.11,)"
 ordering="AFTER"
 side="BOTH"
 
+# Optional: the lines on gas and collectors load only with Jade.
+[[dependencies.${mod_id}]]
+modId="jade"
+type="optional"
+versionRange="[15.10,)"
+ordering="NONE"
+side="BOTH"
+
+# Optional: the pages on gases and reactions load only with EMI, on the client.
+[[dependencies.${mod_id}]]
+modId="emi"
+type="optional"
+versionRange="[1.1,)"
+ordering="NONE"
+side="CLIENT"
+
 # Optional: Effluvia's KubeJS plugin (the object Effluvia in server scripts) loads only with KubeJS.
 [[dependencies.${mod_id}]]
 modId="kubejs"

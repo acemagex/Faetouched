@@ -31,6 +31,8 @@ public record Reaction(String id, int order, String gas, List<Partner> with, Lis
     /** {@link #consume}: every layer in the cell. */
     public static final int ALL = -1;
     public static final String SILENT = "";
+    /** Vanilla crops grow only in this much light, so a rule beside a darker one would tick it for nothing. */
+    public static final int LIGHT_TO_GROW = 9;
 
     public Reaction {
         with = List.copyOf(with);

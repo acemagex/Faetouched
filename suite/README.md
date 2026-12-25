@@ -39,6 +39,7 @@ node tools/suite.js mutants           # Prove every build rule bites against del
 node tools/suite.js server --bare     # Load every mod on a bare dedicated server with only required deps
 node tools/suite.js server            # Load beside pack mods on the headless test server
 node tools/suite.js world-faults [--mod <id>] [--only <prefix>]   # Verify Rule 8 world-fault rows catch injected faults
+node tools/suite-rows.js <mod> [--with <mod>] [--list <file>]     # All of one mod's server rows on a bare server, and those after a restart
 node tools/suite.js staves [--data <dir>]                         # Run Cantrip's random-loadout balance audit
 node tools/suite.js install           # Install stamped jars to main minecraft/mods/ and refresh modlist/mod-meta
 node tools/suite.js remove            # Recycle suite jars from main minecraft/mods/
