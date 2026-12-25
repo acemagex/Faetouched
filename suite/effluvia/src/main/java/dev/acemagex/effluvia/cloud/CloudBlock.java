@@ -98,6 +98,14 @@ public final class CloudBlock extends Block implements LiquidBlockContainer {
     }
 
     @Override
+    protected void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState now, final boolean moved) {
+        super.onRemove(state, level, pos, now, moved);
+        if (!now.is(this)) {
+            Wakes.gone(level, pos);
+        }
+    }
+
+    @Override
     protected void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block block, final BlockPos from, final boolean moved) {
         Wakes.wake(level, pos);
     }
