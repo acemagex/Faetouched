@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.24.1): 15 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.25.0): 16 active fixes, 6 for Immersive Portals, 1 dormant and 3 parked."
 kind: router
 status: active
 updated: 2026-12-24
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.24.1`)
+# Faetouched Fixes (`1.25.0`)
 
 Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_fixes`, `net.faetouched.fixes`). Settled policy lives in [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
@@ -20,7 +20,8 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | Doc | Kind | Scope |
 |---|---|---|
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
-| [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime/UI/startup patches (Caelus, Registrate, the lock and check for Create's items, EMI, AttributeSetter, Citadel, Zombie Awareness, Common Network, Mixin signature repair) |
+| [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime, UI and startup patches, the lock and check for Create's items among them |
+| [item-losses.md](item-losses.md) | reference | Mods that delete players' items (chest boats); how to show a loss |
 | [cancelled-hits.md](cancelled-hits.md) | reference | Hits that a mod cancels, which NeoForge leaves in the creature's memory |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches (`litho_parameter_order`, `unium_dt_preview`, `structurify_height_cache`), dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
 | [immersive-portals.md](immersive-portals.md) | reference | 6 fixes for Immersive Portals `6.0.7` beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium; what stays broken |
@@ -35,6 +36,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | `registrate_listener_dedupe` | both | **Active** | `create 6.0.10`, `azimuth 1.4.10` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `registrate_table_lock` | both | **Active** | `create 6.0.10` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `create_item_rescue` | both | **Active** | `create 6.0.10`, `neoforge 21.1.265`-`268` | [runtime-and-ui.md](runtime-and-ui.md) |
+| `bop_chest_boat_contents` | both | **Active** | `biomesoplenty 21.1.0.14` | [item-losses.md](item-losses.md) |
 | `emi_search_order` | client | **Active** | `emi 1.1.24+1.21.1+neoforge`, `emixx 2.1.0` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `attributesetter_apothic_id` | both | **Active** | `attributesetter 2.3-neoforge` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `citadel_tick_rate` | both | **Active** | `citadel 2.7.1` | [runtime-and-ui.md](runtime-and-ui.md) |
