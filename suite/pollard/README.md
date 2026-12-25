@@ -1,8 +1,8 @@
 # Pollard
 
-Felling and trimming Dynamic Trees by hand. NeoForge 1.21.1 (`pollard`, package `dev.acemagex.pollard`, version `0.4.0`, MIT).
+Felling and trimming Dynamic Trees by hand. NeoForge 1.21.1 (`pollard`, package `dev.acemagex.pollard`, version `0.5.0`, MIT).
 
-**Status:** a tree can be felled by hand. Every tree has a lean, read with a plumb line; a notch, a back cut and, against the lean, wedges put it down one of four ways, breaking the branches it falls on. It leaves a log on the ground, to be limbed, cut into lengths and split into staves. A tree let down on its hinge leaves better wood, never more. The trees themselves are not drawn leaning, the items have no recipe, and the looks and sounds are placeholders.
+**Status:** a tree can be felled by hand. Every tree has a lean, is drawn so and can be read with a plumb line; a notch, a back cut and, against the lean, wedges put it down one of four ways, breaking the branches it falls on. It leaves a log on the ground, to be limbed, cut into lengths and split into staves. A tree let down on its hinge leaves better wood, never more. No client has shown the leaning trees yet, the items have no recipe, and the looks and sounds are placeholders.
 
 Try it: take an axe, a plumb line and four felling wedges, hang the plumb line on a trunk with a right-click, then sneak and right-click the trunk with the axe on the side it should fall to. Sneak and right-click the log it leaves to work it up, or strike it with the axe to chop it to pieces. With a felling wedge in the other hand its trimmed stem is split.
 

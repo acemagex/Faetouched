@@ -659,6 +659,54 @@
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Logs.java",
       "from": "final List<ItemStack> all = new ArrayList<>(made);",
       "to": "for (final ItemStack stack : made) FallingTreeEntity.spawnItemAsEntity(level, here, stack);\n        final List<ItemStack> all = new ArrayList<>();"
+    },
+    {
+      "name": "lean: leaves look for wood right beside them only",
+      "key": "pollard/every-part-has-its-tree",
+      "row": "pollard-rooted",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/rules/Rootward.java",
+      "from": "private static final int LEAVES = 8;",
+      "to": "private static final int LEAVES = 1;"
+    },
+    {
+      "name": "lean: any wood is a foot",
+      "key": "pollard/every-part-has-its-tree",
+      "row": "pollard-rooted",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "return Trunk.isFoot(level, at);",
+      "to": "return true;"
+    },
+    {
+      "name": "lean: a vine is slanted as it hangs",
+      "key": "pollard/what-hangs-goes-along",
+      "row": "pollard-hangs",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "beside(grid, up, way, known);\n                if (on.isPresent()) return on;",
+      "to": "beside(grid, up, way, known);\n                if (on.isPresent()) return on.map(o -> new Place(o.foot, at.getY() - o.foot.getY() + MIDDLE));"
+    },
+    {
+      "name": "lean: snow stands still",
+      "key": "pollard/what-hangs-goes-along",
+      "row": "pollard-hangs",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "if (block instanceof SnowLayerBlock) return beside(",
+      "to": "if (block instanceof FruitBlock) return beside("
+    },
+    {
+      "name": "lean: a cut top leans as a tree of its own",
+      "key": "pollard/falls-as-it-stood",
+      "row": "pollard-cut_from",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "if (grid.wood(left, left) > 0) return",
+      "to": "if (falling.cutDir != Direction.DOWN) return"
+    },
+    {
+      "name": "lean: a felled tree has no foot",
+      "key": "pollard/falls-as-it-stood",
+      "row": "pollard-cut_from",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "return falling.cutDir == Direction.DOWN ? Optional.of(",
+      "to": "return Trunk.isFoot(level, falling.cutPos) ? Optional.of("
     }
   ]
 }

@@ -92,7 +92,7 @@ Everybody near by sees the work; only its holder has things to click.
 - **Ghosts** of the wedges still to be set.
 - **A plumb line** (`pollard:plumb_line`), hung on a trunk with a right-click: a string beside the trunk on the side it leans to, as far out as it leans. Only the player who hung it sees it. It is taken in when the item is put away, after a minute, or 10 blocks away.
 
-The notch, the cut and the string are drawn on square trunks as wide as the tree's radius.
+The notch, the cut and the string are drawn on square trunks as wide as the tree's radius, the notch and the cut on the bark as [it leans](leaning.md).
 
 **Cost:** the server listens to no tick; at each break of tree wood it looks down the trunk for a tree that is worked on. A client looks at two empty holders each tick while nobody fells a tree near by, and draws nothing.
 

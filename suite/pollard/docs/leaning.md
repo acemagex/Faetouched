@@ -1,0 +1,95 @@
+---
+title: "Pollard: Trees Drawn as They Lean"
+summary: "How a leaning tree is drawn: how far each part goes, which block belongs to which tree, the falling tree, the player's switch, and what is not drawn right."
+kind: spec
+status: active
+updated: 2026-12-24
+covers:
+  - suite/pollard/src/main/java/dev/acemagex/pollard/client/lean/**
+  - suite/pollard/src/main/java/dev/acemagex/pollard/client/mixin/**
+  - suite/pollard/src/main/java/dev/acemagex/pollard/rules/Bend.java
+  - suite/pollard/src/main/java/dev/acemagex/pollard/rules/Rootward.java
+  - suite/pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java
+  - suite/pollard/src/main/resources/pollard.mixins.json
+depends_on:
+  - suite/pollard/docs/tree-and-fall.md
+relates_to:
+  - knowledge/gameplay/professions/felling-by-the-lean.md
+---
+
+# Trees Drawn as They Lean
+
+Every Dynamic Trees tree is drawn leaning by [its lean](tree-and-fall.md#the-lean), 0 to 7 degrees. Only the drawing changes: its blocks stand where they stand, for walking, clicking, building and falling. A plumb line tells the same lean, and it is needed: 3 degrees are hard to see.
+
+**No client has shown this yet.** What is proven without one is under [Tests](#tests).
+
+## How Far Each Part Goes
+
+`rules/Bend` gives the distance by the height above the foot: near the ground as steep as the lean, higher up less and less, and never more than about a block.
+
+| Lean | 2 up | 4 up | 8 up | 16 up | 30 up |
+|---|---|---|---|---|---|
+| 1.5 degrees | 0.04 | 0.09 | 0.19 | 0.40 | 0.71 |
+| 3 degrees | 0.08 | 0.18 | 0.39 | 0.74 | 0.96 |
+| 5 degrees | 0.13 | 0.30 | 0.62 | 0.94 | 0.99 |
+| 7 degrees | 0.18 | 0.42 | 0.80 | 0.98 | 1.00 |
+
+- **Why it stops at a block:** Sodium draws a map section (16 by 16 by 16 blocks) only while it is in view, with a little more than a block of room around it. What reaches farther out of its section is gone at the edge of the screen.
+- **A trunk thicker than a block** already uses some of that room, so its tree goes less far: 0.6 for one 2 blocks wide, 0.1 for one 3 blocks wide.
+- **Nothing moves 9 pixels above the foot,** the middle of what a feller cuts. The notch, the cut and the wedges lie on the bark that is seen.
+
+**Wood** is slanted within its block, so a trunk has no steps. **Leaves** and what hangs on a tree are moved whole.
+
+## Which Tree a Block Belongs To
+
+`tree/Rooted` finds the foot of a block's tree. From leaves it goes to the wood beside them, by the distance Dynamic Trees keeps in each leaf block. From wood it goes to thicker wood first, and looks at 1,024 pieces at most.
+
+| Block | Goes with |
+|---|---|
+| Wood of the family | Its own height |
+| Leaves | Their own middle |
+| Snow | The leaf or wood under it |
+| Fruit of Dynamic Trees | The leaf over it |
+| Pods, cocoa, bee nests | The wood they are on, at their own height |
+| A vine | What it clings to or hangs from, up to 24 blocks above, so it hangs straight |
+
+Roots, the cactus and the giant mushrooms of Dynamic Trees Plus, wood with no foot, and blocks a player hangs on a tree stay where they are.
+
+## How It Is Drawn
+
+**In the world:** when a map section is built, each block's place is worked out and stays as it is until the section is built again. Nothing is done in a frame.
+
+- The game draws some blocks beside their place, such as flowers, and asks each block by two methods. `client/mixin/BlockStateMixin` answers there for tree blocks. Sodium asks the same methods, **after** it has worked out the light, so a tree is lit as it stands.
+- The game refuses to start with a solid block that is drawn beside its place. `SolidBlockMixin` lets tree wood by.
+- `client/lean/SlantedWood` stands around Dynamic Trees' models of wood and slants their faces.
+
+When the client starts, all of it is tried on one block. **If another mod keeps it from working, trees stand upright** and the log says `trees are drawn upright`. A block whose place cannot be worked out is drawn upright, and the first one is logged.
+
+**A falling tree** begins as it stood. `client/lean/FallingLean` draws Dynamic Trees' falling tree with the same bend, less of it the more the tree has turned, and none from 45 degrees on. A cut limb or a cut top bends with the tree it came from. The log on the ground is straight.
+
+**The notch, the back cut and the saw's cut** are drawn on the bark where it is seen.
+
+## The Switch
+
+`leaning_trees` in `config/pollard-client.toml`, also in the game's mod list under Pollard; `true` by default. A change shows at once: all map sections are built again. How trees fall is the same either way.
+
+## What Is Not Drawn Right
+
+- **The outline and the place to click stay upright,** so high up they are as much as a block beside the wood that is seen.
+- **The thickest trunks,** 3 blocks wide, stand all but upright.
+- **Without Sodium** the game leaves no room around a section: leaves can vanish at the edge of the screen.
+- **A leaf's side against a solid block** is left out, as always, and shows as a gap where the leaf leans away from it.
+- **A tree that grows thicker than 10 pixels' radius** can show a seam of a pixel until the sections above are built again.
+- **Loose twigs** and other plants at its foot do not lean.
+
+## What It Costs
+
+- **A frame:** nothing for standing trees. A falling tree has its faces made anew each frame until it has turned by 45 degrees.
+- **Building a section:** a look for the foot for each tree block. What is found is kept for half a second for each building thread. The time is not measured in a client; the server row `rooted` writes how long a whole oak takes.
+
+## Tests
+
+- **JUnit:** `BendTest`, `RootwardTest`, `ShearTest` (blocks of a trunk meet without a step) and `LeanHookTest` (without the mixins nothing leans).
+- **Server rows:** `rooted`, `hangs` and `cut_from` check on Dynamic Trees' own trees which tree each block belongs to.
+- **The suite's build** checks that each mixin's target is in NeoForge's game classes.
+- **Only a client shows** the picture itself, Sodium, shaders and portals.

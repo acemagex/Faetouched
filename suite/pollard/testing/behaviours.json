@@ -154,6 +154,21 @@
       "name": "stem-is-split",
       "says": "a hold with a wedge in the other hand splits a stem into what the file names, by its thickness and length, and what is left over is wood",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/CutStep.java"
+    },
+    {
+      "name": "every-part-has-its-tree",
+      "says": "all wood and every leaf of a grown tree is drawn with that tree, at its own height, and wood without a foot with none",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java"
+    },
+    {
+      "name": "what-hangs-goes-along",
+      "says": "snow, vines, cocoa and a bee nest on a tree are drawn with the part of it they hang on",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java"
+    },
+    {
+      "name": "falls-as-it-stood",
+      "says": "what falls is drawn with the lean of the tree it was cut from, a limb and a cut top too",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java"
     }
   ]
 }

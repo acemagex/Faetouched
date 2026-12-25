@@ -27,7 +27,7 @@ relates_to:
 | `tree` | All that names Dynamic Trees: a standing trunk, the target kind, the felling, the outcome |
 | `fell`, `item` | [Felling by hand](by-hand.md): its steps and its items |
 | `log` | [The felled log](felled-log.md): the entity, its landing, the work on it |
-| `client` | What a client draws of both |
+| `client` | What a client draws of both, and [the leaning trees](leaning.md) |
 | `command` | `/pollard` |
 | `test` | The server rows, behind Heddle's test switch |
 
@@ -35,7 +35,7 @@ On the server Pollard listens to no tick. Stint keeps the work on a tree; all Po
 
 ## The Lean
 
-`Lean.at(base)` works a tree's lean out from the position of its lowest trunk block: two draws of SplitMix64, seeded by the position. The first draw `u` gives `7 * u²` degrees, the second the direction, at any angle. It is the same on client and server and in every world.
+`Lean.at(base)` works a tree's lean out from the position of its lowest trunk block: two draws of SplitMix64, seeded by the position. The first draw `u` gives `7 * u²` degrees, the second the direction, at any angle. It is the same on client and server and in every world. A client [draws the tree so](leaning.md).
 
 **Changing it changes every tree in every world.** `LeanTest` holds the figures.
 

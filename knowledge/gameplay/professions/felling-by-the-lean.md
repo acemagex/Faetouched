@@ -24,6 +24,7 @@ A feller reads a tree by how it leans, then puts it down where they want it. Thr
 
 - The three acts: "Carving the notch, the back cut, and felling wedges are the targets" (2026-12-18).
 - The lean is **given** to each tree, since the pack's trees have none of their own (1% of 12,197 are half a block off their base, [measured](../../../prototypes/woodcutting/README.md)). It is shown by changing how Dynamic Trees draws the tree (2026-12-18).
+- Trees visibly lean before they are felled: "Yes, up to 7 degrees" (2026-12-24).
 - "All branches on the fallen side should break" (2026-12-10).
 - A tree is felled at its base and finished on the ground; the felled log can be worked itself (2026-12-10).
 - All of it is done by hand in the world, with no menu. Anyone may finish half-done work, and it is remembered.
@@ -41,7 +42,7 @@ Each tree leans one way by 0 to 7 degrees, worked out from where it stands. The 
 
 **How a player reads it:**
 
-1. **The tree stands tilted,** by the drawing. The blocks stay where they are, so this waits for a trial and the author's look at its pictures.
+1. **The tree stands tilted,** by the drawing. The blocks stay where they are ([how it is built](../../../suite/pollard/docs/leaning.md)).
 2. **A plumb line.** Hung on a trunk it drops straight, and the gap at its foot shows which way the tree leans and how hard. It works without the drawing, and for players who can't judge a slope by eye.
 3. **A strip on the ground** once the notch is begun: it lies where the trunk will lie, as long as the tree is tall. If the lean may still win, a second, fainter strip shows where it would pull the tree. The faint one fades as the notch gets better.
 
@@ -109,7 +110,7 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 
 ## Smallest Version First
 
-**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**: all [built](../../../suite/pollard/docs/index.md). The tilted drawing is tried on its own, in a throwaway client, and is built only if the author likes the pictures and it costs no frames.
+**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**: all [built](../../../suite/pollard/docs/index.md). No client has shown the tilt yet.
 
 ## Tests Without the Author
 

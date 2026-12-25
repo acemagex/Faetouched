@@ -36,7 +36,7 @@ public record Trunk(ServerLevel level, BlockPos base, BlockState state, BranchBl
         return Optional.of(new Trunk(level, base.immutable(), state, wood(state)));
     }
 
-    private static boolean isFoot(final Level level, final BlockPos base) {
+    static boolean isFoot(final Level level, final BlockPos base) {
         if (!level.isLoaded(base)) return false;
         final BranchBlock wood = wood(level.getBlockState(base));
         final BlockPos under = base.below();
@@ -87,11 +87,13 @@ public record Trunk(ServerLevel level, BlockPos base, BlockState state, BranchBl
         return isWood(state.getBlock()) ? (BranchBlock) state.getBlock() : null;
     }
 
-    private static boolean isTimber(final BranchBlock wood) {
+    /** Whether it is of a family whose log is one of {@code #minecraft:logs}. */
+    static boolean isTimber(final BranchBlock wood) {
         return wood.getFamily().getPrimitiveLog().filter(log -> log.defaultBlockState().is(BlockTags.LOGS)).isPresent();
     }
 
-    static boolean isWood(final Block block) {
+    /** Whether this is a tree's wood above the ground, not its roots. */
+    public static boolean isWood(final Block block) {
         return block instanceof BranchBlock && !(block instanceof BasicRootsBlock);
     }
 

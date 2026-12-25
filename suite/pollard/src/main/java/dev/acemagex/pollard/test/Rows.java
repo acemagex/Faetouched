@@ -83,6 +83,7 @@ public final class Rows {
         ROWS.put("chopped", Rows::chopped);
         FellRows.add(ROWS);
         LogRows.add(ROWS);
+        LeanRows.add(ROWS);
     }
 
     private Rows() {

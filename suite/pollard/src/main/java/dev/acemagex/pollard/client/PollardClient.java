@@ -2,6 +2,7 @@ package dev.acemagex.pollard.client;
 
 import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
 import dev.acemagex.pollard.Pollard;
+import dev.acemagex.pollard.client.lean.LeanClient;
 import dev.acemagex.pollard.fell.SawPicks;
 import dev.acemagex.pollard.fell.SawStep;
 import dev.acemagex.pollard.fell.WedgesPicks;
@@ -14,17 +15,19 @@ import dev.acemagex.stint.api.client.RegisterStintClientEvent;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Pollard's client half: what a feller sees of the fall to come, and the plumb line. While nobody works on a tree or a log or measures one, a tick is three looks at nothing. */
+/** Pollard's client half: trees drawn as they lean, what a feller sees of the fall to come, and the plumb line. While nobody works on a tree or a log or measures one, a tick is three looks at nothing. */
 @Mod(value = Pollard.MOD_ID, dist = Dist.CLIENT)
 public final class PollardClient {
 
-    public PollardClient(final IEventBus modBus) {
+    public PollardClient(final IEventBus modBus, final ModContainer container) {
+        LeanClient.register(modBus, container);
         modBus.addListener(RegisterHeddleClientEvent.class, e -> {
             e.scene(SawPicks.SCENE, FellingView.INSTANCE);
             e.scene(WedgesPicks.SCENE, WedgesView.INSTANCE);

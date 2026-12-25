@@ -6,6 +6,7 @@ import dev.acemagex.heddle.api.Blend;
 import dev.acemagex.heddle.api.Drawing;
 import dev.acemagex.heddle.api.Layer;
 import dev.acemagex.heddle.api.RibbonPoint;
+import dev.acemagex.pollard.client.lean.Leaning;
 import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.TreeRules;
 import java.util.ArrayList;
@@ -31,9 +32,10 @@ final class Lines {
         return new Drawing.Ribbon(key, points.stream().map(p -> new RibbonPoint(new Anchor.Point(level.dimension(), p, Optional.of(normal)))).toList(), (float) width, argb, List.of(), layer, blend);
     }
 
-    /** A line across one side of the bark, level, from one place to another right of its middle. */
+    /** A line across one side of the bark, level, from one place to another right of its middle, where the bark of a leaning tree is seen. */
     static Drawing across(final String key, final Level level, final Bark bark, final Direction side, final double from, final double to, final double up, final double width, final int argb, final Layer layer, final Blend blend) {
-        return ribbon(key, level, List.of(bark.at(side, from, up, 0), bark.at(side, to, up, 0)), Vec3.atLowerCornerOf(side.getNormal()), width, argb, layer, blend);
+        final Vec3 lean = Leaning.INSTANCE.bark(bark, up);
+        return ribbon(key, level, List.of(bark.at(side, from, up, 0).add(lean), bark.at(side, to, up, 0).add(lean)), Vec3.atLowerCornerOf(side.getNormal()), width, argb, layer, blend);
     }
 
     // ---- the ground ------------------------------------------------------------------------------------------------

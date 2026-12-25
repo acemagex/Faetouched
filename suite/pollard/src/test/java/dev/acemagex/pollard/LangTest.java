@@ -44,6 +44,8 @@ class LangTest {
         }
 
         asked.add("entity.pollard.felled_log");
+        // the game's own screen for a mod's settings asks for these
+        for (final String of : new String[] {"title", "section.pollard.client.toml", "section.pollard.client.toml.title"}) asked.add("pollard.configuration." + of);
         // Qualia names a quale, and each of its levels, by its ID
         final Path quale = Path.of(System.getProperty("pollard.data"), "qualia/quale/soundness.json");
         asked.add("quale.pollard.soundness");
