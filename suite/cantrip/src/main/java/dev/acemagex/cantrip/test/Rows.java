@@ -121,6 +121,7 @@ public final class Rows {
         MakeRows.add(ROWS);
         ShownRows.add(ROWS);
         LookRows.add(ROWS);
+        SpeciesRows.add(ROWS);
     }
 
     private final Staves staves;

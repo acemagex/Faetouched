@@ -76,7 +76,7 @@ public final class Builtins {
             this.json = json;
             for (final String k : json.keySet()) {
                 if (!allowed.contains(k)) {
-                    fail("unknown setting \"" + k + "\" (this piece reads " + String.join(", ", allowed.stream().sorted().toList()) + ")");
+                    fail("unknown setting \"" + k + "\" (it reads " + String.join(", ", allowed.stream().sorted().toList()) + ")");
                     break;
                 }
             }
@@ -131,6 +131,17 @@ public final class Builtins {
             final ResourceLocation r = ResourceLocation.tryParse(p.getAsString().contains(":") ? p.getAsString() : "cantrip:" + p.getAsString());
             if (r == null) fail("\"" + key + "\" is not an ID: " + p.getAsString());
             return Optional.ofNullable(r);
+        }
+
+        /** A word of small letters, digits and underscores. */
+        Optional<String> word(final String key) {
+            final JsonElement e = json.get(key);
+            if (e == null) return Optional.empty();
+            if (!(e instanceof JsonPrimitive p) || !p.isString() || !p.getAsString().matches("[a-z0-9_]{1,64}")) {
+                fail("\"" + key + "\" must be a word of small letters, digits and underscores");
+                return Optional.empty();
+            }
+            return Optional.of(p.getAsString());
         }
 
         <E extends Enum<E>> Optional<E> choice(final String key, final Class<E> type) {

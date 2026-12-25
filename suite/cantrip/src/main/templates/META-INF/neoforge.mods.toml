@@ -43,6 +43,14 @@ versionRange="[15.10,)"
 ordering="NONE"
 side="BOTH"
 
+# Optional (0.11.0): a creature that one of its trees drives is told a word, not moved. 0.2 is the first with an api.
+[[dependencies.${mod_id}]]
+modId="instinct"
+type="optional"
+versionRange="[0.2,)"
+ordering="AFTER"
+side="BOTH"
+
 # The workstation's screen and menu are made of its parts (from 0.5.0; the author: "Cantrip's screens can rest on LDLib2.").
 [[dependencies.${mod_id}]]
 modId="ldlib2"

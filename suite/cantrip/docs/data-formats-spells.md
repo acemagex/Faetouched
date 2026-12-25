@@ -33,7 +33,6 @@ For pack makers, at Cantrip 0.6.0. Every Cantrip file lives under `data/<namespa
 - a source with neither `once_per_cast` nor a `cooldown`;
 - a wood with a bonus on a tag of kind `school`;
 - a permanent hold that a spell, a pair, an enchantment, a curio or a creature's reaction applies;
-- a Species that names behaviours, since nothing acts on them yet;
 - a status that mirrors Slowness at amplifier 6 or more (which stops a creature) and names no control group;
 - a file left in a folder an earlier version read (`gem_effect/`, `trinket/`, `inscription/`, `creature_kind/`, `creature/`): one line for the folder, and nothing in it is read.
 

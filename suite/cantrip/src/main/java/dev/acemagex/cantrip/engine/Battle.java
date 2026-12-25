@@ -53,10 +53,10 @@ public final class Battle {
      *  would land with no percentage on it, {@code landed} what was handed to the game. */
     public record HitReport(Hit hit, UUID target, int raw, int resisted, int landed, double dealt, boolean died) { }
 
-    /** One hit through the damage function: its piece key is the engine's own (sketch 6.2 step 2). {@code minion}: it is a
-     *  minion's own attack, which the per-tick limit counts apart from its owner's spells. */
+    /** One hit through the damage function: its piece key is the engine's own (sketch 6.2 step 2). {@code minion}: the
+     *  summon whose own attack it is, which the per-tick limit counts apart from its owner's spells. */
     public record Hit(UUID target, int amount, ResourceLocation element, CastRecord record, String key, long window,
-            Optional<Vec3> impact, boolean hitsCaster, Optional<ResolvedSpell> spell, boolean minion, Push push) { }
+            Optional<Vec3> impact, boolean hitsCaster, Optional<ResolvedSpell> spell, Optional<UUID> minion, Push push) { }
 
     /** The push a hit gives if it lands: its strength (below 0, a pull) and the point it is measured from. */
     public record Push(double strength, Optional<Vec3> from) {
@@ -553,7 +553,7 @@ public final class Battle {
             instruments.drop(Instruments.Drop.CADENCE);
             return;
         }
-        final int[] tt = targetTick.computeIfAbsent(target.id() + "|" + h.record().caster() + (h.minion() ? "|minions" : ""), k -> new int[] {(int) now, 0});
+        final int[] tt = targetTick.computeIfAbsent(target.id() + "|" + h.record().caster() + (h.minion().isPresent() ? "|minions" : ""), k -> new int[] {(int) now, 0});
         if (tt[0] != (int) now) {
             tt[0] = (int) now;
             tt[1] = 0;
@@ -666,7 +666,7 @@ public final class Battle {
         final boolean living = arena.get(h.record().caster()).filter(Combatant::alive).isPresent();
         fire(new Event(Model.EventKind.HURT, h.record(), Optional.of(h.record().caster()), Optional.of(target.id()), h.impact(), Optional.empty(),
                 new Event.Fields(Optional.of(h.element()), Optional.empty(), Optional.empty(), false, Optional.of(living), h.amount(), resisted, taken.dealt(), 0,
-                        Optional.empty(), Optional.empty(), Map.of())));
+                        Optional.empty(), Optional.empty(), h.minion().<Map<String, Object>>map(m -> Map.of(Event.STRIKER, m)).orElse(Map.of()))));
         if (taken.took() && !taken.died() && h.push().strength() != 0) target.push(h.push().from().orElse(target.position()), h.push().strength());
         // 9. Death.
         if (taken.died()) died(target, Optional.of(h.record()), Optional.of(h.record().caster()), h.record());
@@ -718,6 +718,11 @@ public final class Battle {
     /** Whether a creature's Kind, Types and Species count for it: not for a player, nor for a player's summon, whatever it is. */
     public boolean natural(final Combatant c) {
         return !heldLikeAPlayer(c);
+    }
+
+    /** How a creature's Species has it answer spells and blows, in the file's order. */
+    public List<Defs.Behaviour> behaviours(final Combatant c) {
+        return natural(c) ? c.species().map(defs.species()::get).map(Defs.Species::behaviours).orElse(List.of()) : List.of();
     }
 
     /** A meter now: how full it is, in whole percent, and the ticks its creature is still broken. */
@@ -1313,7 +1318,7 @@ public final class Battle {
         if (st == null) return;
         st.attacks++;
         hit(new Hit(target, st.damage, st.element, st.record.asMinion(), "minion|" + summon + "|" + st.attacks, Long.MAX_VALUE,
-                arena.get(target).map(Combatant::position), false, Optional.empty(), true, Push.NONE), new LinkedHashSet<>());
+                arena.get(target).map(Combatant::position), false, Optional.empty(), Optional.of(summon), Push.NONE), new LinkedHashSet<>());
     }
 
     /** A summon's loss: the killing hit's record (if a Cantrip hit killed it) beside the summon's own. */
@@ -1795,7 +1800,7 @@ public final class Battle {
         public void hit(final UUID t, final ResourceLocation element, final int amount, final boolean hitsCaster, final double push, final Optional<Vec3> from) {
             if (amount <= 0) return;
             final String key = keyBase + "|" + node.path() + "|" + instance + "|" + element + "|" + t;
-            Battle.this.hit(new Hit(t, amount, element, record, key, window, point(), hitsCaster, Optional.ofNullable(spell), false, push == 0 ? Push.NONE : new Push(push, from)), new LinkedHashSet<>());
+            Battle.this.hit(new Hit(t, amount, element, record, key, window, point(), hitsCaster, Optional.ofNullable(spell), Optional.empty(), push == 0 ? Push.NONE : new Push(push, from)), new LinkedHashSet<>());
         }
 
         @Override
@@ -1950,19 +1955,19 @@ public final class Battle {
 
         @Override
         public void bolts(final int count, final double spread, final double speed, final double range, final boolean gravity, final int pierce, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record, first),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record, first, damageTypes()),
                     l -> land(Arena.Delivery.Kind.BOLT, l, child, Who.ALL, Integer.MAX_VALUE));
         }
 
         @Override
         public void line(final double range, final double width, final int maxTargets, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record, first),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record, first, damageTypes()),
                     l -> land(Arena.Delivery.Kind.LINE, l, child, who, maxTargets));
         }
 
         @Override
         public void burst(final double range, final double radius, final boolean needsSurface, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record, first),
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record, first, damageTypes()),
                     l -> land(Arena.Delivery.Kind.BURST, l, child, who, Integer.MAX_VALUE));
         }
 

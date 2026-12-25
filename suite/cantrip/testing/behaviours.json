@@ -269,6 +269,41 @@
       "name": "a-bolt-past-the-ticking-world-is-over",
       "says": "a bolt that flies out of the chunks where creatures move is over, and does not hang there till somebody comes near",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java"
+    },
+    {
+      "name": "a-species-turns-a-bolt-aside",
+      "says": "a bolt a Species' cantrip:turn_aside answers does not strike it: it goes on another way, still its caster's, and strikes who is there",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellBolt.java"
+    },
+    {
+      "name": "a-species-blinks-away",
+      "says": "a creature whose Species has cantrip:blink_away stands elsewhere at the end of the tick it was hurt in: on the ground, not nearer to who struck (a summon, not its owner), and after the same prey",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java"
+    },
+    {
+      "name": "a-behaviour-rests",
+      "says": "a behaviour that answered does not answer again until its cooldown is over",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java"
+    },
+    {
+      "name": "a-driven-creature-is-told",
+      "says": "a creature that another mod's mind drives is told the word its cantrip:blink_away names, for as long as it says",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/piece/Behaviours.java"
+    },
+    {
+      "name": "a-driven-creature-is-not-moved",
+      "says": "no behaviour of a Species moves a creature that another mod's mind drives",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java"
+    },
+    {
+      "name": "a-told-word-is-taken-back",
+      "says": "a word told is taken back when its time is up, or later where the creature or its mind was away then",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Behaves.java"
+    },
+    {
+      "name": "instinct-drives-its-own",
+      "says": "with Instinct there, a creature that one of its trees drives is told a word through it, and is not moved",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/DriverHook.java"
     }
   ]
 }

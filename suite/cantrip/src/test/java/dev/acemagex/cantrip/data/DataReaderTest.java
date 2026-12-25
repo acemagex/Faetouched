@@ -48,8 +48,8 @@ class DataReaderTest {
         assertEquals(List.of(), d.refused());
         assertEquals(8, d.elements().size());
         assertEquals(List.of(), r.reports(), "the slice keeps every writing rule the loader can see");
-        assertEquals("{elements=8, tags=27, spells=8, gems=5, glyphs=6, pairs=17, statuses=9, control groups=2, recharge profiles=2, frames=2, woods=2, "
-                + "enchantments=3, named effects=2, curio sources=3, curio results=4, kinds=3, types=4, species=1, resistance displays=1, break displays=0}", d.counts().toString());
+        assertEquals("{elements=8, tags=30, spells=8, gems=5, glyphs=6, pairs=17, statuses=9, control groups=2, recharge profiles=2, frames=2, woods=2, "
+                + "enchantments=3, named effects=2, curio sources=3, curio results=4, kinds=3, types=4, species=4, resistance displays=1, break displays=0}", d.counts().toString());
         assertEquals(List.of(rl("cantrip_test:s5"), rl("cantrip_test:s6")), d.cuts(rl("cantrip_test:j5")), "a gem type's cuts are the spells that name it");
     }
 
