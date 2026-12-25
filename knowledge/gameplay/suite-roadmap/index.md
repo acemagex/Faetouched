@@ -3,7 +3,7 @@ title: Systems Suite Roadmap
 summary: Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 covers:
   - suite/README.md
   - tools/suite.js
@@ -39,7 +39,8 @@ Empty: `cotter`. Begun: `effluvia`, `helve`, `handandhearth`, `nock`, [`pollard`
 | [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Hand-worked blocks that go on while unloaded (`handandhearth`; core built), ADR 0013 MBD2 boundary, Tailor first client, hand stations |
 | [Station Contract](station-contract.md) | proposal | How a stint holds a station block: reserved and attended, shut slots, leaving, breaking, crash recovery; used by Hand and Hearth and Stint |
 | [Haft and Helm (Phase 5)](haft-and-helm.md) | proposal | Built: parts that wear, symptoms, a mending bench (`haftandhelm`). Planned: nested-stack assembly, cloth linings |
-| [Deferred Features, Compat Mods & Parked Work](deferred-and-compat.md) | proposal | Deferred work on the built mods; Create/Dynamic Trees/AgriCraft compat mods; Woodcutting (`B-237`); parked `Instinct` (`#45`); shelved Phase 2 ideas |
+| [Cotter (Create)](cotter.md) | proposal | Grades and gas through Create's machines |
+| [Deferred Features, Compat Mods & Parked Work](deferred-and-compat.md) | proposal | Deferred work on the built mods; AgriCraft compat mod; Pollard, Instinct, Helve; shelved ideas |
 
 ## Surviving Suite Architecture Policies
 
