@@ -3,7 +3,7 @@ title: "Stint Data Formats: A Vein by Ear"
 summary: "A vein worked by ear: sounding on stint:set_props (hidden flaws), wedge on stint:hammer (grips, rings) and stint:sound (one flaw, one blow)."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-25
 covers:
   - suite/stint/schemas/sequence.schema.json
   - suite/stint/src/main/java/dev/acemagex/stint/step/Sounding.java
@@ -15,7 +15,7 @@ depends_on:
 ---
 # Stint Data Formats: A Vein by Ear
 
-Two settings (0.15.0) let the player find a vein's flaws and judge its wedges by sound, and a step of its own (0.18.0) hides one flaw for one blow. Each takes `{}` for its defaults, which are stand-in figures. The pack's design is [vein-by-ear.md](../../../knowledge/gameplay/professions/vein-by-ear.md).
+Two settings (0.15.0, which comes with Stint 0.16.2: 0.16.0 and 0.16.1 lack them) let the player find a vein's flaws and judge its wedges by sound, and a step of its own (0.18.0) hides one flaw for one blow. Each takes `{}` for its defaults, which are stand-in figures. The pack's design is [vein-by-ear.md](../../../knowledge/gameplay/professions/vein-by-ear.md).
 
 ## `sounding` on `stint:set_props`
 

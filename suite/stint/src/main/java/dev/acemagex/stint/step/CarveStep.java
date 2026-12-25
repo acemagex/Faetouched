@@ -46,6 +46,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -489,15 +490,20 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
             return;
         }
         long removed = st.removed();
+        IntList along = IntList.of();
         if (piece.entity() != null) {
             piece.entity().changed(c);
         } else {
-            removed = breakBlocks(ctx, piece, c.removed(), removed);
+            final Broken broken = breakBlocks(ctx, piece, c.removed(), removed);
+            removed = broken.removed();
+            along = broken.along();
+            grid.remove(along);
         }
         final int hits = Carving.guideHits(piece.guide(), c.removed());
-        ctx.state(st.with(st.grid(), st.lost() + hits, st.chips() + kept, removed));
+        final int lost = hits + Carving.guideHits(piece.guide(), along);
+        ctx.state(st.with(st.grid(), st.lost() + lost, st.chips() + kept, removed));
         ctx.touch();
-        if (hits > 0) {
+        if (lost > 0) {
             // the author's 94 A: any staff cell chipped away ruins it, with nothing said before
             ctx.fail(0);
             return;
@@ -509,31 +515,64 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
      * Resolution 1: each removed cell's member broken through Heddle with no tool, its drops collected and thrown away
      * (carved material is consumed); a block that will not break stays. Broken members leave the record's target, so its
      * still-there check and harvest see only what is left (the analyst's check, 7b).
+     *
+     * <p>One break can take another member with it: the other half of a door or of a tall plant, or what hung on the block.
+     * Whether that one was in the chip too or not, it is gone from the target as well, and counts as carved.
      */
-    private static long breakBlocks(final StepContext<Settings, State> ctx, final Piece piece, final IntList cells, final long removedBefore) {
+    static Broken breakBlocks(final StepContext<Settings, State> ctx, final Piece piece, final IntList cells, final long removedBefore) {
         long removed = removedBefore;
         final CellGrid g = piece.grid();
         final ServerPlayer player = ctx.player().orElse(null);
-        final List<BlockPos> gone = new ArrayList<>();
+        // every member still there before any of these breaks, since one break can take the next one's block
+        final BlockState[] stood = new BlockState[piece.members().size()];
+        for (int m = 0; m < stood.length; m++) {
+            final int cell = cellOf(piece, m);
+            if (cell >= 0 && (g.solid(cell) || cells.contains(cell))) stood[m] = ctx.level().getBlockState(piece.members().get(m));
+        }
+        final boolean[] carved = new boolean[stood.length];
         for (int i = 0; i < cells.size(); i++) {
             final int cell = cells.getInt(i);
             final BlockPos pos = piece.origin().offset(g.x(cell), g.y(cell), g.z(cell));
             final int m = piece.members().indexOf(pos);
-            if (m < 0) continue;
+            if (m < 0 || stood[m] == null || gone(ctx.level(), pos, stood[m])) continue;
+            // as it is now: a break beside it may have made another block of it, as a vine's new tip is
+            final BlockState was = ctx.level().getBlockState(pos);
             if (player != null) {
                 final BreakResult r = HeddleApi.actions().breakBlock(player, pos, BreakRequest.of(BREAK_CAUSE).noTool().anyDistance().collectDrops());
-                if (!ctx.level().getBlockState(pos).isAir()) LOG.debug("Stint: carve could not break {} ({})", pos, r);
+                if (ctx.level().getBlockState(pos).is(was.getBlock())) LOG.debug("Stint: carve could not break {} ({})", pos, r);
             } else {
                 ctx.level().destroyBlock(pos, false);
             }
-            if (ctx.level().getBlockState(pos).isAir()) {
-                if (m < 64) removed |= 1L << m;
-                gone.add(pos);
-            }
+            // carved away once its own block no longer stands there, as standing() has it: a waterlogged one leaves its water, not air
+            carved[m] = !ctx.level().getBlockState(pos).is(was.getBlock());
+        }
+        final List<BlockPos> gone = new ArrayList<>();
+        final IntArrayList along = new IntArrayList();
+        for (int m = 0; m < stood.length; m++) {
+            final BlockPos pos = piece.members().get(m);
+            if (stood[m] == null || !carved[m] && !gone(ctx.level(), pos, stood[m])) continue;
+            if (m < 64) removed |= 1L << m;
+            gone.add(pos);
+            if (!cells.contains(cellOf(piece, m))) along.add(cellOf(piece, m));
         }
         if (!gone.isEmpty()) ctx.dropMembers(gone);
-        return removed;
+        return new Broken(removed, along);
     }
+
+    /** A member's cell in the piece's grid at resolution 1, or less than 0 outside it. */
+    private static int cellOf(final Piece piece, final int m) {
+        final BlockPos at = piece.members().get(m).subtract(piece.origin());
+        return piece.grid().index(at.getX(), at.getY(), at.getZ());
+    }
+
+    /** Whether nothing is left of the block that stood at a place: air there now, or the water it stood in. One that became another block is not gone. */
+    private static boolean gone(final ServerLevel level, final BlockPos pos, final BlockState stood) {
+        final BlockState now = level.getBlockState(pos);
+        return now.isAir() || now.getBlock() instanceof LiquidBlock && !now.is(stood.getBlock());
+    }
+
+    /** What a chip's breaks took: the members gone, by their bits, and the cells that went along though the chip had not removed them. */
+    record Broken(long removed, IntList along) { }
 
     @Override
     public Optional<CompoundTag> shown(final StepContext<Settings, State> ctx) {

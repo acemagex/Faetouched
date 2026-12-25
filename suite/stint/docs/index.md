@@ -35,4 +35,4 @@ Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network versi
 | [data-formats-crafts.md](data-formats-crafts.md) | reference | A craft's inputs, names, `results`, a first step that refuses, which workpieces a target file is for, and a target's own idle time and distance |
 | [data-formats-carving-and-patterns.md](data-formats-carving-and-patterns.md) | reference | Settings for `stint:carve`, `stint:trace`, `remains`, and `stint:pattern` files |
 | [typings.md](typings.md) | reference | Embedded KubeJS typings (`META-INF/stint/typings/stint.d.ts`) |
-| [testing.md](testing.md) | guide | 60 JUnit classes, `stint-mutants.js`, Rule 8 world faults, schemas, and `/stint test` |
+| [testing.md](testing.md) | guide | 63 JUnit classes, `stint-mutants.js`, Rule 8 world faults, schemas, and `/stint test` |
