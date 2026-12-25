@@ -266,6 +266,11 @@
       "file": "nock/src/main/java/dev/acemagex/nock/stave/RoughOut.java"
     },
     {
+      "name": "evens-a-clear-stave",
+      "says": "a yield that asks about the stave decides how even the limbs start",
+      "file": "nock/src/main/java/dev/acemagex/nock/stave/RoughOut.java"
+    },
+    {
       "name": "all-can-be-crafted",
       "says": "the knife, the stick, the stave and the string come out of the crafting grid",
       "file": "nock/src/main/resources/data/nock/recipe/bow_stave.json"
