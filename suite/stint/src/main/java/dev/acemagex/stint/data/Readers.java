@@ -21,6 +21,7 @@ import dev.acemagex.stint.api.Workpieces;
 import dev.acemagex.stint.data.Defs.ClockDef;
 import dev.acemagex.stint.data.Defs.FinishDef;
 import dev.acemagex.stint.data.Defs.InputDef;
+import dev.acemagex.stint.data.Defs.PieceRule;
 import dev.acemagex.stint.data.Defs.RemainsDef;
 import dev.acemagex.stint.data.Defs.RemainsItem;
 import dev.acemagex.stint.data.Defs.ResultDef;
@@ -43,7 +44,10 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 /**
  * Reads one target file or one sequence file, with the checks one file can make alone (docs/api-sketch-0.1.md, 6.3,
@@ -61,7 +65,7 @@ public final class Readers {
     /** A step's ID: lower-case letters, digits and underscores, 1 to 32 characters. */
     public static final Pattern STEP_ID = Pattern.compile("[a-z0-9_]{1,32}");
     /** The keys of a target file that are Stint's; every other key is the kind's (Heddle reads them). A kind must not use these names (to be listed in Heddle's targets.md). */
-    public static final Set<String> TARGET_KEYS = Set.of("format", "sequence", "numbers", "shown", "floor", "watch", "reveal", "session");
+    public static final Set<String> TARGET_KEYS = Set.of("format", "sequence", "numbers", "shown", "floor", "watch", "reveal", "session", "placed_from", "pattern");
     /** A step's keys, all Stint's: the step type's own settings sit under {@code "settings"} (as Knack's behaviours' do), so a key Stint adds later never meets one of a type's. */
     public static final Set<String> STEP_KEYS = Set.of("id", "type", "optional", "length", "on_fail", "needs", "input", "settings", "ended_by");
     /** The step type that marks: only first in a sequence. */
@@ -99,6 +103,8 @@ public final class Readers {
     /** A step draws at most this many inputs, and a stint gives at most this many results (0.14.0). */
     public static final int MAX_INPUTS = 8;
     public static final int MAX_RESULTS = 8;
+    /** A target file names at most this many items it was placed from, and as many patterns (0.21.0). */
+    public static final int MAX_PIECES = 64;
     /** A target's own idle time is at most an hour, and its distance at most this many blocks (0.14.0). */
     public static final int MAX_IDLE_TICKS = 72000;
     public static final int MAX_SESSION_DISTANCE = 64;
@@ -208,6 +214,8 @@ public final class Readers {
                 || s.kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity")))) {
             return err(id, "\"reveal\" tints a target's members, and " + s.kind() + " has none");
         }
+        final DataResult<PieceRule> pieces = pieces(id, json, s.kind(), env);
+        if (pieces.error().isPresent()) return DataResult.error(() -> pieces.error().get().message());
         final boolean zone = s.kind().equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone"));
         if (json.has("watch") && !zone) return err(id, "\"watch\" is for a zone's target file (heddle:zone)");
         if (zone && ore) return err(id, "a zone is never ore: a disturbed zone fails its stint, and a stint on ore never fails");
@@ -228,7 +236,35 @@ public final class Readers {
                 return err(id, "a blob's max_size is at most " + MAX_BLOB + " for a stint (every client is sent every member), not " + max);
             }
         }
-        return DataResult.success(new TargetFile(id, s, sequence, numbers, shown, ore, above, reveal, session));
+        return DataResult.success(new TargetFile(id, s, sequence, numbers, shown, ore, above, reveal, session, pieces.result().orElseThrow()));
+    }
+
+    /** 0.21.0: {@code placed_from} and {@code pattern}, which workpieces a target file is for. */
+    private static DataResult<PieceRule> pieces(final ResourceLocation id, final JsonObject json, final ResourceLocation kind, final Env env) {
+        if (!json.has("placed_from") && !json.has("pattern")) return DataResult.success(PieceRule.ANY);
+        if (kind.equals(ResourceLocation.fromNamespaceAndPath("heddle", "zone")) || kind.equals(ResourceLocation.fromNamespaceAndPath("heddle", "entity"))) {
+            return err(id, "\"placed_from\" and \"pattern\" ask about a workpiece, and " + kind + " is made of none");
+        }
+        final Set<ResourceLocation> items = new HashSet<>();
+        final Set<TagKey<Item>> tags = new HashSet<>();
+        final Set<ResourceLocation> patterns = new HashSet<>();
+        for (final String key : List.of("placed_from", "pattern")) {
+            if (!json.has(key)) continue;
+            final boolean from = key.equals("placed_from");
+            final String what = "\"" + key + "\" is " + (from ? "an item, a #tag" : "a pattern's ID") + " or a list of 1 to " + MAX_PIECES;
+            final List<JsonElement> named = json.get(key).isJsonArray() ? json.getAsJsonArray(key).asList() : List.of(json.get(key));
+            if (named.isEmpty() || named.size() > MAX_PIECES) return err(id, what);
+            for (final JsonElement e : named) {
+                final String s = string(e);
+                final boolean tag = from && s != null && s.startsWith("#");
+                final ResourceLocation rl = tag ? location(new JsonPrimitive(s.substring(1))) : location(e);
+                if (rl == null) return err(id, what + ", not " + e);
+                if (from && !tag && !env.items().test(rl)) return err(id, "\"placed_from\" names an item, and there is no item " + rl);
+                if (tag) tags.add(TagKey.create(Registries.ITEM, rl));
+                else (from ? items : patterns).add(rl);
+            }
+        }
+        return DataResult.success(new PieceRule(items, tags, patterns));
     }
 
     /** 0.14.0: a target file's {@code session}, its own idle time and distance in place of Stint's. */

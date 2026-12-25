@@ -1,13 +1,17 @@
 package dev.acemagex.stint.work;
 
 import dev.acemagex.stint.api.Workpieces;
+import dev.acemagex.stint.data.Defs.PieceRule;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -26,11 +30,30 @@ public record Placed(List<Piece> pieces) {
     /** One piece's item, and whether the piece itself still stands. */
     public record Piece(ItemStack from, BooleanSupplier stands) { }
 
+    /** What an item is, for asking whether another piece was placed from the same: the item and its components, never how many. */
+    public record Like(Item item, DataComponentPatch components) {
+        public static Like of(final ItemStack stack) {
+            return new Like(stack.getItem(), stack.getComponentsPatch());
+        }
+    }
+
     /** Of the workpieces among these places, each once (a tall one lies in two), those placed from an item. */
     public static Placed of(final ServerLevel level, final List<BlockPos> places) {
         final Set<Workpiece.Entity> found = new LinkedHashSet<>();
         for (final BlockPos p : places) if (level.isLoaded(p)) Workpiece.at(level, p).ifPresent(found::add);
         return new Placed(found.stream().filter(e -> !e.from().isEmpty()).map(e -> new Piece(e.from(), () -> !e.isRemoved())).toList());
+    }
+
+    /** Whether a target file is for what stands at these places (0.21.0): each a workpiece its rule fits. One that asks nothing is for anything. */
+    public static boolean fits(final PieceRule rule, final ServerLevel level, final List<BlockPos> places) {
+        if (rule.asks() == 0) return true;
+        for (final BlockPos p : places) {
+            final Workpiece.Entity e = level.isLoaded(p) ? Workpiece.at(level, p).orElse(null) : null;
+            if (e == null) return false;
+            final ItemStack from = e.from();
+            if (!rule.fits(from.isEmpty() ? Optional.empty() : Optional.of(BuiltInRegistries.ITEM.getKey(from.getItem())), from::is, e.pattern())) return false;
+        }
+        return !places.isEmpty();
     }
 
     /** What rules read: the item of the first piece. */
