@@ -1,0 +1,3 @@
+[
+  { "id": "handandhearth-restart-after", "cmd": "handandhearth test row restart-after", "waitFor": "\\[handandhearth-test\\] restart-after ok", "failOn": "\\[handandhearth-test\\] restart-after FAIL", "timeoutMin": 2 }
+]
