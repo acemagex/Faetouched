@@ -46,7 +46,7 @@ Run it in the background, from the branch's checkout. It needs only `git` and `g
 4. **It prints** the failing row, the server's last 40 lines, a `FAILS <name>` line per failure and the run's link. Exit 0: all passed; 1: something failed; 3: no result, which is no pass.
 
 - **What it is worth:** an early look, until GitHub's result counts for `servers` (below). Say so in the pull request.
-- **When GitHub is full** it asks again every 2 minutes for up to 4 hours. There is no order among those that wait, and a set that needs 8 machines gets them only when at most 6 others are busy: push once, when the branch is ready, not after each edit.
+- **When GitHub is full** it asks again every 5 minutes for up to 4 hours. There is no order among those that wait, and a set that needs 8 machines gets them only when at most 6 others are busy: push once, when the branch is ready, not after each edit.
 - **Not covered:** command files that no fault names (a second start, a row beside another mod) and rows that need the full pack. This PC runs those.
 
 ## What Each Place Can Do
@@ -81,7 +81,8 @@ For the caller nothing changes: `jobs.js run <job>`, started in the background f
 | GitHub | What `jobs.js run` does when its result counts |
 |---|---|
 | Has run this commit already | Reads that result, at once |
-| Is full, or a pull request's checks wait | Asks again every 2 minutes for an hour, then runs the job here |
+| Is full, or a pull request's checks wait | Asks again every 5 minutes for an hour, then runs the job here |
+| Refuses because the hour's API calls are used up | Waits until the reset, then goes on (`tools/gh-limit.js`) |
 | Ends without a result (network, disk, a machine lost) | Starts it there once more, then runs it here |
 | Is slow | Waits 120 minutes, then runs the job here |
 | Can't be reached, or the commit isn't pushed | Runs it here at once, or after 10 minutes if the run had begun |
@@ -102,5 +103,6 @@ A long job is split over several of GitHub's machines (`parts` in `JOBS`): each 
 
 - **Limits:** at most 14 machines at once over all sessions, one run per commit and job, none while a pull request's checks wait for a runner, 90 minutes a machine. A new start on the same branch cancels the older one. No schedule.
 - **GitHub's own rules** (read 2026-12-24): standard machines are [free and unlimited for public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners); a free account gets [20 jobs at once, 6 hours each, 256 per run](https://docs.github.com/en/actions/reference/limits), pull request checks included. They are [only for producing, testing and publishing the repository's own software](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features), and excessive use may be cut off: so only a commit that needs testing, once.
+- **API calls:** 5,000 an hour for the author's account, all sessions together, the cloud's too. Once they are used up, merges stand still as well (2026-12-24, 16:48). Measured then: about 180 calls a minute, of which this PC's `gh` made about 5. So let `jobs.js` wait, once per job, in the cloud too: no loop of your own round `github-twin.js start` or a run's state, since one start asks once per busy run. `gh api rate_limit` showed a wrong count (209, when 5,200 were used): the headers of any real call (`gh api -i`) say it right (cause unknown).
 - **A new job** needs an entry in `JOBS` (`tools/github-twin.js`), nothing in the workflow.
-- **Tests:** `node tools/test-jobs.js`, `node tools/test-parts.js`, `node tools/test-github-twin.js`, `node tools/test-suite-server.js`.
+- **Tests:** `node tools/test-jobs.js`, `node tools/test-gh-limit.js`, `node tools/test-parts.js`, `node tools/test-github-twin.js`, `node tools/test-suite-server.js`.
