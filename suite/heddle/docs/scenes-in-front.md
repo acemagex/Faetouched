@@ -63,9 +63,15 @@ As for [any scene](scenes-props-and-drawings.md#when-something-fails-0241): a pr
 
 ## How it is drawn, and what it costs
 
-At NeoForge's `AFTER_LEVEL`, after every other mod's listener there. The level is finished by then, a shader pack's last pass included, so a pack neither tints the scene nor lays anything over it. Heddle clears the depth, as the game does right afterwards for the hand, and draws into the picture itself, on "Fabulous!" too.
+At NeoForge's `AFTER_LEVEL`, after every other mod's listener there. The level is finished by then, a shader pack's last pass included, so a pack neither tints the scene nor lays anything over it. Heddle clears the depth, as the game does right afterwards for the hand, and draws into the picture itself, on "Fabulous!" too. The sheet behind a text is the screen's plain one here (`RenderType.gui()`): Iris gives the game's text background the pack's own shader at any time, and once the level is finished nothing of that is seen.
 
-While no scene is in front it costs a look at the list of scenes. Each prop is written twice if any part of it is see-through, which flat items are.
+While no scene is in front it costs a look at the list of scenes. Each prop is written twice if any part of it is see-through, which flat items are. Measured on a Ryzen 7 9700X, the processor's part of a frame, the middle one of 240, for nine enchanted swords with nine sheets and nine prices:
+
+| Graphics | In front | The same among the blocks |
+|---|---|---|
+| Fancy | 0.50 ms | 0.22 ms |
+| Fancy with Complementary Reimagined | 0.56 ms | 0.35 ms |
+| "Fabulous!" with ImmediatelyFast | 0.40 ms | 0.19 ms |
 
 ## Look at it
 

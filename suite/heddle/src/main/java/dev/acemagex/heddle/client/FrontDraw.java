@@ -162,7 +162,9 @@ final class FrontDraw {
             if (broken) return;
             source.endBatch();   // each by itself: nothing else keeps an order between types, and a glint goes on what is there
         }
-        broken = !draw.drawWords(mc, pose, new SceneDraw.Ordered(source), words, cam);
+        // the screen's plain sheet: Iris gives the text background a shader pack's own shader even now that the level is done,
+        // and what that draws is lost
+        broken = !draw.drawWords(mc, pose, new SceneDraw.Ordered(source), words, RenderType.gui(), cam);
         if (!broken) source.endBatch();
     }
 
