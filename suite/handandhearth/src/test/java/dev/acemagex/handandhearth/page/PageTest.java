@@ -1,6 +1,7 @@
 package dev.acemagex.handandhearth.page;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.handandhearth.data.Read;
@@ -80,6 +81,13 @@ class PageTest {
         assertEquals(List.of("salt"), salting.stocks().stream().map(Stock::pool).toList());
         assertEquals(8_000, salt.holds());
         assertEquals(List.of("minecraft:sugar", "minecraft:honey_bottle"), salt.fills().stream().map(f -> f.item().toString()).toList());
+    }
+
+    @Test
+    void aPageTellsWhetherMachinesMayWork() {
+        assertTrue(shipped("trial_salting").machines());
+        final Read read = Read.of("{ \"format\": 1, \"machines\": false }", "{ \"format\": 1, \"at\": [\"test:station\"], \"takes\": \"egg\", \"stages\": [{ \"name\": \"one\" }] }");
+        assertFalse(Page.all(read.data()).getFirst().machines());
     }
 
     @Test

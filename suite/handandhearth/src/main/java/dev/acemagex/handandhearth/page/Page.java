@@ -42,9 +42,10 @@ import net.minecraft.resources.ResourceLocation;
  * @param takes  what starts it; neither this nor {@code mix} where it begins by itself
  * @param mix    the batch that starts it in a vessel
  * @param stocks the pools it goes by that a hand can fill
+ * @param machines whether machines may work at the station
  */
 public record Page<I>(ResourceLocation station, ResourceLocation process, int part, int parts, Optional<What<I>> takes, Optional<Mix<I>> mix, List<Stock<I>> stocks,
-        List<Step<I>> steps) {
+        boolean machines, List<Step<I>> steps) {
 
     /** The stages on one page: with what goes above them they fit on a small screen. */
     static final int STEPS = 4;
@@ -99,7 +100,7 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         final int parts = (steps.size() + STEPS - 1) / STEPS;
         final List<Page<I>> out = new ArrayList<>();
         for (int k = 0; k < parts; k++) {
-            out.add(new Page<>(station, id, k + 1, parts, process.takes(), process.mix(), stocks, steps.subList(k * STEPS, Math.min(steps.size(), (k + 1) * STEPS))));
+            out.add(new Page<>(station, id, k + 1, parts, process.takes(), process.mix(), stocks, file.machines(), steps.subList(k * STEPS, Math.min(steps.size(), (k + 1) * STEPS))));
         }
         return out;
     }
