@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -73,6 +74,19 @@ class TraceDataTest {
         assertEquals(0.1F, s.look().width(), 1e-6);
         refused("an unknown look key", "{ " + PATH + ", \"look\": { \"colour\": 1 } }");
         refused("a look width past 0.5", "{ " + PATH + ", \"look\": { \"width\": 0.6 } }");
+    }
+
+    @Test
+    void aStrokeNamesItsTicksAndIsAbsentByDefault() {
+        assertEquals(OptionalInt.empty(), ok("{ " + PATH + " }").within());
+        assertEquals(OptionalInt.of(1), ok("{ " + PATH + ", \"stroke\": { \"within\": 1 } }").within());
+        assertEquals(OptionalInt.of(1200), ok("{ " + PATH + ", \"stroke\": { \"within\": 1200 } }").within());
+        refused("a stroke with no time", "{ " + PATH + ", \"stroke\": { } }");
+        refused("no ticks", "{ " + PATH + ", \"stroke\": { \"within\": 0 } }");
+        refused("more than a minute", "{ " + PATH + ", \"stroke\": { \"within\": 1201 } }");
+        refused("half a tick", "{ " + PATH + ", \"stroke\": { \"within\": 2.5 } }");
+        refused("a number for the stroke", "{ " + PATH + ", \"stroke\": 20 }");
+        refused("an unknown key", "{ " + PATH + ", \"stroke\": { \"within\": 20, \"strokes\": 2 } }");
     }
 
     @Test
