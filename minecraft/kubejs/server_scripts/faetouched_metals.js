@@ -4,7 +4,8 @@
 // Rhino rejects const/let redeclared inside loop bodies, so this file uses var and forEach.
 //
 // Create 6 ships crushing recipes that switch on when these item tags have members, so the pack adds none for them:
-// the tin, nickel and quicksilver ores and raw materials. Galena uses its own tags (ores and raw_materials "galena")
+// the tin, nickel and quicksilver ores and raw materials. Only raw tin differs: faetouched_ore_cut.js replaces Create's
+// recipe with one for each cut. Galena uses its own tags (ores and raw_materials "galena")
 // so Create's lead crushing doesn't fire; its own recipe adds the silver by-product.
 //
 // In Create recipes a plain '#tag' string is read as a fluid tag: use Ingredient.of('#tag') or item IDs there.
@@ -81,7 +82,7 @@ ServerEvents.recipes(e => {
     e.blasting(output, input).xp(xp).id(rid(metal + '/' + name + '_blasting'))
   }
   cook('tin', fid('tin_ingot'), '#' + ctag('ores', 'tin'), 'tin_ingot_from_ore', 0.7)
-  cook('tin', fid('tin_ingot'), fid('raw_tin'), 'tin_ingot_from_raw', 0.7)
+  // Raw tin itself: faetouched_ore_cut.js, one recipe for each cut.
   cook('tin', fid('tin_ingot'), 'create:crushed_raw_tin', 'tin_ingot_from_crushed', 0.1)
   cook('lead', fid('lead_ingot'), '#' + ctag('ores', 'galena'), 'lead_ingot_from_ore', 0.7)
   cook('lead', fid('lead_ingot'), fid('raw_galena'), 'lead_ingot_from_raw', 0.7)

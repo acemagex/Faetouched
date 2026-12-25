@@ -30,3 +30,7 @@ Each suite mod's **canonical technical documentation** lives inside `suite/<mod>
 ## Testing Pitfall
 
 Plain JUnit tests run without Minecraft bootstrap (`BuiltInRegistries` is uninitialized). Calling `DataComponentType.toString()`, loading `ServerLevel`, or parsing `ComponentSerialization.CODEC` with hover events poisons registries for the entire test JVM. Inject lookup helpers and use translation keys in unit tests.
+
+## Codec Pitfall
+
+`Codec.orElse(Consumer<String>, value)` falls back without ever running the consumer (nobody asks for the lazy message), so lost data leaves no log line. Decode with the strict codec, call `ifError` on the result yourself, then fall back: `GradeTable.CODEC` in Effluvia is the example, and its test checks that somebody was told.

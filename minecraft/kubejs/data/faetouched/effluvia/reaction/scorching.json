@@ -27,5 +27,9 @@
   "result": {
     "gas": "faetouched:scalding_steam",
     "layers": "same"
+  },
+  "rig": {
+    "block": "minecraft:fire",
+    "floor": "minecraft:netherrack"
   }
 }
