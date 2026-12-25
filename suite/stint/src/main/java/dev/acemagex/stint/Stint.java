@@ -163,7 +163,7 @@ public final class Stint {
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> {
             final Sender s = sender;
-            if (s != null && e.getEntity() instanceof ServerPlayer p) s.forgetPlayer(p);
+            if (s != null && e.getEntity() instanceof ServerPlayer p) s.moved(p);
         });
         // a chunk loading may come from a worker thread: the engine only notes it, and acts at the next tick
         NeoForge.EVENT_BUS.addListener(ChunkEvent.Load.class, e -> {

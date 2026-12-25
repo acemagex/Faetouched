@@ -7,7 +7,8 @@
       "world": [
         "air",
         "bands",
-        "temper"
+        "temper",
+        "best"
       ]
     },
     "anneal_work": {
@@ -33,7 +34,8 @@
         "most",
         "fade",
         "stroke",
-        "beside"
+        "beside",
+        "fuel"
       ]
     },
     "anneal_bath": {
@@ -52,6 +54,7 @@
       "world": [
         "steady",
         "wander",
+        "drift",
         "pull",
         "most",
         "fade",
@@ -72,6 +75,14 @@
         "forms",
         "burn",
         "result"
+      ]
+    },
+    "anneal_fuel": {
+      "schema": "fuel.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/fuel",
+      "world": [
+        "fuel",
+        "drift"
       ]
     }
   }

@@ -37,7 +37,7 @@ public final class Describe {
     public static String station(final StationEntity station) {
         final Optional<Reading> r = station.reading();
         final String fire = station instanceof HearthEntity hearth
-                ? String.format(Locale.ROOT, "; the fire is %.0f degrees above its own", hearth.extra()) : "";
+                ? String.format(Locale.ROOT, "; the fire is %.0f degrees above its own, with fuel for %d ticks, %s ready", hearth.extra(), hearth.lasts(), hearth.fuel()) : "";
         return r.map(Describe::piece).orElseGet(() -> station.held().isEmpty() ? "empty" : station.held().toString()) + fire;
     }
 
@@ -47,17 +47,17 @@ public final class Describe {
             final Charge c = burn.charge();
             return furnace.rules().map(rules -> String.format(Locale.ROOT, "%s burning at %.0f degrees, %s (%s)", furnace.file().orElseThrow(), burn.flame(rules.furnace(), rules.smelt()),
                             rules.metal().band(burn.flame(rules.furnace(), rules.smelt())).name(), burn.resting(rules.furnace(), rules.smelt()) ? "resting" : burn.starved() ? "out of fuel" : "at work"))
-                    .orElse("burning, its files not loaded") + String.format(Locale.ROOT, ", layers %d/%d, the next at %d ticks, purity %d, burnt %d ticks, told %d, fuel for %d ticks",
-                    c.made(), c.layers(), c.formed(), c.purity(), burn.burnt(), burn.told(), burn.fuel());
+                    .orElse("burning, its files not loaded") + String.format(Locale.ROOT, ", layers %d/%d, the next at %d ticks, purity %d, burnt %d ticks, told %d, fuel for %d ticks, drifting by %.0f degrees",
+                    c.made(), c.layers(), c.formed(), c.purity(), burn.burnt(), burn.told(), burn.fuel(), burn.drift());
         }).orElseGet(() -> furnace.file().map(f -> f + " not lit, layers to smelt " + furnace.unformed() + ", pieces " + furnace.pieces().size()).orElse("empty"));
         return holds + "; fuel slot " + furnace.fuel();
     }
 
     public static String piece(final Reading r) {
-        return String.format(Locale.ROOT, "%s at %.0f degrees, %s (colour #%06X, glow %.2f), blows %d/%d, heats %d, cracks %d/%d, burnt %d/%d ticks, forged so far %.2f%s",
+        return String.format(Locale.ROOT, "%s at %.0f degrees, %s (colour #%06X, glow %.2f), blows %d/%d, heats %d, cracks %d/%d, burnt %d/%d ticks, forged so far %.2f of at most %.2f%s",
                 r.state().work(), r.now().degrees(), r.band().name(), r.metal().colour(r.now().degrees()), r.metal().glow(r.now().degrees()),
                 r.now().blows(), r.work().shaping().blows(), r.now().heats(), r.now().cracks(), r.work().shaping().crack().most(),
-                r.now().burnt(), r.work().shaping().burn().most(), r.work().shaping().score(r.now()), quenched(r));
+                r.now().burnt(), r.work().shaping().burn().most(), r.forging(), r.metal().best().at(r.purity()), quenched(r));
     }
 
     /** Nothing for a piece that was never in a bath. */

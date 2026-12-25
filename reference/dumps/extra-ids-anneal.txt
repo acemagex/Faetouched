@@ -46,6 +46,11 @@ anneal:bloomery_sinks
 anneal:bloomery_ready
 anneal:bloomery_lit
 anneal:fuel
+# what the bloomery gives (item), hammered clean first by the work of the same name (data/anneal/anneal/work/raw_lump.json); the fuels that
+# burn steadier than others (data/anneal/anneal/fuel/)
+anneal:raw_lump
+anneal:charcoal
+anneal:coal
 # the mark of the bloomery on a piece (component), the quale (data/anneal/qualia/quale/purity.json) and the quantity (piece/PurityQuantity.java)
 anneal:purity
 # the quale (data/anneal/qualia/quale/temper.json) and the Heddle quantity of the same name (piece/TemperQuantity.java)

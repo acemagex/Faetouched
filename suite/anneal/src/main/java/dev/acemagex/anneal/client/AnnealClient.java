@@ -4,7 +4,9 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.anneal.Anneal;
 import dev.acemagex.anneal.command.Describe;
 import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PieceItem;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.Cues;
@@ -18,6 +20,8 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -55,8 +59,15 @@ public final class AnnealClient {
         }, AnnealItems.PIECE.get()));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("a hot piece in the hand", AnnealClient::tick));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
-            final Integer purity = e.getItemStack().get(AnnealItems.PURITY.get());
-            if (purity != null) e.getToolTip().add(Component.translatable("anneal.purity", purity).withStyle(ChatFormatting.GRAY));
+            final ItemStack stack = e.getItemStack();
+            final Definitions<Item> defs = AnnealData.client();
+            defs.ofBlank(stack.getItem()).map(id -> defs.works().get(id)).filter(work -> defs.next(work).isPresent()).ifPresent(work -> e.getToolTip().add(PieceItem.goesOn(work)));
+            final int purity = AnnealItems.purity(stack);
+            final Optional<Double> best = AnnealItems.bestOfBlank(defs, stack).filter(b -> b < 1);
+            // a blank of metal that no bloomery made says so too: its smith is to know before the work, not after it
+            if (best.isEmpty() && !stack.has(AnnealItems.PURITY.get())) return;
+            e.getToolTip().add(best.map(b -> Component.translatable("anneal.purity.best", purity, Reading.percent(b)))
+                    .orElseGet(() -> Component.translatable("anneal.purity", purity)).withStyle(ChatFormatting.GRAY));
         });
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/annealc", () -> e.getDispatcher().register(Commands.literal("annealc")
                 .then(Commands.literal("look").executes(c -> {

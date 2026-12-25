@@ -15,7 +15,8 @@ import net.minecraft.resources.ResourceLocation;
  * @param metal  the metal file it is made of
  * @param blank  the item that becomes the piece when it is first laid on a station
  * @param look   the item whose model the piece is drawn with while it is worked
- * @param result what it becomes: at the last blow, or for a work that is quenched as it is lifted from tempering
+ * @param result what it becomes: at the last blow, or for a work that is quenched as it is lifted from tempering. Where the last blow makes the
+ *               blank of another work, the piece goes on with that one, still hot ({@link Definitions#next})
  * @param burntLeaves  what is left of a piece burnt away
  * @param brokenLeaves what is left of a piece that broke
  */

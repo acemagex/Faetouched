@@ -40,12 +40,20 @@ public final class MetalFile {
             Strict.number(-300, 10000).fieldOf("gone").forGetter(Metal.Temper::gone)
     ).apply(i, Metal.Temper::new)), "colours", "gone");
 
+    private static final Codec<Metal.Best> BEST = Strict.object(RecordCodecBuilder.<Metal.Best>create(i -> i.group(
+            Strict.number(0, 1).fieldOf("poor").forGetter(Metal.Best::poor),
+            Strict.number(0, 1).fieldOf("pure").forGetter(Metal.Best::pure)
+    ).apply(i, Metal.Best::new)), "poor", "pure").validate(b -> b.poor() <= b.pure()
+            ? DataResult.success(b)
+            : DataResult.error(() -> "best: poor: " + b.poor() + " is above pure: " + b.pure() + ", so the cleaner metal would be the worse"));
+
     public static final Codec<Metal> CODEC = Strict.object(RecordCodecBuilder.<Metal>create(i -> i.group(
             Air.CODEC.fieldOf("air").forGetter(m -> new Air(m.air(), m.slow())),
             Strict.number(0, 500).optionalFieldOf("blend", 20.0).forGetter(Metal::blend),
             BAND.listOf(2, 16).fieldOf("bands").forGetter(Metal::bands),
-            TEMPER.optionalFieldOf("temper").forGetter(m -> m.temper().colours().isEmpty() ? Optional.empty() : Optional.of(m.temper()))
-    ).apply(i, (air, blend, bands, temper) -> new Metal(air.degrees(), air.slow(), blend, bands, temper.orElse(Metal.Temper.NONE)))), "air", "blend", "bands", "temper")
+            TEMPER.optionalFieldOf("temper").forGetter(m -> m.temper().colours().isEmpty() ? Optional.empty() : Optional.of(m.temper())),
+            BEST.optionalFieldOf("best", Metal.Best.ANY).forGetter(Metal::best)
+    ).apply(i, (air, blend, bands, temper, best) -> new Metal(air.degrees(), air.slow(), blend, bands, temper.orElse(Metal.Temper.NONE), best))), "air", "blend", "bands", "temper", "best")
             .validate(MetalFile::check);
 
     private MetalFile() {

@@ -39,7 +39,7 @@ class PlungesTest {
         // its items are only names here, and nothing asks for them
         final WorkFile<Item> blade = (WorkFile<Item>) (WorkFile<?>) SHIPPED.works().get(BLADE);
         final Piece piece = new Piece(60, 0, burnt, 2, false, SHAPING.blows(), cracks, Piece.UNTOLD, Quenched.NEVER);
-        return Plunges.word(how, new Reading(new PieceState(BLADE, piece), blade, SHIPPED.metals().get(blade.metal()), piece), cut);
+        return Plunges.word(how, new Reading(new PieceState(BLADE, piece), blade, SHIPPED.metals().get(blade.metal()), 0, piece), cut);
     }
 
     private static TranslatableContents word(final Plunge how, final int cracks, final Optional<Component> cut) {

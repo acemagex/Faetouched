@@ -20,7 +20,7 @@ public final class AnnealBlocks {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Anneal.MOD_ID);
 
     public static final DeferredBlock<HearthBlock> FORGE_HEARTH = BLOCKS.registerBlock("forge_hearth", HearthBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5f).sound(SoundType.STONE).lightLevel(s -> 13));
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5f).sound(SoundType.STONE).lightLevel(s -> s.getValue(HearthBlock.LIT) ? 13 : 0));
     public static final DeferredBlock<SmithsAnvilBlock> SMITHS_ANVIL = BLOCKS.registerBlock("smiths_anvil", SmithsAnvilBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5, 1200).sound(SoundType.ANVIL).noOcclusion());
 
@@ -46,7 +46,8 @@ public final class AnnealBlocks {
     public static void register(final IEventBus modBus) {
         BLOCKS.register(modBus);
         ENTITIES.register(modBus);
-        // fuel only, from every side: no machine reaches the ore, the bellows or the pieces
+        // fuel only, from every side: no hopper reaches the ore or a piece
         modBus.addListener(RegisterCapabilitiesEvent.class, e -> e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BLOOMERY_ENTITY.get(), (furnace, side) -> furnace.machines()));
+        modBus.addListener(RegisterCapabilitiesEvent.class, e -> e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, HEARTH.get(), (hearth, side) -> hearth.machines()));
     }
 }

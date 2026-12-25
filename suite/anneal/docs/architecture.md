@@ -21,7 +21,7 @@ depends_on:
 | Package | Holds |
 |---|---|
 | `rules` | The heat rule, the piece and the bloomery's burn, in plain Java with no game class: `Course`, `Metal`, `Fire`, `Bath`, `Shaping`, `Piece`, `Quenched`, `Bloomery`, `Smelt`, `Charge`, `Burn` |
-| `data` | The six kinds of data file, their checks, and sending them to clients |
+| `data` | The seven kinds of data file, their checks, and sending them to clients |
 | `piece` | The piece as an item: its stored state, its reading at a moment, its tooltip; the half-smelted charge |
 | `station` | The bloomery, the hearth, the anvil and the trough, a smith's visit to one (`Visit`), their sounds and what a hot piece gives off |
 | `strike` | The visit to the anvil and its Stint step `anneal:strike` |
@@ -45,29 +45,27 @@ So one long gap equals many short ones, an unloaded chunk or a stopped server is
 
 - **A heat** is counted at the first good blow after the fire, so putting a piece in and out costs nothing.
 - **A blow** takes the work's `chill` from the piece. In a band that works it shapes; elsewhere it leaves a crack.
-- **The score** starts at 1 and loses the work's `forging` figures for extra heats, cracks and burning, and its `quench` figures for softness and warp.
+- **The score** starts at 1 and loses the work's `forging` figures for extra heats, cracks and burning, and its `quench` figures for softness and warp. It is the smith's own, whatever the metal.
 - **A work with a `quench`** is forged with its last blow, not finished: it is finished as it is lifted off a station, hard and showing a temper colour. A work without one is finished by its last blow.
 
 Laying a blank on a station turns one of it into a piece. A piece nothing has been done to turns back into its blank once it is lifted cold. A name or anything else put on the blank stays on the piece and comes back with it.
 
 ## The Stations
 
-`anneal:bloomery`, where ore becomes hot pieces, has [a page of its own](bloomery.md). The other three:
+`anneal:bloomery`, where ore becomes hot pieces, has [a page of its own](bloomery.md), and so has [the hearth's fire and fuel](hearth.md). The other three:
 
 | Station | Use key | Attack key |
 |---|---|---|
-| `anneal:forge_hearth` | Lays a piece in. Then a side pulls the bellows, the top lifts it out | Breaks it, as any block |
+| `anneal:forge_hearth` | Lays fuel or a piece in. Then a side pulls the bellows, the top lifts it out | Breaks it, as any block |
 | `anneal:quench_trough` | A bucket fills or empties it. Lays a piece over it; then a side is where the line is drawn, the top lifts the piece off | Ends the visit, then breaks it; nothing while the line is being drawn |
 | `anneal:smiths_anvil` | Lays a piece on, lifts it off | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
 
 - A piece is carried in either hand, so the hammer can stay in the other.
 - **Sneaking with an empty main hand** lifts the piece from any side of any station, whatever the off hand holds (`StationBlock.lifting`). With nothing there to lift, the click is the game's own. The press does nothing more while the key stays down (`StationBlock.usedSneaking`). It is the one gesture for every station of the pack, the bloomery included (`Liftable`).
-- A use key held down lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`): one player's presses less than 6 ticks apart count as one. On a hearth's side, a key held on after laying a piece goes on to pull the bellows.
-- Each of the three holds one stack in its block entity and **never ticks on the server**. No hopper or pipe reaches it.
-- **A machine that clicks as a player does,** such as Create's deployer, works none of the three and takes nothing from one (`StationBlock.machine`): metal can be lost by a hand on it, and only a player reads the word that comes first. It can break one, as any block. At the bloomery it only [feeds the fire](bloomery.md#fuel-and-machines).
+- A use key held down lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`): one player's presses less than 6 ticks apart count as one. On a hearth's side, a key held on after laying a piece goes on to pull the bellows; one that laid fuel does not.
+- Each of the three holds one piece in its block entity. **No heat is ever stepped by a tick**: only the hearth ticks on the server, for its [fuel](hearth.md#fuel). No hopper or pipe reaches a piece.
+- **A machine that clicks as a player does,** such as Create's deployer, works none of the three and takes nothing from one (`StationBlock.machine`): metal can be lost by a hand on it, and only a player reads the word that comes first. It can break one, as any block. At the hearth and the bloomery it only [feeds the fire](bloomery.md#fuel-and-machines).
 - Before any hand goes on a station it asks Heddle (`HeddleApi.actions().mayTouch`), so a visit in progress or a claim has the last word.
-- The hearth's fire is the fire file named as its block is. It is always lit. **By itself it never heats a metal to burning**, whatever the file says (`Fire.heating` stops 20 degrees short), so a forgotten piece is safe.
-- **A piece laid down hard lies beside the fire, not in it**, by the fire file's `beside`, and the bellows do not reach it. It stays there even once its hardness has gone (`HearthEntity.beside`).
 - The trough holds one bucket, and only of a fluid that a bath file names. A piece over it cools in air.
 - Striking and quenching need survival mode, because Stint's visits do. In creative the anvil says so, and a hammer does not break it.
 
@@ -96,7 +94,7 @@ How straight the line was drawn is the trace's own score, and the rest is warp. 
 
 ## When a Piece Is Finished
 
-A work without a `quench` is finished by its last blow, on the anvil. One with a `quench` is finished as it is lifted off any station hard and at a temper colour. Either way the work's `finish` runs on its result, then Heddle's `MadeEvent` is posted with the work's ID and the score. What a listener leaves is what lies on the anvil or comes to the hand, nothing included.
+A work without a `quench` is finished by its last blow, on the anvil. **Where that makes the blank of another work,** the piece goes on as that one (`Definitions.next`, `AnnealItems.goesOn`): the same metal, as hot as it is, with its cracks, its burning, its Purity and its name, and with its blows and heats counted anew. So a raw lump becomes a blade's piece under the hammer, and its smith reads whether it is hot enough for the next blow, and what is close to taking it. The word that it is at its burning limit goes on with it only if that is the next work's limit too; otherwise its smith is told again in time. The heat it brings is not counted among the new piece's. One with a `quench` is finished as it is lifted off any station hard and at a temper colour. Either way the work's `finish` runs on its result, then Heddle's `MadeEvent` is posted with the work's ID and the piece's **Forging** as its score: the smith's score times the metal's `best` for its Purity (`Reading.forging`). The line above the hotbar names both, in the same whole percent as the quale stores. What a listener leaves is what lies on the anvil or comes to the hand, nothing included.
 
 ## When Metal Is Lost
 
@@ -129,18 +127,17 @@ Every sound has a subtitle.
 
 | Command | Does |
 |---|---|
-| `/anneal setup` | A bloomery, a hearth, a trough of water and an anvil ahead of you; a hammer, 8 blanks, ore, charcoal, and flint and steel in your pack; and survival mode |
+| `/anneal setup` | A bloomery, a hearth, a trough of water and an anvil ahead of you; a hammer, 4 raw lumps, 8 blanks, ore, charcoal, coal, and flint and steel in your pack; and survival mode |
 | `/anneal piece <work> [<degrees>]` | A piece of that work, at that heat or cold |
 | `/anneal look` | What the **server** makes of the station you look at or the piece you hold |
 | `/annealc look` | The same line, worked out by the **client** |
 
 ## Art and Sound Files
 
-The author's own files replace these stand-ins; the bloomery's are on [its page](bloomery.md#art-and-sound-files). Paths are under `suite/anneal/src/main/resources/assets/anneal/`.
+The author's own files replace these stand-ins; the bloomery's are on [its page](bloomery.md#art-and-sound-files) and the hearth's models on [its own](hearth.md#art-files). Paths are under `suite/anneal/src/main/resources/assets/anneal/`.
 
 | File | Stands in now |
 |---|---|
-| `models/block/forge_hearth.json` | The game's lit blast furnace |
 | `models/block/quench_trough.json` | The game's cauldron. The fluid and the piece are drawn at its rim |
 | `models/block/smiths_anvil.json` | The game's anvil; a new shape also needs `SmithsAnvilBlock`'s outline changed |
 | `models/item/smiths_hammer.json` | The iron axe's picture |

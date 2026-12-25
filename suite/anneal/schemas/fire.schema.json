@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Anneal fire file",
-  "description": "One hearth's fire and bellows: data/<namespace>/anneal/fire/<path>.json, whose ID is the hearth block's own (suite/anneal/docs/data-formats.md). The fire by itself never heats a metal to its burning, whatever steady says.",
+  "description": "One hearth's fire, fuel and bellows: data/<namespace>/anneal/fire/<path>.json, whose ID is the hearth block's own (suite/anneal/docs/data-formats.md). The fire by itself never heats a metal to its burning, whatever steady says.",
   "type": "object",
   "required": [
     "format",
@@ -90,6 +90,13 @@
           "description": "The ticks in which its edge closes about two thirds of the gap."
         }
       }
+    },
+    "fuel": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 100,
+      "default": 1,
+      "description": "How long a fuel burns here for each tick it burns in the game's furnace. It is used only while a piece lies in the hearth."
     }
   }
 }
