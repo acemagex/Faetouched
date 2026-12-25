@@ -158,6 +158,23 @@ const MUTANTS = [
     from: 'takenOff.stream().filter(k -> !inEffect.contains(k)).toList()', to: 'takenOff', expect: 'OutcomesTest' },
   { name: 'one world\'s definitions reach the next', file: JAVA + 'run/Lifecycle.java',
     from: 'definitions.serverStopped();', to: 'definitions.dropPrevious();', expect: 'LifecycleTest' },
+  // 0.4.3: what the bug hunt suspected
+  { name: 'a quiet client goes on mining', file: JAVA + 'behaviour/ramp/RampMining.java',
+    from: 'if (destroying && swinging) mined(clock);', to: 'if (destroying) mined(clock);', expect: 'RampTest' },
+  { name: 'a swing with no block is mining', file: JAVA + 'behaviour/ramp/RampMining.java',
+    from: 'if (destroying && swinging) mined(clock);', to: 'if (swinging) mined(clock);', expect: 'RampTest' },
+  { name: 'a lapse forgets the block under way', file: JAVA + 'behaviour/ramp/RampMining.java',
+    from: '            destroying = under;\n', to: '', expect: 'RampTest' },
+  { name: 'a swing is remembered a tick too long', file: JAVA + 'behaviour/ramp/RampMining.java',
+    from: '-(SWING_TICKS + 0.5f)', to: '-(SWING_TICKS + 1.5f)', expect: 'RampTest' },
+  { name: 'a tool with no attack speed always mines', file: JAVA + 'behaviour/ramp/RampMining.java',
+    from: 'Float.isFinite(delay) ? strengthThen <= 0 : arm', to: 'strengthThen <= 0', expect: 'RampTest' },
+  { name: 'a refused break goes on as mining', file: JAVA + 'behaviour/ramp/RampMining.java',
+    from: 'destroying = !atOnce;', to: 'destroying = true;', expect: 'RampTest' },
+  { name: 'a late abort restarts the grace', file: JAVA + 'behaviour/ramp/RampMining.java',
+    from: 'else if (clock - lastMined <= 1) lastMined = clock;', to: 'else lastMined = clock;', expect: 'RampTest' },
+  { name: 'new tags keep the old answers', file: JAVA + 'resolve/ResolutionCache.java',
+    from: '        map.clear();\n', to: '', expect: 'CacheAndSidesTest' },
 ];
 
 function args() {

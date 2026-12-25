@@ -1,0 +1,8 @@
+{
+  "fixtures": [
+    { "file": "cotter_pipe_ends/bad-unknown-key.json", "kind": "cotter_pipe_ends", "path": "$.wait", "keyword": "additionalProperties", "expect": "unknown key \"wait\"" },
+    { "file": "cotter_pipe_ends/bad-layer-of-nothing.json", "kind": "cotter_pipe_ends", "path": "$.layer", "keyword": "minimum", "expect": "a layer of no gas" },
+    { "file": "cotter_pipe_ends/bad-waits-in-words.json", "kind": "cotter_pipe_ends", "path": "$.waits", "keyword": "type", "expect": "a limit in words" },
+    { "file": "cotter_pipe_ends/bad-no-layer.json", "kind": "cotter_pipe_ends", "path": "$", "keyword": "required", "expect": "missing required key \"layer\"" }
+  ]
+}

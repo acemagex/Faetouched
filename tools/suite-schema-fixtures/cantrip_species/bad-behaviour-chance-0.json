@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "entities": [
+    "minecraft:cow"
+  ],
+  "kind": "mypack:beast",
+  "behaviours": [
+    {
+      "behaviour": "cantrip:turn_aside",
+      "chance": 0
+    }
+  ]
+}
