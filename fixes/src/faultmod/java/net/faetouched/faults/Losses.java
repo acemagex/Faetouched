@@ -33,6 +33,7 @@ final class Losses {
             try {
                 switch (loss) {
                     case "chest_boat" -> chestBoat(event.getServer());
+                    case "fermenter" -> FermenterLoss.run(event.getServer().overworld());
                     default -> LOG.error("LOSS {}: no such test", loss);
                 }
             } catch (RuntimeException | LinkageError e) {
@@ -87,8 +88,13 @@ final class Losses {
         return items;
     }
 
-    private static void report(String what, int before, int after) {
+    static void report(String what, int before, int after) {
         LOG.info("LOSS {}: {} items before, {} after: {}", what, before, after, before > 0 && before == after ? "KEPT" : "LOST");
+    }
+
+    /** A test that ended in neither, so no line of it passes for a pass. */
+    static void fail(String what, String why) {
+        LOG.error("LOSS {}: FAILED: {}", what, why);
     }
 
     private Losses() {
