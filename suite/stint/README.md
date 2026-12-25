@@ -1,6 +1,6 @@
 # Stint
 
-Shared NeoForge 1.21.1 library for in-world physical crafting and gathering sequences (**stints**) (`stint`, package `dev.acemagex.stint`, version `0.16.2`, network version `"4"`, MIT).
+Shared NeoForge 1.21.1 library for in-world physical crafting and gathering sequences (**stints**) (`stint`, package `dev.acemagex.stint`, version `0.16.3`, network version `"4"`, MIT).
 
 Stint powers data-only stints (tiered ore veins, carving, tracing) and provides the public library API (`dev.acemagex.stint.api`) that companion system mods (such as Trellis) depend on.
 
