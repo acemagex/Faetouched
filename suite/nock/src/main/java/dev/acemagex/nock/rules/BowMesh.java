@@ -23,11 +23,35 @@ public final class BowMesh {
     /** Half the string's thickness, and half the grip's. */
     private static final double STRING = 0.4 / 16;
     private static final double GRIP = 1.25 / 16;
+    /** Half the loop at the end of a bowstring: the tip fits into it. */
+    static final double LOOP = 0.8 / 16;
 
     private BowMesh() {
     }
 
+    /** A bow drawn by the stick's own string. */
     public static void draw(final Limbs limbs, final double draw, final Sink out) {
+        wood(limbs, draw, out);
+        for (int side = -1; side <= 1; side += 2) {
+            final BowShape.Spot tip = tip(limbs, side, draw);
+            string(out, tip.x(), tip.y(), 0, -BowShape.hook(draw));
+        }
+    }
+
+    /** A bow bent for its bowstring, which is fast to the first tip; its loop hangs still where the other tip will be once the bow is bent to {@code brace}. */
+    public static void strung(final Limbs limbs, final double draw, final double brace, final Sink out) {
+        wood(limbs, draw, out);
+        final BowShape.Spot fast = tip(limbs, -1, draw);
+        final BowShape.Spot loop = tip(limbs, 1, brace);
+        string(out, fast.x(), fast.y(), loop.x() - LOOP, loop.y());
+        ring(out, loop.x(), loop.y());
+    }
+
+    private static BowShape.Spot tip(final Limbs limbs, final int side, final double draw) {
+        return BowShape.limb(limbs, side, draw)[BowShape.POINTS - 1];
+    }
+
+    private static void wood(final Limbs limbs, final double draw, final Sink out) {
         for (int side = -1; side <= 1; side += 2) limb(limbs, side, draw, out);
         final double g = BowShape.GRIP;
         final double t = GRIP;
@@ -50,12 +74,20 @@ public final class BowMesh {
         final double[] b = up(s[last], side, t);
         final double[] c = up(s[last], side, -t);
         out.quad(Skin.DARKER_WOOD, new double[] {b[0], b[1], -w, b[0], b[1], w, c[0], c[1], w, c[0], c[1], -w}, side * Math.cos(s[last].lean()), -Math.sin(s[last].lean()), 0, 0, 2 * w);
-        string(out, s[last].x(), s[last].y(), 0, -BowShape.hook(draw));
     }
 
     /** A place this far above the limb's middle line, square to the wood. */
     private static double[] up(final BowShape.Spot s, final int side, final double by) {
         return new double[] {s.x() + side * Math.sin(s.lean()) * by, s.y() + Math.cos(s.lean()) * by};
+    }
+
+    /** The loop: four sides round an opening. */
+    private static void ring(final Sink out, final double x, final double y) {
+        final double r = LOOP;
+        for (int k = -1; k <= 1; k += 2) {
+            string(out, x - r, y + k * r, x + r, y + k * r);
+            string(out, x + k * r, y - r, x + k * r, y + r);
+        }
     }
 
     private static void string(final Sink out, final double x0, final double y0, final double x1, final double y1) {

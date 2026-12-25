@@ -23,6 +23,7 @@ import dev.acemagex.cantrip.staff.PartsValue;
 import dev.acemagex.cantrip.staff.StaffData;
 import dev.acemagex.cantrip.staff.Staves;
 import dev.acemagex.cantrip.world.Aim;
+import dev.acemagex.cantrip.world.Shows;
 import dev.acemagex.cantrip.world.World;
 import dev.acemagex.cantrip.world.Worlds;
 import dev.acemagex.heddle.api.Activity;
@@ -50,11 +51,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -252,23 +253,26 @@ public final class Casting {
         // The place comes before the wait: a click on a stint's vein is the vein's, whatever the staff would have said.
         if (claimed(p, m.use(), shape)) return new Tried(Answer.CLAIMED, 0);
         if (ready.result() != Battle.CastResult.CAST) return new Tried(KeptPresses.of(ready.result()), ready.waits());
-        return ready.spell().get().held().isPresent() ? begin(p, c, press, w, ready.spell().get(), spends) : strike(p, w, m.slot(), spends, ready.spell().get(), shape);
+        return ready.spell().get().held().isPresent() ? begin(p, c, press, w, ready.spell().get(), spends) : strike(p, w, m, spends, ready.spell().get(), shape);
     }
 
     /** The cast itself, once nothing else stands against it: a place to land, then the charge. */
-    private static Tried strike(final ServerPlayer p, final World w, final int slot, final boolean spends, final ResolvedSpell spell, final SpellShape shape) {
+    private static Tried strike(final ServerPlayer p, final World w, final CastRequest m, final boolean spends, final ResolvedSpell spell, final SpellShape shape) {
         if (spell.cast().read() instanceof Builtins.SummonSettings s) {
             if (!w.battle().mayStand(p.getUUID(), s.entity(), s.maxActive())) return new Tried(Answer.TOO_MANY, 0);
             if (!w.summonFits(p, s.entity())) return new Tried(Answer.NO_PLACE, 0);
         } else if (shape.surface() && !lands(p, shape)) return new Tried(Answer.NO_PLACE, 0);
-        final Battle.CastResult result = w.battle().cast(w.combatant(p), slot, spends);
-        if (result == Battle.CastResult.CAST) sound(p, shape, p);
+        // Where it leaves the hand, which a blink's caster has gone from by the time it is cast.
+        final Vec3 eye = p.getEyePosition();
+        final Vec3 way = p.getLookAngle();
+        final Battle.CastResult result = w.pressed(m.press(), () -> w.battle().cast(w.combatant(p), m.slot(), spends));
+        if (result == Battle.CastResult.CAST) Shows.cast(p.serverLevel(), eye, way, spell.spell(), shape.kind(), p);
         return new Tried(KeptPresses.of(result), 0);
     }
 
-    /** @param shown whose client has made it already, or null */
-    private static void sound(final ServerPlayer p, final SpellShape shape, @Nullable final ServerPlayer shown) {
-        CastSounds.of(shape.kind()).ifPresent(s -> p.serverLevel().playSound(shown, p.getX(), p.getEyeY(), p.getZ(), s.sound(), SoundSource.PLAYERS, s.volume(), s.pitch()));
+    /** @param shown whose client has shown it already, or null */
+    private static void show(final ServerPlayer p, final ResolvedSpell spell, @Nullable final ServerPlayer shown) {
+        Shows.cast(p.serverLevel(), p.getEyePosition(), p.getLookAngle(), spell.spell(), SpellShape.of(spell).kind(), shown);
     }
 
     // ---- a spell that is held [contract 3.3; the sketch of 0.5.0, section 7] -------------------------------------------------
@@ -281,13 +285,13 @@ public final class Casting {
         final Held h = new Held(press, spell, staves.data(p).orElseThrow(), spends, HeddleApi.activities().clock(p));
         h.activity = s.activity();
         if (spell.held().get() == Defs.Channel.STREAM) {
-            final Battle.Opened o = w.battle().open(w.combatant(p), press.asked().slot(), spends);
+            final Battle.Opened o = w.pressed(press.asked().press(), () -> w.battle().open(w.combatant(p), press.asked().slot(), spends));
             if (o.stream().isEmpty()) {
                 h.activity.end();
                 return new Tried(KeptPresses.of(o.result()), 0);
             }
             h.stream = o.stream();
-            sound(p, SpellShape.of(spell), p);
+            show(p, spell, p);
         }
         c.held = h;
         // Its own first pulse may have ended it (a script on the cast, the caster's death): what was told then found nothing of ours.
@@ -315,7 +319,7 @@ public final class Casting {
             while (c.held == h && h.nextPulse <= now && h.nextPulse < h.endsAt) {
                 h.nextPulse += h.spell.whole(StatDef.PULSE, 1);
                 w.battle().pulse(h.stream.get());
-                sound(p, SpellShape.of(h.spell), null);
+                show(p, h.spell, null);
             }
             if (c.held == h && now >= h.endsAt) over(p, c, false);
             return;
@@ -326,7 +330,7 @@ public final class Casting {
         c.hits = 0;
         final long since = System.nanoTime();
         final Optional<ResolvedSpell> spell = w.battle().resolve(p.getUUID(), m.slot());
-        answer(p, h.press, spell.isEmpty() ? new Tried(Answer.ENDED, 1) : strike(p, w, m.slot(), h.spends, spell.get(), SpellShape.of(spell.get())), since);
+        answer(p, h.press, spell.isEmpty() ? new Tried(Answer.ENDED, 1) : strike(p, w, m, h.spends, spell.get(), SpellShape.of(spell.get())), since);
         staves.write(p);
     }
 

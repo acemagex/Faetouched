@@ -4,6 +4,7 @@ import dev.acemagex.anneal.data.Definitions;
 import dev.acemagex.anneal.piece.AnnealItems;
 import java.util.Optional;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +26,15 @@ final class Hands {
     /** Whether there is room for a stack: an empty hand, or an empty place in the pack. */
     static boolean room(final Player player) {
         return player.getMainHandItem().isEmpty() || player.getOffhandItem().isEmpty() || player.getInventory().getFreeSlot() >= 0;
+    }
+
+    /** How many stacks there is room for: the empty hands and the empty places in the pack. */
+    static int places(final Player player) {
+        final Inventory pack = player.getInventory();
+        int places = player.getOffhandItem().isEmpty() ? 1 : 0;
+        // the main hand is one of these
+        for (final ItemStack stack : pack.items) if (stack.isEmpty()) places++;
+        return places;
     }
 
     /** Puts a stack in the first empty hand, else the first empty place in the pack; call only when there is {@link #room}. */
