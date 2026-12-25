@@ -185,7 +185,7 @@ final class SceneDraw {
             final MultiBufferSource to = source != own && (bodiesWait || waits(l)) ? base : ordered;
             guarded(pose, l.scene, () -> drawDrawing(pose, to, frames, l.scene, l.drawing, cam, now, reach));
         }
-        drawWords(mc, pose, ordered, words, cam);
+        drawWords(mc, pose, ordered, words, RenderType.textBackground(), cam);
         own().endBatch();
         pose.pushPose();
         try {
@@ -210,13 +210,14 @@ final class SceneDraw {
      * Draws texts over all layers, and the far ones first, since a sheet may be seen through (0.25.0). One that throws stops
      * its scene and may leave half a letter behind, for which the next would be blamed: the rest wait for the next frame.
      *
+     * @param backing the type of the sheets behind the texts
      * @return whether all were drawn
      */
-    boolean drawWords(final Minecraft mc, final PoseStack pose, final Ordered to, final List<Words> words, final Vec3 cam) {
+    boolean drawWords(final Minecraft mc, final PoseStack pose, final Ordered to, final List<Words> words, final RenderType backing, final Vec3 cam) {
         words.sort(Comparator.comparingDouble((final Words w) -> TextDraw.middle(w.at, w.text, w.laid).distanceToSqr(cam)).reversed());
         for (final Words w : words) {
             if (w.scene.failed) continue;
-            guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, to, w.at, w.text, w.laid, cam));
+            guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, to, w.at, w.text, w.laid, backing, cam));
             if (w.scene.failed) return false;
         }
         return true;
