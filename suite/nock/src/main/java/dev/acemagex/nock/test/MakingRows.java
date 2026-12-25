@@ -1,15 +1,25 @@
 package dev.acemagex.nock.test;
 
 import dev.acemagex.nock.Nock;
+import dev.acemagex.nock.arrow.Arrows;
+import dev.acemagex.nock.arrow.Fittings;
+import dev.acemagex.nock.arrow.Made;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
+import dev.acemagex.nock.rules.Flight;
 import dev.acemagex.nock.rules.Limbs;
 import dev.acemagex.nock.rules.Shot;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -18,7 +28,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
-/** The rows of what a player starts from and reads: the crafting recipes, and the words on a bow. Test only. */
+/** The rows of what a player starts from and reads: the crafting recipes, and the words on a bow and an arrow. Test only. */
 final class MakingRows {
 
     private MakingRows() {
@@ -27,6 +37,7 @@ final class MakingRows {
     static void addTo(final Map<String, Consumer<Scene>> rows) {
         rows.put("recipes", MakingRows::recipes);
         rows.put("bow-words", MakingRows::words);
+        rows.put("arrow-words", MakingRows::arrowWords);
     }
 
     private static void recipes(final Scene s) {
@@ -58,12 +69,35 @@ final class MakingRows {
         s.ok("");
     }
 
+    /** An arrow tells what each of its parts does, by the figures of the data maps, and says nothing of one that does as the game's own. */
+    private static void arrowWords(final Scene s) {
+        final Item[][] arrows = {{Items.IRON_INGOT, Items.BIRCH_PLANKS, Items.PAPER}, {Items.FLINT, Items.OAK_PLANKS, Items.FEATHER}, {Items.DIRT, Items.DIRT, Items.DIRT}};
+        final Set<String> all = new HashSet<>();
+        for (final Item[] parts : arrows) {
+            final List<ResourceLocation> ids = Arrays.stream(parts).map(BuiltInRegistries.ITEM::getKey).toList();
+            final ItemStack arrow = new ItemStack(Arrows.ARROW.get());
+            arrow.set(Arrows.MADE.get(), new Made(ids.get(0), ids.get(1), ids.get(2), Flight.TRUE));
+            final List<String> does = Stream.of(Fittings.head(ids.get(0)).does(), Fittings.wood(ids.get(1)).does(), Fittings.feathers(ids.get(2)).does()).flatMap(List::stream)
+                    .filter(e -> !e.plain()).map(e -> e.key() + " " + e.percent() + "%").toList();
+            final List<String> read = arrow.getTooltipLines(Item.TooltipContext.of(s.level), s.bowyer("nock-words"), TooltipFlag.NORMAL).stream().flatMap(c -> c.getSiblings().stream())
+                    .filter(c -> c.getContents() instanceof TranslatableContents t && t.getKey().startsWith("nock.part.")).map(MakingRows::said).toList();
+            s.check(read.equals(does), "an arrow of " + ids + " reads " + does + ", not " + read);
+            all.addAll(read);
+        }
+        s.check(all.size() > 3, "the shipped parts differ in what they do: " + all);
+        s.ok(all.size() + " things said");
+    }
+
+    private static String said(final Component line) {
+        final TranslatableContents t = (TranslatableContents) line.getContents();
+        return t.getKey() + (t.getArgs().length == 0 ? "" : " " + t.getArgs()[0]);
+    }
+
     /** Nock's own lines on an item, each with what is put into it. */
     private static void reads(final Scene s, final FakePlayer p, final ItemStack stack, final String... lines) {
         final List<String> read = stack.getTooltipLines(Item.TooltipContext.of(s.level), p, TooltipFlag.NORMAL).stream()
                 .filter(c -> c.getContents() instanceof TranslatableContents t && t.getKey().startsWith("nock."))
-                .map(c -> (TranslatableContents) c.getContents())
-                .map(t -> t.getKey() + (t.getArgs().length == 0 ? "" : " " + t.getArgs()[0])).toList();
+                .map(MakingRows::said).toList();
         s.check(read.equals(List.of(lines)), stack + " reads " + Arrays.toString(lines) + ", not " + read);
     }
 }
