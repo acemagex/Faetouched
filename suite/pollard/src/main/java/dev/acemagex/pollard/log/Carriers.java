@@ -221,7 +221,7 @@ public final class Carriers {
     /** A click on a block, by whoever moves a log and sneaks, is for the log and not for what they hold. On both sides, or the client would set down a block for itself. */
     public static void clicked(final PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != InteractionHand.MAIN_HAND || !event.getEntity().isSecondaryUseActive()) return;
-        if (!(event.getEntity() instanceof ServerPlayer by ? again(by) || put(by, there(event.getHitVec())) : meant(event.getEntity()))) return;
+        if (!(event.getEntity() instanceof ServerPlayer by ? again(by) || put(by, there(event.getHitVec())) : meant(event.getEntity(), false))) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
@@ -231,10 +231,11 @@ public final class Carriers {
         return hit.getDirection() == Direction.UP ? hit.getLocation() : Vec3.atBottomCenterOf(hit.getBlockPos().relative(hit.getDirection()));
     }
 
-    /** On a client: whether this click is for a log that they move. It looks for one, for it is asked only by a click. */
-    static boolean meant(final Player player) {
+    /** On a client: whether this click, on a log or on a block, is to take one up or for the one that they move. It looks for that one, for it is asked only by a click. */
+    static boolean meant(final Player player, final boolean onLog) {
         if (again(player)) return true;
-        if (player.level().getEntitiesOfClass(FelledLog.class, player.getBoundingBox().inflate(NEAR_BY), log -> log.holder() == player).isEmpty()) return false;
+        final boolean takes = onLog && player.getMainHandItem().isEmpty();
+        if (!takes && player.level().getEntitiesOfClass(FelledLog.class, player.getBoundingBox().inflate(NEAR_BY), log -> log.holder() == player).isEmpty()) return false;
         remember(player);
         return true;
     }

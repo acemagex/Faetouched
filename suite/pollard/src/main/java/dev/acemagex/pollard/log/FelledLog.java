@@ -368,8 +368,7 @@ public final class FelledLog extends Entity {
         if (hand != InteractionHand.MAIN_HAND || timber == null) return InteractionResult.PASS;
         final Vec3 on = position().add(whole.getCenter().x, whole.maxY, whole.getCenter().z);
         if (player instanceof ServerPlayer there) return Carriers.again(there) || Carriers.put(there, on) || Carriers.take(this, there) || Handling.begin(this, there) ? InteractionResult.CONSUME : InteractionResult.PASS;
-        final ItemStack held = player.getMainHandItem();
-        return player.isSecondaryUseActive() && (held.isEmpty() || held.is(ItemTags.AXES) || Carriers.meant(player)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        return player.isSecondaryUseActive() && (Carriers.meant(player, true) || player.getMainHandItem().is(ItemTags.AXES)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     /** One of the boxes along its stem: what is walked on, looked at, clicked and struck. All of it is the log's. */

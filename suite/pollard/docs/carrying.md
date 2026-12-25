@@ -31,7 +31,7 @@ A [felled log](felled-log.md) with no limbs left can be moved by hand. One of 1 
 | Sneak and right-click another log | The same, on top of that log |
 
 - **Room:** it lies along the nearest of the four ways, on top of what is in its way, up to 2 blocks higher, or 2 blocks farther along and 1 to the side. With no room there it stays in their hands, and they are told.
-- **A button held down** counts as one click, also when it comes to another log or a block once the first is put down.
+- **A button held down** counts as one click, also when it comes to another log or a block once the first is put down; clicks that follow it as fast count with it.
 - **Not taken:** a log with limbs, one that somebody else works on or carries, and one a guard (Heddle's touch guards, breaking) keeps. Before it is put down the guards are asked too (placing). Who worked on it last may take it at once; anybody else once that work is over.
 - **While it is moved** nothing is in its way and it is in nobody's: it goes through blocks and creatures, and can't be clicked, cut or struck. Its other end follows on the ground, up a step of one block, and down slowly; over an edge with no ground within 3 blocks it sticks out level.
 

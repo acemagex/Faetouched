@@ -95,8 +95,8 @@ class TowTest {
     }
 
     /**
-     * Whoever pulls it stands still, on whatever ground: its far end comes to rest and doesn't flap. It is in the middle of
-     * something only when that is higher than they are, and over an edge with nothing near under it it sticks out level.
+     * Whoever pulls it stands still, on whatever ground: its far end comes to rest and doesn't flap. In the middle of something
+     * it is as high as they are, and over an edge with nothing near under it it sticks out level.
      */
     @Test
     void itComesToRest() {
@@ -115,11 +115,20 @@ class TowTest {
                 next = next.pulled(feet, ground);
                 assertTrue(next.far().distanceTo(tow.far()) < 1e-6, "ground " + n + ": it goes on from " + tow.far() + " to " + next.far());
             }
-            assertTrue(!rock.test(BlockPos.containing(tow.far().add(0, 1e-6, 0))) || tow.far().y >= feet.y, "ground " + n + ": lower than " + feet + " it is in the rock at " + tow.far());
+            assertTrue(!rock.test(BlockPos.containing(tow.far().add(0, 1e-6, 0))) || Math.abs(tow.far().y - feet.y) < NEAR, "ground " + n + ": with whoever pulls it at " + feet + " it is in the rock at " + tow.far());
         }
         final Tow.Ground cliff = ground(p -> p.getX() >= 0 && p.getY() < 64);
         final Tow out = walk(Tow.taken(new Vec3(-5, 64, 0), new Vec3(1, 64, 0), LONG), new Vec3(1.7, 64, 0), Vec3.ZERO, 40, cliff);
         assertEquals(new Vec3(-5, 64, 0), out.far());
+    }
+
+    /** Down a shaft and off along a tunnel it cuts the corner through the rock, and then lies in the tunnel behind them. */
+    @Test
+    void itComesAlongDownAShaft() {
+        final Tow.Ground mine = ground(p -> p.getY() < 64 && !(p.getX() == 0 && p.getZ() == 0 && p.getY() >= 54) && !(p.getX() == 0 && p.getZ() >= 0 && p.getY() >= 54 && p.getY() < 56));
+        Tow tow = walk(Tow.taken(new Vec3(-LONG, 64, 0.5), new Vec3(0, 64, 0.5), LONG), new Vec3(0.5, 64, 0.5), new Vec3(0, -0.5, 0), 21, mine);
+        tow = walk(tow, new Vec3(0.5, 54, 0.5), new Vec3(0, 0, 0.15), 200, mine);
+        assertEquals(54, tow.far().y, NEAR);
     }
 
     /** A wall in its way it goes through, as high as whoever pulls it. */

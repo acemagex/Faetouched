@@ -24,6 +24,8 @@ public record Tow(Vec3 far, Vec3 pull, double length) {
     /** Ground so much lower than it and whoever pulls it is too low to sink to: it sticks out over that. */
     private static final double TOO_LOW = 3;
     private static final double NO_WAY = 1e-3;
+    /** What it lies on is looked for from a little above it, or it would seem to be inside of that: to the game a ray begins a thousandth of its length on. */
+    private static final double A_LITTLE = 0.1;
 
     /** What a level tells of the ground. */
     public interface Ground {
@@ -49,13 +51,22 @@ public record Tow(Vec3 far, Vec3 pull, double length) {
     public Tow pulled(final Vec3 feet, final Ground ground) {
         final Tow next = after(feet);
         final double y = far.y;
-        final double low = Math.min(y, feet.y);
-        final Vec3 from = next.far.add(0, RISES, 0);
-        final OptionalDouble under = ground.below(from, from.y - low + TOO_LOW);
-        // in the middle of something it rises until it is out of it, or as high as whoever pulls it, and never sinks
-        final double to = under.isEmpty() ? low : under.getAsDouble() < from.y ? under.getAsDouble() : Math.max(y, feet.y);
+        double to = next.under(RISES, feet, ground);
+        // no step to go up here, but it may lie in a hollow too low for one
+        if (Double.isNaN(to)) to = next.under(A_LITTLE, feet, ground);
+        // in the middle of something it goes towards the height of whoever pulls it, until it comes out somewhere
+        if (Double.isNaN(to)) to = feet.y;
         final double high = Mth.clamp(Mth.clamp(to, y - SINKS, y + RISES), feet.y - length, feet.y + length);
         return new Tow(next.far.with(Direction.Axis.Y, high), next.pull, length);
+    }
+
+    /** How high it would lie on what is under it, seen from so much above it; not a number when that is inside of something. */
+    private double under(final double above, final Vec3 feet, final Ground ground) {
+        final double low = Math.min(far.y, feet.y);
+        final Vec3 from = far.add(0, above, 0);
+        final OptionalDouble under = ground.below(from, from.y - low + TOO_LOW);
+        if (under.isEmpty()) return low;
+        return under.getAsDouble() < from.y ? under.getAsDouble() : Double.NaN;
     }
 
     /** Where its near end would lie, were it let go. */
