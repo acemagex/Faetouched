@@ -29,12 +29,20 @@ public final class AnnealSounds {
     public static final Supplier<SoundEvent> RUINED = sound("ruined");
     /** A piece was laid down. */
     public static final Supplier<SoundEvent> LAID = sound("laid");
+    /** Fuel was laid into a fire, or taken out. */
+    public static final Supplier<SoundEvent> FUEL = sound("fuel");
     /** The last blow it needed. */
     public static final Supplier<SoundEvent> FINISHED = sound("finished");
 
     /** A plunge into water, and into oil; a bath file names its own. */
     public static final Supplier<SoundEvent> QUENCH_WATER = sound("quench_water");
     public static final Supplier<SoundEvent> QUENCH_OIL = sound("quench_oil");
+
+    /** The bloomery: a roar while metal forms, a rumble as a layer sinks, a ring when all are done, and the light put to it. */
+    public static final Supplier<SoundEvent> BLOOMERY_FORMS = sound("bloomery_forms");
+    public static final Supplier<SoundEvent> BLOOMERY_SINKS = sound("bloomery_sinks");
+    public static final Supplier<SoundEvent> BLOOMERY_READY = sound("bloomery_ready");
+    public static final Supplier<SoundEvent> BLOOMERY_LIT = sound("bloomery_lit");
 
     private AnnealSounds() {
     }

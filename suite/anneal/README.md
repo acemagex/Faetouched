@@ -2,9 +2,9 @@
 
 Smithing by colour: a heated piece worked by hand at the forge and the anvil. NeoForge 1.21.1 (`anneal`, package `dev.acemagex.anneal`, version `0.1.0`, MIT).
 
-**Status:** the forge hearth, the smith's anvil and the quench trough work, with one test blade that goes from blank to tempered. Every number, model and sound is a placeholder. The bloomery is not built.
+**Status:** the bloomery, the forge hearth, the smith's anvil and the quench trough work, with one test blade that goes from ore to tempered. Every number, model and sound is a placeholder.
 
-Try it with `/anneal setup`: lay a blank in the hearth, use its side to pull the bellows and its top to lift the piece out, carry it to the anvil and strike it with the hammer while it is orange or yellow. Lay the forged blade over the trough and draw the line down its side at cherry, then lay it in the hearth again and lift it out at the temper colour you want.
+Try it with `/anneal setup`: lay fuel and ore in the bloomery, light it and keep its flame yellow with the bellows, or start from a blank. Lay the piece in the hearth, use its side to pull the bellows and its top to lift it out, carry it to the anvil and strike it with the hammer while it is orange or yellow. Lay the forged blade over the trough and draw the line down its side at cherry, then lay it in the hearth again and lift it out at the temper colour you want.
 
 ## Dependencies
 

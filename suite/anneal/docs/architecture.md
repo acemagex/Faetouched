@@ -20,13 +20,13 @@ depends_on:
 
 | Package | Holds |
 |---|---|
-| `rules` | The heat rule and the piece, in plain Java with no game class: `Course`, `Metal`, `Fire`, `Bath`, `Shaping`, `Piece`, `Quenched` |
-| `data` | The four kinds of data file, their checks, and sending them to clients |
-| `piece` | The piece as an item: its stored state, its reading at a moment, its tooltip |
-| `station` | The hearth, the anvil and the trough, a smith's visit to one (`Visit`), their sounds and what a hot piece gives off |
+| `rules` | The heat rule, the piece and the bloomery's burn, in plain Java with no game class: `Course`, `Metal`, `Fire`, `Bath`, `Shaping`, `Piece`, `Quenched`, `Bloomery`, `Smelt`, `Charge`, `Burn` |
+| `data` | The six kinds of data file, their checks, and sending them to clients |
+| `piece` | The piece as an item: its stored state, its reading at a moment, its tooltip; the half-smelted charge |
+| `station` | The bloomery, the hearth, the anvil and the trough, a smith's visit to one (`Visit`), their sounds and what a hot piece gives off |
 | `strike` | The visit to the anvil and its Stint step `anneal:strike` |
 | `quench` | The visit to the trough: its Stint step `anneal:quench`, the line to draw, and the plunge |
-| `client` | Drawing the piece, tinted and glowing, on a station and in the hand |
+| `client` | Drawing the piece, tinted and glowing, on a station and in the hand, and the bloomery's heap |
 | `command`, `test` | `/anneal`, `/annealc` and the server rows |
 
 ## The Heat Rule
@@ -52,6 +52,8 @@ Laying a blank on a station turns one of it into a piece. A piece nothing has be
 
 ## The Stations
 
+`anneal:bloomery`, where ore becomes hot pieces, has [a page of its own](bloomery.md). The other three:
+
 | Station | Use key | Attack key |
 |---|---|---|
 | `anneal:forge_hearth` | Lays a piece in. Then a side pulls the bellows, the top lifts it out | Breaks it, as any block |
@@ -59,10 +61,10 @@ Laying a blank on a station turns one of it into a piece. A piece nothing has be
 | `anneal:smiths_anvil` | Lays a piece on, lifts it off | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
 
 - A piece is carried in either hand, so the hammer can stay in the other.
-- **Sneaking with an empty main hand** lifts the piece from any side of any station, whatever the off hand holds (`StationBlock.lifting`). With nothing there to lift, the click is the game's own. The press does nothing more while the key stays down (`StationBlock.usedSneaking`). It is the one gesture for every station of the pack.
+- **Sneaking with an empty main hand** lifts the piece from any side of any station, whatever the off hand holds (`StationBlock.lifting`). With nothing there to lift, the click is the game's own. The press does nothing more while the key stays down (`StationBlock.usedSneaking`). It is the one gesture for every station of the pack, the bloomery included (`Liftable`).
 - A use key held down lays a piece or lifts it off, never both in turn (`StationEntity.stillHeld`): one player's presses less than 6 ticks apart count as one. On a hearth's side, a key held on after laying a piece goes on to pull the bellows.
-- Each station holds one stack in its block entity and **never ticks on the server**. No hopper or pipe reaches it.
-- **A machine that clicks as a player does,** such as Create's deployer, works no station and takes nothing from one (`StationBlock.machine`): metal can be lost by a hand on it, and only a player reads the word that comes first. It can break one, as any block.
+- Each of the three holds one stack in its block entity and **never ticks on the server**. No hopper or pipe reaches it.
+- **A machine that clicks as a player does,** such as Create's deployer, works none of the three and takes nothing from one (`StationBlock.machine`): metal can be lost by a hand on it, and only a player reads the word that comes first. It can break one, as any block. At the bloomery it only [feeds the fire](bloomery.md#fuel-and-machines).
 - Before any hand goes on a station it asks Heddle (`HeddleApi.actions().mayTouch`), so a visit in progress or a claim has the last word.
 - The hearth's fire is the fire file named as its block is. It is always lit. **By itself it never heats a metal to burning**, whatever the file says (`Fire.heating` stops 20 degrees short), so a forgotten piece is safe.
 - **A piece laid down hard lies beside the fire, not in it**, by the fire file's `beside`, and the bellows do not reach it. It stays there even once its hardness has gone (`HearthEntity.beside`).
@@ -98,7 +100,7 @@ A work without a `quench` is finished by its last blow, on the anvil. One with a
 
 ## When Metal Is Lost
 
-Only two things take metal, and each is a player's own act on a piece already at a limit:
+Only two things take a piece, and each is a player's own act on one already at a limit (a layer of ore in the bloomery burns away [by the same rule](bloomery.md#when-a-layer-is-lost)):
 
 | Loss | Limit | Happens at | Shown before |
 |---|---|---|---|
@@ -127,14 +129,14 @@ Every sound has a subtitle.
 
 | Command | Does |
 |---|---|
-| `/anneal setup` | A hearth, a trough of water and an anvil ahead of you, a hammer and 8 blanks in your pack, and survival mode |
+| `/anneal setup` | A bloomery, a hearth, a trough of water and an anvil ahead of you; a hammer, 8 blanks, ore, charcoal, and flint and steel in your pack; and survival mode |
 | `/anneal piece <work> [<degrees>]` | A piece of that work, at that heat or cold |
 | `/anneal look` | What the **server** makes of the station you look at or the piece you hold |
 | `/annealc look` | The same line, worked out by the **client** |
 
 ## Art and Sound Files
 
-The author's own files replace these stand-ins. Paths are under `suite/anneal/src/main/resources/assets/anneal/`.
+The author's own files replace these stand-ins; the bloomery's are on [its page](bloomery.md#art-and-sound-files). Paths are under `suite/anneal/src/main/resources/assets/anneal/`.
 
 | File | Stands in now |
 |---|---|

@@ -8,6 +8,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -25,6 +27,9 @@ public final class AnnealBlocks {
     public static final DeferredBlock<QuenchTroughBlock> QUENCH_TROUGH = BLOCKS.registerBlock("quench_trough", QuenchTroughBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2).sound(SoundType.METAL).noOcclusion());
 
+    public static final DeferredBlock<BloomeryBlock> BLOOMERY = BLOCKS.registerBlock("bloomery", BloomeryBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5f).sound(SoundType.STONE).lightLevel(s -> s.getValue(BloomeryBlock.LIT) ? 13 : 0));
+
     public static final Supplier<BlockEntityType<HearthEntity>> HEARTH = ENTITIES.register("forge_hearth",
             () -> BlockEntityType.Builder.of(HearthEntity::new, FORGE_HEARTH.get()).build(null));
     public static final Supplier<BlockEntityType<AnvilEntity>> ANVIL = ENTITIES.register("smiths_anvil",
@@ -32,11 +37,16 @@ public final class AnnealBlocks {
     public static final Supplier<BlockEntityType<TroughEntity>> TROUGH = ENTITIES.register("quench_trough",
             () -> BlockEntityType.Builder.of(TroughEntity::new, QUENCH_TROUGH.get()).build(null));
 
+    public static final Supplier<BlockEntityType<BloomeryEntity>> BLOOMERY_ENTITY = ENTITIES.register("bloomery",
+            () -> BlockEntityType.Builder.of(BloomeryEntity::new, BLOOMERY.get()).build(null));
+
     private AnnealBlocks() {
     }
 
     public static void register(final IEventBus modBus) {
         BLOCKS.register(modBus);
         ENTITIES.register(modBus);
+        // fuel only, from every side: no machine reaches the ore, the bellows or the pieces
+        modBus.addListener(RegisterCapabilitiesEvent.class, e -> e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BLOOMERY_ENTITY.get(), (furnace, side) -> furnace.machines()));
     }
 }

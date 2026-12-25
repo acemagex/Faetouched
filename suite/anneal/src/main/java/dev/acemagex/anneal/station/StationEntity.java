@@ -42,7 +42,7 @@ import org.slf4j.Logger;
  * out from its last reading, so an unloaded chunk, a stopped server and a long absence all come to the same. No pipe or hopper
  * reaches it: it offers no item handler.
  */
-public abstract class StationEntity extends BlockEntity implements Clearable {
+public abstract class StationEntity extends BlockEntity implements Clearable, Liftable {
 
     private static final Logger LOG = LogUtils.getLogger();
 
@@ -97,8 +97,14 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         return at != null && now() - at < HELD && now() >= at;
     }
 
+    @Override
+    public boolean liftable() {
+        return !held.isEmpty();
+    }
+
     /** The same for a press that would undo that: a key held down goes on being that one press, however long. */
-    boolean stillHeld(final Player player) {
+    @Override
+    public boolean stillHeld(final Player player) {
         if (!justPressed(player)) return false;
         pressed(player);
         return true;
@@ -164,9 +170,9 @@ public abstract class StationEntity extends BlockEntity implements Clearable {
         for (final WorkFile.Portion<Item> p : leaves) fall(level, worldPosition.above(), new ItemStack(p.item(), p.count()));
     }
 
-    /** Metal falls whatever the game's rule for the drops of blocks says: it is what lay here, as in a chest. */
+    /** Metal falls whatever the game's rule for the drops of blocks says: it is what lay here, as in a chest. No more to a stack than the item allows. */
     static void fall(final Level level, final BlockPos pos, final ItemStack stack) {
-        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+        while (!stack.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.split(stack.getMaxStackSize()));
     }
 
     protected void changed() {

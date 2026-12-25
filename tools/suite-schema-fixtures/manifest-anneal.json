@@ -24,6 +24,15 @@
     { "file": "anneal_metal/bad-temper-never-gone.json", "kind": "anneal_metal", "path": "$.temper", "keyword": "required", "expect": "a temper with no end" },
     { "file": "anneal_metal/bad-temper-both-spellings.json", "kind": "anneal_metal", "path": "$.temper", "keyword": "oneOf", "expect": "a temper with colours and colors" },
     { "file": "anneal_fire/bad-beside-no-soak.json", "kind": "anneal_fire", "path": "$.beside", "keyword": "required", "expect": "a place by the fire that never says how slowly" },
-    { "file": "anneal_work/bad-quench-above-one.json", "kind": "anneal_work", "path": "$.quench.soft", "keyword": "maximum", "expect": "softness that costs more than everything" }
+    { "file": "anneal_work/bad-quench-above-one.json", "kind": "anneal_work", "path": "$.quench.soft", "keyword": "maximum", "expect": "softness that costs more than everything" },
+    { "file": "anneal_bloomery/bad-unknown-key.json", "kind": "anneal_bloomery", "path": "$.ore", "keyword": "additionalProperties", "expect": "unknown key \"ore\"" },
+    { "file": "anneal_bloomery/bad-no-layers.json", "kind": "anneal_bloomery", "path": "$.layers", "keyword": "minimum", "expect": "a furnace that holds nothing" },
+    { "file": "anneal_bloomery/bad-never-rests.json", "kind": "anneal_bloomery", "path": "$", "keyword": "required", "expect": "a furnace that never says when it rests" },
+    { "file": "anneal_bloomery/bad-fuel-worth-nothing.json", "kind": "anneal_bloomery", "path": "$.fuel", "keyword": "minimum", "expect": "fuel that never burns" },
+    { "file": "anneal_charge/bad-unknown-key.json", "kind": "anneal_charge", "path": "$.fuel", "keyword": "additionalProperties", "expect": "unknown key \"fuel\"" },
+    { "file": "anneal_charge/bad-ore-by-name.json", "kind": "anneal_charge", "path": "$.ore", "keyword": "pattern", "expect": "an ore that is no ID and no tag" },
+    { "file": "anneal_charge/bad-forms-at-once.json", "kind": "anneal_charge", "path": "$.forms", "keyword": "minimum", "expect": "metal that forms with no fire" },
+    { "file": "anneal_charge/bad-loss-not-told.json", "kind": "anneal_charge", "path": "$.burn", "keyword": "required", "expect": "a limit with no warning before it" },
+    { "file": "anneal_charge/bad-result-of-air.json", "kind": "anneal_charge", "path": "$.result.item", "keyword": "not", "expect": "a layer that gives nothing" }
   ]
 }

@@ -149,6 +149,111 @@
       "name": "a-waiting-trough-can-be-broken",
       "says": "a smith whose line is not begun can break the trough they are at: only a stroke under way holds it",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/Visit.java"
+    },
+    {
+      "name": "ore-wants-a-bed-of-fuel",
+      "says": "a layer of ore goes in only on fuel enough for it and those under it",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "a-bow-is-no-fuel",
+      "says": "a tool, a weapon or a boat in the hand is not laid into the fire, though it burns",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "a-bucket-comes-back",
+      "says": "what a fuel leaves behind stays in its place, and comes out for the next fuel",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "as-hot-as-the-flame",
+      "says": "a piece comes out as hot as the flame it was made in, with its Purity on it",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "made-as-it-is-lifted",
+      "says": "the made notice, with the Purity as its score, is told once for a charge, as a player lifts the first of its pieces out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "the-key-that-fed-does-not-pull",
+      "says": "a use key held down goes on doing only what its first press did",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/Presses.java"
+    },
+    {
+      "name": "a-charge-goes-on-elsewhere",
+      "says": "a charge lifted out half smelted goes on in another furnace from where it stood",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "as-many-as-there-is-room-for",
+      "says": "pieces come out as far as there is room, and the rest stay",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java"
+    },
+    {
+      "name": "broken-everything-falls",
+      "says": "whatever takes the furnace away, all that was in it falls once, as it was",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "taken-away-it-stays-away",
+      "says": "a furnace that finishes its charge as it is taken away does not stand there again",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "machines-reach-only-fuel",
+      "says": "a hopper feeds fuel at any time, and takes only what a fuel left behind: no ore, no piece",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java"
+    },
+    {
+      "name": "fuel-burns-from-when-it-came",
+      "says": "fuel that a hopper brings to a furnace nobody has reckoned for a while does not burn for the time before",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/FuelSlot.java"
+    },
+    {
+      "name": "machines-only-feed-the-fire",
+      "says": "a machine that clicks at the bloomery as a player does lays in fuel and does nothing else",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java"
+    },
+    {
+      "name": "fuel-from-a-click-is-kept",
+      "says": "fuel that a click puts into the fire is saved, also when the click does nothing else",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "no-fire-without-a-charge",
+      "says": "a furnace that is placed lit or emptied by a command goes out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "a-fire-in-an-unloaded-chunk",
+      "says": "a lit furnace in an unloaded chunk comes back where the time has brought it, with the fuel used that it needed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "purity-goes-with-the-piece",
+      "says": "the Purity stays on the piece through every station, and on the blank it is again once cold",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/AnnealItems.java"
+    },
+    {
+      "name": "a-charge-nobody-can-read",
+      "says": "a charge whose file is not loaded waits as it is, loses nothing, and can be lifted out",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "a-guard-at-the-furnace",
+      "says": "whom a guard keeps out neither feeds, charges, lights, pulls nor lifts",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryBlock.java"
+    },
+    {
+      "name": "a-furnace-from-another-world",
+      "says": "a lit furnace copied from a world whose clock is ahead burns on from the moment it is placed",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
+    },
+    {
+      "name": "the-word-is-for-each-smith",
+      "says": "a smith who was not there for the word that a layer can go hears it before a pull of theirs can take one",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/BloomeryEntity.java"
     }
   ]
 }

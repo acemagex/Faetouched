@@ -25,11 +25,12 @@ They run in every build (`node tools/suite.js check`), with no game.
 | `FireTest` | The bellows' limits, and that a stroke cannot be cut short |
 | `PieceTest` | Heats, blows, cracks, burning, both ways to lose a piece, the time a warning gives, and the score |
 | `SmithsTest` | Two scripted smiths on the shipped numbers: a careful one finishes in 2 or 3 heats and scores high; one who strikes at random mostly loses the piece; no way of pulling and waiting burns one away before its smith had the time to save it; and one deaf to the warnings loses it, at the bellows or on the anvil |
+| `BurnTest` | The bloomery on the shipped numbers: five scripted smiths and the Purity each reaches, one who watches losing nothing and a key held down every layer; only a pull takes a layer, and only the time after the word; a charge left alone rests; without fuel it waits; of 300 furnaces with random numbers, each that takes the ore loses it to a key held down, which presses every 4 ticks |
 | `QuenchTest` | What each colour makes of a plunge, in water and in oil; warp; the temper colours and the hardness lost past them; one long gap beside the fire equals many short ones; a scripted smith goes from blank to blue |
 | `StrikeSettingsTest`, `PlungeLineTest` | The strike step's interval is a whole number in its range; the plunge's line runs down the middle of a side |
 | `ShippedStintsTest` | Stint's own reader takes every sequence the jar ships |
 | `DefinitionsTest` | The shipped files load; each kind of wrong file is refused with a line that names the fault; conditions |
-| `PieceStateTest` | The piece survives being saved and sent |
+| `PieceStateTest`, `ChargeStateTest` | The piece and the half-smelted charge survive being saved and sent |
 | `ReadingTest` | Which danger is said after a line at the trough |
 | `PlungesTest` | The line after a plunge begins with why the stroke was cut short, unless the piece broke |
 | `VisitTest` | When a smith is in the middle of a stroke, so that the attack key undoes nothing (`Visit.drawing`, which `Visit.guard` asks too) |
@@ -40,7 +41,7 @@ They run in every build (`node tools/suite.js check`), with no game.
 
 ## Schemas
 
-`node tools/suite-schemas.js` checks the four schemas against the shipped files, the marked examples in [data-formats.md](data-formats.md), and the wrong files in `tools/suite-schema-fixtures/anneal_*/`.
+`node tools/suite-schemas.js` checks the six schemas against the shipped files, the marked examples in [data-formats.md](data-formats.md), and the wrong files in `tools/suite-schema-fixtures/anneal_*/`.
 
 ## Server Rows
 
@@ -72,7 +73,23 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `guarded` | Whom a guard of Heddle's keeps out strikes, pulls, plunges, lays, lifts and empties nothing. The guard is the rows' own (`Rows.guards`) |
 | `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |
-| `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, and started again: the pieces have the heat the clock says, in a chest too, the anvil can be worked, and the next smith at the trough gets a line of their own |
+| `bloom-two-smiths` | Two at one furnace in the same moment: one stroke, and one piece to one of them; each is told that a layer can go before their pull can take it |
+| `bloom-figures` | Each number of the furnace's file in a fire of its own, and the time a layer takes |
+| `bloom-hands` | Every click that lays something in, and what is refused: ore without fuel, a bow, a fifth layer, another fuel, ore in a lit furnace; a bucket of lava leaves its bucket |
+| `bloom-files` | A layer of three, an ore named by a tag, results that are no blank, one of which does not stack, and a metal too hard for the furnace, by definitions swapped for the moment (`AnnealData.tried`) |
+| `bloom-smelts` | Fuel, ore, flint and steel, and a smith who watches the flame: a piece as hot as the last flame, with its Purity, and one made notice |
+| `bloom-loses` | A bellows key held down: the red line reaches the smith, one layer goes two seconds after it at the soonest, and the finished ones stay |
+| `bloom-held-key` | A key held on goes on doing only what its first press did |
+| `bloom-lifted` | A charge lifted out goes on in a second furnace; pieces come out as far as there is room, with one made notice for all of them; the ore comes out before the fuel |
+| `bloom-broken` | Not lit, lit and in the very tick it finishes: everything falls once, and no furnace stands there again |
+| `bloom-fed` | Fuel burns from the moment it came, also after a time nobody reckoned. A hopper above feeds fuel while it burns and lays no ore; one below takes no fuel and no piece, only an empty bucket |
+| `bloom-machine` | A machine that clicks as a player does lays in fuel, one a click, and no ore; it lights nothing, pulls no bellows and gets no piece |
+| `bloom-goes-out` | Fuel that a click puts in is saved when the click does nothing else; placed lit with nothing in it, or emptied by a command, a furnace goes out |
+| `bloom-unloads` | A lit furnace in a chunk really unloaded stands where stepping through the time brings it, with the fuel used that it needed |
+| `bloom-copied` | A lit furnace placed as a structure is, saved in a world whose clock is far ahead, burns on from there |
+| `bloom-purity` | The Purity stays through the anvil and on a blank gone cold, and with Qualia it is on the blade |
+| `bloom-gone`, `bloom-guarded` | A charge whose file is missing waits and comes out as it was, and ore of a missing file is not lit; whom a guard keeps out does nothing |
+| `restart-before`, `restart-after` | The server stopped in the middle of a visit to the anvil and one to the trough, with a bloomery lit, and started again: the pieces have the heat the clock says, in a chest too, the anvil and the bellows can be worked, and the next smith at the trough gets a line of their own |
 
 - `node tools/suite.js server --bare` runs the bare server.
 - `node tools/headless-test.js run --bare` with the Heddle, Stint and Anneal jars, `--jvm-prop heddle.test=true`, `--commands suite/anneal/testing/world.json` and `--then suite/anneal/testing/world-again.json` runs every row, the restart included. Add Qualia's jar to have the blade's Forging looked for too: only this shows that a work's `finish` runs. The planted faults run without Qualia, so one that only Qualia can show belongs in `tools/anneal-mutants.js`, with a unit test.
@@ -81,5 +98,5 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 ## Not Covered by a Server
 
 - The stroke down the line. It is drawn on the client; the rows tell its end as Stint does, and call the plunge with the straightness it would have had. The attack key pressed or held in the middle of it (the trough must stand), and a sneaking click on the side it runs down, are a client's too.
-- How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one.
+- How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one: at a lit bloomery both must name the same flame.
 - A smith who stands idle, dies or changes dimension in the middle of a visit. Stint ends the visit through the same call as for one who walks off.

@@ -45,6 +45,34 @@
         "forgives",
         "to"
       ]
+    },
+    "anneal_bloomery": {
+      "schema": "bloomery.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/bloomery",
+      "world": [
+        "steady",
+        "wander",
+        "pull",
+        "most",
+        "fade",
+        "stroke",
+        "sink",
+        "layers",
+        "rest",
+        "fuel"
+      ]
+    },
+    "anneal_charge": {
+      "schema": "charge.schema.json",
+      "pack": "suite/anneal/src/main/resources/data/anneal/anneal/charge",
+      "world": [
+        "ore",
+        "count",
+        "metal",
+        "forms",
+        "burn",
+        "result"
+      ]
     }
   }
 }

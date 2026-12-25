@@ -155,7 +155,7 @@ final class QuenchRows {
         final Map<ResourceLocation, BathFile> baths = new TreeMap<>(d.baths());
         final BathFile.Fluid water = new BathFile.Fluid(ResourceLocation.withDefaultNamespace("water"), tag);
         baths.put(ResourceLocation.fromNamespaceAndPath("anneal", file), new BathFile(water, ResourceLocation.fromNamespaceAndPath("anneal", "quench_water"), rules));
-        return new Definitions<>(d.metals(), d.works(), d.fires(), baths);
+        return new Definitions<>(d.metals(), d.works(), d.fires(), baths, d.bloomeries(), d.charges());
     }
 
     /** A visit begins as a forged piece lies over a bath, and only then; whatever ends it before the line is drawn leaves the piece as it was. */

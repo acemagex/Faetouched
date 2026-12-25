@@ -89,6 +89,7 @@ public final class Rows {
         ROWS.put("sneaks", Rows::sneaks);
         ROWS.put("guarded", Rows::guarded);
         QuenchRows.register(ROWS);
+        BloomRows.register(ROWS);
     }
 
     private Rows() {
@@ -103,6 +104,10 @@ public final class Rows {
         return q.actor() instanceof TouchActor.Player p && BARRED.contains(p.player().getUUID()) ? Verdict.no(Component.literal("kept out by the row")) : Verdict.yes();
     }
 
+    static void bar(final FakePlayer p) {
+        BARRED.add(p.getUUID());
+    }
+
     /** Runs a row by name; false when there is none. */
     public static boolean run(final ServerLevel level, final String name) {
         final Consumer<Scene> row = ROWS.get(name);
@@ -114,6 +119,7 @@ public final class Rows {
             NeoForge.EVENT_BUS.addListener(MadeEvent.class, e -> {
                 if (e.process().equals(BLADE)) made = e.context().score();
             });
+            BloomRows.listen();
         }
         // the second half of the restart pair goes on where the first one stood, and must not clear it
         final boolean again = name.equals("restart-after");
@@ -489,6 +495,7 @@ public final class Rows {
         s.attack(s.smith("anneal_a"), s.anvilPos());
         s.check(stored(anvil).blows() == 4 && s.visited(s.anvilPos()), "no visit began: " + Scene.at(anvil));
         QuenchRows.leavesWaiting(s);
+        BloomRows.leavesLit(s);
         s.level.setBlock(s.at.north(3), Blocks.CHEST.defaultBlockState(), 3);
         final Container chest = (Container) s.level.getBlockEntity(s.at.north(3));
         chest.setItem(0, piece(s, HOT, 0, 6, 2));
@@ -523,6 +530,7 @@ public final class Rows {
             s.check(s.anvil().held().isEmpty() && !s.visited(s.anvilPos()), "a visit was left behind");
             breaks(s, next);
             QuenchRows.takesOver(s);
+            BloomRows.findsLit(s, s.level.getGameTime() - Long.parseLong(chest.getItem(1).getHoverName().getString()));
             s.ok(since + " ticks after");
         });
     }

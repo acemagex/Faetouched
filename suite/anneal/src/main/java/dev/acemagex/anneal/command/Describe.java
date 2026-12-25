@@ -2,7 +2,9 @@ package dev.acemagex.anneal.command;
 
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.rules.Charge;
 import dev.acemagex.anneal.rules.Quenched;
+import dev.acemagex.anneal.station.BloomeryEntity;
 import dev.acemagex.anneal.station.HearthEntity;
 import dev.acemagex.anneal.station.StationEntity;
 import java.util.Locale;
@@ -26,6 +28,7 @@ public final class Describe {
         if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
             final BlockPos pos = block.getBlockPos();
             if (player.level().getBlockEntity(pos) instanceof StationEntity station) return Component.literal(side + ": " + station(station));
+            if (player.level().getBlockEntity(pos) instanceof BloomeryEntity furnace) return Component.literal(side + ": " + bloomery(furnace));
         }
         return Reading.inAir(AnnealData.of(player.level()), player.getMainHandItem(), player.level().getGameTime())
                 .<Component>map(r -> Component.literal(side + ": " + piece(r))).orElseGet(() -> Component.translatable("anneal.look.nothing"));
@@ -36,6 +39,18 @@ public final class Describe {
         final String fire = station instanceof HearthEntity hearth
                 ? String.format(Locale.ROOT, "; the fire is %.0f degrees above its own", hearth.extra()) : "";
         return r.map(Describe::piece).orElseGet(() -> station.held().isEmpty() ? "empty" : station.held().toString()) + fire;
+    }
+
+    /** What a bloomery holds and how its fire stands. */
+    public static String bloomery(final BloomeryEntity furnace) {
+        final String holds = furnace.burn().map(burn -> {
+            final Charge c = burn.charge();
+            return furnace.rules().map(rules -> String.format(Locale.ROOT, "%s burning at %.0f degrees, %s (%s)", furnace.file().orElseThrow(), burn.flame(rules.furnace(), rules.smelt()),
+                            rules.metal().band(burn.flame(rules.furnace(), rules.smelt())).name(), burn.resting(rules.furnace(), rules.smelt()) ? "resting" : burn.starved() ? "out of fuel" : "at work"))
+                    .orElse("burning, its files not loaded") + String.format(Locale.ROOT, ", layers %d/%d, the next at %d ticks, purity %d, burnt %d ticks, told %d, fuel for %d ticks",
+                    c.made(), c.layers(), c.formed(), c.purity(), burn.burnt(), burn.told(), burn.fuel());
+        }).orElseGet(() -> furnace.file().map(f -> f + " not lit, layers to smelt " + furnace.unformed() + ", pieces " + furnace.pieces().size()).orElse("empty"));
+        return holds + "; fuel slot " + furnace.fuel();
     }
 
     public static String piece(final Reading r) {

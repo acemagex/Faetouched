@@ -22,20 +22,12 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.TriState;
@@ -45,9 +37,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * A station worked by hand: a piece is laid on it and lifted off with the use key. Every hand on it is asked of Heddle first,
  * so whoever holds the station (a Stint visit) or guards the place has the last word. It has no screen.
  */
-public abstract class StationBlock extends BaseEntityBlock {
+public abstract class StationBlock extends FacingBlock {
 
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     /** Who asks, in Heddle's touch questions. */
     public static final ResourceLocation ASKER = ResourceLocation.fromNamespaceAndPath("anneal", "station");
     /** How the names of the rows' own smiths begin, who are stand-ins too. */
@@ -55,7 +46,6 @@ public abstract class StationBlock extends BaseEntityBlock {
 
     protected StationBlock(final Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     /** What the use key does when no piece is laid down (server). */
@@ -115,7 +105,7 @@ public abstract class StationBlock extends BaseEntityBlock {
     }
 
     /** The gesture that lifts a piece off any station, from any side of it, whatever the off hand holds: sneaking, with an empty main hand. */
-    private static boolean lifting(final Player player) {
+    static boolean lifting(final Player player) {
         return player.isSecondaryUseActive() && player.getMainHandItem().isEmpty();
     }
 
@@ -127,11 +117,11 @@ public abstract class StationBlock extends BaseEntityBlock {
     public static void usedSneaking(final PlayerInteractEvent.RightClickBlock e) {
         final Player player = e.getEntity();
         if (machine(player)) return;
-        if (!player.isSecondaryUseActive() || !(e.getLevel().getBlockEntity(e.getPos()) instanceof StationEntity station)) return;
+        if (!player.isSecondaryUseActive() || !(e.getLevel().getBlockEntity(e.getPos()) instanceof Liftable station)) return;
         if (station.stillHeld(player)) {
             e.setCanceled(true);
             e.setCancellationResult(InteractionResult.CONSUME);
-        } else if (e.getHand() == InteractionHand.MAIN_HAND && e.getUseBlock().isDefault() && lifting(player) && !station.held().isEmpty()) {
+        } else if (e.getHand() == InteractionHand.MAIN_HAND && e.getUseBlock().isDefault() && lifting(player) && station.liftable()) {
             e.setUseBlock(TriState.TRUE);
         }
     }
@@ -184,30 +174,5 @@ public abstract class StationBlock extends BaseEntityBlock {
         return level.isClientSide() ? (l, pos, s, entity) -> {
             if (entity instanceof StationEntity station) StationEntity.clientTick(l, pos, station);
         } : null;
-    }
-
-    @Override
-    protected RenderShape getRenderShape(final BlockState state) {
-        return RenderShape.MODEL;
-    }
-
-    @Override
-    public BlockState getStateForPlacement(final BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
-    }
-
-    @Override
-    protected BlockState rotate(final BlockState state, final Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
-    }
-
-    @Override
-    protected BlockState mirror(final BlockState state, final Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
-    }
-
-    @Override
-    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
     }
 }

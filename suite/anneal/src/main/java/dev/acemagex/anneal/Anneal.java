@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.anneal.command.AnnealCommands;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.PurityQuantity;
 import dev.acemagex.anneal.piece.TemperQuantity;
 import dev.acemagex.anneal.quench.PlungeLine;
 import dev.acemagex.anneal.quench.Plunges;
@@ -31,7 +32,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.slf4j.Logger;
 
 /**
- * Anneal's entry on both sides: the forge hearth, the smith's anvil, the quench trough and the piece worked at them, all tuned by data
+ * Anneal's entry on both sides: the bloomery, the forge hearth, the smith's anvil, the quench trough and the piece worked at them, all tuned by data
  * (docs/data-formats.md). Internal: other mods use {@code dev.acemagex.anneal.api} only. The client half is
  * {@code dev.acemagex.anneal.client.AnnealClient}.
  */
@@ -48,6 +49,7 @@ public final class Anneal {
         modBus.addListener(RegisterHeddleEvent.class, e -> {
             AnnealData.register(e);
             e.quantity(TemperQuantity.ID, new TemperQuantity());
+            e.quantity(PurityQuantity.ID, new PurityQuantity());
             e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "stroke"), Visit::guard);
             if (TestSwitch.on()) e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "test"), Rows::guards);
         });
