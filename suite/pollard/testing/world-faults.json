@@ -697,7 +697,7 @@
       "key": "pollard/falls-as-it-stood",
       "row": "pollard-remnant",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
-      "from": "if (grid.wood(left, left) > 0) return",
+      "from": "if (grid.wood(left) > 0) return",
       "to": "if (falling.cutDir != Direction.DOWN) return"
     },
     {
@@ -707,6 +707,14 @@
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
       "from": "return falling.cutDir == Direction.DOWN ? Optional.of(",
       "to": "return Trunk.isFoot(level, falling.cutPos) ? Optional.of("
+    },
+    {
+      "name": "lean: bark is not the trunk within",
+      "key": "pollard/what-hangs-goes-along",
+      "row": "pollard-bark",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Rooted.java",
+      "from": "final BlockPos next = grid.core(at.relative(way));",
+      "to": "final BlockPos next = at.relative(way);"
     }
   ]
 }

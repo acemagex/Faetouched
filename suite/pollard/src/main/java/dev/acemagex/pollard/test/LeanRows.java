@@ -4,9 +4,9 @@ import com.dtteam.dynamictrees.block.leaves.DynamicLeavesBlock;
 import com.dtteam.dynamictrees.entity.FallingTreeEntity;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.pollard.rules.Bark;
+import dev.acemagex.pollard.rules.Rootward;
 import dev.acemagex.pollard.tree.Rooted;
 import dev.acemagex.pollard.tree.Trunk;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -44,15 +44,16 @@ final class LeanRows {
     static void add(final Map<String, Consumer<Scene>> rows) {
         rows.put("rooted", LeanRows::rooted);
         rows.put("hangs", LeanRows::hangs);
+        rows.put("bark", LeanRows::onBark);
         rows.put("remnant", LeanRows::remnant);
     }
 
-    private static Optional<Rooted.Place> place(final Scene s, final BlockPos at, final Map<BlockPos, BlockPos> known) {
+    private static Optional<Rooted.Place> place(final Scene s, final BlockPos at, final Rootward.Known known) {
         return Rooted.of(s.level, at, s.level.getBlockState(at), known);
     }
 
     private static void goesAt(final Scene s, final String what, final BlockPos at, final double up) {
-        final Optional<Rooted.Place> place = place(s, at, new HashMap<>());
+        final Optional<Rooted.Place> place = place(s, at, new Rootward.Known());
         s.check(place.equals(Optional.of(new Rooted.Place(s.base, up))), what + " goes with " + place + ", not with the tree at " + s.base.toShortString() + ", " + up + " up");
     }
 
@@ -63,7 +64,7 @@ final class LeanRows {
     /** All wood and every leaf of a grown oak finds its foot, one after the other as each by itself; a twig in the air finds none. */
     private static void rooted(final Scene s) {
         s.grown("oak", Rows.GROWN);
-        final Map<BlockPos, BlockPos> known = new HashMap<>();
+        final Rootward.Known known = new Rootward.Known();
         int wood = 0;
         int leaves = 0;
         long took = 0;
@@ -85,7 +86,7 @@ final class LeanRows {
         LOG.info("[pollard-test] rooted: {} wood and {} leaves in {} us", wood, leaves, took / 1000);
         // the same oak without a foot
         s.level.setBlock(s.base.below(), Blocks.STONE.defaultBlockState(), SILENT);
-        s.check(place(s, s.base.above(2), new HashMap<>()).isEmpty(), "wood without soil goes with a tree");
+        s.check(place(s, s.base.above(2), new Rootward.Known()).isEmpty(), "wood without soil goes with a tree");
         s.ok();
     }
 
@@ -115,7 +116,17 @@ final class LeanRows {
         final BlockPos far = s.base.offset(AROUND, 0, AROUND);
         s.level.setBlock(far, Blocks.SNOW.defaultBlockState(), SILENT);
         s.level.setBlock(far.above(3), Blocks.VINE.defaultBlockState().setValue(VineBlock.WEST, true), SILENT);
-        for (final BlockPos p : List.of(far, far.above(3))) s.check(place(s, p, new HashMap<>()).isEmpty(), s.level.getBlockState(p) + " far off goes with the tree");
+        for (final BlockPos p : List.of(far, far.above(3))) s.check(place(s, p, new Rootward.Known()).isEmpty(), s.level.getBlockState(p) + " far off goes with the tree");
+        s.ok();
+    }
+
+    /** On a trunk thicker than a block a vine clings to bark that is no wood: it goes with the trunk within. */
+    private static void onBark(final Scene s) {
+        s.trunk("dark_oak", 12, 6);
+        final BlockPos vine = s.base.offset(2, 3, 1);
+        s.check(!Trunk.isWood(s.level.getBlockState(vine.west()).getBlock()) && !s.level.getBlockState(vine.west()).isAir(), "there is no bark beside the trunk");
+        s.level.setBlock(vine, Blocks.VINE.defaultBlockState().setValue(VineBlock.WEST, true), SILENT);
+        goesAt(s, "a vine on bark", vine, 3 + HALF);
         s.ok();
     }
 

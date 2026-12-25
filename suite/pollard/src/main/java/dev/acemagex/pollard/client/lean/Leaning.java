@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.Bend;
 import dev.acemagex.pollard.rules.Lean;
+import dev.acemagex.pollard.rules.Rootward;
 import dev.acemagex.pollard.tree.Rooted;
 import dev.acemagex.pollard.tree.Trunk;
 import java.lang.ref.WeakReference;
@@ -45,7 +46,7 @@ public final class Leaning implements LeanHook.Asked {
 
         private WeakReference<Level> level = new WeakReference<>(null);
         private long since;
-        private final Map<BlockPos, BlockPos> feet = new HashMap<>();
+        private final Rootward.Known feet = new Rootward.Known();
         private final Map<BlockPos, Bend> bends = new HashMap<>();
 
         private Found in(final Level now) {

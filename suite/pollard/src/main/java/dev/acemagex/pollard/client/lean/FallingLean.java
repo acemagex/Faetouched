@@ -3,13 +3,13 @@ package dev.acemagex.pollard.client.lean;
 import com.dtteam.dynamictrees.api.network.BranchDestructionData;
 import com.dtteam.dynamictrees.entity.FallingTreeEntity;
 import com.dtteam.dynamictrees.entity.render.FallingTreeRenderer;
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.acemagex.pollard.rules.Bend;
 import dev.acemagex.pollard.tree.Rooted;
 import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -25,7 +25,8 @@ final class FallingLean extends FallingTreeRenderer {
     /** A falling tree's bend, and how high above the foot of the tree it was cut. */
     private record Cut(Bend bend, double up) { }
 
-    private final Map<FallingTreeEntity, Optional<Cut>> cuts = new WeakHashMap<>();
+    /** By the entity itself: two that are equal to the game have but the same number, and may be of two worlds. */
+    private final Map<FallingTreeEntity, Optional<Cut>> cuts = new MapMaker().weakKeys().makeMap();
 
     FallingLean(final EntityRendererProvider.Context context) {
         super(context);

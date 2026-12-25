@@ -2,13 +2,14 @@ package dev.acemagex.pollard.tree;
 
 import com.dtteam.dynamictrees.api.network.BranchDestructionData;
 import com.dtteam.dynamictrees.block.branch.BranchBlock;
+import com.dtteam.dynamictrees.block.branch.TrunkShellBlock;
 import com.dtteam.dynamictrees.block.fruit.FruitBlock;
 import com.dtteam.dynamictrees.block.leaves.DynamicLeavesBlock;
 import com.dtteam.dynamictrees.block.pod.PodBlock;
+import com.dtteam.dynamictrees.tree.TreeHelper;
+import com.dtteam.dynamictrees.tree.family.Family;
 import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.Rootward;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -52,9 +53,9 @@ public final class Rooted {
     /**
      * Where this block belongs, if on a tree at all. A cactus or a giant mushroom of Dynamic Trees Plus is no tree, as for {@link Trunk}.
      *
-     * @param known the feet found so far in this level, to which it adds; good for as long as nothing changes
+     * @param known what was found so far in this level, to which it adds
      */
-    public static Optional<Place> of(final Level level, final BlockPos at, final BlockState state, final Map<BlockPos, BlockPos> known) {
+    public static Optional<Place> of(final Level level, final BlockPos at, final BlockState state, final Rootward.Known known) {
         final Block block = state.getBlock();
         final Grid grid = new Grid(level);
         if (block instanceof BranchBlock || block instanceof DynamicLeavesBlock) return part(grid, at, state, known);
@@ -77,26 +78,26 @@ public final class Rooted {
         if (lowest == null || !(lowest.getBlock() instanceof final BranchBlock wood) || !Trunk.isWood(wood) || !Trunk.isTimber(wood)) return Optional.empty();
         final Grid grid = new Grid(level);
         final BlockPos left = falling.cutPos.relative(falling.cutDir);
-        if (grid.wood(left, left) > 0) return Rootward.fromWood(grid, left, new HashMap<>()).flatMap(foot -> Trunk.seen(level, foot));
+        if (grid.wood(left) > 0) return Rootward.fromWood(grid, left, new Rootward.Known()).flatMap(foot -> Trunk.seen(level, foot));
         // cut right above the soil, which is earth again by now
         return falling.cutDir == Direction.DOWN ? Optional.of(new Bark(falling.cutPos, falling.getBranchRadius(0))) : Optional.empty();
     }
 
     /** A tree's own wood or leaves. */
-    private static Optional<Place> part(final Grid grid, final BlockPos at, final BlockState state, final Map<BlockPos, BlockPos> known) {
+    private static Optional<Place> part(final Grid grid, final BlockPos at, final BlockState state, final Rootward.Known known) {
         if (state.getBlock() instanceof DynamicLeavesBlock) return Rootward.fromLeaves(grid, at, known).map(foot -> new Place(foot, at.getY() - foot.getY() + MIDDLE));
         if (!(state.getBlock() instanceof final BranchBlock wood) || !Trunk.isWood(wood) || !Trunk.isTimber(wood)) return Optional.empty();
         return Rootward.fromWood(grid, at, known).map(foot -> new Place(foot, at.getY() - foot.getY()));
     }
 
-    /** What stands beside this block, if it is of a tree, as the place this block goes with: at its own height. */
-    private static Optional<Place> beside(final Grid grid, final BlockPos at, final Direction way, final Map<BlockPos, BlockPos> known) {
-        final BlockPos next = at.relative(way);
+    /** What stands beside this block, if it is of a tree, as the place this block goes with: at its own height. The bark of a thick trunk is its trunk. */
+    private static Optional<Place> beside(final Grid grid, final BlockPos at, final Direction way, final Rootward.Known known) {
+        final BlockPos next = grid.core(at.relative(way));
         return part(grid, next, grid.state(next), known).map(on -> new Place(on.foot, at.getY() - on.foot.getY() + MIDDLE));
     }
 
     /** A vine clings to what is beside it, or hangs from the one above it, all of it straight down from there. */
-    private static Optional<Place> vine(final Grid grid, final BlockPos at, final BlockState state, final Map<BlockPos, BlockPos> known) {
+    private static Optional<Place> vine(final Grid grid, final BlockPos at, final BlockState state, final Rootward.Known known) {
         BlockPos up = at;
         BlockState here = state;
         for (int i = 0; i < VINE && here.getBlock() instanceof VineBlock; i++) {
@@ -118,6 +119,11 @@ public final class Rooted {
             return level.isLoaded(at) ? level.getBlockState(at) : Blocks.AIR.defaultBlockState();
         }
 
+        /** The wood in the middle of a thick trunk for a block of its bark; any other place itself. */
+        private BlockPos core(final BlockPos at) {
+            return state(at).getBlock() instanceof TrunkShellBlock ? TreeHelper.dereferenceTrunkShell(level, at) : at;
+        }
+
         @Override
         public int leaves(final BlockPos at) {
             final BlockState state = state(at);
@@ -125,10 +131,20 @@ public final class Rooted {
         }
 
         @Override
-        public int wood(final BlockPos at, final BlockPos there) {
+        public int wood(final BlockPos at) {
             final BlockState state = state(at);
-            if (!(state.getBlock() instanceof final BranchBlock wood) || !Trunk.isWood(wood) || !Trunk.isTimber(wood)) return 0;
-            return at == there || state(there).getBlock() instanceof final BranchBlock other && wood.isSameTree(other) ? wood.getRadius(state) : 0;
+            return state.getBlock() instanceof final BranchBlock wood && Trunk.isWood(wood) && Trunk.isTimber(wood) ? wood.getRadius(state) : 0;
+        }
+
+        @Override
+        public boolean alike(final BlockPos one, final BlockPos other) {
+            final Family family = family(state(one).getBlock());
+            return family != null && family == family(state(other).getBlock());
+        }
+
+        private static Family family(final Block block) {
+            if (block instanceof final BranchBlock wood) return wood.getFamily();
+            return block instanceof final DynamicLeavesBlock leaves ? leaves.getLeavesProperties().getFamily() : null;
         }
 
         @Override

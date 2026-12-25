@@ -2,6 +2,7 @@ package dev.acemagex.pollard.rules;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,8 +13,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
 /**
- * From any part of a tree to its foot. A tree's wood is the thicker the nearer it is to the foot, and its leaves know how near
- * wood is, so the way is a short one; it is remembered block by block, and the next part finds the rest of it known.
+ * From any part of a tree to its foot, by the shortest way that never goes from thick wood to thin where it need not. What is
+ * found is remembered block by block with the length of its way. So the next part finds the rest of it known, and finds the
+ * same foot as if nothing were: where two trees of one kind touch, no piece changes sides with who asks first.
  */
 public final class Rootward {
 
@@ -23,98 +25,134 @@ public final class Rootward {
         /** How near to wood the leaves here are, the more the nearer; 0 where there are none. */
         int leaves(BlockPos at);
 
-        /** Half the thickness of the wood here, in pixels, if it is of one tree with the wood there; else 0. */
-        int wood(BlockPos at, BlockPos there);
+        /** Half the thickness of the wood here, in pixels; 0 where there is none. */
+        int wood(BlockPos at);
+
+        /** Whether the wood or leaves at both places are of one kind of tree. */
+        boolean alike(BlockPos one, BlockPos other);
 
         /** Whether the wood here is the lowest of a trunk. */
         boolean foot(BlockPos at);
     }
 
+    /** What was found so far, good for as long as nothing changes. For one thread. */
+    public static final class Known {
+        private final Map<BlockPos, Way> ways = new HashMap<>();
+
+        public void clear() {
+            ways.clear();
+        }
+
+        /** The foot that is known for this place, if any. */
+        Optional<BlockPos> foot(final BlockPos at) {
+            return Optional.ofNullable(ways.get(at)).map(Way::foot);
+        }
+    }
+
+    /** The way from one place to the nearest foot; without a foot there is none. */
+    private record Way(BlockPos foot, int length) { }
+
+    private static final Way NONE = new Way(null, 0);
     /** The most leaves on the way to the wood. */
     private static final int LEAVES = 8;
     /** The most wood looked at before a tree is given up. */
     static final int WOOD = 1024;
+    /** What a step from thick wood to thin counts as: farther than any tree is high, as a tree gets thicker all the way down. */
+    private static final int THINNER = 64;
 
-    private record Step(BlockPos at, int thick, int turn, Step from) { }
+    /** One place on the way from where the search began; with a foot, the whole of a way to it. */
+    private record Step(BlockPos at, int far, BlockPos foot, Step from) { }
 
-    /** Thick wood before thin, then low before high; the turn makes it the same each time. */
-    private static final Comparator<Step> NEARER = Comparator.comparingInt((Step s) -> -s.thick).thenComparingInt(s -> s.at.getY()).thenComparingInt(Step::turn);
+    /** The nearest first. Of two feet as near the lower position, and neither before all that is as near was looked at. */
+    private static final Comparator<Step> NEARER = Comparator.comparingInt(Step::far).thenComparing(Step::foot, Comparator.nullsFirst(Comparator.naturalOrder()));
     private static final Direction[] WAYS = Direction.values();
 
     private Rootward() {
     }
 
-    /** The foot of the tree this wood is of. What is known already is used, and what is found is added to it. */
-    public static Optional<BlockPos> fromWood(final Grid grid, final BlockPos wood, final Map<BlockPos, BlockPos> known) {
-        final BlockPos told = known.get(wood);
-        if (told != null) return Optional.of(told);
+    /** The foot of the tree this wood is of. */
+    public static Optional<BlockPos> fromWood(final Grid grid, final BlockPos wood, final Known known) {
+        final Way told = known.ways.get(wood);
+        if (told != null) return Optional.ofNullable(told.foot);
         final PriorityQueue<Step> open = new PriorityQueue<>(NEARER);
         final Set<BlockPos> seen = new HashSet<>();
-        int turn = 0;
-        open.add(new Step(wood, grid.wood(wood, wood), turn++, null));
-        seen.add(wood);
-        for (int looked = 0; looked < WOOD && !open.isEmpty(); looked++) {
+        open.add(new Step(wood, 0, null, null));
+        while (!open.isEmpty() && seen.size() < WOOD) {
             final Step step = open.poll();
-            final BlockPos foot = grid.foot(step.at) ? step.at : known.get(step.at);
-            if (foot != null) {
-                for (Step s = step; s != null; s = s.from) known.put(s.at, foot);
-                return Optional.of(foot);
+            if (step.foot != null) {
+                for (Step s = step.from; s != null; s = s.from) known.ways.put(s.at, new Way(step.foot, step.far - s.far));
+                return Optional.of(step.foot);
             }
-            for (final Direction way : WAYS) {
-                final BlockPos next = step.at.relative(way);
-                if (seen.contains(next)) continue;
-                final int thick = grid.wood(next, step.at);
-                if (thick <= 0) continue;
-                seen.add(next);
-                open.add(new Step(next, thick, turn++, step));
-            }
+            if (!seen.add(step.at)) continue;
+            final Way on = grid.foot(step.at) ? new Way(step.at, 0) : known.ways.get(step.at);
+            if (on == null) further(grid, step, seen, open);
+            else if (on.foot != null) open.add(new Step(step.at, step.far + on.length, on.foot, step));
         }
+        // a loose piece, or one too big: none of it is looked at again
+        for (final BlockPos at : seen) known.ways.put(at, NONE);
         return Optional.empty();
     }
 
-    /** The foot of the tree these leaves are on. */
-    public static Optional<BlockPos> fromLeaves(final Grid grid, final BlockPos leaves, final Map<BlockPos, BlockPos> known) {
+    private static void further(final Grid grid, final Step step, final Set<BlockPos> seen, final PriorityQueue<Step> open) {
+        final int here = grid.wood(step.at);
+        for (final Direction way : WAYS) {
+            final BlockPos next = step.at.relative(way);
+            if (seen.contains(next)) continue;
+            final int thick = grid.wood(next);
+            if (thick > 0 && grid.alike(next, step.at)) open.add(new Step(next, step.far + (thick < here ? THINNER : 1), null, step));
+        }
+    }
+
+    /**
+     * The foot of the tree these leaves are on. From each leaf there is one way on, to wood beside it or to leaves nearer to
+     * wood: of its own kind if there are any, else of any.
+     */
+    public static Optional<BlockPos> fromLeaves(final Grid grid, final BlockPos leaves, final Known known) {
         final List<BlockPos> way = new ArrayList<>();
-        BlockPos at = leaves;
-        while (at != null && way.size() < LEAVES) {
-            final BlockPos foot = known.get(at);
-            if (foot != null) return found(way, foot, known);
+        Way found = NONE;
+        for (BlockPos at = leaves; at != null && way.size() < LEAVES; ) {
+            final Way told = known.ways.get(at);
+            if (told != null) {
+                found = told;
+                break;
+            }
             way.add(at);
-            final Optional<BlockPos> wood = woodBeside(grid, at);
-            if (wood.isPresent()) return fromWood(grid, wood.get(), known).flatMap(f -> found(way, f, known));
-            at = nearer(grid, at);
+            BlockPos wood = null;
+            BlockPos next = null;
+            for (int any = 0; any < 2 && wood == null && next == null; any++) {
+                wood = woodBeside(grid, at, any == 0);
+                if (wood == null) next = nearer(grid, at, any == 0);
+            }
+            if (wood != null) found = fromWood(grid, wood, known).map(foot -> new Way(foot, 0)).orElse(NONE);
+            at = next;
         }
-        return Optional.empty();
+        for (final BlockPos at : way) known.ways.put(at, found);
+        return Optional.ofNullable(found.foot);
     }
 
-    private static Optional<BlockPos> found(final List<BlockPos> way, final BlockPos foot, final Map<BlockPos, BlockPos> known) {
-        for (final BlockPos at : way) known.put(at, foot);
-        return Optional.of(foot);
-    }
-
-    /** The thickest wood that touches this block. */
-    private static Optional<BlockPos> woodBeside(final Grid grid, final BlockPos at) {
+    /** The thickest wood that touches these leaves; null where there is none. */
+    private static BlockPos woodBeside(final Grid grid, final BlockPos at, final boolean own) {
         BlockPos best = null;
         int thick = 0;
         for (final Direction way : WAYS) {
             final BlockPos next = at.relative(way);
-            final int here = grid.wood(next, next);
-            if (here > thick) {
+            final int here = grid.wood(next);
+            if (here > thick && (!own || grid.alike(next, at))) {
                 thick = here;
                 best = next;
             }
         }
-        return Optional.ofNullable(best);
+        return best;
     }
 
     /** The leaves beside these that are the nearest to wood, and nearer than these; null where there are none. */
-    private static BlockPos nearer(final Grid grid, final BlockPos at) {
+    private static BlockPos nearer(final Grid grid, final BlockPos at, final boolean own) {
         BlockPos best = null;
         int near = grid.leaves(at);
         for (final Direction way : WAYS) {
             final BlockPos next = at.relative(way);
             final int here = grid.leaves(next);
-            if (here > near) {
+            if (here > near && (!own || grid.alike(next, at))) {
                 near = here;
                 best = next;
             }

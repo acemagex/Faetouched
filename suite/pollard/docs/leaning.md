@@ -42,7 +42,7 @@ Every Dynamic Trees tree is drawn leaning by [its lean](tree-and-fall.md#the-lea
 
 ## Which Tree a Block Belongs To
 
-`tree/Rooted` finds the foot of a block's tree. From leaves it goes to the wood beside them, by the distance Dynamic Trees keeps in each leaf block. From wood it goes to thicker wood first, and looks at 1,024 pieces at most.
+`tree/Rooted` finds the foot of a block's tree. From leaves it goes to the wood beside them, by the distance Dynamic Trees keeps in each leaf block, and keeps to its own kind of tree. From wood it takes the shortest way to a foot that does not go from thick wood to thin. Where two trees of one kind touch, a piece goes with the nearer foot, whatever was drawn first. One search looks at 1,024 pieces at most; wood whose soil is gone is searched once and stands upright.
 
 | Block | Goes with |
 |---|---|
@@ -51,7 +51,7 @@ Every Dynamic Trees tree is drawn leaning by [its lean](tree-and-fall.md#the-lea
 | Snow | The leaf or wood under it |
 | Fruit of Dynamic Trees | The leaf over it |
 | Pods, cocoa, bee nests | The wood they are on, at their own height |
-| A vine | What it clings to or hangs from, up to 24 blocks above, so it hangs straight |
+| A vine | What it clings to or hangs from, up to 24 blocks above, so it hangs straight; the bark of a thick trunk is its trunk |
 
 Roots, the cactus and the giant mushrooms of Dynamic Trees Plus, wood with no foot, and blocks a player hangs on a tree stay where they are.
 
@@ -79,7 +79,7 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 - **The thickest trunks,** 3 blocks wide, stand all but upright.
 - **Without Sodium** the game leaves no room around a section: leaves can vanish at the edge of the screen.
 - **A leaf's side against a solid block** is left out, as always, and shows as a gap where the leaf leans away from it.
-- **A tree that grows thicker than 10 pixels' radius** can show a seam of a pixel until the sections above are built again.
+- **A tree that grows thicker than 10 pixels' radius** can show a seam, a pixel for each step it grew, until the sections above are built again.
 - **Loose twigs** and other plants at its foot do not lean.
 
 ## What It Costs
@@ -90,6 +90,6 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 ## Tests
 
 - **JUnit:** `BendTest`, `RootwardTest`, `ShearTest` (blocks of a trunk meet without a step) and `LeanHookTest` (without the mixins nothing leans).
-- **Server rows:** `rooted`, `hangs` and `remnant` check on Dynamic Trees' own trees which tree each block belongs to.
+- **Server rows:** `rooted`, `hangs`, `bark` and `remnant` check on Dynamic Trees' own trees which tree each block belongs to.
 - **The suite's build** checks that each mixin's target is in NeoForge's game classes.
 - **Only a client shows** the picture itself, Sodium, shaders and portals.
