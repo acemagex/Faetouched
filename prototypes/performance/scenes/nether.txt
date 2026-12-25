@@ -1,0 +1,39 @@
+# Into the Nether twice: through a portal built and lit here, then by a teleport to another part of it. --world base
+# The Nether is new in the prepared world except around 0, 0. About 6 minutes with the start.
+open base
+waitworld
+fly on
+cmd tp @s 1600.5 201 0.5
+settle 60
+cmd fill 1590 200 -10 1610 200 10 minecraft:stone
+cmd fill 1590 201 -10 1610 208 10 minecraft:air
+cmd fill 1599 201 5 1602 205 5 minecraft:obsidian
+cmd fill 1600 202 5 1601 204 5 minecraft:air
+cmd tp @s 1601.0 202 1.5
+look 0 5
+fly off
+sleep 10
+state before
+phase light
+cmd setblock 1600 202 5 minecraft:fire
+sleep 30
+shot portal
+phase through
+forward on
+sleep 3
+forward off
+sleep 60
+state through
+shot through
+phase -
+sleep 1
+phase teleport
+cmd execute in minecraft:the_nether run tp @s 3000 100 3000
+sleep 60
+state teleport
+phase back
+cmd execute in minecraft:overworld run tp @s 1600.5 202 0.5
+sleep 30
+phase -
+gc end
+quit
