@@ -1,0 +1,50 @@
+package dev.acemagex.nock.command;
+
+import dev.acemagex.nock.item.NockItems;
+import dev.acemagex.nock.rules.Bow;
+import dev.acemagex.nock.rules.Figures;
+import dev.acemagex.nock.rules.Pull;
+import dev.acemagex.nock.stick.StickEntity;
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.player.Player;
+
+/** A bow in one line of figures, worked out on the side that asks: the server's and a client's lines should be the same. */
+public final class Describe {
+
+    private static final int NEAR = 5;
+
+    private Describe() {
+    }
+
+    /** The bow on the nearest stick, else the one in the main hand. */
+    public static MutableComponent looked(final Player player, final String side) {
+        if (player == null) return Component.translatable("nock.command.nothing");
+        final Optional<StickEntity> stick = BlockPos.betweenClosedStream(player.blockPosition().offset(-NEAR, -2, -NEAR), player.blockPosition().offset(NEAR, 2, NEAR))
+                .flatMap(pos -> player.level().getBlockEntity(pos) instanceof StickEntity s ? java.util.stream.Stream.of(s) : java.util.stream.Stream.empty())
+                .min(Comparator.comparingDouble(s -> s.getBlockPos().distToCenterSqr(player.position())));
+        if (stick.isPresent()) return Component.literal(side + ": " + stick(stick.get()));
+        return Optional.ofNullable(player.getMainHandItem().get(NockItems.BOW.get())).map(b -> Component.literal(side + ": " + bow(b))).orElseGet(() -> Component.translatable("nock.command.nothing"));
+    }
+
+    public static String stick(final StickEntity stick) {
+        final String pull = stick.pull().map(p -> pull(p, stick.getLevel().getGameTime())).orElse("");
+        return stick.bow().map(Describe::bow).orElseGet(() -> stick.held().isEmpty() ? "an empty stick" : stick.held().toString()) + pull;
+    }
+
+    private static String pull(final Pull p, final long now) {
+        final Figures f = Figures.PLACEHOLDER;
+        return String.format(Locale.ROOT, ", drawn to %.2f (%s; creaks in %d ticks, cracks in %d, full in %d)", p.draw(now, f), p.wood(now, f), p.creaks(f) - now, p.cracks(f) - now, p.full(f) - now);
+    }
+
+    public static String bow(final Bow b) {
+        final Figures f = Figures.PLACEHOLDER;
+        final StringBuilder limbs = new StringBuilder();
+        for (final double s : b.limbs().stiffness()) limbs.append(String.format(Locale.ROOT, "%.2f ", s));
+        return String.format(Locale.ROOT, "limbs %sin notch %d of %d, bears a draw of %.2f, weight %.2f, trueness %.2f, %d strokes", limbs, b.notch(), f.notches(), b.limbs().limit(f), b.limbs().weight(), b.trueness(f), b.strokes());
+    }
+}

@@ -1,7 +1,6 @@
 package dev.acemagex.effluvia.world;
 
 import dev.acemagex.effluvia.cloud.CloudBlock;
-import dev.acemagex.effluvia.cloud.Wakes;
 import dev.acemagex.effluvia.engine.CellAccess;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.List;
@@ -68,12 +67,11 @@ public final class WorldCells implements CellAccess {
                 : clouds.get(CellAccess.gasOf(cell)).defaultBlockState().setValue(CloudBlock.LAYERS, CellAccess.layersOf(cell));
         final boolean sameGas = cell >= 0 && had >= 0 && CellAccess.gasOf(cell) == CellAccess.gasOf(had);
         final BlockPos pos = new BlockPos(x, y, z);
-        return Wakes.quietly(() -> level.setBlock(pos, state, sameGas ? LAYERS_ONLY : APPEARS));
+        return Writes.set(level, pos, state, sameGas ? LAYERS_ONLY : APPEARS);
     }
 
     @Override
     public boolean settle(final int x, final int y, final int z, final int gas) {
-        final BlockPos pos = new BlockPos(x, y, z);
-        return Wakes.quietly(() -> level.setBlock(pos, settled.apply(gas), APPEARS));
+        return Writes.set(level, new BlockPos(x, y, z), settled.apply(gas), APPEARS);
     }
 }

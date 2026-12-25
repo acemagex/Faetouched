@@ -222,6 +222,50 @@ test('a second copy while one runs, dry run included; a dead one\'s lock is clea
   assert.match(w.text, /removed the lock of a train that ended/);
   assert.ok(!fs.existsSync(lock));
 });
+const LIMITED = { code: 1, out: '', err: 'gh: API rate limit exceeded for user ID 1. (HTTP 403)' };
+test('a used-up hour is waited out: nothing is set aside, and a second train is told why the lock is held', async () => {
+  const w = pair();
+  let left = 0;
+  let second;
+  let refused = 0;
+  const asked = [];
+  w.deps.limitMs = (args) => { asked.push(args[0]); return 50 * 60000; };
+  // The limit runs out while the first one's checks are looked at, which is longer than the 30 minutes they may take.
+  w.checks.set(w.hubSha('feat/one'), 'pending');
+  w.fail = (cmd, args) => (cmd === 'gh' && left > 0 && left-- ? (refused++, LIMITED) : null);
+  let sleeps = 0;
+  w.onSleep = () => {
+    if (++sleeps === 1) left = 2;
+    if (sleeps === 2) second = train(['2'], w.deps).then(() => 'ran', (e) => e.message);
+    if (sleeps === 5) w.checks.set(w.hubSha('feat/one'), 'success');
+  };
+  assert.strictEqual(await w.go(1, 2), 0, w.text);
+  assert.deepStrictEqual([w.merges(), refused, asked], [[1, 2], 2, ['api', 'api']]);
+  assert.strictEqual(w.text.match(/used up .*waiting until/g).length, 2, w.text);
+  assert.match(await second, /another merge train is running \(process \d+, since [^;]+; GitHub's requests for this hour are used up/);
+});
+test('the first question of a run may meet the used-up hour too; one that never ends is given up', async () => {
+  const w = pair();
+  w.deps.limitMs = () => 1000;
+  const seen = once(w, (cmd) => cmd === 'gh', LIMITED);
+  assert.strictEqual(await w.go(1), 0, w.text);
+  assert.ok(seen() > 1);
+  w.fail = (cmd) => (cmd === 'gh' ? LIMITED : null);
+  w.time = 0;
+  await assert.rejects(w.go(2), /rate limit exceeded/);
+  assert.strictEqual(w.calls.filter((c) => c[0] === 'gh').length, 3 + 4);
+  assert.ok(!fs.existsSync(path.join(w.folder, '.git', LOCK_NAME)));
+});
+test('the reason is gone from the lock once GitHub answers again', async () => {
+  const w = pair();
+  const lock = path.join(w.folder, '.git', LOCK_NAME);
+  w.deps.limitMs = () => 1000;
+  once(w, (cmd) => cmd === 'gh', LIMITED);
+  const whys = [];
+  w.before = (cmd, args) => { if (cmd === 'gh' && args[1] === 'merge') whys.push(JSON.parse(fs.readFileSync(lock, 'utf8')).why); };
+  assert.strictEqual(await w.go(1), 0, w.text);
+  assert.deepStrictEqual(whys, [undefined]);
+});
 test('really two at once: the second is refused and the first finishes', async () => {
   const w = pair();
   w.checks.set(w.hubSha('feat/one'), 'pending');
