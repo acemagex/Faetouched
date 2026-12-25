@@ -11,7 +11,7 @@
   },
   "modNames": {
     "cantrip": {
-      "why": "every name Cantrip itself defines (B-212): its effect pieces, stats, trigger events, its seven outcomes, its condition and its quantity, and the tags, elements, statuses and control groups its jar ships. No registry holds them. test-headless-test.js compares both lists with suite/cantrip's source, so a name added there is added here",
+      "why": "every name Cantrip itself defines (B-212): its effect pieces, stats, trigger events, its seven outcomes, its condition and its quantities, and the tags, elements, statuses and control groups its jar ships. No registry holds them. test-headless-test.js compares both lists with suite/cantrip's source, so a name added there is added here",
       "folders": [
         "tag", "element", "recharge", "status", "control_group", "gem", "spell", "glyph", "pair", "frame", "wood", "enchantment",
         "named_effect", "curio_source", "curio_result", "kind", "type", "species", "resistance_display", "break_display"
@@ -23,7 +23,7 @@
         "immobilize", "kill", "knockback", "learn_spell", "lightning", "line", "make_staff", "max_charges", "minion_damage",
         "minion_duration", "minion_health", "modify_hit", "moved", "movement", "num_projectiles", "num_summons",
         "num_targets", "outcome", "physical", "poison", "projectile", "pulse", "radius", "range", "recovery", "remove_status",
-        "resisted", "restore_charges", "self", "silence", "speed", "status", "status_applied", "status_ended", "summon",
+        "resistance", "resisted", "restore_charges", "self", "silence", "speed", "status", "status_applied", "status_ended", "summon",
         "summon_lost", "summon_made", "ward", "ward_lost", "warded", "zone"
       ]
     }
