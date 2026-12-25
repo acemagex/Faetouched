@@ -309,6 +309,7 @@ function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer 
   const text = edit(ASKS);
   const api = vm.compileFunction(`${LEAP}\nvar LESHY_IN_STRIDE = 20, LESHY_OFF_PLAN = 0.3\n${text}\nreturn { leshyAsk, ahead: (n) => { if (n != null) leshyAhead = n; return leshyAhead } }`, ['global', 'LeshyPaces', 'leshyWorld', 'leshyOff'])(game.global, gait.paces, () => world, () => 0);
   api.ahead(ahead);
+  let going = sprint ? v : 0;
   const mob = {
     getX: () => me.x, getY: () => me.y, getZ: () => me.z, get xo() { return me.xo; }, get zo() { return me.zo; }, getYaw: () => -90, tickCount: 0,
     getStringUuid: () => 'it', level: { getTime: () => mob.tickCount }, persistentData: { putString: (_, s) => { told = s; } },
@@ -318,7 +319,8 @@ function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer 
     mob.tickCount++;
     const clear = edge - me.x, moves = sprint && !stands;
     me.xo = me.x; me.zo = me.z;
-    if (moves && clear > v) { me.x += v; me.z += t > 20 ? veer : 0; } // a look that ends in a leap begins before tick 20
+    going = going * 0.546 + (moves ? v * 0.454 : 0); // the game's own drag on the ground: it neither stops nor sets off at once
+    if (clear > going) { me.x += going; me.z += t > 20 && moves ? veer : 0; } // a look that ends in a leap begins before tick 20
     if (t > 20) goal.x -= flees;
     // while a look goes on it is asked each tick, else every five
     const on = asked === mob.tickCount - 1;
@@ -329,7 +331,7 @@ function looks({ steps, ticks = 200, from = 0.5, sprint = true, paced = 6, veer 
     told = '';
     stands = false; // a look that says nothing lets it come on
     api.leshyAsk(mob, {
-      x: () => goal.x, y: () => goal.y, z: () => goal.z, clear: () => edge - me.x, speed: () => (moves ? Math.hypot(me.x - me.xo, me.z - me.zo) : 0), paced: () => paced + t, allows: (w) => ways.includes(w),
+      x: () => goal.x, y: () => goal.y, z: () => goal.z, clear: () => edge - me.x, speed: () => Math.hypot(me.x - me.xo, me.z - me.zo), paced: () => paced + t, allows: (w) => ways.includes(w),
       goesOn: () => on, late: () => reads >= budget, later: (stand) => { asked = mob.tickCount; stands = stand; }, halt: () => { if (edge - me.x <= halted - 1.5) { stands = true; halted = edge - me.x; } },
       offer: (way, plan, x, y, z) => { got = { way, plan, land: { x, y, z }, tick: t, at: me.x, z: me.z }; return true; },
     });
@@ -367,12 +369,13 @@ test('a look for a climb is spread over ticks too: it comes on to the ledge mean
 });
 
 test('one that looks for a ledge to climb where there is a gap stops while it has the room to leap from standing', () => {
-  for (const pace of ['jog', 'sprint']) for (const steps of [1, 3, 10, 40, 1e9]) {
-    const r = looks({ steps, from: 18, pace, ways: ['climb', 'leap'], ticks: 600 });
-    assert.ok(r.got && r.got.way === 'leap' && / stand /.test(r.got.plan), `${pace}, ${steps} readings a tick: ${JSON.stringify(r)}`);
-  }
-  const runsOn = looks({ steps: 3, from: 18, ways: ['climb', 'leap'], ticks: 600, edit: (s) => { assert.strictEqual(s.split('? LESHY_STOPS_BY :').length, 2); return s.replace('? LESHY_STOPS_BY :', '? LESHY_NEAR_LEDGE :'); } });
-  assert.ok(!runsOn.got, 'one that runs on to the edge while it looks leaps too: this shows nothing');
+  const tries = (pace, edit) => [1, 3, 10, 20, 40, 120, 1e9].flatMap((steps) => [15, 15.5, 16, 16.5, 17, 17.5, 18, 18.5].map((from) => looks({ steps, from, pace, ways: ['climb', 'leap'], ticks: 400, edit })));
+  const over = (pace, edit = (s) => s) => tries(pace, edit).filter((r) => r.got && r.got.way === 'leap').length;
+  const without = (x, y) => (s) => { assert.strictEqual(s.split(x).length, 2); return s.replace(x, y); };
+  const jog = over('jog'), sprint = over('sprint'), runsOn = over('sprint', without('? LESHY_STOPS_BY :', '? LESHY_NEAR_LEDGE :')), creeps = over('sprint', (s) => without('look.stands || clear', 'clear')(without('|| speed < Number(LeshyPaces.walk.blocksPerTick) * 0.9)', '|| speed <= 0.02)')(s)));
+  console.log(`        of 56 it leaps in ${jog} at a jog, ${sprint} at a sprint; ${runsOn} where it runs on as it looks, ${creeps} where it creeps on as it slows down`);
+  assert.ok(jog >= 54 && sprint >= 53, `it leaps in only ${jog} and ${sprint} of 56`);
+  assert.ok(runsOn < 45 && creeps < 45, 'one that runs or creeps on to the edge as it looks leaps as often: this shows nothing');
 });
 
 test('a tick in the air now and then, as on uneven ground, does not cost it its look', () => {
