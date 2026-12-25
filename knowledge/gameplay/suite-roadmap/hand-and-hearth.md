@@ -3,7 +3,7 @@ title: Hand and Hearth (Planned Phase 3b/4 Mod)
 summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.
 kind: proposal
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -22,7 +22,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page.
+**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page. The mod is not in `reference/modlist.csv` yet, and until it is, `tools/id-check.js` refuses types such as `handandhearth:surface` in the pack's scripts.
 
 ## Capability Boundaries
 
@@ -34,6 +34,7 @@ relates_to:
 Blocks use non-ticking block entities settled on chunk load or player/hopper interaction (proven registerable from KubeJS `createCustom` in Phase 0 spike `C1`), declaring geometry/IDs at startup while reloading stages, rates, and rules cleanly:
 
 - **Event-stepping unloaded simulation (built):** the core steps from event to event across elapsed time, with **doses accumulated inside windows** (`too little`, `right`, `too much`) and many timers on one shared pool ([the core](../../../suite/handandhearth/docs/core.md)).
+- **Work is safe while nobody is there (built):** the author's "Only if set" (2026-12-25). Time away spoils nothing unless the process file says `"spoils_away": true`: a dose that could go over its window [stops halfway through it](../../../suite/handandhearth/docs/core.md) and waits for whoever comes back.
 - **Hands alone, where a file says so (built):** `"machines": false` in a [station file](../../../suite/handandhearth/docs/data-formats.md) shuts out hoppers, pipes and deployers. The author's "Only stock" for the first machines (2026-12-24) is then a pack's data: a station whose work is a finished thing gets that line.
 - **Gas-coupled site modes (built against [Effluvia](effluvia.md)):**
   - `settled`: pure elapsed-time catch-up for sky/time/dry processes (seasoning stacks, sealed cementation).

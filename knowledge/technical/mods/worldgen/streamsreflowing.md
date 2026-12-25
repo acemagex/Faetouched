@@ -3,7 +3,7 @@ title: Streams Reflowing
 summary: "Adds flowing streams, rivers and lakes to any terrain."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-25
 covers:
   - minecraft/config/streamsreflowing/**
   - minecraft/config/streamsreflowing-client.properties
@@ -51,10 +51,7 @@ No pack-specific role decided yet. **The wands stay on for now** (the author's c
 ## Open questions
 
 - How do its streams interact with [Climate Rivers](../../../archive/mods-legacy/climaterivers.md) and [Underground Rivers](../../../archive/mods-legacy/underground_rivers.md)? Check in game.
-- **Suspect in the "Network Protocol Error" disconnects** (unconfirmed; **under test since 2026-11-22 with `fastChunkLoading=false`**):
-  - Repro: raising view distance to `32` in ungenerated terrain triggered `DecoderException: LongArray with size N is bigger than allowed M` in `PalettedContainer.read` (`LevelChunk.replaceWithPacketData`) without any `OutOfMemoryError` (seen 2026-11-06, 2026-11-21, and twice 2026-11-22), indicating concurrent chunk mutation during serialization.
-  - Candidates: Candidate 1 is `fastChunkLoading=true` in [the world config](../../../../minecraft/config/streamsreflowing.properties) (`ChunkStepDefer` C2ME path); Candidate 2 is C2ME's `asyncSerialization` ([C2ME](../performance/c2me.md)). Already ruled out: Lithium's `mixin.chunk.no_locking=false` ([lithium.properties](../../../../minecraft/config/lithium.properties)) was active during both failures.
-  - Test plan: keep `fastChunkLoading=false`, teleport repeatedly into fresh chunks, and if disconnects recur test `asyncSerialization = false`. Rejoining reloads the chunk safely with no world corruption.
+- **Can `fastChunkLoading` go back on?** It has been off since 2026-11-22 only as a test for the "Network Protocol Error" disconnects (`LongArray with size N is bigger than allowed M`, on new land). Fast Noise very likely caused those ([performance index](../performance/index.md), "Setting Kept So Land Arrives Whole"). What the setting brings here is not measured.
 
 ## Sources
 

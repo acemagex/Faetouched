@@ -1,0 +1,134 @@
+# A first full start with the exact jar somebody is about to get, beside their own mods and settings: does it load, open a world, record and write its page?
+# And what does it cost? The same stretch of known land again and again, with Snag on and off in turns; the first pass isn't counted.
+#   node run.js <label> scenes/snag-first.txt --world base --overlay <their configs> --add <their jars> --add <snag jar> --jvm -Dperfprobe.light=true --minutes 7
+# The other recorder only notes when each frame began. About 6 minutes. Then: node stutter.js <label>
+open base
+waitworld
+window active
+fly on
+cmd tp @s -300 230 3000
+look 90 20
+settle 20
+sleep 3
+client snag
+sleep 2
+screen inventory
+sleep 4
+screen close
+sleep 2
+forward on
+sprint on
+measure newland 40
+forward off
+sprint off
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+sleep 10
+forward off
+sprint off
+client snag on
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-on 10
+forward off
+sprint off
+client snag off
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-off 10
+forward off
+sprint off
+client snag off
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-off 10
+forward off
+sprint off
+client snag on
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-on 10
+forward off
+sprint off
+client snag off
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-off 10
+forward off
+sprint off
+client snag on
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-on 10
+forward off
+sprint off
+client snag on
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-on 10
+forward off
+sprint off
+client snag off
+cmd tp @s -300 230 3000
+look 90 20
+sleep 3
+forward on
+sprint on
+sleep 1
+measure known-off 10
+forward off
+sprint off
+client snag on
+client snag costs
+measure costs 22
+phase planted
+plant drawing 300
+sleep 2
+plant busy 400
+sleep 3
+plant busy 400
+sleep 3
+phase -
+client snag
+sleep 2
+leave
+sleep 6
+open base
+waitworld
+window active
+measure again 12
+client snag
+sleep 2
+quit
