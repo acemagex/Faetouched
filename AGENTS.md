@@ -48,7 +48,8 @@ node tools/dev-setup.js --dry-run    # Preview planned mod downloads and JDK 21 
 5. **Art & audio boundaries.** The author owns final art and sound assets. Agents may edit model/blockstate JSON, scripted placeholders, or requested drafts, and must always list required art files by exact path. Never copy third-party mod textures/assets into git.
 6. **Knowledge discipline.** Live docs follow Knowledge v2 (`ADR 0018`): **present-tense only**, concise (leaves target ≤ 12 KB, cap 16 KB; ADRs ≤ 6.5 KB; routers ≤ 6 KB; max folder depth 3; `summary` ≤ 160 chars; `0` grandfathered), and **one canonical home** per topic. Historical records, build diaries, and adopted proposals belong in `knowledge/archive/` or git history. Run `node tools/gen-docs-index.js --write`, `node tools/gen-knowledge-v2-map.js --write` and `node tools/verify.js` after adding/moving docs.
 7. **Report every problem.** If a command fails, a warning fires, a workaround is used, or a check is skipped, state what happened and why in your PR description or closing summary. Never hide a failure because the end result looked fine.
-8. **Shell note (Windows).** Maintainer machines default to Windows PowerShell 5.1 (no `&&`, no Python — use Node.js for scripts; delete files via `tools/recycle.ps1` on Windows). Write cross-platform Node scripts for any new tooling.
+8. **Prove that it works, once.** Which tests a change needs, and which wait for a release: [How Much Is Tested](knowledge/guides/testing/how-much-is-tested.md). Never repeat a run whose code hasn't changed.
+9. **Shell note (Windows).** Maintainer machines default to Windows PowerShell 5.1 (no `&&`, no Python — use Node.js for scripts; delete files via `tools/recycle.ps1` on Windows). Write cross-platform Node scripts for any new tooling.
 
 ## Progressive Disclosure Map
 

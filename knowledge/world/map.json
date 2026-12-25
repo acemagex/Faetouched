@@ -1527,7 +1527,7 @@
       "summary": "File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/mob-export.js",
@@ -1548,7 +1548,7 @@
       "summary": "Installing Blockbench and the MCP plugin, navigating tool quirks, running isolated profile copies, and sharing the editor safely across agents and humans.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         ".mcp.json",
@@ -1568,7 +1568,7 @@
       "summary": "Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/cascadeur-rig-audit.py",
@@ -1600,7 +1600,7 @@
       "summary": "Sparse 2-pass AutoPosing, articulated foot beats, 4-stride AutoPhysics baking, one-shot moves and overlays, and GeckoLib 4.9.6 export via mob-export.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/gltf-to-geckolib.js",
@@ -1625,7 +1625,7 @@
       "summary": "Installing Cascadeur 2026.3.2 with CLI/MCP control, exporting AutoPosing-ready .glb rigs from .bbmodel, and building calibrated walk/jog/sprint biped rigs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/bbmodel-to-cascadeur-gltf.js",
@@ -1941,13 +1941,33 @@
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
+    "knowledge/guides/testing/how-much-is-tested.md": {
+      "id": "knowledge/guides/testing/how-much-is-tested.md",
+      "title": "How Much Is Tested",
+      "summary": "Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "tools/suite-world.js",
+        "tools/needs-build.js",
+        "tools/*-mutants.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/where-jobs-run.md",
+        "knowledge/guides/testing/dev-loop-and-author-checks.md",
+        "knowledge/lessons/rows-faults-and-clients.md"
+      ]
+    },
     "knowledge/guides/testing/index.md": {
       "id": "knowledge/guides/testing/index.md",
       "title": "Testing & Verification",
       "summary": "Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1979,7 +1999,7 @@
       "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/line.js",
@@ -1997,7 +2017,7 @@
       "summary": "One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2009,7 +2029,8 @@
       ],
       "depends_on": [],
       "relates_to": [
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/how-much-is-tested.md"
       ]
     },
     "knowledge/guides/testing/while-the-author-plays.md": {
@@ -2078,7 +2099,7 @@
       "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -2242,7 +2263,8 @@
       "relates_to": [
         "knowledge/lessons/index.md",
         "knowledge/lessons/suite-and-testing.md",
-        "knowledge/guides/testing/headless-server.md"
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/how-much-is-tested.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {
@@ -2266,7 +2288,7 @@
       "summary": "Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "suite/**",
@@ -2359,7 +2381,7 @@
       "summary": "Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "tools/out-file.js",
@@ -3683,7 +3705,7 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.20.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.22.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-22",
@@ -5654,7 +5676,7 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -5773,7 +5795,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.20.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.22.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -5854,7 +5876,7 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.20.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.22.0 status, and open technical questions.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-22",

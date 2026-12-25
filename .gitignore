@@ -54,6 +54,8 @@
 /minecraft/config/wover/cached.json
 /minecraft/config/spark/tmp/
 /minecraft/config/spark/tmp-client/
+# What Stint's client learned of the one player here (the words about the chip are done with)
+/minecraft/config/stint-client.toml
 # Per-world state
 /minecraft/config/jei/world/
 # Copies of schematics uploaded to the server, not authored ones
