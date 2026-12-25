@@ -4,7 +4,8 @@
 //   /vein ear [size]   a deepslate vein marked at once for the test sequence worked by ear (issue 51), with the spikes and
 //                      a pickaxe to work it. Its target file is only ever begun here: a right-click asks the target files
 //                      in ID order, and vein/deepslate_tin, the live vein's, comes before vein/deepslate_tin_by_ear.
-//   /vein ear tin [size]   the same for the stone vein: one flaw found by ear, one blow, nothing given
+//   /vein ear tin [size]   a stone vein marked at once: one flaw found by ear, one blow, nothing given. It plays the live
+//                          stone vein's sequence, from a target file of its own as above
 // A vein of a natural shape, grown face to face from the block directly above the head of whoever runs it (for a
 // player, the block holding the top of its box rounded up, so one standing on a slab, a path or snow is never inside
 // it; from a command block or the console, which have no entity, the position's block + 2; `execute positioned` keeps the player, so the player's rule): that block is always the vein's lowest,

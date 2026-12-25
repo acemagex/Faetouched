@@ -3,7 +3,7 @@ title: Metals, Ores & Live Veins
 summary: Live 15-metal/13-ore B-017 slice, 105 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_metals.js
   - minecraft/kubejs/server_scripts/faetouched_metals.js
@@ -69,7 +69,7 @@ Configured via NeoForge biome modifiers under `minecraft/kubejs/data/faetouched/
 - **Dowsing rod (`faetouched_dowsing.js`, `lode/rod/tin.json`):** Placeholder shapeless recipe `faetouched:lode/dowsing_rod_tin` (`2` sticks + `1` tin ingot) crafts an attuned `lode:dowsing_rod` detecting both tin vein tiers (`range: 64`, `close: 8`, `blend: 6`).
 - **Live Ore Qualia ([Qualia](../../technical/suite-bridges/suite-qualia.md), `data/faetouched/qualia/quale/`):**
   - `richness.json` (`percentage`, default `0`, plain ore shows nothing = "ordinary"): vein-rolled `0–100%` richer than ordinary.
-  - `cut.json` (`levels`: `rough` `0`, `fair` `0.6`, `clean` `0.9`; default `rough`): how cleanly ore was extracted from waste rock. In live `stint/target/vein/deepslate_tin.json` → `tier2_plain.json`, `faetouched:cut` is weighted equally across **both `spikes: 1` AND `chisel: 1`** (Tier 1 stone tin carries no `cut`).
+  - `cut.json` (`levels`: `rough` `0`, `fair` `0.6`, `clean` `0.9`; default `rough`): how cleanly ore was extracted from waste rock. In live `stint/target/vein/deepslate_tin.json` → `tier2_plain.json`, `faetouched:cut` is weighted equally across **both `spikes: 1` AND `chisel: 1`** (Tier 1 stone tin takes its `cut` from its one blow, in `stone_by_ear.json`).
   - `vein_memory.json` (`percentage`, default `0`): the retired memory game's score, shown as "Recall". No vein writes it (the author, 2026-12-23) and nothing reads it; the file stays so tin already mined keeps its line. Such tin does not stack with newly mined tin.
 
 ## Placeholder Art & KubeJS 7 Traps
