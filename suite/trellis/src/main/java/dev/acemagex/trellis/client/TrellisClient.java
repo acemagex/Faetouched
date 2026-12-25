@@ -31,6 +31,7 @@ public final class TrellisClient {
     public TrellisClient(final IEventBus modBus) {
         GardenViews.register(modBus);
         TileModels.register(modBus);
+        SeedLook.register(modBus);
         PickOutline.register();
         PressInput.register();
         if (Trellis.TEST) RingRow.register();

@@ -22,17 +22,27 @@ class OpenFanTest {
     private static final int MIDDLE = 2;
     /** Blocks a tick, as fast as a player walks. */
     private static final double WALK = 0.216;
+    private static final double SPRINT = 0.286;
+    private static final double SPRINT_JUMP = 0.356;
 
     private static Vec3 turned(final double yaw, final double pitch) {
         return Vec3.directionFromRotation((float) pitch, (float) yaw);
     }
 
     private static OpenFan open(final boolean flat, final Vec3 eye, final Vec3 view, final double yaw) {
-        return OpenFan.at(1, flat, new FanRing(9, MIDDLE), TILE, WHERE, eye, view, (float) yaw, eye.subtract(0, 1.62, 0), new FanHand(false, false));
+        return open(flat, eye, Vec3.ZERO, view, yaw);
+    }
+
+    private static OpenFan open(final boolean flat, final Vec3 eye, final Vec3 step, final Vec3 view, final double yaw) {
+        return OpenFan.at(1, flat, new FanRing(9, MIDDLE), TILE, WHERE, eye, step, view, (float) yaw, eye.subtract(0, 1.62, 0), new FanHand(false, false));
     }
 
     private static int picked(final OpenFan f, final int age, final Vec3 eye, final Vec3 view) {
-        final Aim a = f.aimed(age, eye, view);
+        return picked(f, age, eye, Vec3.ZERO, view);
+    }
+
+    private static int picked(final OpenFan f, final int age, final Vec3 eye, final Vec3 step, final Vec3 view) {
+        final Aim a = f.aimed(age, eye, step, view);
         return a == null ? -1 : f.ring().at(a.right(), a.up());
     }
 
@@ -72,6 +82,36 @@ class OpenFanTest {
         }
     }
 
+    /** The picture a player aims in shows the world from up to a step behind where the game has them. */
+    @Test
+    void aQuickSecondClickMeetsTheMiddleThoughAimedAStepBehind() {
+        for (final double pace : new double[] {WALK, SPRINT, SPRINT_JUMP}) for (final double far : new double[] {0.7, 1.5, 2.5, 3.5}) for (int way = 0; way < 360; way += 15) {
+            final Vec3 step = turned(way, 0).scale(pace);
+            final Vec3 eye = TILE.add(0, 1.62, -far);
+            for (final double first : new double[] {0, 0.5, 1}) for (final double second : new double[] {0, 0.5, 1}) {
+                final OpenFan f = open(false, eye, step, to(TILE, eye.subtract(step.scale(first))), 0);
+                for (int age = 0; age <= 8; age++) {
+                    final Vec3 now = eye.add(step.scale(age));
+                    assertEquals(MIDDLE, picked(f, age, now, step, to(TILE, now.subtract(step.scale(second)))),
+                            pace + " a tick, " + far + " blocks away, going " + way + " degrees off, after " + age + " ticks, the pictures " + first + " and " + second + " steps behind");
+                }
+            }
+        }
+    }
+
+    /** One who stops, sets out or turns back between the clicks. */
+    @Test
+    void aStepCountsAtTheClickItWasMadeAt() {
+        final Vec3 step = new Vec3(SPRINT, 0, 0);
+        final Vec3 eye = TILE.add(0, 1.62, -2.5);
+        final OpenFan stops = open(false, eye, step, to(TILE, eye.subtract(step)), 0);
+        final Vec3 there = eye.add(step.scale(4));
+        assertEquals(MIDDLE, picked(stops, 8, there, Vec3.ZERO, to(TILE, there)));
+        final OpenFan starts = open(false, eye, to(TILE, eye), 0);
+        assertEquals(MIDDLE, picked(starts, 8, there, step, to(TILE, there.subtract(step))));
+        assertEquals(MIDDLE, picked(stops, 6, eye, step.reverse(), to(TILE, eye.add(step))), "back where it opened");
+    }
+
     @Test
     void whoStandsAndTurnsToAChoiceHasItAtOnce() {
         for (final boolean flat : new boolean[] {false, true}) for (final double pitch : new double[] {-90, -80, 0, 40, 65, 90}) {
@@ -96,7 +136,7 @@ class OpenFanTest {
         assertNotEquals(MIDDLE, picked(f, 9, now, view), "the ring has stayed behind");
         assertEquals(MIDDLE, picked(f, 9, now, to(f.middle(), now)));
         assertEquals(MIDDLE, picked(open(true, eye, view, 0), 9, now, view), "a flat one goes along");
-        assertNull(f.aimed(9, now, view.reverse()), "behind the player");
+        assertNull(f.aimed(9, now, Vec3.ZERO, view.reverse()), "behind the player");
     }
 
     /** The spot is one place as far away as the tile, so a step beside it is not taken for looking at it. */
@@ -117,13 +157,13 @@ class OpenFanTest {
         final Vec3 eye = TILE.add(0, 1.62, -2.5);
         final OpenFan f = open(false, eye, turned(0, 0), 0);
         for (final double off : new double[] {-3.9, 3.9}) {
-            assertEquals(Aim.MIDDLE, f.aimed(0, eye, turned(off, 0)));
-            assertEquals(Aim.MIDDLE, f.aimed(8, eye, turned(0, off)));
+            assertEquals(Aim.MIDDLE, f.aimed(0, eye, Vec3.ZERO, turned(off, 0)));
+            assertEquals(Aim.MIDDLE, f.aimed(8, eye, Vec3.ZERO, turned(0, off)));
         }
         for (final double off : new double[] {-4.1, 4.1}) {
-            assertNotEquals(Aim.MIDDLE, f.aimed(0, eye, turned(off, 0)));
-            assertNotEquals(Aim.MIDDLE, f.aimed(8, eye, turned(0, off)));
+            assertNotEquals(Aim.MIDDLE, f.aimed(0, eye, Vec3.ZERO, turned(off, 0)));
+            assertNotEquals(Aim.MIDDLE, f.aimed(8, eye, Vec3.ZERO, turned(0, off)));
         }
-        assertNotEquals(Aim.MIDDLE, f.aimed(9, eye, turned(3.9, 0)));
+        assertNotEquals(Aim.MIDDLE, f.aimed(9, eye, Vec3.ZERO, turned(3.9, 0)));
     }
 }

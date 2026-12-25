@@ -43,7 +43,7 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 
 - **A tap only opens it:** let go within a quarter of a second, and where the fan opened, the fan stays for a click. So two clicks in one place pick the choice in the middle, on a fast server and on a slow one.
 - **A click on nothing in the first 0.4 seconds leaves the fan open,** since it may be the second of two quick ones, made before the player saw it.
-- **A quick second click counts even while walking.** The ring stays where it opened, so it slides from under the crosshair of a player who walks. For the same 0.4 seconds the middle counts for everyone who looks where they did, or at the spot they looked at then, or between the two (within 4 degrees). Turning to a choice while standing is never taken for that.
+- **A quick second click counts even while walking.** The ring stays where it opened, so it slides from under the crosshair of a player who walks. For the same 0.4 seconds the middle counts for everyone who looks where they did, or at the spot they looked at then, or between the two (within 4 degrees). The picture they aimed in shows the world from up to a tick behind the game, and that counts too. Turning to a choice while standing is never taken for that.
 - **A press works one fan.** If a pick opens another fan, letting go does nothing in it.
 - **A full bar only makes a choice ready.** Letting go picks it, and looking away empties the bar, so reading a price with the button down never buys.
 - **A pick that fails to happen leaves the fan open:** on a grey choice, or let go too early. From then on a click picks.
@@ -53,6 +53,8 @@ Optional<FanHandle> open = HelveApi.fans().open(player, fan, (p, choice) -> plan
 ## Where It Stands
 
 1.5 blocks from the eye, around the crosshair, wherever the thing it is about lies: what lights up there is what a click picks. It then stays where it is.
+
+**Draw nothing of your own around the crosshair while one is open:** ask `HelveClientApi.fanOpen()`.
 
 **What it is about** only says how far away the player looked as it opened. That tells a second click on that thing from a turn to a choice.
 
