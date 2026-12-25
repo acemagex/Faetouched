@@ -28,11 +28,14 @@ class DefinitionsTest {
     private static final ResourceLocation HEARTH = ResourceLocation.parse("anneal:forge_hearth");
     private static final ResourceLocation BOG = ResourceLocation.parse("anneal:bog_iron");
 
+    /** What a stack of an item holds, where it is not 64. */
+    private static final Map<String, Integer> STACKS = Map.of("anneal:plain_blade", 1, "minecraft:ender_pearl", 16);
+
     private final List<String> log = new ArrayList<>();
 
     private Loaded<String, JsonElement> read(final Files files) {
         log.clear();
-        return Definitions.read(files, Codec.STRING, item -> item.equals("anneal:plain_blade") ? 1 : 64, json -> json.isJsonObject() ? DataResult.success(json) : DataResult.error(() -> "an outcome is an object"), DefinitionsTest::holds, log::add);
+        return Definitions.read(files, Codec.STRING, item -> STACKS.getOrDefault(item, 64), json -> json.isJsonObject() ? DataResult.success(json) : DataResult.error(() -> "an outcome is an object"), DefinitionsTest::holds, log::add);
     }
 
     /** Stands in for the game's own conditions: "yes", "no", or one it cannot read. */
@@ -216,6 +219,10 @@ class DefinitionsTest {
         assertEquals(1, read(f).definitions().charges().size(), log.toString());
         put("count", "2").accept(charge);
         refused(f, "charge file anneal:bog_iron", "count: 2 of anneal:plain_blade, but a stack of it holds 1");
+        put("ore", "\"minecraft:ender_pearl\"").andThen(put("count", "16")).accept(charge);
+        assertEquals(1, read(f).definitions().charges().size(), log.toString());
+        put("count", "17").accept(charge);
+        refused(f, "charge file anneal:bog_iron", "count: 17 of minecraft:ender_pearl, but a stack of it holds 16");
         put("ore", "\"#anneal:blades\"").accept(charge);
         assertEquals(1, read(f).definitions().charges().size(), "what a tag holds is not known yet: " + log);
     }
