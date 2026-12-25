@@ -3,7 +3,7 @@ title: "Effluvia Gear"
 summary: "Gas collectors, filters, masks, detectors and sensors: how a pack makes them, what each does, and what is saved."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/gear/**
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/client/CollectorScreen.java
@@ -29,6 +29,7 @@ Models, names, recipes and loot tables are the pack's. A mask, a detector and a 
 - **Every 10 ticks** it takes one layer from each cloud against it, then one from each block with an intake file. The order is up, down, north, east, south, west. The blocks are not used up.
 - **The tank** holds 4000 mB (32 layers) of one gas. Pipes reach it from every side, and where no side is named. They may put in any gas Effluvia runs, whatever the filter says. Gas of different [values](values.md#in-and-out) mixes.
 - **The filter** slot holds one imprinted filter, and then only that gas is drawn. Hoppers reach the slot from above and below only.
+- **Another mod's fan** can bring it gas from a cell it does not touch: `EffluviaApi.move` to the collector goes by its filter and its tank.
 - Broken, it drops the filter. What is in the tank is lost.
 - A collector that the pack's live script saved comes up empty once Effluvia runs it: it is saved another way, and nothing converts it (the author's call, 2026-12-24).
 

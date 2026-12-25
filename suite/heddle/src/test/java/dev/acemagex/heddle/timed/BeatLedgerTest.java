@@ -109,8 +109,8 @@ class BeatLedgerTest {
     void theServerKeepsEveryResult() {
         final BeatLedger l = ledger(OptionalInt.empty(), 3, 0.5);
         l.hit(0, 0.25, 1008, 0);
-        l.mistimed(1, 3.0);
-        l.mistimed(0, 1.0);                                      // a beat already hit stays a hit
+        l.mistimed(1, 3.0, 1008, 0);
+        l.mistimed(0, 1.0, 1008, 0);                             // a beat already hit stays a hit
         assertTrue(l.resolve(1029).isEmpty(), "beat 0 (1008) waits for its window and grace, to 1030");
         final List<BeatResult> r = l.resolve(1046);              // beats 0 (1030), 1 (1038) and 2 (1046); 3 waits to 1054
         assertEquals(3, r.size());
@@ -119,7 +119,7 @@ class BeatLedgerTest {
         assertEquals(BeatResult.Kind.MISTIMED, r.get(1).kind());
         assertEquals(BeatResult.Kind.NOT_PLAYED, r.get(2).kind());
         assertEquals("already resolved", l.hit(2, 0, 1046, 400 * MS));
-        l.mistimed(2, 1.0);                                      // a late report for a resolved beat
+        l.mistimed(2, 1.0, 1046, 400 * MS);                      // a late report for a resolved beat
         final List<BeatResult> later = l.resolve(1100);
         assertEquals(3, later.get(0).beat(), "beat 2 is not resolved a second time");
         assertTrue(later.stream().noneMatch(b -> b.kind() == BeatResult.Kind.MISTIMED), "and the late report went nowhere");
@@ -146,5 +146,28 @@ class BeatLedgerTest {
         assertEquals(9, next.lastBeat());
         assertEquals(1, next.currentBeat(2000), "the new run's first beat (2) falls one period after its start");
         assertEquals(OptionalInt.empty(), ledger(OptionalInt.empty(), 3, 0.5).beatsLeft(5000));
+    }
+
+    /** A mistimed press is bound as a hit is: a client may not fill the ledger with beats that are far from due. */
+    @Test
+    void aMistimedPressNeverRunsAhead() {
+        final BeatLedger l = ledger(OptionalInt.empty(), 3, 0.5);
+        for (long b = 2; b < 1_000; b++) l.mistimed(b, 3.0, 1008, 0);   // beat 0 is due: beat 1 is the furthest one taken
+        l.mistimed(1, 3.0, 1008, 0);
+        final List<BeatResult> r = l.resolve(1000 + 8 * 12);
+        assertEquals(BeatResult.Kind.MISTIMED, r.get(1).kind(), "the next beat is taken");
+        assertTrue(r.stream().skip(2).allMatch(b -> b.kind() == BeatResult.Kind.NOT_PLAYED), "none beyond it was kept: " + r);
+    }
+
+    /** A hit taken just before its beat is due is played: a pause or an end reports it, and the next run starts after it. */
+    @Test
+    void anEarlyHitIsCountedAtAPauseAndNotPlayedAgain() {
+        final BeatLedger l = ledger(OptionalInt.of(10), 3, 0.5);
+        assertNull(l.hit(0, 0, 1008, 0));
+        assertNull(l.hit(1, -1, 1015, 400 * MS), "a tick before beat 1 (1016)");
+        assertEquals(OptionalInt.of(8), l.beatsLeft(1015), "beats 0 and 1 are played");
+        assertEquals(2, l.nextFirstBeat(1015), "a run started again does not ask for beat 1 a second time");
+        final List<BeatResult> r = l.drain(1015);
+        assertEquals(List.of(BeatResult.Kind.HIT, BeatResult.Kind.HIT), r.stream().map(BeatResult::kind).toList(), "the pause reports the early hit");
     }
 }
