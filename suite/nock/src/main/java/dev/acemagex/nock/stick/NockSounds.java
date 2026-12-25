@@ -31,6 +31,8 @@ public final class NockSounds {
     public static final Supplier<SoundEvent> STRING_ON = sound("string_on");
     /** The loop slipped off. */
     public static final Supplier<SoundEvent> STRING_OFF = sound("string_off");
+    /** The string of a longbow gave way as it shot. */
+    public static final Supplier<SoundEvent> STRING_GIVES = sound("string_gives");
 
     /** A part of an arrow was tapped: higher when it came nearer to its line. */
     public static final Supplier<SoundEvent> ARROW_TAP = sound("arrow_tap");

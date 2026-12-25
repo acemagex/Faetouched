@@ -1,6 +1,7 @@
 package dev.acemagex.stint.work;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import dev.acemagex.stint.work.Placed.Piece;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -38,6 +40,19 @@ class PlacedTest {
         final ItemStack birch = new ItemStack(Items.BIRCH_LOG);
         assertSame(oak, new Placed(List.of(new Piece(oak, () -> true), new Piece(birch, () -> true))).first().orElseThrow());
         assertSame(birch, new Placed(List.of(new Piece(birch, () -> false), new Piece(oak, () -> true))).first().orElseThrow());
+    }
+
+    @Test
+    void anotherLogIsNotLikeTheFirst() {
+        final Placed.Like oak = Placed.Like.of(new ItemStack(Items.OAK_LOG));
+        assertEquals(oak, Placed.Like.of(new ItemStack(Items.OAK_LOG, 5)), "how many there were says nothing of the log");
+        assertNotEquals(oak, Placed.Like.of(new ItemStack(Items.BIRCH_LOG)));
+        final ItemStack grained = new ItemStack(Items.OAK_LOG);
+        grained.set(DataComponents.DAMAGE, 3);
+        final Placed.Like marked = Placed.Like.of(grained);
+        assertNotEquals(oak, marked, "a log with values of its own");
+        grained.set(DataComponents.DAMAGE, 4);
+        assertNotEquals(marked, Placed.Like.of(grained), "what was read stays as it was");
     }
 
     @Test

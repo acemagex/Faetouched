@@ -15,6 +15,30 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
     },
     {
+      "id": "biomes-and-injectors",
+      "category": "world",
+      "date": "2026-12-25",
+      "title": "Biomes & Lithostitched Injectors",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
+      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
+    },
+    {
+      "id": "leaning-trees-drawn",
+      "category": "proposal-archived",
+      "date": "2026-12-24",
+      "title": "Leaning Trees, Drawn (Trial)",
+      "status": "superseded",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": "suite/pollard/docs/leaning.md",
+      "path": "knowledge/archive/proposals/leaning-trees-drawn.md",
+      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve."
+    },
+    {
       "id": "draw-in-front",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -169,18 +193,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/grades-in-use.md",
       "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed."
-    },
-    {
-      "id": "leaning-trees-drawn",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Leaning Trees, Drawn (Trial)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/professions/leaning-trees-drawn.md",
-      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve."
     },
     {
       "id": "reusable-patterns",
@@ -349,18 +361,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
       "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
-    },
-    {
-      "id": "biomes-and-injectors",
-      "category": "world",
-      "date": "2026-12-24",
-      "title": "Biomes & Lithostitched Injectors",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
-      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
       "id": "fae-glades",
