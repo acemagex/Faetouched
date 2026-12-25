@@ -269,6 +269,11 @@
       "name": "site-reaps",
       "says": "what has grown is made and given once, whatever whoever hears of it does with the block or the thing; what grew by a file that is gone makes room",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
+    },
+    {
+      "name": "stores-told",
+      "says": "whoever asks a station for its pools and its levels has them as they were a second ago at the most, with nobody having looked at it",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
     }
   ]
 }

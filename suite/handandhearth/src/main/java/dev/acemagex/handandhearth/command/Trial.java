@@ -2,6 +2,7 @@ package dev.acemagex.handandhearth.command;
 
 import dev.acemagex.handandhearth.HearthBlocks;
 import dev.acemagex.handandhearth.host.HostEntity;
+import dev.acemagex.handandhearth.host.Telling;
 import dev.acemagex.handandhearth.rules.Work;
 import dev.acemagex.handandhearth.site.SiteBlock;
 import dev.acemagex.handandhearth.site.SiteEntity;
@@ -50,15 +51,14 @@ public final class Trial {
     private Trial() {
     }
 
-    /** What lies in the station the player looks at, the last slot first, and what its pools hold; empty where there is none. */
+    /** What lies in the station the player looks at, the last slot first, and what its pools and levels have; empty where there is none. */
     public static Optional<List<Component>> look(final ServerPlayer player) {
         if (!(player.pick(REACH, 1, false) instanceof final BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
                 || !(player.level().getBlockEntity(hit.getBlockPos()) instanceof final HostEntity here)) return Optional.empty();
         here.look();
         final List<Component> out = new ArrayList<>();
         IntStream.iterate(here.count() - 1, k -> k >= 0, k -> k - 1).filter(here::lies).forEach(k -> tell(here, k, out));
-        here.pools().entrySet().stream().sorted(Map.Entry.comparingByKey())
-                .forEach(p -> out.add(Component.translatable("handandhearth.command.look.pool", p.getKey(), here.in(p.getKey()) / 1000.0, p.getValue().holds() / 1000.0)));
+        here.stores().stream().map(Telling::store).forEach(out::add);
         return Optional.of(out);
     }
 

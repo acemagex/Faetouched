@@ -1407,7 +1407,8 @@
         "suite/handandhearth/docs/stack.md",
         "suite/handandhearth/docs/surface.md",
         "suite/handandhearth/docs/vessel.md",
-        "suite/handandhearth/docs/site.md"
+        "suite/handandhearth/docs/site.md",
+        "suite/handandhearth/docs/scripts-and-viewers.md"
       ],
       "relates_to": [
         "knowledge/gameplay/factories.md",
@@ -2147,7 +2148,8 @@
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
-        "prototypes/**/kubejs/**"
+        "prototypes/**/kubejs/**",
+        "suite/*/src/**/compat/kubejs/**"
       ],
       "depends_on": [],
       "relates_to": [
