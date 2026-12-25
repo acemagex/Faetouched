@@ -63,6 +63,10 @@
     "cast": {
       "$ref": "common.schema.json#/$defs/pieceCall",
       "description": "The root of the spell's tree: a delivery piece with its child lists."
+    },
+    "look": {
+      "$ref": "common.schema.json#/$defs/look",
+      "description": "How the spell looks and sounds; what it leaves out is its first element's, then every spell's of its delivery (since 0.9.0; suite/cantrip/docs/looks-and-sounds.md)."
     }
   },
   "allOf": [

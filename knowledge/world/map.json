@@ -1,8 +1,8 @@
 {
   "schema": "faetouched-knowledge-v2-map",
   "generated_at": "2026-12-25",
-  "doc_count": 346,
-  "total_kb": 2254.1,
+  "doc_count": 347,
+  "total_kb": 2259.5,
   "nodes": {
     "fixes/docs/architecture.md": {
       "id": "fixes/docs/architecture.md",
@@ -1121,8 +1121,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
-      "bytes": 8427,
-      "kb": 8.2,
+      "bytes": 8519,
+      "kb": 8.3,
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1805,8 +1805,8 @@
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-23",
-      "bytes": 6869,
-      "kb": 6.7,
+      "bytes": 6917,
+      "kb": 6.8,
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4786,7 +4786,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.8.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.9.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-23",
@@ -5719,7 +5719,7 @@
     "suite/cantrip/docs/architecture.md": {
       "id": "suite/cantrip/docs/architecture.md",
       "title": "Cantrip Architecture & Invariants",
-      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v2 payloads, configs, and public API.",
+      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v3 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-23",
@@ -5793,9 +5793,9 @@
       "summary": "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
-      "bytes": 15469,
-      "kb": 15.1,
+      "updated": "2026-12-23",
+      "bytes": 15710,
+      "kb": 15.3,
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -5808,7 +5808,9 @@
         "suite/cantrip/docs/architecture.md"
       ],
       "relates_to": [],
-      "used_by": [],
+      "used_by": [
+        "suite/cantrip/docs/looks-and-sounds.md"
+      ],
       "related_by": []
     },
     "suite/cantrip/docs/data-formats-staff-and-curios.md": {
@@ -5861,12 +5863,12 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.8.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.9.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-23",
-      "bytes": 2458,
-      "kb": 2.4,
+      "bytes": 2618,
+      "kb": 2.6,
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -5881,6 +5883,28 @@
         "knowledge/gameplay/magic.md"
       ]
     },
+    "suite/cantrip/docs/looks-and-sounds.md": {
+      "id": "suite/cantrip/docs/looks-and-sounds.md",
+      "title": "Cantrip Data Formats: Looks & Sounds",
+      "summary": "The look key of a Cantrip spell or element: its sound and effect at each moment, whose word counts where one is left out, and how to have none.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-23",
+      "bytes": 4742,
+      "kb": 4.6,
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/schemas/common.schema.json",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/data-formats-spells.md"
+      ],
+      "relates_to": [],
+      "used_by": [],
+      "related_by": []
+    },
     "suite/cantrip/docs/playable-core.md": {
       "id": "suite/cantrip/docs/playable-core.md",
       "title": "Cantrip Playable Core, Workstation & Client UX",
@@ -5888,7 +5912,7 @@
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 9580,
+      "bytes": 9642,
       "kb": 9.4,
       "depth": 3,
       "covers": [
@@ -5934,8 +5958,8 @@
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 8080,
-      "kb": 7.9,
+      "bytes": 8153,
+      "kb": 8,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",
@@ -5955,8 +5979,8 @@
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
-      "bytes": 3995,
-      "kb": 3.9,
+      "bytes": 4127,
+      "kb": 4,
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
