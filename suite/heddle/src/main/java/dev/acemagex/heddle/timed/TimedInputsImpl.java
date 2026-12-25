@@ -332,11 +332,12 @@ public final class TimedInputsImpl implements TimedInputs, ActivityObserver {
     }
 
     /** heddle:timed_mistimed. */
-    public void receiveMistimed(final ServerPlayer player, final TimedPayloads.Mistimed p) {
+    public void receiveMistimed(final ServerPlayer player, final TimedPayloads.Mistimed p, final long nanos) {
         if (player instanceof FakePlayer && !allowFakePlayers.getAsBoolean()) return;
         final Input in = byWire(player, p.wire());
         if (in == null || in.ledger == null) return;
-        for (int i = 0; i < p.beats().length; i++) in.ledger.mistimed(p.beats()[i], p.offsets()[i]);
+        final long now = activities.clock(player);
+        for (int i = 0; i < p.beats().length; i++) in.ledger.mistimed(p.beats()[i], p.offsets()[i], now, nanos);
     }
 
     /** The start a running input last sent its client, or null (for the test world's rows, which play the client's part). */
