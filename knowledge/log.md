@@ -4,6 +4,9 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-25
 
+- **Installed at 13:55, 19 jars:** Heddle 0.27.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.23.0, Cantrip 0.15.0, Trellis 0.6.0, Snag 0.1.1 and Faetouched Fixes 1.27.0; new in the game are Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.5.0, Nock 0.6.0, Effluvia 0.0.1 and Cotter 0.2.1. A rehearsal on a copy of a filled test world kept everything but gas and filters in standing collectors. An imprinted gas filter from before must be crafted blank and imprinted again; the author's 92 worlds held one, and they let it go.
+- **One more Java argument (the author's call):** `-XX:MaxTenuringThreshold=1`. Missed pictures over new land fell from between 52 and 67 a minute to 32 in the test flights (`reference/research/2026-12-25-java-memory-measured.md`).
+- **A pool reaches as high as a jump (the author's call; pull request 403):** hopping does not dodge it.
 - **Photon becomes the effects backbone (the author's call):** its editor is what our own effects editor builds on, with what our spells need added. This replaces the choice of 2026-12-24 (layers of our own, Photon as one kind). A design with proofs comes before any effect moves.
 - **The gases switch to Effluvia (the author's call; pull request 370):** the pack's steam costs 0.2 ms a tick there against 15.8 ms with the script, and from inside a cloud the view takes the gas's colour. Gas in standing collectors is lost.
 - **Leshy (the author's calls):** the player it holds keeps the unseen seat and their view is always turned to its face; the hounds it called run off after the hunt.
