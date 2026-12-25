@@ -104,6 +104,18 @@ public final class InstinctApi {
          * and again each time it has come a block and a half nearer the edge, so it is never held for good.
          */
         void halt();
+
+        /**
+         * Whether the looks of this tick have had their time, a few milliseconds for all creatures together. One that is not
+         * done then calls {@link #later}, so that no look, however long, holds the server up. Ask it after every small step.
+         */
+        boolean late();
+
+        /**
+         * It is not done, and goes on when it is asked again, in the very next tick. Until then the creature goes on as it went,
+         * or stands where it is. What it knew it keeps itself: whoever is not asked in the next tick is not asked for that again.
+         */
+        void later(boolean stand);
     }
 
     /** A crossing under way. */
