@@ -7,6 +7,12 @@ package dev.acemagex.effluvia.engine;
  */
 public record Sight(int x, int y, int z, int cell) {
 
+    /** What a cell holds, as {@link CellAccess} codes it. */
+    @FunctionalInterface
+    public interface Cells {
+        int at(int x, int y, int z);
+    }
+
     /** More cells than any reach passes. */
     private static final int MOST = 64;
 
@@ -17,7 +23,7 @@ public record Sight(int x, int y, int z, int cell) {
      * @param look  which way it goes, of any length
      * @param range how far, in blocks
      */
-    public static Sight along(final GasLevel level, final double[] eye, final double[] look, final double range) {
+    public static Sight along(final Cells cells, final double[] eye, final double[] look, final double range) {
         final double length = Math.sqrt(look[0] * look[0] + look[1] * look[1] + look[2] * look[2]);
         if (!(length > 0)) {
             return null;
@@ -36,7 +42,7 @@ public record Sight(int x, int y, int z, int cell) {
         }
         double gone = 0;
         for (int n = 0; n < MOST && gone <= range; n++) {
-            final int cell = level.cellAt(at[0], at[1], at[2]);
+            final int cell = cells.at(at[0], at[1], at[2]);
             if (cell >= 0) {
                 return new Sight(at[0], at[1], at[2], cell);
             }

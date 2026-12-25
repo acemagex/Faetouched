@@ -169,7 +169,7 @@ const SUITE_MODS = [
   // Effluvia: being built, held out of the game until the pack's live gases switch over to it. Qualia, for the qualities
   // of its gases, is optional: it runs without it (2026-12-23).
   // KubeJS too: its plugin gives server scripts the object Effluvia.
-  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'] }, compileAgainst: ['kubejs', 'rhino'], notInstalled: 'being built: not in use until the live gases switch over' },
+  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'], notInstalled: 'being built: not in use until the live gases switch over' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: being built, held out of the game until it has a block to work at.
@@ -186,8 +186,8 @@ const SUITE_MODS = [
     requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
     notInstalled: 'being built: only a command fells a tree yet' },
-  // Nock: an empty shell (tools/suite-new.js), held out of the game until it has content.
-  { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
+  // Nock (CR-19a, 0.1.0: the tillering stick). Held out of the game until its first pass is written for the author.
+  { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its tillering stick first' },
   // Cotter: an empty shell (tools/suite-new.js), held out of the game until it has content.
   { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'an empty shell: it has no content yet' },
 ];

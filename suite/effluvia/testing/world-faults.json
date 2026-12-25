@@ -236,6 +236,12 @@
       "from": "                        of(level).restoreGrade(pos, grade);\n", "to": "" },
     { "name": "leaves that hold gas back", "key": "effluvia/tags", "row": "effluvia-cells",
       "file": "effluvia/src/main/resources/data/effluvia/tags/block/permeable.json",
-      "from": "    \"#minecraft:leaves\",\n", "to": "" }
+      "from": "    \"#minecraft:leaves\",\n", "to": "" },
+    { "name": "data files a client is not sent", "key": "effluvia/data-shared", "row": "effluvia-data",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java",
+      "from": "        text = FileText.write(files.byKind, now.refused().keySet());\n", "to": "" },
+    { "name": "a page for gas nobody runs", "key": "effluvia/data-shared", "row": "effluvia-data",
+      "file": "effluvia/src/main/java/dev/acemagex/effluvia/world/SharedData.java",
+      "from": ".only(GasService::runs)", "to": "" }
   ]
 }
